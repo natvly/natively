@@ -1,0 +1,220 @@
+--------- beginning of main
+11-06 16:00:57.017  1479  1479 I Zygote  : Process 1479 created for com.example.hostprobe
+11-06 16:00:57.017  1479  1479 I ample.hostprobe: Late-enabling -Xcheck:jni
+11-06 16:00:57.023  1479  1479 I ample.hostprobe: Using generational CollectorTypeCMC GC.
+11-06 16:00:57.028  1479  1479 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+--------- beginning of system
+11-06 16:00:57.069  1479  1479 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[com.example.hostprobe]: arm64-v8a, null instrumentation[com.example.hostprobe.test]: null, null
+11-06 16:00:57.076  1479  1479 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+11-06 16:00:57.076  1479  1479 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+11-06 16:00:57.378  1479  1479 D nativeloader: Configuring clns-9 for other apk /data/app/~~Z74mSluFSK8d3pGQCa1xOQ==/com.example.hostprobe.test-g6_1W220hWNl5r2Vos5Zig==/base.apk:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~Z74mSluFSK8d3pGQCa1xOQ==/com.example.hostprobe.test-g6_1W220hWNl5r2Vos5Zig==/lib/arm64:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/lib/arm64:/data/app/~~Z74mSluFSK8d3pGQCa1xOQ==/com.example.hostprobe.test-g6_1W220hWNl5r2Vos5Zig==/base.apk!/lib/arm64-v8a:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.example.hostprobe
+11-06 16:00:57.388  1479  1479 D ActivityThread: Set OS env TMPDIR to /data/user/0/com.example.hostprobe/cache
+11-06 16:00:57.390  1479  1479 V GraphicsEnvironment: Currently set values for:
+11-06 16:00:57.390  1479  1479 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-06 16:00:57.390  1479  1479 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-06 16:00:57.390  1479  1479 V GraphicsEnvironment: com.example.hostprobe is not listed in per-application setting
+11-06 16:00:57.392  1479  1479 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+11-06 16:00:57.395  1479  1479 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-06 16:00:57.612  1479  1479 I AndroidJUnitRunner: newApplication com.example.hostprobe.Application
+11-06 16:00:57.638  1479  1479 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=140]
+11-06 16:00:57.639  1479  1479 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+11-06 16:00:57.790  1479  1479 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+11-06 16:00:57.792  1479  1499 D AndroidJUnitRunner: onStart is called.
+11-06 16:00:57.797  1479  1500 D FlutterJNI: Beginning load of flutter...
+11-06 16:00:57.797  1479  1501 I ResourceExtractor: Found extracted resources res_timestamp-1-1793976902669
+11-06 16:00:57.802  1479  1500 D nativeloader: Load /data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libflutter.so using class loader ns clns-9 (caller=/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!7): ok
+11-06 16:00:57.803  1479  1500 D FlutterJNI: flutter (null) was loaded normally!
+11-06 16:00:57.815  1479  1499 I InstrConnection: Could not send broadcast or register receiver (isolatedProcess?)
+11-06 16:00:57.833  1479  1499 I TestRunner: run started: 1 tests
+11-06 16:00:57.834  1479  1499 I TestRunner: started: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 16:00:57.869  1479  1505 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+11-06 16:00:57.870  1479  1479 I ProtoLog: ProtoLog ready to log to logcat
+11-06 16:00:57.870  1479  1479 D ample.hostprobe: Initializing ProtoLog
+11-06 16:00:57.870  1479  1479 D ProtoLog: Initializing ProtoLog DataSource
+11-06 16:00:57.871  1479  1479 I ProtoLogConfigListener: Connected and registered client with 1 groups to ProtoLogConfigurationService (viewerConfig=null)
+11-06 16:00:57.888  1479  1479 D nativeloader: Load /data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!5): ok
+11-06 16:00:57.888  1479  1479 I NativelyAndroid: [NativelyAndroid] JNI_OnLoad, JavaVM: 0xb4007afc20034fd0
+11-06 16:00:57.890  1479  1479 I ample.hostprobe: Thread[1,tid=1479,Native,Thread*=0xb4007afc30025be0,peer=0x719abf60,"main"] recursive attempt to load library "/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libnatively_android.so"
+11-06 16:00:57.910  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: PRE_ON_CREATE
+11-06 16:00:57.926  1479  1505 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+11-06 16:00:57.926  1479  1505 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+11-06 16:00:57.959  1479  1505 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 16:00:57.968  1479  1479 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+11-06 16:00:57.979  1479  1505 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+11-06 16:00:57.981  1479  1505 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-06 16:00:58.041  1479  1479 D CompatChangeReporter: Compat change id reported: 377864165; UID 10236; state: ENABLED
+11-06 16:00:58.068  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: CREATED
+11-06 16:00:58.074  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: STARTED
+11-06 16:00:58.082  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: RESUMED
+11-06 16:00:58.096  1479  1479 W HWUI    : Unknown dataspace 0
+11-06 16:00:58.104  1479  1526 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 16:00:58.110  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:00:58.112  1479  1479 D VRI[MainActivity]: WindowInsets changed: 1280x2856 statusBars:[0,156,0,0] navigationBars:[0,0,0,72] mandatorySystemGestures:[0,192,0,96] 
+11-06 16:00:58.117  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:00:58.120  1479  1479 I Surface : Creating surface for consumer unnamed-1479-0 with slotExpansion=1 for 64 slots
+11-06 16:00:58.122  1479  1479 I Surface : Creating surface for consumer VRI[MainActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+11-06 16:00:58.127  1479  1479 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+11-06 16:00:58.304  1479  1554 I flutter : The Dart VM service is listening on http://127.0.0.1:39161/T114vZUfQrQ=/
+11-06 16:00:58.445  1479  1479 I HWUI    : Using FreeType backend (prop=Auto)
+11-06 16:00:58.547  1479  1487 I ample.hostprobe: Compiler allocated 4558KB to compile void android.view.ViewRootImpl.performTraversals(long)
+11-06 16:00:58.553  1479  1479 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+11-06 16:00:58.732  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@f72f918
+11-06 16:00:58.733  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@f72f918
+11-06 16:00:58.764  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:00:58.767  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:00:59.100  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:00:59.210  1479  1479 D InsetsController: hide(ime())
+11-06 16:00:59.210  1479  1479 I ImeTracker: com.example.hostprobe:59eceea4: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+11-06 16:00:59.347  1479  1479 I HOST_LIMIT_DEBUG: 0:com.natively.android.NativelyViewGroup:true:true, 1:com.natively.android.NativelyViewGroup:true:true, 2:com.natively.android.NativelyViewGroup:true:true, 3:com.natively.android.NativelyViewGroup:true:true, 9:com.natively.android.NativelyAppBarEnvelope:true:true, 4:com.natively.android.NativelyViewGroup:true:true, 5:com.natively.android.NativelyAppBar:false:false, 10:com.natively.android.NativelyScrollView:true:true, 11:com.natively.android.NativelyViewGroup:true:true, 15:com.natively.android.NativelyViewGroup:true:true, 19:com.natively.android.NativelyViewGroup:true:true, 23:com.natively.android.NativelyViewGroup:true:true, 27:com.natively.android.NativelyViewGroup:true:true, 31:com.natively.android.NativelyViewGroup:true:true, 35:com.natively.android.NativelyViewGroup:true:true, 12:com.natively.android.NativelyViewGroup:true:true, 13:android.widget.TextView:true:true, 14:android.widget.TextView:true:true, 16:com.natively.android.NativelyViewGroup:true:true, 17:android.widget.TextView:true:true, 18:android.widget.TextView:true:true, 20:com.natively.android.NativelyViewGroup:true:true, 21:android.widget.TextView:true:true, 22:android.widget.TextView:true:true, 24:com.natively.android.NativelyViewGroup:true:true, 25:android.widget.TextView:true:true, 26:android.widget.TextView:true:true, 28:com.natively.android.NativelyViewGroup:true:true, 29:android.widget.TextView:true:true, 30:android.widget.TextView:true:true, 32:com.natively.android.NativelyViewGroup:true:true, 33:android.widget.TextView:true:true, 34:android.widget.TextView:true:true, 36:com.natively.android.NativelyViewGroup:true:true, 37:android.widget.TextView:true:true, 38:android.widget.TextView:true:true
+11-06 16:00:59.354  1479  1479 I HOST_LIMIT_SCROLL: INITIAL offset=0.0 rows=[0, 1, 2, 3, 4] images=5 nodes=36
+11-06 16:00:59.702  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:00.534  1479  1479 I HOST_LIMIT_SCROLL: DOWN_1 offset=329.0 rows=[2, 3, 4, 5, 6, 7] images=6 nodes=44
+11-06 16:01:01.020  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:01.718  1479  1479 I HOST_LIMIT_SCROLL: DOWN_2 offset=746.6666666666666 rows=[5, 6, 7, 8, 9] images=6 nodes=48
+11-06 16:01:01.879  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:02.545  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:02.906  1479  1479 I HOST_LIMIT_SCROLL: DOWN_3 offset=1164.3333333333333 rows=[7, 8, 9, 10, 11, 12] images=6 nodes=48
+11-06 16:01:03.472  1479  1613 D ProfileInstaller: Installing profile for com.example.hostprobe
+11-06 16:01:03.750  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:04.066  1479  1479 I HOST_LIMIT_SCROLL: DOWN_4 offset=1582.0 rows=[10, 11, 12, 13, 14] images=5 nodes=48
+11-06 16:01:04.670  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:05.235  1479  1479 I HOST_LIMIT_SCROLL: DOWN_5 offset=1999.6666666666667 rows=[13, 14, 15, 16, 17] images=6 nodes=48
+11-06 16:01:05.877  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:06.387  1479  1479 I HOST_LIMIT_SCROLL: DOWN_6 offset=2417.3333333333335 rows=[15, 16, 17, 18, 19, 20] images=6 nodes=48
+11-06 16:01:06.848  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:07.620  1479  1479 I HOST_LIMIT_SCROLL: DOWN_7 offset=2835.0 rows=[18, 19, 20, 21, 22] images=6 nodes=48
+11-06 16:01:08.112  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:08.833  1479  1479 I HOST_LIMIT_SCROLL: DOWN_8 offset=3252.6666666666665 rows=[20, 21, 22, 23, 24, 25] images=6 nodes=48
+11-06 16:01:09.014  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:09.900  1479  1479 I HOST_LIMIT_SCROLL: DOWN_9 offset=3670.3333333333335 rows=[23, 24, 25, 26, 27, 28] images=6 nodes=48
+11-06 16:01:10.128  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:10.819  1479  1487 I ample.hostprobe: Compiler allocated 4550KB to compile void com.natively.android.NativelyAndroidHost.applyProperty(android.view.View, long, java.lang.String, com.natively.android.NativelyValue)
+11-06 16:01:11.050  1479  1479 I HOST_LIMIT_SCROLL: DOWN_10 offset=4088.0 rows=[26, 27, 28, 29, 30] images=6 nodes=48
+11-06 16:01:11.319  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:12.173  1479  1479 I HOST_LIMIT_SCROLL: DOWN_11 offset=4505.666666666667 rows=[28, 29, 30, 31, 32, 33] images=6 nodes=48
+11-06 16:01:12.444  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:13.324  1479  1479 I HOST_LIMIT_SCROLL: DOWN_12 offset=4923.333333333333 rows=[31, 32, 33, 34, 35] images=6 nodes=48
+11-06 16:01:13.800  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:14.566  1479  1479 I HOST_LIMIT_SCROLL: DOWN_13 offset=5341.0 rows=[34, 35, 36, 37, 38] images=6 nodes=48
+11-06 16:01:14.705  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:15.832  1479  1479 I HOST_LIMIT_SCROLL: DOWN_14 offset=5758.666666666667 rows=[36, 37, 38, 39, 40, 41] images=6 nodes=44
+11-06 16:01:16.011  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:17.048  1479  1479 I HOST_LIMIT_SCROLL: DOWN_15 offset=6176.333333333333 rows=[39, 40, 41, 42, 43] images=6 nodes=48
+11-06 16:01:17.261  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:18.198  1479  1479 I HOST_LIMIT_SCROLL: DOWN_16 offset=6594.0 rows=[41, 42, 43, 44, 45, 46] images=6 nodes=48
+11-06 16:01:18.430  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:19.365  1479  1479 I HOST_LIMIT_SCROLL: UP_1 offset=6176.333333333333 rows=[39, 40, 41, 42, 43] images=6 nodes=48
+11-06 16:01:19.631  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:20.368  1479  1479 I HOST_LIMIT_SCROLL: UP_2 offset=5758.666666666667 rows=[36, 37, 38, 39, 40, 41] images=6 nodes=48
+11-06 16:01:20.793  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:21.586  1479  1479 I HOST_LIMIT_SCROLL: UP_3 offset=5341.0 rows=[34, 35, 36, 37, 38] images=6 nodes=48
+11-06 16:01:21.757  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:22.808  1479  1479 I HOST_LIMIT_SCROLL: UP_4 offset=4923.333333333333 rows=[31, 32, 33, 34, 35] images=6 nodes=44
+11-06 16:01:22.995  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:23.981  1479  1479 I HOST_LIMIT_SCROLL: UP_5 offset=4505.666666666667 rows=[28, 29, 30, 31, 32, 33] images=6 nodes=48
+11-06 16:01:24.196  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:25.140  1479  1479 I HOST_LIMIT_SCROLL: UP_6 offset=4088.0 rows=[26, 27, 28, 29, 30] images=6 nodes=48
+11-06 16:01:25.372  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:26.252  1479  1479 I HOST_LIMIT_SCROLL: UP_7 offset=3670.3333333333335 rows=[23, 24, 25, 26, 27, 28] images=6 nodes=48
+11-06 16:01:26.519  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:27.408  1479  1479 I HOST_LIMIT_SCROLL: UP_8 offset=3252.6666666666665 rows=[20, 21, 22, 23, 24, 25] images=6 nodes=48
+11-06 16:01:27.976  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:28.039  1479  1479 W InputJankTracker: Input Jank Detected [frameTime:28454447612171] (InputConsumer[dc39357 com.example.hostprobe/com.example.hostprobe.MainActivity]): Processed 1 frame(s), detected 1 jank frame(s). Current gesture jank: 1/10
+11-06 16:01:28.529  1479  1479 W InputJankTracker: Input Jank Detection (InputConsumer[dc39357 com.example.hostprobe/com.example.hostprobe.MainActivity]): Gesture ended for device -1. Last Frame Jank: 0/1. Gesture Jank rate: 1/19 (5.3%). Device -1 Overall Jank rate: 1/475 (0.2%)
+11-06 16:01:28.766  1479  1479 I HOST_LIMIT_SCROLL: UP_9 offset=2835.0 rows=[18, 19, 20, 21, 22] images=6 nodes=48
+11-06 16:01:29.232  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:29.977  1479  1479 I HOST_LIMIT_SCROLL: UP_10 offset=2417.3333333333335 rows=[15, 16, 17, 18, 19, 20] images=6 nodes=48
+11-06 16:01:30.537  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:31.191  1479  1479 I HOST_LIMIT_SCROLL: UP_11 offset=1999.6666666666667 rows=[13, 14, 15, 16, 17] images=6 nodes=48
+11-06 16:01:31.765  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:32.500  1479  1479 I HOST_LIMIT_SCROLL: UP_12 offset=1582.0 rows=[10, 11, 12, 13, 14] images=5 nodes=48
+11-06 16:01:33.350  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:33.935  1479  1479 I HOST_LIMIT_SCROLL: UP_13 offset=1164.3333333333333 rows=[7, 8, 9, 10, 11, 12] images=6 nodes=48
+11-06 16:01:34.591  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:35.083  1479  1479 I HOST_LIMIT_SCROLL: UP_14 offset=746.6666666666666 rows=[5, 6, 7, 8, 9] images=6 nodes=48
+11-06 16:01:35.672  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:36.238  1479  1479 I HOST_LIMIT_SCROLL: UP_15 offset=329.0 rows=[2, 3, 4, 5, 6, 7] images=6 nodes=44
+11-06 16:01:37.192  1479  1479 I HOST_LIMIT_SCROLL: UP_16 offset=0.0 rows=[0, 1, 2, 3, 4] images=5 nodes=40
+11-06 16:01:37.193  1479  1499 I HOST_LIMIT_SCROLL: SCROLL_COMPLETE maxItem=46 retainedChecks=1224 scroll=151351306 toolbar=19918971
+11-06 16:01:37.458  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@f72f918
+11-06 16:01:37.459  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@f72f918
+11-06 16:01:37.478  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:01:37.479  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:01:37.570  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:37.595  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:37.695  1479  1479 I flutter : Natively AppBar envelope mismatch [node=472]: Dart sized the body 2236px, but MDC allocates 2080px (envelope minus collapsed bar); Dart width 1088px, native width 1088px.
+11-06 16:01:37.699  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:37.767  1479  1479 I flutter : Natively AppBar envelope mismatch [node=472]: Dart sized the body 2447px, but MDC allocates 2542px (envelope minus collapsed bar); Dart width 1225px, native width 1225px.
+11-06 16:01:37.818  1479  1479 I flutter : Natively AppBar envelope mismatch [node=472]: Dart sized the body 2494px, but MDC allocates 2540px (envelope minus collapsed bar); Dart width 1267px, native width 1267px.
+11-06 16:01:37.819  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:37.868  1479  1479 I flutter : Natively AppBar envelope mismatch [node=472]: Dart sized the body 2503px, but MDC allocates 2513px (envelope minus collapsed bar); Dart width 1276px, native width 1276px.
+11-06 16:01:37.917  1479  1479 I flutter : Natively AppBar envelope mismatch [node=472]: Dart sized the body 2507px, but MDC allocates 2510px (envelope minus collapsed bar); Dart width 1279px, native width 1279px.
+11-06 16:01:37.936  1479  1487 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 16:01:37.978  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@f72f918
+11-06 16:01:37.978  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@f72f918
+11-06 16:01:57.455  1479  1499 E TestRunner: failed: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 16:01:57.459  1479  1499 E TestRunner: ----- begin exception -----
+11-06 16:01:57.459  1479  1499 E TestRunner: java.lang.AssertionError: Current camera callback navigated
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest.await(HostInstructionLimitAcceptanceTest.kt:30)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:135)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+11-06 16:01:57.459  1479  1499 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2701)
+11-06 16:01:57.460  1479  1499 E TestRunner: ----- end exception -----
+11-06 16:01:57.463  1479  1499 I TestRunner: finished: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 16:01:57.471  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.471  1479  1479 I MonitoringInstr: Finishing activity: com.example.hostprobe.MainActivity@6231512
+11-06 16:01:57.481  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: PAUSED
+11-06 16:01:57.522  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.574  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.625  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.675  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.726  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.776  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.827  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.877  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.927  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:57.978  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:58.029  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:58.081  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:58.131  1479  1499 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:01:58.133  1479  1479 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+11-06 16:01:58.153  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:01:58.154  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@bfb51cc
+11-06 16:01:58.154  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: STOPPED
+11-06 16:01:58.164  1479  1479 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): null
+11-06 16:01:58.165  1479  1528 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: null
+11-06 16:01:58.170  1479  1479 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@6231512 in: DESTROYED
+11-06 16:01:58.175  1479  1479 D ViewRootImpl: Skipping stats log for color mode
+11-06 16:01:58.183  1479  1499 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored

@@ -1,0 +1,33 @@
+s = File.read(ARGV[0])
+names = %w[validatePublicationAdmission prepareDetachedControls applyCommittedCommands applyPreparedItemControls applyPreparedAppBars associateSearchControls]
+results = []
+names.each do |name|
+  declaration = /^    private fun #{name}\([\s\S]*?^    }\n/.match(s) or abort "missing #{name}"
+  method = declaration[0]
+  body = method.sub(/\A[\s\S]*?^    \)(?:: NativelyWireError)? \{\n/, "")
+  abort "missing body #{name}" unless body
+  body = body.sub(/    }\n\z/, '').sub(/\n        return NativelyWireError.OK\n\z/, "\n")
+  prefix = case name
+  when 'validatePublicationAdmission' then 'val admission = '
+  when 'prepareDetachedControls' then 'val preparation = '
+  when 'applyCommittedCommands' then 'val commandResult = '
+  else ''
+  end
+  pattern = /^        #{Regexp.escape(prefix)}#{name}\([^;]*?\)\n/m
+  call = pattern.match(s) or abort "missing call #{name}"
+  abort "unsafe multiline #{name}" if call[0].include?('private fun')
+  ending = call.end(0)
+  variable = {'validatePublicationAdmission'=>'admission','prepareDetachedControls'=>'preparation','applyCommittedCommands'=>'commandResult'}[name]
+  if variable
+    error_line = "        if (#{variable} != NativelyWireError.OK) return #{variable}\n"
+    abort "missing immediate error #{name}" unless s[ending, error_line.size] == error_line
+    ending += error_line.size
+  end
+  s[call.begin(0)...ending] = body
+  declaration = /^    private fun #{name}\([\s\S]*?^    }\n/.match(s) or abort 'lost declaration'
+  s[declaration.begin(0)...declaration.end(0)] = ''
+  results << {name: name, body_lines: body.lines.size}
+end
+File.write(ARGV[1],s)
+require 'json'
+puts JSON.pretty_generate(results)

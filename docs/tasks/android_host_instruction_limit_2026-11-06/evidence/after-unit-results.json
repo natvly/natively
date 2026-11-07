@@ -1,0 +1,191 @@
+{
+  "tests": 327,
+  "failures": 2,
+  "suites": [
+    {
+      "name": "com.natively.android.AppBarDirectionReferenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.AppBarSearchSubmitTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.AppBarSearchTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.AppBarSubtreeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.AppBarTitleDirectionMeasurementTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.CircularProgressTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.CircularProgressWireTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativeButtonIconMetricsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativeButtonTypographyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativeMenuTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyAndroidHostTest",
+      "tests": 123,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyDensityTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyMeasurementHostTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyNativeRecyclingTest",
+      "tests": 5,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failed": [
+        {
+          "name": "canonicalRangeReplacementReusesAndScrubsCompatibleViews",
+          "message": "java.lang.AssertionError: expected same:<android.widget.Button{1021328 IFED..C.. ......ID 400,0-600,100}> was not:<android.widget.Button{fe147f6 VFED..C.. ......ID 400,128-600,228}>"
+        },
+        {
+          "name": "repeatedCompatibleRangeReplacementDoesNotAllocateAfterWarmup",
+          "message": "java.lang.AssertionError: expected:<0> but was:<1>"
+        }
+      ]
+    },
+    {
+      "name": "com.natively.android.NativelyNavigationTransactionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyNestedScrollTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyPageNavigationTest",
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyRouteFragmentTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyScrollbarTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.NativelyWireDecoderTest",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.SearchThemeProbeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    },
+    {
+      "name": "com.natively.android.StaticAppBarMeasurementTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": []
+    }
+  ]
+}

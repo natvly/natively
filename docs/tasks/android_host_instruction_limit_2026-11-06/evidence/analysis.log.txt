@@ -1,0 +1,9 @@
+Analyzing natively_engine, natively_ffi, natively_native_model, natively_runtime...
+
+   info - packages/natively_ffi/lib/src/transport/ffi_event_bridge.dart:9:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_ffi/lib/src/wire/encoder.dart:394:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:25:8 - Use an initializing formal to assign a parameter to a field. Try using an initializing formal ('this._determinate') to initialize the field. - prefer_initializing_formals
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:26:8 - Use an initializing formal to assign a parameter to a field. Try using an initializing formal ('this._strokeWidth') to initialize the field. - prefer_initializing_formals
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:27:8 - Use an initializing formal to assign a parameter to a field. Try using an initializing formal ('this._trackGap') to initialize the field. - prefer_initializing_formals
+
+5 issues found.

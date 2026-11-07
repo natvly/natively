@@ -1,0 +1,55 @@
+--------- beginning of main
+11-06 16:21:43.319  8958  8958 I Zygote  : Process 8958 created for com.example.hostprobe
+11-06 16:21:43.320  8958  8958 I ample.hostprobe: Late-enabling -Xcheck:jni
+11-06 16:21:43.356  8958  8958 I ample.hostprobe: Using generational CollectorTypeCMC GC.
+11-06 16:21:43.379  8958  8958 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-06 16:21:43.448  8958  8958 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+11-06 16:21:43.448  8958  8958 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+11-06 16:21:44.171  8958  8958 D nativeloader: Configuring clns-9 for other apk /data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/lib/arm64:/data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.example.hostprobe
+--------- beginning of system
+11-06 16:21:44.179  8958  8958 D ActivityThread: Set OS env TMPDIR to /data/user/0/com.example.hostprobe/cache
+11-06 16:21:44.186  8958  8958 V GraphicsEnvironment: Currently set values for:
+11-06 16:21:44.186  8958  8958 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-06 16:21:44.186  8958  8958 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-06 16:21:44.186  8958  8958 V GraphicsEnvironment: com.example.hostprobe is not listed in per-application setting
+11-06 16:21:44.187  8958  8958 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+11-06 16:21:44.187  8958  8958 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-06 16:21:44.249  8958  9022 D FlutterJNI: Beginning load of flutter...
+11-06 16:21:44.263  8958  9023 I ResourceExtractor: Found extracted resources res_timestamp-1-1793978186724
+11-06 16:21:44.263  8958  9023 I ResourceExtractor: Resource version mismatch res_timestamp-1-1793978502727
+11-06 16:21:44.401  8958  9022 D nativeloader: Load /data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk!/lib/arm64-v8a/libflutter.so using class loader ns clns-9 (caller=/data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk!7): ok
+11-06 16:21:44.403  8958  9022 D FlutterJNI: flutter (null) was loaded normally!
+11-06 16:21:44.409  8958  9023 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+11-06 16:21:44.411  8958  9023 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+11-06 16:21:44.526  8958  9023 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+11-06 16:21:44.549  8958  9025 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+11-06 16:21:44.549  8958  8958 I ProtoLog: ProtoLog ready to log to logcat
+11-06 16:21:44.549  8958  8958 D ample.hostprobe: Initializing ProtoLog
+11-06 16:21:44.549  8958  8958 D ProtoLog: Initializing ProtoLog DataSource
+11-06 16:21:44.555  8958  8958 I ProtoLogConfigListener: Connected and registered client with 1 groups to ProtoLogConfigurationService (viewerConfig=null)
+11-06 16:21:44.581  8958  8958 D nativeloader: Load /data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk!5): ok
+11-06 16:21:44.581  8958  8958 I NativelyAndroid: [NativelyAndroid] JNI_OnLoad, JavaVM: 0xb4007afc20034fd0
+11-06 16:21:44.582  8958  8958 I ample.hostprobe: Thread[1,tid=8958,Native,Thread*=0xb4007afc30025be0,peer=0x719abf60,"main"] recursive attempt to load library "/data/app/~~cmAEZ-azEmBmkZKeefenSg==/com.example.hostprobe-y7m9SkMU2MqPJ6QAScN5Ig==/base.apk!/lib/arm64-v8a/libnatively_android.so"
+11-06 16:21:44.608  8958  9025 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+11-06 16:21:44.609  8958  9025 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+11-06 16:21:44.610  8958  9025 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 16:21:44.622  8958  9025 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+11-06 16:21:44.623  8958  9025 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-06 16:21:44.628  8958  8958 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+11-06 16:21:44.703  8958  8958 D CompatChangeReporter: Compat change id reported: 377864165; UID 10236; state: ENABLED
+11-06 16:21:44.771  8958  8958 W HWUI    : Unknown dataspace 0
+11-06 16:21:44.784  8958  9030 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 16:21:44.803  8958  8958 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@1a90fa5
+11-06 16:21:44.806  8958  8958 D VRI[MainActivity]: WindowInsets changed: 1280x2856 statusBars:[0,156,0,0] navigationBars:[0,0,0,72] mandatorySystemGestures:[0,192,0,96] 
+11-06 16:21:44.806  8958  9031 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@1a90fa5
+11-06 16:21:44.816  8958  8958 I Surface : Creating surface for consumer unnamed-8958-0 with slotExpansion=1 for 64 slots
+11-06 16:21:44.820  8958  8958 I Surface : Creating surface for consumer VRI[MainActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+11-06 16:21:44.827  8958  8958 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+11-06 16:21:45.063  8958  9038 I flutter : The Dart VM service is listening on http://127.0.0.1:43223/7a7SA--Krqg=/
+11-06 16:21:45.179  8958  8958 I HWUI    : Using FreeType backend (prop=Auto)
+11-06 16:21:45.359  8958  8958 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+11-06 16:21:45.572  8958  8958 D CompatChangeReporter: Compat change id reported: 376561342; UID 10236; state: ENABLED
+11-06 16:21:45.718  8958  8958 D InsetsController: hide(ime())
+11-06 16:21:45.718  8958  8958 I ImeTracker: com.example.hostprobe:41960cdc: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+11-06 16:21:46.013  8958  8965 I ample.hostprobe: Compiler allocated 4558KB to compile void android.view.ViewRootImpl.performTraversals(long)
+11-06 16:21:49.562  8958  9066 D ProfileInstaller: Installing profile for com.example.hostprobe

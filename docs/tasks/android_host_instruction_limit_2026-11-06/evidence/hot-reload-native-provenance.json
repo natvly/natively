@@ -1,0 +1,6 @@
+{
+  "hot_reload_apk_sha256": "daef0d9c769846e0fa8c8baad0e6dfd7a2115cd7f91f7d6959bd2879700787ef",
+  "hot_reload_host_dex_sha256": "d8b45807f3fb6b019c7463489680452462882ae231f451c07283121234e47b24",
+  "matched_scroll_after_host_dex_sha256": "d8b45807f3fb6b019c7463489680452462882ae231f451c07283121234e47b24",
+  "identical_native_dex": true
+}

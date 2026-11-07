@@ -1,0 +1,38 @@
+INSTRUMENTATION_STATUS: class=com.natively.android.HostInstructionLimitAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.HostInstructionLimitAcceptanceTest:
+INSTRUMENTATION_STATUS: test=unchangedCounterScrollAndCallbacks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.HostInstructionLimitAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.RuntimeException: Could not launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14000000 pkg=com.example.hostprobe cmp=com.example.hostprobe/.MainActivity } within 45000 milliseconds. Perhaps the main thread has not gone idle within a reasonable amount of time? There could be an animation or something constantly repainting the screen. Or the activity is doing network calls on creation? See the threaddump logs. For your reference the last time the event queue was idle before your activity launch request was 1793977531310 and now the last time the queue went idle was: 1793977531310. If these numbers are the same your activity might be hogging the event queue.
+	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:51)
+
+INSTRUMENTATION_STATUS: stream=
+Error in unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest):
+java.lang.RuntimeException: Could not launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14000000 pkg=com.example.hostprobe cmp=com.example.hostprobe/.MainActivity } within 45000 milliseconds. Perhaps the main thread has not gone idle within a reasonable amount of time? There could be an animation or something constantly repainting the screen. Or the activity is doing network calls on creation? See the threaddump logs. For your reference the last time the event queue was idle before your activity launch request was 1793977531310 and now the last time the queue went idle was: 1793977531310. If these numbers are the same your activity might be hogging the event queue.
+	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:51)
+
+INSTRUMENTATION_STATUS: test=unchangedCounterScrollAndCallbacks
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 47.834
+There was 1 failure:
+1) unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+java.lang.RuntimeException: Could not launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14000000 pkg=com.example.hostprobe cmp=com.example.hostprobe/.MainActivity } within 45000 milliseconds. Perhaps the main thread has not gone idle within a reasonable amount of time? There could be an animation or something constantly repainting the screen. Or the activity is doing network calls on creation? See the threaddump logs. For your reference the last time the event queue was idle before your activity launch request was 1793977531310 and now the last time the queue went idle was: 1793977531310. If these numbers are the same your activity might be hogging the event queue.
+	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:51)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "validatePublicationAdmission",
+    "body_lines": 53
+  },
+  {
+    "name": "prepareDetachedControls",
+    "body_lines": 85
+  },
+  {
+    "name": "applyCommittedCommands",
+    "body_lines": 273
+  },
+  {
+    "name": "applyPreparedItemControls",
+    "body_lines": 27
+  },
+  {
+    "name": "applyPreparedAppBars",
+    "body_lines": 86
+  },
+  {
+    "name": "associateSearchControls",
+    "body_lines": 15
+  }
+]

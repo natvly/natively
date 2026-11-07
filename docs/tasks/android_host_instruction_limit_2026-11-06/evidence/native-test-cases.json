@@ -1,0 +1,1637 @@
+[
+  {
+    "suite": "com.natively.android.AppBarDirectionReferenceTest",
+    "test": "mdcCollapsingToolbarPlacesStartCustomViewInBothDirections",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarDirectionReferenceTest",
+    "test": "mdcStartSlotTitleAndMenuOrderInBothDirections",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarDirectionReferenceTest",
+    "test": "mdcStartCustomViewCannotPrecedeTitleExceptCollapsingLtr",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchSubmitTest",
+    "test": "hardwareEnterSubmitsOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchSubmitTest",
+    "test": "keyboardSearchActionSubmitsOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "integratedNativeAssemblyMatchesIndependentDocumentedContainerAndClearsDefaults",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "integratedAssemblyRefreshesNativeSurfacesWithoutReplacingToolbar",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "everyEntryUsesOnlyItsNativeAffordanceAndRetainsEditorAcrossConfiguration",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "nativeAdaptiveSearchEntryMatchesIndependentMaterialToolbarPlacement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "iconEntryUsesCurrentNativeActionTintAcrossThemesAndQueryStyleClearing",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "resultsAndToolbarRemainRetainedAcrossThemeAndActivityTransitions",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "themeReplacementTransfersNativeCompositionAndRetiresEditorCallbacks",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "placementAndClearingRetainTheEditorResultsAndPrimaryToolbar",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "integratedFieldRemainsUsableWhenAttachedAfterExpandedTitleMeasurement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "editorDefaultsAndPartialTypographyRestoreWithOnlyConstructionThemeReplacement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSearchTest",
+    "test": "resultsLifecycleIsOrderedDeduplicatedAndIndependentOfEnvironmentAndRetiredViews",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSubtreeTest",
+    "test": "nativeButtonInsetsAndControlAreRetained",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSubtreeTest",
+    "test": "emptyReservationGrowsWithoutChangingPreferredUnderCompression",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSubtreeTest",
+    "test": "recycledRootIsReattachedEvenWhenViewIdentityIsReused",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSubtreeTest",
+    "test": "compactRowPublishesOfferWhenOuterBarDoesNotLayout",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarSubtreeTest",
+    "test": "leadingCompositionRetainsTheReparentedNativeButton",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.AppBarTitleDirectionMeasurementTest",
+    "test": "explicitTitleDirectionWrapDoesNotChangeFittedHeight",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressTest",
+    "test": "valueColorAndSemanticStringsAreNotMetricInputs",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressTest",
+    "test": "nativeProfilesRetainedUpdatesAndExplicitStyling",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressTest",
+    "test": "passiveToolbarAllocationAgainstIndependentMdcControls",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressTest",
+    "test": "rapidModesRetainIdentityAndExposeUnquantizedAccessibility",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressTest",
+    "test": "nativeDefaultsClearAndTrackCurrentThemeOnRetainedControl",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressTest",
+    "test": "fittingAgreesWithPlainMdcForTightLooseSmallAndZeroOffers",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressWireTest",
+    "test": "independentWireFittingUsesNativeExtentAndParentBoundsInBothModes",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressWireTest",
+    "test": "independentV22SelectorsAndMalformedSuffixAreAtomic",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressWireTest",
+    "test": "independentV21PassiveRecordAndMalformedBijection",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.CircularProgressWireTest",
+    "test": "malformedLastRecordLeavesEntireResponseUntouched",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonIconMetricsTest",
+    "test": "version14WireUsesNativeMetricsAndRejectsMalformedOrStaleBatchesAtomically",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonIconMetricsTest",
+    "test": "version14AppBarNestedRecordsHaveExactFramingAndContext",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonIconMetricsTest",
+    "test": "nativeDefaultsAndFittingMatchIndependentComponents",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonIconMetricsTest",
+    "test": "overrideClearAndThemeCyclesKeepTheActualControlAndCallbacks",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonTypographyTest",
+    "test": "defaultsExplicitWeightsClearingAndThemeCyclesPreserveTheMountedControl",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonTypographyTest",
+    "test": "wireMeasurementMatchesIndependentNativeRenderingAndRejectsLegacySentinels",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonTypographyTest",
+    "test": "partialOverridesAndScalingAreFieldwiseAndAppliedOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeButtonTypographyTest",
+    "test": "appBarNestedNativeTypographyUsesExactBoundsAndCurrentContext",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "associationVersionTwoRequiresPositiveOwner",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "anchorTracksAncestorScrollClippingDirectionAndRetainedMovement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "invalidDescriptorsFailBeforePresentation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "anchorUsesControlFrameNotItsScrolledContent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "commandStyleFourIsStrictAndDoesNotChangeSelectionAuthority",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "essentialStatesAndAndroidSizeNoOp",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "destructiveFiveIsExplicitStrictAndKeepsDisabledAuthority",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "composedBodyV23UsesNativeFittingAndRejectsNoncanonicalContent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "hierarchyValidatesWholeTreeAndSelectsOnlyCurrentEnabledLeaves",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "test": "currentStateColorsDoNotEnableDisabledRowsAndCanClear",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidButtonShapeOverridesRejectAtomicallyWithoutReplacingNativeDefaults",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testClipNoneAllowsOverflowAndGeometryClipConstrainsIt",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarRejectsItemFramesAndInvalidFinalParentBeforeReorder",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "declaredRetainedExitsRetireBeforeAtomicPublication",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testCounterInitialBatchAndMounting",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAnimatedScrollToExecutionAndEventDispatch",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "noSlotNonScrollPublicationRejectsEntries",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testDartOwnedStructuralGeometry",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "formatterCorrectionPreservesEditableAndInputConnection",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativelyViewGroupDefaultsToNoImplicitChildClipping",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testEndToEndEnvironmentLifecycleAcceptance",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testInvalidDecorationAssetRecordsActionableImageError",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "publicationAbortStatusReplayAndSuccessorKeepPublishedBaseline",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testEnvironmentSnapshotEncoding",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidTransformRotationPivotAlignmentAndOrigin",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testEnsureVisibleDuringActiveTouchInteractionIsDropped",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "leadingCorrectionTranslatesPendingPreparedDestination",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testTwoPhaseCommitAtomicity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarEnvelopeReportsBodyHeightThatDisagreesWithMdc",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testRejectsNegativeScrollToMutation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testStableTextViewIdentitySurvivesCompatibleUpdates",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidBackgroundBlendModesAreDeferred",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "publicationAbortLeavesIndependentSiblingRequestOpen",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidScrollViewTouchInterceptionAndDrag",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeEditableSelectionOnlyChangeDispatchesEdit",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "subtreeAssociationsRejectMalformedFinalGraphsBeforeEffects",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "emptyTextSemanticsExcludesDecorativeInitialsAndClears",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "avatarImageReplacementFailureAndLateRemovalUseCurrentNode",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "noSlotPublicationPreservesPressedButtonAndEditorFocus",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeAutofillHintsLifecycleAndEditEventPath",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "hostedPreferredGeometryPublishesWithStatusRemoval",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testSelectableTextViewCreationAndProperties",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "nestedToolbarTitleAnchorDoesNotExpandThePinnedLeadingRow",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidScrollViewReverseAndRtlMapping",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAnimatedScrollToRejectsInvalidCurve",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testInvalidDecorationFileImageRecordsActionableImageError",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "publicationAncestorAbortInvalidatesStagedDependent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testClipboardBridgeUsesSystemClipboardWithoutStaleShadowState",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "contentScrollViewControlsNestedScrolling",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "textOnlyCorrectionRetainsObservedNativeRanges",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testMeasurementConfigurationIngressUsesEqualGeometryEnvironment",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "zeroOldPublicationStagesAndInsertsWithoutAnOldView",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testFocusingNativeEditableKeepsSoftKeyboardActive",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testEnsureVisibleUsesNativeOffsetAndTemporaryKeyboardRange",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "noSlotPublicationRemovesOnlyOldChildAndReplaysTerminal",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testInvalidDecorationMemoryImageRecordsActionableImageError",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidUniformRoundedBorderPaintsAsInsideFilledRing",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testProgrammaticAnimationReplacementCancelsSupersededAnimationSilently",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "largeTitleMenuUsesAttachedChromeAndWindowHostInBothSlots",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "hiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testPresentationMetricsDoNotReplaceApplicationRoot",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarDefaultColoursFollowLiveNightModeAndKeepExplicitTint",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "hostedLeadingKeepsItsOwnSlotAcrossNativeNavigationChanges",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testStartupResetPreservesBridgeAndDispatchesClick",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarNavigationSlotKeepsTrailingItemsAndRoutesNativeClicks",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "barFollowsAppBarDirectionWhileTitleDirectionStaysTextOnly",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "presentationInsetsBelongToItsContainingWindow",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "overflowRequiresCurrentPrimaryCallbackWithoutDisablingLongPressControl",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testHostReset",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarOrdinaryUpdatesRetainMenuItemsAndRemovalReleasesActivation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeEditableNewlineSubmitSemanticsMatchSingleAndMultilineControls",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "hostedButtonsShareConstructionRetainControlsAndRouteOnlyOneActivation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarRecreatedItemKeepsCurrentStateTintAndAccessibility",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "unavailableNavigationRejectsWholeBatchBeforeCreatingNodes",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testStartupReadinessGuard",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testDetachedFocusRequestCanBeCancelledBeforeAttachment",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidResourceCleanupOnNodeDeletion",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidLinearRadialSweepGradientsAndTransforms",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testButtonEnabledUsesExistingPropertyAndEventLifetime",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidScrollViewTouchArbitrationTapVsDrag",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testRejectsAncestorCycleBeforeChangingLiveHierarchy",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidSampleEnvironmentAndDeduplication",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "themeRootV3LeavesRouteV2AndDisposesObservers",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "configuredLeadingPrecedesTheTitleInBothDirectionsAndAllBarSizes",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testScrollAnimationInterruptionReportsActualOffsetExactlyOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "noSlotScrollPublicationAdmitsTrailingLazyEntries",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testEnforcesMainThreadMutations",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "removingTheAppBarFromItsEnvelopeReturnsTheLayoutToTheBar",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "noSlotScrollPublicationUsesRetainedContentOwner",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "envelopeReattachmentKeepsTheDetachedDartFrameAndChecksBothDimensions",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testMultilinePaddingAndHintBeforeScrolling",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testReplacementEditorRetainsFocusAfterInsertion",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidBridgeGetEnvironment",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testGenericNativeHierarchyRetainsEditorStateDuringSiblingChanges",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "publicationStageKeepsRealCandidateInertAndSiblingLive",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNextPreviousImeActionsTransferFocusWithoutRecreatingEditors",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testScrollingNodeCreationAndJumpTo",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "themeApi24UsesDocumentedMotionFallbackAndUnavailableContrast",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "publicationStatusRecordsRealPreHandoffCandidateLossAsFault",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeTypographyMergedValidationAndInheritedRunUpdates",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarTopInsetExtendsTheBarSurfaceBehindTheStatusBar",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidForegroundDecoration",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarEnvelopeMountsCollapsingLayoutAndKeepsIdentity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "retainedSearchEntryChangeRejectsTheWholeBatchBeforeEffects",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testStackNativeLayoutAcceptance",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidScrollViewMultiPointerTracking",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "correctScrollOffsetIsRelativeAndRejectsInvalidTargets",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "nestedScrollEntriesPublishAtomicallyAndRejectForeignStructure",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeEditableTextLifecycleAndUtf16Payload",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarEnvelopeAdmitsOneAppBarAndOneBody",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidMultipleShadowsAndSpread",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarEnvelopeFollowsLiveNightModeAndKeepsIdentity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "geometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testConfiguredButtonAdmissionPreparationAndRetainedUpdates",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarReorderReplacesOnlyNecessaryNativeItemAndPreservesIdsAndCallbacks",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "publicationOpenKeepsOldProjectionVisibleAndLocallyInert",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "appBarUnspecifiedTypographyKeepsNativeDefaultsAcrossUpdates",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testFixedMultilineEditorKeepsNativeScrollableOverflowInSameView",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testMultilineTouchScrollInsideOuterScrollView",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testManualOnDragAndInteractiveFallbackAfterTouchSlop",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAttributedTextPropertyOnTextViewAndUITextView",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "expandedAppBarKeepsToolbarAndItemsAcrossSizeChanges",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testAndroidAsymmetricBordersAndAsymmetricRadii",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeButtonEventDispatchesToDart",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeTextFieldStylingPreservesEditorIdentityAndEditingState",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "subtitleRejectsUnadmittedFieldsAndInvalidPartialMetricsAtomically",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testRootRemovalAfterResetRejectsWorkUntilReattached",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testButtonEnabledValidationRemainsAtomicAndControlSpecific",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testRejectsInsertChildIntoNonContainerParent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testNativeEditableReadOnlySurvivesTraitRebuildAndCanBeRestored",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testUserDragDoesNotReplayPreviousEnsureVisibleIntent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "crowdedToolbarFitsLeadingBesideNativeActionsInBothDirections",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "test": "testClearingFocusedNativeEditableDismissesSoftKeyboard",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyDensityTest",
+    "test": "testStandardDensitiesCoordinateConversion",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyDensityTest",
+    "test": "testExplicitRoundingSemantics",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyDensityTest",
+    "test": "testRoundTripLogicalConversion",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyDensityTest",
+    "test": "testRejectsInvalidInputs",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMeasurementDensityScalingInvariance",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "styledV4PaddingReplacesManagedInsetsAndRetainsFeedback",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testConfiguredButtonMetricStateAndAppearanceInvariance",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "expressiveDefaultsUseTheRequestedPaletteInsteadOfTheActivityPalette",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMeasurementFixedMaxLinesCapsNativeLayoutHeight",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testConfiguredButtonRejectsInvalidBoundsAndPixelOverflow",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMeasurementUnicodeAndEmoji",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMeasurementConstrainedWidth",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMultilineMeasurementMatchesEditTextLineViewport",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testRetainedButtonOnlyAssignsChangedInputsDuringContact",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testConfiguredButtonIndependentFittingAndDensity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testTaggedButtonWireContextAndClosedFailures",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testTextViewTextColorAndFontPropertyMutations",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "expressiveDefaultShapeIsNotFlattenedByResourceOrStrokeUpdates",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testAttachedConfiguredButtonFocusPreservesMetrics",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMeasurementFontSizeScaling",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testNativeTextMeasurementWithMixedStylesVersion2",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMeasurementBasicAsciiAndProportional",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testRetainedButtonResourceAndForegroundParity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testMalformedBuffers",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "retainedExpressivePalettesAndExplicitColorsClearToNativeStateLists",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyMeasurementHostTest",
+    "test": "testNativeTextMeasurementVersion2RejectsOutOfBoundsSpan",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNativeRecyclingTest",
+    "test": "scrollContainersAreNeverRecycled",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNativeRecyclingTest",
+    "test": "genericUIViewRecyclesButTypeMismatchDoesNotCrossPool",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNativeRecyclingTest",
+    "test": "canonicalRangeReplacementReusesAndScrubsCompatibleViews",
+    "result": "fail"
+  },
+  {
+    "suite": "com.natively.android.NativelyNativeRecyclingTest",
+    "test": "repeatedCompatibleRangeReplacementDoesNotAllocateAfterWarmup",
+    "result": "fail"
+  },
+  {
+    "suite": "com.natively.android.NativelyNativeRecyclingTest",
+    "test": "recyclePoolDoesNotPersistAcrossMutationTransactions",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNavigationTransactionTest",
+    "test": "popReleasesOnlyRemovedPresentationAndCancelRetainsIt",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNavigationTransactionTest",
+    "test": "pushWaitsForCurrentMetricsAndAcknowledgement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNavigationTransactionTest",
+    "test": "incorrectObservedOwnershipCannotSettle",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "nestedScrollingIsOffByDefault",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "parentConsumesUpwardScrollBeforeTheList",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "horizontalScrollViewsDoNotDispatchVerticalNesting",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "aCorrectionMidDragKeepsFollowingTheFinger",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "disabledByDefaultAndScrollsWithoutAParent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "disablingStopsTheNestedPhase",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "flingIsOfferedFirstThenSharedAsNonTouchScroll",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "parentCanTakeTheWholeFling",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "contentStaysStillWithinTheTouchSlop",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "cancelEndsTheTouchPhase",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "downwardFlingExpandsTheParentWithItsRemainder",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "listReturnsFirstThenParentExpandsFromTheRemainder",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "aCorrectionMidFlingKeepsTheFlingTravel",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyNestedScrollTest",
+    "test": "touchInterruptsAFlingAndStartsATouchPhase",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "resetRemovesQueuedPresentationBeforeFreshSession",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "committedBackGuardRetainsStartedInteractionThroughCancel",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "committedBackGuardRetainsStartedInteractionThroughCommit",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "scopedSheetRetirementWaitsForMaterialHiddenState",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "scopedPageRetirementReleasesOwnerAfterStack",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "sessionEpochAdvancesAcrossResetAndHostReplacement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "predictiveCommitSettlesOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "resetRemovesCommittedSheetBeforeFreshSession",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "materialSheetOutsideTapUsesTheSameHiddenSettlement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "hostDestructionSupersedesPendingScopedRetirement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "sameDepthGoReplacesNativeRootAndSettlesOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "retiringOneNativeOwnerLeavesSiblingAbleToCommitAPage",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "savedStateResetInvalidatesOldSessionAndPublishesFreshEpoch",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "prepareInstallsRealFragmentAndRetainsSingleTransaction",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "longerGoBuildsNativeBackHierarchyAndSettlesOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "incomingPagePresentsNativeSheetAndRestoresPresenterInput",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "systemBackUsesNativeTransactionAndSingleSettlement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "restoredOwnersRemainInertUntilNewSessionRemovesThem",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "incomingPagePresentsFullScreenModal",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "firstPageHasNoPushTransitionButLaterPageDoes",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "queuedPreparationAfterAcknowledgementDuringGuardedInteraction",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "modalOverDetailRevealsTheSameDetailThenReturnsToRoot",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "firstPrepareActivatesOnlyAfterWholeBatchValidation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "resetRemovesCommittedBackStackBeforeFreshSession",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "predictiveCancellationPreservesContentAndRevision",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "unacknowledgedCancellationConsumesOverlapWithoutChangingPresentation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "pageGoAdmissionAcceptsReplacementAndLongerDesiredHierarchy",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "repeatedBackDuringAcceptedTransitionDoesNotRemoveAnotherPage",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "zeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "committedBackGuardConsumesUntilAcknowledged",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "presentationOwnerAndContainerMustBelongToHost",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "fullScreenModalUsesFragmentBackStackAndSettlesOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "pagesPushAndPopThroughNativeLifecycleAndAcknowledgement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "resetRemovesQueuedSheetBeforeFreshSession",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "detachedOldOwnerDoesNotBlockSessionTeardown",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "scopedRetirementWaitsUntilFragmentManagerStateIsWritable",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "materialSheetProgrammaticPopUsesNativeHiddenSettlement",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "resetDuringPredictiveBackRemovesOldProjection",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "resetRemovesCommittedBackGuard",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "fullScreenModalPredictiveCancellationRetainsContent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "suffixRemovalRetainsDestinationAndSettlesOnce",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "scopedModalRetirementReleasesOwnerAfterStack",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "modalRetainsAttachedPresenterUntilDismissal",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "preparationAdmissionUsesShadowRootsWithoutNativeEffects",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyPageNavigationTest",
+    "test": "retainedPagePresentsNativeSheetAndRestoresPresenterInput",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyRouteFragmentTest",
+    "test": "fragmentManagerRemovalRetainsRegistryContentUntilRelease",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyRouteFragmentTest",
+    "test": "measuredContentMustMatchLatestGenerationBeforeEntry",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyRouteFragmentTest",
+    "test": "nativeViewportTracksRegistryContainerWithoutChangingContentFrames",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyRouteFragmentTest",
+    "test": "allIncomingFragmentsMustAttachCurrentContentBeforeTransactionBegins",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyRouteFragmentTest",
+    "test": "routeBackgroundUsesThemeBehindExplicitContent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyRouteFragmentTest",
+    "test": "clippedViewportPublishesVisibleBoundsOriginAndSettledImeChanges",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyScrollbarTest",
+    "test": "nativeScrollbarsAreHiddenByDefaultAndFollowActiveAxisWhenEnabled",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyScrollbarTest",
+    "test": "nativeScrollbarMetricsReflectDartOwnedContentExtent",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "publicationOpenMatchesLiteralDartFixtureAndRejectsTruncation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsAttributedTextInvalidBounds",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsInvalidMagic",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testDecodeAnimatedScrollTo",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsTruncatedBuffer",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsHugeMutationCountWithoutOOM",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsHeaderPayloadLengthMismatch",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "projectionReplacementRetainsRootAndRequiresMatchingRevision",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "publicationRecoveryActionsMatchSharedFixturesAndRejectMalformedBodies",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsNaNAndInfFrame",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsInvalidCurveIdInScrollTo",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "correctScrollOffsetDecodesAndRejectsNonFiniteDeltas",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsTruncatedAnimatedScrollTo",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "previousAbiVersionFrameIsRejected",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "navigationBeginUsesCanonicalIdentityAndRejectsEveryTruncation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testDecodeEmptyBatch",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testDecodeAttributedTextProperty",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsNegativeScrollToOffset",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsUnknownOpcode",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "zeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "publicationStageMatchesLiteralDartFixtureAndRejectsMalformedBodies",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "publicationPublishMatchesLiteralDartFixtureAndRejectsMalformedBodies",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testDecodeCanonicalCounterBatch",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsNonCanonicalBoolean",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsNegativeFrameDimensions",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "releaseCannotRepeatPresentationIdentity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testDecodeEnsureVisible",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "cancellationCannotAdvanceRevision",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "navigationEventUsesCanonicalFrame",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsTrailingBytes",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.NativelyWireDecoderTest",
+    "test": "testRejectsUnsupportedVersion",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.SearchThemeProbeTest",
+    "test": "retainedSurfaceComparedWithIndependentCurrentTheme",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "partialTitleTypographyRetainsTheCurrentNativeTypeface",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "v19SubtreeExtensionUsesExactFramingAndRejectsInvalidGeometryAtomically",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "explicitTypographyMatchesIndependentNativeTitleSpans",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "v18EntryHasExactOuterFramingAndPreservesNestedButtons",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "v16SearchUsesExactRevisionFramingWithAndWithoutHostedButtons",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "coldDarkOverflowUsesTheNativeExpressiveMenuStyle",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "v15FramingAndNestedVersionAreExplicitAndAtomic",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "explicitTitleDirectionNeedsNoMeasurementField",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "collapsingAnimationUsesTheCurrentNativeThemeWithoutReplacingToolbarControls",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "subtitleAndAlignmentClearToNativeDefaultsOnRetainedToolbar",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "v17PlacementIsOneOuterByteAndMalformedInputHasNoPartialResults",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "collapsingEnvelopeLetsMdcMeasureItsNaturalExpandedHeight",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "staticHeightsMatchIndependentNativeComponentsWithoutSystemInsets",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "mixedConstrainedControlsMatchIndependentMdc",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "subtitleFittingMatchesIndependentNativeComponents",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "malformedAndStaleRequestsNeverPublishPartialResults",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "retainedOverflowResolvesCurrentNativeMenuDefaults",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "expandedSubtitleReplacesAndClearsStylingWithoutChangingTextOrIdentity",
+    "result": "pass"
+  },
+  {
+    "suite": "com.natively.android.StaticAppBarMeasurementTest",
+    "test": "malformedSecondRecordAndNestedBoundsAreAtomic",
+    "result": "pass"
+  }
+]

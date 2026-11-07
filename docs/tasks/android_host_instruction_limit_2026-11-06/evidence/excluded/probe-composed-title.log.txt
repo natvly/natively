@@ -1,0 +1,44 @@
+INSTRUMENTATION_STATUS: class=com.natively.android.HostInstructionLimitAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.HostInstructionLimitAcceptanceTest:
+INSTRUMENTATION_STATUS: test=unchangedCounterScrollAndCallbacks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.HostInstructionLimitAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Current camera callback navigated
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.await(HostInstructionLimitAcceptanceTest.kt:30)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:135)
+
+INSTRUMENTATION_STATUS: stream=
+Error in unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest):
+java.lang.AssertionError: Current camera callback navigated
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.await(HostInstructionLimitAcceptanceTest.kt:30)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:135)
+
+INSTRUMENTATION_STATUS: test=unchangedCounterScrollAndCallbacks
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 60.35
+There was 1 failure:
+1) unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+java.lang.AssertionError: Current camera callback navigated
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.await(HostInstructionLimitAcceptanceTest.kt:30)
+	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:135)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

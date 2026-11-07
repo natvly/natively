@@ -1,0 +1,50 @@
+00:00 +0: loading test/id_test.dart
+00:00 +0: test/id_test.dart: NativeNodeId equality and hashing are based on value
+00:00 +1: test/presentation_tree_test.dart: presentation subtree shares registry without an ordinary parent edge
+00:00 +2: test/presentation_tree_test.dart: presentation subtree shares registry without an ordinary parent edge
+00:00 +3: test/id_test.dart: NativeNodeId asserts non-negative values
+00:00 +4: test/id_test.dart: NativeNodeId asserts non-negative values
+00:00 +5: test/presentation_tree_test.dart: presentation roots must exist and differ from application root
+00:00 +6: test/presentation_tree_test.dart: presentation roots must exist and differ from application root
+00:00 +7: test/presentation_tree_test.dart: presentation roots must exist and differ from application root
+00:00 +8: test/presentation_tree_test.dart: presentation roots must exist and differ from application root
+00:00 +9: test/id_test.dart: NativeNodeIdAllocator reset reinitializes counter
+00:00 +10: test/presentation_tree_test.dart: ordinary parent cannot acquire a presentation root
+00:00 +11: test/presentation_tree_test.dart: release metadata and subtree removal are atomic
+00:00 +12: test/presentation_tree_test.dart: adding presentation metadata permits only its reachable subtree
+00:00 +13: test/mutation_batch_test.dart: NativeMutation categories CreateNodeMutation equality
+00:00 +14: test/mutation_batch_test.dart: NativeMutation categories CreateNodeMutation equality
+00:00 +15: test/node_tree_test.dart: NativeViewType equality and comparability
+00:00 +16: test/event_test.dart: NativeEventDescriptor deterministic sorting by nodeId then eventType
+00:00 +17: test/mutation_batch_test.dart: NativeMutation categories DeleteNodeMutation equality
+00:00 +18: test/mutation_batch_test.dart: NativeMutation categories DeleteNodeMutation equality
+00:00 +19: test/mutation_batch_test.dart: NativeMutation categories DeleteNodeMutation equality
+00:00 +20: test/node_tree_test.dart: NativeNode value equality across all fields
+00:00 +21: test/node_tree_test.dart: NativeNode value equality across all fields
+00:00 +22: test/node_tree_test.dart: NativeNode value equality across all fields
+00:00 +23: test/node_tree_test.dart: NativeNode value equality across all fields
+00:00 +24: test/node_tree_test.dart: NativeNode value equality across all fields
+00:00 +25: test/mutation_batch_test.dart: NativeMutation categories SetPropertyMutation equality
+00:00 +26: test/node_tree_test.dart: NativeNode rejects NativeNullValue in desired node properties
+00:00 +27: test/mutation_batch_test.dart: NativeMutation categories Register and Unregister event mutation equality
+00:00 +28: test/mutation_batch_test.dart: NativeMutation categories Register and Unregister event mutation equality
+00:00 +29: test/property_test.dart: NativeValue value equality across types
+00:00 +30: test/property_test.dart: NativeValue value equality across types
+00:00 +31: test/property_test.dart: NativeValue value equality across types
+00:00 +32: test/property_test.dart: NativeValue value equality across types
+00:00 +33: test/property_test.dart: NativeValue value equality across types
+00:00 +34: test/node_tree_test.dart: NativeTreeSnapshot empty snapshot
+00:00 +35: test/node_tree_test.dart: NativeTreeSnapshot empty snapshot
+00:00 +36: test/node_tree_test.dart: NativeTreeSnapshot empty snapshot
+00:00 +37: test/node_tree_test.dart: NativeTreeSnapshot empty snapshot
+00:00 +38: test/node_tree_test.dart: NativeTreeSnapshot valid hierarchy passes invariant validation
+00:00 +39: test/node_tree_test.dart: NativeTreeSnapshot rejects a nodes map key that differs from node.id
+00:00 +40: test/node_tree_test.dart: NativeTreeSnapshot validates root present in nodes map
+00:00 +41: test/node_tree_test.dart: NativeTreeSnapshot validates non-root has matching parentId and parent has child
+00:00 +42: test/node_tree_test.dart: NativeTreeSnapshot validates cycle detection
+00:00 +43: test/node_tree_test.dart: NativeTreeSnapshot snapshot value equality and hashCode
+00:00 +44: test/node_tree_test.dart: NativeTreeSnapshot update() preserves unchanged nodes via structural sharing
+00:00 +45: test/node_tree_test.dart: NativeTreeSnapshot snapshot nodes map remains immutable after structural update
+00:00 +46: test/node_tree_test.dart: NativeTreeSnapshot NativeChangeSet equal sets have order-independent hash codes
+00:00 +47: test/node_tree_test.dart: NativeTreeSnapshot NativeChangeSet tracks precise changes and equality
+00:00 +48: All tests passed!

@@ -1,0 +1,21 @@
+require 'open3'
+require 'json'
+rows = []
+ARGV.each do |dex|
+  owner = name = registers = nil
+  Open3.popen3('/Users/binemmanuel/Library/Android/sdk/build-tools/36.0.0/dexdump', dex) do |input, output, errors, process|
+    input.close
+    output.binmode
+    output.each_line do |line|
+      owner = $1 if line =~ /Class descriptor\s*:\s*'([^']+)'/
+      name = $1 if line =~ /^\s+name\s*:\s*'([^']+)'/
+      registers = $1.to_i if line =~ /registers\s*:\s*(\d+)/
+      if line =~ /insns size\s*:\s*(\d+)/ && owner&.start_with?('Lcom/natively/android/')
+        rows << {owner: owner, name: name, units: $1.to_i, registers: registers, dex: File.basename(dex)}
+      end
+    end
+    error = errors.read
+    abort error unless process.value.success?
+  end
+end
+puts JSON.pretty_generate(rows.sort_by { |row| -row[:units] })

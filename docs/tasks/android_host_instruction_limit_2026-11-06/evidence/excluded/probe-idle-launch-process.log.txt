@@ -1,0 +1,714 @@
+--------- beginning of main
+11-06 16:05:18.015  3737  3737 I Zygote  : Process 3737 created for com.example.hostprobe
+11-06 16:05:18.015  3737  3737 I ample.hostprobe: Late-enabling -Xcheck:jni
+11-06 16:05:18.179  3737  3737 I ample.hostprobe: Using generational CollectorTypeCMC GC.
+11-06 16:05:18.328  3737  3737 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+--------- beginning of system
+11-06 16:05:18.727  3737  3737 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[com.example.hostprobe]: arm64-v8a, null instrumentation[com.example.hostprobe.test]: null, null
+11-06 16:05:18.757  3737  3737 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+11-06 16:05:18.757  3737  3737 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+11-06 16:05:24.001  3737  3737 D nativeloader: Configuring clns-9 for other apk /data/app/~~7yhGZZQOpbhZ0oV6GiEoew==/com.example.hostprobe.test-TDKBefCojM_IY4Q_vxPoww==/base.apk:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~7yhGZZQOpbhZ0oV6GiEoew==/com.example.hostprobe.test-TDKBefCojM_IY4Q_vxPoww==/lib/arm64:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/lib/arm64:/data/app/~~7yhGZZQOpbhZ0oV6GiEoew==/com.example.hostprobe.test-TDKBefCojM_IY4Q_vxPoww==/base.apk!/lib/arm64-v8a:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.example.hostprobe
+11-06 16:05:24.046  3737  3737 D ActivityThread: Set OS env TMPDIR to /data/user/0/com.example.hostprobe/cache
+11-06 16:05:24.066  3737  3737 V GraphicsEnvironment: Currently set values for:
+11-06 16:05:24.066  3737  3737 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-06 16:05:24.066  3737  3737 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-06 16:05:24.066  3737  3737 V GraphicsEnvironment: com.example.hostprobe is not listed in per-application setting
+11-06 16:05:24.067  3737  3737 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+11-06 16:05:24.083  3737  3737 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-06 16:05:26.347  3737  3737 I AndroidJUnitRunner: newApplication com.example.hostprobe.Application
+11-06 16:05:27.719  3737  3737 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=140]
+11-06 16:05:27.719  3737  3737 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+11-06 16:05:30.707  3737  3737 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+11-06 16:05:30.732  3737  3832 D AndroidJUnitRunner: onStart is called.
+11-06 16:05:30.824  3737  3835 D FlutterJNI: Beginning load of flutter...
+11-06 16:05:30.832  3737  3838 I ResourceExtractor: Found extracted resources res_timestamp-1-1793976902669
+11-06 16:05:30.876  3737  3835 D nativeloader: Load /data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libflutter.so using class loader ns clns-9 (caller=/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!7): ok
+11-06 16:05:30.896  3737  3835 D FlutterJNI: flutter (null) was loaded normally!
+11-06 16:05:30.938  3737  3737 I Choreographer: Skipped 240 frames!  The application may be doing too much work on its main thread.
+11-06 16:05:30.991  3737  3832 I InstrConnection: Could not send broadcast or register receiver (isolatedProcess?)
+11-06 16:05:31.228  3737  3832 I TestRunner: run started: 1 tests
+11-06 16:05:31.230  3737  3832 I TestRunner: started: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 16:05:35.846  3737  3862 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+11-06 16:05:35.869  3737  3737 I ProtoLog: ProtoLog ready to log to logcat
+11-06 16:05:35.869  3737  3737 D ample.hostprobe: Initializing ProtoLog
+11-06 16:05:35.870  3737  3737 D ProtoLog: Initializing ProtoLog DataSource
+11-06 16:05:35.885  3737  3737 I ProtoLogConfigListener: Connected and registered client with 1 groups to ProtoLogConfigurationService (viewerConfig=null)
+11-06 16:05:36.475  3737  3862 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+11-06 16:05:36.476  3737  3862 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+11-06 16:05:36.506  3737  3862 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 16:05:36.573  3737  3862 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+11-06 16:05:36.592  3737  3862 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-06 16:05:39.353  3737  3737 W ample.hostprobe: Verification of void androidx.activity.ComponentActivity.<init>() took 530.099ms (450.86 bytecodes/s) (0B arena alloc)
+11-06 16:05:39.606  3737  3737 D nativeloader: Load /data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!5): ok
+11-06 16:05:39.606  3737  3737 I NativelyAndroid: [NativelyAndroid] JNI_OnLoad, JavaVM: 0xb4007afc20034fd0
+11-06 16:05:39.607  3737  3737 I ample.hostprobe: Thread[1,tid=3737,Native,Thread*=0xb4007afc30025be0,peer=0x719abf60,"main"] recursive attempt to load library "/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libnatively_android.so"
+11-06 16:05:39.974  3737  3737 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@c508ee0 in: PRE_ON_CREATE
+11-06 16:05:40.177  3737  3737 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+11-06 16:05:40.412  3737  3756 I ample.hostprobe: Background concurrent mark compact GC freed 1440KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 2956KB/5592KB, paused 14.546ms,2.126ms total 906.276ms
+11-06 16:05:43.478  3737  3737 W ample.hostprobe: Verification of com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean) took 3.189s (7985.69 bytecodes/s) (0B arena alloc)
+11-06 16:05:48.886  3737  3737 D CompatChangeReporter: Compat change id reported: 377864165; UID 10236; state: ENABLED
+11-06 16:05:49.625  3737  3737 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@c508ee0 in: CREATED
+11-06 16:05:49.687  3737  3737 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@c508ee0 in: STARTED
+11-06 16:05:49.958  3737  3737 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@c508ee0 in: RESUMED
+11-06 16:05:50.221  3737  3737 W HWUI    : Unknown dataspace 0
+11-06 16:05:50.678  3737  3926 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 16:05:51.584  3737  3737 I Choreographer: Skipped 75 frames!  The application may be doing too much work on its main thread.
+11-06 16:05:51.620  3737  3929 W ample.hostprobe: Verification of void androidx.profileinstaller.ProfileInstaller.<clinit>() took 164.661ms (91.10 bytecodes/s) (0B arena alloc)
+11-06 16:05:51.626  3737  3737 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@cda7491
+11-06 16:05:51.723  3737  3737 D VRI[MainActivity]: WindowInsets changed: 1280x2856 statusBars:[0,156,0,0] navigationBars:[0,0,0,72] mandatorySystemGestures:[0,192,0,96] 
+11-06 16:05:51.844  3737  3929 W ample.hostprobe: Verification of void androidx.profileinstaller.ProfileInstaller.noteProfileWrittenFor(android.content.pm.PackageInfo, java.io.File) took 127.817ms (305.12 bytecodes/s) (0B arena alloc)
+11-06 16:05:51.878  3737  3929 D ProfileInstaller: Installing profile for com.example.hostprobe
+11-06 16:05:51.904  3737  3930 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@cda7491
+11-06 16:05:52.873  3737  3737 I Surface : Creating surface for consumer unnamed-3737-0 with slotExpansion=1 for 64 slots
+11-06 16:05:53.178  3737  3737 I Surface : Creating surface for consumer VRI[MainActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+11-06 16:05:55.131  3737  3737 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+11-06 16:05:57.221  3737  3761 I HWUI    : Davey! duration=6768ms; Flags=1, FrameTimelineVsyncId=2581855, IntendedVsync=28716752609077, Vsync=28718002609027, InputEventId=0, HandleInputStart=28718015908067, AnimationStart=28718015911275, PerformTraversalsStart=28718015924567, DrawStart=28723327291570, FrameDeadline=28716769275743, FrameStartTime=28718015458192, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=28718002609027, AnimationCounter=-1, SyncQueued=28723328567861, SyncStart=28723331098111, IssueDrawCommandsStart=28723333605903, SwapBuffers=28723438800445, FrameCompleted=28723524113861, DequeueBufferDuration=4458, QueueBufferDuration=343458, GpuCompleted=28723524113861, SwapBuffersCompleted=28723475797320, DisplayPresentTime=0, CommandSubmissionCompleted=28723438800445, 
+11-06 16:05:57.839  3737  3988 I flutter : The Dart VM service is listening on http://127.0.0.1:44079/OrCyINBEoCY=/
+11-06 16:05:58.895  3737  3737 W ample.hostprobe: Verification of java.lang.Object kotlin.collections.ArraysKt___ArraysKt.foldRight(short[], java.lang.Object, kotlin.jvm.functions.Function2) took 106.278ms (310.50 bytecodes/s) (0B arena alloc)
+11-06 16:06:01.528  3737  3784 I ample.hostprobe: Waiting for a blocking GC ProfileSaver
+11-06 16:06:02.211  3737  3737 I HWUI    : Using FreeType backend (prop=Auto)
+11-06 16:06:02.307  3737  3756 I ample.hostprobe: Background young concurrent mark compact GC freed 820KB AllocSpace bytes, 6(1104KB) LOS objects, 0% free, 9419KB/9419KB, paused 97.278ms,51.398ms total 873.227ms
+11-06 16:06:02.316  3737  3784 I ample.hostprobe: WaitForGcToComplete blocked ProfileSaver on Background for 788.260ms
+11-06 16:06:02.864  3737  3756 I ample.hostprobe: Background concurrent mark compact GC freed 64KB AllocSpace bytes, 2(3104KB) LOS objects, 49% free, 6283KB/12MB, paused 22.236ms,20.960ms total 548.193ms
+11-06 16:06:03.464  3737  3737 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+11-06 16:06:05.280  3737  3737 W ample.hostprobe: Verification of void androidx.fragment.app.strictmode.FragmentStrictMode.handlePolicyViolation(androidx.fragment.app.strictmode.FragmentStrictMode$Policy, androidx.fragment.app.strictmode.Violation) took 191.296ms (449.56 bytecodes/s) (0B arena alloc)
+11-06 16:06:05.414  3737  3737 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@74912eb
+11-06 16:06:05.422  3737  3930 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@74912eb
+11-06 16:06:05.770  3737  3737 I Choreographer: Skipped 82 frames!  The application may be doing too much work on its main thread.
+11-06 16:06:05.997  3737  3737 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@cda7491
+11-06 16:06:06.030  3737  3930 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@cda7491
+11-06 16:06:06.550  3737  3761 I HWUI    : Davey! duration=1733ms; Flags=0, FrameTimelineVsyncId=2582242, IntendedVsync=28730819267783, Vsync=28732185934395, InputEventId=0, HandleInputStart=28732240507532, AnimationStart=28732240509657, PerformTraversalsStart=28732240510490, DrawStart=28732362516032, FrameDeadline=28730835934449, FrameStartTime=28732200748365, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=28732185934395, AnimationCounter=-1, SyncQueued=28732380547241, SyncStart=28732380688491, IssueDrawCommandsStart=28732393388782, SwapBuffers=28732406877449, FrameCompleted=28732552675741, DequeueBufferDuration=5792, QueueBufferDuration=7825833, GpuCompleted=28732552540366, SwapBuffersCompleted=28732552675741, DisplayPresentTime=0, CommandSubmissionCompleted=28732406877449, 
+11-06 16:06:06.642  3737  3737 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+11-06 16:06:13.289  3737  3756 I ample.hostprobe: Background young concurrent mark compact GC freed 2051KB AllocSpace bytes, 7(3248KB) LOS objects, 27% free, 9116KB/12MB, paused 2.344ms,2.735ms total 122.386ms
+11-06 16:06:13.970  3737  3737 D InsetsController: hide(ime())
+11-06 16:06:14.108  3737  3737 I ImeTracker: com.example.hostprobe:73992e8b: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+11-06 16:06:14.129  3737  3737 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+11-06 16:06:16.167  3737  3737 I Choreographer: Skipped 120 frames!  The application may be doing too much work on its main thread.
+11-06 16:06:16.470  3737  3761 I HWUI    : Davey! duration=2607ms; Flags=0, FrameTimelineVsyncId=2582311, IntendedVsync=28740035938827, Vsync=28740552605473, InputEventId=0, HandleInputStart=28740560638119, AnimationStart=28740560639578, PerformTraversalsStart=28740561300203, DrawStart=28742041620870, FrameDeadline=28740052605493, FrameStartTime=28740560231578, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=28740552605473, AnimationCounter=-1, SyncQueued=28742544531870, SyncStart=28742544666120, IssueDrawCommandsStart=28742566269162, SwapBuffers=28742567040120, FrameCompleted=28742643331037, DequeueBufferDuration=6833, QueueBufferDuration=9961417, GpuCompleted=28742643168037, SwapBuffersCompleted=28742643331037, DisplayPresentTime=0, CommandSubmissionCompleted=28742567040120, 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[InstrumentationConnectionThread,5,main]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[ProtoLogConfigListener,5,main]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.park(LockSupport.java:376)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3797)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3738)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1026)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[hwuiTask1,6,main]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[hwuiTask0,6,main]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[HeapTaskDaemon,5,system]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[Signal Catcher,10,system]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[binder:3737_2,5,main]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[main,5,main]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyAndroidBridge.nativeDispatchEvent(Native Method)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyAndroidBridge.init$lambda$0(NativelyAndroidBridge.kt:27)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyAndroidBridge$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyPageNavigation.emit(NativelyPageNavigation.kt:734)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyPageNavigation.observeSettlement(NativelyPageNavigation.kt:571)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyPageNavigation.access$observeSettlement(NativelyPageNavigation.kt:17)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyPageNavigation$prepare$fragment$1$1.invoke(NativelyPageNavigation.kt:407)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyPageNavigation$prepare$fragment$1$1.invoke(NativelyPageNavigation.kt:407)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.natively.android.NativelyRouteFragment.onResume(NativelyRouteFragment.kt:166)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.Fragment$$ExternalSyntheticLambda18.run(D8$$SyntheticClass:0)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.FragmentTracer.trace(FragmentTracer.kt:52)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.Fragment.performResume(Fragment.java:3185)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.FragmentStateManager.resume(FragmentStateManager.java:665)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.FragmentStateManager.moveToExpectedState(FragmentStateManager.java:309)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.SpecialEffectsController$FragmentStateManagerOperation.complete$fragment(SpecialEffectsController.kt:808)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.SpecialEffectsController.commitEffects$fragment(SpecialEffectsController.kt:443)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.SpecialEffectsController.executePendingOperations(SpecialEffectsController.kt:283)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     androidx.fragment.app.Fragment$5.run(Fragment.java:2898)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Handler.handleCallback(Handler.java:1080)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Handler.dispatchMessageImpl(Handler.java:135)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Handler.dispatchMessage(Handler.java:126)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:285)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     android.app.ActivityThread.main(ActivityThread.java:9884)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:   Thread[ReferenceQueueDaemon,5,system]
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:528)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:260)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:16.512  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[binder:3737_1,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[RenderThread,7,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[Jit thread pool worker thread 0,4,system]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[MonitoringInstrumentation,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:528)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:649)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:582)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.access$201(MonitoringInstrumentation.java:102)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation$4.call(MonitoringInstrumentation.java:527)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation$4.call(MonitoringInstrumentation.java:524)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.FutureTask.run(FutureTask.java:328)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[flutter-worker-0,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:417)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1025)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     dalvik.system.VMStack.getThreadStackTrace(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.getStackTrace(Thread.java:2849)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.getAllStackTraces(Thread.java:2916)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.getThreadState(MonitoringInstrumentation.java:735)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.dumpThreadStateToOutputs(MonitoringInstrumentation.java:730)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:534)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:51)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:128)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:27)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2701)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[binder:3737_3,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[SurfaceSyncGroupTimer,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[android.bg,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[FinalizerWatchdogDaemon,5,system]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep0(Thread.java:687)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Thread.java:665)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Thread.java:578)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.sleepForNanos(Daemons.java:534)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.waitForProgress(Daemons.java:610)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:465)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[Profile Saver,4,system]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[FinalizerDaemon,5,system]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:207)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:228)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:348)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[binder:3737_4,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:   Thread[pool-3-thread-1,5,main]
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:417)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1025)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:16.513  3737  3832 E THREAD_STATE: 
+11-06 16:06:16.528  3737  3832 E TestRunner: failed: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 16:06:16.592  3737  3832 E TestRunner: ----- begin exception -----
+11-06 16:06:16.592  3737  3832 E TestRunner: java.lang.RuntimeException: Could not launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14000000 pkg=com.example.hostprobe cmp=com.example.hostprobe/.MainActivity } within 45000 milliseconds. Perhaps the main thread has not gone idle within a reasonable amount of time? There could be an animation or something constantly repainting the screen. Or the activity is doing network calls on creation? See the threaddump logs. For your reference the last time the event queue was idle before your activity launch request was 1793977531310 and now the last time the queue went idle was: 1793977531310. If these numbers are the same your activity might be hogging the event queue.
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks(HostInstructionLimitAcceptanceTest.kt:51)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+11-06 16:06:16.592  3737  3832 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2701)
+11-06 16:06:16.592  3737  3832 E TestRunner: ----- end exception -----
+11-06 16:06:16.654  3737  3832 I TestRunner: finished: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 16:06:16.785  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:16.844  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:16.913  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:16.942  3737  3756 I ample.hostprobe: Background young concurrent mark compact GC freed 784KB AllocSpace bytes, 7(2816KB) LOS objects, 35% free, 8109KB/12MB, paused 23.193ms,26.699ms total 288.875ms
+11-06 16:06:16.969  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.028  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.097  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.163  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.289  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.381  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.441  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.504  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.569  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.625  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.629  3737  3737 I Choreographer: Skipped 82 frames!  The application may be doing too much work on its main thread.
+11-06 16:06:17.680  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.748  3737  3737 I MonitoringInstr: Finishing activity: com.example.hostprobe.MainActivity@c508ee0
+11-06 16:06:17.774  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.919  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:17.978  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.055  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.105  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.194  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.285  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.352  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.422  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.473  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.583  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.646  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.696  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:18.770  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[InstrumentationConnectionThread,5,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[ProtoLogConfigListener,5,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.park(LockSupport.java:376)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3797)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3738)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1026)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[hwuiTask1,6,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[hwuiTask0,6,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[HeapTaskDaemon,5,system]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[Signal Catcher,10,system]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[binder:3737_2,5,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[main,5,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.graphics.HardwareRenderer.nSyncAndDrawFrame(Native Method)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.graphics.HardwareRenderer.syncAndDrawFrame(HardwareRenderer.java:622)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.ThreadedRenderer.draw(ThreadedRenderer.java:839)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.ViewRootImpl.draw(ViewRootImpl.java:6716)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.ViewRootImpl.performDraw(ViewRootImpl.java:6364)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:5294)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:3677)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.ViewRootImpl$TraversalCallback.onVsync(ViewRootImpl.java:11993)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.Choreographer$CallbackRecord.run(Choreographer.java:1916)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.Choreographer.doCallbacks(Choreographer.java:1434)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.Choreographer.doFrame(Choreographer.java:1289)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1892)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Handler.handleCallback(Handler.java:1080)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Handler.dispatchMessageImpl(Handler.java:135)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Handler.dispatchMessage(Handler.java:126)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:285)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.app.ActivityThread.main(ActivityThread.java:9884)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[ReferenceQueueDaemon,5,system]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:528)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:260)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[binder:3737_1,5,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[RenderThread,7,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[Jit thread pool worker thread 0,4,system]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:   Thread[MonitoringInstrumentation,5,main]
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:528)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:649)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:582)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.access$201(MonitoringInstrumentation.java:102)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation$4.call(MonitoringInstrumentation.java:527)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation$4.call(MonitoringInstrumentation.java:524)
+11-06 16:06:19.051  3737  3832 E THREAD_STATE:     java.util.concurrent.FutureTask.run(FutureTask.java:328)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[flutter-worker-0,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:417)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1025)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     dalvik.system.VMStack.getThreadStackTrace(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.getStackTrace(Thread.java:2849)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.getAllStackTraces(Thread.java:2916)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.getThreadState(MonitoringInstrumentation.java:735)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.dumpThreadStateToOutputs(MonitoringInstrumentation.java:730)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.waitForActivitiesToComplete(MonitoringInstrumentation.java:448)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner$1.run(AndroidJUnitRunner.java:512)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.internal.runner.listener.ActivityFinisherRunListener.testFinished(ActivityFinisherRunListener.java:75)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runner.notification.SynchronizedRunListener.testFinished(SynchronizedRunListener.java:87)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runner.notification.RunNotifier$9.notifyListener(RunNotifier.java:225)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runner.notification.RunNotifier$SafeNotifier.run(RunNotifier.java:72)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runner.notification.RunNotifier.fireTestFinished(RunNotifier.java:222)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.internal.runners.model.EachTestNotifier.fireTestFinished(EachTestNotifier.java:38)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:372)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:128)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:27)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2701)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[binder:3737_3,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[SurfaceSyncGroupTimer,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[android.bg,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[FinalizerWatchdogDaemon,5,system]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep0(Thread.java:687)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Thread.java:665)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Thread.java:578)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.sleepForNanos(Daemons.java:534)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.waitForProgress(Daemons.java:610)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:465)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[Profile Saver,4,system]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[FinalizerDaemon,5,system]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:207)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:228)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:348)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[binder:3737_4,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:   Thread[pool-3-thread-1,5,main]
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:417)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1025)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:19.053  3737  3832 E THREAD_STATE: 
+11-06 16:06:19.053  3737  3832 W MonitoringInstr: Still 1 activities active after waiting 2000 ms.
+11-06 16:06:19.054  3737  3832 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored
+11-06 16:06:19.680  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:19.842  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:19.925  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.080  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.267  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.461  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.608  3737  3761 I HWUI    : Davey! duration=3775ms; Flags=0, FrameTimelineVsyncId=2582340, IntendedVsync=28742685933975, Vsync=28744052600587, InputEventId=0, HandleInputStart=28744066605663, AnimationStart=28744066607038, PerformTraversalsStart=28744068118246, DrawStart=28744143189913, FrameDeadline=28742702600641, FrameStartTime=28744059609496, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=28744052600587, AnimationCounter=-1, SyncQueued=28744167775330, SyncStart=28744169368996, IssueDrawCommandsStart=28744171159913, SwapBuffers=28746072251622, FrameCompleted=28746462961622, DequeueBufferDuration=10500, QueueBufferDuration=489459, GpuCompleted=28746462961622, SwapBuffersCompleted=28746256417622, DisplayPresentTime=0, CommandSubmissionCompleted=28746072251622, 
+11-06 16:06:20.613  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.676  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.851  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:20.988  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:21.039  3737  3865 I HWUI    : Davey! duration=980ms; Flags=0, FrameTimelineVsyncId=2582354, IntendedVsync=28744119267251, Vsync=28744402600573, InputEventId=0, HandleInputStart=28744408959955, AnimationStart=28744408961705, PerformTraversalsStart=28744409305205, DrawStart=28744478006163, FrameDeadline=28746485933823, FrameStartTime=28744408828871, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=28744402600573, AnimationCounter=-1, SyncQueued=28744522915913, SyncStart=28746661489622, IssueDrawCommandsStart=28746677069289, SwapBuffers=28746899033039, FrameCompleted=28747238391831, DequeueBufferDuration=4333, QueueBufferDuration=344667, GpuCompleted=28747238391831, SwapBuffersCompleted=28747133917831, DisplayPresentTime=0, CommandSubmissionCompleted=28746899033039, 
+11-06 16:06:21.079  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:21.212  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:21.274  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:21.671  3737  3832 I MonitoringInstr: Unstopped activity count: 1
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[InstrumentationConnectionThread,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[ProtoLogConfigListener,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.park(LockSupport.java:376)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3797)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3738)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1026)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[hwuiTask1,6,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[hwuiTask0,6,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[HeapTaskDaemon,5,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[Signal Catcher,10,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[binder:3737_2,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[main,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.BinderProxy.transactNative(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.BinderProxy.transact(BinderProxy.java:694)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.IActivityClientController$Stub$Proxy.activityTopResumedStateLost(IActivityClientController.java:1499)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.ActivityClient.activityTopResumedStateLost(ActivityClient.java:84)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.servertransaction.TopResumedActivityChangeItem.postExecute(TopResumedActivityChangeItem.java:65)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:135)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:103)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.ActivityThread$H.handleMessage(ActivityThread.java:2942)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Handler.dispatchMessageImpl(Handler.java:142)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Handler.dispatchMessage(Handler.java:126)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:285)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.ActivityThread.main(ActivityThread.java:9884)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[ReferenceQueueDaemon,5,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:528)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:260)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[binder:3737_1,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[RenderThread,7,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[Jit thread pool worker thread 0,4,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[MonitoringInstrumentation,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:528)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:649)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:582)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.access$201(MonitoringInstrumentation.java:102)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation$4.call(MonitoringInstrumentation.java:527)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation$4.call(MonitoringInstrumentation.java:524)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.FutureTask.run(FutureTask.java:328)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[flutter-worker-0,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:417)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1025)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     dalvik.system.VMStack.getThreadStackTrace(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.getStackTrace(Thread.java:2849)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.getAllStackTraces(Thread.java:2916)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.getThreadState(MonitoringInstrumentation.java:735)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.dumpThreadStateToOutputs(MonitoringInstrumentation.java:730)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.waitForActivitiesToComplete(MonitoringInstrumentation.java:448)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.finish(MonitoringInstrumentation.java:402)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:474)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2701)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[binder:3737_3,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[SurfaceSyncGroupTimer,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[android.bg,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:772)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:221)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.Looper.loop(Looper.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:143)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[FinalizerWatchdogDaemon,5,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep0(Thread.java:687)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Thread.java:665)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.sleep(Thread.java:578)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.sleepForNanos(Daemons.java:534)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.waitForProgress(Daemons.java:610)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:465)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[Profile Saver,4,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[FinalizerDaemon,5,system]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Object.wait(Object.java:390)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:207)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:228)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:348)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:135)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[binder:3737_4,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:   Thread[pool-3-thread-1,5,main]
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:417)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1025)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1086)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1571)
+11-06 16:06:22.645  3737  3832 E THREAD_STATE: 
+11-06 16:06:22.646  3737  3832 W MonitoringInstr: Still 1 activities active after waiting 2000 ms.
+11-06 16:06:23.076  3737  3737 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@c508ee0 in: PAUSED

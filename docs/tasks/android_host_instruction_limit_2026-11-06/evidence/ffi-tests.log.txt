@@ -1,0 +1,51 @@
+00:00 +0: loading test/publication_open_wire_test.dart
+00:00 +0: test/publication_open_wire_test.dart: OPEN snapshots caller-owned exit roots before equality and encoding
+00:00 +1: test/publication_open_wire_test.dart: PUBLICATION OPEN matches the literal ABI-v8 cross-language fixture
+00:00 +2: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +3: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +4: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +5: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +6: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +7: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +8: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +9: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +10: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +11: test/publication_publish_wire_test.dart: PUBLISH rejects truncation, malformed lengths, and nested publication
+00:00 +12: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +13: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +14: test/publication_recovery_wire_test.dart: ABORT rejects invalid reason and mismatched body length
+00:00 +15: test/publication_recovery_wire_test.dart: publication events require exact tag, phase, error and identity
+00:00 +16: test/menu_active_wire_test.dart: MENU_ACTIVE literal fixture encodes and decodes canonically
+00:00 +17: test/navigation_wire_test.dart: begin command matches independently specified bytes
+00:00 +18: test/navigation_wire_test.dart: begin command matches independently specified bytes
+00:00 +19: test/navigation_wire_test.dart: zero-edit prepare uses the existing action and count field
+00:00 +20: test/navigation_wire_test.dart: every truncated command prefix is rejected
+00:00 +21: test/navigation_wire_test.dart: unknown action, trailing bytes and invalid identities are rejected
+00:00 +22: test/navigation_wire_test.dart: began event has an independent versioned frame
+00:00 +23: test/navigation_wire_test.dart: acknowledgement cannot advance a cancelled revision
+00:00 +24: test/navigation_wire_test.dart: retireNavigator has only the existing identity body
+00:00 +25: test/navigation_wire_test.dart: navigatorReleased carries independently specified sorted evidence
+00:00 +26: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder encodes and decodes an empty batch
+00:00 +27: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder deterministic encoding produces byte-for-byte identical output
+00:00 +28: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder roundtrips every canonical mutation opcode and property type
+00:00 +29: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects buffer shorter than 16 bytes
+00:00 +30: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects invalid magic
+00:00 +31: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects preceding, future and unknown ABI versions
+00:00 +32: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects buffer length mismatch
+00:00 +33: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects truncated mutation record
+00:00 +34: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects unknown opcode
+00:00 +35: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects unknown property value tag
+00:00 +36: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects non-canonical boolean property byte
+00:00 +37: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects non-finite double property value
+00:00 +38: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection attributed text wire omits color bytes when hasColor is zero
+00:00 +39: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects negative rect geometry in property value
+00:00 +40: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects negative size geometry in property value
+00:00 +41: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection encodes and decodes ScrollToMutation with animated false and true
+00:00 +42: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection rejects negative or non-finite offset in ScrollToMutation
+00:00 +43: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection encodes the complete EnsureVisibleMutation payload
+00:00 +44: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection CORRECT_SCROLL_OFFSET is a relative 17-byte record
+00:00 +45: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection CORRECT_SCROLL_OFFSET rejects a non-finite delta
+00:00 +46: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection decoder rejects negative scroll offset in wire bytes
+00:00 +47: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection decoder rejects truncated animated scrollTo payload
+00:00 +48: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection decoder rejects unknown curveId in wire bytes
+00:00 +49: All tests passed!

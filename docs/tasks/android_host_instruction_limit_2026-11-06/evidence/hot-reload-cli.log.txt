@@ -1,0 +1,56 @@
+Syncing Natively assets...
+✓ Synced 10 Natively assets.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-f98b486b54eb4fa6237be0c29842fd0ef5c76412)
+Launching application via managed runtime...
+Launching lib/counter_acceptance_main.dart on sdk gphone16k arm64 in debug
+mode...
+Running Gradle task 'assembleDebug'...                          
+Warning: Flutter support for your project's Gradle version (9.3.1) will soon be dropped. Please upgrade your Gradle version to a version of at least 9.5.0 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-host-limit-20261106/hostprobe/android/gradle/wrapper/gradle-wrapper.properties. 
+For more information, see https://docs.gradle.org/current/userguide/gradle_wrapper.html.
+
+Warning: Flutter support for your project's Android Gradle Plugin version (Android Gradle Plugin version 9.1.1) will soon be dropped. Please upgrade your Android Gradle Plugin version to a version of at least Android Gradle Plugin version 9.3.1 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-host-limit-20261106/hostprobe/android/settings.gradle), by a plugin with the id of com.android.application. 
+If you don't see a plugins block, your project was likely created with an older template version. In this case it is most likely defined in the top-level build.gradle file (/Users/binemmanuel/.codex/tmp/natively-host-limit-20261106/hostprobe/android/build.gradle) by the following line in the dependencies block of the buildscript: "classpath 'com.android.tools.build:gradle:<version>'".
+
+Warning: Flutter support for your project's Kotlin version (2.4.10) will soon be dropped. Please upgrade your Kotlin version to a version of at least 2.4.20 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-host-limit-20261106/hostprobe/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+If you don't see a plugins block, your project was likely created with an older template version, in which case it is most likely defined in the top-level build.gradle file (/Users/binemmanuel/.codex/tmp/natively-host-limit-20261106/hostprobe/android/build.gradle) by the ext.kotlin_version property.
+
+Running Gradle task 'assembleDebug'...                              8.0s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,255ms
+D/FlutterJNI( 8958): Beginning load of flutter...
+D/FlutterJNI( 8958): flutter (null) was loaded normally!
+I/flutter ( 8958): Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Syncing files to device sdk gphone16k arm64...                      21ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on sdk gphone16k arm64 is available at:
+http://127.0.0.1:64641/KorsLL5PHXk=/
+The Flutter DevTools debugger and profiler on sdk gphone16k arm64 is available
+at:
+http://127.0.0.1:64641/KorsLL5PHXk=/devtools/?uri=ws://127.0.0.1:64641/KorsLL5PH
+Xk=/ws
+I/ample.hostprobe( 8958): Compiler allocated 4558KB to compile void android.view.ViewRootImpl.performTraversals(long)
+D/ProfileInstaller( 8958): Installing profile for com.example.hostprobe
+
+Performing hot reload...                                        
+Reloaded 1 of 210 libraries in 146ms (compile: 16 ms, reload: 56 ms, reassemble:
+14 ms).
+
+Application finished.

@@ -1,0 +1,113 @@
+--------- beginning of main
+11-06 15:57:05.391 31813 31813 I Zygote  : Process 31813 created for com.example.hostprobe
+11-06 15:57:05.391 31813 31813 I ample.hostprobe: Late-enabling -Xcheck:jni
+11-06 15:57:05.424 31813 31813 I ample.hostprobe: Using generational CollectorTypeCMC GC.
+11-06 15:57:05.444 31813 31813 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+--------- beginning of system
+11-06 15:57:05.489 31813 31813 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[com.example.hostprobe]: arm64-v8a, null instrumentation[com.example.hostprobe.test]: null, null
+11-06 15:57:05.496 31813 31813 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+11-06 15:57:05.496 31813 31813 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+11-06 15:57:05.819 31813 31813 D nativeloader: Configuring clns-9 for other apk /data/app/~~oU3g_hFvQoqSI8sd11lLpA==/com.example.hostprobe.test-6c5SrsAUAZY54j4iepLFRw==/base.apk:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~oU3g_hFvQoqSI8sd11lLpA==/com.example.hostprobe.test-6c5SrsAUAZY54j4iepLFRw==/lib/arm64:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/lib/arm64:/data/app/~~oU3g_hFvQoqSI8sd11lLpA==/com.example.hostprobe.test-6c5SrsAUAZY54j4iepLFRw==/base.apk!/lib/arm64-v8a:/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.example.hostprobe
+11-06 15:57:05.828 31813 31813 D ActivityThread: Set OS env TMPDIR to /data/user/0/com.example.hostprobe/cache
+11-06 15:57:05.833 31813 31813 V GraphicsEnvironment: Currently set values for:
+11-06 15:57:05.833 31813 31813 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-06 15:57:05.833 31813 31813 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-06 15:57:05.833 31813 31813 V GraphicsEnvironment: com.example.hostprobe is not listed in per-application setting
+11-06 15:57:05.833 31813 31813 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+11-06 15:57:05.836 31813 31813 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-06 15:57:06.052 31813 31813 I AndroidJUnitRunner: newApplication com.example.hostprobe.Application
+11-06 15:57:06.075 31813 31813 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=140]
+11-06 15:57:06.076 31813 31813 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+11-06 15:57:06.130 31813 31813 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+11-06 15:57:06.131 31813 31828 D AndroidJUnitRunner: onStart is called.
+11-06 15:57:06.137 31813 31830 I ResourceExtractor: Resource version mismatch res_timestamp-1-1793976902669
+11-06 15:57:06.138 31813 31829 D FlutterJNI: Beginning load of flutter...
+11-06 15:57:06.147 31813 31829 D nativeloader: Load /data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libflutter.so using class loader ns clns-9 (caller=/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!7): ok
+11-06 15:57:06.150 31813 31829 D FlutterJNI: flutter (null) was loaded normally!
+11-06 15:57:06.185 31813 31830 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+11-06 15:57:06.187 31813 31830 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+11-06 15:57:06.221 31813 31830 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+11-06 15:57:06.237 31813 31828 I InstrConnection: Could not send broadcast or register receiver (isolatedProcess?)
+11-06 15:57:06.254 31813 31828 I TestRunner: run started: 1 tests
+11-06 15:57:06.257 31813 31828 I TestRunner: started: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 15:57:06.332 31813 31833 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+11-06 15:57:06.344 31813 31813 I ProtoLog: ProtoLog ready to log to logcat
+11-06 15:57:06.344 31813 31813 D ample.hostprobe: Initializing ProtoLog
+11-06 15:57:06.344 31813 31813 D ProtoLog: Initializing ProtoLog DataSource
+11-06 15:57:06.345 31813 31813 I ProtoLogConfigListener: Connected and registered client with 1 groups to ProtoLogConfigurationService (viewerConfig=null)
+11-06 15:57:06.369 31813 31813 D nativeloader: Load /data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!5): ok
+11-06 15:57:06.386 31813 31813 I NativelyAndroid: [NativelyAndroid] JNI_OnLoad, JavaVM: 0xb4007afc20034fd0
+11-06 15:57:06.386 31813 31813 I ample.hostprobe: Thread[1,tid=31813,Native,Thread*=0xb4007afc30025be0,peer=0x719abf60,"main"] recursive attempt to load library "/data/app/~~5E0fOLMzkEUqor2omzOf9Q==/com.example.hostprobe-rKyuYHuO1SjfRMKFZ3HLzg==/base.apk!/lib/arm64-v8a/libnatively_android.so"
+11-06 15:57:06.395 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: PRE_ON_CREATE
+11-06 15:57:06.407 31813 31813 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+11-06 15:57:06.501 31813 31833 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+11-06 15:57:06.502 31813 31833 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+11-06 15:57:06.504 31813 31833 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 15:57:06.545 31813 31833 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+11-06 15:57:06.547 31813 31833 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-06 15:57:06.595 31813 31813 D CompatChangeReporter: Compat change id reported: 377864165; UID 10236; state: ENABLED
+11-06 15:57:06.628 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: CREATED
+11-06 15:57:06.634 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: STARTED
+11-06 15:57:06.648 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: RESUMED
+11-06 15:57:06.659 31813 31813 W HWUI    : Unknown dataspace 0
+11-06 15:57:06.669 31813 31838 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+11-06 15:57:06.675 31813 31813 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@62cd1b
+11-06 15:57:06.678 31813 31840 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@62cd1b
+11-06 15:57:06.679 31813 31813 D VRI[MainActivity]: WindowInsets changed: 1280x2856 statusBars:[0,156,0,0] navigationBars:[0,0,0,72] mandatorySystemGestures:[0,192,0,96] 
+11-06 15:57:06.686 31813 31813 I Surface : Creating surface for consumer unnamed-31813-0 with slotExpansion=1 for 64 slots
+11-06 15:57:06.688 31813 31813 I Surface : Creating surface for consumer VRI[MainActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+11-06 15:57:06.692 31813 31813 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+11-06 15:57:06.946 31813 31846 I flutter : The Dart VM service is listening on http://127.0.0.1:38395/agXAwDqCXv0=/
+11-06 15:57:07.011 31813 31813 I HWUI    : Using FreeType backend (prop=Auto)
+11-06 15:57:07.051 31813 31817 I ample.hostprobe: Compiler allocated 4558KB to compile void android.view.ViewRootImpl.performTraversals(long)
+11-06 15:57:07.113 31813 31813 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+11-06 15:57:07.296 31813 31813 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@2f3e5d7
+11-06 15:57:07.297 31813 31840 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@2f3e5d7
+11-06 15:57:07.334 31813 31813 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@62cd1b
+11-06 15:57:07.334 31813 31840 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@62cd1b
+11-06 15:57:07.649 31813 31817 I ample.hostprobe: Method exceeds compiler instruction limit: 25472 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-06 15:57:07.779 31813 31813 D InsetsController: hide(ime())
+11-06 15:57:07.779 31813 31813 I ImeTracker: com.example.hostprobe:5584c22a: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+11-06 15:57:07.950 31813 31828 E TestRunner: failed: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 15:57:07.951 31813 31828 E TestRunner: ----- begin exception -----
+11-06 15:57:07.951 31813 31828 E TestRunner: java.util.NoSuchElementException: Collection contains no element matching the predicate.
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest.unchangedCounterScrollAndCallbacks$lambda$3(HostInstructionLimitAcceptanceTest.kt:219)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest$$ExternalSyntheticLambda9.invoke(D8$$SyntheticClass:0)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest.main$lambda$0(HostInstructionLimitAcceptanceTest.kt:22)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at com.natively.android.HostInstructionLimitAcceptanceTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2721)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.os.Handler.handleCallback(Handler.java:1080)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.os.Handler.dispatchMessage(Handler.java:126)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.os.Looper.loopOnce(Looper.java:285)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.os.Looper.loop(Looper.java:390)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at android.app.ActivityThread.main(ActivityThread.java:9884)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+11-06 15:57:07.951 31813 31828 E TestRunner: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+11-06 15:57:07.951 31813 31828 E TestRunner: ----- end exception -----
+11-06 15:57:07.953 31813 31828 I TestRunner: finished: unchangedCounterScrollAndCallbacks(com.natively.android.HostInstructionLimitAcceptanceTest)
+11-06 15:57:07.957 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:07.958 31813 31813 I MonitoringInstr: Finishing activity: com.example.hostprobe.MainActivity@99705e
+11-06 15:57:07.967 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: PAUSED
+11-06 15:57:08.009 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.059 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.110 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.161 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.211 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.264 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.314 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.365 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.416 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.467 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.518 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.563 31813 31813 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+11-06 15:57:08.568 31813 31828 I MonitoringInstr: Unstopped activity count: 1
+11-06 15:57:08.582 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: STOPPED
+11-06 15:57:08.592 31813 31813 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): null
+11-06 15:57:08.593 31813 31840 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: null
+11-06 15:57:08.597 31813 31813 D LifecycleMonitor: Lifecycle status change: com.example.hostprobe.MainActivity@99705e in: DESTROYED
+11-06 15:57:08.599 31813 31813 D ViewRootImpl: Skipping stats log for color mode
+11-06 15:57:08.619 31813 31828 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored

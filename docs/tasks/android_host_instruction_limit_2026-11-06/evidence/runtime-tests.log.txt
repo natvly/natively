@@ -1,0 +1,9 @@
+00:00 +0: loading test/runtime_session_test.dart
+00:00 +0: test/runtime_session_test.dart: range lifetime survives reload and closes before restart teardown
+00:00 +1: test/runtime_session_test.dart: teardown attempts remaining resources and reports cleanup failures
+00:00 +2: test/runtime_session_test.dart: native reset failure retains Dart resources and allows cleanup retry
+00:00 +3: test/runtime_session_test.dart: Dart disposal failure still resets engine after native release
+00:00 +4: test/runtime_session_test.dart: flushes coalesce, reassemble preserves session, restart cancels queued work
+00:00 +5: test/runtime_session_test.dart: event-loop wake turns coalesce and defer to pending framework work
+00:00 +6: test/runtime_session_test.dart: platform frame consumes pending flush and invalidates stale timer
+00:00 +7: All tests passed!

@@ -1,0 +1,145 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.widget.TextView
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Observes the unchanged copied Counter through real Android input. */
+class HostInstructionLimitAcceptanceTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    private fun <T> main(read: () -> T): T {
+        var result: T? = null
+        instrumentation.runOnMainSync { result = read() }
+        @Suppress("UNCHECKED_CAST")
+        return result as T
+    }
+
+    private fun await(label: String, condition: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 60_000
+        while (!main(condition) && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(80)
+        assertTrue(label, main(condition))
+    }
+
+    private fun gesture(points: List<Pair<Float, Float>>, duration: Long) {
+        val start = SystemClock.uptimeMillis()
+        for ((index, point) in points.withIndex()) {
+            val action = when (index) {
+                0 -> MotionEvent.ACTION_DOWN
+                points.lastIndex -> MotionEvent.ACTION_UP
+                else -> MotionEvent.ACTION_MOVE
+            }
+            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, point.first, point.second, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+            if (index != points.lastIndex) SystemClock.sleep(duration / (points.size - 1))
+        }
+    }
+
+    @Test
+    fun unchangedCounterScrollAndCallbacks() {
+        val context = instrumentation.targetContext
+        main { context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        await("Initial publication contains Item 0") {
+            NativelyAndroidHost.shared.registry.values.filterIsInstance<TextView>().any { it.isShown && it.text == "Item 0" }
+        }
+        val host = main { NativelyAndroidHost.shared }
+        main {
+            android.util.Log.i("HOST_LIMIT_DEBUG", host.registry.entries.joinToString { "${it.key}:${it.value.javaClass.name}:${it.value.isShown}:${it.value.windowToken != null}" })
+        }
+        await("Published scroll and AppBar attached") {
+            host.registry.values.filterIsInstance<NativelyScrollView>().any { it.windowToken != null && it.isShown } &&
+                host.registry.values.filterIsInstance<NativelyAppBar>().any { it.toolbar.windowToken != null && it.toolbar.isShown }
+        }
+        val scroll = main { host.registry.values.filterIsInstance<NativelyScrollView>().single { it.isShown } }
+        val scrollId = main { host.registry.entries.single { it.value === scroll }.key }
+        val appBar = main { host.registry.values.filterIsInstance<NativelyAppBar>().single { it.toolbar.isShown } }
+        val barId = main { host.registry.entries.single { it.value === appBar }.key }
+        val initialRoutes = main { host.pageNavigators.values.sumOf { it.committedRouteCount } }
+        val toolbar = appBar.toolbar
+        val items = main { (0 until toolbar.menu.size()).map { toolbar.menu.getItem(it) } }
+        assertTrue("Camera and sheet actions published", items.size >= 2)
+        val controls = main { items.map { it.actionView } }
+        var previous = main { host.registry.toMap() }
+        var retainedChecks = 0
+        var maxItem = 0
+
+        fun inspect(step: String) {
+            main {
+                assertSame("Scroll owner retained", scroll, host.registry[scrollId])
+                assertSame("AppBar retained", appBar, host.registry[barId])
+                assertSame("Toolbar retained", toolbar, appBar.toolbar)
+                for ((index, item) in items.withIndex()) {
+                    assertSame("Native action item retained", item, toolbar.menu.getItem(index))
+                    assertSame("Native action control retained", controls[index], item.actionView)
+                }
+                val current = host.registry.toMap()
+                for ((id, view) in previous) {
+                    current[id]?.let { assertSame("Retained semantic node $id", view, it); retainedChecks++ }
+                }
+                previous = current
+                val rows = current.values.filterIsInstance<TextView>().mapNotNull { view ->
+                    val index = Regex("Item (\\d+)").matchEntire(view.text.toString())?.groupValues?.get(1)?.toInt()
+                    val bounds = Rect()
+                    if (index != null && view.isShown && view.getGlobalVisibleRect(bounds)) index to bounds.top else null
+                }.sortedBy { it.second }.map { it.first }
+                assertTrue("Visible list rows at $step", rows.isNotEmpty())
+                assertTrue("Consecutive correct labels at $step: $rows", rows.zipWithNext().all { (a, b) -> b == a + 1 })
+                val images = current.values.count { it.isShown && (it.background as? NativelyBoxDecorationDrawable)?.bitmap != null && it.getGlobalVisibleRect(Rect()) }
+                assertTrue("List images loaded at $step", images > 0)
+                maxItem = maxOf(maxItem, rows.max())
+                android.util.Log.i("HOST_LIMIT_SCROLL", "$step offset=${scroll.currentLogicalOffset()} rows=$rows images=$images nodes=${current.size}")
+            }
+        }
+
+        inspect("INITIAL")
+        val bounds = main {
+            Rect().also { assertTrue("Scroll has actual screen bounds", scroll.getGlobalVisibleRect(it)) }
+        }
+        val x = bounds.exactCenterX()
+        val top = bounds.top + bounds.height() * 0.22f
+        val bottom = bounds.top + bounds.height() * 0.82f
+        for (step in 1..16) {
+            gesture((0..20).map { x to bottom + (top - bottom) * it / 20 }, 420)
+            SystemClock.sleep(220)
+            inspect("DOWN_$step")
+        }
+        assertTrue("Lazy ranges advanced beyond initial rows: $maxItem", maxItem >= 20)
+        for (step in 1..16) {
+            gesture((0..20).map { x to top + (bottom - top) * it / 20 }, 420)
+            SystemClock.sleep(220)
+            inspect("UP_$step")
+        }
+        android.util.Log.i("HOST_LIMIT_SCROLL", "SCROLL_COMPLETE maxItem=$maxItem retainedChecks=$retainedChecks scroll=${System.identityHashCode(scroll)} toolbar=${System.identityHashCode(toolbar)}")
+
+        await("Navigation idle before callback") { host.pageNavigators.values.all { it.isIdle } }
+        val camera = main { items.first().actionView ?: toolbar.findViewById<View>(items.first().itemId) }
+        assertNotNull("Current camera action view", camera)
+        val point = main {
+            val xy = IntArray(2)
+            camera!!.getLocationOnScreen(xy)
+            (xy[0] + camera.width / 2f) to (xy[1] + camera.height / 2f)
+        }
+        android.util.Log.i("HOST_LIMIT_SCROLL", "CAMERA_TAP point=$point item=${items.first().title}")
+        gesture(listOf(point, point), 80)
+        await("Current camera callback navigated") {
+            host.registry.values.filterIsInstance<TextView>().any { it.isShown && it.text == "Text Buttons" } && host.pageNavigators.values.sumOf { it.committedRouteCount } == initialRoutes + 1 &&
+                host.pageNavigators.values.all { it.isIdle }
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        await("Back returns to same Chats owners") {
+            toolbar.isShown && host.pageNavigators.values.sumOf { it.committedRouteCount } == initialRoutes && host.pageNavigators.values.all { it.isIdle }
+        }
+        inspect("CALLBACK_RETURN")
+        android.util.Log.i("HOST_LIMIT_SCROLL", "PASS publication=true scrolls=32 callbacks=camera/back identity=retained")
+    }
+}

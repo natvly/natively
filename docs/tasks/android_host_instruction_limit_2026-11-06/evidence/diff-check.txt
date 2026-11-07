@@ -1,0 +1,4 @@
+packages/natively_widgets/lib/src/app_bar.dart:94: trailing whitespace.
++  /// Secondary plain Text. iOS versions earlier than 26 intentionally displays neither 
+packages/natively_widgets/lib/src/app_bar.dart:95: trailing whitespace.
++  /// its content nor styling. Query the measurement context's supportsAppBarSubtitle 

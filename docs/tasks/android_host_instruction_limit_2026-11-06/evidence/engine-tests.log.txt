@@ -1,0 +1,78 @@
+00:00 +0: loading test/diff_test.dart
+00:00 +0: test/diff_test.dart: Property diffing unchanged state emits no mutations
+00:00 +1: test/diff_test.dart: Property diffing add property produces SET_PROPERTY and preserves node identity
+00:00 +2: test/diff_test.dart: Property diffing change property produces SET_PROPERTY without recreating node
+00:00 +3: test/diff_test.dart: Property diffing remove property produces SET_PROPERTY with NativeNullValue
+00:00 +4: test/diff_test.dart: Property diffing multiple properties emit in alphabetical order
+00:00 +5: test/diff_test.dart: Frame diffing geometry update produces SET_FRAME and preserves identity
+00:00 +6: test/diff_test.dart: Event diffing register and unregister events produce minimal mutations preserving identity
+00:00 +7: test/diff_test.dart: Retained native identity invariants changing viewType for a retained NativeNodeId throws at runtime
+00:00 +8: test/diff_test.dart: Structural diffing empty to one node produces CREATE_NODE, SET_FRAME, SET_PROP
+00:00 +9: test/diff_test.dart: Structural diffing one node to empty produces DELETE_NODE
+00:00 +10: test/diff_test.dart: Structural diffing parent with child creation produces CREATE in topological order, then INSERT_CHILD
+00:00 +11: test/diff_test.dart: Structural diffing child removal detaches, unregisters events, and deletes bottom-up
+00:00 +12: test/diff_test.dart: Structural diffing sibling reorder produces MOVE_CHILD without recreation
+00:00 +13: test/diff_test.dart: Structural diffing retained child is detached from a deleted parent before reparenting
+00:00 +14: test/diff_test.dart: Structural diffing nested subtree deletion produces reverse topological order deletions
+00:00 +15: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence single property change produces identical canonical batch
+00:00 +16: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence property removal produces identical canonical SetPropertyMutation with NativeNullValue
+00:00 +17: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence frame change produces identical canonical SetFrameMutation
+00:00 +18: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence event addition and removal produce identical canonical mutations
+00:00 +19: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence sibling reorder produces identical canonical MoveChildMutation
+00:00 +20: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +21: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +22: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +23: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +24: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +25: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +26: test/fake_host_test.dart: FakeNativeHost state equivalence initial creation diff applied to fake host matches desired tree
+00:00 +27: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence subtree removal produces identical canonical batch (bottom-up deletion)
+00:00 +28: test/fake_host_test.dart: FakeNativeHost state equivalence update transition applied to fake host matches next desired tree
+00:00 +29: test/presentation_diff_test.dart: presentation creation uses ordinary diff without application attachment (false)
+00:00 +30: test/presentation_diff_test.dart: presentation creation uses ordinary diff without application attachment (false)
+00:00 +31: test/fake_host_test.dart: FakeNativeHost state equivalence retained child can be reparented out of a deleted parent
+00:00 +32: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +33: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +34: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +35: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +36: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +37: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +38: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +39: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +40: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +41: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +42: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +43: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +44: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +45: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +46: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +47: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +48: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +49: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +50: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +51: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +52: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +53: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +54: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +55: test/diff_equivalence_test.dart: NativeDiffer Full vs Incremental Equivalence randomized deterministic tree transformation fuzzing (seed: 2026)
+00:00 +56: test/engine_flush_test.dart: publication OPEN precedes destructive diff and holds old snapshot
+00:00 +57: test/engine_flush_test.dart: staged commit retains the published baseline until publication
+00:00 +58: test/engine_flush_test.dart: zero-mutation adoption commits desired state and acknowledges capture
+00:00 +59: test/engine_flush_test.dart: observed diff baseline corrects rejection and survives failed flush
+00:00 +60: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination execution order: dirty elements -> layout -> materialise -> diff -> commit
+00:00 +61: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination pending layout guard blocks native materialisation
+00:00 +62: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination layout failure aborts materialisation and remains retryable
+00:00 +63: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination no-op flush produces no mutations and does not call consumer
+00:00 +64: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination non-empty batch without consumer does not advance committed state
+00:00 +65: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination non-null root without materializer fails before destructive diffing
+00:00 +66: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination reentrancy guards: reject nested flush during flush or commit
+00:00 +67: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination commit failure does not advance committed snapshot
+00:00 +68: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination event dispatch schedules work without synchronous framework commit
+00:00 +69: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination events emitted synchronously during native commit are deferred until commit acknowledgement
+00:00 +70: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination events emitted by a failed native commit are discarded
+00:00 +71: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination calling flush during event dispatch is rejected
+00:00 +72: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination engine reset clears trees, queues, and state cleanly
+00:00 +73: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination additionalMutations from materializer are committed in flush
+00:00 +74: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination pre-commit mutations precede the ordinary diff and queued work
+00:00 +75: test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination transaction failure triggers onCommitFailure, preserves staged mutations for retry, and onCommitSuccess acknowledged on retry
+00:00 +76: All tests passed!

@@ -1,0 +1,79 @@
+{
+  "threshold": 16383,
+  "before_main": {
+    "owner": "Lcom/natively/android/NativelyAndroidHost;",
+    "name": "applyDecodedMutations",
+    "units": 25472,
+    "registers": 137,
+    "dex": "classes5.dex"
+  },
+  "after": [
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "applyDecodedMutations",
+      "units": 12202,
+      "registers": 88,
+      "dex": "classes5.dex"
+    },
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "applyCommittedCommands",
+      "units": 3342,
+      "registers": 62,
+      "dex": "classes5.dex"
+    },
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "prepareDetachedControls",
+      "units": 1915,
+      "registers": 103,
+      "dex": "classes5.dex"
+    },
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "applyPreparedAppBars",
+      "units": 1127,
+      "registers": 39,
+      "dex": "classes5.dex"
+    },
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "validatePublicationAdmission",
+      "units": 1042,
+      "registers": 24,
+      "dex": "classes5.dex"
+    },
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "applyPreparedItemControls",
+      "units": 701,
+      "registers": 35,
+      "dex": "classes5.dex"
+    },
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "associateSearchControls",
+      "units": 414,
+      "registers": 26,
+      "dex": "classes5.dex"
+    }
+  ],
+  "native_methods_checked": 2737,
+  "largest_after": {
+    "owner": "Lcom/natively/android/NativelyAndroidHost;",
+    "name": "applyDecodedMutations",
+    "units": 12202,
+    "registers": 88,
+    "dex": "classes5.dex"
+  },
+  "over_threshold_before": [
+    {
+      "owner": "Lcom/natively/android/NativelyAndroidHost;",
+      "name": "applyDecodedMutations",
+      "units": 25472,
+      "registers": 137,
+      "dex": "classes5.dex"
+    }
+  ],
+  "over_threshold_after": []
+}

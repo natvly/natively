@@ -1,0 +1,10 @@
+{
+  "pid": "8958",
+  "same_pid_after": true,
+  "warnings": 0,
+  "count_before_reload": 40,
+  "count_after_reload": 40,
+  "count_after_next_native_press": 41,
+  "reloaded_libraries": 1,
+  "reported_reload_ms": 146
+}

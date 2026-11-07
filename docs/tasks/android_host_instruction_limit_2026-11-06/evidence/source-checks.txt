@@ -1,0 +1,8 @@
+Current host snapshot equals generated host: true
+README.md: trailing-whitespace lines []
+evidence/HostInstructionLimitAcceptanceTest.kt.txt: trailing-whitespace lines []
+evidence/inline.rb.txt: trailing-whitespace lines []
+evidence/method-sizes.rb.txt: trailing-whitespace lines []
+examples/counter/lib/icon_button.dart: OK
+examples/counter/ios/Runner.xcodeproj/project.pbxproj: OK
+All 75 owner Counter files unchanged since snapshot: true

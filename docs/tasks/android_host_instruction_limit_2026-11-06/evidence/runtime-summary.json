@@ -1,0 +1,26 @@
+{
+  "before": {
+    "pid": "6671",
+    "warnings": 42,
+    "scroll_markers": [
+      "11-06 16:13:32.747  6671  6671 I HOST_LIMIT_SCROLL: INITIAL offset=0.0 rows=[0, 1, 2, 3, 4] images=5 nodes=36\n",
+      "11-06 16:15:44.567  6671  6687 I HOST_LIMIT_SCROLL: SCROLL_COMPLETE maxItem=46 retainedChecks=1220 scroll=244482774 toolbar=264444247\n",
+      "11-06 16:15:45.963  6671  6671 I HOST_LIMIT_SCROLL: CALLBACK_RETURN offset=17.666666666666668 rows=[0, 1, 2, 3, 4, 5] images=6 nodes=36\n",
+      "11-06 16:15:45.963  6671  6687 I HOST_LIMIT_SCROLL: PASS publication=true scrolls=32 callbacks=camera/back identity=retained\n"
+    ],
+    "ordinary_scroll_steps": 32,
+    "instrumentation_pass": true
+  },
+  "after": {
+    "pid": "7789",
+    "warnings": 0,
+    "scroll_markers": [
+      "11-06 16:19:52.462  7789  7789 I HOST_LIMIT_SCROLL: INITIAL offset=0.0 rows=[0, 1, 2, 3, 4] images=5 nodes=36\n",
+      "11-06 16:20:58.140  7789  7976 I HOST_LIMIT_SCROLL: SCROLL_COMPLETE maxItem=46 retainedChecks=1224 scroll=251859800 toolbar=38026417\n",
+      "11-06 16:20:59.638  7789  7789 I HOST_LIMIT_SCROLL: CALLBACK_RETURN offset=10.333333333333334 rows=[0, 1, 2, 3, 4, 5] images=6 nodes=40\n",
+      "11-06 16:20:59.639  7789  7976 I HOST_LIMIT_SCROLL: PASS publication=true scrolls=32 callbacks=camera/back identity=retained\n"
+    ],
+    "ordinary_scroll_steps": 32,
+    "instrumentation_pass": true
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "artifact": "/Users/binemmanuel/Projects/natively (antigravity)/examples/sample/build/app/outputs/bundle/release/app-release.aab",
+  "method": "unzip -v; entry logical and ZIP payload byte lengths; duplicates verified byte-for-byte",
+  "fileBytes": 22190933,
+  "logicalBytes": 60245374,
+  "zipPayloadBytes": 22059739,
+  "zipContainerOverheadBytes": 131194,
+  "groups": {
+    "Build metadata (not device payload)": {
+      "bytes": 33602434,
+      "zipPayloadBytes": 10843957
+    },
+    "Other (manifest, signatures, root and bundle configuration)": {
+      "bytes": 295928,
+      "zipPayloadBytes": 100341
+    },
+    "Assets": {
+      "bytes": 3310839,
+      "zipPayloadBytes": 1119941
+    },
+    "DEX": {
+      "bytes": 1162072,
+      "zipPayloadBytes": 571907
+    },
+    "Native libraries": {
+      "bytes": 19950728,
+      "zipPayloadBytes": 8923091
+    },
+    "Resources": {
+      "bytes": 1923373,
+      "zipPayloadBytes": 500502
+    }
+  },
+  "libraries": {
+    "arm64-v8a/libapp.so": {
+      "bytes": 1770456,
+      "zipPayloadBytes": 695618
+    },
+    "arm64-v8a/libflutter.so": {
+      "bytes": 4721504,
+      "zipPayloadBytes": 2147558
+    },
+    "arm64-v8a/libnatively_android.so": {
+      "bytes": 392880,
+      "zipPayloadBytes": 126956
+    },
+    "armeabi-v7a/libapp.so": {
+      "bytes": 1933896,
+      "zipPayloadBytes": 798554
+    },
+    "armeabi-v7a/libflutter.so": {
+      "bytes": 3551520,
+      "zipPayloadBytes": 1947734
+    },
+    "armeabi-v7a/libnatively_android.so": {
+      "bytes": 241344,
+      "zipPayloadBytes": 106511
+    },
+    "x86_64/libapp.so": {
+      "bytes": 1835992,
+      "zipPayloadBytes": 707199
+    },
+    "x86_64/libflutter.so": {
+      "bytes": 5119864,
+      "zipPayloadBytes": 2263994
+    },
+    "x86_64/libnatively_android.so": {
+      "bytes": 383272,
+      "zipPayloadBytes": 128967
+    }
+  },
+  "duplicateAssets": [
+    [
+      "base/assets/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf"
+    ]
+  ],
+  "entryCount": 711,
+  "largestEntries": [
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map",
+      "bytes": 8711469,
+      "zipPayloadBytes": 812005,
+      "crc32": "fff32899"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/x86_64/libflutter.so.sym",
+      "bytes": 6247800,
+      "zipPayloadBytes": 2515807,
+      "crc32": "88297bab"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libflutter.so.sym",
+      "bytes": 6233480,
+      "zipPayloadBytes": 2451415,
+      "crc32": "955e705e"
+    },
+    {
+      "path": "base/lib/x86_64/libflutter.so",
+      "bytes": 5119864,
+      "zipPayloadBytes": 2263994,
+      "crc32": "87ab7b25"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/armeabi-v7a/libflutter.so.sym",
+      "bytes": 4842368,
+      "zipPayloadBytes": 2246485,
+      "crc32": "13d99915"
+    },
+    {
+      "path": "base/lib/arm64-v8a/libflutter.so",
+      "bytes": 4721504,
+      "zipPayloadBytes": 2147558,
+      "crc32": "d5d9934b"
+    },
+    {
+      "path": "base/lib/armeabi-v7a/libflutter.so",
+      "bytes": 3551520,
+      "zipPayloadBytes": 1947734,
+      "crc32": "b8cabe6e"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/armeabi-v7a/libapp.so.sym",
+      "bytes": 2085808,
+      "zipPayloadBytes": 847275,
+      "crc32": "2cf4cf3c"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/x86_64/libapp.so.sym",
+      "bytes": 2018360,
+      "zipPayloadBytes": 758079,
+      "crc32": "74e5c775"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libapp.so.sym",
+      "bytes": 1952864,
+      "zipPayloadBytes": 744267,
+      "crc32": "69c3cb12"
+    },
+    {
+      "path": "base/lib/armeabi-v7a/libapp.so",
+      "bytes": 1933896,
+      "zipPayloadBytes": 798554,
+      "crc32": "fbeb9ab8"
+    },
+    {
+      "path": "base/lib/x86_64/libapp.so",
+      "bytes": 1835992,
+      "zipPayloadBytes": 707199,
+      "crc32": "f0cb2823"
+    },
+    {
+      "path": "base/lib/arm64-v8a/libapp.so",
+      "bytes": 1770456,
+      "zipPayloadBytes": 695618,
+      "crc32": "794bba84"
+    },
+    {
+      "path": "base/assets/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "base/resources.pb",
+      "bytes": 1243832,
+      "zipPayloadBytes": 258237,
+      "crc32": "636e602c"
+    },
+    {
+      "path": "base/dex/classes.dex",
+      "bytes": 1162072,
+      "zipPayloadBytes": 571907,
+      "crc32": "b21649f6"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libnatively_android.so.sym",
+      "bytes": 580352,
+      "zipPayloadBytes": 165377,
+      "crc32": "7ede9cb9"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/x86_64/libnatively_android.so.sym",
+      "bytes": 520744,
+      "zipPayloadBytes": 154774,
+      "crc32": "23837ca2"
+    },
+    {
+      "path": "BUNDLE-METADATA/com.android.tools.build.debugsymbols/armeabi-v7a/libnatively_android.so.sym",
+      "bytes": 397820,
+      "zipPayloadBytes": 141383,
+      "crc32": "eeb54d7e"
+    },
+    {
+      "path": "base/lib/arm64-v8a/libnatively_android.so",
+      "bytes": 392880,
+      "zipPayloadBytes": 126956,
+      "crc32": "5df8888c"
+    },
+    {
+      "path": "base/lib/x86_64/libnatively_android.so",
+      "bytes": 383272,
+      "zipPayloadBytes": 128967,
+      "crc32": "cc4a164a"
+    },
+    {
+      "path": "base/lib/armeabi-v7a/libnatively_android.so",
+      "bytes": 241344,
+      "zipPayloadBytes": 106511,
+      "crc32": "eb4ac236"
+    },
+    {
+      "path": "META-INF/ANDROIDD.SF",
+      "bytes": 90016,
+      "zipPayloadBytes": 33408,
+      "crc32": "3a61c2f6"
+    },
+    {
+      "path": "META-INF/MANIFEST.MF",
+      "bytes": 89967,
+      "zipPayloadBytes": 31687,
+      "crc32": "18f36e53"
+    },
+    {
+      "path": "base/root/kotlin/kotlin.kotlin_builtins",
+      "bytes": 30920,
+      "zipPayloadBytes": 5503,
+      "crc32": "df618e5c"
+    },
+    {
+      "path": "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_LICENSE.txt",
+      "bytes": 18531,
+      "zipPayloadBytes": 5867,
+      "crc32": "d8629592"
+    },
+    {
+      "path": "base/root/META-INF/androidx/collection/collection/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "base/root/META-INF/androidx/annotation/annotation/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "base/root/META-INF/androidx/constraintlayout/constraintlayout-core/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    }
+  ],
+  "assetEntries": [
+    {
+      "path": "base/assets/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_LICENSE.txt",
+      "bytes": 18531,
+      "zipPayloadBytes": 5867,
+      "crc32": "d8629592"
+    },
+    {
+      "path": "base/assets/flutter_assets/NOTICES.Z",
+      "bytes": 814,
+      "zipPayloadBytes": 819,
+      "crc32": "3334bc69"
+    },
+    {
+      "path": "base/assets/natively_assets/packages/natively_widgets/assets/NOTICE.md",
+      "bytes": 559,
+      "zipPayloadBytes": 371,
+      "crc32": "9cd77818"
+    },
+    {
+      "path": "base/assets/natively_assets/font_manifest.json",
+      "bytes": 254,
+      "zipPayloadBytes": 183,
+      "crc32": "6beeb0b0"
+    },
+    {
+      "path": "base/assets/flutter_assets/FontManifest.json",
+      "bytes": 135,
+      "zipPayloadBytes": 94,
+      "crc32": "ba8ecd84"
+    },
+    {
+      "path": "base/assets/flutter_assets/AssetManifest.bin",
+      "bytes": 133,
+      "zipPayloadBytes": 72,
+      "crc32": "d1e5abc1"
+    },
+    {
+      "path": "base/assets/flutter_assets/NativeAssetsManifest.json",
+      "bytes": 45,
+      "zipPayloadBytes": 47,
+      "crc32": "eb8653b5"
+    }
+  ]
+}

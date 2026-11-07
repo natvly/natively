@@ -16,6 +16,8 @@ natively pub get
 natively run -d <device-id>
 natively build apk --debug
 natively build ios --debug --simulator
+natively build appbundle --release
+natively build ipa --release
 ```
 
 `create <directory> [--output <parent>] [--org <reverse-dns>]` copies the matching
@@ -48,9 +50,38 @@ viewport/environment updates and intrinsic text measurement are not supported.
 They pin the engine artifact content hash and storage origin as well as the
 Flutter Zero revision. The underlying tooling generates local SDK configurations;
 the CLI does not overwrite `local.properties` or `Generated.xcconfig` with
-incomplete values. `build` accepts only `apk` and `ios`; remaining arguments are
-platform build options. An iOS simulator build produces an app, not an archive.
-Release signing and App Store distribution are not established by debug acceptance.
+incomplete values. `build` accepts `apk`, `appbundle`, `ios` and `ipa`; unsupported
+targets fail explicitly. All four targets use the same asset/link preparation,
+verified runtime, environment and exit-status handling. Remaining arguments are
+forwarded unchanged to the managed toolchain, including `--target`/`-t`,
+`--flavor`, `--build-name`, `--build-number` and platform-specific options. The
+managed toolchain validates options and the project's flavor/export configuration.
+
+`appbundle --release` produces an Android App Bundle, normally under
+`build/app/outputs/bundle/release/`. Signing uses the application's existing Gradle
+configuration; the generated baseline uses debug signing and is not configured
+for Play publication. `ios` retains its app-build behavior (including
+`--simulator`); `ipa` archives a device app and attempts an IPA export, normally
+under `build/ios/archive/` and `build/ios/ipa/`. Export requires an appropriate
+existing development team, signing identity, provisioning and distribution
+configuration. Natively does not supply or alter these settings.
+
+```sh
+natively build appbundle --release --target lib/main.dart --flavor production \
+  --build-name 1.2.3 --build-number 42 --target-platform android-arm64
+natively build ipa --release --target lib/main.dart --flavor production \
+  --build-name 1.2.3 --build-number 42 \
+  --export-options-plist /path/to/ExportOptions.plist
+# Alternatively, select a managed-toolchain export method:
+# natively build ipa --release --export-method development
+```
+
+Use only flavors and export settings already configured by the application owner.
+`ipa --no-codesign` can produce an unsigned archive for analysis; it skips IPA
+export and is not a successful distributable build. Inspect the build log and
+artifacts: some managed-toolchain export failures can return zero after a
+successful archive. Natively preserves that exit status. A simulator app, unsigned
+archive or successful debug build does not establish signing or store distribution.
 
 ### Native font assets
 

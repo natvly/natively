@@ -1,0 +1,294 @@
+{
+  "artifact": "/Users/binemmanuel/Projects/natively (antigravity)/examples/sample/build/ios/ipa/sample.ipa",
+  "method": "unzip -v; entry logical and ZIP payload byte lengths; duplicates verified byte-for-byte",
+  "fileBytes": 10055495,
+  "logicalBytes": 35762422,
+  "zipPayloadBytes": 10038369,
+  "zipContainerOverheadBytes": 17126,
+  "groups": {
+    "Export support outside application": {
+      "bytes": 25489148,
+      "zipPayloadBytes": 5903101
+    },
+    "Other application resources/signing": {
+      "bytes": 104745,
+      "zipPayloadBytes": 54535
+    },
+    "Runner native executable": {
+      "bytes": 1604448,
+      "zipPayloadBytes": 582028
+    },
+    "Other frameworks": {
+      "bytes": 0,
+      "zipPayloadBytes": 0
+    },
+    "Flutter runtime framework": {
+      "bytes": 5047423,
+      "zipPayloadBytes": 2193393
+    },
+    "App framework resources/assets": {
+      "bytes": 1650203,
+      "zipPayloadBytes": 558464
+    },
+    "Dart AOT executable": {
+      "bytes": 1865872,
+      "zipPayloadBytes": 746451
+    },
+    "Natively assets": {
+      "bytes": 583,
+      "zipPayloadBytes": 397
+    }
+  },
+  "duplicateAssets": [],
+  "entryCount": 73,
+  "largestEntries": [
+    {
+      "path": "Symbols/4C4C4477-5555-3144-A17D-652FEB25F32E.symbols",
+      "bytes": 21966100,
+      "zipPayloadBytes": 5085036,
+      "crc32": "b2f5be76"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Flutter",
+      "bytes": 4069456,
+      "zipPayloadBytes": 1701988,
+      "crc32": "f52f5bf5"
+    },
+    {
+      "path": "Symbols/B4E10364-0D8C-36A4-8D96-6A9EEB9A002C.symbols",
+      "bytes": 2800564,
+      "zipPayloadBytes": 591681,
+      "crc32": "1dc22b50"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/App",
+      "bytes": 1865872,
+      "zipPayloadBytes": 746451,
+      "crc32": "2aefc9c6"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "Payload/Runner.app/Runner",
+      "bytes": 1604448,
+      "zipPayloadBytes": 582028,
+      "crc32": "75ae95fd"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/icudtl.dat",
+      "bytes": 864880,
+      "zipPayloadBytes": 462632,
+      "crc32": "1f215be0"
+    },
+    {
+      "path": "Symbols/EDE91B4E-BAAB-0F40-7D2B-15F94A9282F7.symbols",
+      "bytes": 722484,
+      "zipPayloadBytes": 226384,
+      "crc32": "06a27f0a"
+    },
+    {
+      "path": "Payload/Runner.app/Assets.car",
+      "bytes": 66920,
+      "zipPayloadBytes": 35134,
+      "crc32": "24185c30"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterChannels.h",
+      "bytes": 18414,
+      "zipPayloadBytes": 2809,
+      "crc32": "f6f7a0cc"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterEngine.h",
+      "bytes": 17197,
+      "zipPayloadBytes": 3530,
+      "crc32": "4d78dba3"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterPlugin.h",
+      "bytes": 16137,
+      "zipPayloadBytes": 4086,
+      "crc32": "4a38a3b5"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterCodecs.h",
+      "bytes": 15290,
+      "zipPayloadBytes": 3767,
+      "crc32": "19d0a60a"
+    },
+    {
+      "path": "Payload/Runner.app/_CodeSignature/CodeResources",
+      "bytes": 14405,
+      "zipPayloadBytes": 3906,
+      "crc32": "2809ae21"
+    },
+    {
+      "path": "Payload/Runner.app/embedded.mobileprovision",
+      "bytes": 12314,
+      "zipPayloadBytes": 7776,
+      "crc32": "968936d4"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterSceneLifeCycle.h",
+      "bytes": 8387,
+      "zipPayloadBytes": 2270,
+      "crc32": "917190fa"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/_CodeSignature/CodeResources",
+      "bytes": 6342,
+      "zipPayloadBytes": 1870,
+      "crc32": "8d69b210"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterPluginAppLifeCycleDelegate.h",
+      "bytes": 5318,
+      "zipPayloadBytes": 1182,
+      "crc32": "af1b003c"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterEngineGroup.h",
+      "bytes": 4755,
+      "zipPayloadBytes": 1358,
+      "crc32": "fe0607f6"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterHeadlessDartRunner.h",
+      "bytes": 3927,
+      "zipPayloadBytes": 1077,
+      "crc32": "9775eca6"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterDartProject.h",
+      "bytes": 3914,
+      "zipPayloadBytes": 1308,
+      "crc32": "34dcb433"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterBinaryMessenger.h",
+      "bytes": 3761,
+      "zipPayloadBytes": 1227,
+      "crc32": "16bf7a40"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/_CodeSignature/CodeResources",
+      "bytes": 3138,
+      "zipPayloadBytes": 871,
+      "crc32": "d9960dfa"
+    },
+    {
+      "path": "Payload/Runner.app/Base.lproj/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",
+      "bytes": 2309,
+      "zipPayloadBytes": 1337,
+      "crc32": "2024db2e"
+    },
+    {
+      "path": "Payload/Runner.app/Base.lproj/Main.storyboardc/BYZ-38-t0r-view-8bC-Xf-vdC.nib",
+      "bytes": 1863,
+      "zipPayloadBytes": 1093,
+      "crc32": "d24f7b66"
+    },
+    {
+      "path": "Payload/Runner.app/Info.plist",
+      "bytes": 1839,
+      "zipPayloadBytes": 1147,
+      "crc32": "cc3eb702"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterMacros.h",
+      "bytes": 1823,
+      "zipPayloadBytes": 770,
+      "crc32": "27dfb0dc"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterAppDelegate.h",
+      "bytes": 1821,
+      "zipPayloadBytes": 871,
+      "crc32": "45b25ebc"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/Flutter.framework/Headers/FlutterCallbackCache.h",
+      "bytes": 1724,
+      "zipPayloadBytes": 685,
+      "crc32": "c4347ddb"
+    },
+    {
+      "path": "Payload/Runner.app/AppIcon76x76@2x~ipad.png",
+      "bytes": 1362,
+      "zipPayloadBytes": 1367,
+      "crc32": "faa82222"
+    }
+  ],
+  "assetEntries": [
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/NOTICES.Z",
+      "bytes": 814,
+      "zipPayloadBytes": 819,
+      "crc32": "3334bc69"
+    },
+    {
+      "path": "Payload/Runner.app/NativelyAssets/packages/natively_widgets/assets/NOTICE.md",
+      "bytes": 559,
+      "zipPayloadBytes": 371,
+      "crc32": "9cd77818"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/FontManifest.json",
+      "bytes": 135,
+      "zipPayloadBytes": 94,
+      "crc32": "ba8ecd84"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/AssetManifest.bin",
+      "bytes": 133,
+      "zipPayloadBytes": 72,
+      "crc32": "d1e5abc1"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/NativeAssetsManifest.json",
+      "bytes": 45,
+      "zipPayloadBytes": 47,
+      "crc32": "eb8653b5"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/",
+      "bytes": 0,
+      "zipPayloadBytes": 0,
+      "crc32": "00000000"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/packages/",
+      "bytes": 0,
+      "zipPayloadBytes": 0,
+      "crc32": "00000000"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/packages/natively_widgets/",
+      "bytes": 0,
+      "zipPayloadBytes": 0,
+      "crc32": "00000000"
+    },
+    {
+      "path": "Payload/Runner.app/Frameworks/App.framework/flutter_assets/packages/natively_widgets/assets/",
+      "bytes": 0,
+      "zipPayloadBytes": 0,
+      "crc32": "00000000"
+    },
+    {
+      "path": "Payload/Runner.app/NativelyAssets/packages/natively_widgets/assets/",
+      "bytes": 0,
+      "zipPayloadBytes": 0,
+      "crc32": "00000000"
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "artifact": "/Users/binemmanuel/.codex/visualizations/2026/11/03/01a1a2a3-af63-7252-9e2c-c238d431c845/release-size/device-apks/splits/base-master.apk",
+  "method": "unzip -v; entry logical and ZIP payload byte lengths; duplicates verified byte-for-byte",
+  "fileBytes": 2932787,
+  "logicalBytes": 5335739,
+  "zipPayloadBytes": 2837606,
+  "zipContainerOverheadBytes": 95181,
+  "groups": {
+    "Other (manifest, signatures, root and bundle configuration)": {
+      "bytes": 114460,
+      "zipPayloadBytes": 33781
+    },
+    "Assets": {
+      "bytes": 3312471,
+      "zipPayloadBytes": 1121566
+    },
+    "DEX": {
+      "bytes": 1162072,
+      "zipPayloadBytes": 1162072
+    },
+    "Resources": {
+      "bytes": 746736,
+      "zipPayloadBytes": 520187
+    }
+  },
+  "duplicateAssets": [
+    [
+      "assets/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf"
+    ]
+  ],
+  "entryCount": 534,
+  "largestEntries": [
+    {
+      "path": "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "assets/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "classes.dex",
+      "bytes": 1162072,
+      "zipPayloadBytes": 1162072,
+      "crc32": "b21649f6"
+    },
+    {
+      "path": "resources.arsc",
+      "bytes": 367972,
+      "zipPayloadBytes": 367972,
+      "crc32": "be416641"
+    },
+    {
+      "path": "kotlin/kotlin.kotlin_builtins",
+      "bytes": 30920,
+      "zipPayloadBytes": 5503,
+      "crc32": "df618e5c"
+    },
+    {
+      "path": "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_LICENSE.txt",
+      "bytes": 18531,
+      "zipPayloadBytes": 5867,
+      "crc32": "d8629592"
+    },
+    {
+      "path": "META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "META-INF/androidx/collection/collection/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "META-INF/androidx/constraintlayout/constraintlayout-core/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "META-INF/androidx/annotation/annotation/LICENSE.txt",
+      "bytes": 10175,
+      "zipPayloadBytes": 3563,
+      "crc32": "f9a816a8"
+    },
+    {
+      "path": "res/xml/splits0.xml",
+      "bytes": 9588,
+      "zipPayloadBytes": 1671,
+      "crc32": "8ed9342b"
+    },
+    {
+      "path": "kotlin/collections/collections.kotlin_builtins",
+      "bytes": 8625,
+      "zipPayloadBytes": 1890,
+      "crc32": "db78dd29"
+    },
+    {
+      "path": "AndroidManifest.xml",
+      "bytes": 7360,
+      "zipPayloadBytes": 2091,
+      "crc32": "f4f34e03"
+    },
+    {
+      "path": "kotlin/reflect/reflect.kotlin_builtins",
+      "bytes": 4859,
+      "zipPayloadBytes": 1447,
+      "crc32": "1792992d"
+    },
+    {
+      "path": "kotlin/ranges/ranges.kotlin_builtins",
+      "bytes": 4353,
+      "zipPayloadBytes": 1380,
+      "crc32": "217cddfb"
+    },
+    {
+      "path": "res/layout/mtrl_search_view.xml",
+      "bytes": 3740,
+      "zipPayloadBytes": 1222,
+      "crc32": "0cd79e5f"
+    },
+    {
+      "path": "res/layout/abc_search_view.xml",
+      "bytes": 3472,
+      "zipPayloadBytes": 1104,
+      "crc32": "5d6a4369"
+    },
+    {
+      "path": "kotlin/concurrent/atomics/atomics.kotlin_builtins",
+      "bytes": 2882,
+      "zipPayloadBytes": 1111,
+      "crc32": "3ca2aa63"
+    },
+    {
+      "path": "res/layout/m3expressive_alert_dialog.xml",
+      "bytes": 2816,
+      "zipPayloadBytes": 916,
+      "crc32": "6eba080b"
+    },
+    {
+      "path": "res/anim/btn_checkbox_to_checked_box_outer_merged_animation.xml",
+      "bytes": 2780,
+      "zipPayloadBytes": 742,
+      "crc32": "d021164c"
+    },
+    {
+      "path": "res/layout/m3_alert_dialog.xml",
+      "bytes": 2760,
+      "zipPayloadBytes": 884,
+      "crc32": "37b03aaf"
+    },
+    {
+      "path": "res/animator/m3_extended_fab_state_list_animator.xml",
+      "bytes": 2724,
+      "zipPayloadBytes": 619,
+      "crc32": "007a859f"
+    },
+    {
+      "path": "res/animator/m3_fab_state_list_animator.xml",
+      "bytes": 2724,
+      "zipPayloadBytes": 619,
+      "crc32": "6796c107"
+    },
+    {
+      "path": "res/animator/mtrl_extended_fab_state_list_animator.xml",
+      "bytes": 2724,
+      "zipPayloadBytes": 616,
+      "crc32": "82ed9000"
+    },
+    {
+      "path": "res/drawable/btn_checkbox_checked_mtrl.xml",
+      "bytes": 2688,
+      "zipPayloadBytes": 841,
+      "crc32": "c8a001bd"
+    },
+    {
+      "path": "res/animator/mtrl_btn_state_list_anim.xml",
+      "bytes": 2664,
+      "zipPayloadBytes": 611,
+      "crc32": "507a41ef"
+    },
+    {
+      "path": "res/drawable/btn_checkbox_unchecked_mtrl.xml",
+      "bytes": 2660,
+      "zipPayloadBytes": 831,
+      "crc32": "5fb7aa8d"
+    },
+    {
+      "path": "res/layout/abc_alert_dialog_material.xml",
+      "bytes": 2648,
+      "zipPayloadBytes": 838,
+      "crc32": "1218ee6f"
+    },
+    {
+      "path": "res/anim/btn_checkbox_to_unchecked_check_path_merged_animation.xml",
+      "bytes": 2520,
+      "zipPayloadBytes": 731,
+      "crc32": "80335f2f"
+    }
+  ],
+  "assetEntries": [
+    {
+      "path": "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "assets/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184,
+      "zipPayloadBytes": 556244,
+      "crc32": "abeca4e5"
+    },
+    {
+      "path": "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_LICENSE.txt",
+      "bytes": 18531,
+      "zipPayloadBytes": 5867,
+      "crc32": "d8629592"
+    },
+    {
+      "path": "assets/dexopt/baseline.prof",
+      "bytes": 1417,
+      "zipPayloadBytes": 1417,
+      "crc32": "3a089247"
+    },
+    {
+      "path": "assets/flutter_assets/NOTICES.Z",
+      "bytes": 814,
+      "zipPayloadBytes": 814,
+      "crc32": "3334bc69"
+    },
+    {
+      "path": "assets/natively_assets/packages/natively_widgets/assets/NOTICE.md",
+      "bytes": 559,
+      "zipPayloadBytes": 371,
+      "crc32": "9cd77818"
+    },
+    {
+      "path": "assets/natively_assets/font_manifest.json",
+      "bytes": 254,
+      "zipPayloadBytes": 183,
+      "crc32": "6beeb0b0"
+    },
+    {
+      "path": "assets/dexopt/baseline.profm",
+      "bytes": 215,
+      "zipPayloadBytes": 215,
+      "crc32": "6935a5e4"
+    },
+    {
+      "path": "assets/flutter_assets/FontManifest.json",
+      "bytes": 135,
+      "zipPayloadBytes": 94,
+      "crc32": "ba8ecd84"
+    },
+    {
+      "path": "assets/flutter_assets/AssetManifest.bin",
+      "bytes": 133,
+      "zipPayloadBytes": 72,
+      "crc32": "d1e5abc1"
+    },
+    {
+      "path": "assets/flutter_assets/NativeAssetsManifest.json",
+      "bytes": 45,
+      "zipPayloadBytes": 45,
+      "crc32": "eb8653b5"
+    }
+  ]
+}

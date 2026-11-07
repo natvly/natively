@@ -21,10 +21,11 @@ class BuildCommand extends NativelyCommand {
   String get name => 'build';
 
   @override
-  String get description => 'Build platform application artifacts (apk, ios).';
+  String get description =>
+      'Build platform application artifacts (apk, appbundle, ios, ipa).';
 
   @override
-  String get usage => 'natively build <apk|ios> [arguments]';
+  String get usage => 'natively build <apk|appbundle|ios|ipa> [arguments]';
 
   @override
   Future<int> run(
@@ -66,7 +67,7 @@ class BuildCommand extends NativelyCommand {
     void Function(String message)? onProgress,
     RuntimeProgressCallback? onRuntimeProgress,
   }) async {
-    if (!['apk', 'ios'].contains(target)) {
+    if (!['apk', 'appbundle', 'ios', 'ipa'].contains(target)) {
       throw ArgumentError('Unsupported build target: $target');
     }
     final projectDir = Directory(workingDirectory ?? Directory.current.path);

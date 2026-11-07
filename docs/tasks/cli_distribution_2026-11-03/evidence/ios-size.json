@@ -1,0 +1,183 @@
+{
+  "artifact": "/Users/binemmanuel/Projects/natively (antigravity)/examples/sample/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app",
+  "method": "Dart File.lengthSync sum; regular files; no symlink following",
+  "logicalBytes": 10279666,
+  "groups": {
+    "Other application resources/signing": {
+      "bytes": 105217
+    },
+    "Runner native executable": {
+      "bytes": 1606384
+    },
+    "Flutter runtime framework": {
+      "bytes": 5049423
+    },
+    "App framework resources/assets": {
+      "bytes": 1650203
+    },
+    "Dart AOT executable": {
+      "bytes": 1867856
+    },
+    "Natively assets": {
+      "bytes": 583
+    }
+  },
+  "duplicateAssets": [],
+  "entryCount": 48,
+  "largestEntries": [
+    {
+      "path": "Frameworks/Flutter.framework/Flutter",
+      "bytes": 4071456
+    },
+    {
+      "path": "Frameworks/App.framework/App",
+      "bytes": 1867856
+    },
+    {
+      "path": "Frameworks/App.framework/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184
+    },
+    {
+      "path": "Runner",
+      "bytes": 1606384
+    },
+    {
+      "path": "Frameworks/Flutter.framework/icudtl.dat",
+      "bytes": 864880
+    },
+    {
+      "path": "Assets.car",
+      "bytes": 66920
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterChannels.h",
+      "bytes": 18414
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterEngine.h",
+      "bytes": 17197
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterPlugin.h",
+      "bytes": 16137
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterCodecs.h",
+      "bytes": 15290
+    },
+    {
+      "path": "_CodeSignature/CodeResources",
+      "bytes": 14405
+    },
+    {
+      "path": "embedded.mobileprovision",
+      "bytes": 12786
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterSceneLifeCycle.h",
+      "bytes": 8387
+    },
+    {
+      "path": "Frameworks/Flutter.framework/_CodeSignature/CodeResources",
+      "bytes": 6342
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterPluginAppLifeCycleDelegate.h",
+      "bytes": 5318
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterEngineGroup.h",
+      "bytes": 4755
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterHeadlessDartRunner.h",
+      "bytes": 3927
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterDartProject.h",
+      "bytes": 3914
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterBinaryMessenger.h",
+      "bytes": 3761
+    },
+    {
+      "path": "Frameworks/App.framework/_CodeSignature/CodeResources",
+      "bytes": 3138
+    },
+    {
+      "path": "Base.lproj/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",
+      "bytes": 2309
+    },
+    {
+      "path": "Base.lproj/Main.storyboardc/BYZ-38-t0r-view-8bC-Xf-vdC.nib",
+      "bytes": 1863
+    },
+    {
+      "path": "Info.plist",
+      "bytes": 1839
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterMacros.h",
+      "bytes": 1823
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterAppDelegate.h",
+      "bytes": 1821
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Headers/FlutterCallbackCache.h",
+      "bytes": 1724
+    },
+    {
+      "path": "AppIcon76x76@2x~ipad.png",
+      "bytes": 1362
+    },
+    {
+      "path": "Frameworks/Flutter.framework/Info.plist",
+      "bytes": 1081
+    },
+    {
+      "path": "AppIcon60x60@2x.png",
+      "bytes": 987
+    },
+    {
+      "path": "Base.lproj/Main.storyboardc/UIViewController-BYZ-38-t0r.nib",
+      "bytes": 951
+    }
+  ],
+  "assetEntries": [
+    {
+      "path": "Frameworks/App.framework/flutter_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+      "bytes": 1645184
+    },
+    {
+      "path": "Frameworks/App.framework/flutter_assets/NOTICES.Z",
+      "bytes": 814
+    },
+    {
+      "path": "NativelyAssets/packages/natively_widgets/assets/NOTICE.md",
+      "bytes": 559
+    },
+    {
+      "path": "Frameworks/App.framework/flutter_assets/FontManifest.json",
+      "bytes": 135
+    },
+    {
+      "path": "Frameworks/App.framework/flutter_assets/AssetManifest.bin",
+      "bytes": 133
+    },
+    {
+      "path": "Frameworks/App.framework/flutter_assets/NativeAssetsManifest.json",
+      "bytes": 45
+    },
+    {
+      "path": "NativelyAssets/font_manifest.json",
+      "bytes": 24
+    },
+    {
+      "path": "NativelyAssets/.gitkeep",
+      "bytes": 0
+    }
+  ]
+}

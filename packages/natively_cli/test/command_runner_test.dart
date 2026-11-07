@@ -56,6 +56,34 @@ void main() {
       expect(outLines.join('\n'), contains('Usage: natively doctor'));
     });
 
+    test('build help lists application and distribution targets', () async {
+      expect(
+        await runner.run(
+          ['build', '--help'],
+          onOut: outLines.add,
+          onErr: errLines.add,
+        ),
+        0,
+      );
+      expect(
+        outLines.join('\n'),
+        contains('natively build <apk|appbundle|ios|ipa> [arguments]'),
+      );
+      expect(errLines, isEmpty);
+    });
+
+    test('unsupported build target has a clear CLI error', () async {
+      expect(
+        await runner.run(
+          ['build', 'web', '--release'],
+          onOut: outLines.add,
+          onErr: errLines.add,
+        ),
+        1,
+      );
+      expect(errLines.single, contains('Unsupported build target: web'));
+    });
+
     test(
       'handles unknown command with exit code 1 and error message',
       () async {

@@ -527,6 +527,32 @@ The assessment must consider documented no-op behavior as well as native
 fallbacks; it must not default to rejecting older runtimes. Record the selected
 behavior in `docs/SUPPORTED_SURFACE.md` and the relevant API documentation.
 
+## Simulator and emulator creation
+
+Agents MUST obtain the owner's explicit approval before creating any new
+simulator or emulator, including temporary devices, clones, Android AVDs,
+and devices created automatically by test tooling.
+
+Authorization to implement a feature or run tests does not authorize device
+creation. Reuse existing approved devices. Configure test tooling to avoid
+automatic device creation or cloning; if a new device is necessary, explain
+why and request approval before proceeding with that creation.
+
+## Cross-chat communication
+
+Agents MUST obtain the owner's explicit approval before sending prompts,
+instructions, task context, handoffs, or coordination messages to another chat,
+thread, or conversation, including through automated tools or delegated agents.
+
+Authorization to work on a task, review another chat, or assess whether tasks
+can run concurrently does not authorize sending messages between chats.
+Coordination to avoid shared-file or device conflicts also requires approval.
+Approval applies only to the recipients and purpose explicitly authorized;
+do not infer blanket permission for further cross-chat communication.
+
+Without that approval, keep the work and discussion in the current chat.
+Provide any proposed follow-up prompt here for the owner to deliver themselves.
+
 ## Scope control
 
 Prefer one complete vertical slice over ten partial APIs.

@@ -32,11 +32,13 @@ export 'src/wire/environment_wire.dart'
 export 'src/wire/measurement_decoder.dart'
     show
         NativeMeasurementResult,
+        NativeParagraphResult,
         NativeConfiguredButtonContext,
         NativelyMeasurementDecoder;
 export 'src/wire/measurement_encoder.dart'
     show
         NativeMeasurementRequest,
+        NativeParagraphRequest,
         NativeProgressIndicatorRequest,
         NativeConfiguredButtonRequest,
         NativeStaticAppBarRequest,

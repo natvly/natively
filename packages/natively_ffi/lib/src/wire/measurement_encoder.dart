@@ -8,6 +8,21 @@ import 'dart:typed_data';
 import 'measurement_decoder.dart';
 import 'measurement_protocol.dart';
 
+class NativeParagraphRequest {
+  const NativeParagraphRequest({
+    required this.text,
+    required this.alignment,
+    required this.direction,
+    this.softWrap,
+    this.overflow = 0,
+  });
+
+  final NativeMeasurementRequest text;
+  final bool? softWrap;
+  final int overflow;
+  final int alignment, direction;
+}
+
 class NativeProgressIndicatorRequest {
   const NativeProgressIndicatorRequest({
     required this.context,
@@ -1495,6 +1510,119 @@ class NativelyMeasurementEncoder {
     );
 
     return completeBuffer;
+  }
+
+  /// Versions 24/25 embed the canonical v2 record, preserving its decoder owner.
+  Uint8List encodeParagraphs(List<NativeParagraphRequest> requests) {
+    if (requests.isEmpty || requests.length > 4096) {
+      throw ArgumentError('Paragraph count must be between 1 and 4096.');
+    }
+    final options = requests.first.softWrap != null;
+    if (requests.any((r) => (r.softWrap != null) != options)) {
+      throw ArgumentError("Paragraph wire batches must share a record kind.");
+    }
+    final payload = BytesBuilder(copy: false);
+    for (final request in requests) {
+      final text = request.text;
+      if (request.alignment < -1 ||
+          request.alignment > 2 ||
+          request.direction < 0 ||
+          request.direction > 1 ||
+          !text.fontSize.isFinite ||
+          text.fontSize < (options ? 0 : double.minPositive) ||
+          !text.textScaleFactor.isFinite ||
+          text.textScaleFactor <= 0 ||
+          !(text.maxWidth == -1 && options ||
+              text.maxWidth.isFinite && text.maxWidth >= 0) ||
+          text.maxHeight != -1 ||
+          (!options && (text.maxLines != -1 || text.spans.isNotEmpty)) ||
+          (options &&
+              (request.overflow < 0 ||
+                  request.overflow > 3 ||
+                  text.maxLines != -1 &&
+                      (text.maxLines <= 0 || text.maxLines > 0x7fffffff))) ||
+          text.fontStyle < 0 ||
+          text.fontStyle > 1 ||
+          (text.fontWeight != 0 &&
+              (text.fontWeight < 100 ||
+                  text.fontWeight > 900 ||
+                  text.fontWeight % 100 != 0))) {
+        throw ArgumentError('Invalid plain native paragraph request.');
+      }
+      if (options) _validateParagraphRuns(text);
+      final embedded = BytesBuilder(copy: false);
+      _encodeRequest(embedded, text);
+      final bytes = embedded.takeBytes();
+      final length = (options ? 28 : 20) + bytes.length;
+      final record = ByteData(length)
+        ..setUint32(0, length, Endian.little)
+        ..setUint16(4, options ? 6 : 5, Endian.little)
+        ..setUint16(6, 0, Endian.little)
+        ..setUint32(8, bytes.length, Endian.little)
+        ..setInt32(12 + bytes.length, request.alignment, Endian.little)
+        ..setInt32(16 + bytes.length, request.direction, Endian.little);
+      record.buffer.asUint8List().setRange(12, 12 + bytes.length, bytes);
+      if (options) {
+        record
+          ..setUint32(
+            20 + bytes.length,
+            request.softWrap! ? 1 : 0,
+            Endian.little,
+          )
+          ..setUint32(24 + bytes.length, request.overflow, Endian.little);
+      }
+      payload.add(record.buffer.asUint8List());
+    }
+    final bytes = payload.takeBytes();
+    if (bytes.length + 16 > 16 * 1024 * 1024) {
+      throw ArgumentError('Paragraph batch exceeds 16 MiB.');
+    }
+    final header = ByteData(16)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, Endian.little)
+      ..setUint32(4, options ? 25 : 24, Endian.little)
+      ..setUint32(8, requests.length, Endian.little)
+      ..setUint32(12, bytes.length, Endian.little);
+    return (BytesBuilder(copy: false)
+          ..add(header.buffer.asUint8List())
+          ..add(bytes))
+        .takeBytes();
+  }
+
+  void _validateParagraphRuns(NativeMeasurementRequest request) {
+    if (request.spans.length > 65535) {
+      throw ArgumentError('Too many native paragraph runs.');
+    }
+
+    var end = 0;
+    for (final run in request.spans) {
+      final boundary = run.end;
+      final splitsSurrogate =
+          boundary > 0 &&
+          boundary < request.content.length &&
+          request.content.codeUnitAt(boundary - 1) >= 0xd800 &&
+          request.content.codeUnitAt(boundary - 1) <= 0xdbff &&
+          request.content.codeUnitAt(boundary) >= 0xdc00 &&
+          request.content.codeUnitAt(boundary) <= 0xdfff;
+
+      if (run.start != end ||
+          boundary <= run.start ||
+          boundary > request.content.length ||
+          splitsSurrogate ||
+          !run.fontSize.isFinite ||
+          run.fontSize < 0 ||
+          (run.fontWeight != 0 &&
+              (run.fontWeight < 100 ||
+                  run.fontWeight > 900 ||
+                  run.fontWeight % 100 != 0)) ||
+          run.fontStyle < 0 ||
+          run.fontStyle > 1) {
+        throw ArgumentError('Invalid native paragraph metric runs.');
+      }
+      end = boundary;
+    }
+    if (request.spans.isNotEmpty && end != request.content.length) {
+      throw ArgumentError('Native paragraph runs must cover the full text.');
+    }
   }
 
   void _encodeRequest(BytesBuilder builder, NativeMeasurementRequest request) {

@@ -1637,14 +1637,24 @@ public enum NativelyMeasurementHost {
                 responseCapacity: responseCapacity, outResponseLen: outResponseLen)
         }
         #endif
-        if version != 1 && version != 2 {
+        #if canImport(UIKit)
+        let isParagraph = version == 24
+        let isTextOptions = version == 25
+        #else
+        let isParagraph = false
+        let isTextOptions = false
+        #endif
+        let isTypedText = isParagraph || isTextOptions
+        if version != 1 && version != 2 && !isTypedText {
             return -4 // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
         if requestLen != 16 + UInt64(payloadLen) {
             return -2 // NATIVELY_ERROR_INVALID_LENGTH
         }
 
-        let requiredResponseCapacity = 16 + UInt64(count) * 28
+        if isTypedText && (count == 0 || count > 4096 || payloadLen > 16 * 1024 * 1024 - 16) { return -2 }
+        let resultLength: UInt32 = isParagraph ? 84 : isTextOptions ? 40 : 28
+        let requiredResponseCapacity = 16 + UInt64(count) * UInt64(resultLength)
         if responseCapacity < requiredResponseCapacity {
             return -2 // NATIVELY_ERROR_INVALID_LENGTH
         }
@@ -1653,7 +1663,23 @@ public enum NativelyMeasurementHost {
         let respBuffer = UnsafeMutableRawBufferPointer(start: responseBytes, count: Int(responseCapacity))
 
         for _ in 0..<count {
+            var paragraphEnd = 0
+            var embeddedEnd = 0
+            if isTypedText {
+                let suffixLength: UInt32 = isTextOptions ? 28 : 20
+                let start = inOffset
+                guard let length = readUInt32LE(reqBuffer, at: &inOffset),
+                      let kind = readUInt16LE(reqBuffer, at: &inOffset),
+                      let flags = readUInt16LE(reqBuffer, at: &inOffset),
+                      let embedded = readUInt32LE(reqBuffer, at: &inOffset),
+                      kind == (isTextOptions ? 6 : 5), flags == 0, length >= suffixLength,
+                      Int(length) <= reqBuffer.count - start,
+                      embedded == length - suffixLength else { return -12 }
+                paragraphEnd = start + Int(length)
+                embeddedEnd = inOffset + Int(embedded)
+            }
             // Read content length
+
             guard let contentLen16 = readUInt16LE(reqBuffer, at: &inOffset) else {
                 return -5 // Truncated
             }
@@ -1691,7 +1717,7 @@ public enum NativelyMeasurementHost {
 
             // Read maxWidth (8), maxHeight (8), maxLines (4), textScaleFactor (8)
             guard let maxWidth = readDoubleLE(reqBuffer, at: &inOffset),
-                  let _ = readDoubleLE(reqBuffer, at: &inOffset), // maxHeight: Dart applies this constraint after intrinsic measurement.
+                  let maxHeight = readDoubleLE(reqBuffer, at: &inOffset), // Dart applies ordinary text height constraints.
                   let maxLines = readInt32LE(reqBuffer, at: &inOffset),
                   let textScaleFactor = readDoubleLE(reqBuffer, at: &inOffset) else {
                 return -5
@@ -1701,7 +1727,7 @@ public enum NativelyMeasurementHost {
             }
 
             let effectiveScale = (textScaleFactor > 0.0) ? textScaleFactor : 1.0
-            let effectiveSize = (fontSize > 0.0 ? fontSize : 14.0) * effectiveScale
+            let effectiveSize = (fontSize > 0.0 || (isTextOptions && fontSize == 0) ? fontSize : 14.0) * effectiveScale
 
             var spans: [MeasurementSpan] = []
             if version >= 2 {
@@ -1739,7 +1765,7 @@ public enum NativelyMeasurementHost {
                     guard start <= end, end <= utf16Count else {
                         return -12 // NATIVELY_ERROR_INVALID_PROPERTY_TYPE
                     }
-                    guard spanFontSize.isFinite, spanFontSize > 0.0 else {
+                    guard spanFontSize.isFinite, isTextOptions ? spanFontSize >= 0 : spanFontSize > 0 else {
                         return -12
                     }
                     guard spanFontWeight == 0 || (100...900).contains(spanFontWeight) else {
@@ -1760,6 +1786,33 @@ public enum NativelyMeasurementHost {
                 }
             }
 
+            var paragraphAlignment: Int32 = -1
+            var paragraphDirection: Int32 = 1
+            var paragraphSoftWrap = true
+            var paragraphOverflow: UInt32 = 0
+            if isTypedText {
+                guard inOffset == embeddedEnd,
+                      let alignment = readInt32LE(reqBuffer, at: &inOffset),
+                      let direction = readInt32LE(reqBuffer, at: &inOffset),
+                      (-1...2).contains(alignment), (0...1).contains(direction),
+                      maxWidth.isFinite, (isTextOptions ? maxWidth >= 0 || maxWidth == -1 : maxWidth >= 0),
+                      maxHeight == -1, (isTextOptions || maxLines == -1),
+                      fontSize.isFinite, (isTextOptions ? fontSize >= 0 : fontSize > 0),
+                      textScaleFactor.isFinite, textScaleFactor > 0,
+                      (fontWeight == 0 || (100...900).contains(fontWeight)),
+                      fontStyle <= 1, (isTextOptions || spans.isEmpty) else { return -12 }
+                if isTextOptions {
+                    guard let wrap = readUInt32LE(reqBuffer, at: &inOffset),
+                          let overflow = readUInt32LE(reqBuffer, at: &inOffset),
+                          wrap <= 1, overflow <= 3 else { return -12 }
+                    paragraphSoftWrap = wrap == 1
+                    paragraphOverflow = overflow
+                }
+                guard inOffset == paragraphEnd else { return -12 }
+                paragraphAlignment = alignment
+                paragraphDirection = direction
+            }
+
             let measuredWidth: Double
             let measuredHeight: Double
             let baseline: Double
@@ -1769,10 +1822,15 @@ public enum NativelyMeasurementHost {
                 fontFamily: family.isEmpty ? nil : family,
                 fontSize: effectiveSize,
                 fontWeight: fontWeight,
-                fontStyle: fontStyle
+                fontStyle: fontStyle,
+                allowZeroSize: isTextOptions
             )
             let paragraphStyle = NSMutableParagraphStyle()
             paragraphStyle.lineBreakMode = .byWordWrapping
+            if isTypedText {
+                paragraphStyle.alignment = paragraphAlignment == 0 ? .left : paragraphAlignment == 1 ? .right : paragraphAlignment == 2 ? .center : .natural
+                paragraphStyle.baseWritingDirection = paragraphDirection == 0 ? .rightToLeft : .leftToRight
+            }
             let attrStr = NSMutableAttributedString(
                 string: content,
                 attributes: [
@@ -1783,14 +1841,38 @@ public enum NativelyMeasurementHost {
             for span in spans {
                 let range = NSRange(location: span.start, length: span.end - span.start)
                 if range.length == 0 { continue }
-                let spanEffectiveSize = (span.fontSize > 0.0 ? span.fontSize : effectiveSize)
+                let spanEffectiveSize = (span.fontSize > 0.0 || isTextOptions ? span.fontSize : effectiveSize)
                 let font = NativelyTextStyleResolver.resolveFont(
                     fontFamily: span.fontFamily ?? (family.isEmpty ? nil : family),
                     fontSize: spanEffectiveSize,
                     fontWeight: span.fontWeight,
-                    fontStyle: span.fontStyle
+                    fontStyle: span.fontStyle,
+                    allowZeroSize: isTextOptions
                 )
                 attrStr.addAttribute(.font, value: font, range: range)
+            }
+            if isTextOptions {
+                let result = measureReadOnlyParagraph(
+                    attrStr, font: baseFont, width: maxWidth < 0 ? .greatestFiniteMagnitude : CGFloat(maxWidth),
+                    direction: paragraphDirection, softWrap: paragraphSoftWrap,
+                    maxLines: max(0, Int(maxLines)), textOptions: true, overflow: Int(paragraphOverflow)
+                )
+                writeUInt32LE(40, to: respBuffer, at: &outOffset)
+                writeUInt32LE(6, to: respBuffer, at: &outOffset)
+                writeInt32LE(0, to: respBuffer, at: &outOffset)
+                for value in result.values.prefix(3) { writeDoubleLE(Double(value), to: respBuffer, at: &outOffset) }
+                writeInt32LE(0, to: respBuffer, at: &outOffset)
+                continue
+            }
+            if isParagraph {
+                let result = measureReadOnlyParagraph(attrStr, font: baseFont, width: CGFloat(maxWidth), direction: paragraphDirection)
+                writeUInt32LE(84, to: respBuffer, at: &outOffset)
+                writeUInt32LE(5, to: respBuffer, at: &outOffset)
+                writeInt32LE(0, to: respBuffer, at: &outOffset)
+                for value in result.values { writeDoubleLE(Double(value), to: respBuffer, at: &outOffset) }
+                writeInt32LE(result.direction, to: respBuffer, at: &outOffset)
+                writeUInt32LE(0, to: respBuffer, at: &outOffset)
+                continue
             }
             let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
             let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
@@ -1927,6 +2009,8 @@ public enum NativelyMeasurementHost {
             writeInt32LE(0, to: respBuffer, at: &outOffset)
         }
 
+        if isTypedText && inOffset != reqBuffer.count { return -2 }
+
         // Write 16-byte response header:
         // magic: uint32 = 0x5254414E ('NATR')
         // version: uint32 = request version
@@ -1936,7 +2020,7 @@ public enum NativelyMeasurementHost {
         writeUInt32LE(0x5254414E, to: respBuffer, at: &headerOffset)
         writeUInt32LE(version, to: respBuffer, at: &headerOffset)
         writeUInt32LE(count, to: respBuffer, at: &headerOffset)
-        writeUInt32LE(UInt32(count * 28), to: respBuffer, at: &headerOffset)
+        writeUInt32LE(count * resultLength, to: respBuffer, at: &headerOffset)
 
         outResponseLen.pointee = requiredResponseCapacity
         return 0 // NATIVELY_OK

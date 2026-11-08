@@ -19,6 +19,11 @@ class _Measurement extends IntrinsicMeasurementService {
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
       requests.map(measure).toList();
 
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
+
   final appBarRequests = <StaticAppBarMeasurementRequest>[];
 
   @override

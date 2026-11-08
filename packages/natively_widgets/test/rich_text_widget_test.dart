@@ -17,12 +17,17 @@ class _FakeMeasurementService extends IntrinsicMeasurementService {
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
     return requests.map(measure).toList();
   }
+
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
 }
 
 void main() {
   group('Rich Text Widget and Layout Node Tests', () {
     test(
-      'Text.rich creates UILabel with attributed text in the text property',
+      'Text.rich creates passive NativeParagraph with attributed text in the text property',
       () {
         final root = const NativeControlRoot(
           child: Text.rich(
@@ -51,7 +56,7 @@ void main() {
         );
         final node = snapshot[const NativeNodeId(1)]!;
 
-        expect(node.viewType, const NativeViewType('UILabel'));
+        expect(node.viewType, const NativeViewType('NativeParagraph'));
         expect(node.properties.containsKey('text'), isTrue);
         final attrVal = node.properties['text'] as NativeAttributedTextValue;
         expect(attrVal.value.text, 'Hello Rich');
@@ -224,7 +229,10 @@ void main() {
         );
 
         final snapshot2 = root.materialiseIncremental(snapshot1);
-        expect(snapshot2[nodeId]!.viewType, const NativeViewType('UILabel'));
+        expect(
+          snapshot2[nodeId]!.viewType,
+          const NativeViewType('NativeParagraph'),
+        );
         expect(snapshot2[nodeId]!.properties.containsKey('textAlign'), isFalse);
         expect(
           snapshot2[nodeId]!.properties['textDirection'],
@@ -254,7 +262,7 @@ void main() {
       final initialNodeId = const NativeNodeId(1);
       expect(
         snapshot1[initialNodeId]!.viewType,
-        const NativeViewType('UILabel'),
+        const NativeViewType('NativeParagraph'),
       );
 
       root.update(
@@ -271,7 +279,7 @@ void main() {
       final snapshot2 = root.materialiseIncremental(snapshot1);
       expect(
         snapshot2[initialNodeId]!.viewType,
-        const NativeViewType('UILabel'),
+        const NativeViewType('NativeParagraph'),
       );
       expect(root.changeSet.isFullRebuild, isFalse);
       expect(root.changeSet.propertyChangedNodeIds, {initialNodeId});

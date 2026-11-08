@@ -237,7 +237,11 @@ class _HostedContentElement extends Element {
           final label =
               (properties['semanticsLabel'] as NativeStringValue?)?.value;
           if (label == '') return;
-          final text = (properties['text'] as NativeStringValue?)?.value;
+          final text = switch (properties['text']) {
+            NativeStringValue(:final value) => value,
+            NativeAttributedTextValue(:final value) => value.text,
+            _ => null,
+          };
           final value =
               (properties['semanticsValue'] as NativeStringValue?)?.value;
           final number =

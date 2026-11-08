@@ -1,0 +1,475 @@
+// Production FFI text measurement transport for Natively.
+//
+// Conforms to docs/FFI_ABI.md, docs/MODULE_BOUNDARIES.md, and ADR-0012.
+
+import 'dart:ffi';
+import 'dart:typed_data';
+
+import '../wire/measurement_decoder.dart';
+import '../wire/measurement_encoder.dart';
+import '../wire/measurement_protocol.dart';
+import '../wire/protocol.dart';
+import 'bindings.dart';
+
+final _malloc = DynamicLibrary.process()
+    .lookupFunction<
+      Pointer<Uint8> Function(IntPtr),
+      Pointer<Uint8> Function(int)
+    >('malloc');
+
+final _free = DynamicLibrary.process()
+    .lookupFunction<Void Function(Pointer), void Function(Pointer)>('free');
+
+/// Production FFI transport that encodes [NativeMeasurementRequest]s into the
+/// binary wire format and transmits them across the C ABI via a single
+/// synchronous batch call.
+class FfiMeasurementTransport {
+  FfiMeasurementTransport({
+    required this.bindings,
+    this.encoder = const NativelyMeasurementEncoder(),
+    this.decoder = const NativelyMeasurementDecoder(),
+  });
+
+  /// The active C ABI bindings.
+  final NativelyFfiBindings bindings;
+
+  /// The binary request encoder.
+  final NativelyMeasurementEncoder encoder;
+
+  /// The binary response decoder.
+  final NativelyMeasurementDecoder decoder;
+
+  int _nativeCrossingCount = 0;
+  int _measuredLeafCount = 0;
+  int _contextQueryCount = 0;
+
+  /// Number of host FFI crossings made for measurement.
+  int get nativeCrossingCount => _nativeCrossingCount;
+
+  /// Total number of leaves measured across the host boundary.
+  int get measuredLeafCount => _measuredLeafCount;
+
+  int get contextQueryCount => _contextQueryCount;
+
+  List<NativeParagraphResult> measureParagraphBatch(
+    List<NativeParagraphRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final options = requests.first.softWrap != null;
+    final capability = options
+        ? bindings.textParagraphOptionsVersion?.call()
+        : bindings.paragraphMetricsVersion?.call();
+    final requiredVersion = options && requests.any((r) => r.overflow != 0)
+        ? 2
+        : 1;
+    if (capability == null ||
+        capability < requiredVersion ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'Native paragraph capability $requiredVersion is unavailable.',
+      );
+    }
+    final bytes = _exchange(
+      encoder.encodeParagraphs(requests),
+      16 + requests.length * (options ? 40 : 84),
+      requests.length,
+    );
+    return options
+        ? decoder.decodeTextOptions(bytes, requests.length)
+        : decoder.decodeParagraphs(bytes, [
+            for (final request in requests) request.text.maxWidth,
+          ]);
+  }
+
+  /// Resets instrumentation counters.
+  void resetMetrics() {
+    _nativeCrossingCount = 0;
+    _measuredLeafCount = 0;
+    _contextQueryCount = 0;
+  }
+
+  /// Measures a batch of text requests across the C ABI boundary.
+  List<NativeMeasurementResult> measureBatch(
+    List<NativeMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+
+    final measureFn = bindings.measureText;
+    if (measureFn == null) {
+      throw UnsupportedError(
+        'Native text measurement is not supported or exported by the current host.',
+      );
+    }
+
+    final respCap =
+        NativelyMeasurementProtocol.headerLength +
+        requests.length * NativelyMeasurementProtocol.resultRecordLength +
+        64;
+    final bytes = _exchange(encoder.encode(requests), respCap, requests.length);
+    final results = decoder.decode(bytes);
+    if (results.length != requests.length) {
+      throw StateError('Native text measurement result count mismatch.');
+    }
+    for (final result in results) {
+      if (result.status != 0) {
+        throw NativelyHostException(
+          result.status,
+          'Native text measurement failed.',
+        );
+      }
+    }
+    return results;
+  }
+
+  void _requireButtons({int version = 3}) {
+    final content = bindings.contentButtonMeasurementAbiVersion?.call();
+    if (bindings.measurementAbiVersion?.call() != 3 ||
+        // Newer content hosts retain previous records; explicit iOS control sizing needs v8.
+        (version >= 5 && (content == null || content.clamp(0, 11) < version)) ||
+        (version == 4 &&
+            bindings.styledButtonMeasurementAbiVersion?.call() != 4) ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'Host does not support configured-button measurement ABI $version.',
+      );
+    }
+  }
+
+  NativeConfiguredButtonContext queryButtonContext() {
+    final content = bindings.contentButtonMeasurementAbiVersion?.call();
+    final version = content != null && content >= 5
+        ? content.clamp(5, 11)
+        : bindings.styledButtonMeasurementAbiVersion?.call() == 4
+        ? 4
+        : 3;
+    _requireButtons(version: version);
+    _contextQueryCount++;
+    return decoder.decodeButtonContext(
+      _exchange(
+        encoder.encodeButtonContext(version: version),
+        NativelyMeasurementProtocol.buttonContextResponseCapacity,
+        0,
+      ),
+      version: version,
+      appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
+      circularProgressVersion: bindings.circularProgressAbiVersion?.call() ?? 0,
+      nativeImageVersion: bindings.nativeImageAbiVersion?.call() ?? 0,
+      paragraphMetricsVersion: bindings.paragraphMetricsVersion?.call() ?? 0,
+      decorationImageStretchVersion:
+          bindings.decorationImageStretchVersion?.call() ?? 0,
+      passiveAppBarActionsVersion:
+          bindings.passiveAppBarActionsAbiVersion?.call() ?? 0,
+      appBarMenuVersion: bindings.appBarMenuAbiVersion?.call() ?? 0,
+      appBarSubtreeVersion: bindings.appBarSubtreeAbiVersion?.call() ?? 0,
+      appBarSearchVersion: bindings.appBarSearchAbiVersion?.call() ?? 0,
+      appBarSearchPlacementVersion:
+          bindings.appBarSearchPlacementVersion?.call() ?? 0,
+      appBarSearchEntryVersion: bindings.appBarSearchEntryVersion?.call() ?? 0,
+      scrollKeyboardDismissalVersion:
+          bindings.scrollKeyboardDismissalVersion?.call() ?? 0,
+      appBarSearchResultsLifecycleVersion:
+          bindings.appBarSearchResultsLifecycleVersion?.call() ?? 0,
+      searchResultsReleasePublication:
+          bindings.searchResultsReleasePublication?.call() ?? 0,
+      staticAppBarMeasurementVersion:
+          bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0,
+      nativeButtonTypographyVersion:
+          bindings.nativeButtonTypographyAbiVersion?.call() ?? 0,
+      nativeButtonIconMetricsVersion:
+          bindings.nativeButtonIconMetricsAbiVersion?.call() ?? 0,
+      appBarButtonHostingVersion:
+          bindings.appBarButtonHostingAbiVersion?.call() ?? 0,
+    );
+  }
+
+  List<NativeMeasurementResult> measureButtonBatch(
+    List<NativeConfiguredButtonRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    // NATM envelopes have one version; mixed requests retain their original order.
+    if (requests.any((r) => r.preferredContentWidth != null) &&
+        requests.any((r) => r.preferredContentWidth == null)) {
+      return [
+        for (final request in requests) ...measureButtonBatch([request]),
+      ];
+    }
+    final version = requests.any((r) => r.preferredContentWidth != null)
+        ? 23
+        : requests.any((r) => r.iconMetricsVersion == 1)
+        ? 14
+        : requests.any((r) => r.typographyVersion == 1)
+        ? 13
+        : requests.first.context.mappingVersion + 2;
+    _requireButtons(
+      version: version == 23
+          ? (requests.first.context.platform == 1 ? 11 : 5)
+          : version >= 13
+          ? 5
+          : version,
+    );
+    if (version == 23 && bindings.appBarSubtreeAbiVersion?.call() != 2) {
+      throw UnsupportedError(
+        'Body-subtree fitting requires native subtree capability 2.',
+      );
+    }
+    if (version == 14 &&
+        bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button icon metrics capability 1.',
+      );
+    }
+    if ((version == 13 || version == 14) &&
+        bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button typography capability 1.',
+      );
+    }
+    final bytes = encoder.encodeButtons(requests, version: version);
+    final response = _exchange(
+      bytes,
+      16 + 52 * requests.length,
+      requests.length,
+    );
+    return decoder.decodeButtons(
+      response,
+      requests
+          .map((request) => request.context.metricContextSerial)
+          .toList(growable: false),
+      version: version,
+    );
+  }
+
+  List<NativeMeasurementResult> measureAppBarBatch(
+    List<NativeStaticAppBarRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final capability = bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0;
+    if (capability < 1 ||
+        capability > 5 ||
+        requests.any(
+          (request) =>
+              request.context.staticAppBarMeasurementVersion != capability ||
+              (request.requiresContentExtension && capability < 3) ||
+              ((request.presentation == 0 || request.presentation == 3) &&
+                  capability < 2),
+        ) ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'Host does not support the requested AppBar intrinsic measurement capability.',
+      );
+    }
+    final version = requests.any((r) => r.actionPresentations.contains(3))
+        ? 21
+        : requests.any((r) => r.subtrees.isNotEmpty)
+        ? 19
+        : requests.any((r) => r.searchEntry != 0)
+        ? 18
+        : requests.any((r) => r.searchPlacement == 1)
+        ? 17
+        : requests.any((r) => r.searchPresent)
+        ? 16
+        : requests.any((r) => r.requiresContentExtension)
+        ? 15
+        : requests.any(
+            (r) =>
+                r.leading?.iconMetricsVersion == 1 ||
+                r.actions.any((b) => b?.iconMetricsVersion == 1),
+          )
+        ? 14
+        : requests.any(
+            (r) =>
+                r.leading?.typographyVersion == 1 ||
+                r.actions.any((b) => b?.typographyVersion == 1),
+          )
+        ? 13
+        : 12;
+    if (requests.any((r) => r.searchPresent) &&
+        bindings.appBarSearchAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support AppBar search capability 1.',
+      );
+    }
+    if (requests.any((r) => r.searchPlacement != 0) &&
+        bindings.appBarSearchPlacementVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support AppBar search placement capability 1.',
+      );
+    }
+    if (version == 18 && bindings.appBarSearchEntryVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support AppBar search entry capability 1.',
+      );
+    }
+    if (version >= 19 &&
+        (capability < 4 ||
+            !const [1, 2].contains(bindings.appBarSubtreeAbiVersion?.call()))) {
+      throw UnsupportedError(
+        'Host does not support AppBar subtree sizing capability 1.',
+      );
+    }
+    if (version == 21 &&
+        (capability != 5 ||
+            bindings.passiveAppBarActionsAbiVersion?.call() != 1)) {
+      throw UnsupportedError(
+        'Host does not support passive AppBar actions capability 1.',
+      );
+    }
+    final hasButtons = requests.any(
+      (r) => r.leading != null || r.actions.any((b) => b != null),
+    );
+    if ((version == 14 || (version >= 15 && hasButtons)) &&
+        bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button icon metrics capability 1.',
+      );
+    }
+    if ((version == 13 || version == 14 || (version >= 15 && hasButtons)) &&
+        bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        "Host does not support native button typography capability 1.",
+      );
+    }
+    return decoder.decodeAppBars(
+      _exchange(
+        encoder.encodeAppBars(requests),
+        16 + 52 * requests.length,
+        requests.length,
+      ),
+      requests.map((r) => r.context.metricContextSerial).toList(),
+      requests.map((r) => r.width).toList(),
+      requests.map((r) => r.context.density).toList(),
+      version: version,
+    );
+  }
+
+  List<NativeMeasurementResult> measureProgressBatch(
+    List<NativeProgressIndicatorRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final capability = bindings.circularProgressAbiVersion?.call() ?? 0;
+    if (![1, 2].contains(capability) ||
+        bindings.measureText == null ||
+        requests.any((r) => r.mappingVersion == 2 && capability != 2)) {
+      throw UnsupportedError(
+        'Circular progress requires a compatible native host. Rebuild the host or omit androidVariant/iosStyle.',
+      );
+    }
+    for (final request in requests) {
+      request.validate();
+    }
+    final results = List<NativeMeasurementResult?>.filled(
+      requests.length,
+      null,
+    );
+    // Default records remain v20. Split mixed requests through the same exchange;
+    // nothing is returned to the cache until every group is validated.
+    for (final mapping in [1, 2]) {
+      final indices = [
+        for (var i = 0; i < requests.length; i++)
+          if (requests[i].mappingVersion == mapping) i,
+      ];
+      if (indices.isEmpty) continue;
+      final group = [for (final i in indices) requests[i]];
+      final decoded = decoder.decodeProgress(
+        _exchange(
+          encoder.encodeProgress(group),
+          16 + 52 * group.length,
+          group.length,
+        ),
+        group.map((r) => r.context.metricContextSerial).toList(),
+        version: mapping == 2 ? 22 : 20,
+      );
+      for (var i = 0; i < indices.length; i++) {
+        results[indices[i]] = decoded[i];
+      }
+    }
+    for (var i = 0; i < results.length; i++) {
+      requests[i].validateResult(results[i]!);
+    }
+    return results.cast<NativeMeasurementResult>();
+  }
+
+  List<NativeMeasurementResult> measureSymbolBatch(
+    List<NativeSystemSymbolRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final version = requests.first.context.mappingVersion + 2;
+    _requireButtons(version: version);
+    return decoder.decodeSymbols(
+      _exchange(
+        encoder.encodeSymbols(requests),
+        16 + 52 * requests.length,
+        requests.length,
+      ),
+      requests.map((request) => request.context.metricContextSerial).toList(),
+      version: version,
+    );
+  }
+
+  Uint8List _exchange(Uint8List reqBytes, int respCap, int leaves) {
+    final measureFn = bindings.measureText;
+    if (measureFn == null) {
+      throw UnsupportedError('Native measurement is unavailable.');
+    }
+    final reqPtr = _malloc(reqBytes.length);
+    if (reqPtr == nullptr) {
+      throw const NativelyHostException(
+        -1,
+        'Failed to allocate measurement request.',
+      );
+    }
+    final respPtr = _malloc(respCap);
+    if (respPtr == nullptr) {
+      _free(reqPtr);
+      throw NativelyHostException(
+        NativeHostErrorCode.errorNullPointer.code,
+        'Failed to allocate memory for native measurement response buffer',
+      );
+    }
+
+    final outLenPtr = _malloc(8).cast<Uint64>();
+    if (outLenPtr == nullptr) {
+      _free(reqPtr);
+      _free(respPtr);
+      throw NativelyHostException(
+        NativeHostErrorCode.errorNullPointer.code,
+        'Failed to allocate memory for native measurement length output',
+      );
+    }
+
+    try {
+      reqPtr.asTypedList(reqBytes.length).setAll(0, reqBytes);
+      outLenPtr.value = 0;
+      _nativeCrossingCount++;
+      _measuredLeafCount += leaves;
+
+      final status = measureFn(
+        reqPtr,
+        reqBytes.length,
+        respPtr,
+        respCap,
+        outLenPtr,
+      );
+
+      if (status != 0) {
+        throw NativelyHostException(
+          status,
+          'Native host measurement failed with error code $status',
+        );
+      }
+
+      final bytesWritten = outLenPtr.value;
+      if (bytesWritten < 16 || bytesWritten > respCap) {
+        throw const NativelyWireFormatException(
+          'Native measurement out-length exceeds allocated capacity.',
+          0,
+        );
+      }
+      return Uint8List.fromList(respPtr.asTypedList(bytesWritten));
+    } finally {
+      _free(reqPtr);
+      _free(respPtr);
+      _free(outLenPtr);
+    }
+  }
+}

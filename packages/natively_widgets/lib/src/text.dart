@@ -3,19 +3,22 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
-import 'attributed_text.dart';
-import 'directionality.dart';
 import 'inline_span.dart';
-import 'media_query.dart';
 import 'native_control.dart';
+import 'resolved_text.dart';
+import 'text_overflow.dart';
+import 'text_scaler.dart';
 import 'text_style.dart';
 
-/// Displays a string of text with single or multiple lines.
+/// Native nonselectable paragraph with a bounded allocation and retained passive
+/// UITextView on iOS or TextView on Android for glyph paint.
 ///
-/// In Natively, [Text] renders using real native controls ([UILabel] on iOS,
-/// [TextView] on Android) with exact native font shaping and intrinsic measurement.
+/// Native paragraph APIs own shaping, explicit newlines and wrapping on every
+/// supported runtime (iOS16+, Android24+). Text and Text.rich use the same owner
+/// from initial mount and retain it across compatible updates. Native metrics
+/// intentionally differ from Flutter glyph metrics. Button/plain-title
+/// projections keep their established native single-line owners and restrictions.
 class Text extends NativeControl {
-  /// Creates a text widget.
   const Text(
     this.data, {
     super.key,
@@ -23,9 +26,13 @@ class Text extends NativeControl {
     this.textAlign,
     this.textDirection,
     this.semanticsLabel,
+    this.maxLines,
+    this.softWrap,
+    this.overflow,
+    this.textScaleFactor,
+    this.textScaler,
   }) : textSpan = null;
 
-  /// Creates a text widget with an [InlineSpan].
   const Text.rich(
     InlineSpan this.textSpan, {
     super.key,
@@ -33,198 +40,126 @@ class Text extends NativeControl {
     this.textAlign,
     this.textDirection,
     this.semanticsLabel,
+    this.maxLines,
+    this.softWrap,
+    this.overflow,
+    this.textScaleFactor,
+    this.textScaler,
   }) : data = null;
 
-  /// The text to display.
   final String? data;
-
-  /// The span to display if this is a rich text widget.
   final InlineSpan? textSpan;
 
-  /// The style to use for this text.
+  /// Merges DefaultTextStyle unless inherit:false; clearing inherits again.
+  /// Missing scopes use size14/weight400/system/native foreground on both hosts.
   final TextStyle? style;
 
-  /// How the text should be aligned horizontally.
+  /// Explicit alignment overrides DefaultTextStyle, then native natural alignment.
+  /// Start/end resolve against the effective direction for measurement and paint.
   final TextAlign? textAlign;
 
-  /// The directionality of the text.
-  ///
-  /// If null, defaults to ambient [Directionality].
+  /// Explicit direction overrides Directionality, then the Natively LTR default.
+  /// Clearing restores that resolution without replacing the native paragraph.
   final TextDirection? textDirection;
 
-  /// Alternative accessibility label announced by the native platform.
+  /// Full native accessibility label; clearing exposes the full underlying text,
+  /// including content outside the visible line cap. Text remains nonselectable.
   final String? semanticsLabel;
 
-  @override
-  NativeViewType get viewType => const NativeViewType('UILabel');
+  /// Positive signed-32-bit native line cap; null inherits DefaultTextStyle,
+  /// then unlimited. Clearing restores inheritance. The resolved overflow mode
+  /// controls paint beyond the line/allocation bounds; full text stays accessible.
+  final int? maxLines;
+
+  /// Explicit wrapping overrides DefaultTextStyle, then true. False preserves
+  /// explicit newlines while measuring an unwrapped paragraph. Parent constraints
+  /// still bound allocation; clearing restores inherited wrapping on both hosts.
+  final bool? softWrap;
+
+  /// Explicit value overrides style.overflow, then DefaultTextStyle, then clip.
+  /// Native truncation/masking/overflow paint remain bounded by ancestor clips.
+  final TextOverflow? overflow;
+
+  /// Explicit linear scale, exclusive with textScaler, overriding ambient scale.
+  @Deprecated('Use textScaler for per-font nonlinear text scaling.')
+  final double? textScaleFactor;
+
+  /// Explicit per-font strategy; otherwise deprecated scalar, then MediaQuery's
+  /// linear scale. Clearing restores ambient scale. Both hosts receive the same
+  /// resolved sizes, including rich runs. Negative/nonfinite results reject;
+  /// zero has empty glyph paint/metrics, never a fallback font size.
+  final TextScaler? textScaler;
 
   @override
-  Map<String, NativeValue> get properties =>
-      _propertiesForScaleAndDirection(1.0, TextDirection.ltr);
+  NativeViewType get viewType => const NativeViewType('NativeParagraph');
 
   @override
-  Map<String, NativeValue> computeProperties(BuildContext? context) {
-    final scale = context == null
-        ? 1.0
-        : MediaQuery.maybeTextScaleFactorOf(context) ?? 1.0;
-    final effectiveDirection =
-        textDirection ??
-        (context != null ? Directionality.maybeOf(context) : null) ??
-        TextDirection.ltr;
-    return _propertiesForScaleAndDirection(scale, effectiveDirection);
-  }
+  Map<String, NativeValue> get properties => _properties(null);
 
-  Map<String, NativeValue> _propertiesForScaleAndDirection(
-    double textScaleFactor,
-    TextDirection effectiveDirection,
-  ) {
-    final map = <String, NativeValue>{
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) =>
+      _properties(context);
+
+  Map<String, NativeValue> _properties(BuildContext? context) {
+    final resolved = ResolvedText(this, context);
+    final metrics = resolved.metrics;
+
+    return {
       'textDirection': NativeIntValue(
-        effectiveDirection == TextDirection.rtl ? 0 : 1,
+        resolved.direction == TextDirection.rtl ? 0 : 1,
       ),
-    };
-    if (semanticsLabel != null) {
-      map['semanticsLabel'] = NativeStringValue(semanticsLabel!);
-    }
-    if (textAlign != null) {
-      map['textAlign'] = NativeIntValue(
-        _resolveTextAlign(textAlign!, effectiveDirection),
-      );
-    }
-
-    if (textSpan != null) {
-      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
-      map['text'] = NativeValue.attributedText(
-        flattened.toNativeAttributedText(textScaleFactor),
-      );
-      return map;
-    }
-
-    final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-    map.addAll(<String, NativeValue>{
-      'text': NativeStringValue(data ?? ''),
-      // Keep the live native control's effective font geometry identical to
-      // the font size used by intrinsic measurement.
-      'fontSize': NativeDoubleValue(metrics.fontSize * textScaleFactor),
+      if (resolved.nativeAlignment >= 0)
+        'textAlign': NativeIntValue(resolved.nativeAlignment),
+      'textSoftWrap': NativeBoolValue(resolved.softWrap),
+      'textOverflow': NativeIntValue(resolved.overflow.index),
+      if (resolved.maxLines != null)
+        'maxLines': NativeIntValue(resolved.maxLines!),
+      if (semanticsLabel != null)
+        'semanticsLabel': NativeStringValue(semanticsLabel!),
+      'fontSize': NativeDoubleValue(metrics.fontSize),
       'fontWeight': NativeIntValue(metrics.fontWeight.value),
       'fontStyle': NativeIntValue(metrics.fontStyle.index),
-    });
-    if (metrics.fontFamily != null) {
-      map['fontFamily'] = NativeStringValue(metrics.fontFamily!);
-    }
-    final color = style?.color;
-    if (color != null) {
-      map['textColor'] = NativeColorValue(color.value);
-    }
-    return map;
-  }
-
-  static int _resolveTextAlign(TextAlign align, TextDirection direction) {
-    switch (align) {
-      case TextAlign.left:
-        return 0;
-      case TextAlign.right:
-        return 1;
-      case TextAlign.center:
-        return 2;
-      case TextAlign.start:
-        return direction == TextDirection.rtl ? 1 : 0;
-      case TextAlign.end:
-        return direction == TextDirection.rtl ? 0 : 1;
-    }
+      if (metrics.fontFamily != null)
+        'fontFamily': NativeStringValue(metrics.fontFamily!),
+      if (resolved.style.color != null)
+        'textColor': NativeColorValue(resolved.style.color!.value),
+      'text': resolved.rich == null
+          ? NativeStringValue(resolved.content)
+          : NativeValue.attributedText(resolved.rich!.toNativeAttributedText()),
+    };
   }
 
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) {
+    ResolvedText(this, null);
     final service = root.measurementService;
     if (service == null) {
-      return NativeLeafLayoutNode(() => root.markNativeGeometryChanged());
+      return NativeLeafLayoutNode(root.markNativeGeometryChanged);
     }
-    Size? lastSize;
-    late final IntrinsicLeafLayoutNode node;
-
-    if (textSpan != null) {
-      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
-      final metricRuns = flattened.toMetricRuns(root.textScaleFactor);
-      final rootMetrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-      node = IntrinsicLeafLayoutNode(
-        content: flattened.plainText,
-        measurementService: service,
-        fontSize: rootMetrics.fontSize,
-        fontWeight: rootMetrics.fontWeight,
-        fontStyle: rootMetrics.fontStyle,
-        fontFamily: rootMetrics.fontFamily,
-        textScaleFactor: root.textScaleFactor,
-        runs: metricRuns,
-        onLayout: () {
-          if (lastSize != node.size) {
-            lastSize = node.size;
-            root.markNativeGeometryChanged();
-          }
-        },
-      );
-    } else {
-      final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-      node = IntrinsicLeafLayoutNode(
-        content: data ?? '',
-        measurementService: service,
-        fontSize: metrics.fontSize,
-        fontWeight: metrics.fontWeight,
-        fontStyle: metrics.fontStyle,
-        fontFamily: metrics.fontFamily,
-        textScaleFactor: root.textScaleFactor,
-        onLayout: () {
-          // A metric change still measures, but tight constraints can leave the
-          // native frame unchanged. Invalidate geometry only after resolving it.
-          if (lastSize != node.size) {
-            lastSize = node.size;
-            root.markNativeGeometryChanged();
-          }
-        },
-      );
-    }
+    Size? previous;
+    late final NativeParagraphLayoutNode node;
+    node = NativeParagraphLayoutNode(
+      content: data ?? '',
+      measurementService: service,
+      context: root.measurementContext,
+      alignment: -1,
+      direction: TextDirection.ltr,
+      paragraphSoftWrap: softWrap ?? true,
+      onLayout: () {
+        if (previous == node.size) return;
+        previous = node.size;
+        root.markNativeGeometryChanged();
+      },
+    );
     return node;
   }
 
   @override
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
-    if (node is IntrinsicLeafLayoutNode) {
-      final service = root.measurementService;
-      if (service != null && !identical(node.measurementService, service)) {
-        node.measurementService = service;
-      }
-      if (textSpan != null) {
-        final flattened = FlattenedText.fromSpan(
-          textSpan!,
-          defaultStyle: style,
-        );
-        final metricRuns = flattened.toMetricRuns(node.textScaleFactor);
-        final rootMetrics =
-            style?.metricsIdentity ?? const TextMetricsIdentity();
-
-        final runsChanged = !_listEquals(node.runs, metricRuns);
-        final contentChanged = node.content != flattened.plainText;
-        final metricsChanged = node.textMetricsIdentity != rootMetrics;
-
-        if (contentChanged || metricsChanged || runsChanged) {
-          node.content = flattened.plainText;
-          node.textMetricsIdentity = rootMetrics;
-          node.runs = metricRuns;
-        }
-      } else {
-        final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-        final content = data ?? '';
-        final metricsChanged =
-            node.content != content ||
-            node.textMetricsIdentity != metrics ||
-            node.runs.isNotEmpty;
-
-        if (metricsChanged) {
-          node.content = content;
-          node.textMetricsIdentity = metrics;
-          node.runs = const [];
-        }
-      }
+    // Resolution needs the nearest inherited scope, supplied immediately below
+    // by updateLayoutContext for mounting and compatible/inherited updates.
+    if (node is NativeParagraphLayoutNode && root.measurementService != null) {
+      node.measurementService = root.measurementService!;
     }
   }
 
@@ -234,23 +169,21 @@ class Text extends NativeControl {
     LayoutNode node,
     NativeControlRootElement root,
   ) {
-    if (node is! IntrinsicLeafLayoutNode) return;
+    if (node is! NativeParagraphLayoutNode) return;
+    final resolved = ResolvedText(this, context);
 
-    // Rendering and measurement must read the same nearest media scope, even
-    // when a const Text is retained and only its inherited dependency changes.
-    node.textScaleFactor = MediaQuery.maybeTextScaleFactorOf(context) ?? 1.0;
-    if (textSpan != null) {
-      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
-      node.runs = flattened.toMetricRuns(node.textScaleFactor);
-    }
-  }
-
-  static bool _listEquals<T>(List<T> a, List<T> b) {
-    if (identical(a, b)) return true;
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
+    node
+      ..content = resolved.content
+      ..textMetricsIdentity = resolved.metrics
+      ..textScaleFactor = 1
+      ..runs = resolved.rich?.toMetricRuns() ?? const []
+      ..maxLines = resolved.maxLines;
+    node.configure(
+      context: root.measurementContext,
+      alignment: resolved.nativeAlignment,
+      direction: resolved.direction,
+      paragraphSoftWrap: resolved.softWrap,
+      paragraphOverflow: resolved.overflow.index,
+    );
   }
 }

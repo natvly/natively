@@ -626,3 +626,24 @@ updates. Existing environment deduplication and normal runtime frame scheduling
 consume observations after callbacks/commits return. No endpoint interpolation,
 reentrant commit, gesture replay or second animator is admitted.
 
+### Passive paragraph allocation and paint (approved 8 November 2026)
+
+The existing text host materializes ordinary Text/Text.rich as one NativeParagraph
+allocation root plus a retained passive UITextView/TextView child. Native TextKit
+and Android paragraph layout supply shaping, explicit-line fragments, metrics
+and truncation; the same configuration path serves measurement and mounted paint.
+The child may be wider/taller than the allocation for unwrapped/visible paint.
+Clip/ellipsis/fade bound paint to the allocation; visible still obeys ancestor
+clips. A text-only CAGradientLayer or Canvas DST_IN mask implements fade using
+native root-font ellipsis metrics. No decoration background is masked.
+
+The root alone exposes full text or the explicit semanticsLabel within bounded
+accessibility geometry. Both root and child remain passive, noneditable and
+nonselectable; overflowing glyphs add no touch region. Compatible content, style,
+mode and clearing updates retain both native objects. Existing native button/plain
+title projections, TextWithTrailing, SelectableText and editors keep their owners.
+Capability text_paragraph_options_version=2 admits nonclip; clip remains compatible
+with1. All mappings use public iOS16+/Android24+ APIs; older-runtime execution and
+spoken accessibility remain separate acceptance requirements.
+
+[Contract, complete API audit and evidence](tasks/native_text_line_limits_2026-11-08/README.md).

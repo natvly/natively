@@ -617,3 +617,14 @@ Row exposes its first baseline-bearing child. This does not admit Flex baseline
 alignment. Ordinary Text uses the separate resolved paragraph-options request. See
 [trailing-text contract](tasks/trailing_text_layout_2026-11-07/README.md).
 
+### Paragraph allocation versus glyph paint (approved 8 November 2026)
+
+Ordinary Text/Text.rich's configured native paragraph result supplies intrinsic
+size/baseline only. Parent constraints determine the final root size in all four
+overflow modes. Visible glyph paint may exceed that size; it does not enlarge
+layout, hit testing or accessibility allocation. Native paragraph owners position
+their passive paint child internally from native metrics; this is leaf paint,
+not UIKit/Android ownership of structural layout. Cache keys include effective
+root/run font metrics, wrapping, cap, alignment/direction and overflow; colors
+remain paint-only. No second text measurement or animation path is introduced.
+See [ADR-0012](adr/0012-native-text-measurement-and-styling.md).

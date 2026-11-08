@@ -1974,6 +1974,12 @@ public final class NativelyIosHost: NSObject {
             #else
             return NativelyTextField()
             #endif
+        case "NativeParagraph":
+            #if canImport(UIKit)
+            return NativelyParagraph()
+            #else
+            return UIView()
+            #endif
         case "UITextView":
             #if canImport(UIKit)
             let tv = UITextView()
@@ -5038,6 +5044,46 @@ public final class NativelyIosHost: NSObject {
 
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
         #if canImport(UIKit)
+        if let paragraph = view as? NativelyParagraph {
+            switch name {
+            case "maxLines":
+                if case .intValue(let cap) = value { paragraph.maxLines = Int(cap) }
+                else { paragraph.maxLines = 0 }
+            case "textSoftWrap": paragraph.softWrap = value != .boolValue(false)
+            case "textOverflow":
+                if case .intValue(let mode) = value { paragraph.overflow = Int(mode) }
+                else { paragraph.overflow = 0 }
+            case "semanticsLabel":
+                if case .stringValue(let label) = value { paragraph.explicitAccessibilityLabel = label }
+                else { paragraph.explicitAccessibilityLabel = nil }
+            case "textDirection":
+                paragraph.direction = value == .intValue(0) ? 0 : 1
+                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+            case "text":
+                if case .attributedText = value { paragraph.usesAttributedContent = true }
+                else { paragraph.usesAttributedContent = false }
+                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+            case "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily":
+                // UIKit's whole-view setters overwrite explicit span attributes.
+                // The resolved attributed payload already contains each run style;
+                // base properties still configure plain text and fade-token metrics.
+                let attributed = paragraph.usesAttributedContent ? paragraph.textView.attributedText : nil
+                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+                if let attributed { paragraph.textView.attributedText = attributed }
+            case "textAlign":
+                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+            default: break
+            }
+            let style = labelStyles[nodeId] ?? LabelStyle()
+            paragraph.fadeFont = NativelyTextStyleResolver.resolveFont(
+                fontFamily: style.family, fontSize: style.size, fontWeight: style.weight,
+                fontStyle: style.style, allowZeroSize: true
+            )
+            paragraph.contentDidChange()
+            if ["maxLines", "textSoftWrap", "textOverflow", "semanticsLabel", "textDirection", "text", "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily", "textAlign"].contains(name) { return }
+        }
+        #endif
+        #if canImport(UIKit)
         if view is NativelyCircularProgress { return }
         #endif
         #if canImport(UIKit)
@@ -5082,7 +5128,7 @@ public final class NativelyIosHost: NSObject {
             }
 
         case ("text", .attributedText(let attr)):
-            let attrStr = buildAttributedString(attr)
+            let attrStr = buildAttributedString(attr, allowZeroSize: view is UITextView && !(view is NativelyTextView))
             if let label = view as? UILabel {
                 label.attributedText = attrStr
             } else if let tv = view as? UITextView {
@@ -5138,6 +5184,33 @@ public final class NativelyIosHost: NSObject {
                 tv.textColor = nil
             }
             (view as? UITextField)?.textColor = nil
+
+        case ("maxLines", .intValue(let count)):
+            #if canImport(UIKit)
+            (view as? UILabel)?.numberOfLines = Int(count)
+            (view as? UITextView)?.textContainer.maximumNumberOfLines = Int(count)
+            #endif
+
+        case ("maxLines", .nullValue):
+            #if canImport(UIKit)
+            (view as? UILabel)?.numberOfLines = 0
+            (view as? UITextView)?.textContainer.maximumNumberOfLines = 0
+            #endif
+
+        case ("textSoftWrap", _):
+            #if canImport(UIKit)
+            if let textView = view as? UITextView {
+                let wrap = value != .boolValue(false)
+                textView.textContainer.widthTracksTextView = wrap
+                textView.textContainer.size = CGSize(width: wrap ? textView.bounds.width : .greatestFiniteMagnitude,
+                                                    height: .greatestFiniteMagnitude)
+            }
+            #endif
+
+        case ("textOverflow", _):
+            #if canImport(UIKit)
+            (view as? UITextView)?.textContainer.lineBreakMode = .byWordWrapping
+            #endif
 
         case ("textAlign", .intValue(let a)):
 
@@ -6016,7 +6089,8 @@ public final class NativelyIosHost: NSObject {
             fontFamily: style.family,
             fontSize: style.size,
             fontWeight: style.weight,
-            fontStyle: style.style
+            fontStyle: style.style,
+            allowZeroSize: view is UITextView && !(view is NativelyTextView)
         )
         if let label = view as? UILabel {
             label.font = resolvedFont
@@ -6141,7 +6215,7 @@ public final class NativelyIosHost: NSObject {
         #endif
     }
 
-    private func buildAttributedString(_ attrText: NativelyAttributedText) -> NSAttributedString {
+    private func buildAttributedString(_ attrText: NativelyAttributedText, allowZeroSize: Bool = false) -> NSAttributedString {
         let result = NSMutableAttributedString(string: attrText.text)
         let utf16Length = (attrText.text as NSString).length
 
@@ -6159,7 +6233,8 @@ public final class NativelyIosHost: NSObject {
                 fontFamily: run.fontFamily,
                 fontSize: run.fontSize,
                 fontWeight: run.fontWeight,
-                fontStyle: run.fontStyle
+                fontStyle: run.fontStyle,
+                allowZeroSize: allowZeroSize
             )
             attributes[.font] = font
             if let colorVal = run.color {

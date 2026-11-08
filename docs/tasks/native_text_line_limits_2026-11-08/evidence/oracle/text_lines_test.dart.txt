@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('Text line caps update and clear while retaining the paragraph', (tester) async {
+    for (final rich in [false, true]) {
+      RenderParagraph? retained;
+      for (final limit in <int?>[null, 1, 2, null]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: 100,
+                child: rich
+                    ? Text.rich(const TextSpan(text: 'One\nTwo\nThree'), key: const ValueKey('text'), maxLines: limit, style: const TextStyle(fontSize: 16))
+                    : Text('One\nTwo\nThree', key: const ValueKey('text'), maxLines: limit, style: const TextStyle(fontSize: 16)),
+              ),
+            ),
+          ),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: find.byKey(const ValueKey('text')), matching: find.byType(RichText)));
+        if (retained != null) expect(identical(paragraph, retained), isTrue);
+        retained = paragraph;
+        expect(paragraph.maxLines, limit);
+        expect(paragraph.overflow, TextOverflow.clip);
+        final height = paragraph.size.height;
+        expect(height, greaterThan(0));
+        print('FLUTTER_TEXT_LINES rich=$rich maxLines=$limit height=$height overflow=${paragraph.overflow}');
+      }
+    }
+  });
+
+  testWidgets('nonpositive Text limits reject during paragraph construction', (tester) async {
+    await tester.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: Text('Invalid', maxLines: 0)));
+    expect(tester.takeException(), isAssertionError);
+    await tester.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: Text.rich(TextSpan(text: 'Invalid'), maxLines: -1)));
+    expect(tester.takeException(), isAssertionError);
+  });
+}

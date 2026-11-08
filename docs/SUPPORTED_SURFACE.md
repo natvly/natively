@@ -131,7 +131,7 @@ distinguish geometry verification from owner visual/swipe acceptance.
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text / Text.rich | experimental | UILabel; native intrinsic measurement + foundational `TextStyle` and `NSAttributedString`; plain `Text` remains strictly non-selectable and lightweight | TextView; native intrinsic measurement + foundational `TextStyle` and `SpannableStringBuilder`; plain `Text` remains strictly non-selectable and lightweight |
+| Text / Text.rich | experimental | Retained passive NativeParagraph allocation/UITextView paint child, native configured measurement and NSAttributedString; inherited defaults, per-font scaling, wrapping, all four overflow modes and maxLines ([current full audit](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md)) | Passive TextView/StaticLayout and SpannableStringBuilder; same resolved public paragraph subset and retained identity; native glyph metrics intentionally differ from Flutter |
 | InlineSpan / TextSpan | experimental | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing |
 | WidgetSpan | unsupported | Not admitted; no approved UIKit-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership | Not admitted; no approved Android-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership |
 | Button | experimental | UIButton; Natively-specific required String `label` / required nullable `onPressed`; null disables, retained native identity and accessibility; finite tight constraints ([acceptance](tasks/stage_2_button_label_disabled_preimplementation.md)) | Framework Button; same label/callback contract, native enabled state/listener removal and retained identity; finite tight constraints |
@@ -440,6 +440,19 @@ Tests / verification:
 
 Phase 12 establishes Natively's native read-only text selection, platform clipboard, and rich text architecture (ADR-0020).
 
+8 November 2026 Text-only amendment: the historical Phase 12 mapping below is
+superseded for ordinary Text/Text.rich by ADR-0012's resolved-paragraph contract.
+Text uses a bounded NativeParagraph allocation with a passive UITextView/TextView
+paint child, DefaultTextStyle, style inherit/overflow, per-widget TextScaler or
+deprecated scalar, softWrap, all four overflow modes and inherited maxLines.
+Native paragraph kind6/capability2 supplies metrics; clip remains capability1
+compatible. Native shaping/paint and ancestor clipping remain authoritative. This does not
+extend SelectableText/TextField or native button/plain-title projections.
+[Current implemented scope, independent tests and limits](tasks/native_text_line_limits_2026-11-08/README.md)
+and [complete pinned API inventory](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md)
+are authoritative for that amendment. Full Text compatibility is not complete.
+The remaining Phase 12 descriptions are historical where this amendment differs.
+
 Phase 12 explicitly provides:
 - plain read-only text (`Text`)
 - rich read-only text (`Text.rich`, `InlineSpan`, `TextSpan`)
@@ -472,7 +485,7 @@ Semantics implemented:
   - Native selection spans naturally across multiple styled runs within a single `SelectableText.rich` control.
 - **Flutter-like API fidelity**:
   - `SelectableText(String data, ...)` and `SelectableText.rich(TextSpan textSpan, ...)`. The Phase 12 admitted constructor surface is `key`, `style`, `textAlign`, `textDirection`, `enableInteractiveSelection`, `onTap`, and `semanticsLabel`, plus the positional content argument; `selectionEnabled` mirrors `enableInteractiveSelection`.
-  - `Text(String data, ...)` and `Text.rich(InlineSpan textSpan, ...)`. The admitted Phase 12 shared surface includes `key`, `style`, `textAlign`, `textDirection`, and `semanticsLabel`.
+  - `Text(String data, ...)` and `Text.rich(InlineSpan textSpan, ...)`. The admitted shared surface includes `key`, `style`, `textAlign`, `textDirection`, `semanticsLabel`, and experimental `maxLines` (8 November amendment). Positive signed-32-bit values cap native lines; null/clearing is unlimited. The existing UILabel/TextView and native measurement owners clip overflow without ellipsis and retain full accessibility text. [Contract and independent evidence](tasks/native_text_line_limits_2026-11-08/README.md).
   - `InlineSpan` / `TextSpan` admit `style`, `text`, and recursive `children`. Flutter span-level `recognizer`, mouse-hover callbacks/cursors, per-range semantics labels/identifiers, locale, and `spellOut` remain not admitted until a genuine cross-platform native mapping is proven.
   - `enableInteractiveSelection` maps directly to `UITextView.isSelectable` and Android `TextView.setTextIsSelectable`; toggling it does not change the logical/native control type or force view recreation.
   - `onTap` uses native event delivery. On iOS its gesture recognizer does not cancel `UITextView` touches, preserving native selection gestures.
@@ -1701,7 +1714,8 @@ button-provided Icon inheritance, external subtitle with composed title and cust
 expanded/collapsing title combinations are not admitted by this slice. Standard
 custom titles replace the ordinary title/subtitle. Ordinary native expanded titles
 with leading/action avatars retain their existing mapping. Long/large text is
-bounded and clipped, with no newly admitted ellipsis/maxLines API. Matched UIKit
+bounded and clipped. Ellipsis remains unadmitted; the later Text.maxLines amendment
+is documented separately and does not expand AppBar allocation. Matched UIKit
 56×36 toolbar buttons preserve32×32 composed content through their native image
 allocation; nominal insets are not subtracted again. Genuinely smaller parent
 bounds still constrain/clip content. No arbitrary large-title animation.

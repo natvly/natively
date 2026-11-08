@@ -792,6 +792,18 @@ class _NativeTextEditor extends NativeControl {
   }
 
   @override
+  void updateLayoutContext(
+    BuildContext context,
+    LayoutNode node,
+    NativeControlRootElement root,
+  ) {
+    if (node is IntrinsicLeafLayoutNode) {
+      node.textScaleFactor =
+          MediaQuery.maybeTextScaleFactorOf(context) ?? root.textScaleFactor;
+    }
+  }
+
+  @override
   NativeControlElement createElement() => _TextFieldElement(this);
 }
 

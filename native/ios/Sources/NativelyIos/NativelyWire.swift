@@ -832,7 +832,7 @@ public final class NativelyWireDecoder {
                     throw NativelyWireError.invalidPropertyType
                 }
                 let fontSize = try readFiniteDouble(b, at: &o)
-                guard fontSize > 0 else {
+                guard fontSize >= 0 else {
                     throw NativelyWireError.invalidPropertyType
                 }
                 let fontWeight = try readUInt16LE(b, at: &o)

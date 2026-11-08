@@ -1,0 +1,36 @@
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('record explicit paragraph and last-line ellipsis boundaries', () {
+    for (final content in [
+      'One\nTwo',
+      'One\nSecond paragraph with many words\nThree',
+      'First paragraph with many words\nTwo',
+    ]) {
+      for (final wrap in [false, true]) {
+        for (final limit in <int?>[null, 1, 2]) {
+          final painter = TextPainter(
+            text: TextSpan(text: content, style: const TextStyle(fontSize: 16)),
+            textDirection: TextDirection.ltr,
+            ellipsis: '…',
+            maxLines: limit,
+          );
+          // RenderParagraph lays out ellipsis at finite width even without wrap.
+          painter.layout(maxWidth: 100);
+          final lines = painter.computeLineMetrics();
+          print('ELLIPSIS content=${content.replaceAll('\n', '|')} wrap=$wrap '
+              'limit=$limit lines=${lines.length} exceeded=${painter.didExceedMaxLines} '
+              'widths=${lines.map((line) => line.width).toList()}');
+          const expected = <String, List<int>>{
+            'One\nTwo': [2, 1, 2],
+            'One\nSecond paragraph with many words\nThree': [2, 1, 2],
+            'First paragraph with many words\nTwo': [1, 1, 2],
+          };
+          expect(lines.length, expected[content]![limit ?? 0]);
+          painter.dispose();
+        }
+      }
+    }
+  });
+}

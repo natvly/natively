@@ -1,0 +1,2052 @@
+{
+  "recordedAt": "2026-11-08T13:54:48.242Z",
+  "scope": "Approved Text A/C implementation and evidence",
+  "historicalPolicy": "Original evidence/checksums remain unchanged. Current snapshots are new records. Logs named red may pass; inspect actual outcome.",
+  "flutterBaseline": "Flutter3.47.2/Dart3.13.2 d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "files": [
+    {
+      "original": "/tmp/chat-overflow-actual-ios-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-actual-ios-20261108.log.gz",
+      "originalBytes": 63340,
+      "originalSHA256": "30f836319c72f5545ebe54d3fb8ee3326ab5e9ef98d0006a27c859b3e2f36de5",
+      "retainedBytes": 6726,
+      "retainedSHA256": "b9578862d9f9602b731366e7d3a15fd5100d3fc67db4d993a64cad7e5bc14fa4",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-actual-ios2-20261108.log.gz",
+      "originalBytes": 35383,
+      "originalSHA256": "88b95c880b7420e36851dbe7170966fea9984eafcd25064c316431f4060610c9",
+      "retainedBytes": 4836,
+      "retainedSHA256": "ebb0525c3f15a21baad4f75f279f7d523c29af429c85443a6c4857a686b614fa",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-actual-ios3-20261108.log.gz",
+      "originalBytes": 62686,
+      "originalSHA256": "d342bdc5b7f2371b4122132401c9092f8697d4d987c4f4a56a1ff5c62872c295",
+      "retainedBytes": 6780,
+      "retainedSHA256": "a6e34fcae8a37d67038010c26d57e99dcfe6ebc4df27d26d14e0f3bea803d378",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-analysis-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-analysis-final-20261108.log.gz",
+      "originalBytes": 1917,
+      "originalSHA256": "a0f3548320fe2b36c1250c906c3247e6e6535cb8642dad2a543139d8355aefae",
+      "retainedBytes": 503,
+      "retainedSHA256": "a5e2c306054558347f5a623b3ea3f8be457a5e6d9dbc94381362fbf3ceecefb0",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-analysis-final2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-analysis-final2-20261108.log.gz",
+      "originalBytes": 1050,
+      "originalSHA256": "2486a374df7e8aabb4049e640d579d1f96b2592ffee646c71daa2b15918096a5",
+      "retainedBytes": 329,
+      "retainedSHA256": "38bf8bd420c105afec936ccdd46e87c97b3615ee83365f1ca7a475d3d8f04cce",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-analysis-final3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-analysis-final3-20261108.log.gz",
+      "originalBytes": 1164,
+      "originalSHA256": "0fb49dec30d36a2103a60dae3d6c057b7aeb280ed897a98ff080f8880c5e6ad5",
+      "retainedBytes": 371,
+      "retainedSHA256": "749cafc4485520fe5486fc4e82a77483550b2de9966b968f2002a6b64141ae96",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-dump-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android-dump-20261108.log.gz",
+      "originalBytes": 46,
+      "originalSHA256": "b235965783c905712c994a9b1d71fbf551effe369e5c75784a161b4b52b3077b",
+      "retainedBytes": 66,
+      "retainedSHA256": "8801c10fc12ce413a59b95e412f0046828ee86bc64ae92488aa96e8d2cb36243",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android1-20261108.log.gz",
+      "originalBytes": 6025,
+      "originalSHA256": "b051c640b71bec48a0801b487e78f4e6ab7bce38d7905460629f07f0f5f42d05",
+      "retainedBytes": 1806,
+      "retainedSHA256": "b8d690218c5215c3d01c0a5a6d27d5d6e89a836fd3b6dfa9619975538bc3f287",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android2-20261108.log.gz",
+      "originalBytes": 6147,
+      "originalSHA256": "43e120906b08a5857cd92d047b2e8915da0573f811570697bbb21be0b7a044c8",
+      "retainedBytes": 1808,
+      "retainedSHA256": "42b95fe9a7285b4fc306499f28e1e7abec14cbfab4073ef59352a2ca5ccfd35e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android3-20261108.log.gz",
+      "originalBytes": 6148,
+      "originalSHA256": "1d1c721d2fe85aab901be15bb841f80adfdfe147393942de47179660375327f0",
+      "retainedBytes": 1809,
+      "retainedSHA256": "751efa5e0ea73e95f907839497cd6f45decfb9ceb6ff6556cee18505c517361f",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android4-20261108.log.gz",
+      "originalBytes": 5727,
+      "originalSHA256": "5d772979af5e8b7b1ea2099b1523cb9e3d050620f171c26457e7e3d99c8c3474",
+      "retainedBytes": 1626,
+      "retainedSHA256": "c692daf1d3d710cb562c9802fd9c16c4b1db126d1492b4dd55d2da9367e8b379",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android5-20261108.log.gz",
+      "originalBytes": 6611,
+      "originalSHA256": "0d07f831e5c3f4907763019da0d77f0d597fb8e6bad8b20a08de4b4c364b3a03",
+      "retainedBytes": 2038,
+      "retainedSHA256": "955bdc6c2e0bd89ac4adf28acd48129ea4d713957feba881ba39bb93e05e5f10",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android6-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android6-20261108.log.gz",
+      "originalBytes": 6548,
+      "originalSHA256": "c787cc96aa9a0335f2ca043cc736b2fcfbc4fb5e04b0e7b4e6a5c26554004b05",
+      "retainedBytes": 1983,
+      "retainedSHA256": "5a247afb7cae4ee2417d042b00e65d15dd11dec6ec7248b105577f7557c4704c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-android7-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-android7-20261108.log.gz",
+      "originalBytes": 5861,
+      "originalSHA256": "3f1157923f8366b5f7797f27265cd6a178fdb4b209e918c183c18fc49f392da7",
+      "retainedBytes": 1750,
+      "retainedSHA256": "153338fca1d19037c4e6729f4fce66f320fa52aacc8414a4b176b341256737ac",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-chat-android-final-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "3b3ae64a93b5b2d842a4dc367f9a40185ab7d6d6464be2ec24421e77b4e66004",
+      "retainedBytes": 907,
+      "retainedSHA256": "6ea219a5c92cd5d414841106c8942a936bf5da353c4cba2cbd3e6d579d698c33",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-chat-android-integrated-20261108.log.gz",
+      "originalBytes": 0,
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retainedBytes": 20,
+      "retainedSHA256": "abfbb86f9f5ddfbd9fc1a72c43ab384702ce8bae86b60f3324748485e235e61e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-chat-integrated-20261108.log.gz",
+      "originalBytes": 215158,
+      "originalSHA256": "564ff86d98f040bad80173c3e804b58cedadc21c3ec3f898fc434eccd8a9cee7",
+      "retainedBytes": 24611,
+      "retainedSHA256": "10f485f0d171d196018228d935fd276403d10500141409ecd125f4d81c8f7c76",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-ios-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-chat-ios-final-20261108.log.gz",
+      "originalBytes": 147241,
+      "originalSHA256": "bc847f9aa3a7c78748d0f3d3bdbaaefcff1876b48f1dd45d6286f74e7cbad63a",
+      "retainedBytes": 8994,
+      "retainedSHA256": "989e1b151a344874d775a073476850ac4ee6c419ba72e2395722587f69047e39",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-ios-final2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-chat-ios-final2-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "a518391350922e2c924413e7abca6f7d5efbf668237381258274fcb4e326efee",
+      "retainedBytes": 286,
+      "retainedSHA256": "7ee53010d71dab5dd3d9034e40d3dd9869e39a4845cd9f8d14c965d732c070dc",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-dart-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-dart-final-20261108.log.gz",
+      "originalBytes": 17076,
+      "originalSHA256": "8964a8f33ea9873b920aeb00ad9bb9df60bb3041397309ad1ed262a77dde50b8",
+      "retainedBytes": 1407,
+      "retainedSHA256": "108d6677b426c450da6485539d56f80f7ec41a045fad81e73b1b576483a4d9ea",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-dart1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-dart1-20261108.log.gz",
+      "originalBytes": 2331,
+      "originalSHA256": "7030cb739545a3cff8e3b2878598773ee45594eb51ac432225c04dee514a20e9",
+      "retainedBytes": 701,
+      "retainedSHA256": "177363ef48e79b07ae2148e7c37bd72744c9fc146db76f3f158e2eb1decdb4e5",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-dart2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-dart2-20261108.log.gz",
+      "originalBytes": 13154,
+      "originalSHA256": "789fcefb752f427118978d49393c0114eea9f90ea6df83c53cf1b23bcf299e90",
+      "retainedBytes": 2362,
+      "retainedSHA256": "c04a435a2d9e1c80adde223ea35be26a3931e4cc30a1de919360c7f9bc2681d8",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-dart3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-dart3-20261108.log.gz",
+      "originalBytes": 17287,
+      "originalSHA256": "51524eb449f52322cca1bb9603023117a3449b1537fc17ff8a4a9039807c952b",
+      "retainedBytes": 1560,
+      "retainedSHA256": "210c2d8da1997509761636edc2b5ceb2742a02bd24bd8bae608225807ac33d9f",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-android-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-android-build-20261108.log.gz",
+      "originalBytes": 5566,
+      "originalSHA256": "019bb0d4fb808d2ec87c307477f9dfe9296382bccb4513ca96174bdd8c261d54",
+      "retainedBytes": 1529,
+      "retainedSHA256": "e07a4ba186951ae924acb1a2649acef54d4b91029cc108b2fee69ca24eb68727",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-android-build2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-android-build2-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "d087317205df7fbdb52d3d3cd552c083d32e132c4b7ce116180c06d32fbb9e8e",
+      "retainedBytes": 908,
+      "retainedSHA256": "73f601531e598f23ef3c0b274fc08316fb5a1ec10bccb7c904be1ad5ab1f91c6",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-android-build3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-android-build3-20261108.log.gz",
+      "originalBytes": 89,
+      "originalSHA256": "6cf664525f83629d0ca874045ad808b35451d1dcce14df591ab1342b77ef541f",
+      "retainedBytes": 100,
+      "retainedSHA256": "d8a6ff345e1e8065bacbd306b1732e6de88006c2ea2283e060f16a596e9a1e20",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-android-build4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-android-build4-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "2a1f26885d59a210659b22f6bf8e9a27f0c818f394a41d6e8811c09502f93711",
+      "retainedBytes": 907,
+      "retainedSHA256": "e4221741ec48df651d2ff74554b02febde42eb64256bbf6276a8dcac41fc1ee6",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-android-build5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-android-build5-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "113827f89d3099d06d8c86330de67bce66810d0cc156b56fbf4f6736bdc4b996",
+      "retainedBytes": 907,
+      "retainedSHA256": "ba7b47b58289185a479d0a0b8e7d0ac6554f8c25a90e2caaad660fee8e82a5ef",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-android-build6-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-android-build6-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "20c8d738bd2bf50e344e87343ae79a9f9c92afb9b2ca3bda4c018c23a1971859",
+      "retainedBytes": 906,
+      "retainedSHA256": "3230b9e456f9fcab276861b4d5264509fc2a7b3864ce4e0f45547b6386c27c5b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-ios-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-ios-build-20261108.log.gz",
+      "originalBytes": 3547,
+      "originalSHA256": "e91b1bde1a88274824b16cbec1c4fdaa69c6f62f386b5a24a8e41e3a8fbca6b9",
+      "retainedBytes": 1050,
+      "retainedSHA256": "f299682638db746ebd952fc5be41b486138bf99b84dbff3473b6c2ce433c62c0",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-ios-build2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-ios-build2-20261108.log.gz",
+      "originalBytes": 703,
+      "originalSHA256": "92ba0b928268944451098e45daf5ead0e5d8e8a31e7bc701916deb7a1ce4d48e",
+      "retainedBytes": 421,
+      "retainedSHA256": "6999a16c3b2288b53074ec2c665092be48a33373a1e95c746170015858f4a969",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-ios-build3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-ios-build3-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "8138c5aad016db515dc14da067873099822fd8b6ee5e1e90449981714ff91ba9",
+      "retainedBytes": 286,
+      "retainedSHA256": "2905bc4762ad6fa7c3f15321f34f1717235dcbbf636211501dab92c278163545",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-ios-build4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-ios-build4-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "3d1cc92e9f42a43991d5c612a6bdea4cad9da480ebf27d809f17ba537113d5a2",
+      "retainedBytes": 286,
+      "retainedSHA256": "42b28ce871378744eb09623c80321b0a415ada00a0681c845af3bd58a614e093",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-fixture-ios-build5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-fixture-ios-build5-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "11ead8dffb362f18ff87f8622e198453de25844f6ea2ad9bb9e4b55dfa0174bf",
+      "retainedBytes": 286,
+      "retainedSHA256": "9ebd5cbad4002cf99c50b3ddb6db5c2f9f9d152e4947199db8520e2158313356",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-format-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-format-final-20261108.log.gz",
+      "originalBytes": 48,
+      "originalSHA256": "35ff594b5395deb5559acd93ea2669ac1a26445cc31242f66562da1ca58e5e0b",
+      "retainedBytes": 68,
+      "retainedSHA256": "41b572689ff5dbc3eaa04d27c59f6c154a5ec35e52a848b6125a023667391d64",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-format1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-format1-20261108.log.gz",
+      "originalBytes": 536,
+      "originalSHA256": "6d2599edb530e99bba8bb033f231068e07bfa49651c718b023a60efbffdeb68a",
+      "retainedBytes": 209,
+      "retainedSHA256": "8b8f5dea063213aca8d849c6cd0487b0a19400c10a879cc96f2e1fe1e3b03244",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-format2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-format2-20261108.log.gz",
+      "originalBytes": 190,
+      "originalSHA256": "a9f11f1cf546f5bfdbab1885682ac71d0db6d684efab987cf3f706343b41f465",
+      "retainedBytes": 139,
+      "retainedSHA256": "0b6dcc4f2f1d73177d7f9911c1821caa8ce358873fd1d12e77715384c0dbe790",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-layout-chat-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-layout-chat-final-20261108.log.gz",
+      "originalBytes": 265104,
+      "originalSHA256": "25cdb092c2da49c84b10a1b592b55f3a9cfc3f62ae549f57f8eb4ba3e4f3ac5a",
+      "retainedBytes": 20549,
+      "retainedSHA256": "67357488a1074b47c9e9dd9ceeaff646ae46d3e69bfa0f16d4fc3058f35ab2af",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-layout-chat-final2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-layout-chat-final2-20261108.log.gz",
+      "originalBytes": 97798,
+      "originalSHA256": "226a3ac782e6321f33d650fc8476028bef373b46ba3d0775ebe0aacbc4158c3d",
+      "retainedBytes": 9612,
+      "retainedSHA256": "3ddc077d0f48b0c29e84f71213cd71c91ba7607fd9322a6f56917dc2d6bc5242",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-layout-chat-final3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-layout-chat-final3-20261108.log.gz",
+      "originalBytes": 90809,
+      "originalSHA256": "050ee858f0b8c909db477b1c700422c3ed28e039cba8a1f8b7fe190497bf035b",
+      "retainedBytes": 9603,
+      "retainedSHA256": "5c46cd51be6d50dd7472bb3fe2641ad3c67e571cd61ac0a8ee7634e0c80c057c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native1-20261108.log.gz",
+      "originalBytes": 143124,
+      "originalSHA256": "629c2531b1999ee025ef9ca9c1bb469de5fc247ad1ad83fcd6c1533340214cfc",
+      "retainedBytes": 12188,
+      "retainedSHA256": "e0085450f64d0905ad9e935a5cf3b1029cb76a74498fe64828d618a8b4fdd64c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native2-20261108.log.gz",
+      "originalBytes": 81530,
+      "originalSHA256": "d159469fe970d4489c48f171ff5b733d1db70006d4020b3f524b9fb9388689e8",
+      "retainedBytes": 6001,
+      "retainedSHA256": "2ac323c4532c6328651ac155255bbfae965a065105247fc4399b50e77650586d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native3-20261108.log.gz",
+      "originalBytes": 622,
+      "originalSHA256": "8a79b563487ef68ff6c088633e81e114c3b66fccec6b7668df2bcc87088e6d53",
+      "retainedBytes": 428,
+      "retainedSHA256": "2c59d4711fafcf560ba0966af6ac37b768eecae22cdb8d3f8e434731db89dc33",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native3b-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native3b-20261108.log.gz",
+      "originalBytes": 46521,
+      "originalSHA256": "aae1a77e6382053f8efe9a8bcd69205562f0be30aba49cfeaf3830916679aafc",
+      "retainedBytes": 4643,
+      "retainedSHA256": "8ebcef34f150b38f988edae9385098a7de82a3044c1c9be725d28220a54f7a4b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native4-20261108.log.gz",
+      "originalBytes": 92787,
+      "originalSHA256": "5cab89585c20a85a46e1ebab77180b83c7c99d3be0e79c80c78c9620345d219b",
+      "retainedBytes": 7058,
+      "retainedSHA256": "f1165c4a7be80129d2de55dc98085d136e6b4ec05aadc45611a19dd95cd3dba5",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native5-20261108.log.gz",
+      "originalBytes": 61510,
+      "originalSHA256": "2e11b961b1b2d065f8cee50afebb16cc85ff200bb5db0135dbb35b59f9654031",
+      "retainedBytes": 5562,
+      "retainedSHA256": "498afa0c6cf3433e78a76b6530ab9914a2f4dfbb8200363ecf35209eb5d6ed1d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native6-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native6-20261108.log.gz",
+      "originalBytes": 138704,
+      "originalSHA256": "fae426957e4c0b1605d76fd12db019ec0d3e1d1e1176e5d58ba7217e17a544b1",
+      "retainedBytes": 13307,
+      "retainedSHA256": "2a0a2dcfda12924030d73038b7eb71d17db0edf92fc22546ec3c40f8fdd60447",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-native7-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-native7-20261108.log.gz",
+      "originalBytes": 113673,
+      "originalSHA256": "0f30b1ed239dc407cd9fb5f9b7081015ca2d477f69b04d7c926e444a008df9cf",
+      "retainedBytes": 8332,
+      "retainedSHA256": "c12dc524d5310138ab3ee79388468587569a62395e94b16572afe7e058c8eac5",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-rtl-diagnostic-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-rtl-diagnostic-20261108.log.gz",
+      "originalBytes": 217066,
+      "originalSHA256": "d37811c8b0f39308094bd2045cacc5a7d1d5b01e231e93aefa86de6883aa2345",
+      "retainedBytes": 25519,
+      "retainedSHA256": "c4e6150d2cc94249ebf0a2676b03e863b542a2ebe4d3c0ac3694a9b710d0efd5",
+      "scope": "intrusive diagnostic, excluded from acceptance"
+    },
+    {
+      "original": "/tmp/chat-overflow-rtl-diagnostic-export-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-rtl-diagnostic-export-20261108.log.gz",
+      "originalBytes": 1601,
+      "originalSHA256": "d43387f5151cc3017b1d45bc62bfbee76682a906b641f571e53db70109d94d3c",
+      "retainedBytes": 767,
+      "retainedSHA256": "de929478d2ccbe2642969cbd1c39ce8d04321ecaa92fe6a7b98654b1e2531788",
+      "scope": "intrusive diagnostic, excluded from acceptance"
+    },
+    {
+      "original": "/tmp/chat-overflow-rtl-wrap-red-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-rtl-wrap-red-20261108.log.gz",
+      "originalBytes": 37544,
+      "originalSHA256": "0333d864edceb27ddd7af796aadcfafca341fb7591bb5949599a515fdfade992",
+      "retainedBytes": 4069,
+      "retainedSHA256": "51f3ff9d231e1f599980123e4336200088ee7a035f503d7b0ca9eb9412aa14b2",
+      "scope": "historical run; consult its actual outcome, filename is not a verdict"
+    },
+    {
+      "original": "/tmp/chat-overflow-section-c-dart-first-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-section-c-dart-first-20261108.log.gz",
+      "originalBytes": 1202,
+      "originalSHA256": "addbd014efb2b1536a2a4947f6dee777edff8fb1e32aa5e814deb37b49e582fe",
+      "retainedBytes": 459,
+      "retainedSHA256": "782376b7888896ef36c1e439ed57f000e5a75c3fa697a437d9ec828172ce8d93",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-overflow-section-c-dart-red-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-section-c-dart-red-20261108.log.gz",
+      "originalBytes": 5828,
+      "originalSHA256": "75e7ba80968ffe17d34a7d2603041fd34a5fa79d28d40b8516ff51dc28a73134",
+      "retainedBytes": 682,
+      "retainedSHA256": "12c627d22e9c540b778cb0507c5b8e31eb8997d62238294f866edf9f52ca8b02",
+      "scope": "historical run; consult its actual outcome, filename is not a verdict"
+    },
+    {
+      "original": "/tmp/chat-overflow-section-c-dart-red2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-section-c-dart-red2-20261108.log.gz",
+      "originalBytes": 773,
+      "originalSHA256": "24ba1987655031d6aafced7579c3c4e2c611cba2cf1ed3d020f9d58b9ba33a59",
+      "retainedBytes": 310,
+      "retainedSHA256": "a9961889cd719b1fd8236224afd221bdaf737789d20eef28e6542684affd11ae",
+      "scope": "historical run; consult its actual outcome, filename is not a verdict"
+    },
+    {
+      "original": "/tmp/chat-overflow-section-c-dart-red3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-overflow-section-c-dart-red3-20261108.log.gz",
+      "originalBytes": 945,
+      "originalSHA256": "354dbb6d9aab89ddcd9ea8c1a43fe24ae8f4c453ebff5e206acae53304a0498b",
+      "retainedBytes": 379,
+      "retainedSHA256": "0d5a540b46bc4c128d6b73c04a810adc90c6b3d93bcb2a3e83ab2a61c4b9b2fe",
+      "scope": "historical run; consult its actual outcome, filename is not a verdict"
+    },
+    {
+      "original": "/tmp/chat-rich-color-red-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-rich-color-red-20261108.log.gz",
+      "originalBytes": 38615,
+      "originalSHA256": "c2d610b112f3b51bea352dd29bb8aae04dbaa70bf3871be37098701a08670f86",
+      "retainedBytes": 4539,
+      "retainedSHA256": "314712118775c4f6dd17d81af4706b3f56b1cf6e0addeb2361404bf67a72119f",
+      "scope": "historical run; consult its actual outcome, filename is not a verdict"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-clean-render-20261108.log.gz",
+      "originalBytes": 244001,
+      "originalSHA256": "3317b14f0e0ad8ce99182b238cd7f9b426020cc277c7c6f5aade07f34380d59d",
+      "retainedBytes": 27599,
+      "retainedSHA256": "60fe78a3b7ec014682658dd4565d223f11fa1890f12f85f176310157db0fcdee",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-contract-android-native-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-contract-android-native-20261108.log.gz",
+      "originalBytes": 5936,
+      "originalSHA256": "8503ce523cf5703b5115febee711ebef566b270f461a27ed682cd6d672e11e94",
+      "retainedBytes": 1755,
+      "retainedSHA256": "119d07677371f6eaa9c0bb9de588e20dd45066b847ea7fc31c9d3803572a27ca",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-contract-android-native2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-contract-android-native2-20261108.log.gz",
+      "originalBytes": 5727,
+      "originalSHA256": "2e0139b3ec21879e8f8e5bb587c338faef9b0a86b429679258fa6749c015b7de",
+      "retainedBytes": 1623,
+      "retainedSHA256": "75a632b3533ed3273640a2f611ac9fd2fc7d66ee643c60522462dba3acb6c388",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-contract-oracle-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-contract-oracle-20261108.log.gz",
+      "originalBytes": 3559,
+      "originalSHA256": "a3e4f2d38201a8b49f1d8772702f792ab4d6eb4c77f81eb7e4930a65528580d4",
+      "retainedBytes": 850,
+      "retainedSHA256": "e4889fb8dec37d02e5fc765da8735452bc2e3933106d09785f86eb3b4ce62e87",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-contract-oracle2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-contract-oracle2-20261108.log.gz",
+      "originalBytes": 4678,
+      "originalSHA256": "c67458de7c0baaf76f13b1c33a6dbd196618f4886161adec3884044d36668c62",
+      "retainedBytes": 558,
+      "retainedSHA256": "0bf822ce9243eb717b8462e0bc60260b1b138fee33486cd2f52fa75867fbf40c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-default-merge-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-default-merge-20261108.log.gz",
+      "originalBytes": 1130,
+      "originalSHA256": "0ccdfb0834dce5daeea2abd9bab5520db64c71e0bfd50b374cd2242501125313",
+      "retainedBytes": 491,
+      "retainedSHA256": "350c1415f5f1d093796f05923f473d75fbcf047e12b75ec5991f87141df57a98",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-ellipsis-boundary-oracle-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-ellipsis-boundary-oracle-20261108.log.gz",
+      "originalBytes": 2087,
+      "originalSHA256": "5ac72f7d7ae942444a109068c7b94c97658ba9c15358e62900affa3c3f0b16e3",
+      "retainedBytes": 363,
+      "retainedSHA256": "5fb18d3bb33aea4e96d72c93539c8d8b7e99ea4ede2fdcfd8cda39163c3c1062",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-line-cache-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-line-cache-20261108.log.gz",
+      "originalBytes": 1658,
+      "originalSHA256": "4f17d0da78422713e2b27a3d1ed814bfee9c8d70d3710bfcd9caa9823ec88022",
+      "retainedBytes": 533,
+      "retainedSHA256": "261d01aba1ea80c20b627f8aa914935d6bf80d65aa38023fbf8367834d02c04a",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-line-cache2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-line-cache2-20261108.log.gz",
+      "originalBytes": 1483,
+      "originalSHA256": "a84656a3d71dbbf6ac38bbe2a755069d6d66ae9e3d456402dc36b68e14818ad6",
+      "retainedBytes": 482,
+      "retainedSHA256": "ce87c4541dddc0445868c361cc46fbd17e9f32d09715a4c64e66104527ee7a0b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-line-cache3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-line-cache3-20261108.log.gz",
+      "originalBytes": 1021,
+      "originalSHA256": "297c4247730c2d9748df1444d9940574e0b21de34dc483117aa954292c856698",
+      "retainedBytes": 456,
+      "retainedSHA256": "92ac81c2dd275f66e7541466d1a7254efffa57efb6e810d939443961055ac741",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-line-native-final-android-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-line-native-final-android-20261108.log.gz",
+      "originalBytes": 6207,
+      "originalSHA256": "edecb7fff161de27e5938e129fbfb97a63997526877c13253ea4c7ea1a8c3e34",
+      "retainedBytes": 1834,
+      "retainedSHA256": "7e82acbea17bb8984bde9ac09017def9785aade73701053961922fc9f8654834",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-line-rich-final-android-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-line-rich-final-android-20261108.log.gz",
+      "originalBytes": 6251,
+      "originalSHA256": "215d74e689bcf7ff5fc66cfdf5c8a5d40e7cd733ffccff750634e322a10927c3",
+      "retainedBytes": 1832,
+      "retainedSHA256": "91f799798bb9e147435af1df41b690e424f386be086fc12b29974ff2e0d96ade",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-android-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-android-build-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "cda1c412102aed40be075f2ff786d2e40be378c8cb39bfe6af4be297ef2a1730",
+      "retainedBytes": 907,
+      "retainedSHA256": "e14b87b29d7abb466481ae711e14ddb000ecb89472254c8ceb5f73fda145856c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-android-native-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-android-native-20261108.log.gz",
+      "originalBytes": 8155,
+      "originalSHA256": "92e9195ac092923d9ab9c56e0c522d5968a296848175d01beea6b941c0f9c0f2",
+      "retainedBytes": 2219,
+      "retainedSHA256": "4bc64050bacc84d7fe44366b570ee3668a14c4e791e25355b266614fa033c80f",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-android-native2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-android-native2-20261108.log.gz",
+      "originalBytes": 8117,
+      "originalSHA256": "19e76343fa5af4318fa61f4f3f7de6560364c34c1fe28d06e3739ce63a0ac253",
+      "retainedBytes": 2090,
+      "retainedSHA256": "c6ff7401463425336b76d3ad59d4c952dd2583c4cbd507027346d9e0a854dd8d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-android-native3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-android-native3-20261108.log.gz",
+      "originalBytes": 8485,
+      "originalSHA256": "ce06129769ddbd1d4a687ae8ba2340aac486da1ed3712053053b2252df02b0d9",
+      "retainedBytes": 2153,
+      "retainedSHA256": "c9c013f2eb827c841cd90d98b03e592b40a73e42313855e7de233a7f62e6120b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-android-native4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-android-native4-20261108.log.gz",
+      "originalBytes": 6750,
+      "originalSHA256": "3da6e924ceca692bb2e992579f1781788b433450767058061f97d6aefaf46c97",
+      "retainedBytes": 2012,
+      "retainedSHA256": "138cd24c01f0a9d9dd76f29c0a94368a08e65cca5db5dff8693364c0ac711c01",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-android-native5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-android-native5-20261108.log.gz",
+      "originalBytes": 8064,
+      "originalSHA256": "0946033dbbc22304a7aa6a572f22cd59fbd710ea2dfa91ebe03d07e1f26e98f1",
+      "retainedBytes": 1954,
+      "retainedSHA256": "001b3d228d1f78041396b0cfa694222e1bea7056b045b1dd2101ebc34805845e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-dart-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-dart-20261108.log.gz",
+      "originalBytes": 12396,
+      "originalSHA256": "9d4660a81edbc9b80ce42375ed8e3b8c5f64bf2b5c72bf7d0ffdc034756e8149",
+      "retainedBytes": 2370,
+      "retainedSHA256": "b23022a419f731c5ec82f9aa44d5d6bbc17427f54156e9226f36ae20d8bca2dc",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-dart2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-dart2-20261108.log.gz",
+      "originalBytes": 11084,
+      "originalSHA256": "e899ba0d8ece3b1f551311eb7b0e03949f9b84ecddd0e3bc58c0ca07d082d9f2",
+      "retainedBytes": 2023,
+      "retainedSHA256": "668fd8bd328bfada9c67249cba6692a04973c892004a11736539cfb968cda50c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-flutter-oracle-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-flutter-oracle-20261108.log.gz",
+      "originalBytes": 1412,
+      "originalSHA256": "7650f060754d2efb1be58b347a5a61e69d9aa6c57a1f8bf5bbb96a56ebe59c18",
+      "retainedBytes": 469,
+      "retainedSHA256": "d9f4fffaa9bee4f46a4bfe0e3e26628f2e2b91d7682cd766b8ed5c6fbef34e97",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-flutter-oracle2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-flutter-oracle2-20261108.log.gz",
+      "originalBytes": 905,
+      "originalSHA256": "9dfe848722a38abaaf28f59301426b451398b055278eb852af69308a6df3d9cb",
+      "retainedBytes": 296,
+      "retainedSHA256": "1467b4ba32922094efdbde156e62f1c9fe67c56f685a53c18d5a123d975ad62d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-ios-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-ios-build-20261108.log.gz",
+      "originalBytes": 246301,
+      "originalSHA256": "b5c96b1c8cf235164078d20b3cc123d928ca0cffa3c3cb1dabe8999485987af3",
+      "retainedBytes": 43461,
+      "retainedSHA256": "b42cc4a2352310bd427bb323bac5cbd3c195c1e838925fc9a4a8a30c202abc76",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-narrow-after-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-narrow-after-20261108.log.gz",
+      "originalBytes": 238913,
+      "originalSHA256": "7f9aaf985661aa19b170c41d1ab889a7c5610de2c8c4ab9d949b681edb539016",
+      "retainedBytes": 27930,
+      "retainedSHA256": "772f0fd1b8bc099a6781c20e2f9d03063f34bce13ee078b1fa1da0ae37688898",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-native-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-native-20261108.log.gz",
+      "originalBytes": 70123,
+      "originalSHA256": "21db56a617bf473bc506e4b7bb9c1c5a934b376b9134b408a11cc1a095a9d348",
+      "retainedBytes": 5462,
+      "retainedSHA256": "6fbd1bb26e055f66871f06684fd89c0f216073866a1aff19b740ec4fa01abeab",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-native2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-native2-20261108.log.gz",
+      "originalBytes": 38005,
+      "originalSHA256": "c882430fd9dbed1a76d7403f5a15ab6ff772638b69bcaac9aab7ee96c7e17471",
+      "retainedBytes": 4395,
+      "retainedSHA256": "318d67928334c710e300251025a8a9c5917863c4df42a9f04fca19678d48ccc2",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-red-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-red-20261108.log.gz",
+      "originalBytes": 4159,
+      "originalSHA256": "8a4040660961bfd6c37f8aae9ae46bb9e1084146dff6c9cba95c7a1d06656dc2",
+      "retainedBytes": 688,
+      "retainedSHA256": "2577c3cff08839b464ba816de5332d39f0ec8e0171900d6e9931ee394eccd7b3",
+      "scope": "historical run; consult its actual outcome, filename is not a verdict"
+    },
+    {
+      "original": "/tmp/chat-text-lines-rich-native-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-rich-native-20261108.log.gz",
+      "originalBytes": 38523,
+      "originalSHA256": "cdbeae5643de1808148c5139ff11c934396ddbb74a7e80fd5871b9b4612bedf3",
+      "retainedBytes": 4506,
+      "retainedSHA256": "5f824d726a912a02531f7589941e6afb2516eae2f192b3465f125d35a1507528",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-rich-native2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-rich-native2-20261108.log.gz",
+      "originalBytes": 38941,
+      "originalSHA256": "e6fe337593633d49c2c12f2b217d2bd9cd16866fc45b778d433d24866b0a88f4",
+      "retainedBytes": 4611,
+      "retainedSHA256": "916c8e5b41d9055b599a958ad45b1c6becfd1cfa7aa1947b889a4f80cd1489cc",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-lines-video-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-lines-video-20261108.log.gz",
+      "originalBytes": 233,
+      "originalSHA256": "bde068d2d20564f33e6a707274cad4744dd5cfbfcb77d110e846289f977272ef",
+      "retainedBytes": 200,
+      "retainedSHA256": "16ae7ef2b3fd1a39dbc35e1cffbd432fe2ed28657e1d33f5a0519a680f2c25ff",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-menu-analysis-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-menu-analysis-20261108.log.gz",
+      "originalBytes": 567,
+      "originalSHA256": "4b58366095db067ead709d4e5c3378705a1db5e2ffcfa48e9ec3f426753e7e65",
+      "retainedBytes": 274,
+      "retainedSHA256": "a7a70cc053c1686e322c1d4ccdd718e680723c9c31e9aca4480367e8609aa1a4",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-menu-analysis-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-menu-analysis-final-20261108.log.gz",
+      "originalBytes": 165,
+      "originalSHA256": "d1593b2722c90c33d849c5cc0f98ad89bda90defe2f553eaf5c061a6fee5731c",
+      "retainedBytes": 130,
+      "retainedSHA256": "cd118ec9d379190a83e6f1b8a1e6c06a59dd49acd68a9ad47099c3dc304845ed",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-menu-dart-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-menu-dart-final-20261108.log.gz",
+      "originalBytes": 27927,
+      "originalSHA256": "794d740e5cc62d4bef936b643865b95c54edb3889801e385edc13da519a834be",
+      "retainedBytes": 3595,
+      "retainedSHA256": "e5c55011277e783f707b22694ce9c7882a419a2521490ff5ac5a0f5c08368942",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-menu-dart-final2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-menu-dart-final2-20261108.log.gz",
+      "originalBytes": 26301,
+      "originalSHA256": "90c80d91b3fb4df56c0f8d06da464cca3637a1b46aa3db7e8bf7f036e8155055",
+      "retainedBytes": 3059,
+      "retainedSHA256": "5b93c7f09c1262c7a96eab732b1e3637808282a1d0619ffad618791663857dc7",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-menu-dart-final3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-menu-dart-final3-20261108.log.gz",
+      "originalBytes": 23313,
+      "originalSHA256": "deec30759abc3b44dfa828b26cb55aa8c28b12f6b543a4aa03764cac3618431a",
+      "retainedBytes": 2322,
+      "retainedSHA256": "85f356d04cdb21361ed94ef8461e33ae0dff6b93228a241e4eb3c550633f6c7c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-menu-integrated-dart-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-menu-integrated-dart-20261108.log.gz",
+      "originalBytes": 22274,
+      "originalSHA256": "7de3365370512a9814c7d4d943a0d7e81381cd4ab9500a7d9e95808d93ccc5f3",
+      "retainedBytes": 2757,
+      "retainedSHA256": "afcb092ac4242fca5bccf62b835456cbe9136b5d0ba85538250875652d0fcd02",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-onscreen3-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-onscreen3-build-20261108.log.gz",
+      "originalBytes": 120,
+      "originalSHA256": "ccd60304728d34dac3083e2f887898dffbfba159e133b3ddd0313ce8a908b61a",
+      "retainedBytes": 127,
+      "retainedSHA256": "96dc249d1832f2f5ec9f8671df87429655071cd5673be8d7081e91b49a1cf69d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-onscreen4-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-onscreen4-build-20261108.log.gz",
+      "originalBytes": 120,
+      "originalSHA256": "ccd60304728d34dac3083e2f887898dffbfba159e133b3ddd0313ce8a908b61a",
+      "retainedBytes": 127,
+      "retainedSHA256": "96dc249d1832f2f5ec9f8671df87429655071cd5673be8d7081e91b49a1cf69d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe-20261108.log.gz",
+      "originalBytes": 9576,
+      "originalSHA256": "2bc3e20bdc58bdb0196071ff7468d86e6b9f95cc08e6ec90a13329298fd32a62",
+      "retainedBytes": 1848,
+      "retainedSHA256": "07e853c690b39713bb34d0bcf8ac73edb93f85303ec7b7c3eb0f31dbd9e7d649",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe2-20261108.log.gz",
+      "originalBytes": 35276,
+      "originalSHA256": "f690d88c4bcde8bb68bf837241d727d2e840866d92627fdb5b53a98d5cd5edb1",
+      "retainedBytes": 4286,
+      "retainedSHA256": "e7ddb8381f037a7e92b4a450c0fb77896fda99017cdd61cff26fe7f214de71ca",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe3-20261108.log.gz",
+      "originalBytes": 26554,
+      "originalSHA256": "b711107307de445b9179f9f8451d71c112ca5c3a62463b252254b037590e26a6",
+      "retainedBytes": 3988,
+      "retainedSHA256": "3eae66cb559768d1b9557f9db7470714a6d570cd889c39c260fdcef42ee4e28e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe4-20261108.log.gz",
+      "originalBytes": 39993,
+      "originalSHA256": "98b667a032f809923d1ef445ac6d6d6975c9d822d6af4b57b799fbb741b314fb",
+      "retainedBytes": 4495,
+      "retainedSHA256": "bd3f9f9e3a6a3415524f64e134a90148aa96527fb4bde3ce7620cff24d7dc1e6",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe5-20261108.log.gz",
+      "originalBytes": 44209,
+      "originalSHA256": "43f1329cadfd95b5d1278e2d283df337edc71c43dd613d6c43390edfe6ad1589",
+      "retainedBytes": 4814,
+      "retainedSHA256": "874e36a096b1225cf386bb35f4e10e29c1f23199fa1270e8e0112d46e6acab78",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe6-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe6-20261108.log.gz",
+      "originalBytes": 41982,
+      "originalSHA256": "75393c5ca945c0a5f0677d52bcdc8dfef6c5981ee8abc51efa04a8d630679f86",
+      "retainedBytes": 4719,
+      "retainedSHA256": "6b676d0f279931924600db176afa530e776ca8b0b2881a5b9a5542f87d3db920",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-native-overflow-probe7-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-native-overflow-probe7-20261108.log.gz",
+      "originalBytes": 39260,
+      "originalSHA256": "c733f3050372a597d749ee8c6e95a0cb04a9432e5d47c5cb3d0e49097d6e87e1",
+      "retainedBytes": 4501,
+      "retainedSHA256": "e5773783f26449d4be56d0b88d20838b70943b929748ea315ef05181844dbae0",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-analysis1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-analysis1-20261108.log.gz",
+      "originalBytes": 803,
+      "originalSHA256": "d67b162fc24d1aa9df26ab1b7f17bcd4f8935988699af9624ce0e35782bd11df",
+      "retainedBytes": 387,
+      "retainedSHA256": "8a1946363c01b4ed14df92e0d81b06ba106afe0ecf954d5b786425fce0d58c01",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-analysis2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-analysis2-20261108.log.gz",
+      "originalBytes": 141,
+      "originalSHA256": "413252dccf7d72e451d5004c1f3259366f78838617b839965eaaae61c959a58d",
+      "retainedBytes": 115,
+      "retainedSHA256": "1f748e326502dcd22a6ec459d86047befe6343ba67a19ad7d966dca5eb57ce1a",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-analysis3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-analysis3-20261108.log.gz",
+      "originalBytes": 873,
+      "originalSHA256": "3e4a0a21d194df52c29603f45c84cd03feb6a29565a22502d4951041fbe6348c",
+      "retainedBytes": 274,
+      "retainedSHA256": "e9947c0ba9558b835d2cfb1af4ee8c4b88182aada5d4fd56cb325a6402499453",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-analysis4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-analysis4-20261108.log.gz",
+      "originalBytes": 1036,
+      "originalSHA256": "9cb838db2743da8c30cbc1524280d725be8114a9446e0c8b8fc221ae99e75e0b",
+      "retainedBytes": 314,
+      "retainedSHA256": "a14027d8870511be153775641970042216373f8cfee791bcfcc9b8a1e78fa009",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android-build-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "5e8163569d68cac63902d325e242463e6f0d0f7cd6d56c42d3ecf45d911a68a8",
+      "retainedBytes": 907,
+      "retainedSHA256": "d2a025322f57d979800e72212f1ce2cce9f0c3e1faa260c5b8eaa8dd367395be",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android-build2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android-build2-20261108.log.gz",
+      "originalBytes": 3262,
+      "originalSHA256": "527860fc378333c1c7e23d0abb3ef3c5c3dc256214290a14c1b19b29bae5d552",
+      "retainedBytes": 1032,
+      "retainedSHA256": "56bff10a536bd0439bc274331f99ff8ff46739b0232fb927de47a481db0da74c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android-build3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android-build3-20261108.log.gz",
+      "originalBytes": 3704,
+      "originalSHA256": "1abae9536244a9de31e59c14194ede5b3f10aa5960e4aa8067b0d9d385c464b0",
+      "retainedBytes": 1059,
+      "retainedSHA256": "bad80197740ff6da7493496eda2e7f84ff4867e324d098095dce571130595e36",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android1-20261108.log.gz",
+      "originalBytes": 6716,
+      "originalSHA256": "dd751793267c1c4087f03fb92b4e8cbdeec11b8b4af2267e5c4b72a4833f5569",
+      "retainedBytes": 1946,
+      "retainedSHA256": "dd2ff1cff05cfd9d4e0713f8f20336da4066eab21533a683adb4fbb71d4750ae",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android2-20261108.log.gz",
+      "originalBytes": 5182,
+      "originalSHA256": "e2c36991b47b2bdc14f539f8f11200e3b5e09ae5a7f96ddf4a32c54d757a3222",
+      "retainedBytes": 1565,
+      "retainedSHA256": "b84da29a1d123b26db50578e2daa8a56eccd6aed3080bcb07486387d4775fe2b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android3-20261108.log.gz",
+      "originalBytes": 5950,
+      "originalSHA256": "d94f2a7232735a7c742629fba20696df030260d37f99db487db7c8a2e91037c6",
+      "retainedBytes": 1720,
+      "retainedSHA256": "8aadc3ab98507ff9fbca666944f493051b25d687f47d6bc63c7246b828055684",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android4-20261108.log.gz",
+      "originalBytes": 5961,
+      "originalSHA256": "01377f4f9b7e671a17293aec3b57c853d5b223e0bbd0e45d08eb4fd77a93353a",
+      "retainedBytes": 1723,
+      "retainedSHA256": "57a21b7963cb9be3ce474ab40bf4dde3582c30bdb37d633c8d95675019f32272",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android5-20261108.log.gz",
+      "originalBytes": 6393,
+      "originalSHA256": "c70adf6a6a3439d18ad014bddd289217197c211bfea96b1f71f70a08f58b5a11",
+      "retainedBytes": 1905,
+      "retainedSHA256": "27ec993b380f13a1cbb395b2f1fc2e44cad1c1881fe5a0d820d850060613a791",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android6-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android6-20261108.log.gz",
+      "originalBytes": 6473,
+      "originalSHA256": "d720044161a0c54b48bc57eaa64361a6a130b7efc4755f999b6b2510b22e1bac",
+      "retainedBytes": 1978,
+      "retainedSHA256": "2233c5f8ef423f95cf033177b17f18f93ffba9a62ea83c21f46eb613a1335c0b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android7-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android7-20261108.log.gz",
+      "originalBytes": 6159,
+      "originalSHA256": "f103b0889a268f9db54ae788e20cec7529a7e3989f9773433ea056f5afe7b031",
+      "retainedBytes": 1800,
+      "retainedSHA256": "5dbf1c4f79255f9ab17f54e569f24d5d4e2286fbf03fb72d41f889ccb90f77a1",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-android8-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-android8-20261108.log.gz",
+      "originalBytes": 5727,
+      "originalSHA256": "3c88b5ae7ad48c605708cd7ff159e94c3f759ee3a7719a55a9c473d864030936",
+      "retainedBytes": 1623,
+      "retainedSHA256": "5c7611668ddb625271906957cab22ab3955a8573cd146d422c4d655fc386625e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart-combined-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart-combined-20261108.log.gz",
+      "originalBytes": 81318,
+      "originalSHA256": "f985bdb8d778123679d37387ea4cda5136fb7906bbbe8d39865b968f06d5bcfd",
+      "retainedBytes": 4138,
+      "retainedSHA256": "05e3075054869c3192fd311c3306bf57bf9d19428e7a0e345d01a60fd0dc9142",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart-combined2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart-combined2-20261108.log.gz",
+      "originalBytes": 16470,
+      "originalSHA256": "6eef46c40541465487e8557933947b0ed91a18526299b1a46842aef6a7ab7727",
+      "retainedBytes": 1473,
+      "retainedSHA256": "b8ea1ade5e97566f6da3ae721596ce33795fe80929b81e67d167161f625229f2",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart-combined3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart-combined3-20261108.log.gz",
+      "originalBytes": 16464,
+      "originalSHA256": "19a7933be05738f7f8bd24a244ede138c9eab9d66098eac6d9259483f3cc24f6",
+      "retainedBytes": 1592,
+      "retainedSHA256": "eef083aed4337f726841ca10c78fc1f11e4955c17dd58e05dd0ec765b276c953",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart-combined4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart-combined4-20261108.log.gz",
+      "originalBytes": 16676,
+      "originalSHA256": "92857a83b9fdcac5f42abe321e7522036f9ad8f18344e94a4633c7054f12f904",
+      "retainedBytes": 1518,
+      "retainedSHA256": "b81e7d875b8132ca04e2262c7449282e79e3340bc397dff08d22b001faf3579a",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart-combined5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart-combined5-20261108.log.gz",
+      "originalBytes": 16054,
+      "originalSHA256": "413fecbaf4742dbb6c115584d2ebef5a86cbfec950b970e7fae75417ee517194",
+      "retainedBytes": 1446,
+      "retainedSHA256": "8fcdc924ae559695c0e3b84f8c465789f6b6b006d9e362a94871dae8762a737e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart-final-20261108.log.gz",
+      "originalBytes": 23487,
+      "originalSHA256": "7e79a1ddc2d62ec686ede7cab4cbace3ae38eda025a9ed601f08c6a9f42c4dd2",
+      "retainedBytes": 2544,
+      "retainedSHA256": "39225c929445cdf86b48798eb9ed34731550b0a2591ac67c90549e4390e9cd7a",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart1-20261108.log.gz",
+      "originalBytes": 387899,
+      "originalSHA256": "88f40471a14aa4e04eb727947ffc91123c85ffa651d16ef248f50b284f375f6c",
+      "retainedBytes": 6447,
+      "retainedSHA256": "a15f832f62a760280a279373512de6560f38f56883d71265d74d9a90fd007269",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart2-20261108.log.gz",
+      "originalBytes": 4654,
+      "originalSHA256": "da3deca8793566335b554df68b2b8156f27a054e06e0f32ca7392e60acfeb068",
+      "retainedBytes": 1224,
+      "retainedSHA256": "a5f05e509d1e5ad445f7cb79630f39310c955e1d96a1950cf049c24cb00ca9e8",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart3-20261108.log.gz",
+      "originalBytes": 20950,
+      "originalSHA256": "f452218fdbbd9fc332de3b19f97ddc1820e398526d4058e315153defc086ba23",
+      "retainedBytes": 2101,
+      "retainedSHA256": "2d9ad72610cea2fdbc4892920589ed2b17251c2e403ec5cf2c1d401e3bf8fb12",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-dart4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-dart4-20261108.log.gz",
+      "originalBytes": 1734,
+      "originalSHA256": "82d2127e91bd20fe67de408050c19fddfb9e79939010a4849ab23d13c81e86fd",
+      "retainedBytes": 505,
+      "retainedSHA256": "2b109d2b20b8b8ab4781186db608d9189a67d9b44ffd90240dc3410841709bb8",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-format-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-format-20261108.log.gz",
+      "originalBytes": 646,
+      "originalSHA256": "4744c274c0a175c011e42f61009a8da7f5d308acdcac2850bfb02d2135483199",
+      "retainedBytes": 202,
+      "retainedSHA256": "d44b55b46ecd062e065a24c142faec0ef267c50ad23ca4b145e5ff815f144e78",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-ios-build-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-ios-build-20261108.log.gz",
+      "originalBytes": 554,
+      "originalSHA256": "09cb497a92688782f25cfe006b895c348b76b2efda7e76de9866b2cf9b2688d8",
+      "retainedBytes": 323,
+      "retainedSHA256": "a09a26871e8865ebfe1d9e0ab3233ddfb2701df9c9983d42b4901d3933b261cd",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-ios-build2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-ios-build2-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "82ceeedf2406236b4f590b5b0c454172efcd8318a09fa2de37c95890d1acffa0",
+      "retainedBytes": 286,
+      "retainedSHA256": "e0ea970edc78e3261c191852feb8806ca1643ea2d4f0145cd60205ff1f6c9557",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-ios-build3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-ios-build3-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "a0195862cf40245cc7591c4d068b8e18279073c2bb7cfbef12bba314cf333aac",
+      "retainedBytes": 286,
+      "retainedSHA256": "6667c46690b8516a12ec1b5757aaa2ed0b876df7a1f00f38496d4d3d7411f510",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-layout-chat-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-layout-chat-final-20261108.log.gz",
+      "originalBytes": 163944,
+      "originalSHA256": "e13ac0c2b3335a75fa849fcf001d0106dd0a679334bcfbd655872dc9ba83eb4e",
+      "retainedBytes": 8957,
+      "retainedSHA256": "92e3ff08ee53cff99f07361acbac15c6ba5a12b237d873933967f433fe99bdd8",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-layout-chat-final2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-layout-chat-final2-20261108.log.gz",
+      "originalBytes": 67673,
+      "originalSHA256": "9033d42e3af934905d2f984d47283a0dad9d19cf81bf71c336449197a1b325d0",
+      "retainedBytes": 6472,
+      "retainedSHA256": "2923150546811f35c8dffcb0ec6736f9a3554365db0485ef3018ac6cdf21c116",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native1-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native1-20261108.log.gz",
+      "originalBytes": 119054,
+      "originalSHA256": "2300595431f01be0762521ba0a6b3518121392f5c744c92aebfb9df087aa3163",
+      "retainedBytes": 11349,
+      "retainedSHA256": "ef536eadf110baa501be2116f14afe72cb88a75be4cc04b1ff87cbbb8dac4d8f",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native2-20261108.log.gz",
+      "originalBytes": 52180,
+      "originalSHA256": "30bbd38d377b4bf5844f79f5219b0250c5c76613ed15d561b2d91cc617f039cb",
+      "retainedBytes": 4913,
+      "retainedSHA256": "b0bfab4f6b9fc9b206b5bc25ba8d9f312210648a3a8b150bd72657d8abdcaab3",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native3-20261108.log.gz",
+      "originalBytes": 94016,
+      "originalSHA256": "7e1b039181842d162c1100e5440110a1ae74eddd411dfdf0cc9acac2f414dc6f",
+      "retainedBytes": 6233,
+      "retainedSHA256": "0183c7d4a0a6e99be03ece4ea98b9af748d5cdbd80bc0bf559b0a3fe4d188360",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native4-20261108.log.gz",
+      "originalBytes": 100684,
+      "originalSHA256": "7e3c00f884b0282765346282394df77e396353a337b4947a68f2bf80f1de8330",
+      "retainedBytes": 7306,
+      "retainedSHA256": "f357372aa28b58304fe923517e533d5a3fe04776f362911f540f882d810caea0",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native5-20261108.log.gz",
+      "originalBytes": 64936,
+      "originalSHA256": "113b73908da5d47e96ec31ec8e91f52995e819edde07634790f758144478264c",
+      "retainedBytes": 5822,
+      "retainedSHA256": "0daff0b87109d8f060ae3985704081c2502c9945266f56906278f54ee753639a",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native6-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native6-20261108.log.gz",
+      "originalBytes": 802,
+      "originalSHA256": "5965d5bf7cda51ba5666af5dbc139598516e4e52312feeb34a69fbca45ebe5cf",
+      "retainedBytes": 484,
+      "retainedSHA256": "5877d1064527da4a3e1bc82faa69c3eca4f8a6fa2faed3213fe9a0cb69e3e8fa",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native6-package-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native6-package-20261108.log.gz",
+      "originalBytes": 106,
+      "originalSHA256": "017d41f8b1087e4309a9cc83e48c5fcf4441486c831c1e53e9774edf08e8c68e",
+      "retainedBytes": 116,
+      "retainedSHA256": "34cbcdb0206cc567d837c4f465f3bb15ff52253857375af726a7b3cceeeb2f14",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-native7-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-native7-20261108.log.gz",
+      "originalBytes": 73413,
+      "originalSHA256": "2336dcfd221662d60cbaae9af3371182520c17f6523fcb4cd723331bd5c4bee9",
+      "retainedBytes": 6072,
+      "retainedSHA256": "5ee166b0d1a3b94181faa2821d6c8f979ca78f79a584c38d1cbb6b4e0a743fa0",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-projections2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-projections2-20261108.log.gz",
+      "originalBytes": 12184,
+      "originalSHA256": "d2b491692fb2d8253bd3b0563b548ba0ff1c7de1a2f9a04367822e50dc15fcac",
+      "retainedBytes": 1993,
+      "retainedSHA256": "2ee27f8a9f9be739a22d415d05a8f6421abfee0cdb591da2c6b999ff93a855e1",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-projections3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-projections3-20261108.log.gz",
+      "originalBytes": 12877,
+      "originalSHA256": "0e92e4de90119068b8c7d4ca6e4c425cbfcbb78495a069a6ee9335c2b4a8b38d",
+      "retainedBytes": 1837,
+      "retainedSHA256": "5e1d2aa49b5c90ae2a76b9a78a15da6c34bc3d49181e34ea0d5904aa78f0f14d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-options-wire-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-options-wire-20261108.log.gz",
+      "originalBytes": 1628,
+      "originalSHA256": "0265e64807057701a7a6091c0d681c763f128cd98f4020ac380b81ddd1ef71af",
+      "retainedBytes": 470,
+      "retainedSHA256": "bb24868c42baf0881ac83c15bc5e8ac58bef8ed1b4b093f8580ebdcdf7e766a2",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-oracle-final-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-oracle-final-20261108.log.gz",
+      "originalBytes": 6864,
+      "originalSHA256": "445c5da5c6d170e2d700c82d1e2c2b6f94399065d999daccb766fc2b984bdfe5",
+      "retainedBytes": 789,
+      "retainedSHA256": "633af502a8d81d27c44da45a9876462f6fab7c6ca6756acaa6b2c1521b0581dd",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-overflow-boundaries-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-overflow-boundaries-20261108.log.gz",
+      "originalBytes": 43055,
+      "originalSHA256": "f2f08131e84f5cabad6ef21646058a6ac5fced442976745ad7f5ff342713a22d",
+      "retainedBytes": 4684,
+      "retainedSHA256": "5b9f995cf2c4385c0161c3cca77ab3fe655d2a9c998a2168bb5356db279a349b",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-narrow-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-narrow-20261108.log.gz",
+      "originalBytes": 65033,
+      "originalSHA256": "b98268e5dae8ff18b11e8d7b6788521dbb2fef2a1843de7f6ee18377dbf11a03",
+      "retainedBytes": 8511,
+      "retainedSHA256": "7b1bb5e70778f923f43cd2802f39e734c75561745d32ea546eb212c4a2a19ae2",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-narrow-video-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-narrow-video-20261108.log.gz",
+      "originalBytes": 231,
+      "originalSHA256": "e41f34683794f5ce9356fcfb89c5874097e174675ac3f7ca1082934b26c0abb9",
+      "retainedBytes": 199,
+      "retainedSHA256": "61ac65b8e456e05e9c1e6e368982cd933dc0dfb2064084feeebcf8049b8cfa81",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-narrow2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-narrow2-20261108.log.gz",
+      "originalBytes": 66001,
+      "originalSHA256": "666d51be07a9da97328e45936ee15579b403746ad33358e0bea3aaa27370bc54",
+      "retainedBytes": 8555,
+      "retainedSHA256": "761a0d03e6875f9a836305b1d7e40e3bdfaa157d248c74a53a8e6b8232a602b3",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-narrow3-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-narrow3-20261108.log.gz",
+      "originalBytes": 125449,
+      "originalSHA256": "84fd89548ef6f646b1365024ea3d5215484f5cefb2458dc52e304c7671365e03",
+      "retainedBytes": 16321,
+      "retainedSHA256": "08a8079916d2c9bbe9a734b445c2f169e726fdd7830f59d8ef1bd7c368c1a81d",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-narrow4-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-narrow4-20261108.log.gz",
+      "originalBytes": 147831,
+      "originalSHA256": "daa8c9ae7d33d20d65fcc3f5a6208856656eb6a2b3da850e007bee226b50b28c",
+      "retainedBytes": 18858,
+      "retainedSHA256": "b224169f53b2e4152c3323ba5aa02c406d5d8d6856131c4fc50bc716fe756076",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-narrow5-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-narrow5-20261108.log.gz",
+      "originalBytes": 352505,
+      "originalSHA256": "1d896f40f22f0dcbc5afce2ca867b251980854da17959d7ccab832447aafea8d",
+      "retainedBytes": 39918,
+      "retainedSHA256": "13aa9c3741597991fa26682f04d76a6cc665c4f7a643d0af83a3d4f539ff5fca",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-paragraph-owners-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-paragraph-owners-20261108.log.gz",
+      "originalBytes": 85710,
+      "originalSHA256": "147f1d604b67af26f76ee080343bc8e8244ee6ccfc8895faab96156d604560c3",
+      "retainedBytes": 9861,
+      "retainedSHA256": "4abf0b9046ea04a375a98baa712c57e7a7dc0e72961f486a8b6c362fc7195675",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-passive-indicators-before-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-passive-indicators-before-20261108.log.gz",
+      "originalBytes": 38266,
+      "originalSHA256": "8c05f6e34e182889da4646269df4d7a5cf104234bcd09ab5a9309e4683a8ffcf",
+      "retainedBytes": 4362,
+      "retainedSHA256": "5ee5a43dfe3c509ef5d36bfa1f7656ff6955b7073f15d39821857133e77c78fc",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-scaler-clamp-before-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-scaler-clamp-before-20261108.log.gz",
+      "originalBytes": 1066,
+      "originalSHA256": "2d088ff64d2a45627fce8180d3047a2f20b3337bfcbe69de8f43711c34d46a45",
+      "retainedBytes": 463,
+      "retainedSHA256": "ec52646e8477b2d098e06d267b478d520a13c79031c1b40c8748ee3b576f914c",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-title-projection-after-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-title-projection-after-20261108.log.gz",
+      "originalBytes": 866,
+      "originalSHA256": "968b5f68de4bc529b4bc1cd0ead2db9e585c76db8dab8c0607aa2e2f691e9ca2",
+      "retainedBytes": 462,
+      "retainedSHA256": "05d5439da94b8b9ee1946cec59f407a3d7a0c16200c50aa04648c61a44ed77f1",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-title-projection-before-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-title-projection-before-20261108.log.gz",
+      "originalBytes": 5044,
+      "originalSHA256": "178827a4c34a0decc80573cc21ee43a8a7b5d80a7dfc41f049a9745b57a72d55",
+      "retainedBytes": 683,
+      "retainedSHA256": "432a8f37e832ad861c7cd4cf34b7781f066ceef1d60ab752c9af4644a44740b4",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-title-projection-semantic-before-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-title-projection-semantic-before-20261108.log.gz",
+      "originalBytes": 780,
+      "originalSHA256": "1bf30979dc2d21724db5da49b1f71e0745453ef6c1acdf8f1a743640ed859c48",
+      "retainedBytes": 329,
+      "retainedSHA256": "ea625f4ed52ac5ddf6e3b6620efdc8ffe6c25f9cd43d3412acb2c3bd005a95d8",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-zero-font-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-zero-font-20261108.log.gz",
+      "originalBytes": 9367,
+      "originalSHA256": "943d9d13493d45d15262349e5767abb2dcf2d2d8e88d6d0fec7a5aa7b50d31e2",
+      "retainedBytes": 1871,
+      "retainedSHA256": "fc338750f37fd46ee11dec1adecf92c2b0b4f45e864d401de8bc83dd76ab6f6e",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/chat-text-zero-font2-20261108.log",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/logs/chat-text-zero-font2-20261108.log.gz",
+      "originalBytes": 40187,
+      "originalSHA256": "d6ed447695fc2cfb60c41d8d36b2573c0668d563a7a5c5b0d706a8b0be9a061d",
+      "retainedBytes": 4184,
+      "retainedSHA256": "ef2142ee2fb56e24e99094519983ffee4886238b506fb3bb9653167f0002433a",
+      "scope": "historical or final run; consult README for accepted final runs"
+    },
+    {
+      "original": "/tmp/native-sizing-flutter-oracle/test/text_contract_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/oracle/text_contract_test.dart.txt",
+      "originalBytes": 4310,
+      "originalSHA256": "95ad51afe85cd16ca0c0ca74d532995bc475a809d3ad4a5d85f700e288e174c1",
+      "retainedBytes": 4310,
+      "retainedSHA256": "95ad51afe85cd16ca0c0ca74d532995bc475a809d3ad4a5d85f700e288e174c1"
+    },
+    {
+      "original": "/tmp/native-sizing-flutter-oracle/test/text_ellipsis_boundary_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/oracle/text_ellipsis_boundary_test.dart.txt",
+      "originalBytes": 1434,
+      "originalSHA256": "472e56967c2ac3f56fcd147dfff7a295e769ef5cce85e8b4b70711a4fd8d4eb7",
+      "retainedBytes": 1434,
+      "retainedSHA256": "472e56967c2ac3f56fcd147dfff7a295e769ef5cce85e8b4b70711a4fd8d4eb7"
+    },
+    {
+      "original": "/tmp/native-sizing-flutter-oracle/test/text_lines_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/oracle/text_lines_test.dart.txt",
+      "originalBytes": 1935,
+      "originalSHA256": "00c593716e2609a5f2526eaeec691539f37e920122bdb58ddb79551d9e8abd25",
+      "retainedBytes": 1935,
+      "retainedSHA256": "00c593716e2609a5f2526eaeec691539f37e920122bdb58ddb79551d9e8abd25"
+    },
+    {
+      "original": "/tmp/native-text-paint-probe/Probe.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/probes/TextPaintProbe.swift.txt",
+      "originalBytes": 4170,
+      "originalSHA256": "827333789d02d0d5179226300609cae109989eceb0983a25216fb03f3f81eff4",
+      "retainedBytes": 4170,
+      "retainedSHA256": "827333789d02d0d5179226300609cae109989eceb0983a25216fb03f3f81eff4"
+    },
+    {
+      "original": "/tmp/KeyboardTrace-before-paragraph-20261108.m",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/probes/KeyboardTrace-original.m",
+      "originalBytes": 6217,
+      "originalSHA256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "retainedBytes": 6217,
+      "retainedSHA256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472"
+    },
+    {
+      "original": "/tmp/ControlTests-before-clean-paragraph-20261108.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/probes/ControlTests-before-clean.swift.txt",
+      "originalBytes": 98787,
+      "originalSHA256": "2c3ad03f65bb4b534ecc86016494b389f6a78cf20bcb3456b0377d5920d4632d",
+      "retainedBytes": 98787,
+      "retainedSHA256": "2c3ad03f65bb4b534ecc86016494b389f6a78cf20bcb3456b0377d5920d4632d"
+    },
+    {
+      "original": "packages/natively/lib/natively.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively/lib/natively.dart.txt",
+      "originalBytes": 6106,
+      "originalSHA256": "487c4db76d8ee00260314ca8579604aa8252f3e6471e5e7877228a232289e750",
+      "retainedBytes": 6106,
+      "retainedSHA256": "487c4db76d8ee00260314ca8579604aa8252f3e6471e5e7877228a232289e750",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively/lib/src/ffi_measurement_service.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively/lib/src/ffi_measurement_service.dart.txt",
+      "originalBytes": 19239,
+      "originalSHA256": "03ad78ebfaf6506363bf99782e0a64bbb41b5c42bb75a784bfef86770f4cd9b3",
+      "retainedBytes": 19239,
+      "retainedSHA256": "03ad78ebfaf6506363bf99782e0a64bbb41b5c42bb75a784bfef86770f4cd9b3",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/natively_widgets.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/natively_widgets.dart.txt",
+      "originalBytes": 3018,
+      "originalSHA256": "a10a182c3358df2ddbf4b03ce87725ef0e1452d33e5f0c4a1c8f58242c37aa5f",
+      "retainedBytes": 3018,
+      "retainedSHA256": "a10a182c3358df2ddbf4b03ce87725ef0e1452d33e5f0c4a1c8f58242c37aa5f",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/text.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/text.dart.txt",
+      "originalBytes": 6961,
+      "originalSHA256": "950b7f86c155bcd16f8c80be473bf5f2d157b4e6ec414cb833b88ed2916dcbf4",
+      "retainedBytes": 6961,
+      "retainedSHA256": "950b7f86c155bcd16f8c80be473bf5f2d157b4e6ec414cb833b88ed2916dcbf4",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/default_text_style.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/default_text_style.dart.txt",
+      "originalBytes": 3694,
+      "originalSHA256": "2b83f1b85ce4f4b65741fb93c8f5c6c85789a7aacf7b9f08afbde4fcd4823b25",
+      "retainedBytes": 3694,
+      "retainedSHA256": "2b83f1b85ce4f4b65741fb93c8f5c6c85789a7aacf7b9f08afbde4fcd4823b25",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/text_overflow.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/text_overflow.dart.txt",
+      "originalBytes": 798,
+      "originalSHA256": "e4ab29920af13a0a3f9b5358ad5505a734364a61a15f350b3426a97bd465f641",
+      "retainedBytes": 798,
+      "retainedSHA256": "e4ab29920af13a0a3f9b5358ad5505a734364a61a15f350b3426a97bd465f641",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/text_scaler.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/text_scaler.dart.txt",
+      "originalBytes": 3105,
+      "originalSHA256": "22b62372797b58dc8434845fcbed036b1d244d856f8e2f9ff2aa3e65ef7fc670",
+      "retainedBytes": 3105,
+      "retainedSHA256": "22b62372797b58dc8434845fcbed036b1d244d856f8e2f9ff2aa3e65ef7fc670",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/resolved_text.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/resolved_text.dart.txt",
+      "originalBytes": 2938,
+      "originalSHA256": "d0d213f3317dbaf2d3727220434892a5dc764bf75273ee5937a2dfc3d28c7bca",
+      "retainedBytes": 2938,
+      "retainedSHA256": "d0d213f3317dbaf2d3727220434892a5dc764bf75273ee5937a2dfc3d28c7bca",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/text_style.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/text_style.dart.txt",
+      "originalBytes": 4996,
+      "originalSHA256": "7d4a2aa91f5b6850beaaf0ee67b4850201f6b872b2d5d41a359bd934fe8fd7e2",
+      "retainedBytes": 4996,
+      "retainedSHA256": "7d4a2aa91f5b6850beaaf0ee67b4850201f6b872b2d5d41a359bd934fe8fd7e2",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/attributed_text.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/attributed_text.dart.txt",
+      "originalBytes": 7397,
+      "originalSHA256": "1ec19da50bf8f0096768d7598972305f11e28d4f58e31b7ab5534bda9ea0cba3",
+      "retainedBytes": 7397,
+      "retainedSHA256": "1ec19da50bf8f0096768d7598972305f11e28d4f58e31b7ab5534bda9ea0cba3",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/text_button.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/text_button.dart.txt",
+      "originalBytes": 73873,
+      "originalSHA256": "992ee19ef9ac15814a2c09a5a2451c126df288b26826a4624e39d26b82e7da15",
+      "retainedBytes": 73873,
+      "retainedSHA256": "992ee19ef9ac15814a2c09a5a2451c126df288b26826a4624e39d26b82e7da15",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/native_subtree_host.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/lib/src/native_subtree_host.dart.txt",
+      "originalBytes": 13846,
+      "originalSHA256": "e8c7d65552c95bc074cab5403215866bc68523b61012ea32792598f81d67382c",
+      "retainedBytes": 13846,
+      "retainedSHA256": "e8c7d65552c95bc074cab5403215866bc68523b61012ea32792598f81d67382c",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_layout/lib/natively_layout.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_layout/lib/natively_layout.dart.txt",
+      "originalBytes": 2887,
+      "originalSHA256": "1324e21a75fe34cec24ca78f53c2e370f80bdad80b8e41ade1691f4fccd800d5",
+      "retainedBytes": 2887,
+      "retainedSHA256": "1324e21a75fe34cec24ca78f53c2e370f80bdad80b8e41ade1691f4fccd800d5",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_layout/lib/src/intrinsic_measurement.dart.txt",
+      "originalBytes": 62441,
+      "originalSHA256": "f3e4828e91798cf123672a5db4593527c1dfcd25bae585f4da0c0d944873de0d",
+      "retainedBytes": 62441,
+      "retainedSHA256": "f3e4828e91798cf123672a5db4593527c1dfcd25bae585f4da0c0d944873de0d",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_layout/lib/src/measurement_cache.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_layout/lib/src/measurement_cache.dart.txt",
+      "originalBytes": 7312,
+      "originalSHA256": "c3e87617a967d0580ae2a8b4e8fdc74234ddcadeecd1b6f51468dec36fba16e2",
+      "retainedBytes": 7312,
+      "retainedSHA256": "c3e87617a967d0580ae2a8b4e8fdc74234ddcadeecd1b6f51468dec36fba16e2",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_layout/lib/src/native_paragraph_layout_node.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_layout/lib/src/native_paragraph_layout_node.dart.txt",
+      "originalBytes": 3861,
+      "originalSHA256": "a87f4b9e71e5d8765b6d2155263fb240b91ca135098cd3f4de218706d0174e0f",
+      "retainedBytes": 3861,
+      "retainedSHA256": "a87f4b9e71e5d8765b6d2155263fb240b91ca135098cd3f4de218706d0174e0f",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_native_model/lib/src/node.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_native_model/lib/src/node.dart.txt",
+      "originalBytes": 6956,
+      "originalSHA256": "a78fef33cb01137606c03c20854a10135c8d7ede589f6645c0f3d59fe517d8d8",
+      "retainedBytes": 6956,
+      "retainedSHA256": "a78fef33cb01137606c03c20854a10135c8d7ede589f6645c0f3d59fe517d8d8",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/lib/natively_ffi.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/lib/natively_ffi.dart.txt",
+      "originalBytes": 2315,
+      "originalSHA256": "cbb92ef18cb1586ace1dd2a26624dd553d91dc28a6ff6b05f0a8e2a15f0dd8a5",
+      "retainedBytes": 2315,
+      "retainedSHA256": "cbb92ef18cb1586ace1dd2a26624dd553d91dc28a6ff6b05f0a8e2a15f0dd8a5",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/lib/src/transport/bindings.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/lib/src/transport/bindings.dart.txt",
+      "originalBytes": 22753,
+      "originalSHA256": "83cdc357453479048fbe786e0ed9146a4d3595502eb48751e03c0a876a2e711f",
+      "retainedBytes": 22753,
+      "retainedSHA256": "83cdc357453479048fbe786e0ed9146a4d3595502eb48751e03c0a876a2e711f",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart.txt",
+      "originalBytes": 16364,
+      "originalSHA256": "9b88a4287266c43a443e0bff6bfdd6f5ab34e483fabe862a0c871206b5ba44be",
+      "retainedBytes": 16364,
+      "retainedSHA256": "9b88a4287266c43a443e0bff6bfdd6f5ab34e483fabe862a0c871206b5ba44be",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/lib/src/wire/measurement_encoder.dart.txt",
+      "originalBytes": 61619,
+      "originalSHA256": "9313d50946876e1c99804c149f0e34e3660b11b75ca2f00e158337f61e3a1399",
+      "retainedBytes": 61619,
+      "retainedSHA256": "9313d50946876e1c99804c149f0e34e3660b11b75ca2f00e158337f61e3a1399",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/lib/src/wire/measurement_decoder.dart.txt",
+      "originalBytes": 22233,
+      "originalSHA256": "d94961203ed94acb7881e28ee9ef03b99668913dd799da60ade101a803c8b999",
+      "retainedBytes": 22233,
+      "retainedSHA256": "d94961203ed94acb7881e28ee9ef03b99668913dd799da60ade101a803c8b999",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyTextControls.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyTextControls.swift.txt",
+      "originalBytes": 35284,
+      "originalSHA256": "4d0d32e35e766ebcd2d1d2238d28ce3a91b4f0376157bf66e9f2b6f32138971f",
+      "retainedBytes": 35284,
+      "retainedSHA256": "4d0d32e35e766ebcd2d1d2238d28ce3a91b4f0376157bf66e9f2b6f32138971f",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift.txt",
+      "originalBytes": 17843,
+      "originalSHA256": "471290cc43d72f64e521023e728858a47a76e25701284e867c5749787cf0da4f",
+      "retainedBytes": 17843,
+      "retainedSHA256": "471290cc43d72f64e521023e728858a47a76e25701284e867c5749787cf0da4f",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift.txt",
+      "originalBytes": 118583,
+      "originalSHA256": "6ad21d6ba51ec5439a1407fcd6768e387435fa2273f3d7616b1e2cc7ee92dea0",
+      "retainedBytes": 118583,
+      "retainedSHA256": "6ad21d6ba51ec5439a1407fcd6768e387435fa2273f3d7616b1e2cc7ee92dea0",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyIosHost.swift.txt",
+      "originalBytes": 347712,
+      "originalSHA256": "67c328374182c63eb018ca8f2a7d83d19fe8e839b701f1c78316e124418ac69e",
+      "retainedBytes": 347712,
+      "retainedSHA256": "67c328374182c63eb018ca8f2a7d83d19fe8e839b701f1c78316e124418ac69e",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift.txt",
+      "originalBytes": 41598,
+      "originalSHA256": "ab56a734c2aba7d3991fd987c006216cc8bed09e381d153ade30b69ed84874b0",
+      "retainedBytes": 41598,
+      "retainedSHA256": "ab56a734c2aba7d3991fd987c006216cc8bed09e381d153ade30b69ed84874b0",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift.txt",
+      "originalBytes": 12276,
+      "originalSHA256": "c713574ce0beff72bc85163d1f40d2a976eac7c5614b5808a5f7cfeb994334d3",
+      "retainedBytes": 12276,
+      "retainedSHA256": "c713574ce0beff72bc85163d1f40d2a976eac7c5614b5808a5f7cfeb994334d3",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Sources/NativelyIos/NativelyWire.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Sources/NativelyIos/NativelyWire.swift.txt",
+      "originalBytes": 49696,
+      "originalSHA256": "df65c320b2bc407727686503f480af5ca0e4b281dd228b549a584b0a71d600b5",
+      "retainedBytes": 49696,
+      "retainedSHA256": "df65c320b2bc407727686503f480af5ca0e4b281dd228b549a584b0a71d600b5",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/android/src/main/kotlin/com/natively/android/NativelyParagraph.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/android/src/main/kotlin/com/natively/android/NativelyParagraph.kt.txt",
+      "originalBytes": 7995,
+      "originalSHA256": "30e8653c9e337170b0158460e241c6571054cba6d63d93e77ac7dc548ec32b63",
+      "retainedBytes": 7995,
+      "retainedSHA256": "30e8653c9e337170b0158460e241c6571054cba6d63d93e77ac7dc548ec32b63",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt.txt",
+      "originalBytes": 301294,
+      "originalSHA256": "2678917bed5f9a4e3b4c31444f7d1e93dc2cbe0b092058c81b699915d95177c0",
+      "retainedBytes": 301294,
+      "retainedSHA256": "2678917bed5f9a4e3b4c31444f7d1e93dc2cbe0b092058c81b699915d95177c0",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt.txt",
+      "originalBytes": 5783,
+      "originalSHA256": "1579475c9e99e310aa71b74c16f227b4a1e8e0124ce6217905e1be9537ca5695",
+      "retainedBytes": 5783,
+      "retainedSHA256": "1579475c9e99e310aa71b74c16f227b4a1e8e0124ce6217905e1be9537ca5695",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt.txt",
+      "originalBytes": 103605,
+      "originalSHA256": "4668cc2a2bf7c78bb08e22981aef9ccf6fd235378360b6f016988f5930294007",
+      "retainedBytes": 103605,
+      "retainedSHA256": "4668cc2a2bf7c78bb08e22981aef9ccf6fd235378360b6f016988f5930294007",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/android/src/main/kotlin/com/natively/android/NativelyTextStyleResolver.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/android/src/main/kotlin/com/natively/android/NativelyTextStyleResolver.kt.txt",
+      "originalBytes": 15430,
+      "originalSHA256": "f21647bb8a941dab7da96727e4ec34d870aa0c472464499707fb3520c4bdf88c",
+      "retainedBytes": 15430,
+      "retainedSHA256": "f21647bb8a941dab7da96727e4ec34d870aa0c472464499707fb3520c4bdf88c",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/android/src/main/cpp/natively_android_jni.cpp.txt",
+      "originalBytes": 24924,
+      "originalSHA256": "4e22e3d80b7953856a2265d50b38c5f3ba5410b90fde1e65bae7b08887cdf431",
+      "retainedBytes": 24924,
+      "retainedSHA256": "4e22e3d80b7953856a2265d50b38c5f3ba5410b90fde1e65bae7b08887cdf431",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/text_max_lines_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/test/text_max_lines_test.dart.txt",
+      "originalBytes": 7164,
+      "originalSHA256": "7499d2f24ffd7f69b749d275c881a099eda14f3393afd6b63e3cdfcf788908aa",
+      "retainedBytes": 7164,
+      "retainedSHA256": "7499d2f24ffd7f69b749d275c881a099eda14f3393afd6b63e3cdfcf788908aa",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/text_paragraph_options_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/test/text_paragraph_options_test.dart.txt",
+      "originalBytes": 13072,
+      "originalSHA256": "5a4372caec9c4364219c44e950dde8eeba4a86c638e264553e35124853e3b8c8",
+      "retainedBytes": 13072,
+      "retainedSHA256": "5a4372caec9c4364219c44e950dde8eeba4a86c638e264553e35124853e3b8c8",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/rich_text_widget_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/test/rich_text_widget_test.dart.txt",
+      "originalBytes": 16460,
+      "originalSHA256": "2b30b65d24a97d2512626cad112709b0cfd04ae1f1fc65ef4d8ab5389e121a45",
+      "retainedBytes": 16460,
+      "retainedSHA256": "2b30b65d24a97d2512626cad112709b0cfd04ae1f1fc65ef4d8ab5389e121a45",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/text_button_projection_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/test/text_button_projection_test.dart.txt",
+      "originalBytes": 77728,
+      "originalSHA256": "4c4191bad260cf6f70e0a3884aaef07162987d70efeebc76e72b96deeff1f1f6",
+      "retainedBytes": 77728,
+      "retainedSHA256": "4c4191bad260cf6f70e0a3884aaef07162987d70efeebc76e72b96deeff1f1f6",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/app_bar_subtree_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/test/app_bar_subtree_test.dart.txt",
+      "originalBytes": 26385,
+      "originalSHA256": "6324e42a27d62259d9c75bf322c4e3887e7bcff25fd7b397f967301285ad8c44",
+      "retainedBytes": 26385,
+      "retainedSHA256": "6324e42a27d62259d9c75bf322c4e3887e7bcff25fd7b397f967301285ad8c44",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/text_with_trailing_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_widgets/test/text_with_trailing_test.dart.txt",
+      "originalBytes": 4754,
+      "originalSHA256": "fdb69b37536bda98e69148efc189b9bd3e062618749d1695af3ce6d470ffa988",
+      "retainedBytes": 4754,
+      "retainedSHA256": "fdb69b37536bda98e69148efc189b9bd3e062618749d1695af3ce6d470ffa988",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/test/text_paragraph_options_wire_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/test/text_paragraph_options_wire_test.dart.txt",
+      "originalBytes": 5680,
+      "originalSHA256": "13788958f82a8c3dec0d8986e46eb41db0937f686f652c80733a140b7314ca16",
+      "retainedBytes": 5680,
+      "retainedSHA256": "13788958f82a8c3dec0d8986e46eb41db0937f686f652c80733a140b7314ca16",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/packages/natively_ffi/test/configured_button_measurement_wire_test.dart.txt",
+      "originalBytes": 29645,
+      "originalSHA256": "78aecca112ba63a3819646d34342352b9c547c5f9fbeeb73c5cfdb639c651ec3",
+      "retainedBytes": 29645,
+      "retainedSHA256": "78aecca112ba63a3819646d34342352b9c547c5f9fbeeb73c5cfdb639c651ec3",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "test/layout/flex_text_measurement_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/test/layout/flex_text_measurement_test.dart.txt",
+      "originalBytes": 6914,
+      "originalSHA256": "fcd8c9c0e930066b9f7af0c81e72d5443d118bc1f85732284a405de4a3c83b59",
+      "retainedBytes": 6914,
+      "retainedSHA256": "fcd8c9c0e930066b9f7af0c81e72d5443d118bc1f85732284a405de4a3c83b59",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "test/layout/text_measurement_regression_test.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/test/layout/text_measurement_regression_test.dart.txt",
+      "originalBytes": 12223,
+      "originalSHA256": "20e84c42bef6b1faf684526b7a9f26a2d5eea66304604a1efed2b4b19d3b26ec",
+      "retainedBytes": 12223,
+      "retainedSHA256": "20e84c42bef6b1faf684526b7a9f26a2d5eea66304604a1efed2b4b19d3b26ec",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Tests/NativelyIosTests/NativeParagraphTests.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Tests/NativelyIosTests/NativeParagraphTests.swift.txt",
+      "originalBytes": 7376,
+      "originalSHA256": "5d4fc8a3cfe76c9c15113b1e6c226e85f8f76a1d5586863b6794ff9bc60409c5",
+      "retainedBytes": 7376,
+      "retainedSHA256": "5d4fc8a3cfe76c9c15113b1e6c226e85f8f76a1d5586863b6794ff9bc60409c5",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Tests/NativelyIosTests/TextParagraphOptionsTests.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Tests/NativelyIosTests/TextParagraphOptionsTests.swift.txt",
+      "originalBytes": 5635,
+      "originalSHA256": "cd2d47fa3932881e043babe8c0f181911a13db1c4393599bc6e7a99042cfbde2",
+      "retainedBytes": 5635,
+      "retainedSHA256": "cd2d47fa3932881e043babe8c0f181911a13db1c4393599bc6e7a99042cfbde2",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Tests/NativelyIosTests/TextOverflowComparisons.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Tests/NativelyIosTests/TextOverflowComparisons.swift.txt",
+      "originalBytes": 6254,
+      "originalSHA256": "777424e32af9368f7a9d1a5281d8af47edd68236484b769c9d6427520c486fed",
+      "retainedBytes": 6254,
+      "retainedSHA256": "777424e32af9368f7a9d1a5281d8af47edd68236484b769c9d6427520c486fed",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift.txt",
+      "originalBytes": 293250,
+      "originalSHA256": "5e88a2bd5384079046911db767e26c18a0414aec03598c9433e12d193289a5c5",
+      "retainedBytes": 293250,
+      "retainedSHA256": "5e88a2bd5384079046911db767e26c18a0414aec03598c9433e12d193289a5c5",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "examples/chat/android/app/src/test/kotlin/com/natively/android/NativeParagraphTest.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/examples/chat/android/app/src/test/kotlin/com/natively/android/NativeParagraphTest.kt.txt",
+      "originalBytes": 10867,
+      "originalSHA256": "9fd3d57d0edc0883d2da399974afa560eb7ffd2021da2a7fc05c51e20646ad24",
+      "retainedBytes": 10867,
+      "retainedSHA256": "9fd3d57d0edc0883d2da399974afa560eb7ffd2021da2a7fc05c51e20646ad24",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "examples/chat/android/app/src/test/kotlin/com/natively/android/TextLineLimitsTest.kt",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/examples/chat/android/app/src/test/kotlin/com/natively/android/TextLineLimitsTest.kt.txt",
+      "originalBytes": 19270,
+      "originalSHA256": "224c5015d431bf0cf982856a4c3e9f82ec9d0827b07cbcb6e98ba8a1c7791bdf",
+      "retainedBytes": 19270,
+      "retainedSHA256": "224c5015d431bf0cf982856a4c3e9f82ec9d0827b07cbcb6e98ba8a1c7791bdf",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "test/fixtures/text_paragraph_acceptance.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/test/fixtures/text_paragraph_acceptance.dart.txt",
+      "originalBytes": 2525,
+      "originalSHA256": "d8bb22d2c94f0511725880094a5b717ed4c35e144e4c2026bd0397ba0ac9c46d",
+      "retainedBytes": 2525,
+      "retainedSHA256": "d8bb22d2c94f0511725880094a5b717ed4c35e144e4c2026bd0397ba0ac9c46d",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "test/fixtures/paragraph_sample.dart",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/source/test/fixtures/paragraph_sample.dart.txt",
+      "originalBytes": 2561,
+      "originalSHA256": "bcb92fca95eac1f6ce898624e256c2feedf56aa35f30a26cc1660b00f2a9e13a",
+      "retainedBytes": 2561,
+      "retainedSHA256": "bcb92fca95eac1f6ce898624e256c2feedf56aa35f30a26cc1660b00f2a9e13a",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios3-attachments/0CA9AF63-CD5D-4EC0-AA09-5FEFEF964398.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-ios/0CA9AF63-CD5D-4EC0-AA09-5FEFEF964398.png",
+      "originalBytes": 186239,
+      "originalSHA256": "34e7f4931f4c7e153e341af7625ffc68932b3a92602dd4d4f730c0003e8b8f4d",
+      "retainedBytes": 186239,
+      "retainedSHA256": "34e7f4931f4c7e153e341af7625ffc68932b3a92602dd4d4f730c0003e8b8f4d"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios3-attachments/0D3CD7A2-B1BA-400A-AC6F-347C210154F2.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-ios/0D3CD7A2-B1BA-400A-AC6F-347C210154F2.png",
+      "originalBytes": 164066,
+      "originalSHA256": "d0cf469982aeed8a11a441d89875a2bf348834a3ae084a5bef35ac93f8e16e18",
+      "retainedBytes": 164066,
+      "retainedSHA256": "d0cf469982aeed8a11a441d89875a2bf348834a3ae084a5bef35ac93f8e16e18"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios3-attachments/C8257CEC-72EF-4E97-9D14-6077ACD7FE4C.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-ios/C8257CEC-72EF-4E97-9D14-6077ACD7FE4C.png",
+      "originalBytes": 195090,
+      "originalSHA256": "eb2951666331fdc86c211c7458252465d86efa3e0af056edec8302b68d234add",
+      "retainedBytes": 195090,
+      "retainedSHA256": "eb2951666331fdc86c211c7458252465d86efa3e0af056edec8302b68d234add"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios3-attachments/EE9E67B9-37AE-4CAD-A165-0E6B76A94C4C.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-ios/EE9E67B9-37AE-4CAD-A165-0E6B76A94C4C.png",
+      "originalBytes": 186239,
+      "originalSHA256": "34e7f4931f4c7e153e341af7625ffc68932b3a92602dd4d4f730c0003e8b8f4d",
+      "retainedBytes": 186239,
+      "retainedSHA256": "34e7f4931f4c7e153e341af7625ffc68932b3a92602dd4d4f730c0003e8b8f4d"
+    },
+    {
+      "original": "/tmp/chat-overflow-actual-ios3-attachments/manifest.json",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-ios/manifest.json",
+      "originalBytes": 1982,
+      "originalSHA256": "b0f998e743ef330ce888dc647eca988a20bbee453f49277e0b5f217b601dca87",
+      "retainedBytes": 1982,
+      "retainedSHA256": "b0f998e743ef330ce888dc647eca988a20bbee453f49277e0b5f217b601dca87"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-final-light2-20261108.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-android/chat-overflow-android-final-light2-20261108.png",
+      "originalBytes": 137262,
+      "originalSHA256": "3e7a7f1b9dbe5f794ed530b73fdf53bdd6cce36d58bb99242ea5a3919cf77ec0",
+      "retainedBytes": 137262,
+      "retainedSHA256": "3e7a7f1b9dbe5f794ed530b73fdf53bdd6cce36d58bb99242ea5a3919cf77ec0"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-final-large-rtl2-20261108.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-android/chat-overflow-android-final-large-rtl2-20261108.png",
+      "originalBytes": 152607,
+      "originalSHA256": "82fcb8b7cbd4c815267e765b1e122953f07ac75516b2b85a53e383c87cfc348c",
+      "retainedBytes": 152607,
+      "retainedSHA256": "82fcb8b7cbd4c815267e765b1e122953f07ac75516b2b85a53e383c87cfc348c"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-final-cleared2-20261108.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-android/chat-overflow-android-final-cleared2-20261108.png",
+      "originalBytes": 135627,
+      "originalSHA256": "99b01efb519169985e555156638cca8d579a9c84d0a66c27e391871d34a6973d",
+      "retainedBytes": 135627,
+      "retainedSHA256": "99b01efb519169985e555156638cca8d579a9c84d0a66c27e391871d34a6973d"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-final-restored-dark3-20261108.png",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-android/chat-overflow-android-final-restored-dark3-20261108.png",
+      "originalBytes": 150489,
+      "originalSHA256": "c083e09bdc574b10acd5999ef2a635e45daaf177378dc20c5ea87bd67c6cced2",
+      "retainedBytes": 150489,
+      "retainedSHA256": "c083e09bdc574b10acd5999ef2a635e45daaf177378dc20c5ea87bd67c6cced2"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-final-restored-dark3-20261108.xml",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-android/chat-overflow-android-final-restored-dark3-20261108.xml",
+      "originalBytes": 18811,
+      "originalSHA256": "0f91a410a08c669e78bd6304a00f5dd96e6f7d6985f49963cffd1ddbb88a31ca",
+      "retainedBytes": 18811,
+      "retainedSHA256": "0f91a410a08c669e78bd6304a00f5dd96e6f7d6985f49963cffd1ddbb88a31ca"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-compressed.xml",
+      "retained": "docs/tasks/native_text_line_limits_2026-11-08/evidence/mounted-android/chat-overflow-android-compressed.xml",
+      "originalBytes": 7339,
+      "originalSHA256": "b403ed940518ec248065b77944d99a289edfbd1a0d9aabf4308cb82b9e7fc863",
+      "retainedBytes": 7339,
+      "retainedSHA256": "b403ed940518ec248065b77944d99a289edfbd1a0d9aabf4308cb82b9e7fc863"
+    }
+  ]
+}

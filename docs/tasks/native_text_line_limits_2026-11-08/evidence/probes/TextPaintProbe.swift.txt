@@ -1,0 +1,89 @@
+import UIKit
+
+final class PaintController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .white
+        let content = "Garden plans with friends\nSecond explicit line"
+        for (index, mode) in ["clip", "visible", "fade LTR", "fade RTL", "fade vertical", "native ellipsis cap 2"].enumerated() {
+            let y = CGFloat(70 + index * 140)
+            let caption = UILabel(frame: CGRect(x: 20, y: y, width: 390, height: 30))
+            caption.textColor = .black
+            caption.font = .systemFont(ofSize: 16)
+            view.addSubview(caption)
+
+            let allocation = UIView(frame: CGRect(x: 20, y: y + 40, width: 100, height: 18))
+            allocation.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.2)
+            allocation.clipsToBounds = mode != "visible"
+            allocation.isAccessibilityElement = true
+            allocation.accessibilityLabel = content
+            allocation.accessibilityIdentifier = mode
+            view.addSubview(allocation)
+
+            let text = UITextView(frame: CGRect(x: 0, y: 0, width: 280, height: 60))
+            text.isEditable = false
+            text.isSelectable = false
+            text.isScrollEnabled = false
+            text.isUserInteractionEnabled = false
+            text.isAccessibilityElement = false
+            text.backgroundColor = .clear
+            text.textContainerInset = .zero
+            text.textContainer.lineFragmentPadding = 0
+            text.font = .systemFont(ofSize: 16)
+            text.textColor = .black
+            text.text = content
+            allocation.addSubview(text)
+            if mode.hasPrefix("fade") {
+                let mask = CAGradientLayer()
+                let token = ("…" as NSString).size(withAttributes: [.font: text.font!]).width
+                mask.frame = CGRect(x: 0, y: 0, width: 100, height: 18)
+                mask.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+                mask.locations = [0, NSNumber(value: Double(1 - token / 100)), 1]
+                mask.startPoint = CGPoint(x: 0, y: 0.5)
+                mask.endPoint = CGPoint(x: 1, y: 0.5)
+                if mode == "fade RTL" {
+                    mask.startPoint = CGPoint(x: 1, y: 0.5)
+                    mask.endPoint = CGPoint(x: 0, y: 0.5)
+                }
+                if mode == "fade vertical" {
+                    allocation.frame.size.height = 30
+                    text.frame.size.width = 100
+                    mask.frame.size.height = 30
+                    let tokenHeight = ("…" as NSString).size(withAttributes: [.font: text.font!]).height
+                    mask.locations = [0, NSNumber(value: Double(1 - tokenHeight / 2 / 30)), 1]
+                    mask.startPoint = CGPoint(x: 0.5, y: 0)
+                    mask.endPoint = CGPoint(x: 0.5, y: 1)
+                }
+                text.layer.mask = mask
+            }
+            if mode == "native ellipsis cap 2" {
+                allocation.frame.size.height = 40
+                text.frame.size.width = 100
+                text.textContainer.maximumNumberOfLines = 2
+                text.textContainer.lineBreakMode = .byTruncatingTail
+            }
+            caption.text = "\(mode): allocation 100 × \(Int(allocation.bounds.height))"
+        }
+    }
+}
+
+@main
+final class PaintApp: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        window = UIWindow(frame: UIScreen.main.bounds)
+        window?.rootViewController = PaintController()
+        window?.makeKeyAndVisible()
+        return true
+    }
+}
+
+final class PaintScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        window = UIWindow(windowScene: scene)
+        window?.rootViewController = PaintController()
+        window?.makeKeyAndVisible()
+    }
+}

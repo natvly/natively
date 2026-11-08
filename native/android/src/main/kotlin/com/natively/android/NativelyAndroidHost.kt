@@ -3694,15 +3694,22 @@ if (entry is PlatformNode.NativeView) {
             "text" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue ||
                         (value is NativelyValue.AttributedTextValue && value.value.runs.all {
-                            it.fontSize > 0 && it.fontWeight in 100..900 && it.fontWeight % 100 == 0 && it.fontStyle in 0..1
+                            it.fontSize.isFinite() && (it.fontSize > 0 || (viewType == "UITextView" || viewType == "NativeParagraph") && it.fontSize == 0.0) && it.fontWeight in 100..900 && it.fontWeight % 100 == 0 && it.fontStyle in 0..1
                         }) ||
                         value is NativelyValue.NullValue)
             "title" -> (viewType == null || isButtonType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "textColor" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.ColorValue || value is NativelyValue.NullValue)
+            "maxLines" -> (viewType == null || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView") &&
+                    (value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 1L..Int.MAX_VALUE.toLong())
+            "textSoftWrap" -> (viewType == null || viewType == "NativeParagraph" || viewType == "UITextView") &&
+                    (value is NativelyValue.NullValue || value is NativelyValue.BoolValue)
+            "textOverflow" -> (viewType == null || viewType == "NativeParagraph" || viewType == "UITextView") &&
+                    (value is NativelyValue.NullValue || value is NativelyValue.IntValue && (value.value == 0L || viewType == "NativeParagraph" && value.value in 1L..3L))
             "fontSize" -> (viewType == null || isAnyTextType(viewType)) &&
-                    ((value is NativelyValue.DoubleValue && value.value > 0.0) || value is NativelyValue.NullValue)
+                    ((value is NativelyValue.DoubleValue && value.value.isFinite() &&
+                        (value.value > 0.0 || (viewType == "UITextView" || viewType == "NativeParagraph") && value.value == 0.0)) || value is NativelyValue.NullValue)
             "fontWeight" -> (viewType == null || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && value.value in 100..900) || value is NativelyValue.NullValue)
             "fontStyle" -> (viewType == null || isAnyTextType(viewType)) &&
@@ -3912,6 +3919,17 @@ if (entry is PlatformNode.NativeView) {
                 }
                 else -> {}
             }
+
+            "maxLines" -> (view as? TextView)?.maxLines = when (value) {
+                is NativelyValue.IntValue -> value.value.toInt()
+                else -> Int.MAX_VALUE
+            }
+
+            "textSoftWrap" -> (view as? TextView)?.setHorizontallyScrolling(
+                value is NativelyValue.BoolValue && !value.value
+            )
+
+            "textOverflow" -> (view as? TextView)?.ellipsize = null
 
             "fontSize" -> when (value) {
 
@@ -5364,6 +5382,7 @@ if (entry is PlatformNode.NativeView) {
                 view.setTextIsSelectable(true)
             }
             view.text = ""
+            view.maxLines = Int.MAX_VALUE
             view.setTextColor(currentTextColors(view))
             view.typeface = defaults?.typeface
             defaults?.textSizePx?.let {
@@ -5479,7 +5498,8 @@ if (entry is PlatformNode.NativeView) {
             fontSize = style.size,
             fontWeight = style.weight,
             fontStyle = style.style,
-            density = density
+            density = density,
+            allowZeroSize = view is NativelySelectableTextView
         )
     }
 

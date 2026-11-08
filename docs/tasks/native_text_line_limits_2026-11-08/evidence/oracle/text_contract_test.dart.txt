@@ -1,0 +1,148 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const sample = 'Garden plans with friends\nשלום مرحبا 👩🏽‍🌾';
+
+class ContractCase extends StatelessWidget {
+  const ContractCase({
+    required this.rich,
+    required this.wrap,
+    required this.overflow,
+    required this.limit,
+    this.unbounded = false,
+    super.key,
+  });
+
+  final bool rich;
+  final bool wrap;
+  final TextOverflow overflow;
+  final int? limit;
+  final bool unbounded;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = rich
+        ? Text.rich(
+            const TextSpan(text: sample),
+            key: const ValueKey('paragraph'),
+            softWrap: wrap,
+            overflow: overflow,
+            maxLines: limit,
+            style: const TextStyle(fontSize: 16),
+          )
+        : Text(
+            sample,
+            key: const ValueKey('paragraph'),
+            softWrap: wrap,
+            overflow: overflow,
+            maxLines: limit,
+            style: const TextStyle(fontSize: 16),
+          );
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+
+      child: Center(
+        child: unbounded
+            ? UnconstrainedBox(child: text)
+            : SizedBox(width: 100, child: text),
+      ),
+    );
+  }
+}
+
+void main() {
+  testWidgets('complete overflow matrix records independent pinned behavior', (
+    tester,
+  ) async {
+    for (final rich in [false, true]) {
+      for (final wrap in [false, true]) {
+        for (final overflow in TextOverflow.values) {
+          for (final limit in <int?>[null, 1, 2]) {
+            await tester.pumpWidget(
+              ContractCase(
+                rich: rich,
+                wrap: wrap,
+                overflow: overflow,
+                limit: limit,
+              ),
+            );
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.byKey(const ValueKey('paragraph')),
+                matching: find.byType(RichText),
+              ),
+            );
+
+            expect(paragraph.size.width, 100);
+            expect(paragraph.size.height, greaterThan(0));
+            expect(paragraph.softWrap, wrap);
+            expect(paragraph.overflow, overflow);
+            expect(paragraph.maxLines, limit);
+            expect(
+              paragraph.debugHasOverflowShader,
+              overflow == TextOverflow.fade && (!wrap || limit != null),
+            );
+            print(
+              'ORACLE rich=$rich wrap=$wrap overflow=${overflow.name} '
+              'limit=$limit size=${paragraph.size} '
+              'fade=${paragraph.debugHasOverflowShader}',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('unbounded text and inherited overrides resolve pinned defaults', (
+    tester,
+  ) async {
+    for (final overflow in TextOverflow.values) {
+      await tester.pumpWidget(
+        ContractCase(
+          rich: true,
+          wrap: false,
+          overflow: overflow,
+          limit: null,
+          unbounded: true,
+        ),
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.byType(RichText),
+      );
+      expect(paragraph.size.width, greaterThan(100));
+      expect(paragraph.debugHasOverflowShader, isFalse);
+      print('UNBOUNDED overflow=${overflow.name} size=${paragraph.size}');
+    }
+
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+
+        child: DefaultTextStyle(
+          style: TextStyle(fontSize: 20, overflow: TextOverflow.ellipsis),
+          maxLines: 2,
+          softWrap: false,
+          overflow: TextOverflow.clip,
+
+          child: Text.rich(
+            TextSpan(
+              text: 'One',
+              children: [TextSpan(text: 'Two')],
+            ),
+            textScaler: TextScaler.linear(1.6),
+          ),
+        ),
+      ),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.byType(RichText),
+    );
+    expect(paragraph.maxLines, 2);
+    expect(paragraph.overflow, TextOverflow.ellipsis);
+    expect(paragraph.softWrap, isFalse);
+    expect(paragraph.textScaler.scale(20), 32);
+    print('INHERIT maxLines=2 overflow=ellipsis wrap=false scaledFont=32');
+  });
+}

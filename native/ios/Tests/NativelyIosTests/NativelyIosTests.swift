@@ -5187,6 +5187,7 @@ final class NativelyIosTests: XCTestCase {
         var famLenLE = UInt16(0).littleEndian
         payload.append(Data(bytes: &famLenLE, count: 2))
 
+        let widthOffset = payload.count
         var maxWBits = (500.0).bitPattern.littleEndian
         var maxHBits = (-1.0).bitPattern.littleEndian
         var maxLinesLE = Int32(-1).littleEndian
@@ -5266,6 +5267,56 @@ final class NativelyIosTests: XCTestCase {
         }
         let measuredHeight = Double(bitPattern: UInt64(littleEndian: heightBits))
         XCTAssertGreaterThan(measuredHeight, 30.0, "Mixed style with 36pt font must yield height > 30")
+
+        #if canImport(UIKit)
+        let independentText = NSMutableAttributedString(
+            string: content,
+            attributes: [.font: UIFont.systemFont(ofSize: 12)]
+        )
+        independentText.addAttribute(
+            .font,
+            value: UIFont.systemFont(ofSize: 36, weight: .bold),
+            range: NSRange(location: 6, length: 3)
+        )
+
+        for limit: Int32 in [1, 2, -1] {
+            var limitedRequest = reqData
+            var widthBits = (60.0).bitPattern.littleEndian
+            var lineBits = limit.littleEndian
+            withUnsafeBytes(of: &widthBits) {
+                limitedRequest.replaceSubrange((16 + widthOffset)..<(24 + widthOffset), with: $0)
+            }
+            withUnsafeBytes(of: &lineBits) {
+                limitedRequest.replaceSubrange((32 + widthOffset)..<(36 + widthOffset), with: $0)
+            }
+            let status = limitedRequest.withUnsafeBytes { request in
+                responseBuffer.withUnsafeMutableBytes { response in
+                    NativelyMeasurementHost.measureBatch(
+                        requestBytes: request.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                        requestLen: UInt64(request.count),
+                        responseBytes: response.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                        responseCapacity: UInt64(response.count),
+                        outResponseLen: &outLen
+                    )
+                }
+            }
+            XCTAssertEqual(status, 0)
+            let height = responseBuffer.withUnsafeBytes {
+                Double(bitPattern: UInt64(littleEndian: $0.load(fromByteOffset: 24, as: UInt64.self)))
+            }
+
+            let reference = UILabel()
+            reference.attributedText = independentText
+            reference.numberOfLines = limit > 0 ? Int(limit) : 0
+            reference.lineBreakMode = .byWordWrapping
+            let fitted = reference.sizeThatFits(CGSize(
+                width: 60,
+                height: CGFloat.greatestFiniteMagnitude
+            ))
+            print("RICH_LINE_LIMIT limit=\(limit) native=\(height) reference=\(fitted)")
+            XCTAssertEqual(height, ceil(fitted.height), accuracy: 1, "rich maxLines=\(limit)")
+        }
+        #endif
     }
 
     func testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields() {

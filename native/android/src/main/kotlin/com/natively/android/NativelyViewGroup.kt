@@ -320,6 +320,14 @@ open class NativelyViewGroup @JvmOverloads constructor(
         child.layoutParams = lp
         val localX = x + presentationContentOrigin.x
         val localY = y + presentationContentOrigin.y
+
+        // Measure at the committed allocation before layout. Otherwise TextView
+        // can record its previous wrapping in a display list; a later measure at
+        // unchanged bounds need not invalidate that recorded content.
+        child.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+        )
         child.layout(localX, localY, localX + width, localY + height)
     }
 }

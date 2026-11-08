@@ -157,6 +157,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         DecorationImage,
         DecorationPosition,
         Directionality,
+        DefaultTextStyle,
         Expanded,
         FileImage,
         Flex,
@@ -239,6 +240,8 @@ export 'package:natively_widgets/natively_widgets.dart'
         TextInputType,
         TextSpan,
         TextStyle,
+        TextOverflow,
+        TextScaler,
         TileMode,
         Transform;
 

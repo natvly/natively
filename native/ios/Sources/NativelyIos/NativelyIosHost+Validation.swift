@@ -208,9 +208,11 @@ extension NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "text":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .stringValue = value { return true }
-                if case .attributedText = value { return true }
+                if case .attributedText(let text) = value {
+                    return text.runs.allSatisfy { $0.fontSize > 0 || (viewType == "UITextView" || viewType == "NativeParagraph") && $0.fontSize == 0 }
+                }
                 if case .nullValue = value { return true }
             }
 
@@ -221,25 +223,41 @@ extension NativelyIosHost {
             }
 
         case "textColor":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .colorValue = value { return true }
                 if case .nullValue = value { return true }
             }
 
+        case "maxLines":
+            guard viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" else { return false }
+            if case .intValue(let count) = value { return count > 0 && count <= Int64(Int32.max) }
+            if case .nullValue = value { return true }
+
+        case "textSoftWrap":
+            guard viewType == nil || viewType == "NativeParagraph" || viewType == "UITextView" else { return false }
+            if case .boolValue = value { return true }
+            return value == .nullValue
+
+        case "textOverflow":
+            guard viewType == nil || viewType == "NativeParagraph" || viewType == "UITextView" else { return false }
+            if case .intValue(let mode) = value { return mode == 0 || viewType == "NativeParagraph" && (1...3).contains(mode) }
+            return value == .nullValue
+
         case "fontSize":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .doubleValue(let d) = value { return d > 0 }
+
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let d) = value { return d.isFinite && (d > 0 || ((viewType == "UITextView" || viewType == "NativeParagraph") && d == 0)) }
                 if case .nullValue = value { return true }
             }
 
         case "fontWeight":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let w) = value { return w >= 100 && w <= 900 }
                 if case .nullValue = value { return true }
             }
 
         case "fontStyle":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let s) = value { return s == 0 || s == 1 }
                 if case .nullValue = value { return true }
             }
@@ -256,13 +274,13 @@ extension NativelyIosHost {
             }
 
         case "fontFamily":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .stringValue = value { return true }
                 if case .nullValue = value { return true }
             }
 
         case "textAlign":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let a) = value { return a >= 0 && a <= 2 }
                 if case .nullValue = value { return true }
             }
@@ -274,7 +292,7 @@ extension NativelyIosHost {
             }
 
         case "semanticsLabel":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .stringValue = value { return true }
                 if case .nullValue = value { return true }
             }
@@ -397,7 +415,7 @@ extension NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "textDirection":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
                 if case .nullValue = value { return true }
             }

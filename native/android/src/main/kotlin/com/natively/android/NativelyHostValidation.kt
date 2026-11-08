@@ -4,7 +4,7 @@ internal fun isScrollType(type: String): Boolean =
     type == "UIScrollView" || type == "ScrollView"
 
 internal fun isSupportedViewType(type: String): Boolean =
-    type == "NativeCircularProgress" || isTextType(type) || isSelectableTextType(type) || isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+    type == "NativeParagraph" || type == "UIImageView" || type == "NativeCircularProgress" || isTextType(type) || isSelectableTextType(type) || isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
 internal fun isEditableTextType(type: String): Boolean =
     type == "UITextField" || type == "NativelyTextView"
@@ -16,7 +16,7 @@ internal fun isTextType(type: String): Boolean =
     type == "UILabel" || type == "TextView" || type == "Text"
 
 internal fun isAnyTextType(type: String): Boolean =
-    isTextType(type) || isSelectableTextType(type) || isEditableTextType(type)
+    type == "NativeParagraph" || isTextType(type) || isSelectableTextType(type) || isEditableTextType(type)
 
 internal fun isButtonType(type: String): Boolean =
     type == "UIButton" || type == "Button" || type == "TextButton" || type == "IconButton" || type == "AppBarIconButton"
@@ -75,4 +75,36 @@ internal fun hasOnlyNormalBlurStyles(serialized: String): Boolean =
         parts.size >= 4 && (parts.getOrNull(5)?.toIntOrNull() ?: 0) == 0
     }
 
-internal fun isPassiveNativeContent(type: String?): Boolean = type in setOf("UIView", "UILabel", "NativeCircularProgress")
+internal fun isPassiveNativeContent(type: String?): Boolean = type in setOf("UIView", "UIImageView", "UILabel", "NativeParagraph", "NativeCircularProgress")
+
+internal fun decorationCenterSlice(value: NativelyValue): android.graphics.RectF? {
+    val encoded = (value as? NativelyValue.StringValue)?.value ?: return null
+    val components = encoded.split(',')
+    if (components.size != 4) return null
+    val numbers = components.map { it.toDoubleOrNull() ?: return null }
+    if (numbers.any { !it.isFinite() || !it.toFloat().isFinite() } ||
+        numbers[0] <= 0 || numbers[1] <= 0 ||
+        numbers[2] <= numbers[0] || numbers[3] <= numbers[1]) return null
+    return android.graphics.RectF(numbers[0].toFloat(), numbers[1].toFloat(),
+        numbers[2].toFloat(), numbers[3].toFloat())
+}
+
+internal fun managedDecorationAssetName(name: String): Boolean =
+    name.isNotEmpty() && !name.startsWith('/') && !name.contains('\\') &&
+        name.split('/').all { it.isNotEmpty() && it != "." && it != ".." }
+
+internal fun decorationSlicePixels(
+    slice: android.graphics.RectF,
+    scale: Double,
+    width: Int,
+    height: Int
+): IntArray? {
+    val divisions = listOf(slice.left, slice.right, slice.top, slice.bottom).map {
+        val value = it * scale
+        if (!value.isFinite() || value > Int.MAX_VALUE) return null
+        kotlin.math.floor(value + 0.5).toInt()
+    }
+    if (divisions[0] <= 0 || divisions[1] <= divisions[0] || divisions[1] >= width ||
+        divisions[2] <= 0 || divisions[3] <= divisions[2] || divisions[3] >= height) return null
+    return divisions.toIntArray()
+}

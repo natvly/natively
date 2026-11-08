@@ -395,3 +395,16 @@ results retain final-line geometry. No native node kind or mutation is added.
 Native shaping remains in the existing measurement owner; structural positions
 remain in layout. See [trailing-text contract](tasks/trailing_text_layout_2026-11-07/README.md).
 
+### Passive native paragraphs (approved 8 November 2026)
+
+Ordinary Text/Text.rich materialize one retained NativeParagraph leaf, not a
+structural container. Its bounded allocation root contains one passive native
+text child; that child is not a Dart node or an accessibility stop. The same
+Element/root/child survives plain/rich, wrapping, line caps and overflow changes.
+Resolved text/runs, alignment/direction, textSoftWrap, textOverflow (0/clip,
+1/fade,2/ellipsis,3/visible) and maxLines use existing property mutations. Removing
+an override publishes the resolved inherited/default value or the normal clear.
+Native paragraph measurement reuses NATM/NATR v25 kind6; capability2 admits all
+modes, while clip requests remain compatible with capability1. There is no new
+mutation opcode, transport or editing/scroll owner. See ADR-0012 and the
+[accepted contract](tasks/native_text_line_limits_2026-11-08/TEXT_CONTRACT_DECISION.md#c-accepted-bounded-overflow-production-amendment).

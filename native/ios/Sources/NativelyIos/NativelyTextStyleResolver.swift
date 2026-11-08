@@ -201,9 +201,13 @@ public enum NativelyTextStyleResolver {
         fontFamily: String?,
         fontSize: Double,
         fontWeight: UInt16,
-        fontStyle: UInt8
+        fontStyle: UInt8,
+        allowZeroSize: Bool = false
     ) -> UIFont {
-        let size = CGFloat(fontSize > 0.0 ? fontSize : 14.0)
+        // The weighted system-font overload substitutes a default size for zero.
+        // The ordinary overload preserves the explicitly empty native font.
+        if allowZeroSize && fontSize == 0 { return UIFont.systemFont(ofSize: 0) }
+        let size = CGFloat(fontSize > 0.0 || (allowZeroSize && fontSize == 0) ? fontSize : 14.0)
         let weight = resolveFontWeight(fontWeight)
         let wantsItalic = fontStyle == 1
 

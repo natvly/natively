@@ -737,6 +737,24 @@ class _ConfiguredButtonElement extends NativeControlElement
   bool get reconcileChildBeforeProperties => true;
 
   static void _validateText(Text text) {
+    if (text.softWrap != null ||
+        text.overflow != null ||
+        text.style?.overflow != null ||
+        text.textScaleFactor != null ||
+        text.textScaler != null) {
+      throw UnsupportedError(
+        'Native title projections do not admit paragraph wrapping, overflow or per-widget scaling. Use the existing button/title typography styling.',
+      );
+    }
+
+    if (text.maxLines != null && text.maxLines! <= 0) {
+      throw ArgumentError.value(text.maxLines, 'maxLines');
+    }
+    if (text.maxLines != null && text.maxLines != 1) {
+      throw UnsupportedError(
+        'Native title projections admit only maxLines: 1.',
+      );
+    }
     final title =
         text.data ??
         FlattenedText.fromSpan(

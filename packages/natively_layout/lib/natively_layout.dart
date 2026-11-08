@@ -63,6 +63,7 @@ export 'src/limited_box_layout_node.dart' show LimitedBoxLayoutNode;
 export 'src/measurement_cache.dart'
     show CachedIntrinsicMeasurementService, MeasurementCache;
 export 'src/multi_child_layout_node.dart' show MultiChildLayoutNode;
+export 'src/native_paragraph_layout_node.dart' show NativeParagraphLayoutNode;
 export 'src/padding_layout_node.dart' show PaddingLayoutNode;
 export 'src/parent_data.dart'
     show BoxParentData, FlexParentData, ParentData, StackParentData;

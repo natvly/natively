@@ -34,6 +34,11 @@ class _Measurement extends IntrinsicMeasurementService {
       requests.map(measure).toList();
 
   @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
+
+  @override
   MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) {
     requests.add(request);
     if (fail) throw StateError('independent query failure');
@@ -2057,7 +2062,10 @@ void main() {
       );
       addTearDown(fixture.dispose);
       final nodes = fixture.engine.committedSnapshot.nodes.values;
-      expect(nodes.where((n) => n.viewType.value == 'UILabel'), hasLength(1));
+      expect(
+        nodes.where((n) => n.viewType.value == 'NativeParagraph'),
+        hasLength(1),
+      );
       expect(nodes.where((n) => n.viewType.value == 'UIButton'), hasLength(1));
       expect(
         nodes.where((n) => n.viewType.value == 'TextButton'),

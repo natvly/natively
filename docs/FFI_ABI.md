@@ -1633,6 +1633,28 @@ native decoration owner in batch preflight. Independent optional
 The existing ingress context carries this capability. No mutation shape changes.
 See [contract and evidence](tasks/stretchable_image_decoration_2026-11-07/README.md).
 
+### Approved configured ordinary paragraphs — measurement v25
+
+ADR-0012's 8 November resolved-paragraph amendment extends the existing family,
+not the transport. NATM/NATR retain the 16-byte envelope; version25 uses kind6,
+flags0 and length-delimited typed records. The request body embeds the canonical
+v2 text record followed by int32 alignment (-1/native,0/left,1/right,2/center),
+int32 direction (0/RTL,1/LTR), uint32 softWrap (0/1), uint32 overflow (0/clip,1/fade,2/ellipsis,3/visible).
+Success carries the existing 28-byte size/baseline result after the 12-byte typed
+record header. Optional `natively_{ios,android}_text_paragraph_options_version()`
+returns2. Version1 admits clip only; nonclip requires version2. Missing/zero
+rejects the configured request rather than silently using
+unconfigured text metrics. Old v1/v2 and v24 kind5 records remain unchanged.
+
+All four pinned modes are admitted. Values outside0–3 and malformed fields reject
+atomically. Canonical font/run validation applies, including finite nonnegative
+resolved font sizes (zero is empty native text), contiguous complete UTF-16 runs
+without surrogate splits, and positive signed-32-bit maxLines. Request/cache
+identity includes paragraph options and canonical text metrics, excluding colors.
+See [the approved exact contract](tasks/native_text_line_limits_2026-11-08/TEXT_CONTRACT_DECISION.md#a-concrete-implementation-decision-resolved-clipped-native-paragraphs).
+Its accepted Section C defines capability2, retained allocation/paint ownership
+and backward-compatible clip requests.
+
 ### Approved opt-in paragraph metrics — measurement v24
 
 NATM/NATR retain their 16-byte envelope. Version 24 uses kind 5, flags 0. Request

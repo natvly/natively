@@ -13,15 +13,12 @@ void main() {
   group('Flex Text Measurement Integration', () {
     for (final axis in Axis.values) {
       test('$axis oversized non-flex Text precedes Expanded', () {
-        final service = FakeIntrinsicMeasurementService();
+        final service = _ParagraphFixtureService();
         service.seed(
           MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Long text exceeds the parent extent',
             maxWidth: axis == Axis.horizontal ? double.infinity : 100,
-            maxHeight: axis == Axis.horizontal ? 80 : double.infinity,
+            maxHeight: double.infinity,
           ),
           axis == Axis.horizontal ? const Size(400, 20) : const Size(60, 400),
         );
@@ -32,6 +29,7 @@ void main() {
             direction: axis,
             children: const [
               Text('Long text exceeds the parent extent'),
+
               Expanded(child: SizedBox(width: 10, height: 10)),
             ],
           ),
@@ -65,28 +63,22 @@ void main() {
     test(
       'Row with intrinsic Text and Expanded Text uses measurement service',
       () {
-        final fakeService = FakeIntrinsicMeasurementService();
+        final fakeService = _ParagraphFixtureService();
         // Seed request for 'Hello' (fontSize 14)
         fakeService.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Hello',
             maxWidth: double.infinity,
-            maxHeight: 100,
+            maxHeight: double.infinity,
           ),
           const Size(45, 18),
         );
         // Seed request for 'Expanded World' under allocated width 255 (300 - 45)
         fakeService.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Expanded World',
             maxWidth: 255,
-            maxHeight: 100,
+            maxHeight: double.infinity,
           ),
           const Size(110, 18),
         );
@@ -97,6 +89,7 @@ void main() {
             textDirection: TextDirection.ltr,
             children: [
               Text('Hello'),
+
               Expanded(child: Text('Expanded World')),
             ],
           ),
@@ -132,15 +125,12 @@ void main() {
     test(
       'changing Text color in Flex triggers no remeasurement and no relayout',
       () {
-        final fakeService = FakeIntrinsicMeasurementService();
+        final fakeService = _ParagraphFixtureService();
         fakeService.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Status',
             maxWidth: double.infinity,
-            maxHeight: 100,
+            maxHeight: double.infinity,
           ),
           const Size(50, 20),
         );
@@ -206,4 +196,12 @@ void main() {
       },
     );
   });
+}
+
+// Canned intrinsic sizes keep these Flex tests independent of native shaping.
+class _ParagraphFixtureService extends FakeIntrinsicMeasurementService {
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
 }

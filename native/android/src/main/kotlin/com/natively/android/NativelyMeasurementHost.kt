@@ -1366,7 +1366,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19 && version != 20 && version != 21 && version != 22 && version != 23) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19 && version != 20 && version != 21 && version != 22 && version != 23 && version != 24 && version != 25) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1381,7 +1381,7 @@ object NativelyMeasurementHost {
             if (count == 0 || requestBuffer.remaining() != payloadLen) return -15
             return measureProgress(requestBuffer, responseBuffer, count, context, version)
         }
-        if (version >= 13) {
+        if (version >= 13 && version != 24 && version != 25) {
             if (count == 0 || requestBuffer.remaining() != payloadLen || payloadLen < 8) return -15
             return when (requestBuffer.getShort(requestBuffer.position() + 4).toInt()) {
                 1 -> if (version >= 15 && version != 23) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
@@ -1398,7 +1398,12 @@ object NativelyMeasurementHost {
             return measureButtons(requestBuffer, responseBuffer, count, version, context)
         }
 
-        val requiredResponseCapacity = HEADER_LENGTH + count * RESULT_RECORD_LENGTH
+        val isParagraph = version == 24
+        val isTextOptions = version == 25
+        val isTypedText = isParagraph || isTextOptions
+        if (isTypedText && (count == 0 || requestBuffer.remaining() != payloadLen)) return -2
+        val resultLength = if (isParagraph) 84 else if (isTextOptions) 40 else RESULT_RECORD_LENGTH
+        val requiredResponseCapacity = HEADER_LENGTH + count * resultLength
         if (responseBuffer.remaining() < requiredResponseCapacity) {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
         }
@@ -1409,12 +1414,32 @@ object NativelyMeasurementHost {
         responseBuffer.position(HEADER_LENGTH)
 
         for (i in 0 until count) {
-            if (requestBuffer.remaining() < 2) return -5L // Truncated
+            var paragraphEnd = 0
+            var embeddedEnd = 0
+            if (isTypedText) {
+                val suffixLength = if (isTextOptions) 28 else 20
+                if (requestBuffer.remaining() < suffixLength) return -5
+                val start = requestBuffer.position()
+                val length = requestBuffer.int
+                val kind = requestBuffer.short.toInt()
+                val flags = requestBuffer.short.toInt()
+                val embedded = requestBuffer.int
+                if (length < suffixLength || length > requestBuffer.limit() - start ||
+                    kind != (if (isTextOptions) 6 else 5) || flags != 0 || embedded != length - suffixLength) return -12
+                paragraphEnd = start + length
+                embeddedEnd = requestBuffer.position() + embedded
+            }
+            if (requestBuffer.remaining() < 2)
+ return -5L // Truncated
             val contentLen = requestBuffer.short.toInt() and 0xFFFF
             if (requestBuffer.remaining() < contentLen) return -5L
             val contentBytes = ByteArray(contentLen)
             requestBuffer.get(contentBytes)
-            val content = String(contentBytes, Charsets.UTF_8)
+            val content = if (isTypedText) {
+                try { Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(contentBytes)).toString()
+                } catch (_: CharacterCodingException) { return -16 }
+            } else String(contentBytes, Charsets.UTF_8)
 
             if (requestBuffer.remaining() < 13) return -5L
             val fontSize = requestBuffer.double
@@ -1425,7 +1450,11 @@ object NativelyMeasurementHost {
             if (requestBuffer.remaining() < familyLen) return -5L
             val familyBytes = ByteArray(familyLen)
             requestBuffer.get(familyBytes)
-            val family = if (familyLen > 0) String(familyBytes, Charsets.UTF_8) else null
+            val family = if (isTypedText) {
+                try { Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(familyBytes)).toString().ifEmpty { null }
+                } catch (_: CharacterCodingException) { return -16 }
+            } else if (familyLen > 0) String(familyBytes, Charsets.UTF_8) else null
 
             if (requestBuffer.remaining() < 28) return -5L
             val maxWidth = requestBuffer.double
@@ -1449,7 +1478,7 @@ object NativelyMeasurementHost {
                         val spanFontSize = requestBuffer.double
                         val spanFontWeight = requestBuffer.short.toInt() and 0xFFFF
                         val spanFontStyle = requestBuffer.get().toInt() and 0xFF
-                        if (!spanFontSize.isFinite() || spanFontSize <= 0.0) return -12L
+                        if (!spanFontSize.isFinite() || (if (isTextOptions) spanFontSize < 0.0 else spanFontSize <= 0.0)) return -12L
                         if (spanFontWeight != 0 && spanFontWeight !in 100..900) return -12L
                         if (spanFontStyle !in 0..1) return -12L
                         val spanFamilyLen = requestBuffer.short.toInt() and 0xFFFF
@@ -1473,10 +1502,36 @@ object NativelyMeasurementHost {
                 }
             }
 
+            var paragraphAlignment = -1
+            var paragraphDirection = 1
+            var paragraphSoftWrap = true
+            var paragraphOverflow = 0
+            if (isTypedText) {
+                if (requestBuffer.position() != embeddedEnd || requestBuffer.remaining() < (if (isTextOptions) 16 else 8)) return -12
+                paragraphAlignment = requestBuffer.int
+                paragraphDirection = requestBuffer.int
+                if (isTextOptions) {
+                    val wrap = requestBuffer.int
+                    val overflow = requestBuffer.int
+                    if (wrap !in 0..1 || overflow !in 0..3) return -12
+                    paragraphSoftWrap = wrap == 1
+                    paragraphOverflow = overflow
+                }
+                if (requestBuffer.position() != paragraphEnd || paragraphAlignment !in -1..2 ||
+                    paragraphDirection !in 0..1 || !maxWidth.isFinite() ||
+                    (if (isTextOptions) maxWidth < 0 && maxWidth != -1.0 else maxWidth < 0) ||
+                    maxWidth * density > 0x3fffffff || maxHeight != -1.0 || (!isTextOptions && maxLines != -1) ||
+                    !fontSize.isFinite() || (if (isTextOptions) fontSize < 0 else fontSize <= 0) ||
+                    !textScaleFactor.isFinite() || textScaleFactor <= 0 ||
+                    (fontWeight != 0 && fontWeight !in 100..900) || fontStyle !in 0..1 ||
+                    (!isTextOptions && spans.isNotEmpty())) return -12
+            }
+
             val fontSizePx = NativelyTextStyleResolver.resolveTextSizePx(
                 fontSize = fontSize,
                 density = density,
-                textScaleFactor = textScaleFactor
+                textScaleFactor = textScaleFactor,
+                allowZeroSize = isTextOptions
             )
 
             val typeface = NativelyTextStyleResolver.resolveTypeface(
@@ -1532,6 +1587,7 @@ object NativelyMeasurementHost {
             }
 
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+
                 this.textSize = fontSizePx
                 this.typeface = typeface
             }
@@ -1543,9 +1599,9 @@ object NativelyMeasurementHost {
                     val end = span.end
                     if (start < 0 || end > content.length || start >= end) continue
 
-                    val spanEffectiveSize = if (span.fontSize > 0.0) span.fontSize else fontSize
+                    val spanEffectiveSize = if (span.fontSize > 0.0 || isTextOptions) span.fontSize else fontSize
                     val spanSizePx = Math.round(spanEffectiveSize * density).toInt()
-                    if (spanSizePx > 0) {
+                    if (spanSizePx > 0 || isTextOptions) {
                         ssb.setSpan(
                             android.text.style.AbsoluteSizeSpan(spanSizePx),
                             start,
@@ -1664,11 +1720,13 @@ object NativelyMeasurementHost {
             responseBuffer.putInt(0) // status = 0 (OK)
         }
 
+        if (isTypedText && requestBuffer.hasRemaining()) return -2
+
         // Write 16-byte response header at start
         responseBuffer.putInt(0, RESPONSE_MAGIC)
         responseBuffer.putInt(4, version)
         responseBuffer.putInt(8, count)
-        responseBuffer.putInt(12, count * RESULT_RECORD_LENGTH)
+        responseBuffer.putInt(12, count * resultLength)
 
         return requiredResponseCapacity.toLong()
     }
@@ -1686,6 +1744,10 @@ object NativelyMeasurementHost {
                 .setIncludePad(false)
                 .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+            // TextView includes fallback font metrics on API 28 and later.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                builder.setUseLineSpacingFromFallbacks(true)
+            }
             if (maxLines > 0) {
                 builder.setMaxLines(maxLines)
             }

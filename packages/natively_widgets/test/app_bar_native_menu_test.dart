@@ -22,6 +22,11 @@ class _Measurement extends IntrinsicMeasurementService {
       requests.map(measure).toList();
 
   @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
+
+  @override
   List<MeasurementResult> measureButtonBatch(
     List<ConfiguredButtonMeasurementRequest> requests,
   ) =>

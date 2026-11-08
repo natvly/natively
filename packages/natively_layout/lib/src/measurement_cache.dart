@@ -106,6 +106,11 @@ class CachedIntrinsicMeasurementService extends IntrinsicMeasurementService {
       delegate.queryButtonContext();
 
   @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => _measureBatch(requests, delegate.measureParagraphBatch);
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       measureBatch([request]).single;
 

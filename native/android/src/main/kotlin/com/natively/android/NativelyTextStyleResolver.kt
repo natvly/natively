@@ -274,9 +274,10 @@ object NativelyTextStyleResolver {
     fun resolveTextSizePx(
         fontSize: Double,
         density: Float,
-        textScaleFactor: Double = 1.0
+        textScaleFactor: Double = 1.0,
+        allowZeroSize: Boolean = false
     ): Float {
-        val effectiveSize = (if (fontSize > 0.0) fontSize else 14.0) *
+        val effectiveSize = (if (fontSize > 0.0 || (allowZeroSize && fontSize == 0.0)) fontSize else 14.0) *
             (if (textScaleFactor > 0.0) textScaleFactor else 1.0)
         return (effectiveSize * density).toFloat()
     }
@@ -289,7 +290,8 @@ object NativelyTextStyleResolver {
         fontSize: Double,
         fontWeight: Int,
         fontStyle: Int,
-        density: Float
+        density: Float,
+        allowZeroSize: Boolean = false
     ) {
         textView.typeface = resolveTypeface(
             context,
@@ -299,7 +301,7 @@ object NativelyTextStyleResolver {
         )
         textView.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            resolveTextSizePx(fontSize, density)
+            resolveTextSizePx(fontSize, density, allowZeroSize = allowZeroSize)
         )
     }
 
@@ -321,7 +323,7 @@ object NativelyTextStyleResolver {
             if (start < 0 || end > textLen || start >= end) continue
 
             val sizePx = Math.round(run.fontSize * density).toInt()
-            if (sizePx > 0) {
+            if (sizePx >= 0) {
                 ssb.setSpan(
                     AbsoluteSizeSpan(sizePx),
                     start,

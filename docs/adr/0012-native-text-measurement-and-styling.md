@@ -164,3 +164,80 @@ not replace that local value. No second renderer, editor, transport or
 text-measurement algorithm is introduced. Ordinary SelectableText behavior is
 unchanged.
 
+## Accepted amendment — native Text line limits (8 November 2026)
+
+Owner approval admits optional positive `Text.maxLines` on the plain and rich
+constructors through the existing intrinsic measurement and label owners.
+Null preserves unlimited native wrapping; clearing restores that default on the
+retained control. Invalid zero/negative values reject. The existing measurement
+request's maxLines field is the internal representation; the existing native
+property mutation carries a positive integer or null. No new transport or leaf
+kind is introduced.
+
+UIKit UILabel.numberOfLines and Android TextView.maxLines own visible line
+limits. Native TextKit/StaticLayout measurement uses the same limit. Parent
+constraints remain authoritative. Overflow beyond the line allocation is clipped
+by the native label, without admitting TextOverflow/ellipsis/fade/softWrap or
+custom text shaping. Native glyph metrics are intentionally platform-specific;
+full accessibility content remains independent of visible clipping. Defaults and
+plain-Text button/AppBar projections remain unchanged unless a line limit is
+explicitly configured. See the complete Text audit and
+`../tasks/native_text_line_limits_2026-11-08/README.md` for the pinned baseline and
+acceptance evidence. This amendment does not admit additional overflow APIs.
+
+## Accepted amendment — resolved native paragraphs (8 November 2026)
+
+The owner approved Section A of
+[the consolidated Text contract](../tasks/native_text_line_limits_2026-11-08/TEXT_CONTRACT_DECISION.md).
+That section is the exact bounded public and native-owner decision: inherited
+DefaultTextStyle, TextStyle.inherit/overflow, explicit per-widget TextScaler or
+deprecated scalar, softWrap, and explicit clip overflow. Other overflow enum
+values remain outside the admitted production contract. Section B authorizes
+independent native comparisons only; it does not authorize their production
+painting mechanisms.
+
+Ordinary Text/Text.rich use the existing passive, nonselectable UITextView owner
+from initial mount on iOS and TextView on Android. They retain native identity
+across compatible updates. This supersedes UILabel for ordinary Text, not native
+button/title projections or icon labels. Native shaping and measurement remain
+authoritative; Dart resolves inherited configuration, per-font scaled sizes,
+constraints and cache identity. No editing/focus behavior is introduced.
+
+Internal representation: extend the existing ParagraphMeasurementRequest and
+NativeParagraphLayoutNode owners with optional resolved wrapping/overflow
+options. The existing canonical v2 text record carries content, resolved font
+sizes and attributed runs. NATM/NATR v25 kind6 adds int32 alignment, int32
+direction, uint32 softWrap and uint32 overflow after that embedded record.
+The response is the existing 28-byte size/baseline result in a 12-byte typed
+record, under the existing 16-byte envelope. Capability
+text_paragraph_options_version=1 admits it. Old v1/v2 and v24 kind5 records,
+mutation ABI and transports remain unchanged. Full field validation, cache
+identity and atomic rejection apply. Exact defaults/precedence, clearing,
+single-line projection limits and runtime behavior are in the accepted section.
+
+## Accepted amendment — bounded native paragraph paint (8 November 2026)
+
+The owner approved Section C of the consolidated Text contract, including
+capability version 2. Ordinary Text and Text.rich use one retained internal
+NativeParagraph leaf on both platforms: a constrained allocation root and one
+passive native text child. This supersedes Section A's whole-control mapping.
+The root bounds layout, hit testing and accessibility; native glyph paint may
+extend beyond it only for visible overflow and remains subject to ancestor clips.
+Native text-only masks implement fade; native paragraph truncation implements
+ellipsis, including the measured explicit-paragraph null-cap rule. No Dart text
+shaping, string truncation, interaction replay or second renderer is admitted.
+
+Dart owns inherited configuration, constraints and metric/cache identity.
+Natively owns the allocation-to-paint relationship inside the native leaf.
+UIKit/TextKit and Android TextView/StaticLayout own shaping, line metrics, glyph
+painting and native accessibility. SelectableText, editing, TextWithTrailing and
+single-line native button/title projections keep their existing owners.
+
+Internal representation: NativeParagraph is a passive leaf type in the existing
+mutation model, with existing text/font/direction/wrap/maxLines/overflow fields.
+NATM/NATR v25 kind6 reuses its uint32 overflow field: clip0, fade1, ellipsis2,
+visible3. text_paragraph_options_version=2 admits nonclip; clip remains compatible
+with version1. Old request families, wire envelope and transport are unchanged.
+Exact precedence, clearing, root/child identity, masks, null-cap behavior and
+acceptance are specified in the approved Section C. Approval does not establish
+acceptance: mounted rendering must agree with measurement on both platforms.

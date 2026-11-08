@@ -37,6 +37,7 @@ export 'src/decorated_box.dart';
 export 'src/decoration.dart';
 export 'src/decoration_image.dart';
 export 'src/directionality.dart';
+export 'src/default_text_style.dart';
 export 'src/flex.dart';
 export 'src/focus_node.dart';
 export 'src/form.dart';

@@ -12,12 +12,25 @@ class _Measurement extends IntrinsicMeasurementService {
   bool scaleAware = false;
 
   @override
-  MeasurementResult measure(MeasurementRequest request) =>
-      MeasurementResult(size: Size(request.content.length * 8, 20));
+  MeasurementResult measure(MeasurementRequest request) {
+    final scale = scaleAware
+        ? request.fontSize * request.textScaleFactor / 14
+        : 1.0;
+    final lineHeight = scaleAware ? 10.0 : 20.0;
+
+    return MeasurementResult(
+      size: Size(request.content.length * 8 * scale, lineHeight * scale),
+    );
+  }
 
   @override
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
       requests.map(measure).toList();
+
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
 
   @override
   List<MeasurementResult> measureButtonBatch(
@@ -189,6 +202,8 @@ class _Fixture {
   final owner = LayoutOwner();
   final int? epoch;
   final measurement = _Measurement();
+  TextDirection direction = TextDirection.ltr;
+  double textScale = 1;
   late final NativelyEngine engine;
   late final NativeControlRootElement root;
 
@@ -198,7 +213,10 @@ class _Fixture {
     child: Directionality(
       textDirection: direction,
       child: MediaQuery(
-        data: const MediaQueryData(size: Size(400, 800)),
+        data: MediaQueryData(
+          size: const Size(400, 800),
+          textScaleFactor: textScale,
+        ),
         child: Scaffold(appBar: bar, body: const Text('Body')),
       ),
     ),
@@ -595,6 +613,167 @@ void main() {
       () => fixture.root.resolvePublicationBoundaries(before, desired),
       returnsNormally,
     );
+  });
+
+  for (final platform in [1, 2]) {
+    test('descendant text scale remeasures retained title on $platform', () {
+      const bar = AppBar(
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [Text('Robin Oak'), Text('Online')],
+        ),
+      );
+      final fixture = _Fixture(bar, platform: platform);
+      fixture.measurement.scaleAware = true;
+      fixture.bounds(width: 72, height: 40);
+      final before = fixture.hosted;
+      expect(
+        before.properties['hostedPreferredWidth'],
+        const NativeValue.double(72),
+      );
+
+      fixture.textScale = 1.6;
+      fixture.update(bar);
+
+      final after = fixture.hosted;
+      expect(after.id, before.id);
+      expect(after.children, before.children);
+      expect(
+        after.properties['hostedPreferredWidth'],
+        const NativeValue.double(115.2),
+      );
+      expect(
+        after.properties['hostedPreferredHeight'],
+        const NativeValue.double(32),
+      );
+
+      fixture.textScale = 1;
+      fixture.update(bar);
+
+      expect(fixture.hosted.id, before.id);
+      expect(fixture.hosted.children, before.children);
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(72),
+      );
+      expect(
+        fixture.hosted.properties['hostedPreferredHeight'],
+        const NativeValue.double(20),
+      );
+    });
+  }
+
+  for (final platform in [1, 2]) {
+    test(
+      'explicit nested icons retain native identity on platform $platform',
+      () {
+        final fixture = _Fixture(
+          AppBar(
+            actions: [
+              IconButton(
+                tooltip: 'Call options',
+                onPressed: () {},
+
+                icon: const _CallIconContent(color: Colors.black),
+              ),
+            ],
+          ),
+          platform: platform,
+        );
+        fixture.bounds(width: 34, height: 26);
+        final before = fixture.engine.committedSnapshot;
+        final button = before.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'AppBarIconButton',
+        );
+        final icons = before.nodes.values
+            .where(
+              (node) => node.properties.containsKey(
+                platform == 1 ? 'systemSymbol' : 'fontGlyph',
+              ),
+            )
+            .map((node) => node.id)
+            .toSet();
+        expect(icons, hasLength(2));
+
+        fixture.direction = TextDirection.rtl;
+        fixture.textScale = 1.6;
+        fixture.update(
+          const AppBar(
+            actions: [
+              IconButton(
+                tooltip: 'Call options',
+                onPressed: null,
+                isSelected: true,
+
+                icon: _CallIconContent(color: Colors.white),
+                selectedIcon: _CallIconContent(color: Colors.white),
+              ),
+            ],
+          ),
+        );
+        final after = fixture.engine.committedSnapshot;
+        expect(after.nodes.keys, containsAll(icons));
+        expect(after[button.id], isNotNull);
+        for (final id in icons) {
+          expect(after[id]!.eventTypes, isEmpty);
+          expect(
+            after[id]!.properties['semanticsLabel'],
+            const NativeValue.string(''),
+          );
+          expect(
+            after[id]!.properties['textColor'],
+            NativeValue.color(Colors.white.value),
+          );
+        }
+
+        fixture.update(
+          const AppBar(
+            actions: [
+              IconButton(
+                tooltip: 'Call options',
+                onPressed: null,
+
+                icon: Icon.adaptive(
+                  material: Icons.call_outlined,
+                  sfSymbol: SFSymbols.phone,
+                  size: 24,
+                ),
+              ),
+            ],
+          ),
+        );
+        expect(fixture.engine.committedSnapshot[button.id], isNotNull);
+        expect(
+          fixture.engine.committedSnapshot.nodes.keys.toSet().intersection(
+            icons,
+          ),
+          isEmpty,
+        );
+      },
+    );
+  }
+
+  test('nested icons still require explicit size and color', () {
+    for (final icon in [
+      const Icon(Icons.call_outlined, size: 24),
+      const Icon(Icons.call_outlined, color: Colors.black),
+    ]) {
+      expect(
+        () => _Fixture(
+          AppBar(
+            actions: [
+              IconButton(
+                tooltip: 'Call options',
+                onPressed: () {},
+                icon: SizedBox(width: 34, height: 26, child: icon),
+              ),
+            ],
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+    }
   });
 
   test('nested controls reject before obtaining a native offer', () {

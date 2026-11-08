@@ -1486,6 +1486,16 @@ class MeasurementResult {
 abstract class IntrinsicMeasurementService {
   const IntrinsicMeasurementService();
 
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measureParagraphBatch([request]).single;
+
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('Native paragraph geometry is unavailable.');
+  }
+
   MeasurementResult measureProgress(
     ProgressIndicatorMeasurementRequest request,
   ) => measureProgressBatch([request]).single;

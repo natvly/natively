@@ -32,6 +32,11 @@ class _CountingMeasurementService extends IntrinsicMeasurementService {
   }
 
   @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
+
+  @override
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
     measureBatchCalls++;
     totalLeavesMeasured += requests.length;

@@ -398,6 +398,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testAppBarAvatarLifecycleInspection() throws {
+
     let host = NativelyIosHost.shared
     let directory = URL(fileURLWithPath: "/tmp/natively-avatar-ios")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

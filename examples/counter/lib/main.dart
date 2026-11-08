@@ -8,7 +8,7 @@ import 'text_input_surface.dart';
 import 'text_selection_surface.dart';
 
 void main() {
-  runApp(const CounterApp(showTextSelectionSurface: true));
+  runApp(const CounterApp(showTextInputSurface: true));
 }
 
 /// Canonical Counter application widget using the public bootstrap.

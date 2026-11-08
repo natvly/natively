@@ -692,6 +692,7 @@ class LazyScrollView extends NativeControl {
     this.scrollDirection = Axis.vertical,
     this.reverse = false,
     this.shrinkWrap = false,
+    this.keepsEndVisible = false,
     this.padding,
     this.controller,
     this.cacheExtent = 250.0,
@@ -709,6 +710,10 @@ class LazyScrollView extends NativeControl {
   /// Whether the viewport sizes its main axis to its content, clamped to the
   /// constraints, instead of filling the maximum main-axis constraint.
   final bool shrinkWrap;
+
+  /// Whether an at-end position follows the end through viewport and content
+  /// changes (ADR-0049). The native host performs the move.
+  final bool keepsEndVisible;
 
   /// The amount of space by which to inset the children.
   final EdgeInsetsGeometry? padding;
@@ -747,6 +752,7 @@ class LazyScrollView extends NativeControl {
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
       'reverse': NativeValue.bool(reverse),
+      'keepsEndVisible': NativeValue.bool(keepsEndVisible),
       if (context != null && NativelyPrimaryScrollScope.automaticOf(context))
         'contentScrollView': const NativeValue.bool(true),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
@@ -791,6 +797,11 @@ class LazyScrollViewElement extends NativeControlElement
   double _confirmedPixels = 0.0;
   EdgeInsets _resolvedPadding = EdgeInsets.zero;
   bool _initialJumpPending = false;
+
+  // ADR-0049. The native host moves an at-end position to the new end; Dart
+  // only mirrors that end so trailing rows are prepared, and opens at the end.
+  bool _openAtEndPending = false;
+  double? _previousEndExtent;
   bool _geometryScrollCorrectionPending = false;
 
   // ADR-0018: the relative correction that keeps the visible anchor still
@@ -1275,6 +1286,8 @@ class LazyScrollViewElement extends NativeControlElement
       root.markPropertyChanged(nativeId);
     }
 
+    _followEnd();
+
     // Native keyboard reveal may make an offset beyond the base content extent
     // legal. An offset callback alone must not replay a Dart clamp over that
     // range; only a changed content model requires this geometry correction.
@@ -1293,6 +1306,37 @@ class LazyScrollViewElement extends NativeControlElement
       reconcileChildren: reconcileChildren,
       forceGeometry: forceGeometry || contentSizeChanged,
     );
+  }
+
+  /// ADR-0049 end-following on the Dart side. Opening at the end issues the
+  /// existing initial native jump once. Afterwards, an at-end position only
+  /// mirrors the new end so the retained range prepares trailing rows; the
+  /// native host performs the move in its layout pass, and its scroll
+  /// observation corrects this value if the platform owned the position.
+  void _followEnd() {
+    if (!lazyWidget.keepsEndVisible) {
+      _openAtEndPending = false;
+      _previousEndExtent = null;
+      return;
+    }
+    if (_viewportExtent <= 0.0) return;
+
+    final end = maxScrollExtent;
+    final previous = _previousEndExtent;
+    _previousEndExtent = end;
+
+    if (_openAtEndPending) {
+      _openAtEndPending = false;
+      _pixels = end;
+      _initialJumpPending = true;
+      return;
+    }
+
+    final explicit = _uncommittedScrollTos > 0 || _isAnimating;
+    final wasAtEnd = previous != null && (_pixels - previous).abs() <= 0.5;
+    if (wasAtEnd && !explicit && _pixels != end) {
+      _pixels = end;
+    }
   }
 
   /// A reversed main axis (`reverse`, or a horizontal RTL list) places scroll
@@ -1745,6 +1789,14 @@ class LazyScrollViewElement extends NativeControlElement
   }
 
   void _attachController(ScrollController? controller) {
+    // A keepsEndVisible view opens at its end unless the application asked
+    // for a nonzero initial offset (owner decision, ADR-0049).
+    if (lazyWidget.keepsEndVisible &&
+        _previousEndExtent == null &&
+        (controller == null || controller.initialScrollOffset == 0.0)) {
+      _openAtEndPending = true;
+    }
+
     _controller = controller;
     if (controller != null) {
       _pixels = controller.initialScrollOffset;

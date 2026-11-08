@@ -5700,6 +5700,12 @@ public final class NativelyIosHost: NSObject {
                 scroll.isReverse = rev
             }
 
+        case ("keepsEndVisible", .boolValue(let keeps)):
+            (view as? NativelyScrollView)?.keepsEndVisible = keeps
+
+        case ("keepsEndVisible", .nullValue):
+            (view as? NativelyScrollView)?.keepsEndVisible = false
+
         case ("textDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {
                 scroll.textDirection = Int(dir)

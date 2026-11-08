@@ -32,6 +32,7 @@ abstract class ScrollView extends StatelessWidget {
     this.controller,
     this.primary,
     this.shrinkWrap = false,
+    this.keepsEndVisible = false,
     this.cacheExtent,
     this.keyboardDismissBehavior,
   });
@@ -57,6 +58,20 @@ abstract class ScrollView extends StatelessWidget {
   /// a null [primary] resolves to false, and `primary: true` is rejected.
   final bool shrinkWrap;
 
+  /// Whether a position at the end of the scroll extent stays at the end when
+  /// the viewport or content extent changes, for example when the keyboard
+  /// opens or a message is appended to a chat. Natively extension (ADR-0049);
+  /// Flutter has no equivalent parameter.
+  ///
+  /// The native scroll host applies it in the same layout pass as the change.
+  /// A position that is not at the end is not moved. While the platform owns
+  /// the position (touch, drag, fling, an in-flight animation) the live
+  /// position wins, and explicit [ScrollController] commands take precedence.
+  ///
+  /// When true and the controller's initial scroll offset is zero (or there is
+  /// no controller), the view first lays out at its end.
+  final bool keepsEndVisible;
+
   /// Designates a route content scroll view for native navigation chrome.
   /// Null selects a controller-less vertical scroll view. This does not attach
   /// an inherited PrimaryScrollController. Currently effective on iOS only.
@@ -81,6 +96,7 @@ abstract class BoxScrollView extends ScrollView {
     super.controller,
     super.primary,
     super.shrinkWrap,
+    super.keepsEndVisible,
     this.padding,
     super.cacheExtent,
     super.keyboardDismissBehavior,

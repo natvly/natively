@@ -469,6 +469,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var scrollbarVisible: Bool = false
     var isRouteContentScrollView = false
     public var isReverse: Bool = false
+    public var keepsEndVisible: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
     public var preparedScrollMin: Double = 0.0
     public var preparedScrollMax: Double = Double.greatestFiniteMagnitude

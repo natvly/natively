@@ -4379,6 +4379,152 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    // ADR-0049 keepsEndVisible. Expected offsets are reasoned from geometry:
+    // end = content - viewport for a forward vertical host with zero insets.
+
+    private func endFollowingScroll(keeps: Bool = true) -> InteractionScrollView {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
+        scroll.keepsEndVisible = keeps
+        scroll.updateContentSize(width: 440, height: 1062)
+        scroll.layoutSubviews()
+        scroll.jumpTo(logicalOffset: 193, animated: false)
+        XCTAssertEqual(scroll.contentOffset.y, 193, accuracy: 0.001)
+        return scroll
+    }
+
+    func testKeepsEndVisibleFollowsViewportResizeAtEnd() {
+        let scroll = endFollowingScroll()
+        scroll.offsetWrites = 0
+
+        // Keyboard opens, then closes (standalone layout-pass resizes).
+        scroll.frame.size.height = 556
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 506, accuracy: 0.001)
+        XCTAssertEqual(scroll.currentLogical, 506, accuracy: 0.001)
+
+        scroll.frame.size.height = 869
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 193, accuracy: 0.001)
+        XCTAssertEqual(scroll.offsetWrites, 0, "Same-call write, not setContentOffset(animated:)")
+    }
+
+    func testKeepsEndVisibleFollowsAppendedAndRemovedContentInBatch() {
+        let scroll = endFollowingScroll()
+        var observed: [Double] = []
+        scroll.onScroll = { observed.append($0) }
+
+        scroll.beginHostBatchUpdate()
+        scroll.updateContentSize(width: 440, height: 1162, applyOffset: false)
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 293, accuracy: 0.001)
+        XCTAssertEqual(observed.last ?? -1, 293, accuracy: 0.001)
+
+        scroll.beginHostBatchUpdate()
+        scroll.updateContentSize(width: 440, height: 1000, applyOffset: false)
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 131, accuracy: 0.001)
+    }
+
+    func testKeepsEndVisibleLeavesReaderAwayFromEnd() {
+        let scroll = endFollowingScroll()
+        scroll.jumpTo(logicalOffset: 100, animated: false)
+
+        scroll.frame.size.height = 556
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 100, accuracy: 0.001)
+
+        scroll.beginHostBatchUpdate()
+        scroll.updateContentSize(width: 440, height: 1162, applyOffset: false)
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 100, accuracy: 0.001)
+    }
+
+    func testKeepsEndVisibleOffKeepsForwardOffset() {
+        let scroll = endFollowingScroll(keeps: false)
+
+        scroll.frame.size.height = 556
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 193, accuracy: 0.001)
+    }
+
+    func testKeepsEndVisibleYieldsToNativeInteraction() {
+        for interaction in 0..<3 {
+            let scroll = endFollowingScroll()
+            scroll.fixtureTracking = interaction == 0
+            scroll.fixtureDragging = interaction == 1
+            scroll.fixtureDecelerating = interaction == 2
+
+            scroll.frame.size.height = 556
+            scroll.layoutSubviews()
+            XCTAssertEqual(scroll.contentOffset.y, 193, accuracy: 0.001, "interaction \(interaction)")
+
+            scroll.beginHostBatchUpdate()
+            scroll.updateContentSize(width: 440, height: 1162, applyOffset: false)
+            scroll.endHostBatchUpdate(applyOffset: true)
+            XCTAssertEqual(scroll.contentOffset.y, 193, accuracy: 0.001, "interaction \(interaction)")
+        }
+    }
+
+    func testKeepsEndVisibleYieldsToExplicitCommandsAndCorrections() {
+        let jumped = endFollowingScroll()
+        jumped.beginHostBatchUpdate()
+        jumped.updateContentSize(width: 440, height: 1162, applyOffset: false)
+        jumped.jumpTo(logicalOffset: 50, animated: false)
+        jumped.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(jumped.contentOffset.y, 50, accuracy: 0.001)
+
+        let corrected = endFollowingScroll()
+        corrected.beginHostBatchUpdate()
+        corrected.updateContentSize(width: 440, height: 1162, applyOffset: false)
+        corrected.correctOffset(logicalDelta: -40)
+        corrected.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(corrected.contentOffset.y, 153, accuracy: 0.001)
+    }
+
+    func testKeepsEndVisibleUsesPreparedGateForUnpreparedEnd() {
+        let scroll = endFollowingScroll()
+        scroll.preparedScrollMin = 0
+        scroll.preparedScrollMax = 250
+
+        scroll.beginHostBatchUpdate()
+        scroll.updateContentSize(width: 440, height: 1162, applyOffset: false)
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 250, accuracy: 0.001, "Stops at the prepared edge")
+
+        scroll.beginHostBatchUpdate()
+        scroll.preparedScrollMax = 400
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 293, accuracy: 0.001, "Completes once prepared")
+    }
+
+    func testKeepsEndVisibleTreatsSubPixelPreparedGapAsEnd() {
+        let scroll = endFollowingScroll()
+        // Dart's prepared edge can trail the native end by rounding only.
+        scroll.preparedScrollMax = 506 - 0.2
+
+        scroll.frame.size.height = 556
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 506, accuracy: 0.001)
+    }
+
+    func testKeepsEndVisibleKeepsFollowingWhileOwnPreparedMoveIsPending() {
+        let scroll = endFollowingScroll()
+        scroll.preparedScrollMax = 250
+
+        scroll.frame.size.height = 556
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 250, accuracy: 0.001)
+
+        scroll.frame.size.height = 500
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 250, accuracy: 0.001, "Still following, still gated")
+
+        scroll.preparedScrollMax = 10_000
+        scroll.frame.size.height = 520
+        scroll.layoutSubviews()
+        XCTAssertEqual(scroll.contentOffset.y, 542, accuracy: 0.001, "Reaches the current end")
+    }
+
     func testViewportResizeAdoptsActiveNativeGestureWithoutWritingSnapshot() {
         for interaction in 0..<3 {
             let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))

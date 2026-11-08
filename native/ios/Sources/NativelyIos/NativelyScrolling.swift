@@ -203,6 +203,12 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
     var isRouteContentScrollView = false
     public var isReverse: Bool = false
+    /// ADR-0049: an at-end position follows the end through viewport and
+    /// content changes, applied in this host's layout pass.
+    public var keepsEndVisible: Bool = false
+    // The prepared destination this rule set, so it is re-evaluated on the next
+    // resize rather than mistaken for explicit intent.
+    private var endFollowPending: Double?
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
     public var preparedScrollMin: Double = 0.0
     public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
@@ -863,6 +869,55 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         finishDeferredKeyboardWork()
     }
 
+    /// ADR-0049. A position that was at the end of the previous geometry is
+    /// moved to the new end in this same call. UIKit-owned positions (touch,
+    /// drag, deceleration, status-bar scroll-to-top, a running animation) and
+    /// explicit intent are left alone; commands and corrections already discard
+    /// the snapshot this compares against. Returns true when it handled the
+    /// offset.
+    private func followEndIfNeeded(_ previous: GeometrySnapshot) -> Bool {
+        guard keepsEndVisible, !statusBarScrollToTopActive,
+              !isTracking, !isDragging, !isDecelerating,
+              animator?.isRunning != true,
+              previous.axis == scrollDirection, previous.reverse == isReverse,
+              previous.direction == textDirection else { return false }
+
+        // A pending prepared destination is explicit intent unless this rule set it.
+        let pending = pendingPreparedLogicalOffset
+        if let pending, pending != endFollowPending { return false }
+        let stillFollowing = pending != nil
+
+        let vertical = scrollDirection == 0
+        let previousMax = max(0.0, vertical
+            ? Double(previous.content.height - previous.viewport.height + previous.insets.top + previous.insets.bottom)
+            : Double(previous.content.width - previous.viewport.width + previous.insets.left + previous.insets.right))
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+        guard stillFollowing || previous.logical >= previousMax - Double(0.5 / scale) else { return false }
+
+        let end = maxLogicalOffset()
+        let (_, upper) = preparedBounds()
+        // A gap within one physical pixel between Dart's prepared edge and the
+        // native end is the same edge (different rounding), not unprepared rows.
+        let reachable = end - upper <= Double(1 / scale) ? end : min(end, upper)
+        if reachable < end {
+            // ADR-0018: Dart prepares the trailing rows; the existing gate
+            // completes the move when they are committed.
+            pendingPreparedLogicalOffset = end
+            endFollowPending = end
+        } else if pending != nil {
+            pendingPreparedLogicalOffset = nil
+            endFollowPending = nil
+        }
+
+        let target = physicalOffset(from: reachable)
+        if contentOffset != target {
+            applyHostMapping { contentOffset = target }
+        }
+        currentLogical = reachable
+        dispatchScrollCoalesced(end)
+        return true
+    }
+
     public func maxLogicalOffset() -> Double {
         if scrollDirection == 0 {
             return max(0.0, Double(contentSize.height - bounds.height + adjustedContentInset.top + adjustedContentInset.bottom))
@@ -890,6 +945,10 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         let previous = batchGeometry ?? viewportGeometry
         viewportGeometry = nil
         let viewportOnly = previous.map(isViewportOnlyResize) ?? false
+
+        if let previous, followEndIfNeeded(previous) {
+            return
+        }
 
         // UIKit owns the physical position during status-bar scroll-to-top, touch,
         // and deceleration, including inset changes from collapsing navigation chrome.

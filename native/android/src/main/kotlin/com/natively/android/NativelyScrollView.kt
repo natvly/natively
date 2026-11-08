@@ -23,6 +23,7 @@ import androidx.core.widget.EdgeEffectCompat
 import android.view.inputmethod.InputMethodManager
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 data class NativelyEnsureVisibleRequest(
@@ -105,6 +106,13 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     var isReverse: Boolean = false
+
+    /** ADR-0049: an at-end position follows the end through viewport and content changes. */
+    var keepsEndVisible: Boolean = false
+
+    // The prepared destination this rule set, so it can be re-evaluated rather
+    // than mistaken for explicit intent on the next resize.
+    private var endFollowPending: Double? = null
         set(value) {
             if (field != value) {
                 field = value
@@ -593,6 +601,8 @@ class NativelyScrollView @JvmOverloads constructor(
         viewportGeometry = null
         val viewportOnly = previous?.let(::isViewportOnlyResize) == true
 
+        if (previous != null && followEndIfNeeded(previous)) return
+
         // A layout batch observes a live native drag/fling; it does not replay
         // a logical position captured against the old viewport.
         if (isTouchTracking || isBeingDragged || !scroller.isFinished) {
@@ -622,6 +632,58 @@ class NativelyScrollView @JvmOverloads constructor(
         if (targetX != scrollX || targetY != scrollY) {
             super.scrollTo(targetX, targetY)
         }
+    }
+
+    /**
+     * ADR-0049. A position that was at the end of the previous geometry moves to
+     * the new end in this same layout call. Touch, drag, fling and a running
+     * animation keep the live position; explicit commands and corrections already
+     * discard the snapshot this compares against. Returns true when handled.
+     */
+    private fun followEndIfNeeded(previous: GeometrySnapshot): Boolean {
+        if (!keepsEndVisible || isTouchTracking || isBeingDragged || !scroller.isFinished) return false
+        // A pending prepared destination is explicit intent unless this rule set it.
+        val pending = pendingPreparedLogicalOffset
+        if (activeAnimator != null || (pending != null && pending != endFollowPending)) return false
+        if (previous.axis != scrollDirection || previous.reverse != isReverse ||
+            previous.direction != logicalTextDirection
+        ) return false
+
+        val previousDensity = previous.density.toDouble()
+        val currentDensity = density.toDouble()
+        if (previousDensity <= 0.0 || currentDensity <= 0.0) return false
+
+        val previousMaxPx = if (scrollDirection == 0) {
+            max(0, ((previous.contentHeight + previous.keyboardRange) * previousDensity).roundToInt() - previous.height)
+        } else {
+            max(0, (previous.contentWidth * previousDensity).roundToInt() - previous.width)
+        }
+        val previousMax = previousMaxPx / previousDensity
+        val stillFollowing = pending != null && pending == endFollowPending
+        if (!stillFollowing && previous.logical < previousMax - 0.5 / previousDensity) return false
+
+        val end = (if (scrollDirection == 0) maxScrollY else maxScrollX) / currentDensity
+        val (_, maxPrepared) = preparedBounds()
+        // Dart prepares in unrounded logical units; the end here comes from whole
+        // physical pixels. A gap within one physical pixel is the same edge.
+        val reachable = if (end - maxPrepared <= 1.0 / currentDensity) end else min(end, maxPrepared)
+        if (reachable < end) {
+            // ADR-0018: Dart prepares the trailing rows; the existing gate
+            // completes the move after they are committed.
+            pendingPreparedLogicalOffset = end
+            endFollowPending = end
+        } else if (pending != null) {
+            pendingPreparedLogicalOffset = null
+            endFollowPending = null
+        }
+
+        currentLogical = reachable
+        val (targetX, targetY) = physicalOffsetForLogical(reachable)
+        if (targetX != scrollX || targetY != scrollY) {
+            super.scrollTo(targetX, targetY)
+        }
+        notifyScrollOffsetChanged(end)
+        return true
     }
 
     fun currentLogicalOffset(): Double = logicalOffsetForPhysical(scrollX, scrollY)

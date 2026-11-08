@@ -89,6 +89,7 @@ class _BoxScrollContents extends StatelessWidget {
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
       shrinkWrap: view.shrinkWrap,
+      keepsEndVisible: view.keepsEndVisible,
       padding: padding,
       controller: view.controller,
       cacheExtent: resolveNativelyCacheExtent(view),

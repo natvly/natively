@@ -415,6 +415,12 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
+        case "keepsEndVisible":
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
         case "textDirection":
             if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let dir) = value { return dir == 0 || dir == 1 }

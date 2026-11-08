@@ -5,6 +5,9 @@ import 'single_child_layout_node.dart';
 /// if [child] is null.
 class ProxyLayoutNode extends SingleChildLayoutNode {
   @override
+  double? get alphabeticBaseline => childAlphabeticBaseline;
+
+  @override
   void performLayout() {
     if (child != null) {
       child!.layout(constraints!, parentUsesSize: true);

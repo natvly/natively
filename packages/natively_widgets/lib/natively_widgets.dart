@@ -80,6 +80,9 @@ export 'src/text_form_field.dart';
 export 'src/text_input_configuration.dart';
 export 'src/text_input_formatter.dart';
 export 'src/text_style.dart';
+export 'src/text_scaler.dart' hide validatedScaledFontSize;
+export 'src/text_overflow.dart';
+export 'src/text_with_trailing.dart';
 export 'src/transform.dart';
 
 export 'src/widget_state.dart';

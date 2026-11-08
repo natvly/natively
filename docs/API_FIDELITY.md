@@ -735,7 +735,28 @@ No Flutter 3.47.2 `TextStyle` constructor field used by these text widgets is le
 
 ### `Text` / `Text.rich` constructor audit relevant to Phase 12
 
-Phase 12 introduced `Text.rich`, so the plain and rich constructors were audited together against the same pinned baseline.
+8 November 2026 current Text/Text.rich amendment: the complete updated pinned
+constructor/property and associated TextStyle/InlineSpan/default/scaling inventory
+is [recorded here](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md).
+Sections A/C are implemented and experimentally admitted: DefaultTextStyle
+resolution, TextStyle.inherit/overflow, explicit per-widget scaling, softWrap, all
+four overflow modes and inherited maxLines on the existing native paragraph path.
+Plain/rich use a retained NativeParagraph allocation and passive UITextView/TextView
+paint child. Explicit newline/noWrap, native direction/alignment and
+native metrics share configuration with mounted paint. Single-line native button
+and plain-title projections keep their established owners and restrictions.
+
+The [accepted bounded overflow amendment](tasks/native_text_line_limits_2026-11-08/TEXT_CONTRACT_DECISION.md#c-accepted-bounded-overflow-production-amendment)
+defines native truncation, masking and visible paint with bounded accessibility
+and touch allocation. No omitted Text, style, span, locale, selection or typography
+parameter is implicitly supported. Native glyph metrics and fallback fonts differ
+intentionally from Flutter. The Text-only amendment does not change SelectableText
+or TextField scaling/inheritance contracts. Fresh independent tests and actual Chat
+acceptance are linked from the inventory; unavailable checks remain explicit.
+
+Historical Phase 12 inventory follows, superseded for ordinary Text only by the
+current amendment above. Phase 12 introduced Text.rich, so both constructors were
+audited against the same pinned baseline.
 
 | Flutter parameter/property | Phase 12 classification | Natively decision |
 | --- | --- | --- |
@@ -750,7 +771,7 @@ Phase 12 introduced `Text.rich`, so the plain and rich constructors were audited
 | `locale` | not admitted pending shaping/locale proof | No public Natively locale-to-native text shaping contract has been established. |
 | `softWrap` | not admitted pending paragraph-layout proof | Exact Flutter wrap semantics are not yet specified against UILabel/TextView/native attributed measurement. |
 | `overflow` | not admitted pending paragraph-layout proof | Flutter clip/fade/ellipsis/visible semantics require a dedicated native parity audit. |
-| `maxLines` | not admitted pending paragraph-layout proof | Both platforms expose related native mechanisms, but Natively has not yet proven the combined measurement/rendering semantics required by Flutter. |
+| `maxLines` | admitted now, experimental bounded native mapping | Optional positive signed-32-bit line limit for plain/rich Text; null is unlimited, clearing retains the label. Existing native measurement and UILabel.numberOfLines/TextView.maxLines agree. Native overflow clips without ellipsis; ambient DefaultTextStyle.maxLines inheritance is not admitted. Plain native button/AppBar title projections admit only null/1; TextWithTrailing rejects a body line cap. [Contract, complete audit and independent evidence](tasks/native_text_line_limits_2026-11-08/README.md). |
 | `semanticsIdentifier` | not admitted pending accessibility identity proof | `semanticsLabel` has a clean native mapping; Flutter's semantics identifier does not yet have an approved equivalent contract across UIKit and Android. |
 | `textWidthBasis` | not admitted pending native paragraph-layout proof | No approved cross-platform mapping for Flutter's width-basis measurement semantics. |
 | `textHeightBehavior` | not admitted pending native paragraph-layout proof | No approved cross-platform mapping for Flutter's first/last ascent/descent height application semantics. |

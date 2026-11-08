@@ -3339,6 +3339,11 @@ public final class NativelyIosHost: NSObject {
 
         // Shadow state for Phase A validation.
         var nodes = Set(platformNodes.keys)
+        var shadowPassiveText = Set(platformNodes.compactMap { id, node -> UInt64? in
+            guard case .view(let view) = node, let text = view as? UITextView,
+                  !(view is NativelyTextView), !text.isSelectable else { return nil }
+            return id
+        })
         var types = platformNodes.compactMapValues { node -> String? in
             guard case .view(let view) = node else { return nil }
             if view is NativelyTextView { return "NativelyTextView" }
@@ -3585,6 +3590,7 @@ public final class NativelyIosHost: NSObject {
                     return .duplicateNodeId
                 }
                 nodes.insert(id)
+                shadowPassiveText.remove(id)
                 types[id] = type
                 children[id] = []
                 #if canImport(UIKit)
@@ -3719,6 +3725,10 @@ public final class NativelyIosHost: NSObject {
                 }
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
+                }
+                if name == "interactiveSelectionEnabled", types[id] == "UITextView" {
+                    if value == .boolValue(false) { shadowPassiveText.insert(id) }
+                    else { shadowPassiveText.remove(id) }
                 }
                 #if canImport(UIKit)
                 if ["imageUri", "imageFit", "imageRepeat", "imageScale", "imageCenterSlice"].contains(name) {
@@ -4004,8 +4014,8 @@ public final class NativelyIosHost: NSObject {
         var associations: [UInt64: (UInt64, Int64)] = [:]
         var claimedRoots = Set<UInt64>()
         func passive(_ id: UInt64, root: UInt64) -> Bool {
-            isPassiveNativeContent(types[id]) &&
-                !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") } &&
+            (isPassiveNativeContent(types[id]) || shadowPassiveText.contains(id)) &&
+                !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") && !($0.eventType == "imageState" && shadowImages[id]?["imageSource"] != nil) } &&
                 (children[id] ?? []).allSatisfy { passive($0, root: root) }
         }
         for (id, properties) in shadowButtonProperties {
@@ -5098,9 +5108,17 @@ public final class NativelyIosHost: NSObject {
 
         case ("interactiveSelectionEnabled", .boolValue(let enabled)):
             (view as? UITextView)?.isSelectable = enabled
+            #if canImport(UIKit)
+            (view as? UITextView)?.showsVerticalScrollIndicator = enabled
+            (view as? UITextView)?.showsHorizontalScrollIndicator = enabled
+            #endif
 
         case ("interactiveSelectionEnabled", .nullValue):
             (view as? UITextView)?.isSelectable = true
+            #if canImport(UIKit)
+            (view as? UITextView)?.showsVerticalScrollIndicator = true
+            (view as? UITextView)?.showsHorizontalScrollIndicator = true
+            #endif
 
         case ("semanticsLabel", .stringValue(let label)):
             view.accessibilityLabel = label

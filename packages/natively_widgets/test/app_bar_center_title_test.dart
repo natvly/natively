@@ -224,6 +224,33 @@ void main() {
   NativeNode bar(_Fixture f) => f.engine.committedSnapshot.nodes.values
       .singleWhere((n) => n.viewType.value == 'AppBar');
 
+  test('plain native titles do not publish ordinary paragraph properties', () {
+    for (final platform in [1, 2]) {
+      final f = _Fixture(
+        const AppBar(title: Text('Local chat lab')),
+        context: _contextFor(platform),
+      );
+      final properties = bar(f).properties;
+
+      expect(
+        properties['appBarTitle.text'],
+        const NativeStringValue('Local chat lab'),
+      );
+      for (final name in [
+        'interactiveSelectionEnabled',
+        'textSoftWrap',
+        'textOverflow',
+      ]) {
+        expect(
+          properties.containsKey('appBarTitle.$name'),
+          false,
+          reason: name,
+        );
+      }
+      f.dispose();
+    }
+  });
+
   test(
     'compact precedence matrix, expanded independence and measured intent',
     () {

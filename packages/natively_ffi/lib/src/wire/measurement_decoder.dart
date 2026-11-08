@@ -155,9 +155,173 @@ class NativeMeasurementResult {
       'NativeMeasurementResult(width: $width, height: $height, baseline: $baseline, status: $status)';
 }
 
+class NativeParagraphResult extends NativeMeasurementResult {
+  const NativeParagraphResult({
+    required super.width,
+    required super.height,
+    required super.baseline,
+    required this.left,
+    required this.right,
+    required this.top,
+    required this.bottom,
+    required this.finalBaseline,
+    required this.direction,
+  });
+
+  final double left, right, top, bottom, finalBaseline;
+  final int direction;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NativeParagraphResult &&
+      super == other &&
+      left == other.left &&
+      right == other.right &&
+      top == other.top &&
+      bottom == other.bottom &&
+      finalBaseline == other.finalBaseline &&
+      direction == other.direction;
+
+  @override
+  int get hashCode => Object.hash(
+    super.hashCode,
+    left,
+    right,
+    top,
+    bottom,
+    finalBaseline,
+    direction,
+  );
+}
+
 /// Decodes binary measurement response buffers into [NativeMeasurementResult]s.
 class NativelyMeasurementDecoder {
   const NativelyMeasurementDecoder();
+
+  /// Version25 kind6 preserves ordinary size/baseline records in typed framing.
+  List<NativeParagraphResult> decodeTextOptions(Uint8List bytes, int count) {
+    if (bytes.length != 16 + count * 40) {
+      throw const FormatException(
+        'Invalid native text-options response length.',
+      );
+    }
+    final data = ByteData.sublistView(bytes);
+    if (data.getUint32(0, Endian.little) !=
+            NativelyMeasurementProtocol.responseMagic ||
+        data.getUint32(4, Endian.little) != 25 ||
+        data.getUint32(8, Endian.little) != count ||
+        data.getUint32(12, Endian.little) != bytes.length - 16) {
+      throw const FormatException(
+        'Invalid native text-options response header.',
+      );
+    }
+    final results = <NativeParagraphResult>[];
+    for (var i = 0; i < count; i++) {
+      final start = 16 + i * 40;
+      if (data.getUint32(start, Endian.little) != 40 ||
+          data.getUint16(start + 4, Endian.little) != 6 ||
+          data.getUint16(start + 6, Endian.little) != 0 ||
+          data.getInt32(start + 8, Endian.little) != 0 ||
+          data.getInt32(start + 36, Endian.little) != 0) {
+        throw const FormatException(
+          'Invalid native text-options response record.',
+        );
+      }
+      final width = data.getFloat64(start + 12, Endian.little);
+      final height = data.getFloat64(start + 20, Endian.little);
+      final baseline = data.getFloat64(start + 28, Endian.little);
+      if (![width, height, baseline].every((v) => v.isFinite && v >= 0)) {
+        throw const FormatException('Invalid native text-options metrics.');
+      }
+      results.add(
+        NativeParagraphResult(
+          width: width,
+          height: height,
+          baseline: baseline,
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          finalBaseline: 0,
+          direction: 1,
+        ),
+      );
+    }
+    return results;
+  }
+
+  List<NativeParagraphResult> decodeParagraphs(
+    Uint8List bytes,
+    List<double> widths,
+  ) {
+    void fail() =>
+        throw const FormatException('Malformed native paragraph response.');
+    final count = widths.length;
+    if (bytes.length < 16) fail();
+    final data = ByteData.sublistView(bytes);
+    int u32(int offset) => data.getUint32(offset, Endian.little);
+    if (u32(0) != NativelyMeasurementProtocol.responseMagic ||
+        u32(4) != 24 ||
+        u32(8) != count ||
+        u32(12) != bytes.length - 16) {
+      fail();
+    }
+    final results = <NativeParagraphResult>[];
+    var next = 16;
+    for (var i = 0; i < count; i++) {
+      final start = next;
+      if (start + 12 > bytes.length) fail();
+      final length = u32(start);
+      final status = data.getInt32(start + 8, Endian.little);
+      if (data.getUint16(start + 4, Endian.little) != 5 ||
+          data.getUint16(start + 6, Endian.little) != 0) {
+        fail();
+      }
+      if (length == 12 && status < 0) {
+        throw StateError('Native paragraph measurement failed: $status');
+      }
+      if (start + 84 > bytes.length) fail();
+      next += 84;
+      if (u32(start) != 84 ||
+          data.getUint16(start + 4, Endian.little) != 5 ||
+          data.getUint16(start + 6, Endian.little) != 0 ||
+          data.getInt32(start + 8, Endian.little) != 0 ||
+          u32(start + 80) != 0) {
+        fail();
+      }
+      final values = List.generate(
+        8,
+        (index) => data.getFloat64(start + 12 + index * 8, Endian.little),
+      );
+      final direction = data.getInt32(start + 76, Endian.little);
+      if (values.any((v) => !v.isFinite || v < 0) ||
+          values[3] > values[4] ||
+          values[0] > widths[i] ||
+          values[5] > values[6] ||
+          values[6] > values[1] ||
+          values[2] > values[1] ||
+          values[7] < values[5] ||
+          values[7] > values[6] ||
+          (direction != -1 && direction != 1)) {
+        fail();
+      }
+      results.add(
+        NativeParagraphResult(
+          width: values[0],
+          height: values[1],
+          baseline: values[2],
+          left: values[3],
+          right: values[4],
+          top: values[5],
+          bottom: values[6],
+          finalBaseline: values[7],
+          direction: direction,
+        ),
+      );
+    }
+    if (next != bytes.length) fail();
+    return results;
+  }
 
   NativeConfiguredButtonContext decodeButtonContext(
     Uint8List bytes, {

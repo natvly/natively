@@ -574,3 +574,23 @@ the finite compact row; no font shrinking, ellipsis or enlarged chrome is implie
 Fixed-size asynchronous DecorationImage changes replace pixels without changing
 fitting. Layout does not depend on transport or native APIs. See
 [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
+
+### Opt-in native paragraph trailing layout (approved 7 November 2026)
+
+Ordinary Text/Text.rich additionally use NativeParagraphLayoutNode under the
+8 November ADR-0012 resolved-paragraph amendment. Resolved inheritance, per-font
+scaling, alignment/direction, native wrapping, all overflow modes and maxLines participate in
+the existing configured measurement/cache path. Native glyph metrics remain
+intrinsic information; Dart constraints still bound allocation. No native
+structural layout or Dart text-shaping algorithm is introduced. TextWithTrailing
+retains its separately approved untruncated paragraph contract below.
+
+TextWithTrailing uses native paragraph geometry from its read-only native text
+view mapping. Structural layout may use the native final-line occupied interval
+and baseline to place a passive trailing child; insufficient space places that
+child on a subsequent line. Parent constraints remain authoritative. Internal
+baseline queries return native text baselines or child-offset translations, and
+Row exposes its first baseline-bearing child. This does not admit Flex baseline
+alignment. Ordinary Text uses the separate resolved paragraph-options request. See
+[trailing-text contract](tasks/trailing_text_layout_2026-11-07/README.md).
+

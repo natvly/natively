@@ -151,6 +151,18 @@ class FlexLayoutNode extends MultiChildLayoutNode {
   }
 
   @override
+  double? get alphabeticBaseline {
+    if (direction != Axis.horizontal) return null;
+    for (final child in children) {
+      final baseline = child.alphabeticBaseline;
+      if (baseline != null) {
+        return baseline + (child.parentData as BoxParentData).offset.dy;
+      }
+    }
+    return null;
+  }
+
+  @override
   void setupParentData(LayoutNode child) {
     if (child.parentData is! FlexParentData) {
       child.parentData = FlexParentData();

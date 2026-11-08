@@ -1,0 +1,474 @@
+[
+  {
+    "text": "Yes",
+    "width": 120,
+    "scale": 1,
+    "height": 21.66666603088379,
+    "lines": [
+      {
+        "left": 0,
+        "right": 25.82552146911621,
+        "top": 0,
+        "bottom": 21.66666603088379,
+        "baseline": 17,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes",
+    "width": 120,
+    "scale": 1.600000023841858,
+    "height": 34.33333206176758,
+    "lines": [
+      {
+        "left": 0,
+        "right": 40.86328125,
+        "top": 0,
+        "bottom": 34.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes",
+    "width": 240,
+    "scale": 1,
+    "height": 21.66666603088379,
+    "lines": [
+      {
+        "left": 0,
+        "right": 25.82552146911621,
+        "top": 0,
+        "bottom": 21.66666603088379,
+        "baseline": 17,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes",
+    "width": 240,
+    "scale": 1.600000023841858,
+    "height": 34.33333206176758,
+    "lines": [
+      {
+        "left": 0,
+        "right": 40.86328125,
+        "top": 0,
+        "bottom": 34.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "A longer first line\nYes",
+    "width": 120,
+    "scale": 1,
+    "height": 59.66666793823242,
+    "lines": [
+      {
+        "left": 0,
+        "right": 91,
+        "top": 0,
+        "bottom": 21,
+        "baseline": 17,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 25.33333396911621,
+        "top": 21,
+        "bottom": 40,
+        "baseline": 36,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 25.82552146911621,
+        "top": 40,
+        "bottom": 59.66666793823242,
+        "baseline": 55,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "A longer first line\nYes",
+    "width": 120,
+    "scale": 1.600000023841858,
+    "height": 94.33333587646484,
+    "lines": [
+      {
+        "left": 0,
+        "right": 93.66666412353516,
+        "top": 0,
+        "bottom": 33.66666793823242,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 89.66666412353516,
+        "top": 33.66666793823242,
+        "bottom": 63.66666793823242,
+        "baseline": 57.33333206176758,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 40.86328125,
+        "top": 63.66666793823242,
+        "bottom": 94.33333587646484,
+        "baseline": 87.33333587646484,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "A longer first line\nYes",
+    "width": 240,
+    "scale": 1,
+    "height": 40.66666793823242,
+    "lines": [
+      {
+        "left": 0,
+        "right": 120.33333587646484,
+        "top": 0,
+        "bottom": 21,
+        "baseline": 17,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 25.82552146911621,
+        "top": 21,
+        "bottom": 40.66666793823242,
+        "baseline": 36,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "A longer first line\nYes",
+    "width": 240,
+    "scale": 1.600000023841858,
+    "height": 64.33333587646484,
+    "lines": [
+      {
+        "left": 0,
+        "right": 189.6666717529297,
+        "top": 0,
+        "bottom": 33.66666793823242,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 40.86328125,
+        "top": 33.66666793823242,
+        "bottom": 64.33333587646484,
+        "baseline": 57.33333206176758,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "مرحبا بكم",
+    "width": 120,
+    "scale": 1,
+    "height": 27,
+    "lines": [
+      {
+        "left": 63.33333206176758,
+        "right": 120,
+        "top": 0,
+        "bottom": 27,
+        "baseline": 17,
+        "direction": -1
+      }
+    ]
+  },
+  {
+    "text": "مرحبا بكم",
+    "width": 120,
+    "scale": 1.600000023841858,
+    "height": 43.33333206176758,
+    "lines": [
+      {
+        "left": 30.33333396911621,
+        "right": 120,
+        "top": 0,
+        "bottom": 43.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": -1
+      }
+    ]
+  },
+  {
+    "text": "مرحبا بكم",
+    "width": 240,
+    "scale": 1,
+    "height": 27,
+    "lines": [
+      {
+        "left": 183.3333282470703,
+        "right": 240,
+        "top": 0,
+        "bottom": 27,
+        "baseline": 17,
+        "direction": -1
+      }
+    ]
+  },
+  {
+    "text": "مرحبا بكم",
+    "width": 240,
+    "scale": 1.600000023841858,
+    "height": 43.33333206176758,
+    "lines": [
+      {
+        "left": 150.3333282470703,
+        "right": 240,
+        "top": 0,
+        "bottom": 43.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": -1
+      }
+    ]
+  },
+  {
+    "text": "Hello مرحبا 123",
+    "width": 120,
+    "scale": 1,
+    "height": 27,
+    "lines": [
+      {
+        "left": 0,
+        "right": 104.33333587646484,
+        "top": 0,
+        "bottom": 27,
+        "baseline": 17,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Hello مرحبا 123",
+    "width": 120,
+    "scale": 1.600000023841858,
+    "height": 74,
+    "lines": [
+      {
+        "left": 0,
+        "right": 115.33333587646484,
+        "top": 0,
+        "bottom": 43.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 43,
+        "top": 43.33333206176758,
+        "bottom": 74,
+        "baseline": 67,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Hello مرحبا 123",
+    "width": 240,
+    "scale": 1,
+    "height": 27,
+    "lines": [
+      {
+        "left": 0,
+        "right": 104.33333587646484,
+        "top": 0,
+        "bottom": 27,
+        "baseline": 17,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Hello مرحبا 123",
+    "width": 240,
+    "scale": 1.600000023841858,
+    "height": 43.33333206176758,
+    "lines": [
+      {
+        "left": 0,
+        "right": 164.6666717529297,
+        "top": 0,
+        "bottom": 43.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Garden 🌱",
+    "width": 120,
+    "scale": 1,
+    "height": 21.66666603088379,
+    "lines": [
+      {
+        "left": 0,
+        "right": 75.18489837646484,
+        "top": 0,
+        "bottom": 21.66666603088379,
+        "baseline": 17,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Garden 🌱",
+    "width": 120,
+    "scale": 1.600000023841858,
+    "height": 34.33333206176758,
+    "lines": [
+      {
+        "left": 0,
+        "right": 119.09896087646484,
+        "top": 0,
+        "bottom": 34.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Garden 🌱",
+    "width": 240,
+    "scale": 1,
+    "height": 21.66666603088379,
+    "lines": [
+      {
+        "left": 0,
+        "right": 75.18489837646484,
+        "top": 0,
+        "bottom": 21.66666603088379,
+        "baseline": 17,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Garden 🌱",
+    "width": 240,
+    "scale": 1.600000023841858,
+    "height": 34.33333206176758,
+    "lines": [
+      {
+        "left": 0,
+        "right": 119.09896087646484,
+        "top": 0,
+        "bottom": 34.33333206176758,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes\n",
+    "width": 120,
+    "scale": 1,
+    "height": 40.66666793823242,
+    "lines": [
+      {
+        "left": 0,
+        "right": 25.82552146911621,
+        "top": 0,
+        "bottom": 21,
+        "baseline": 17,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 0,
+        "top": 21,
+        "bottom": 40.66666793823242,
+        "baseline": 36,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes\n",
+    "width": 120,
+    "scale": 1.600000023841858,
+    "height": 64.33333587646484,
+    "lines": [
+      {
+        "left": 0,
+        "right": 40.86328125,
+        "top": 0,
+        "bottom": 33.66666793823242,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 0,
+        "top": 33.66666793823242,
+        "bottom": 64.33333587646484,
+        "baseline": 57.33333206176758,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes\n",
+    "width": 240,
+    "scale": 1,
+    "height": 40.66666793823242,
+    "lines": [
+      {
+        "left": 0,
+        "right": 25.82552146911621,
+        "top": 0,
+        "bottom": 21,
+        "baseline": 17,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 0,
+        "top": 21,
+        "bottom": 40.66666793823242,
+        "baseline": 36,
+        "direction": 1
+      }
+    ]
+  },
+  {
+    "text": "Yes\n",
+    "width": 240,
+    "scale": 1.600000023841858,
+    "height": 64.33333587646484,
+    "lines": [
+      {
+        "left": 0,
+        "right": 40.86328125,
+        "top": 0,
+        "bottom": 33.66666793823242,
+        "baseline": 27.33333396911621,
+        "direction": 1
+      },
+      {
+        "left": 0,
+        "right": 0,
+        "top": 33.66666793823242,
+        "bottom": 64.33333587646484,
+        "baseline": 57.33333206176758,
+        "direction": 1
+      }
+    ]
+  }
+]

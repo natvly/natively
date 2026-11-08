@@ -51,6 +51,36 @@ class FfiMeasurementTransport {
 
   int get contextQueryCount => _contextQueryCount;
 
+  List<NativeParagraphResult> measureParagraphBatch(
+    List<NativeParagraphRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final options = requests.first.softWrap != null;
+    final capability = options
+        ? bindings.textParagraphOptionsVersion?.call()
+        : bindings.paragraphMetricsVersion?.call();
+    final requiredVersion = options && requests.any((r) => r.overflow != 0)
+        ? 2
+        : 1;
+    if (capability == null ||
+        capability < requiredVersion ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'Native paragraph capability $requiredVersion is unavailable.',
+      );
+    }
+    final bytes = _exchange(
+      encoder.encodeParagraphs(requests),
+      16 + requests.length * (options ? 40 : 84),
+      requests.length,
+    );
+    return options
+        ? decoder.decodeTextOptions(bytes, requests.length)
+        : decoder.decodeParagraphs(bytes, [
+            for (final request in requests) request.text.maxWidth,
+          ]);
+  }
+
   /// Resets instrumentation counters.
   void resetMetrics() {
     _nativeCrossingCount = 0;

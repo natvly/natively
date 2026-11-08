@@ -3,6 +3,7 @@
 // Conforms to docs/NODE_MODEL.md and docs/LAYOUT.md.
 
 import 'layout_node.dart';
+import 'parent_data.dart';
 
 /// A [LayoutNode] that manages at most one child.
 abstract class SingleChildLayoutNode extends LayoutNode {
@@ -21,6 +22,14 @@ abstract class SingleChildLayoutNode extends LayoutNode {
     if (_child != null) {
       adoptChild(_child!);
     }
+  }
+
+  /// Baseline translated through a transparent single-child allocation.
+  double? get childAlphabeticBaseline {
+    final baseline = child?.alphabeticBaseline;
+    if (baseline == null) return null;
+    final data = child!.parentData;
+    return baseline + (data is BoxParentData ? data.offset.dy : 0);
   }
 
   @override

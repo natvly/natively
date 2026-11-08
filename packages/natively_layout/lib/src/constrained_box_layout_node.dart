@@ -19,6 +19,9 @@ class ConstrainedBoxLayoutNode extends SingleChildLayoutNode {
   }
 
   @override
+  double? get alphabeticBaseline => childAlphabeticBaseline;
+
+  @override
   void performLayout() {
     final childConstraints = _additionalConstraints.enforce(constraints!);
     if (child != null) {

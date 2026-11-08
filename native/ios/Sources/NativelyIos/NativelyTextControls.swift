@@ -661,3 +661,172 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
 }
 
 #endif
+
+#if canImport(UIKit)
+import UIKit
+
+/// A passive paragraph's allocation is independent of its native glyph viewport.
+/// Only this root participates in layout and accessibility. TextKit owns all
+/// shaping, line breaking and truncation; no text is shortened or replayed.
+final class NativelyParagraph: UIView {
+    let textView = UITextView()
+
+    var softWrap = true
+    var overflow = 0
+    var maxLines = 0
+    var direction: Int32 = 1
+    var explicitAccessibilityLabel: String?
+    var fadeFont = UIFont.systemFont(ofSize: 14)
+    var usesAttributedContent = false
+
+    private let fade = CAGradientLayer()
+    private(set) var metrics = NativelyParagraphMetrics.zero
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+        backgroundColor = .clear
+        Self.prepare(textView)
+        addSubview(textView)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    static func prepare(_ view: UITextView) {
+        view.isEditable = false
+        view.isSelectable = false
+        view.isScrollEnabled = false
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        view.showsVerticalScrollIndicator = false
+        view.showsHorizontalScrollIndicator = false
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.backgroundColor = .clear
+    }
+
+    func contentDidChange() {
+        accessibilityLabel = explicitAccessibilityLabel ?? textView.attributedText?.string ?? textView.text
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        metrics = Self.configure(textView, width: bounds.width, softWrap: softWrap,
+                                 overflow: overflow, maxLines: maxLines, direction: direction)
+        let paintWidth = metrics.paintWidth
+        textView.frame = CGRect(x: direction == 0 ? bounds.width - paintWidth : 0, y: 0,
+                                width: paintWidth, height: metrics.height)
+        textView.contentOffset = .zero
+        clipsToBounds = overflow != 3
+        updateFade()
+    }
+
+    private func updateFade() {
+        textView.layer.mask = nil
+        guard overflow == 1, bounds.width > 0, bounds.height > 0 else { return }
+        let horizontal = metrics.paintWidth > bounds.width
+        let vertical = metrics.unlimitedHeight > bounds.height || metrics.hiddenLines
+        guard horizontal || vertical else { return }
+
+        let token = NSAttributedString(string: "\u{2026}", attributes: [.font: fadeFont]).size()
+        let extent = min(horizontal ? bounds.width : bounds.height,
+                         horizontal ? token.width : token.height / 2)
+        guard extent > 0 else { return }
+        let allocation = CGRect(x: -textView.frame.minX, y: 0, width: bounds.width, height: bounds.height)
+        fade.frame = allocation
+        let fraction = extent / (horizontal ? bounds.width : bounds.height)
+        if horizontal && direction == 0 {
+            fade.colors = [UIColor.clear.cgColor, UIColor.black.cgColor, UIColor.black.cgColor]
+            fade.locations = [0, NSNumber(value: Double(fraction)), 1]
+        } else {
+            fade.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+            fade.locations = [0, NSNumber(value: Double(1 - fraction)), 1]
+        }
+        fade.startPoint = .zero
+        fade.endPoint = horizontal ? CGPoint(x: 1, y: 0) : CGPoint(x: 0, y: 1)
+        textView.layer.mask = fade
+    }
+
+    /// The shared native configuration used for detached measurement and mounted
+    /// paint. An unwrapped native pass supplies explicit-paragraph widths/caps;
+    /// the final TextKit container supplies all published metrics and glyphs.
+    static func configure(_ view: UITextView, width: CGFloat, softWrap: Bool,
+                          overflow: Int, maxLines: Int, direction: Int32) -> NativelyParagraphMetrics {
+        // Select the existing TextKit 1 paragraph owner before configuring its
+        // container. UIKit can replace the container during that first access.
+        _ = view.layoutManager
+        let source = NSMutableAttributedString(attributedString: view.attributedText ?? NSAttributedString(string: view.text ?? ""))
+        let style = NSMutableParagraphStyle()
+        style.alignment = view.textAlignment
+        style.baseWritingDirection = direction == 0 ? .rightToLeft : .leftToRight
+        style.lineBreakMode = .byWordWrapping
+        if source.length > 0 {
+            source.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: source.length))
+        }
+        view.attributedText = source
+        view.textContainer.widthTracksTextView = false
+        view.textContainer.heightTracksTextView = false
+        view.textContainer.maximumNumberOfLines = 0
+        view.textContainer.lineBreakMode = .byWordWrapping
+        view.textContainer.size = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        let unwrapped = fragments(view)
+        let naturalWidth = unwrapped.width
+        let constrainedWidth = width == CGFloat.greatestFiniteMagnitude ? ceil(naturalWidth) : width
+        let layoutWidth = softWrap || overflow == 2 ? constrainedWidth : max(constrainedWidth, ceil(naturalWidth))
+        var cap = maxLines
+        if overflow == 2 && cap == 0,
+           let first = unwrapped.widths.firstIndex(where: { $0 > constrainedWidth }) {
+            cap = first + 1
+        }
+
+        view.textContainer.size = CGSize(width: layoutWidth, height: CGFloat.greatestFiniteMagnitude)
+        view.textContainer.maximumNumberOfLines = 0
+        let unlimited = fragments(view)
+        view.textContainer.maximumNumberOfLines = cap
+        view.textContainer.lineBreakMode = overflow == 2 ? .byTruncatingTail : .byWordWrapping
+        let final = fragments(view)
+        return NativelyParagraphMetrics(width: min(constrainedWidth, ceil(final.width)), height: ceil(final.height),
+            baseline: final.baseline, naturalWidth: naturalWidth, paintWidth: layoutWidth,
+            unlimitedHeight: unlimited.height, hiddenLines: cap > 0 && unlimited.widths.count > cap)
+    }
+
+    private static func fragments(_ view: UITextView) -> (width: CGFloat, height: CGFloat, baseline: CGFloat, widths: [CGFloat]) {
+        let manager = view.layoutManager
+        manager.ensureLayout(for: view.textContainer)
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+        var baseline: CGFloat?
+        var widths: [CGFloat] = []
+        manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: view.textContainer)) { fragment, used, _, range, _ in
+            width = max(width, used.width)
+            height = used.maxY
+            widths.append(used.width)
+            baseline = baseline ?? fragment.minY + manager.location(forGlyphAt: range.location).y
+        }
+        if manager.extraLineFragmentTextContainer != nil &&
+           (view.textContainer.maximumNumberOfLines == 0 || widths.count < view.textContainer.maximumNumberOfLines) {
+            height = manager.extraLineFragmentUsedRect.maxY
+            baseline = baseline ?? manager.extraLineFragmentUsedRect.minY + (view.font?.ascender ?? 0)
+            widths.append(0)
+        }
+        return (width, height, baseline ?? 0, widths)
+    }
+}
+
+struct NativelyParagraphMetrics {
+    var width: CGFloat
+    var height: CGFloat
+    var baseline: CGFloat
+    var naturalWidth: CGFloat
+    var paintWidth: CGFloat
+    var unlimitedHeight: CGFloat
+    var hiddenLines: Bool
+
+    static let zero = NativelyParagraphMetrics(width: 0, height: 0, baseline: 0,
+        naturalWidth: 0, paintWidth: 0, unlimitedHeight: 0, hiddenLines: false)
+}
+#endif

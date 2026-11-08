@@ -129,3 +129,38 @@ height.
 ## Reversal Conditions
 
 Reversal requires a new ADR demonstrating that Dart-owned text measurement caching cannot satisfy correctness or performance goals on supported platforms.
+
+## Accepted bounded paragraph-line amendment — 7 November 2026
+
+The owner approved proposal T and its refined display mapping in
+[framework contract](../tasks/trailing_text_layout_2026-11-07/README.md).
+`TextWithTrailing` is an experimental Natively extension, not WidgetSpan parity.
+It admits untruncated plain Text plus a passive trailing widget and finite
+nonnegative gap (default zero). Ordinary Text remains unchanged. Its body uses
+the existing passive, nonselectable read-only native text-view owner, retained
+across all wrapping/typography updates. Rendering and measurement use identically
+configured UITextView/TextView; UILabel metrics must not be borrowed from TextKit.
+
+The existing intrinsic cache owns optional paragraph metrics. Dart owns constrained
+size/positions, using native first/final baseline, final occupied interval and
+line box. No Dart shaping, glyph estimate or text replay is admitted. A bounded
+internal baseline query forwards retained native baselines through transparent
+proxies and the first baseline-bearing Row child, including child offsets.
+This does not admit Flex baseline alignment or a public RenderBox baseline API.
+
+Internal representation: optional capability `paragraph_metrics_version=1`,
+NATM/NATR v24 kind5, existing 16-byte envelope. Request embeds the canonical v2
+text record plus alignment/direction; success is 84 bytes with paragraph size,
+first baseline, final left/right/top/bottom/baseline and direction. Exact field
+types/order/validation are frozen in the approved contract linked above. Ordinary
+v1/v2 queries and mutation ABI remain unchanged. Missing capability rejects only
+the opt-in composition. Acceptance requires independent display/measurement
+agreement, bidi/newlines, narrow/large fitting, retained identity and wire failures.
+
+The request key composes the existing text key with alignment, direction and native
+metric identity. Paint and measurement resolve typography from the same inherited
+context, including locally overridden text scale; a root environment value must
+not replace that local value. No second renderer, editor, transport or
+text-measurement algorithm is introduced. Ordinary SelectableText behavior is
+unchanged.
+

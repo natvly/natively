@@ -228,6 +228,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         Stack,
         SweepGradient,
         Text,
+        TextWithTrailing,
         TextCapitalization,
         TextEditingController,
         TextField,

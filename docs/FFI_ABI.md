@@ -1588,3 +1588,18 @@ native decoration owner in batch preflight. Independent optional
 The existing ingress context carries this capability. No mutation shape changes.
 See [contract and evidence](tasks/stretchable_image_decoration_2026-11-07/README.md).
 
+### Approved opt-in paragraph metrics — measurement v24
+
+NATM/NATR retain their 16-byte envelope. Version 24 uses kind 5, flags 0. Request
+records contain u32 total length, u16 kind, u16 flags, u32 embedded v2 record
+length, canonical v2 text-record bytes (without envelope), i32 alignment (-1
+natural, 0 left, 1 right, 2 center), i32 direction (0 RTL, 1 LTR). Success records
+are 84 bytes: u32 length, u16 kind, u16 flags, i32 status=0, eight f64 values
+(width, height, first baseline, final left/right/top/bottom/baseline), i32 resolved
+direction (-1/+1), u32 zero. Errors have the 12-byte prefix only. Lengths, selectors,
+finite metrics and intervals are validated. Optional
+`natively_{ios,android}_paragraph_metrics_version()` returns 1; absent/zero rejects
+only the opt-in query before transport. Existing text versions are unchanged.
+Approval provenance and native display ownership are in
+[tasks/trailing_text_layout_2026-11-07/README.md](tasks/trailing_text_layout_2026-11-07/README.md).
+

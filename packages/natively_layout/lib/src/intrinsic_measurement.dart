@@ -17,6 +17,68 @@ sealed class MeasurementKey {
   const MeasurementKey();
 }
 
+/// Geometry of the final line painted by the same native paragraph owner.
+class NativeParagraphMetrics {
+  const NativeParagraphMetrics({
+    required this.left,
+    required this.right,
+    required this.top,
+    required this.bottom,
+    required this.baseline,
+    required this.direction,
+  });
+
+  final double left, right, top, bottom, baseline;
+  final TextDirection direction;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NativeParagraphMetrics &&
+      left == other.left &&
+      right == other.right &&
+      top == other.top &&
+      bottom == other.bottom &&
+      baseline == other.baseline &&
+      direction == other.direction;
+
+  @override
+  int get hashCode =>
+      Object.hash(left, right, top, bottom, baseline, direction);
+}
+
+/// Native paragraph measurement. A nonnull softWrap selects resolved Text options.
+class ParagraphMeasurementRequest extends MeasurementKey {
+  const ParagraphMeasurementRequest({
+    required this.text,
+    required this.context,
+    required this.alignment,
+    required this.direction,
+    this.softWrap,
+    this.overflow = 0,
+  });
+
+  final MeasurementRequest text;
+  final ConfiguredButtonMeasurementContext? context;
+  final bool? softWrap;
+  final int overflow;
+  final int alignment;
+  final TextDirection direction;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ParagraphMeasurementRequest &&
+      text == other.text &&
+      context == other.context &&
+      softWrap == other.softWrap &&
+      overflow == other.overflow &&
+      alignment == other.alignment &&
+      direction == other.direction;
+
+  @override
+  int get hashCode =>
+      Object.hash(text, context, alignment, direction, softWrap, overflow);
+}
+
 /// Native circular-control metrics; appearance and status do not change fitting.
 class ProgressIndicatorMeasurementRequest extends MeasurementKey {
   const ProgressIndicatorMeasurementRequest({
@@ -1392,7 +1454,7 @@ int _mapHashCode(Map<String, Object?> values) {
 /// The result of an intrinsic measurement query.
 class MeasurementResult {
   /// Creates a measurement result.
-  const MeasurementResult({required this.size, this.baseline});
+  const MeasurementResult({required this.size, this.baseline, this.paragraph});
 
   /// The measured size in logical units.
   final Size size;
@@ -1400,15 +1462,18 @@ class MeasurementResult {
   /// The first text baseline offset from top, if applicable.
   final double? baseline;
 
+  final NativeParagraphMetrics? paragraph;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MeasurementResult &&
           other.size == size &&
-          other.baseline == baseline);
+          other.baseline == baseline &&
+          other.paragraph == paragraph);
 
   @override
-  int get hashCode => Object.hash(size, baseline);
+  int get hashCode => Object.hash(size, baseline, paragraph);
 
   @override
   String toString() => 'MeasurementResult(size: $size, baseline: $baseline)';
@@ -1559,6 +1624,25 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
   /// Parent-imposed expansion and measured secondary content are not surplus.
   double get minimumHeightSurplus => _minimumHeightSurplus;
   double _minimumHeightSurplus = 0.0;
+
+  /// Optional touch allocation floor. Native measurement still determines fit.
+  Size? get interactionMinimum => _interactionMinimum;
+  Size? _interactionMinimum;
+
+  set interactionMinimum(Size? value) {
+    if (_interactionMinimum == value) return;
+    _interactionMinimum = value;
+    markNeedsLayout();
+  }
+
+  /// Native measured content and padding height before touch/parent expansion.
+  double get fittedHeight => _fittedHeight;
+  double _fittedHeight = 0;
+
+  double? _alphabeticBaseline;
+
+  @override
+  double? get alphabeticBaseline => _alphabeticBaseline;
 
   String _content;
   IntrinsicMeasurementService _measurementService;
@@ -1725,6 +1809,9 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
       maxHeight: contentMaxHeight,
       runs: _runs,
     );
+    _alphabeticBaseline = result.baseline == null
+        ? null
+        : result.baseline! + _contentPadding.top;
     var measuredWidth = result.size.width;
     var measuredHeight = result.size.height;
     final secondaryContent = _secondaryContent;

@@ -1942,6 +1942,57 @@ public enum NativelyMeasurementHost {
         return 0 // NATIVELY_OK
     }
 
+    #if canImport(UIKit)
+    /// Measurement twin of the existing passive UITextView display owner.
+    /// Line positions describe the requested allocation; width is its natural fit.
+    static func measureReadOnlyParagraph(_ text: NSAttributedString, font: UIFont,
+                                        width: CGFloat, direction: Int32, softWrap: Bool = true,
+                                        maxLines: Int = 0, textOptions: Bool = false, overflow: Int = 0) -> (values: [CGFloat], direction: Int32) {
+        let view = UITextView(frame: CGRect(x: 0, y: 0, width: width, height: 0), textContainer: nil)
+        view.isEditable = false
+        view.isSelectable = false
+        view.isScrollEnabled = false
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.font = font
+        view.attributedText = text
+        if textOptions {
+            let result = NativelyParagraph.configure(view, width: width, softWrap: softWrap,
+                overflow: overflow, maxLines: maxLines, direction: direction)
+            return ([result.width, result.height, result.baseline, 0, 0, 0, 0, 0], direction == 0 ? -1 : 1)
+        }
+        let fit = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        view.frame.size = CGSize(width: width, height: fit.height)
+        let manager = view.layoutManager
+        manager.ensureLayout(for: view.textContainer)
+
+        var naturalWidth: CGFloat = 0
+        var firstBaseline: CGFloat?
+        var final = CGRect.zero
+        var finalBaseline: CGFloat = 0
+        manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: view.textContainer)) {
+            fragment, used, _, range, _ in
+            naturalWidth = max(naturalWidth, used.width)
+            let baseline = fragment.minY + manager.location(forGlyphAt: range.location).y
+            firstBaseline = firstBaseline ?? baseline
+            final = used
+            finalBaseline = baseline
+        }
+        // A native extra fragment represents empty text or a trailing newline.
+        // Do not borrow the preceding glyph line's occupied interval.
+        if manager.extraLineFragmentTextContainer != nil {
+            final = manager.extraLineFragmentUsedRect
+            finalBaseline = final.minY + font.ascender
+            firstBaseline = firstBaseline ?? finalBaseline
+        }
+        let height = textOptions ? ceil(final.maxY) : max(fit.height, final.maxY)
+        let resolved = view.baseWritingDirection(for: view.endOfDocument, in: .backward)
+        return ([min(width, ceil(naturalWidth)), height, firstBaseline ?? 0,
+                 final.minX, final.maxX, final.minY, final.maxY, finalBaseline],
+                resolved == .rightToLeft ? -1 : resolved == .leftToRight ? 1 : direction == 0 ? -1 : 1)
+    }
+    #endif
+
     // MARK: - Unaligned Little-Endian Wire Helpers
 
     private static func readUInt16LE(_ b: UnsafeRawBufferPointer, at o: inout Int) -> UInt16? {
@@ -2102,6 +2153,24 @@ public func natively_ios_passive_app_bar_actions_abi_version() -> UInt32 {
 public func natively_ios_app_bar_menu_abi_version() -> UInt32 {
     #if canImport(UIKit)
     return NativelyMeasurementHost.menuVersion(forIOS: ProcessInfo.processInfo.operatingSystemVersion)
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_paragraph_metrics_version")
+public func natively_ios_paragraph_metrics_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_text_paragraph_options_version")
+public func natively_ios_text_paragraph_options_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 2
     #else
     return 0
     #endif

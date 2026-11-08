@@ -208,7 +208,7 @@ class InputDecoration {
   /// A non-null value is currently not admitted and fails loudly.
   final Widget? suffix;
 
-  /// A trailing icon widget.
+  /// A widget inside the decoration at its logical trailing end.
   ///
   /// The native editor and accessory occupy disjoint allocations. The accessory
   /// has a parent-constrained 48-unit minimum; style its native controls explicitly.

@@ -1,0 +1,73 @@
+package dev.natively.sizingprobe;
+
+import android.graphics.Typeface;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.util.TypedValue;
+import android.view.View;
+import android.widget.TextView;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.junit.Test;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.File;
+import java.io.FileOutputStream;
+
+public final class TextProbeTest {
+    @Test public void compareIntrinsicWithNativeView() throws Exception {
+        var instrumentation = InstrumentationRegistry.getInstrumentation();
+        var context = new android.view.ContextThemeWrapper(instrumentation.getTargetContext(), dev.natively.sizingprobe.R.style.ProbeTheme);
+        JSONArray records = new JSONArray();
+        instrumentation.runOnMainSync(() -> {
+            try {
+                String[] fixtures = {
+                    "Have you seen the new garden beds? 🌱",
+                    "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+                    "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!"
+                };
+                for (float density : new float[]{1, 2, 3}) {
+                    for (String text : fixtures) {
+                        TextPaint paint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+                        paint.setTextSize(16 * density);
+                        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                        for (boolean fallback : new boolean[]{false, true}) {
+                            StaticLayout intrinsic = StaticLayout.Builder.obtain(text, 0, text.length(), paint, (int)Math.ceil(338 * density))
+                                .setIncludePad(false).setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                                .setUseLineSpacingFromFallbacks(fallback).build();
+                            float widest = 0;
+                            for (int i=0; i<intrinsic.getLineCount(); i++) widest = Math.max(widest, intrinsic.getLineWidth(i));
+                            int offeredWidth = Math.round((float)Math.ceil(Math.ceil(widest) / density) * density);
+                            TextView view = new TextView(context);
+                            view.setPadding(0,0,0,0);
+                            view.setIncludeFontPadding(false);
+                            view.setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
+                            view.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE);
+                            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, 16 * density);
+                            view.setTypeface(paint.getTypeface());
+                            view.setText(text);
+                            view.measure(View.MeasureSpec.makeMeasureSpec(offeredWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+                            JSONObject record = new JSONObject();
+                            record.put("text", text); record.put("density", density);
+                            record.put("fallbackMeasurement", fallback);
+                            record.put("nativeFallbackSpacing", view.isFallbackLineSpacing());
+                            record.put("widthPx", offeredWidth); record.put("nativeLetterSpacing", view.getLetterSpacing());
+                            record.put("intrinsicHeightPx", intrinsic.getHeight());
+                            record.put("nativeHeightPx", view.getMeasuredHeight());
+                            record.put("intrinsicLines", intrinsic.getLineCount());
+                            record.put("nativeLines", view.getLineCount());
+                            JSONArray ends = new JSONArray();
+                            for (int i=0; i<view.getLineCount(); i++) ends.put(view.getLayout().getLineEnd(i));
+                            record.put("nativeLineEnds", ends);
+                            records.put(record);
+                        }
+                    }
+                }
+                try (var out = new FileOutputStream(new File(context.getFilesDir(), "text-fit.json"))) {
+                    out.write(records.toString(2).getBytes());
+                }
+            } catch (Exception e) { throw new RuntimeException(e); }
+        });
+    }
+}

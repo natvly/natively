@@ -1486,6 +1486,51 @@ object NativelyMeasurementHost {
                 fontStyle
             )
 
+            if (isParagraph) {
+                // Same TextView owner/configuration and pixel allocation as display.
+                val view = NativelySelectableTextView(context ?: return -12).apply {
+                    setTextIsSelectable(false)
+                    setPadding(0, 0, 0, 0)
+                    includeFontPadding = false
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSizePx)
+                    this.typeface = typeface
+                    textDirection = if (paragraphDirection == 0) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
+                    layoutDirection = if (paragraphDirection == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                    gravity = Gravity.TOP or when (paragraphAlignment) {
+                        0 -> Gravity.LEFT
+                        1 -> Gravity.RIGHT
+                        2 -> Gravity.CENTER_HORIZONTAL
+                        else -> Gravity.START
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                    }
+                    text = content
+                }
+                val widthPx = NativelyDensity.toDevicePixels(maxWidth, density)
+                view.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                view.layout(0, 0, widthPx, view.measuredHeight)
+                val layout = view.layout ?: return -12
+                val last = layout.lineCount - 1
+                if (last < 0) return -12
+                var naturalWidth = 0f
+                for (line in 0..last) naturalWidth = max(naturalWidth, layout.getLineRight(line) - layout.getLineLeft(line))
+
+                responseBuffer.putInt(84).putShort(5).putShort(0).putInt(0)
+                responseBuffer.putDouble(min(maxWidth, ceil(naturalWidth / density).toDouble()))
+                responseBuffer.putDouble(view.measuredHeight / density.toDouble())
+                responseBuffer.putDouble(layout.getLineBaseline(0) / density.toDouble())
+                responseBuffer.putDouble(layout.getLineLeft(last) / density.toDouble())
+                responseBuffer.putDouble(layout.getLineRight(last) / density.toDouble())
+                responseBuffer.putDouble(layout.getLineTop(last) / density.toDouble())
+                responseBuffer.putDouble(layout.getLineBottom(last) / density.toDouble())
+                responseBuffer.putDouble(layout.getLineBaseline(last) / density.toDouble())
+                responseBuffer.putInt(layout.getParagraphDirection(last)).putInt(0)
+                continue
+            }
+
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
                 this.textSize = fontSizePx
                 this.typeface = typeface
@@ -1525,6 +1570,40 @@ object NativelyMeasurementHost {
                 ssb
             } else {
                 content
+            }
+
+            if (isTextOptions) {
+                // Ordinary Text uses the same passive TextView and native Layout as paint.
+                val view = NativelySelectableTextView(context ?: return -12).apply {
+                    setTextIsSelectable(false)
+                    setPadding(0, 0, 0, 0)
+                    includeFontPadding = false
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSizePx)
+                    this.typeface = typeface
+                    textDirection = if (paragraphDirection == 0) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
+                    layoutDirection = if (paragraphDirection == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                    gravity = Gravity.TOP or when (paragraphAlignment) {
+                        0 -> Gravity.LEFT
+                        1 -> Gravity.RIGHT
+                        2 -> Gravity.CENTER_HORIZONTAL
+                        else -> Gravity.START
+                    }
+                    breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                    hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                    setHorizontallyScrolling(!paragraphSoftWrap)
+                    this.maxLines = if (maxLines > 0) maxLines else Int.MAX_VALUE
+                    text = charSequence
+                }
+                val metrics = NativelyParagraph.configure(view,
+                    if (maxWidth < 0) null else NativelyDensity.toDevicePixels(maxWidth, density),
+                    paragraphSoftWrap, paragraphOverflow, if (maxLines > 0) maxLines else Int.MAX_VALUE)
+                val measuredWidth = metrics.width / density.toDouble()
+                responseBuffer.putInt(40).putShort(6).putShort(0).putInt(0)
+                responseBuffer.putDouble(measuredWidth)
+                responseBuffer.putDouble(metrics.height / density.toDouble())
+                responseBuffer.putDouble(metrics.baseline / density.toDouble())
+                responseBuffer.putInt(0)
+                continue
             }
 
             val measuredWidthLogical: Double

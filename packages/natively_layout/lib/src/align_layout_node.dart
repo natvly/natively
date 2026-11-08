@@ -67,6 +67,9 @@ class AlignLayoutNode extends SingleChildLayoutNode {
   }
 
   @override
+  double? get alphabeticBaseline => childAlphabeticBaseline;
+
+  @override
   void performLayout() {
     final shrinkWrapWidth =
         _widthFactor != null || constraints!.maxWidth == double.infinity;

@@ -25,6 +25,76 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
   void resetMetrics() => transport.resetMetrics();
 
   @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) {
+    final native = <NativeParagraphRequest>[];
+    for (final request in requests) {
+      final options = request.softWrap != null;
+      if (!options && request.context?.paragraphMetricsVersion != 1) {
+        throw UnsupportedError('Native paragraph geometry is unavailable.');
+      }
+      final text = request.text;
+      if (!options) _validatePhase6Request(text);
+      if (!options && text.runs.isNotEmpty) {
+        throw UnsupportedError(
+          'Native trailing paragraphs admit plain text only.',
+        );
+      }
+      native.add(
+        NativeParagraphRequest(
+          text: NativeMeasurementRequest(
+            content: text.content,
+            fontSize: text.fontSize,
+            fontFamily: text.fontFamily ?? '',
+            fontWeight: text.fontWeight?.value ?? 0,
+            fontStyle: text.fontStyle == FontStyle.italic ? 1 : 0,
+            textScaleFactor: text.textScaleFactor,
+            maxWidth: text.maxWidth.isFinite ? text.maxWidth : -1,
+            maxHeight: -1,
+            maxLines: text.maxLines ?? -1,
+            spans: [
+              for (final run in text.runs)
+                NativeMeasurementSpan(
+                  start: run.start,
+                  end: run.end,
+                  fontSize: run.fontSize,
+                  fontWeight: run.fontWeight?.value ?? 0,
+                  fontStyle: run.fontStyle == FontStyle.italic ? 1 : 0,
+                  fontFamily: run.fontFamily ?? '',
+                ),
+            ],
+          ),
+          alignment: request.alignment,
+          direction: request.direction == TextDirection.rtl ? 0 : 1,
+          softWrap: request.softWrap,
+          overflow: request.overflow,
+        ),
+      );
+    }
+    final results = transport.measureParagraphBatch(native);
+    return [
+      for (var i = 0; i < results.length; i++)
+        MeasurementResult(
+          size: Size(results[i].width, results[i].height),
+          baseline: results[i].baseline,
+          paragraph: requests[i].softWrap != null
+              ? null
+              : NativeParagraphMetrics(
+                  left: results[i].left,
+                  right: results[i].right,
+                  top: results[i].top,
+                  bottom: results[i].bottom,
+                  baseline: results[i].finalBaseline,
+                  direction: results[i].direction < 0
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                ),
+        ),
+    ];
+  }
+
+  @override
   ConfiguredButtonMeasurementContext queryButtonContext() {
     final context = transport.queryButtonContext();
     return ConfiguredButtonMeasurementContext(

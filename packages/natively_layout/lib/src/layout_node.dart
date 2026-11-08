@@ -53,6 +53,10 @@ abstract class LayoutNode {
   /// Whether this node has resolved a size.
   bool get hasSize => _size != null;
 
+  /// Retained native alphabetic baseline for bounded trailing composition.
+  /// This does not admit Flex baseline alignment.
+  double? get alphabeticBaseline => null;
+
   /// Assigns the resolved size. Validates that the size satisfies [constraints].
   set size(Size value) {
     assert(

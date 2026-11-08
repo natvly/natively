@@ -1916,6 +1916,9 @@ class NativelyAndroidHost(
 
         // Shadow state for Phase A validation
         val shadowNodes = HashSet(platformNodes.keys)
+        val shadowPassiveText = registry.filterValues {
+            it is NativelySelectableTextView && !it.isTextSelectable
+        }.keys.toMutableSet()
         val shadowTypes = HashMap<Long, String>()
         for ((id, view) in registry) {
             shadowTypes[id] = when (view) {
@@ -2065,6 +2068,7 @@ class NativelyAndroidHost(
                         return NativelyWireError.DUPLICATE_NODE_ID
                     }
                     shadowNodes.add(cmd.id)
+                    shadowPassiveText.remove(cmd.id)
                     if (type == "UIView") shadowPreferred[cmd.id] = arrayOf(null, null)
                     shadowTypes[cmd.id] = type
                     if (type == "AppBarSearch") shadowSearch[cmd.id] = HashMap()
@@ -2426,8 +2430,9 @@ class NativelyAndroidHost(
         // Validate all root ownership and passivity against the final graph before native effects.
         val associations = HashMap<Long, Pair<Long, Int>>()
         val claimedRoots = HashSet<Long>()
-        fun passive(id: Long, root: Long): Boolean = isPassiveNativeContent(shadowTypes[id]) &&
-            shadowEvents.none { it.nodeId == id && !(id == root && it.eventType == "hostedBounds") } &&
+        fun passive(id: Long, root: Long): Boolean =
+            (isPassiveNativeContent(shadowTypes[id]) || id in shadowPassiveText) &&
+            shadowEvents.none { it.nodeId == id && !(id == root && it.eventType == "hostedBounds") && !(it.eventType == "imageState" && shadowImages[id]?.get("imageSource") != null) } &&
             shadowChildren[id].orEmpty().all { passive(it, root) }
         for ((id, properties) in shadowButtonProperties) {
             val title = shadowTypes[id] == "AppBar"

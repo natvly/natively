@@ -2544,6 +2544,326 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertLessThan(results[1].height, results[2].height)
     }
 
+    @MainActor
+    func testNativeParagraphHostRetainsRootAndChildAndClears() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeParagraph"),
+            .setProperty(id: 1, name: "text", value: .stringValue("Garden plans with friends\nOnline")),
+            .setProperty(id: 1, name: "fontSize", value: .doubleValue(16)),
+            .setProperty(id: 1, name: "textSoftWrap", value: .boolValue(false)),
+            .setFrame(id: 1, x: 0, y: 0, width: 100, height: 20),
+        ]), .ok)
+        let root = try XCTUnwrap(host.nativeView(1) as? NativelyParagraph)
+        let child = root.textView
+        XCTAssertEqual(root.fadeFont.pointSize, 16)
+        for mode: Int64 in [0, 1, 2, 3] {
+            XCTAssertEqual(apply([.setProperty(id: 1, name: "textOverflow", value: .intValue(mode))]), .ok)
+            root.layoutIfNeeded()
+            XCTAssertTrue(host.nativeView(1) === root)
+            XCTAssertTrue(root.textView === child)
+            XCTAssertEqual(root.overflow, Int(mode))
+            XCTAssertEqual(root.accessibilityLabel, "Garden plans with friends\nOnline")
+        }
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "textOverflow", value: .intValue(4)),
+            .setProperty(id: 1, name: "text", value: .stringValue("Must not publish")),
+        ]), .invalidPropertyType)
+        XCTAssertEqual(child.text, "Garden plans with friends\nOnline")
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "textOverflow", value: .nullValue),
+            .setProperty(id: 1, name: "textSoftWrap", value: .nullValue),
+            .setProperty(id: 1, name: "semanticsLabel", value: .stringValue("Full semantic content")),
+        ]), .ok)
+        XCTAssertEqual(root.overflow, 0)
+        XCTAssertTrue(root.softWrap)
+        XCTAssertEqual(root.accessibilityLabel, "Full semantic content")
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "semanticsLabel", value: .nullValue)]), .ok)
+        XCTAssertEqual(root.accessibilityLabel, child.text)
+        let rich = NativelyAttributedText(text: "Garden", runs: [
+            NativelyTextRun(start: 0, end: 6, fontSize: 22, fontWeight: 700,
+                            fontStyle: 0, color: 0xffa43d22, fontFamily: nil),
+        ])
+        // The existing canonical mutation order sorts text before textColor.
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "text", value: .attributedText(rich)),
+            .setProperty(id: 1, name: "textColor", value: .colorValue(0xff172018)),
+        ]), .ok)
+        root.layoutIfNeeded()
+        XCTAssertEqual(child.attributedText.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
+                       NativelyTextStyleResolver.resolveColor(0xffa43d22))
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "fontSize", value: .doubleValue(18)),
+            .setProperty(id: 1, name: "textColor", value: .nullValue),
+        ]), .ok)
+        XCTAssertEqual((child.attributedText.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize, 22)
+        XCTAssertEqual(root.fadeFont.pointSize, 18)
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "text", value: .stringValue("Plain again")),
+            .setProperty(id: 1, name: "textColor", value: .colorValue(0xff172018)),
+        ]), .ok)
+        XCTAssertEqual(child.textColor, NativelyTextStyleResolver.resolveColor(0xff172018))
+    }
+
+    @MainActor
+    func testPassiveParagraphRetainsOptionsAndAccessibleContent() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let content = "Garden שלום 👩🏽‍🌾\nOnline"
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "UITextView"),
+            .setProperty(id: 1, name: "interactiveSelectionEnabled", value: .boolValue(false)),
+            .setProperty(id: 1, name: "text", value: .stringValue(content)),
+            .setProperty(id: 1, name: "maxLines", value: .intValue(1)),
+            .setProperty(id: 1, name: "textSoftWrap", value: .boolValue(false)),
+            .setProperty(id: 1, name: "textOverflow", value: .intValue(0)),
+            .setProperty(id: 1, name: "fontSize", value: .doubleValue(0)),
+            .setFrame(id: 1, x: 0, y: 0, width: 100, height: 40),
+        ]), .ok)
+        let text = try XCTUnwrap(host.nativeView(1) as? UITextView)
+        XCTAssertFalse(text.isEditable)
+        XCTAssertFalse(text.isSelectable)
+        XCTAssertFalse(text.isScrollEnabled)
+        XCTAssertFalse(text.showsVerticalScrollIndicator)
+        XCTAssertFalse(text.showsHorizontalScrollIndicator)
+        XCTAssertFalse(text.isFirstResponder)
+        XCTAssertEqual(text.font?.pointSize, 0)
+        XCTAssertEqual(text.accessibilityLabel ?? text.text, content)
+        XCTAssertFalse(text.textContainer.widthTracksTextView)
+
+        let rich = NativelyAttributedText(text: content, runs: [
+            NativelyTextRun(start: 0, end: UInt32(content.utf16.count), fontSize: 0,
+                            fontWeight: 400, fontStyle: 0, color: nil, fontFamily: nil),
+        ])
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "text", value: .attributedText(rich))]), .ok)
+        XCTAssertEqual((text.attributedText.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize, 0)
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "maxLines", value: .nullValue),
+            .setProperty(id: 1, name: "textSoftWrap", value: .nullValue),
+            .setProperty(id: 1, name: "textOverflow", value: .nullValue),
+            .setProperty(id: 1, name: "text", value: .stringValue(content)),
+            .setProperty(id: 1, name: "fontSize", value: .doubleValue(16)),
+        ]), .ok)
+        XCTAssertTrue(host.nativeView(1) === text)
+        XCTAssertEqual(text.textContainer.maximumNumberOfLines, 0)
+        XCTAssertTrue(text.textContainer.widthTracksTextView)
+        XCTAssertEqual(text.font?.pointSize, 16)
+        XCTAssertEqual(text.accessibilityLabel ?? text.text, content)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "textOverflow", value: .intValue(1))]), .invalidPropertyType)
+
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "interactiveSelectionEnabled", value: .nullValue)]), .ok)
+        XCTAssertTrue(text.isSelectable)
+        XCTAssertTrue(text.showsVerticalScrollIndicator)
+        XCTAssertTrue(text.showsHorizontalScrollIndicator)
+    }
+
+    @MainActor
+    func testTextLineLimitsRetainLabelAndClearWithoutLosingAccessibleContent() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let content = "Robin Oak\nOnline — שלום مرحبا"
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "UILabel"),
+            .setProperty(id: 1, name: "text", value: .stringValue(content)),
+            .setProperty(id: 1, name: "maxLines", value: .intValue(1)),
+        ]), .ok)
+        let label = try XCTUnwrap(host.nativeView(1) as? UILabel)
+        XCTAssertEqual(label.numberOfLines, 1)
+        XCTAssertEqual(label.accessibilityLabel ?? label.text, content)
+        XCTAssertEqual(label.lineBreakMode, .byWordWrapping)
+
+        for limit in [NativelyValue.intValue(2), .nullValue] {
+            XCTAssertEqual(apply([.setProperty(id: 1, name: "maxLines", value: limit)]), .ok)
+            XCTAssertTrue(host.nativeView(1) === label)
+            XCTAssertEqual(label.numberOfLines, limit == .nullValue ? 0 : 2)
+            XCTAssertEqual(label.text, content)
+            XCTAssertEqual(label.accessibilityLabel ?? label.text, content)
+        }
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "maxLines", value: .intValue(0))]), .invalidPropertyType)
+        XCTAssertEqual(label.numberOfLines, 0)
+    }
+
+    @MainActor
+    func testLimitedTextMeasurementMatchesIndependentNativeLabelFitting() {
+        for text in ["Robin Oak\nOnline", "A long contact name that wraps across the narrow title", "שלום مرحبا 123 garden"] {
+            for size in [16.0, 25.6] {
+                for limit: Int32 in [1, 2, -1] {
+                    let request = encodeMeasurementRequests([
+                        MeasurementTestRequest(text: text, maxWidth: 100, fontSize: size, maxLines: limit),
+                    ])
+                    var response = [UInt8](repeating: 0, count: 44)
+                    var length: UInt64 = 0
+                    let status = request.withUnsafeBytes { input in
+                        response.withUnsafeMutableBytes { output in
+                            natively_ios_measure_text(input.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                                UInt64(request.count), output.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                                UInt64(output.count), &length)
+                        }
+                    }
+                    XCTAssertEqual(status, 0)
+                    let measured = decodeMeasurementResults(Data(response))[0]
+                    let reference = UILabel()
+                    reference.text = text
+                    reference.font = .systemFont(ofSize: size)
+                    reference.numberOfLines = limit < 0 ? 0 : Int(limit)
+                    reference.lineBreakMode = .byWordWrapping
+                    let fitted = reference.sizeThatFits(CGSize(width: 100, height: CGFloat.greatestFiniteMagnitude))
+
+                    XCTAssertEqual(measured.height, ceil(fitted.height), accuracy: 1,
+                        "text=\(text), size=\(size), maxLines=\(limit)")
+                    XCTAssertLessThanOrEqual(measured.width, 100)
+                }
+            }
+        }
+    }
+
+    @MainActor
+    func testIndependentUIKitOverflowProbe() {
+        let samples = ["Garden plans with friends\nSecond explicit line", "שלום مرحبا 👩🏽‍🌾 garden plans"]
+        let modes: [(String, NSLineBreakMode)] = [
+            ("wrap", .byWordWrapping),
+            ("clip", .byClipping),
+            ("ellipsis", .byTruncatingTail),
+        ]
+        let canvas = UIView(frame: CGRect(x: 0, y: 0, width: 440, height: 840))
+        canvas.backgroundColor = .white
+
+        var row = 0
+        for rich in [false, true] {
+            for (name, mode) in modes {
+                for limit in [0, 1, 2] {
+                    let label = UILabel()
+                    let content = samples[rich ? 1 : 0]
+                    label.font = .systemFont(ofSize: 16)
+                    label.textColor = .black
+                    if rich {
+                        label.attributedText = NSAttributedString(string: content, attributes: [
+                            .font: UIFont.systemFont(ofSize: 16),
+                            .foregroundColor: UIColor.black,
+                        ])
+                    } else {
+                        label.text = content
+                    }
+                    label.numberOfLines = limit
+                    label.lineBreakMode = mode
+                    label.clipsToBounds = false
+                    label.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.25)
+                    let fit = label.sizeThatFits(CGSize(width: 100, height: CGFloat.greatestFiniteMagnitude))
+                    let unbounded = label.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
+                    print("UIKIT_OVERFLOW rich=\(rich) mode=\(name) limit=\(limit) fit=\(fit) unbounded=\(unbounded)")
+                    XCTAssertGreaterThan(fit.height, 0)
+                    XCTAssertEqual(label.text, content)
+
+                    let column = row / 9
+                    let index = row % 9
+                    let caption = UILabel(frame: CGRect(x: column * 220 + 10, y: index * 92, width: 210, height: 20))
+                    caption.font = .systemFont(ofSize: 10)
+                    caption.textColor = .black
+                    caption.text = "\(name) lines=\(limit) rich=\(rich)"
+                    canvas.addSubview(caption)
+                    label.frame = CGRect(x: column * 220 + 10, y: index * 92 + 20, width: 100, height: 56)
+                    canvas.addSubview(label)
+                    row += 1
+                }
+            }
+        }
+
+        let image = UIGraphicsImageRenderer(size: canvas.bounds.size).image { context in
+            canvas.layer.render(in: context.cgContext)
+        }
+        let attachment = XCTAttachment(image: image)
+        attachment.name = "Independent UILabel overflow modes; yellow is the allocated rect"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
+    func testIndependentReadOnlyTextViewOverflowProbe() {
+        let content = "Garden plans with friends\nSecond explicit line"
+        let canvas = UIView(frame: CGRect(x: 0, y: 0, width: 440, height: 720))
+        canvas.backgroundColor = .white
+
+        var row = 0
+        for wrap in [false, true] {
+            for ellipsis in [false, true] {
+                for limit in [0, 1, 2] {
+                    let storage = NSTextStorage(string: content, attributes: [
+                        .font: UIFont.systemFont(ofSize: 16),
+                        .foregroundColor: UIColor.black,
+                    ])
+                    let manager = NSLayoutManager()
+                    let container = NSTextContainer(size: CGSize(
+                        width: wrap || ellipsis ? 100 : CGFloat.greatestFiniteMagnitude,
+                        height: CGFloat.greatestFiniteMagnitude
+                    ))
+                    container.widthTracksTextView = false
+                    container.heightTracksTextView = false
+                    container.lineFragmentPadding = 0
+                    container.maximumNumberOfLines = limit
+                    container.lineBreakMode = ellipsis ? .byTruncatingTail : .byWordWrapping
+                    storage.addLayoutManager(manager)
+                    manager.addTextContainer(container)
+
+                    let view = UITextView(frame: .zero, textContainer: container)
+                    view.isEditable = false
+                    view.isSelectable = false
+                    view.isScrollEnabled = false
+                    view.textContainerInset = .zero
+                    view.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.25)
+                    view.frame = CGRect(x: row / 6 * 220 + 10, y: row % 6 * 120 + 28, width: 100, height: 76)
+                    container.widthTracksTextView = false
+                    container.heightTracksTextView = false
+                    container.maximumNumberOfLines = limit
+                    container.lineBreakMode = ellipsis ? .byTruncatingTail : .byWordWrapping
+                    container.size = CGSize(
+                        width: wrap || ellipsis ? 100 : CGFloat.greatestFiniteMagnitude,
+                        height: CGFloat.greatestFiniteMagnitude
+                    )
+                    manager.ensureLayout(for: container)
+
+                    var lines = 0
+                    var truncated: [NSRange] = []
+                    manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: container)) {
+                        _, _, _, range, _ in
+                        lines += 1
+                        truncated.append(manager.truncatedGlyphRange(inLineFragmentForGlyphAt: range.location))
+                    }
+                    let used = manager.usedRect(for: container)
+                    print("TEXTVIEW_OVERFLOW wrap=\(wrap) ellipsis=\(ellipsis) limit=\(limit) used=\(used) lines=\(lines) truncated=\(truncated)")
+                    XCTAssertEqual(view.text, content)
+                    XCTAssertGreaterThan(lines, 0)
+                    if !wrap && !ellipsis {
+                        XCTAssertEqual(lines, limit == 1 ? 1 : 2)
+                        XCTAssertGreaterThan(used.width, 100)
+                    }
+
+                    let caption = UILabel(frame: CGRect(x: row / 6 * 220 + 10, y: row % 6 * 120, width: 210, height: 25))
+                    caption.textColor = .black
+                    caption.font = .systemFont(ofSize: 10)
+                    caption.text = "wrap=\(wrap) ellipsis=\(ellipsis) lines=\(limit)"
+                    canvas.addSubview(caption)
+                    canvas.addSubview(view)
+                    row += 1
+                }
+            }
+        }
+
+        let image = UIGraphicsImageRenderer(size: canvas.bounds.size).image { context in
+            canvas.layer.render(in: context.cgContext)
+        }
+        let attachment = XCTAttachment(image: image)
+        attachment.name = "Independent read-only UITextView overflow; yellow is allocated rect"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testNativeTextMeasurementMalformedBuffer() {
         var outBuf = [UInt8](repeating: 0, count: 100)
         var outLen: UInt64 = 0

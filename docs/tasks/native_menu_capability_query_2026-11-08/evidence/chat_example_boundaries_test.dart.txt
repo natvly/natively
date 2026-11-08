@@ -1,0 +1,74 @@
+import 'dart:io';
+
+import 'package:test/test.dart';
+
+void main() {
+  final root = Directory('examples/chat/lib');
+
+  test('Chat menu availability uses the public semantic capability query', () {
+    final source = File(
+      'examples/chat/lib/features/chat/presentation/widgets/chat_options.dart',
+    ).readAsStringSync();
+
+    expect(source, contains('MenuAnchor.isSupported(context)'));
+    for (final internal in [
+      'NativeControlRootElement',
+      'measurementContext',
+      'appBarMenuVersion',
+      'osMajorVersion',
+      'as Element',
+      'package:natively_widgets/',
+    ]) {
+      expect(source, isNot(contains(internal)));
+    }
+  });
+
+  test('domain, data and controller imports point inward', () {
+    for (final file in root.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final text = file.readAsStringSync();
+      final imports = RegExp(
+        r'''(?:import|export)\s+['"]([^'"]+)['"]''',
+      ).allMatches(text).map((match) => match[1]!);
+
+      for (final uri in imports) {
+        expect(uri, isNot(contains('counter')), reason: file.path);
+        if (file.path.contains('/domain/')) {
+          expect(uri, isNot(startsWith('package:')), reason: file.path);
+          expect(uri, isNot(startsWith('dart:')), reason: file.path);
+          expect(uri, isNot(contains('../')), reason: file.path);
+        } else if (file.path.contains('/data/')) {
+          expect(
+            uri.startsWith('../domain/') || !uri.contains('/'),
+            isTrue,
+            reason: '${file.path} imports $uri',
+          );
+        } else if (file.path.endsWith('/chat_controller.dart')) {
+          expect(
+            uri.startsWith('../domain/') || uri == 'message_rows.dart',
+            isTrue,
+            reason: file.path,
+          );
+        }
+      }
+    }
+  });
+
+  test('Counter contains no task-owned chat wiring', () {
+    expect(
+      File('examples/counter/lib/chat_example.dart').existsSync(),
+      isFalse,
+    );
+    expect(Directory('examples/counter/lib/chat').existsSync(), isFalse);
+    for (final file in Directory(
+      'examples/counter/lib',
+    ).listSync().whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      expect(
+        file.readAsStringSync(),
+        isNot(contains("'chat/")),
+        reason: file.path,
+      );
+    }
+  });
+}

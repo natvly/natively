@@ -1,0 +1,150 @@
+{
+  "recordedAt": "2026-11-08T13:54:48.252Z",
+  "scope": "Approved native flat-action fallback; older-runtime execution unavailable",
+  "historicalPolicy": "Original evidence/checksums remain unchanged. Current snapshots are new records. Logs named red may pass; inspect actual outcome.",
+  "flutterBaseline": "Flutter3.47.2/Dart3.13.2 d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "files": [
+    {
+      "original": "/tmp/chat-menu-fallback-dart-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-menu-fallback-dart-20261108.log.gz",
+      "originalBytes": 4326,
+      "originalSHA256": "3bde8c0ef22d1d74deab854238f3872e7bd0d30901a7beb4c8a73c3fb3affbb3",
+      "retainedBytes": 1345,
+      "retainedSHA256": "d41eabf5e1d05edd53ab7977aeaea9a6bc03e70518176ba0350a72a11701702e",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/chat-menu-fallback-integrated-dart-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-menu-fallback-integrated-dart-20261108.log.gz",
+      "originalBytes": 10820,
+      "originalSHA256": "e74b367eea55b904243cda21f0e81d00ca87bbe2604ac423b5af8cb680830cfa",
+      "retainedBytes": 1549,
+      "retainedSHA256": "035fad8485517008c673546c9476713b4657c6d80ed6bf1888ff3de1497e0f6d",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/chat-menu-fallback-native-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-menu-fallback-native-20261108.log.gz",
+      "originalBytes": 122705,
+      "originalSHA256": "6af0e89df225cef7ba48e37c44a78cd1330d4d16bb42e26b7db4b405a8060e48",
+      "retainedBytes": 11705,
+      "retainedSHA256": "bae62caffbdc0b50eb4e9930eb25097fdfe2e5889f23cdd33e7c184872862575",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/chat-menu-fallback-red-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-menu-fallback-red-20261108.log.gz",
+      "originalBytes": 11313,
+      "originalSHA256": "dcd2b76ebc2f16dda40cb33885756c83791597424fc9c57cd8f54f1550ef67d6",
+      "retainedBytes": 1032,
+      "retainedSHA256": "e301f4d4be58f0c8d1b6ea21175f5b00cb0028cab1bdf7965347daa75b4032a2",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/chat-native-sheet-and-ime-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-native-sheet-and-ime-20261108.log.gz",
+      "originalBytes": 119634,
+      "originalSHA256": "b3a28ad58f7384f775d827c022134298642c12759a6c9730e1772c951c2f7b17",
+      "retainedBytes": 14448,
+      "retainedSHA256": "1d04736f5e856568eaa181434d416d470aed9ff948c5fbbf93b5bb820abe9809",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/chat-native-sheet-lifecycle2-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-native-sheet-lifecycle2-20261108.log.gz",
+      "originalBytes": 13099,
+      "originalSHA256": "9f58f245ce103fe8114995809b6f61f02a5efa118ac7509fda4ec1011b372e12",
+      "retainedBytes": 2840,
+      "retainedSHA256": "99ed14d0b600168e133e57e98c31edc1be2874b07d18fe765ae3fdee53846a79",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/chat-native-sheet-lifecycle3-20261108.log",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/logs/chat-native-sheet-lifecycle3-20261108.log.gz",
+      "originalBytes": 48250,
+      "originalSHA256": "a450c303a869738a4500926f779c5e100459905f3797288475e838b52132db81",
+      "retainedBytes": 5629,
+      "retainedSHA256": "428f57524e752b3336af7912753f1f4de2552fa7780965bd2548005147837940",
+      "scope": "modern native tests/probe, not older-runtime execution"
+    },
+    {
+      "original": "/tmp/native-sheet-probe/Probe.swift",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/Probe.swift.txt",
+      "originalBytes": 3019,
+      "originalSHA256": "392605084c9cc05522b03d2af36407b2530e7a4b981e728fb872d819bb3bf9be",
+      "retainedBytes": 3019,
+      "retainedSHA256": "392605084c9cc05522b03d2af36407b2530e7a4b981e728fb872d819bb3bf9be"
+    },
+    {
+      "original": "/tmp/chat-sheet-probe-current.png",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/modern-probe.png",
+      "originalBytes": 221933,
+      "originalSHA256": "d8132e05ecec0c140590a02805a1821e6161438f5a26e369b74c62db0c37559a",
+      "retainedBytes": 221933,
+      "retainedSHA256": "d8132e05ecec0c140590a02805a1821e6161438f5a26e369b74c62db0c37559a"
+    },
+    {
+      "original": "packages/natively_widgets/lib/src/native_menu.dart",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/packages/natively_widgets/lib/src/native_menu.dart.txt",
+      "originalBytes": 28507,
+      "originalSHA256": "ee69ee212ebb5a8fa8917e59a58a56a316d2ed6f9f907915517959a44076132e",
+      "retainedBytes": 28507,
+      "retainedSHA256": "ee69ee212ebb5a8fa8917e59a58a56a316d2ed6f9f907915517959a44076132e",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/packages/natively_widgets/test/app_bar_native_menu_test.dart.txt",
+      "originalBytes": 67524,
+      "originalSHA256": "e79ebe0ee27470971afad14b12ede748696d390880a9f1ad064dbf49914fcca7",
+      "retainedBytes": 67524,
+      "retainedSHA256": "e79ebe0ee27470971afad14b12ede748696d390880a9f1ad064dbf49914fcca7",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Tests/NativelyIosTests/MenuAvailabilityTests.swift",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/native/ios/Tests/NativelyIosTests/MenuAvailabilityTests.swift.txt",
+      "originalBytes": 2000,
+      "originalSHA256": "9d5a36c394791b4c217dcbd280bd4f92e5028be8b9c912949595d0b3dadf0468",
+      "retainedBytes": 2000,
+      "retainedSHA256": "9d5a36c394791b4c217dcbd280bd4f92e5028be8b9c912949595d0b3dadf0468",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/native/ios/Tests/NativelyIosTests/NativeMenuTests.swift.txt",
+      "originalBytes": 14828,
+      "originalSHA256": "3f9588171c42e432a4f78388b6aa152702cc60c9178c49540ef5cb2968ef3eb6",
+      "retainedBytes": 14828,
+      "retainedSHA256": "3f9588171c42e432a4f78388b6aa152702cc60c9178c49540ef5cb2968ef3eb6",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "test/unit/chat_example_boundaries_test.dart",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/test/unit/chat_example_boundaries_test.dart.txt",
+      "originalBytes": 2429,
+      "originalSHA256": "f0cc9ccd4c50cbe962ec544dc093eaea99593058818e96482b7212e5de3f66b7",
+      "retainedBytes": 2429,
+      "retainedSHA256": "f0cc9ccd4c50cbe962ec544dc093eaea99593058818e96482b7212e5de3f66b7",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "test/unit/chat_example_identity_test.dart",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/test/unit/chat_example_identity_test.dart.txt",
+      "originalBytes": 40354,
+      "originalSHA256": "0000c4e0a2bfe31c255945953a0014a5964fd3c174b33f3fed3e3a857da11e64",
+      "retainedBytes": 40354,
+      "retainedSHA256": "0000c4e0a2bfe31c255945953a0014a5964fd3c174b33f3fed3e3a857da11e64",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    },
+    {
+      "original": "examples/chat/lib/features/chat/presentation/widgets/chat_options.dart",
+      "retained": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/source/examples/chat/lib/features/chat/presentation/widgets/chat_options.dart.txt",
+      "originalBytes": 1104,
+      "originalSHA256": "f4136f22ffddc65128c4f5f7cc567720987e4c370498fdc39ecd94654d86771f",
+      "retainedBytes": 1104,
+      "retainedSHA256": "f4136f22ffddc65128c4f5f7cc567720987e4c370498fdc39ecd94654d86771f",
+      "scope": "snapshot of shared file; not attribution of its entire diff"
+    }
+  ]
+}

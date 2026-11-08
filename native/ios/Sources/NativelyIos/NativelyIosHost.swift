@@ -3844,7 +3844,7 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .menuActive(let id, let owner, _):
-                guard natively_ios_app_bar_menu_abi_version() == 5 else { return .unsupportedViewType }
+                guard [5, 6].contains(natively_ios_app_bar_menu_abi_version()) else { return .unsupportedViewType }
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else { return .unknownNodeId }
                 guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(types[id] ?? ""), owner > 0, owner <= UInt64(Int64.max) else { return .invalidPropertyType }
@@ -7061,6 +7061,7 @@ private final class NativelyMenuPresentation {
     weak var source: UIView?
     weak var button: NativelyConfiguredButton?
     let descriptor: NativelyNativeMenu
+    var actionSheet: UIAlertController?
     var interaction: UIInteraction?
     var editConfiguration: NSObject?
     var buttonConfiguration: UIContextMenuConfiguration?
@@ -7079,7 +7080,7 @@ private final class NativelyMenuPresentation {
 }
 
 @available(iOS 16.0, *)
-extension NativelyIosHost: UIEditMenuInteractionDelegate {
+extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentationControllerDelegate {
     private func currentMenu(_ id: UInt64) -> NativelyNativeMenu? {
         guard case .stringValue(let encoded)? = configuredButtonProperties[id]?["menuAnchor"] else { return nil }
         return try? NativelyNativeMenu.parse(encoded)
@@ -7134,10 +7135,11 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate {
         let item = nativeItem(id)
         let button = eventView(id) as? NativelyConfiguredButton
         let visible = button?.window != nil && button?.isHidden == false
-        if visible {
-            // Validate admission before retaining presentation state. The public
-            // mutation path already rejects unavailable menu capability.
-            guard #available(iOS 17.4, *) else { return }
+        if #unavailable(iOS 17.4) {
+            guard visible, let button, descriptor.supportsActionSheet,
+                  menuPresentations.isEmpty else { return }
+            presentActionSheet(id: id, item: item, button: button, descriptor: descriptor)
+            return
         }
         let source: UIView
         if visible { source = button! }
@@ -7192,6 +7194,47 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate {
         }
     }
 
+    private func presentActionSheet(id: UInt64, item: UIBarButtonItem?, button: NativelyConfiguredButton, descriptor: NativelyNativeMenu) {
+        var responder: UIResponder? = button
+        while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+        guard let presenter = responder as? UIViewController,
+              presenter.presentedViewController == nil,
+              !presenter.isBeingDismissed, presenter.viewIfLoaded?.window != nil else { return }
+
+        let presentation = NativelyMenuPresentation(id: id, item: item, source: button, button: button, descriptor: descriptor)
+        guard let sheet = descriptor.actionSheet(select: { [weak self, weak presentation] token in
+            guard let self, let presentation,
+                  self.menuPresentations[id] === presentation else { return }
+            if let owner = (presentation.item as AnyObject?) ?? presentation.button {
+                self.selectNativeMenu(id: id, owner: owner, association: presentation.owner, token: token)
+            }
+            // UIKit invokes UIAlertAction handlers after removing the sheet.
+            self.finishMenu(presentation)
+        }, cancel: { [weak self, weak presentation] in
+            guard let presentation else { return }
+            self?.finishMenu(presentation)
+        }) else { return }
+
+        presentation.actionSheet = sheet
+        sheet.popoverPresentationController?.sourceView = button
+        sheet.popoverPresentationController?.sourceRect = button.bounds
+        sheet.presentationController?.delegate = self
+        menuPresentations[id] = presentation
+        presenter.present(sheet, animated: true) { [weak self, weak presentation] in
+            guard let self, let presentation else { return }
+            if sheet.presentingViewController != nil && sheet.viewIfLoaded?.window != nil {
+                self.observeMenu(presentation, open: true)
+            } else { self.finishMenu(presentation) }
+        }
+    }
+
+    public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        guard let presentation = menuPresentations.values.first(where: {
+            $0.actionSheet === presentationController.presentedViewController
+        }) else { return }
+        finishMenu(presentation)
+    }
+
     private func observeMenu(_ presentation: NativelyMenuPresentation, open: Bool) {
         guard menuPresentations[presentation.id] === presentation,
               currentMenu(presentation.id)?.owner == presentation.owner,
@@ -7207,7 +7250,9 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate {
     private func dismissMenuPresentation(_ presentation: NativelyMenuPresentation) {
         if presentation.closing { return }
         presentation.closing = true
-        if let interaction = presentation.interaction as? UIEditMenuInteraction { interaction.dismissMenu() }
+        if let sheet = presentation.actionSheet {
+            sheet.dismiss(animated: true) { [weak self] in self?.finishMenu(presentation) }
+        } else if let interaction = presentation.interaction as? UIEditMenuInteraction { interaction.dismissMenu() }
         else { presentation.button?.contextMenuInteraction?.dismissMenu() }
     }
 

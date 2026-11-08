@@ -563,12 +563,16 @@ native popups own geometry, edge avoidance, animation, focus and dismissal. Chil
 popups are focusable, matching the approved independent keyboard probe. Automatic
 overflow remains AppCompat. UIKit reuses NativelyMenuPresentation, the retained
 UIButton/UIMenu association and public primary-action path with R1 authority.
-The initial feature is admitted only on iOS17.4+ (capability5); iOS16–17.3
-reports0 while the framework minimum remains16. The visible edit-wrapper fallback
-is removed. Native prevalidation refuses unavailable declarations/commands before
-effects; applications select an alternative through the existing root capability
-snapshot. Automatic overflow and its separately approved More presentation path
-remain unchanged. See [the public boundary](NATIVE_MENUS.md).
+Modern iOS17.4+ hosts advertise capability5. The owner-approved 8 November
+amendment advertises distinct capability6 on iOS16–17.3 for flat unstyled text
+actions through native UIAlertController action sheets. It reuses the retained
+visible trigger and menu presentation owner; checked/icon/submenu/styled requests
+reject before effects. Ordinary callback authority, native cancellation and
+current-action validation remain unchanged. Actual older-runtime execution is
+still open. The rejected visible edit-wrapper fallback is not restored. Automatic
+overflow and its separately approved More path are unchanged. Applications use
+MenuAnchor.isSupported(context) for the base admission decision. See
+[the public boundary](NATIVE_MENUS.md).
 
 Live body avatars reuse NativelySubtreeSlot and current configured-button fitting.
 Dart owns the finite outer allocation and descendant frames; native image/content

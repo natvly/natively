@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-08",
+  "scope": "Approved public menu query; no native menu availability or interaction change",
+  "results": {
+    "combined": 81,
+    "menu": 58,
+    "analysis": "One preserved owner-edit unused import warning; no other diagnostics"
+  },
+  "files": [
+    {
+      "source": "/tmp/menu-query-before.log",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/menu-query-before.log",
+      "sha256": "4e951c607c51a27812a46538f3488c211d002bc9e921ad1c4e17ae3ceee6800a",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/menu-query-after.log",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/menu-query-after.log",
+      "sha256": "7271e5ca9c33693b7d910f8da0eff0e2d5815859322a200cdc34e4c929f8ea14",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/menu-query-regressions.log",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/menu-query-regressions.log",
+      "sha256": "f57314ce1b46336412c01202a2a80531c6210eb72416d70d0544cc18cfd523ce",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/menu-query-analysis-final.log",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/menu-query-analysis-final.log",
+      "sha256": "7b178ffe4e5313045dab89df7c27662891b9f5a7315ccdc070cd454a5c927d8d",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "packages/natively_widgets/lib/src/native_menu.dart",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/native_menu.dart.txt",
+      "sha256": "5b6e73a2435ee209aaa3689a422139f4745f8c870d29f6f85cbf0f1d5fad4248",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/app_bar_native_menu_test.dart.txt",
+      "sha256": "11fdbd8141984c75e45eafa9c47793fc867ce8a7aa0deb34f2e42f678422b78a",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "examples/chat/lib/features/chat/presentation/widgets/chat_options.dart",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/chat_options.dart.txt",
+      "sha256": "4f892a034a7907b00a1a5cf1b7bba0d1342207dee0ea4ba4b466ad59472d4f9f",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "test/unit/chat_example_identity_test.dart",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/chat_example_identity_test.dart.txt",
+      "sha256": "f5136602f7a40c0999f2c91d86ab425c5953085f0d1a54fcbb7c6f1d8bbd9408",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "test/unit/chat_example_boundaries_test.dart",
+      "path": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/chat_example_boundaries_test.dart.txt",
+      "sha256": "f48c8354f496d1b7328850cfad5c65cecee6a240a2c72074fa662290cc7af1ad",
+      "transformation": "byte-for-byte snapshot"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+import UIKit
+
+final class SheetController: UIViewController, UIAdaptivePresentationControllerDelegate {
+    var sheet: UIAlertController?
+    let output = UITextView()
+    var events = ""
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        let button = UIButton(type: .system)
+        button.setTitle("Open native sheet", for: .normal)
+        button.addTarget(self, action: #selector(open), for: .touchUpInside)
+        button.frame = CGRect(x: 30, y: 110, width: 240, height: 48)
+        view.addSubview(button)
+        output.frame = CGRect(x: 20, y: 180, width: 390, height: 500)
+        output.isEditable = false
+        output.accessibilityIdentifier = "events"
+        view.addSubview(output)
+    }
+
+    func log(_ kind: String) {
+        let alert = sheet
+        events += "\(kind) presenting=\(alert?.presentingViewController != nil) window=\(alert?.viewIfLoaded?.window != nil) dismissing=\(alert?.isBeingDismissed == true) coordinator=\(alert?.transitionCoordinator != nil)\n"
+        output.text = events
+    }
+
+    @objc func open(_ sender: UIButton) {
+        let alert = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        sheet = alert
+        alert.addAction(UIAlertAction(title: "Run current action", style: .default) { [weak self] _ in self?.log("selected") })
+        let disabled = UIAlertAction(title: "Disabled", style: .default) { _ in fatalError("disabled action") }
+        disabled.isEnabled = false
+        alert.addAction(disabled)
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in self?.log("destructive") })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in self?.log("cancelled") })
+        alert.popoverPresentationController?.sourceView = sender
+        alert.popoverPresentationController?.sourceRect = sender.bounds
+        alert.presentationController?.delegate = self
+        present(alert, animated: true) { [weak self] in self?.log("presented") }
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { log("adaptive-dismissed") }
+}
+
+@main
+final class SheetApp: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        window = UIWindow(frame: UIScreen.main.bounds)
+        window?.rootViewController = SheetController()
+        window?.makeKeyAndVisible()
+        return true
+    }
+}
+
+final class SheetScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        window = UIWindow(windowScene: scene)
+        window?.rootViewController = SheetController()
+        window?.makeKeyAndVisible()
+    }
+}

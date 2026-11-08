@@ -1,26 +1,39 @@
 # Native MenuAnchor menus (experimental)
 
-MenuAnchor/MenuController and admitted MenuItemButton, CheckboxMenuButton and
-SubmenuButton declarations are available on Android API24+ and **iOS17.4+**.
-Natively's framework minimum remains iOS16. On iOS16–17.3 the host reports menu
-capability0: there is no admitted visible-trigger fallback or silent no-op.
-Choose a meaningful application alternative before constructing an anchor.
+MenuAnchor/MenuController and admitted menu declarations are experimental on
+Android API24+ and iOS17.4+. The owner-approved 8 November amendment additionally
+admits **flat, unstyled MenuItemButton actions on iOS16–17.3** through a native
+UIAlertController action sheet. Natively's framework minimum remains iOS16.
+This older-runtime mapping is implemented and tested in focused native fixtures;
+actual iOS16–17.3 execution is still unavailable and is not claimed accepted.
+N1 remains pending and unimplemented.
 
-Use the existing public `NativeControlRootElement.measurementContext` snapshot
-from `package:natively_widgets/natively_widgets.dart`. Bootstrap seeds it before
-application build. `appBarMenuVersion` known2/3/4/5 permits flat AppBar menus; body
-anchors/submenus require3/4/5. Styled MenuItemButton declarations require4/5. Destructive commands require5. AppBar button hosting1 remains required; composed body
-content additionally requires subtree2 and NATM/NATR23. Unknown versions are not
-forward-compatible guesses. The snapshot's platform is1 for UIKit and2 for Android.
-This lower-level snapshot is not exported by the canonical `natively` facade.
+Use `MenuAnchor.isSupported(context)` before constructing an anchor when an
+application needs an unavailable-host alternative. This experimental **Natively
+extension**, absent from Flutter, reads the nearest root's host snapshot through
+the same predicate as declaration validation. Base support is Android or
+iOS17.4+ with known menu capability2–5, or iOS16–17.3 with matched capability6.
+Missing/unconfigured roots, unknown capabilities and other combinations return
+false. It creates no controller or view; an OS number alone never upgrades a host.
 
-The [complete executable application example](tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/examples/availability_fallback.dart)
-checks the actual snapshot and runtime before building MenuAnchor. It presents
-Show Completed as a checked menu action with disabled Export on admitted hosts;
-on unavailable hosts the ordinary icon directly toggles the same setting. It
-keeps application functionality rather than discarding essential actions. A
-standalone application's pubspec must declare `natively` and `natively_widgets`.
-No invented `PlatformCapabilities.of` or menu-specific capability service is used.
+True guarantees an admitted flat unstyled text-action declaration, not every
+menu shape. Capabilities3–5 admit body anchors/hierarchy,4–5 styled rows,5
+explicit destructive actions. Capability6 is a distinct compatibility branch,
+not a superset of5: it admits body/AppBar flat text actions, disabled/null
+callbacks and destructive roles through descriptors3/5. Checked state, icons,
+submenus, nonnull row styles and preferred element sizes reject before effects;
+they are never flattened or discarded. Existing AppBar button hosting and body
+trigger composition requirements remain independent. Unknown versions are not
+forward-compatible guesses.
+
+The [current Chat example](../examples/chat/lib/features/chat/presentation/widgets/chat_options.dart)
+uses its same ordinary single-phone IconButton and flat MenuAnchor on matched
+hosts. Its full-page action substitute has been removed. The [older availability
+example](tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/examples/availability_fallback.dart)
+and earlier query evidence remain historical; their checksums are unchanged.
+They do not establish the new action-sheet fallback. See [current capability
+query](tasks/native_menu_capability_query_2026-11-08/README.md) and
+[action-sheet contract/evidence](tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
 
 A declaration outside this advertised contract fails existing unsupported-request
 validation (`UnsupportedError` before controller attachment/publication). Native
@@ -46,7 +59,8 @@ visually. UIKit17.4+ opens UIMenu directly on the actual UIButton through public
 primary-action APIs, only when the ordinary callback requests it. UIKit automatic
 More is a separate source: an application menu requested there retains its approved
 edit-menu wrapper and an extra activation. Ordinary automatic overflow itself
-remains unchanged on older framework runtimes; it does not admit MenuAnchor there.
+remains unchanged. The older-runtime action-sheet path requires the actual
+retained visible button as its popover source; it does not add a More wrapper.
 Native components own drawing, placement/edge avoidance, motion, focus, interaction
 and accessibility. Native snapshots may retain old labels/check decoration until
 reopening. No continuous Dart replay is used.
@@ -195,3 +209,30 @@ owner-confirmed general menu observations are historical evidence, not per-case
 passes for these additions. iOS16–17.3 menu execution is neither verified nor
 admitted (capability0); applications must choose an essential-action alternative.
 N1 remains pending/unimplemented and Phase15 remains open.
+
+## iOS16–17.3 flat-action fallback — approved 8 November amendment
+
+This amendment supersedes the older initial-availability statements above and in
+historical task records. Capability6 uses the existing menu owner and descriptors,
+without a constructor, mutation opcode, event, timer, queue, retry or transport.
+The ordinary button callback retains authority to request or decline opening.
+UIKit presents the UIAlertController action sheet; on popover presentation the
+actual retained button/current bounds supply sourceView/sourceRect. UIKit owns
+appearance, edge avoidance, accessibility, cancellation and dismissal.
+
+`isOpen`/onOpen observe successful native presentation, not the open request.
+Native selection uses current configuration/token/row authority. Removed or
+disabled rows cannot call stale callbacks. Cancel, adaptive dismissal,
+programmatic close, disabled/removed triggers and route retirement use the same
+presentation owner. UIKit completion/delegate callbacks finish observation;
+there is no presentation-state replay. Submenus/checked state are rejected,
+not approximated. The native Cancel action is system-owned; popover presentation
+may instead use outside dismissal.
+
+Independent public UIKit lifecycle probe on iOS27 verifies presentation completion,
+selection and adaptive outside cancellation. Focused descriptor/lifecycle tests
+pass. This proves the chosen public callback ordering on that runtime; it does
+not verify appearance or execution on iOS16–17.3. An existing approved/free older
+target is required before that acceptance can be claimed. Newer iOS UIMenu and
+Android mappings remain unchanged. This is an explicit native presentation
+substitution, not Flutter overlay or UIMenu appearance parity.

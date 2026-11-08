@@ -2194,6 +2194,13 @@ Expressive. Initial iOS availability is17.4+;16–17.3 reports capability0 and
 requires an application alternative before constructing an anchor. This does not
 claim Flutter runtime parity or change the framework minimum OS. See
 [the current public availability contract](NATIVE_MENUS.md).
+A bounded 8 November amendment adds experimental
+`static bool MenuAnchor.isSupported(BuildContext context)`. This is explicitly a
+**Natively extension**, absent from the pinned Flutter MenuAnchor and
+MenuController sources. The complete 19-parameter constructor/member audit was
+rechecked against that pinned source; no existing classifications change. The
+query exposes the existing base availability decision and does not promise all
+menu composition capabilities. See the [implementation and checks](tasks/native_menu_capability_query_2026-11-08/README.md).
 A fresh pinned Flutter oracle verifies the disabled button, enabled getters and
 checked-callback baseline only. It is not proof of native presentation equivalence.
 [Results and remaining gates](tasks/app_bar_native_menu_2026-11-03/implementation/README.md)

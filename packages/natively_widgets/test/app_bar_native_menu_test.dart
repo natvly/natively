@@ -46,7 +46,7 @@ class _Fixture {
   _Fixture(
     Widget child, {
     int platform = 2,
-    int capability = 2,
+    int? capability = 2,
     int subtreeCapability = 1,
     int? iosMajor,
     int iosMinor = 0,
@@ -66,7 +66,7 @@ class _Fixture {
           density: 2,
           locale: 'en',
           resourceIdentity: 'menu-test',
-          appBarMenuVersion: capability,
+          appBarMenuVersion: capability ?? 0,
           appBarButtonHostingVersion: 1,
           appBarSubtreeVersion: subtreeCapability,
           staticAppBarMeasurementVersion: 4,
@@ -606,7 +606,86 @@ class _AvailabilityPage extends StatelessWidget {
   );
 }
 
+class _MenuSupportProbe extends StatelessWidget {
+  const _MenuSupportProbe({required this.onResult});
+
+  final void Function(bool) onResult;
+
+  @override
+  Widget build(BuildContext context) {
+    onResult(MenuAnchor.isSupported(context));
+
+    return const Text('Menu capability probe');
+  }
+}
+
 void main() {
+  test(
+    'menu support query and base admission share the nearest host rules',
+    () {
+      for (final runtime in [
+        (1, 16, 7),
+        (1, 17, 3),
+        (1, 17, 4),
+        (1, 18, 0),
+        (2, 24, 0),
+      ]) {
+        for (final capability in [null, 0, 1, 2, 3, 4, 5, 99]) {
+          bool? supported;
+          final fixture = _Fixture(
+            _MenuSupportProbe(onResult: (value) => supported = value),
+            platform: runtime.$1,
+            iosMajor: runtime.$2,
+            iosMinor: runtime.$3,
+            capability: capability,
+          );
+          final expectedRuntime =
+              runtime.$1 == 2 ||
+              runtime.$1 == 1 &&
+                  (runtime.$2 > 17 || runtime.$2 == 17 && runtime.$3 >= 4);
+          final expected = expectedRuntime && [2, 3, 4, 5].contains(capability);
+          expect(supported, expected, reason: '$runtime / $capability');
+
+          final controller = MenuController();
+          final menu = _MenuBar(
+            controller: controller,
+            items: const [MenuItemButton(child: Text('Export'))],
+          );
+
+          if (expected) {
+            fixture.update(menu);
+            expect(fixture.rows.single['label'], 'Export');
+          } else {
+            expect(() => fixture.update(menu), throwsUnsupportedError);
+            expect(controller.open, throwsStateError);
+          }
+        }
+      }
+    },
+  );
+
+  test('menu support query returns false without a configured native root', () {
+    final detached = const Text('Detached').createElement();
+    final unconfigured = const NativeControlRoot(
+      child: Text('No host snapshot'),
+    ).createElement();
+
+    expect(MenuAnchor.isSupported(detached), isFalse);
+    expect(MenuAnchor.isSupported(unconfigured), isFalse);
+  });
+
+  test('menu query reads current root clearing without retaining support', () {
+    final fixture = _Fixture(const Text('Outer host'));
+    expect(MenuAnchor.isSupported(fixture.root), isTrue);
+
+    fixture.root.updateMeasurementContext(null);
+    expect(MenuAnchor.isSupported(fixture.root), isFalse);
+    expect(
+      () => _Fixture(const Text('Invalid host'), platform: 99),
+      throwsArgumentError,
+    );
+  });
+
   test(
     'menu no-ops validate values without ordinary button mapping restrictions',
     () {
@@ -1168,6 +1247,98 @@ void main() {
           );
           expect(changed, 1);
         }
+      }
+    },
+  );
+
+  test(
+    'older iOS matched action-sheet host admits only flat plain actions',
+    () {
+      for (final runtime in [(16, 0), (16, 7), (17, 0), (17, 3)]) {
+        final controller = MenuController();
+        var selected = 0;
+        final fixture = _Fixture(
+          _MenuBar(
+            controller: controller,
+            items: [
+              MenuItemButton(
+                onPressed: () => selected++,
+                destructive: true,
+
+                child: const Text('Delete'),
+              ),
+
+              const MenuItemButton(child: Text('Unavailable')),
+            ],
+          ),
+          platform: 1,
+          capability: 6,
+          iosMajor: runtime.$1,
+          iosMinor: runtime.$2,
+        );
+        expect(fixture.descriptor['version'], 5);
+        expect(fixture.rows.first['destructive'], isTrue);
+        expect(fixture.rows.last['enabled'], isFalse);
+        fixture.select(fixture.token);
+        expect(selected, 1);
+        _observe(fixture, true);
+        expect(controller.isOpen, isTrue);
+        _observe(fixture, false);
+        expect(controller.isOpen, isFalse);
+      }
+    },
+  );
+
+  test(
+    'action-sheet host rejects unsupported declarations before attachment',
+    () {
+      const unsupported = <Widget>[
+        CheckboxMenuButton(
+          value: false,
+          onChanged: null,
+          child: Text('Checked'),
+        ),
+
+        SubmenuButton(menuChildren: [], child: Text('Submenu')),
+
+        MenuItemButton(style: ButtonStyle(), child: Text('Styled')),
+
+        MenuItemButton(leadingIcon: Icon(Icons.add), child: Text('Icon')),
+      ];
+      for (final row in unsupported) {
+        final controller = MenuController();
+        expect(
+          () => _Fixture(
+            _MenuBar(controller: controller, items: [row]),
+            platform: 1,
+            capability: 6,
+            iosMajor: 17,
+            iosMinor: 3,
+          ),
+          throwsUnsupportedError,
+        );
+        expect(controller.open, throwsStateError);
+      }
+    },
+  );
+
+  test(
+    'action-sheet capability is not guessed on other runtimes/platforms',
+    () {
+      for (final target in [(1, 15, 0), (1, 17, 4), (1, 27, 0), (2, 37, 0)]) {
+        expect(
+          () => _Fixture(
+            _MenuBar(
+              controller: MenuController(),
+              items: const [MenuItemButton(child: Text('Export'))],
+            ),
+            platform: target.$1,
+            capability: 6,
+            iosMajor: target.$2,
+            iosMinor: target.$3,
+          ),
+          throwsUnsupportedError,
+        );
       }
     },
   );

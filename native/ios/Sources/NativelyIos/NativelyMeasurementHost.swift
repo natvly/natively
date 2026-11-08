@@ -116,7 +116,8 @@ public enum NativelyMeasurementHost {
     // Feature admission, not the framework deployment floor. Kept numeric so
     // both availability branches can be unit tested without claiming execution.
     static func menuVersion(forIOS version: OperatingSystemVersion) -> UInt32 {
-        version.majorVersion > 17 || (version.majorVersion == 17 && version.minorVersion >= 4) ? 5 : 0
+        if version.majorVersion > 17 || (version.majorVersion == 17 && version.minorVersion >= 4) { return 5 }
+        return version.majorVersion >= 16 ? 6 : 0
     }
 
     // One ceiling for the advertised content wire protocol, property admission,

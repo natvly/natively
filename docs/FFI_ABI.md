@@ -1670,3 +1670,19 @@ only the opt-in query before transport. Existing text versions are unchanged.
 Approval provenance and native display ownership are in
 [tasks/trailing_text_layout_2026-11-07/README.md](tasks/trailing_text_layout_2026-11-07/README.md).
 
+## Flat native action-sheet menu capability6 — 8 November amendment
+
+This approved compatibility branch supersedes the historical iOS16–17.3 zero
+capability statements in the initial menu sections. Current UIKit hosts report6
+only on iOS16–17.3; iOS17.4+ and Android continue reporting5. Capability6 is not
+numerically cumulative: matched Dart admits only flat unstyled text commands,
+disabled states and destructive roles through existing descriptors3/5. Native
+validation rejects checked/icon/submenu/styled/element-size declarations. Other
+platform/runtime combinations with6 are rejected. Query and declaration validation
+share the same predicate. No opcode, packet, selection/lifecycle payload, C export
+or transport shape changes. The existing menu ABI-version export carries6.
+
+`Text.maxLines` separately uses the existing property mutation (`maxLines` positive
+signed-32-bit integer or null) and existing NATM text maxLines field (-1 unlimited).
+It adds no measurement or mutation wire shape. Matched packages are required;
+older labels do not imply support. See ADR-0012 and the native text line-limit task.

@@ -1847,10 +1847,19 @@ Explicit native appearances/geometry retain their configured fitting and the
 existing glass-background suppression/singleton grouping. Clearing restores the
 contextual native defaults. [Matched fitting evidence](tasks/app_bar_native_menu_2026-11-03/implementation/content-only-fitting-2026-11-04/README.md)
 includes26.4/27.0 application and independent UIKit comparisons.
-The approved initial feature availability is Android24+ and iOS17.4+. iOS16–17.3
-reports menu capability0; Natively itself still supports iOS16. An application
-checks the existing capability snapshot before constructing MenuAnchor and chooses
-a meaningful alternative. Unavailable declarations follow the existing unsupported-
+Android24+ and iOS17.4+ retain the full admitted menu subset. The owner-approved
+8 November amendment additionally maps flat unstyled MenuItemButton text actions
+on iOS16–17.3 to native action sheets with distinct capability6. Disabled and
+destructive roles are supported; checks/icons/submenus/nonnull styles/element
+sizes reject rather than lose semantics. This branch is implemented but actual
+older-runtime execution is unverified. Natively's OS floor remains iOS16.
+Experimental `MenuAnchor.isSupported(context)` is a Natively-only, read-only query
+sharing declaration validation: known2–5 on Android/iOS17.4+, matched6 only on
+iOS16–17.3. Missing/unconfigured roots and unknown capabilities return false.
+True guarantees only flat unstyled base availability; stricter declarations and
+trigger-hosting requirements remain independent. See the [query contract](tasks/native_menu_capability_query_2026-11-08/README.md)
+and [bounded native fallback](tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
+Unavailable declarations follow the existing unsupported-
 request validation policy; there is no admitted silent no-op or older visible-
 trigger wrapper. Automatic AppBar overflow remains unchanged; on admitted UIKit
 runtimes, an application menu requested from More retains its separately approved

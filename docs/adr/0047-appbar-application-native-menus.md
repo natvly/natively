@@ -16,9 +16,29 @@ and0 below17.4. The approved S1–S3 styling amendment below advances admitted
 hosts to capability4, preserving0 below17.4.
 Known2 continues to admit flat AppBar declarations; known3 additionally admits
 body anchors/hierarchy. Existing button/subtree/measurement prerequisites remain.
-Applications inspect the existing root measurement-context capability snapshot
-before constructing MenuAnchor and supply a meaningful alternative on unavailable
-hosts/runtimes. This adds no capability service, ABI record or public menu member.
+Applications use `MenuAnchor.isSupported(context)` before constructing MenuAnchor
+and supply a meaningful alternative on unavailable hosts/runtimes. The approved
+8 November amendment below replaces application inspection of the root snapshot.
+It adds no capability service or ABI record.
+
+### Accepted semantic availability query — 8 November 2026
+
+The owner approved `static bool MenuAnchor.isSupported(BuildContext context)` as
+an experimental **Natively extension**, absent from the pinned Flutter API.
+The existing menu owner shares one base predicate between this read-only query
+and declaration validation: Android or iOS17.4+, with known menu capability2–5.
+Missing roots/snapshots, unsupported platforms, older iOS and unknown/missing menu
+versions return false. The nearest native root wins. Bootstrap seeds the snapshot;
+the query does not subscribe to capability changes or create native objects.
+
+True establishes base flat-menu availability only. Existing body/hierarchy,
+styling, destructive-command, trigger-hosting and composition prerequisites still
+validate independently. It does not guarantee admission of an arbitrary menu.
+Unsupported declarations still reject before controller attachment/publication.
+The application owns its alternative; native presentation, interaction and
+availability boundaries are unchanged. N1 remains pending and unimplemented.
+
+[Exact bounded contract and validation](../tasks/native_menu_capability_query_2026-11-08/README.md).
 
 An unavailable declaration is outside the admitted feature contract. Existing
 capability validation rejects it before publication with an actionable unsupported
@@ -268,3 +288,39 @@ current callback authority, existing presenters and ownership remain as specifie
 This is implementation authorization, not a claim of completed acceptance. Initial
 iOS 17.4+ availability remains; F1 stays rejected, N1 stays pending/unimplemented,
 and Phase 15 stays open.
+
+## Accepted bounded flat action-sheet fallback — 8 November 2026
+
+The owner explicitly approved native UIAlertController action-sheet presentation
+for flat actions on iOS16–17.3. This supersedes the earlier unavailable-runtime
+rule for **matched updated hosts only**; historical negative probes remain valid.
+Modern iOS17.4+ UIMenu and Android are unchanged. N1 remains unimplemented.
+
+Internal representation: reuse the current menu capability export; value6 means
+**only** the iOS16–17.3 flat action-sheet mapping, not a superset of value5.
+Modern hosts retain5; Android retains its established versions. Unknown versions
+and6 on other runtime/platform combinations reject. No transport or wire-record
+shape changes. Existing descriptor3 represents plain flat actions, descriptor5
+adds destructive intent. Both native prevalidation and Dart admission require
+flat MenuItemButton rows, plain labels, null style/image/checked/children and no
+preferred element size. Disabled and destructive flags are preserved. No checked
+or nested semantics are flattened. Existing body/button hosting requirements
+remain independent.
+
+The existing native presentation record retains UIAlertController and uses its
+public presentation completion, action/cancel handlers and adaptive-dismissal
+callbacks. Programmatic dismissal uses its completion. Lifecycle reports observed
+presentation, never an open request. Current owner/token/enabled membership is
+checked at selection; stale handlers cannot dispatch an old callback. Ordinary
+button activation may decline opening; there is no synthetic activation, delayed
+request, retry, navigation route or extra command queue. UIKit owns sheet/popover
+layout, interaction, dismissal and accessibility. A visible retained button is
+the popover source. Automatic overflow without a visible button is outside this
+bounded older-runtime mapping and rejects rather than using a guessed rectangle.
+
+The approved disposable public UIKit lifecycle probe must resolve callback order
+before production presentation is added. It is evidence only, not an additional
+framework lifecycle owner. Actual16–17.3 execution remains mandatory before that
+runtime slice is claimed validated; an updated capability is not execution proof.
+
+[Contract, evidence and current availability](../tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).

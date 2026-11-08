@@ -13,8 +13,9 @@ typedef MenuAnchorChildBuilder =
 /// The button's callback controls opening; a null callback keeps it disabled.
 /// Android uses Compose Expressive; automatic AppCompat overflow can look
 /// different. UIKit 17.4+ uses the retained UIButton; automatic More keeps its
-/// separately approved edit-menu wrapper. Menus are unavailable on iOS 16–17.3.
-/// Inspect the root measurement-context capability before declaring an anchor
+/// separately approved edit-menu wrapper. Matched iOS16–17.3 hosts use a native action sheet for flat, unstyled,
+/// text-only MenuItemButton actions; checked items, submenus and icons reject.
+/// Check [isSupported] before declaring an anchor
 /// and provide an application alternative; unsupported declarations reject
 /// before publication. See docs/NATIVE_MENUS.md and ADR-0047.
 /// Native components own placement, motion, focus, dismissal and accessibility.
@@ -41,6 +42,18 @@ class MenuAnchor extends StatefulWidget {
   final List<Widget> menuChildren;
   final MenuAnchorChildBuilder? builder;
   final Widget? child;
+
+  /// Whether the nearest native root admits a flat native menu declaration.
+  ///
+  /// This experimental Natively extension is not a Flutter API. It reads the
+  /// host snapshot without subscribing or creating a native control. Missing
+  /// roots/snapshots and unknown protocols return false. Matched iOS16–17.3
+  /// capability6 admits flat, unstyled text-only actions through a native sheet.
+  /// True does not admit arbitrary triggers, body hosting, hierarchy or styling;
+  /// their existing composition and capability checks still apply independently.
+  /// Applications choose a functional alternative when this returns false.
+  static bool isSupported(BuildContext context) =>
+      _supportsNativeMenu(_menuMeasurementContext(context));
 
   @override
   State<MenuAnchor> createState() => _MenuAnchorState();
@@ -208,12 +221,35 @@ bool _isMenuDeclaration(Widget widget) =>
     widget is CheckboxMenuButton ||
     widget is SubmenuButton;
 
-void _requireMenuCapability(
-  ConfiguredButtonMeasurementContext? context, {
-  bool requiresVersion3 = false,
-  bool requiresVersion4 = false,
-  bool requiresVersion5 = false,
-}) {
+ConfiguredButtonMeasurementContext? _menuMeasurementContext(
+  BuildContext context,
+) {
+  if (context is! Element) return null;
+
+  for (
+    Element? ancestor = context;
+    ancestor != null;
+    ancestor = ancestor.parent
+  ) {
+    if (ancestor is NativeControlRootElement) {
+      return ancestor.measurementContext;
+    }
+  }
+
+  return null;
+}
+
+bool _usesActionSheet(ConfiguredButtonMeasurementContext? context) {
+  if (context?.platform != 1 || context?.appBarMenuVersion != 6) return false;
+
+  final major = context?.osMajorVersion ?? 0;
+  final minor = context?.osMinorVersion ?? 0;
+  return major == 16 || major == 17 && minor < 4;
+}
+
+bool _supportsNativeMenu(ConfiguredButtonMeasurementContext? context) {
+  if (_usesActionSheet(context)) return true;
+
   final version = context?.appBarMenuVersion;
   final runtimeAdmitted =
       context?.platform == 2 ||
@@ -221,13 +257,29 @@ void _requireMenuCapability(
           ((context?.osMajorVersion ?? 0) > 17 ||
               (context?.osMajorVersion == 17 &&
                   (context?.osMinorVersion ?? 0) >= 4)));
-  if (!runtimeAdmitted ||
-      version != 2 && version != 3 && version != 4 && version != 5 ||
-      (requiresVersion3 && version != 3 && version != 4 && version != 5) ||
+
+  return runtimeAdmitted &&
+      (version == 2 || version == 3 || version == 4 || version == 5);
+}
+
+void _requireMenuCapability(
+  ConfiguredButtonMeasurementContext? context, {
+  bool requiresVersion3 = false,
+  bool requiresVersion4 = false,
+  bool requiresVersion5 = false,
+}) {
+  final version = context?.appBarMenuVersion;
+  final actionSheet = _usesActionSheet(context);
+  if (!_supportsNativeMenu(context) ||
+      (requiresVersion3 &&
+          !actionSheet &&
+          version != 3 &&
+          version != 4 &&
+          version != 5) ||
       (requiresVersion4 && version != 4 && version != 5) ||
-      (requiresVersion5 && version != 5)) {
+      (requiresVersion5 && !actionSheet && version != 5)) {
     throw UnsupportedError(
-      'MenuAnchor requires Android or iOS 17.4+ with native menu capability 2/3/4/5 (3+ for body anchors/submenus; 4+ for MenuItemButton.style; 5 for destructive intent). Check the root measurementContext before constructing it and provide an application alternative; upgrade incompatible native hosts.',
+      'MenuAnchor requires an admitted native menu host. iOS16–17.3 capability6 admits only flat, unstyled, text-only actions; Android/iOS17.4+ require capability2/3/4/5 (3+ for body/submenus, 4+ for styling, 5 for destructive intent). Check MenuAnchor.isSupported(context); upgrade incompatible hosts.',
     );
   }
 }
@@ -353,20 +405,9 @@ class _MenuAnchorScopeElement extends InheritedElement {
 
   @override
   Widget build() {
-    NativeControlRootElement? root;
-    for (
-      Element? ancestor = parent;
-      ancestor != null;
-      ancestor = ancestor.parent
-    ) {
-      if (ancestor is NativeControlRootElement) {
-        root = ancestor;
-        break;
-      }
-    }
     // Reject unavailable declarations before attaching a controller or rows.
     // Applications select their alternative using this same ingress snapshot.
-    _requireMenuCapability(root?.measurementContext);
+    _requireMenuCapability(_menuMeasurementContext(this));
     _attachController();
     for (final row in anchor.menuChildren) {
       if (!_isMenuDeclaration(row)) {
@@ -470,6 +511,17 @@ class _MenuAnchorScopeElement extends InheritedElement {
             (element.widget as MenuItemButton).destructive ||
         element is _MenuRowElement && element.rows.any(destructive);
     final hasDestructive = _rows.any(destructive);
+    if (_usesActionSheet(context) &&
+        _rows.any((element) {
+          final row = element.widget;
+          return row is! MenuItemButton ||
+              row.style != null ||
+              row.leadingIcon != null;
+        })) {
+      throw UnsupportedError(
+        'The iOS16–17.3 action sheet supports only flat, unstyled, text-only MenuItemButton actions; checked items, submenus and icons are not admitted.',
+      );
+    }
     final version = hasDestructive
         ? 5
         : hasStyle

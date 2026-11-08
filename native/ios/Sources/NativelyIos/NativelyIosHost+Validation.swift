@@ -81,10 +81,11 @@ extension NativelyIosHost {
         }
         if name == "menuAnchor" {
             if value == .nullValue { return ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(viewType ?? "") }
-            guard natively_ios_app_bar_menu_abi_version() == 5 else { return false }
+            guard [5, 6].contains(natively_ios_app_bar_menu_abi_version()) else { return false }
             guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(viewType ?? ""), case .stringValue(let encoded) = value else { return false }
-            return (try? NativelyNativeMenu.parse(encoded,
-                minimumVersion: viewType == "AppBarIconButton" ? 2 : 3)) != nil
+            guard let menu = try? NativelyNativeMenu.parse(encoded,
+                minimumVersion: viewType == "AppBarIconButton" ? 2 : 3) else { return false }
+            return natively_ios_app_bar_menu_abi_version() != 6 || menu.supportsActionSheet
         }
         if viewType == "IconButton" && name == "hostedSubtreeRoot" {
             if case .intValue(let id) = value { return id > 0 }; return value == .nullValue
@@ -590,6 +591,7 @@ struct NativelyNativeMenu {
         let image: UIImage?
         var children: [Row]? = nil
         var destructive: Bool = false
+        var styled: Bool = false
     }
 
     let enabled: Bool
@@ -608,6 +610,27 @@ struct NativelyNativeMenu {
         return enabled && contains(rows)
     }
     var canOpen: Bool { enabled && !rows.isEmpty }
+
+    /// UIAlertAction has no public checked, image, hierarchy or row-style mapping.
+    var supportsActionSheet: Bool {
+        elementSize == nil && rows.allSatisfy {
+            $0.checked == nil && $0.image == nil && $0.children == nil && !$0.styled
+        }
+    }
+
+    func actionSheet(select: @escaping (UInt64) -> Void, cancel: @escaping () -> Void) -> UIAlertController? {
+        guard supportsActionSheet else { return nil }
+        let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        for row in rows {
+            let action = UIAlertAction(title: row.label, style: row.destructive ? .destructive : .default) { _ in
+                select(row.token)
+            }
+            action.isEnabled = row.enabled
+            sheet.addAction(action)
+        }
+        sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: "Native menu cancellation"), style: .cancel) { _ in cancel() })
+        return sheet
+    }
 
     enum Invalid: Error { case descriptor }
 
@@ -715,7 +738,7 @@ struct NativelyNativeMenu {
             }
             let destructive = version == 5 ? try boolean(row["destructive"]) : false
             guard !destructive || (checked == nil && children == nil) else { try fail() }
-            return Row(token: token, label: label, enabled: enabled, checked: checked, image: image, children: children, destructive: destructive)
+            return Row(token: token, label: label, enabled: enabled, checked: checked, image: image, children: children, destructive: destructive, styled: version >= 4 && !(row["style"] is NSNull))
 
         }
         }

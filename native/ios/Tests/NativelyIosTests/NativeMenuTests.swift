@@ -4,6 +4,48 @@ import UIKit
 @testable import NativelyIos
 
 final class NativeMenuTests: XCTestCase {
+    @MainActor
+    func testActionSheetKeepsFlatDisabledDestructiveAndCancelSemantics() throws {
+        let rows = [
+            NativelyNativeMenu.Row(token: 1, label: "Call", enabled: true, checked: nil, image: nil),
+            NativelyNativeMenu.Row(token: 2, label: "Unavailable", enabled: false, checked: nil, image: nil),
+            NativelyNativeMenu.Row(token: 3, label: "Delete", enabled: true, checked: nil, image: nil, destructive: true),
+        ]
+        let descriptor = NativelyNativeMenu(enabled: true, owner: 7, elementSize: nil, rows: rows)
+        var selected: [UInt64] = []
+        var cancelled = 0
+        let sheet = try XCTUnwrap(descriptor.actionSheet(select: { selected.append($0) }, cancel: { cancelled += 1 }))
+
+        XCTAssertEqual(sheet.preferredStyle, .actionSheet)
+        XCTAssertEqual(sheet.actions.map(\.title), ["Call", "Unavailable", "Delete", NSLocalizedString("Cancel", comment: "")])
+        XCTAssertEqual(sheet.actions.map(\.isEnabled), [true, false, true, true])
+        XCTAssertEqual(sheet.actions.map(\.style), [.default, .default, .destructive, .cancel])
+        XCTAssertTrue(selected.isEmpty)
+        XCTAssertEqual(cancelled, 0)
+        XCTAssertTrue(descriptor.selectable(1))
+        XCTAssertFalse(descriptor.selectable(2))
+    }
+
+    @MainActor
+    func testActionSheetRejectsRatherThanDropsUnmappedDeclarations() {
+        let plain = NativelyNativeMenu.Row(token: 1, label: "Call", enabled: true, checked: nil, image: nil)
+        let checked = NativelyNativeMenu.Row(token: 1, label: "Check", enabled: true, checked: false, image: nil)
+        let icon = NativelyNativeMenu.Row(token: 1, label: "Icon", enabled: true, checked: nil, image: UIImage(systemName: "phone"))
+        var nested = plain
+        nested.children = [plain]
+        var styled = plain
+        styled.styled = true
+
+        for row in [checked, icon, nested, styled] {
+            let descriptor = NativelyNativeMenu(enabled: true, owner: 7, elementSize: nil, rows: [row])
+            XCTAssertFalse(descriptor.supportsActionSheet)
+            XCTAssertNil(descriptor.actionSheet(select: { _ in XCTFail("Unexpected selection") }, cancel: { XCTFail("Unexpected cancellation") }))
+        }
+
+        let sized = NativelyNativeMenu(enabled: true, owner: 7, elementSize: 2, rows: [plain])
+        XCTAssertFalse(sized.supportsActionSheet)
+    }
+
     func testDestructiveFiveUsesPublicAttributesAndRetainsDisabledAuthority() throws {
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(valid.utf8)) as? [String: Any])
         json["version"] = 5

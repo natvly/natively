@@ -90,6 +90,22 @@ open class NativelyViewGroup @JvmOverloads constructor(
         // applied in dispatchDraw() from clipBehavior/customClipPath below.
         clipChildren = false
         clipToPadding = false
+
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            setWindowInsetsAnimationCallback(object : android.view.WindowInsetsAnimation.Callback(
+                DISPATCH_MODE_CONTINUE_ON_SUBTREE
+            ) {
+                override fun onProgress(
+                    insets: android.view.WindowInsets,
+                    runningAnimations: MutableList<android.view.WindowInsetsAnimation>
+                ): android.view.WindowInsets {
+                    if (this@NativelyViewGroup === NativelyAndroidHost.shared.rootView) {
+                        NativelyAndroidHost.shared.onWindowInsetsChanged(insets)
+                    }
+                    return insets
+                }
+            })
+        }
     }
 
     /**

@@ -1362,6 +1362,195 @@ class _QueryCompositionOwnerState extends State<_QueryCompositionOwner> {
 }
 
 void main() {
+  group('acknowledged ordinary editor focus', () {
+    late _MockBindings bindings;
+    late _FakeAdapter adapter;
+    late FocusNode focus;
+    late TextEditingController editor;
+    late NativelyEngine engine;
+    late NativeNodeId editorId;
+
+    List<SetPropertyMutation> focusMutations() => bindings.batches
+        .expand((batch) => batch.mutations)
+        .whereType<SetPropertyMutation>()
+        .where((mutation) => mutation.name == 'isFocused')
+        .toList();
+
+    setUp(() {
+      bindings = _MockBindings();
+      adapter = _FakeAdapter();
+      focus = FocusNode();
+      editor = TextEditingController();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(
+        SizedBox(
+          width: 250,
+          height: 60,
+
+          child: TextField(focusNode: focus, controller: editor),
+        ),
+      );
+      engine = activeSessionForTesting!.engine;
+      editorId = engine.committedSnapshot.nodes.values
+          .singleWhere((node) => node.eventTypes.contains('focusChange'))
+          .id;
+      bindings.batches.clear();
+    });
+
+    tearDown(() {
+      if (engine.rootElement?.isActive == false) engine.rootElement!.activate();
+      activeSessionForTesting?.close();
+      if (!focus.isDisposed) focus.dispose();
+      editor.dispose();
+    });
+
+    test(
+      'focus applies synchronously once after configuration, while idle',
+      () {
+        final states = <EngineState>[];
+        bindings.onApply = () => states.add(engine.state);
+        focus.requestFocus();
+        engine.flush();
+
+        expect(focusMutations().map((mutation) => mutation.value), [
+          const NativeBoolValue(true),
+        ]);
+        expect(states.last, EngineState.idle);
+        engine.flush();
+        adapter.drain();
+        expect(focusMutations(), hasLength(1));
+      },
+    );
+
+    for (final invalidation in [
+      'superseded',
+      'cleared',
+      'disposed',
+      'inactive root',
+      'native observation',
+      'ABA',
+    ]) {
+      test('$invalidation request cannot execute after acknowledgement', () {
+        final event = NativeEventDescriptor(
+          nodeId: editorId,
+          eventType: 'invalidate',
+        );
+        var invalidated = false;
+        engine.registerEventCallback(event, (_) {
+          switch (invalidation) {
+            case 'superseded':
+            case 'cleared':
+              focus.unfocus();
+            case 'disposed':
+              focus.dispose();
+            case 'inactive root':
+              engine.rootElement!.deactivate();
+            case 'native observation':
+              Function.apply(
+                (engine.rootElement! as NativeControlRootElement)
+                    .nativeControl(editorId)!
+                    .callbacks['focusChange']!,
+                [
+                  Uint8List.fromList([0]),
+                ],
+              );
+            case 'ABA':
+              focus.unfocus();
+              focus.requestFocus();
+          }
+        });
+        bindings.onApply = () {
+          if (invalidated) return;
+          invalidated = true;
+          engine.dispatchEvent(event);
+        };
+        editor.text = 'configuration must precede the effect';
+        focus.requestFocus();
+        engine.flush();
+
+        expect(focusMutations(), isEmpty);
+        bindings.onApply = null;
+        if (invalidation == 'ABA') {
+          engine.flush();
+          expect(focusMutations().map((mutation) => mutation.value), [
+            const NativeBoolValue(true),
+          ]);
+          engine.flush();
+          expect(focusMutations(), hasLength(1));
+        }
+        if (invalidation == 'native observation') {
+          engine.flush();
+          expect(
+            focusMutations(),
+            isEmpty,
+            reason: 'Do not replay an adopted native focus value',
+          );
+        }
+      });
+    }
+
+    test('already consumed result cannot execute a focus request twice', () {
+      final original =
+          engine.materializer! as IncrementalNativeTreeMaterializer;
+      void Function()? captured;
+      engine.materializer = DelegateNativeTreeMaterializer(
+        original.materialise,
+        materialiseIncrementalCallback: (element, previous) {
+          final result = original.materialiseIncremental(
+            rootElement: element,
+            previous: previous,
+          );
+          captured = result.afterCommit;
+          return result;
+        },
+      );
+      focus.requestFocus();
+      engine.flush();
+      expect(focusMutations(), hasLength(1));
+      captured!();
+      captured!();
+      expect(focusMutations(), hasLength(1));
+    });
+
+    test('failed configuration cannot apply focus', () {
+      focus.requestFocus();
+      bindings.failCommit = true;
+      expect(engine.flush, throwsStateError);
+      expect(focusMutations(), isEmpty);
+      bindings.failCommit = false;
+      focus.unfocus();
+      engine.flush();
+      expect(
+        focusMutations().any(
+          (mutation) => mutation.value == const NativeBoolValue(true),
+        ),
+        isFalse,
+      );
+    });
+
+    test(
+      'effect failure is surfaced without configuration rollback or retry',
+      () {
+        focus.requestFocus();
+        bindings.onApply = () {
+          if (engine.state == EngineState.idle) {
+            throw StateError('effect failed');
+          }
+        };
+        expect(engine.flush, throwsStateError);
+        expect(engine.hasPendingFailedCommit, isFalse);
+        expect(
+          engine.committedSnapshot[editorId]!.properties['isFocused'],
+          const NativeBoolValue(true),
+        );
+        bindings.onApply = null;
+        engine.flush();
+        adapter.drain();
+        expect(focusMutations(), isEmpty);
+      },
+    );
+  });
+
   for (final platform in [1, 2]) {
     test(
       'query builder async fixture publishes loading and current results on platform $platform',

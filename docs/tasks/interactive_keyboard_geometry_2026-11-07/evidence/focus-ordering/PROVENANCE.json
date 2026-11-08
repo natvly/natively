@@ -1,0 +1,116 @@
+[
+  {
+    "source": "/tmp/chat-focus-order-visible-newest.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/newest-driver.log",
+    "sha256": "0f78cba9be57d81136c12d55328649592eb6c13f6bc4ebd9fd7cb1c366d3bd16"
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-newest.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/newest-presentation.jsonl",
+    "sha256": "64b3fcd78557aa994d7d6800246336564c7a529489314806742c0eb20a2f840b"
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-newest-effects.txt",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/newest-effects.log",
+    "sha256": "711f709f55ed3a4c5049189ad1880ba48dfdaac05788889865f5c8fda63c3b08"
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-older.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/older-driver.log",
+    "sha256": "44b7152034503a8ea7675b6ae2cd01b23e0b3d2d92554d402dadacbe8df27d64"
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-older.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/older-presentation.jsonl",
+    "sha256": "fc72d9a3b529fb9458bfcf08f60351169540aff50c9272b6ce4b4c8edb986c44"
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-older-effects.txt",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/older-effects.log",
+    "sha256": "16f9b76b38361426193ccd9e6010bd8b59746979a69b8149562f5ada1f71d624"
+  },
+  {
+    "source": "/tmp/chat-focus-probe-checks.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/ordering-checks.log",
+    "sha256": "e2e4996ff5a27fbe9da179850fd44e5a2b65cd2c60ccaadd68db90180c3bdbb4"
+  },
+  {
+    "source": "/tmp/chat-focus-probe-checks.dart",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/ordering-checks.dart.txt",
+    "sha256": "4cf41848063008d886e45f8b353aa355758b24523dbaec2af4cdfe5d8c3b6d9a"
+  },
+  {
+    "source": "/tmp/chat-focus-probe-edge-checks.dart",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/edge-checks.dart.txt",
+    "sha256": "87beab9732261589d752850027100ae65fbc2bfbe7ca5b2779ff34d3047194b3"
+  },
+  {
+    "source": "/tmp/chat-focus-probe-edge-checks2.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/edge-checks.log",
+    "sha256": "619db275fa9e32785190f95966f642b32204bb0a3e874bd4c5b87eacef855109"
+  },
+  {
+    "source": "/tmp/chat-focus-order-build.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/probe-build.log",
+    "sha256": "b3888d2b727c3153e7ca2a568bb3845af687d2686bd4d59cc0ea78e46ade585a"
+  },
+  {
+    "source": "/tmp/chat-focus-baseline-visible.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/normal-visible-prerequisite.log",
+    "sha256": "3659677b98e53604821041fe3e92e7fcf074ec223d06f5370c754b047ce1293b"
+  },
+  {
+    "source": "/tmp/chat-focus-order-newest.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/excluded-no-keyboard-1.log",
+    "sha256": "1b647ef1494072e726607d36f1c617be6047a296d386b1be7d80b7c3e8d51fb8"
+  },
+  {
+    "source": "/tmp/chat-focus-order-newest2.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/excluded-no-keyboard-2.log",
+    "sha256": "2ae8ecea714652192013d8086e479029b5b728f5845a46b0071ac7b229ce29ed"
+  },
+  {
+    "source": "/tmp/chat-focus-baseline-opening.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/excluded-normal-no-keyboard.log",
+    "sha256": "c5133ab2bd5a2d8c4a54b4baaba4da6dcad9ac532f4955af8492918a7e528a8d"
+  },
+  {
+    "source": "/tmp/chat-focus-baseline-restarted.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/excluded-restarted-no-keyboard.log",
+    "sha256": "94756a565405ac58f156f81b5e895ce826483350ee1328b3cae5326eac81aa50"
+  },
+  {
+    "source": "/tmp/chat-focus-keyboard-restart.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/existing-device-restart.log",
+    "sha256": "166b06636d57d2c7eccfcb1ee425fc76f1ebaff7a6cf599fe6cb20114813d5ea"
+  },
+  {
+    "source": "/tmp/chat-focus-order-main.dart",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/chat-focus-order-main.dart.txt",
+    "sha256": "e8197dd74fe1f36d3934e62011ed70d84cbfebbd60953c294a43c5b00f684c87",
+    "note": "Formatted after the successful build; whitespace presentation differs from the compiled entry. No production entry changed."
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/ControlTests.swift.txt",
+    "sha256": "c09d123a5c71ce9e8f0a369020bfdff263b3fa1b60604ca803ad0b12b5f5676c",
+    "note": "Current superset driver. The two focus-test method bodies are unchanged from the executed runs."
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-older-motion.png",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/older-motion.png",
+    "sha256": "9440641aff7f8693fc0a27c335a10e97f7fc5827630d3e7db163df73e63cb7ef",
+    "note": "Diagnostic contact sheet of the actual recording, 27–35 seconds, fps=4, scale=220:-1, tile=8x4."
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-older-excerpt.mov",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/focus-ordering/older-motion-excerpt.mov",
+    "sha256": "aac52a7640f3b5eac3cf8d26b8777deb2b0fa0a506bac7a7c76a2451e2af59ae",
+    "note": "Stream-copy excerpt requested at 27 seconds for 8 seconds; keyframe boundaries may extend the interval. Original full recording hash follows."
+  },
+  {
+    "source": "/tmp/chat-focus-order-visible-older.mov",
+    "sha256": "71a376f0fdf4928164732a35f23af6aceeb25834da993f387aaa8e56f791715c",
+    "note": "Full original recording remains at this temporary path. Repository retains a compact stream-copy excerpt and the inspected contact sheet, not a byte-for-byte full copy."
+  }
+]

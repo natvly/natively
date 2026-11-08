@@ -328,6 +328,9 @@ class NativelyEngine {
       );
     }
 
+    void Function()? afterCommit;
+    final effectRoot = _rootElement;
+
     dirtyQueue.beginTransaction(maxRebuilds);
     _state = EngineState.flushingFramework;
     try {
@@ -464,6 +467,7 @@ class NativelyEngine {
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
         matResult.onCommitSuccess?.call();
+        afterCommit = matResult.afterCommit;
         return MutationBatch.empty;
       }
 
@@ -486,6 +490,9 @@ class NativelyEngine {
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
         matResult.onCommitSuccess?.call();
+        if (matResult.promoteSnapshotOnCommit) {
+          afterCommit = matResult.afterCommit;
+        }
         return finalBatch;
       } catch (commitError) {
         _deferredCommitEvents.clear();
@@ -498,6 +505,12 @@ class NativelyEngine {
       _state = EngineState.idle;
       if (scope == null && !_hasPendingFailedCommit) {
         _drainDeferredCommitEvents();
+        if (identical(_rootElement, effectRoot) &&
+            effectRoot?.isActive == true) {
+          // Outside the configuration failure/rollback boundary. Native effects
+          // can synchronously publish geometry through the idle frame handoff.
+          afterCommit?.call();
+        }
       }
     }
   }

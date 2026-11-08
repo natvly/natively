@@ -16,8 +16,9 @@ import 'borders.dart';
 import 'button_style.dart';
 import 'constrained_box.dart';
 import 'directionality.dart';
-import 'focus_node.dart';
 import 'editor_payload.dart';
+import 'flex.dart';
+import 'focus_node.dart';
 import 'input_decoration.dart';
 import 'layout_element.dart';
 import 'media_query.dart';
@@ -839,7 +840,7 @@ class _TextFieldElement extends NativeControlElement
   FocusNode get effectiveFocusNode => editor.focusNode;
 
   bool _isHandlingHostEdit = false;
-  bool _localFocused = false;
+  NativeBoolValue _focusIntent = const NativeBoolValue(false);
   bool _ensureVisibleScheduled = false;
   bool _forceReveal = false;
   (LayoutNode, Rect, Size, EdgeInsets)? _lastVisibilityGeometry;
@@ -855,6 +856,38 @@ class _TextFieldElement extends NativeControlElement
 
   bool _routeActive = true;
   bool _autofocusAttempted = false;
+
+  bool get _localFocused => _focusIntent.value;
+
+  set _localFocused(bool value) {
+    // Preserve request identity even when a later observation returns to the
+    // same value. A captured effect must not survive that native interaction.
+    _focusIntent = NativeBoolValue(value);
+  }
+
+  @override
+  bool Function()? captureFocusIntent(NativeValue value) {
+    if (value != _focusIntent) return null;
+
+    final intent = _focusIntent;
+    final focusNode = effectiveFocusNode;
+    return () =>
+        mounted &&
+        isActive &&
+        !root.isTearingDown &&
+        !focusNode.isDisposed &&
+        identical(effectiveFocusNode, focusNode) &&
+        identical(_focusIntent, intent) &&
+        (!intent.value || isEligibleForFocusTraversal);
+  }
+
+  void _queueFocusIntent() {
+    final intent = _focusIntent;
+    root.queueMutation(
+      SetPropertyMutation(id: nativeId, name: 'isFocused', value: intent),
+      isCurrent: captureFocusIntent(intent),
+    );
+  }
 
   @override
   bool get autofillEnabled =>
@@ -1024,7 +1057,7 @@ class _TextFieldElement extends NativeControlElement
     focusNode.removeListener(_handleFocusNodeChange);
     if (_localFocused) {
       _localFocused = false;
-      focusNode.setHasFocus(false);
+      if (!focusNode.isDisposed) focusNode.setHasFocus(false);
     }
     root.releaseFocus(this);
     focusNode.detachClient(this);
@@ -1180,6 +1213,7 @@ class _TextFieldElement extends NativeControlElement
     if (_localFocused && !restoreSelection) return;
     _localFocused = true;
     effectiveFocusNode.setHasFocus(true);
+    _queueFocusIntent();
     root.markPropertyChanged(nativeId);
     _syncLayoutGeometry();
     if (restoreSelection) {
@@ -1208,6 +1242,7 @@ class _TextFieldElement extends NativeControlElement
     if (!_localFocused) return;
     _localFocused = false;
     effectiveFocusNode.setHasFocus(false);
+    _queueFocusIntent();
     root.markPropertyChanged(nativeId);
     _syncLayoutGeometry();
   }
@@ -1376,17 +1411,20 @@ class _TextFieldElement extends NativeControlElement
       return;
     }
 
-    if (hasFocus) {
-      root.claimFocus(this);
-    } else {
-      root.releaseFocus(this);
-    }
-    _localFocused = hasFocus;
-    effectiveFocusNode.setHasFocus(hasFocus);
-    root.markPropertyChanged(nativeId);
-    _syncLayoutGeometry();
-    if (hasFocus) {
-      _scheduleEnsureVisible();
-    }
+    root.adoptNativeProperties(
+      nativeId,
+      {'isFocused': NativeBoolValue(hasFocus)},
+      () {
+        if (hasFocus) {
+          root.claimFocus(this);
+        } else {
+          root.releaseFocus(this);
+        }
+        _localFocused = hasFocus;
+        effectiveFocusNode.setHasFocus(hasFocus);
+        _syncLayoutGeometry();
+        if (hasFocus) _scheduleEnsureVisible();
+      },
+    );
   }
 }

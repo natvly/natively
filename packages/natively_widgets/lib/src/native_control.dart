@@ -141,6 +141,11 @@ abstract class NativeHostElement extends LayoutElement {
 class NativeControlElement extends NativeHostElement {
   NativeControlElement(NativeControl super.widget);
 
+  /// Captures eligibility for an ordinary editor focus effect (ADR-0022).
+  /// Other controls and publication staging retain their existing ordering.
+  /// A null result leaves the mutation in the ordinary configuration batch.
+  bool Function()? captureFocusIntent(NativeValue value) => null;
+
   /// Native-slot roots reserve identity before their first actual allocation.
   /// Logical descendants can measure preferred content while their native nodes
   /// remain absent from the canonical snapshot until final geometry exists.

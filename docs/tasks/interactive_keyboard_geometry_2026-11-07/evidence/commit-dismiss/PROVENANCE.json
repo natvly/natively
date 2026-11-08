@@ -1,0 +1,72 @@
+[
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/803DE787-6198-4E58-8C25-245381AD5954/Documents/integrated-keyboard.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/newest-native.jsonl",
+    "sha256": "4e0b6a34b46f750a1524e995acc6f99551b8f80cb67039bb5ca0a6cf4eae7f6b"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/803DE787-6198-4E58-8C25-245381AD5954/tmp/commit-request.txt",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/newest-request.txt",
+    "sha256": "6310f59b7a5198d29f1208fba2599aabbb1c6be6080ef8beef0321f1564f0e2a"
+  },
+  {
+    "source": "/tmp/chat-commit-main.dart",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/chat-commit-main.dart.txt",
+    "sha256": "07b615da9ce68f7978be1bc25741468c2f9b692db49abac1168319956a3712d0"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/newest-ControlTests.swift.txt",
+    "sha256": "abb048c51a19d26f250a6dc953b8d3171cd92906e48ed0dbd9412d679a403b51"
+  },
+  {
+    "source": "/tmp/chat-native-commit-key.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/newest-driver.log",
+    "sha256": "9a6b1f9496d4bf68ae0beea49df19f692e5d580a7f113caf1a4bd37334d5d6c5"
+  },
+  {
+    "source": "/tmp/chat-commit-key-build.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/build.log",
+    "sha256": "40dfb0031c438cbb4032da6c44e949360ed1f210c6647a5c7f711549625b8eeb"
+  },
+  {
+    "source": "/tmp/chat-native-commit-dismiss.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/typing-driver-assumption-failed.log",
+    "sha256": "07ba77e4604cd4a475f07c54ce171a8766c709233fe393a1015e524cab6de847"
+  },
+  {
+    "source": "/tmp/chat-native-commit-dismiss-before-driver-fix/native.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/typing-driver-native.jsonl",
+    "sha256": "1c8f471d9ca7a7e4a692641a429fbc244a855d8f1fae8f3e6fd989585d9307d5"
+  },
+  {
+    "source": "/tmp/chat-native-commit-dismiss-before-driver-fix/ControlTests.swift",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/typing-driver-ControlTests.swift.txt",
+    "sha256": "9e1f1c52b0751a3af526af52fe41a1a352f10b301e0efdf830e66a7a7dbba68a"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/803DE787-6198-4E58-8C25-245381AD5954/Documents/integrated-keyboard.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/older-native.jsonl",
+    "sha256": "eccecb828401ffe37d0a1d893eb25d957f5ff309e549ec25581024d2651c29bb"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/803DE787-6198-4E58-8C25-245381AD5954/tmp/commit-request.txt",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/older-request.txt",
+    "sha256": "6310f59b7a5198d29f1208fba2599aabbb1c6be6080ef8beef0321f1564f0e2a"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/older-ControlTests.swift.txt",
+    "sha256": "4af857a67937107d4f000a671947f9c248a7c1b7c0400b5f96359ab3da0bc369"
+  },
+  {
+    "source": "/tmp/chat-older-native-commit.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/older-driver.log",
+    "sha256": "f1c2440927ee58524a9384d20047a51efe6092da192806d98e382640a38def0c"
+  },
+  {
+    "source": "/tmp/chat-older-native-commit.mp4",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/commit-dismiss/older-recording.mp4",
+    "sha256": "efd7e3865b29b183e6c2e1cfff9e6a2bc8bd1d776d7ce375592a821d6f373cfd"
+  }
+]

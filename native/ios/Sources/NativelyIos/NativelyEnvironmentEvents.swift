@@ -179,3 +179,45 @@ public struct EventKey: Hashable {
         self.eventType = eventType
     }
 }
+
+// MARK: - Observed Keyboard Geometry
+
+#if canImport(UIKit)
+import UIKit
+
+/// Observes native keyboard layout only; it owns no Dart descendant geometry.
+final class NativelyKeyboardObservation: UIView {
+    var changed: ((CGRect?) -> Void)?
+
+    init(in root: UIView, changed: @escaping (CGRect?) -> Void) {
+        super.init(frame: .zero)
+        self.changed = changed
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        backgroundColor = .clear
+        translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(self)
+
+        let guide = root.keyboardLayoutGuide
+        NSLayoutConstraint.activate([
+            leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+            trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+            topAnchor.constraint(equalTo: guide.topAnchor),
+            bottomAnchor.constraint(equalTo: root.bottomAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let root = superview, root.window != nil else { return }
+
+        // A hidden guide occupies the bottom safe area. It is not IME occlusion.
+        let frame = root.convert(bounds, from: self)
+        let hiddenTop = root.bounds.maxY - root.safeAreaInsets.bottom
+        let visible = frame.minY < hiddenTop - 0.5
+        changed?(visible ? root.convert(frame, to: nil) : nil)
+    }
+}
+#endif

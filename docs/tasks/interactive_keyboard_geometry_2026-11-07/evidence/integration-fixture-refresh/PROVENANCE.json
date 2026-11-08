@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-08",
+  "approvedDevice": "394B2939-328F-412D-9199-74C45E9164E6",
+  "responsibility": "Existing native integration fixtures following approved keyboard observation and toolbar content ownership",
+  "files": [
+    {
+      "file": "focused.log",
+      "source": "/tmp/chat-native-fixture-refresh.log",
+      "sha256": "8678ea94eb4b78ea685fbc96a2d3f2d9a200908946da02cd85cd690e953243c5",
+      "sourceSha256": "8678ea94eb4b78ea685fbc96a2d3f2d9a200908946da02cd85cd690e953243c5",
+      "bytes": 39487,
+      "kind": "Three refreshed native integration fixtures: 3 pass"
+    },
+    {
+      "file": "broader.log",
+      "source": "/tmp/chat-native-broader-refreshed.log",
+      "sha256": "cd6be4a177b24bfb442c31365ed8f970cd37b56d6b2525dcf968d2e53a5c062f",
+      "sourceSha256": "cd6be4a177b24bfb442c31365ed8f970cd37b56d6b2525dcf968d2e53a5c062f",
+      "bytes": 101532,
+      "kind": "105 tests, 1 skip, 3 assertions across 2 failing tests; not a pass"
+    },
+    {
+      "file": "NativelyIosTests.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "sha256": "f7e41d9101747558e624c1520a3496e9e7226ef87397f3f6fafa616cd2075089",
+      "sourceSha256": "f7e41d9101747558e624c1520a3496e9e7226ef87397f3f6fafa616cd2075089",
+      "bytes": 269259,
+      "kind": "Current shared test source; only three fixture methods changed in this continuation"
+    }
+  ],
+  "historicalFailure": {
+    "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/implementation/ios-broader-failures.log",
+    "sha256": "5b856a68955c2cee9cdd710a817af4edc2783ca87b4b018f16bfab3f3a87b0ee",
+    "result": "105 tests, 1 skip, 13 assertions across 5 failing tests; preserved without rewriting"
+  },
+  "resultBundles": [
+    "/tmp/chat-native-fixture-refresh.xcresult",
+    "/tmp/chat-native-broader-refreshed.xcresult"
+  ]
+}

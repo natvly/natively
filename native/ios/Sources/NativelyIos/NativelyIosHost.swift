@@ -142,6 +142,7 @@ public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     private var keyboardFrameInScreen: CGRect?
     private var environmentObservers: [NSObjectProtocol] = []
+    private var keyboardObservation: NativelyKeyboardObservation?
     #endif
 
     /// Samples the current platform environment metrics from the active root view.
@@ -3131,7 +3132,17 @@ public final class NativelyIosHost: NSObject {
 
     #if canImport(UIKit)
     private func ensureEnvironmentObservers() {
-        guard rootView != nil, environmentObservers.isEmpty else { return }
+        guard let rootView, environmentObservers.isEmpty else { return }
+        keyboardObservation = NativelyKeyboardObservation(in: rootView) { [weak self] frame in
+            guard let self, self.keyboardFrameInScreen != frame else { return }
+            self.keyboardFrameInScreen = frame
+            _ = self.updateEnvironment()
+            for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
+            // Environment callbacks have unwound. Offer existing pending work
+            // while UIKit's current layout/animation transaction is still open.
+            // RuntimeSession keeps the idle guard; no deferred timing is saved.
+            "__natively_runtime_frame__".withCString { self.eventDispatcher?(0, $0, nil, 0) }
+        }
         let center = NotificationCenter.default
         for name in [UIAccessibility.reduceMotionStatusDidChangeNotification,
                      UIAccessibility.darkerSystemColorsStatusDidChangeNotification] {
@@ -3151,24 +3162,14 @@ public final class NativelyIosHost: NSObject {
                 queue: .main
             ) { [weak self] notification in
                 guard let self else { return }
-                let previousFrame = self.keyboardFrameInScreen
-                self.keyboardFrameInScreen = notification.userInfo?[
+                let targetFrame = notification.userInfo?[
                     UIResponder.keyboardFrameEndUserInfoKey
                 ] as? CGRect
-                let snapshot = self.sampleEnvironment()
-                let stillOccluded = snapshot.viewInsetsLeft > 0 ||
-                    snapshot.viewInsetsTop > 0 ||
-                    snapshot.viewInsetsRight > 0 ||
-                    snapshot.viewInsetsBottom > 0
-                if stillOccluded {
-                    _ = self.updateEnvironment()
-                    for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
-                } else {
-                    // A will-change notification carries the final off-screen
-                    // frame before the dismissal animation completes. Keep the
-                    // old Dart occlusion until keyboardDidHide, but start
-                    // returning any keyboard-only scroll range to its normal
-                    // extent now so the content settles alongside the keyboard.
+                let target = targetFrame.map { rootView.convert($0, from: nil) }
+                if target == nil || target!.minY >= rootView.bounds.maxY {
+                    // Notification timing belongs only to existing native
+                    // focused-scroll cleanup. Dart receives observed guide
+                    // geometry, never this future target or duration.
                     let durationSeconds = (notification.userInfo?[
                         UIResponder.keyboardAnimationDurationUserInfoKey
                     ] as? NSNumber)?.doubleValue ?? 0.25
@@ -3196,7 +3197,6 @@ public final class NativelyIosHost: NSObject {
                             curveId: curveId
                         )
                     }
-                    self.keyboardFrameInScreen = previousFrame
                 }
             }
         )
@@ -3228,6 +3228,10 @@ public final class NativelyIosHost: NSObject {
     }
 
     private func disposeEnvironmentObservers() {
+        keyboardObservation?.changed = nil
+        keyboardObservation?.removeFromSuperview()
+        keyboardObservation = nil
+        keyboardFrameInScreen = nil
         let center = NotificationCenter.default
         for observer in environmentObservers { center.removeObserver(observer) }
         environmentObservers.removeAll()
@@ -3764,7 +3768,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                guard types[id] != "AppBar", types[id] != "UIImageView", (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -3778,7 +3782,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                guard types[id] != "AppBar", types[id] != "UIImageView", (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)

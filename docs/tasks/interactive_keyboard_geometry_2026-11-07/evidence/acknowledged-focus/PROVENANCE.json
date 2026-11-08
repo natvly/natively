@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-07",
+  "devices": [
+    "iOS 27 394B2939-328F-412D-9199-74C45E9164E6",
+    "Android emulator-5554"
+  ],
+  "files": [
+    {
+      "file": "engine.log",
+      "source": "/tmp/native-focus-engine.log",
+      "sourceSha256": "921b348bb29c0863d9f9e93b2cfa24502d6fd57df175354f2ca448ce3fbd451a",
+      "sha256": "921b348bb29c0863d9f9e93b2cfa24502d6fd57df175354f2ca448ce3fbd451a",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "bootstrap.log",
+      "source": "/tmp/native-focus-bootstrap.log",
+      "sourceSha256": "93d5386c12fd52edb162c5be011d7344e1983afe78edb34f20e9ad362ef04b9c",
+      "sha256": "93d5386c12fd52edb162c5be011d7344e1983afe78edb34f20e9ad362ef04b9c",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "combined.log",
+      "source": "/tmp/native-focus-combined.log",
+      "sourceSha256": "b248f03fc5d8d83955d27fdc8b1fa3e53180115ae5701f3328750070b7edec45",
+      "sha256": "b248f03fc5d8d83955d27fdc8b1fa3e53180115ae5701f3328750070b7edec45",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "full-bootstrap.log",
+      "source": "/tmp/native-focus-full-bootstrap.log",
+      "sourceSha256": "bbf2a29794c728d6d4473daa285437d5b92562a20d4b0dcf0fca51f1a98515f6",
+      "sha256": "bbf2a29794c728d6d4473daa285437d5b92562a20d4b0dcf0fca51f1a98515f6",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "lifecycle.log",
+      "source": "/tmp/native-focus-lifecycle.log",
+      "sourceSha256": "f06622ce8a462959ad9275a07b7fd07888d5fbcaade330a4c6f4d2e4672abb5f",
+      "sha256": "f06622ce8a462959ad9275a07b7fd07888d5fbcaade330a4c6f4d2e4672abb5f",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "final-analysis.log",
+      "source": "/tmp/native-focus-final-analysis.log",
+      "sourceSha256": "e6eec4c99972a35b374e7d69962b901e0099fca113a7f9f046969aed64e9969c",
+      "sha256": "e6eec4c99972a35b374e7d69962b901e0099fca113a7f9f046969aed64e9969c",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "final-regressions.log",
+      "source": "/tmp/native-focus-final-regressions.log",
+      "sourceSha256": "4e27353adc851e52b214dcbc383ba00751b1c485398ace2fe3f7817507a1581a",
+      "sha256": "4e27353adc851e52b214dcbc383ba00751b1c485398ace2fe3f7817507a1581a",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "format.log",
+      "source": "/tmp/native-focus-format.log",
+      "sourceSha256": "5e7de769f5214dba56f9b61118d29b29ae39ada34301c1842a786a37927e784b",
+      "sha256": "5e7de769f5214dba56f9b61118d29b29ae39ada34301c1842a786a37927e784b",
+      "derivation": "Unmodified fresh validation log"
+    },
+    {
+      "file": "red.log",
+      "source": "/tmp/native-focus-red.log",
+      "sourceSha256": "347dbc4dc35be6e7fcb50af3c9df3998c0f90b7a34670b68840dfbceb2fb1b72",
+      "sha256": "347dbc4dc35be6e7fcb50af3c9df3998c0f90b7a34670b68840dfbceb2fb1b72",
+      "derivation": "Initial RED includes missing callback API and fixture compile error; not a clean behavioral red"
+    },
+    {
+      "file": "final-format.log",
+      "source": "/tmp/native-focus-final-format.log",
+      "sha256": "d79e943e2285248da51b1c354e38c0ade037f4efe85553f3d238eadfcc35c588",
+      "derivation": "Unmodified fresh final check log"
+    },
+    {
+      "file": "relocation.log",
+      "source": "/tmp/chat-focus-relocation-final.log",
+      "sha256": "5cb9beb4cbb8844139da4daf2f376aa72f679687462d7f00b313b54c97c71526",
+      "derivation": "Unmodified fresh final check log"
+    }
+  ]
+}

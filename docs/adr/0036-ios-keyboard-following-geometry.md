@@ -1,5 +1,21 @@
 # ADR-0036: iOS keyboard-following retained geometry
 
+## Accepted replacement of the blocked candidate — 7 November 2026
+
+The owner approved K's actual-observation contract in
+[framework contract](../tasks/interactive_keyboard_geometry_2026-11-07/README.md).
+This supersedes the endpoint/timing handoff proposed below, not native interaction
+ownership. Observe UIKeyboardLayoutGuide in native layout and publish actual local
+occlusion through ADR-0016's existing environment path and normal deferred runtime
+frame service. Keep non-idle/reentrancy guards. Do not animate Dart frames from
+notification targets, cache animation timing for replay, or introduce display-link
+sampling. Existing native focused-scroll cleanup is independently retained.
+Fresh integrated recordings must establish edge following through show, slow drag,
+cancel/reversal and hide at newest end and older history. A growing strip or lag
+is a concrete scheduler boundary to report and resolve before acceptance, not a
+license for another synchronization mechanism. The historical blocked proposal
+below remains provenance and is not the production design.
+
 - **Status:** Proposed — production implementation **BLOCKED**. The bounded
   probe demonstrates sheet-show timing, but ordinary root/sheet dismissal nests
   inside an active native commit; the existing idle handoff cannot consume it.
@@ -272,3 +288,41 @@ obtain architectural approval → required scroll/runtime/mutation tests → bou
 production mapping → one genuine root/sheet show/hide/interruption acceptance.
 Reuse this evidence and all accepted spacing/15B–15D results. Phase 15E remains
 paused; no production keyboard timing or lifecycle changes accompany this update.
+
+## Approved bounded native-layout handoff — 7 November 2026
+
+The owner approved the concrete additional decision in
+[the integrated findings](../tasks/interactive_keyboard_geometry_2026-11-07/INTEGRATED_FINDINGS.md).
+Guide layout bounds are model geometry during UIKit animation, not continuously
+sampled presentation geometry. After publishing root and route environments and
+returning from their callbacks, the existing guide-layout observer offers one
+existing `__natively_runtime_frame__` handoff in the current UIKit transaction.
+`RuntimeSession.flushPendingNow` remains idle-only. No new API, ABI, animator,
+duration/curve storage, polling, retry, queue or state replay is admitted.
+Compatible retained frame applications may inherit UIKit's current animation;
+initial/recycled geometry retains its existing suppression. Non-idle fallback is
+safe pending work, not accepted motion. Actual Chat show/interactive cancel/reopen,
+commit-initiated hide and older-history checks are required before acceptance.
+
+## Approved amendment: idle acknowledged focus boundary — 7 November 2026
+
+The owner approved the synchronous one-shot implementation documented in
+[FOCUS_PROBE_RESULT.md](../tasks/interactive_keyboard_geometry_2026-11-07/FOCUS_PROBE_RESULT.md)
+after the actual application probe and adversarial checks. ADR-0022 now defines
+the exact configuration/effect sequence and failure contract. This supersedes
+only the historical prohibition on moving an ordinary editor focus effect out of
+an unacknowledged commit. It does not admit the failed microtask candidate,
+recursive commits, timing guesses, polling, retries or state replay.
+
+Reuse `NativeMaterializationResult.afterCommit`, bootstrap's canonical batch
+composition and the original focus consumer. Configuration is acknowledged and
+the engine is idle, with deferred native observations delivered, before applying
+a still-current focus intent once. UIKit can then synchronously publish guide
+geometry; the existing handoff still runs only after environment callbacks return
+and only while idle. Native keyboard interaction remains authoritative.
+
+[Fresh implementation and evidence](../tasks/interactive_keyboard_geometry_2026-11-07/ACKNOWLEDGED_FOCUS.md)
+record the executed acceptance separately. Probe success is not production acceptance. Fresh application opening at newest
+and history positions, commit-requested dismissal, interactive dismissal and
+cancellation/reversal, reopening, retained editor/draft/selection and reader
+position are required. A normal deferred fallback is not evidence of motion.

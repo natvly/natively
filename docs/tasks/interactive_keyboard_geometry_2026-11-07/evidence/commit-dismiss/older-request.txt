@@ -1,0 +1,4 @@
+FocusNode.unfocus requested for retained Chat editor
+draft=Visible native commit draft
+Second line q
+selection=TextSelection.collapsed(offset: 41, affinity: TextAffinity.downstream, isDirectional: false)

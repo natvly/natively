@@ -19,7 +19,8 @@ import 'package:natively_native_model/natively_native_model.dart'
         NativePublicationIdentity,
         MutationBatch,
         PublicationStageMutation,
-        PublicationPublishMutation;
+        PublicationPublishMutation,
+        SetPropertyMutation;
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/natively_widgets.dart' as native_environment;
@@ -863,6 +864,16 @@ void _runApp(Widget app) {
         }
 
         final snapshot = publication?.published ?? desired;
+        final pendingMutations = root.stagePendingMutations(
+          excludedNodeIds: publication?.excludedIds ?? const {},
+        );
+        final focusEffects =
+            <
+              NativeNodeId,
+              ({List<NativeMutation> mutations, bool Function() isCurrent})
+            >{};
+        var effectsConsumed = false;
+
         return NativeMaterializationResult(
           snapshot: snapshot,
           observedDiffBase: observations.snapshot,
@@ -870,14 +881,65 @@ void _runApp(Widget app) {
               ? root.changeSet
               : NativeChangeSet.full,
           materializedNodeCount: root.materializedNodeCount,
-          additionalMutations: root.stagePendingMutations(
-            excludedNodeIds: publication?.excludedIds ?? const {},
-          ),
+          additionalMutations: pendingMutations,
+          buildCommitBatch: (ordinary) {
+            final configuration = <NativeMutation>[];
+            for (final mutation in ordinary.mutations) {
+              if (mutation is SetPropertyMutation &&
+                  mutation.name == 'isFocused' &&
+                  !(publication?.excludedIds.contains(mutation.id) ?? false)) {
+                final element = root.nativeControl(mutation.id);
+                final isCurrent = element is NativeControlElement
+                    ? element.captureFocusIntent(mutation.value)
+                    : null;
+                if (isCurrent != null) {
+                  focusEffects[mutation.id] = (
+                    mutations: [mutation],
+                    isCurrent: isCurrent,
+                  );
+                  continue;
+                }
+              }
+              configuration.add(mutation);
+            }
+
+            // Existing action-key traversal restores the native selection after
+            // responder acquisition. Keep those queued commands with its focus
+            // effect; ordinary declarative editing corrections stay in place.
+            configuration.removeWhere((mutation) {
+              if (mutation is! SetPropertyMutation ||
+                  (mutation.name != 'selectionBase' &&
+                      mutation.name != 'selectionExtent') ||
+                  !pendingMutations.contains(mutation)) {
+                return false;
+              }
+              final effect = focusEffects[mutation.id];
+              if (effect == null) return false;
+              effect.mutations.add(mutation);
+              return true;
+            });
+            return MutationBatch(configuration);
+          },
           onCommitSuccess: () {
             observations.acknowledge();
             root.acknowledgePendingMutations(snapshot: snapshot);
           },
           onCommitFailure: root.rollbackPendingMutations,
+          afterCommit: () {
+            if (effectsConsumed) return;
+            effectsConsumed = true;
+
+            for (final entry in focusEffects.entries) {
+              final effect = entry.value;
+              if (!root.mounted ||
+                  root.isTearingDown ||
+                  !root.hasCommittedNativeNode(entry.key) ||
+                  !effect.isCurrent()) {
+                continue;
+              }
+              consumer.consume(MutationBatch(effect.mutations));
+            }
+          },
         );
       },
     );

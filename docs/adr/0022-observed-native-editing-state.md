@@ -127,3 +127,42 @@ allocation reserves disjoint editor and minimum-48 accessory rectangles. Local
 MediaQuery text scale drives native intrinsic fitting as well as the native font;
 using root scale for one and local scale for the other caused clipped large text.
 
+## Approved amendment: synchronous acknowledged focus effects (7 November 2026)
+
+The owner explicitly approved the bounded implementation in
+[FOCUS_PROBE_RESULT.md](../tasks/interactive_keyboard_geometry_2026-11-07/FOCUS_PROBE_RESULT.md).
+The disposable microtask candidate is withdrawn. No asynchronous focus scheduling,
+queue, retry, transport, mutation opcode or native interaction owner is added.
+
+Internal representation: `NativeMaterializationResult.afterCommit` is an optional
+one-shot callback. After successful configuration acknowledgement, end the dirty
+transaction, return the engine to idle, deliver already-deferred native events,
+and invoke the callback synchronously. Successful empty configuration follows the
+same ordering. Failure, teardown and unpublished staging do not apply this effect.
+An effect failure propagates to the caller without rolling back acknowledged
+configuration or making that effect eligible for implicit retry.
+
+Explicit focus requests use the existing root pending-mutation owner; no second
+queue is created. Existing queued action-key selection restoration follows its
+focus effect; ordinary editing configuration stays in the canonical commit.
+
+The existing bootstrap materializer separates only ordinary TextField focus
+mutations through its canonical batch builder. The existing editor owner captures
+its current focus-intent identity and supplies eligibility checks. This identity
+belongs to the current request, not a second focus state machine: replacing or
+clearing focus, observing native focus, replacing/disposal of the FocusNode,
+disposal of the editor, or route ineligibility invalidates the captured request.
+Value equality alone is insufficient for false → true → false. Consume the
+callback before entering the original native consumer. Each selected mutation is
+revalidated immediately before application through that same consumer. Native
+focus observations retain authority; no stale intent is replayed over them.
+Navigation publication and unpublished candidate focus retain their existing
+contracts. The engine remains independent of text editing and concrete widgets.
+
+Dart owns explicit focus intent; Natively owns configuration acknowledgement and
+applying a still-current effect once; UIKit/Android own actual responder state,
+selection, editing and keyboard motion. First-responder changes may synchronously
+enter native layout, which requires the already-approved idle-only frame handoff.
+Required regressions cover ordering, empty commits, authoritative observations,
+supersession/clearing/ABA, disposal, one-shot consumption, configuration/effect
+failure, publication isolation and existing editing/reload/restart behavior.

@@ -1,0 +1,5 @@
+Snapshot of simulator Documents/integrated-keyboard.jsonl from the existing Chat data container after the 17:01 trace run.
+Full uncompressed SHA-256: 73e147f4f34637b3a941da930dbff14d6d88febbc394ebbb431b7ba71383fafb
+Full source bytes are preserved in ios-guide-editor-trace.jsonl.gz.
+ios-guide-editor-trace.jsonl is the exact source-line excerpt with t <= 12 seconds (408 records), including keyboard show and the attempted partial dismissal.
+The read-only CADisplayLink sampler was injected only for this disposable evidence run; it is not production code.

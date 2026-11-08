@@ -952,8 +952,13 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(host.mountContentRoot(0), .ok)
 
         XCTAssertEqual(host.registry.count, 3)
-        XCTAssertEqual(platformRoot.subviews.count, 1)
-        XCTAssertTrue(platformRoot.subviews.first === host.registry[0])
+        let content = platformRoot.subviews.filter { !($0 is NativelyKeyboardObservation) }
+        let observations = platformRoot.subviews.compactMap { $0 as? NativelyKeyboardObservation }
+        XCTAssertEqual(content.count, 1)
+        XCTAssertTrue(content.first === host.registry[0])
+        XCTAssertEqual(observations.count, 1)
+        XCTAssertFalse(try XCTUnwrap(observations.first).isUserInteractionEnabled)
+        XCTAssertFalse(try XCTUnwrap(observations.first).isAccessibilityElement)
 
         host.eventDispatcher = testEventDispatcher
         host.reset()
@@ -3976,16 +3981,30 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(keyboardInsets.last, 0)
         let count = events
 
-        // Keyboard movement need not resize this full-screen results view.
-        // Sampling its unchanged geometry must still deliver local occlusion.
+        // Notification end frames describe the future keyboard destination,
+        // not its currently visible geometry. They must not move the results.
         let frame = window.convert(CGRect(x: 0, y: 600, width: 400, height: 200), to: nil)
         NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification,
             object: nil, userInfo: [UIResponder.keyboardFrameEndUserInfoKey: frame])
+        XCTAssertEqual(keyboardInsets.last, 0)
+        XCTAssertEqual(events, count)
+
+        // Exercise the existing geometry observer independently of UIKit's
+        // keyboard animation. The full-screen results view does not relayout.
+        let observer = try XCTUnwrap(page.view.subviews.first {
+            $0 is NativelyKeyboardObservation
+        } as? NativelyKeyboardObservation)
+        observer.frame = CGRect(x: 0, y: page.view.bounds.maxY - 200,
+            width: page.view.bounds.width, height: 200)
+        observer.layoutSubviews()
         XCTAssertEqual(keyboardInsets.last, 200)
         XCTAssertEqual(events, count + 1)
         _ = host.updateEnvironment()
         XCTAssertEqual(events, count + 1, "Unchanged local environment remains deduplicated")
-        NotificationCenter.default.post(name: UIResponder.keyboardDidHideNotification, object: nil)
+
+        observer.frame = CGRect(x: 0, y: page.view.bounds.maxY,
+            width: page.view.bounds.width, height: 0)
+        observer.layoutSubviews()
         XCTAssertEqual(keyboardInsets.last, 0)
         XCTAssertEqual(events, count + 2)
         search.teardown()

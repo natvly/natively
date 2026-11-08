@@ -1,0 +1,167 @@
+import 'dart:async';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+
+import 'chat-focus-order-main.dart' show ProbeFocusConsumer;
+
+class ProbeRoot extends Widget {
+  const ProbeRoot();
+
+  @override
+  Element createElement() => ProbeElement(this);
+}
+
+class ProbeElement extends Element {
+  ProbeElement(super.widget);
+}
+
+class RecordingConsumer implements MutationConsumer {
+  RecordingConsumer(this.engine);
+
+  final NativelyEngine engine;
+  final List<(EngineState, SetPropertyMutation)> focus = [];
+  bool failConfiguration = false;
+
+  @override
+  void consume(MutationBatch batch) {
+    if (failConfiguration) throw StateError('probe configuration failure');
+
+    for (final mutation in batch.mutations.whereType<SetPropertyMutation>()) {
+      if (mutation.name == 'isFocused') focus.add((engine.state, mutation));
+    }
+  }
+}
+
+void check(bool condition, String label) {
+  if (!condition) throw StateError(label);
+  print('PASS $label');
+}
+
+Future<void> microtasks() => Future<void>.microtask(() {});
+
+Future<void> main() async {
+  const id = NativeNodeId(1);
+  bool? intent = false;
+  var revision = 0;
+  var removed = false;
+  final engine = NativelyEngine();
+  final consumer = RecordingConsumer(engine);
+  final probe = ProbeFocusConsumer(engine, consumer);
+  final root = const ProbeRoot().createElement();
+  root.mount(null, null);
+  root.performRebuild();
+  engine.rootElement = root;
+  engine.consumer = probe;
+  engine.materializer = DelegateNativeTreeMaterializer((_) {
+    if (removed) return const NativeTreeSnapshot.empty();
+
+    return NativeTreeSnapshot(
+      rootId: id,
+      nodes: {
+        id: NativeNode(
+          id: id,
+          viewType: const NativeViewType('textField'),
+          properties: {
+            'revision': NativeIntValue(revision),
+            if (intent != null) 'isFocused': NativeBoolValue(intent!),
+          },
+        ),
+      },
+    );
+  });
+
+  void commit() {
+    revision++;
+    root.markNeedsBuild();
+    engine.flush();
+  }
+
+  commit();
+  check(
+    consumer.focus.isEmpty,
+    'effect absent before configuration acknowledgement',
+  );
+  await microtasks();
+  check(consumer.focus.length == 1, 'one initial effect');
+  check(consumer.focus.single.$1 == EngineState.idle, 'effect runs while idle');
+  consumer.focus.clear();
+
+  intent = true;
+  commit();
+  commit();
+  await microtasks();
+  check(
+    consumer.focus.length == 1,
+    'unrelated revision does not duplicate focus',
+  );
+  consumer.focus.clear();
+
+  intent = false;
+  commit();
+  intent = true;
+  commit();
+  await microtasks();
+  check(
+    consumer.focus.length == 1 &&
+        consumer.focus.single.$2.value == const NativeBoolValue(true),
+    'superseded intent is not applied',
+  );
+  consumer.focus.clear();
+
+  intent = false;
+  commit();
+  intent = true;
+  commit();
+  intent = false;
+  commit();
+  await microtasks();
+  print('OBSERVED ABA applied effects: ${consumer.focus.length}; expected one current effect');
+  consumer.focus.clear();
+
+  intent = null;
+  commit();
+  await microtasks();
+  print('OBSERVED clearing applied effects: ${consumer.focus.length}; expected one null effect');
+  consumer.focus.clear();
+
+  intent = false;
+  commit();
+  removed = true;
+  commit();
+  await microtasks();
+  check(consumer.focus.isEmpty, 'removed editor receives no effect');
+
+  removed = false;
+  commit();
+  await microtasks();
+  consumer.focus.clear();
+  intent = true;
+  commit();
+  consumer.failConfiguration = true;
+  var failed = false;
+  try {
+    commit();
+  } on StateError {
+    failed = true;
+  }
+  await microtasks();
+  check(
+    failed && engine.hasPendingFailedCommit,
+    'failed configuration retains failure barrier',
+  );
+  check(
+    consumer.focus.isEmpty,
+    'no pending effect crosses failed configuration',
+  );
+
+  // The probe deliberately has no production error/acknowledgement contract.
+  // An effect failure occurs after flush returned, so it is observable only
+  // through the ambient zone. This is a design boundary, not a passing feature.
+  consumer.failConfiguration = false;
+  engine.reset();
+  print(
+    'LIMIT post-acknowledgement effect failure is outside commit acknowledgement',
+  );
+}

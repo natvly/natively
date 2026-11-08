@@ -19,6 +19,7 @@ class NativeMaterializationResult {
     this.promoteSnapshotOnCommit = true,
     this.onCommitSuccess,
     this.onCommitFailure,
+    this.afterCommit,
   });
 
   /// Resulting platform-neutral desired native tree.
@@ -64,6 +65,13 @@ class NativeMaterializationResult {
 
   /// Invoked when the transaction committing these mutations fails.
   final void Function()? onCommitFailure;
+
+  /// Applies a current, one-shot native effect after configuration is
+  /// acknowledged, the engine is idle, and deferred observations are delivered.
+  /// Not called for failed or unpublished commits. An effect failure propagates
+  /// without rolling back acknowledged configuration or retrying the effect.
+  /// The producer owns current-intent validation and one-shot consumption.
+  final void Function()? afterCommit;
 }
 
 /// Optional capability implemented by materializers that can answer whether

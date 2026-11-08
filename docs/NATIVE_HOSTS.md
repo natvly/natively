@@ -580,3 +580,20 @@ The approved destructive-action extension advances current hosts to capability5,
 accepting descriptors2/3/4/5. UIKit uses UIAction.destructive; Android uses the
 enabled Material error color fallback with explicit style precedence. This adds
 no presenter or lifecycle owner. See the [destructive-action report](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/README.md).
+## Approved supplementary content and observed keyboard geometry (7 November 2026)
+
+The [supplementary AppBar contract](tasks/app_bar_supplementary_content_2026-11-07/README.md)
+uses the existing passive subtree slot and UINavigationItem. AppBar-content
+capability 2 admits nullable `iosLeadingSupplementsBackButton` (boolean) and
+`iosBackButtonTitle` (string). Clearing restores native defaults; Android ignores
+these explicitly iOS-only style members. Native navigation and bar geometry remain
+platform-owned.
+
+The [interactive keyboard contract](tasks/interactive_keyboard_geometry_2026-11-07/README.md)
+observes UIKeyboardLayoutGuide through a private, noninteractive environment view.
+It constrains no Dart structural descendant. Android API 30+ observes actual IME
+insets in WindowInsetsAnimation.Callback.onProgress; older Android retains endpoint
+updates. Existing environment deduplication and normal runtime frame scheduling
+consume observations after callbacks/commits return. No endpoint interpolation,
+reentrant commit, gesture replay or second animator is admitted.
+

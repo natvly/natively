@@ -1,5 +1,21 @@
 # ADR-0016: Environment Propagation, Viewport Insets, Granular MediaQuery, and Directionality Architecture
 
+## Accepted observed-keyboard amendment — 7 November 2026
+
+Owner-approved K in
+[framework contract](../tasks/interactive_keyboard_geometry_2026-11-07/README.md)
+publishes actual intermediate native occlusion through the existing environment
+snapshot, NATE v3/root and v2/route bytes, MediaQuery and runtime frame scheduler.
+iOS uses a noninteractive private view observing UIKeyboardLayoutGuide layout;
+Android API30+ uses WindowInsetsAnimation.Callback.onProgress. Earlier Android
+retains the existing endpoint mapping. Native owns motion/editing/scrolling; Dart
+owns structural geometry. Deduplication, idle-only flush and normal frame ingress
+remain; no timer, display-link sampler, synthetic animator, offset/focus replay,
+recursive commit, extra queue or epoch is admitted. Host disposal removes observers.
+Native Auto Layout applies only to the observation view, never Dart descendants.
+Integrated show/drag/reversal/cancellation/hide edge recordings are an acceptance
+gate; scheduling failure requires a separate concrete decision.
+
 - Status: accepted
 - Date: 2026-09-18
 - Deciders: Natively Core Framework Team
@@ -137,3 +153,14 @@ The initial substrate gate remains passed with accepted limitations.
 The owner also approved the minimum NativeTheme/NativeThemeData public slice and
 existing linear text scaling limitations. This amendment authorises work, not an
 acceptance claim. See the linked record for exact API inventory and finite gates.
+
+### Approved guide-layout service boundary — 7 November 2026
+
+See ADR-0036's approved native-layout handoff and the
+[integrated findings](../tasks/interactive_keyboard_geometry_2026-11-07/INTEGRATED_FINDINGS.md).
+An iOS guide layout callback can expose the model endpoint of a UIKit-owned
+animation. The existing environment callback stages structural work; after root
+and route callbacks return, one existing idle-only frame offer lets retained
+frames join that current transaction. Environment dispatch itself never commits
+reentrantly. NATE bytes and public MediaQuery semantics remain unchanged; ordinary
+pending fallback does not establish motion acceptance.

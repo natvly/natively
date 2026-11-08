@@ -1,0 +1,124 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:natively/natively.dart';
+import 'package:natively/src/bootstrap.dart' show activeSessionForTesting;
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:chat/features/chat/data/in_memory_conversation.dart';
+import 'package:chat/features/chat/presentation/chat_controller.dart';
+import 'package:chat/features/chat/presentation/chat_home.dart';
+
+// Disposable acceptance entry. Normal Chat composition is unchanged. A native
+// typed marker requests unfocus through the existing public FocusNode; no timing,
+// keyboard geometry, selection or focus is replayed by the harness.
+void main() {
+  runApp(
+    NativeApp(
+      home: ChatHome(
+        createConversation: () => ChatController(InMemoryConversation()),
+      ),
+    ),
+  );
+
+  final session = activeSessionForTesting!;
+  final original = session.engine.materializer!;
+  session.engine.consumer = ProbeFocusConsumer(
+    session.engine,
+    session.engine.consumer!,
+  );
+  TextEditingController? observed;
+  var requested = false;
+  final evidence = File('${Directory.systemTemp.path}/commit-request.txt');
+  session.engine.materializer = DelegateNativeTreeMaterializer(
+    original.materialise,
+    hasPendingNativeChanges: () =>
+        (original as NativeInvalidationSource).hasPendingNativeChanges,
+    materialiseIncrementalCallback: (element, previous) {
+      final result = (original as IncrementalNativeTreeMaterializer)
+          .materialiseIncremental(rootElement: element, previous: previous);
+
+      void inspect(Element current) {
+        if (current.widget case TextField field
+            when field.key == const ValueKey('message-editor')) {
+          final editor = field.controller!;
+          if (!identical(observed, editor)) {
+            observed = editor;
+            editor.addListener(() {
+              if (!requested && editor.text.endsWith('q')) {
+                requested = true;
+                evidence.writeAsStringSync(
+                  'FocusNode.unfocus requested for retained Chat editor\n'
+                  'draft=${editor.text}\nselection=${editor.selection}\n',
+                );
+                field.focusNode!.unfocus();
+              }
+            });
+          }
+        }
+
+        current.visitChildren(inspect);
+      }
+
+      inspect(element);
+      return result;
+    },
+  );
+}
+
+// Disposable experiment: retain the original consumer/transport. Apply each
+// original current intent once after configuration acknowledgement, never retry.
+class ProbeFocusConsumer implements MutationConsumer {
+  ProbeFocusConsumer(this.engine, this.original);
+
+  final NativelyEngine engine;
+  final MutationConsumer original;
+  final File log = File('${Directory.systemTemp.path}/focus-ordering.txt');
+
+  void record(String message) =>
+      log.writeAsStringSync('$message\n', mode: FileMode.append);
+
+  @override
+  void consume(MutationBatch batch) {
+    final focus = batch.mutations
+        .whereType<SetPropertyMutation>()
+        .where((mutation) => mutation.name == 'isFocused')
+        .toList();
+    final configuration = batch.mutations
+        .where(
+          (mutation) =>
+              mutation is! SetPropertyMutation || mutation.name != 'isFocused',
+        )
+        .toList();
+    if (configuration.isNotEmpty)
+      original.consume(MutationBatch(configuration));
+    if (focus.isEmpty) return;
+
+    record(
+      'configuration returned state=${engine.state} focus=${focus.length}',
+    );
+    scheduleMicrotask(() {
+      if (engine.state != EngineState.idle || engine.hasPendingFailedCommit) {
+        record(
+          'NOT APPLIED state=${engine.state} failed=${engine.hasPendingFailedCommit}',
+        );
+        return;
+      }
+      for (final mutation in focus) {
+        final current = engine.committedSnapshot.nodes[mutation.id];
+        final currentValue = current?.properties['isFocused'];
+        if (current == null || currentValue != mutation.value) {
+          record(
+            'dropped stale/removed node=${mutation.id} value=${mutation.value} current=$currentValue',
+          );
+          continue;
+        }
+        record(
+          'apply original intent node=${mutation.id} value=${mutation.value} state=${engine.state}',
+        );
+        original.consume(MutationBatch([mutation]));
+        record('effect returned state=${engine.state}');
+      }
+    });
+  }
+}

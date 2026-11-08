@@ -13,6 +13,66 @@ import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
 void main() {
+  for (final invalidation in [
+    'removed editor',
+    'replaced node',
+    'covered route',
+  ]) {
+    test('captured focus intent rejects $invalidation', () {
+      final focus = FocusNode();
+      final replacement = FocusNode();
+      final scheduler = DeterministicScheduler();
+      final root =
+          NativeControlRoot(
+              child: NavigationActivity(
+                active: true,
+
+                child: TextField(focusNode: focus),
+              ),
+            ).createElement()
+            ..assignScheduler(scheduler)
+            ..mount(null, null);
+      root.layoutNode.attach(LayoutOwner());
+      root.layoutNode.layout(BoxConstraints.tight(const Size(200, 48)));
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final id = _editorNode(snapshot).id;
+      final control = root.nativeControl(id)! as NativeControlElement;
+
+      focus.requestFocus();
+      final current = control.captureFocusIntent(const NativeBoolValue(true))!;
+      expect(current(), isTrue);
+
+      root.update(
+        NativeControlRoot(
+          child: invalidation == 'removed editor'
+              ? const SizedBox.shrink()
+              : NavigationActivity(
+                  active: invalidation != 'covered route',
+
+                  child: TextField(
+                    focusNode: invalidation == 'replaced node'
+                        ? replacement
+                        : focus,
+                  ),
+                ),
+        ),
+      );
+      scheduler.flush();
+
+      expect(current(), isFalse);
+      if (invalidation != 'removed editor') {
+        expect(root.nativeControl(id), same(control));
+      }
+
+      root.deactivate();
+      root.unmount();
+      focus.dispose();
+      replacement.dispose();
+    });
+  }
+
   test('route activity gates focus and autofill without recreating editor', () {
     final scheduler = DeterministicScheduler();
     final focus = FocusNode();
@@ -2009,6 +2069,16 @@ void main() {
         final after = root.materialiseIncremental(before);
         expect(root.stagePendingMutations(), <NativeMutation>[
           SetPropertyMutation(
+            id: firstEditorId,
+            name: 'isFocused',
+            value: const NativeBoolValue(false),
+          ),
+          SetPropertyMutation(
+            id: lastEditorId,
+            name: 'isFocused',
+            value: const NativeBoolValue(true),
+          ),
+          SetPropertyMutation(
             id: lastEditorId,
             name: 'selectionBase',
             value: const NativeIntValue(1),
@@ -2614,7 +2684,10 @@ void main() {
         focusNode.requestFocus();
         await Future<void>.delayed(Duration.zero);
         expect(focusNode.hasFocus, isTrue);
-        final focusRequest = root.stagePendingMutations().single;
+        final focusRequest = root
+            .stagePendingMutations()
+            .whereType<EnsureVisibleMutation>()
+            .single;
         expect(focusRequest, isA<EnsureVisibleMutation>());
         root.acknowledgePendingMutations();
 
@@ -2682,7 +2755,10 @@ void main() {
         focusNode.requestFocus();
         await Future<void>.delayed(Duration.zero);
         expect(
-          root.stagePendingMutations().single,
+          root
+              .stagePendingMutations()
+              .whereType<EnsureVisibleMutation>()
+              .single,
           isA<EnsureVisibleMutation>(),
         );
         root.acknowledgePendingMutations();
@@ -2747,7 +2823,10 @@ void main() {
         expect(focusNode.hasFocus, isTrue);
         expect(scrollController.offset, 0.0);
         expect(
-          root.stagePendingMutations().single,
+          root
+              .stagePendingMutations()
+              .whereType<EnsureVisibleMutation>()
+              .single,
           isA<EnsureVisibleMutation>(),
         );
         root.acknowledgePendingMutations();

@@ -1,0 +1,42 @@
+[
+  {
+    "source": "/tmp/chat-keyboard-probe/Probe.swift",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/Probe.swift",
+    "sha256": "f3c120b4cad6d127f408db23e45e82ede662d4f2b2237402aa34306307d0e422"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/ControlTests.swift.txt",
+    "sha256": "fdebb48814976c780f064715ddda4f37b8c56be3b3503f8fe71678d2bedd2411"
+  },
+  {
+    "source": "/tmp/native-keyboard-five-point.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/native-precondition-failed.log",
+    "sha256": "a75034965312135ee1e960a026e95b1f576706a48a553d2105ba40fc4026d20b"
+  },
+  {
+    "source": "/tmp/native-keyboard-five-point2.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/native-offscreen-precondition.log",
+    "sha256": "2d191b4dc6a5f6a71c6328694701921a2fcb34c6d51e61b67534e7c92168fda2"
+  },
+  {
+    "source": "/tmp/native-keyboard-five-point3.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/native-five-point.log",
+    "sha256": "ccd0073c8268a76db1334a65d394416205378fd5bfc8bf2d23cecc1ad403512b"
+  },
+  {
+    "source": "/tmp/chat-partial-guide2.log",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/chat-five-point.log",
+    "sha256": "6b6456e4e598af7cdcbfe8dd356580f8390733d55e3bd84aca3d7fd7a179bdfd"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/91CC9C99-9D8F-482D-B2B3-81F1DF4D6BF9/Documents/geometry.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/native-geometry.jsonl",
+    "sha256": "1b7f806de7c2831544912900882f24125e365012c4ef54b37877661fb8b36dbc"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/78D6228B-2A22-44DD-B2FE-7B653C5B5F40/Documents/integrated-keyboard.jsonl",
+    "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/chat-geometry.jsonl",
+    "sha256": "c6dabe8957654f3a2ea602c56e610b193c8bd7e7cb09d32f6b90fe6c36cd0755"
+  }
+]

@@ -575,6 +575,16 @@ Fixed-size asynchronous DecorationImage changes replace pixels without changing
 fitting. Layout does not depend on transport or native APIs. See
 [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
 
+### Actual keyboard occlusion (approved 7 November 2026)
+
+During native keyboard motion, environment updates describe the observed current
+local occlusion rather than a notification's future target. The existing runtime
+frame service runs ordinary constrained layout after native callbacks/active
+commits return. Native keyboard/scroll gestures remain platform-owned; Natively
+structural layout is not delegated to native constraints. See
+[interactive keyboard geometry](tasks/interactive_keyboard_geometry_2026-11-07/README.md)
+and ADR-0016/0036. Integrated motion acceptance remains separately required.
+
 ### Opt-in native paragraph trailing layout (approved 7 November 2026)
 
 Ordinary Text/Text.rich additionally use NativeParagraphLayoutNode under the

@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-08",
+  "baseline": "080379bd916f31e81e3ea229cf93705b84dcc28c",
+  "extraction": "git archive HEAD native/ios outside working tree; no checkout or working-tree reset",
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "result": "Two exact tests fail, two assertions, 0.603 seconds; subsequent Xcode diagnostics collection timed out after 600 seconds",
+  "result_bundle": "/tmp/chat-unchanged-native-baseline.xcresult",
+  "current_additional_failure": "Concurrent image registry traversal absent from HEAD; not established as pre-existing",
+  "files": [
+    {
+      "source": "/tmp/chat-unchanged-native-baseline.log",
+      "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/unchanged-head-baseline/chat-unchanged-native-baseline.log",
+      "sha256": "55ff5f0ddcdb7a536fa3c1d91b60502a95d10f8f91f32e6b3fbdeac7f162beca",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-unchanged-native-baseline/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "path": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/unchanged-head-baseline/NativelyIosTests.swift.txt",
+      "sha256": "d5cc07e62707fc9fc2f88596f76cd4c01dd8dd3c057c46fb982d488bf3bbd90b",
+      "transformation": "byte-for-byte snapshot"
+    }
+  ]
+}

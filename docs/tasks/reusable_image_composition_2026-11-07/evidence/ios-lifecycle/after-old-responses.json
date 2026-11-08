@@ -1,0 +1,148 @@
+{
+  "controls" : [
+    {
+      "accessible" : true,
+      "descendantsHidden" : true,
+      "enabled" : true,
+      "object" : "ObjectIdentifier(0x000000011c4ebb80)"
+    },
+    {
+      "accessible" : true,
+      "descendantsHidden" : true,
+      "enabled" : true,
+      "object" : "ObjectIdentifier(0x000000011c4e8a80)"
+    }
+  ],
+  "images" : [
+    {
+      "height" : 32,
+      "id" : 155,
+      "label" : "",
+      "object" : "ObjectIdentifier(0x000000011c605c00)",
+      "width" : 32
+    },
+    {
+      "height" : 32,
+      "id" : 153,
+      "label" : "",
+      "object" : "ObjectIdentifier(0x000000011c605500)",
+      "width" : 32
+    },
+    {
+      "height" : 80,
+      "id" : 46,
+      "label" : "Oriented test image",
+      "object" : "ObjectIdentifier(0x00000001146e1340)",
+      "width" : 40
+    },
+    {
+      "height" : 72,
+      "id" : 72,
+      "label" : "Fit scaleDown",
+      "object" : "ObjectIdentifier(0x00000001145c8c40)",
+      "width" : 72
+    },
+    {
+      "height" : 72,
+      "id" : 69,
+      "label" : "Fit none",
+      "object" : "ObjectIdentifier(0x00000001145cb2c0)",
+      "width" : 72
+    },
+    {
+      "height" : 72,
+      "id" : 66,
+      "label" : "Fit fitHeight",
+      "object" : "ObjectIdentifier(0x00000001145cb480)",
+      "width" : 72
+    },
+    {
+      "height" : 72,
+      "id" : 60,
+      "label" : "Fit cover",
+      "object" : "ObjectIdentifier(0x00000001145caf40)",
+      "width" : 72
+    },
+    {
+      "height" : 8,
+      "id" : 52,
+      "label" : "Narrow test image",
+      "object" : "ObjectIdentifier(0x00000001146e1500)",
+      "width" : 16
+    },
+    {
+      "height" : 48,
+      "id" : 154,
+      "label" : "",
+      "object" : "ObjectIdentifier(0x000000011c605dc0)",
+      "width" : 48
+    },
+    {
+      "height" : 32,
+      "id" : 152,
+      "label" : "",
+      "object" : "ObjectIdentifier(0x000000011c605a40)",
+      "width" : 32
+    },
+    {
+      "height" : 48,
+      "id" : 41,
+      "label" : "Red and blue test image",
+      "object" : "ObjectIdentifier(0x00000001145ca680)",
+      "width" : 96
+    },
+    {
+      "height" : 72,
+      "id" : 63,
+      "label" : "Fit fitWidth",
+      "object" : "ObjectIdentifier(0x00000001145cbb80)",
+      "width" : 72
+    },
+    {
+      "height" : 72,
+      "id" : 57,
+      "label" : "Fit contain",
+      "object" : "ObjectIdentifier(0x00000001145cbd40)",
+      "width" : 72
+    },
+    {
+      "height" : 20,
+      "id" : 49,
+      "label" : "Scale two test image",
+      "object" : "ObjectIdentifier(0x00000001146e39c0)",
+      "width" : 40
+    },
+    {
+      "height" : 72,
+      "id" : 54,
+      "label" : "Fit fill",
+      "object" : "ObjectIdentifier(0x00000001145cb800)",
+      "width" : 72
+    },
+    {
+      "height" : 40,
+      "id" : 44,
+      "label" : "Wide test image",
+      "object" : "ObjectIdentifier(0x00000001146e3b80)",
+      "width" : 80
+    }
+  ],
+  "labels" : [
+    "Narrow width: 16 × 8",
+    "fill",
+    "Scale 2: intrinsic 40 × 20",
+    "contain",
+    "Intrinsic asset (80 × 40), rotated JPEG (40 × 80)",
+    "fitWidth",
+    "cover",
+    "Source 1: slow-a · Opened 22",
+    "fitHeight",
+    "Exact managed asset, rounded rectangle",
+    "scaleDown",
+    "none",
+    "Body button: one native action",
+    "Network circle: initials while loading \/ failed"
+  ],
+  "registryCount" : 67,
+  "step" : "after-old-responses"
+}

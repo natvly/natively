@@ -933,7 +933,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(host.registry[42]?.frame, originalFrame, "Rejected batch must not partially mutate the host state")
     }
 
-    func testResetClearsAllHostState() {
+    func testResetClearsAllHostState() throws {
         let host = NativelyIosHost.shared
         let platformRoot = UIView()
         host.rootView = platformRoot

@@ -1,0 +1,186 @@
+TASK null id=18
+  ACTIVITY dev.natively.example.imagecomposition/.MainActivity 21f1d5f pid=3830
+    Local Activity 602bc0e State:
+      mResumed=true mStopped=false mFinished=false
+      mChangingConfigurations=false
+      mCurrentConfig={1.0 310mcc260mnc [en_US] ldltr sw540dp w540dp h888dp 320dpi lrg long port finger -keyb/v/h -nav/h s.6}
+      mLoadersStarted=true
+      Active Fragments in 6eecf57:
+        #0: ReportFragment{b24fa44 #0 androidx.lifecycle.LifecycleDispatcher.report_fragment_tag}
+          mFragmentId=#0 mContainerId=#0 mTag=androidx.lifecycle.LifecycleDispatcher.report_fragment_tag
+          mState=5 mIndex=0 mWho=android:fragment:0 mBackStackNesting=0
+          mAdded=true mRemoving=false mFromLayout=false mInLayout=false
+          mHidden=false mDetached=false mMenuVisible=true mHasMenu=false
+          mRetainInstance=false mRetaining=false mUserVisibleHint=true
+          mFragmentManager=FragmentManager{6eecf57 in HostCallbacks{797772d}}
+          mHost=android.app.Activity$HostCallbacks@797772d
+          Child FragmentManager{b9ba462 in ReportFragment{b24fa44}}:
+            FragmentManager misc state:
+              mHost=android.app.Activity$HostCallbacks@797772d
+              mContainer=android.app.Fragment$1@32709f3
+              mParent=ReportFragment{b24fa44 #0 androidx.lifecycle.LifecycleDispatcher.report_fragment_tag}
+              mCurState=5 mStateSaved=false mDestroyed=false
+      Added Fragments:
+        #0: ReportFragment{b24fa44 #0 androidx.lifecycle.LifecycleDispatcher.report_fragment_tag}
+      FragmentManager misc state:
+        mHost=android.app.Activity$HostCallbacks@797772d
+        mContainer=android.app.Activity$HostCallbacks@797772d
+        mCurState=5 mStateSaved=false mDestroyed=false
+    ViewRoot:
+      mAdded=true mRemoved=false
+      mConsumeBatchedInputScheduled=false
+      mConsumeBatchedInputImmediatelyScheduled=false
+      mPendingInputEventCount=0
+      mProcessInputEventsScheduled=false
+      mTraversalScheduled=false      mIsAmbientMode=false
+      android.view.ViewRootImpl$NativePreImeInputStage: mQueueLength=0
+      android.view.ViewRootImpl$ImeInputStage: mQueueLength=0
+      android.view.ViewRootImpl$NativePostImeInputStage: mQueueLength=0
+    Choreographer:
+      mFrameScheduled=false
+      mLastFrameTime=1264615 (630 ms ago)
+    View Hierarchy:
+      DecorView@19976b0[MainActivity]
+        android.widget.LinearLayout{e1eb9e4 V.E...... ........ 0,0-1080,1920}
+          android.view.ViewStub{ca15929 G.E...... ......I. 0,0-0,0 #10203e8 android:id/action_mode_bar_stub}
+          android.widget.FrameLayout{a10ce4d V.E...... ........ 0,0-1080,1920 #1020002 android:id/content}
+            com.natively.android.NativelyViewGroup{4917d02 V.E...... ........ 0,0-1080,1920}
+              com.natively.android.NativelyViewGroup{2c55aeb V.E...... ........ 0,0-1080,1920}
+                com.natively.android.NativelyViewGroup{c7d8048 V.E...... ........ 0,0-1080,1920 #19}
+                  com.natively.android.NativelyViewGroup{8582a8e V.E...... ........ 0,0-1080,1920 #1a}
+                    com.natively.android.NativelyViewGroup{8790808 V.E...... ........ 0,0-1080,1920}
+                      com.natively.android.NativelyViewGroup{e35bee1 V.E...... ........ 0,0-1080,1920}
+                        com.natively.android.NativelyViewGroup{2ff9f77 V.E...... ........ 0,0-1080,1920}
+                          com.natively.android.NativelyAppBarEnvelope{a2b0ba1 V.E...... ........ 0,0-1080,1920}
+                            com.google.android.material.appbar.AppBarLayout{3588b10 V.E...... ........ 0,0-1080,252}
+                              com.google.android.material.appbar.CollapsingToolbarLayout{76458fe V.ED..... ........ 0,0-1080,252}
+                                com.natively.android.NativelyAppBar$chrome$1{72b2e95 V.E...... ........ 0,0-1080,128}
+                                  com.natively.android.NativelySubtreeSlot{1d26baa V.E...... ........ 0,32-64,96}
+                                    com.natively.android.NativelyViewGroup{41f7038 V.E...... ........ 0,0-64,64}
+                                      com.natively.android.NativelyViewGroup{b54027 V.E...... ........ 0,0-64,64}
+                                        com.natively.android.NativelyViewGroup{d78dc7d V.E...... ........ 0,0-64,64}
+                                          com.natively.android.NativelyImageView{8e39b4d V.ED..... ........ 0,0-64,64}
+                                  com.google.android.material.appbar.MaterialToolbar{2e1d39b V.E...... ........ 64,0-1080,128 #7f080151 app:id/natively_appbar_toolbar}
+                                    androidx.appcompat.widget.ActionMenuView{ac39876 V.E...... ........ 904,8-1016,120}
+                                      com.natively.android.NativelySubtreeSlot{f000e77 V.E...... ........ 0,0-112,112 #1c}
+                                        com.natively.android.NativelyConfiguredButton{e789ae4 VFED..C.. ........ 0,0-112,112}
+                                        com.natively.android.NativelyViewGroup{8e40811 V.E...... ........ 24,24-88,88}
+                                          com.natively.android.NativelyViewGroup{be262d4 V.E...... ........ 0,0-64,64}
+                                            com.natively.android.NativelyViewGroup{5522772 V.E...... ........ 0,0-64,64}
+                                              com.natively.android.NativelyViewGroup{86cd840 V.E...... ........ 0,0-64,64}
+                                                android.widget.TextView{b1748be V.ED..... ........ 19,19-45,45}
+                                    androidx.appcompat.widget.AppCompatTextView{9dd1f11 V.ED..... ......ID 32,34-32,93}
+                                    android.view.View{d828338 V.ED..... ........ 32,0-904,128}
+                            com.natively.android.NativelyViewGroup{bf0144d V.E...... ........ 0,252-1080,1996}
+                              com.natively.android.NativelyScrollView{16531c6 V.ED..... ........ 0,0-1080,1744}
+                                com.natively.android.NativelyViewGroup{264b587 V.E...... ........ 0,0-1080,4462}
+                                  android.widget.TextView{844bc13 V.ED..... ........ 32,32-378,66}
+                                  com.natively.android.NativelyConfiguredButton{19a9cb4 VFED..C.. ........ 32,66-247,162}
+                                  com.natively.android.NativelyConfiguredButton{1cbc0dd VFED..C.. ........ 32,162-378,258}
+                                  com.natively.android.NativelyConfiguredButton{72a452 VFED..C.. ........ 32,258-277,354}
+                                  com.natively.android.NativelyConfiguredButton{84d2323 VFED..C.. ........ 32,354-299,450}
+                                  com.natively.android.NativelyConfiguredButton{99ed020 VFED..C.. ........ 32,450-267,546}
+                                  com.natively.android.NativelyConfiguredButton{4c88dd9 VFED..C.. ........ 32,546-417,642}
+                                  com.natively.android.NativelyConfiguredButton{372b39e VFED..C.. ........ 32,642-292,738}
+                                  android.widget.TextView{440e50 V.ED..... ........ 32,738-574,772}
+                                  com.natively.android.NativelyConfiguredButton{4c4ce7f VFED..C.. ........ 32,772-316,868}
+                                  com.natively.android.NativelyViewGroup{b36a849 V.E...... ........ 32,868-128,964}
+                                    com.natively.android.NativelyViewGroup{4863ed6 V.E...... ........ 0,0-96,96}
+                                      com.natively.android.NativelyViewGroup{249844 V.E...... ........ 0,0-96,96}
+                                        android.widget.TextView{e91bd2d V.ED..... ........ 29,29-67,67}
+                                  android.widget.TextView{f02154e V.ED..... ........ 32,988-408,1022}
+                                  com.natively.android.NativelySubtreeSlot{3f0ce4c V.E...... ........ 32,1022-128,1118}
+                                    com.natively.android.NativelyConfiguredButton{b4b785f VFED..C.. ........ 0,0-96,96}
+                                    com.natively.android.NativelyViewGroup{1b2cd76 V.E...... ........ 24,24-72,72}
+                                      com.natively.android.NativelyViewGroup{ea3483c V.E...... ........ 0,0-48,48}
+                                        com.natively.android.NativelyViewGroup{5f039c5 V.E...... ........ 0,0-48,48}
+                                          com.natively.android.NativelyViewGroup{c40cf1a V.E...... ........ 0,0-48,48}
+                                            android.widget.TextView{97aac28 V.ED..... ........ 11,11-37,37}
+                                  android.widget.TextView{eb5066f V.ED..... ........ 32,1142-538,1176}
+                                  com.natively.android.NativelyViewGroup{3e3bf7c V.E...... ........ 32,1176-224,1272}
+                                    com.natively.android.NativelyViewGroup{3d22557 V.E...... ........ 0,0-192,96}
+                                      com.natively.android.NativelyImageView{cc8c602 V.ED..... ........ 0,0-192,96}
+                                  android.widget.TextView{2388005 V.ED..... ........ 32,1296-622,1330}
+                                  com.natively.android.NativelyViewGroup{1ee385a V.E...... ........ 32,1330-192,1410}
+                                    com.natively.android.NativelyImageView{64962ac V.ED..... ........ 0,0-160,80}
+                                  com.natively.android.NativelyViewGroup{7359a8b V.E...... ........ 32,1410-112,1570}
+                                    com.natively.android.NativelyImageView{6579b75 V.ED..... ........ 0,0-80,160}
+                                  android.widget.TextView{96b5768 V.ED..... ........ 32,1570-336,1604}
+                                  com.natively.android.NativelyViewGroup{9c61781 V.E...... ........ 32,1604-112,1644}
+                                    com.natively.android.NativelyImageView{629070a V.ED..... ........ 0,0-80,40}
+                                  android.widget.TextView{3478026 V.ED..... ........ 32,1644-288,1678}
+                                  com.natively.android.NativelyViewGroup{1e15467 V.E...... ........ 32,1678-64,1694}
+                                    com.natively.android.NativelyImageView{b593b7b V.ED..... ........ 0,0-32,16}
+                                  com.natively.android.NativelyViewGroup{3528214 V.E...... ........ 32,1694-176,1838}
+                                    com.natively.android.NativelyImageView{13ffd98 V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{d3baabd V.ED..... ........ 176,1749-206,1783}
+                                  com.natively.android.NativelyViewGroup{b9b78b2 V.E...... ........ 32,1838-176,1982}
+                                    com.natively.android.NativelyImageView{31379f1 V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{ba4d003 V.ED..... ........ 176,1893-268,1927}
+                                  com.natively.android.NativelyViewGroup{1dfab80 V.E...... ........ 32,1982-176,2126}
+                                    com.natively.android.NativelyImageView{fd889d6 V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{77d35b9 V.ED..... ........ 176,2037-246,2071}
+                                  com.natively.android.NativelyViewGroup{cc46dfe V.E...... ........ 32,2126-176,2270}
+                                    com.natively.android.NativelyImageView{ab61457 V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{99a695f V.ED..... ........ 176,2181-274,2215}
+                                  com.natively.android.NativelyViewGroup{153ffac V.E...... ........ 32,2270-176,2414}
+                                    com.natively.android.NativelyImageView{c035b44 V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{3b27475 V.ED..... ........ 176,2325-284,2359}
+                                  com.natively.android.NativelyViewGroup{9f56c0a V.E...... ........ 32,2414-176,2558}
+                                    com.natively.android.NativelyImageView{dd4c42d V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{e263c7b V.ED..... ........ 176,2469-238,2503}
+                                  com.natively.android.NativelyViewGroup{ed76a98 V.E...... ........ 32,2558-176,2702}
+                                    com.natively.android.NativelyImageView{f2b6d62 V.ED..... ........ 0,0-144,144}
+                                  android.widget.TextView{dc2e2f1 V.ED..... ........ 176,2613-312,2647}
+    Looper (main, tid 1) {9fa0461}
+      (Total messages: 0, polling=false, quitting=false)
+    Local FragmentActivity 602bc0e State:
+      mCreated=true mResumed=true mStopped=false    Active Fragments:
+    NativelyNavigatorOwnerFragment{2321060} (a7f6bad4-490e-411c-b1eb-ff52aa900e4d id=0x19 tag=natively:owner:15:1)
+        mFragmentId=#19 mContainerId=#19 mTag=natively:owner:15:1
+        mState=7 mWho=a7f6bad4-490e-411c-b1eb-ff52aa900e4d mBackStackNesting=0
+        mAdded=true mRemoving=false mFromLayout=false mInLayout=false
+        mHidden=false mDetached=false mMenuVisible=true mHasMenu=false
+        mRetainInstance=false mUserVisibleHint=true
+        mFragmentManager=FragmentManager{96c3c47 in HostCallbacks{35d7c74}}}
+        mHost=androidx.fragment.app.FragmentActivity$HostCallbacks@35d7c74
+        mArguments=Bundle[{natively.navigator=1, natively.epoch=15}]
+        mPopDirection=false
+        mContainer=com.natively.android.NativelyViewGroup{c7d8048 V.E...... ........ 0,0-1080,1920 #19}
+        mView=com.natively.android.NativelyViewGroup{8582a8e V.E...... ........ 0,0-1080,1920 #1a}
+        Child FragmentManager{c9d9ef3 in NativelyNavigatorOwnerFragment{2321060}}}:
+          Active Fragments:
+          NativelyRouteFragment{aeeca89} (2d45fef0-9dca-429c-b60e-d40573b44ea7 id=0x1a tag=natively:15:1:1)
+              mFragmentId=#1a mContainerId=#1a mTag=natively:15:1:1
+              mState=7 mWho=2d45fef0-9dca-429c-b60e-d40573b44ea7 mBackStackNesting=0
+              mAdded=true mRemoving=false mFromLayout=false mInLayout=false
+              mHidden=false mDetached=false mMenuVisible=true mHasMenu=false
+              mRetainInstance=false mUserVisibleHint=true
+              mFragmentManager=FragmentManager{c9d9ef3 in NativelyNavigatorOwnerFragment{2321060}}}
+              mHost=androidx.fragment.app.FragmentActivity$HostCallbacks@35d7c74
+              mParentFragment=NativelyNavigatorOwnerFragment{2321060} (a7f6bad4-490e-411c-b1eb-ff52aa900e4d id=0x19 tag=natively:owner:15:1)
+              mPopDirection=false
+              mContainer=com.natively.android.NativelyViewGroup{8582a8e V.E...... ........ 0,0-1080,1920 #1a}
+              mView=com.natively.android.NativelyViewGroup{8790808 V.E...... ........ 0,0-1080,1920}
+              Child FragmentManager{87ce7b0 in NativelyRouteFragment{aeeca89}}}:
+                Back Stack Index: 0
+                FragmentManager misc state:
+                  mHost=androidx.fragment.app.FragmentActivity$HostCallbacks@35d7c74
+                  mContainer=androidx.fragment.app.Fragment$6@de67629
+                  mParent=NativelyRouteFragment{aeeca89} (2d45fef0-9dca-429c-b60e-d40573b44ea7 id=0x1a tag=natively:15:1:1)
+                  mCurState=7 mStateSaved=false mStopped=false mDestroyed=false
+          Added Fragments:
+            #0: NativelyRouteFragment{aeeca89} (2d45fef0-9dca-429c-b60e-d40573b44ea7 id=0x1a tag=natively:15:1:1)
+          Back Stack Index: 0
+          FragmentManager misc state:
+            mHost=androidx.fragment.app.FragmentActivity$HostCallbacks@35d7c74
+            mContainer=androidx.fragment.app.Fragment$6@fd6fdae
+            mParent=NativelyNavigatorOwnerFragment{2321060} (a7f6bad4-490e-411c-b1eb-ff52aa900e4d id=0x19 tag=natively:owner:15:1)
+            mCurState=7 mStateSaved=false mStopped=false mDestroyed=false
+    Added Fragments:
+      #0: NativelyNavigatorOwnerFragment{2321060} (a7f6bad4-490e-411c-b1eb-ff52aa900e4d id=0x19 tag=natively:owner:15:1)
+    Back Stack Index: 0
+    FragmentManager misc state:
+      mHost=androidx.fragment.app.FragmentActivity$HostCallbacks@35d7c74
+      mContainer=androidx.fragment.app.FragmentActivity$HostCallbacks@35d7c74
+      mCurState=7 mStateSaved=false mStopped=false mDestroyed=false

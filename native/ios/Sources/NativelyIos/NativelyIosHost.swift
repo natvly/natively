@@ -1794,8 +1794,13 @@ public final class NativelyIosHost: NSObject {
         public var maskLayer: CAShapeLayer?
         public var loadedImage: UIImage?
         public var imageTask: URLSessionDataTask?
+        var imageLoadIdentity = NSObject()
+        var imageSourceToken: String?
+        var imageReported = false
+        var imageErrorCode = "decode"
         public var imageError: String?
     }
+    var nativeImageProperties: [UInt64: [String: NativelyValue]] = [:]
     private var decorationStates: [UInt64: NodeDecorationState] = [:]
 
     public func getDecorationState(nodeId: UInt64) -> NodeDecorationState? {
@@ -1821,7 +1826,7 @@ public final class NativelyIosHost: NSObject {
         state.maskLayer?.frame = viewport
     }
 
-    private func getOrCreateDecorationState(nodeId: UInt64) -> NodeDecorationState {
+    func getOrCreateDecorationState(nodeId: UInt64) -> NodeDecorationState {
         if let state = decorationStates[nodeId] {
             return state
         }
@@ -1861,7 +1866,9 @@ public final class NativelyIosHost: NSObject {
             scroll.onScroll = nil
             scroll.onScrollAnimationEnd = nil
         }
+        nativeImageProperties.removeValue(forKey: id)
         guard let state = decorationStates.removeValue(forKey: id) else { return }
+        state.imageLoadIdentity = NSObject()
         state.gradientLayer?.removeFromSuperlayer()
         state.gradientLayer = nil
         state.colorLayer?.removeFromSuperlayer()
@@ -1945,6 +1952,12 @@ public final class NativelyIosHost: NSObject {
 
     private func createPlatformView(type: String) -> UIView {
         switch type {
+        case "UIImageView":
+            #if canImport(UIKit)
+            let image = NativelyImageView(); image.host = self; return image
+            #else
+            return UIView()
+            #endif
         case "NativeCircularProgress":
             #if canImport(UIKit)
             return NativelyCircularProgress()
@@ -2296,11 +2309,12 @@ public final class NativelyIosHost: NSObject {
     ) -> String {
         let message = "Natively Image Error [node=\(nodeId)] \(imageLogLabel(uri)): \(reason)"
         state.imageError = message
+        if state.imageSourceToken != nil { return message }
         emitImageDiagnostic(message, nodeId: nodeId)
         return message
     }
 
-    func bundledAssetImage(named assetName: String, nodeId: UInt64, bundle: Bundle = .main) -> UIImage? {
+    func bundledAssetImage(named assetName: String, nodeId: UInt64, bundle: Bundle = .main, managedOnly: Bool = false) -> UIImage? {
         let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
 
         // Assets declared under `natively.assets` are copied into one managed
@@ -2317,6 +2331,8 @@ public final class NativelyIosHost: NSObject {
                 return image
             }
         }
+
+        if managedOnly || getDecorationState(nodeId: nodeId)?.imageSourceToken != nil { return nil }
 
         // Keep direct Runner resources working for existing Natively projects.
         var candidates: [String] = [normalized]
@@ -2350,11 +2366,17 @@ public final class NativelyIosHost: NSObject {
         return nil
     }
 
+    func loadNativeImageSource(uri: String, nodeId: UInt64) { loadImage(uri: uri, nodeId: nodeId) }
+
     private func loadImage(uri: String, nodeId: UInt64) {
         guard let view = nativeView(nodeId) else { return }
         let state = getOrCreateDecorationState(nodeId: nodeId)
         state.imageTask?.cancel()
         state.imageTask = nil
+
+        let loadIdentity = NSObject()
+        state.imageLoadIdentity = loadIdentity
+        state.imageErrorCode = "decode"
 
         // A provider change must not leave stale pixels from the previous image.
         state.loadedImage = nil
@@ -2387,9 +2409,10 @@ public final class NativelyIosHost: NSObject {
                 guard let self, let view else { return }
 
                 DispatchQueue.main.async {
-                    guard self.nativeView(nodeId) === view, state.imageUri == uri else { return }
+                    guard self.nativeView(nodeId) === view, state.imageUri == uri, state.imageLoadIdentity === loadIdentity else { return }
 
                     if let error {
+                        state.imageErrorCode = "transport"
                         self.reportImageError(
                             state: state,
                             nodeId: nodeId,
@@ -2405,6 +2428,7 @@ public final class NativelyIosHost: NSObject {
                     let contentType = http?.value(forHTTPHeaderField: "Content-Type") ?? "unknown"
 
                     if let status, !(200...299).contains(status) {
+                        state.imageErrorCode = "http"
                         self.reportImageError(
                             state: state,
                             nodeId: nodeId,
@@ -2450,6 +2474,7 @@ public final class NativelyIosHost: NSObject {
             task.resume()
 
         } else if uri.hasPrefix("asset://") {
+            state.imageErrorCode = "asset"
             let assetName = String(uri.dropFirst("asset://".count))
             if let image = bundledAssetImage(named: assetName, nodeId: nodeId, managedOnly: state.imageCenterSlice != nil) {
                 state.loadedImage = image
@@ -2612,6 +2637,7 @@ public final class NativelyIosHost: NSObject {
     public func applyDecorationLayers(view: UIView, nodeId: UInt64) {
         guard let state = decorationStates[nodeId] else { return }
         #if canImport(UIKit)
+        if state.imageSourceToken != nil { notifyNativeImage(state, nodeId: nodeId); return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
@@ -3350,6 +3376,10 @@ public final class NativelyIosHost: NSObject {
         })
         var types = platformNodes.compactMapValues { node -> String? in
             guard case .view(let view) = node else { return nil }
+            #if canImport(UIKit)
+            if view is NativelyImageView { return "UIImageView" }
+            if view is NativelyParagraph { return "NativeParagraph" }
+            #endif
             if view is NativelyTextView { return "NativelyTextView" }
             if view is UILabel { return "UILabel" }
             if view is UITextView { return "UITextView" }
@@ -3587,7 +3617,7 @@ public final class NativelyIosHost: NSObject {
                 #if !canImport(UIKit)
                 if type == "NativeCircularProgress" { return .invalidPropertyType }
                 #endif
-                guard ["NativeCircularProgress", "UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -3627,6 +3657,7 @@ public final class NativelyIosHost: NSObject {
                     return .activeEventRegistrations
                 }
                 let deletedType = types[id]
+                shadowImages.removeValue(forKey: id)
                 nodes.remove(id)
                 types.removeValue(forKey: id)
                 children.removeValue(forKey: id)
@@ -3651,7 +3682,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
-                guard !["TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? "") else { return .invalidParent }
+                guard !["UIImageView", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? "") else { return .invalidParent }
                 // Canonical reparenting requires RemoveChild then InsertChild.
                 guard parents[childId] == nil else {
                     return .invalidParent
@@ -4013,6 +4044,21 @@ public final class NativelyIosHost: NSObject {
             }
         }
 
+        guard !shadowEvents.contains(where: { $0.eventType == "imageState" && shadowImages[$0.nodeId]?["imageSource"] == nil }) else { return .invalidPropertyType }
+        for (id, properties) in shadowImages where nodes.contains(id) {
+            if let value = properties["imageSource"] {
+                guard types[id] == "UIView", NativelyImageWire.source(value) != nil else { return .invalidPropertyType }
+            }
+            if let value = properties["imageOwner"], let binding = NativelyImageWire.owner(value) {
+                var ancestor = parents[id]
+                while ancestor != nil && ancestor != binding.id { ancestor = parents[ancestor!] }
+                guard types[id] == "UIImageView", ancestor == binding.id,
+                      let source = shadowImages[binding.id]?["imageSource"].flatMap(NativelyImageWire.source),
+                      source.token == binding.token,
+                      nativeImageProperties[binding.id]?["imageSource"] == shadowImages[binding.id]?["imageSource"],
+                      getDecorationState(nodeId: binding.id)?.loadedImage != nil else { return .invalidPropertyType }
+            }
+        }
         var preparedButtons: [UInt64: (UIButton, NativelyMeasurementHost.ButtonConfiguration)] = [:]
         var preparedDeletedCreations: [Int: UIButton] = [:]
         var associations: [UInt64: (UInt64, Int64)] = [:]
@@ -4994,6 +5040,9 @@ public final class NativelyIosHost: NSObject {
         #if canImport(UIKit)
         if view is NativelyCircularProgress { return }
         #endif
+        #if canImport(UIKit)
+        if applyNativeImage(view, nodeId: nodeId, name: name, value: value) { return }
+        #endif
         switch (name, value) {
         case ("backgroundColor", .colorValue(let argb)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
@@ -5091,6 +5140,7 @@ public final class NativelyIosHost: NSObject {
             (view as? UITextField)?.textColor = nil
 
         case ("textAlign", .intValue(let a)):
+
             #if canImport(UIKit)
             let alignment: NSTextAlignment
             switch a {
@@ -5404,6 +5454,7 @@ public final class NativelyIosHost: NSObject {
         case ("imageUri", .nullValue):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.imageUri = nil
+            state.imageLoadIdentity = NSObject()
             state.loadedImage = nil
             state.imageError = nil
             state.imageTask?.cancel()
@@ -6605,6 +6656,8 @@ public final class NativelyIosHost: NSObject {
         childrenMap.removeAll()
         nodeParents.removeAll()
         labelStyles.removeAll()
+        for state in decorationStates.values { state.imageTask?.cancel(); state.imageLoadIdentity = NSObject() }
+        nativeImageProperties.removeAll()
         decorationStates.removeAll()
         recyclableViewDefaults.removeAll()
         lastMutationBatchCreatedViewCount = 0
@@ -7122,6 +7175,112 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate {
         guard let presentation = presentation(for: interaction, configuration: configuration) else { return }
         presentation.closing = true
         animator.addCompletion { [weak self] in self?.finishMenu(presentation) }
+    }
+}
+#endif
+
+#if canImport(UIKit)
+
+/// Private presentation only: its image frame never sizes the structural node.
+final class NativelyImageView: UIView {
+    let pixels = UIImageView()
+    var properties: [String: NativelyValue] = [:]
+    weak var host: NativelyIosHost?
+    var image: UIImage? { didSet { pixels.image = image; setNeedsLayout() } }
+    var sourceScale: Double = 1
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        clipsToBounds = true
+        pixels.contentMode = .scaleToFill
+        pixels.isAccessibilityElement = false
+        addSubview(pixels)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    func updateSemantics() {
+        isAccessibilityElement = properties["imageExcludeSemantics"] != .boolValue(true)
+        accessibilityTraits = .image
+        if case .stringValue(let label)? = properties["imageSemanticLabel"] { accessibilityLabel = label }
+        else { accessibilityLabel = "" }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let host, let image else { pixels.frame = .zero; return }
+        let fit: Int
+        if case .intValue(let value)? = properties["imageFit"] { fit = Int(value) } else { fit = 1 }
+        var alignment = CGPoint.zero
+        if case .stringValue(let text)? = properties["imageAlignment"] {
+            let values = text.split(separator: ",").compactMap { Double($0) }
+            alignment = CGPoint(x: values[0], y: values[1])
+        }
+        let mirror = properties["imageMirror"] == .boolValue(true)
+        let intrinsic = CGSize(width: image.size.width * image.scale / sourceScale,
+                               height: image.size.height * image.scale / sourceScale)
+        var destination = host.calculateImageDestRect(bounds: bounds, imgSize: intrinsic, fit: fit, alignment: alignment)
+        if mirror { destination.origin.x = bounds.maxX - destination.maxX }
+        pixels.transform = .identity
+        pixels.frame = destination
+        pixels.transform = mirror ? CGAffineTransform(scaleX: -1, y: 1) : .identity
+    }
+}
+
+extension NativelyIosHost {
+    func applyNativeImage(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) -> Bool {
+        if name == "imageSource" {
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            if nativeImageProperties[nodeId]?[name] == value { return true }
+            nativeImageProperties[nodeId] = value == .nullValue ? nil : [name: value]
+            state.imageTask?.cancel()
+            state.imageLoadIdentity = NSObject()
+            state.loadedImage = nil
+            state.imageError = nil
+            state.imageReported = false
+            state.imageSourceToken = nil
+            for child in registry.values.compactMap({ $0 as? NativelyImageView }) {
+                if let binding = child.properties["imageOwner"].flatMap(NativelyImageWire.owner), binding.id == nodeId { child.image = nil }
+            }
+            guard let source = NativelyImageWire.source(value) else { state.imageUri = nil; return true }
+            state.imageSourceToken = source.token
+            state.imageScale = source.scale
+            state.imageUri = source.uri
+            view.isAccessibilityElement = false
+            loadNativeImageSource(uri: source.uri, nodeId: nodeId)
+            return true
+        }
+        guard let image = view as? NativelyImageView else { return false }
+        if value == .nullValue { image.properties.removeValue(forKey: name) }
+        else { image.properties[name] = value }
+        nativeImageProperties[nodeId] = image.properties
+        if name == "imageOwner" {
+            if let binding = image.properties[name].flatMap(NativelyImageWire.owner),
+               let state = getDecorationState(nodeId: binding.id), state.imageSourceToken == binding.token {
+                image.sourceScale = state.imageScale
+                image.image = state.loadedImage
+            } else { image.image = nil }
+        }
+        image.updateSemantics()
+        image.setNeedsLayout()
+        return true
+    }
+
+    func notifyNativeImage(_ state: NodeDecorationState, nodeId: UInt64) {
+        guard let token = state.imageSourceToken, !state.imageReported else { return }
+        let payload: [Any]
+        if let image = state.loadedImage {
+            payload = [1, token, 1, Int((image.size.width * image.scale).rounded()),
+                       Int((image.size.height * image.scale).rounded()), NSNull()]
+        } else if state.imageError != nil {
+            payload = [1, token, 2, NSNull(), NSNull(), state.imageErrorCode]
+        } else { return }
+        state.imageReported = true
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        "imageState".withCString { name in data.withUnsafeBytes { bytes in
+            eventDispatcher?(nodeId, name, bytes.bindMemory(to: UInt8.self).baseAddress, UInt64(data.count))
+        } }
     }
 }
 #endif

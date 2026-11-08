@@ -1,0 +1,13 @@
+00:00 +0: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart
+00:00 +0: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_contract_test.dart: record independent pinned RenderImage sizing cases
+00:00 +1: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: omitting pixels still loads; first frame replaces initials
+00:00 +2: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: omitting pixels still loads; first frame replaces initials
+00:00 +3: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: omitting pixels still loads; first frame replaces initials
+00:00 +4: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: latest error builder replaces frame output and owns semantics
+00:00 +5: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: source replacement retains State and ignores detached streams
+00:00 +6: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: Image dimensions do not constrain a builder replacement
+00:00 +7: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: ordinary button has one named action and latest callback
+00:00 +8: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: loading progress null does not distinguish pending from ready
+00:00 +9: /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_builders_test.dart: frame builder can wrap the supplied image child
+00:00 +10: All tests passed!
+

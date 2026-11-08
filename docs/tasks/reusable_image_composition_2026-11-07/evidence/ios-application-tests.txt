@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-11-07 10:05:32.328.
+Test Suite 'RunnerTests.xctest' started at 2026-11-07 10:05:32.328.
+Test Suite 'RunnerTests' started at 2026-11-07 10:05:32.329.
+Test Case '-[RunnerTests.RunnerTests testLiveImagesButtonsAndAppearance]' started.
+Test Case '-[RunnerTests.RunnerTests testLiveImagesButtonsAndAppearance]' passed (12.694 seconds).
+Test Suite 'RunnerTests' passed at 2026-11-07 10:05:45.024.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.694 (12.695) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-11-07 10:05:45.024.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.694 (12.696) seconds
+Test Suite 'Selected tests' passed at 2026-11-07 10:05:45.024.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.694 (12.696) seconds
+** TEST SUCCEEDED **

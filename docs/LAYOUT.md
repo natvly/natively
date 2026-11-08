@@ -575,6 +575,19 @@ Fixed-size asynchronous DecorationImage changes replace pixels without changing
 fitting. Layout does not depend on transport or native APIs. See
 [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
 
+### Image intrinsic sizing (ADR-0048)
+
+ImageLayoutNode receives oriented native pixel dimensions as immutable sizing
+inputs, divided by provider scale. It makes no native measurement/FFI call. Explicit
+width/height tighten the incoming constraints with parent limits preserved; pending
+images use the resulting smallest size. Ready images use the pinned RenderImage
+aspect-preserving shrink/grow order, then satisfy both axes' constraints. Parents
+still position children. Image dimensions apply to the image child supplied to
+frameBuilder; replacement widgets have ordinary layout. An outer SizedBox constrains
+all branches. The retained acquisition proxy passes through its visible child's size.
+Native image content fit/alignment/mirroring changes presentation within the canonical
+leaf frame and never feeds native layout back into structural geometry.
+
 ### Actual keyboard occlusion (approved 7 November 2026)
 
 During native keyboard motion, environment updates describe the observed current

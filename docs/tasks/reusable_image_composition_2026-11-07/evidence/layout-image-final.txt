@@ -1,0 +1,24 @@
+00:00 +0: loading test/image_layout_node_test.dart
+00:00 +0: pinned Flutter sizing: pending_loose
+00:00 +1: pinned Flutter sizing: pending_minima
+00:00 +2: pinned Flutter sizing: pending_one_dimension
+00:00 +3: pinned Flutter sizing: pending_tight
+00:00 +4: pinned Flutter sizing: intrinsic_unbounded
+00:00 +5: pinned Flutter sizing: intrinsic_scaled
+00:00 +6: pinned Flutter sizing: one_width
+00:00 +7: pinned Flutter sizing: one_height
+00:00 +8: pinned Flutter sizing: both_dimensions
+00:00 +9: pinned Flutter sizing: parent_maximum
+00:00 +10: pinned Flutter sizing: parent_minimum
+00:00 +11: pinned Flutter sizing: conflicting_aspect_constraints
+00:00 +12: pinned Flutter sizing: parent_overrides_requested_width
+00:00 +13: pinned Flutter sizing: explicit_zero_height
+00:00 +14: pinned Flutter sizing: fit_does_not_change_layout_fill
+00:00 +15: pinned Flutter sizing: fit_does_not_change_layout_contain
+00:00 +16: pinned Flutter sizing: fit_does_not_change_layout_cover
+00:00 +17: pinned Flutter sizing: fit_does_not_change_layout_fitWidth
+00:00 +18: pinned Flutter sizing: fit_does_not_change_layout_fitHeight
+00:00 +19: pinned Flutter sizing: fit_does_not_change_layout_none
+00:00 +20: pinned Flutter sizing: fit_does_not_change_layout_scaleDown
+00:00 +21: generated finite constraints always contain the result
+00:00 +22: All tests passed!

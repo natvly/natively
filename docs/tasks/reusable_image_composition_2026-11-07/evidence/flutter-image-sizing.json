@@ -1,0 +1,411 @@
+{
+  "flutter_version": "3.47.2",
+  "dart_version": "3.13.2",
+  "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+  "fixture_schema_version": 1,
+  "generation_date": "2026-11-07",
+  "unbounded_maximum_encoding": null,
+  "source": "Flutter RenderImage; not Natively implementation output",
+  "cases": [
+    {
+      "name": "pending_loose",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": null,
+      "pixelHeight": null,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "pending_minima",
+      "constraints": {
+        "minWidth": 10.0,
+        "maxWidth": 100.0,
+        "minHeight": 5.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": null,
+      "pixelHeight": null,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        10.0,
+        5.0
+      ]
+    },
+    {
+      "name": "pending_one_dimension",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": null,
+      "pixelHeight": null,
+      "scale": 1.0,
+      "width": 48.0,
+      "height": null,
+      "fit": null,
+      "result": [
+        48.0,
+        0.0
+      ]
+    },
+    {
+      "name": "pending_tight",
+      "constraints": {
+        "minWidth": 48.0,
+        "maxWidth": 48.0,
+        "minHeight": 48.0,
+        "maxHeight": 48.0
+      },
+      "pixelWidth": null,
+      "pixelHeight": null,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "name": "intrinsic_unbounded",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        120.0,
+        60.0
+      ]
+    },
+    {
+      "name": "intrinsic_scaled",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 2.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        60.0,
+        30.0
+      ]
+    },
+    {
+      "name": "one_width",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": 48.0,
+      "height": null,
+      "fit": null,
+      "result": [
+        48.0,
+        24.0
+      ]
+    },
+    {
+      "name": "one_height",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": 48.0,
+      "fit": null,
+      "result": [
+        96.0,
+        48.0
+      ]
+    },
+    {
+      "name": "both_dimensions",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": 48.0,
+      "height": 48.0,
+      "fit": null,
+      "result": [
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "name": "parent_maximum",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 60.0,
+        "minHeight": 0.0,
+        "maxHeight": 100.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        60.0,
+        30.0
+      ]
+    },
+    {
+      "name": "parent_minimum",
+      "constraints": {
+        "minWidth": 150.0,
+        "maxWidth": 200.0,
+        "minHeight": 0.0,
+        "maxHeight": 200.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        150.0,
+        75.0
+      ]
+    },
+    {
+      "name": "conflicting_aspect_constraints",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 150.0,
+        "minHeight": 100.0,
+        "maxHeight": 100.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": null,
+      "result": [
+        150.0,
+        100.0
+      ]
+    },
+    {
+      "name": "parent_overrides_requested_width",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 50.0,
+        "minHeight": 0.0,
+        "maxHeight": 100.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": 80.0,
+      "height": null,
+      "fit": null,
+      "result": [
+        50.0,
+        25.0
+      ]
+    },
+    {
+      "name": "explicit_zero_height",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": null,
+        "minHeight": 0.0,
+        "maxHeight": null
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": 0.0,
+      "fit": null,
+      "result": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_fill",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "fill",
+      "result": [
+        80.0,
+        40.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_contain",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "contain",
+      "result": [
+        80.0,
+        40.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_cover",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "cover",
+      "result": [
+        80.0,
+        40.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_fitWidth",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "fitWidth",
+      "result": [
+        80.0,
+        40.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_fitHeight",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "fitHeight",
+      "result": [
+        80.0,
+        40.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_none",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "none",
+      "result": [
+        80.0,
+        40.0
+      ]
+    },
+    {
+      "name": "fit_does_not_change_layout_scaleDown",
+      "constraints": {
+        "minWidth": 0.0,
+        "maxWidth": 80.0,
+        "minHeight": 0.0,
+        "maxHeight": 80.0
+      },
+      "pixelWidth": 120,
+      "pixelHeight": 60,
+      "scale": 1.0,
+      "width": null,
+      "height": null,
+      "fit": "scaleDown",
+      "result": [
+        80.0,
+        40.0
+      ]
+    }
+  ]
+}

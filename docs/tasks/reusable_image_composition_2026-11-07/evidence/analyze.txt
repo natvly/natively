@@ -1,0 +1,3 @@
+Analyzing oracle...                                             
+No issues found! (ran in 1.5s)
+

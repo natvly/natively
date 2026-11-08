@@ -1,0 +1,5 @@
+00:20 +1306: test/app_bar_search_test.dart: retained results reopen with UIKit-cleared query and the same State
+00:20 +1307: test/app_bar_search_test.dart: default disposal releases on UIKit close and remounts with its query
+00:20 +1308: test/app_bar_search_test.dart: titleless search bars track ambient direction with one search owner
+00:20 +1309: test/app_bar_search_test.dart: search bars follow ambient direction across title transitions
+00:20 +1310: All tests passed!

@@ -26,10 +26,10 @@ internal fun isContainerType(type: String): Boolean =
         type == "AppBarEnvelope" || type == "AppBarSearch" || isScrollType(type)
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
-    if (type == "NativeCircularProgress") return false
+    if (type == "UIImageView" || type == "NativeCircularProgress") return false
     if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true
     if (eventType in setOf("nativeMenuSelect", "nativeMenuLifecycle") && type in setOf("AppBarIconButton", "IconButton", "TextButton", "UIButton")) return true
-    if (eventType == "hostedBounds" && type == "UIView") return true
+    if ((eventType == "hostedBounds" || eventType == "imageState") && type == "UIView") return true
     if (eventType == "navigation" && type == "UIView") return true
     if (eventType == "onTap") return true
     if (eventType == "onPressed" && type != null && (isButtonType(type) || type == "AppBar")) return true

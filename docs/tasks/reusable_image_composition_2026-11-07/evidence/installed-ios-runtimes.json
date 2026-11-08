@@ -1,0 +1,20 @@
+[
+  {
+    "version": "26.4",
+    "buildversion": "23E244",
+    "isAvailable": true,
+    "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-4"
+  },
+  {
+    "version": "27.0",
+    "buildversion": "24A434",
+    "isAvailable": true,
+    "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+  },
+  {
+    "version": "27.1",
+    "buildversion": "24A94425",
+    "isAvailable": true,
+    "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
+  }
+]

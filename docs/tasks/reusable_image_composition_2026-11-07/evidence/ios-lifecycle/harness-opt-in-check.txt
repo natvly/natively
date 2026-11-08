@@ -1,0 +1,30 @@
+note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+2026-11-07 11:02:10.729 xcodebuild[1934:13107869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 11:02:13.389631+0100 Runner[6458:13132034] [Storyboard] Unknown class FlutterViewController in Interface Builder file.
+2026-11-07 11:02:13.465029+0100 Runner[6458:13132254] flutter: The Dart VM service is listening on http://127.0.0.1:49333/rqVyBSQFKkY=/
+Test Suite 'Selected tests' started at 2026-11-07 11:02:13.804.
+Test Suite 'RunnerTests.xctest' started at 2026-11-07 11:02:13.804.
+Test Suite 'RunnerTests' started at 2026-11-07 11:02:13.804.
+Test Case '-[RunnerTests.RunnerTests testChangedCodeLifecycle]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/examples/image_composition/ios/RunnerTests/RunnerTests.swift:117: -[RunnerTests.RunnerTests testChangedCodeLifecycle] : Test skipped - Requires an attached VM and the documented host command sequence
+Test Case '-[RunnerTests.RunnerTests testChangedCodeLifecycle]' skipped (0.010 seconds).
+Test Suite 'RunnerTests' passed at 2026-11-07 11:02:13.815.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-11-07 11:02:13.816.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Suite 'Selected tests' passed at 2026-11-07 11:02:13.816.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.010 (0.012) seconds
+2026-11-07 11:02:13.972436+0100 Runner[6458:13132034] [framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-11-07 11:02:13.972650+0100 Runner[6458:13132034] [framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-11-07 11:02:14.227 xcodebuild[1934:13107869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 11:02:14.227 xcodebuild[1934:13107869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 11:02:14.504 xcodebuild[1934:13107869] [MT] IDETestOperationsObserverDebug: 4.044 elapsed -- Testing started completed.
+2026-11-07 11:02:14.504 xcodebuild[1934:13107869] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-07 11:02:14.504 xcodebuild[1934:13107869] [MT] IDETestOperationsObserverDebug: 4.044 sec, +4.044 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/Projects/natively (antigravity)/examples/image_composition/build/ios/Logs/Test/Test-Runner-2026.11.07_10-58-12-+0100.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

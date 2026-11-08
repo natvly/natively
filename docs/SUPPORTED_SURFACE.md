@@ -141,7 +141,7 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | Clipboard | experimental | UIPasteboard via C ABI `natively_ios_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) | ClipboardManager via C ABI `natively_android_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) |
 | TextField | experimental | One retained directly decorated UITextField (single-line) / UITextView (fixed or unbounded multiline with native overflow scrolling); native focus, selection, composition, secure entry and IME traits; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) | One retained directly decorated EditText configured single-line or fixed/unbounded multiline with native overflow scrolling; native focus, selection/composing spans, secure entry and IME flags; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) |
 | Switch | planned | UISwitch | native switch |
-| Image | planned | UIImageView | ImageView |
+| Image | experimental | Native source proxy + UIImageView | Native source proxy + ImageView |
 | SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, active-axis bounce for long and short content, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); platform EdgeEffect edge overscroll (stretch on Android 12+) and Android touch-slop drag start (Phase 15, verified on the Fold) |
 
 
@@ -1937,3 +1937,46 @@ Root and submenu command leaves are admitted, not checked rows or branches.
 [Exact mapping, precedence and example](NATIVE_MENUS.md#explicit-destructive-commands--natively-extension).
 [Approval, fresh comparisons and limitations](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/README.md).
 No new presenter, lifecycle or C ABI shape. N1 remains pending; Phase15 stays open.
+
+## Reusable static Image composition (7 November 2026)
+
+Owner-approved ADR-0048 admits experimental `Image`, `Image.asset`,
+`Image.network`, `ImageFrameBuilder` and `ImageErrorWidgetBuilder`. Exact managed
+AssetImage keys (package=null; null scale→1) and HTTP/HTTPS NetworkImage reuse
+native loaders/caches. Provider scale divides oriented pixel dimensions. Pure
+Dart ImageLayoutNode handles parent constraints, intrinsic aspect sizing and
+finite nonnegative explicit width/height. Native views own all seven BoxFit modes,
+alignment, RTL mirroring, image semantics and sampling. fit=null uses contain;
+alignment=center, matchTextDirection=false and excludeFromSemantics=false.
+
+frameBuilder receives null while pending, then 0/false for the first static
+image. It may omit, wrap or return the pixels child without stopping acquisition.
+errorBuilder replaces failure and precedes frameBuilder; it receives a sanitized
+Exception and null stack. Without it, failure uses the Dart zone error policy and
+the blank default child. Image dimensions/semantics apply to the supplied pixels
+child, not arbitrary replacement widgets. Equal providers retain the request;
+changed sources clear prior content and reject stale completion. Native source
+and optional pixels views are retained through compatible updates/reassembly.
+
+Ordinary clipping/initials and IconButton composition work in existing passive
+body and live AppBar hosts. Native buttons retain callback/disabled/feedback and
+accessibility ownership. Optional image host capability 1 is required; missing or
+unknown capability rejects before image mutations. ABI v8 and NATM/NATR v23 are
+unchanged. Existing iOS16+/Android24+ floors remain; Android API28+ uses ImageDecoder
+and API24–27 uses BitmapFactory plus platform ExifInterface orientation.
+
+Pinned Flutter oracle, Dart sizing/widget/FFI regressions, native iOS tests,
+Android native-graphics tests, actual iOS application integration and both example builds pass within the bounded
+[implementation report](tasks/reusable_image_composition_2026-11-07/README.md).
+Fresh Android application input/AX, spoken VoiceOver/TalkBack, older runtime
+execution, additional narrow-width/orientation coverage, changed-code VM reload
+and post-restart callback acceptance remain gaps. Actual iOS no-change hot reload
+and restart smoke checks completed with inspected display captures. Experimental
+admission does not claim those checks passed or complete Phase 15.
+
+File/memory, density variants/package/bundle, animation, byte progress/loadingBuilder,
+headers, cache dimensions, color/opacity, tiling/nine-slice and gaplessPlayback are
+deferred. Flutter sampler/isAntiAlias parity, custom ImageStream providers and web
+HTML strategy are not admitted. The [complete API audit](tasks/reusable_image_composition_2026-11-07/api-audit.md)
+classifies every pinned constructor parameter/property. No omitted parameter is
+accepted and ignored.

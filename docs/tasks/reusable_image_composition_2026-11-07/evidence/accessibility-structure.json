@@ -1,0 +1,337 @@
+[
+  {
+    "file": "android-api24/rapid-aba.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[968,8][1080,120]",
+        "descendants": 0
+      },
+      {
+        "enabled": "true",
+        "bounds": "[32,1274][128,1370]",
+        "descendants": 0
+      }
+    ],
+    "initials": 3,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[0,32][64,96]"
+      },
+      {
+        "label": "Red and blue test image",
+        "bounds": "[32,1428][224,1524]"
+      },
+      {
+        "label": "Wide test image",
+        "bounds": "[32,1582][192,1662]"
+      },
+      {
+        "label": "Oriented test image",
+        "bounds": "[32,1662][112,1822]"
+      },
+      {
+        "label": "Scale two test image",
+        "bounds": "[0,0][0,0]"
+      }
+    ]
+  },
+  {
+    "file": "android-api24/rapid-aba-settled.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[968,8][1080,120]",
+        "descendants": 0
+      },
+      {
+        "enabled": "true",
+        "bounds": "[32,1274][128,1370]",
+        "descendants": 0
+      }
+    ],
+    "initials": 0,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[0,32][64,96]"
+      },
+      {
+        "label": "",
+        "bounds": "[992,32][1056,96]"
+      },
+      {
+        "label": "",
+        "bounds": "[32,1120][128,1216]"
+      },
+      {
+        "label": "",
+        "bounds": "[56,1298][104,1346]"
+      },
+      {
+        "label": "Red and blue test image",
+        "bounds": "[32,1428][224,1524]"
+      },
+      {
+        "label": "Wide test image",
+        "bounds": "[32,1582][192,1662]"
+      },
+      {
+        "label": "Oriented test image",
+        "bounds": "[32,1662][112,1822]"
+      },
+      {
+        "label": "Scale two test image",
+        "bounds": "[0,0][0,0]"
+      }
+    ]
+  },
+  {
+    "file": "android-api24/failure.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[0,8][112,120]",
+        "descendants": 0
+      },
+      {
+        "enabled": "true",
+        "bounds": "[952,1433][1048,1529]",
+        "descendants": 0
+      }
+    ],
+    "initials": 3,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[1016,32][1080,96]"
+      },
+      {
+        "label": "Red and blue test image",
+        "bounds": "[760,1607][1048,1751]"
+      },
+      {
+        "label": "Wide test image",
+        "bounds": "[0,0][0,0]"
+      },
+      {
+        "label": "Oriented test image",
+        "bounds": "[0,0][0,0]"
+      }
+    ]
+  },
+  {
+    "file": "android-api24/disabled.xml",
+    "buttons": [
+      {
+        "enabled": "false",
+        "bounds": "[968,8][1080,120]",
+        "descendants": 0
+      },
+      {
+        "enabled": "false",
+        "bounds": "[32,1178][128,1274]",
+        "descendants": 0
+      }
+    ],
+    "initials": 0,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[0,32][64,96]"
+      },
+      {
+        "label": "",
+        "bounds": "[992,32][1056,96]"
+      },
+      {
+        "label": "",
+        "bounds": "[32,1024][128,1120]"
+      },
+      {
+        "label": "",
+        "bounds": "[56,1202][104,1250]"
+      },
+      {
+        "label": "Red and blue test image",
+        "bounds": "[32,1332][224,1428]"
+      },
+      {
+        "label": "Wide test image",
+        "bounds": "[32,1486][192,1566]"
+      },
+      {
+        "label": "Oriented test image",
+        "bounds": "[32,1566][112,1726]"
+      },
+      {
+        "label": "Scale two test image",
+        "bounds": "[32,1760][112,1800]"
+      },
+      {
+        "label": "Narrow test image",
+        "bounds": "[0,0][0,0]"
+      },
+      {
+        "label": "Fit fill",
+        "bounds": "[0,0][0,0]"
+      }
+    ]
+  },
+  {
+    "file": "android-pixel10/ready.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[1112,168][1280,336]",
+        "descendants": 0
+      },
+      {
+        "enabled": "true",
+        "bounds": "[48,2067][192,2211]",
+        "descendants": 0
+      }
+    ],
+    "initials": 0,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[0,204][96,300]"
+      },
+      {
+        "label": "",
+        "bounds": "[1148,204][1244,300]"
+      },
+      {
+        "label": "",
+        "bounds": "[48,1836][192,1980]"
+      },
+      {
+        "label": "",
+        "bounds": "[84,2103][156,2175]"
+      },
+      {
+        "label": "Red and blue test image",
+        "bounds": "[48,2298][336,2442]"
+      },
+      {
+        "label": "Wide test image",
+        "bounds": "[48,2529][288,2649]"
+      },
+      {
+        "label": "Oriented test image",
+        "bounds": "[48,2649][168,2856]"
+      }
+    ]
+  },
+  {
+    "file": "android-pixel10/failure.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[0,168][168,336]",
+        "descendants": 0
+      },
+      {
+        "enabled": "true",
+        "bounds": "[1088,2538][1232,2682]",
+        "descendants": 0
+      }
+    ],
+    "initials": 3,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[1184,204][1280,300]"
+      }
+    ]
+  },
+  {
+    "file": "android-pixel10/invalid-bytes.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[0,168][168,336]",
+        "descendants": 0
+      },
+      {
+        "enabled": "true",
+        "bounds": "[1088,2538][1232,2682]",
+        "descendants": 0
+      }
+    ],
+    "initials": 3,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[1184,204][1280,300]"
+      }
+    ]
+  },
+  {
+    "file": "android-pixel10/geometry-large.xml",
+    "buttons": [
+      {
+        "enabled": "true",
+        "bounds": "[0,168][168,336]",
+        "descendants": 0
+      }
+    ],
+    "initials": 1,
+    "images": [
+      {
+        "label": "",
+        "bounds": "[1184,204][1280,300]"
+      },
+      {
+        "label": "Red and blue test image",
+        "bounds": "[800,348][1232,508]"
+      },
+      {
+        "label": "Wide test image",
+        "bounds": "[992,700][1232,820]"
+      },
+      {
+        "label": "Oriented test image",
+        "bounds": "[1112,820][1232,1060]"
+      },
+      {
+        "label": "Scale two test image",
+        "bounds": "[1112,1138][1232,1198]"
+      },
+      {
+        "label": "Narrow test image",
+        "bounds": "[1184,1276][1232,1300]"
+      },
+      {
+        "label": "Fit fill",
+        "bounds": "[1016,1300][1232,1516]"
+      },
+      {
+        "label": "Fit contain",
+        "bounds": "[1016,1516][1232,1732]"
+      },
+      {
+        "label": "Fit cover",
+        "bounds": "[1016,1732][1232,1948]"
+      },
+      {
+        "label": "Fit fitWidth",
+        "bounds": "[1016,1948][1232,2164]"
+      },
+      {
+        "label": "Fit fitHeight",
+        "bounds": "[1016,2164][1232,2380]"
+      },
+      {
+        "label": "Fit none",
+        "bounds": "[1016,2380][1232,2596]"
+      },
+      {
+        "label": "Fit scaleDown",
+        "bounds": "[1016,2596][1232,2812]"
+      }
+    ]
+  }
+]

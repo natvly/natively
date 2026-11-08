@@ -1,0 +1,296 @@
+{
+  "flutter_version": "3.47.2",
+  "dart_version": "3.13.2",
+  "fixture_schema_version": 1,
+  "generation_date": "2026-11-07",
+  "input": [
+    120,
+    60
+  ],
+  "output": [
+    48,
+    48
+  ],
+  "cases": [
+    {
+      "fit": "fill",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "fill",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "contain",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        12.0,
+        48.0,
+        24.0
+      ]
+    },
+    {
+      "fit": "contain",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        12.0,
+        48.0,
+        24.0
+      ]
+    },
+    {
+      "fit": "cover",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        60.0,
+        0.0,
+        60.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "cover",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        60.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "fitWidth",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        12.0,
+        48.0,
+        24.0
+      ]
+    },
+    {
+      "fit": "fitWidth",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        12.0,
+        48.0,
+        24.0
+      ]
+    },
+    {
+      "fit": "fitHeight",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        60.0,
+        0.0,
+        60.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "fitHeight",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        60.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "none",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        72.0,
+        6.0,
+        48.0,
+        48.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "none",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        6.0,
+        48.0,
+        48.0
+      ],
+      "destination": [
+        0.0,
+        0.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "fit": "scaleDown",
+      "direction": "rtl",
+      "alignment": [
+        1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        12.0,
+        48.0,
+        24.0
+      ]
+    },
+    {
+      "fit": "scaleDown",
+      "direction": "ltr",
+      "alignment": [
+        -1.0,
+        0.0
+      ],
+      "source": [
+        0.0,
+        0.0,
+        120.0,
+        60.0
+      ],
+      "destination": [
+        0.0,
+        12.0,
+        48.0,
+        24.0
+      ]
+    }
+  ]
+}

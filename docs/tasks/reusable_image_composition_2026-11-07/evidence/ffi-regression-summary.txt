@@ -1,0 +1,5 @@
+00:01 +152: test/static_app_bar_measurement_test.dart: v12 independent plain and nested configured-button golden records
+00:01 +153: test/static_app_bar_measurement_test.dart: capability 2 admits native standard and pinned rows without upgrading buttons
+00:01 +154: test/static_app_bar_measurement_test.dart: v12 response rejects version, kind, serial, reserved and invalid dimensions
+00:01 +155: test/static_app_bar_measurement_test.dart: independent capability is required and nested iOS fields are not admitted
+00:01 +156: All tests passed!

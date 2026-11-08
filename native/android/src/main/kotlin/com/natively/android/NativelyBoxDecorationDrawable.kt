@@ -646,13 +646,20 @@ class NativelyBoxDecorationDrawable(
         invalidateSelf()
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+// Shared by decoration and the native ImageView presentation.
+internal fun imageDestinationRect(bounds: RectF, bw: Float, bh: Float, fit: Int, alignment: Pair<Double, Double>): RectF {
+    if (bw <= 0f || bh <= 0f) return bounds
         val scaleX = bounds.width() / bw
         val scaleY = bounds.height() / bh
 
         val targetW: Float
         val targetH: Float
 
-        when (imageFit) {
+        when (fit) {
             0 -> { // fill
                 targetW = bounds.width()
                 targetH = bounds.height()
@@ -690,53 +697,11 @@ class NativelyBoxDecorationDrawable(
             }
         }
 
-        val alignX = imageAlignment.first.toFloat()
-        val alignY = imageAlignment.second.toFloat()
+        val alignX = alignment.first.toFloat()
+        val alignY = alignment.second.toFloat()
 
         val left = bounds.left + (bounds.width() - targetW) / 2f + alignX * (bounds.width() - targetW) / 2f
         val top = bounds.top + (bounds.height() - targetH) / 2f + alignY * (bounds.height() - targetH) / 2f
 
         return RectF(left, top, left + targetW, top + targetH)
-    }
-
-    private fun mapBlendMode(mode: Int): PorterDuffXfermode? {
-        val pd = when (mode) {
-            0 -> PorterDuff.Mode.CLEAR
-            1 -> PorterDuff.Mode.SRC
-            2 -> PorterDuff.Mode.DST
-            3 -> PorterDuff.Mode.SRC_OVER
-            4 -> PorterDuff.Mode.DST_OVER
-            5 -> PorterDuff.Mode.SRC_IN
-            6 -> PorterDuff.Mode.DST_IN
-            7 -> PorterDuff.Mode.SRC_OUT
-            8 -> PorterDuff.Mode.DST_OUT
-            9 -> PorterDuff.Mode.SRC_ATOP
-            10 -> PorterDuff.Mode.DST_ATOP
-            11 -> PorterDuff.Mode.XOR
-            12 -> PorterDuff.Mode.ADD
-            14 -> PorterDuff.Mode.SCREEN
-            15 -> PorterDuff.Mode.OVERLAY
-            16 -> PorterDuff.Mode.DARKEN
-            17 -> PorterDuff.Mode.LIGHTEN
-            24 -> PorterDuff.Mode.MULTIPLY
-            else -> null
-        }
-        return pd?.let { PorterDuffXfermode(it) }
-    }
-
-    override fun setAlpha(alpha: Int) {
-        fillPaint.alpha = alpha
-        strokePaint.alpha = alpha
-        shadowPaint.alpha = alpha
-        invalidateSelf()
-    }
-
-    override fun setColorFilter(colorFilter: ColorFilter?) {
-        fillPaint.colorFilter = colorFilter
-        strokePaint.colorFilter = colorFilter
-        invalidateSelf()
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

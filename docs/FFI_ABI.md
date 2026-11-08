@@ -1587,6 +1587,41 @@ No C ABI shape, binary measurement packet, mutation opcode, event, selection or
 lifecycle payload changes. Matched Dart/native hosts must ship together.
 See [the public role/default/clearing contract](NATIVE_MENUS.md#explicit-destructive-commands--natively-extension).
 
+## Native image composition capability 1 (ADR-0048)
+
+The optional `natively_ios_image_abi_version()` / `natively_android_image_abi_version()`
+returns 1. An absent symbol means 0; unknown versions are not admitted. The
+existing configured measurement context carries this out-of-band capability to
+widgets. ABI8 mutations and NATM/NATR23 remain unchanged. Rebuild native hosts
+when adding this surface; layout never queries the export.
+
+An internal ordinary UIView owns acquisition through `imageSource`, a JSON string
+`[1,token,uri,scale]`. IDs/tokens are exactly 16 lowercase hexadecimal digits,
+positive signed-64. A fresh root-allocated token identifies each changed provider,
+including A→B→A. URI is exact `asset://<managed key>` or absolute http/https; scale
+is positive finite. Null cancels/clears. This source view does not paint or expose
+an accessibility element. Existing platform loaders own acquisition and caching.
+
+The passive leaf type `UIImageView` presents native pixels and has no structural
+children or input events. `imageOwner` is JSON `[1,ownerId,token]`, or null to clear.
+The owner must be an ancestor with the same current, successfully decoded source;
+prospective graph validation rejects invalid bindings before effects. No bytes,
+pointers or decoded images cross this boundary. `imageFit` is BoxFit index 0–6,
+default contain (1); `imageAlignment` is finite resolved `x,y`; `imageMirror` and
+`imageExcludeSemantics` are booleans, default false; `imageSemanticLabel` is a string.
+Null resets each style. Decoration-image defaults are unchanged.
+
+The source's registered `imageState` event is copied UTF-8 JSON (at most 1024 bytes):
+`[1,token,status,pixelWidth,pixelHeight,errorCode]`. Ready status 1 has positive
+integer oriented pixel dimensions and null error. Failed status 2 has null
+dimensions and one of `transport`, `http`, `decode`, `asset`. No URL, native error
+text or download progress is delivered. Native acquisition identity guards all
+completions; replacement/removal/reset cancel and invalidate the old request.
+Events use existing commit deferral, then a later Dart turn rechecks mounted state
+and token. The retained source continues loading when frameBuilder/errorBuilder
+omits the pixels leaf. See the accepted proposal for full clearing/precedence and
+platform contracts, and the task report for the exact validated runtime scope.
+
 ### Stretchable decoration image admission (approved, implementation in progress)
 
 `imageCenterSlice` is an optional decoration property containing four finite doubles

@@ -1,0 +1,25 @@
+2026-11-07 10:45:48.294031+0100 Runner[84597:13027382] [Default] Task <3E9177FD-C9D3-4BAF-87C3-63D381B03EF4>.<9> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x1146055f0 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <3E9177FD-C9D3-4BAF-87C3-63D381B03EF4>.<9>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <3E9177FD-C9D3-4BAF-87C3-63D381B03EF4>.<9>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:19846/slow-a, NSErrorFailingURLKey=http://127.0.0.1:19846/slow-a, _kCFStreamErrorDomainKey=4}
+2026-11-07 10:45:48.294979+0100 Runner[84597:13027382] [Default] Task <4DE80CF8-5EA5-4956-9531-3965C2795571>.<10> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x114605530 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4DE80CF8-5EA5-4956-9531-3965C2795571>.<10>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4DE80CF8-5EA5-4956-9531-3965C2795571>.<10>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:19846/slow-a, NSErrorFailingURLKey=http://127.0.0.1:19846/slow-a, _kCFStreamErrorDomainKey=4}
+Test Case '-[RunnerTests.RunnerTests testChangedCodeLifecycle]' passed (252.117 seconds).
+Test Suite 'RunnerTests' passed at 2026-11-07 10:48:17.926.
+	 Executed 1 test, with 0 failures (0 unexpected) in 252.117 (252.118) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-11-07 10:48:17.926.
+	 Executed 1 test, with 0 failures (0 unexpected) in 252.117 (252.118) seconds
+Test Suite 'Selected tests' passed at 2026-11-07 10:48:17.927.
+	 Executed 1 test, with 0 failures (0 unexpected) in 252.117 (252.119) seconds
+2026-11-07 10:48:17.951 xcodebuild[83964:13025041] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 10:48:17.951 xcodebuild[83964:13025041] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 10:48:18.256 xcodebuild[83964:13025041] [MT] IDETestOperationsObserverDebug: 254.522 elapsed -- Testing started completed.
+2026-11-07 10:48:18.256 xcodebuild[83964:13025041] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-07 10:48:18.256 xcodebuild[83964:13025041] [MT] IDETestOperationsObserverDebug: 254.522 sec, +254.522 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/Projects/natively (antigravity)/examples/image_composition/build/ios/Logs/Test/Test-Runner-2026.11.07_10-43-59-+0100.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

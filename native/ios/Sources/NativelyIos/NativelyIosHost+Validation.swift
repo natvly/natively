@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 import CoreGraphics
 #if canImport(UIKit)
 import UIKit
@@ -69,6 +70,7 @@ extension NativelyIosHost {
     }
 
     func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
+        if let valid = NativelyImageWire.valid(viewType, name, value) { return valid }
         #if canImport(UIKit)
         if viewType == "NativeCircularProgress" { return NativelyCircularProgress.validProperty(name, value) }
         if viewType == "AppBarSearch" { return NativelyAppBarSearch.valid(name, value) }
@@ -554,7 +556,7 @@ extension NativelyIosHost {
 }
 
 func isPassiveNativeContent(_ type: String?) -> Bool {
-    ["UIView", "UILabel", "NativeCircularProgress"].contains(type ?? "")
+    ["UIView", "UIImageView", "UILabel", "NativeParagraph", "NativeCircularProgress"].contains(type ?? "")
 }
 
 #if canImport(UIKit)

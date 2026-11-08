@@ -352,6 +352,16 @@ introduced. Native graph validation rejects duplicate roots, ordinary-parent
 attachment, incompatible role and interactive descendants before effects.
 See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
 
+### Image presence (ADR-0048)
+
+Image is a stateful composition with an ordinary retained private UIView source
+proxy and an optional passive UIImageView pixels leaf. A builder can replace the
+leaf with an ordinary subtree while the source remains mounted. Immutable source
+and owner descriptors belong to native nodes; platform loader identity and decoded
+objects remain native host state. Tokens use the existing non-reusing root ID
+allocator. The pixels leaf is structurally childless and cannot register input.
+No new mutation opcode, transport, host or reconciliation identity rule is added.
+
 ### Supplementary AppBar properties (approved 7 November 2026)
 
 Existing AppBar nodes admit optional `iosLeadingSupplementsBackButton: bool` and

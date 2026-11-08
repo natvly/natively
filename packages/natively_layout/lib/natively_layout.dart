@@ -37,6 +37,7 @@ export 'src/flex_enums.dart'
         VerticalDirection;
 export 'src/flex_layout_node.dart' show FlexLayoutNode, FlexOverflowDiagnostic;
 export 'src/grid_layout_geometry.dart' show GridTileGeometry;
+export 'src/image_layout_node.dart' show ImageLayoutNode;
 export 'src/intrinsic_measurement.dart'
     show
         FakeIntrinsicMeasurementService,

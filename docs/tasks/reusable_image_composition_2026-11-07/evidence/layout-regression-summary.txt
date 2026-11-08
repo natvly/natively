@@ -1,0 +1,5 @@
+00:01 +328: test/flex_direction_test.dart: vertical rtl=true crossEnd=false up=true spacing and end alignment
+00:01 +329: test/flex_direction_test.dart: horizontal rtl=true end=true with spacing
+00:01 +330: test/flex_direction_test.dart: vertical rtl=true crossEnd=true up=false spacing and end alignment
+00:01 +331: test/flex_direction_test.dart: vertical rtl=true crossEnd=true up=true spacing and end alignment
+00:01 +332: All tests passed!

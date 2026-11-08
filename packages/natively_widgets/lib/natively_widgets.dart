@@ -44,6 +44,7 @@ export 'src/gradients.dart';
 export 'src/grid_view.dart';
 export 'src/icon.dart';
 export 'src/icon_button_theme.dart';
+export 'src/image.dart';
 export 'src/inline_span.dart';
 export 'src/input_decoration.dart';
 export 'src/layout_element.dart';

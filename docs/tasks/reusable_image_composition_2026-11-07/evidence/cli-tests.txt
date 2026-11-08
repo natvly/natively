@@ -1,0 +1,32 @@
+00:00 +0: loading test/create_test.dart
+00:00 +0: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:00 +1: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:00 +2: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:00 +3: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +4: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +5: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +6: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +7: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +8: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +9: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +10: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +11: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +12: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +13: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +14: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +15: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +16: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +17: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +18: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:01 +19: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:02 +20: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:02 +21: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:03 +22: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:03 +23: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:03 +24: test/create_test.dart: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:06 +25: test/create_test.dart: CreateCommand supports --org for Android and iOS application identifiers
+00:11 +26: test/create_test.dart: CreateCommand normalizes --org to lowercase
+00:16 +27: test/create_test.dart: CreateCommand rejects invalid --org values
+00:16 +28: test/create_test.dart: CreateCommand rejects duplicate --org options
+00:16 +29: test/create_test.dart: CreateCommand rejects creating in existing non-empty directory
+00:16 +30: All tests passed!

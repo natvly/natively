@@ -1,0 +1,42 @@
+{
+  "assets": [
+    {
+      "key": "assets/wide.png",
+      "bytes": 307,
+      "sha256": "5951c9584060498f5885cc69d6542c1477445c2229e850d22c530cf17ac1b519",
+      "ios": true,
+      "android": true
+    },
+    {
+      "key": "assets/square.png",
+      "bytes": 256,
+      "sha256": "f8e759327a2306cd44aabd4f59685c0f0feb0521394748cf35a513745fc0a3ab",
+      "ios": true,
+      "android": true
+    },
+    {
+      "key": "assets/rotated.jpg",
+      "bytes": 1258,
+      "sha256": "1fd0fb43316b9de1792d224a049549d44940f22594dc3a3fd867bc737c1279c9",
+      "ios": true,
+      "android": true
+    }
+  ],
+  "ios_font_manifest": {
+    "version": 1,
+    "fonts": []
+  },
+  "android_font_manifest": {
+    "version": 1,
+    "fonts": [
+      {
+        "package": "natively_widgets",
+        "family": "MaterialIcons",
+        "asset": "packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+        "weight": 400,
+        "style": "normal",
+        "sha256": "d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453"
+      }
+    ]
+  }
+}

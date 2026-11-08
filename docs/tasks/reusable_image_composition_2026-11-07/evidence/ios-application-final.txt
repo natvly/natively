@@ -1,0 +1,27 @@
+2026-11-07 11:03:12.030709+0100 Runner[7915:13138960] [Storyboard] Unknown class FlutterViewController in Interface Builder file.
+2026-11-07 11:03:12.125516+0100 Runner[7915:13139165] flutter: The Dart VM service is listening on http://127.0.0.1:49650/V2wpp--19F0=/
+Test Suite 'Selected tests' started at 2026-11-07 11:03:12.595.
+Test Suite 'RunnerTests.xctest' started at 2026-11-07 11:03:12.597.
+Test Suite 'RunnerTests' started at 2026-11-07 11:03:12.597.
+Test Case '-[RunnerTests.RunnerTests testLiveImagesButtonsAndAppearance]' started.
+2026-11-07 11:03:12.821930+0100 Runner[7915:13138960] [framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-11-07 11:03:12.822267+0100 Runner[7915:13138960] [framework] CoreUI: CUIThemeStore: No theme registered with id=0
+Test Case '-[RunnerTests.RunnerTests testLiveImagesButtonsAndAppearance]' passed (10.100 seconds).
+Test Suite 'RunnerTests' passed at 2026-11-07 11:03:22.697.
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.100 (10.101) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-11-07 11:03:22.698.
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.100 (10.101) seconds
+Test Suite 'Selected tests' passed at 2026-11-07 11:03:22.698.
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.100 (10.103) seconds
+2026-11-07 11:03:22.729 xcodebuild[7043:13135387] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 11:03:22.730 xcodebuild[7043:13135387] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-07 11:03:23.025 xcodebuild[7043:13135387] [MT] IDETestOperationsObserverDebug: 14.260 elapsed -- Testing started completed.
+2026-11-07 11:03:23.025 xcodebuild[7043:13135387] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-07 11:03:23.025 xcodebuild[7043:13135387] [MT] IDETestOperationsObserverDebug: 14.260 sec, +14.260 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/Projects/natively (antigravity)/examples/image_composition/build/ios/Logs/Test/Test-Runner-2026.11.07_11-02-57-+0100.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

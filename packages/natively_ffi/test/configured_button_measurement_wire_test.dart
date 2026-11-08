@@ -53,6 +53,18 @@ NativeConfiguredButtonRequest _request(String title) =>
     );
 
 void main() {
+  test('image capability is independent and absent means zero', () {
+    for (final version in [null, 0, 1, 2]) {
+      final bindings = _Bindings(3, imageVersion: version);
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+      expect(context.nativeImageVersion, version ?? 0);
+      expect(context.mappingVersion, 1);
+      expect(bindings.observedVersions, [3]);
+    }
+  });
+
   test('menu capability is independent of unchanged measurement records', () {
     for (final version in [null, 0, 1, 2, 3, 4, 5, 6]) {
       final bindings = _Bindings(3, menuVersion: version);
@@ -803,6 +815,7 @@ class _Bindings implements NativelyFfiBindings {
     this.resultsLifecycleVersion,
     this.releaseVersion,
     this.scrollDismissalVersion,
+    this.imageVersion,
     this.platform = 1,
   });
 
@@ -823,6 +836,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? resultsLifecycleVersion;
   final int? releaseVersion;
   final int? scrollDismissalVersion;
+  final int? imageVersion;
   final int platform;
   final observedVersions = <int>[];
   bool invalidLength = false;

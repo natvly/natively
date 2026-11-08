@@ -106,6 +106,8 @@ static void ensure_bridge_class(JNIEnv* env) {
     }
 }
 
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_image_abi_version() { return 1; }
+
 extern "C" {
 
 JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {

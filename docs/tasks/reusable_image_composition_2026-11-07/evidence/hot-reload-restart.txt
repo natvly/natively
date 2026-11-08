@@ -1,0 +1,26 @@
+Syncing Natively assets...
+✓ Synced 8 Natively assets.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-f98b486b54eb4fa6237be0c29842fd0ef5c76412)
+Launching application via managed runtime...
+Launching lib/main.dart on iPhone 17 Pro in debug mode...
+Running Xcode build...                                          
+Xcode build done.                                           72.6s
+Syncing files to device iPhone 17 Pro...                            49ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+
+Performing hot reload...                                        
+Reloaded 0 libraries in 29ms (compile: 5 ms, reload: 0 ms, reassemble: 10 ms).
+
+Performing hot restart...                                       
+Restarted application in 81ms.
+
+Application finished.

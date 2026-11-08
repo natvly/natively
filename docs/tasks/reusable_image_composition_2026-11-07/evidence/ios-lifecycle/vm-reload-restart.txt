@@ -1,0 +1,27 @@
+Syncing files to device iPhone 17 Pro...                           166ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on iPhone 17 Pro is available at: http://127.0.0.1:59094/T86iIP-n58E=/
+The Flutter DevTools debugger and profiler on iPhone 17 Pro is available at: http://127.0.0.1:59094/T86iIP-n58E=/devtools/?uri=ws://127.0.0.1:59094/T86iIP-n58E=/ws
+
+Performing hot reload...                                        
+Reloaded 1 of 206 libraries in 115ms (compile: 7 ms, reload: 32 ms, reassemble: 6 ms).
+
+Performing hot restart...                                       
+Restarted application in 130ms.
+
+Performing hot restart...                                       
+Restarted application in 123ms.
+
+Performing hot restart...                                       
+Restarted application in 119ms.
+
+Performing hot restart...                                       
+Restarted application in 111ms.
+Lost connection to device.

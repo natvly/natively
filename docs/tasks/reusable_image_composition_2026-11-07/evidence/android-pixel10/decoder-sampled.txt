@@ -1,0 +1,10 @@
+data-file-overflow=false
+0x2f4	android.graphics.ImageDecoder	nCreate	([BIIZLandroid/graphics/ImageDecoder$Source;)Landroid/graphics/ImageDecoder;	ImageDecoder.java
+0x2f0	android.graphics.ImageDecoder	-$$Nest$smnCreate	([BIIZLandroid/graphics/ImageDecoder$Source;)Landroid/graphics/ImageDecoder;	ImageDecoder.java
+0x2ec	android.graphics.ImageDecoder$ByteBufferSource	createImageDecoder	(Z)Landroid/graphics/ImageDecoder;	ImageDecoder.java
+0x128	android.graphics.ImageDecoder	nDecodeBitmap	(JLandroid/graphics/ImageDecoder;IILandroid/graphics/Rect;IIJJ)Landroid/graphics/Bitmap;	ImageDecoder.java
+0x124	android.graphics.ImageDecoder	decodeBitmapLocal	()Landroid/graphics/Bitmap;	ImageDecoder.java
+0x120	android.graphics.ImageDecoder	decodeBitmapInternal	()Landroid/graphics/Bitmap;	ImageDecoder.java
+0x11c	android.graphics.ImageDecoder	decodeBitmapImpl	(Landroid/graphics/ImageDecoder$Source;Landroid/graphics/ImageDecoder$OnHeaderDecodedListener;)Landroid/graphics/Bitmap;	ImageDecoder.java
+0x118	android.graphics.ImageDecoder	decodeBitmap	(Landroid/graphics/ImageDecoder$Source;Landroid/graphics/ImageDecoder$OnHeaderDecodedListener;)Landroid/graphics/Bitmap;	ImageDecoder.java
+0x114	com.natively.android.NativelyAndroidHost	decodeImageBytes	([B)Landroid/graphics/Bitmap;	NativelyAndroidHost.kt

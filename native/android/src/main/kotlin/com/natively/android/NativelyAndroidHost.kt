@@ -1420,9 +1420,14 @@ class NativelyAndroidHost(
 
         var bitmap: Bitmap? = null
         var imageError: String? = null
+        internal var imageLoad: NativelyImageLoad? = null
+        var imageSourceToken: String? = null
+        var imageReported = false
+        var imageErrorCode = "decode"
         var decorationDrawable: NativelyBoxDecorationDrawable? = null
     }
 
+    private val nativeImageProperties = HashMap<Long, MutableMap<String, NativelyValue>>()
     val decorationStates = HashMap<Long, NodeDecorationState>()
 
     fun getDecorationState(nodeId: Long): NodeDecorationState? = decorationStates[nodeId]
@@ -1928,6 +1933,8 @@ class NativelyAndroidHost(
                     view is NativelyEditText -> "UITextField"
                     else -> "UILabel"
                 }
+                is NativelyParagraph -> "NativeParagraph"
+                is NativelyImageView -> "UIImageView"
                 is NativelyAppBarSearch -> "AppBarSearch"
                 is NativelyScrollView -> "UIScrollView"
                 is NativelyAppBarEnvelope -> "AppBarEnvelope"
@@ -2095,6 +2102,7 @@ class NativelyAndroidHost(
                         return NativelyWireError.ACTIVE_EVENT_REGISTRATIONS
                     }
                     val deletedType = shadowTypes[cmd.id]
+                    shadowImages.remove(cmd.id)
                     shadowNodes.remove(cmd.id)
                     shadowPreferred.remove(cmd.id)
                     shadowTypes.remove(cmd.id)
@@ -3626,6 +3634,7 @@ if (entry is PlatformNode.NativeView) {
     // -------------------------------------------------------------------------
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        NativelyImageWire.valid(viewType, name, value)?.let { return it }
         if (viewType == "NativeCircularProgress") return NativelyCircularProgress.validProperty(name, value)
         if (viewType == "AppBarSearch") return NativelyAppBarSearch.valid(name, value)
         if (viewType in setOf("TextButton", "IconButton", "UIButton") && name == "menuAnchor") return value is NativelyValue.NullValue || value is NativelyValue.StringValue && try {
@@ -3804,6 +3813,21 @@ if (entry is PlatformNode.NativeView) {
     }
 
     private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
+        if (view is NativelyParagraph) {
+            val handled = when (name) {
+                "maxLines" -> { view.lineLimit = (value as? NativelyValue.IntValue)?.value?.toInt() ?: Int.MAX_VALUE; true }
+                "textSoftWrap" -> { view.softWrap = value != NativelyValue.BoolValue(false); true }
+                "textOverflow" -> { view.overflow = (value as? NativelyValue.IntValue)?.value?.toInt() ?: 0; true }
+                "semanticsLabel" -> { view.explicitAccessibilityLabel = (value as? NativelyValue.StringValue)?.value; true }
+                "text", "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily", "textAlign", "textDirection" -> {
+                    applyProperty(view.textView, nodeId, name, value)
+                    true
+                }
+                else -> false
+            }
+            if (handled) { view.contentDidChange(); return }
+        }
+        if (applyNativeImage(view, nodeId, name, value)) return
         if (view is NativelyCircularProgress) return
         if (view is NativelyViewGroup && name in setOf("hostedPreferredWidth", "hostedPreferredHeight")) {
             if (name == "hostedPreferredWidth") view.hostedPreferredWidth = (value as? NativelyValue.DoubleValue)?.value
@@ -3890,6 +3914,7 @@ if (entry is PlatformNode.NativeView) {
             }
 
             "fontSize" -> when (value) {
+
                 is NativelyValue.DoubleValue -> {
                     val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
                     style.size = value.value
@@ -4644,6 +4669,7 @@ if (entry is PlatformNode.NativeView) {
 
     fun applyDecoration(view: View, nodeId: Long) {
         val state = decorationStates[nodeId] ?: return
+        if (state.imageSourceToken != null) { notifyNativeImage(state, nodeId); return }
         val currentDensity = density
         val drawable = state.decorationDrawable ?: NativelyBoxDecorationDrawable(currentDensity).also {
             state.decorationDrawable = it
@@ -4877,6 +4903,7 @@ if (entry is PlatformNode.NativeView) {
     ) {
         val message = "Natively Image Error [node=$nodeId] ${imageLogLabel(uri)}: $reason"
         state.imageError = message
+        if (state.imageSourceToken != null) return
         emitImageDiagnostic(nodeId, message)
     }
 
@@ -4891,48 +4918,95 @@ if (entry is PlatformNode.NativeView) {
     private fun decodeImageBytes(bytes: ByteArray): Bitmap? {
         if (bytes.isEmpty()) return null
 
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { return it }
-
+        // ImageDecoder returns the first still with encoded orientation applied.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            return try {
+            try {
                 val source = ImageDecoder.createSource(ByteBuffer.wrap(bytes))
-                ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                return ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
                     decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 }
-            } catch (_: Throwable) {
-                null
-            }
+            } catch (_: java.io.IOException) { /* Try the older native decoder. */ }
         }
 
-        return null
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        val orientation = try {
+            java.io.ByteArrayInputStream(bytes).use {
+                android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)
+            }
+        } catch (_: java.io.IOException) { 1 }
+        val matrix = android.graphics.Matrix()
+        when (orientation) {
+            2 -> matrix.setScale(-1f, 1f)
+            3 -> matrix.setRotate(180f)
+            4 -> matrix.setScale(1f, -1f)
+            5 -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
+            6 -> matrix.setRotate(90f)
+            7 -> { matrix.setRotate(90f); matrix.postScale(1f, -1f) }
+            8 -> matrix.setRotate(270f)
+            else -> return bitmap
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
-    private fun completeImageLoad(
-        view: View,
-        state: NodeDecorationState,
-        nodeId: Long,
-        uri: String,
-        bitmap: Bitmap?
-    ) {
-        if (registry[nodeId] !== view || state.imageUri != uri) return
-
-        if (bitmap == null) {
-            reportImageError(
-                state = state,
-                nodeId = nodeId,
-                uri = uri,
-                reason = "Downloaded/read bytes could not be decoded as a supported image."
-            )
-        } else {
-            state.bitmap = bitmap
+    private fun applyNativeImage(view: View, nodeId: Long, name: String, value: NativelyValue): Boolean {
+        if (name == "imageSource") {
+            if (nativeImageProperties[nodeId]?.get(name) == value) return true
+            val state = getOrCreateDecorationState(nodeId)
+            if (value is NativelyValue.NullValue) nativeImageProperties.remove(nodeId)
+            else nativeImageProperties[nodeId] = hashMapOf(name to value)
+            state.imageLoad?.cancel()
+            state.imageLoad = null
+            state.bitmap = null
             state.imageError = null
+            state.imageReported = false
+            state.imageSourceToken = null
+            registry.values.filterIsInstance<NativelyImageView>().forEach { pixels ->
+                if (pixels.properties["imageOwner"]?.let(NativelyImageWire::owner)?.id == nodeId) {
+                    pixels.bitmap = null
+                    pixels.update()
+                }
+            }
+            val source = NativelyImageWire.source(value)
+            if (source == null) { state.imageUri = null; return true }
+            state.imageSourceToken = source.token
+            state.imageUri = source.uri
+            state.imageScale = source.scale
+            view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            loadImage(source.uri, nodeId)
+            return true
         }
-        applyDecoration(view, nodeId)
+        if (view !is NativelyImageView) return false
+        if (value is NativelyValue.NullValue) view.properties.remove(name) else view.properties[name] = value
+        nativeImageProperties[nodeId] = view.properties
+        if (name == "imageOwner") {
+            val binding = view.properties[name]?.let(NativelyImageWire::owner)
+            val state = binding?.let { decorationStates[it.id] }
+            view.bitmap = if (state?.imageSourceToken == binding?.token) state?.bitmap else null
+            view.sourceScale = state?.imageScale ?: 1.0
+        }
+        view.update()
+        return true
+    }
+
+    private fun notifyNativeImage(state: NodeDecorationState, nodeId: Long) {
+        val token = state.imageSourceToken ?: return
+        if (state.imageReported) return
+        val bitmap = state.bitmap
+        val payload = if (bitmap != null) JSONArray(listOf(1, token, 1, bitmap.width, bitmap.height, null))
+            else if (state.imageError != null) JSONArray(listOf(1, token, 2, null, null, state.imageErrorCode))
+            else return
+        state.imageReported = true
+        eventDispatcher?.invoke(nodeId, "imageState", payload.toString().toByteArray(Charsets.UTF_8))
     }
 
     private fun loadImage(uri: String, nodeId: Long) {
         val view = registry[nodeId] ?: return
         val state = getOrCreateDecorationState(nodeId)
+
+        state.imageLoad?.cancel()
+        val load = NativelyImageLoad()
+        state.imageLoad = load
+        state.imageErrorCode = "decode"
 
         // A new provider must not leave the previous provider's bitmap visible.
         state.bitmap = null
@@ -5002,6 +5076,7 @@ if (entry is PlatformNode.NativeView) {
             }
 
             uri.startsWith("asset://") -> {
+                state.imageErrorCode = "asset"
                 val assetName = uri.removePrefix("asset://")
                 val context = contextProvider()
                 if (context == null) {
@@ -5015,7 +5090,7 @@ if (entry is PlatformNode.NativeView) {
                     val candidates = (if (state.imageSourceToken != null || state.imageCenterSlice != null) listOf("natively_assets/$assetName") else listOf(
                         "natively_assets/$assetName",
                         assetName,
-                    ).distinct()
+                    )).distinct()
                     var bytes: ByteArray? = null
                     var lastError: Throwable? = null
                     for (candidate in candidates) {
@@ -5065,6 +5140,8 @@ if (entry is PlatformNode.NativeView) {
                     var conn: HttpURLConnection? = null
                     try {
                         conn = URL(uri).openConnection() as HttpURLConnection
+                        load.connection = conn
+                        if (load.cancelled) { conn.disconnect(); return@Thread }
                         conn.doInput = true
                         conn.instanceFollowRedirects = true
                         conn.connectTimeout = 15_000
@@ -5080,7 +5157,8 @@ if (entry is PlatformNode.NativeView) {
                         val contentType = conn.contentType ?: "unknown"
                         if (status !in 200..299) {
                             Handler(Looper.getMainLooper()).post {
-                                if (registry[nodeId] === view && state.imageUri == uri) {
+                                if (registry[nodeId] === view && state.imageUri == uri && state.imageLoad === load) {
+                                    state.imageErrorCode = "http"
                                     reportImageError(
                                         state,
                                         nodeId,
@@ -5098,7 +5176,7 @@ if (entry is PlatformNode.NativeView) {
                         val bitmap = decodeImageBytes(bytes)
 
                         Handler(Looper.getMainLooper()).post {
-                            if (registry[nodeId] === view && state.imageUri == uri) {
+                            if (registry[nodeId] === view && state.imageUri == uri && state.imageLoad === load) {
                                 if (bitmap == null) {
                                     reportImageError(
                                         state,
@@ -5117,7 +5195,8 @@ if (entry is PlatformNode.NativeView) {
                         }
                     } catch (error: Throwable) {
                         Handler(Looper.getMainLooper()).post {
-                            if (registry[nodeId] === view && state.imageUri == uri) {
+                            if (registry[nodeId] === view && state.imageUri == uri && state.imageLoad === load) {
+                                state.imageErrorCode = "transport"
                                 reportImageError(
                                     state,
                                     nodeId,
@@ -5308,6 +5387,8 @@ if (entry is PlatformNode.NativeView) {
 
     private fun createPlatformView(context: Context, type: String, density: Float): View {
         val view: View = when {
+            type == "NativeParagraph" -> NativelyParagraph(context)
+            type == "UIImageView" -> NativelyImageView(context).also { it.density = density }
             type == "NativeCircularProgress" -> NativelyCircularProgress(NativelyCircularProgress.themed(context, 1))
             isEditableTextType(type) -> NativelyEditText(context).apply {
                 setPadding(0, 0, 0, 0)
@@ -5375,7 +5456,9 @@ if (entry is PlatformNode.NativeView) {
         val view = registry[nodeId]
         (view as? NativelyScrollView)?.cleanup()
         (view as? NativelyEditText)?.cleanup()
+        nativeImageProperties.remove(nodeId)
         val state = decorationStates.remove(nodeId)
+        state?.imageLoad?.cancel()
         if (state != null) {
             state.bitmap = null
             state.decorationDrawable = null
@@ -5706,6 +5789,8 @@ if (entry is PlatformNode.NativeView) {
         childrenMap.clear()
         nodeParents.clear()
         textStyles.clear()
+        decorationStates.values.forEach { it.imageLoad?.cancel() }
+        nativeImageProperties.clear()
         decorationStates.clear()
         recyclableViewDefaults.clear()
         lastMutationBatchCreatedViewCount = 0

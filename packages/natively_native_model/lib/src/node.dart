@@ -37,10 +37,17 @@ class NativeViewType implements Comparable<NativeViewType> {
 
   /// Internal hosting admission shared by every AppBar slot. Unknown types fail.
   bool get isPassiveLeaf =>
-      value == 'UILabel' || value == 'NativeCircularProgress';
+      value == 'UIImageView' ||
+      value == 'UILabel' ||
+      value == 'NativeParagraph' ||
+      value == 'NativeCircularProgress';
 
   bool get isPassiveContent => switch (value) {
-    'UIView' || 'UILabel' || 'NativeCircularProgress' => true,
+    'UIView' ||
+    'UIImageView' ||
+    'UILabel' ||
+    'NativeParagraph' ||
+    'NativeCircularProgress' => true,
     _ => false,
   };
 

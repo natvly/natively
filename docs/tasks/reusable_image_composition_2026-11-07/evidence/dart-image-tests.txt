@@ -1,0 +1,10 @@
+00:00 +0: loading packages/natively_widgets/test/image_test.dart
+00:00 +0: exact asset scale and compatible reassembly retain acquisition and native pixels
+00:00 +1: absent and unknown host capabilities reject before materialization
+00:00 +2: source lives through omitted pixels and dimensions apply only to image child
+00:00 +3: source replacement, A B A, and queued stale completions are isolated
+00:00 +4: failure calls latest error builder before frame builder, with sanitized error
+00:00 +5: directional alignment, mirroring, semantics and live resize retain pixels
+00:00 +6: malformed metadata fails clearly
+00:00 +7: invalid requests are rejected in every build mode
+00:00 +8: All tests passed!

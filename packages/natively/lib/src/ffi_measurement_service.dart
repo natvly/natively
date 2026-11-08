@@ -146,6 +146,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                     resourceIdentity: r.context.resourceIdentity,
                     locale: r.context.locale,
                     circularProgressVersion: r.context.circularProgressVersion,
+                    nativeImageVersion: r.context.nativeImageVersion,
                   ),
                   brightness: r.brightness,
                   direction: r.direction,
@@ -323,6 +324,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               passiveAppBarActionsVersion:
                   r.context.passiveAppBarActionsVersion,
               circularProgressVersion: r.context.circularProgressVersion,
+              nativeImageVersion: r.context.nativeImageVersion,
               appBarSearchVersion: r.context.appBarSearchVersion,
               appBarSearchPlacementVersion:
                   r.context.appBarSearchPlacementVersion,

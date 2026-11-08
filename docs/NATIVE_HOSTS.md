@@ -580,6 +580,21 @@ The approved destructive-action extension advances current hosts to capability5,
 accepting descriptors2/3/4/5. UIKit uses UIAction.destructive; Android uses the
 enabled Material error color fallback with explicit style precedence. This adds
 no presenter or lifecycle owner. See the [destructive-action report](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/README.md).
+
+### Reusable images (ADR-0048)
+
+Image capability 1 reuses the decoration loaders and managed asset resolution. An
+ordinary private source container retains the decoded native image independently
+of the optional passive UIImageView/ImageView pixels leaf. UIKit/Android own decoding,
+orientation, first-still presentation, filtering and native caching. Natively owns
+request identity and canonical structural frames; Dart owns builder composition.
+The leaf uses existing BoxFit destination geometry, with resolved alignment and
+optional RTL mirroring. Source views do not paint or add accessibility stops.
+Meaningful image semantics belong to the pixels leaf; ordinary enclosing native
+buttons suppress descendant traversal and retain sole interaction ownership.
+No new minimum runtime or dependency is introduced (iOS16 / Android24). Current
+runtime evidence and unavailable acceptance are recorded in the image task report.
+
 ## Approved supplementary content and observed keyboard geometry (7 November 2026)
 
 The [supplementary AppBar contract](tasks/app_bar_supplementary_content_2026-11-07/README.md)

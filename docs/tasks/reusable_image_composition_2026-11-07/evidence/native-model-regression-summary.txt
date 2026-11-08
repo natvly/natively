@@ -1,0 +1,5 @@
+00:00 +44: test/property_test.dart: NativeValue value equality across types
+00:00 +45: test/property_test.dart: NativeValue different types are not equal even with equivalent values
+00:00 +46: test/property_test.dart: NativeProperty equality and hashing
+00:00 +47: test/property_test.dart: NativeProperty sorting by name enforces deterministic ordering
+00:00 +48: All tests passed!

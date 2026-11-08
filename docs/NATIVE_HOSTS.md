@@ -363,7 +363,7 @@ geometry and publishes the resulting logical offset through existing observation
 Explicit scroll commands and ADR-0018's
 prepared-window touch protection retain their existing contracts.
 
-For active top overscroll in a vertical reverse host, ADR-0017’s owner-approved
+For active top overscroll in a vertical host (forward or reverse), ADR-0017’s owner-approved
 2026-11-08 clarification preserves the immediately current native physical offset
 within a height-only size setter while both tracking and dragging. The existing
 native sizing owner suppresses incidental intermediate clamp callbacks and restores

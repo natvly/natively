@@ -4239,13 +4239,16 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
-    func testActiveReverseResizePreservesCurrentTopOverscroll() {
-        for contentHeight in [557.0, 643.6666666667, 1062.0] {
+    func testActiveVerticalResizePreservesCurrentTopOverscroll() {
+        // Forward lists (e.g. a form with interactive keyboard dismissal) and
+        // reverse lists share the same physical top elastic boundary.
+        for reverse in [false, true] {
+        for contentHeight in [300.0, 557.0, 643.6666666667, 1062.0] {
             for useBounds in [false, true] {
                 for batched in [false, true] {
                     for direction in [0, 1] {
                         let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
-                        scroll.isReverse = true
+                        scroll.isReverse = reverse
                         scroll.textDirection = direction
                         scroll.updateContentSize(width: 440, height: contentHeight)
                         scroll.fixtureTracking = true
@@ -4271,11 +4274,13 @@ final class NativelyIosTests: XCTestCase {
                         if batched { scroll.endHostBatchUpdate(applyOffset: true) }
                         scroll.layoutSubviews()
                         XCTAssertEqual(scroll.contentOffset.y, -48.6666666667, accuracy: 0.001)
-                        XCTAssertEqual(scroll.currentLogical, max(0, contentHeight - 557), accuracy: 0.001)
+                        let expectedLogical = reverse ? max(0, contentHeight - 557) : 0
+                        XCTAssertEqual(scroll.currentLogical, expectedLogical, accuracy: 0.001)
                         XCTAssertEqual(scroll.offsetWrites, 0, "Must not terminate the native drag with setContentOffset(animated:)")
                     }
                 }
             }
+        }
         }
     }
 

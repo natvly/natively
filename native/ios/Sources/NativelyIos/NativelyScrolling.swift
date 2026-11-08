@@ -313,7 +313,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         captureViewportResize(size)
         let live = captureGeometry()
         let preserveDrag = !applyingHostMapping && isTracking && isDragging &&
-            scrollDirection == 0 && isReverse && !statusBarScrollToTopActive &&
+            scrollDirection == 0 && !statusBarScrollToTopActive &&
             live.viewport.height > 0 && live.viewport.width == size.width &&
             live.viewport.height != size.height && live.physical.y < -live.insets.top &&
             pendingCorrectionTarget == nil && pendingPreparedLogicalOffset == nil &&

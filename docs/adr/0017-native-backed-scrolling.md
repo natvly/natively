@@ -171,7 +171,9 @@ admission, N1, keyboard animation/focus ownership, forward or horizontal scrolli
 #### Approved clarification — active top overscroll during allocation (2026-11-08)
 
 The owner approved the bounded [active-resize correction](../tasks/native_scroll_viewport_anchoring_2026-11-07/ACTIVE_OVERSCROLL_DECISION.md).
-For a vertical reverse host while UIKit is
+For a vertical host (forward or reverse; the physical top elastic boundary is
+the same for both — extended to forward hosts on 2026-11-08 after the same
+interactive-dismissal snap reproduced in a forward form list) while UIKit is
 both tracking and dragging beyond the
 adjusted physical top, a height-only allocation preserves the immediately current
 native physical position through that synchronous size setter. An incidental

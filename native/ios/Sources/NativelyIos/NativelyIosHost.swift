@@ -1982,7 +1982,7 @@ public final class NativelyIosHost: NSObject {
             #endif
         case "UITextView":
             #if canImport(UIKit)
-            let tv = UITextView()
+            let tv = NativelyPassiveTextView()
             tv.isEditable = false
             tv.isSelectable = true
             tv.isScrollEnabled = false

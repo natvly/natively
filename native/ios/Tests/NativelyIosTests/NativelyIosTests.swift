@@ -5153,6 +5153,52 @@ final class NativelyIosTests: XCTestCase {
     /// the paragraph base direction. TextKit's default (natural) instead takes
     /// the first strong character, so Arabic-first text in an LTR context would
     /// render as an RTL paragraph ("!welcome … مرحبا"). Independent of order.
+    /// A Text view is laid out to its measured size and never scrolls, so a
+    /// stale UIKit offset must not shift its painted text (chat home title
+    /// clipped by 18 pt after a rotated push and pop, 2026-11-08).
+    func testReadOnlyTextViewKeepsScrollOriginAtZero() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+        let id: UInt64 = 910
+        let commands: [NativelyCommand] = [
+            .createNode(id: id, viewType: "UITextView"),
+            .setFrame(id: id, x: 0, y: 0, width: 160, height: 34),
+            .setProperty(id: id, name: "text", value: .stringValue("Garden plans")),
+            .setProperty(id: id, name: "fontSize", value: .doubleValue(28)),
+        ]
+        buildBatchBuffer(commands: commands).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let view = host.registry[id] as? UITextView else {
+            return XCTFail("Text must materialize as a UITextView")
+        }
+        XCTAssertFalse(view.isScrollEnabled)
+
+        view.contentOffset = CGPoint(x: 0, y: 18)
+        XCTAssertEqual(view.contentOffset, .zero)
+
+        view.bounds.origin = CGPoint(x: 0, y: 18)
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        XCTAssertEqual(view.contentOffset, .zero)
+        XCTAssertEqual(view.bounds.size, CGSize(width: 160, height: 34))
+
+        // An explicitly scrolling configuration is not this rule's concern.
+        view.isScrollEnabled = true
+        view.contentSize = CGSize(width: 160, height: 100)
+        view.contentOffset = CGPoint(x: 0, y: 18)
+        XCTAssertEqual(view.contentOffset, CGPoint(x: 0, y: 18))
+
+        // The resolved paragraph host paints through the same passive view.
+        let paragraph = NativelyParagraph()
+        paragraph.frame = CGRect(x: 0, y: 0, width: 160, height: 34)
+        paragraph.textView.text = "Garden plans"
+        paragraph.layoutIfNeeded()
+        paragraph.textView.contentOffset = CGPoint(x: 0, y: 18)
+        XCTAssertEqual(paragraph.textView.contentOffset, .zero)
+    }
+
     func testReadOnlyTextViewUsesExplicitBaseWritingDirection() {
         let mixed = "Perfect\nمرحبا بالحديقة — welcome to the garden!"
 

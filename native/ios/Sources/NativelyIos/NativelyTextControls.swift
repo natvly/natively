@@ -665,6 +665,30 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
 #if canImport(UIKit)
 import UIKit
 
+/// Read-only `Text` content. Natively lays the frame out to the measured text
+/// and scrolling is disabled, so the bounds origin is never a scroll position
+/// that the user or UIKit owns; it must stay at zero (as NativelyParagraph's
+/// inner text view does). UIKit can otherwise leave a nonzero offset on a
+/// non-scrolling text view of a covered route that was laid out across an
+/// interface rotation, which paints the text shifted up and clipped when the
+/// route returns (iOS 27: offset 18 on a 34 pt title after landscape push,
+/// portrait rotation and pop).
+final class NativelyPassiveTextView: UITextView {
+    override var contentOffset: CGPoint {
+        didSet { resetScrollOriginIfDisabled() }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        resetScrollOriginIfDisabled()
+    }
+
+    private func resetScrollOriginIfDisabled() {
+        guard !isScrollEnabled, super.contentOffset != .zero else { return }
+        super.contentOffset = .zero
+    }
+}
+
 extension UITextView {
     /// Read-only text (SelectableText, trailing-text bodies) takes its paragraph
     /// base direction from the Dart Directionality, like Flutter, instead of
@@ -704,7 +728,7 @@ extension UITextView {
 /// Only this root participates in layout and accessibility. TextKit owns all
 /// shaping, line breaking and truncation; no text is shortened or replayed.
 final class NativelyParagraph: UIView {
-    let textView = UITextView()
+    let textView: UITextView = NativelyPassiveTextView()
 
     var softWrap = true
     var overflow = 0

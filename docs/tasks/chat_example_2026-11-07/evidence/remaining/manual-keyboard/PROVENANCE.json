@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-07",
+  "files": [
+    {
+      "file": "newest-trace.jsonl.gz",
+      "source": "/tmp/chat-human-keyboard-cancellation.jsonl",
+      "sourceSha256": "14e6bd0ecab929a2adb8d354c6b1b4745071c41805f2fa1cbb788c542df0d18e",
+      "sha256": "6abdef380f109d7e680d217927fe7640094a0e5e247cca2a61910f5fa3fb75f4",
+      "derivation": "Lossless gzip of complete read-only trace"
+    },
+    {
+      "file": "newest-motion.mp4",
+      "source": "/tmp/chat-human-reversal-inspected.mp4",
+      "sourceSha256": "a4f4b52d7fe762c0f1e77938e12cbe28c7c48def0ec2a16d7a68008476feb526",
+      "sha256": "a4f4b52d7fe762c0f1e77938e12cbe28c7c48def0ec2a16d7a68008476feb526",
+      "derivation": "ffmpeg -ss 178 -i /tmp/chat-human-keyboard-cancellation.mov -t 33 -vf scale=440:-2 -c:v libx264 -crf 23 -an; derived visual evidence, not original bytes"
+    },
+    {
+      "file": "newest-motion-sheet.png",
+      "source": "/tmp/chat-human-reversal-sheet.png",
+      "sourceSha256": "03be213a173b19d97d891aa8752688d69c90e6a854cbfec697db25bc4a0d6fc6",
+      "sha256": "03be213a173b19d97d891aa8752688d69c90e6a854cbfec697db25bc4a0d6fc6",
+      "derivation": "ffmpeg -ss 180 -i source.mov -t 20 -vf fps=2,scale=220:-1,tile=8x5 -frames:v 1"
+    },
+    {
+      "file": "KeyboardTrace.m.txt",
+      "source": "/tmp/KeyboardTrace.m",
+      "sourceSha256": "fdd50734de5ef84dfa86b63a42e2f20a2883ff9fc1a59a4856b0a2c875030898",
+      "sha256": "fdd50734de5ef84dfa86b63a42e2f20a2883ff9fc1a59a4856b0a2c875030898",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "newest-preparation.log",
+      "source": "/tmp/chat-human-keyboard-ready.log",
+      "sourceSha256": "3489fee30c314e160464e54f6d63cb3c6c284eda029c4c039d98d718f80cec22",
+      "sha256": "3489fee30c314e160464e54f6d63cb3c6c284eda029c4c039d98d718f80cec22",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "history-trace.jsonl.gz",
+      "source": "/tmp/chat-human-history-reversal.jsonl",
+      "sourceSha256": "b91575176bbc9340400710eb6ebbd2393937a5efa8695d13e431243c523a855a",
+      "sha256": "e60cec340d9c1a31f43da6fb246b3642371f884694e601237e94bfc975b83f89",
+      "derivation": "Lossless gzip of complete read-only trace"
+    },
+    {
+      "file": "history-motion.mp4",
+      "source": "/tmp/chat-human-history-reversal-inspected.mp4",
+      "sourceSha256": "6808dbf56b0a2cf20d4284bcf9781266cd22320925ac7f70db18c43d4f45b4df",
+      "sha256": "6808dbf56b0a2cf20d4284bcf9781266cd22320925ac7f70db18c43d4f45b4df",
+      "derivation": "ffmpeg -ss 289 -i /tmp/chat-human-history-reversal.mov -t 34 -vf scale=440:-2 -c:v libx264 -crf 23 -an; derived recording, idle portions omitted"
+    },
+    {
+      "file": "history-motion-sheet.png",
+      "source": "/tmp/chat-human-history-reversal-sheet.png",
+      "sourceSha256": "d77a5bcc9386791b7787e604b02d8c715158c766a411a83a66409eaf48807df4",
+      "sha256": "d77a5bcc9386791b7787e604b02d8c715158c766a411a83a66409eaf48807df4",
+      "derivation": "ffmpeg -ss 291 -i source.mov -t 30 -vf fps=1,scale=220:-1,tile=6x5 -frames:v 1"
+    },
+    {
+      "file": "history-preparation.log",
+      "source": "/tmp/chat-human-history-ready.log",
+      "sourceSha256": "358606f39b7514345d6602e09bfd25d6568006ffd55cc89e4ae9469914d6d10e",
+      "sha256": "358606f39b7514345d6602e09bfd25d6568006ffd55cc89e4ae9469914d6d10e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "history-before.png",
+      "source": "/tmp/chat-human-history-ready-attachments/CF025677-30FE-4618-91C8-6321C63624F9.png",
+      "sourceSha256": "3ce58f75021364f7c7acc06f403761f3837f28a3247a4c190da358ced3f0dfea",
+      "sha256": "3ce58f75021364f7c7acc06f403761f3837f28a3247a4c190da358ced3f0dfea",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "history-after.png",
+      "source": "/tmp/chat-human-history-reversal-after.png",
+      "sourceSha256": "d769b6aa4f7bbae891f7c0e54feea34e679cf487c908ed312c200e379b167721",
+      "sha256": "d769b6aa4f7bbae891f7c0e54feea34e679cf487c908ed312c200e379b167721",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "5af7a8ac4ea3796c73b943249b070b03bdf7aee0a41d4d1dc8e41c6956e34c8a",
+      "sha256": "5af7a8ac4ea3796c73b943249b070b03bdf7aee0a41d4d1dc8e41c6956e34c8a",
+      "derivation": "Post-run harness snapshot; testHumanHistoryPrerequisite unchanged; includes unrelated/unexecuted later probe methods."
+    },
+    {
+      "file": "history-summary.json",
+      "sha256": "900b4ef5b1369c062e00fe20088279ac03038ef6ab6c8486cfe15080d761acb5",
+      "derivation": "Computed from recorded trace; selection intervals and limitations explicit"
+    }
+  ],
+  "summary": "newest-summary.json",
+  "inspection": "Derived recording frames inspected at 2fps; geometry and native editing identity independently checked from full trace. Movie/trace start alignment is approximate; trace episodes use exact monotonic sample times.",
+  "historyInspection": "Owner confirmed Done; actual movie frames inspected at 1fps, before/after captures inspected; exact trace times independent of approximate movie start alignment. Reader scrolling intentionally changes offsets."
+}

@@ -1,0 +1,45 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:natively/natively.dart';
+import 'package:natively/src/bootstrap.dart' show activeSessionForTesting;
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:chat/features/chat/data/in_memory_conversation.dart';
+import 'package:chat/features/chat/presentation/chat_controller.dart';
+import 'package:chat/features/chat/presentation/chat_home.dart';
+import 'package:chat/features/chat/presentation/widgets/message_list.dart';
+import 'package:chat/features/chat/presentation/widgets/day_separator.dart';
+
+// Disposable read-only materialization observer. Returns the exact result and
+// keeps the original pending-work probe and every commit hook unchanged.
+void main() {
+  runApp(NativeApp(home: ChatHome(createConversation: () => ChatController(InMemoryConversation()))));
+  final session = activeSessionForTesting!;
+  final original = session.engine.materializer!;
+  final file = File('${Directory.systemTemp.path}/chat-reader-dart.jsonl');
+  file.writeAsStringSync('');
+  final watch = Stopwatch()..start();
+  session.engine.materializer = DelegateNativeTreeMaterializer(
+    original.materialise,
+    hasPendingNativeChanges: () => (original as NativeInvalidationSource).hasPendingNativeChanges,
+    materialiseIncrementalCallback: (element, previous) {
+      final result = (original as IncrementalNativeTreeMaterializer).materialiseIncremental(rootElement: element, previous: previous);
+      final days = <Object>[];
+      final lists = <Object>[];
+      void visit(Element element) {
+        if (element.widget case DaySeparator day) {
+          days.add({'key': day.key.toString(), 'day': day.day, 'identity': identityHashCode(element)});
+        }
+        if (element.widget case MessageList list) {
+          lists.add(list.prepared.rows.indexed.map((entry) => {'index': entry.$1, 'id': entry.$2.message.id, 'day': entry.$2.message.day, 'separator': entry.$2.separator}).toList());
+        }
+        element.visitChildren(visit);
+      }
+      visit(element);
+      final nodes = result.snapshot.nodes.values.where((node) => node.properties['text'] == const NativeValue.string('Thursday')).map((node) => {'id': node.id.toString(), 'parent': node.parentId.toString(), 'frame': node.frame.toString()}).toList();
+      file.writeAsStringSync('${jsonEncode({'t': watch.elapsedMicroseconds / 1e6, 'days': days, 'rows': lists, 'nodes': nodes, 'promote': result.promoteSnapshotOnCommit, 'extra': result.additionalMutations.map((m) => m.toString()).toList()})}\n', mode: FileMode.append);
+      return result;
+    },
+  );
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.TextFittingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-07T13:45:37.105Z" hostname="Bins-MBP" time="0.072">
+  <properties/>
+  <testcase name="measuredTextFitsAnIndependentNativeTextView" classname="com.natively.android.TextFittingTest" time="0.072"/>
+  <system-out><![CDATA[TEXT_FIT density=1.0 width=285.0 height=19.0 nativeHeight=19.0 lines=1 spacing=0.0 text=Have you seen the new garden beds? ]]>&#x1f331;<![CDATA[
+TEXT_FIT density=1.0 width=276.0 height=38.0 nativeHeight=38.0 lines=2 spacing=0.0 text=Yes! Let’s make a planting plan.
+Herbs on one side, flowers on the other.
+TEXT_FIT density=1.0 width=269.0 height=41.0 nativeHeight=41.0 lines=2 spacing=0.0 text=Perfect ]]>&#x1f60a;<![CDATA[
+مرحبا بالحديقة — welcome to the garden!
+TEXT_FIT density=2.0 width=288.0 height=19.0 nativeHeight=19.0 lines=1 spacing=0.0 text=Have you seen the new garden beds? ]]>&#x1f331;<![CDATA[
+TEXT_FIT density=2.0 width=282.0 height=38.0 nativeHeight=38.0 lines=2 spacing=0.0 text=Yes! Let’s make a planting plan.
+Herbs on one side, flowers on the other.
+TEXT_FIT density=2.0 width=272.0 height=41.0 nativeHeight=40.5 lines=2 spacing=0.0 text=Perfect ]]>&#x1f60a;<![CDATA[
+مرحبا بالحديقة — welcome to the garden!
+TEXT_FIT density=3.0 width=287.0 height=19.0 nativeHeight=19.0 lines=1 spacing=0.0 text=Have you seen the new garden beds? ]]>&#x1f331;<![CDATA[
+TEXT_FIT density=3.0 width=280.0 height=38.0 nativeHeight=38.0 lines=2 spacing=0.0 text=Yes! Let’s make a planting plan.
+Herbs on one side, flowers on the other.
+TEXT_FIT density=3.0 width=272.0 height=41.0 nativeHeight=40.666668 lines=2 spacing=0.0 text=Perfect ]]>&#x1f60a;<![CDATA[
+مرحبا بالحديقة — welcome to the garden!
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.DecorationImageDensityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-07T13:45:32.324Z" hostname="Bins-MBP" time="4.214">
+  <properties/>
+  <testcase name="fitModesAndAlignmentRemainInPhysicalCanvasSpace" classname="com.natively.android.DecorationImageDensityTest" time="4.172"/>
+  <testcase name="noneAndRepetitionMatchNativeBitmapDrawableAtEveryDensity" classname="com.natively.android.DecorationImageDensityTest" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

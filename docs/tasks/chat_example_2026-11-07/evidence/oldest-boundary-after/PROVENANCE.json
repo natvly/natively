@@ -1,0 +1,226 @@
+{
+  "date": "2026-11-08",
+  "scope": "Actual Natively Chat after approved active-resize correction. Short/long repeated full dismissal/reopening and closed-keyboard bounce; no held cancellation claimed. Android smoke follows unchanged immediate-hide contract.",
+  "device": {
+    "ios": "394B2939-328F-412D-9199-74C45E9164E6 iOS 27, 440x956 logical",
+    "android": "emulator-5554"
+  },
+  "clocks": "Geometry launch-relative, writer absolute native uptime, movie later start. No exact synchronized origin claimed.",
+  "results": {
+    "short": "passed 36.972 seconds",
+    "long": "passed 61.174 seconds",
+    "dart": "118 tests passed",
+    "analysis": "one preserved owner unused import; exit 2",
+    "format": "passed"
+  },
+  "videos": [
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-after.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 440,
+            "height": 956
+          }
+        ],
+        "format": {
+          "duration": "44.238333"
+        }
+      }
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-after.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 440,
+            "height": 956
+          }
+        ],
+        "format": {
+          "duration": "69.643317"
+        }
+      }
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-after.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 720,
+            "height": 1280
+          },
+          {},
+          {}
+        ],
+        "format": {
+          "duration": "45.362378"
+        }
+      }
+    }
+  ],
+  "files": [
+    {
+      "source": "/tmp/chat-active-short-after.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-driver.log",
+      "sha256": "49f3af8b328092a6e3fc26d2a86f433dbb3ac0d0e3995dbdc24f3d5a35fbb66f",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-long-after.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-driver.log",
+      "sha256": "5ac2d9846a0c459b941a651f99118a9c83bb8d6df3a0600bd42e5e6e15bbaaa1",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-resize-app-build.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/ios-build.log",
+      "sha256": "0d0102ba9ab3ce82e91e961d4952d7b1dddcb71b7f7ac733bf1a41856f048355",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-short-after-sheet.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-sheet.jpg",
+      "sha256": "261245a8347671355021b6e329f82af23a28306a4f915a92a213efef26f50acf",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-short-after-detail.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-detail.jpg",
+      "sha256": "3fc122a7d4608ef411a3ad7d9b07131e97bdbd5a9c68287bdf69968024771988",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-long-after-sheet.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-sheet.jpg",
+      "sha256": "07411fe84daecbc1ff9f4ef2d6ea4f05e0fd77b2294496168519e287bb4fe733",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-android-hidden.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-dark-hidden.png",
+      "sha256": "e41553d15dc870e330d41defc58709ce170f3b61686105a044acee663f3348d9",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-android-shown.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-dark-shown.png",
+      "sha256": "206a272ba79ead71f24c821b902c05efaa05b3d41ff08c85eea896cf67a73646",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-android-dismissed.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-dismissed.png",
+      "sha256": "9ca3b6943304a0a54c2400c450f733b0874dc5dd4dbbb706b03c7a03f7e3165c",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-android-light-retained.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-light-retained.png",
+      "sha256": "64166c7b0625c4bc068b0021a81a000e5d43d1999baa5124020abd1a210a67cb",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-query-android-menu.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-native-menu.png",
+      "sha256": "f74e68a715f1f004b32bae5e3dea5f8cc8c1579c13a6fecb6293831311ea8dd9",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-android-sheet.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-sheet.jpg",
+      "sha256": "bc302f57eaa37e7a7303a762c8ea49f566c5d12b13d11b35662c3c9c0762e5ba",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-short-after/integrated-keyboard.jsonl",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-integrated-keyboard.jsonl.gz",
+      "sourceSha256": "03d057c4f115fa80d04a38254367f906ce639e9a55a32495e97654b37b35c427",
+      "sha256": "9698c4f480f20f38fbf4ac412e8aeffcb929863d2346274581267f769cb22996",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/chat-active-short-after/scroll-writes.jsonl",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-scroll-writes.jsonl.gz",
+      "sourceSha256": "f473f5e589e7b7ea258c57e420b625441bca0d7dca64b51eb7a1fcd765d53042",
+      "sha256": "af520e33f3aa8f7ef5b6357195b500830638b2cdff9b8b3c73a8a32ed242cf43",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/chat-active-long-after/integrated-keyboard.jsonl",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-integrated-keyboard.jsonl.gz",
+      "sourceSha256": "b0433441676b3008ccf73c148c28746e4083beb5bee6b9f518815e3b37b9c641",
+      "sha256": "80f55c4fc9a0966257783dfa55796e9a4f3e3ed995ae3f57dda8f6755dd431ea",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/chat-active-long-after/scroll-writes.jsonl",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-scroll-writes.jsonl.gz",
+      "sourceSha256": "fcd5ae30d9f06c6a613d232221459616855eb79e63ab6fcb1e7ddb39eaece480",
+      "sha256": "7f3dc109e2c78dc94409b6f61cf6a336f039479c6025688b567e454241c120a6",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/chat-active-short-after.mov",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/short-after.mp4",
+      "sourceSha256": "074867b3cc4f69f9e7a5b2db563d10092c46b5c62f4a19e144f5dff97d4e0e29",
+      "sha256": "10a53c6bffbd71691f193fa53d5a6b7c789952e1c7ac0f11888d75c1a95e4206",
+      "transformation": "ffmpeg scale=440:-2, libx264 crf=23 preset=fast, audio removed; full movie"
+    },
+    {
+      "source": "/tmp/chat-active-long-after.mov",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-after.mp4",
+      "sourceSha256": "9e2424a95aa3468a1020b9de8e7ce6bd4ff59eb9aa96f7d4a66d3330dc684e0e",
+      "sha256": "12e03ba5ccb9faff154d6e4a43f52861ef37371d0f924cbc108e542dcdab8fd3",
+      "transformation": "ffmpeg scale=440:-2, libx264 crf=23 preset=fast, audio removed; full movie"
+    },
+    {
+      "source": "/tmp/chat-active-android-check.mp4",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-after.mp4",
+      "sourceSha256": "d14e14ca99a7cbc8fc5a508bcebad886afb96b65184eaeda80ca3edbb5133e34",
+      "sha256": "d14e14ca99a7cbc8fc5a508bcebad886afb96b65184eaeda80ca3edbb5133e34",
+      "transformation": "byte-for-byte native screenrecord; encoder fell back to 720x1280; not a matched-scale comparison"
+    },
+    {
+      "source": "/tmp/chat-active-android-sent-next.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/android-sent-next.png",
+      "sourceSha256": "b3030f07ebbd6c8c0686f1dec0bbcd9006f4cedd65dc747f78757d54a7dfc3ab",
+      "sha256": "b3030f07ebbd6c8c0686f1dec0bbcd9006f4cedd65dc747f78757d54a7dfc3ab",
+      "transformation": "byte-for-byte screenshot; captured after Android movie"
+    },
+    {
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/ControlTests.swift.txt",
+      "sourceSha256": "cb7737bb1c4e2b44a3f707392f070694be4232c8584cbc60ae97427ddaa2d5fd",
+      "sha256": "cb7737bb1c4e2b44a3f707392f070694be4232c8584cbc60ae97427ddaa2d5fd",
+      "transformation": "byte-for-byte external driver snapshot; only named tests executed"
+    },
+    {
+      "source": "/tmp/chat-active-dart-regressions.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/dart-regressions.log",
+      "sourceSha256": "06a06ec2eb3903240ef9e1ea90f08c14f757f3bc512a13372c48fa9f18f1f31e",
+      "sha256": "06a06ec2eb3903240ef9e1ea90f08c14f757f3bc512a13372c48fa9f18f1f31e",
+      "transformation": "byte-for-byte log; 118 passed"
+    },
+    {
+      "source": "/tmp/chat-active-dart-format.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/dart-format.log",
+      "sourceSha256": "630fcbbeb52ca32769c7e608d30cac561a9df94ba05bd27270040c86cbab7573",
+      "sha256": "630fcbbeb52ca32769c7e608d30cac561a9df94ba05bd27270040c86cbab7573",
+      "transformation": "byte-for-byte log"
+    },
+    {
+      "source": "/tmp/chat-active-dart-analysis.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/dart-analysis.log",
+      "sourceSha256": "4febacbcd126057e2924da98bc2bd578e3201443f970b2ff717170e2744255fc",
+      "sha256": "4febacbcd126057e2924da98bc2bd578e3201443f970b2ff717170e2744255fc",
+      "transformation": "byte-for-byte log; one preserved owner unused import"
+    }
+  ]
+}

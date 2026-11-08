@@ -1,0 +1,494 @@
+{
+  "recordedAt": "2026-11-08T14:11:10.670Z",
+  "scope": "Final Chat example-only ellipsis and theme-foreground correction",
+  "historicalPolicy": "Original PROVENANCE.json and all its source/retained checksums are untouched. This is an additive final ledger.",
+  "priorLedgerSHA256": "ec1b06cf5cd82f74821fa5932f4cb2fa2cb9bbec80cf56786c38916be99361f1",
+  "files": [
+    {
+      "original": "/tmp/chat-header-color-analysis-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-analysis-20261108.log.gz",
+      "originalBytes": 83,
+      "originalSHA256": "068fe2f781b90920c2ad274d1665145e147fba33bf73376139effb3227795387",
+      "retainedBytes": 96,
+      "retainedSHA256": "cb3a45978d47c222bae067dce8cb6d42196105560070eab255821d4bcfcd64e4",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-android-20261108.log.gz",
+      "originalBytes": 0,
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retainedBytes": 20,
+      "retainedSHA256": "abfbb86f9f5ddfbd9fc1a72c43ab384702ce8bae86b60f3324748485e235e61e",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-build-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-android-build-20261108.log.gz",
+      "originalBytes": 2842,
+      "originalSHA256": "2b4ce25c4d19e2f421508820c38f3b0ea01b00d31a7d439328a839303a69429c",
+      "retainedBytes": 907,
+      "retainedSHA256": "25dde1d813708c13b6cc3c854393e1139c11ce0c7d6b124f5a47cc477d9add17",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-format-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-format-20261108.log.gz",
+      "originalBytes": 47,
+      "originalSHA256": "86cbe6234237454cd872d2340a34541d75abeb076ec9f849ac6f88fbd2f5cdeb",
+      "retainedBytes": 67,
+      "retainedSHA256": "8f5a59c662521199f5ef70d893f6adefc1117922e90702f4688503a72377a2c8",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-green-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-green-20261108.log.gz",
+      "originalBytes": 4739,
+      "originalSHA256": "28a204af03ebcace5b180d64067c4322db30e0860db66be2540472105ae4b7be",
+      "retainedBytes": 1172,
+      "retainedSHA256": "02cc48ea90ef51ea49560c6c15b96bfdadf24ce4942484b9ac6099561463a6aa",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-ios-build-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-ios-build-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "c8e680df358f90c16395a8954574834ec23802a1afaecc63f05b922d66f63f61",
+      "retainedBytes": 286,
+      "retainedSHA256": "af2051b919d4e3909210ae06f1cd53a7b9b14f3557ef9c41cdbef8a8e4425108",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-red-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-red-20261108.log.gz",
+      "originalBytes": 773,
+      "originalSHA256": "5a1055d94d9e6ea5037c44e7066257003892aa23869267c87a5451b3352dbd94",
+      "retainedBytes": 374,
+      "retainedSHA256": "5efd60426d0f4154f4c60057af8acdf8e8caf1639d405c5586d976149fa31041",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-visual-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-color-visual-20261108.log.gz",
+      "originalBytes": 69027,
+      "originalSHA256": "5147c9fe0fb5dda2403514dc7a4424ef39da5f0efea73845e00a4f3d4b088b65",
+      "retainedBytes": 9707,
+      "retainedSHA256": "5b4ed80f980d827fecdeae9f2a0204164a18c1dbf71c9d121fa888731b28592b",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-analysis-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-analysis-20261108.log.gz",
+      "originalBytes": 250,
+      "originalSHA256": "519aced7f8f59bb08e9923a1480078b00d5ec536cc751aeab9022992bbd2bf64",
+      "retainedBytes": 172,
+      "retainedSHA256": "ef465394d9d8cffb3ff5c0fbd5f5fcf4806154fe95c2420570cc039bf73264a4",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-analysis2-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-analysis2-20261108.log.gz",
+      "originalBytes": 101,
+      "originalSHA256": "b3c8f87c94bc0d8d65e60f704197f31b712522bf29a3ac857948def3b2238080",
+      "retainedBytes": 104,
+      "retainedSHA256": "a10ad3c8ebdccf56e8d564826465b774a6758a303eac24aa0bedf87436993581",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-android-20261108.log.gz",
+      "originalBytes": 0,
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retainedBytes": 20,
+      "retainedSHA256": "abfbb86f9f5ddfbd9fc1a72c43ab384702ce8bae86b60f3324748485e235e61e",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-build-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-android-build-20261108.log.gz",
+      "originalBytes": 89,
+      "originalSHA256": "6cf664525f83629d0ca874045ad808b35451d1dcce14df591ab1342b77ef541f",
+      "retainedBytes": 100,
+      "retainedSHA256": "d8a6ff345e1e8065bacbd306b1732e6de88006c2ea2283e060f16a596e9a1e20",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-build2-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-android-build2-20261108.log.gz",
+      "originalBytes": 2853,
+      "originalSHA256": "53b22d4230d6a2c06715864c7373e6b195cbec94d02c56391440d109d607fc92",
+      "retainedBytes": 915,
+      "retainedSHA256": "628e25ce03c4438f49abeaf258c05204291df0e073b30d66dbf2fe650212f429",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-format-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-format-20261108.log.gz",
+      "originalBytes": 47,
+      "originalSHA256": "86cbe6234237454cd872d2340a34541d75abeb076ec9f849ac6f88fbd2f5cdeb",
+      "retainedBytes": 67,
+      "retainedSHA256": "8f5a59c662521199f5ef70d893f6adefc1117922e90702f4688503a72377a2c8",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-format2-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-format2-20261108.log.gz",
+      "originalBytes": 47,
+      "originalSHA256": "45677745de22edb703c8d6f33aa97667c853d61fd53a4d91027d6116d8b5d32f",
+      "retainedBytes": 67,
+      "retainedSHA256": "b3af1814c6e5df18733a64d84d0a02c5141966b35bc60e4034623b8dc0d55d64",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-green-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-green-20261108.log.gz",
+      "originalBytes": 4736,
+      "originalSHA256": "b4f7d0e75df406eb258bad402c6aefc798274d40d1d2ce4001718c1c93a14583",
+      "retainedBytes": 1214,
+      "retainedSHA256": "806a6049e607d5f8b66e8d25efee21848ddf7dcc73b2be469edd8e2d54bb5c2b",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-ios-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-ios-20261108.log.gz",
+      "originalBytes": 29102,
+      "originalSHA256": "f8345ccc03ed3c2326d9569ffcd1db833fba26e80a9d33915ee7e6bbb34667a6",
+      "retainedBytes": 5393,
+      "retainedSHA256": "b77c9c7ffdbe444478ba761a121c166b1a374eb6944fe0922cb830cda0270575",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-ios-build-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-ios-build-20261108.log.gz",
+      "originalBytes": 56,
+      "originalSHA256": "2ced7efc38a7db02ce19bacad3defd4114db8b778287f4fb2212f6fd96d4fb25",
+      "retainedBytes": 71,
+      "retainedSHA256": "c641a1efd356eb458ef7633ae2d322011b4cb6d00372b3ad4d787bc3d11e5e86",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-ios-build2-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-ios-build2-20261108.log.gz",
+      "originalBytes": 484,
+      "originalSHA256": "58a787e22f28096ccb6d6e988feda7ab45a4aa8844c4aa4bbaadb747d1242da4",
+      "retainedBytes": 285,
+      "retainedSHA256": "91e1aa318286811e3c711c3f56d4e14db6ef8c82af0446ab1cbb8809757f588c",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-ios2-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-ios2-20261108.log.gz",
+      "originalBytes": 29159,
+      "originalSHA256": "c86c5c09935559e7194af9e8985c9480cb229db9874de5df2fd25c931ff952ce",
+      "retainedBytes": 5410,
+      "retainedSHA256": "22b2f4b9ae907ebdb5b02e54c9a2ddd80c93f6bd9c1e293a0f67c1f1d81bc71c",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-red-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-red-20261108.log.gz",
+      "originalBytes": 853,
+      "originalSHA256": "52c76348f212678f01aae24e72f50fedc7645cd57caa314ccf48900f3ab19655",
+      "retainedBytes": 410,
+      "retainedSHA256": "3cd147514cf722c0c015838812a6e235d421d55967ae1bb5821cc145a75e64ee",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-red2-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-red2-20261108.log.gz",
+      "originalBytes": 833,
+      "originalSHA256": "5fe342034fefc365ef794fd5e7cd646f2bbd95c0f0a92f918cdde08dcbf651b5",
+      "retainedBytes": 397,
+      "retainedSHA256": "35e6a5e489fc41827bb2c1640523fcf0242b3c72963be74896a3f00c77b7a8e0",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-red3-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-red3-20261108.log.gz",
+      "originalBytes": 784,
+      "originalSHA256": "aa031c553409b6702e2a3a50ae4882bc65000707765bed99af0dc852fb22c50d",
+      "retainedBytes": 373,
+      "retainedSHA256": "e825f07f14516ea51db1b4565a0ef110dd658039c7d4ed4cf8e76a6e42c9af99",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-visual-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-logs/chat-header-ellipsis-visual-20261108.log.gz",
+      "originalBytes": 99463,
+      "originalSHA256": "3a573f505936ca063f57fd2daaa2869594ab53ec2c5fcd93e816d0b83f0ea27d",
+      "retainedBytes": 11727,
+      "retainedSHA256": "1dec504dde65765dc1d67475627a1a1f09041b8721bbbde139abaa4d163f3066",
+      "scope": "Final example correction and retained failed candidates; consult actual log result"
+    },
+    {
+      "original": "/tmp/chat-header-color-visual-attachments-20261108/032899FC-973B-4898-A1AD-7CC1EFD13484.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-ios/032899FC-973B-4898-A1AD-7CC1EFD13484.png",
+      "originalBytes": 1009455,
+      "originalSHA256": "93bb87f2dc12c46aac7715655f815a101a987f3d0e83af6afce9bcccba950ac7",
+      "retainedBytes": 1009455,
+      "retainedSHA256": "93bb87f2dc12c46aac7715655f815a101a987f3d0e83af6afce9bcccba950ac7",
+      "scope": "Final actual header-only rendering; not typing acceptance"
+    },
+    {
+      "original": "/tmp/chat-header-color-visual-attachments-20261108/0BC9C934-5F03-419F-BB66-AB823C38D7F8.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-ios/0BC9C934-5F03-419F-BB66-AB823C38D7F8.png",
+      "originalBytes": 883913,
+      "originalSHA256": "09b641079902da63d3709fa21f4b74e5bfdc9a7f6f5cc497044623006a6641a9",
+      "retainedBytes": 883913,
+      "retainedSHA256": "09b641079902da63d3709fa21f4b74e5bfdc9a7f6f5cc497044623006a6641a9",
+      "scope": "Final actual header-only rendering; not typing acceptance"
+    },
+    {
+      "original": "/tmp/chat-header-color-visual-attachments-20261108/224EAB6F-8A09-48BE-AB35-B3234ED924AE.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-ios/224EAB6F-8A09-48BE-AB35-B3234ED924AE.png",
+      "originalBytes": 1119034,
+      "originalSHA256": "3697dff344935d5240d1defb89c9d0913bd868f5fd9d7ab9e1a9636f21022b2c",
+      "retainedBytes": 1119034,
+      "retainedSHA256": "3697dff344935d5240d1defb89c9d0913bd868f5fd9d7ab9e1a9636f21022b2c",
+      "scope": "Final actual header-only rendering; not typing acceptance"
+    },
+    {
+      "original": "/tmp/chat-header-color-visual-attachments-20261108/298241D5-5493-48B3-98EC-C12E8B3E7DE2.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-ios/298241D5-5493-48B3-98EC-C12E8B3E7DE2.png",
+      "originalBytes": 972731,
+      "originalSHA256": "32d90ab5326916a7ba9d0f6b96aadd46bcfac076e9b23b380f94ddfea8c3d312",
+      "retainedBytes": 972731,
+      "retainedSHA256": "32d90ab5326916a7ba9d0f6b96aadd46bcfac076e9b23b380f94ddfea8c3d312",
+      "scope": "Final actual header-only rendering; not typing acceptance"
+    },
+    {
+      "original": "/tmp/chat-header-color-visual-attachments-20261108/manifest.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-ios/manifest.json",
+      "originalBytes": 1987,
+      "originalSHA256": "8d063c44471bb5f5e4accf4bd258040dfe942a5224b28947d32d711122780cfd",
+      "retainedBytes": 1987,
+      "retainedSHA256": "8d063c44471bb5f5e4accf4bd258040dfe942a5224b28947d32d711122780cfd",
+      "scope": "Final actual header-only rendering; not typing acceptance"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-checks.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-checks.json",
+      "originalBytes": 63,
+      "originalSHA256": "ab68dae9d796cff6386491f14d1ac64a6e89265f2392cb21951b21cf0f46f91b",
+      "retainedBytes": 63,
+      "retainedSHA256": "ab68dae9d796cff6386491f14d1ac64a6e89265f2392cb21951b21cf0f46f91b",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-dark-final-empty-hidden.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-dark-final-empty-hidden.png",
+      "originalBytes": 591170,
+      "originalSHA256": "a3239aca72d7f58a95de069b3724e1671917eb77d9e0f2f6984df1288f6f6026",
+      "retainedBytes": 591170,
+      "retainedSHA256": "a3239aca72d7f58a95de069b3724e1671917eb77d9e0f2f6984df1288f6f6026",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-dark-final-empty-hidden.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-dark-final-empty-hidden.xml",
+      "originalBytes": 32585,
+      "originalSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "retainedBytes": 32585,
+      "retainedSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-final-call-return.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-final-call-return.png",
+      "originalBytes": 591170,
+      "originalSHA256": "a3239aca72d7f58a95de069b3724e1671917eb77d9e0f2f6984df1288f6f6026",
+      "retainedBytes": 591170,
+      "retainedSHA256": "a3239aca72d7f58a95de069b3724e1671917eb77d9e0f2f6984df1288f6f6026",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-final-call-return.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-final-call-return.xml",
+      "originalBytes": 33297,
+      "originalSHA256": "51bf3d4436dffcabc0da086f6d6b8f68a183dae1d24829bdef2fa4300ba1b615",
+      "retainedBytes": 33297,
+      "retainedSHA256": "51bf3d4436dffcabc0da086f6d6b8f68a183dae1d24829bdef2fa4300ba1b615",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-light-final-empty-hidden.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-light-final-empty-hidden.png",
+      "originalBytes": 499654,
+      "originalSHA256": "ca2674580cfa4322bfb78fa70a31e2455c9f5c1bdfb677126134c80f83184268",
+      "retainedBytes": 499654,
+      "retainedSHA256": "ca2674580cfa4322bfb78fa70a31e2455c9f5c1bdfb677126134c80f83184268",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-light-final-empty-hidden.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-light-final-empty-hidden.xml",
+      "originalBytes": 32585,
+      "originalSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "retainedBytes": 32585,
+      "retainedSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-color-android-20261108/android-progress.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-android/android-progress.json",
+      "originalBytes": 86,
+      "originalSHA256": "a2cb448e9eb2cd27dc3b5f6d07be21ab21505061118dcb0e976efbc6946e50fa",
+      "retainedBytes": 86,
+      "retainedSHA256": "a2cb448e9eb2cd27dc3b5f6d07be21ab21505061118dcb0e976efbc6946e50fa",
+      "scope": "Final actual appearance/menu-return at280dp/system font scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-checks.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-checks.json",
+      "originalBytes": 63,
+      "originalSHA256": "ab68dae9d796cff6386491f14d1ac64a6e89265f2392cb21951b21cf0f46f91b",
+      "retainedBytes": 63,
+      "retainedSHA256": "ab68dae9d796cff6386491f14d1ac64a6e89265f2392cb21951b21cf0f46f91b",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-dark-final-empty-hidden.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-dark-final-empty-hidden.png",
+      "originalBytes": 591397,
+      "originalSHA256": "1ae6d0fc8255876d56f04f9c7c3984b7616248a591ad2457950002c10ccc4d74",
+      "retainedBytes": 591397,
+      "retainedSHA256": "1ae6d0fc8255876d56f04f9c7c3984b7616248a591ad2457950002c10ccc4d74",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-dark-final-empty-hidden.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-dark-final-empty-hidden.xml",
+      "originalBytes": 32585,
+      "originalSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "retainedBytes": 32585,
+      "retainedSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-final-call-return.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-final-call-return.png",
+      "originalBytes": 591397,
+      "originalSHA256": "1ae6d0fc8255876d56f04f9c7c3984b7616248a591ad2457950002c10ccc4d74",
+      "retainedBytes": 591397,
+      "retainedSHA256": "1ae6d0fc8255876d56f04f9c7c3984b7616248a591ad2457950002c10ccc4d74",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-final-call-return.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-final-call-return.xml",
+      "originalBytes": 33259,
+      "originalSHA256": "2b4a42454fe5872fb252e53a5d652e14984805467ca443c5a73282fa99486787",
+      "retainedBytes": 33259,
+      "retainedSHA256": "2b4a42454fe5872fb252e53a5d652e14984805467ca443c5a73282fa99486787",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-light-final-empty-hidden.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-light-final-empty-hidden.png",
+      "originalBytes": 497520,
+      "originalSHA256": "ca380c77565f0fd0b2234f88140432d198d2de3b831dbd05aacfaf16f561c24f",
+      "retainedBytes": 497520,
+      "retainedSHA256": "ca380c77565f0fd0b2234f88140432d198d2de3b831dbd05aacfaf16f561c24f",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-light-final-empty-hidden.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-light-final-empty-hidden.xml",
+      "originalBytes": 32585,
+      "originalSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "retainedBytes": 32585,
+      "retainedSHA256": "f00681db40693b7a7d5c69a636559df3dd64a953399a25008e3b07c03b57401b",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-ellipsis-android-20261108/android-progress.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/before-android-color/android-progress.json",
+      "originalBytes": 86,
+      "originalSHA256": "a2cb448e9eb2cd27dc3b5f6d07be21ab21505061118dcb0e976efbc6946e50fa",
+      "retainedBytes": 86,
+      "retainedSHA256": "a2cb448e9eb2cd27dc3b5f6d07be21ab21505061118dcb0e976efbc6946e50fa",
+      "scope": "Before explicit name foreground; same280dp/system scale1.6"
+    },
+    {
+      "original": "/tmp/chat-header-final-comparison-20261108/android-header-color-before-after.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-comparison/android-header-color-before-after.png",
+      "originalBytes": 16630,
+      "originalSHA256": "e6826c1c34b1d4f3f08eed4e9038f3f82df4285158d8af78bb9bb840a10d905e",
+      "retainedBytes": 16630,
+      "retainedSHA256": "e6826c1c34b1d4f3f08eed4e9038f3f82df4285158d8af78bb9bb840a10d905e",
+      "scope": "Matched crops; exact sources and operations in comparison.json"
+    },
+    {
+      "original": "/tmp/chat-header-final-comparison-20261108/ios-280-header-before-after.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-comparison/ios-280-header-before-after.png",
+      "originalBytes": 30681,
+      "originalSHA256": "4e600269da0137c042f7fb28558010407f39792278d7db49ced1d244c98eaa67",
+      "retainedBytes": 30681,
+      "retainedSHA256": "4e600269da0137c042f7fb28558010407f39792278d7db49ced1d244c98eaa67",
+      "scope": "Matched crops; exact sources and operations in comparison.json"
+    },
+    {
+      "original": "/tmp/chat-ellipsis-failed-screen-20261108.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/failed-final-typing.png",
+      "originalBytes": 1283102,
+      "originalSHA256": "d278974f6bf737396d912f6fbeebd13824c2c453d263f1ddcbc3add1fc796fcb",
+      "retainedBytes": 1283102,
+      "retainedSHA256": "d278974f6bf737396d912f6fbeebd13824c2c453d263f1ddcbc3add1fc796fcb",
+      "scope": "Failed final typing-driver capture; cursor but no visible keyboard"
+    },
+    {
+      "original": "examples/chat/lib/features/chat/presentation/chat_screen.dart",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-sources/examples/chat/lib/features/chat/presentation/chat_screen.dart.txt",
+      "originalBytes": 3418,
+      "originalSHA256": "562757df5cd1183421d34d86de117c337627875fd5fd375eb68a4c56bc4e9727",
+      "retainedBytes": 3418,
+      "retainedSHA256": "562757df5cd1183421d34d86de117c337627875fd5fd375eb68a4c56bc4e9727",
+      "scope": "Final source snapshot; shared files are not wholly attributed to this task"
+    },
+    {
+      "original": "examples/chat/lib/features/chat/presentation/widgets/contact_header.dart",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-sources/examples/chat/lib/features/chat/presentation/widgets/contact_header.dart.txt",
+      "originalBytes": 1180,
+      "originalSHA256": "68a2e94051e3c495bd2297fd95c534b09753920b26445bbef65be8548466df7c",
+      "retainedBytes": 1180,
+      "retainedSHA256": "68a2e94051e3c495bd2297fd95c534b09753920b26445bbef65be8548466df7c",
+      "scope": "Final source snapshot; shared files are not wholly attributed to this task"
+    },
+    {
+      "original": "test/unit/chat_example_identity_test.dart",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-sources/test/unit/chat_example_identity_test.dart.txt",
+      "originalBytes": 41446,
+      "originalSHA256": "2a3c76aaf48657f8267f1077951de1e23d73c2bbba52a3397c7e9750eae5ba49",
+      "retainedBytes": 41446,
+      "retainedSHA256": "2a3c76aaf48657f8267f1077951de1e23d73c2bbba52a3397c7e9750eae5ba49",
+      "scope": "Final source snapshot; shared files are not wholly attributed to this task"
+    },
+    {
+      "original": "/tmp/natively-chat-ui/ControlTests.swift",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-sources/ControlTests.swift.txt",
+      "originalBytes": 100103,
+      "originalSHA256": "bb8a1829ce7e3dbb4bf0c4e7cb8bfeeca55200e2705f26da541fb7c8213b8d80",
+      "retainedBytes": 100103,
+      "retainedSHA256": "bb8a1829ce7e3dbb4bf0c4e7cb8bfeeca55200e2705f26da541fb7c8213b8d80",
+      "scope": "Final source snapshot; shared files are not wholly attributed to this task"
+    },
+    {
+      "original": "/tmp/ChatNarrowContainer.m",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-sources/ChatNarrowContainer.m.txt",
+      "originalBytes": 3380,
+      "originalSHA256": "22c91f9730d12c69c7df6b5233ed7186c5833329368c110c4fe1d9025b663ebb",
+      "retainedBytes": 3380,
+      "retainedSHA256": "22c91f9730d12c69c7df6b5233ed7186c5833329368c110c4fe1d9025b663ebb",
+      "scope": "Final source snapshot; shared files are not wholly attributed to this task"
+    },
+    {
+      "original": "/tmp/chat-final-header-comparison-20261108.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/final-comparison/comparison.json",
+      "originalBytes": 1836,
+      "originalSHA256": "015d7b854afe65c8dba6a8c9238d9718e5b8ff1bbb4fe550d87131014b517109",
+      "retainedBytes": 1836,
+      "retainedSHA256": "015d7b854afe65c8dba6a8c9238d9718e5b8ff1bbb4fe550d87131014b517109",
+      "scope": "Exact crop provenance; before left, after right"
+    }
+  ]
+}

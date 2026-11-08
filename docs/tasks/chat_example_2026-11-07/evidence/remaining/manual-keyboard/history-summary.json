@@ -1,0 +1,203 @@
+{
+  "scope": "Actual normal Natively Chat, owner-performed held reversal starting in older history; not UIKit-only probe",
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "samples": 1599,
+  "editor": [
+    "0x1047e4e00"
+  ],
+  "draft": [
+    "History reversal draft"
+  ],
+  "selection": [
+    "{22, 0}"
+  ],
+  "focused": [
+    true
+  ],
+  "markedText": [
+    0
+  ],
+  "maxGuideEditorGapError": 1.1368683772161603e-13,
+  "maxEditorViewportGapError": 1.1368683772161603e-13,
+  "cancelledEpisodes": [
+    {
+      "start": 343.3671,
+      "end": 347.49825,
+      "samples": 188,
+      "guideTop": {
+        "start": 609,
+        "furthest": 764.6666666666666,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 351.3987,
+      "end": 353.98155,
+      "samples": 125,
+      "guideTop": {
+        "start": 609,
+        "furthest": 750,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 355.1151,
+      "end": 356.14865,
+      "samples": 59,
+      "guideTop": {
+        "start": 609,
+        "furthest": 720.3333333333334,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 356.6653,
+      "end": 357.99625,
+      "samples": 77,
+      "guideTop": {
+        "start": 609,
+        "furthest": 785,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 360.8988,
+      "end": 362.34795,
+      "samples": 62,
+      "guideTop": {
+        "start": 616.3333333333334,
+        "furthest": 758.6666666666666,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 362.9318,
+      "end": 364.21565,
+      "samples": 62,
+      "guideTop": {
+        "start": 609,
+        "furthest": 786.6666666666666,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 365.2319,
+      "end": 366.48165,
+      "samples": 56,
+      "guideTop": {
+        "start": 616.6666666666666,
+        "furthest": 726.3333333333334,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 369.4655,
+      "end": 370.84635,
+      "samples": 70,
+      "guideTop": {
+        "start": 629.3333333333334,
+        "furthest": 780.6666666666666,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    },
+    {
+      "start": 371.715,
+      "end": 373.26495,
+      "samples": 72,
+      "guideTop": {
+        "start": 609,
+        "furthest": 754.6666666666666,
+        "end": 609
+      },
+      "focused": [
+        true
+      ]
+    }
+  ],
+  "initialAnchor": {
+    "text": "Archive note 8: sounds good! 🌱",
+    "y": 190.33333333333337
+  },
+  "readerCaveat": "The owner intentionally scrolls the list during the held gesture; offsets change and latest content is visible afterward. This does not assert unchanged reader anchor across user scrolling. Incoming/history pagination anchor retention is separately tested.",
+  "final": {
+    "animations": [],
+    "draft": "History reversal draft",
+    "editor": "0x1047e4e00",
+    "editorModel": [
+      48,
+      559,
+      296,
+      48
+    ],
+    "editorPaint": [
+      48,
+      559,
+      296,
+      48
+    ],
+    "focused": true,
+    "guide": "{{0, 609}, {440, 347}}",
+    "hasMarkedText": 0,
+    "observationModel": [
+      0,
+      609,
+      440,
+      347
+    ],
+    "observationPaint": [
+      0,
+      609,
+      440,
+      347
+    ],
+    "selection": "{22, 0}",
+    "t": 387.8806708333432,
+    "viewportModel": [
+      0,
+      0,
+      440,
+      557
+    ],
+    "viewportOffset": [
+      0,
+      505
+    ],
+    "viewportPaint": [
+      0,
+      0,
+      440,
+      557
+    ]
+  },
+  "sourceMovie": {
+    "path": "/tmp/chat-human-history-reversal.mov",
+    "sha256": "d42d76346683bda248aedb1287a19c425498049720fbb40a8085bfc614e392e3",
+    "duration": 335.875,
+    "stored": false,
+    "reason": "Relevant 34 seconds retained as derived movie; long idle portions omitted"
+  }
+}

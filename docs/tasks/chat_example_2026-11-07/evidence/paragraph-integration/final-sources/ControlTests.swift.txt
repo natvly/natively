@@ -1,0 +1,2084 @@
+import XCTest
+import UIKit
+
+final class ControlTests: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.example.chat")
+
+
+
+@MainActor
+func testNativeViewportFrameVersusBounds() {
+    for height: CGFloat in [643.6666666667, 557, 1600] {
+        for offset: CGFloat in [-143, 0, 80] {
+            for boundsMapping in [false, true] {
+                let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
+                scroll.contentInsetAdjustmentBehavior = .never
+                scroll.alwaysBounceVertical = true
+                scroll.contentSize = CGSize(width: 440, height: height)
+                scroll.contentOffset = CGPoint(x: 0, y: offset)
+                let before = scroll.contentOffset.y
+                let target = CGRect(x: 0, y: 0, width: 440, height: 561)
+                if boundsMapping {
+                    scroll.bounds.size = target.size
+                    scroll.center = CGPoint(x: target.midX, y: target.midY)
+                } else {
+                    scroll.frame = target
+                }
+                print("NATIVE_RESIZE content=\(height) offset=\(before) boundsMapping=\(boundsMapping) result=\(scroll.contentOffset.y) frame=\(scroll.frame)")
+                XCTAssertEqual(scroll.frame, target)
+            }
+        }
+    }
+}
+
+
+    @MainActor
+    func testNativeViewportOcclusionInset() {
+        for height: CGFloat in [643.6666666667, 557, 1600] {
+            for offset: CGFloat in [-143, 0, 80] {
+                let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 870))
+                scroll.contentInsetAdjustmentBehavior = .never
+                scroll.alwaysBounceVertical = true
+                scroll.contentSize = CGSize(width: 440, height: height)
+                scroll.contentInset.bottom = 313
+                scroll.contentOffset = CGPoint(x: 0, y: offset)
+                let before = scroll.contentOffset.y
+
+                scroll.contentInset.bottom = 309
+                print("NATIVE_INSET content=\(height) offset=\(before) result=\(scroll.contentOffset.y) frame=\(scroll.frame) inset=\(scroll.contentInset)")
+                XCTAssertEqual(scroll.contentOffset.y, before)
+                XCTAssertEqual(scroll.bounds.height - scroll.contentInset.bottom, 561)
+            }
+        }
+    }
+
+
+    func testOldestNativeManualBefore() { runOldestNative(inset: false, long: false, manual: true, live: false) }
+    func testOldestNativeManualLive() { runOldestNative(inset: false, long: false, manual: true, live: true) }
+    func testOldestNativeManualLongBefore() { runOldestNative(inset: false, long: true, manual: true, live: false) }
+    func testOldestNativeManualLongLive() { runOldestNative(inset: false, long: true, manual: true, live: true) }
+
+    func testOldestNativeFrameShort() { runOldestNative(inset: false, long: false) }
+    func testOldestNativeFrameLong() { runOldestNative(inset: false, long: true) }
+    func testOldestNativeInsetShort() { runOldestNative(inset: true, long: false) }
+    func testOldestNativeInsetLong() { runOldestNative(inset: true, long: true) }
+
+    private func runOldestNative(inset: Bool, long: Bool, manual: Bool = false, live: Bool = false) {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.chat.keyboardprobe")
+        probe.terminate()
+        probe.launchArguments = ["--oldest"] + (inset ? ["--inset"] : []) + (long ? ["--long"] : []) + (manual ? ["--manual-frame"] : []) + (live ? ["--live"] : [])
+        probe.launch()
+        let editor = probe.textViews["probe-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        editor.typeText("Native oldest draft")
+        XCTAssertTrue(probe.keyboards.firstMatch.exists)
+        let start = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 220))
+        let end = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 920))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        let container = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        print("NATIVE_OLDEST inset=\(inset) long=\(long) keyboard=\(probe.keyboards.firstMatch.exists) testContainer=\(container)")
+    }
+
+    func testOverscrollManualPrerequisite() {
+        continueAfterFailure = false
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib:/tmp/ScrollWriteTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Snap trace draft")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("keyboard-dismiss-snap-before-prepared")
+    }
+
+    func testActiveResizeActualShort() {
+        runActiveResizeActual(long: false, prepareOnly: false)
+    }
+
+    func testActiveResizeActualLong() {
+        runActiveResizeActual(long: true, prepareOnly: false)
+    }
+
+    func testActiveResizeManualReversalPreparation() {
+        runActiveResizeActual(long: false, prepareOnly: true)
+    }
+
+    private func runActiveResizeActual(long: Bool, prepareOnly: Bool) {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = long ? .dark : .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib:/tmp/ScrollWriteTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        if long { development("Load older messages") }
+
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        let draft = long ? "Long boundary draft\nSecond line" : "Snap trace draft"
+        editor.typeText(draft)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+
+        // Keep these preparation drags wholly above the keyboard. Their purpose
+        // is reaching the oldest/top boundary, not dismissing the keyboard.
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let upper = origin.withOffset(CGVector(dx: 200, dy: 200))
+        let lower = origin.withOffset(CGVector(dx: 200, dy: 450))
+        for _ in 0..<(long ? 8 : 1) {
+            upper.press(forDuration: 0.1, thenDragTo: lower, withVelocity: .slow,
+                        thenHoldForDuration: 0.2)
+        }
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        let oldestPrefix = long ? "Archive note 1:" : "Have you seen the new garden beds?"
+        let oldest = app.textViews.matching(NSPredicate(format: "value BEGINSWITH %@", oldestPrefix)).firstMatch
+        XCTAssertTrue(oldest.isHittable)
+        XCTAssertLessThan(oldest.frame.minY, 230)
+        capture("active-resize-\(long ? "long" : "short")-oldest-keyboard-open")
+        if prepareOnly { return }
+
+        let bottom = origin.withOffset(CGVector(dx: 200, dy: 930))
+        for iteration in 0..<2 {
+            upper.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow,
+                        thenHoldForDuration: 0.2)
+            XCTAssertFalse(app.keyboards.firstMatch.exists)
+            XCTAssertEqual(editor.value as? String, draft)
+            XCTAssertTrue(oldest.isHittable)
+            capture("active-resize-\(long ? "long" : "short")-dismissed-\(iteration)")
+            editor.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.exists)
+            XCTAssertEqual(editor.value as? String, draft)
+            capture("active-resize-\(long ? "long" : "short")-reopened-\(iteration)")
+        }
+
+        // Closed-keyboard elastic drag is a separate regression.
+        upper.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        upper.press(forDuration: 0.1, thenDragTo: lower, withVelocity: .slow,
+                    thenHoldForDuration: 0.2)
+        XCTAssertTrue(oldest.isHittable)
+        XCTAssertEqual(editor.value as? String, draft)
+        capture("active-resize-\(long ? "long" : "short")-closed-overscroll")
+    }
+
+    func testViewportAnchoringActualHistory() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        development("Load older messages")
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+
+        let editor = app.textViews.firstMatch
+        let candidates = app.textViews.allElementsBoundByIndex.filter {
+            let value = $0.value as? String ?? ""
+            return value.count > 25 && $0.frame.minY > 150 && $0.frame.maxY < 450
+        }
+        XCTAssertFalse(candidates.isEmpty)
+        let value = candidates[0].value as! String
+        let anchor = app.textViews.matching(NSPredicate(format: "value == %@", value)).firstMatch
+        let y = anchor.frame.minY
+        capture("anchor-history-hidden-before")
+        editor.tap()
+        editor.typeText("Retained reader draft\nSecond line")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(anchor.frame.minY, y, accuracy: 1)
+        print("HISTORY_OPEN anchor=\(value) before=\(y) after=\(anchor.frame.minY)")
+        capture("anchor-history-open-after")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        capture("anchor-history-dismissed")
+        let reopenedY = anchor.frame.minY
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(anchor.frame.minY, reopenedY, accuracy: 1)
+        XCTAssertEqual(editor.value as? String, "Retained reader draft\nSecond line")
+        print("HISTORY_REOPEN before=\(reopenedY) after=\(anchor.frame.minY)")
+        capture("anchor-history-reopened")
+        XCUIDevice.shared.appearance = .dark
+        XCTAssertEqual(anchor.frame.minY, reopenedY, accuracy: 1)
+        editor.typeText(" continued")
+        XCTAssertEqual(editor.value as? String, " continuedRetained reader draft\nSecond line")
+        capture("anchor-history-dark-continued")
+    }
+
+    func testViewportAnchoringActualNewest() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        development("Load older messages")
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeUp() }
+
+        let editor = app.textViews.firstMatch
+        let newest = app.textViews.matching(NSPredicate(format: "value BEGINSWITH %@", "Perfect")).firstMatch
+        XCTAssertTrue(newest.isHittable)
+        let gap = editor.frame.minY - newest.frame.maxY
+        capture("anchor-newest-hidden-before")
+        editor.tap()
+        editor.typeText("Newest draft\nSecond line\nThird line")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.frame.minY - newest.frame.maxY, gap, accuracy: 1)
+        print("NEWEST_OPEN gapBefore=\(gap) gapAfter=\(editor.frame.minY - newest.frame.maxY)")
+        capture("anchor-newest-multiline-shown")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.value as? String, "Newest draft\nSecond line\nThird line")
+        capture("anchor-newest-reopened")
+    }
+
+    func testReaderNativeShort() {
+        runReaderNative(long: false)
+    }
+
+    func testReaderNativeLong() {
+        runReaderNative(long: true)
+    }
+
+    private func runReaderNative(long: Bool) {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.chat.keyboardprobe")
+        probe.terminate()
+        probe.launchArguments = long ? ["--long"] : []
+        probe.launch()
+        let editor = probe.textViews["probe-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        editor.typeText("Observed keyboard draft\nSecond line")
+        XCTAssertTrue(probe.keyboards.firstMatch.exists)
+        let start = probe.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let partial = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: probe.frame.midX, dy: editor.frame.maxY + 10))
+        start.press(forDuration: 0.1, thenDragTo: partial, withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 1.0)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        if long {
+            if !probe.keyboards.firstMatch.exists { editor.tap() }
+            let bottom = probe.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+            start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+            editor.tap()
+            XCTAssertTrue(probe.keyboards.firstMatch.exists)
+        }
+    }
+
+
+    func testReaderLongCurrent() {
+        continueAfterFailure = false
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        development("Load older messages")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Observed keyboard draft\nSecond line")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("reader-long-start")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let partial = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: editor.frame.maxY + 10))
+        start.press(forDuration: 0.1, thenDragTo: partial, withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 1.0)
+        capture("reader-long-partial-released")
+        if !app.keyboards.firstMatch.exists { editor.tap() }
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        capture("reader-long-dismissed")
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.value as? String, "Observed keyboard draft\nSecond line")
+        capture("reader-long-reopened")
+    }
+
+    func testVisibleKeyboardPrerequisite() {
+        continueAfterFailure = false
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        let visible = NSPredicate { _, _ in editor.frame.maxY < 700 }
+        expectation(for: visible, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame))
+        capture("keyboard-visible-prerequisite")
+    }
+
+    func testHumanHistoryPrerequisite() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        development("Load older messages")
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+
+        let newest = app.textViews.matching(NSPredicate(format: "value BEGINSWITH %@", "Perfect")).firstMatch
+        XCTAssertFalse(newest.isHittable)
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("History reversal draft")
+        let visible = NSPredicate { _, _ in editor.frame.maxY < 700 }
+        expectation(for: visible, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame))
+
+        let candidates = app.textViews.allElementsBoundByIndex.filter {
+            let text = $0.value as? String ?? ""
+            return text != "History reversal draft" && text.count > 25 && $0.frame.minY > 180 && $0.frame.maxY < editor.frame.minY
+        }
+        XCTAssertFalse(candidates.isEmpty)
+        print("HUMAN_HISTORY_ANCHOR value=\(candidates[0].value ?? "") frame=\(candidates[0].frame)")
+        capture("human-history-reversal-before")
+    }
+
+    func testRetainedNativeSizedBackCount() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
+        app.launch()
+        tap("Open retained count fixture")
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 8))
+        for (index, value) in ["3", "4", "12", "128", "arrow", "native", "3"].enumerated() {
+            XCTAssertTrue(app.staticTexts["Count: \(value)"].waitForExistence(timeout: 5))
+            XCTAssertEqual(app.navigationBars.buttons.matching(identifier: "BackButton").count, 1)
+            XCTAssertEqual(back.label, value == "native" ? "Local chat lab" : "Back")
+            print("RETAINED_NATIVE_ARROW count=\(value) back=\(back.frame)")
+            capture("native-sized-count-\(value)")
+            if value == "native" {
+                XCUIDevice.shared.appearance = .dark
+                capture("native-sized-native-dark")
+                XCUIDevice.shared.appearance = .light
+            }
+            if index < 6 { app.buttons["Next count"].tap() }
+        }
+        app.buttons["Toggle plain title"].tap()
+        XCTAssertTrue(app.staticTexts["Garden plans"].exists)
+        capture("native-sized-plain-title")
+        app.buttons["Toggle direction"].tap()
+        capture("native-sized-plain-rtl")
+        app.buttons["Toggle plain title"].tap()
+        XCTAssertTrue(app.staticTexts["Robin Oak"].exists)
+        capture("native-sized-contact-rtl")
+        XCUIDevice.shared.appearance = .dark
+        capture("native-sized-contact-rtl-dark")
+        app.buttons["Toggle direction"].tap()
+        back.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Open retained count fixture"].waitForExistence(timeout: 8))
+    }
+
+    func testIntegratedDecorativeBackCount() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
+        app.launch()
+        tap("Open garden chat")
+        let name = app.staticTexts["Robin Oak"].firstMatch
+        let back = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Back")).firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertTrue(back.exists)
+        XCTAssertEqual(app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Back")).count, 1)
+        XCTAssertLessThan(back.frame.width, 60)
+        print("ACTUAL_BACK_NORMAL \(back.frame)\n\(app.debugDescription)")
+        capture("back-count-chat-normal-light")
+        XCUIDevice.shared.appearance = .dark
+        capture("back-count-chat-normal-dark")
+
+        let origin = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 1, dy: 400))
+        let partial = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: 400))
+        origin.press(forDuration: 0.1, thenDragTo: partial,
+                     withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 0.8)
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Call and chat options"].isHittable)
+        capture("back-count-chat-after-cancellation")
+        print("ACTUAL_BACK_CANCELLED\n\(app.debugDescription)")
+
+        menu("Chat details")
+        capture("back-count-pushed-details")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        capture("back-count-return-from-details")
+        development("Larger text (1.6×): false")
+        capture("back-count-chat-larger-text")
+        development("RTL layout: false")
+        capture("back-count-chat-large-rtl")
+        development("RTL layout: true")
+        development("Larger text (1.6×): true")
+
+        back.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).press(forDuration: 1.4)
+        capture("back-count-history-after-hold")
+        print("ACTUAL_BACK_HISTORY\n\(app.debugDescription)")
+        if app.buttons["Open garden chat"].isHittable { tap("Open garden chat") }
+        else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap() }
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        let finish = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 430, dy: 400))
+        origin.press(forDuration: 0.1, thenDragTo: finish)
+        XCTAssertTrue(app.buttons["Open garden chat"].waitForExistence(timeout: 8))
+        capture("back-count-chat-interactive-complete")
+        tap("Open garden chat")
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        capture("back-count-chat-reentry")
+        back.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Open garden chat"].waitForExistence(timeout: 8))
+        capture("back-count-chat-native-count-side-tap")
+    }
+
+    func testMatchedNativeBackWithoutCount() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launchArguments = ["--native-back"]
+        probe.launch()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        let native = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        native.name = "matched-uikit-no-count"
+        native.lifetime = .keepAlways
+        add(native)
+        print("MATCHED_UIKIT\n\(probe.debugDescription)")
+        probe.terminate()
+
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
+        app.launch()
+        tap("Open garden chat")
+        capture("matched-natively-no-count")
+        print("MATCHED_NATIVELY\n\(app.debugDescription)")
+    }
+
+    func testIntegratedTitlePlacement() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
+        app.launch()
+        tap("Open garden chat")
+        let name = app.staticTexts["Robin Oak"].firstMatch
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertLessThan(name.frame.minX, 160)
+        XCTAssertGreaterThanOrEqual(name.frame.minX, back.frame.maxX)
+        capture("title-leading-normal-light")
+        XCUIDevice.shared.appearance = .dark
+        capture("title-leading-normal-dark")
+        development("Larger text (1.6×): false")
+        capture("title-leading-large-dark")
+        XCTAssertTrue(name.exists)
+        XCTAssertTrue(app.staticTexts["Online"].exists)
+        development("RTL layout: false")
+        capture("title-leading-large-rtl-dark")
+        development("Narrow body (280): false")
+        capture("title-leading-large-rtl-narrow-dark")
+        XCUIDevice.shared.appearance = .light
+        capture("title-leading-large-rtl-narrow-light")
+        development("Narrow body (280): true")
+        development("RTL layout: true")
+        development("Larger text (1.6×): true")
+        menu("Chat details")
+        capture("title-details")
+        back.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        capture("title-return")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        let finish = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: finish)
+        XCTAssertTrue(app.buttons["Open garden chat"].waitForExistence(timeout: 8))
+        capture("title-native-back-completed")
+    }
+
+    func testHeaderLocalScale() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
+        app.launch()
+        tap("Open garden chat")
+        capture("header-scale-normal-dark")
+        development("Larger text (1.6×): false")
+        capture("header-scale-large-dark")
+        let name = app.staticTexts["Robin Oak"].firstMatch
+        XCTAssertTrue(name.exists)
+        XCTAssertTrue(app.staticTexts["Online"].exists)
+        XCUIDevice.shared.appearance = .light
+        capture("header-scale-large-light")
+        development("Larger text (1.6×): true")
+        capture("header-scale-cleared-light")
+        XCTAssertEqual(app.buttons.matching(identifier: "Call and chat options").count, 1)
+    }
+
+    func testTitleInteractiveCancellation() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
+        app.launch()
+        tap("Open garden chat")
+        capture("title-before-interactive-cancel")
+
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.45))
+        let partial = app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.45))
+        origin.press(forDuration: 0.1, thenDragTo: partial,
+                     withVelocity: .slow, thenHoldForDuration: 0.8)
+        XCTAssertTrue(app.buttons["Call and chat options"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Open garden chat"].isHittable)
+        capture("title-after-interactive-cancel")
+
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Open garden chat"].waitForExistence(timeout: 5))
+        capture("title-after-native-back-tap")
+    }
+
+    func testChatDismissInsideCommit() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Visible native commit draft\nSecond line ")
+        editor.tap()
+        let visible = NSPredicate { _, _ in editor.frame.maxY < 700 }
+        expectation(for: visible, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        capture("commit-dismiss-before")
+        app.keyboards.keys["q"].tap()
+        let hidden = NSPredicate { _, _ in editor.frame.minY > 800 }
+        expectation(for: hidden, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(editor.value as? String, "Visible native commit draft\nSecond line q")
+        capture("commit-dismiss-after")
+        editor.tap()
+        expectation(for: visible, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        editor.typeText(" retained")
+        let updated = editor.value as? String ?? ""
+        XCTAssertTrue(updated.contains("Visible native commit draft\nSecond line q"))
+        XCTAssertTrue(updated.contains(" retained"))
+        XCTAssertEqual(updated.count, "Visible native commit draft\nSecond line q retained".count)
+        capture("commit-dismiss-reopened")
+    }
+
+    func testChatOlderDismissInsideCommit() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        development("Load older messages")
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+        let newest = app.textViews.matching(NSPredicate(format: "value BEGINSWITH %@", "Perfect")).firstMatch
+        XCTAssertFalse(newest.isHittable)
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Visible native commit draft\nSecond line ")
+        editor.tap()
+        let visible = NSPredicate { _, _ in editor.frame.maxY < 700 }
+        expectation(for: visible, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        capture("commit-dismiss-before")
+        app.keyboards.keys["q"].tap()
+        let hidden = NSPredicate { _, _ in editor.frame.minY > 800 }
+        expectation(for: hidden, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(editor.value as? String, "Visible native commit draft\nSecond line q")
+        capture("commit-dismiss-after")
+        editor.tap()
+        expectation(for: visible, evaluatedWith: editor)
+        waitForExpectations(timeout: 5)
+        editor.typeText(" retained")
+        let updated = editor.value as? String ?? ""
+        XCTAssertTrue(updated.contains("Visible native commit draft\nSecond line q"))
+        XCTAssertTrue(updated.contains(" retained"))
+        XCTAssertEqual(updated.count, "Visible native commit draft\nSecond line q retained".count)
+        capture("commit-dismiss-reopened")
+    }
+
+    func testPassiveBackCount() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        for arguments in [
+            ["--browser", "--native-back"],
+            ["--browser", "--passive-count"],
+            ["--browser", "--passive-count", "--count-plain"],
+        ] {
+            probe.terminate()
+            probe.launchArguments = arguments
+            probe.launch()
+            XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+            probe.buttons["Open title probe"].tap()
+            XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+
+            print("PASSIVE_NORMAL \(arguments)\n\(probe.debugDescription)")
+            let normal = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            normal.name = "passive-normal-\(arguments.joined(separator: "-"))"
+            normal.lifetime = .keepAlways
+            add(normal)
+
+            probe.buttons["Record"].tap()
+            let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+            back.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: 15, dy: 22)).press(forDuration: 3)
+            print("PASSIVE_RELEASE \(arguments)\n\(probe.debugDescription)")
+        }
+    }
+
+    func testPassiveCountTargeting() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--passive-count", "--count-plain"]
+        probe.launch()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+
+        let count = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 98, dy: 84))
+        count.tap()
+        XCTAssertTrue(probe.buttons["Browser"].exists, "Passive count does not activate native Back")
+        count.press(forDuration: 2)
+        XCTAssertTrue(probe.buttons["Browser"].exists, "Passive count does not open native Back history")
+        let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+        back.tap()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 5))
+        print("PASSIVE_COUNT_TARGETING nativeBack=44x44; count center tap/hold does not activate or open history; native arrow tap pops")
+    }
+
+    func testIndicatorBackCount() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--indicator-count"]
+        probe.launch()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        print("INDICATOR_NORMAL\n\(probe.debugDescription)")
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        image.name = "indicator-count-normal"
+        image.lifetime = .keepAlways
+        add(image)
+        probe.buttons["Record"].tap()
+        let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+        back.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: back.frame.width - 10, dy: 22)).press(forDuration: 3)
+        print("INDICATOR_RELEASE\n\(probe.debugDescription)")
+    }
+
+    func testIndicatorRetainedTargeting() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--indicator-count"]
+        probe.launch()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        for label in ["Count update", "No back count", "No back count", "RTL", "Large", "Narrow"] {
+            probe.buttons[label].tap()
+            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            picture.name = "indicator-" + label
+            picture.lifetime = .keepAlways
+            add(picture)
+            print("INDICATOR_UPDATE " + label + "\n" + probe.debugDescription)
+        }
+        probe.buttons["Record"].tap()
+        probe.buttons["Narrow"].tap()
+        probe.buttons["RTL"].tap()
+        let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+        back.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: back.frame.width - 10, dy: 22)).tap()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 5), "Count side of native Back activates pop")
+    }
+
+    func testIndicatorAccessibleContract() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.indicatorownerprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--indicator-count", "--invalidate-back-mode", "--accessible-count"]
+        probe.launch()
+        probe.buttons["Open title probe"].tap()
+        for (control, expected) in [("Count update", "Indicator 4"), ("No back count", "Indicator cleared"), ("No back count", "Indicator 3")] {
+            probe.buttons[control].tap()
+            XCTAssertTrue(probe.staticTexts[expected].waitForExistence(timeout: 5))
+            probe.buttons["Record"].tap()
+            print("ACCESSIBLE_COUNT \(expected)\n" + probe.debugDescription)
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "accessible-" + expected
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+        back.press(forDuration: 1.2)
+        print("HISTORY_RELEASE\n" + probe.debugDescription)
+        let history = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        history.name = "accessible-history"
+        history.lifetime = .keepAlways
+        add(history)
+        if probe.buttons["Open title probe"].exists { probe.buttons["Open title probe"].tap() }
+        probe.buttons["RTL"].tap()
+        probe.buttons["Record"].tap()
+        let rtl = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        rtl.name = "accessible-rtl"
+        rtl.lifetime = .keepAlways
+        add(rtl)
+        print("ACCESSIBLE_RTL\n" + probe.debugDescription)
+        back.tap()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 5))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Count update"].waitForExistence(timeout: 5))
+        probe.buttons["Record"].tap()
+    }
+
+    func testIndicatorNativeTransitions() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.indicatorownerprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--indicator-count", "--invalidate-back-mode"]
+        probe.launch()
+        probe.buttons["Open title probe"].tap()
+        probe.buttons["Dynamic type"].tap()
+        probe.buttons["Record"].tap()
+        let large = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        large.name = "indicator-native-dynamic-type"
+        large.lifetime = .keepAlways
+        add(large)
+        probe.buttons["Dynamic type"].tap()
+
+        let origin = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 1, dy: 400))
+        let partial = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 90, dy: 400))
+        origin.press(forDuration: 0.1, thenDragTo: partial,
+                     withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 0.6)
+        XCTAssertTrue(probe.buttons["Count update"].waitForExistence(timeout: 5))
+        probe.buttons["Record"].tap()
+        let cancelled = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        cancelled.name = "indicator-native-back-cancelled"
+        cancelled.lifetime = .keepAlways
+        add(cancelled)
+        let finish = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 425, dy: 400))
+        origin.press(forDuration: 0.1, thenDragTo: finish)
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 5))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Count update"].waitForExistence(timeout: 5))
+        probe.buttons["Count update"].tap()
+        probe.buttons["Record"].tap()
+        probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch.tap()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 5))
+    }
+
+    func testIndicatorOwnerBoundaries() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.indicatorownerprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--indicator-count", "--invalidate-back-mode"]
+        probe.launch()
+        probe.buttons["Open title probe"].tap()
+        for (control, expected) in [("Count update", "Indicator 4"), ("Count update", "Indicator 12"), ("Count update", "Indicator 128"), ("No back count", "Indicator cleared"), ("No back count", "Indicator 3")] {
+            probe.buttons[control].tap()
+            XCTAssertTrue(probe.staticTexts[expected].waitForExistence(timeout: 5))
+            probe.buttons["Record"].tap()
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = expected
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("BACK_BOUNDARY " + expected + "\n" + probe.debugDescription)
+        }
+        for control in ["Large", "Narrow", "RTL"] {
+            probe.buttons[control].tap()
+            probe.buttons["Record"].tap()
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = control
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        probe.coordinate(withNormalizedOffset: CGVector(dx: 0.865, dy: 0.088)).press(forDuration: 1.2)
+        let held = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        held.name = "History after RTL narrow"
+        held.lifetime = .keepAlways
+        add(held)
+        probe.buttons["Record"].tap()
+    }
+
+    func testIndicatorOwnerInvalidation() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.indicatorownerprobe")
+        for mode in ["--flush-layout", "--previous-appearance", "--invalidate-back-mode"] {
+            probe.terminate()
+            probe.launchArguments = ["--browser", "--indicator-count", mode]
+            probe.launch()
+            XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+            probe.buttons["Open title probe"].tap()
+            XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+            for (control, expected) in [("Record", ""), ("Count update", "Indicator 4"), ("No back count", "Indicator cleared"), ("No back count", "Indicator 3")] {
+                probe.buttons[control].tap()
+                if !expected.isEmpty { XCTAssertTrue(probe.staticTexts[expected].waitForExistence(timeout: 5)) }
+                probe.buttons["Record"].tap()
+                let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                picture.name = mode + expected
+                picture.lifetime = .keepAlways
+                add(picture)
+            }
+        }
+    }
+
+    func testIndicatorObservedUpdate() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--indicator-count"]
+        probe.launch()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        for (control, expected) in [("Count update", "Indicator 4"), ("No back count", "Indicator cleared"), ("No back count", "Indicator 3")] {
+            probe.buttons[control].tap()
+            XCTAssertTrue(probe.staticTexts[expected].waitForExistence(timeout: 5))
+            probe.buttons["Record"].tap()
+            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            picture.name = expected
+            picture.lifetime = .keepAlways
+            add(picture)
+            print("OBSERVED " + expected + "\n" + probe.debugDescription)
+        }
+    }
+
+    func testBackMenuRepresentation() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launchArguments = ["--browser", "--back-representation"]
+        probe.launch()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        probe.buttons["Open title probe"].tap()
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        print("REPRESENTATION_NORMAL\n\(probe.debugDescription)")
+        let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+        back.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 15, dy: 22)).press(forDuration: 3)
+        print("REPRESENTATION_AFTER_HOLD\n\(probe.debugDescription)")
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "menu-representation-release"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testBackHistoryArrowHold() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        for arguments in [["--browser", "--back-image"], ["--browser", "--back-item"], ["--browser"], ["--browser", "--native-back"]] {
+            probe.terminate()
+            probe.launchArguments = arguments
+            probe.launch()
+            XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+            probe.buttons["Open title probe"].tap()
+            XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+            let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+            let arrow = back.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 15, dy: 22))
+            arrow.press(forDuration: 3)
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = "arrow-hold-\(arguments.joined(separator: "-"))"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("ARROW_HISTORY \(arguments)\n\(probe.debugDescription)")
+            if probe.buttons["Browser"].exists {
+                probe.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+                probe.buttons["Record"].tap()
+            }
+        }
+    }
+
+    func testPublicBackDestinations() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        func record(_ name: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("BACK_DESTINATION \(name)\n\(probe.debugDescription)")
+        }
+        for mode in ["--back-title", "--back-item", "--native-back", "--depth-three"] {
+            probe.terminate()
+            probe.launchArguments = ["--browser", mode]
+            probe.launch()
+            XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+            probe.buttons["Open title probe"].tap()
+            XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+            record("\(mode)-normal")
+            let back = probe.navigationBars.buttons.matching(NSPredicate(format: "label != %@", "Call menu")).firstMatch
+            print("NATIVE_BACK \(mode) \(back.debugDescription)")
+            back.press(forDuration: 2.0)
+            record("\(mode)-history")
+            if probe.buttons["Browser"].exists {
+                probe.buttons["Record"].tap()
+            }
+        }
+    }
+
+    func testPublicTitlePlacement() {
+
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.titleplacementprobe")
+        probe.terminate()
+        probe.launch()
+        func tapProbe(_ label: String) {
+            let button = probe.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+            button.tap()
+        }
+        func record(_ name: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("TITLE_PROBE \(name)\n\(probe.debugDescription)")
+        }
+        tapProbe("Open title probe")
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        record("navigator-composed")
+        tapProbe("Browser")
+        record("browser-composed")
+        tapProbe("Plain")
+        record("browser-plain")
+        tapProbe("Plain")
+        tapProbe("Large")
+        record("browser-large")
+        tapProbe("Large")
+        tapProbe("RTL")
+        record("browser-rtl")
+        tapProbe("Narrow")
+        record("browser-narrow-rtl")
+        tapProbe("Large")
+        record("browser-narrow-large-rtl")
+        tapProbe("Large")
+        tapProbe("Narrow")
+        tapProbe("RTL")
+        tapProbe("Back item title")
+        record("browser-back-item-title")
+        tapProbe("Back item title")
+        probe.navigationBars.buttons.firstMatch.press(forDuration: 1.4)
+        record("browser-back-held")
+        probe.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+        tapProbe("No back count")
+        record("browser-minimal-back")
+        tapProbe("Record")
+        probe.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        record("native-pop")
+        probe.terminate()
+        probe.launchArguments = ["--browser"]
+        probe.launch()
+        tapProbe("Open title probe")
+        XCTAssertTrue(probe.buttons["Browser"].waitForExistence(timeout: 8))
+        record("browser-pushed")
+        tapProbe("Record")
+        probe.swipeRight()
+        XCTAssertTrue(probe.buttons["Open title probe"].waitForExistence(timeout: 8))
+        record("browser-interactive-pop")
+    }
+
+    func testIntegratedPartialKeyboardDismissal() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Native cancellation draft")
+
+        for distance in [5.0, 15.0, 30.0] {
+            editor.tap()
+            let onscreen = NSPredicate { _, _ in
+                self.app.keyboards.firstMatch.exists && self.app.keyboards.firstMatch.frame.minY < self.app.frame.maxY - 200
+            }
+            expectation(for: onscreen, evaluatedWith: app)
+            waitForExpectations(timeout: 5)
+
+            let keyboard = app.keyboards.firstMatch.frame
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(CGVector(dx: 220, dy: editor.frame.minY - 100))
+            let end = origin.withOffset(CGVector(dx: 220, dy: editor.frame.maxY + 2 + distance))
+            print("PARTIAL_GESTURE distance=\(distance) keyboard=\(keyboard) editor=\(editor.frame)")
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 0.8)
+            XCTAssertEqual(editor.value as? String, "Native cancellation draft")
+            capture("partial-guide-\(Int(distance))-open-\(app.keyboards.firstMatch.exists)")
+            print("PARTIAL_RESULT keyboard=\(app.keyboards.firstMatch.frame) editor=\(editor.frame)")
+        }
+    }
+
+    func testIntegratedKeyboardAndHistory() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Integrated native draft\nSecond line")
+        capture("integrated-keyboard-open")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.value as? String, "Integrated native draft\nSecond line")
+        capture("integrated-keyboard-dismissed")
+        editor.tap()
+        editor.typeText(" continued")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        let draft = editor.value as? String ?? ""
+        XCTAssertEqual(draft.count, "Integrated native draft\nSecond line continued".count)
+        capture("integrated-keyboard-reopened")
+
+        tap("Attachments")
+        capture("integrated-native-navigation-dismissal")
+        back()
+        XCTAssertEqual(editor.value as? String, draft)
+        development("Larger text (1.6×): false")
+        development("Load older messages")
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+
+        let latest = app.textViews.matching(NSPredicate(format: "value BEGINSWITH %@", "Perfect")).firstMatch
+        XCTAssertFalse(latest.isHittable, "Must actually be reading older history")
+        let candidates = app.textViews.allElementsBoundByIndex.filter {
+            let value = $0.value as? String ?? ""
+            return value != draft && value.count > 25 && $0.frame.minY > 180 && $0.frame.maxY < editor.frame.minY
+        }
+        XCTAssertFalse(candidates.isEmpty)
+        let value = candidates[0].value as! String
+        let anchor = app.textViews.matching(NSPredicate(format: "value == %@", value)).firstMatch
+        let before = anchor.frame.minY
+        capture("integrated-reader-before")
+        development("Simulate incoming")
+        capture("integrated-reader-after-incoming")
+        XCTAssertEqual(anchor.frame.minY, before, accuracy: 1)
+        development("Load older messages")
+        XCTAssertEqual(anchor.frame.minY, before, accuracy: 1)
+        XCUIDevice.shared.appearance = .dark
+        XCTAssertEqual(anchor.frame.minY, before, accuracy: 1)
+        XCTAssertEqual(editor.value as? String, draft)
+        capture("integrated-reader-after")
+        print("INTEGRATED_READER anchor=\(value) before=\(before) after=\(anchor.frame.minY)")
+editor.tap()
+XCTAssertTrue(app.keyboards.firstMatch.exists)
+XCTAssertEqual(editor.value as? String, draft)
+capture("integrated-history-keyboard-open")
+start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+XCTAssertFalse(app.keyboards.firstMatch.exists)
+XCTAssertEqual(editor.value as? String, draft)
+capture("integrated-history-keyboard-dismissed")
+editor.tap()
+XCTAssertTrue(app.keyboards.firstMatch.exists)
+XCTAssertEqual(editor.value as? String, draft)
+capture("integrated-history-keyboard-reopened")
+
+    }
+
+    func testOpenCurrent() {
+        continueAfterFailure = false
+        tap("Open garden chat")
+        capture("ios-integrated-current")
+    }
+
+    func testObservedKeyboardMotion() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+        app.launch()
+        tap("Open garden chat")
+
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Observed keyboard draft\nSecond line")
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame))
+        capture("ios-observed-keyboard-shown")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let partial = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: editor.frame.maxY + 10))
+        start.press(forDuration: 0.1, thenDragTo: partial, withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 1.0)
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "Partial release must cancel dismissal")
+        XCTAssertEqual(editor.value as? String, "Observed keyboard draft\nSecond line")
+        capture("ios-observed-keyboard-cancelled")
+
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.value as? String, "Observed keyboard draft\nSecond line")
+        capture("ios-observed-keyboard-dismissed")
+
+        editor.tap()
+        editor.typeText(" retained")
+        let reopened = editor.value as? String ?? ""
+        XCTAssertTrue(reopened.contains("Observed keyboard draft\nSecond line"))
+        XCTAssertTrue(reopened.contains(" retained"))
+        XCTAssertEqual(reopened.count, "Observed keyboard draft\nSecond line retained".count)
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame))
+        capture("ios-observed-keyboard-reopened")
+    }
+
+    func testOriginalReaderSequence() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Retained lazy draft\nSecond line")
+        tap("Send message")
+        editor.typeText("Immediate lazy continuation")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom)
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+
+        let anchor = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Have you seen the new garden beds?"
+        )).firstMatch
+        XCTAssertTrue(anchor.isHittable)
+        let before = anchor.frame.minY
+        capture("ios-original-reader-before-pagination")
+        development("Load older messages")
+        capture("ios-original-reader-after-pagination")
+        let afterPagination = anchor.frame.minY
+        development("Simulate incoming")
+        capture("ios-original-reader-after-incoming")
+        print("CHAT_ORIGINAL_READER before=\(before) pagination=\(afterPagination) incoming=\(anchor.frame.minY)")
+        let incoming = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Local incoming"
+        )).firstMatch
+        XCTAssertTrue(incoming.isHittable, "The original sequence remains at the end")
+        XCTAssertEqual(editor.value as? String, "Immediate lazy continuation")
+    }
+
+    func testReaderPaginationAtLargerText() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        development("Larger text (1.6×): false")
+        for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+
+        let editor = app.textViews.firstMatch
+        let candidates = app.staticTexts.allElementsBoundByIndex.filter {
+            $0.frame.minY > 180 && $0.frame.maxY < editor.frame.minY && $0.label.count > 25
+        }
+        XCTAssertFalse(candidates.isEmpty)
+        let anchorLabel = candidates[0].label
+        let anchor = app.staticTexts.matching(NSPredicate(format: "label == %@", anchorLabel)).firstMatch
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Perfect 😊"
+        )).firstMatch.isHittable, "The reader must be away from the latest message")
+        let before = anchor.frame.minY
+        capture("ios-large-reader-before-pagination")
+        development("Load older messages")
+        capture("ios-large-reader-after-pagination")
+        XCTAssertEqual(anchor.frame.minY, before, accuracy: 1)
+        development("Simulate incoming")
+        capture("ios-large-reader-after-incoming")
+        XCTAssertEqual(anchor.frame.minY, before, accuracy: 1)
+        XCUIDevice.shared.appearance = .light
+        XCTAssertEqual(anchor.frame.minY, before, accuracy: 1)
+        capture("ios-large-reader-light")
+    }
+
+    func testFinalAppearance() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        capture("ios-final-appearance-light")
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+        capture("ios-final-appearance-dark")
+        XCTAssertEqual(app.buttons.matching(identifier: "Call and chat options").count, 1)
+        menu("Voice call")
+        back()
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Final draft")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        tap("Send message")
+        XCTAssertEqual(editor.value as? String, "")
+        XCTAssertTrue(app.buttons["Camera"].exists)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("ios-final-appearance-sent")
+    }
+
+    func testNativeCallComposition() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        capture("ios-native-call-light")
+        XCUIDevice.shared.appearance = .dark
+        capture("ios-native-call-dark-empty-hidden")
+        XCUIDevice.shared.appearance = .light
+        XCTAssertEqual(app.buttons.matching(identifier: "Call and chat options").count, 1)
+        menu("Voice call")
+        back()
+
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Retained call draft")
+        XCUIDevice.shared.appearance = .dark
+        capture("ios-native-call-dark-focused")
+        XCTAssertEqual(editor.value as? String, "Retained call draft")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        development("RTL layout: false")
+        capture("ios-native-call-rtl")
+        development("Larger text (1.6×): false")
+        development("Narrow body (280): false")
+        capture("ios-native-call-narrow-large-rtl")
+        XCTAssertEqual(editor.value as? String, "Retained call draft")
+        menu("Voice call")
+        back()
+        development("RTL layout: true")
+        development("Larger text (1.6×): true")
+        development("Narrow body (280): true")
+        editor.tap()
+        editor.typeText(" continued")
+        let continued = editor.value as? String ?? ""
+        XCTAssertTrue(continued.contains("Retained call draft"))
+        XCTAssertTrue(continued.contains(" continued"))
+        XCTAssertEqual(continued.count, "Retained call draft continued".count)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("ios-native-call-retained-return")
+    }
+
+    func testActualNarrowComposer() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        development("Narrow body (280): false")
+        let editor = app.textViews.firstMatch
+        let plus = app.buttons["Attachments"]
+        let voice = app.buttons["Voice message"]
+        XCTAssertEqual(voice.frame.maxX - plus.frame.minX, 280, accuracy: 1)
+        XCTAssertEqual(plus.frame.width, 48, accuracy: 0.5)
+        XCTAssertEqual(voice.frame.width, 48, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(plus.frame.maxX, editor.frame.minX + 0.5)
+        capture("ios-actual-narrow-light-empty")
+        editor.tap()
+        editor.typeText("Narrow draft")
+        XCTAssertFalse(app.buttons["Camera"].exists)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("ios-actual-narrow-light-typing")
+        development("Larger text (1.6×): false")
+        development("RTL layout: false")
+        XCTAssertEqual(editor.value as? String, "Narrow draft")
+        XCUIDevice.shared.appearance = .dark
+        capture("ios-actual-narrow-dark-large-rtl")
+        editor.tap()
+        editor.typeText("\nSecond line\nThird line")
+        let multiline = editor.value as? String ?? ""
+        XCTAssertTrue(multiline.contains("Narrow draft"))
+        XCTAssertTrue(multiline.contains("Second line"))
+        XCTAssertGreaterThan(editor.frame.height, 48)
+        capture("ios-actual-narrow-multiline")
+        tap("Send message")
+        XCTAssertEqual(editor.value as? String, "")
+        XCTAssertTrue(app.buttons["Camera"].exists)
+        XCTAssertTrue(app.buttons["Voice message"].exists)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("ios-actual-narrow-restored-empty")
+        menu("Voice call")
+        back()
+        capture("ios-actual-narrow-call-return")
+    }
+
+    func testNativeSmallPartial() {
+        continueAfterFailure = false
+        let native = XCUIApplication(bundleIdentifier: "dev.natively.chat.keyboardprobe")
+        native.terminate()
+        native.launch()
+        let editor = native.textViews["probe-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        let onscreen = NSPredicate { _, _ in
+            native.keyboards.firstMatch.exists && native.keyboards.firstMatch.frame.minY < native.frame.maxY - 200
+        }
+        expectation(for: onscreen, evaluatedWith: native)
+        waitForExpectations(timeout: 8)
+        editor.typeText("Native comparison draft")
+        editor.tap()
+        let fitted = NSPredicate { _, _ in editor.frame.maxY < 700 }
+        expectation(for: fitted, evaluatedWith: native)
+        waitForExpectations(timeout: 8)
+        let origin = native.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: 220, dy: editor.frame.minY - 100))
+        let end = origin.withOffset(CGVector(dx: 220, dy: editor.frame.maxY + 5))
+        print("NATIVE_PARTIAL_BEFORE editor=\(editor.frame) keyboard=\(native.keyboards.firstMatch.frame)")
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: XCUIGestureVelocity(rawValue: 60), thenHoldForDuration: 0.8)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "native-five-point-release"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("NATIVE_PARTIAL_AFTER editor=\(editor.frame) keyboardExists=\(native.keyboards.firstMatch.exists)")
+        XCTAssertEqual(editor.value as? String, "Native comparison draft")
+    }
+
+    func testNativeGeometryComparison() {
+        continueAfterFailure = false
+        let native = XCUIApplication(bundleIdentifier: "dev.natively.chat.keyboardprobe")
+        native.launch()
+        let editor = native.textViews["probe-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        XCTAssertTrue(native.keyboards.keys.matching(NSPredicate(format: "label ==[c] 'g'")).firstMatch.isHittable,
+                      "Independent UIKit probe must have an onscreen keyboard")
+        editor.typeText("Native geometry comparison")
+        Thread.sleep(forTimeInterval: 1)
+
+        let start = native.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.50))
+        let partial = native.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.67))
+        start.press(forDuration: 0.1, thenDragTo: partial, withVelocity: .slow, thenHoldForDuration: 0.5)
+        Thread.sleep(forTimeInterval: 1)
+
+        if !native.keyboards.firstMatch.exists { editor.tap() }
+        let bottom = native.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        Thread.sleep(forTimeInterval: 1)
+        editor.tap()
+        Thread.sleep(forTimeInterval: 1)
+        native.terminate()
+    }
+
+    func testLazyHistoryAndKeyboard() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        capture("ios-lazy-empty-dark")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Retained lazy draft\nSecond line")
+        capture("ios-lazy-multiline-open")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let partial = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.67))
+        start.press(forDuration: 0.1, thenDragTo: partial, withVelocity: .slow, thenHoldForDuration: 0.5)
+        capture("ios-lazy-partial-release")
+        XCTAssertEqual(editor.value as? String, "Retained lazy draft\nSecond line")
+        if !app.keyboards.firstMatch.exists { editor.tap() }
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        capture("ios-lazy-dismissed")
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.value as? String, "Retained lazy draft\nSecond line")
+        tap("Send message")
+        editor.typeText("Immediate lazy continuation")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        capture("ios-lazy-immediate-continuation")
+
+        start.press(forDuration: 0.1, thenDragTo: bottom)
+        // The initial history fits the hidden-keyboard viewport. Swiping it
+        // cannot establish an older-reader precondition. Load history first.
+        development("Load older messages")
+        capture("ios-lazy-history-at-end")
+        development("Simulate incoming")
+        let incoming = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Local incoming"
+        )).firstMatch
+        XCTAssertTrue(incoming.isHittable, "A reader at the end follows incoming content")
+
+        app.scrollViews.firstMatch.swipeDown()
+        let candidates = app.staticTexts.allElementsBoundByIndex.filter {
+            $0.frame.minY > 180 && $0.frame.maxY < editor.frame.minY && $0.label.count > 25
+        }
+        XCTAssertFalse(candidates.isEmpty)
+        let anchor = candidates[0]
+        let label = anchor.label
+        let y = anchor.frame.minY
+        capture("ios-lazy-older-before")
+        let retained = app.staticTexts[label].firstMatch
+        XCTAssertTrue(retained.exists)
+        development("Simulate incoming")
+        XCTAssertEqual(retained.frame.minY, y, accuracy: 1)
+        capture("ios-lazy-older-incoming")
+        XCUIDevice.shared.appearance = .light
+        XCTAssertEqual(retained.frame.minY, y, accuracy: 1)
+        XCTAssertEqual(editor.value as? String, "Immediate lazy continuation")
+        capture("ios-lazy-older-light")
+        for _ in 0..<4 { app.scrollViews.firstMatch.swipeUp() }
+        capture("ios-lazy-fast-return")
+    }
+
+
+    func testInspectParagraphOwners() {
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        capture("ios-paragraph-owners")
+        print("PARAGRAPH_OWNERS\n\(app.debugDescription)")
+    }
+
+    func testGenuineNarrowNativeHeaderAndComposition() {
+        continueAfterFailure = false
+        for width in [320, 280] {
+            XCUIDevice.shared.appearance = .light
+            app.terminate()
+            app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/ChatNarrowContainer.dylib"
+            app.launchEnvironment["CHAT_ACCEPTANCE_WIDTH"] = String(width)
+            app.launch()
+            tap("Open garden chat")
+            let bar = app.navigationBars.firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 8))
+            XCTAssertEqual(bar.frame.width, CGFloat(width), accuracy: 0.5,
+                           "The native bar itself, not just the body, must be narrow")
+            capture("ios-native-bar-\(width)-light")
+            var expectedDraft = ""
+            var editor: XCUIElement {
+                app.textViews.matching(NSPredicate(format: "value == nil OR value == '' OR value BEGINSWITH[c] 'gar' OR value CONTAINS 'שלום 123 مرحبا'")).firstMatch
+            }
+            editor.tap()
+            for letter in ["g", "a", "r"] {
+                app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", letter)).firstMatch.tap()
+            }
+            expectedDraft = "gar"
+            XCTAssertEqual((editor.value as? String ?? "").lowercased(), "gar")
+            capture("ios-native-bar-\(width)-composing-prefix")
+            XCUIDevice.shared.appearance = .dark
+            XCTAssertEqual((editor.value as? String ?? "").lowercased(), "gar")
+            for letter in ["d", "e", "n"] {
+                app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", letter)).firstMatch.tap()
+            }
+            app.keyboards.keys["space"].tap()
+            expectedDraft = "garden "
+            XCTAssertEqual((editor.value as? String ?? "").lowercased(), "garden ")
+            development("Larger text (1.6×): false")
+            development("RTL layout: false")
+            XCTAssertEqual(bar.frame.width, CGFloat(width), accuracy: 0.5)
+            XCTAssertEqual((editor.value as? String ?? "").lowercased(), "garden ")
+            let name = bar.staticTexts["Robin Oak"]
+            let status = bar.staticTexts["Online"]
+            XCTAssertTrue(name.exists)
+            XCTAssertTrue(status.exists)
+            XCTAssertTrue(name.isHittable, "The one-line name must be visible")
+            XCTAssertTrue(status.isHittable, "The status must remain visible")
+            XCTAssertLessThanOrEqual(name.frame.maxY, status.frame.minY + 1)
+            XCTAssertLessThanOrEqual(status.frame.maxY, bar.frame.maxY + 1)
+            print("NARROW_LABELS width=\(width) bar=\(bar.frame) name=\(name.frame) status=\(status.frame)")
+            capture("ios-native-bar-\(width)-large-rtl-dark")
+            editor.tap()
+            editor.typeText("שלום 123 مرحبا garden")
+            print("MIXED_DRAFT\n\(app.debugDescription)")
+            expectedDraft += "שלום 123 مرحبا garden"
+            let draft = editor.value as? String ?? ""
+            XCTAssertTrue(draft.contains("שלום 123 مرحبا garden"))
+            capture("ios-native-bar-\(width)-mixed-draft")
+            tap("Send message")
+            expectedDraft = ""
+            XCTAssertEqual(editor.value as? String, "")
+            XCTAssertTrue(app.keyboards.firstMatch.exists)
+            capture("ios-native-bar-\(width)-mixed-sent")
+        }
+    }
+
+    func testFinalEllipsisHeaderOnly() {
+        continueAfterFailure = false
+        for width in [320, 280] {
+            XCUIDevice.shared.appearance = .light
+            app.terminate()
+            app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/ChatNarrowContainer.dylib"
+            app.launchEnvironment["CHAT_ACCEPTANCE_WIDTH"] = String(width)
+            app.launch()
+            tap("Open garden chat")
+            let bar = app.navigationBars.firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 8))
+            XCTAssertEqual(bar.frame.width, CGFloat(width), accuracy: 0.5)
+            capture("final-ellipsis-\(width)-light")
+            development("Larger text (1.6×): false")
+            development("RTL layout: false")
+            XCUIDevice.shared.appearance = .dark
+            let name = bar.staticTexts["Robin Oak"]
+            let status = bar.staticTexts["Online"]
+            XCTAssertTrue(name.isHittable)
+            XCTAssertTrue(status.isHittable)
+            XCTAssertLessThanOrEqual(name.frame.maxY, status.frame.minY + 1)
+            XCTAssertLessThanOrEqual(status.frame.maxY, bar.frame.maxY + 1)
+            print("FINAL_ELLIPSIS width=\(width) bar=\(bar.frame) name=\(name.frame) status=\(status.frame)")
+            capture("final-ellipsis-\(width)-large-rtl-dark")
+        }
+    }
+
+    func testInspectTemporaryKeyboardCleanup() {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        settings.buttons["General"].tap()
+        settings.staticTexts["Keyboard"].tap()
+        settings.buttons["KEYBOARDS"].tap()
+        print("KEYBOARD_CLEANUP_BEFORE\n\(settings.debugDescription)")
+    }
+
+    func testRemoveTemporaryChineseKeyboard() {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.activate()
+        settings.buttons["Edit"].tap()
+        print("KEYBOARD_CLEANUP_EDIT\n\(settings.debugDescription)")
+    }
+
+    func testFinishTemporaryKeyboardCleanup() {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.activate()
+        settings.buttons["Remove Chinese, Simplified – Pinyin"].tap()
+        settings.buttons["Delete"].tap()
+        settings.buttons["Done"].tap()
+        XCTAssertFalse(settings.cells["zh_Hans-Pinyin@sw=Pinyin-Simplified;hw=Automatic"].exists)
+        XCTAssertTrue(settings.cells["en_US@sw=QWERTY;hw=Automatic"].exists)
+        XCTAssertTrue(settings.cells["emoji@sw=Emoji"].exists)
+        print("KEYBOARD_CLEANUP_AFTER\n\(settings.debugDescription)")
+    }
+
+    func testPrepareChineseKeyboard() {
+        continueAfterFailure = false
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        settings.buttons["General"].tap()
+        settings.staticTexts["Keyboard"].tap()
+        settings.buttons["KEYBOARDS"].tap()
+        print("KEYBOARD_LIST\n\(settings.debugDescription)")
+        let add = settings.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Add New Keyboard")).firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        settings.cells["zh_Hans"].tap()
+        print("CHINESE_OPTIONS\n\(settings.debugDescription)")
+    }
+
+func testCompleteChineseKeyboardAndInspectChat() {
+    continueAfterFailure = false
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    settings.activate()
+    settings.cells["zh_Hans-Pinyin@sw=Pinyin-Simplified;hw=Automatic"].tap()
+    settings.buttons["Done"].tap()
+    app.terminate()
+    app.launchEnvironment["DYLD_INSERT_LIBRARIES"] = "/tmp/KeyboardTrace.dylib"
+    app.launch()
+    tap("Open garden chat")
+    app.textViews.firstMatch.tap()
+    print("REAL_IME_KEYBOARD\n\(app.debugDescription)")
+    capture("ios-real-ime-initial-keyboard")
+}
+
+func testRealChineseComposition() {
+    continueAfterFailure = false
+    app.activate()
+    app.buttons["Next keyboard"].tap()
+    for letter in ["n", "i", "h", "a", "o"] {
+        app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", letter)).firstMatch.tap()
+    }
+    print("REAL_CHINESE_MARKED\n\(app.debugDescription)")
+    capture("ios-real-chinese-marked-dark")
+    XCUIDevice.shared.appearance = .light
+    capture("ios-real-chinese-marked-light")
+}
+
+func testCommitChineseAndContinueAfterSend() {
+    continueAfterFailure = false
+    app.activate()
+    let editor = app.textViews.firstMatch
+    XCTAssertTrue((editor.value as? String ?? "").contains("hao"))
+    capture("ios-chinese-marked-light-before-commit")
+    XCUIDevice.shared.appearance = .dark
+    XCTAssertTrue((editor.value as? String ?? "").contains("hao"))
+    capture("ios-chinese-marked-dark-before-commit")
+    app.cells["你好"].tap()
+    XCTAssertEqual(editor.value as? String, "你好")
+    capture("ios-chinese-committed")
+    tap("Send message")
+    XCTAssertEqual(editor.value as? String, "")
+    XCTAssertTrue(app.keyboards.firstMatch.exists)
+    for letter in ["n", "i"] {
+        app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", letter)).firstMatch.tap()
+    }
+    XCTAssertEqual(editor.value as? String, "ni")
+    capture("ios-chinese-immediate-next-composition")
+}
+
+    func testNativeSheetLifecycleProbe() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.sheetprobe")
+        probe.launch()
+        probe.buttons["Open native sheet"].tap()
+        XCTAssertTrue(probe.buttons["Run current action"].waitForExistence(timeout: 5))
+        probe.buttons["Run current action"].tap()
+        print("SHEET_SELECTED\n\(probe.textViews["events"].value ?? "")")
+        probe.buttons["Open native sheet"].tap()
+        print("SHEET_SECOND\n\(probe.debugDescription)")
+        let cancel = probe.buttons["Cancel"]
+        if cancel.exists { cancel.tap() } else { probe.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.8)).tap() }
+        XCTAssertFalse(probe.buttons["Run current action"].exists)
+        print("SHEET_CANCELLED\n\(probe.textViews["events"].value ?? "")")
+    }
+
+    func testMountedParagraphOverflowModes() {
+        continueAfterFailure = false
+        app.terminate()
+        XCUIDevice.shared.appearance = .light
+        app.launch()
+        let paragraphs = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Third paragraph'"))
+        XCTAssertTrue(paragraphs.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertEqual(paragraphs.count, 6, "Only the allocation root exposes each full paragraph")
+        for index in 0..<6 {
+            let paragraph = paragraphs.element(boundBy: index)
+            XCTAssertEqual(paragraph.frame.width, 140, accuracy: 0.5)
+            XCTAssertEqual(paragraph.frame.height, index == 5 ? 25 : 40, accuracy: 0.5)
+        }
+        capture("paragraph-modes-light")
+        tap("Scale")
+        tap("Direction")
+        XCUIDevice.shared.appearance = .dark
+        XCTAssertEqual(paragraphs.count, 6)
+        for index in 0..<6 {
+            XCTAssertEqual(paragraphs.element(boundBy: index).frame.height, index == 5 ? 25 : 64, accuracy: 0.5)
+        }
+        capture("paragraph-modes-large-rtl-dark")
+        tap("Clear modes")
+        XCTAssertEqual(paragraphs.count, 6)
+        capture("paragraph-modes-cleared")
+        tap("Clear modes")
+        XCTAssertEqual(paragraphs.count, 6)
+        capture("paragraph-modes-restored")
+    }
+
+    func capture(_ name: String) {
+        // Allow the system appearance transition to settle before visual evidence.
+        // This wait belongs to the external UI driver, never the application.
+        Thread.sleep(forTimeInterval: 0.8)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("CHAT_CAPTURE \(name)\n\(app.debugDescription)")
+    }
+
+    func tap(_ label: String) {
+        let button = app.buttons[label].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+        button.tap()
+    }
+
+    func menu(_ action: String) {
+        tap("Call and chat options")
+        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", action)).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 8), action)
+        item.tap()
+    }
+
+    func back() { app.navigationBars.buttons.firstMatch.tap() }
+
+    func development(_ action: String) {
+        menu("Development tools")
+        tap(action)
+        back()
+    }
+
+    func testThemeSwitch() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        capture("ios-theme-dark-empty")
+        XCUIDevice.shared.appearance = .light
+        Thread.sleep(forTimeInterval: 1)
+        capture("ios-theme-light-empty")
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        editor.typeText("Retained theme draft")
+        capture("ios-theme-dark-focused")
+        let before = editor.frame
+
+        XCUIDevice.shared.appearance = .light
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(editor.value as? String, "Retained theme draft")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.frame, before)
+        capture("ios-theme-light-focused")
+
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(editor.value as? String, "Retained theme draft")
+        XCTAssertEqual(editor.frame, before)
+        capture("ios-theme-dark-focused-return")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        let finish = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.60))
+        start.press(forDuration: 0.05, thenDragTo: finish)
+        Thread.sleep(forTimeInterval: 1)
+        capture("ios-theme-dark-scrolled")
+        let anchor = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Good idea.")).firstMatch
+        XCTAssertTrue(anchor.waitForExistence(timeout: 8))
+        let anchorFrame = anchor.frame
+
+        XCUIDevice.shared.appearance = .light
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(editor.value as? String, "Retained theme draft")
+        XCTAssertEqual(anchor.frame, anchorFrame)
+        capture("ios-theme-light-scrolled")
+
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(editor.value as? String, "Retained theme draft")
+        XCTAssertEqual(anchor.frame, anchorFrame)
+        capture("ios-theme-dark-scrolled-return")
+    }
+
+    func dismissKeyboard() {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        let finish = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.60))
+        start.press(forDuration: 0.05, thenDragTo: finish)
+    }
+
+    func testChatInteraction() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        capture("ios-empty")
+        XCTAssertTrue(app.buttons["Voice message"].exists)
+        XCTAssertFalse(app.buttons["Send message"].exists)
+        XCTAssertFalse(app.buttons["Dismiss keyboard"].exists)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reply to'")).firstMatch.exists)
+
+        for (control, title) in [("Attachments", "Attachments"), ("Stickers", "Stickers"), ("Camera", "Camera"), ("Voice message", "Voice messages")] {
+            let button = app.buttons[control].firstMatch
+            XCTAssertGreaterThanOrEqual(button.frame.width, 48)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 48)
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "are unavailable in this example")).firstMatch.waitForExistence(timeout: 8), title)
+            back()
+        }
+        menu("Voice call")
+        capture("ios-unavailable-action")
+        back()
+
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        let initialHeight = editor.frame.height
+        editor.typeText("A garden plan")
+        XCTAssertTrue(app.buttons["Send message"].waitForExistence(timeout: 8))
+        capture("ios-populated")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-light-populated")
+        XCUIDevice.shared.appearance = .dark
+        editor.typeText("\nSecond line\nThird line")
+        let grown = expectation(for: NSPredicate { _, _ in editor.frame.height > initialHeight + 5 }, evaluatedWith: editor)
+        wait(for: [grown], timeout: 8)
+        capture("ios-multiline")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-light-multiline")
+        XCUIDevice.shared.appearance = .dark
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        let keyboard = app.keyboards.firstMatch.frame
+        print("CHAT_KEYBOARD app=\(app.frame) keyboard=\(keyboard) editor=\(editor.frame)")
+        XCTAssertTrue(keyboard.intersects(app.frame))
+        XCTAssertLessThanOrEqual(editor.frame.maxY, keyboard.minY + 1)
+        let grownHeight = editor.frame.height
+        editor.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 11))
+        let shrunk = expectation(for: NSPredicate { _, _ in editor.frame.height < grownHeight - 5 }, evaluatedWith: editor)
+        wait(for: [shrunk], timeout: 8)
+        capture("ios-shrunk")
+        editor.typeText("\nThird line")
+        tap("Send message")
+        let sent = app.staticTexts.allElementsBoundByIndex.filter {
+            $0.label == "A garden plan Second line Third line"
+        }
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertEqual(editor.value as? String, "")
+        XCTAssertTrue(app.buttons["Voice message"].exists)
+        capture("ios-sent")
+        dismissKeyboard()
+        capture("ios-keyboard-closed")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-light-keyboard-closed")
+        XCUIDevice.shared.appearance = .dark
+
+        menu("Development tools")
+        let reply = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Reply to local-1")).firstMatch
+        if !reply.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(reply.waitForExistence(timeout: 8))
+        reply.tap()
+        XCTAssertTrue(app.buttons["Cancel reply"].waitForExistence(timeout: 8))
+        capture("ios-reply-preview")
+        tap("Cancel reply")
+        XCTAssertFalse(app.buttons["Cancel reply"].exists)
+        menu("Development tools")
+        let replyAgain = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Reply to local-1")).firstMatch
+        if !replyAgain.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        replyAgain.tap()
+        editor.tap()
+        editor.typeText("Quoted garden plan")
+        tap("Send message")
+        capture("ios-quoted-sent")
+        dismissKeyboard()
+
+        development("Advance delivery locally")
+        development("Simulate incoming")
+        capture("ios-incoming")
+        dismissKeyboard()
+        capture("ios-reading-older")
+        development("Simulate incoming")
+        capture("ios-incoming-while-reading")
+        development("Load older messages")
+        capture("ios-older-loaded")
+
+        editor.tap()
+        editor.typeText("Retained draft")
+        menu("Chat details")
+        capture("ios-details")
+        back()
+        XCTAssertEqual(editor.value as? String, "Retained draft")
+        capture("ios-returned")
+        menu("Development tools")
+        tap("RTL layout: false")
+        tap("Larger text (1.6×): false")
+        tap("Narrow body (280): false")
+        capture("ios-development-tools")
+        back()
+        capture("ios-rtl-large-narrow")
+        XCTAssertFalse(app.buttons["Camera"].exists)
+        for label in ["Attachments", "Stickers", "Send message"] {
+            XCTAssertTrue(app.buttons[label].isHittable, label)
+        }
+        XCUIDevice.shared.appearance = .light
+        Thread.sleep(forTimeInterval: 1)
+        capture("ios-light")
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+        capture("ios-dark")
+    }
+    func testMultilinePublication() {
+        continueAfterFailure = false
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        let draft = "A garden plan\nSecond line\nThird line"
+        editor.typeText(draft)
+        tap("Send message")
+        capture("ios-multiline-publication")
+        XCTAssertEqual(app.staticTexts.allElementsBoundByIndex.filter { $0.label == "A garden plan Second line Third line" }.count, 1)
+        XCTAssertEqual(editor.value as? String, "")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+    }
+
+    func testNativeSelection() throws {
+        continueAfterFailure = false
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("Keep selected text")
+        editor.press(forDuration: 1.2)
+        capture("ios-selection-native-menu")
+        let selectAll = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Select All")).firstMatch
+        XCTAssertTrue(selectAll.waitForExistence(timeout: 5))
+        selectAll.tap()
+        capture("ios-selection-before-theme")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-selection-light")
+        XCUIDevice.shared.appearance = .dark
+        capture("ios-selection-dark")
+        editor.typeText("Replacement")
+        XCTAssertEqual(editor.value as? String, "Replacement")
+        capture("ios-selection-replaced")
+    }
+
+    func testSymbolChoices() {
+        let names = ["note", "face.smiling", "doc", "square"]
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 480, height: 140))
+        let image = renderer.image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 480, height: 140))
+            for (index, name) in names.enumerated() {
+                let x = CGFloat(index * 120)
+                let symbol = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 44))!
+                    .withTintColor(.black, renderingMode: .alwaysOriginal)
+                symbol.draw(at: CGPoint(x: x + 30, y: 20))
+                (name as NSString).draw(at: CGPoint(x: x + 10, y: 100), withAttributes: [.font: UIFont.systemFont(ofSize: 15), .foregroundColor: UIColor.black])
+            }
+        }
+        let attachment = XCTAttachment(image: image)
+        attachment.name = "public-symbol-choices"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testDraftTransitions() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .dark
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+        let emptyWidth = editor.frame.width
+        capture("ios-final-dark-empty-hidden")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-final-light-empty-hidden")
+        XCUIDevice.shared.appearance = .dark
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        Thread.sleep(forTimeInterval: 0.7)
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame),
+                      "An offscreen keyboard accessibility node is not visible-keyboard evidence")
+        capture("ios-final-dark-empty-focused")
+        editor.typeText("a")
+        XCTAssertFalse(app.buttons["Camera"].exists)
+        XCTAssertTrue(app.buttons["Send message"].exists)
+        XCTAssertEqual(editor.frame.width, emptyWidth + 48, accuracy: 0.5)
+        capture("ios-final-first-character")
+        editor.typeText("bc")
+        XCTAssertEqual(editor.value as? String, "abc")
+        editor.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        XCTAssertTrue(app.buttons["Camera"].exists)
+        XCTAssertTrue(app.buttons["Voice message"].exists)
+        XCTAssertEqual(editor.frame.width, emptyWidth, accuracy: 0.5)
+        capture("ios-final-deleted-empty")
+
+        for letter in ["g", "a", "r"] {
+            app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", letter)).firstMatch.tap()
+        }
+        let composing = editor.value as! String
+        XCTAssertEqual(composing.lowercased(), "gar")
+        capture("ios-final-native-keyboard-prefix")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-final-light-native-keyboard-prefix")
+        XCTAssertEqual(editor.value as? String, composing)
+        for letter in ["d", "e", "n"] {
+            app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", letter)).firstMatch.tap()
+        }
+        app.keyboards.keys["space"].tap()
+        XCTAssertEqual((editor.value as! String).trimmingCharacters(in: .whitespaces).lowercased(), "garden")
+        capture("ios-final-native-keyboard-committed")
+        tap("Send message")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertEqual(editor.value as? String, "")
+        XCTAssertTrue(app.buttons["Camera"].exists)
+        editor.typeText("Immediate continuation")
+        XCTAssertEqual(editor.value as? String, "Immediate continuation")
+        capture("ios-final-immediate-continuation")
+        tap("Send message")
+
+        for index in 0..<3 {
+            let text = "Quick message \(index)"
+            editor.typeText(text)
+            tap("Send message")
+            XCTAssertEqual(editor.value as? String, "")
+            XCTAssertTrue(app.keyboards.firstMatch.exists)
+            XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", text, text + ", ")).count, 1)
+        }
+        capture("ios-final-rapid-sent")
+        editor.typeText("First line\nSecond line\nThird line")
+        capture("ios-final-light-multiline")
+        XCUIDevice.shared.appearance = .dark
+        capture("ios-final-dark-multiline")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        tap("Send message")
+        editor.typeText("Retained draft")
+        menu("Development tools")
+        tap("Larger text (1.6×): false")
+        tap("Narrow body (280): false")
+        back()
+        capture("ios-final-dark-narrow-large")
+        XCUIDevice.shared.appearance = .light
+        capture("ios-final-light-narrow-large")
+        XCTAssertEqual(editor.value as? String, "Retained draft")
+    }
+
+    func testCompactTargetsAndDismissal() {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launch()
+        tap("Open garden chat")
+        let editor = app.textViews.firstMatch
+
+        for label in ["Attachments", "Stickers", "Camera", "Voice message"] {
+            let button = app.buttons[label].firstMatch
+            XCTAssertGreaterThanOrEqual(button.frame.width, 48)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 48)
+            print("COMPACT_TARGET \(label) \(button.frame)")
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "are unavailable in this example")).firstMatch.waitForExistence(timeout: 8))
+            back()
+        }
+
+        let sticker = app.buttons["Stickers"].firstMatch
+        XCTAssertLessThanOrEqual(editor.frame.maxX, sticker.frame.minX + 0.5)
+        editor.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.5)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame),
+                      "Keyboard must be onscreen before testing dismissal")
+        editor.typeText("Retained gesture draft\nSecond line")
+        capture("ios-final-dismissal-before")
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.46))
+        let partial = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.67))
+        start.press(forDuration: 0.1, thenDragTo: partial, withVelocity: .slow, thenHoldForDuration: 0.4)
+        capture("ios-final-dismissal-partial-release")
+        XCTAssertEqual(editor.value as? String, "Retained gesture draft\nSecond line")
+        if !app.keyboards.firstMatch.exists { editor.tap() }
+
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.3)
+        capture("ios-final-dismissal-completed")
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertTrue(app.keyboards.firstMatch.frame.intersects(app.frame))
+        XCTAssertEqual(editor.value as? String, "Retained gesture draft\nSecond line")
+        capture("ios-final-dismissal-reopened")
+    }
+
+}

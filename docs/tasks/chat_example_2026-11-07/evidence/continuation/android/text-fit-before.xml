@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.TextFittingTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-07T13:18:10.826Z" hostname="Bins-MBP" time="3.771">
+  <properties/>
+  <testcase name="measuredTextFitsAnIndependentNativeTextView" classname="com.natively.android.TextFittingTest" time="3.771">
+    <failure message="java.lang.AssertionError: Native text must fit measured allocation: density=1.0 text=Perfect &#x1f60a;&#10;مرحبا بالحديقة — welcome to the garden!" type="java.lang.AssertionError">java.lang.AssertionError: Native text must fit measured allocation: density=1.0 text=Perfect &#x1f60a;
+مرحبا بالحديقة — welcome to the garden!
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.TextFittingTest.measuredTextFitsAnIndependentNativeTextView(TextFittingTest.kt:63)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <system-out><![CDATA[TEXT_FIT density=1.0 width=285.0 height=19.0 nativeHeight=19.0 lines=1 spacing=0.0 text=Have you seen the new garden beds? ]]>&#x1f331;<![CDATA[
+TEXT_FIT density=1.0 width=276.0 height=38.0 nativeHeight=38.0 lines=2 spacing=0.0 text=Yes! Let’s make a planting plan.
+Herbs on one side, flowers on the other.
+TEXT_FIT density=1.0 width=269.0 height=38.0 nativeHeight=41.0 lines=2 spacing=0.0 text=Perfect ]]>&#x1f60a;<![CDATA[
+مرحبا بالحديقة — welcome to the garden!
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

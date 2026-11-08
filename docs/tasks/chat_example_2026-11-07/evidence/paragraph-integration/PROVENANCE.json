@@ -1,0 +1,486 @@
+{
+  "recordedAt": "2026-11-08T13:54:48.252Z",
+  "scope": "Chat integration; no whole-goal acceptance claim",
+  "historicalPolicy": "Original evidence/checksums remain unchanged. Current snapshots are new records. Logs named red may pass; inspect actual outcome.",
+  "flutterBaseline": "Flutter3.47.2/Dart3.13.2 d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "files": [
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/07A985E3-2FB3-4721-AA1C-DA203F98E2E7.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/07A985E3-2FB3-4721-AA1C-DA203F98E2E7.png",
+      "originalBytes": 701175,
+      "originalSHA256": "5ebed1e58c2c60607fdb8321456efaf1625debb9ea2eda1125789f0e31ee319d",
+      "retainedBytes": 701175,
+      "retainedSHA256": "5ebed1e58c2c60607fdb8321456efaf1625debb9ea2eda1125789f0e31ee319d",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/559214A9-42CA-45EF-A2C8-F9FA34CEEFAE.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/559214A9-42CA-45EF-A2C8-F9FA34CEEFAE.png",
+      "originalBytes": 885945,
+      "originalSHA256": "80b273e751821eb3644940e57d55295a3d50bcda84bf26763a77b0e0efc3ddb2",
+      "retainedBytes": 885945,
+      "retainedSHA256": "80b273e751821eb3644940e57d55295a3d50bcda84bf26763a77b0e0efc3ddb2",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/660F252A-6848-4515-AE11-E3C387D1942D.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/660F252A-6848-4515-AE11-E3C387D1942D.png",
+      "originalBytes": 810268,
+      "originalSHA256": "1dfce38e32e26ffb261ff6ba0aca2f5cc3ffaab6d47e346335d9af57144a79a8",
+      "retainedBytes": 810268,
+      "retainedSHA256": "1dfce38e32e26ffb261ff6ba0aca2f5cc3ffaab6d47e346335d9af57144a79a8",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/88F40F3C-F6BF-4005-BCB0-33EFC139D320.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/88F40F3C-F6BF-4005-BCB0-33EFC139D320.png",
+      "originalBytes": 730837,
+      "originalSHA256": "09946dbbaa798be6334a682aa8dddb254efcd80fad7fbbb2854e1f66539c2e9c",
+      "retainedBytes": 730837,
+      "retainedSHA256": "09946dbbaa798be6334a682aa8dddb254efcd80fad7fbbb2854e1f66539c2e9c",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/8FFE1B66-807A-4553-8438-072F63E2B43B.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/8FFE1B66-807A-4553-8438-072F63E2B43B.png",
+      "originalBytes": 912323,
+      "originalSHA256": "e141df38da5439fa43f1179e0cde3a6e780c67f5b9411b3a27068a8217d6e6a3",
+      "retainedBytes": 912323,
+      "retainedSHA256": "e141df38da5439fa43f1179e0cde3a6e780c67f5b9411b3a27068a8217d6e6a3",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/BA03F1CF-B766-4BD3-B5F0-0A59F11D338B.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/BA03F1CF-B766-4BD3-B5F0-0A59F11D338B.png",
+      "originalBytes": 1119062,
+      "originalSHA256": "805237223c1f976323ce1c958bf764c19e66f27cc6aa6a23f850f347116dd9ce",
+      "retainedBytes": 1119062,
+      "retainedSHA256": "805237223c1f976323ce1c958bf764c19e66f27cc6aa6a23f850f347116dd9ce",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/C22CF527-A283-4A82-9BAA-CF49F85D7DF8.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/C22CF527-A283-4A82-9BAA-CF49F85D7DF8.png",
+      "originalBytes": 1008908,
+      "originalSHA256": "20db1dd47352904c6aef0765cf7931e2be5a394625333ebb0afa52a561a5fd7a",
+      "retainedBytes": 1008908,
+      "retainedSHA256": "20db1dd47352904c6aef0765cf7931e2be5a394625333ebb0afa52a561a5fd7a",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/C4BCFD82-6EE4-4541-AC95-F6B6A6B21ED7.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/C4BCFD82-6EE4-4541-AC95-F6B6A6B21ED7.png",
+      "originalBytes": 803305,
+      "originalSHA256": "773e37e7fc66f8ab89f93d5d9bf4bb5a5386c2146ef7193dab209568ceee1fad",
+      "retainedBytes": 803305,
+      "retainedSHA256": "773e37e7fc66f8ab89f93d5d9bf4bb5a5386c2146ef7193dab209568ceee1fad",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/E44D8FB7-928A-41E4-8615-5F5557F9292E.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/E44D8FB7-928A-41E4-8615-5F5557F9292E.png",
+      "originalBytes": 976021,
+      "originalSHA256": "0899b5e737ad1744627335986b219782d9fff0cf4972d7b3d0ca9147b75a0443",
+      "retainedBytes": 976021,
+      "retainedSHA256": "0899b5e737ad1744627335986b219782d9fff0cf4972d7b3d0ca9147b75a0443",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/F9339703-E1E7-4B68-A09F-0FFD8E76DF87.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/F9339703-E1E7-4B68-A09F-0FFD8E76DF87.png",
+      "originalBytes": 859631,
+      "originalSHA256": "2688152344285e462b0934d4b24f147f172eec6386a27c424a7f75f67d3c77e2",
+      "retainedBytes": 859631,
+      "retainedSHA256": "2688152344285e462b0934d4b24f147f172eec6386a27c424a7f75f67d3c77e2",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-attachments-20261108/manifest.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean/manifest.json",
+      "originalBytes": 4683,
+      "originalSHA256": "fa3f4b48289550082c12890e12e86b157e5a215d3382a064afb7165bc31a8345",
+      "retainedBytes": 4683,
+      "retainedSHA256": "fa3f4b48289550082c12890e12e86b157e5a215d3382a064afb7165bc31a8345",
+      "scope": "actual app, no glyph-inspection diagnostic"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/16BC3E78-5B9A-471C-923E-BA0E3F2F132D.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/16BC3E78-5B9A-471C-923E-BA0E3F2F132D.png",
+      "originalBytes": 1119299,
+      "originalSHA256": "cc8d3f4a5c287148701180bf7609860d65cd51a839c0ff3d116f22b55380da7a",
+      "retainedBytes": 1119299,
+      "retainedSHA256": "cc8d3f4a5c287148701180bf7609860d65cd51a839c0ff3d116f22b55380da7a",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/2F499957-D254-4712-BBCC-27BB2DBF90FF.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/2F499957-D254-4712-BBCC-27BB2DBF90FF.png",
+      "originalBytes": 913458,
+      "originalSHA256": "8e7bda67e2701ca6642e91587e842f2ffd2015cc512c29d9f5f67d63f035e9ee",
+      "retainedBytes": 913458,
+      "retainedSHA256": "8e7bda67e2701ca6642e91587e842f2ffd2015cc512c29d9f5f67d63f035e9ee",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/3321A66A-A513-4015-9591-CA5B825FEBE3.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/3321A66A-A513-4015-9591-CA5B825FEBE3.png",
+      "originalBytes": 811247,
+      "originalSHA256": "2ba19b50d27eb99298b5135d5f9bd5719b5be3a6dedc238e6d25cea740e63737",
+      "retainedBytes": 811247,
+      "retainedSHA256": "2ba19b50d27eb99298b5135d5f9bd5719b5be3a6dedc238e6d25cea740e63737",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/385C88ED-E202-40E2-A1ED-997BCA911527.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/385C88ED-E202-40E2-A1ED-997BCA911527.png",
+      "originalBytes": 976856,
+      "originalSHA256": "6d44ded1d689443ab07ab1556fa8b1f781ef1aeff7205e3d2515ba9f6f9557ce",
+      "retainedBytes": 976856,
+      "retainedSHA256": "6d44ded1d689443ab07ab1556fa8b1f781ef1aeff7205e3d2515ba9f6f9557ce",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/653EDF4C-536E-4A4E-9B8B-28DD1E3E7328.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/653EDF4C-536E-4A4E-9B8B-28DD1E3E7328.png",
+      "originalBytes": 859542,
+      "originalSHA256": "803f8ea64d7e78e9a3102eb3c2304c4987fa23524004781fa68772728ef1a9ae",
+      "retainedBytes": 859542,
+      "retainedSHA256": "803f8ea64d7e78e9a3102eb3c2304c4987fa23524004781fa68772728ef1a9ae",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/67E4957A-B2C8-434F-A809-851FC2792736.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/67E4957A-B2C8-434F-A809-851FC2792736.png",
+      "originalBytes": 789137,
+      "originalSHA256": "5ad97f1716b9e2b2d20d61bcd6ad4a95497359cf711571f5cd73a6cd6730340c",
+      "retainedBytes": 789137,
+      "retainedSHA256": "5ad97f1716b9e2b2d20d61bcd6ad4a95497359cf711571f5cd73a6cd6730340c",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/7200B9B4-A5C6-4C59-8FB2-04DC60EA1310.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/7200B9B4-A5C6-4C59-8FB2-04DC60EA1310.png",
+      "originalBytes": 683627,
+      "originalSHA256": "be2b18374bd19b9a80e31035319d89090aae07a0fb14bb19a970b5db0f2cecb8",
+      "retainedBytes": 683627,
+      "retainedSHA256": "be2b18374bd19b9a80e31035319d89090aae07a0fb14bb19a970b5db0f2cecb8",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/7945BFFB-0701-463A-ACCE-2B0702ADF77F.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/7945BFFB-0701-463A-ACCE-2B0702ADF77F.png",
+      "originalBytes": 731011,
+      "originalSHA256": "65c550a83ae6abd421b86257b7f9f7e725fccefc92f8a878b93611a97322397d",
+      "retainedBytes": 731011,
+      "retainedSHA256": "65c550a83ae6abd421b86257b7f9f7e725fccefc92f8a878b93611a97322397d",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/DD961332-159A-4939-977F-832DD894BF4F.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/DD961332-159A-4939-977F-832DD894BF4F.png",
+      "originalBytes": 886112,
+      "originalSHA256": "15b9ca93c6d33713bbe53db7eb78f58b7da820234157e6a25577fc67d80b9a51",
+      "retainedBytes": 886112,
+      "retainedSHA256": "15b9ca93c6d33713bbe53db7eb78f58b7da820234157e6a25577fc67d80b9a51",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/E5A5A6FF-B35D-4B8B-8926-058201921EC4.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/E5A5A6FF-B35D-4B8B-8926-058201921EC4.png",
+      "originalBytes": 1009096,
+      "originalSHA256": "70f14cf3a5883b83d11307b8d5e8d3bade03c1080cc0d4719e8adbc67ec87187",
+      "retainedBytes": 1009096,
+      "retainedSHA256": "70f14cf3a5883b83d11307b8d5e8d3bade03c1080cc0d4719e8adbc67ec87187",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-attachments/manifest.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/manifest.json",
+      "originalBytes": 4682,
+      "originalSHA256": "c8faf23a0000faf336882489b73bcac9e5c2c8bd6d4a5d6c3439ec30113c2192",
+      "retainedBytes": 4682,
+      "retainedSHA256": "c8faf23a0000faf336882489b73bcac9e5c2c8bd6d4a5d6c3439ec30113c2192",
+      "scope": "actual app from retained recording run"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-actual-narrow-large-rtl.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-actual-narrow-large-rtl.png",
+      "originalBytes": 588414,
+      "originalSHA256": "7d29dd3ecdc43e32cfa5d66b556c2dd24c8eadc9922db0ba58711549d9a491de",
+      "retainedBytes": 588414,
+      "retainedSHA256": "7d29dd3ecdc43e32cfa5d66b556c2dd24c8eadc9922db0ba58711549d9a491de",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-actual-narrow-large-rtl.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-actual-narrow-large-rtl.xml",
+      "originalBytes": 32935,
+      "originalSHA256": "29f4c997a7d9d12d4cb522496ce74411e6250faa9b0e99bbbc99c5c6b04a0c08",
+      "retainedBytes": 32935,
+      "retainedSHA256": "29f4c997a7d9d12d4cb522496ce74411e6250faa9b0e99bbbc99c5c6b04a0c08",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-checks.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-checks.json",
+      "originalBytes": 934,
+      "originalSHA256": "44e21cb8490a6b2050b6147ef288b35b8bc9198e9f57ec6f3a429d6432348956",
+      "retainedBytes": 934,
+      "retainedSHA256": "44e21cb8490a6b2050b6147ef288b35b8bc9198e9f57ec6f3a429d6432348956",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-dark-actual-narrow-empty.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-dark-actual-narrow-empty.png",
+      "originalBytes": 713900,
+      "originalSHA256": "91b4003228c0c7941cf9a0d5196087fe7cde3f7103d1123760fafbac97386f11",
+      "retainedBytes": 713900,
+      "retainedSHA256": "91b4003228c0c7941cf9a0d5196087fe7cde3f7103d1123760fafbac97386f11",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-dark-actual-narrow-empty.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-dark-actual-narrow-empty.xml",
+      "originalBytes": 37812,
+      "originalSHA256": "e51f79152507b5dae5b492d3a6185578b69e4b1e5cd90feb756acdefb3fc82fc",
+      "retainedBytes": 37812,
+      "retainedSHA256": "e51f79152507b5dae5b492d3a6185578b69e4b1e5cd90feb756acdefb3fc82fc",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-dark-actual-narrow-multiline-rtl.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-dark-actual-narrow-multiline-rtl.png",
+      "originalBytes": 406210,
+      "originalSHA256": "fcb43b25069456a068dd6e085b2827097d18507bd686d1a77f97e29fdc1c3d3c",
+      "retainedBytes": 406210,
+      "retainedSHA256": "fcb43b25069456a068dd6e085b2827097d18507bd686d1a77f97e29fdc1c3d3c",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-dark-actual-narrow-multiline-rtl.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-dark-actual-narrow-multiline-rtl.xml",
+      "originalBytes": 28451,
+      "originalSHA256": "edf4fff5db1ec4734049845d06467b06cf901bf57b83325e7ddb8f0b4039fa64",
+      "retainedBytes": 28451,
+      "retainedSHA256": "edf4fff5db1ec4734049845d06467b06cf901bf57b83325e7ddb8f0b4039fa64",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-dark-actual-narrow-restored.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-dark-actual-narrow-restored.png",
+      "originalBytes": 471527,
+      "originalSHA256": "236cda7e68f46eaf88165f739db3de8188fe347c691566728abb7eaf5450f143",
+      "retainedBytes": 471527,
+      "retainedSHA256": "236cda7e68f46eaf88165f739db3de8188fe347c691566728abb7eaf5450f143",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-dark-actual-narrow-restored.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-dark-actual-narrow-restored.xml",
+      "originalBytes": 30649,
+      "originalSHA256": "2cb8880d061440689de4893bcfc76964aa674548b135fa25765ba7f5f7d31950",
+      "retainedBytes": 30649,
+      "retainedSHA256": "2cb8880d061440689de4893bcfc76964aa674548b135fa25765ba7f5f7d31950",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-light-actual-narrow-empty.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-light-actual-narrow-empty.png",
+      "originalBytes": 589396,
+      "originalSHA256": "b2a836b01c077ef15da050e0af9cd29c09c5dba425606a4c0a5f546bbced3d49",
+      "retainedBytes": 589396,
+      "retainedSHA256": "b2a836b01c077ef15da050e0af9cd29c09c5dba425606a4c0a5f546bbced3d49",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-light-actual-narrow-empty.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-light-actual-narrow-empty.xml",
+      "originalBytes": 37812,
+      "originalSHA256": "e51f79152507b5dae5b492d3a6185578b69e4b1e5cd90feb756acdefb3fc82fc",
+      "retainedBytes": 37812,
+      "retainedSHA256": "e51f79152507b5dae5b492d3a6185578b69e4b1e5cd90feb756acdefb3fc82fc",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-light-actual-narrow-multiline-rtl.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-light-actual-narrow-multiline-rtl.png",
+      "originalBytes": 361447,
+      "originalSHA256": "95e2511ae9873fa83cc09fa3b2713eba8636b1151fa7b5ac3b75b6e50ec11959",
+      "retainedBytes": 361447,
+      "retainedSHA256": "95e2511ae9873fa83cc09fa3b2713eba8636b1151fa7b5ac3b75b6e50ec11959",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-light-actual-narrow-multiline-rtl.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-light-actual-narrow-multiline-rtl.xml",
+      "originalBytes": 28451,
+      "originalSHA256": "edf4fff5db1ec4734049845d06467b06cf901bf57b83325e7ddb8f0b4039fa64",
+      "retainedBytes": 28451,
+      "retainedSHA256": "edf4fff5db1ec4734049845d06467b06cf901bf57b83325e7ddb8f0b4039fa64",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-light-actual-narrow-restored.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-light-actual-narrow-restored.png",
+      "originalBytes": 408381,
+      "originalSHA256": "0910c90297e6f01ed0ce2eaf619530cce87be9d0146090f0a833e67ab10fdbfc",
+      "retainedBytes": 408381,
+      "retainedSHA256": "0910c90297e6f01ed0ce2eaf619530cce87be9d0146090f0a833e67ab10fdbfc",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-light-actual-narrow-restored.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-light-actual-narrow-restored.xml",
+      "originalBytes": 30649,
+      "originalSHA256": "2cb8880d061440689de4893bcfc76964aa674548b135fa25765ba7f5f7d31950",
+      "retainedBytes": 30649,
+      "retainedSHA256": "2cb8880d061440689de4893bcfc76964aa674548b135fa25765ba7f5f7d31950",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-native-call-return.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-native-call-return.png",
+      "originalBytes": 714421,
+      "originalSHA256": "ee92bf5297c419dc7208999d2df8b6181dbb9f1fe2f282e8cc2bfef529b3abcf",
+      "retainedBytes": 714421,
+      "retainedSHA256": "ee92bf5297c419dc7208999d2df8b6181dbb9f1fe2f282e8cc2bfef529b3abcf",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-native-call-return.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-native-call-return.xml",
+      "originalBytes": 37812,
+      "originalSHA256": "e51f79152507b5dae5b492d3a6185578b69e4b1e5cd90feb756acdefb3fc82fc",
+      "retainedBytes": 37812,
+      "retainedSHA256": "e51f79152507b5dae5b492d3a6185578b69e4b1e5cd90feb756acdefb3fc82fc",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-progress.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-progress.json",
+      "originalBytes": 976,
+      "originalSHA256": "ad55a6566d2e689720955f49c15212ed0c643f0c408813c428f7c39bb09c651c",
+      "retainedBytes": 976,
+      "retainedSHA256": "ad55a6566d2e689720955f49c15212ed0c643f0c408813c428f7c39bb09c651c",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-reader-after.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-reader-after.png",
+      "originalBytes": 681762,
+      "originalSHA256": "f6cdc6b5280b96ad52f85d1e24a0c91cb191bfa9b5e967c08922e01b0d4b4eec",
+      "retainedBytes": 681762,
+      "retainedSHA256": "f6cdc6b5280b96ad52f85d1e24a0c91cb191bfa9b5e967c08922e01b0d4b4eec",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-reader-after.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-reader-after.xml",
+      "originalBytes": 45585,
+      "originalSHA256": "438dd597dfdea6890b57131c349233ef2d974b22f28c3abb64de4ce593b43d47",
+      "retainedBytes": 45585,
+      "retainedSHA256": "438dd597dfdea6890b57131c349233ef2d974b22f28c3abb64de4ce593b43d47",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-reader-before.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-reader-before.png",
+      "originalBytes": 681734,
+      "originalSHA256": "3e25fb0a2ad3202f75e3fdb18dac0c791af6a5d928e353531b1826c51a734581",
+      "retainedBytes": 681734,
+      "retainedSHA256": "3e25fb0a2ad3202f75e3fdb18dac0c791af6a5d928e353531b1826c51a734581",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/android-reader-before.xml",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/android-reader-before.xml",
+      "originalBytes": 45586,
+      "originalSHA256": "1e753c4d8149932484896ece9e5780cc0df141ed80b402fd3055a8d3fac297df",
+      "retainedBytes": 45586,
+      "retainedSHA256": "1e753c4d8149932484896ece9e5780cc0df141ed80b402fd3055a8d3fac297df",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-android-integrated-20261108/composer-checks.json",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/composer-checks.json",
+      "originalBytes": 768,
+      "originalSHA256": "169724c00fdfd76490305eecef18139af85cb6eb7577dc87aed71e3a8aae6013",
+      "retainedBytes": 768,
+      "retainedSHA256": "169724c00fdfd76490305eecef18139af85cb6eb7577dc87aed71e3a8aae6013",
+      "scope": "actual app at280dp; native coordinates at3x"
+    },
+    {
+      "original": "/tmp/chat-genuine-narrow-attachments/02DDF01C-BF48-4FD8-96C7-0CC649C8F5FC.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-before-280-large-rtl.png",
+      "originalBytes": 886626,
+      "originalSHA256": "765f789393e14f2a14a9ed2c48924af7af83b34d8c96b5f469ba297ca29a3196",
+      "retainedBytes": 886626,
+      "retainedSHA256": "765f789393e14f2a14a9ed2c48924af7af83b34d8c96b5f469ba297ca29a3196",
+      "scope": "before line cap; includes extra owner action later removed"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-20261108.mp4",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/application.mp4",
+      "originalBytes": 85598407,
+      "originalSHA256": "69a18e048f96d35df2cc5955d5c1dd0e7e778e6e2baa179922fee2480c27dfa6",
+      "retainedBytes": 85598407,
+      "retainedSHA256": "69a18e048f96d35df2cc5955d5c1dd0e7e778e6e2baa179922fee2480c27dfa6"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-motion-sheet-20261108.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded/motion-sheet.png",
+      "originalBytes": 1809109,
+      "originalSHA256": "72fc24634982eb52b1c0fff71a3f68a42644653dd771851de378228d2cccaabc",
+      "retainedBytes": 1809109,
+      "retainedSHA256": "72fc24634982eb52b1c0fff71a3f68a42644653dd771851de378228d2cccaabc"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-integrated-20261108.mp4",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/application.mp4",
+      "originalBytes": 13269971,
+      "originalSHA256": "2253ef7d0c8c51e8ee2cb7549ef6e562ce61b3dff050fbf0199fe27888051d48",
+      "retainedBytes": 13269971,
+      "retainedSHA256": "2253ef7d0c8c51e8ee2cb7549ef6e562ce61b3dff050fbf0199fe27888051d48"
+    },
+    {
+      "original": "/tmp/chat-overflow-android-integrated-sheet-20261108.png",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/android/motion-sheet.png",
+      "originalBytes": 600131,
+      "originalSHA256": "942a51a2281a9745b42c8b16e5f5b4d6d48b85caac41d3f857bf45a72b17d525",
+      "retainedBytes": 600131,
+      "retainedSHA256": "942a51a2281a9745b42c8b16e5f5b4d6d48b85caac41d3f857bf45a72b17d525"
+    },
+    {
+      "original": "/tmp/natively-chat-ui/ControlTests.swift",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ControlTests.swift.txt",
+      "originalBytes": 98762,
+      "originalSHA256": "42a0a862ada980493a55ed665409766d4492bb9bf7de8204ce88308a8295d543",
+      "retainedBytes": 98762,
+      "retainedSHA256": "42a0a862ada980493a55ed665409766d4492bb9bf7de8204ce88308a8295d543"
+    },
+    {
+      "original": "/tmp/ChatNarrowContainer.m",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ChatNarrowContainer.m",
+      "originalBytes": 3380,
+      "originalSHA256": "22c91f9730d12c69c7df6b5233ed7186c5833329368c110c4fe1d9025b663ebb",
+      "retainedBytes": 3380,
+      "retainedSHA256": "22c91f9730d12c69c7df6b5233ed7186c5833329368c110c4fe1d9025b663ebb"
+    },
+    {
+      "original": "/tmp/chat-text-clean-render-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-clean-driver.log",
+      "originalBytes": 244001,
+      "originalSHA256": "3317b14f0e0ad8ce99182b238cd7f9b426020cc277c7c6f5aade07f34380d59d",
+      "retainedBytes": 244001,
+      "retainedSHA256": "3317b14f0e0ad8ce99182b238cd7f9b426020cc277c7c6f5aade07f34380d59d"
+    },
+    {
+      "original": "/tmp/chat-overflow-chat-integrated-20261108.log",
+      "retained": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/ios-recorded-driver.log",
+      "originalBytes": 215158,
+      "originalSHA256": "564ff86d98f040bad80173c3e804b58cedadc21c3ec3f898fc434eccd8a9cee7",
+      "retainedBytes": 215158,
+      "retainedSHA256": "564ff86d98f040bad80173c3e804b58cedadc21c3ec3f898fc434eccd8a9cee7"
+    }
+  ]
+}

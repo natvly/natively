@@ -1,0 +1,53 @@
+{
+  "completed": true,
+  "checks": [
+    {
+      "actualBodyDp": 280
+    },
+    {
+      "disjointNativeFrames": [
+        {
+          "label": "Attachments",
+          "frame": [
+            696,
+            1845,
+            840,
+            1989
+          ]
+        },
+        {
+          "label": "android.widget.EditText",
+          "frame": [
+            288,
+            1509,
+            696,
+            1989
+          ]
+        },
+        {
+          "label": "Stickers",
+          "frame": [
+            144,
+            1845,
+            288,
+            1989
+          ]
+        },
+        {
+          "label": "Send message",
+          "frame": [
+            0,
+            1845,
+            144,
+            1989
+          ]
+        }
+      ]
+    },
+    {
+      "readerAnchor": "Archive note 3: bring seeds for the community garden.",
+      "before": "[222,469][753,640]",
+      "after": "[222,469][753,640]"
+    }
+  ]
+}

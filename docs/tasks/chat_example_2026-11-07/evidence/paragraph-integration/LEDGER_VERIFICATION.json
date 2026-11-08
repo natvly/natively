@@ -1,0 +1,26 @@
+{
+  "verifiedAt": "2026-11-08T14:11:50.290Z",
+  "checks": [
+    {
+      "ledger": "docs/tasks/native_text_line_limits_2026-11-08/evidence/PROVENANCE.json",
+      "records": 229,
+      "verified": true
+    },
+    {
+      "ledger": "docs/tasks/native_menu_capability_query_2026-11-08/evidence/fallback/PROVENANCE.json",
+      "records": 16,
+      "verified": true
+    },
+    {
+      "ledger": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/PROVENANCE.json",
+      "records": 54,
+      "verified": true
+    },
+    {
+      "ledger": "docs/tasks/chat_example_2026-11-07/evidence/paragraph-integration/FINAL_PROVENANCE.json",
+      "records": 54,
+      "verified": true
+    }
+  ],
+  "historicalLedgerUnchanged": true
+}

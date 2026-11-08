@@ -1,0 +1,597 @@
+{
+  "date": "2026-11-07",
+  "responsibility": "Actual Chat integration and acceptance; external fixture is not normal UI",
+  "approvedIosDevice": "394B2939-328F-412D-9199-74C45E9164E6",
+  "approvedAndroidDevice": "emulator-5554",
+  "files": [
+    {
+      "file": "chat_screen.dart.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/examples/chat/lib/features/chat/presentation/chat_screen.dart",
+      "sourceSha256": "36a6e76ce4c0c322e4b51634e038f0c2ca285f7e91039143e6ee2d860513c9bb",
+      "sha256": "36a6e76ce4c0c322e4b51634e038f0c2ca285f7e91039143e6ee2d860513c9bb",
+      "bytes": 3421,
+      "kind": "current source snapshot"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "892dc7202e269488e081bd32ea1af1c1cc1c013c36af3c358c7afbe85ff8843c",
+      "sha256": "892dc7202e269488e081bd32ea1af1c1cc1c013c36af3c358c7afbe85ff8843c",
+      "bytes": 80838,
+      "kind": "external acceptance/observer source; not normal Chat UI"
+    },
+    {
+      "file": "back_indicator_acceptance.dart.txt",
+      "source": "/tmp/back_indicator_acceptance.dart",
+      "sourceSha256": "cb0b500affdb65fbd5c9e5f9fdbb95eb8f22d0cc6f40fe65bcc8a15e95219164",
+      "sha256": "cb0b500affdb65fbd5c9e5f9fdbb95eb8f22d0cc6f40fe65bcc8a15e95219164",
+      "bytes": 2527,
+      "kind": "external acceptance/observer source; not normal Chat UI"
+    },
+    {
+      "file": "check-chat-back-android.mjs.txt",
+      "source": "/tmp/check-chat-back-android.mjs",
+      "sourceSha256": "6cec847a8972d635ad228078e069bc9d44a6dcef7d79396b360f64ef0d5dd43d",
+      "sha256": "6cec847a8972d635ad228078e069bc9d44a6dcef7d79396b360f64ef0d5dd43d",
+      "bytes": 2189,
+      "kind": "external acceptance/observer source; not normal Chat UI"
+    },
+    {
+      "file": "KeyboardTrace.m.txt",
+      "source": "/tmp/KeyboardTrace.m",
+      "sourceSha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "sha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "bytes": 6217,
+      "kind": "external acceptance/observer source; not normal Chat UI"
+    },
+    {
+      "file": "chat-back-native-arrow-build.log",
+      "source": "/tmp/chat-back-native-arrow-build.log",
+      "sourceSha256": "7c0171250aae9c0788bab41bd6b47ccf3d6c211ed6ceaedb69eb7046a6ca938b",
+      "sha256": "7c0171250aae9c0788bab41bd6b47ccf3d6c211ed6ceaedb69eb7046a6ca938b",
+      "bytes": 219451,
+      "kind": "verbatim"
+    },
+    {
+      "file": "chat-back-retained-centered-build.log",
+      "source": "/tmp/chat-back-retained-centered-build.log",
+      "sourceSha256": "d245cd4ebf1821dbb6c426cc7f4d2a38c70c7f075d3567f61ae5c2ab85d43456",
+      "sha256": "d245cd4ebf1821dbb6c426cc7f4d2a38c70c7f075d3567f61ae5c2ab85d43456",
+      "bytes": 194452,
+      "kind": "verbatim"
+    },
+    {
+      "file": "chat-back-native-arrow-final.log",
+      "source": "/tmp/chat-back-native-arrow-final.log",
+      "sourceSha256": "5bc7dbfd28b59b37886971ef4495d3a5ccdedf4a994185d4c36d7fbeef9cc936",
+      "sha256": "5bc7dbfd28b59b37886971ef4495d3a5ccdedf4a994185d4c36d7fbeef9cc936",
+      "bytes": 169942,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-arrow-retained-final.log",
+      "source": "/tmp/back-arrow-retained-final.log",
+      "sourceSha256": "296875942253472ffd78d8c407c73dd9b60474b2da3c4ec620775bcf7290cb72",
+      "sha256": "296875942253472ffd78d8c407c73dd9b60474b2da3c4ec620775bcf7290cb72",
+      "bytes": 91290,
+      "kind": "verbatim"
+    },
+    {
+      "file": "chat-back-integrated-keyboard.log",
+      "source": "/tmp/chat-back-integrated-keyboard.log",
+      "sourceSha256": "35f1cb738adaa44895c2f9092dc43e48068afbc6a3e0326577336aa4f83f39ed",
+      "sha256": "35f1cb738adaa44895c2f9092dc43e48068afbc6a3e0326577336aa4f83f39ed",
+      "bytes": 241031,
+      "kind": "verbatim"
+    },
+    {
+      "file": "chat-back-indicator-android-build.log",
+      "source": "/tmp/chat-back-indicator-android-build.log",
+      "sourceSha256": "5bff92a539a618426eea16a0ae48d5fbd94cfdf9a937b23dadeb38e67b227375",
+      "sha256": "5bff92a539a618426eea16a0ae48d5fbd94cfdf9a937b23dadeb38e67b227375",
+      "bytes": 6602,
+      "kind": "verbatim"
+    },
+    {
+      "file": "chat-back-android-actual2.log",
+      "source": "/tmp/chat-back-android-actual2.log",
+      "sourceSha256": "f739a8ec489c2d412892a39809fe7b8d0654a04d5031f751f943066ceda8535a",
+      "sha256": "f739a8ec489c2d412892a39809fe7b8d0654a04d5031f751f943066ceda8535a",
+      "bytes": 73,
+      "kind": "verbatim"
+    },
+    {
+      "file": "chat-back-android-initial.txt",
+      "source": "/tmp/chat-back-android-initial.txt",
+      "sourceSha256": "cd93df2b8b845d697d0f4bfbbebe19d94466db8c96c44d5be034e8be9610895d",
+      "sha256": "cd93df2b8b845d697d0f4bfbbebe19d94466db8c96c44d5be034e8be9610895d",
+      "bytes": 16,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-arrow-final-comparison.png",
+      "source": "/tmp/back-arrow-final-comparison.png",
+      "sourceSha256": "230409a1378a42a3d5576eb12c71f24016019cb1732bcf81b6dd6d685ca5c2e2",
+      "sha256": "230409a1378a42a3d5576eb12c71f24016019cb1732bcf81b6dd6d685ca5c2e2",
+      "bytes": 87313,
+      "kind": "derived inspected contact sheet; source frames/recordings retained in this ledger"
+    },
+    {
+      "file": "chat-back-native-arrow-final-sheet.png",
+      "source": "/tmp/chat-back-native-arrow-final-sheet.png",
+      "sourceSha256": "63f9a74427401e1c286a7a1828c13de3c042e1cfe13499458e5d22ed81fa20e7",
+      "sha256": "63f9a74427401e1c286a7a1828c13de3c042e1cfe13499458e5d22ed81fa20e7",
+      "bytes": 1396289,
+      "kind": "derived inspected contact sheet; source frames/recordings retained in this ledger"
+    },
+    {
+      "file": "chat-back-native-arrow-cancel.png",
+      "source": "/tmp/chat-back-native-arrow-cancel.png",
+      "sourceSha256": "efd412ae8f4dc780e0b16f9f1ddb14c8c7f606037f3f4c2ef4039b840a997381",
+      "sha256": "efd412ae8f4dc780e0b16f9f1ddb14c8c7f606037f3f4c2ef4039b840a997381",
+      "bytes": 394980,
+      "kind": "derived inspected contact sheet; source frames/recordings retained in this ledger"
+    },
+    {
+      "file": "chat-back-native-arrow-held.png",
+      "source": "/tmp/chat-back-native-arrow-held.png",
+      "sourceSha256": "19d60fc1e08c7f7f20333554af85f427a4e004e4c42d2a01431768c5084d2e09",
+      "sha256": "19d60fc1e08c7f7f20333554af85f427a4e004e4c42d2a01431768c5084d2e09",
+      "bytes": 574499,
+      "kind": "derived inspected contact sheet; source frames/recordings retained in this ledger"
+    },
+    {
+      "file": "chat-back-integrated-keyboard-sheet.png",
+      "source": "/tmp/chat-back-integrated-keyboard-sheet.png",
+      "sourceSha256": "7274e37e812b7e1996eb806495e6ec5cd900c935f1cdb46cbf277ab0f40d6e7d",
+      "sha256": "7274e37e812b7e1996eb806495e6ec5cd900c935f1cdb46cbf277ab0f40d6e7d",
+      "bytes": 1375127,
+      "kind": "derived inspected contact sheet; source frames/recordings retained in this ledger"
+    },
+    {
+      "file": "chat-back-android-validation-sheet.png",
+      "source": "/tmp/chat-back-android-validation-sheet.png",
+      "sourceSha256": "cd034694ffc73601adec7803986a55f254aefd15524dc0cb08ffa74a0530cb94",
+      "sha256": "cd034694ffc73601adec7803986a55f254aefd15524dc0cb08ffa74a0530cb94",
+      "bytes": 483135,
+      "kind": "derived inspected contact sheet; source frames/recordings retained in this ledger"
+    },
+    {
+      "file": "keyboard-newest-trace.jsonl.gz",
+      "source": "/tmp/chat-back-integrated-keyboard-newest.jsonl",
+      "sourceSha256": "d51aab2efc45c1baa6d1342cbba7f3cc569066012c55f549dc5ba452c40e360e",
+      "sha256": "23dd082b13ca2a5643595886bd1a95d01b2c153f683d8157ef34b98e02193e62",
+      "bytes": 656198,
+      "kind": "read-only native geometry observer; history trace overwritten by second launch, not archived/claimed"
+    },
+    {
+      "file": "chat-37235FAA-1041-4387-A4E6-DB3B5A94B693.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/37235FAA-1041-4387-A4E6-DB3B5A94B693.png",
+      "sourceSha256": "8389966c69d85a29b115ab4c5498b960ce051b9bc7c8b0c9b82bd5308fa932b4",
+      "sha256": "8389966c69d85a29b115ab4c5498b960ce051b9bc7c8b0c9b82bd5308fa932b4",
+      "bytes": 122209,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-49CA093E-49F3-47BD-946C-9A97E077E03B.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/49CA093E-49F3-47BD-946C-9A97E077E03B.png",
+      "sourceSha256": "4fbbf2a9f1db3b74fe51d95b268c0476a7e6962c19702b926614891374b1c39e",
+      "sha256": "4fbbf2a9f1db3b74fe51d95b268c0476a7e6962c19702b926614891374b1c39e",
+      "bytes": 1530482,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-58713CB1-463C-4C02-BFB4-AB4E5C3859BF.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/58713CB1-463C-4C02-BFB4-AB4E5C3859BF.png",
+      "sourceSha256": "8389966c69d85a29b115ab4c5498b960ce051b9bc7c8b0c9b82bd5308fa932b4",
+      "sha256": "8389966c69d85a29b115ab4c5498b960ce051b9bc7c8b0c9b82bd5308fa932b4",
+      "bytes": 122209,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-5FBC49CD-D5EB-4065-BF2D-0841F289917A.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/5FBC49CD-D5EB-4065-BF2D-0841F289917A.png",
+      "sourceSha256": "44f33b72e70aeef9cf2a119f07f419fd062790c9ec3f8a37623b0b10ec03c6e0",
+      "sha256": "44f33b72e70aeef9cf2a119f07f419fd062790c9ec3f8a37623b0b10ec03c6e0",
+      "bytes": 1186427,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-80E51CEE-6962-4BC2-A99C-417057D0973C.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/80E51CEE-6962-4BC2-A99C-417057D0973C.png",
+      "sourceSha256": "d076d8abed6d18da2095df9f7424ad9390323a79e1ca37cf1fddc6c1ca7582cb",
+      "sha256": "d076d8abed6d18da2095df9f7424ad9390323a79e1ca37cf1fddc6c1ca7582cb",
+      "bytes": 107192,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-9DF43D18-D79D-4599-ACA2-19B742EEB1A5.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/9DF43D18-D79D-4599-ACA2-19B742EEB1A5.png",
+      "sourceSha256": "fb0ecb571ecd5cede58e321ef87fa710dd26411123d703c01b4845288264f5ac",
+      "sha256": "fb0ecb571ecd5cede58e321ef87fa710dd26411123d703c01b4845288264f5ac",
+      "bytes": 1420178,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-B080781B-5DB0-43F0-A196-7E3B7EA174F1.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/B080781B-5DB0-43F0-A196-7E3B7EA174F1.png",
+      "sourceSha256": "a4ab4ecbcba74f25fa7c37f72dd5e0b891f9e601a70f068db08cc1f2468ce732",
+      "sha256": "a4ab4ecbcba74f25fa7c37f72dd5e0b891f9e601a70f068db08cc1f2468ce732",
+      "bytes": 1422865,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-CAE1A7BA-E853-4D36-B06A-78927BFA4EDD.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/CAE1A7BA-E853-4D36-B06A-78927BFA4EDD.png",
+      "sourceSha256": "29ce98b2ed497c246a18c13935498a1ddf617e8189a5bc703f58751de00e3120",
+      "sha256": "29ce98b2ed497c246a18c13935498a1ddf617e8189a5bc703f58751de00e3120",
+      "bytes": 1188623,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-D8ED8EDC-DA55-4E15-8AA6-3ED2E2D28A58.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/D8ED8EDC-DA55-4E15-8AA6-3ED2E2D28A58.png",
+      "sourceSha256": "a4ab4ecbcba74f25fa7c37f72dd5e0b891f9e601a70f068db08cc1f2468ce732",
+      "sha256": "a4ab4ecbcba74f25fa7c37f72dd5e0b891f9e601a70f068db08cc1f2468ce732",
+      "bytes": 1422865,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-E0DDE4BB-779F-44A1-BDAA-8F3AE78985E3.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/E0DDE4BB-779F-44A1-BDAA-8F3AE78985E3.png",
+      "sourceSha256": "a4ab4ecbcba74f25fa7c37f72dd5e0b891f9e601a70f068db08cc1f2468ce732",
+      "sha256": "a4ab4ecbcba74f25fa7c37f72dd5e0b891f9e601a70f068db08cc1f2468ce732",
+      "bytes": 1422865,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-E13EB353-84F1-4F9F-BA53-E0FD880EAB10.png",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/E13EB353-84F1-4F9F-BA53-E0FD880EAB10.png",
+      "sourceSha256": "8389966c69d85a29b115ab4c5498b960ce051b9bc7c8b0c9b82bd5308fa932b4",
+      "sha256": "8389966c69d85a29b115ab4c5498b960ce051b9bc7c8b0c9b82bd5308fa932b4",
+      "bytes": 122209,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "chat-manifest.json",
+      "source": "/tmp/chat-back-native-arrow-final-attachments/manifest.json",
+      "sourceSha256": "5f81c8cfeece8a9810222a6991add41d9b24abd99f4b87548742bfe96a284774",
+      "sha256": "5f81c8cfeece8a9810222a6991add41d9b24abd99f4b87548742bfe96a284774",
+      "bytes": 5095,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-150C14AD-3AE2-42BC-88F8-05334F53B502.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/150C14AD-3AE2-42BC-88F8-05334F53B502.png",
+      "sourceSha256": "ca61a90367f4836603f20e15e969aa456b48a466e62bd5551b839531c9547605",
+      "sha256": "ca61a90367f4836603f20e15e969aa456b48a466e62bd5551b839531c9547605",
+      "bytes": 133109,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-67612895-CD5D-40E2-AE89-B32EE0EBE40E.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/67612895-CD5D-40E2-AE89-B32EE0EBE40E.png",
+      "sourceSha256": "8057b9f67e93d7ecdf78beb9e1037d8ed8ed2d1687c3feedebc62f6839f4015d",
+      "sha256": "8057b9f67e93d7ecdf78beb9e1037d8ed8ed2d1687c3feedebc62f6839f4015d",
+      "bytes": 119113,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-7235AA5A-2F0C-4A49-B6FA-B372D4B503C2.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/7235AA5A-2F0C-4A49-B6FA-B372D4B503C2.png",
+      "sourceSha256": "e2663f217d13278448835dcb0684cf771ab737df5b9fc8945402248fec6b02a7",
+      "sha256": "e2663f217d13278448835dcb0684cf771ab737df5b9fc8945402248fec6b02a7",
+      "bytes": 133871,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-7D5DE02F-1DBE-4C01-AACE-B95B9ECD6B7B.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/7D5DE02F-1DBE-4C01-AACE-B95B9ECD6B7B.png",
+      "sourceSha256": "3ec3ee2fc425fa2fb409f8df3251d6d56009faf008fa313b3632caf8965f24e0",
+      "sha256": "3ec3ee2fc425fa2fb409f8df3251d6d56009faf008fa313b3632caf8965f24e0",
+      "bytes": 134371,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-A7BAE64C-4469-4BE3-BEF3-BE1DF0116D92.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/A7BAE64C-4469-4BE3-BEF3-BE1DF0116D92.png",
+      "sourceSha256": "a106511cd2a5b45718c1f0482b1348579c732bdcb88006dbc068aed69fe21cce",
+      "sha256": "a106511cd2a5b45718c1f0482b1348579c732bdcb88006dbc068aed69fe21cce",
+      "bytes": 134022,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-C269454C-ADDD-47DC-A196-BB7601E9FE93.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/C269454C-ADDD-47DC-A196-BB7601E9FE93.png",
+      "sourceSha256": "6936b5e68944bc647f096fad5f5d39ac4157f046b8746197523c6a5d6dc7e268",
+      "sha256": "6936b5e68944bc647f096fad5f5d39ac4157f046b8746197523c6a5d6dc7e268",
+      "bytes": 119314,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-DA4512CD-0760-43F4-A903-62ACBB1E52AB.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/DA4512CD-0760-43F4-A903-62ACBB1E52AB.png",
+      "sourceSha256": "e76ba3497e6bbe6f590a34314eaeda9baf3bf85c4ccc918a60e4cf604b8471e6",
+      "sha256": "e76ba3497e6bbe6f590a34314eaeda9baf3bf85c4ccc918a60e4cf604b8471e6",
+      "bytes": 103958,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-DF28D319-167C-4EA9-8CBD-559B06BDFE71.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/DF28D319-167C-4EA9-8CBD-559B06BDFE71.png",
+      "sourceSha256": "ff5bc6f1cef40e953155f095debbb02d7863023a7e878e64a33ccc92146a354a",
+      "sha256": "ff5bc6f1cef40e953155f095debbb02d7863023a7e878e64a33ccc92146a354a",
+      "bytes": 134292,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-E5E01D04-573D-4561-9DC8-4EEADB196FAD.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/E5E01D04-573D-4561-9DC8-4EEADB196FAD.png",
+      "sourceSha256": "8952d3a80d216da2cf531982e5a27c56cc9f257c5ccf1d79725ff465b31a4bd1",
+      "sha256": "8952d3a80d216da2cf531982e5a27c56cc9f257c5ccf1d79725ff465b31a4bd1",
+      "bytes": 103645,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-EA08CD1A-7AE2-47A8-98E1-B7BFBE8EC232.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/EA08CD1A-7AE2-47A8-98E1-B7BFBE8EC232.png",
+      "sourceSha256": "6a414e927312b7aca593d1dbe79a78247f20796c0b8e71ba1088b9e23bdfd3f7",
+      "sha256": "6a414e927312b7aca593d1dbe79a78247f20796c0b8e71ba1088b9e23bdfd3f7",
+      "bytes": 136821,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-F43508B1-CC52-479F-A24C-BD3049BE4160.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/F43508B1-CC52-479F-A24C-BD3049BE4160.png",
+      "sourceSha256": "d4d44ccd8d8dea6ee3082c45cd9879f386915f4275c5e1f96a85e5b0356deb64",
+      "sha256": "d4d44ccd8d8dea6ee3082c45cd9879f386915f4275c5e1f96a85e5b0356deb64",
+      "bytes": 133981,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-F5AF49D7-DEB4-4CD8-9610-BC6E34D719A6.png",
+      "source": "/tmp/back-arrow-retained-final-attachments/F5AF49D7-DEB4-4CD8-9610-BC6E34D719A6.png",
+      "sourceSha256": "ada06e97c663885f334d7a8b1d5bb1a49fe128ec5f1428a1092571645337c76c",
+      "sha256": "ada06e97c663885f334d7a8b1d5bb1a49fe128ec5f1428a1092571645337c76c",
+      "bytes": 133976,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "retained-manifest.json",
+      "source": "/tmp/back-arrow-retained-final-attachments/manifest.json",
+      "sourceSha256": "32e4a4f4e82b2092579f2f0709d5f5602f804804a4b77d29b3cfdd1b20b23c28",
+      "sha256": "32e4a4f4e82b2092579f2f0709d5f5602f804804a4b77d29b3cfdd1b20b23c28",
+      "bytes": 5460,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-33D627C9-4BF4-4C56-9A53-C6E8010E3C61.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/33D627C9-4BF4-4C56-9A53-C6E8010E3C61.png",
+      "sourceSha256": "30ef13f67bc34fae37b3591c8b5876437bb6e99e05bed3ee2df7a57e782fdb6e",
+      "sha256": "30ef13f67bc34fae37b3591c8b5876437bb6e99e05bed3ee2df7a57e782fdb6e",
+      "bytes": 1350774,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-359DA551-DCCE-4246-A69B-24126A0B3C88.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/359DA551-DCCE-4246-A69B-24126A0B3C88.png",
+      "sourceSha256": "ca74b8f448ec1eee6d393f3fb356c317eaa8e146bce0fd44d8bec0b2e17d0d24",
+      "sha256": "ca74b8f448ec1eee6d393f3fb356c317eaa8e146bce0fd44d8bec0b2e17d0d24",
+      "bytes": 1045565,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-3C9ED4E0-5DF6-47AD-9BCF-C5D7669D89B7.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/3C9ED4E0-5DF6-47AD-9BCF-C5D7669D89B7.png",
+      "sourceSha256": "9b87cc6d8fdc99c37ff1fda573134ddd7bceaf5d2ec7b88efcac8f936c00baf5",
+      "sha256": "9b87cc6d8fdc99c37ff1fda573134ddd7bceaf5d2ec7b88efcac8f936c00baf5",
+      "bytes": 1079542,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-87710146-EEE0-421A-8C24-A682C2F76321.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/87710146-EEE0-421A-8C24-A682C2F76321.png",
+      "sourceSha256": "9e69493abc5f2ff1e18050275521e4b075505449f363d76bb89fe04fecbbff25",
+      "sha256": "9e69493abc5f2ff1e18050275521e4b075505449f363d76bb89fe04fecbbff25",
+      "bytes": 993410,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-8D4342E2-FB76-4C82-85E7-D961CE3F0A98.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/8D4342E2-FB76-4C82-85E7-D961CE3F0A98.png",
+      "sourceSha256": "89480ddf8ffba75d3598065034b60fd1c2f6e026a547652068cfdc4f0d87524e",
+      "sha256": "89480ddf8ffba75d3598065034b60fd1c2f6e026a547652068cfdc4f0d87524e",
+      "bytes": 1343702,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-A440971C-7EA8-43CA-808C-E68EF8AF5577.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/A440971C-7EA8-43CA-808C-E68EF8AF5577.png",
+      "sourceSha256": "8bb322fc8f591db028f9f55fcca5bd42cb66fbaa3a5f91db664824df5aca686c",
+      "sha256": "8bb322fc8f591db028f9f55fcca5bd42cb66fbaa3a5f91db664824df5aca686c",
+      "bytes": 1045539,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-E25968E7-1E36-4583-9A98-21CB22E2F0D8.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/E25968E7-1E36-4583-9A98-21CB22E2F0D8.png",
+      "sourceSha256": "5de15b1f015ae87da8a93f88a112be160cfa30a4fb86c91de1d601ce4f1d2dbf",
+      "sha256": "5de15b1f015ae87da8a93f88a112be160cfa30a4fb86c91de1d601ce4f1d2dbf",
+      "bytes": 1036133,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-FA6A2452-51CF-4CE9-A625-04054509989A.png",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/FA6A2452-51CF-4CE9-A625-04054509989A.png",
+      "sourceSha256": "5bad4a6da6f387a30e613bfdbd697dfed5328f18a996614a30b50135910203b0",
+      "sha256": "5bad4a6da6f387a30e613bfdbd697dfed5328f18a996614a30b50135910203b0",
+      "bytes": 1368383,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "keyboard-manifest.json",
+      "source": "/tmp/chat-back-integrated-keyboard-attachments/manifest.json",
+      "sourceSha256": "e479a3ef987e53cad5757f2bd2d2390bcf78bffdd7e7f892d67fac80bd5bb1c4",
+      "sha256": "e479a3ef987e53cad5757f2bd2d2390bcf78bffdd7e7f892d67fac80bd5bb1c4",
+      "bytes": 3976,
+      "kind": "XCTest actual-app screenshot or attachment manifest"
+    },
+    {
+      "file": "android-light-empty.png",
+      "source": "/tmp/chat-back-android-light-empty.png",
+      "sourceSha256": "caecadc5f99434ffb0fb91a92b4d9887f9184d4e6218369fc5f482c5b96ea4a5",
+      "sha256": "caecadc5f99434ffb0fb91a92b4d9887f9184d4e6218369fc5f482c5b96ea4a5",
+      "bytes": 835122,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-light-empty.xml",
+      "source": "/tmp/chat-back-android-light-empty.xml",
+      "sourceSha256": "d2fc8834105f59cf67932cc04b5b8d4224cdd7ec34243822a55b28163b8107c3",
+      "sha256": "d2fc8834105f59cf67932cc04b5b8d4224cdd7ec34243822a55b28163b8107c3",
+      "bytes": 32487,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-typed.png",
+      "source": "/tmp/chat-back-android-typed.png",
+      "sourceSha256": "156afc8cc2df7850df396c6e8821f3f207bd5ca04a1fa7c82dab5b0088a2844a",
+      "sha256": "156afc8cc2df7850df396c6e8821f3f207bd5ca04a1fa7c82dab5b0088a2844a",
+      "bytes": 560799,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-typed.xml",
+      "source": "/tmp/chat-back-android-typed.xml",
+      "sourceSha256": "a15e9cee0d67eeab52a7dfef322e639e1c787b1951f03aeaa3736f9db2606ce1",
+      "sha256": "a15e9cee0d67eeab52a7dfef322e639e1c787b1951f03aeaa3736f9db2606ce1",
+      "bytes": 32129,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-sent-continued.png",
+      "source": "/tmp/chat-back-android-sent-continued.png",
+      "sourceSha256": "4ab5e40313c4d921f9e7db70d63fe2c4910594a77f22bbf5db74abd2afa21a92",
+      "sha256": "4ab5e40313c4d921f9e7db70d63fe2c4910594a77f22bbf5db74abd2afa21a92",
+      "bytes": 584316,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-sent-continued.xml",
+      "source": "/tmp/chat-back-android-sent-continued.xml",
+      "sourceSha256": "43a566a13ecc9c4c0df6a7b32b43626e3571b1f07e4493a9d1bef4a691bf4ce9",
+      "sha256": "43a566a13ecc9c4c0df6a7b32b43626e3571b1f07e4493a9d1bef4a691bf4ce9",
+      "bytes": 33601,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-dark-typed.png",
+      "source": "/tmp/chat-back-android-dark-typed.png",
+      "sourceSha256": "a43b01934938503d3a6ca863579918255010efef6a427da9af5f41e50910aedd",
+      "sha256": "a43b01934938503d3a6ca863579918255010efef6a427da9af5f41e50910aedd",
+      "bytes": 696575,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-dark-typed.xml",
+      "source": "/tmp/chat-back-android-dark-typed.xml",
+      "sourceSha256": "43a566a13ecc9c4c0df6a7b32b43626e3571b1f07e4493a9d1bef4a691bf4ce9",
+      "sha256": "43a566a13ecc9c4c0df6a7b32b43626e3571b1f07e4493a9d1bef4a691bf4ce9",
+      "bytes": 33601,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-dark-hidden.png",
+      "source": "/tmp/chat-back-android-dark-hidden.png",
+      "sourceSha256": "4f42efd4fefae067be0f0e64f7eef2560541e29c507f9afd8eb26c2a50bd86ff",
+      "sha256": "4f42efd4fefae067be0f0e64f7eef2560541e29c507f9afd8eb26c2a50bd86ff",
+      "bytes": 1064346,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "android-dark-hidden.xml",
+      "source": "/tmp/chat-back-android-dark-hidden.xml",
+      "sourceSha256": "2577e158bdedca9e318c2ba39f52a947396988b359048dc5f131db36a06b3682",
+      "sha256": "2577e158bdedca9e318c2ba39f52a947396988b359048dc5f131db36a06b3682",
+      "bytes": 33620,
+      "kind": "adb actual-app capture"
+    },
+    {
+      "file": "chat-navigation.mp4",
+      "source": "/tmp/chat-back-native-arrow-final.mov",
+      "sourceSha256": "768422bf64a1f005cfbddfcc1706685d726e3baf666ca13826eba49e0642d4c7",
+      "sha256": "6a3461b9f1f1a58b5380e06c6e5c49a87791a895ac25db0e424dae86c445bebc",
+      "bytes": 1970473,
+      "kind": "derived full recording, scale 440 wide, H.264 CRF25, no temporal cut; source retained in /tmp"
+    },
+    {
+      "file": "chat-keyboard.mp4",
+      "source": "/tmp/chat-back-integrated-keyboard.mov",
+      "sourceSha256": "5b3d96aadd8a9957f7c13777d50f6dafb0d89425d41fb6939a94a4c20d775e34",
+      "sha256": "9f5318f05817b5d10332b18e5a2d4c033eb3918f09813d7600ea8646744f450e",
+      "bytes": 2185131,
+      "kind": "derived full recording, scale 440 wide, H.264 CRF25, no temporal cut; source retained in /tmp"
+    },
+    {
+      "file": "chat-before-small-arrow.png",
+      "source": "/tmp/chat-back-count-actual-attachments/87D599DF-610D-4182-A60E-5B35C7D89C3A.png",
+      "sourceSha256": "2e3fad5b0297d300c2671615ea123bef1fd89ca30a0558f63f833e10be1b93cc",
+      "sha256": "2e3fad5b0297d300c2671615ea123bef1fd89ca30a0558f63f833e10be1b93cc",
+      "bytes": 1534559,
+      "kind": "actual Chat before native-symbol configuration correction"
+    },
+    {
+      "file": "back-indicator-asset-packaging.json",
+      "source": "/tmp/back-indicator-asset-packaging.json",
+      "sourceSha256": "ac171ad483180bc2eae74abd53629d0aa375971e8af7b60ac4c8a2a656dc325f",
+      "sha256": "ac171ad483180bc2eae74abd53629d0aa375971e8af7b60ac4c8a2a656dc325f",
+      "bytes": 1211,
+      "kind": "verbatim"
+    },
+    {
+      "file": "Control.project.pbxproj.txt",
+      "source": "/tmp/natively-chat-ui/Control.xcodeproj/project.pbxproj",
+      "sourceSha256": "bdd411ae4f9e74b87317bfa4ee23651f669718c80201b9e338eea8b1cd71cc31",
+      "sha256": "bdd411ae4f9e74b87317bfa4ee23651f669718c80201b9e338eea8b1cd71cc31",
+      "bytes": 15106,
+      "kind": "external actual acceptance project/source or capture; verbatim"
+    },
+    {
+      "file": "Control.xcscheme.txt",
+      "source": "/tmp/natively-chat-ui/Control.xcodeproj/xcshareddata/xcschemes/Control.xcscheme",
+      "sourceSha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105",
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105",
+      "bytes": 2230,
+      "kind": "external actual acceptance project/source or capture; verbatim"
+    },
+    {
+      "file": "Control.AppDelegate.swift.txt",
+      "source": "/tmp/natively-chat-ui/AppDelegate.swift",
+      "sourceSha256": "e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c",
+      "sha256": "e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c",
+      "bytes": 16702,
+      "kind": "external actual acceptance project/source or capture; verbatim"
+    },
+    {
+      "file": "android-home.xml",
+      "source": "/tmp/chat-back-android-home.xml",
+      "sourceSha256": "0e5ee95c156190cf528a59235ed5a39ddb3e676088fd506f437caab907626fba",
+      "sha256": "0e5ee95c156190cf528a59235ed5a39ddb3e676088fd506f437caab907626fba",
+      "bytes": 7313,
+      "kind": "external actual acceptance project/source or capture; verbatim"
+    }
+  ],
+  "excluded": [
+    "back-arrow-regression-red.log: mislabeled passing run, not a regression failure",
+    "back-native-symbol-config1.log: old unmodified test, not configuration evidence",
+    "back-arrow-retained-actual.log and back-arrow-retained-centered.log: fixture setup/query failures, superseded by retained-final",
+    "back-arrow-retained-centered.mov: failed-driver recording, not final retained acceptance"
+  ],
+  "historicalEvidence": "Existing ledgers are unchanged. Historical candidate sizes/negative transition evidence remain historical; current implementation is separately recorded.",
+  "derivations": {
+    "back-arrow-final-comparison.png": "Four inputs: chat-before-small-arrow.png, chat-49CA093E-49F3-47BD-946C-9A97E077E03B.png, retained-F5AF49D7-DEB4-4CD8-9610-BC6E34D719A6.png, retained-DF28D319-167C-4EA9-8CBD-559B06BDFE71.png; crop 660:204:0:156, scale 440:136 each, hstack4.",
+    "chat-back-native-arrow-final-sheet.png": "Full final navigation movie sampled contact sheet; includes Home/test launch and post-test frames, not all frames depict Chat.",
+    "chat-back-native-arrow-cancel.png": "Source movie ss19, duration7, fps5, crop1320:430:0:145, scale440, tile7x5.",
+    "chat-back-native-arrow-held.png": "Source movie ss63.5, duration5, fps6, crop1320:780:0:0, scale440, tile6x5."
+  }
+}

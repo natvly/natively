@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "D5D770AC-3563-461E-83FC-966ED2C12CEE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-large-reader-light_0_1A598B79-8324-4BE2-8BFC-A08F3205A7D8.png",
+        "timestamp" : 1794061443.858
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "CD74B6D4-7673-4CCB-ABAF-45F57BE11C6B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-large-reader-after-incoming_0_A402F328-6337-4D74-BF60-FA23F0E83F1B.png",
+        "timestamp" : 1794061442.498
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E0667864-3B8A-4315-8995-448441115CF6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-large-reader-after-pagination_0_CC25F417-0349-4F5B-BEAC-A8A2E57DFC45.png",
+        "timestamp" : 1794061433.89
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "9B4E1C44-1BD9-48AE-9668-1EA676D0E0D5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-large-reader-before-pagination_0_20BE8723-C8AD-4BA2-8853-57C109BF6864.png",
+        "timestamp" : 1794061425.666
+      }
+    ],
+    "testIdentifier" : "ControlTests/testReaderPaginationAtLargerText()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testReaderPaginationAtLargerText"
+  }
+]

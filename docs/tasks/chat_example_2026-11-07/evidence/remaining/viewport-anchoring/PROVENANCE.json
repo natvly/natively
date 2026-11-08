@@ -1,0 +1,384 @@
+{
+  "date": "2026-11-07",
+  "scope": "Actual normal Chat builds on approved existing iOS 27 and emulator-5554. Read-only launch observer only; diagnostic ANCHOR_TRACE was removed before these builds. Combined trace is newest run only because each launch resets it. Held trace is separate owner-performed history reversal. Driver pass does not imply unavailable IME/VoiceOver/older-runtime acceptance.",
+  "files": [
+    {
+      "file": "KeyboardTrace.m.txt",
+      "source": "/tmp/KeyboardTrace.m",
+      "sourceSha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "sha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "c5e80573fd3813d8aa95d43b659d88aed88c3ce9fd36e5e7fe2285db308f1f44",
+      "sha256": "c5e80573fd3813d8aa95d43b659d88aed88c3ce9fd36e5e7fe2285db308f1f44",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-build.log",
+      "source": "/tmp/chat-reader-integrated-build.log",
+      "sourceSha256": "c0b498d08ce9b0e646a82eff40ccb24f4c26dce3a4a51f1946495c105dfae852",
+      "sha256": "c0b498d08ce9b0e646a82eff40ccb24f4c26dce3a4a51f1946495c105dfae852",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-build.log",
+      "source": "/tmp/chat-reader-android-clean-build.log",
+      "sourceSha256": "97db59140d861de81a01d6940026d057837012f994070ce5d8ecb8ea4590abd8",
+      "sha256": "97db59140d861de81a01d6940026d057837012f994070ce5d8ecb8ea4590abd8",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-combined.log",
+      "source": "/tmp/chat-reader-clean-combined.log",
+      "sourceSha256": "7e7bdd99d84fe3b9420fe572ff913995bd5e121c913cc84a7bf9e89b40153b57",
+      "sha256": "7e7bdd99d84fe3b9420fe572ff913995bd5e121c913cc84a7bf9e89b40153b57",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-held-preparation.log",
+      "source": "/tmp/chat-reader-clean-held-prerequisite.log",
+      "sourceSha256": "8c3810f92f7a738da29c9b4348fb608556f642d63f9ec912c5d53c011455ef11",
+      "sha256": "8c3810f92f7a738da29c9b4348fb608556f642d63f9ec912c5d53c011455ef11",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-newest-trace.jsonl.gz",
+      "source": "/tmp/chat-reader-clean-combined.jsonl",
+      "sourceSha256": "fd46853ba8dd76e8c495bb6c05b0af149f1133bbbe5c1c6ee9733be66c01e949",
+      "sha256": "4b2f4ba3b41f88d3d11bb6afa36753203cc4b52ec523737afd403b55d472a94f",
+      "derivation": "Lossless gzip of original bytes"
+    },
+    {
+      "file": "ios-held-history-trace.jsonl.gz",
+      "source": "/tmp/chat-reader-clean-held-history.jsonl",
+      "sourceSha256": "afc897cb10d61f0e591146f93ddfb0eb7bd241c586eb49cddc0623b2efe30246",
+      "sha256": "99d714ab32005e45a551216ed1cec8ebc6ee8897a0eb6577d16a146a7ae48941",
+      "derivation": "Lossless gzip of original bytes"
+    },
+    {
+      "file": "ios-held-history-summary.json",
+      "source": "/tmp/chat-reader-clean-held-summary.json",
+      "sourceSha256": "6b04d8d5da62d66b51696d3cc2ae54b7fbab0975657d7d8affc73f043dfe7e3a",
+      "sha256": "6b04d8d5da62d66b51696d3cc2ae54b7fbab0975657d7d8affc73f043dfe7e3a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-held-history-reversal.mp4",
+      "source": "/tmp/chat-reader-clean-held-reversal.mp4",
+      "sourceSha256": "32a72d5b825bbabc3f9ce1b872528cef75869e75539d3b144659b0a7038714ef",
+      "sha256": "32a72d5b825bbabc3f9ce1b872528cef75869e75539d3b144659b0a7038714ef",
+      "derivation": "ffmpeg -sseof -25 -i /tmp/chat-reader-clean-held-history.mov -c:v libx264 -crf 25 -preset veryfast -an; final 25 seconds, derived visual evidence"
+    },
+    {
+      "file": "ios-held-history-reversal-sheet.png",
+      "source": "/tmp/chat-reader-clean-held-reversal-sheet.png",
+      "sourceSha256": "8c58e8f93f0c3549899d4e3ebf5078723fd899179919b1e00e069200e3f63bfa",
+      "sha256": "8c58e8f93f0c3549899d4e3ebf5078723fd899179919b1e00e069200e3f63bfa",
+      "derivation": "Derived 2fps contact sheet; original movie hash recorded separately"
+    },
+    {
+      "file": "ios-newest-motion.mp4",
+      "source": "/tmp/chat-reader-clean-newest.mp4",
+      "sourceSha256": "ea5add8fa2ad497be663a31ff8d537180313221ea14c2fc870602219c80201cc",
+      "sha256": "ea5add8fa2ad497be663a31ff8d537180313221ea14c2fc870602219c80201cc",
+      "derivation": "ffmpeg -i original.mov -vf scale=440:-2 -c:v libx264 -crf 25 -preset veryfast -an"
+    },
+    {
+      "file": "ios-newest-motion-sheet.png",
+      "source": "/tmp/chat-reader-clean-newest-sheet.png",
+      "sourceSha256": "9c358334fb8639090620cf1f831e0d04530b0d711442394bec78ef0b3e2e9a92",
+      "sha256": "9c358334fb8639090620cf1f831e0d04530b0d711442394bec78ef0b3e2e9a92",
+      "derivation": "Derived contact sheet of original full movie"
+    },
+    {
+      "file": "android-motion.mp4",
+      "source": "/tmp/chat-reader-android-clean.mp4",
+      "sourceSha256": "1ef1d228828b67f52eba63ab4378975c80437a6f982018cba59f8b1484e7eb10",
+      "sha256": "1ef1d228828b67f52eba63ab4378975c80437a6f982018cba59f8b1484e7eb10",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-motion-sheet.png",
+      "source": "/tmp/chat-reader-android-clean-sheet.png",
+      "sourceSha256": "42041c164389deb1b20aec6a563cce7d8d865c93667e28af942514077c30b4bc",
+      "sha256": "42041c164389deb1b20aec6a563cce7d8d865c93667e28af942514077c30b4bc",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "SummarizeHeld.mjs",
+      "source": "/tmp/summarize-held.mjs",
+      "sourceSha256": "58156c47a87062f4dc6d46f7ada3cc791f63cdbbb49875e340b45d31f50a6727",
+      "sha256": "58156c47a87062f4dc6d46f7ada3cc791f63cdbbb49875e340b45d31f50a6727",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-attachment-manifest.json",
+      "source": "/tmp/chat-reader-clean-attachments/manifest.json",
+      "sourceSha256": "a8b7834c11c8444d2a2f72775f9e755d36baff2a7df5d8cd6fb68f75da0bba6a",
+      "sha256": "a8b7834c11c8444d2a2f72775f9e755d36baff2a7df5d8cd6fb68f75da0bba6a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-history-hidden.png",
+      "source": "/tmp/chat-reader-clean-attachments/525C924D-903F-49F8-ABE9-0BE6264B71E0.png",
+      "sourceSha256": "f7d25ffbbdb947b19189d4c4593499d3e97540801fc04ac01552a46c177cf24d",
+      "sha256": "f7d25ffbbdb947b19189d4c4593499d3e97540801fc04ac01552a46c177cf24d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-history-shown.png",
+      "source": "/tmp/chat-reader-clean-attachments/B56F9DD1-34EA-458C-BC52-9357AE55D0F8.png",
+      "sourceSha256": "0585a31f4b547505754f9a8875d1a62292d1c1f308665e40afc8ac9188fbe725",
+      "sha256": "0585a31f4b547505754f9a8875d1a62292d1c1f308665e40afc8ac9188fbe725",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-history-dismissed.png",
+      "source": "/tmp/chat-reader-clean-attachments/8B2E4776-CDD6-497B-8780-280D0999C3C8.png",
+      "sourceSha256": "3b9b82da3b0c27490e03371c1cef19bd2d05f68138419e81fe37bc36aef1d362",
+      "sha256": "3b9b82da3b0c27490e03371c1cef19bd2d05f68138419e81fe37bc36aef1d362",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-history-reopened.png",
+      "source": "/tmp/chat-reader-clean-attachments/8F2B3E36-6D39-4ECC-BB9F-AA105501721C.png",
+      "sourceSha256": "6ea84be526e31433fce1b3d82ad26672393c843cb0f8e4c7bd372e4a0b04174b",
+      "sha256": "6ea84be526e31433fce1b3d82ad26672393c843cb0f8e4c7bd372e4a0b04174b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-history-dark-continued.png",
+      "source": "/tmp/chat-reader-clean-attachments/25492282-AF69-4A1C-92E9-6AA294BF7F07.png",
+      "sourceSha256": "7bbcdb9bbe2ac36af06629e2ce221392d65c0d252737577e3238c850cf0e0041",
+      "sha256": "7bbcdb9bbe2ac36af06629e2ce221392d65c0d252737577e3238c850cf0e0041",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-newest-hidden.png",
+      "source": "/tmp/chat-reader-clean-attachments/84D5771C-2D7B-4A71-8EC3-2ABDFCB83BD6.png",
+      "sourceSha256": "02aa9ef639e59cd9ea183bf471ee766dff01989d88e0633de5a6c6d9a86a55d6",
+      "sha256": "02aa9ef639e59cd9ea183bf471ee766dff01989d88e0633de5a6c6d9a86a55d6",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-newest-shown.png",
+      "source": "/tmp/chat-reader-clean-attachments/DE50E9B9-B077-40AD-972B-83584F01711D.png",
+      "sourceSha256": "22940bedc3d0b34bdfa9fa1cebad0696aa741f9eef1edf01205cfd0370d7c15c",
+      "sha256": "22940bedc3d0b34bdfa9fa1cebad0696aa741f9eef1edf01205cfd0370d7c15c",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-newest-reopened.png",
+      "source": "/tmp/chat-reader-clean-attachments/A9A0F10C-F454-466F-AC74-8C0EBB60F672.png",
+      "sourceSha256": "a4ea33dca8a6b07379d4f9e48ee3b785759b3122612c5430430b04bdf7fc4b3a",
+      "sha256": "a4ea33dca8a6b07379d4f9e48ee3b785759b3122612c5430430b04bdf7fc4b3a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-hidden.png",
+      "source": "/tmp/chat-reader-android-clean-history-hidden.png",
+      "sourceSha256": "dac2e505ca9754550d0c548cfd72e591a83a3d1cd14056570eb927866f9cecf9",
+      "sha256": "dac2e505ca9754550d0c548cfd72e591a83a3d1cd14056570eb927866f9cecf9",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-hidden.xml",
+      "source": "/tmp/chat-reader-android-clean-history-hidden.xml",
+      "sourceSha256": "9920b709d251f499ebbfcedd26e1ffbb143d1e51bd23d9e0ee56ab6e8cf00f57",
+      "sha256": "9920b709d251f499ebbfcedd26e1ffbb143d1e51bd23d9e0ee56ab6e8cf00f57",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-shown.png",
+      "source": "/tmp/chat-reader-android-clean-history-shown.png",
+      "sourceSha256": "1b785b02094f62c36120bbadd1755c00b0d8535e3264becc3efc049d9ce2521e",
+      "sha256": "1b785b02094f62c36120bbadd1755c00b0d8535e3264becc3efc049d9ce2521e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-shown.xml",
+      "source": "/tmp/chat-reader-android-clean-history-shown.xml",
+      "sourceSha256": "0445284426127ba7f934aa81fe22b1176f8fb2aceab2087032148166916aca03",
+      "sha256": "0445284426127ba7f934aa81fe22b1176f8fb2aceab2087032148166916aca03",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-dismissed.png",
+      "source": "/tmp/chat-reader-android-clean-history-dismissed.png",
+      "sourceSha256": "f5d7b17ddd6f009da8722b52f5c13fc65853e2d9144e0df7cbbbc0cadf461aa3",
+      "sha256": "f5d7b17ddd6f009da8722b52f5c13fc65853e2d9144e0df7cbbbc0cadf461aa3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-dismissed.xml",
+      "source": "/tmp/chat-reader-android-clean-history-dismissed.xml",
+      "sourceSha256": "ad599134a564e62251acc728e4c8315a5088faa7a59458bc5caebc89e77fd942",
+      "sha256": "ad599134a564e62251acc728e4c8315a5088faa7a59458bc5caebc89e77fd942",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-reopened.png",
+      "source": "/tmp/chat-reader-android-clean-history-reopened.png",
+      "sourceSha256": "34767ed95ba06b27c1b37cd4acfd028010d6e28a50f7d03201eaaacaa615fc26",
+      "sha256": "34767ed95ba06b27c1b37cd4acfd028010d6e28a50f7d03201eaaacaa615fc26",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-history-reopened.xml",
+      "source": "/tmp/chat-reader-android-clean-history-reopened.xml",
+      "sourceSha256": "0445284426127ba7f934aa81fe22b1176f8fb2aceab2087032148166916aca03",
+      "sha256": "0445284426127ba7f934aa81fe22b1176f8fb2aceab2087032148166916aca03",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light.png",
+      "source": "/tmp/chat-reader-android-clean-light.png",
+      "sourceSha256": "6a5516563f6b351f568ea10a89e157ca06290b42da0197af7d363b333a772af3",
+      "sha256": "6a5516563f6b351f568ea10a89e157ca06290b42da0197af7d363b333a772af3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light.xml",
+      "source": "/tmp/chat-reader-android-clean-light.xml",
+      "sourceSha256": "0445284426127ba7f934aa81fe22b1176f8fb2aceab2087032148166916aca03",
+      "sha256": "0445284426127ba7f934aa81fe22b1176f8fb2aceab2087032148166916aca03",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-incoming.png",
+      "source": "/tmp/chat-reader-android-clean-incoming.png",
+      "sourceSha256": "6e6bb357567998de4e7002442ee9b560e490208f5bf9d6cab102c45ef6f890fc",
+      "sha256": "6e6bb357567998de4e7002442ee9b560e490208f5bf9d6cab102c45ef6f890fc",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-incoming.xml",
+      "source": "/tmp/chat-reader-android-clean-incoming.xml",
+      "sourceSha256": "ae325fd224f00d6f73625b028cfea2c89c9ed8545b52f63aeb5554b0e5f910a2",
+      "sha256": "ae325fd224f00d6f73625b028cfea2c89c9ed8545b52f63aeb5554b0e5f910a2",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-sent-followup.png",
+      "source": "/tmp/chat-reader-android-clean-sent-followup.png",
+      "sourceSha256": "2c34e9c3b27a45076516cc746d2b86108e9fa8116ead10ef0d2b740e0faa5802",
+      "sha256": "2c34e9c3b27a45076516cc746d2b86108e9fa8116ead10ef0d2b740e0faa5802",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-sent-followup.xml",
+      "source": "/tmp/chat-reader-android-clean-sent-followup.xml",
+      "sourceSha256": "7c61f31bf7aba1bf3514ba649dc2dc8758faa7529f303cff88ee80a1897f5473",
+      "sha256": "7c61f31bf7aba1bf3514ba649dc2dc8758faa7529f303cff88ee80a1897f5473",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-followup.png",
+      "source": "/tmp/chat-reader-android-clean-dark-followup.png",
+      "sourceSha256": "7a839081d783a5d5f153c399a05691aaac203ea039bbf136e9057fb5b01eb59e",
+      "sha256": "7a839081d783a5d5f153c399a05691aaac203ea039bbf136e9057fb5b01eb59e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-followup.xml",
+      "source": "/tmp/chat-reader-android-clean-dark-followup.xml",
+      "sourceSha256": "7c61f31bf7aba1bf3514ba649dc2dc8758faa7529f303cff88ee80a1897f5473",
+      "sha256": "7c61f31bf7aba1bf3514ba649dc2dc8758faa7529f303cff88ee80a1897f5473",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after.log",
+      "file": "ios-matched-after.log",
+      "sourceSha256": "fde69ef641329636765cc487fc2450a99a4ce3f074240dbf824ecd33a06cb2e8",
+      "sha256": "fde69ef641329636765cc487fc2450a99a4ce3f074240dbf824ecd33a06cb2e8",
+      "derivation": "Unmodified copy of capture/log or derived contact sheet"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after.jsonl",
+      "file": "ios-matched-after-trace.jsonl.gz",
+      "sourceSha256": "810a0d9613f63c4cec518f8a9e87fdb19d9b6b31c6396ead315e75436ad925c7",
+      "sha256": "695371e25084e716bb117a7ba7381ef5d8b9e645946c7dae36e079820f6e7fd3",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after.mp4",
+      "file": "ios-matched-after.mp4",
+      "sourceSha256": "097c10098e8499d052a5f7f37f3540549d3a73773147a3e9737cc9fec4ba859e",
+      "sha256": "097c10098e8499d052a5f7f37f3540549d3a73773147a3e9737cc9fec4ba859e",
+      "derivation": "First 38 seconds of original movie, scaled to 440 pixels width with ffmpeg libx264 CRF25; original hash separately recorded"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after-sheet.png",
+      "file": "ios-matched-after-sheet.png",
+      "sourceSha256": "42b49c0f77f02b588e2f01e07208b1b947b22c89466b602841e1f3757101604b",
+      "sha256": "42b49c0f77f02b588e2f01e07208b1b947b22c89466b602841e1f3757101604b",
+      "derivation": "Unmodified copy of capture/log or derived contact sheet"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after-attachments/B4FB456D-908A-4F0F-8496-8DAD5098F264.png",
+      "file": "ios-matched-reopened.png",
+      "sourceSha256": "baa76cc3074822c87f100861b2593a5ffb39bd1f247c64540082fa832d128d02",
+      "sha256": "baa76cc3074822c87f100861b2593a5ffb39bd1f247c64540082fa832d128d02",
+      "derivation": "Unmodified copy of capture/log or derived contact sheet"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after-attachments/manifest.json",
+      "file": "ios-matched-attachments.json",
+      "sourceSha256": "aa65a701eac1d7b8842a68224d121295653cfe82cc1cd7b90ba9d5848da3f848",
+      "sha256": "aa65a701eac1d7b8842a68224d121295653cfe82cc1cd7b90ba9d5848da3f848",
+      "derivation": "Unmodified copy of capture/log or derived contact sheet"
+    },
+    {
+      "source": "/tmp/chat-reader-long-before-attachments/7DA270DB-C9CC-4712-BE36-52F3CD9A9058.png",
+      "file": "ios-matched-before-reopened.png",
+      "sourceSha256": "fe9a0efe5882a5914ec0f48bbf6a80e5d490aaa81fbc5ec62941bd3ef3e866e3",
+      "sha256": "fe9a0efe5882a5914ec0f48bbf6a80e5d490aaa81fbc5ec62941bd3ef3e866e3",
+      "derivation": "Unmodified historical before screenshot exported from its xcresult; original historical ledger remains unchanged"
+    },
+    {
+      "source": "/tmp/chat-reader-matched-before-after.png",
+      "file": "ios-matched-before-after.png",
+      "sourceSha256": "f12701a8444b061b480fedf17683927f4110b9ee4bce5c5f85063d9f3ef098c3",
+      "sha256": "f12701a8444b061b480fedf17683927f4110b9ee4bce5c5f85063d9f3ef098c3",
+      "derivation": "ffmpeg scales each original 1320x2868 screenshot to 440x956 and hstacks before left / after right. Themes and current header differ; this comparison establishes matched content/viewport geometry, not color parity"
+    },
+    {
+      "source": "/tmp/chat-reader-long-before-attachments/manifest.json",
+      "file": "ios-before-attachments.json",
+      "sourceSha256": "677c783ff7abfc23bc4e53c882f9d38006b5454513d3bfc78f6b72bb0fdb781a",
+      "sha256": "677c783ff7abfc23bc4e53c882f9d38006b5454513d3bfc78f6b72bb0fdb781a",
+      "derivation": "Unmodified historical xcresult attachment manifest"
+    }
+  ],
+  "originals": [
+    {
+      "source": "/tmp/chat-reader-clean-held-history.mov",
+      "sha256": "283525fe3751da7a53d34b523365405230c2c935008c948354b08fd85b7138ce",
+      "stored": false
+    },
+    {
+      "source": "/tmp/chat-reader-clean-newest.mov",
+      "sha256": "40bed06983611683c473347e6fcd3ad9469ba247da359d678defc5d2b64aef03",
+      "stored": false
+    },
+    {
+      "source": "/tmp/chat-reader-observed-derived/Build/Products/Debug-iphonesimulator/Runner.app/Runner",
+      "sha256": "17805f526f065a12dc409d56706588ea1ab29bc7849536f84d420646f41e4ad3",
+      "stored": false
+    },
+    {
+      "source": "examples/chat/build/app/outputs/flutter-apk/app-debug.apk",
+      "sha256": "315ef17ee2393290f11d8e6e7adb6a16aa86c735ad594e18aaa66d71d96583a3",
+      "stored": false
+    },
+    {
+      "source": "/tmp/chat-reader-matched-after.mov",
+      "sha256": "43924092155e11dcaec0f433b408dee87105b2c3074ddae71bbed0f6a9061bf8",
+      "stored": false
+    }
+  ],
+  "historicalEvidence": "Existing ledgers are unchanged. These are fresh follow-up records, not replacement checksums."
+}

@@ -1,0 +1,21 @@
+{
+  "completed": true,
+  "mode": "reader",
+  "checks": [
+    {
+      "precondition": "newest message outside visible reader viewport"
+    },
+    {
+      "action": "Load older messages",
+      "anchor": "Have you seen the new garden beds? 🌱",
+      "before": "[102,516][879,696]",
+      "after": "[102,516][879,696]"
+    },
+    {
+      "action": "Simulate incoming",
+      "anchor": "Have you seen the new garden beds? 🌱",
+      "before": "[102,516][879,696]",
+      "after": "[102,516][879,696]"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "rapidMessages": 3,
+    "keyboardAndFocusRetained": true,
+    "reclaimedCameraDp": 48
+  },
+  {
+    "selectionRetained": true,
+    "replacedText": "Replacement"
+  },
+  {
+    "label": "Send message",
+    "bounds": "[1136,2706][1280,2850]",
+    "testedAt": "10% width, 50% height"
+  },
+  {
+    "sendClearedDraft": true
+  },
+  {
+    "label": "Attachments",
+    "bounds": "[0,2706][144,2850]",
+    "testedAt": "10% width, 50% height"
+  },
+  {
+    "label": "Stickers",
+    "bounds": "[848,2706][992,2850]",
+    "testedAt": "10% width, 50% height"
+  },
+  {
+    "label": "Camera",
+    "bounds": "[992,2706][1136,2850]",
+    "testedAt": "10% width, 50% height"
+  },
+  {
+    "label": "Voice message",
+    "bounds": "[1136,2706][1280,2850]",
+    "testedAt": "10% width, 50% height"
+  }
+]

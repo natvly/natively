@@ -1,0 +1,4 @@
+[
+  "examples/chat/lib/features/chat/presentation/widgets/composer_control.dart",
+  "examples/chat/lib/features/chat/presentation/widgets/message_composer.dart"
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "source": "/tmp/chat-hosted-scale-final-regressions.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/subtree-tests.log",
+    "sha256": "7855e2d97be127f8f69c1d6ed4574ed339a29da5e5d4de41299ed2fdfa113e54"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-regressions.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/combined-tests.log",
+    "sha256": "23e24038103bcb901ec508f3c5c24dfa74faa51dba21adc2c3f63f33dee4914b"
+  },
+  {
+    "source": "/tmp/chat-latest-focused.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/chat-keyboard-tests.log",
+    "sha256": "26f2775bb36cd3737dbf90f84fe296fba0764e48729e48ec312cf889c8567ed5"
+  },
+  {
+    "source": "/tmp/chat-latest-analysis.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/focused-analysis.log",
+    "sha256": "9501c5d1131dc97a52c9598a61747857c640b020f3009b3fb682f99150271ad0"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios-build.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-build.log",
+    "sha256": "19f4d32257b716d34d20321432fd165a474de5cffd65e80c5fdb6843d3ed073f"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-build.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-build.log",
+    "sha256": "3b3ae64a93b5b2d842a4dc367f9a40185ab7d6d6464be2ec24421e77b4e66004"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios2.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-driver.log",
+    "sha256": "ddec601a198f4e75a753dcd0a121f96b5df1f92332678b8df7c7356b45622095"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ControlTests.swift.txt",
+    "sha256": "9d7685441122be0baac5f62f2dbb3358d606ed82e8e11dc1b659e05cbf886632"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios2-captures/manifest.json",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-attachments.json",
+    "sha256": "b6b957eb70b70dcfc129f92fc7d21503c6cab0b1fbb11f8ae12ca4ef1c94db6e"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios2-captures/D87E9B3B-70F8-4BD4-8ADE-62FF6F417A22.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-cleared-light.png",
+    "sha256": "5c29a95f268d20e8f54cc536103ec2cdbbfc23ad09087580d2b5030b21a24f91"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios2-captures/555A4C63-245B-411A-9C8B-0E331FC498FC.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-large-light.png",
+    "sha256": "00ed4c994d06cd8e9e2b158e91f5349cd878396aa05e9444221cd4eb6f50bcca"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios2-captures/2E558509-E354-4108-B3A6-1F445CA60C27.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-large-dark.png",
+    "sha256": "8bdc9e9479021d8bc978c5c9377e7575317447bf792baeca00d13e605b68c8a0"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-ios2-captures/3DE92F78-C519-4A12-A92E-27C91CFD271A.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/ios-normal-dark.png",
+    "sha256": "383af8cc645ec7ee00dcf0ebf4f5f27dfb0e38b1079df6c756f4d5f34d10ac96"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android.mjs",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-driver.mjs",
+    "sha256": "dfc3b40c28b9053c5496512c0b9524dbd649c698475d9be622015ae246c34154"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-install.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-install.log",
+    "sha256": "ac9b0fb4ac618732c4142a61a438696cd4e70730e0cc47a8a59f035c15d89a1b"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-driver.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-driver.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-cleared-light.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-cleared-light.png",
+    "sha256": "917520b91a885f5801261ac71bb0c4daf677ebd82701566cd02e6f4b1329eea0"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-cleared-light.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-cleared-light.xml",
+    "sha256": "8b068355965db27d1649ad1b5f1e27f8819cd0f62ce5434df711984dc15015b9"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-large-dark.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-large-dark.png",
+    "sha256": "2574356deb37fbb273cb5e3f5a79a4efa81755ac519b522464cc517be8e9dc20"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-large-dark.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-large-dark.xml",
+    "sha256": "53845356fd53499de505fe0e57fe01a684e14e426683017583e6e1ed14821f40"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-large-light.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-large-light.png",
+    "sha256": "0eb1196f754b11a99c9365f891c8c989e87ca663fb314eeff63028c8e599ce27"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-large-light.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-large-light.xml",
+    "sha256": "53845356fd53499de505fe0e57fe01a684e14e426683017583e6e1ed14821f40"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-normal-dark.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-normal-dark.png",
+    "sha256": "863efd42b55267d609656bd1391193ba8ea94d3c4e5b406a3f752b656796147a"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-normal-dark.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-normal-dark.xml",
+    "sha256": "43e5c21a902750a77a0bdabcb649865a36db3ae29d6e77f39ecfdb2720445c1c"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/android-progress.json",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/android-progress.json",
+    "sha256": "845c1122d2199ef27c7f24203e0d43941e920a035b42a675996cf93892529249"
+  },
+  {
+    "source": "/tmp/chat-hosted-scale-android-captures/header-checks.json",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/hosted-local-scale/header-checks.json",
+    "sha256": "069606340204bc1ba3e5d11aed1593b6254927afb668e6ce35c119a53d6e4800"
+  }
+]

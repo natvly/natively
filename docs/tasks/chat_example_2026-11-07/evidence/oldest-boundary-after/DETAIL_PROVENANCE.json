@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-08",
+  "sourceMovie": "/tmp/chat-active-long-after.mov",
+  "sourceMovieSha256": "9e2424a95aa3468a1020b9de8e7ce6bd4ff59eb9aa96f7d4a66d3330dc684e0e",
+  "extraction": "movie 42–49 seconds, 5 fps, width 220, 7x5 sheet; labels relative to extraction",
+  "inspected": true,
+  "files": [
+    {
+      "source": "/tmp/chat-active-long-after-detail.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-after/long-detail.jpg",
+      "sha256": "c52da28ddd0d9c20a359ca145ac6d2153e6803e3fbbeca9cd241e3d47d3abfe4",
+      "transformation": "byte-for-byte snapshot of ffmpeg derived sheet"
+    }
+  ]
+}

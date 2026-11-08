@@ -1,0 +1,192 @@
+[
+  {
+    "source": "/tmp/chat-reader-before-artifacts/chat-reader-main.dart",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/before/chat-reader-main.dart.txt",
+    "sha256": "61b0ded30b3e1e0316022813add901fabf7f742da58a064e1603e00b5e8d86a4"
+  },
+  {
+    "source": "/tmp/chat-reader-before-artifacts/chat-reader-observed-dart.jsonl",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/before/chat-reader-observed-dart.jsonl",
+    "sha256": "87159a164e974ca2961ad44aa001afaf5d7bf254e615d1a56da13ebaa772b796"
+  },
+  {
+    "source": "/tmp/chat-reader-before-artifacts/integrated-keyboard.jsonl",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/before/integrated-keyboard.jsonl",
+    "sha256": "c9139a1bd6954d9a67c66fcfcae1b8035f428b15a52aab7a0860b2e7b9485eba"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/78D6228B-2A22-44DD-B2FE-7B653C5B5F40/tmp/chat-reader-dart.jsonl",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/dart.jsonl",
+    "sha256": "d0a50550cc6b50e40eb76301a2a276a0a1cd1ae8ff974508b01eaf1c5eb78cab"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/78D6228B-2A22-44DD-B2FE-7B653C5B5F40/Documents/integrated-keyboard.jsonl",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/native.jsonl",
+    "sha256": "1e069432694a05c97fd936a866f3f687f74a539cf91f4c8a13b24c5f464d971f"
+  },
+  {
+    "source": "/tmp/chat-keyed-clamp-before.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-keyed-clamp-before.log",
+    "sha256": "277fdb113dcbdebaf3b0667b0e8590ddd59f1816ec41e1a36c6aba6dc9d722cd"
+  },
+  {
+    "source": "/tmp/chat-keyed-clamp-after.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-keyed-clamp-after.log",
+    "sha256": "cab3abe004c722406e0c6c0e635b4a8d161e43f33482647beb6becd875da6b77"
+  },
+  {
+    "source": "/tmp/chat-lazy-regressions.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-lazy-regressions.log",
+    "sha256": "dd57c954a939b4733986e14ac0c3d66b574623d7801dd171b3d71fa8a6d96e68"
+  },
+  {
+    "source": "/tmp/chat-lazy-analysis.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-lazy-analysis.log",
+    "sha256": "4f4ada1c5732a2cb3fcae6b457c5372c0e3e1a44e5fd1d3ccc9a548c9906126a"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-test.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-reader-fixed-test.log",
+    "sha256": "fc38b5a4d032379e87ffb61cef296c7101c4988a2297871c7b327239f81f9e8e"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-build.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-reader-fixed-build.log",
+    "sha256": "9c4e25f14bce0cf1da96ea898f42d7dc433ee36b9aee0b96eee633af2c66fbce"
+  },
+  {
+    "source": "/tmp/chat-reader-observed-test.log",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/logs/chat-reader-observed-test.log",
+    "sha256": "1279993de7f1b356c2c4174b1078d116ab8358b641b38af36c8c21068bbb3985"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/ControlTests.swift.txt",
+    "sha256": "c8e04afb72fec8e37233d0fc45142970dbc52a9de11f426414741b4ef348a7c5"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/1358EE53-D3DE-4234-8BB9-1F7DD2567404.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/1358EE53-D3DE-4234-8BB9-1F7DD2567404.png",
+    "sha256": "b3380b5fc86291baf336806c9a4e16adfad8167dec7e4faf5567c8806e44d6a9"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/58816674-6D78-40AF-B083-BB1039146B18.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/58816674-6D78-40AF-B083-BB1039146B18.png",
+    "sha256": "52e601824dce8837e760ce22138c7b68589e965e30b37bcce052f08ac79d16ce"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/5A76E346-2AB6-494E-A69C-6974FC0009C2.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/5A76E346-2AB6-494E-A69C-6974FC0009C2.png",
+    "sha256": "932498549f376c02006301455460bf1228d7067db829208f4862d834cea01d69"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/5EB63820-C4E3-47BE-AD7A-7F5212C98E68.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/5EB63820-C4E3-47BE-AD7A-7F5212C98E68.png",
+    "sha256": "846683d2ce7854fd1ba3eb7d1b9d5c0a504de0c7884afd6693e1865152325364"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/7B3143BF-72E7-4C92-964E-66579BDCE62E.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/7B3143BF-72E7-4C92-964E-66579BDCE62E.png",
+    "sha256": "969c111d45f502c639d24654dd6289bc181980ca7a7820506958f6adcd5aafca"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/898F652F-5236-4D1E-BF8A-288E5B5956EB.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/898F652F-5236-4D1E-BF8A-288E5B5956EB.png",
+    "sha256": "846683d2ce7854fd1ba3eb7d1b9d5c0a504de0c7884afd6693e1865152325364"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/8A63C8A0-A6A5-45FE-831B-900AD331306C.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/8A63C8A0-A6A5-45FE-831B-900AD331306C.png",
+    "sha256": "cab8f1deb222760b717f99b7570d166065a3f615e7812c4330798cb34ba8af9f"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/CAD2CB2F-7DA3-40ED-936A-BF0A2D68BF67.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/CAD2CB2F-7DA3-40ED-936A-BF0A2D68BF67.png",
+    "sha256": "727a4b7089a7937e987c6650be00159e81971054ea763558aa50fe0c58e5bc41"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/CB13134D-F27A-473A-A36E-2969C982DFD3.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/CB13134D-F27A-473A-A36E-2969C982DFD3.png",
+    "sha256": "52e601824dce8837e760ce22138c7b68589e965e30b37bcce052f08ac79d16ce"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/D5DE8D87-5CAE-4D7B-83D1-BE66A6463FF6.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/D5DE8D87-5CAE-4D7B-83D1-BE66A6463FF6.png",
+    "sha256": "b3380b5fc86291baf336806c9a4e16adfad8167dec7e4faf5567c8806e44d6a9"
+  },
+  {
+    "source": "/tmp/chat-reader-fixed-attachments/manifest.json",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/after/captures/manifest.json",
+    "sha256": "8870b833634a80a7aba82f075908fa18cbe361820558aefd4ca76bea84b12a80"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-checks.json",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-checks.json",
+    "sha256": "83bc4a2e71eea8bc64158e561e27d7e64e5e5d2b308d4bd9b21e4a917d9869af"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-dark-older-reader.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-dark-older-reader.png",
+    "sha256": "4f7d4631856f2ac61efb4bb3200a35c5dbd6187acfbb0ebc8f9569094a018ba5"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-dark-older-reader.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-dark-older-reader.xml",
+    "sha256": "640d3aa876b36fc31d8b6825486c7d4cf77cdc10a24ddee400704799918c2db8"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-light-older-reader.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-light-older-reader.png",
+    "sha256": "5cfaf8ad6c3c3df29aea2d84c93776ef31881a4ad38aa3515f7dc5e2a10d89e6"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-light-older-reader.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-light-older-reader.xml",
+    "sha256": "640d3aa876b36fc31d8b6825486c7d4cf77cdc10a24ddee400704799918c2db8"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-progress.json",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-progress.json",
+    "sha256": "c2ab11c08c44e3d6fc91184d571f5c86cb8b5581318c666bf4107b367946aa2e"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-after-incoming.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-after-incoming.png",
+    "sha256": "5c094012bf272d4a300bdc5ae57caba20f019d9718e7f9f79d109945131f429a"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-after-incoming.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-after-incoming.xml",
+    "sha256": "123697de9824d1da57906e744cbab554f2cc0092338fca3d91548d3aefc8c760"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-after-pagination.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-after-pagination.png",
+    "sha256": "5000b6e944d5742f54102783b3d175ef628740e0cc57eca556339fa6cc759411"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-after-pagination.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-after-pagination.xml",
+    "sha256": "50ddc7835ba19209649da8f2a12d0a1f6cf5f7e0c5da5a3a54832985f21cd1a4"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-before-pagination.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-before-pagination.png",
+    "sha256": "5000b6e944d5742f54102783b3d175ef628740e0cc57eca556339fa6cc759411"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-before-pagination.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-before-pagination.xml",
+    "sha256": "eeab7cfa5eb28cc78b1784b306f079c12370379a6c4e5cbc8427e76a2202d325"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-end-following.png",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-end-following.png",
+    "sha256": "7c40e980c24a092924f2f44c78fea6eb8bff64322a86b3e738927f842977dc7e"
+  },
+  {
+    "source": "/tmp/chat-clamp-android-reader/android-reader-end-following.xml",
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/reader-keyed-clamp/android/android-reader-end-following.xml",
+    "sha256": "238e5d20da2d199b864bcf0b940a6b1157465de11eadcb44541f8cc00f4d0582"
+  }
+]

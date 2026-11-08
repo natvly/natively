@@ -1,0 +1,56 @@
+{
+  "newest": {
+    "rows": 6502,
+    "filter": "editorPaint.x within .01 of 48; observationPaint.y < 900; editor and viewport present",
+    "settledVisibleSamples": 6306,
+    "focusedVisibleSamples": 6294,
+    "editorAddresses": [
+      "0x1027e4e00"
+    ],
+    "keyboardGapRange": [
+      2,
+      2
+    ],
+    "viewportGapRange": [
+      2,
+      2
+    ],
+    "markedTextSamples": 0
+  },
+  "older": {
+    "rows": 2571,
+    "filter": "editorPaint.x within .01 of 48; observationPaint.y < 900; editor and viewport present",
+    "settledVisibleSamples": 1951,
+    "focusedVisibleSamples": 1942,
+    "editorAddresses": [
+      "0x103fd8e00"
+    ],
+    "keyboardGapRange": [
+      2,
+      2
+    ],
+    "viewportGapRange": [
+      2,
+      2
+    ],
+    "markedTextSamples": 0
+  },
+  "integrated": {
+    "rows": 4438,
+    "filter": "editorPaint.x within .01 of 48; observationPaint.y < 900; editor and viewport present",
+    "settledVisibleSamples": 2349,
+    "focusedVisibleSamples": 2348,
+    "editorAddresses": [
+      "0x1063d4e00"
+    ],
+    "keyboardGapRange": [
+      2,
+      2
+    ],
+    "viewportGapRange": [
+      1.9999999999999432,
+      2.000000000000057
+    ],
+    "markedTextSamples": 0
+  }
+}

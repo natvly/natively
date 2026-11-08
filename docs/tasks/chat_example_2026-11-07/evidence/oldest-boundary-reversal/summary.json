@@ -1,0 +1,47 @@
+{
+  "manual": {
+    "activeWrites": 1063,
+    "clamps": 164,
+    "paired": 164,
+    "unpaired": 0,
+    "firstPair": {
+      "t": 273525.45375325007,
+      "before": [
+        0,
+        -167.33333333333334
+      ],
+      "intermediate": [
+        0,
+        0
+      ],
+      "restored": [
+        0,
+        -167.33333333333334
+      ]
+    }
+  },
+  "geometrySummary": {
+    "history": {
+      "count": 2797,
+      "editors": [
+        "0x1063cce00"
+      ],
+      "firstTime": 3.377929750015028,
+      "lastTime": 57.59526270837523,
+      "finalDraft": " continuedRetained reader draft\nSecond line",
+      "finalSelection": "{10, 0}",
+      "finalFocus": true
+    },
+    "newest": {
+      "count": 12487,
+      "editors": [
+        "0x104bd8e00"
+      ],
+      "firstTime": 3.3452715833554976,
+      "lastTime": 216.57872662501177,
+      "finalDraft": "Newest draft\nSecond line\nThird line",
+      "finalSelection": "{0, 0}",
+      "finalFocus": true
+    }
+  }
+}

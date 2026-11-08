@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-07",
+  "status": "Before-correction evidence; amendment pending",
+  "simulator": "394B2939-328F-412D-9199-74C45E9164E6",
+  "files": [
+    {
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/ControlTests.swift",
+      "sha256": "e0acd9e119a316d2e9daec94380d18cd0289bcd0169bd5802b618b75eb70b888",
+      "original_sha256": "e0acd9e119a316d2e9daec94380d18cd0289bcd0169bd5802b618b75eb70b888",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/KeyboardTrace.m",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/KeyboardTrace.m",
+      "sha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "original_sha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-human-ready.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-human-ready.png",
+      "sha256": "ed5923e548396d6dd5d6f23c5b94b6a8d3685268182335e47d963d0481215650",
+      "original_sha256": "ed5923e548396d6dd5d6f23c5b94b6a8d3685268182335e47d963d0481215650",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-long-before.jsonl",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-long-before.jsonl.gz",
+      "sha256": "1a535097055afd90d09860053b165044bcc20c5a8e65c50f1847286cd01d54de",
+      "original_sha256": "e2c5b63a8cba74ce0298c2d1c550904176d47ae03d6bfa4e33ea4dac5bae2d68",
+      "transformation": "lossless gzip, mtime0"
+    },
+    {
+      "source": "/tmp/chat-reader-long-before.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-long-before.log",
+      "sha256": "b6e907c78b24920468f8d4b480963e559abb9cf671b1d7e447c5386d885deff3",
+      "original_sha256": "b6e907c78b24920468f8d4b480963e559abb9cf671b1d7e447c5386d885deff3",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-long-before.mov",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-long-before.mov",
+      "sha256": "57747382a77750fc8e0bddb801989824f46e1f44f18f43cd8b2cec85c529c9b6",
+      "original_sha256": "57747382a77750fc8e0bddb801989824f46e1f44f18f43cd8b2cec85c529c9b6",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-long-inspection.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-long-inspection.png",
+      "sha256": "e2c8ff0e193c5946ed7c0473937d785234b7c7b3dc5b4843aedc5632748f8f4e",
+      "original_sha256": "e2c8ff0e193c5946ed7c0473937d785234b7c7b3dc5b4843aedc5632748f8f4e",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-motion-baseline-tests.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-motion-baseline-tests.log",
+      "sha256": "c0259c13c2ae7159f5fcef8a0d56c5a42a3c2c346eb0ad7b3294b3fbbb1e9470",
+      "original_sha256": "c0259c13c2ae7159f5fcef8a0d56c5a42a3c2c346eb0ad7b3294b3fbbb1e9470",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-motion-build.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-motion-build.log",
+      "sha256": "1f2fa7c179d52327a70d85752333541163d9ee0807a681fa72d3560094aa7d89",
+      "original_sha256": "1f2fa7c179d52327a70d85752333541163d9ee0807a681fa72d3560094aa7d89",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-short-before.jsonl",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-short-before.jsonl.gz",
+      "sha256": "7373f57b65e1d3cfd1af7f131c6f7e94679628132992ee207766b37faa077a3c",
+      "original_sha256": "ca6646aa2b3267cac27e1c06efd480e4f7e333e3c860b8df2339d3c3ba189319",
+      "transformation": "lossless gzip, mtime0"
+    },
+    {
+      "source": "/tmp/chat-reader-short-before.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-short-before.log",
+      "sha256": "0c3a2678add17bdd4b89ac0dfa0c611b5ab7d2560776f9bf45939bcfe23745ff",
+      "original_sha256": "0c3a2678add17bdd4b89ac0dfa0c611b5ab7d2560776f9bf45939bcfe23745ff",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-short-before.mov",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-short-before.mov",
+      "sha256": "dc667467c430859dc271d7d7bd3cdbd7e3d149eb0409ea79ebf5067ad90892c7",
+      "original_sha256": "dc667467c430859dc271d7d7bd3cdbd7e3d149eb0409ea79ebf5067ad90892c7",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-short-inspection.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-short-inspection.png",
+      "sha256": "560fbc4840fae2099c7cf6ac071a878ba5ea3d06686fb4284a247d6d7aa3b3ec",
+      "original_sha256": "560fbc4840fae2099c7cf6ac071a878ba5ea3d06686fb4284a247d6d7aa3b3ec",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-motion-analysis.log",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/remaining/keyboard-reader-motion/chat-reader-motion-analysis.log",
+      "sha256": "50cdec4b8242a8619287637e5e7928a2cc2edf15109efaed257b097282008539",
+      "original_sha256": "50cdec4b8242a8619287637e5e7928a2cc2edf15109efaed257b097282008539",
+      "transformation": "byte-for-byte copy"
+    }
+  ],
+  "owner_reference": {
+    "path": "/Users/binemmanuel/Downloads/ScreenRecording_11-07-2026 21-25-36_1.MP4",
+    "sha256": "41deb79f05b9d69cb195854931827df6ddb4043026a7497e041e18dddb95bce1",
+    "inspected": "Full 46.823-second decoded frame sheet and late-motion detail, before edits"
+  }
+}

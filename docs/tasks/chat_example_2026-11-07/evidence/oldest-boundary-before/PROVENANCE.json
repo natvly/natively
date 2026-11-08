@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-08",
+  "scope": "Owner-performed unchanged actual Chat oldest/top boundary, keyboard open, downward finger overscroll; before only",
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "movie": {
+    "source": "/tmp/chat-oldest-boundary-before.mov",
+    "source_sha256": "77a140dc54586c778bc956d58f7040dc9c2affd68824bc18fcbd590b70d746c5",
+    "duration_seconds": 52.536667,
+    "derived_path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/application-before.mp4",
+    "transformation": "ffmpeg scale=440:-2, libx264 crf23, audio omitted; all original frames/duration retained",
+    "derived_sha256": "b9ec9c5edd063585d2bd620a26172168fc8d2bafdae1df13ec817a2b57cf0bc7"
+  },
+  "clock_note": "Geometry t is relative to observer start; writer t is absolute CACurrentMediaTime; movie starts later. No exact shared time origin claimed.",
+  "observer_note": "Read-only geometry display sampling. Offset wrappers record then invoke original setter unchanged; no production patch.",
+  "files": [
+    {
+      "source": "/tmp/chat-oldest-boundary-before/integrated-keyboard.jsonl",
+      "source_sha256": "74577f05f960ef82e13ce15692c7f85fb3c460adcaa1f53d7589e16fd4968e8a",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/integrated-keyboard.jsonl.gz",
+      "sha256": "efad97797b407f80cad8a51eb407cc3a9d43fba9b515d56f1e5a1b0879704622",
+      "transformation": "lossless gzip; JSONL contents unchanged"
+    },
+    {
+      "source": "/tmp/chat-oldest-boundary-before/scroll-writes.jsonl",
+      "source_sha256": "65ffe3fdcd238a9402908f5ddeced54859af916cf6c1fc59600428f48c0ba179",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/scroll-writes.jsonl.gz",
+      "sha256": "65598143f42540d722478efceed7a25d3b9ac19447b78a14d490a72c4e932da2",
+      "transformation": "lossless gzip; JSONL contents unchanged"
+    },
+    {
+      "source": "/tmp/KeyboardTrace.m",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/KeyboardTrace.m",
+      "sha256": "bdbc3e1c6da90f1897cecaccee0c1f166282b603e6720b64d0c2593181086472",
+      "transformation": "byte-for-byte snapshot; derived image origins described in reproduction report"
+    },
+    {
+      "source": "/tmp/ScrollWriteTrace.m",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/ScrollWriteTrace.m",
+      "sha256": "93c609a8d6781ec20fc45f3b7c0eedc57ae8ad8aea4d903bf18d54ce4f616a3f",
+      "transformation": "byte-for-byte snapshot; derived image origins described in reproduction report"
+    },
+    {
+      "source": "/tmp/chat-snap-current.png",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/chat-snap-current.png",
+      "sha256": "080d33f82f661fad2f2ea9d1c25ceda7c7fdaa3f62dc9c83f04552c90edb7847",
+      "transformation": "byte-for-byte snapshot; derived image origins described in reproduction report"
+    },
+    {
+      "source": "/tmp/chat-oldest-first-drag-detail.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/chat-oldest-first-drag-detail.jpg",
+      "sha256": "2ed6cd91820ad1128b504eb96db6d030cd04a7011053a94e7009da7a7b31f2c0",
+      "transformation": "byte-for-byte snapshot; derived image origins described in reproduction report"
+    },
+    {
+      "source": "/tmp/chat-oldest-before-motion-sheet.jpg",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-before/chat-oldest-before-motion-sheet.jpg",
+      "sha256": "26e106d85f58f59a4e303f0e7fd0da06eaa6f02be6caeec517d52584a8e4f5a3",
+      "transformation": "byte-for-byte snapshot; derived image origins described in reproduction report"
+    }
+  ]
+}

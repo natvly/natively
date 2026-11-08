@@ -1,0 +1,103 @@
+{
+  "scope": "Actual normal Natively Chat, owner-performed held drag/reversal; not independent UIKit probe",
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "filter": "348.4442022499861 <= t <= 379.22781641664915",
+  "samples": 1676,
+  "editor": [
+    "0x1027e4e00"
+  ],
+  "draft": [
+    "Reversal draft"
+  ],
+  "selection": [
+    "{14, 0}"
+  ],
+  "maxGuideEditorGapError": 1.1368683772161603e-13,
+  "maxEditorViewportGapError": 0,
+  "cancelledEpisodes": [
+    {
+      "start": 352.2639199583209,
+      "end": 353.2294814999914,
+      "samples": 43,
+      "guideTop": {
+        "start": 609,
+        "furthest": 772,
+        "end": 609
+      },
+      "focused": [
+        true
+      ],
+      "draft": [
+        "Reversal draft"
+      ],
+      "selection": [
+        "{14, 0}"
+      ]
+    },
+    {
+      "start": 353.73014137498103,
+      "end": 354.8800578333321,
+      "samples": 53,
+      "guideTop": {
+        "start": 609,
+        "furthest": 821.6666666666666,
+        "end": 609
+      },
+      "focused": [
+        true
+      ],
+      "draft": [
+        "Reversal draft"
+      ],
+      "selection": [
+        "{14, 0}"
+      ]
+    },
+    {
+      "start": 358.26348237498314,
+      "end": 359.52958108333405,
+      "samples": 75,
+      "guideTop": {
+        "start": 609,
+        "furthest": 847.3333333333334,
+        "end": 609
+      },
+      "focused": [
+        true
+      ],
+      "draft": [
+        "Reversal draft"
+      ],
+      "selection": [
+        "{14, 0}"
+      ]
+    },
+    {
+      "start": 360.39694399997825,
+      "end": 361.5303353749914,
+      "samples": 69,
+      "guideTop": {
+        "start": 609,
+        "furthest": 801,
+        "end": 609
+      },
+      "focused": [
+        true
+      ],
+      "draft": [
+        "Reversal draft"
+      ],
+      "selection": [
+        "{14, 0}"
+      ]
+    }
+  ],
+  "additionalObservedBehavior": "Full hides and reopens also occur in the recording; they can legitimately change first-responder state. No marked composition observed.",
+  "sourceMovie": {
+    "path": "/tmp/chat-human-keyboard-cancellation.mov",
+    "sha256": "a61c563ed4348e169b30df632a525edd3030038a0bb4005ed946f29a5d77f238",
+    "duration": 247.293333,
+    "stored": false,
+    "reason": "Idle portions omitted from compact repository evidence; relevant 33-second motion retained as derived recording"
+  }
+}

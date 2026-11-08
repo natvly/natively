@@ -1,0 +1,284 @@
+[
+  {
+    "text": "Have you seen the new garden beds? 🌱",
+    "density": 1,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 285,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 19,
+    "nativeHeightPx": 19,
+    "intrinsicLines": 1,
+    "nativeLines": 1,
+    "nativeLineEnds": [
+      37
+    ]
+  },
+  {
+    "text": "Have you seen the new garden beds? 🌱",
+    "density": 1,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 285,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 19,
+    "nativeHeightPx": 19,
+    "intrinsicLines": 1,
+    "nativeLines": 1,
+    "nativeLineEnds": [
+      37
+    ]
+  },
+  {
+    "text": "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+    "density": 1,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 276,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 38,
+    "nativeHeightPx": 38,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      33,
+      73
+    ]
+  },
+  {
+    "text": "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+    "density": 1,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 276,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 38,
+    "nativeHeightPx": 38,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      33,
+      73
+    ]
+  },
+  {
+    "text": "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!",
+    "density": 1,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 270,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 38,
+    "nativeHeightPx": 46,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      11,
+      50
+    ]
+  },
+  {
+    "text": "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!",
+    "density": 1,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 270,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 46,
+    "nativeHeightPx": 46,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      11,
+      50
+    ]
+  },
+  {
+    "text": "Have you seen the new garden beds? 🌱",
+    "density": 2,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 578,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 38,
+    "nativeHeightPx": 38,
+    "intrinsicLines": 1,
+    "nativeLines": 1,
+    "nativeLineEnds": [
+      37
+    ]
+  },
+  {
+    "text": "Have you seen the new garden beds? 🌱",
+    "density": 2,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 578,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 38,
+    "nativeHeightPx": 38,
+    "intrinsicLines": 1,
+    "nativeLines": 1,
+    "nativeLineEnds": [
+      37
+    ]
+  },
+  {
+    "text": "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+    "density": 2,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 564,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 76,
+    "nativeHeightPx": 76,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      33,
+      73
+    ]
+  },
+  {
+    "text": "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+    "density": 2,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 564,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 76,
+    "nativeHeightPx": 76,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      33,
+      73
+    ]
+  },
+  {
+    "text": "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!",
+    "density": 2,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 544,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 76,
+    "nativeHeightPx": 92,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      11,
+      50
+    ]
+  },
+  {
+    "text": "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!",
+    "density": 2,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 544,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 92,
+    "nativeHeightPx": 92,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      11,
+      50
+    ]
+  },
+  {
+    "text": "Have you seen the new garden beds? 🌱",
+    "density": 3,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 861,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 57,
+    "nativeHeightPx": 57,
+    "intrinsicLines": 1,
+    "nativeLines": 1,
+    "nativeLineEnds": [
+      37
+    ]
+  },
+  {
+    "text": "Have you seen the new garden beds? 🌱",
+    "density": 3,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 861,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 57,
+    "nativeHeightPx": 57,
+    "intrinsicLines": 1,
+    "nativeLines": 1,
+    "nativeLineEnds": [
+      37
+    ]
+  },
+  {
+    "text": "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+    "density": 3,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 840,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 114,
+    "nativeHeightPx": 114,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      33,
+      73
+    ]
+  },
+  {
+    "text": "Yes! Let’s make a planting plan.\nHerbs on one side, flowers on the other.",
+    "density": 3,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 840,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 114,
+    "nativeHeightPx": 114,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      33,
+      73
+    ]
+  },
+  {
+    "text": "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!",
+    "density": 3,
+    "fallbackMeasurement": false,
+    "nativeFallbackSpacing": true,
+    "widthPx": 816,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 114,
+    "nativeHeightPx": 138,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      11,
+      50
+    ]
+  },
+  {
+    "text": "Perfect 😊\nمرحبا بالحديقة — welcome to the garden!",
+    "density": 3,
+    "fallbackMeasurement": true,
+    "nativeFallbackSpacing": true,
+    "widthPx": 816,
+    "nativeLetterSpacing": 0,
+    "intrinsicHeightPx": 138,
+    "nativeHeightPx": 138,
+    "intrinsicLines": 2,
+    "nativeLines": 2,
+    "nativeLineEnds": [
+      11,
+      50
+    ]
+  }
+]

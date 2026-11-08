@@ -1,0 +1,162 @@
+{
+  "xcresult": "/tmp/chat-sizing-ios-composer-current.xcresult",
+  "tests": 3,
+  "failures": 0,
+  "durationSeconds": 82.943,
+  "screenshots": [
+    {
+      "file": "ios-final-light-narrow-large.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "877156C6-692D-4F28-8E65-6CE60D62B749.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048394.248
+    },
+    {
+      "file": "ios-final-dark-narrow-large.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "BB42269E-5EF2-46F5-9CFB-4D4D6F92EF80.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048393.815
+    },
+    {
+      "file": "ios-final-dark-multiline.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "23F38462-795D-4D97-BD87-D95188F8DB03.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048381.953
+    },
+    {
+      "file": "ios-final-light-multiline.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "F13B15E8-58FB-4468-A691-51C1C75A2914.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048381.264
+    },
+    {
+      "file": "ios-final-rapid-sent.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "45B86D60-E2AA-40C1-AF2E-0A4322C620E1.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048379.884
+    },
+    {
+      "file": "ios-final-immediate-continuation.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "B5B45CFF-150F-4B54-8A06-C6901D6D5295.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048371.309
+    },
+    {
+      "file": "ios-final-native-keyboard-committed.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "8C3D3BE0-35FD-4FF9-909F-D75213D9CF68.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048368.505
+    },
+    {
+      "file": "ios-final-light-native-keyboard-prefix.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "BC43830B-A880-43C7-9F56-E01DEE743E6C.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048366.332
+    },
+    {
+      "file": "ios-final-native-keyboard-prefix.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "CC57E9AE-0559-4844-898B-290CD61FDF44.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048365.293
+    },
+    {
+      "file": "ios-final-deleted-empty.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "5B392D85-B163-495E-9F47-D32DB3945470.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048363.621
+    },
+    {
+      "file": "ios-final-first-character.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "65EC56C1-C6E1-4864-ADD3-B0D3F7963402.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048362.07
+    },
+    {
+      "file": "ios-final-dark-empty-focused.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "4F5A89FC-B02C-4221-A23C-B2338C7DD4C8.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048361.03
+    },
+    {
+      "file": "ios-final-dark-empty-hidden.png",
+      "test": "ControlTests/testDraftTransitions()",
+      "source": "23019102-7B60-45AD-AC16-942D5FD93ECE.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048358.749
+    },
+    {
+      "file": "ios-multiline-publication.png",
+      "test": "ControlTests/testMultilinePublication()",
+      "source": "B0C94187-8A7C-422C-9E55-570CC74BB803.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048405.997
+    },
+    {
+      "file": "ios-theme-dark-scrolled-return.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "E54A8D65-B9C9-465F-A8EF-85D595DD9DB9.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048432.66
+    },
+    {
+      "file": "ios-theme-light-scrolled.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "154C4C4A-A784-4DEA-8908-F351DBFDFB9E.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048431.007
+    },
+    {
+      "file": "ios-theme-dark-scrolled.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "C7F7DCD6-1827-43A0-B0C2-A5ED3A2853E4.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048428.252
+    },
+    {
+      "file": "ios-theme-dark-focused-return.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "415EBE97-A735-4770-ADAB-A06CB0DCB28B.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048425.41
+    },
+    {
+      "file": "ios-theme-light-focused.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "8FD84176-1043-49A5-88F4-5788C85D652C.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048423.75
+    },
+    {
+      "file": "ios-theme-dark-focused.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "92C8F537-7EC2-410F-B70B-2111A92C20E8.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048422.067
+    },
+    {
+      "file": "ios-theme-light-empty.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "AEC03FA6-62F2-49DC-B85B-32FAEAF45562.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048416.959
+    },
+    {
+      "file": "ios-theme-dark-empty.png",
+      "test": "ControlTests/testThemeSwitch()",
+      "source": "9A549964-1676-4BE7-8A11-F942334AD3E3.png",
+      "device": "394B2939-328F-412D-9199-74C45E9164E6",
+      "timestamp": 1794048415.507
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+Recovered original trace: /tmp/chat-visual-ios-final2-test.log
+Native hierarchy and original assertion; line numbers refer to that source.
+
+6150:                   NavigationBar, 0x10fc48c80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: '_TtC6RunnerP33_3210D2047F252E58694C75E484C320BD27NativelyRouteView'
+6151:                     Button, 0x10fc49180, {{20.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Local chat lab'
+6152:                     Other, 0x10fc492c0, {{157.0, 64.0}, {126.0, 40.0}}
+6153:                       Other, 0x10fc48f00, {{157.0, 64.0}, {126.0, 40.0}}
+6154:                         Other, 0x10fc49040, {{157.0, 64.0}, {40.0, 40.0}}
+6155:                           Other, 0x10fc48a00, {{161.0, 68.0}, {32.0, 32.0}}
+6156:                             Other, 0x10fc488c0, {{161.0, 68.0}, {32.0, 32.0}}
+6157:                               Image, 0x10fc48dc0, {{161.0, 68.0}, {32.0, 32.0}}
+6158:                                 Image, 0x10fc44500, {{156.8, 68.0}, {40.4, 32.0}}, identifier: '/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Bundle/Application/3242BDA2-805E-4236-80DE-AC3E10BD2E9B/Runner.app/NativelyAssets/assets/robin-sunflower.jpg'
+6159:                         StaticText, 0x10fc44000, {{205.0, 66.5}, {78.0, 20.0}}, label: 'Robin Oak'
+6160:                         StaticText, 0x10fc44640, {{205.0, 86.5}, {37.0, 15.0}}, label: 'Online'
+6161:                     Button, 0x10fc44280, {{380.0, 71.7}, {36.0, 24.7}}, label: 'Call and chat options'
+6162:                       StaticText, 0x10fc44780, {{380.0, 71.7}, {0.0, 0.0}}
+6163:                   Other, 0x10fc448c0, {{0.0, 0.0}, {440.0, 956.0}}
+6164:                     Other, 0x10fc44a00, {{0.0, 0.0}, {440.0, 956.0}}
+6165:                       Other, 0x10fc44b40, {{0.0, 0.0}, {440.0, 956.0}}
+6166:                         Other, 0x10fc45400, {{0.0, 0.0}, {440.0, 956.0}}
+6167:                           Other, 0x10fc45180, {{0.0, 0.0}, {440.0, 956.0}}
+6168:                             Other, 0x10fc45680, {{0.0, 116.0}, {440.0, 754.0}}
+6169:                               ScrollView, 0x10fc44c80, {{0.0, 116.0}, {440.0, 754.0}}
+6170:                                 Other, 0x10fc44f00, {{0.0, 116.0}, {440.0, 754.0}}
+6171:                                   Other, 0x10fc457c0, {{158.5, 289.0}, {123.0, 21.0}}
+6172:                                     StaticText, 0x10fc44dc0, {{190.5, 292.0}, {59.0, 15.0}}, label: 'Yesterday'
+6173:                                   Other, 0x10fc452c0, {{16.0, 320.0}, {356.0, 33.0}}
+6174:                                     StaticText, 0x10fc45540, {{28.0, 327.0}, {334.0, 20.0}}, label: 'Have you seen the new garden beds? 🌱, 10:04'
+6175:                                   Other, 0x10fc45040, {{155.0, 359.0}, {269.0, 71.0}}
+6176:                                     StaticText, 0x10fc3cf00, {{167.0, 366.0}, {247.0, 58.0}}, label: 'Yes! Let’s make a planting plan.
+6177: Herbs on one side, flowers on the other., 10:06, read'
+6178:                                   Other, 0x10fc3d040, {{16.0, 436.0}, {349.0, 52.0}}
+6179:                                     StaticText, 0x10fc3c280, {{28.0, 443.0}, {327.0, 39.0}}, label: 'I can bring basil and mint. The mint needs its own pot because it spreads quickly., 10:08'
+6180:                                   Other, 0x10fc3c3c0, {{92.0, 494.0}, {332.0, 33.0}}
+6181:                                     StaticText, 0x10fc3c140, {{104.0, 501.0}, {310.0, 20.0}}, label: 'Good idea. I’ll bring a notebook 📒, 10:10, read'
+6182:                                   Other, 0x10fc3c000, {{170.0, 543.0}, {100.0, 21.0}}
+6183:                                     StaticText, 0x10fc3e080, {{202.0, 546.0}, {36.0, 15.0}}, label: 'Today'
+6184:                                   Other, 0x10fc3cc80, {{16.0, 574.0}, {251.0, 52.0}}
+
+6285:                               Image, 0x10fd6e940, {{161.0, 68.0}, {32.0, 32.0}}
+6286:                                 Image, 0x10fd6ea80, {{156.8, 68.0}, {40.4, 32.0}}, identifier: '/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Bundle/Application/3242BDA2-805E-4236-80DE-AC3E10BD2E9B/Runner.app/NativelyAssets/assets/robin-sunflower.jpg'
+6287:                         StaticText, 0x10fd6ebc0, {{205.0, 66.5}, {78.0, 20.0}}, label: 'Robin Oak'
+6288:                         StaticText, 0x10fd6ed00, {{205.0, 86.5}, {37.0, 15.0}}, label: 'Online'
+6289:                     Button, 0x10fd6ee40, {{380.0, 71.7}, {36.0, 24.7}}, label: 'Call and chat options'
+6290:                       StaticText, 0x10fd6ef80, {{380.0, 71.7}, {0.0, 0.0}}
+6291:                   Other, 0x10fd6f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+6292:                     Other, 0x10fd6f200, {{0.0, 0.0}, {440.0, 956.0}}
+6293:                       Other, 0x10fd6f340, {{0.0, 0.0}, {440.0, 956.0}}
+6294:                         Other, 0x10fd6f480, {{0.0, 0.0}, {440.0, 956.0}}
+6295:                           Other, 0x10fd6f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+6296:                             Other, 0x10fd6f700, {{0.0, 116.0}, {440.0, 754.0}}
+6297:                               ScrollView, 0x10fd6f840, {{0.0, 116.0}, {440.0, 754.0}}
+6298:                                 Other, 0x10fd6f980, {{0.0, -156.0}, {440.0, 1026.0}}
+6299:                                   Other, 0x10fd6fac0, {{160.0, -140.0}, {120.0, 21.0}}
+6300:                                     StaticText, 0x10fd6fc00, {{192.0, -137.0}, {56.0, 15.0}}, label: 'Thursday'
+6301:                                   Other, 0x10fd6fd40, {{16.0, -109.0}, {359.0, 52.0}}
+6302:                                     StaticText, 0x10fd6fe80, {{28.0, -102.0}, {337.0, 39.0}}, label: 'Archive note 1: bring seeds for the community garden., 09:00'
+6303:                                   Other, 0x10fc41040, {{104.0, -51.0}, {320.0, 33.0}}
+6304:                                     StaticText, 0x10fc41180, {{116.0, -44.0}, {298.0, 20.0}}, label: 'Archive note 2: sounds good! 🌱, 09:01, read'
+6305:                                   Other, 0x10fc417c0, {{16.0, -12.0}, {362.0, 52.0}}
+6306:                                     StaticText, 0x10fc40c80, {{28.0, -5.0}, {340.0, 39.0}}, label: 'Archive note 3: bring seeds for the community garden., 09:02'
+6307:                                   Other, 0x10fc412c0, {{102.0, 46.0}, {322.0, 33.0}}
+6308:                                     StaticText, 0x10fc41540, {{114.0, 53.0}, {300.0, 20.0}}, label: 'Archive note 4: sounds good! 🌱, 09:03, read'
+6309:                                   Other, 0x10fc40f00, {{16.0, 85.0}, {361.0, 52.0}}
+6310:                                     StaticText, 0x106dee1c0, {{28.0, 92.0}, {339.0, 39.0}}, label: 'Archive note 5: bring seeds for the community garden., 09:04'
+6311:                                   Other, 0x10fd70000, {{102.0, 143.0}, {322.0, 33.0}}
+6312:                                     StaticText, 0x10fd70140, {{114.0, 150.0}, {300.0, 20.0}}, label: 'Archive note 6: sounds good! 🌱, 09:05, read'
+6313:                                   Other, 0x10fd70280, {{16.0, 182.0}, {360.0, 52.0}}
+6314:                                     StaticText, 0x10fd703c0, {{28.0, 189.0}, {338.0, 39.0}}, label: 'Archive note 7: bring seeds for the community garden., 09:06'
+6315:                                   Other, 0x10fd70500, {{103.0, 240.0}, {321.0, 33.0}}
+6316:                                     StaticText, 0x10fd70640, {{115.0, 247.0}, {299.0, 20.0}}, label: 'Archive note 8: sounds good! 🌱, 09:07, read'
+6317:                                   Other, 0x10fd70780, {{158.5, 289.0}, {123.0, 21.0}}
+6318:                                     StaticText, 0x10fd708c0, {{190.5, 292.0}, {59.0, 15.0}}, label: 'Yesterday'
+6319:                                   Other, 0x10fd70a00, {{16.0, 320.0}, {356.0, 33.0}}
+6320:                                     StaticText, 0x10fd70b40, {{28.0, 327.0}, {334.0, 20.0}}, label: 'Have you seen the new garden beds? 🌱, 10:04'
+6321:                                   Other, 0x10fd70c80, {{155.0, 359.0}, {269.0, 71.0}}
+6322:                                     StaticText, 0x10fd70dc0, {{167.0, 366.0}, {247.0, 58.0}}, label: 'Yes! Let’s make a planting plan.
+6323: Herbs on one side, flowers on the other., 10:06, read'
+6324:                                   Other, 0x10fd70f00, {{16.0, 436.0}, {349.0, 52.0}}
+6325:                                     StaticText, 0x10fd71040, {{28.0, 443.0}, {327.0, 39.0}}, label: 'I can bring basil and mint. The mint needs its own pot because it spreads quickly., 10:08'
+6326:                                   Other, 0x10fd71180, {{92.0, 494.0}, {332.0, 33.0}}
+6327:                                     StaticText, 0x10fd712c0, {{104.0, 501.0}, {310.0, 20.0}}, label: 'Good idea. I’ll bring a notebook 📒, 10:10, read'
+6328:                                   Other, 0x10fd71400, {{170.0, 543.0}, {100.0, 21.0}}
+6329:                                     StaticText, 0x10fd71540, {{202.0, 546.0}, {36.0, 15.0}}, label: 'Today'
+6330:                                   Other, 0x10fd71680, {{16.0, 574.0}, {251.0, 52.0}}
+6331:                                     StaticText, 0x10fd717c0, {{28.0, 581.0}, {229.0, 39.0}}, label: 'Saturday works for me.
+6332: Shall we meet by the gate?, 11:40'
+6333:                                   Other, 0x10fd71900, {{208.0, 632.0}, {216.0, 110.0}}
+6334:                                     Other, 0x10fd71a40, {{220.0, 639.0}, {194.0, 71.0}}
+6335:                                       StaticText, 0x10fd71b80, {{230.0, 648.0}, {65.0, 16.0}}, label: 'Robin Oak'
+
+6400:     t =    48.53s     Synthesize event
+6401:     t =    48.85s     Wait for dev.natively.example.chat to idle
+6402:     t =    49.12s Tap Button (First Match)
+6403:     t =    49.13s     Wait for dev.natively.example.chat to idle
+6404:     t =    49.13s     Find the Button (First Match)
+6405:     t =    49.15s     Check for interrupting elements affecting "BackButton" Button
+6406:     t =    49.20s     Synthesize event
+6407:     t =    49.52s     Wait for dev.natively.example.chat to idle
+6408:     t =    49.85s Find the "Have you seen the new garden beds? 🌱, 10:04" StaticText
+6409: /tmp/natively-chat-ui/ControlTests.swift:76: error: -[ControlTests.ControlTests testLazyHistoryAndKeyboard] : XCTAssertEqualWithAccuracy failed: ("269.0") is not equal to ("327.0") +/- ("1.0")
+6410:     t =    50.24s Tear Down
+6411: Test Case '-[ControlTests.ControlTests testLazyHistoryAndKeyboard]' failed (50.655 seconds).
+6412: Test Suite 'ControlTests' failed at 2026-11-07 11:00:36.234.
+6413: 	 Executed 3 tests, with 1 failure (0 unexpected) in 238.238 (238.264) seconds

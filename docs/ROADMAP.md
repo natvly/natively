@@ -1742,6 +1742,55 @@ publication, native interaction ownership and current-generation validation.
 No public error-widget API, production implementation or navigation-policy change
 is approved by recording this item.
 
+### Future investigation: native shape decoration and custom painting
+
+Recorded at the owner's request on 8 November 2026 for later proposal work;
+unscheduled and not an implementation or public-API admission. The motivating
+case is a rounded chat bubble with a curved tail, dynamic theme colors and real
+child widgets, without image-backed shape artwork. The owner clarified that
+historical approval wording must not be treated as approval of raster bubbles.
+
+Investigate two complementary authoring approaches together:
+
+- Declarative shapes through the existing `DecoratedBox` decoration owner.
+  Compare a bounded callout descriptor with an audited `ShapeDecoration` /
+  shape-abstraction approach before selecting names or signatures.
+- Application-defined drawing through a native-backed `CustomPaint` /
+  `CustomPainter` approach, using Core Graphics/Core Animation on iOS and
+  Android Canvas/Path rather than requiring image assets or a separate Skia
+  renderer. These names describe the investigation target, not admitted APIs.
+
+Both approaches should preserve Natively structural layout and real native child
+controls. Investigate whether reusable native geometry facilities can serve both
+without duplicate geometry/update systems or forcing existing decorations through
+a general painter. A shared foundation is a design question, not an approved
+new abstraction. Search existing decoration, shape, property transport and native
+layer/drawable owners first; justify any new abstraction and its owning module.
+
+The proposal must establish sizing and tight-constraint geometry, content padding,
+RTL/tail placement, dynamic fill updates, background/foreground ordering, clipping
+versus filling, hit testing, accessibility, repaint invalidation, retained identity,
+disposal, and development/FFI transport equivalence. Define independent geometry,
+native rendering, public-semantic and lifecycle validation on supported runtimes.
+Do not replace the image workaround with overlapping decorative fragments or
+image masks to avoid resolving the shape contract.
+
+Before implementation, complete the pinned-baseline API-fidelity audits for any
+Flutter-like surface and present the architecture/API proposal for owner review.
+The current [native capability policy](PLATFORM_CAPABILITIES.md#custom-painting)
+and [ADR-0006](adr/0006-native-first-capability-model.md) still govern: a general
+graphics surface requires its own isolated module and approved ADR. Review
+[ADR-0015](adr/0015-box-decoration-and-container-composition.md) for decoration
+extensions. This roadmap item changes neither those boundaries nor supported
+surface status, and does not authorize changing the chat implementation.
+
+Public precedent: DartNative's [native canvas example](https://github.com/DartNative/dartnative/blob/f29f38b2a01c0ddbde3ed9e0eb54d73f18694464/tutorials/native_canvas/lib/screens/custom_paint_demo.dart)
+demonstrates Dart path construction and fill/stroke operations; its
+[architecture documentation](https://github.com/DartNative/dartnative/blob/f29f38b2a01c0ddbde3ed9e0eb54d73f18694464/docs/architecture.md#custom-painting)
+describes native platform backends. This is public API/documentation precedent,
+not independently verified private engine implementation or permission to copy
+proprietary code. Recheck relevant platform contracts during the scoped proposal.
+
 ## Phase 16: Platform-Specific UI Authoring
 
 **Status: PLANNED; file-resolution rules, API names and signatures remain proposals.**

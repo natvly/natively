@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+const adb='/Users/binemmanuel/Library/Android/sdk/platform-tools/adb';
+const base=['-s','emulator-5554'];
+const run=(...args)=>execFileSync(adb,[...base,...args],{encoding:'utf8'});
+const dump=(name)=>{const s=run('exec-out','uiautomator','dump','/dev/tty');fs.writeFileSync('/tmp/chat-back-android-'+name+'.xml',s);return s;};
+const shot=(name)=>fs.writeFileSync('/tmp/chat-back-android-'+name+'.png',execFileSync(adb,[...base,'exec-out','screencap','-p'],{maxBuffer:16*1024*1024}));
+function tap(xml,label){const nodes=xml.match(/<node\b[^>]*>/g)??[];const node=nodes.find(n=>n.includes('text="'+label+'"')||n.includes('content-desc="'+label+'"'));if(!node)throw Error('missing '+label);const b=node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);run('shell','input','tap',String(Math.round((b[0]+b[2])/2)),String(Math.round((b[1]+b[3])/2)));}
+fs.writeFileSync('/tmp/chat-back-android-initial.txt',run('shell','cmd','uimode','night'));
+run('shell','cmd','uimode','night','no');
+run('install','-r','examples/chat/build/app/outputs/apk/debug/app-debug.apk');
+run('shell','am','force-stop','dev.natively.example.chat');
+run('shell','am','start','-n','dev.natively.example.chat/.MainActivity');
+let xml=dump('home');tap(xml,'Open garden chat');xml=dump('light-empty');shot('light-empty');
+const editor=xml.match(/<node\b[^>]*class="android.widget.EditText"[^>]*>/)?.[0];if(!editor)throw Error('missing editor');const b=editor.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);run('shell','input','tap',String((b[0]+b[2])/2),String((b[1]+b[3])/2));run('shell','input','text','Count%20integration');xml=dump('typed');shot('typed');tap(xml,'Send message');run('shell','input','text','Immediate%20draft');dump('sent-continued');shot('sent-continued');
+run('shell','cmd','uimode','night','yes');dump('dark-typed');shot('dark-typed');run('shell','input','keyevent','4');dump('dark-hidden');shot('dark-hidden');
+console.log('Android normal Back, editor, send and immediate typing captures complete');
+run('shell','cmd','uimode','night','yes');run('shell','input','keyevent','3');

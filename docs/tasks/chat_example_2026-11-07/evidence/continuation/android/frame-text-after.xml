@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.FrameTextFittingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-07T13:36:56.465Z" hostname="Bins-MBP" time="3.715">
+  <properties/>
+  <testcase name="committedFramesMeasureNativeTextBeforeLayingItOut" classname="com.natively.android.FrameTextFittingTest" time="3.714"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

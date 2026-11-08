@@ -1,0 +1,61 @@
+import 'dart:io';
+
+import 'package:natively/natively.dart';
+import 'package:natively/src/bootstrap.dart' show activeSessionForTesting;
+import 'package:natively_engine/natively_engine.dart';
+import 'package:chat/features/chat/data/in_memory_conversation.dart';
+import 'package:chat/features/chat/presentation/chat_controller.dart';
+import 'package:chat/features/chat/presentation/chat_home.dart';
+
+// Disposable acceptance entry. Normal Chat composition is unchanged. A native
+// typed marker requests unfocus through the existing public FocusNode; no timing,
+// keyboard geometry, selection or focus is replayed by the harness.
+void main() {
+  runApp(
+    NativeApp(
+      home: ChatHome(
+        createConversation: () => ChatController(InMemoryConversation()),
+      ),
+    ),
+  );
+
+  final session = activeSessionForTesting!;
+  final original = session.engine.materializer!;
+  TextEditingController? observed;
+  var requested = false;
+  final evidence = File('${Directory.systemTemp.path}/commit-request.txt');
+  session.engine.materializer = DelegateNativeTreeMaterializer(
+    original.materialise,
+    hasPendingNativeChanges: () =>
+        (original as NativeInvalidationSource).hasPendingNativeChanges,
+    materialiseIncrementalCallback: (element, previous) {
+      final result = (original as IncrementalNativeTreeMaterializer)
+          .materialiseIncremental(rootElement: element, previous: previous);
+
+      void inspect(Element current) {
+        if (current.widget case TextField field
+            when field.key == const ValueKey('message-editor')) {
+          final editor = field.controller!;
+          if (!identical(observed, editor)) {
+            observed = editor;
+            editor.addListener(() {
+              if (!requested && editor.text.endsWith('q')) {
+                requested = true;
+                evidence.writeAsStringSync(
+                  'FocusNode.unfocus requested for retained Chat editor\n'
+                  'draft=${editor.text}\nselection=${editor.selection}\n',
+                );
+                field.focusNode!.unfocus();
+              }
+            });
+          }
+        }
+
+        current.visitChildren(inspect);
+      }
+
+      inspect(element);
+      return result;
+    },
+  );
+}

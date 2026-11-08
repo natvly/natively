@@ -1,0 +1,48 @@
+{
+  "completed": true,
+  "checks": [
+    {
+      "actualBodyDp": 280
+    },
+    {
+      "disjointNativeFrames": [
+        {
+          "label": "Attachments",
+          "frame": [
+            916,
+            1698,
+            1060,
+            1842
+          ]
+        },
+        {
+          "label": "android.widget.EditText",
+          "frame": [
+            508,
+            1362,
+            916,
+            1842
+          ]
+        },
+        {
+          "label": "Stickers",
+          "frame": [
+            364,
+            1698,
+            508,
+            1842
+          ]
+        },
+        {
+          "label": "Send message",
+          "frame": [
+            220,
+            1698,
+            364,
+            1842
+          ]
+        }
+      ]
+    }
+  ]
+}

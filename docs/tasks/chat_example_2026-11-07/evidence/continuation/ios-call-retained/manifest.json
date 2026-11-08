@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "07E3309B-0FE7-4DE6-AE90-8EAAAD617DE5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-native-call-retained-return_0_6B2D7D78-12A6-441A-85C1-D0419F9D84A0.png",
+        "timestamp" : 1794058773.107
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "ED632557-335A-4FF8-9F76-70ED81519D3E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-native-call-narrow-large-rtl_0_5CD2DC44-70AB-437A-BBD8-9BC48A10085D.png",
+        "timestamp" : 1794058745.178
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "D26AF8C7-B912-41E4-AB40-F7AA56DAE7D6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-native-call-rtl_0_51ED1D88-8B44-4CD5-9EF0-8D024CF943D5.png",
+        "timestamp" : 1794058730.281
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "4BF38DE2-CF01-4472-88E3-4CE4C4EA74D2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-native-call-dark-focused_0_08258C0A-032C-4E42-9ECF-DB2FB0D9AAC6.png",
+        "timestamp" : 1794058721.528
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "82122B68-A9B9-4113-AFBB-2AD12DF966A5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ios-native-call-light_0_329663C9-985B-4AC8-B1EA-46DA4C1A8CF3.png",
+        "timestamp" : 1794058712.626
+      }
+    ],
+    "testIdentifier" : "ControlTests/testNativeCallComposition()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testNativeCallComposition"
+  }
+]

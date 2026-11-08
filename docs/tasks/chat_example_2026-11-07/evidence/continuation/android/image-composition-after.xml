@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.ImageCompositionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-07T13:03:14.961Z" hostname="Bins-MBP" time="0.74">
+  <properties/>
+  <testcase name="acquisitionWithoutPixelsBindsNativeResultAndReportsFailure" classname="com.natively.android.ImageCompositionTest" time="0.266"/>
+  <testcase name="sameUriReplacementCancellationRemovalAndResetRejectStaleResults" classname="com.natively.android.ImageCompositionTest" time="0.349"/>
+  <testcase name="orientedNetworkDimensions" classname="com.natively.android.ImageCompositionTest" time="0.032"/>
+  <testcase name="allFitsMirroringDensityAndResizeRenderNativePixels" classname="com.natively.android.ImageCompositionTest" time="0.03"/>
+  <testcase name="malformedMetadataAndBindingsRejectBeforeEffects" classname="com.natively.android.ImageCompositionTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

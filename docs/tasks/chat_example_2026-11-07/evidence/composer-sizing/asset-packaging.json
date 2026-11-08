@@ -1,0 +1,79 @@
+{
+  "apk": "examples/chat/build/app/outputs/flutter-apk/app-debug.apk",
+  "app": "/tmp/natively-chat-theme-native/products/Debug-iphonesimulator/Runner.app",
+  "verification": "All non-dot source assets equal package bytes by SHA-256; managed path intentionally excludes .gitkeep",
+  "assets": [
+    {
+      "asset": "assets/PROVENANCE.md",
+      "source": "a77a6e1f320cdfc226380f2f04a3bcac113fc07f6323fd4b36e56a0b1ad8c2ae",
+      "android": "a77a6e1f320cdfc226380f2f04a3bcac113fc07f6323fd4b36e56a0b1ad8c2ae",
+      "ios": "a77a6e1f320cdfc226380f2f04a3bcac113fc07f6323fd4b36e56a0b1ad8c2ae"
+    },
+    {
+      "asset": "assets/garden-doodles-light.png",
+      "source": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+      "android": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+      "ios": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941"
+    },
+    {
+      "asset": "assets/garden-doodles.png",
+      "source": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+      "android": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+      "ios": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4"
+    },
+    {
+      "asset": "assets/icons/ATTRIBUTION.md",
+      "source": "5fe71e2254403e5e6cda6f559997d3cf286dae9f32e42bb313674ac5a7d92a2f",
+      "android": "5fe71e2254403e5e6cda6f559997d3cf286dae9f32e42bb313674ac5a7d92a2f",
+      "ios": "5fe71e2254403e5e6cda6f559997d3cf286dae9f32e42bb313674ac5a7d92a2f"
+    },
+    {
+      "asset": "assets/icons/MaterialIcons_LICENSE.txt",
+      "source": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74",
+      "android": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74",
+      "ios": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74"
+    },
+    {
+      "asset": "assets/icons/done-all-dark.png",
+      "source": "16d1c47a099bacd4a69bbc4d3d1fb6ff00adba5abd34ec870aaa37c074969b7e",
+      "android": "16d1c47a099bacd4a69bbc4d3d1fb6ff00adba5abd34ec870aaa37c074969b7e",
+      "ios": "16d1c47a099bacd4a69bbc4d3d1fb6ff00adba5abd34ec870aaa37c074969b7e"
+    },
+    {
+      "asset": "assets/icons/done-all-light.png",
+      "source": "31347394e54d5861d481a9aa62ca7b22430f0a841033725b54b7831f1fe64e14",
+      "android": "31347394e54d5861d481a9aa62ca7b22430f0a841033725b54b7831f1fe64e14",
+      "ios": "31347394e54d5861d481a9aa62ca7b22430f0a841033725b54b7831f1fe64e14"
+    },
+    {
+      "asset": "assets/icons/done-all-read-dark.png",
+      "source": "73fd1933697f834cfc17132400fac90722cc34cb897a47c3653436285fb07fbc",
+      "android": "73fd1933697f834cfc17132400fac90722cc34cb897a47c3653436285fb07fbc",
+      "ios": "73fd1933697f834cfc17132400fac90722cc34cb897a47c3653436285fb07fbc"
+    },
+    {
+      "asset": "assets/icons/done-all-read-light.png",
+      "source": "54c80c4763dffbda56ca980cfa0dd1e64c2d0270a0898351719c7634703c2e41",
+      "android": "54c80c4763dffbda56ca980cfa0dd1e64c2d0270a0898351719c7634703c2e41",
+      "ios": "54c80c4763dffbda56ca980cfa0dd1e64c2d0270a0898351719c7634703c2e41"
+    },
+    {
+      "asset": "assets/icons/sticker-dark.png",
+      "source": "fd42f008d347e4c3e58fc1972bfabfb58eafd5e222b3491aa3a9bf0b14f980f4",
+      "android": "fd42f008d347e4c3e58fc1972bfabfb58eafd5e222b3491aa3a9bf0b14f980f4",
+      "ios": "fd42f008d347e4c3e58fc1972bfabfb58eafd5e222b3491aa3a9bf0b14f980f4"
+    },
+    {
+      "asset": "assets/icons/sticker-light.png",
+      "source": "093d0de470f2c9e53b4383d53fae8a01a193de24d08f4b80ad5ac33c0c7369ac",
+      "android": "093d0de470f2c9e53b4383d53fae8a01a193de24d08f4b80ad5ac33c0c7369ac",
+      "ios": "093d0de470f2c9e53b4383d53fae8a01a193de24d08f4b80ad5ac33c0c7369ac"
+    },
+    {
+      "asset": "assets/robin-sunflower.jpg",
+      "source": "6ce2fc0a6b8c7f60edb8b7ab6ae601c2ea6dc64a36167d735d5469d4f83a6d77",
+      "android": "6ce2fc0a6b8c7f60edb8b7ab6ae601c2ea6dc64a36167d735d5469d4f83a6d77",
+      "ios": "6ce2fc0a6b8c7f60edb8b7ab6ae601c2ea6dc64a36167d735d5469d4f83a6d77"
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "date": "2026-11-08",
+  "scope": "Fresh actual Chat owner-held oldest/top-boundary reversal after approved active resize; separate newest/history integration; equal-viewport native test matrix.",
+  "target": "394B2939-328F-412D-9199-74C45E9164E6, existing approved iOS 27 simulator, 440x956 logical",
+  "clocks": "Geometry launch-relative, writer absolute native uptime, movie later start. No exact common origin or synchronized before/after finger trajectory claimed.",
+  "manualReply": "Owner reply Done to call_2d37baf957534076a9414092b183c165. One continuous tracking interval with three partial downward/upward reversals; keyboard ends open.",
+  "results": {
+    "manual": "Inspected tail and dense first/later sheets. No resize-triggered snap; native bounce after release. Focus/editor/draft/selection retained.",
+    "history": "34.726 seconds, passed; anchor y164 before/after opening and reopening.",
+    "newest": "28.354 seconds, passed; editor-to-newest text gap19 before/after multiline opening.",
+    "native": "Nine tests passed, 0.078 seconds execution; content557 equals initial viewport557 added to existing matrix. No production change since prior actual after build."
+  },
+  "movies": [
+    {
+      "name": "held-reversal-after.mp4",
+      "sourceMetadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1320,
+            "height": 2868
+          }
+        ],
+        "format": {
+          "duration": "1152.755000"
+        }
+      },
+      "start": 1107.755,
+      "duration": 45
+    },
+    {
+      "name": "history-after.mp4",
+      "sourceMetadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1320,
+            "height": 2868
+          }
+        ],
+        "format": {
+          "duration": "68.658333"
+        }
+      },
+      "start": 0,
+      "duration": 68.658333
+    },
+    {
+      "name": "newest-after.mp4",
+      "sourceMetadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1320,
+            "height": 2868
+          }
+        ],
+        "format": {
+          "duration": "206.018333"
+        }
+      },
+      "start": 0,
+      "duration": 206.018333
+    }
+  ],
+  "entries": [
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-segments.json",
+      "source": "/tmp/chat-active-reversal-after/segments.json",
+      "transformation": "Exact copy",
+      "sourceSha256": "3399d173edfd13ee3543d0e5d6fe12267ae12cbc3d238bf55cc13c50a6635d61",
+      "sha256": "3399d173edfd13ee3543d0e5d6fe12267ae12cbc3d238bf55cc13c50a6635d61",
+      "bytes": 26467
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/summary.json",
+      "source": "/tmp/chat-active-final-summary.json",
+      "transformation": "Exact copy",
+      "sourceSha256": "9c529ac2f42efbffa7794a8df00f81fd60b223c689197e04c61d6c9bbe7f2b2d",
+      "sha256": "9c529ac2f42efbffa7794a8df00f81fd60b223c689197e04c61d6c9bbe7f2b2d",
+      "bytes": 965
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-prepared.png",
+      "source": "/tmp/chat-active-reversal-prepared.png",
+      "transformation": "Exact copy",
+      "sourceSha256": "fa3414070bbb74171bf06d35fd804d3267641024873ab0e2dfc7757ee3a3a0b5",
+      "sha256": "fa3414070bbb74171bf06d35fd804d3267641024873ab0e2dfc7757ee3a3a0b5",
+      "bytes": 1240396
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-tail-sheet.jpg",
+      "source": "/tmp/chat-active-reversal-after-sheet.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "700b41a6d8cf6bb6e93c8401e5ed382b50ae70d4984962d19fd38078d264cc4c",
+      "sha256": "700b41a6d8cf6bb6e93c8401e5ed382b50ae70d4984962d19fd38078d264cc4c",
+      "bytes": 301515
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-first-detail.jpg",
+      "source": "/tmp/chat-active-reversal-first-detail.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "ad6ded11338ae0c91ed86d3947301d57b4b0a4893e059730e5eef0ed1f5d289a",
+      "sha256": "ad6ded11338ae0c91ed86d3947301d57b4b0a4893e059730e5eef0ed1f5d289a",
+      "bytes": 315099
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-later-detail.jpg",
+      "source": "/tmp/chat-active-reversal-later-detail.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "a508a7bbcd9ddd9ca14f46e24a8cebe23a48788a68a182bd8174dde4a93b3bf6",
+      "sha256": "a508a7bbcd9ddd9ca14f46e24a8cebe23a48788a68a182bd8174dde4a93b3bf6",
+      "bytes": 366866
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/history-sheet.jpg",
+      "source": "/tmp/chat-active-history-after-sheet.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "ffc9bc970876949be550f26b6e26b8b8fd0815cda9c1b423f9462aebb7f0db97",
+      "sha256": "ffc9bc970876949be550f26b6e26b8b8fd0815cda9c1b423f9462aebb7f0db97",
+      "bytes": 404358
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/history-detail.jpg",
+      "source": "/tmp/chat-active-history-after-detail.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "b55f0c708109c177c98439cc66ff8f5644c16f2aba2148efa63f2915f76326ff",
+      "sha256": "b55f0c708109c177c98439cc66ff8f5644c16f2aba2148efa63f2915f76326ff",
+      "bytes": 445348
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/newest-sheet.jpg",
+      "source": "/tmp/chat-active-newest-after-sheet.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "cfdb42cbca6bbfff71c3e3ea2be45a3c26d6dec8e060957af045b73f89fd8616",
+      "sha256": "cfdb42cbca6bbfff71c3e3ea2be45a3c26d6dec8e060957af045b73f89fd8616",
+      "bytes": 437584
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/newest-detail.jpg",
+      "source": "/tmp/chat-active-newest-after-detail.jpg",
+      "transformation": "Exact copy",
+      "sourceSha256": "beefbd98b4a2b7e95f39dd4f5e0ebf08fe5f1afb0d2cb50a11d82594e4ef0d56",
+      "sha256": "beefbd98b4a2b7e95f39dd4f5e0ebf08fe5f1afb0d2cb50a11d82594e4ef0d56",
+      "bytes": 446728
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-preparation.log",
+      "source": "/tmp/chat-active-reversal-preparation.log",
+      "transformation": "Exact copy",
+      "sourceSha256": "11a8008a96c17501911f9ba975727d5efbbb63d5dee7f196417b491ff8042d79",
+      "sha256": "11a8008a96c17501911f9ba975727d5efbbb63d5dee7f196417b491ff8042d79",
+      "bytes": 36817
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/history-driver.log",
+      "source": "/tmp/chat-active-history-after.log",
+      "transformation": "Exact copy",
+      "sourceSha256": "31a66faff75fd3020dc96684ec61b19f92070cfd90e6917de0eb386f3a662c6e",
+      "sha256": "31a66faff75fd3020dc96684ec61b19f92070cfd90e6917de0eb386f3a662c6e",
+      "bytes": 153047
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/newest-driver.log",
+      "source": "/tmp/chat-active-newest-after.log",
+      "transformation": "Exact copy",
+      "sourceSha256": "4c7a1be069983bbd1d30607aaf5b0c43d8eaa84569c5047e0e3c72519ed63407",
+      "sha256": "4c7a1be069983bbd1d30607aaf5b0c43d8eaa84569c5047e0e3c72519ed63407",
+      "bytes": 99763
+    },
+    {
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/native-equal-viewport.log",
+      "source": "/tmp/chat-active-resize-equal-viewport.log",
+      "transformation": "Exact copy",
+      "sourceSha256": "9a8c01dd6d9282116ce5d6fc767784314d80a96a6e870c0fd8841cdd08d86af6",
+      "sha256": "9a8c01dd6d9282116ce5d6fc767784314d80a96a6e870c0fd8841cdd08d86af6",
+      "bytes": 40616
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "transformation": "Exact copy",
+      "sourceSha256": "cb7737bb1c4e2b44a3f707392f070694be4232c8584cbc60ae97427ddaa2d5fd",
+      "sha256": "cb7737bb1c4e2b44a3f707392f070694be4232c8584cbc60ae97427ddaa2d5fd",
+      "bytes": 88977
+    },
+    {
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyScrolling.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+      "transformation": "Exact copy",
+      "sourceSha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25",
+      "sha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25",
+      "bytes": 39490
+    },
+    {
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyIosTests.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "transformation": "Exact copy",
+      "sourceSha256": "8cb776eeb3593551c35e210e9d863b2b91b9f0f159f85d8ff950a536513bda36",
+      "sha256": "8cb776eeb3593551c35e210e9d863b2b91b9f0f159f85d8ff950a536513bda36",
+      "bytes": 273442
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-geometry.jsonl.gz",
+      "source": "/tmp/chat-active-reversal-after/integrated-keyboard.jsonl",
+      "transformation": "Lossless gzip",
+      "sourceSha256": "81b50f02f36f804dc1b51f55aa8430ace3281bafaa5c11fffcf16295afa7e1d7",
+      "sha256": "37849633f0862c1c32cd32593763711e372c47472b1688da863ccb0b302742a1",
+      "bytes": 3707756
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/manual-writers.jsonl.gz",
+      "source": "/tmp/chat-active-reversal-after/scroll-writes.jsonl",
+      "transformation": "Lossless gzip",
+      "sourceSha256": "cd1f07aaa2c7936145b5655a1e672491f8baacd0601da1d9fe58de78bc4bbcfd",
+      "sha256": "836768dd1a44741c9bf752fe1f88baac8ba9b754d98e8433078f80e5a3703192",
+      "bytes": 74712
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/history-geometry.jsonl.gz",
+      "source": "/tmp/chat-active-history-after/integrated-keyboard.jsonl",
+      "transformation": "Lossless gzip",
+      "sourceSha256": "728b90200f8ddcd3af09fa853a5f6cec45753c25949a82af366e63ee914e90f7",
+      "sha256": "2acfb73b6d8b3e854dce64530f467782e30a5a6368a622787cee7703850be0cd",
+      "bytes": 301997
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/newest-geometry.jsonl.gz",
+      "source": "/tmp/chat-active-newest-after/integrated-keyboard.jsonl",
+      "transformation": "Lossless gzip",
+      "sourceSha256": "913f6b4bf027e5c999530cd273a6226b637fda627118383055148f25be05e9a1",
+      "sha256": "e7f04dc42e728f6feb78313d18b6a7ed5a245cc86f289f47579624eec882de1b",
+      "bytes": 1015263
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/held-reversal-after.mp4",
+      "source": "/tmp/chat-active-reversal-after.mov",
+      "transformation": "H.264 440x956, movie start 1107.755, duration 45; no motion retiming",
+      "sourceSha256": "8da3ebfae9d38a2a84e9210898a27ccd81a80891c83e81eebae42b5ea09ee360",
+      "sha256": "785108113fa5cd436aa9272c81053d30cd2fca4c98be080f8e2837779a7c5588",
+      "bytes": 1287978
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/history-after.mp4",
+      "source": "/tmp/chat-active-history-after.mov",
+      "transformation": "H.264 440x956, movie start 0, duration 68.658333; no motion retiming",
+      "sourceSha256": "0cfac929ffdc01401391fe102b1a48a77cc2671a2c33c80b2ca819046e02905b",
+      "sha256": "2586abce3bf7bbf8a88e99005b1b461ce3b81867ff1d32f335a6a348b3c69b89",
+      "bytes": 1480524
+    },
+    {
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/newest-after.mp4",
+      "source": "/tmp/chat-active-newest-after.mov",
+      "transformation": "H.264 440x956, movie start 0, duration 206.018333; no motion retiming",
+      "sourceSha256": "f9a783476abcb6cb81d8265150847a31cef51ce65a76de8001d1ba39c6071849",
+      "sha256": "c5143a2d6646a0261999aa24e8dd1944611cad1e9b6e997961cf73a47f48a08e",
+      "bytes": 1436740
+    }
+  ],
+  "prepublicationOrganization": {
+    "reason": "General framework test evidence belongs with the reusable viewport owner; actual application captures stay in Chat.",
+    "initialLedger": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/INITIAL_INTEGRATION_LEDGER.json.gz",
+    "initialLedgerUncompressedSha256": "cdb8182ca8bb8c1d4f8320cf589611f2b3f0b1ae15d8cda8c08cca168402be06",
+    "relocations": [
+      {
+        "previous": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/native-equal-viewport.log",
+        "current": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/native-equal-viewport.log",
+        "sha256": "9a8c01dd6d9282116ce5d6fc767784314d80a96a6e870c0fd8841cdd08d86af6"
+      },
+      {
+        "previous": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/NativelyIosTests.swift.txt",
+        "current": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyIosTests.swift.txt",
+        "sha256": "8cb776eeb3593551c35e210e9d863b2b91b9f0f159f85d8ff950a536513bda36"
+      },
+      {
+        "previous": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/NativelyScrolling.swift.txt",
+        "current": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyScrolling.swift.txt",
+        "sha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25"
+      }
+    ]
+  }
+}

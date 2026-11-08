@@ -1,0 +1,46 @@
+{
+  "comparisons": [
+    {
+      "output": "final-comparison/ios-280-header-before-after.png",
+      "logicalPanel": {
+        "width": 280,
+        "height": 80
+      },
+      "sources": [
+        {
+          "source": "/tmp/chat-genuine-narrow-attachments/02DDF01C-BF48-4FD8-96C7-0CC649C8F5FC.png",
+          "bytes": 886626,
+          "sha256": "765f789393e14f2a14a9ed2c48924af7af83b34d8c96b5f469ba297ca29a3196"
+        },
+        {
+          "source": "/tmp/chat-header-color-visual-attachments-20261108/0BC9C934-5F03-419F-BB66-AB823C38D7F8.png",
+          "bytes": 883913,
+          "sha256": "09b641079902da63d3709fa21f4b74e5bfdc9a7f6f5cc497044623006a6641a9"
+        }
+      ],
+      "operation": "For each: crop=840:240:240:150,scale=280:80; then hstack=inputs=2. No horizontal stretching.",
+      "caveat": "Before has extra owner AppBar action later removed; not all fitting difference is attributable to line limits."
+    },
+    {
+      "output": "final-comparison/android-header-color-before-after.png",
+      "logicalPanel": {
+        "width": 280,
+        "height": 80
+      },
+      "sources": [
+        {
+          "source": "/tmp/chat-header-ellipsis-android-20261108/android-light-final-empty-hidden.png",
+          "bytes": 497520,
+          "sha256": "ca380c77565f0fd0b2234f88140432d198d2de3b831dbd05aacfaf16f561c24f"
+        },
+        {
+          "source": "/tmp/chat-header-color-android-20261108/android-light-final-empty-hidden.png",
+          "bytes": 499654,
+          "sha256": "ca2674580cfa4322bfb78fa70a31e2455c9f5c1bdfb677126134c80f83184268"
+        }
+      ],
+      "operation": "For each: crop=840:240:0:130,scale=280:80; then hstack=inputs=2. No horizontal stretching.",
+      "caveat": "Both actual280dp/system scale1.6; compares name foreground, not all earlier Text implementation work."
+    }
+  ]
+}

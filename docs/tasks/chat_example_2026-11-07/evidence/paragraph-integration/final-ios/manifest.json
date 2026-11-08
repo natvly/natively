@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "0BC9C934-5F03-419F-BB66-AB823C38D7F8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "final-ellipsis-280-large-rtl-dark_0_190BC50C-0DC4-4C3A-9FDD-8CAC4051BEDC.png",
+        "timestamp" : 1794146726.719
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "032899FC-973B-4898-A1AD-7CC1EFD13484.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "final-ellipsis-280-light_0_5FDAC80F-7D86-44EA-B378-D5E8944A5C79.png",
+        "timestamp" : 1794146711.051
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "298241D5-5493-48B3-98EC-C12E8B3E7DE2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "final-ellipsis-320-large-rtl-dark_0_54D11EE7-9DF4-4EC3-B1EA-00B0EED7CF09.png",
+        "timestamp" : 1794146697.062
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "224EAB6F-8A09-48BE-AB35-B3234ED924AE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "final-ellipsis-320-light_0_E6180511-2BEC-44B3-97D4-790BB4FF7E0A.png",
+        "timestamp" : 1794146681.466
+      }
+    ],
+    "testIdentifier" : "ControlTests/testFinalEllipsisHeaderOnly()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testFinalEllipsisHeaderOnly"
+  }
+]

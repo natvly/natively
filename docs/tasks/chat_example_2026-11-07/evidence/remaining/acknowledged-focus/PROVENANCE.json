@@ -1,0 +1,334 @@
+{
+  "date": "2026-11-07",
+  "devices": [
+    "iOS 27 394B2939-328F-412D-9199-74C45E9164E6",
+    "Android emulator-5554"
+  ],
+  "files": [
+    {
+      "file": "chat-commit-main.dart.txt",
+      "source": "/tmp/chat-commit-main.dart",
+      "sourceSha256": "07b615da9ce68f7978be1bc25741468c2f9b692db49abac1168319956a3712d0",
+      "sha256": "07b615da9ce68f7978be1bc25741468c2f9b692db49abac1168319956a3712d0",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "c09d123a5c71ce9e8f0a369020bfdff263b3fa1b60604ca803ad0b12b5f5676c",
+      "sha256": "c09d123a5c71ce9e8f0a369020bfdff263b3fa1b60604ca803ad0b12b5f5676c",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "AndroidFocusQA.mjs",
+      "source": "/tmp/android-acknowledged-focus.mjs",
+      "sourceSha256": "54df282639298b34b8299149bc2cd2ee9972523c8d2b37efaf399ff95448d37d",
+      "sha256": "54df282639298b34b8299149bc2cd2ee9972523c8d2b37efaf399ff95448d37d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "KeyboardTrace.m",
+      "source": "/tmp/KeyboardTrace.m",
+      "sourceSha256": "fdd50734de5ef84dfa86b63a42e2f20a2883ff9fc1a59a4856b0a2c875030898",
+      "sha256": "fdd50734de5ef84dfa86b63a42e2f20a2883ff9fc1a59a4856b0a2c875030898",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "newest-driver.log",
+      "source": "/tmp/chat-acknowledged-focus-newest2.log",
+      "sourceSha256": "43137abbf680d98b3b542b29f0e2a06c9a19c4f804a426259b1e4362a53402b0",
+      "sha256": "43137abbf680d98b3b542b29f0e2a06c9a19c4f804a426259b1e4362a53402b0",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "newest-native.jsonl.gz",
+      "source": "/tmp/chat-acknowledged-focus-newest2.jsonl",
+      "sourceSha256": "2d4ffa5042c147b843ff716ba76a39b5e53c3935580de0e369d2705cadabf7f7",
+      "sha256": "f994672828940a1b6fb4786447afe4d7554839d6ec534ce64017207658b4cfbd",
+      "derivation": "Lossless gzip of original JSONL"
+    },
+    {
+      "file": "newest-recording.mp4",
+      "source": "/tmp/chat-focus-newest-compact.mp4",
+      "sourceSha256": "d7dfd93c08a44c572ba6cf139b8bce7e4afdde506da0ed1c9938c5138c061da7",
+      "sha256": "d7dfd93c08a44c572ba6cf139b8bce7e4afdde506da0ed1c9938c5138c061da7",
+      "derivation": "Derived ffmpeg H.264 crf24, scale440:-2; first 36 seconds. Original source /tmp/chat-acknowledged-focus-newest2.mov SHA256 3160f4d3cecee8378f7405949e45059b86936edfe929e5ea2485c12fbde4ee99"
+    },
+    {
+      "file": "older-driver.log",
+      "source": "/tmp/chat-acknowledged-focus-older.log",
+      "sourceSha256": "cb41517aad03f0d31ea699df7ae012b9f6db2b5a5ca220dffba7e44bcec60610",
+      "sha256": "cb41517aad03f0d31ea699df7ae012b9f6db2b5a5ca220dffba7e44bcec60610",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "older-native.jsonl.gz",
+      "source": "/tmp/chat-acknowledged-focus-older.jsonl",
+      "sourceSha256": "5ce20247229d523efff141ca95fe792f59bc7a147ec014f31b68f86f3a0a682d",
+      "sha256": "ab6c3d783ec57aee378a6271a6d3ac16e25776ceabca676669de26b579b7dc38",
+      "derivation": "Lossless gzip of original JSONL"
+    },
+    {
+      "file": "older-recording.mp4",
+      "source": "/tmp/chat-focus-older-compact.mp4",
+      "sourceSha256": "4b804e3c41d0197f67a18e04507163e3ca5a5d6c1332d5032f0d06fae2ace872",
+      "sha256": "4b804e3c41d0197f67a18e04507163e3ca5a5d6c1332d5032f0d06fae2ace872",
+      "derivation": "Derived ffmpeg H.264 crf24, scale440:-2; first 46 seconds. Original source /tmp/chat-acknowledged-focus-older.mov SHA256 38b056ec3766cdaef682fa80223b61d85ea58120e48fab60f6afcdb40322188f"
+    },
+    {
+      "file": "integrated-driver.log",
+      "source": "/tmp/chat-acknowledged-focus-integrated.log",
+      "sourceSha256": "7dab9894a6128ba260e06f67d446818e6c8cd89ae239df9e49253ca459858154",
+      "sha256": "7dab9894a6128ba260e06f67d446818e6c8cd89ae239df9e49253ca459858154",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "integrated-native.jsonl.gz",
+      "source": "/tmp/chat-acknowledged-focus-integrated.jsonl",
+      "sourceSha256": "4537c69ecdea6c2a6ae143cbf583a69823f84ce83808ef203763b230130cc6de",
+      "sha256": "dc58cc774662ab380d768b059a51755cf54fbc3c0c00aa57ee2852ce878d9caf",
+      "derivation": "Lossless gzip of original JSONL"
+    },
+    {
+      "file": "integrated-recording.mp4",
+      "source": "/tmp/chat-focus-integrated-compact.mp4",
+      "sourceSha256": "6b5438f984c679c2615109b4455d4e489ad7de0caaefe61c0eeea26c170cb417",
+      "sha256": "6b5438f984c679c2615109b4455d4e489ad7de0caaefe61c0eeea26c170cb417",
+      "derivation": "Derived ffmpeg H.264 crf24, scale440:-2; first 90 seconds. Original source /tmp/chat-acknowledged-focus-integrated.mov SHA256 aad1dd5bdc2b6c693397aa5a6bc3a053021bb30f0c9614e7d2ab298ac9ab9232"
+    },
+    {
+      "file": "newest-motion.png",
+      "source": "/tmp/chat-focus-production-motion.png",
+      "sourceSha256": "c985361f0657f48b75173deafcbd900a754a18c9a5a43395322505a45b8097ad",
+      "sha256": "c985361f0657f48b75173deafcbd900a754a18c9a5a43395322505a45b8097ad",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "older-motion.png",
+      "source": "/tmp/chat-focus-production-older-motion.png",
+      "sourceSha256": "e45df0e78fc30de3265b426e54c2540bd04611fb99cff943958ee7f2db8106ea",
+      "sha256": "e45df0e78fc30de3265b426e54c2540bd04611fb99cff943958ee7f2db8106ea",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "integrated-sheet.png",
+      "source": "/tmp/chat-focus-integrated-sheet.png",
+      "sourceSha256": "f6bbe35abdafdc17028b527b05aa65fb3197ffe4e22250dda0714940d23a8481",
+      "sha256": "f6bbe35abdafdc17028b527b05aa65fb3197ffe4e22250dda0714940d23a8481",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-sheet.png",
+      "source": "/tmp/chat-focus-android-sheet.png",
+      "sourceSha256": "1bf0e01bd4f6147d1af2212c6e3c31c269c88632c885dc6458c5fb345a08054d",
+      "sha256": "1bf0e01bd4f6147d1af2212c6e3c31c269c88632c885dc6458c5fb345a08054d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-ios-dark.png",
+      "source": "/tmp/chat-focus-normal-ios.png",
+      "sourceSha256": "baccc761d1495d693d4955cdb8090c834991b37183c5859ec0413fa62f4fd1bc",
+      "sha256": "baccc761d1495d693d4955cdb8090c834991b37183c5859ec0413fa62f4fd1bc",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-ios-light.png",
+      "source": "/tmp/chat-focus-normal-ios-light.png",
+      "sourceSha256": "55644914999fe140c6feca60f65adaf38177d6b2ecd6acdc5e4306d9652bfd77",
+      "sha256": "55644914999fe140c6feca60f65adaf38177d6b2ecd6acdc5e4306d9652bfd77",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-android-light.png",
+      "source": "/tmp/chat-focus-normal-android.png",
+      "sourceSha256": "d25b98a30f20ebceb3c514b55c6f5ed3d3f546e26c31181cb7400e89d9793b01",
+      "sha256": "d25b98a30f20ebceb3c514b55c6f5ed3d3f546e26c31181cb7400e89d9793b01",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-android-light.xml",
+      "source": "/tmp/chat-focus-normal-android.xml",
+      "sourceSha256": "d2fc8834105f59cf67932cc04b5b8d4224cdd7ec34243822a55b28163b8107c3",
+      "sha256": "d2fc8834105f59cf67932cc04b5b8d4224cdd7ec34243822a55b28163b8107c3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-recording.mp4",
+      "source": "/tmp/chat-focus-android.mp4",
+      "sourceSha256": "7227107b47ab976a681c6f264b217f9f9ce589a00fbacd0513dc59bc92e7ce40",
+      "sha256": "7227107b47ab976a681c6f264b217f9f9ce589a00fbacd0513dc59bc92e7ce40",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-driver.log",
+      "source": "/tmp/chat-focus-android-driver.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-ios-driver.log",
+      "source": "/tmp/chat-acknowledged-focus-normal.log",
+      "sourceSha256": "f890535de1e66995d195d86a7c12089a381b8881d3ea1d7548cacb1b7726650f",
+      "sha256": "f890535de1e66995d195d86a7c12089a381b8881d3ea1d7548cacb1b7726650f",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-ios-build.log",
+      "source": "/tmp/chat-acknowledged-focus-normal-ios-build.log",
+      "sourceSha256": "c9e81fd4bbfb16cb02a40f88ce246844ff65cf7307966015dd52933f1ceca794",
+      "sha256": "c9e81fd4bbfb16cb02a40f88ce246844ff65cf7307966015dd52933f1ceca794",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "normal-android-build.log",
+      "source": "/tmp/chat-acknowledged-focus-normal-android-build.log",
+      "sourceSha256": "e2e5310ff8059a73f109140ab6d67baea504bad12d5c431068cf77ea1d9921a4",
+      "sha256": "e2e5310ff8059a73f109140ab6d67baea504bad12d5c431068cf77ea1d9921a4",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "newest-keyboard-prerequisite-failed.log",
+      "source": "/tmp/chat-acknowledged-focus-newest.log",
+      "sourceSha256": "1c2f45206702932640938b9655e81ab76e420dbcebf1bb85f35904b1f45166bb",
+      "sha256": "1c2f45206702932640938b9655e81ab76e420dbcebf1bb85f35904b1f45166bb",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-earlier-snapshot-failed.log",
+      "source": "/tmp/chat-focus-android-runtime.log",
+      "sourceSha256": "b1f4d9b7978ba94ed8f661acacd4cee340fed38bd17fd91c2a09cbef0953d28d",
+      "sha256": "b1f4d9b7978ba94ed8f661acacd4cee340fed38bd17fd91c2a09cbef0953d28d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "RESULT.json",
+      "source": "/tmp/chat-focus-android-evidence/RESULT.json",
+      "sourceSha256": "e1cd3151c3d5f8f478b99ce536f92356104c2f15064f664a64538db24fb0b63b",
+      "sha256": "e1cd3151c3d5f8f478b99ce536f92356104c2f15064f664a64538db24fb0b63b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-before.png",
+      "source": "/tmp/chat-focus-android-evidence/android-dark-before.png",
+      "sourceSha256": "989c78bd87bf7de267518131d6bc3e53febaa84d15d4e6e06f7e1cea606c1af3",
+      "sha256": "989c78bd87bf7de267518131d6bc3e53febaa84d15d4e6e06f7e1cea606c1af3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-before.xml",
+      "source": "/tmp/chat-focus-android-evidence/android-dark-before.xml",
+      "sourceSha256": "73541b4c15adf2625bc42c510e65e8c7ce53b829d127332c0414af24e8702d09",
+      "sha256": "73541b4c15adf2625bc42c510e65e8c7ce53b829d127332c0414af24e8702d09",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-dismissed.png",
+      "source": "/tmp/chat-focus-android-evidence/android-dark-dismissed.png",
+      "sourceSha256": "f6dd72d38633414b111c107af63bdc409683455cc734f00ef3e76590075b7795",
+      "sha256": "f6dd72d38633414b111c107af63bdc409683455cc734f00ef3e76590075b7795",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-dismissed.xml",
+      "source": "/tmp/chat-focus-android-evidence/android-dark-dismissed.xml",
+      "sourceSha256": "d61218ab55e8010f0f98cb6f606c8d364c7272dbd4cc7da5c71484d509264ba5",
+      "sha256": "d61218ab55e8010f0f98cb6f606c8d364c7272dbd4cc7da5c71484d509264ba5",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-reopened.png",
+      "source": "/tmp/chat-focus-android-evidence/android-dark-reopened.png",
+      "sourceSha256": "0326b867bd83110fec7661cf2ddd9ea7d15c7536ec4d0eb355cc4d28e768c08e",
+      "sha256": "0326b867bd83110fec7661cf2ddd9ea7d15c7536ec4d0eb355cc4d28e768c08e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-dark-reopened.xml",
+      "source": "/tmp/chat-focus-android-evidence/android-dark-reopened.xml",
+      "sourceSha256": "ea3f2544d1ae37948617af4f40fb2b486c864b4297ad5f8d2e1506116afe0018",
+      "sha256": "ea3f2544d1ae37948617af4f40fb2b486c864b4297ad5f8d2e1506116afe0018",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light-dismissed.png",
+      "source": "/tmp/chat-focus-android-evidence/android-light-dismissed.png",
+      "sourceSha256": "d2d1811daf593fc384ccfb24844f74ff7bc878a5f16663dd116945729d76b592",
+      "sha256": "d2d1811daf593fc384ccfb24844f74ff7bc878a5f16663dd116945729d76b592",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light-dismissed.xml",
+      "source": "/tmp/chat-focus-android-evidence/android-light-dismissed.xml",
+      "sourceSha256": "8f034823dd9b0b7993795801658fa9946d17b552984fbe8301d4f528fd660ed1",
+      "sha256": "8f034823dd9b0b7993795801658fa9946d17b552984fbe8301d4f528fd660ed1",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light-reopened-again.png",
+      "source": "/tmp/chat-focus-android-evidence/android-light-reopened-again.png",
+      "sourceSha256": "8562d3d73ba24a0a2b2a911045ca13cf7e5af2187dee2edf379d4bad206be9e3",
+      "sha256": "8562d3d73ba24a0a2b2a911045ca13cf7e5af2187dee2edf379d4bad206be9e3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light-reopened-again.xml",
+      "source": "/tmp/chat-focus-android-evidence/android-light-reopened-again.xml",
+      "sourceSha256": "ea3f2544d1ae37948617af4f40fb2b486c864b4297ad5f8d2e1506116afe0018",
+      "sha256": "ea3f2544d1ae37948617af4f40fb2b486c864b4297ad5f8d2e1506116afe0018",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light-reopened.png",
+      "source": "/tmp/chat-focus-android-evidence/android-light-reopened.png",
+      "sourceSha256": "73ecfaea5951ec9246946958364124643157d7c435b4291a1858290f53ef29a1",
+      "sha256": "73ecfaea5951ec9246946958364124643157d7c435b4291a1858290f53ef29a1",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-light-reopened.xml",
+      "source": "/tmp/chat-focus-android-evidence/android-light-reopened.xml",
+      "sourceSha256": "ea3f2544d1ae37948617af4f40fb2b486c864b4297ad5f8d2e1506116afe0018",
+      "sha256": "ea3f2544d1ae37948617af4f40fb2b486c864b4297ad5f8d2e1506116afe0018",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-progress.json",
+      "source": "/tmp/chat-focus-android-evidence/android-progress.json",
+      "sourceSha256": "5faf265c5999103a80ab32a63a5d03e38be897aefd22dfb53beb538d43d20079",
+      "sha256": "5faf265c5999103a80ab32a63a5d03e38be897aefd22dfb53beb538d43d20079",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "trace-summary.json",
+      "sha256": "d6c00f980375d29baed74c34e1c68fc518d929707868ccd1a88addaa885c373d",
+      "derivation": "Calculated from archived original JSONL using filter recorded in each entry; read-only evidence, not production polling"
+    },
+    {
+      "file": "normal-android-light-settled.png",
+      "source": "/tmp/chat-focus-normal-android-settled.png",
+      "sha256": "c6125ab61f5f7e62369b8d335093fadf5d00e2bb01c03c8ab1ca62a1abf20de6",
+      "derivation": "Settled normal app capture; earlier normal-android-light.png captures home during navigation and is excluded from Chat visual acceptance"
+    },
+    {
+      "file": "normal-android-dark.png",
+      "sha256": "fd844ff644ee60a69ac991d96fb4d443c78ca697adce4c68194d3c8ec8f5d228",
+      "derivation": "Fresh normal capture or exact comparison source"
+    },
+    {
+      "file": "ComposerComparison.swift",
+      "sha256": "18d10f705a62ad7a2ead4634fba0a0ef8aba48831c9e8a99a9c8e723a5f53000",
+      "derivation": "Fresh normal capture or exact comparison source"
+    },
+    {
+      "file": "composer-comparison.png",
+      "sha256": "45a9488b11eefb35fbb6856de55df93a80a43ac0713dfa5138eefeaa95946bcd",
+      "derivation": "Point-scale crops from original reference/supplied-before and fresh normal app captures; generated with archived ComposerComparison.swift"
+    },
+    {
+      "file": "composer-comparison-dark.png",
+      "sha256": "bc3eb157877d05e08b3226ffb77b7ed600628a3482694ca639aefa9dfaf1bc44",
+      "derivation": "Point-scale crops from original reference/supplied-before and fresh normal app captures; generated with archived ComposerComparison.swift"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "asset": "garden-doodles.png",
+    "sourceSha256": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+    "iosPackagedSha256": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+    "androidPackagedSha256": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+    "iosPackage": "/tmp/chat-back-indicator-derived/Build/Products/Debug-iphonesimulator/Runner.app/NativelyAssets/assets/garden-doodles.png",
+    "androidPackage": "/Users/binemmanuel/Projects/natively (antigravity)/examples/chat/build/app/outputs/flutter-apk/app-debug.apk"
+  },
+  {
+    "asset": "garden-doodles-light.png",
+    "sourceSha256": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+    "iosPackagedSha256": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+    "androidPackagedSha256": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+    "iosPackage": "/tmp/chat-back-indicator-derived/Build/Products/Debug-iphonesimulator/Runner.app/NativelyAssets/assets/garden-doodles-light.png",
+    "androidPackage": "/Users/binemmanuel/Projects/natively (antigravity)/examples/chat/build/app/outputs/flutter-apk/app-debug.apk"
+  }
+]

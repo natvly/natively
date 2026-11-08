@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "draft": "Visible native commit draft\nSecond line q retained",
+  "checks": [
+    "native q requests unfocus during commit",
+    "hidden IME",
+    "retained multiline draft",
+    "reopened IME",
+    "continued typing",
+    "theme retention",
+    "native Back hide/reopen"
+  ],
+  "limitations": [
+    "UIAutomator has no stable native view address",
+    "no native composing input or interactive reversal asserted"
+  ]
+}

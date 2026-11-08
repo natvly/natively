@@ -1,5 +1,17 @@
 # ADR-0045: Reusable native subtree hosting for AppBar composition
 
+## Accepted supplementary host use — 7 November 2026
+
+Owner-approved H reuses this retained passive leading host beside native back,
+as specified in ADR-0041's supplementary-leading amendment. Existing native
+offer/allocation callbacks and clipping remain authoritative; no fixed bar height
+or suppression of accessibility scale is admitted. Chat may explicitly move its
+complete contact row below the native bar when measured content cannot fit,
+reserving ordinary body space. Selection must use real native intrinsic fitting
+and available allocation, not estimated glyph widths. Native actions/back retain
+their existing identities and interaction owners. This does not introduce a
+general accessory host or change unrelated AppBar content contracts.
+
 Status: **Accepted for implementation — scoped owner approval, 2026-11-03.**
 
 Date: 2026-11-03
@@ -459,3 +471,25 @@ visible rows; UIKit's More menu snapshots them until dismissal. An independent
 UIKit app reproduces this. Current enabled/existence guards prevent stale snapshot
 rows from activating disabled/removed actions; reopening shows current state and
 uses the current callback. No live UIKit row-refresh promise is made.
+
+## Accepted bounded amendment — explicitly styled nested icons, 7 November 2026
+
+The owner approved [the exact call-icon admission](../tasks/chat_example_2026-11-07/CALL_ICON_DECISION.md).
+Passive nested Icon leaves in existing composed IconButton content are admitted
+when size and color are explicit. The existing Icon leaf owns resource resolution,
+native intrinsic measurement and explicit weight/direction/scaling. No new native
+hierarchy, transport or interaction owner is introduced. Stack positions are
+ordinary Dart structural layout within the existing native content allocation.
+
+The enclosing retained button remains the sole touch/accessibility/menu owner.
+Its existing native background, pressed and disabled behavior are preserved.
+The existing passive-foreground feedback limitation above remains: descendants
+do not inherit projected native image fade or state tint. Nested icons lacking
+explicit size or color still reject. ButtonStyle/IOSButtonStyle icon overrides
+remain applicable to direct projected icons, not arbitrary composed descendants;
+unsupported composed foreground requests continue to reject. Clearing composition
+back to a direct icon uses the existing projection/host cleanup behavior.
+
+The complete Icon/IconButton baseline audit in ADR-0038 remains applicable;
+there is no new constructor parameter. This is a bounded admission change to the
+existing experimental composition surface, not general IconTheme inheritance.

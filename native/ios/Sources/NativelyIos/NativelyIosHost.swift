@@ -4714,7 +4714,10 @@ public final class NativelyIosHost: NSObject {
             if item.leftBarButtonItem !== leading {
                 item.setLeftBarButtonItems(leading.map { [$0] }, animated: false)
             }
-            item.leftItemsSupplementBackButton = false
+            item.leftItemsSupplementBackButton = shadowButtonProperties[id]?["iosLeadingSupplementsBackButton"] == .boolValue(true)
+            if case .stringValue(let title)? = shadowButtonProperties[id]?["iosBackButtonTitle"] {
+                item.backButtonTitle = title
+            } else { item.backButtonTitle = nil }
             let imply = shadowButtonProperties[id]?["appBarAutomaticallyImplyLeading"] != .boolValue(false)
             item.setHidesBackButton(!imply, animated: false)
             let actions = (childrenMap[id] ?? []).filter { $0 != leadingItems[id] }.compactMap(nativeItem)
@@ -4816,7 +4819,13 @@ public final class NativelyIosHost: NSObject {
                 }
                 return nil
             })
-            owner.configureAppBars(bars, directions: directions)
+            let indicatorTexts = Dictionary(uniqueKeysWithValues: owned.compactMap { entry -> (UInt64, String)? in
+                if case .stringValue(let text)? = shadowButtonProperties[entry.key]?["iosBackIndicatorText"] {
+                    return (entry.value.1, text)
+                }
+                return nil
+            })
+            owner.configureAppBars(bars, directions: directions, backIndicatorTexts: indicatorTexts)
             owner.configureContentScrollViews(contentScrollRoots.compactMapValues {
                 nativeView($0) as? NativelyScrollView
             })

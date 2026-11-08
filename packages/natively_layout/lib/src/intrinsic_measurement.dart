@@ -296,7 +296,7 @@ class ConfiguredButtonMeasurementContext {
 
   /// Managed subtitle availability, independently of host protocol compatibility.
   bool get supportsAppBarSubtitle =>
-      appBarContentVersion == 1 &&
+      const [1, 2, 3, 4].contains(appBarContentVersion) &&
       (platform == 2 || (platform == 1 && (osMajorVersion ?? 0) >= 26));
 
   bool get supportsDeterminateCircularProgress =>

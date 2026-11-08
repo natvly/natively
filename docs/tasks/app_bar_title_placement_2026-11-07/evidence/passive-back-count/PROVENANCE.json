@@ -1,0 +1,106 @@
+{
+  "date": "2026-11-07",
+  "scope": "Bounded native comparison only; not applied to Natively. Native Back/history retained; passive count is a separate allocation and fails combined compact appearance/targeting.",
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "files": [
+    {
+      "file": "PassiveBackCountProbe.swift.txt",
+      "source": "/tmp/PassiveBackCountProbe.swift",
+      "sourceSha256": "4f69919d88c49d9d0f84e924473ae88c649ca013371ad249880cd01179b41369",
+      "sha256": "4f69919d88c49d9d0f84e924473ae88c649ca013371ad249880cd01179b41369",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "5af7a8ac4ea3796c73b943249b070b03bdf7aee0a41d4d1dc8e41c6956e34c8a",
+      "sha256": "5af7a8ac4ea3796c73b943249b070b03bdf7aee0a41d4d1dc8e41c6956e34c8a",
+      "derivation": "Snapshot after execution; testPassiveBackCount and testPassiveCountTargeting unchanged. Includes unexecuted later methods, not an exact complete historical harness."
+    },
+    {
+      "file": "comparison.log",
+      "source": "/tmp/chat-passive-back-count.log",
+      "sourceSha256": "66d794748dea4bee0ff54dd0d445b76743ed51ef28aacbf8649c77a706075380",
+      "sha256": "66d794748dea4bee0ff54dd0d445b76743ed51ef28aacbf8649c77a706075380",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "targeting.log",
+      "source": "/tmp/chat-passive-count-targeting.log",
+      "sourceSha256": "72526535b2ec89415a26091b2cf6f36558bdb69e68a5c3231753605efa8d1a7a",
+      "sha256": "72526535b2ec89415a26091b2cf6f36558bdb69e68a5c3231753605efa8d1a7a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "attachments.json",
+      "source": "/tmp/chat-passive-back-count-attachments/manifest.json",
+      "sourceSha256": "0dbf8d19516626b81c86a313fb51f0136b7f08209d63806b98e0322e938cf75f",
+      "sha256": "0dbf8d19516626b81c86a313fb51f0136b7f08209d63806b98e0322e938cf75f",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "native.json.gz",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/4A4642B2-342B-4262-AEE4-F8C72E6E16B2/Documents/title-motion-225373.92930895838.json",
+      "sourceSha256": "d24b048b1f785e016382710a15201527c31afa35bf39de96233c7c98353feb92",
+      "sha256": "53dfda8eb6a93e58d922684acdf1b2c82a828a2dd4a4b13bc8e671e388f64a02",
+      "derivation": "Lossless gzip of read-only public UIKit observation"
+    },
+    {
+      "file": "native-early-history.png",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/4A4642B2-342B-4262-AEE4-F8C72E6E16B2/Documents/history-225373.92930895838.png",
+      "sourceSha256": "29d687e5bc69900d0f35b58dd97e1754a26081f23d19969be1137ec7214c0b7e",
+      "sha256": "29d687e5bc69900d0f35b58dd97e1754a26081f23d19969be1137ec7214c0b7e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "passive-glass.json.gz",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/4A4642B2-342B-4262-AEE4-F8C72E6E16B2/Documents/title-motion-225387.12166166672.json",
+      "sourceSha256": "24544f009312ebdc909d25be041964c195774cbf5bb5e9a3eea3d573ff187f32",
+      "sha256": "71e36a23445069029a6f573a411161a96b6c2342af6ede7ef6f4e61769e68c8b",
+      "derivation": "Lossless gzip of read-only public UIKit observation"
+    },
+    {
+      "file": "passive-glass-early-history.png",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/4A4642B2-342B-4262-AEE4-F8C72E6E16B2/Documents/history-225387.12166166672.png",
+      "sourceSha256": "c9fd02dcceb0066a2db912633b58423fa99485089c754453ea311732ddd57d52",
+      "sha256": "c9fd02dcceb0066a2db912633b58423fa99485089c754453ea311732ddd57d52",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "passive-plain.json.gz",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/4A4642B2-342B-4262-AEE4-F8C72E6E16B2/Documents/title-motion-225400.32172154172.json",
+      "sourceSha256": "aab1b9a9f232cd37b1edf3adb1d94368f60e70228d44c3d4e33aa76fa9d32083",
+      "sha256": "c7e34bc69d19cbc69c0332c8111270a7436b9a5795fc6155d5b1df6a3e743895",
+      "derivation": "Lossless gzip of read-only public UIKit observation"
+    },
+    {
+      "file": "passive-plain-early-history.png",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/4A4642B2-342B-4262-AEE4-F8C72E6E16B2/Documents/history-225400.32172154172.png",
+      "sourceSha256": "32ee5f29006cec6edb2fca15262e8a3594e8230c57d00f7464e83e68dcf25337",
+      "sha256": "32ee5f29006cec6edb2fca15262e8a3594e8230c57d00f7464e83e68dcf25337",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "native.png",
+      "source": "/tmp/chat-passive-back-count-attachments/5753C3D4-DC24-4138-9EFF-0191F03CF82E.png",
+      "sourceSha256": "a547843f9e39bc0db09ab11f7328ef47417f5fe1caed40f99487931809f2dc1d",
+      "sha256": "a547843f9e39bc0db09ab11f7328ef47417f5fe1caed40f99487931809f2dc1d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "passive-glass.png",
+      "source": "/tmp/chat-passive-back-count-attachments/9CE97F12-DD7F-4CA1-B037-64CF9B87AD11.png",
+      "sourceSha256": "a39ff10f23bc6b25db2f3eb399bc2ac781713eeee884dce9eea9e5703e7e817f",
+      "sha256": "a39ff10f23bc6b25db2f3eb399bc2ac781713eeee884dce9eea9e5703e7e817f",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "passive-plain.png",
+      "source": "/tmp/chat-passive-back-count-attachments/4839E906-BABF-434F-841E-FE56D2592771.png",
+      "sourceSha256": "8f2cf4fa86085817644c561345c0713fa32e55c5176632805f2f97e785e80b94",
+      "sha256": "8f2cf4fa86085817644c561345c0713fa32e55c5176632805f2f97e785e80b94",
+      "derivation": "Unmodified copy"
+    }
+  ],
+  "limitations": "In-process history PNGs occur during initial menu appearance; menu text is established by live held observations, not claimed as settled screenshot. Class names are read-only hit-test observations; no private methods or hierarchy mutation."
+}

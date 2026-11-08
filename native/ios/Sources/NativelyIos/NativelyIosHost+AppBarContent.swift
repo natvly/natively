@@ -69,6 +69,12 @@ extension NativelyIosHost {
     }
 
     func applyAppBarTitle(_ item: UINavigationItem, properties: [String: NativelyValue]) -> [NSAttributedString.Key: Any] {
+        // UIKit places the title region, rather than merely aligning content
+        // inside a centered titleView. Removing the intent restores its default.
+        if #available(iOS 16.0, *) {
+            item.style = properties["appBarTitleAlignment"] == .intValue(1) ? .browser : .navigator
+        }
+
         let prefix = "appBarTitle."
         if case .stringValue(let title)? = properties[prefix + "text"] {
             // An explicit title direction applies only to the title text, as an

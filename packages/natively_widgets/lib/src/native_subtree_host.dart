@@ -222,13 +222,18 @@ class _HostedContentElement extends Element {
     void collect(Element element) {
       if (element is NativeControlElement) {
         final control = element.widget as NativeControl;
-        if (!control.viewType.isPassiveContent) {
+        final properties = control.computeProperties(element);
+        final passiveText =
+            control.viewType.value == 'UITextView' &&
+            properties['interactiveSelectionEnabled'] ==
+                const NativeBoolValue(false);
+
+        if (!control.viewType.isPassiveContent && !passiveText) {
           throw UnsupportedError(
             'Passive AppBar status cannot contain interactive native content.',
           );
         }
-        if (control.viewType.isPassiveLeaf) {
-          final properties = control.computeProperties(element);
+        if (control.viewType.isPassiveLeaf || passiveText) {
           final label =
               (properties['semanticsLabel'] as NativeStringValue?)?.value;
           if (label == '') return;
@@ -330,22 +335,37 @@ class _HostedRootElement extends NativeControlElement {
   void attachToLayoutHost() => root.attachPresentationLayout(this);
 
   @override
-  void markNativeGeometryChanged([LayoutElement? source]) =>
-      root.markNativeGeometryChanged(source ?? this);
+  void markNativeGeometryChanged([LayoutElement? source]) {
+    // Descendant inherited updates can stop at the tight allocation boundary.
+    // Remeasure against the native offer before publishing preferred geometry.
+    if (source != null && !identical(source, this)) {
+      layoutNode.markNeedsLayout();
+    }
+
+    root.markNativeGeometryChanged(source ?? this);
+  }
 
   @override
   Element? scopedChildElement(Widget candidate) {
     // Passivity is a native capability restriction, not a widget-class list.
+    final passiveText =
+        candidate is NativeControl &&
+        candidate.viewType.value == 'UITextView' &&
+        candidate.computeProperties(this)['interactiveSelectionEnabled'] ==
+            const NativeBoolValue(false);
+
     if (candidate is NativeControl &&
-        (!candidate.viewType.isPassiveContent ||
-            candidate.callbacks.isNotEmpty)) {
+        ((!candidate.viewType.isPassiveContent && !passiveText) ||
+            candidate.callbacks.keys.any((event) => event != 'imageState'))) {
       throw UnsupportedError(
         'Composed AppBar content must be passive native-backed content; ${candidate.runtimeType} introduces a native control or interaction. Use the enclosing IconButton for input.',
       );
     }
-    if (owner.interactive && candidate is Icon) {
+    if (owner.interactive &&
+        candidate is Icon &&
+        (candidate.size == null || candidate.color == null)) {
       throw UnsupportedError(
-        'Nested Icon inheritance in composed IconButton content is deferred. Use image, decoration and explicitly styled Text content.',
+        'Nested Icon inheritance in composed IconButton content is deferred. Set an explicit Icon.size and Icon.color, or use image, decoration and explicitly styled Text content.',
       );
     }
     return null;

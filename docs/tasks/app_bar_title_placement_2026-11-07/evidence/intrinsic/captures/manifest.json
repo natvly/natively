@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "3522C7E5-04D0-48E4-98C1-21F34BC4178B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-interactive-pop_0_2F68AADB-DEF5-481A-8B20-E94C9860A531.png",
+        "timestamp" : 1794073329.948
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "6AAD15D1-8277-4AD8-A8E4-2FEB2E8CBDF6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-pushed_0_05594DEB-D96E-4174-B603-5B0C64A2B78B.png",
+        "timestamp" : 1794073326.259
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "D2523A8E-2CDE-49CF-AEF6-01110B435BC4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "native-pop_0_AAFA6089-B5A6-4683-8872-561189698688.png",
+        "timestamp" : 1794073317.72
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "0479F4C1-EC3D-43EF-81F8-F10718117EC7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-minimal-back_0_F196B9A6-9EAD-4740-AF9D-EA2B8C96D7AA.png",
+        "timestamp" : 1794073314.098
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E8B92269-D21E-47E4-9294-71AB62D5A79E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-rtl_0_762B263B-8DF0-46BA-808B-00522E01FDD5.png",
+        "timestamp" : 1794073310.555
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E7E6EFCE-BA17-4508-8D23-3B0AD653481E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-large_0_3DD186F2-1380-4361-8D21-D723D4AABAB8.png",
+        "timestamp" : 1794073306.968
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "422B5432-CF12-4907-B844-DEBA000DAA6D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-plain_0_66370CBB-B374-4860-BE52-3A3E3E96EDF0.png",
+        "timestamp" : 1794073303.406
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "08F126BB-A4BB-4D4E-B818-38A7D366E6C1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "browser-composed_0_E8290700-DACE-48D7-B72C-9EC9C3775A81.png",
+        "timestamp" : 1794073301.522
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "1F5F29D9-094D-41DA-8348-F30CD45D5A6B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "navigator-composed_0_78D1183E-0D02-4BDA-9C50-ED55467B2018.png",
+        "timestamp" : 1794073299.636
+      }
+    ],
+    "testIdentifier" : "ControlTests/testPublicTitlePlacement()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testPublicTitlePlacement"
+  }
+]

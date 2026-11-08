@@ -1,0 +1,959 @@
+part of 'text_button.dart';
+
+/// Native title presentation. Medium and large share UIKit's large title.
+enum AppBarTitleSize { standard, medium, large }
+
+/// Explicit route intent; predecessor-dependent automatic mode is not admitted.
+enum IOSLargeTitleDisplayMode { always }
+
+/// MDC presentation size. Static slots stay expanded; Scaffold envelopes collapse.
+enum AndroidCollapsingSize { medium, large }
+
+/// Android-native title placement. Omission restores the themed native default.
+enum AndroidAppBarTitleAlignment { start, center }
+
+class AndroidAppBarStyle {
+  const AndroidAppBarStyle({
+    this.collapsingSize,
+    this.titleAlignment,
+    this.expandedTitleAlignment,
+  });
+
+  final AndroidCollapsingSize? collapsingSize;
+  final AndroidAppBarTitleAlignment? titleAlignment;
+  final AndroidAppBarTitleAlignment? expandedTitleAlignment;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AndroidAppBarStyle &&
+      collapsingSize == other.collapsingSize &&
+      titleAlignment == other.titleAlignment &&
+      expandedTitleAlignment == other.expandedTitleAlignment;
+
+  @override
+  int get hashCode =>
+      Object.hash(collapsingSize, titleAlignment, expandedTitleAlignment);
+}
+
+/// An ordered group of top-level AppBar action keys. iOS-only.
+class IOSBarActionGroup {
+  const IOSBarActionGroup(this.keys);
+
+  final List<Key> keys;
+
+  @override
+  bool operator ==(Object other) =>
+      other is IOSBarActionGroup && _orderedStyleValuesEqual(keys, other.keys);
+
+  @override
+  int get hashCode => Object.hashAll(keys);
+}
+
+/// UIKit-owned action grouping. Requires iOS 26 when groups are specified.
+/// Android retains its ordinary menu actions.
+class IOSAppBarStyle {
+  const IOSAppBarStyle({
+    this.actionGroups,
+    this.largeTitleDisplayMode,
+    this.leadingSupplementsBackButton,
+    this.backButtonTitle,
+    this.backIndicatorText,
+  });
+
+  final IOSLargeTitleDisplayMode? largeTitleDisplayMode;
+
+  final List<IOSBarActionGroup>? actionGroups;
+
+  /// Keep UIKit's native back control beside the supplied leading content.
+  /// Null/false retains replacement behavior. Android intentionally ignores this.
+  final bool? leadingSupplementsBackButton;
+
+  /// The back title UIKit displays when navigating away from this bar's route.
+  /// Null restores the native default; an empty string requests no title.
+  /// This configures the predecessor item, not a custom back control.
+  /// Android intentionally ignores this iOS-only extension.
+  final String? backButtonTitle;
+
+  /// Decorative text beside UIKit's native Back indicator on this route.
+  /// This Natively iOS extension preserves the previous route's actual title in
+  /// native navigation history. UIKit announces Back, not this decorative text.
+  /// Null restores ordinary appearance; empty text requests an arrow only.
+  /// Native preferred text sizing and fitting remain authoritative. Root routes
+  /// do not acquire a Back control. Android intentionally ignores this property.
+  final String? backIndicatorText;
+
+  @override
+  bool operator ==(Object other) =>
+      other is IOSAppBarStyle &&
+      largeTitleDisplayMode == other.largeTitleDisplayMode &&
+      leadingSupplementsBackButton == other.leadingSupplementsBackButton &&
+      backButtonTitle == other.backButtonTitle &&
+      backIndicatorText == other.backIndicatorText &&
+      _orderedStyleValuesEqual(actionGroups, other.actionGroups);
+
+  @override
+  int get hashCode => Object.hash(
+    largeTitleDisplayMode,
+    leadingSupplementsBackButton,
+    backButtonTitle,
+    backIndicatorText,
+    actionGroups == null ? null : Object.hashAll(actionGroups!),
+  );
+}
+
+/// Native route chrome on iOS; a structurally allocated Toolbar on Android.
+class AppBar extends NativeControl {
+  const AppBar({
+    super.key,
+    this.title,
+    this.subtitle,
+    this.centerTitle,
+    this.search,
+    this.leading,
+    this.automaticallyImplyLeading = true,
+    this.leadingWidth,
+    this.actions,
+    this.toolbarHeight,
+    this.ios,
+    this.android,
+    this.titleSize = AppBarTitleSize.standard,
+  });
+
+  final Widget? title;
+
+  /// Secondary plain Text. Supported iOS versions earlier than 26 display neither
+  /// its content nor styling. Query the measurement context's supportsAppBarSubtitle
+  /// when supplying alternative content; no prompt or custom titleView is installed.
+  final Widget? subtitle;
+
+  /// Compact native title placement; null preserves the native default.
+  /// No Flutter AppBarTheme or action-count alignment heuristic is applied.
+  ///
+  /// On Android, [AndroidAppBarStyle.titleAlignment] takes precedence. Otherwise
+  /// true requests native center and false requests logical start. Returning to
+  /// null clears the shared request, revealing any Android override or restoring
+  /// the native default without replacing the bar or its hosted content.
+  /// Expanded titles remain controlled by
+  /// [AndroidAppBarStyle.expandedTitleAlignment]. Compact native subtitles follow
+  /// compact alignment. Composed compact titles use native root placement;
+  /// descendant layout and text alignment are unchanged.
+  ///
+  /// Android centers within the retained Toolbar, which excludes a configured
+  /// leading sibling. Native fitting may narrow, truncate or shift composed
+  /// content to fit leading/actions. Integrated search can leave no visible
+  /// compact title space. No compensating offsets are applied.
+  ///
+  /// On iOS 16+, false selects UIKit's browser-style leading title region.
+  /// True and null restore the native navigator representation. UIKit owns final
+  /// fitting and transitions; true does not force geometric centering or center
+  /// large titles. Title content remains in title/titleView, separate from Back.
+  /// Descendant text alignment is unchanged. False requires host AppBar content
+  /// capability 3; older hosts retain their existing true/null behavior.
+  final bool? centerTitle;
+
+  final AppBarSearch? search;
+  final Widget? leading;
+  final bool automaticallyImplyLeading;
+  final double? leadingWidth;
+  final List<Widget>? actions;
+  final double? toolbarHeight;
+  final IOSAppBarStyle? ios;
+  final AndroidAppBarStyle? android;
+  final AppBarTitleSize titleSize;
+
+  @override
+  Widget get child => _AppBarContents(
+    title: title,
+    subtitle: subtitle,
+    search: search,
+    leading: leading,
+    actions: actions ?? const [],
+  );
+
+  @override
+  NativeViewType get viewType => const NativeViewType('AppBar');
+
+  @override
+  Map<String, NativeValue> get properties =>
+      throw StateError('AppBar requires mounted title configuration.');
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
+    if (context is! _AppBarElement || context._configuration == null) {
+      throw StateError('AppBar title configuration is unresolved.');
+    }
+    return context._configuration!;
+  }
+
+  double? _explicitHeight() {
+    _validateTitleSize();
+    final height = toolbarHeight;
+    if (height != null && (!height.isFinite || height < 0)) {
+      throw ArgumentError.value(height, 'toolbarHeight');
+    }
+    return height;
+  }
+
+  void _validateTitleSize() {
+    if (titleSize == AppBarTitleSize.standard &&
+        (ios?.largeTitleDisplayMode != null ||
+            android?.collapsingSize != null)) {
+      throw ArgumentError(
+        'AppBar standard titleSize cannot use '
+        'IOSAppBarStyle.largeTitleDisplayMode or AndroidAppBarStyle.collapsingSize; '
+        'select medium/large or remove the tuning.',
+      );
+    }
+    if (titleSize != AppBarTitleSize.standard && toolbarHeight != null) {
+      throw ArgumentError(
+        'AppBar.toolbarHeight must be omitted with medium/large titleSize.',
+      );
+    }
+    final size = android?.collapsingSize;
+    if (size != null && size.name != titleSize.name) {
+      throw ArgumentError(
+        'AndroidAppBarStyle.collapsingSize must match AppBar.titleSize.',
+      );
+    }
+  }
+
+  @override
+  LayoutNode createLayoutNode(NativeControlRootElement root) =>
+      _StaticAppBarLayoutNode(height: _explicitHeight());
+
+  @override
+  void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
+    (node as SizedBoxLayoutNode).height = _explicitHeight();
+  }
+
+  @override
+  NativeControlElement createElement() => _AppBarElement(this);
+}
+
+/// Dart constrains the content-only intrinsic height; native placement remains
+/// inside the leaf. No inset or scheduling policy belongs in this node.
+class _StaticAppBarLayoutNode extends SizedBoxLayoutNode {
+  _StaticAppBarLayoutNode({super.height}) : super(width: double.infinity);
+
+  MeasurementResult Function(double)? measure;
+
+  @override
+  BoxConstraints get additionalConstraints {
+    final fit = measure;
+    if (height != null) return super.additionalConstraints;
+    if (fit == null) {
+      throw StateError('AppBar native intrinsic measurement is unresolved.');
+    }
+    final bounds = constraints!;
+    if (!bounds.maxWidth.isFinite || bounds.maxWidth <= 0) {
+      throw StateError('AppBar requires a finite positive width.');
+    }
+    final natural = fit(bounds.maxWidth).size;
+    if (natural.height > bounds.maxHeight) {
+      throw StateError(
+        'Static AppBar needs ${natural.height} content points; '
+        'parent permits ${bounds.maxHeight}.',
+      );
+    }
+    return BoxConstraints.tightFor(
+      width: bounds.maxWidth,
+      height: natural.height,
+    );
+  }
+}
+
+class _AppBarElement extends NativeControlElement {
+  _AppBarElement(AppBar super.widget);
+
+  Map<String, NativeValue>? _configuration;
+  Element? _selectionBoundary;
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    _selectionBoundary = nativelyPrimaryScrollBoundary(this);
+    invalidateNativelyPrimaryScrolls(this);
+  }
+
+  @override
+  void deactivate() {
+    super.deactivate();
+    invalidateNativelyPrimaryScrolls(_selectionBoundary ?? this);
+    _selectionBoundary = null;
+  }
+
+  @override
+  Map<String, Function> get callbacks => {
+    if (!_iosManaged &&
+        _configuration?['appBarImpliedUp'] == const NativeValue.bool(true))
+      'onPressed': () {
+        if (!mounted ||
+            !NavigationActivity.acceptsNativeAction(this) ||
+            !NavigationActivity.canImplyPageBack(this)) {
+          return;
+        }
+        final navigator = Navigator.maybeOf(this);
+        if (navigator?.canPop() == true) navigator!.pop();
+      },
+  };
+
+  @override
+  void update(NativeControl newWidget) {
+    final previous = (widget as AppBar).search;
+    final next = (newWidget as AppBar).search;
+    if (previous != null && next != null) previous._validateRetainedEntry(next);
+    _validateSearchEntry(newWidget);
+    super.update(newWidget);
+  }
+
+  void _validateSearchEntry(AppBar bar) {
+    if (bar.search case final search?) {
+      if (search.entry != AppBarSearchEntry.adaptive &&
+          root.measurementContext?.appBarSearchEntryVersion != 1) {
+        throw UnsupportedError(
+          'AppBarSearch.entry requires entry capability 1. Update the native host.',
+        );
+      }
+    }
+  }
+
+  /// UIKit's navigation controller owns every iOS AppBar's chrome.
+  bool get _iosManaged => root.measurementContext?.platform == 1;
+
+  /// ADR-0042 stage 2: inside an Android collapsing envelope, MDC owns the
+  /// bar's height and collapse; it has no Dart slot.
+  bool get _androidCollapsing {
+    if (root.measurementContext?.platform != 2) return false;
+    for (
+      Element? ancestor = parent;
+      ancestor != null;
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is AppBarEnvelopeElement) return ancestor.isNativeContainer;
+    }
+    return false;
+  }
+
+  @override
+  bool get hasNativeOwnedGeometry => _iosManaged || _androidCollapsing;
+
+  @override
+  bool get reconcileChildBeforeProperties => true;
+
+  @override
+  Element? scopedChildElement(Widget candidate) {
+    if (candidate is _AppBarSlot) return candidate.createElement();
+    if (candidate is _AppBarSearchControl) {
+      return candidate.createElement();
+    }
+    if (candidate is _AppBarContents) {
+      return _AppBarContentsElement(candidate, this);
+    }
+    if (candidate is TextButton ||
+        candidate is IconButton ||
+        candidate is Button) {
+      return _ConfiguredButtonElement(candidate as NativeControl, hosted: true);
+    }
+    if (candidate.runtimeType == Text) {
+      final text = candidate as Text;
+      _validateTitle(text);
+      return _AppBarTitleTextElement(text, this);
+    }
+    if (candidate is StatelessWidget ||
+        candidate is StatefulWidget ||
+        candidate is InheritedWidget) {
+      return null;
+    }
+    throw UnsupportedError('AppBar admits a Text title and button actions.');
+  }
+
+  /// The admitted title contract, enforced on creation and compatible updates.
+  static void _validateTitle(Text text) {
+    _ConfiguredButtonElement._validateText(text);
+    if (text.textSpan != null ||
+        text.textAlign != null ||
+        text.semanticsLabel != null) {
+      throw UnsupportedError(
+        'AppBar admits a plain Text title with native font, colour and direction; native title alignment and accessibility remain platform-owned.',
+      );
+    }
+  }
+
+  @override
+  void scopedChildReconciled() => markNeedsBuild();
+
+  @override
+  void completeChildConfiguration() {
+    final bar = widget as AppBar;
+    _validateSearchEntry(bar);
+    bar._validateTitleSize();
+    if (bar.leadingWidth != null) {
+      throw UnsupportedError(
+        'AppBar.leadingWidth is owned by UIKit and Android Toolbar; omit leadingWidth.',
+      );
+    }
+    if (_iosManaged && bar.toolbarHeight != null) {
+      throw UnsupportedError(
+        'iOS AppBar.toolbarHeight is owned by UINavigationController.',
+      );
+    }
+    final contents = child as _AppBarContentsElement?;
+    _AppBarTitleTextElement? label(Element? element, String slot) {
+      element = _appBarTerminal(element);
+      if (slot == 'title' && element is _HostedContentElement) return null;
+      if (element != null && element is! _AppBarTitleTextElement) {
+        throw UnsupportedError('AppBar $slot must resolve to plain Text.');
+      }
+      final projected = element as _AppBarTitleTextElement?;
+      projected?.resolveAndPublish();
+      return projected;
+    }
+
+    final customTitle = _appBarTerminal(contents?.title);
+    final titleHost = customTitle is _HostedContentElement ? customTitle : null;
+    if (titleHost != null &&
+        (bar.subtitle != null ||
+            bar.titleSize != AppBarTitleSize.standard ||
+            bar.ios?.largeTitleDisplayMode != null ||
+            bar.android?.collapsingSize != null ||
+            bar.android?.expandedTitleAlignment != null)) {
+      throw UnsupportedError(
+        'Composed AppBar titles require standard/compact presentation and no external subtitle or expanded-title intent. Put status Text inside the title composition.',
+      );
+    }
+    final projected = label(contents?.title, 'title');
+    final subtitle = label(contents?.subtitle, 'subtitle');
+    final sharedAlignment = switch (bar.centerTitle) {
+      true => AndroidAppBarTitleAlignment.center,
+      false => AndroidAppBarTitleAlignment.start,
+      null => null,
+    };
+    final compactAlignment = _iosManaged
+        ? sharedAlignment
+        : bar.android?.titleAlignment ?? sharedAlignment;
+
+    final contentVersion = root.measurementContext?.appBarContentVersion;
+    if ((subtitle != null ||
+            (!_iosManaged &&
+                (compactAlignment != null ||
+                    bar.android?.expandedTitleAlignment != null))) &&
+        !const [1, 2, 3, 4].contains(contentVersion)) {
+      throw UnsupportedError(
+        'AppBar subtitle/alignment requires host content projection capability 1. Update the native host.',
+      );
+    }
+
+    if (_iosManaged &&
+        bar.centerTitle == false &&
+        !const [3, 4].contains(contentVersion)) {
+      throw UnsupportedError(
+        'iOS AppBar.centerTitle: false requires title-placement capability 3. Update the native host.',
+      );
+    }
+
+    if (_iosManaged &&
+        (bar.ios?.leadingSupplementsBackButton != null ||
+            bar.ios?.backButtonTitle != null) &&
+        !const [2, 3, 4].contains(contentVersion)) {
+      throw UnsupportedError(
+        'Supplementary leading/back title requires AppBar content capability 2.',
+      );
+    }
+
+    if (_iosManaged &&
+        bar.ios?.backIndicatorText != null &&
+        contentVersion != 4) {
+      throw UnsupportedError(
+        'Decorative Back text requires AppBar content capability 4. Update the native host.',
+      );
+    }
+
+    for (final action in contents?.actions ?? const <Element>[]) {
+      final current = _appBarTerminal(action);
+      if (current is! _HostedContentElement &&
+          (current is! _ConfiguredButtonElement || !current.hosted)) {
+        throw UnsupportedError(
+          'AppBar actions must resolve to a supported button.',
+        );
+      }
+    }
+    final leading = _appBarTerminal(contents?.leading);
+    if (leading != null &&
+        leading is! _HostedContentElement &&
+        (leading is! _ConfiguredButtonElement || !leading.hosted)) {
+      throw UnsupportedError(
+        'AppBar leading must resolve to one supported button.',
+      );
+    }
+    final leadingId = switch (leading) {
+      _ConfiguredButtonElement() => leading.nativeId,
+      _HostedContentElement() => leading.itemId,
+      _ => null,
+    };
+    final groups = bar.ios?.actionGroups;
+    if (groups != null) {
+      final actions = contents?.actions ?? const <Element>[];
+      final keys = actions.map((action) => action.widget.key).toList();
+      final flattened = groups.expand((group) => group.keys).toList();
+      if (keys.contains(null) ||
+          keys.toSet().length != keys.length ||
+          groups.any((group) => group.keys.isEmpty) ||
+          flattened.length != keys.length ||
+          List.generate(
+            keys.length,
+            (i) => keys[i] != flattened[i],
+          ).contains(true)) {
+        throw ArgumentError(
+          'IOSAppBarStyle.actionGroups must partition unique action keys exactly in reading order.',
+        );
+      }
+      var index = 0;
+      for (final group in groups) {
+        for (final key in group.keys) {
+          final action = _appBarTerminal(actions[index++]);
+          final appearance = action is _ConfiguredButtonElement
+              ? action._hostedBarStyle
+              : null;
+          if (group.keys.length > 1 && appearance?._isolated == true) {
+            throw ArgumentError(
+              'Isolated AppBar action $key (standalone or prominent) must have a singleton group.',
+            );
+          }
+        }
+      }
+    }
+    if (_iosManaged && groups != null) {
+      _requireIOS26(root.measurementContext!, 'IOSAppBarStyle.actionGroups');
+    }
+    if (bar.search != null &&
+        (root.measurementContext?.appBarSearchVersion != 1 ||
+            root.measurementContext?.appBarSearchResultsLifecycleVersion != 1 ||
+            root.measurementContext?.searchResultsReleasePublication != 1)) {
+      throw UnsupportedError(
+        'AppBar.search requires native search, results-lifecycle and release-publication capabilities 1. Update the native host.',
+      );
+    }
+    if (bar.search?.placement == AppBarSearchPlacement.appBar) {
+      if (root.measurementContext?.appBarSearchPlacementVersion != 1) {
+        throw UnsupportedError(
+          'AppBar-integrated search requires placement capability 1. Update the native host.',
+        );
+      }
+      if (!_iosManaged &&
+          bar.search?.entry != AppBarSearchEntry.icon &&
+          bar.search?.entry != AppBarSearchEntry.none &&
+          bar.titleSize != AppBarTitleSize.standard &&
+          (subtitle?.resolved?['text'] as NativeStringValue?)
+                  ?.value
+                  .isNotEmpty ==
+              true &&
+          ((projected?.resolved?['text'] as NativeStringValue?)?.value ?? '')
+              .isEmpty) {
+        throw UnsupportedError(
+          'Android integrated medium/large search with subtitle requires a title. Use automatic placement.',
+        );
+      }
+    }
+    final pageBack = NavigationActivity.canImplyPageBack(this);
+    final previousTitleSize = _configuration?['appBarTitleSize'];
+    _configuration = Map.unmodifiable({
+      if (contents?.search case final _AppBarSearchElement element)
+        'searchNode': NativeValue.int(element.nativeId.value),
+      if (bar.titleSize != AppBarTitleSize.standard)
+        'appBarTitleSize': NativeValue.int(bar.titleSize.index),
+      if (titleHost != null)
+        'appBarTitleRoot': NativeValue.int(titleHost.rootId.value),
+      if (leadingId != null)
+        'appBarLeadingId': NativeValue.int(leadingId.value),
+      if (_iosManaged)
+        'appBarAutomaticallyImplyLeading': NativeValue.bool(
+          bar.automaticallyImplyLeading,
+        ),
+      if (!_iosManaged)
+        'appBarImpliedUp': NativeValue.bool(
+          leadingId == null && bar.automaticallyImplyLeading && pageBack,
+        ),
+      if (_iosManaged && groups != null)
+        'appBarIOSActionGroups': NativeValue.string(
+          groups.map((group) => group.keys.length).join(','),
+        ),
+      if (_iosManaged && bar.ios?.leadingSupplementsBackButton != null)
+        'iosLeadingSupplementsBackButton': NativeValue.bool(
+          bar.ios!.leadingSupplementsBackButton!,
+        ),
+      if (_iosManaged && bar.ios?.backButtonTitle != null)
+        'iosBackButtonTitle': NativeValue.string(bar.ios!.backButtonTitle!),
+      if (_iosManaged && bar.ios?.backIndicatorText != null)
+        'iosBackIndicatorText': NativeValue.string(bar.ios!.backIndicatorText!),
+      if (compactAlignment != null &&
+          (!_iosManaged || const [3, 4].contains(contentVersion)))
+        'appBarTitleAlignment': NativeValue.int(compactAlignment.index + 1),
+      if (!_iosManaged && bar.android?.expandedTitleAlignment != null)
+        'appBarExpandedTitleAlignment': NativeValue.int(
+          bar.android!.expandedTitleAlignment!.index + 1,
+        ),
+      // Leading, title and actions lay out in the ambient direction, with or
+      // without a title. An explicit title or subtitle direction applies only
+      // to that text, as Text.textDirection does.
+      'appBarDirection': NativeValue.int(
+        Directionality.maybeOf(this) == TextDirection.rtl ? 0 : 1,
+      ),
+      if (subtitle != null)
+        for (final entry in subtitle.resolved!.entries)
+          'appBarSubtitle.${entry.key}': entry.value,
+      if (projected != null)
+        for (final entry in projected.resolved!.entries)
+          'appBarTitle.${entry.key}': entry.value,
+    });
+    if (!hasNativeOwnedGeometry) {
+      final node = layoutNode as _StaticAppBarLayoutNode;
+      node.measure = _measureStatic;
+      node.markNeedsLayout();
+    }
+    if (previousTitleSize != _configuration?['appBarTitleSize']) {
+      invalidateNativelyPrimaryScrolls(this);
+    }
+  }
+
+  MeasurementResult _measureStatic(double width) => _measureIntrinsic(width);
+
+  MeasurementResult _measureIntrinsic(double width, {int? presentation}) {
+    final context = root.measurementContext;
+    final service = root.measurementService;
+    if (context == null || service == null) {
+      throw StateError('Static AppBar requires native intrinsic measurement.');
+    }
+    final bar = widget as AppBar;
+    final contents = child as _AppBarContentsElement;
+    _ConfiguredButtonElement? button(Element? element) {
+      element = _appBarTerminal(element);
+      return element is _ConfiguredButtonElement ? element : null;
+    }
+
+    final leading = button(contents.leading);
+    final passiveLeading = _appBarTerminal(contents.leading);
+    final titleContent = _appBarTerminal(contents.title);
+    final terminals = contents.actions.map(_appBarTerminal).toList();
+    final actions = terminals
+        .map((e) => e is _ConfiguredButtonElement ? e : null)
+        .toList();
+    ConfiguredButtonMeasurementRequest metrics(
+      _ConfiguredButtonElement element,
+    ) {
+      element.ensureNativeConfigurationReady();
+      return element._configuration!.measurementWithin(const BoxConstraints());
+    }
+
+    int representation(_ConfiguredButtonElement element) =>
+        !element._hostedControl
+        ? 0
+        : element.widget is Button
+        ? 2
+        : 1;
+    final properties = _configuration!;
+    final request = StaticAppBarMeasurementRequest(
+      context: context,
+      width: width,
+      presentation: presentation ?? bar.titleSize.index,
+      title:
+          (properties['appBarTitle.text'] as NativeStringValue?)?.value ?? '',
+      direction: (properties['appBarDirection'] as NativeIntValue).value,
+      brightness:
+          (getInheritedWidgetOfExactType<Theme>() == null
+                  ? MediaQuery.maybePlatformBrightnessOf(this) ??
+                        Brightness.light
+                  : Theme.brightnessOf(this)) ==
+              Brightness.dark
+          ? 0
+          : 1,
+      textScale: MediaQuery.maybeTextScaleFactorOf(this) ?? 1,
+      fontFamily:
+          (properties['appBarTitle.fontFamily'] as NativeStringValue?)?.value ??
+          '',
+      fontSize:
+          (properties['appBarTitle.fontSize'] as NativeDoubleValue?)?.value ??
+          0,
+      fontWeight:
+          (properties['appBarTitle.fontWeight'] as NativeIntValue?)?.value ?? 0,
+      fontStyle:
+          (properties['appBarTitle.fontStyle'] as NativeIntValue?)?.value ??
+          255,
+      compactAlignment:
+          (properties['appBarTitleAlignment'] as NativeIntValue?)?.value ?? 0,
+      expandedAlignment:
+          (properties['appBarExpandedTitleAlignment'] as NativeIntValue?)
+              ?.value ??
+          0,
+      searchPresent: bar.search != null,
+      searchPlacement: bar.search?.placement.index ?? 0,
+      searchEntry: bar.search?.entry.index ?? 0,
+      searchHint: bar.search?.hintText ?? '',
+      searchColor: bar.search?.queryTextStyle?.color?.value,
+      searchFamily: bar.search?.queryTextStyle?.fontFamily,
+      searchSize: bar.search?.queryTextStyle?.fontSize,
+      searchWeight: bar.search?.queryTextStyle?.fontWeight?.value,
+      searchStyle: bar.search?.queryTextStyle?.fontStyle?.index,
+      subtitlePresent: properties.containsKey('appBarSubtitle.text'),
+      subtitle:
+          (properties['appBarSubtitle.text'] as NativeStringValue?)?.value ??
+          '',
+      subtitleDirection: switch ((properties['appBarSubtitle.textDirection']
+              as NativeIntValue?)
+          ?.value) {
+        0 => 2,
+        1 => 1,
+        _ => 0,
+      },
+      subtitleFontFamily:
+          (properties['appBarSubtitle.fontFamily'] as NativeStringValue?)
+              ?.value ??
+          '',
+      subtitleFontSize:
+          (properties['appBarSubtitle.fontSize'] as NativeDoubleValue?)
+              ?.value ??
+          0,
+      subtitleFontWeight:
+          (properties['appBarSubtitle.fontWeight'] as NativeIntValue?)?.value ??
+          0,
+      subtitleFontStyle:
+          (properties['appBarSubtitle.fontStyle'] as NativeIntValue?)?.value ??
+          255,
+      automaticLeading:
+          (properties['appBarImpliedUp'] as NativeBoolValue?)?.value ?? false,
+      leading: leading == null ? null : metrics(leading),
+      leadingPresentation: leading == null ? 1 : representation(leading),
+      subtrees: [
+        if (passiveLeading is _HostedContentElement)
+          passiveLeading.descriptor(0),
+        if (leading?._composedContent case final content?)
+          content.descriptor(0),
+        if (titleContent is _HostedContentElement) titleContent.descriptor(0),
+        for (var i = 0; i < actions.length; i++) ...[
+          if (actions[i]?._composedContent case final content?)
+            content.descriptor(i),
+          if (terminals[i] case final _HostedContentElement content)
+            content.descriptor(i),
+        ],
+      ],
+      actions: actions.map((e) => e == null ? null : metrics(e)).toList(),
+      actionPresentations: actions
+          .map((e) => e == null ? 3 : representation(e))
+          .toList(),
+    );
+    request.validate();
+    final result = service.measureAppBar(request);
+    request.validateResult(result);
+    return result;
+  }
+
+  @override
+  void updateMeasurementContext(ConfiguredButtonMeasurementContext? context) {
+    if (!hasNativeOwnedGeometry) layoutNode.markNeedsLayout();
+    markNeedsBuild();
+  }
+
+  @override
+  void ensureNativeConfigurationReady() {
+    if (_configuration == null || childConfigurationPending) {
+      throw StateError('AppBar title configuration is unresolved.');
+    }
+  }
+
+  @override
+  bool get childConfigurationPending {
+    bool pending(Element element) {
+      if (element is ComponentElement && element.dirty) return true;
+      var found = false;
+      element.visitChildren((child) => found |= pending(child));
+      return found;
+    }
+
+    return child != null && pending(child!);
+  }
+}
+
+/// Title and action keys occupy separate reconciliation domains.
+class _AppBarContents extends Widget {
+  const _AppBarContents({
+    required this.title,
+    required this.subtitle,
+    required this.search,
+    required this.leading,
+    required this.actions,
+  });
+
+  final Widget? title;
+  final Widget? subtitle;
+  final AppBarSearch? search;
+  final Widget? leading;
+  final List<Widget> actions;
+
+  @override
+  Element createElement() =>
+      throw StateError('AppBar contents require an AppBar owner.');
+}
+
+class _AppBarContentsElement extends Element {
+  _AppBarContentsElement(_AppBarContents super.widget, this.bar);
+
+  final _AppBarElement bar;
+
+  Element? title;
+  Element? subtitle;
+  Element? search;
+  Element? leading;
+  List<Element> actions = [];
+
+  @override
+  void mount(Element? parent, Object? slot) {
+    super.mount(parent, slot);
+    performRebuild();
+  }
+
+  @override
+  void update(covariant _AppBarContents widget) {
+    super.update(widget);
+    performRebuild();
+  }
+
+  @override
+  void performRebuild() {
+    final contents = widget as _AppBarContents;
+    contents.search?._validateContent();
+    title = updateChild(
+      title,
+      contents.title == null
+          ? null
+          : _AppBarSlot(content: contents.title!, role: 1, bar: bar),
+      'title',
+    );
+    subtitle = updateChild(subtitle, contents.subtitle, 'subtitle');
+    search = updateChild(
+      search,
+      contents.search == null ? null : _AppBarSearchControl(contents.search!),
+      'search',
+    );
+    final previousLeading = leading;
+    leading = updateChild(
+      leading,
+      contents.leading == null
+          ? null
+          : _AppBarSlot(content: contents.leading!, role: 0, bar: bar),
+      'leading',
+    );
+    if (!identical(previousLeading, leading)) {
+      bar.root.markNativeStructureChanged();
+    }
+    final previous = actions;
+    actions = updateChildren(actions, [
+      for (final content in contents.actions)
+        _AppBarSlot(key: content.key, content: content, role: 2, bar: bar),
+    ]);
+    if (previous.length != actions.length ||
+        List.generate(
+          actions.length,
+          (i) => identical(previous[i], actions[i]),
+        ).contains(false)) {
+      bar.root.markNativeStructureChanged();
+    }
+    super.performRebuild();
+    scopedChildReconciled();
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (title != null) visitor(title!);
+    if (subtitle != null) visitor(subtitle!);
+    if (search != null) visitor(search!);
+    if (leading != null) visitor(leading!);
+    for (final action in actions) {
+      visitor(action);
+    }
+  }
+}
+
+class _AppBarTitleTextElement extends Element {
+  _AppBarTitleTextElement(Text super.widget, this.bar);
+
+  final _AppBarElement bar;
+  Map<String, NativeValue>? resolved;
+
+  bool get isSubtitle {
+    Element element = this;
+    while (element.parent != null &&
+        element.parent is! _AppBarContentsElement) {
+      element = element.parent!;
+    }
+    return element.slot == 'subtitle';
+  }
+
+  void resolveAndPublish() {
+    final title = widget as Text;
+    final properties = title.computeProperties(this);
+    final style = title.style;
+    if (isSubtitle || bar.root.measurementContext?.platform == 2) {
+      // An explicit field overrides only that native title metric. Ordinary
+      // Text defaults must not fill in the remaining Expressive typography.
+      if (style?.fontSize == null) properties.remove('fontSize');
+      if (style?.fontWeight == null) properties.remove('fontWeight');
+      if (style?.fontStyle == null) properties.remove('fontStyle');
+      if (style?.fontFamily == null) properties.remove('fontFamily');
+    } else if (style?.fontSize == null &&
+        style?.fontWeight == null &&
+        style?.fontStyle == null &&
+        style?.fontFamily == null) {
+      // Native toolbar/navigation typography is the default. Ordinary Text
+      // defaults are not an explicit title-font request.
+      properties.remove('fontSize');
+      properties.remove('fontWeight');
+      properties.remove('fontStyle');
+      properties.remove('fontFamily');
+    }
+    if (title.textDirection == null) properties.remove('textDirection');
+    resolved = Map.unmodifiable(properties);
+    super.performRebuild();
+  }
+
+  @override
+  void mount(Element? parent, Object? slot) {
+    super.mount(parent, slot);
+    resolveAndPublish();
+  }
+
+  @override
+  void update(covariant Text widget) {
+    // Validate before adopting the widget so a rejected update leaves the
+    // retained title and its published configuration unchanged.
+    _AppBarElement._validateTitle(widget);
+    super.update(widget);
+    resolveAndPublish();
+    bar.markNeedsBuild();
+  }
+
+  @override
+  void performRebuild() {
+    resolveAndPublish();
+    bar.markNeedsBuild();
+  }
+}
+
+/// Package-internal Scaffold bridge to the existing AppBar measurement owner.
+/// The native pinned row supplies intrinsic information; Scaffold owns the slot.
+double measureCollapsedAppBarHeight(Element subtree, double width) {
+  final height = _findCollapsedAppBarHeight(subtree, width);
+  if (height == null) {
+    throw StateError('Collapsing Scaffold has no AppBar measurement owner.');
+  }
+  return height;
+}
+
+double? _findCollapsedAppBarHeight(Element subtree, double width) {
+  if (subtree is _AppBarElement) {
+    return subtree._measureIntrinsic(width, presentation: 3).size.height;
+  }
+  double? height;
+  subtree.visitChildren((child) {
+    height ??= _findCollapsedAppBarHeight(child, width);
+  });
+  return height;
+}

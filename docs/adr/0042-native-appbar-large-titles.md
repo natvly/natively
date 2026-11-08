@@ -1241,7 +1241,7 @@ otherwise omit the request and retain the native default. Keep
 same effective compact alignment. Existing composed standard titles receive that
 alignment as native Toolbar custom-child gravity; descendant layout is unchanged.
 
-On iOS all three shared values preserve the existing UIKit title/titleView,
+The initial iOS mapping (superseded by the accepted amendment below) preserved the existing UIKit title/titleView,
 subtitle, large-title, search and navigation-transition mapping. Both explicit
 values are documented compatibility no-ops. In particular false does not force
 leading compact placement, and true does not force centered large placement.
@@ -1261,3 +1261,37 @@ Configured leading centers compact content within the remaining Toolbar, not the
 whole bar; expanded CTL bounds stay independent. Existing invalid composition
 combinations and search/menu rules remain unchanged. This is native compatibility,
 not Flutter appearance parity or an admission of shared theme/expanded placement.
+
+## Accepted amendment — iOS compact title-region placement (2026-11-07)
+
+Owner approved the bounded contract in
+[the title-placement task](../tasks/app_bar_title_placement_2026-11-07/README.md).
+This supersedes the preceding iOS no-op, not Android precedence or expanded-title
+semantics. `AppBar.centerTitle` remains nullable, default null. On iOS 16 and later,
+false selects public `UINavigationItem.style = .browser`, placing the native title
+region toward Back. True and null select `.navigator`, restoring ordinary native
+placement. True is a native compact preference, not forced geometric centering or
+centered expanded titles. Clearing false restores navigator on the same item.
+
+Both plain projected text and live composition remain AppBar.title/titleView.
+Native Back remains separate; no leading-slot substitution, offsets, frame forcing,
+new overflow slot or navigation coordinator is admitted. UIKit owns final fitting
+and transitions; a child alignment inside a centered region is insufficient.
+Android-specific styling has no effect on this iOS selection. Existing compact
+composition restrictions, subtitle/search and large-title ownership remain intact.
+Fitting may narrow or truncate; no automatic contact relocation is added.
+
+Internal representation reuses `appBarTitleAlignment` (1=start, 2=center,
+absence=native default). iOS publishes the shared explicit value only. The iOS
+AppBar-content capability becomes 3; explicit false requires it, while true/null
+retain compatibility with earlier hosts. Capabilities 1/2/3 retain earlier
+projection; supplementary leading/back-title accepts 2/3. No new mutation, opcode,
+transport or native node type is introduced. Removing an AppBar also restores
+navigator. Compatible title State, native descendants and item identity survive.
+
+Independent UIKit evidence establishes browser placement and native ownership on
+iOS 27; it does not establish every supported runtime or integrated acceptance.
+Acceptance includes plain/live title, updates/clearing, RTL, narrow/larger text,
+ordinary bars, search/subtitle/expanded titles and actual navigation transitions.
+The independent visible-count/history-title requirement is not resolved or approved
+as complete by this amendment. The previous route's actual title is unchanged.

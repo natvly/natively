@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "7140D84A-1E75-442B-84D1-733B9CC87136.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "indicator-count-normal_0_1EB82A20-BA39-4B97-937A-7993D24A1A4E.png",
+        "timestamp" : 1794083546.14
+      }
+    ],
+    "testIdentifier" : "ControlTests/testIndicatorBackCount()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testIndicatorBackCount"
+  }
+]

@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "5E3F00DF-F576-479F-9807-2F4EEA6DF2C2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "native-header-cleared_0_A5847D5B-CEA8-4E14-B5A7-13E9FB341587.png",
+        "timestamp" : 1794064510.911
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "B4672AC7-D916-42F9-B3FA-597C36E8A694.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "native-header-narrow-large-rtl_0_03183F9A-C5EF-4C5C-A1D4-51975E96E29B.png",
+        "timestamp" : 1794064509.538
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "6CF02627-044F-4673-AEBE-68FFE865BE89.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "native-header-narrow-large_0_2311E6AD-0175-4D44-8FB8-3016896EF9F0.png",
+        "timestamp" : 1794064508.18
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "6A21E16C-DA1B-4AC4-8DAB-87A7E901FC62.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "native-header-large_0_880F56C5-4679-409E-9416-5D401BE26850.png",
+        "timestamp" : 1794064506.804
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "0AC995F4-7362-4ABA-A868-1398F9507CBF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "native-header-default_0_B2117F1C-FD3B-45AD-9FA0-ADBE0466BE12.png",
+        "timestamp" : 1794064503.062
+      }
+    ],
+    "testIdentifier" : "ControlTests/testNativeContracts()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testNativeContracts"
+  }
+]

@@ -181,7 +181,7 @@ ConfiguredButtonMeasurementContext _contextFor(int platform) =>
       density: 2,
       locale: 'en',
       resourceIdentity: 'center',
-      appBarContentVersion: 1,
+      appBarContentVersion: platform == 1 ? 3 : 1,
       staticAppBarMeasurementVersion: 4,
       appBarSubtreeVersion: 1,
       appBarButtonHostingVersion: 1,
@@ -482,7 +482,7 @@ void main() {
   );
 
   test(
-    'iOS all values and Android overrides are mutation-free no-ops without content capability',
+    'older iOS hosts preserve true/null and reject unimplemented leading intent',
     () {
       for (final major in [16, 26, 27]) {
         final context = ConfiguredButtonMeasurementContext(
@@ -501,7 +501,7 @@ void main() {
           context: context,
         );
         final initial = bar(f);
-        for (final value in <bool?>[true, false, null]) {
+        for (final value in <bool?>[true, null]) {
           final batch = f.update(
             AppBar(
               title: const Text('Title'),
@@ -519,7 +519,63 @@ void main() {
         }
         expect(f.service.appBarRequests, isEmpty);
         f.dispose();
+
+        expect(
+          () => _Fixture(
+            const AppBar(title: Text('Title'), centerTitle: false),
+            context: context,
+          ),
+          throwsUnsupportedError,
+        );
       }
+    },
+  );
+
+  test(
+    'iOS shared placement retains composed title and clears independently',
+    () {
+      _Title.mounts = _Title.disposals = 0;
+      final f = _Fixture(
+        const AppBar(title: _Title()),
+        context: _contextFor(1),
+      );
+      addTearDown(f.dispose);
+      final initial = bar(f);
+      final ids = f.engine.committedSnapshot.nodes.keys.toSet();
+
+      for (final value in <bool?>[false, true, null, false, null]) {
+        f.update(
+          AppBar(
+            centerTitle: value,
+            android: const AndroidAppBarStyle(
+              titleAlignment: AndroidAppBarTitleAlignment.center,
+            ),
+
+            title: const _Title(),
+          ),
+        );
+
+        expect(bar(f).id, initial.id);
+        expect(
+          bar(f).properties['appBarTitleRoot'],
+          initial.properties['appBarTitleRoot'],
+        );
+        expect(
+          bar(f).properties['appBarTitleAlignment'],
+          value == null ? null : NativeValue.int(value ? 2 : 1),
+        );
+        expect(f.engine.committedSnapshot.nodes.keys.toSet(), ids);
+        expect(_Title.mounts, 1);
+        expect(_Title.disposals, 0);
+      }
+
+      f.update(const AppBar(centerTitle: false));
+      expect(bar(f).properties['appBarTitleRoot'], isNull);
+      expect(
+        bar(f).properties['appBarTitleAlignment'],
+        const NativeValue.int(1),
+      );
+      expect(_Title.disposals, 1);
     },
   );
   test(
@@ -615,9 +671,7 @@ void main() {
                     expect(f.engine.committedSnapshot.nodes.keys.toSet(), ids);
                     expect(
                       bar(f).properties['appBarTitleAlignment'],
-                      platform == 1 || value == null
-                          ? null
-                          : NativeValue.int(value ? 2 : 1),
+                      value == null ? null : NativeValue.int(value ? 2 : 1),
                     );
                     expect(
                       bar(

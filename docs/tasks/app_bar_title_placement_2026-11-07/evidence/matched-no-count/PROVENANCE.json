@@ -1,0 +1,32 @@
+[
+  {
+    "source": "/tmp/chat-matched-back-no-count.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/matched-no-count/driver.log",
+    "sha256": "a4a540dceef8822ce4d4ce9d5785a9911bd5df48a848d64930d5bf510861f578"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/matched-no-count/ControlTests.swift.txt",
+    "sha256": "1519dded468c77f664dc483b017d2e9f343e5df949395f88d1c829b7077b745d"
+  },
+  {
+    "source": "/tmp/chat-matched-back-no-count-captures/manifest.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/matched-no-count/attachments.json",
+    "sha256": "574a6e327c05ebfec7bdc797b46ee9dc3c2a3ed5f6afdf768fe43dff0de7a368"
+  },
+  {
+    "source": "/tmp/chat-matched-back-no-count-captures/95F11A80-EBF0-44C5-B1E3-1F917BA97066.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/matched-no-count/uikit.png",
+    "sha256": "4b006b9cb81e5275d566a3fef62739cfc6910a71091bf575ee3228c6c50a9427"
+  },
+  {
+    "source": "/tmp/chat-matched-back-no-count-captures/B99829F3-5D3F-4060-B8EA-30D57C029155.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/matched-no-count/natively.png",
+    "sha256": "d4420e65c7600be2bd099e9d425cd80c994dd4a5b42c7f2cd5de7af537d35ff3"
+  },
+  {
+    "source": "/tmp/chat-matched-back-no-count-comparison.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/matched-no-count/logical-scale-comparison.png",
+    "sha256": "eae6592c78d2a43b27c75303e3a1572dfa849824e4f62b7387a70bafdf12c59b"
+  }
+]

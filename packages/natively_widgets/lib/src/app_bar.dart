@@ -52,21 +52,51 @@ class IOSBarActionGroup {
 /// UIKit-owned action grouping. Requires iOS 26 when groups are specified.
 /// Android retains its ordinary menu actions.
 class IOSAppBarStyle {
-  const IOSAppBarStyle({this.actionGroups, this.largeTitleDisplayMode});
+  const IOSAppBarStyle({
+    this.actionGroups,
+    this.largeTitleDisplayMode,
+    this.leadingSupplementsBackButton,
+    this.backButtonTitle,
+    this.backIndicatorText,
+  });
 
   final IOSLargeTitleDisplayMode? largeTitleDisplayMode;
 
   final List<IOSBarActionGroup>? actionGroups;
 
+  /// Keep UIKit's native back control beside the supplied leading content.
+  /// Null/false retains replacement behavior. Android intentionally ignores this.
+  final bool? leadingSupplementsBackButton;
+
+  /// The back title UIKit displays when navigating away from this bar's route.
+  /// Null restores the native default; an empty string requests no title.
+  /// This configures the predecessor item, not a custom back control.
+  /// Android intentionally ignores this iOS-only extension.
+  final String? backButtonTitle;
+
+  /// Decorative text beside UIKit's native Back indicator on this route.
+  /// This Natively iOS extension preserves the previous route's actual title in
+  /// native navigation history. UIKit announces Back, not this decorative text.
+  /// Null restores ordinary appearance; empty text requests an arrow only.
+  /// Native preferred text sizing and fitting remain authoritative. Root routes
+  /// do not acquire a Back control. Android intentionally ignores this property.
+  final String? backIndicatorText;
+
   @override
   bool operator ==(Object other) =>
       other is IOSAppBarStyle &&
       largeTitleDisplayMode == other.largeTitleDisplayMode &&
+      leadingSupplementsBackButton == other.leadingSupplementsBackButton &&
+      backButtonTitle == other.backButtonTitle &&
+      backIndicatorText == other.backIndicatorText &&
       _orderedStyleValuesEqual(actionGroups, other.actionGroups);
 
   @override
   int get hashCode => Object.hash(
     largeTitleDisplayMode,
+    leadingSupplementsBackButton,
+    backButtonTitle,
+    backIndicatorText,
     actionGroups == null ? null : Object.hashAll(actionGroups!),
   );
 }
@@ -113,11 +143,12 @@ class AppBar extends NativeControl {
   /// content to fit leading/actions. Integrated search can leave no visible
   /// compact title space. No compensating offsets are applied.
   ///
-  /// On iOS, both true and false are documented compatibility no-ops: UIKit
-  /// retains title/titleView placement, large titles, search and transitions.
-  /// False does not force a leading title; true does not center a large title.
-  /// Neither value changes text alignment within a title view. This no-op also
-  /// applies on later iOS versions until another native mapping is admitted.
+  /// On iOS 16+, false selects UIKit's browser-style leading title region.
+  /// True and null restore the native navigator representation. UIKit owns final
+  /// fitting and transitions; true does not force geometric centering or center
+  /// large titles. Title content remains in title/titleView, separate from Back.
+  /// Descendant text alignment is unchanged. False requires host AppBar content
+  /// capability 3; older hosts retain their existing true/null behavior.
   final bool? centerTitle;
 
   final AppBarSearch? search;
@@ -392,20 +423,48 @@ class _AppBarElement extends NativeControlElement {
     }
     final projected = label(contents?.title, 'title');
     final subtitle = label(contents?.subtitle, 'subtitle');
-    final compactAlignment =
-        bar.android?.titleAlignment ??
-        switch (bar.centerTitle) {
-          true => AndroidAppBarTitleAlignment.center,
-          false => AndroidAppBarTitleAlignment.start,
-          null => null,
-        };
+    final sharedAlignment = switch (bar.centerTitle) {
+      true => AndroidAppBarTitleAlignment.center,
+      false => AndroidAppBarTitleAlignment.start,
+      null => null,
+    };
+    final compactAlignment = _iosManaged
+        ? sharedAlignment
+        : bar.android?.titleAlignment ?? sharedAlignment;
+
+    final contentVersion = root.measurementContext?.appBarContentVersion;
     if ((subtitle != null ||
             (!_iosManaged &&
                 (compactAlignment != null ||
                     bar.android?.expandedTitleAlignment != null))) &&
-        root.measurementContext?.appBarContentVersion != 1) {
+        !const [1, 2, 3, 4].contains(contentVersion)) {
       throw UnsupportedError(
         'AppBar subtitle/alignment requires host content projection capability 1. Update the native host.',
+      );
+    }
+
+    if (_iosManaged &&
+        bar.centerTitle == false &&
+        !const [3, 4].contains(contentVersion)) {
+      throw UnsupportedError(
+        'iOS AppBar.centerTitle: false requires title-placement capability 3. Update the native host.',
+      );
+    }
+
+    if (_iosManaged &&
+        (bar.ios?.leadingSupplementsBackButton != null ||
+            bar.ios?.backButtonTitle != null) &&
+        !const [2, 3, 4].contains(contentVersion)) {
+      throw UnsupportedError(
+        'Supplementary leading/back title requires AppBar content capability 2.',
+      );
+    }
+
+    if (_iosManaged &&
+        bar.ios?.backIndicatorText != null &&
+        contentVersion != 4) {
+      throw UnsupportedError(
+        'Decorative Back text requires AppBar content capability 4. Update the native host.',
       );
     }
 
@@ -518,7 +577,16 @@ class _AppBarElement extends NativeControlElement {
         'appBarIOSActionGroups': NativeValue.string(
           groups.map((group) => group.keys.length).join(','),
         ),
-      if (!_iosManaged && compactAlignment != null)
+      if (_iosManaged && bar.ios?.leadingSupplementsBackButton != null)
+        'iosLeadingSupplementsBackButton': NativeValue.bool(
+          bar.ios!.leadingSupplementsBackButton!,
+        ),
+      if (_iosManaged && bar.ios?.backButtonTitle != null)
+        'iosBackButtonTitle': NativeValue.string(bar.ios!.backButtonTitle!),
+      if (_iosManaged && bar.ios?.backIndicatorText != null)
+        'iosBackIndicatorText': NativeValue.string(bar.ios!.backIndicatorText!),
+      if (compactAlignment != null &&
+          (!_iosManaged || const [3, 4].contains(contentVersion)))
         'appBarTitleAlignment': NativeValue.int(compactAlignment.index + 1),
       if (!_iosManaged && bar.android?.expandedTitleAlignment != null)
         'appBarExpandedTitleAlignment': NativeValue.int(
@@ -822,6 +890,12 @@ class _AppBarTitleTextElement extends Element {
   void resolveAndPublish() {
     final title = widget as Text;
     final properties = title.computeProperties(this);
+    // Native navigation titles keep their single-line title owner. Passive
+    // paragraph configuration belongs only to ordinary/composed Text leaves.
+    properties.remove('interactiveSelectionEnabled');
+    properties.remove('textSoftWrap');
+    properties.remove('textOverflow');
+
     final style = title.style;
     if (isSubtitle || bar.root.measurementContext?.platform == 2) {
       // An explicit field overrides only that native title metric. Ordinary

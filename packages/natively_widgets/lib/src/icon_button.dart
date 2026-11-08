@@ -202,6 +202,9 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
 /// IconButtonTheme is merged. Explicit icon color and iOS content overrides keep
 /// their existing precedence. Clearing overrides restores the next native/theme
 /// source; a null onPressed keeps the control disabled, including menu triggers.
+/// Composed content may contain passive Icons with explicit size and color.
+/// Button-provided icon size/tint inheritance remains deferred for descendants;
+/// native feedback belongs to the enclosing button (ADR-0045).
 class IconButton extends NativeControl {
   const IconButton({
     super.key,

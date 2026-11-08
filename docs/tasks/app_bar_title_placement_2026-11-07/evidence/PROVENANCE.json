@@ -1,0 +1,238 @@
+[
+  {
+    "source": "/tmp/title-placement-native-intrinsic.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/driver.log",
+    "sha256": "ccc91bca7b8c2c2892a48595fdcd2f9defdf6dd37b3ff6aba6e9bba689861da8"
+  },
+  {
+    "source": "/tmp/title-placement-native-intrinsic.mp4",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/recording.mp4",
+    "sha256": "2324f45e97c9431177e80222fb846dd5148f1c747569b37bc2fa18905792b1f5"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/0479F4C1-EC3D-43EF-81F8-F10718117EC7.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/0479F4C1-EC3D-43EF-81F8-F10718117EC7.png",
+    "sha256": "71c28a13e55f1b23e3e39c9d0327949ff34555e7e8ae90f3f703d9f7713458fa"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/08F126BB-A4BB-4D4E-B818-38A7D366E6C1.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/08F126BB-A4BB-4D4E-B818-38A7D366E6C1.png",
+    "sha256": "09f10b018c30b01305db25114fe7723466268a97e87d6f70e66ad8c1732d991b"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/1F5F29D9-094D-41DA-8348-F30CD45D5A6B.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/1F5F29D9-094D-41DA-8348-F30CD45D5A6B.png",
+    "sha256": "1d782508411139763948879e169d3667acc98046bbd75a46a68245660b605f82"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/3522C7E5-04D0-48E4-98C1-21F34BC4178B.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/3522C7E5-04D0-48E4-98C1-21F34BC4178B.png",
+    "sha256": "fd74f4363867bd03928175c7392f84f488e70dc5243997036f6fd038beb45fbd"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/422B5432-CF12-4907-B844-DEBA000DAA6D.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/422B5432-CF12-4907-B844-DEBA000DAA6D.png",
+    "sha256": "0058289f28786e732a9cff9f63cfbc230673a797f4b88042bd1cf9b835763982"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/6AAD15D1-8277-4AD8-A8E4-2FEB2E8CBDF6.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/6AAD15D1-8277-4AD8-A8E4-2FEB2E8CBDF6.png",
+    "sha256": "a6a9b8c796cf0d84b1e586f5df60f7c3916d0c275575b2ce9f0bca4c63838856"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/D2523A8E-2CDE-49CF-AEF6-01110B435BC4.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/D2523A8E-2CDE-49CF-AEF6-01110B435BC4.png",
+    "sha256": "f6182cb44b67f10eceda6993e45bbde3c3f42295e2784b541539afc5444a96a0"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/E7E6EFCE-BA17-4508-8D23-3B0AD653481E.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/E7E6EFCE-BA17-4508-8D23-3B0AD653481E.png",
+    "sha256": "b806251e5ad3ec4aacc54b9fdc4f32a9277030e51fadd814c0987036efa7ee6e"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/E8B92269-D21E-47E4-9294-71AB62D5A79E.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/E8B92269-D21E-47E4-9294-71AB62D5A79E.png",
+    "sha256": "cbf629723990e6fe7b4645c31617fafdbd27be0361d757095c74c1cab3b94c3b"
+  },
+  {
+    "source": "/tmp/title-placement-intrinsic-attachments/manifest.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/intrinsic/captures/manifest.json",
+    "sha256": "2303fc800018eec875b9b80e0a9365d05e5e50e9e4879c2b640664923d24b3cc"
+  },
+  {
+    "source": "/tmp/title-back-prior-executed/TitlePlacementProbe.swift",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/prior-executed/TitlePlacementProbe.swift",
+    "sha256": "1031d31bd96c0f1ad5c4ce9c325889077a3442e73666bb3d71242389b706fa04"
+  },
+  {
+    "source": "/tmp/title-back-prior-executed/TitleProbe",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/prior-executed/TitleProbe",
+    "sha256": "0b551bfc7109ce23fe8cb6ef860715699a90c31b9c8e0ec2fc3bdc329d719833"
+  },
+  {
+    "source": "/tmp/native-back-arrow-hold.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/arrow-hold.log",
+    "sha256": "f0a09cd892c620285aa48f2120882be2244ba2a42034b2736d37234541154c0a"
+  },
+  {
+    "source": "/tmp/native-back-menu-capture.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-versus-item.log",
+    "sha256": "30f721b8f298d590048a3261247ad70c7701cdbf64f301a2b3a5f91dd70af0ed"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-215863.77176466672.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-215863.77176466672.json",
+    "sha256": "24b7b9cf1ee76d45dffbbe995658a530efbae0df38acd23d0bd8da98e2f62b96"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-215890.3885467084.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-215890.3885467084.json",
+    "sha256": "13be26a4cc1a2eaa48cdf0def195f0a5ce77b06ac3f5a9bbadb17b61a3c1dc7f"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216354.88558308338.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216354.88558308338.json",
+    "sha256": "8df567105365c3e44c791517fd6e62c47869591df937afc1f4a60cbfb1e9ad15"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216799.4193137917.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216799.4193137917.json",
+    "sha256": "22ee31521a44c99e7f898b94cd6582d41a5669656cece71afad5f213e38515fd"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216809.65521695837.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216809.65521695837.json",
+    "sha256": "5be2bc36dbfa700b7d662f039a51651d86062f01eb62dc34203e4d29347e4d19"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216819.9547799167.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216819.9547799167.json",
+    "sha256": "7dbc52cf8b254509be63a5bf4a2c7bcc5389c429daea73ac82800f1af812337d"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216901.55853104172.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216901.55853104172.json",
+    "sha256": "b9a89ba822c9967e43dca94bdcde484698f34e51a0cfe4176dc919ed35f30dd6"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216913.32900812506.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216913.32900812506.json",
+    "sha256": "6b1cb1ffad94466c1ad0fbe87cd41732b0c1c9a1f136850e7bfdcfb4fc7da792"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216924.91426920838.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216924.91426920838.json",
+    "sha256": "bec459a87a383d6b2f3d44cc42f0ff13c0daa36ed9b1d841ca90610366589450"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-216937.8500227084.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-216937.8500227084.json",
+    "sha256": "84eaf408a6b2e5be3dba1d67f872bc5f87e7042f6a3c8c5a84391b2649a5ba1b"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-217507.58404000005.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-217507.58404000005.json",
+    "sha256": "a3fdb2e5bf7ec45fc182c15cbfdf483955ca21b06153f3ff18ee7df903ad90a7"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-217520.08852750005.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-217520.08852750005.json",
+    "sha256": "1384f8d76180894ee23efcc18a5d02a9760f97b40715d6e5ae3f9583c88b23ab"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-217532.18903104172.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-217532.18903104172.json",
+    "sha256": "ba4408371d24d66c94ae53982090c81de70170ef587dc44bb9610101c4c0b86e"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-217544.25497062504.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-217544.25497062504.json",
+    "sha256": "094da573b928001dd10ed08e32d8db20e1c0d2fadcedf1899849ee850191ec9b"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-217617.18489362506.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-217617.18489362506.json",
+    "sha256": "3b7056fb21f4dcb669123932630256a2afb7fc9e3a48c96a16693546d1b4164e"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/5B2FC8D1-BC66-4D1D-80FD-1810E2FE9053/Documents/title-motion-217629.2980751667.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-history/title-motion-217629.2980751667.json",
+    "sha256": "ae1d21f933551190fc01a422afde284a30fef77ede64381cfe540239bd19b252"
+  },
+  {
+    "source": "/tmp/native-back-image-history.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/driver.log",
+    "sha256": "dc891ca8444321d13297a9748824eeee962dd98f2916490e0ae0d33f22268aa0"
+  },
+  {
+    "source": "docs/tasks/app_bar_title_placement_2026-11-07/probes/TitlePlacementProbe.swift",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/executed-probe.swift.txt",
+    "sha256": "813a192185a55507f31e14eaa96133458c8b176ad00e29eaedad61385faf4866"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/history-218196.30100275006.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/history-218196.30100275006.png",
+    "sha256": "a0dbdeb76eb0f031c8b3230bc9d38052ba3b81c7a53ee6836173013f409115cb"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/history-218208.47287975004.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/history-218208.47287975004.png",
+    "sha256": "cdd63b09e0e5fa114a7ba82ba6d909a05b8d74fe892570fe26324aac3fa309ee"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/history-218220.7973877084.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/history-218220.7973877084.png",
+    "sha256": "cdd63b09e0e5fa114a7ba82ba6d909a05b8d74fe892570fe26324aac3fa309ee"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/history-218232.75471062504.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/history-218232.75471062504.png",
+    "sha256": "a0dbdeb76eb0f031c8b3230bc9d38052ba3b81c7a53ee6836173013f409115cb"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/title-motion-218196.30100275006.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/title-motion-218196.30100275006.json",
+    "sha256": "ab899bf82df661123b5f49c9a1da0bbb329d49529eaf6af31a24e2df9c98949d"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/title-motion-218208.47287975004.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/title-motion-218208.47287975004.json",
+    "sha256": "b265864acf9f4580e2d88959e37bed04753da8b89d56c4d94eb97f4da18652fd"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/title-motion-218220.7973877084.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/title-motion-218220.7973877084.json",
+    "sha256": "9eecdfa96560572c79a4b26e1951d71ba0fdabbcf59f12ec820f588f4e72ed62"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/FF5E7F5D-3B7A-4918-9F5E-7339E532C0AF/Documents/title-motion-218232.75471062504.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-image-comparison/title-motion-218232.75471062504.json",
+    "sha256": "5f78e19a729c3739abd857b7b9e5e6f4a1f9a17e1003d9467b59ab535629f14b"
+  },
+  {
+    "source": "/tmp/native-back-menu-representation.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-menu-representation/driver.log",
+    "sha256": "5e0d99e72979180e87319dfa924ee40a017cdf9cf77fafe390123564bbbba79b"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/DFAA516B-B96B-4F18-9B8E-5B6C870065EE/Documents/title-motion-219069.74869275006.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-menu-representation/title-motion.json",
+    "sha256": "b13414f36e989c0a348c291ea0c283eddeb165eb3f58cfd7a1eb971499c25e92"
+  },
+  {
+    "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/DFAA516B-B96B-4F18-9B8E-5B6C870065EE/Documents/history-219069.74869275006.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-menu-representation/early-history-paint.png",
+    "sha256": "cdd63b09e0e5fa114a7ba82ba6d909a05b8d74fe892570fe26324aac3fa309ee"
+  },
+  {
+    "source": "docs/tasks/app_bar_title_placement_2026-11-07/probes/TitlePlacementProbe.swift",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-menu-representation/TitlePlacementProbe.swift",
+    "sha256": "8440e9ca083903a380a3cbcecd3d19074770d8926cb8c6663ccf84344b3a1cca"
+  },
+  {
+    "source": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/partial-release/ControlTests.swift.txt",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/back-menu-representation/ControlTests.swift.txt",
+    "sha256": "fdebb48814976c780f064715ddda4f37b8c56be3b3503f8fe71678d2bedd2411",
+    "note": "Exact driver snapshot already archived before execution; testBackMenuRepresentation unchanged."
+  }
+]

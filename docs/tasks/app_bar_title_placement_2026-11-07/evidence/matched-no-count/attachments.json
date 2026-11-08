@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "B99829F3-5D3F-4060-B8EA-30D57C029155.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "matched-natively-no-count_0_9097B22B-9225-4BAE-8F2B-29B1FDA1D381.png",
+        "timestamp" : 1794078058.34
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "95F11A80-EBF0-44C5-B1E3-1F917BA97066.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "matched-uikit-no-count_0_DAE9F8F2-ADCB-4F68-B9D2-4339CA42C104.png",
+        "timestamp" : 1794078047.73
+      }
+    ],
+    "testIdentifier" : "ControlTests/testMatchedNativeBackWithoutCount()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testMatchedNativeBackWithoutCount"
+  }
+]

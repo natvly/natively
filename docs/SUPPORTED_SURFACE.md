@@ -1507,13 +1507,30 @@ for exact tests and limits. Phase 15 remains open.
   Toolbar, excluding configured leading siblings; fitting can shift/narrow
   composed content, and integrated search can leave no visible heading space.
   No Flutter theme/action-count heuristic or compensating offset is applied.
-  On iOS both true and false are documented, tested **no-ops** preserving UIKit
-  title/titleView, large-title, search and transition ownership. False does not
-  force leading placement; true does not center large titles or change text
-  alignment inside a title view. This remains the contract on later runtimes
-  until another native mapping is admitted; the newer alignment API is not used.
-  Existing capabilities, measurement/cache and protocol selection are unchanged.
+  Owner-approved amendment (7 November 2026): on iOS 16+, false selects UIKit's
+  public browser-style leading title region, keeping title/titleView separate from
+  native Back. True/null restore navigator placement; native fitting and transitions
+  remain authoritative, with no forced geometric centering or large-title centering.
+  Descendant text alignment is unchanged. Explicit false requires AppBar-content
+  capability 3; older hosts retain true/null behavior. Clearing preserves item/title
+  identity. Runtime evidence currently covers iOS 27; older supported-runtime
+  visual acceptance remains open. Actual iOS 27 interactive cancellation and
+  completion are now recorded in Chat. See the
+  [title-placement implementation](tasks/app_bar_title_placement_2026-11-07/README.md).
+  Android precedence and existing search/subtitle/composition restrictions remain.
   See the [complete API audit and scoped validation](tasks/app_bar_center_title_2026-11-03/implementation.md).
+- `IOSAppBarStyle.backIndicatorText` is **experimental**, an owner-approved
+  Natively iOS extension (7 November 2026). Nullable String, default null: decorate
+  the existing native Back indicator independently of the previous route's actual
+  history title. Empty text gives arrow-only; null clears/restores owned appearance
+  and predecessor display mode. UIKit owns touch fitting, feedback, navigation,
+  history and accessibility; it announces Back, not the decorative count. Existing
+  indicator artwork/native preferred symbol dimensions are preserved. No Back is
+  added on a root route; Android ignores the property. Requires AppBar-content
+  capability 4 (iOS 16+); prior hosts reject nonnull use clearly. Runtime acceptance
+  covers iOS 27 retained updates/clearing, native-size comparison, light/dark, RTL,
+  larger text and actual Back cancellation/completion/history. Older runtime and
+  spoken accessibility remain unverified. [Contract, tests and evidence](tasks/app_bar_title_placement_2026-11-07/BACK_INDICATOR_IMPLEMENTATION.md).
 - `AppBar.subtitle`: optional plain Text, including the existing admitted component
   wrappers. Supported partial style: font family, size, weight, style and color;
   direction is retained. Ordinary Text defaults are not injected. Rich/interactive
@@ -1673,7 +1690,9 @@ existing primitives, constraints, State and native descendants. Native controls
 retain placement/input/background feedback; composed foreground does not inherit
 native title/image fading or general tint. Unsupported composed button foreground
 requests (including themed/inactive-state requests) reject before publication.
-Descendants retain supported explicit Text/decoration styling.
+Descendants retain supported explicit Text/decoration styling. Owner-approved
+7 November admission also permits nested passive Icon leaves with explicit size
+and color; inherited icon sizing/tint remains deferred (ADR-0045 amendment).
 
 Actionable content requires a nonempty tooltip and one primary action. Enabled,
 selected and current callback semantics use existing button/semantic native overflow

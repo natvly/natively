@@ -1,0 +1,83 @@
+{
+  "allocations" : [
+    {
+      "allocation" : [
+        180,
+        40
+      ],
+      "offer" : [
+        440,
+        54
+      ],
+      "visible" : false
+    },
+    {
+      "allocation" : [
+        180,
+        40
+      ],
+      "offer" : [
+        440,
+        54
+      ],
+      "visible" : false
+    },
+    {
+      "allocation" : [
+        180,
+        44
+      ],
+      "offer" : [
+        440,
+        54
+      ],
+      "visible" : true
+    },
+    {
+      "allocation" : [
+        180,
+        44
+      ],
+      "offer" : [
+        280,
+        54
+      ],
+      "visible" : false
+    }
+  ],
+  "attached" : false,
+  "bar" : [
+    0,
+    62,
+    280,
+    54
+  ],
+  "contact" : [
+    0,
+    0,
+    180,
+    44
+  ],
+  "existingSlot" : true,
+  "mode" : "RTL",
+  "name" : [
+    48,
+    0,
+    132,
+    30.550000000000001
+  ],
+  "slot" : [
+    0,
+    0,
+    180,
+    44
+  ],
+  "stackDepth" : 2,
+  "status" : [
+    48,
+    30.549999999999997,
+    132,
+    22.912500000000009
+  ],
+  "supplement" : true
+}

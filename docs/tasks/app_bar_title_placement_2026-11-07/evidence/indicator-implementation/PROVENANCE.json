@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-07",
+  "responsibility": "Reusable native Back indicator contract, sizing regression, independent UIKit comparison",
+  "approvedIosDevice": "394B2939-328F-412D-9199-74C45E9164E6",
+  "approvedAndroidDevice": "emulator-5554",
+  "files": [
+    {
+      "file": "app_bar.dart.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/packages/natively_widgets/lib/src/app_bar.dart",
+      "sourceSha256": "e7462cb7555682a839cc6ab93e36834cec3c743d23533f8559a66bfc1cf166b9",
+      "sha256": "e7462cb7555682a839cc6ab93e36834cec3c743d23533f8559a66bfc1cf166b9",
+      "bytes": 34393,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "intrinsic_measurement.dart.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "sourceSha256": "cfd54cb54637d56d750dd899672b10211a94d60d33ce2d6669b5b4271b36b1d3",
+      "sha256": "cfd54cb54637d56d750dd899672b10211a94d60d33ce2d6669b5b4271b36b1d3",
+      "bytes": 62249,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "app_bar_subtree_test.dart.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/packages/natively_widgets/test/app_bar_subtree_test.dart",
+      "sourceSha256": "f89099a9ad86b153308210a57e5b683c4137cae8737474913c34cc094dc90757",
+      "sha256": "f89099a9ad86b153308210a57e5b683c4137cae8737474913c34cc094dc90757",
+      "bytes": 26171,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "NativelyPageNavigation.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+      "sourceSha256": "ff644f1e4e392806b214cc1407a2d11516d755c17e681c3fb71e87be7630f675",
+      "sha256": "ff644f1e4e392806b214cc1407a2d11516d755c17e681c3fb71e87be7630f675",
+      "bytes": 88607,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "NativelyMeasurementHost.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sourceSha256": "03e7b3f69f3c80c5d21dfa3fb2a8f30b9dbfa8541b47c439537b78692c80e1a9",
+      "sha256": "03e7b3f69f3c80c5d21dfa3fb2a8f30b9dbfa8541b47c439537b78692c80e1a9",
+      "bytes": 115955,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "NativelyIosHost.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "sourceSha256": "42965cf74f1e328fe60ea3c266319fee1c51e5f0db4856ffbddb8dfc6bab760d",
+      "sha256": "42965cf74f1e328fe60ea3c266319fee1c51e5f0db4856ffbddb8dfc6bab760d",
+      "bytes": 339968,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "NativelyIosHost+Validation.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "sourceSha256": "d61c2621674b6cf02427d171be10348a05ec12141359d828d38bb91133d42e01",
+      "sha256": "d61c2621674b6cf02427d171be10348a05ec12141359d828d38bb91133d42e01",
+      "bytes": 38957,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "NavigationPageTests.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift",
+      "sourceSha256": "375104cad1993b6b848a71e42692b84572a59f332c9ff8717c1bc919817b4396",
+      "sha256": "375104cad1993b6b848a71e42692b84572a59f332c9ff8717c1bc919817b4396",
+      "bytes": 175885,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "AppBarSubtreeTests.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift",
+      "sourceSha256": "a916a8464b1a6c923efd958319d7a2ffe42bfc9b06a86852c0092210cc7c9e65",
+      "sha256": "a916a8464b1a6c923efd958319d7a2ffe42bfc9b06a86852c0092210cc7c9e65",
+      "bytes": 13193,
+      "kind": "current source snapshot; shared files contain other authorized/concurrent changes"
+    },
+    {
+      "file": "back-arrow-native-corrected.log",
+      "source": "/tmp/back-arrow-native-corrected.log",
+      "sourceSha256": "9f2908be2dd9bdf095365402dd6bb95da024d5d59de8aa4c2538dd5bd6cd7624",
+      "sha256": "9f2908be2dd9bdf095365402dd6bb95da024d5d59de8aa4c2538dd5bd6cd7624",
+      "bytes": 72821,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-arrow-dart.log",
+      "source": "/tmp/back-arrow-dart.log",
+      "sourceSha256": "31fd6d41d0ef8bb23b9c889905fa0d4b72b2561e93e7562715bab7120f3d5b69",
+      "sha256": "31fd6d41d0ef8bb23b9c889905fa0d4b72b2561e93e7562715bab7120f3d5b69",
+      "bytes": 9012,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-arrow-analysis.log",
+      "source": "/tmp/back-arrow-analysis.log",
+      "sourceSha256": "c875e9eccb4b5a7e1c8507f388733de9ef618a90f73c09f760270250958441ee",
+      "sha256": "c875e9eccb4b5a7e1c8507f388733de9ef618a90f73c09f760270250958441ee",
+      "bytes": 116,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-arrow-format.log",
+      "source": "/tmp/back-arrow-format.log",
+      "sourceSha256": "b03ed29c6e0d9091c73b451e8834003b855f1c5f19cac27365ab59212e1883bf",
+      "sha256": "b03ed29c6e0d9091c73b451e8834003b855f1c5f19cac27365ab59212e1883bf",
+      "bytes": 47,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-indicator-dart-red.log",
+      "source": "/tmp/back-indicator-dart-red.log",
+      "sourceSha256": "747a0317e04acf270aa5f99f4392bfe977f513f83762426e2996a1f936484a65",
+      "sha256": "747a0317e04acf270aa5f99f4392bfe977f513f83762426e2996a1f936484a65",
+      "bytes": 4096,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-native-arrow-red.log",
+      "source": "/tmp/back-native-arrow-red.log",
+      "sourceSha256": "11e67a1582f8d7f1dff18b1e4bccde05ad48517364e3944e52ec8d1cbf0cfb0c",
+      "sha256": "11e67a1582f8d7f1dff18b1e4bccde05ad48517364e3944e52ec8d1cbf0cfb0c",
+      "bytes": 40649,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-native-symbol-probe-source.swift.txt",
+      "source": "/tmp/back-native-symbol-probe-source.swift.txt",
+      "sourceSha256": "3a9ec7deacd4527ecfb87d4246103ce8a8e8d5d79ed37685c5f595c9c408d00b",
+      "sha256": "3a9ec7deacd4527ecfb87d4246103ce8a8e8d5d79ed37685c5f595c9c408d00b",
+      "bytes": 176533,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-native-symbol-probe.log",
+      "source": "/tmp/back-native-symbol-probe.log",
+      "sourceSha256": "a92098e07984f0f465fde5e6b1fe6e20b3104c76e30225f9bfdb733d79b8b650",
+      "sha256": "a92098e07984f0f465fde5e6b1fe6e20b3104c76e30225f9bfdb733d79b8b650",
+      "bytes": 42334,
+      "kind": "verbatim"
+    },
+    {
+      "file": "back-native-symbol-config2.log",
+      "source": "/tmp/back-native-symbol-config2.log",
+      "sourceSha256": "ce1c1196979cfe13f6cfb8ee006e4090ce23528da7465d93295c0b0a1cfa902d",
+      "sha256": "ce1c1196979cfe13f6cfb8ee006e4090ce23528da7465d93295c0b0a1cfa902d",
+      "bytes": 41272,
+      "kind": "verbatim"
+    }
+  ],
+  "excluded": [
+    "back-arrow-regression-red.log: mislabeled passing run, not a regression failure",
+    "back-native-symbol-config1.log: old unmodified test, not configuration evidence",
+    "back-arrow-retained-actual.log and back-arrow-retained-centered.log: fixture setup/query failures, superseded by retained-final",
+    "back-arrow-retained-centered.mov: failed-driver recording, not final retained acceptance"
+  ],
+  "historicalEvidence": "Existing ledgers are unchanged. Historical candidate sizes/negative transition evidence remain historical; current implementation is separately recorded."
+}

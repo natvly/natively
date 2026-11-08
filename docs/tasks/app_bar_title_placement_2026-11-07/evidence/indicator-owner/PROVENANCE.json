@@ -1,0 +1,316 @@
+{
+  "date": "2026-11-07",
+  "scope": "Independent public UIKit probe only. No production count API implemented. Existing source versions/failed expectations retained explicitly. Final trait-owner screenshot fixes the probe font-owner lag; earlier trait runs are negative evidence. Transition traces sparse during active gesture and settled screenshot lacks contact title: not accepted as integrated transition parity.",
+  "files": [
+    {
+      "file": "IndicatorOwnerProbe-v1.swift.txt",
+      "source": "/tmp/IndicatorOwnerProbe-v1.swift",
+      "sourceSha256": "0273a625f22babb9ca303d30f3c7915fb5901dc71804bbab1b0353901854b7ac",
+      "sha256": "0273a625f22babb9ca303d30f3c7915fb5901dc71804bbab1b0353901854b7ac",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorOwnerProbe-v2.swift.txt",
+      "source": "/tmp/IndicatorOwnerProbe-v2.swift",
+      "sourceSha256": "502434e72af8a2ee53ae75aec891a907902a1945ef9dc342aedfdf8f050f16e8",
+      "sha256": "502434e72af8a2ee53ae75aec891a907902a1945ef9dc342aedfdf8f050f16e8",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorOwnerProbe-v3.swift.txt",
+      "source": "/tmp/IndicatorOwnerProbe-v3.swift",
+      "sourceSha256": "7e2ffb14650ad8b378414433e691d8e0273bbe48072e234710cdb43ccf1e207b",
+      "sha256": "7e2ffb14650ad8b378414433e691d8e0273bbe48072e234710cdb43ccf1e207b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorOwnerProbe-v4.swift.txt",
+      "source": "/tmp/IndicatorOwnerProbe-v4.swift",
+      "sourceSha256": "cceef2e50e9c964a0b47abe96c1c5c1a663b74ddf78ec65c88ce776bf0c4e4b5",
+      "sha256": "cceef2e50e9c964a0b47abe96c1c5c1a663b74ddf78ec65c88ce776bf0c4e4b5",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorOwnerProbe-v6.swift.txt",
+      "source": "/tmp/IndicatorOwnerProbe-v6.swift",
+      "sourceSha256": "b870474c6d9b48d25b05731aefc4f86864dd672bdfd457b52f109e3b3abda79a",
+      "sha256": "b870474c6d9b48d25b05731aefc4f86864dd672bdfd457b52f109e3b3abda79a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorOwnerProbe-trait-owner.swift.txt",
+      "source": "/tmp/IndicatorOwnerProbe.swift",
+      "sourceSha256": "e603e7a6914fea5ad166009d295e1efa9aad4b27da8c66656405036cb58d55a8",
+      "sha256": "e603e7a6914fea5ad166009d295e1efa9aad4b27da8c66656405036cb58d55a8",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "c5e80573fd3813d8aa95d43b659d88aed88c3ce9fd36e5e7fe2285db308f1f44",
+      "sha256": "c5e80573fd3813d8aa95d43b659d88aed88c3ce9fd36e5e7fe2285db308f1f44",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "owner-invalidation.log",
+      "source": "/tmp/back-indicator-owner-fresh.log",
+      "sourceSha256": "ce34133a1fbccc01028e2ed3c3fefcf46542310043da3325b5e8a99968d57920",
+      "sha256": "ce34133a1fbccc01028e2ed3c3fefcf46542310043da3325b5e8a99968d57920",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries.log",
+      "source": "/tmp/back-indicator-boundaries.log",
+      "sourceSha256": "311bd83b4d5739805f859b58ac15d0d7dc2f6ba74f6e9240ddc12866ea8bcf58",
+      "sha256": "311bd83b4d5739805f859b58ac15d0d7dc2f6ba74f6e9240ddc12866ea8bcf58",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessibility-first-negative.log",
+      "source": "/tmp/back-indicator-accessible.log",
+      "sourceSha256": "e63f1a965ced88bcae92cc8d70b5787f5559bb170ec23e4c5429d86d977a4358",
+      "sha256": "e63f1a965ced88bcae92cc8d70b5787f5559bb170ec23e4c5429d86d977a4358",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessibility-corrected.log",
+      "source": "/tmp/back-indicator-accessible-v4.log",
+      "sourceSha256": "e45fa913c5a475db5e2010ddbe0f40b8681bb97cb4575616cf16c8ac230e1463",
+      "sha256": "e45fa913c5a475db5e2010ddbe0f40b8681bb97cb4575616cf16c8ac230e1463",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "transitions-first.log",
+      "source": "/tmp/back-indicator-transitions.log",
+      "sourceSha256": "436440afd8c16a7736b7956af977c77605a93132a48a54611f28083c48570d37",
+      "sha256": "436440afd8c16a7736b7956af977c77605a93132a48a54611f28083c48570d37",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "transitions-observed.log",
+      "source": "/tmp/back-indicator-native-final.log",
+      "sourceSha256": "6de2e35b03b0f6b3554e4da2d128f36e91205666d684fd58753f8cf4b5884d55",
+      "sha256": "6de2e35b03b0f6b3554e4da2d128f36e91205666d684fd58753f8cf4b5884d55",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "trait-owner-final.log",
+      "source": "/tmp/back-indicator-trait-owner.log",
+      "sourceSha256": "f8e5a62c2e7c22edff391c1c835a7307f3b0620b1b5b9aa277d8d1d6a37d67d6",
+      "sha256": "f8e5a62c2e7c22edff391c1c835a7307f3b0620b1b5b9aa277d8d1d6a37d67d6",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "owner-title-motion-230493.02807795838.json.gz",
+      "source": "/tmp/back-indicator-owner-complete/title-motion-230493.02807795838.json",
+      "sourceSha256": "6a88ebd4ba3a69829ec60d9ddd2bc3840f3ae22e782c6bcf48d076d88bfcb9d5",
+      "sha256": "d61cd8eb808368213eec75d6ab2730100b7d526b6b331aaac4a56ac68063535a",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "owner-title-motion-230509.4800522917.json.gz",
+      "source": "/tmp/back-indicator-owner-complete/title-motion-230509.4800522917.json",
+      "sourceSha256": "0b8b32436fbccd65b475603965e12c7841beb9078da99811a43697afba63da4b",
+      "sha256": "b36d0d018267f70b178387f3a843f79e100e253c4116ce2de1befcf189ec204b",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "owner-title-motion-230525.96429683338.json.gz",
+      "source": "/tmp/back-indicator-owner-complete/title-motion-230525.96429683338.json",
+      "sourceSha256": "c2e41264ff9bc28817c8d984b9894af1ce36bfce779258108827083e93fab2a1",
+      "sha256": "3b46017e5732ae50093c45a9ac7d33a9463e6d272dd457f2dc81126fdaa7c478",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "boundaries-title-motion-230871.6062375834.json.gz",
+      "source": "/tmp/back-indicator-boundaries-documents/title-motion-230871.6062375834.json",
+      "sourceSha256": "110953a639fac852ce3ef292e9e8221269c82bbc28944babe3bceed2589fe3aa",
+      "sha256": "fb5193d982d35a40413ea076e3fa09e6421bd86962e6ef5fb8c84e8fa817c75a",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "accessibility-title-motion-231224.40711045839.json.gz",
+      "source": "/tmp/back-indicator-accessible-v4-documents/title-motion-231224.40711045839.json",
+      "sourceSha256": "3de9fc3dcf1aec47b0269fdf5a915e8505635e0a282e3e02b1080bf8e3fdd865",
+      "sha256": "40030543fc66d4bd8314b606fc432d3cfa6b65171ce582d65c9accc854e652c5",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "accessibility-title-motion-231300.62013954172.json.gz",
+      "source": "/tmp/back-indicator-accessible-v4-documents/title-motion-231300.62013954172.json",
+      "sourceSha256": "b1d7a24fa251ea02477f8d45cfd626ec4ba34ca598c867591b2fcefd8d9cd03c",
+      "sha256": "2072b6e57ee245d51dff3e3eea3013737be5556d638e8bb919abcb0b229b9176",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "accessibility-title-motion-231311.68475387504.json.gz",
+      "source": "/tmp/back-indicator-accessible-v4-documents/title-motion-231311.68475387504.json",
+      "sourceSha256": "246e2b104701265da56a300678b8d5459b598e469d367545f9d6744348ec37a6",
+      "sha256": "df9d40899f6e0bd4ea06529b7ef2a1e421a8e6041f57d97abc4e3d594b5484b0",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "trait-title-motion-231776.02108866672.json.gz",
+      "source": "/tmp/back-indicator-trait-owner-documents/title-motion-231776.02108866672.json",
+      "sourceSha256": "a81cadfc6534675155cab01bf9c610511f7adfb44a5983b37e670fa2a4970c0c",
+      "sha256": "ffe078ba3e7b7a418da6a86555af36c7eba3967f0f4fa2e45e111f5d8eff1e72",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "trait-title-motion-231785.85134775005.json.gz",
+      "source": "/tmp/back-indicator-trait-owner-documents/title-motion-231785.85134775005.json",
+      "sourceSha256": "9a7246422ab82f65aa10a18b3aa0efca3d30cbb36222b4be77e367661f96c37c",
+      "sha256": "9a57db27c44641ef8b09854cf6e1fc7409271e79eedd951e88e0eda1383563fc",
+      "derivation": "Lossless gzip"
+    },
+    {
+      "file": "boundaries-18D37BA5-05F2-4AF1-BEDB-1F0A7832A7EB.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/18D37BA5-05F2-4AF1-BEDB-1F0A7832A7EB.png",
+      "sourceSha256": "85f6b59aad2c9d98ff6cfb004e84e6582e8394e6b158ca60e674d826b51368db",
+      "sha256": "85f6b59aad2c9d98ff6cfb004e84e6582e8394e6b158ca60e674d826b51368db",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-5EEBA3D1-6773-46CB-8812-0F39BF1F096E.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/5EEBA3D1-6773-46CB-8812-0F39BF1F096E.png",
+      "sourceSha256": "a4afc6a365258543da89ff52a4b837118815f3cb77dd950510dc5163b0ca5a56",
+      "sha256": "a4afc6a365258543da89ff52a4b837118815f3cb77dd950510dc5163b0ca5a56",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-6CC6460F-A3B1-4FB7-A5C9-661952563CF3.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/6CC6460F-A3B1-4FB7-A5C9-661952563CF3.png",
+      "sourceSha256": "5a076557a510c41ff7efb28813a22ba89302fd86c06b6f483214b97d13dd6d27",
+      "sha256": "5a076557a510c41ff7efb28813a22ba89302fd86c06b6f483214b97d13dd6d27",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-8A895B91-242C-4C46-83DE-ED64D9D555B2.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/8A895B91-242C-4C46-83DE-ED64D9D555B2.png",
+      "sourceSha256": "644691c85b05556e38dc4c5e41a9c90ef99ba5cd0f9e7b47f9ca58b8feebea9d",
+      "sha256": "644691c85b05556e38dc4c5e41a9c90ef99ba5cd0f9e7b47f9ca58b8feebea9d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-8BBE9CE4-5DF1-49C2-AE9E-22F4760C933B.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/8BBE9CE4-5DF1-49C2-AE9E-22F4760C933B.png",
+      "sourceSha256": "df97658944116d85e34abc94b9d911ecdd9a47ebb23f70b2123e46ef0f826f57",
+      "sha256": "df97658944116d85e34abc94b9d911ecdd9a47ebb23f70b2123e46ef0f826f57",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-B33A7236-3203-4A7A-A945-45666CEA24FA.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/B33A7236-3203-4A7A-A945-45666CEA24FA.png",
+      "sourceSha256": "f1a0f09f16cb2a2f8fdf937c96dfc324c26d25c31256307ef9c3b4338827367e",
+      "sha256": "f1a0f09f16cb2a2f8fdf937c96dfc324c26d25c31256307ef9c3b4338827367e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-D64A5375-4D5C-4DCA-939D-0F9DB597AC7E.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/D64A5375-4D5C-4DCA-939D-0F9DB597AC7E.png",
+      "sourceSha256": "85f6b59aad2c9d98ff6cfb004e84e6582e8394e6b158ca60e674d826b51368db",
+      "sha256": "85f6b59aad2c9d98ff6cfb004e84e6582e8394e6b158ca60e674d826b51368db",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-F69258E1-4A68-470A-8FD4-34C0296B3FFC.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/F69258E1-4A68-470A-8FD4-34C0296B3FFC.png",
+      "sourceSha256": "7ee705414c62142edd67ba9ee4d741f7b7fefa20a4fdc0ee35d8a76f7241f6e6",
+      "sha256": "7ee705414c62142edd67ba9ee4d741f7b7fefa20a4fdc0ee35d8a76f7241f6e6",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-F8DAB399-6D8A-4E3D-9DE5-84E6E2CDC8F5.png",
+      "source": "/tmp/back-indicator-boundaries-attachments/F8DAB399-6D8A-4E3D-9DE5-84E6E2CDC8F5.png",
+      "sourceSha256": "ba47db5c0873b57fd121594489cc237f37873ae3638577452ded3bc01ae21c72",
+      "sha256": "ba47db5c0873b57fd121594489cc237f37873ae3638577452ded3bc01ae21c72",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "boundaries-manifest.json",
+      "source": "/tmp/back-indicator-boundaries-attachments/manifest.json",
+      "sourceSha256": "f533dce6042bd700e31871ef7a5b336449fbe1e260eb59316edc719cbd405bbf",
+      "sha256": "f533dce6042bd700e31871ef7a5b336449fbe1e260eb59316edc719cbd405bbf",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessible-674DE37E-54E7-40C0-AC58-162D2FA72CE0.png",
+      "source": "/tmp/back-indicator-accessible-v4-attachments/674DE37E-54E7-40C0-AC58-162D2FA72CE0.png",
+      "sourceSha256": "1c9386ade5906dfa5e4d2bf148802c74ede3f81c6b2ea6d94ba665670c39c965",
+      "sha256": "1c9386ade5906dfa5e4d2bf148802c74ede3f81c6b2ea6d94ba665670c39c965",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessible-7B51AA23-B970-46D1-8B2F-118AF915047E.png",
+      "source": "/tmp/back-indicator-accessible-v4-attachments/7B51AA23-B970-46D1-8B2F-118AF915047E.png",
+      "sourceSha256": "a687538293cfa53c78de5a2fb0a937c5f991f9cf01c26b4446e14562326bc733",
+      "sha256": "a687538293cfa53c78de5a2fb0a937c5f991f9cf01c26b4446e14562326bc733",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessible-9D4039AE-7E95-49D2-9159-1CD93434CA7B.png",
+      "source": "/tmp/back-indicator-accessible-v4-attachments/9D4039AE-7E95-49D2-9159-1CD93434CA7B.png",
+      "sourceSha256": "7fe9ad85a838d93a2e2777d2c7b40b5e52af31028351e64dd718a3a9fc521961",
+      "sha256": "7fe9ad85a838d93a2e2777d2c7b40b5e52af31028351e64dd718a3a9fc521961",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessible-CB937A74-CD2D-4B69-9E34-CA073CEA13EA.png",
+      "source": "/tmp/back-indicator-accessible-v4-attachments/CB937A74-CD2D-4B69-9E34-CA073CEA13EA.png",
+      "sourceSha256": "b1d1284bb0fe66605dd77d3319e1b371d645784ae78e0ceb6500d76e60d3749f",
+      "sha256": "b1d1284bb0fe66605dd77d3319e1b371d645784ae78e0ceb6500d76e60d3749f",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessible-CBCD1966-A3B5-4CA4-A627-255EAF3EA3F1.png",
+      "source": "/tmp/back-indicator-accessible-v4-attachments/CBCD1966-A3B5-4CA4-A627-255EAF3EA3F1.png",
+      "sourceSha256": "e995ebb2ab4b2c9e8c69bd13f77e0f24fc79588a1ddd12742a490244060ca893",
+      "sha256": "e995ebb2ab4b2c9e8c69bd13f77e0f24fc79588a1ddd12742a490244060ca893",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "accessible-manifest.json",
+      "source": "/tmp/back-indicator-accessible-v4-attachments/manifest.json",
+      "sourceSha256": "6176766e641adee33eb7dd9a7c347db5df6c1196bc676aa19f812590457d2b4b",
+      "sha256": "6176766e641adee33eb7dd9a7c347db5df6c1196bc676aa19f812590457d2b4b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "trait-29744169-FF57-4BA7-A625-2A37EF283B7A.png",
+      "source": "/tmp/back-indicator-trait-owner-attachments/29744169-FF57-4BA7-A625-2A37EF283B7A.png",
+      "sourceSha256": "6214ba9656aac04ed160b161b2d06f736d7233a6097edaecae856bc821989ba3",
+      "sha256": "6214ba9656aac04ed160b161b2d06f736d7233a6097edaecae856bc821989ba3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "trait-635F7270-1A06-41A1-A09C-9C993ADFCF56.png",
+      "source": "/tmp/back-indicator-trait-owner-attachments/635F7270-1A06-41A1-A09C-9C993ADFCF56.png",
+      "sourceSha256": "6bd1e452b68238bee1e4f9c27d26f90bb622151764423c16d2e591c38990f98e",
+      "sha256": "6bd1e452b68238bee1e4f9c27d26f90bb622151764423c16d2e591c38990f98e",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "trait-manifest.json",
+      "source": "/tmp/back-indicator-trait-owner-attachments/manifest.json",
+      "sourceSha256": "9151419c1c44d04c453476ba4aa60e26a7618ef77b750142d41050168f41b198",
+      "sha256": "9151419c1c44d04c453476ba4aa60e26a7618ef77b750142d41050168f41b198",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "native-transitions.mov",
+      "source": "/tmp/back-indicator-native-final.mov",
+      "sourceSha256": "3bea746a9c57ae33e5b6bad70e666efc6cf63a5d09670d02ea0dcc53566929ad",
+      "sha256": "3bea746a9c57ae33e5b6bad70e666efc6cf63a5d09670d02ea0dcc53566929ad",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "native-transitions-sheet.png",
+      "source": "/tmp/back-indicator-native-final-sheet.png",
+      "sourceSha256": "ec1e9a14ec4e48c4760c2759e0a7d616b390b56f18a06a90f2236405f847def2",
+      "sha256": "ec1e9a14ec4e48c4760c2759e0a7d616b390b56f18a06a90f2236405f847def2",
+      "derivation": "ffmpeg-derived contact sheet; inspected motion, not production Chat acceptance"
+    }
+  ],
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "historicalEvidence": "Earlier passive-back-count and indicator-back-count ledgers unchanged."
+}

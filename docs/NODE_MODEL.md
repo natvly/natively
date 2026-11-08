@@ -352,6 +352,23 @@ introduced. Native graph validation rejects duplicate roots, ordinary-parent
 attachment, incompatible role and interactive descendants before effects.
 See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
 
+### Supplementary AppBar properties (approved 7 November 2026)
+
+Existing AppBar nodes admit optional `iosLeadingSupplementsBackButton: bool` and
+`iosBackButtonTitle: String` with AppBar-content capability 2. Their absence clears
+to the native default. They add no native node kind, mutation opcode or navigation
+owner. See the [bounded contract](tasks/app_bar_supplementary_content_2026-11-07/README.md).
+
+### Decorative native Back indicator (approved 7 November 2026)
+
+Existing AppBar nodes admit optional iosBackIndicatorText: String with existing
+AppBar-content capability 4, including capabilities 1–3. It belongs to the current
+route's native appearance, independently of the predecessor's title/history.
+Absence restores the owned native configuration; empty text requests arrow only.
+There is no new node, transport, mutation or navigation owner. UIKit owns fitting,
+interaction and accessibility; the text is decorative and is not announced.
+See [ADR-0041](adr/0041-appbar-leading-and-native-up-navigation.md).
+
 ### Stretchable decoration image (approved bounded admission)
 
 The existing decoration node optionally carries `imageCenterSlice`, a four-double

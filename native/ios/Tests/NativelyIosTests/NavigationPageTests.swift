@@ -1265,6 +1265,149 @@ final class NavigationPageTests: XCTestCase {
         return bytes
     }
 
+    func testDecorativeBackIndicatorRetainsHistoryAndRestoresOwnedAppearance() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        var generation: UInt64 = 0
+        var settled = false
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11)
+                    ]), host), .ok)
+                } else {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: 1, generation: generation)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                    ]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1,
+            identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+
+        // Exercise the existing route's chrome against an independent UIKit
+        // predecessor. This tests appearance ownership, not route transactions.
+        let route = try XCTUnwrap(owner.viewController(forRoot: 10))
+        let previous = UIViewController()
+        previous.navigationItem.title = "Local chat lab"
+        previous.navigationItem.backButtonDisplayMode = .generic
+        owner.controller.delegate = nil
+        owner.controller.setViewControllers([previous, route], animated: false)
+        let original = UINavigationBarAppearance()
+        original.configureWithOpaqueBackground()
+        original.backgroundColor = .purple
+        route.navigationItem.standardAppearance = original
+        let nativeBarAppearance = owner.controller.navigationBar.standardAppearance
+        let titleView = UILabel()
+        titleView.text = "Robin Oak"
+        route.navigationItem.titleView = titleView
+
+        let nativeArrowSize = try ordinaryNativeBackArrowSize()
+        var sizes: [CGSize] = []
+        for value in ["3", "4", "12", "128", ""] {
+            owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: value])
+            let decorated = try XCTUnwrap(route.navigationItem.standardAppearance)
+            let image = try XCTUnwrap(decorated.backIndicatorImage)
+            sizes.append(image.size)
+            XCTAssertEqual(decorated.backgroundColor, .purple)
+            XCTAssertEqual(previous.navigationItem.title, "Local chat lab")
+            XCTAssertNil(previous.navigationItem.backButtonTitle)
+            XCTAssertEqual(previous.navigationItem.backButtonDisplayMode, .minimal)
+            XCTAssertTrue(route.navigationItem.titleView === titleView)
+            XCTAssertTrue(owner.controller.navigationBar.standardAppearance === nativeBarAppearance)
+
+            owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: value])
+            XCTAssertTrue(route.navigationItem.standardAppearance === decorated,
+                          "Unrelated publication must not invalidate native Back again")
+        }
+        XCTAssertGreaterThan(sizes[3].width, sizes[0].width)
+        XCTAssertLessThan(sizes[4].width, sizes[0].width)
+        XCTAssertEqual(sizes[4], nativeArrowSize,
+                       "Arrow-only decoration must preserve UIKit's original Back indicator dimensions")
+        XCTAssertGreaterThanOrEqual(sizes[0].height, nativeArrowSize.height,
+                                    "Adding text must not shrink UIKit's native arrow")
+
+        if #available(iOS 17.0, *) {
+            owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: "3"])
+            let ordinarySize = route.navigationItem.standardAppearance!.backIndicatorImage.size
+            owner.controller.traitOverrides.preferredContentSizeCategory = .accessibilityMedium
+            wait { route.traitCollection.preferredContentSizeCategory == .accessibilityMedium }
+            XCTAssertGreaterThan(route.navigationItem.standardAppearance!.backIndicatorImage.size.height,
+                                 ordinarySize.height)
+            owner.controller.traitOverrides.preferredContentSizeCategory = .large
+            wait { route.traitCollection.preferredContentSizeCategory == .large }
+            XCTAssertEqual(route.navigationItem.standardAppearance!.backIndicatorImage.size, ordinarySize)
+        }
+
+        owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: ""])
+        let ltr = route.navigationItem.standardAppearance?.backIndicatorImage.pngData()
+        owner.configureAppBars([10: 11], directions: [10: 0], backIndicatorTexts: [10: ""])
+        XCTAssertNotEqual(route.navigationItem.standardAppearance?.backIndicatorImage.pngData(), ltr)
+        owner.configureAppBars([10: 11], directions: [10: 1])
+        XCTAssertEqual(route.navigationItem.standardAppearance?.backgroundColor, .purple)
+        XCTAssertEqual(route.navigationItem.standardAppearance?.backIndicatorImage.pngData(), original.backIndicatorImage.pngData())
+        XCTAssertNil(route.navigationItem.compactAppearance)
+        XCTAssertNil(route.navigationItem.scrollEdgeAppearance)
+        XCTAssertNil(route.navigationItem.compactScrollEdgeAppearance)
+        XCTAssertEqual(previous.navigationItem.backButtonDisplayMode, .generic)
+        XCTAssertEqual(previous.navigationItem.title, "Local chat lab")
+
+        owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: "3"])
+        XCTAssertEqual(previous.navigationItem.backButtonDisplayMode, .minimal)
+        owner.configureAppBars([:], directions: [:])
+        XCTAssertEqual(previous.navigationItem.backButtonDisplayMode, .generic)
+        XCTAssertNil(route.navigationItem.standardAppearance)
+    }
+
+    private func ordinaryNativeBackArrowSize() throws -> CGSize {
+        let previous = UIViewController()
+        previous.title = "Local chat lab"
+        previous.navigationItem.backButtonDisplayMode = .minimal
+        let controller = UINavigationController(rootViewController: previous)
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        let destination = UIViewController()
+        destination.title = "Garden plans"
+        destination.navigationItem.style = .browser
+        controller.pushViewController(destination, animated: false)
+        window.layoutIfNeeded()
+
+        var nativeSize: CGSize?
+        func inspect(_ view: UIView) {
+            if let button = view as? UIButton, let imageView = button.imageView,
+               imageView.image != nil {
+                nativeSize = imageView.bounds.size
+            }
+            for child in view.subviews { inspect(child) }
+        }
+        inspect(controller.navigationBar)
+        return try XCTUnwrap(nativeSize, "Independent UIKit Back must display its indicator")
+    }
+
     func testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership() throws {
         let host = NativelyIosHost()
         let parent = UIViewController()

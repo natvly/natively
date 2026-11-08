@@ -1,5 +1,50 @@
 # ADR-0041: AppBar leading and native up navigation
 
+## Accepted decorative Back indicator amendment — 7 November 2026
+
+The owner approved [the bounded proposal](../tasks/app_bar_title_placement_2026-11-07/BACK_INDICATOR_DECISION.md).
+Optional IOSAppBarStyle.backIndicatorText is a Natively iOS extension on the
+current destination. It supplies decorative text in UIKit's native Back indicator,
+independently of the predecessor's actual title/history. UIKit still announces
+Back, not the decorative number. Android intentionally ignores it.
+
+Null leaves ordinary configuration unchanged, or restores the route's saved item
+appearances and predecessor display mode after clearing. Empty text requests an
+arrow-only indicator. Existing backButtonTitle semantics are unchanged. Root
+routes do not acquire Back. The iOS 16+ mapping copies current per-item navigation
+appearances and sets a public native-rendered chevron/text image plus transition
+mask. The existing route owner temporarily selects its predecessor's minimal Back
+presentation and synchronously invalidates that public representation only when
+text, traits or direction change. It restores its owned configuration on clearing
+or route retirement. No global appearance, custom button, forced frame, transition
+coordinator, timer or interaction replay is introduced. Native fitting can expand
+for larger text/counts; no fixed visible size is imposed.
+
+Internal representation: optional string iosBackIndicatorText on existing AppBar
+properties; existing AppBar-content capability 4 admits it and includes capabilities
+1–3. No mutation opcode, transport or ABI structure changes. Existing iOS minimum
+is 16; the APIs used predate it. Fresh native evidence is iOS 27; older-runtime
+visual acceptance is separately recorded, not inferred from API availability.
+The complete existing AppBar baseline audit remains applicable; the new style
+member is explicitly a Natively extension. Production and integrated acceptance
+must cover updates/clearing, ordinary bars, native history/tap/hold, transitions,
+RTL, narrow fitting and larger text. The accepted title-placement contract is
+independent. Native interaction and navigation ownership remain unchanged.
+
+## Accepted supplementary-leading amendment — 7 November 2026
+
+The owner approved H and the explicit responsive Chat presentation in
+[framework contract](../tasks/app_bar_supplementary_content_2026-11-07/README.md).
+Optional IOSAppBarStyle.leadingSupplementsBackButton and backButtonTitle map to
+the current UINavigationItem.leftItemsSupplementBackButton and predecessor
+UINavigationItem.backButtonTitle. Native back behavior and bar geometry remain
+UIKit-owned. Null clears to existing defaults; false retains replacement behavior.
+Android intentionally ignores these iOS-only style members. Existing AppBar-content
+capability2 gates opt-in nullable iosLeadingSupplementsBackButton / iosBackButtonTitle
+properties; prior capability1 mappings remain valid. No route coordinator or
+custom back control is introduced; centerTitle's iOS no-op is unchanged.
+Acceptance includes updates/clearing, back tap/gesture, RTL and actual native fitting.
+
 - **Status: Accepted — owner, 2026-10-23, with the pop-veto forward constraint below.**
 - **Date:** 2026-10-23
 - **Scope:** Phase 15 AppBar leading; no phase completion.

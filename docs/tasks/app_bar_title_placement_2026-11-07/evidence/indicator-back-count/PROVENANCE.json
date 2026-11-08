@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-07",
+  "device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "scope": "Independent public UIKit assessment, not Natively/Chat implementation. Initial appearance/history succeeds, retained count changes fail to repaint. Failed attempts retained explicitly.",
+  "files": [
+    {
+      "file": "IndicatorBackCountProbe.swift.txt",
+      "source": "/tmp/IndicatorBackCountProbe.swift",
+      "sourceSha256": "ef7880bbc8328f169ddfd3c04e3a157420d8e18688ae849e80e4fd184f0bf148",
+      "sha256": "ef7880bbc8328f169ddfd3c04e3a157420d8e18688ae849e80e4fd184f0bf148",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorBackCountProbe-item.swift.txt",
+      "source": "/tmp/IndicatorBackCountProbe-observed-item.swift",
+      "sourceSha256": "78915ba7d6ab42c5201be4ec25a085970a736316fe2259f2e9e2e6efd604bf93",
+      "sha256": "78915ba7d6ab42c5201be4ec25a085970a736316fe2259f2e9e2e6efd604bf93",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "IndicatorBackCountProbe-failed-symbol.swift.txt",
+      "source": "/tmp/IndicatorBackCountProbe-symbol-failed.swift",
+      "sourceSha256": "028db91701dbe378d6e7428fe7c6c867f562c996be4c8241d6073e0141dab3ac",
+      "sha256": "028db91701dbe378d6e7428fe7c6c867f562c996be4c8241d6073e0141dab3ac",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "sourceSha256": "7289b49b71534fcafbdb629cd5b23333a62d0dcf5efaf778c2ef1a4633525ab1",
+      "sha256": "7289b49b71534fcafbdb629cd5b23333a62d0dcf5efaf778c2ef1a4633525ab1",
+      "derivation": "Post-run driver snapshot; only testIndicatorBackCount, testIndicatorRetainedTargeting and testIndicatorObservedUpdate are represented as executed here."
+    },
+    {
+      "file": "failed-symbol.log",
+      "source": "/tmp/chat-indicator-back-count.log",
+      "sourceSha256": "613b6fe39894f44499f94e4c29ffff2f1c5b0c93760977d4b80650e3facbf6cd",
+      "sha256": "613b6fe39894f44499f94e4c29ffff2f1c5b0c93760977d4b80650e3facbf6cd",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "initial.log",
+      "source": "/tmp/chat-indicator-back-count-text.log",
+      "sourceSha256": "df2c292b91d91dfee514d14531e97339249d1a8af9afff5fef6dc1b555aee15a",
+      "sha256": "df2c292b91d91dfee514d14531e97339249d1a8af9afff5fef6dc1b555aee15a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "item-retained.log",
+      "source": "/tmp/chat-indicator-retained.log",
+      "sourceSha256": "9763060d4229f214700ea0d6f03d6772ae0eb025bcbe44a863ffee6f154feb0d",
+      "sha256": "9763060d4229f214700ea0d6f03d6772ae0eb025bcbe44a863ffee6f154feb0d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "direct-retained.log",
+      "source": "/tmp/chat-indicator-direct-retained.log",
+      "sourceSha256": "cbcd7d1f4e63d66eeefd01f9d3e249ad9d5fe01e772a382c5b5582c910c0a20b",
+      "sha256": "cbcd7d1f4e63d66eeefd01f9d3e249ad9d5fe01e772a382c5b5582c910c0a20b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "failed-report-assertion.log",
+      "source": "/tmp/chat-indicator-observed.log",
+      "sourceSha256": "8d3f375a6ce6cdf56ddc63daad7c8f3a23fe230fde94b11604a1033493caa658",
+      "sha256": "8d3f375a6ce6cdf56ddc63daad7c8f3a23fe230fde94b11604a1033493caa658",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "observed-item.log",
+      "source": "/tmp/chat-indicator-observed-corrected.log",
+      "sourceSha256": "9ddcc6eae4af04f852b7bbfebb829cd27eb7f21d5410267e7a531293515d2112",
+      "sha256": "9ddcc6eae4af04f852b7bbfebb829cd27eb7f21d5410267e7a531293515d2112",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "observed-bar.log",
+      "source": "/tmp/chat-indicator-bar-appearance.log",
+      "sourceSha256": "9add0ef4aa958daeaf80f471218ebe0dc73c2b69ceee85ad66677734c77f314b",
+      "sha256": "9add0ef4aa958daeaf80f471218ebe0dc73c2b69ceee85ad66677734c77f314b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "initial.json.gz",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/E0C859F4-45C4-4166-880E-6D0E5E0F2C6B/Documents/title-motion-226110.07295983337.json",
+      "sourceSha256": "f930cc20bd53b0c41cbf9c3472a01d5266c4b885331518aad6173c1f452dc00d",
+      "sha256": "bbd2b8b04d85814dc166f9ccabe339781aa11e988d953c4d607fc61e473ede9e",
+      "derivation": "Lossless gzip of public native observation"
+    },
+    {
+      "file": "observed-item.json.gz",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/E0C859F4-45C4-4166-880E-6D0E5E0F2C6B/Documents/title-motion-226623.85390962506.json",
+      "sourceSha256": "ae6f605220b8a90f34c3d8d1879bd177f9df04976c4c2fd716e59e0bb981d5dc",
+      "sha256": "65953c61b7d3dedcaf7c980a19b6244d703292f2d66d5e0eb0c8276f6247ba33",
+      "derivation": "Lossless gzip of public native observation"
+    },
+    {
+      "file": "observed-bar.json.gz",
+      "source": "/Users/binemmanuel/Library/Developer/CoreSimulator/Devices/394B2939-328F-412D-9199-74C45E9164E6/data/Containers/Data/Application/E0C859F4-45C4-4166-880E-6D0E5E0F2C6B/Documents/title-motion-226675.6363720417.json",
+      "sourceSha256": "96bfc9ae71238a8f3f69b141744fcf0df074af3df893c73861250b0477cbcfc2",
+      "sha256": "07a916f5af8fbe567119d8cdb55859a8cd6d0ca197d39a25d453c2f523f47688",
+      "derivation": "Lossless gzip of public native observation"
+    },
+    {
+      "file": "7140D84A-1E75-442B-84D1-733B9CC87136.png",
+      "source": "/tmp/chat-indicator-back-count-text-attachments/7140D84A-1E75-442B-84D1-733B9CC87136.png",
+      "sourceSha256": "2477aadbfe3c7d2a8426f3a2bcc3abc310b14d6612797adb9fb2f3d96988a7db",
+      "sha256": "2477aadbfe3c7d2a8426f3a2bcc3abc310b14d6612797adb9fb2f3d96988a7db",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "chat-indicator-back-count-text-attachments.json",
+      "source": "/tmp/chat-indicator-back-count-text-attachments/manifest.json",
+      "sourceSha256": "48c42153782ef2bfe66bede934600d930d4fb1d77b8d1abe380be351acb26d6b",
+      "sha256": "48c42153782ef2bfe66bede934600d930d4fb1d77b8d1abe380be351acb26d6b",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "A9A7D58B-A584-47B4-A33C-F55D50E86782.png",
+      "source": "/tmp/chat-indicator-observed-corrected-attachments/A9A7D58B-A584-47B4-A33C-F55D50E86782.png",
+      "sourceSha256": "efecfd132e328e305d036c32b0dd2102fb1b97a845a81cc30dfdfbb4e1b3c207",
+      "sha256": "efecfd132e328e305d036c32b0dd2102fb1b97a845a81cc30dfdfbb4e1b3c207",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "A807DE45-6D25-4CF6-815F-71ECF5B44CC4.png",
+      "source": "/tmp/chat-indicator-observed-corrected-attachments/A807DE45-6D25-4CF6-815F-71ECF5B44CC4.png",
+      "sourceSha256": "ca54ea6af8b2f6706143ed4f572bc322962176ecc81876bcdbbcd5c94bfa1b89",
+      "sha256": "ca54ea6af8b2f6706143ed4f572bc322962176ecc81876bcdbbcd5c94bfa1b89",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "306013A8-DF38-4D5E-9018-8B05135BC481.png",
+      "source": "/tmp/chat-indicator-observed-corrected-attachments/306013A8-DF38-4D5E-9018-8B05135BC481.png",
+      "sourceSha256": "ff71df9171f4277acf6b34f1c40f569873a4f2b5cda2b403643cc3c7b8a5a3cf",
+      "sha256": "ff71df9171f4277acf6b34f1c40f569873a4f2b5cda2b403643cc3c7b8a5a3cf",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "chat-indicator-observed-corrected-attachments.json",
+      "source": "/tmp/chat-indicator-observed-corrected-attachments/manifest.json",
+      "sourceSha256": "c09109cab3e48693f8c4211abe9c9a60c7efed054c8789ef1113b4e2c7f8591a",
+      "sha256": "c09109cab3e48693f8c4211abe9c9a60c7efed054c8789ef1113b4e2c7f8591a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "D8ADC079-2FDD-409D-9C01-94F78E8AF346.png",
+      "source": "/tmp/chat-indicator-bar-appearance-attachments/D8ADC079-2FDD-409D-9C01-94F78E8AF346.png",
+      "sourceSha256": "299f705766a82a4dd9e8e0ce6e36944c5a8aaed4906112dfbd3c01759ffca3f4",
+      "sha256": "299f705766a82a4dd9e8e0ce6e36944c5a8aaed4906112dfbd3c01759ffca3f4",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "24A20545-7EDA-4776-9276-6ADDB6B65494.png",
+      "source": "/tmp/chat-indicator-bar-appearance-attachments/24A20545-7EDA-4776-9276-6ADDB6B65494.png",
+      "sourceSha256": "136f322b4293a924aebe980a65db28a72c23bf3177accdeff57e87d343ab257c",
+      "sha256": "136f322b4293a924aebe980a65db28a72c23bf3177accdeff57e87d343ab257c",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "260EB580-0621-41FB-A742-ED762310A10C.png",
+      "source": "/tmp/chat-indicator-bar-appearance-attachments/260EB580-0621-41FB-A742-ED762310A10C.png",
+      "sourceSha256": "5b575063afe97cd80a751293cbecc94c445009351369ceae7cf39851c6cc1a55",
+      "sha256": "5b575063afe97cd80a751293cbecc94c445009351369ceae7cf39851c6cc1a55",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "chat-indicator-bar-appearance-attachments.json",
+      "source": "/tmp/chat-indicator-bar-appearance-attachments/manifest.json",
+      "sourceSha256": "08831db564411c1a9697801a980601bab36ed8da5026d04fece2833468f382a3",
+      "sha256": "08831db564411c1a9697801a980601bab36ed8da5026d04fece2833468f382a3",
+      "derivation": "Unmodified copy"
+    }
+  ],
+  "sourceCaveats": "Initial successful source not frozen exactly at run; final source and an item-only variant are archived, with logs/traces/captures preserving observed results. Final source adds public appearance-owner and observation fields. Run-local image hashValue numbers compare only within the same run, not cryptographic provenance.",
+  "remaining": "No compliant retained, direction-aware accessible-text count mapping is admitted. Initial native 44x44 targeting/history is not complete acceptance."
+}

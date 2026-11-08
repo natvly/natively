@@ -1995,6 +1995,7 @@ public enum NativelyMeasurementHost {
 
     // MARK: - Unaligned Little-Endian Wire Helpers
 
+
     private static func readUInt16LE(_ b: UnsafeRawBufferPointer, at o: inout Int) -> UInt16? {
         guard o + 2 <= b.count else { return nil }
         var value: UInt16 = 0
@@ -2103,7 +2104,10 @@ public func natively_ios_app_bar_button_abi_version() -> UInt32 {
 
 // Protocol compatibility is available even where the OS subtitle is a no-op.
 @_cdecl("natively_ios_app_bar_content_abi_version")
-public func natively_ios_app_bar_content_abi_version() -> UInt32 { 1 }
+public func natively_ios_app_bar_content_abi_version() -> UInt32 {
+    if #available(iOS 16.0, *) { return 4 }
+    return 2
+}
 
 @_cdecl("natively_ios_app_bar_search_entry_version")
 public func natively_ios_app_bar_search_entry_version() -> UInt32 { 1 }

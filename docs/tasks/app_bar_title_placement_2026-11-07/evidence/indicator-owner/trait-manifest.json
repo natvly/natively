@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "635F7270-1A06-41A1-A09C-9C993ADFCF56.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "indicator-native-back-cancelled_0_4C1F57E6-1074-4D88-BBFD-656559FB762A.png",
+        "timestamp" : 1794089217.505
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "29744169-FF57-4BA7-A625-2A37EF283B7A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "indicator-native-dynamic-type_0_C30305E3-BE4F-4B02-BFCB-7DEA0D892FB3.png",
+        "timestamp" : 1794089212.25
+      }
+    ],
+    "testIdentifier" : "ControlTests/testIndicatorNativeTransitions()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testIndicatorNativeTransitions"
+  }
+]

@@ -1611,7 +1611,7 @@ is preserved as history. Current classifications:
 | `backgroundColor`, `foregroundColor`, `shadowColor`, `iconTheme`, `actionsIconTheme`, `toolbarTextStyle`, `titleTextStyle` | D | AppBar native-appearance scope: UINavigationBarAppearance (standard and scroll-edge) and MaterialToolbar/AppBarLayout attributes. Explicit child Text styling stays authoritative. |
 | `elevation`, `scrolledUnderElevation` | D | Same appearance scope on Android (AppBarLayout elevation and lift-on-scroll). On iOS the nearest mapping is the appearance shadow; exact Material elevation is N. |
 | `notificationPredicate` | D | Scroll-linked appearance scope, through the existing native scroll owner (UIKit scroll-edge appearance; AppBarLayout `liftOnScrollTargetView`). It is not a Dart notification subscription. |
-| `centerTitle` | A, experimental | Nullable compact native placement preference, default null. Android compact override wins; otherwise true→native center, false→logical start, null→native defaults. Expanded placement is independent. Compact subtitles follow; composed titles move only at their native root. Both explicit values are documented/tested iOS no-ops preserving UIKit placement. No Flutter theme/action-count heuristic or visual parity is promised. See the [complete repeated 34-entry audit](tasks/app_bar_center_title_2026-11-03/api-audit.md) and approved ADR-0042 amendment. |
+| `centerTitle` | A, experimental | Nullable compact native placement preference, default null. Android compact override wins; otherwise true→native center, false→logical start, null→native defaults. Expanded placement is independent. Compact subtitles follow; composed titles move only at their native root. On iOS 16+, false selects the public browser title region; true/null restore navigator placement, preserving native fitting, Back and transitions. Explicit false requires AppBar-content capability 3; older hosts retain true/null behavior. The 7 November owner-approved ADR-0042 amendment supersedes the initial iOS no-op. No Flutter theme/action-count heuristic or visual parity is promised. See the [complete repeated 34-entry audit](tasks/app_bar_center_title_2026-11-03/api-audit.md) and approved ADR-0042 amendment. |
 | `titleSpacing`, `actionsPadding` | D | Native placement scope on Android (title margins/content insets). Forced equivalent UIKit placement remains N. |
 | `systemOverlayStyle` | D | System UI overlay scope: the existing window/environment owner (status-bar style), not the bar. |
 | `surfaceTintColor` | N | Material surface tint; no native bar equivalent. |
@@ -2240,3 +2240,24 @@ amendment are intentional Natively extensions, not Flutter API parity claims.
 See [contract, complete examples and evidence](tasks/native_control_sizing_2026-11-07/README.md).
 
 
+### Decorative native Back indicator — 7 November 2026
+
+Owner-approved IOSAppBarStyle.backIndicatorText is a Natively extension, not a
+Flutter AppBar parameter. The existing complete 34-entry pinned AppBar audit is
+reused and rechecked; no constructor/property classification is broadened by this
+extension. All five IOSAppBarStyle constructor fields/readable properties are
+accounted for: actionGroups (existing native grouping), largeTitleDisplayMode
+(existing native display preference), leadingSupplementsBackButton (existing
+supplementary native item contract), backButtonTitle (existing predecessor/history
+semantics), and backIndicatorText (new decorative current-route native indicator).
+Equality/hash include all five. Null clears the owned override; empty requests
+arrow only. Android intentionally omits this iOS-only extension. It does not add
+Flutter-compatible Back-count semantics or change centerTitle precedence.
+
+Flutter API verified: complete AppBar inventory retained from the linked
+[34-entry audit](tasks/app_bar_center_title_2026-11-03/api-audit.md); no new Flutter
+parameter is claimed. Flutter baseline: 3.47.2 / Dart 3.13.2, framework
+ d3b14c876900e553bc736ca19295fc09e3853e8e. Intentional deviations: decorative
+indicator extension, native title fitting/placement and native accessibility
+(UIKit announces Back, not the count). Existing deferred/not-admitted AppBar
+parameters remain separately classified in that inventory.

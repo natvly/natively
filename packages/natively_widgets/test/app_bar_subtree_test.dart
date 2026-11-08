@@ -9,6 +9,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
+  bool scaleAware = false;
+
   @override
   MeasurementResult measure(MeasurementRequest request) =>
       MeasurementResult(size: Size(request.content.length * 8, 20));
@@ -24,6 +26,13 @@ class _Measurement extends IntrinsicMeasurementService {
       requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
 
   @override
+  List<MeasurementResult> measureSymbolBatch(
+    List<SystemSymbolMeasurementRequest> requests,
+  ) => requests
+      .map((request) => MeasurementResult(size: Size.square(request.pointSize)))
+      .toList();
+
+  @override
   MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
     request.validate();
     return MeasurementResult(size: Size(request.width, 64));
@@ -36,7 +45,7 @@ class _Consumer implements MutationConsumer {
 }
 
 class _Avatar extends StatefulWidget {
-  const _Avatar({super.key, required this.name});
+  const _Avatar({required this.name});
 
   final String name;
   static int mounts = 0, disposals = 0;
@@ -93,21 +102,67 @@ class _StatusHeading extends StatelessWidget {
   );
 }
 
+class _CallIconContent extends StatelessWidget {
+  const _CallIconContent({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 34,
+      height: 26,
+
+      child: Stack(
+        children: [
+          Icon.adaptive(
+            material: Icons.call_outlined,
+            sfSymbol: SFSymbols.phone,
+            size: 24,
+            color: color,
+            semanticLabel: '',
+          ),
+
+          PositionedDirectional(
+            end: 0,
+            top: 7,
+
+            child: Icon.adaptive(
+              material: Icons.expand_more,
+              sfSymbol: SFSymbols.chevronDown,
+              size: 10,
+              color: color,
+              semanticLabel: '',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Fixture {
-  _Fixture(AppBar bar, {int capability = 1, this.epoch}) {
+  _Fixture(
+    AppBar bar, {
+    int capability = 1,
+    int contentVersion = 1,
+    int platform = 2,
+    this.epoch,
+  }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
     root = configuration(bar).createElement()
       ..assignScheduler(engine.dirtyQueue)
       ..updateMeasurementContext(
         ConfiguredButtonMeasurementContext(
-          platform: 2,
-          mappingVersion: 3,
+          platform: platform,
+          mappingVersion: platform == 1 ? 4 : 3,
           metricContextSerial: 7,
           density: 2,
           locale: 'en',
           resourceIdentity: 'subtree-test',
           appBarButtonHostingVersion: 1,
           appBarSubtreeVersion: capability,
+          appBarContentVersion: contentVersion,
           staticAppBarMeasurementVersion: 4,
           nativeButtonTypographyVersion: 1,
           nativeButtonIconMetricsVersion: 1,
@@ -141,7 +196,7 @@ class _Fixture {
     navigationSessionEpoch: epoch,
     measurementService: measurement,
     child: Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection: direction,
       child: MediaQuery(
         data: const MediaQueryData(size: Size(400, 800)),
         child: Scaffold(appBar: bar, body: const Text('Body')),
@@ -185,6 +240,187 @@ void main() {
     _Avatar.mounts = 0;
     _Avatar.disposals = 0;
   });
+
+  test('new AppBar projection preserves subtitle capability by runtime', () {
+    for (final version in [1, 2, 3, 4]) {
+      for (final os in [25, 26, 27]) {
+        final context = ConfiguredButtonMeasurementContext(
+          platform: 1,
+          mappingVersion: 1,
+          metricContextSerial: 1,
+          density: 3,
+          locale: 'en',
+          resourceIdentity: 'test',
+          appBarContentVersion: version,
+          osMajorVersion: os,
+        );
+
+        expect(context.supportsAppBarSubtitle, os >= 26);
+      }
+    }
+  });
+
+  test('decorative Back text updates and clears without replacing title', () {
+    final fixture = _Fixture(
+      const AppBar(
+        centerTitle: false,
+        ios: IOSAppBarStyle(backIndicatorText: '3'),
+
+        title: _Avatar(name: 'AB'),
+      ),
+      platform: 1,
+      contentVersion: 4,
+    );
+    fixture.bounds();
+
+    NativeNode bar() =>
+        fixture.engine.committedSnapshot.nodes.values.singleWhere(
+          (node) =>
+              node.properties.containsKey('appBarAutomaticallyImplyLeading'),
+        );
+
+    final barId = bar().id;
+    final titleId = fixture.hosted.id;
+
+    for (final value in <String?>['3', '4', '12', '', null, '3']) {
+      fixture.update(
+        AppBar(
+          centerTitle: false,
+          ios: IOSAppBarStyle(backIndicatorText: value),
+
+          title: const _Avatar(name: 'AB'),
+        ),
+      );
+
+      expect(bar().id, barId);
+      expect(fixture.hosted.id, titleId);
+      expect(_Avatar.mounts, 1);
+      expect(
+        bar().properties['iosBackIndicatorText'],
+        value == null ? null : NativeValue.string(value),
+      );
+      expect(bar().properties.containsKey('iosBackButtonTitle'), isFalse);
+    }
+  });
+
+  test('decorative Back text is gated on iOS and ignored on Android', () {
+    const bar = AppBar(ios: IOSAppBarStyle(backIndicatorText: '3'));
+    expect(
+      () => _Fixture(bar, platform: 1, contentVersion: 3),
+      throwsUnsupportedError,
+    );
+
+    final fixture = _Fixture(bar);
+    expect(
+      fixture.engine.committedSnapshot.nodes.values.any(
+        (node) => node.properties.containsKey('iosBackIndicatorText'),
+      ),
+      isFalse,
+    );
+    expect(
+      const IOSAppBarStyle(backIndicatorText: '3'),
+      const IOSAppBarStyle(backIndicatorText: '3'),
+    );
+    expect(
+      const IOSAppBarStyle(backIndicatorText: '3'),
+      isNot(const IOSAppBarStyle(backIndicatorText: '4')),
+    );
+    expect(
+      const IOSAppBarStyle(backIndicatorText: '3').hashCode,
+      const IOSAppBarStyle(backIndicatorText: '3').hashCode,
+    );
+  });
+
+  test('supplementary leading and back title retain and clear on iOS', () {
+    final fixture = _Fixture(
+      const AppBar(
+        leading: _Avatar(name: 'AB'),
+        ios: IOSAppBarStyle(
+          leadingSupplementsBackButton: true,
+          backButtonTitle: '7',
+        ),
+      ),
+      platform: 1,
+      contentVersion: 2,
+    );
+    fixture.bounds();
+
+    NativeNode bar() =>
+        fixture.engine.committedSnapshot.nodes.values.singleWhere(
+          (node) =>
+              node.properties.containsKey('appBarAutomaticallyImplyLeading'),
+        );
+    final barId = bar().id;
+    final leadingId = fixture.hosted.id;
+    expect(
+      bar().properties['iosLeadingSupplementsBackButton'],
+      const NativeValue.bool(true),
+    );
+    expect(
+      bar().properties['iosBackButtonTitle'],
+      const NativeValue.string('7'),
+    );
+
+    fixture.update(
+      const AppBar(
+        leading: _Avatar(name: 'CD'),
+        ios: IOSAppBarStyle(
+          leadingSupplementsBackButton: false,
+          backButtonTitle: '',
+        ),
+      ),
+    );
+    expect(bar().id, barId);
+    expect(fixture.hosted.id, leadingId);
+    expect(_Avatar.mounts, 1);
+    expect(
+      bar().properties['iosLeadingSupplementsBackButton'],
+      const NativeValue.bool(false),
+    );
+    expect(
+      bar().properties['iosBackButtonTitle'],
+      const NativeValue.string(''),
+    );
+
+    fixture.update(const AppBar(leading: _Avatar(name: 'CD')));
+    expect(
+      bar().properties.containsKey('iosLeadingSupplementsBackButton'),
+      isFalse,
+    );
+    expect(bar().properties.containsKey('iosBackButtonTitle'), isFalse);
+    expect(fixture.hosted.id, leadingId);
+  });
+
+  test(
+    'supplementary properties reject an old iOS host but are ignored on Android',
+    () {
+      const bar = AppBar(
+        ios: IOSAppBarStyle(
+          leadingSupplementsBackButton: true,
+          backButtonTitle: '7',
+        ),
+      );
+      expect(() => _Fixture(bar, platform: 1), throwsUnsupportedError);
+
+      final android = _Fixture(bar);
+      expect(
+        android.engine.committedSnapshot.nodes.values.any(
+          (node) =>
+              node.properties.containsKey('iosLeadingSupplementsBackButton') ||
+              node.properties.containsKey('iosBackButtonTitle'),
+        ),
+        isFalse,
+      );
+      expect(
+        const IOSAppBarStyle(),
+        isNot(const IOSAppBarStyle(backButtonTitle: '7')),
+      );
+      expect(
+        const IOSAppBarStyle(leadingSupplementsBackButton: true),
+        const IOSAppBarStyle(leadingSupplementsBackButton: true),
+      );
+    },
+  );
 
   test(
     'empty reservation, preferred-only measurement, allocation and compatible State',

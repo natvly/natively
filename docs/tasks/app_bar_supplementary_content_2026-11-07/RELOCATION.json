@@ -1,0 +1,606 @@
+{
+  "date": "2026-11-07",
+  "description": "Byte-preserving relocation; original checksums not rewritten.",
+  "files": [
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/CONTRACT_PROBES.md",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/history/CONTRACT_PROBES.md",
+      "owner": "shared historical decision/probe record",
+      "sha256": "25296803df27591b4fe573e9e1ea30622e648ae857d2293fc64fdf29e026c964"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/REMAINING_DECISIONS.md",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/history/REMAINING_DECISIONS.md",
+      "owner": "shared historical decision/probe record",
+      "sha256": "43d5c084e01308a5ecfd37245121858311486785581d1bde99828c5a2aa85df5"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/PROBES_REPRODUCTION.md",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/history/PROBES_REPRODUCTION.md",
+      "owner": "shared historical decision/probe record",
+      "sha256": "5c0d1d9db2040d22980f6bddadeafc1fcbb052f417f4e4b0f249a11fcc006b6a"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/ContractsActivity.java",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/ContractsActivity.java",
+      "owner": "H",
+      "sha256": "6376fa257662173291789288666ed099d8a9a491b276dfe2d477c8d6f131b222"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/ContractsAndroidManifest.xml",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/ContractsAndroidManifest.xml",
+      "owner": "H",
+      "sha256": "1b58d8811b960ed16ae72278af8fbf5ca57a15ca05c85d8e06563ae6360575c1"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/ContractsInfo.plist",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/ContractsInfo.plist",
+      "owner": "H",
+      "sha256": "34022806494febb23969579dac3783f7dc1895c6af67798e79b43476f0c332c5"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/ContractsProbe.swift",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/ContractsProbe.swift",
+      "owner": "H",
+      "sha256": "c497ae882a157a3b4a7dfe2e867a7f0a373675e4153061062b3de9ebf71d6a44"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/ContractsUITests.swift",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/ContractsUITests.swift",
+      "owner": "H",
+      "sha256": "107e5c2ef3853ea097b15cdc11080344a0b05e060f75af79e6b0caa34f32d2b8"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/ExistingSubtreeSlot.swift.txt",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/ExistingSubtreeSlot.swift.txt",
+      "owner": "H",
+      "sha256": "3e5f0f4d65485f25dd20d28c7742dbfef18ea713543471abf8633c09870959be"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/MakeStretchFixture.swift",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/probes/MakeStretchFixture.swift",
+      "owner": "B",
+      "sha256": "136cfbfc4814698fe7e8802b3c35fc3b8cdef471389ceae3e0c05dca9d37cfe6"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/PaintComparison.swift",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/probes/PaintComparison.swift",
+      "owner": "T",
+      "sha256": "20d583f959ac291df6a4b485df8bfa6dac38d2dfaeeb1f3cf144f4bd9029a933"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/android/DecorationImageDensityTest.kt",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/probes/android/DecorationImageDensityTest.kt",
+      "owner": "B",
+      "sha256": "9656a433a3ed6d70769b36d513da23e1b5e0bd5218931a4ae7b41f8fb59cc192"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/android/FrameTextFittingTest.kt",
+      "newPath": "docs/tasks/native_control_sizing_2026-11-07/probes/relocated/android/FrameTextFittingTest.kt",
+      "owner": "S",
+      "sha256": "b0e0736c80b2157e53a3a682d983aa7d5f082b87e39c688d7f812f0d1ed1aa64"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/android/TextFittingTest.kt",
+      "newPath": "docs/tasks/native_control_sizing_2026-11-07/probes/relocated/android/TextFittingTest.kt",
+      "owner": "S",
+      "sha256": "44839cd7b79f05ed0e1ef6f41f98522949decfac8c1362772365c7320dff959e"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/android/TextProbeTest.java.txt",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/probes/android/TextProbeTest.java.txt",
+      "owner": "T",
+      "sha256": "c90458cea06f3a08e91e67d608fec51102a24534e0720c3684e27680f9fd2668"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/android-tests.gradle",
+      "newPath": "docs/tasks/native_control_sizing_2026-11-07/probes/relocated/android-tests.historical.gradle",
+      "owner": "S",
+      "sha256": "c5f581e9580004ef7c4f10cfb397f5ef68efcfe36d3f4bac145c85a9b75c5f04"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/build.gradle.kts",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/build.gradle.kts",
+      "owner": "H",
+      "sha256": "62c55c6b701bf45c63988cfb83d176674897c2e7396023a88c8b5b6b3211e44e"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/contracts-app.gradle.kts",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/contracts-app.gradle.kts",
+      "owner": "H",
+      "sha256": "3bbffc8d6495ebd48d20a8f7efbb11f02055e0e5e669b2212d3c4164a833d19a"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/settings.gradle.kts",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/probes/shared/settings.gradle.kts",
+      "owner": "H",
+      "sha256": "816358da2acd8622b50813a6f0d95b6ec04d0a112d9f1f5bf3e67e4473b33cc6"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/native/stretch_oracle_test.dart.txt",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/probes/stretch_oracle_test.dart.txt",
+      "owner": "B",
+      "sha256": "699b5197614077b05f57c8e2f581780d42c7dae818bb38345868d2ce2ec2eb91"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android/build-final.log",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/android/build-final.log",
+      "owner": "H",
+      "sha256": "204830877b375d60a4642d45f7ffbbf715448520ab7f06ad638c8ac0c403c58b"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android/stretch-16.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/android/stretch-16.png",
+      "owner": "B",
+      "sha256": "b76f496cc8fc4e99cca24c2bbc7f3d2bc07fe229fe4bb317328c7b41c30fab62"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android/stretch-240.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/android/stretch-240.png",
+      "owner": "B",
+      "sha256": "709606a49f2ffb75df876a01dbf81564f019ba6558775f3571b1b76593cd6f7f"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android/stretch-96.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/android/stretch-96.png",
+      "owner": "B",
+      "sha256": "8705718cf9dfce9879b09686046fb860aa8ea13b02d265505ac4a432db47c894"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android/stretch.json",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/android/stretch.json",
+      "owner": "B",
+      "sha256": "046905954b2391b46892ea17156e4e261fbf110fc1721627fc42e02a84c209e5"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android/text.json",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/android/text.json",
+      "owner": "T",
+      "sha256": "9b51754526f47a6a3c4fd4204657f69bf23df7a2e15c583231ed080612784a6c"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/android-build.log",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/android-build.log",
+      "owner": "H",
+      "sha256": "88606fa37809396da8cb9ae6bfc86139e55c9d7d53159d99d967d2f15f52bc4e"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/chat-flutter-stretch-240.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/chat-flutter-stretch-240.png",
+      "owner": "B",
+      "sha256": "1e61e36f7e24042759bf16f10a7d43f12c6d5486d8daab6a1ceeff1619b26380"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/chat-flutter-stretch-96.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/chat-flutter-stretch-96.png",
+      "owner": "B",
+      "sha256": "ff0ce4084c6babd8a178fedcdaf496532dd80e91967c67cb2c1db625bc0caef7"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/flutter-stretch.log",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/flutter-stretch.log",
+      "owner": "B",
+      "sha256": "62f996ca63740dd6a1e34097b8ad63edbb17320c48b354e4b4d2b1b3b30a7994"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/53968EB9-C068-44D3-BB38-05E2479E596D.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/53968EB9-C068-44D3-BB38-05E2479E596D.png",
+      "owner": "H",
+      "sha256": "eb13dda88b2ef43f368c0cff00ea16281f72c34b465b2d2e77888f36917dc955"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/D5216B15-C859-4ADF-97FC-6E207B3A461D.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/D5216B15-C859-4ADF-97FC-6E207B3A461D.png",
+      "owner": "H",
+      "sha256": "b31298e1b28ed53df6e9707aa44e0b522fe3d8c77bd3ded31468fcb3d24dfa54"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/header-Bounded.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/header-Bounded.json",
+      "owner": "H",
+      "sha256": "a7cc596d0c69c0d2c769a4233b66d0d38fcd2c3e1838d1973d5e6dd55e2852ea"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/header-Clear.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/header-Clear.json",
+      "owner": "H",
+      "sha256": "4d56f31d5c5a3c96a0107b7c69e1eac6d23753ff140e09bc64f60f918f41bbb1"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/header-Large.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/header-Large.json",
+      "owner": "H",
+      "sha256": "d5791a2f4e2a07dc16a732f98f4ef4cb6216c5c2e4352fd0ad60a212763f3623"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/header-Narrow.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/header-Narrow.json",
+      "owner": "H",
+      "sha256": "1460effd76fb5e4bc79fddbebbd792b981604e80e498b4318585abdeaf2eb0ca"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/header-RTL.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/header-RTL.json",
+      "owner": "H",
+      "sha256": "a90ffbd0126763dba5c3f4dc60fa89e9a1cc9d6b60ed57d1efe2533188dd3fc3"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/header-default.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/header-default.json",
+      "owner": "H",
+      "sha256": "421e5fe27e97606807660771ef08d0d71e7b30310e8b530eebf7fe3ad0f0fe27"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/manifest.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/manifest.json",
+      "owner": "H",
+      "sha256": "e7ca4bb1cc2c5a0bc30ee991b6858455887782840b3f57e6519b1616ad985cec"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/bounded-header/test.log",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/bounded-header/test.log",
+      "owner": "H",
+      "sha256": "9ad7490af7bf05679b98fc85effa1c3db7132f5161a7bd7fe97d96df8f9d9cef"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/captures/0799E2AF-6FB9-4766-8312-380B599D1F7B.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/captures/0799E2AF-6FB9-4766-8312-380B599D1F7B.png",
+      "owner": "H",
+      "sha256": "d8da5f00a45e109bda6ebcd09bf63e0209576ed4e3b4943e3e5f437606cd6f2a"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/captures/36EE0943-C139-4A3D-9CB3-18829449E554.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/captures/36EE0943-C139-4A3D-9CB3-18829449E554.png",
+      "owner": "H",
+      "sha256": "d8da5f00a45e109bda6ebcd09bf63e0209576ed4e3b4943e3e5f437606cd6f2a"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/captures/8C6C914E-4E88-47EF-877C-D8FD62E8740D.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/captures/8C6C914E-4E88-47EF-877C-D8FD62E8740D.png",
+      "owner": "H",
+      "sha256": "c139e7ae35b434c5591640b11925556027e0255ea0d6c13dc4aefd3382e7f6de"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/captures/922527DD-3E8B-4316-ACEC-6B85DFB110C6.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/captures/922527DD-3E8B-4316-ACEC-6B85DFB110C6.png",
+      "owner": "H",
+      "sha256": "72bd97279664a3032ad330d243cb3d18c61396f7e8bc50e4dc90876db99ddf90"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/captures/963B634B-95B5-4AEB-B58D-CDFBB9961BE0.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/captures/963B634B-95B5-4AEB-B58D-CDFBB9961BE0.png",
+      "owner": "H",
+      "sha256": "193180a3c21938a63472125f445a9196202eba094b9d854f6f19cb42f8eb5a9d"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/captures/manifest.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/captures/manifest.json",
+      "owner": "H",
+      "sha256": "517858ed27d862f8aafdfbd454b6f360866b2124537260dab1d861108e0fc77e"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/0AC995F4-7362-4ABA-A868-1398F9507CBF.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/0AC995F4-7362-4ABA-A868-1398F9507CBF.png",
+      "owner": "H",
+      "sha256": "76304097125b27a046d98551273c1a8fcc9e3317bb64448d9f976350428a6f9f"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/5E3F00DF-F576-479F-9807-2F4EEA6DF2C2.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/5E3F00DF-F576-479F-9807-2F4EEA6DF2C2.png",
+      "owner": "H",
+      "sha256": "29fea170ac29eb32d3391d83ebaa77e6e2fe87d06cf19e76d433dfadb05e7fab"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/6A21E16C-DA1B-4AC4-8DAB-87A7E901FC62.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/6A21E16C-DA1B-4AC4-8DAB-87A7E901FC62.png",
+      "owner": "H",
+      "sha256": "23cf6ecf1973a3914751be8c29604ca56517df4f8700bfc5c76f1a414f1efa88"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/6CF02627-044F-4673-AEBE-68FFE865BE89.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/6CF02627-044F-4673-AEBE-68FFE865BE89.png",
+      "owner": "H",
+      "sha256": "176d4439061a8fdc861890b4a699944ca14575a79ea074dec80430bedadb0b50"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/B4672AC7-D916-42F9-B3FA-597C36E8A694.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/B4672AC7-D916-42F9-B3FA-597C36E8A694.png",
+      "owner": "H",
+      "sha256": "176d4439061a8fdc861890b4a699944ca14575a79ea074dec80430bedadb0b50"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/header-Clear.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/header-Clear.json",
+      "owner": "H",
+      "sha256": "4d56f31d5c5a3c96a0107b7c69e1eac6d23753ff140e09bc64f60f918f41bbb1"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/header-Large.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/header-Large.json",
+      "owner": "H",
+      "sha256": "d5791a2f4e2a07dc16a732f98f4ef4cb6216c5c2e4352fd0ad60a212763f3623"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/header-Narrow.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/header-Narrow.json",
+      "owner": "H",
+      "sha256": "bc4ebd99a586464f65fd0354200f93b5d3844ef0e83bd4386394f7c4a104903e"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/header-RTL.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/header-RTL.json",
+      "owner": "H",
+      "sha256": "a90ffbd0126763dba5c3f4dc60fa89e9a1cc9d6b60ed57d1efe2533188dd3fc3"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/header-default.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/header-default.json",
+      "owner": "H",
+      "sha256": "421e5fe27e97606807660771ef08d0d71e7b30310e8b530eebf7fe3ad0f0fe27"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/manifest.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/manifest.json",
+      "owner": "H",
+      "sha256": "9ed019f07ece79e84cfdc7fa23d62362b8eea5d3aa50a0610eb910fa7f595230"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/existing-slot/test.log",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/existing-slot/test.log",
+      "owner": "H",
+      "sha256": "3dc2306316f07c966417db4ef7a79d8d85120ee2ee3dfc83ee894fd0cc942dba"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/054428A5-8B68-465B-A292-14ABC55AC4EC.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/054428A5-8B68-465B-A292-14ABC55AC4EC.png",
+      "owner": "H",
+      "sha256": "429472304a431f6a3f27d38063c0798f37a07d4d3214505a6efa75d8bfa60286"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/0D557761-F2B9-4338-967F-A030E29E2C29.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/0D557761-F2B9-4338-967F-A030E29E2C29.png",
+      "owner": "H",
+      "sha256": "429472304a431f6a3f27d38063c0798f37a07d4d3214505a6efa75d8bfa60286"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/2663F94F-1DD8-404B-B6F9-A5D5E9891C94.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/2663F94F-1DD8-404B-B6F9-A5D5E9891C94.png",
+      "owner": "H",
+      "sha256": "32293524ca147d331de3b4bab5e2aa1916a4a33cdc275f876d53c5eaadbe505b"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/82C240CE-9F65-46ED-8353-8DD523AD1EE6.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/82C240CE-9F65-46ED-8353-8DD523AD1EE6.png",
+      "owner": "H",
+      "sha256": "8d44e017674019bd08bbadb223b09544490115564bc6358419624990578b6614"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/C6DC0179-A2F9-4CDE-9A2E-3D2B210C26CB.png",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/C6DC0179-A2F9-4CDE-9A2E-3D2B210C26CB.png",
+      "owner": "H",
+      "sha256": "82dd4df563cbd703ac3a1dbf4206be3c3ed252ec3597620a298c2065eabee4ba"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/manifest.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/manifest.json",
+      "owner": "H",
+      "sha256": "da9a32b93f0c661f9b2ca4aa4908968466fd5275dc409a0befe981917868a74b"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/final-captures/test.log",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/final-captures/test.log",
+      "owner": "H",
+      "sha256": "8b6bc8cb3b88f16bb6c01e38ce9635473d4eb96fd518ecca208945f37624aeec"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/header-Clear.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/header-Clear.json",
+      "owner": "H",
+      "sha256": "9d223b2a24546f380ce9ddeec220e9aa71d97dc2f5d500e0004277117aee5f32"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/header-Large.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/header-Large.json",
+      "owner": "H",
+      "sha256": "a4e239a94862d0325a51bf6cece93e7c1c75531d74c08bf224a461095b04d430"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/header-Narrow.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/header-Narrow.json",
+      "owner": "H",
+      "sha256": "79a12757d94588da8b3b7f289a9da7294e17b7f8710b57716ef1359803cc9eba"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/header-RTL.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/header-RTL.json",
+      "owner": "H",
+      "sha256": "9bad0c844b562e9f59ec55a4356b65a31d7f9aa68849605d30782b3634c43c28"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/header-default.json",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios/header-default.json",
+      "owner": "H",
+      "sha256": "47624d74eeef0d81d20af8feb590e7754bb56fa1ace92e267e440de048c165f4"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/comparison.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/comparison.png",
+      "owner": "T",
+      "sha256": "f28a371bb4ac22335df24e4a0c55f23c3a710b30bc54e7f82730610604022e47"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-1-label.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-1-label.png",
+      "owner": "T",
+      "sha256": "40b0b400aacde2b0befabe170a6bc336db834cd6792271d46d581ab2ac2d4f93"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-1-textview.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-1-textview.png",
+      "owner": "T",
+      "sha256": "d41596786131405abca5600a923e630b450f1be955df0c48ee3ac89fdcbb67f3"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-13-label.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-13-label.png",
+      "owner": "T",
+      "sha256": "e110dde227935c54597ce293607d84424d5625130751d98a8dcef65cf322bb9b"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-13-textview.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-13-textview.png",
+      "owner": "T",
+      "sha256": "b511a14d14bfc9ea70d0c0522d14a388c4eb54340ca192a0b591216824229d16"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-17-label.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-17-label.png",
+      "owner": "T",
+      "sha256": "8d3d7b48af601f09cdde8c0a4e6154de22069f5699e419fdd7c8694e2cac0c95"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-17-textview.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-17-textview.png",
+      "owner": "T",
+      "sha256": "4775437998df958265b049488745a6da0591d3926dd289215befb2f6aab5eb5c"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-21-label.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-21-label.png",
+      "owner": "T",
+      "sha256": "425c8d3e1b371ea1ad7204df8e9ef52d14104d2d2a54fa105a7fa032df6690f3"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-21-textview.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-21-textview.png",
+      "owner": "T",
+      "sha256": "bdcafdab590ba3233b8059cb9cfa69cf25127edd8bba8664b60e8f8324d264ec"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-5-label.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-5-label.png",
+      "owner": "T",
+      "sha256": "a4fefd71f3fda765f8e1243a17e4ded4b6ae27bc9409e64c86a47430da6a4f59"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-5-textview.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-5-textview.png",
+      "owner": "T",
+      "sha256": "e3ac24b3d8091496d71ace07f78adf611ca23166771a48fe512fd9fdd11bf2c2"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-9-label.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-9-label.png",
+      "owner": "T",
+      "sha256": "8f7b52c8eac4d67cbe8f9e2abd2c88083b21d53bfa3236c5b9100fea14037184"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/paint/paint-9-textview.png",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/paint/paint-9-textview.png",
+      "owner": "T",
+      "sha256": "bda9fcb59d3c973dc4cdb597ae164e359d3226ff020ce615c574510f901dd382"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-1-16.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-1-16.png",
+      "owner": "B",
+      "sha256": "139c39d1d63574a422baa391177567133a3f67230b19d25c1cd9220b70f55cd3"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-1-240.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-1-240.png",
+      "owner": "B",
+      "sha256": "995c39f21f9c24a251e8a6cb89cd445467ad0eb839e006d08dc44b2206bd62f8"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-1-96.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-1-96.png",
+      "owner": "B",
+      "sha256": "e6ab9f3bd36fad1e95ad1099335a54681ce66f8ef371a4c37eebe43648e4e6d6"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-2-16.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-2-16.png",
+      "owner": "B",
+      "sha256": "d0aee7400322358d46893477dfa8e160b2505701af434ed876820baa86b1427b"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-2-240.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-2-240.png",
+      "owner": "B",
+      "sha256": "9ea78351bf959d74da0f5694dfc063ac8514a73401c231c9d03635ae03b139ba"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-2-96.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-2-96.png",
+      "owner": "B",
+      "sha256": "eb36926b2204d655d89c83d49b15245485a7d52591037ef4652ecae9aa58da09"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-3-16.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-3-16.png",
+      "owner": "B",
+      "sha256": "3e32fa2c6bf88f45a841e72c1a87a0c41fc45a033ba1e7479e785aaf8780b3a0"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-3-240.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-3-240.png",
+      "owner": "B",
+      "sha256": "551bee8ac1e4535059174aec72fdfdc884b0cec78ef255c7714b18588af4ae06"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch-3-96.png",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch-3-96.png",
+      "owner": "B",
+      "sha256": "8e43efd775beea18ff60c4783455d521c89599c6e4349a244e7ef0f6984c6f9a"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/stretch.json",
+      "newPath": "docs/tasks/stretchable_image_decoration_2026-11-07/evidence/native-contracts/ios/stretch.json",
+      "owner": "B",
+      "sha256": "4267c300507199e71a6768bbc58055af9462ef8c8afa8c6cd1e26fe6736a59ef"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/text-paint.json",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/text-paint.json",
+      "owner": "T",
+      "sha256": "c119449baf58b4ee57712fc3b486a901d8c955734013cb767b957811cd19acc8"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/text-refined.json",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/text-refined.json",
+      "owner": "T",
+      "sha256": "5c720e77732b7a2861449fea33ec719f7faaf19361a86c4c7efeebff01f63bed"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios/text.json",
+      "newPath": "docs/tasks/trailing_text_layout_2026-11-07/evidence/native-contracts/ios/text.json",
+      "owner": "T",
+      "sha256": "abb11a35b68cc8512571a1eafa4beb22b9af9bf036620621a743634e163e39e9"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/remaining/native-contracts/ios-ui.log",
+      "newPath": "docs/tasks/app_bar_supplementary_content_2026-11-07/evidence/native-contracts/ios-ui.log",
+      "owner": "H",
+      "sha256": "8b6bc8cb3b88f16bb6c01e38ce9635473d4eb96fd518ecca208945f37624aeec"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/continuation/native-keyboard/Probe.swift",
+      "newPath": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/native-keyboard/Probe.swift",
+      "owner": "K",
+      "sha256": "f3c120b4cad6d127f408db23e45e82ede662d4f2b2237402aa34306307d0e422"
+    },
+    {
+      "oldPath": "docs/tasks/chat_example_2026-11-07/evidence/continuation/native-keyboard/native-geometry.jsonl",
+      "newPath": "docs/tasks/interactive_keyboard_geometry_2026-11-07/evidence/native-keyboard/native-geometry.jsonl",
+      "owner": "K",
+      "sha256": "665e570e1bcd9746010665728543a52334842fba531370b1e92e6349224609f1"
+    },
+    {
+      "oldPath": "test/unit/chat_environment_scheduling_probe_test.dart",
+      "newPath": "test/unit/interactive_keyboard_geometry_scheduling_test.dart",
+      "owner": "K",
+      "sha256": "b7adbd05996776cbe8b6062055ec9b68e9a70c46e0ef07743e0199ca7d1323eb"
+    }
+  ]
+}

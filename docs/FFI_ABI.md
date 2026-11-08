@@ -1184,7 +1184,17 @@ advertises mounted projection version 1 (missing=0). Measurement context retains
 this value. It does not imply OS subtitle support or upgrade button capabilities.
 `appBarSubtitle.*` carries the existing plain-label fields, retaining absence for
 partial typography. `appBarTitleAlignment` and `appBarExpandedTitleAlignment` are
-optional int 1=start/2=center, Android-only; removal restores native defaults.
+optional int 1=start/2=center; expanded alignment remains Android-only. Mounted
+projection capability 3 additionally maps compact alignment on iOS 16+: 1 selects
+UINavigationItem.browser, 2/removal selects navigator. Shared explicit false
+requires capability 3; true/null preserve older-host compatibility. iOS hosts
+advertise 4 on 16+, 2 below that boundary. Capability 4 includes 1–3 and admits
+optional string iosBackIndicatorText on AppBar. It configures decorative native
+Back image text independently of predecessor/history naming. Removal clears the
+owned per-item appearance and restores predecessor display mode; empty text means
+arrow only. Native Back remains the sole interaction target. Android omits this
+iOS-only property. No record/opcode changes are introduced.
+Removal restores native defaults.
 Removing subtitle clears native text/attributed content. Unknown properties/types
 are rejected atomically by both mutation transports. iOS 26+ applies managed
 subtitle APIs; older supported iOS intentionally displays neither subtitle nor
@@ -1211,8 +1221,8 @@ Mounted direction follows the existing plain-label convention, distinct from
 v15 intrinsic direction (0 inherit/1 LTR/2 RTL). Unknown subtitle fields and invalid
 types/ranges reject the batch before publication; the general geometry boundary
 may reject nonfinite numbers first. Both transports carry identical names, tags,
-null-removal semantics and validation. Alignment properties are emitted only for
-Android. iOS accepts protocol-valid subtitle intent below 26 but invokes no
+null-removal semantics and validation. Compact alignment is also emitted on iOS
+with capability 3; expanded alignment is emitted only for Android. iOS accepts protocol-valid subtitle intent below 26 but invokes no
 unavailable API and displays no subtitle; no content fallback is installed.
 
 ## ADR-0026 retained-exit OPEN manifest (mutation ABI 8)

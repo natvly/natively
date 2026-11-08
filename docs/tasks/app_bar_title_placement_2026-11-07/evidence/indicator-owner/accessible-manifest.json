@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "9D4039AE-7E95-49D2-9159-1CD93434CA7B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "accessible-rtl_0_58BF9D5E-CB84-4676-9CA6-DDBE95BA25CE.png",
+        "timestamp" : 1794088747.799
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "CBCD1966-A3B5-4CA4-A627-255EAF3EA3F1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "accessible-history_0_5A066A54-6AEE-4D76-B366-60F842DDA29F.png",
+        "timestamp" : 1794088745.745
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "674DE37E-54E7-40C0-AC58-162D2FA72CE0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "accessible-Indicator 3_0_7A8307E4-6F5E-44EA-A175-6E291AC16E7A.png",
+        "timestamp" : 1794088743.093
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "7B51AA23-B970-46D1-8B2F-118AF915047E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "accessible-Indicator cleared_0_BD5D95FE-056A-43B6-8643-2782DCCDEBF6.png",
+        "timestamp" : 1794088740.525
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "CB937A74-CD2D-4B69-9E34-CA073CEA13EA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "accessible-Indicator 4_0_29A16D4E-46D3-44E9-8F64-824D52BA96CB.png",
+        "timestamp" : 1794088737.941
+      }
+    ],
+    "testIdentifier" : "ControlTests/testIndicatorAccessibleContract()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testIndicatorAccessibleContract"
+  }
+]

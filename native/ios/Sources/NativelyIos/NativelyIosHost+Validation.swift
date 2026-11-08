@@ -130,6 +130,14 @@ extension NativelyIosHost {
             return value == .nullValue
         }
         if viewType == "AppBar" {
+            if name == "iosLeadingSupplementsBackButton" {
+                if case .boolValue = value { return true }
+                return value == .nullValue
+            }
+            if name == "iosBackButtonTitle" || name == "iosBackIndicatorText" {
+                if case .stringValue = value { return true }
+                return value == .nullValue
+            }
             if name == "appBarTitleSize" {
                 if case .nullValue = value { return true }
                 if case .intValue(let size) = value { return (0...2).contains(size) }

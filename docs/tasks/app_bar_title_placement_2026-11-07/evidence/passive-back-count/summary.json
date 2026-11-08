@@ -1,0 +1,271 @@
+[
+  {
+    "variant": "native",
+    "samples": 317,
+    "settled": {
+      "contact": [
+        76.00000000000001,
+        64,
+        125.33333333333333,
+        40
+      ],
+      "count": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "buttons": [
+        {
+          "enabled": true,
+          "frame": [
+            20,
+            72.66666666666666,
+            44,
+            23
+          ],
+          "highlighted": false,
+          "imageFrame": [
+            13.666666666666666,
+            0,
+            16.333333333333332,
+            23
+          ],
+          "label": "Back",
+          "titleFrame": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "enabled": true,
+          "frame": [
+            382,
+            71.66666666666667,
+            32,
+            25
+          ],
+          "highlighted": false,
+          "imageFrame": [
+            3,
+            0,
+            25.666666666666668,
+            25
+          ],
+          "label": "Call",
+          "titleFrame": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "countHitPath": [
+        "UIView label=nil interactive=true",
+        "UIViewControllerWrapperView label=nil interactive=true",
+        "UINavigationTransitionView label=nil interactive=true",
+        "UILayoutContainerView label=nil interactive=true",
+        "UIView label=nil interactive=true",
+        "UIDropShadowView label=nil interactive=true",
+        "UITransitionView label=nil interactive=true",
+        "UIWindow label=nil interactive=true"
+      ]
+    },
+    "historySamples": 134,
+    "historyText": [
+      "Local chat lab"
+    ],
+    "destination": [
+      "Local chat lab"
+    ]
+  },
+  {
+    "variant": "passive-glass",
+    "samples": 319,
+    "settled": {
+      "contact": [
+        132,
+        64,
+        125.33333333333331,
+        40
+      ],
+      "count": [
+        80,
+        73.66666666666667,
+        36,
+        20.66666666666667
+      ],
+      "buttons": [
+        {
+          "enabled": true,
+          "frame": [
+            20,
+            72.66666666666666,
+            44,
+            23
+          ],
+          "highlighted": false,
+          "imageFrame": [
+            13.666666666666666,
+            0,
+            16.333333333333332,
+            23
+          ],
+          "label": "Back",
+          "titleFrame": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "enabled": true,
+          "frame": [
+            382,
+            71.66666666666667,
+            32,
+            25
+          ],
+          "highlighted": false,
+          "imageFrame": [
+            3,
+            0,
+            25.666666666666668,
+            25
+          ],
+          "label": "Call",
+          "titleFrame": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "countHitPath": [
+        "_UITAMICAdaptorView label=nil interactive=true",
+        "ItemWrapperView label=nil interactive=true",
+        "UICorePlatformViewHost<PlatformViewRepresentableAdaptor<NavigationBarPlatterRepresentable>> label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "UIPlatformGlassInteractionView label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "PlatterContainerHostingView<NavigationBarPlatterContent> label=nil interactive=true",
+        "NavigationBarPlatterContainer_v2 label=nil interactive=true",
+        "NavigationBarTransitionContainer label=nil interactive=true",
+        "NavigationBarContentView label=nil interactive=true",
+        "UINavigationBar label=nil interactive=true",
+        "UILayoutContainerView label=nil interactive=true",
+        "UIView label=nil interactive=true",
+        "UIDropShadowView label=nil interactive=true",
+        "UITransitionView label=nil interactive=true",
+        "UIWindow label=nil interactive=true"
+      ]
+    },
+    "historySamples": 137,
+    "historyText": [
+      "Local chat lab"
+    ],
+    "destination": [
+      "Local chat lab"
+    ]
+  },
+  {
+    "variant": "passive-plain",
+    "samples": 316,
+    "settled": {
+      "contact": [
+        132,
+        64,
+        125.33333333333331,
+        40
+      ],
+      "count": [
+        76,
+        73.66666666666667,
+        44,
+        20.66666666666667
+      ],
+      "buttons": [
+        {
+          "enabled": true,
+          "frame": [
+            20,
+            72.66666666666666,
+            44,
+            23
+          ],
+          "highlighted": false,
+          "imageFrame": [
+            13.666666666666666,
+            0,
+            16.333333333333332,
+            23
+          ],
+          "label": "Back",
+          "titleFrame": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "enabled": true,
+          "frame": [
+            382,
+            71.66666666666667,
+            32,
+            25
+          ],
+          "highlighted": false,
+          "imageFrame": [
+            3,
+            0,
+            25.666666666666668,
+            25
+          ],
+          "label": "Call",
+          "titleFrame": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "countHitPath": [
+        "_UITAMICAdaptorView label=nil interactive=true",
+        "ItemWrapperView label=nil interactive=true",
+        "UICorePlatformViewHost<PlatformViewRepresentableAdaptor<NavigationBarPlatterRepresentable>> label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "UIPlatformGlassInteractionView label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "_UIInheritedView label=nil interactive=true",
+        "PlatterContainerHostingView<NavigationBarPlatterContent> label=nil interactive=true",
+        "NavigationBarPlatterContainer_v2 label=nil interactive=true",
+        "NavigationBarTransitionContainer label=nil interactive=true",
+        "NavigationBarContentView label=nil interactive=true",
+        "UINavigationBar label=nil interactive=true",
+        "UILayoutContainerView label=nil interactive=true",
+        "UIView label=nil interactive=true",
+        "UIDropShadowView label=nil interactive=true",
+        "UITransitionView label=nil interactive=true",
+        "UIWindow label=nil interactive=true"
+      ]
+    },
+    "historySamples": 136,
+    "historyText": [
+      "Local chat lab"
+    ],
+    "destination": [
+      "Local chat lab"
+    ]
+  }
+]

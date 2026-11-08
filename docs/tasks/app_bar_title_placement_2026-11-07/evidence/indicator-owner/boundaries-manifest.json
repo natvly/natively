@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "D64A5375-4D5C-4DCA-939D-0F9DB597AC7E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "History after RTL narrow_0_2F4B2A34-DFFE-4881-B0AB-E024C0FE588E.png",
+        "timestamp" : 1794088325.832
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "18D37BA5-05F2-4AF1-BEDB-1F0A7832A7EB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "RTL_0_AFE0FCEE-62B6-4877-BC06-0FDBAC558315.png",
+        "timestamp" : 1794088324.186
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "8BBE9CE4-5DF1-49C2-AE9E-22F4760C933B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Narrow_0_EF5AEAFC-3932-49D5-8A9A-84D6E10522B7.png",
+        "timestamp" : 1794088322.694
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "F69258E1-4A68-470A-8FD4-34C0296B3FFC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Large_0_0350324D-8CBB-43F6-BCFD-B63AF283860C.png",
+        "timestamp" : 1794088321.205
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "F8DAB399-6D8A-4E3D-9DE5-84E6E2CDC8F5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Indicator 3_0_10A4170F-B411-42A1-ABC6-36B6DAA42149.png",
+        "timestamp" : 1794088319.599
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "B33A7236-3203-4A7A-A945-45666CEA24FA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Indicator cleared_0_60A43051-8EB5-4775-B8A8-42B60638EF54.png",
+        "timestamp" : 1794088316.919
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "8A895B91-242C-4C46-83DE-ED64D9D555B2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Indicator 128_0_413209A5-42E5-462A-B7EE-119377059DAB.png",
+        "timestamp" : 1794088314.24
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "5EEBA3D1-6773-46CB-8812-0F39BF1F096E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Indicator 12_0_4BB9B79D-257D-4093-AD37-C26444D791DB.png",
+        "timestamp" : 1794088311.56
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "6CC6460F-A3B1-4FB7-A5C9-661952563CF3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Indicator 4_0_46368B61-ECC1-4E41-882C-DBE1D5FFCDEA.png",
+        "timestamp" : 1794088308.909
+      }
+    ],
+    "testIdentifier" : "ControlTests/testIndicatorOwnerBoundaries()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testIndicatorOwnerBoundaries"
+  }
+]

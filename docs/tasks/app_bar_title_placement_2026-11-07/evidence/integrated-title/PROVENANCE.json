@@ -1,0 +1,124 @@
+[
+  {
+    "source": "/tmp/chat-title-placement-tests.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/dart-regressions.log",
+    "sha256": "3ab7dce262b606ea5b696a32090640a4a8381fc6634f2ff5ec5ef2c9b9294178"
+  },
+  {
+    "source": "/tmp/chat-title-placement-native-tests.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/native-regressions.log",
+    "sha256": "17ee5dfb97d0385813e319621f08196ba533485bfc93b7222bb3f1fe3a47c2cc"
+  },
+  {
+    "source": "/tmp/chat-title-placement-analysis.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/analysis.log",
+    "sha256": "e80d58401634e15ac86119e7d3d8f40c7230f00e1591bf172ddb5b2d0b7d7e8b"
+  },
+  {
+    "source": "/tmp/chat-title-placement-ios-build.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/build-before-availability-guard.log",
+    "sha256": "9fbc58ad37c8bf148e2a81e7d99efd74f4cf7327df3f5f75000944636c8d61b9"
+  },
+  {
+    "source": "/tmp/chat-title-placement-ios-build2.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/build.log",
+    "sha256": "217353f006ddd1042fb5935a8b63f3e8c22bdb038274355518ba7ed4165d5192"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/integrated-driver.log",
+    "sha256": "a70eb4443779c435afefff28d2ba4fecada8292bc4fa2cf5259ae530a87032b9"
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel.log",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/interactive-cancel-driver.log",
+    "sha256": "4e31aaff8c15f035b6a6bbb01760322be88320765bd0d4e3fc4cfd0965a02482"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/manifest.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/attachments.json",
+    "sha256": "23c632209ce038f4da68449c091f5df83a9187b593a6e4a18adfca98cc51f344"
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel-attachments/manifest.json",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/cancel-attachments.json",
+    "sha256": "1967826f72cdea00322dcffdf82cd81814d17d8e1a90f51fd929e68ba8686b82"
+  },
+  {
+    "source": "/tmp/natively-chat-ui/ControlTests.swift",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/ControlTests.swift.txt",
+    "sha256": "c09d123a5c71ce9e8f0a369020bfdff263b3fa1b60604ca803ad0b12b5f5676c",
+    "note": "Exact current driver for cancellation. Superset reproduction source for the earlier integrated title run; additional unrelated test methods were added afterward."
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/2664ADE2-216A-4501-80E2-4998DB01094E.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-native-back-completed.png",
+    "sha256": "02a4a517fa6b69870c2d6166537f92b7e805cdf7c6f6247e1e3faadf087513a0"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/A0160994-C10B-4C7F-9E94-07114AD63BD1.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-return.png",
+    "sha256": "cb72a7dba260f8b1fe0f0f8dcc2bffb9e268e15e3315b7d6c25ec80199a6a980"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/114DAAD3-C0F0-412F-98BD-B9795707F371.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-details.png",
+    "sha256": "a5ff92bfe337fab6475ab9fc0a8009786aaadab2d3907b81ff6f9e5f7e405001"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/02A7F19A-4E0B-49AC-91A0-F45F169B775F.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-leading-large-rtl-narrow-light.png",
+    "sha256": "5e5ae2f92321848edbb9840bbbe11fc5a62d72c9df6d6dcf2d0ce3f26ff58eef"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/80F19AE6-174F-48DB-8FC7-F0034CBD0AAA.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-leading-large-rtl-narrow-dark.png",
+    "sha256": "868ce56524e70d519e124a06da848faaa5c2a768af0205fb1f737f601b78dc3c"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/93E52081-00CB-4070-944F-E9D0151AA9B7.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-leading-large-rtl-dark.png",
+    "sha256": "49243373bdb242ce10d20a5e9dee8cef217cbd837db2ea06433c800a5efae1fd"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/15E76D31-6CAF-4B14-BD56-4A84B20FBEEE.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-leading-large-dark.png",
+    "sha256": "e71be88f66f31ec1ef0b3317a9147cf2f8965dc5fcd14d304a6c517ac528f21c"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/4DBA758A-8139-4575-9F25-E3F3F1764CF8.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-leading-normal-dark.png",
+    "sha256": "7b4a78218811b91552fc802babeae599e8e70389e457451ffa3fc6800e1d1bac"
+  },
+  {
+    "source": "/tmp/chat-title-integrated2-attachments/7DD9ED08-9365-4FC9-8E54-CF2C91B1535B.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-leading-normal-light.png",
+    "sha256": "b3fe9a9d28a009a0f311f669d4a325ce478e010a92591ad6b1c37dadc1aaf780"
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel-attachments/65CA5401-1F79-4B32-A5F4-8703BB75A21A.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-after-native-back-tap.png",
+    "sha256": "9d53a2c02f30caee0d486f2e3be916331fd3ac191acd91fc4bef50df319c4f13"
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel-attachments/F4621DCE-7866-42E4-8981-C3948A5CEDD6.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-after-interactive-cancel.png",
+    "sha256": "8fee31620751d4272af732a9f436349329904abf1b1c0691a76052ad218e1583"
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel-attachments/DAB31D2B-AD96-4AC6-926E-D2726370DD14.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/title-before-interactive-cancel.png",
+    "sha256": "8fee31620751d4272af732a9f436349329904abf1b1c0691a76052ad218e1583"
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel-motion.png",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/interactive-cancel-motion.png",
+    "sha256": "980e1e68506d3f26bdb1b7890eaba6bba2a59415f844aeb2ef41b42ef0370ad6",
+    "note": "Diagnostic contact sheet: ffmpeg -ss 15, fps=4, scale=220:-1, tile=8x6; source recording retained separately below."
+  },
+  {
+    "source": "/tmp/chat-title-interactive-cancel.mov",
+    "path": "docs/tasks/app_bar_title_placement_2026-11-07/evidence/integrated-title/interactive-cancel.mov",
+    "sha256": "ddd98c3976e3df4fc55469400a826f6d6ffa24c35478e9e5c7c549f68022518c"
+  }
+]

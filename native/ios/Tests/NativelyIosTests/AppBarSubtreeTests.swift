@@ -4,6 +4,34 @@ import UIKit
 @testable import NativelyIos
 
 final class AppBarSubtreeTests: XCTestCase {
+    func testTitlePlacementClearsWithoutReplacingNativeContentOrBack() {
+        let host = NativelyIosHost()
+        let item = UINavigationItem(title: "Contact")
+        let content = UIView()
+        let action = UIBarButtonItem(title: "Call", style: .plain, target: nil, action: nil)
+        item.titleView = content
+        item.rightBarButtonItem = action
+        item.backButtonTitle = "Previous"
+
+        for alignment: Int64? in [1, 2, nil, 1, nil] {
+            var properties: [String: NativelyValue] = ["appBarTitle.text": .stringValue("Contact")]
+            if let alignment { properties["appBarTitleAlignment"] = .intValue(alignment) }
+            _ = host.applyAppBarTitle(item, properties: properties)
+
+            XCTAssertEqual(item.style, alignment == 1 ? .browser : .navigator)
+            XCTAssertTrue(item.titleView === content)
+            XCTAssertTrue(item.rightBarButtonItem === action)
+            XCTAssertEqual(item.backButtonTitle, "Previous")
+            XCTAssertEqual(item.title, "Contact")
+        }
+
+        _ = host.applyAppBarTitle(item, properties: [:])
+        XCTAssertEqual(item.style, .navigator)
+        XCTAssertNil(item.title)
+        XCTAssertTrue(item.titleView === content, "The existing subtree owner removes composition separately")
+        XCTAssertEqual(natively_ios_app_bar_content_abi_version(), 4)
+    }
+
     func testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Native toolbar glass requires iOS 26") }
         var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2,

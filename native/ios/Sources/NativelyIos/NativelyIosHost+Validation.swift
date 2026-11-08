@@ -329,6 +329,9 @@ extension NativelyIosHost {
             if case .stringValue(let serialized) = value { return hasOnlyNormalBlurStyles(serialized) }
             if case .nullValue = value { return true }
 
+        case "imageCenterSlice":
+            return value == .nullValue || decorationCenterSlice(value) != nil
+
         case "imageUri":
             if case .stringValue = value { return true }
             if case .nullValue = value { return true }
@@ -715,3 +718,87 @@ struct NativelyNativeMenu {
     }
 }
 #endif
+
+/// ADR-0048 metadata. IDs remain strings so JSON cannot round signed-64 values.
+enum NativelyImageWire {
+    static func id(_ value: Any) -> UInt64? {
+        guard let text = value as? String, text.count == 16,
+              text.unicodeScalars.allSatisfy({ (48...57).contains($0.value) || (97...102).contains($0.value) }),
+              let result = UInt64(text, radix: 16), result > 0, result <= UInt64(Int64.max) else { return nil }
+        return result
+    }
+
+    static func number(_ value: Any) -> Double? {
+        guard let value = value as? NSNumber,
+              CFGetTypeID(value) != CFBooleanGetTypeID(), value.doubleValue.isFinite else { return nil }
+        return value.doubleValue
+    }
+
+    static func array(_ value: NativelyValue, count: Int) -> [Any]? {
+        guard case .stringValue(let text) = value,
+              let data = text.data(using: .utf8),
+              let fields = try? JSONSerialization.jsonObject(with: data) as? [Any],
+              fields.count == count, number(fields[0]) == 1 else { return nil }
+        return fields
+    }
+
+    static func source(_ value: NativelyValue) -> (token: String, uri: String, scale: Double)? {
+        guard let fields = array(value, count: 4), id(fields[1]) != nil,
+              let uri = fields[2] as? String, let scale = number(fields[3]), scale > 0 else { return nil }
+        if uri.hasPrefix("asset://") {
+            let key = String(uri.dropFirst(8))
+            guard !key.isEmpty, !key.hasPrefix("/"), !key.split(separator: "/").contains("..") else { return nil }
+        } else {
+            guard let url = URL(string: uri), ["http", "https"].contains(url.scheme ?? ""),
+                  !(url.host ?? "").isEmpty else { return nil }
+        }
+        return (fields[1] as! String, uri, scale)
+    }
+
+    static func owner(_ value: NativelyValue) -> (id: UInt64, token: String)? {
+        guard let fields = array(value, count: 3), let owner = id(fields[1]), id(fields[2]) != nil else { return nil }
+        return (owner, fields[2] as! String)
+    }
+
+    static func valid(_ type: String?, _ name: String, _ value: NativelyValue) -> Bool? {
+        if name == "imageSource" { return type == "UIView" && (value == .nullValue || source(value) != nil) }
+        if name == "imageOwner" { return type == "UIImageView" && (value == .nullValue || owner(value) != nil) }
+        if ["imageMirror", "imageExcludeSemantics", "imageSemanticLabel"].contains(name), type != "UIImageView" { return false }
+        guard type == "UIImageView" else { return nil }
+        if value == .nullValue { return ["imageFit", "imageAlignment", "imageMirror", "imageSemanticLabel", "imageExcludeSemantics"].contains(name) }
+        switch (name, value) {
+        case ("imageFit", .intValue(let fit)): return (0...6).contains(fit)
+        case ("imageAlignment", .stringValue(let text)):
+            let values = text.split(separator: ",", omittingEmptySubsequences: false)
+            return values.count == 2 && values.allSatisfy { Double($0)?.isFinite == true }
+        case ("imageMirror", .boolValue), ("imageExcludeSemantics", .boolValue), ("imageSemanticLabel", .stringValue): return true
+        default: return false
+        }
+    }
+}
+
+@_cdecl("natively_ios_decoration_image_stretch_version")
+public func natively_ios_decoration_image_stretch_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_image_abi_version")
+public func natively_ios_image_abi_version() -> UInt32 { 1 }
+
+extension NativelyIosHost {
+    func managedDecorationAssetName(_ name: String) -> Bool {
+        !name.isEmpty && !name.hasPrefix("/") && !name.contains("\\") &&
+            name.split(separator: "/", omittingEmptySubsequences: false).allSatisfy {
+                !$0.isEmpty && $0 != "." && $0 != ".."
+            }
+    }
+
+    func decorationCenterSlice(_ value: NativelyValue) -> CGRect? {
+        guard case .stringValue(let encoded) = value else { return nil }
+        let fields = encoded.split(separator: ",", omittingEmptySubsequences: false)
+        let values = fields.compactMap { Double($0) }
+        guard fields.count == 4, values.count == 4, values.allSatisfy({ $0.isFinite }),
+              values[0] > 0, values[1] > 0,
+              values[2] > values[0], values[3] > values[1] else { return nil }
+        return CGRect(x: values[0], y: values[1], width: values[2] - values[0], height: values[3] - values[1])
+    }
+}
+

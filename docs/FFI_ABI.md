@@ -1576,3 +1576,15 @@ request requires5 before publication; no action-dropping fallback is inferred.
 No C ABI shape, binary measurement packet, mutation opcode, event, selection or
 lifecycle payload changes. Matched Dart/native hosts must ship together.
 See [the public role/default/clearing contract](NATIVE_MENUS.md#explicit-destructive-commands--natively-extension).
+
+### Stretchable decoration image admission (approved, implementation in progress)
+
+`imageCenterSlice` is an optional decoration property containing four finite doubles
+as the existing comma-separated geometry string: `left,top,right,bottom`, in source
+logical units. Null clears. Its final combined managed source, positive scale,
+null/fill fit, no-repeat and destination fixed-cap bounds are validated by the
+native decoration owner in batch preflight. Independent optional
+`natively_{ios,android}_decoration_image_stretch_version()` returns 1; absence is 0.
+The existing ingress context carries this capability. No mutation shape changes.
+See [contract and evidence](tasks/stretchable_image_decoration_2026-11-07/README.md).
+

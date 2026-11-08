@@ -23,6 +23,9 @@ class NativeConfiguredButtonContext {
     this.appBarContentVersion = 0,
     this.appBarSubtreeVersion = 0,
     this.circularProgressVersion = 0,
+    this.nativeImageVersion = 0,
+    this.decorationImageStretchVersion = 0,
+    this.paragraphMetricsVersion = 0,
     this.passiveAppBarActionsVersion = 0,
     this.appBarSearchVersion = 0,
     this.appBarSearchPlacementVersion = 0,
@@ -51,6 +54,9 @@ class NativeConfiguredButtonContext {
   final int appBarSubtreeVersion;
 
   final int circularProgressVersion;
+  final int nativeImageVersion;
+  final int decorationImageStretchVersion;
+  final int paragraphMetricsVersion;
   final int passiveAppBarActionsVersion;
   final int appBarSearchVersion;
   final int appBarSearchPlacementVersion;
@@ -135,6 +141,7 @@ class NativeMeasurementResult {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is NativeMeasurementResult &&
+          other.runtimeType == runtimeType &&
           other.width == width &&
           other.height == height &&
           other.baseline == baseline &&
@@ -161,6 +168,9 @@ class NativelyMeasurementDecoder {
     int appBarContentVersion = 0,
     int appBarSubtreeVersion = 0,
     int circularProgressVersion = 0,
+    int nativeImageVersion = 0,
+    int decorationImageStretchVersion = 0,
+    int paragraphMetricsVersion = 0,
     int passiveAppBarActionsVersion = 0,
     int appBarSearchVersion = 0,
     int appBarSearchPlacementVersion = 0,
@@ -182,6 +192,9 @@ class NativelyMeasurementDecoder {
       appBarContentVersion: appBarContentVersion,
       appBarSubtreeVersion: appBarSubtreeVersion,
       circularProgressVersion: circularProgressVersion,
+      nativeImageVersion: nativeImageVersion,
+      decorationImageStretchVersion: decorationImageStretchVersion,
+      paragraphMetricsVersion: paragraphMetricsVersion,
       passiveAppBarActionsVersion: passiveAppBarActionsVersion,
       appBarSearchVersion: appBarSearchVersion,
       appBarSearchPlacementVersion: appBarSearchPlacementVersion,

@@ -326,6 +326,30 @@ class NativelyFfiBindings {
               '${prefix}_app_bar_search_abi_version',
             )
           : null,
+      textParagraphOptionsVersion =
+          library.providesSymbol('${prefix}_text_paragraph_options_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_text_paragraph_options_version',
+            )
+          : null,
+      paragraphMetricsVersion =
+          library.providesSymbol('${prefix}_paragraph_metrics_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_paragraph_metrics_version',
+            )
+          : null,
+      decorationImageStretchVersion =
+          library.providesSymbol('${prefix}_decoration_image_stretch_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_decoration_image_stretch_version',
+            )
+          : null,
+      nativeImageAbiVersion =
+          library.providesSymbol('${prefix}_image_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_image_abi_version',
+            )
+          : null,
       circularProgressAbiVersion =
           library.providesSymbol('${prefix}_circular_progress_abi_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -479,6 +503,10 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? appBarButtonHostingAbiVersion;
   final NativeAbiVersionFn? staticAppBarMeasurementAbiVersion;
   final NativeAbiVersionFn? circularProgressAbiVersion;
+  final NativeAbiVersionFn? nativeImageAbiVersion;
+  final NativeAbiVersionFn? paragraphMetricsVersion;
+  final NativeAbiVersionFn? textParagraphOptionsVersion;
+  final NativeAbiVersionFn? decorationImageStretchVersion;
   final NativeAbiVersionFn? passiveAppBarActionsAbiVersion;
   final NativeAbiVersionFn? appBarSubtreeAbiVersion;
   final NativeAbiVersionFn? appBarMenuAbiVersion;

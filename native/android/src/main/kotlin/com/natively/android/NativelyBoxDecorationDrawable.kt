@@ -5,6 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
+import android.graphics.NinePatch
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.roundToInt
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
@@ -126,6 +130,7 @@ class NativelyBoxDecorationDrawable(
 
     var bitmap: Bitmap? = null
         set(value) {
+            if (field !== value) nativeNinePatch = null
             field = value
             invalidateSelf()
         }
@@ -150,9 +155,19 @@ class NativelyBoxDecorationDrawable(
 
     var imageScale: Float = 1.0f
         set(value) {
+            if (field != value) nativeNinePatch = null
             field = value
             invalidateSelf()
         }
+
+    var imageCenterSlice: RectF? = null
+        set(value) {
+            if (field != value) nativeNinePatch = null
+            field = value?.let(::RectF)
+            invalidateSelf()
+        }
+
+    private var nativeNinePatch: NinePatch? = null
 
     var imageAlignment: Pair<Double, Double> = 0.0 to 0.0
         set(value) {
@@ -329,54 +344,58 @@ class NativelyBoxDecorationDrawable(
             canvas.clipPath(path)
 
             imagePaint.alpha = (imageOpacity.coerceIn(0f, 1f) * 255).toInt()
-            val destRect = calculateImageDestRect(rect, bmp)
-            val dw = destRect.width()
-            val dh = destRect.height()
+            if (imageCenterSlice != null) {
+                drawStretchedImage(canvas, rect, bmp)
+            } else {
+                val destRect = calculateImageDestRect(rect, bmp)
+                val dw = destRect.width()
+                val dh = destRect.height()
 
-            when (imageRepeat) {
-                0 -> { // repeat (both X and Y)
-                    if (dw > 0f && dh > 0f) {
-                        var x = destRect.left
-                        while (x > rect.left) x -= dw
-                        while (x < rect.right) {
+                when (imageRepeat) {
+                    0 -> { // repeat (both X and Y)
+                        if (dw > 0f && dh > 0f) {
+                            var x = destRect.left
+                            while (x > rect.left) x -= dw
+                            while (x < rect.right) {
+                                var y = destRect.top
+                                while (y > rect.top) y -= dh
+                                while (y < rect.bottom) {
+                                    val tileRect = RectF(x, y, x + dw, y + dh)
+                                    canvas.drawBitmap(bmp, null, tileRect, imagePaint)
+                                    y += dh
+                                }
+                                x += dw
+                            }
+                        }
+                    }
+                    1 -> { // repeatX
+                        if (dw > 0f && dh > 0f) {
+                            var x = destRect.left
+                            while (x > rect.left) x -= dw
+                            while (x < rect.right) {
+                                val tileRect = RectF(x, destRect.top, x + dw, destRect.bottom)
+                                canvas.drawBitmap(bmp, null, tileRect, imagePaint)
+                                x += dw
+                            }
+                        }
+                    }
+                    2 -> { // repeatY
+                        if (dw > 0f && dh > 0f) {
                             var y = destRect.top
                             while (y > rect.top) y -= dh
                             while (y < rect.bottom) {
-                                val tileRect = RectF(x, y, x + dw, y + dh)
+                                val tileRect = RectF(destRect.left, y, destRect.right, y + dh)
                                 canvas.drawBitmap(bmp, null, tileRect, imagePaint)
                                 y += dh
                             }
-                            x += dw
                         }
                     }
-                }
-                1 -> { // repeatX
-                    if (dw > 0f && dh > 0f) {
-                        var x = destRect.left
-                        while (x > rect.left) x -= dw
-                        while (x < rect.right) {
-                            val tileRect = RectF(x, destRect.top, x + dw, destRect.bottom)
-                            canvas.drawBitmap(bmp, null, tileRect, imagePaint)
-                            x += dw
-                        }
+                    else -> { // noRepeat (3)
+                        canvas.drawBitmap(bmp, null, destRect, imagePaint)
                     }
                 }
-                2 -> { // repeatY
-                    if (dw > 0f && dh > 0f) {
-                        var y = destRect.top
-                        while (y > rect.top) y -= dh
-                        while (y < rect.bottom) {
-                            val tileRect = RectF(destRect.left, y, destRect.right, y + dh)
-                            canvas.drawBitmap(bmp, null, tileRect, imagePaint)
-                            y += dh
-                        }
-                    }
-                }
-                else -> { // noRepeat (3)
-                    canvas.drawBitmap(bmp, null, destRect, imagePaint)
-                }
-            }
 
+            }
             canvas.restoreToCount(saveCount)
         }
 
@@ -542,11 +561,90 @@ class NativelyBoxDecorationDrawable(
         }
     }
 
-    private fun calculateImageDestRect(bounds: RectF, bitmap: Bitmap): RectF {
-        val sFactor = if (imageScale > 0f) imageScale else 1f
-        val bw = bitmap.width.toFloat() / sFactor
-        val bh = bitmap.height.toFloat() / sFactor
-        if (bw <= 0f || bh <= 0f) return bounds
+    private fun drawStretchedImage(canvas: Canvas, destination: RectF, source: Bitmap) {
+        val slice = imageCenterSlice ?: return
+        val patch = nativeNinePatch ?: run {
+            val divisions = requireNotNull(decorationSlicePixels(
+                slice, imageScale.toDouble(), source.width, source.height)) {
+                "centerSlice must retain positive interior source-pixel regions"
+            }
+            // Android's native nine-patch chunk: two x/y divisions, nine regions,
+            // no padding. Structural layout and content insets stay with Dart.
+            val chunk = ByteBuffer.allocate(84).order(ByteOrder.nativeOrder()).apply {
+                put(1.toByte()); put(2.toByte()); put(2.toByte()); put(9.toByte())
+                putInt(0); putInt(0)
+                repeat(4) { putInt(0) }
+                putInt(0)
+                divisions.forEach { putInt(it) }
+                repeat(9) { putInt(1) } // NO_COLOR: sample source pixels.
+            }.array()
+            NinePatch(source, chunk, null).also { nativeNinePatch = it }
+        }
+
+        val factor = density / imageScale
+        val saveCount = canvas.save()
+        val oldDensity = canvas.density
+        try {
+            canvas.translate(destination.left, destination.top)
+            canvas.scale(factor, factor)
+            // Provider scale, rather than the decoder's bitmap density, owns
+            // logical source size. Never mutate a shared source bitmap.
+            canvas.density = Bitmap.DENSITY_NONE
+            patch.paint = imagePaint
+            patch.draw(canvas, RectF(0f, 0f, destination.width() / factor,
+                destination.height() / factor))
+        } finally {
+            canvas.density = oldDensity
+            canvas.restoreToCount(saveCount)
+        }
+    }
+
+    private fun calculateImageDestRect(bounds: RectF, bitmap: Bitmap): RectF =
+        imageDestinationRect(
+            bounds,
+            bitmap.width / imageScale * density,
+            bitmap.height / imageScale * density,
+            imageFit,
+            imageAlignment
+        )
+
+    private fun mapBlendMode(mode: Int): PorterDuffXfermode? {
+        val pd = when (mode) {
+            0 -> PorterDuff.Mode.CLEAR
+            1 -> PorterDuff.Mode.SRC
+            2 -> PorterDuff.Mode.DST
+            3 -> PorterDuff.Mode.SRC_OVER
+            4 -> PorterDuff.Mode.DST_OVER
+            5 -> PorterDuff.Mode.SRC_IN
+            6 -> PorterDuff.Mode.DST_IN
+            7 -> PorterDuff.Mode.SRC_OUT
+            8 -> PorterDuff.Mode.DST_OUT
+            9 -> PorterDuff.Mode.SRC_ATOP
+            10 -> PorterDuff.Mode.DST_ATOP
+            11 -> PorterDuff.Mode.XOR
+            12 -> PorterDuff.Mode.ADD
+            14 -> PorterDuff.Mode.SCREEN
+            15 -> PorterDuff.Mode.OVERLAY
+            16 -> PorterDuff.Mode.DARKEN
+            17 -> PorterDuff.Mode.LIGHTEN
+            24 -> PorterDuff.Mode.MULTIPLY
+            else -> null
+        }
+        return pd?.let { PorterDuffXfermode(it) }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        fillPaint.alpha = alpha
+        strokePaint.alpha = alpha
+        shadowPaint.alpha = alpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        fillPaint.colorFilter = colorFilter
+        strokePaint.colorFilter = colorFilter
+        invalidateSelf()
+    }
 
         val scaleX = bounds.width() / bw
         val scaleY = bounds.height() / bh

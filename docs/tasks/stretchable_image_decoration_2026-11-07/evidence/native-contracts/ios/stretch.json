@@ -1,0 +1,110 @@
+[
+  {
+    "density" : 1,
+    "destination" : [
+      96,
+      40
+    ],
+    "file" : "stretch-1-96.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 1,
+    "destination" : [
+      240,
+      90
+    ],
+    "file" : "stretch-1-240.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 1,
+    "destination" : [
+      16,
+      16
+    ],
+    "file" : "stretch-1-16.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 2,
+    "destination" : [
+      96,
+      40
+    ],
+    "file" : "stretch-2-96.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 2,
+    "destination" : [
+      240,
+      90
+    ],
+    "file" : "stretch-2-240.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 2,
+    "destination" : [
+      16,
+      16
+    ],
+    "file" : "stretch-2-16.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 3,
+    "destination" : [
+      96,
+      40
+    ],
+    "file" : "stretch-3-96.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 3,
+    "destination" : [
+      240,
+      90
+    ],
+    "file" : "stretch-3-240.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  },
+  {
+    "density" : 3,
+    "destination" : [
+      16,
+      16
+    ],
+    "file" : "stretch-3-16.png",
+    "sourceLogical" : [
+      26,
+      26
+    ]
+  }
+]

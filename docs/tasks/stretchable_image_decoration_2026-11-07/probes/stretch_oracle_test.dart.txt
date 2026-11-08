@@ -1,0 +1,68 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('pinned nine-slice boundaries', (tester) async {
+    await tester.runAsync(() async {
+      final bytes = Uint8List(26 * 26 * 4);
+      for (var y = 0; y < 26; y++) {
+        for (var x = 0; x < 26; x++) {
+          final i = (y * 26 + x) * 4;
+          final red = x < 10 && y < 10;
+          final blue = x < 10 && y >= 16;
+          bytes[i] = red ? 255 : 0;
+          bytes[i + 1] = red || blue ? 0 : 255;
+          bytes[i + 2] = blue ? 255 : 0;
+          bytes[i + 3] = 255;
+        }
+      }
+      final ready = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        bytes,
+        26,
+        26,
+        ui.PixelFormat.rgba8888,
+        ready.complete,
+      );
+      final source = await ready.future;
+      for (final width in [96, 240, 16]) {
+        final height = width == 96
+            ? 40
+            : width == 240
+            ? 90
+            : 16;
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder);
+        Object? error;
+        try {
+          paintImage(
+            canvas: canvas,
+            rect: Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+            image: source!,
+            centerSlice: const Rect.fromLTRB(10, 10, 16, 16),
+          );
+        } catch (value) {
+          error = value;
+        }
+        print('STRETCH_ORACLE width=$width error=$error');
+        final picture = recorder.endRecording();
+        if (error == null) {
+          final rendered = await picture.toImage(width, height);
+          final png = await rendered.toByteData(format: ui.ImageByteFormat.png);
+          File('/tmp/chat-flutter-stretch-$width.png')
+              .writeAsBytesSync(png!.buffer.asUint8List());
+          rendered!.dispose();
+        }
+        picture.dispose();
+        if (width >= 20) expect(error, isNull);
+        if (width < 20) expect(error, isAssertionError);
+      }
+      source!.dispose();
+    });
+  });
+}

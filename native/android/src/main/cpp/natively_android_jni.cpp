@@ -733,3 +733,8 @@ extern "C" __attribute__((visibility("default"))) uint32_t natively_android_circ
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_passive_app_bar_actions_abi_version(void) { return 1; }
 
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_menu_abi_version(void) { return 5; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_decoration_image_stretch_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_paragraph_metrics_version(void) { return 1; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_text_paragraph_options_version(void) { return 2; }

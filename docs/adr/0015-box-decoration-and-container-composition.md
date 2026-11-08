@@ -84,8 +84,34 @@ This phase establishes the general-purpose visual presentation layer while prese
 
 ## Oracle Provenance and Independent Verification
 
+### Accepted centerSlice amendment — 7 November 2026
+
+Owner-approved proposal B in
+[framework contract](../tasks/stretchable_image_decoration_2026-11-07/README.md)
+admits optional `DecorationImage.centerSlice: Rect?` (pinned Flutter 3.47.2).
+The existing decoration owner maps a managed asset's logical source rectangle
+through its provider scale to UIImage resizable cap insets / NinePatchDrawable.
+No new view, renderer, Image-widget API or structural layout owner is introduced.
+Default null retains existing behavior; clearing removes stretch decoration.
+The initial bounded combination is managed asset, positive interior rectangle,
+fit null/fill and noRepeat. Null fit means fill for this opt-in. Invalid source
+rectangles and destinations smaller than the fixed cap sums fail clearly in all
+builds instead of violating constraints or inventing minimum sizes. Native asset
+loading supplies source dimensions; no duplicate Dart image decoder is admitted.
+Native validation/capability gates protect opt-in use on old hosts. Native density,
+updates/clearing and pinned-oracle boundary regressions are acceptance requirements.
+
 The Phase 9 Container oracle is pinned to Flutter 3.44.8 / Dart 3.12.2 (framework revision `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine revision `0cd610717bde95fd88343c64f81c11ba4e5c0010`).
 
 Upstream Flutter implementation files for the admitted Phase 9 surface (`Container`, `BoxDecoration`, `Decoration`, `Border`, `BorderSide`, `BorderRadius`, `Radius`, `BoxShadow`, `DecorationImage`, clipping, `BoxFit`, and proxy render objects) were independently verified to be byte-for-byte identical between Flutter `3.44.8` and `3.47.2`. `Clip` widgets and `Transform` executable implementation are likewise unchanged. A single known upstream difference exists in `gradient.dart` (`Gradient.fromColor()` added in 3.47.2 for `ShapeDecoration` color↔gradient interpolation in commit `b79192e735bb13bfcb20f982689e9792d5c485cf`), where Flutter's commit explicitly states `BoxDecoration` is unaffected. `ShapeDecoration` interpolation is not part of the admitted Phase 9 surface.
 
 Equivalence is strictly limited to the Phase 9 surface verified here and must not be broadened to unverified APIs.
+
+The accepted centerSlice representation is the optional existing node property
+`imageCenterSlice` (`left,top,right,bottom` numeric geometry string); null clears.
+Independent native stretch capability 1 gates opt-in through existing ingress.
+iOS reuses the existing image CALayer's native contentsCenter nine-grid and
+provider contentsScale; Android reuses native NinePatch painting with rounded
+source-pixel divisions and an explicit density/provider-scale canvas mapping.
+Native preflight checks final combined properties and frame before mutation.
+No new image loader, structural owner, node kind or renderer is introduced.

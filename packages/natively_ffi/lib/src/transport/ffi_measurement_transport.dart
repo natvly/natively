@@ -123,6 +123,10 @@ class FfiMeasurementTransport {
       version: version,
       appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
       circularProgressVersion: bindings.circularProgressAbiVersion?.call() ?? 0,
+      nativeImageVersion: bindings.nativeImageAbiVersion?.call() ?? 0,
+      paragraphMetricsVersion: bindings.paragraphMetricsVersion?.call() ?? 0,
+      decorationImageStretchVersion:
+          bindings.decorationImageStretchVersion?.call() ?? 0,
       passiveAppBarActionsVersion:
           bindings.passiveAppBarActionsAbiVersion?.call() ?? 0,
       appBarMenuVersion: bindings.appBarMenuAbiVersion?.call() ?? 0,

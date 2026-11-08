@@ -160,6 +160,9 @@ class ConfiguredButtonMeasurementContext {
     this.appBarContentVersion = 0,
     this.appBarSubtreeVersion = 0,
     this.circularProgressVersion = 0,
+    this.nativeImageVersion = 0,
+    this.decorationImageStretchVersion = 0,
+    this.paragraphMetricsVersion = 0,
     this.passiveAppBarActionsVersion = 0,
     this.appBarSearchVersion = 0,
     this.appBarSearchPlacementVersion = 0,
@@ -190,6 +193,11 @@ class ConfiguredButtonMeasurementContext {
   final int appBarSubtreeVersion;
 
   final int circularProgressVersion;
+  final int nativeImageVersion;
+
+  /// Independent native nine-grid decoration capability; zero means absent.
+  final int decorationImageStretchVersion;
+  final int paragraphMetricsVersion;
   final int passiveAppBarActionsVersion;
 
   /// Independent adaptive search capability; zero means absent.
@@ -266,6 +274,9 @@ class ConfiguredButtonMeasurementContext {
       appBarContentVersion == other.appBarContentVersion &&
       appBarSubtreeVersion == other.appBarSubtreeVersion &&
       circularProgressVersion == other.circularProgressVersion &&
+      nativeImageVersion == other.nativeImageVersion &&
+      decorationImageStretchVersion == other.decorationImageStretchVersion &&
+      paragraphMetricsVersion == other.paragraphMetricsVersion &&
       passiveAppBarActionsVersion == other.passiveAppBarActionsVersion &&
       appBarSearchVersion == other.appBarSearchVersion &&
       appBarSearchPlacementVersion == other.appBarSearchPlacementVersion &&
@@ -295,6 +306,9 @@ class ConfiguredButtonMeasurementContext {
     appBarContentVersion,
     appBarSubtreeVersion,
     circularProgressVersion,
+    nativeImageVersion,
+    decorationImageStretchVersion,
+    paragraphMetricsVersion,
     passiveAppBarActionsVersion,
     appBarSearchVersion,
     appBarSearchPlacementVersion,

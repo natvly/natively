@@ -1403,6 +1403,7 @@ class NativelyAndroidHost(
         var gradientColors: String? = null
         var gradientStops: String? = null
         var shadows = ArrayList<ShadowConfig>()
+        var imageCenterSlice: android.graphics.RectF? = null
         var imageUri: String? = null
         // DecorationImage without a centre slice defaults to BoxFit.scaleDown.
         var imageFit: Int = 6
@@ -1956,6 +1957,23 @@ class NativelyAndroidHost(
         for ((id, list) in childrenMap) {
             shadowChildren[id] = ArrayList(list)
         }
+        val shadowDecoration = HashMap<Long, MutableMap<String, NativelyValue>>()
+        val shadowDecorationFrames = HashMap<Long, Pair<Double, Double>>()
+        fun decorationProperties(id: Long): MutableMap<String, NativelyValue> =
+            shadowDecoration.getOrPut(id) {
+                val state = decorationStates[id]
+                hashMapOf<String, NativelyValue>(
+                    "imageFit" to NativelyValue.IntValue((state?.imageFit ?: 6).toLong()),
+                    "imageRepeat" to NativelyValue.IntValue((state?.imageRepeat ?: 3).toLong()),
+                    "imageScale" to NativelyValue.DoubleValue(state?.imageScale ?: 1.0)
+                ).apply {
+                    state?.imageUri?.let { put("imageUri", NativelyValue.StringValue(it)) }
+                    state?.imageCenterSlice?.let {
+                        put("imageCenterSlice", NativelyValue.StringValue("${it.left},${it.top},${it.right},${it.bottom}"))
+                    }
+                }
+            }
+        val shadowImages = nativeImageProperties.mapValues { HashMap(it.value) }.toMutableMap()
         val shadowEvents = HashSet(registeredEvents)
         val navigationRoots = pageNavigators.values.flatMap { it.ownedRoots }.toMutableSet()
         val navigationContainers = mutableSetOf<Long>()
@@ -2176,6 +2194,8 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.SetFrame -> {
+                    shadowDecorationFrames[cmd.id] = cmd.width to cmd.height
+                    if (decorationStates[cmd.id]?.imageCenterSlice != null) decorationProperties(cmd.id)
                     if (!shadowNodes.contains(cmd.id)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
@@ -2192,6 +2212,19 @@ class NativelyAndroidHost(
                     val type = shadowTypes[cmd.id]
                     if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
+                    }
+                    if (cmd.name == "interactiveSelectionEnabled" && type == "UITextView") {
+                        if (cmd.value == NativelyValue.BoolValue(false)) shadowPassiveText.add(cmd.id)
+                        else shadowPassiveText.remove(cmd.id)
+                    }
+                    if (cmd.name in setOf("imageUri", "imageFit", "imageRepeat", "imageScale", "imageCenterSlice")) {
+                        val properties = decorationProperties(cmd.id)
+                        if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name)
+                        else properties[cmd.name] = cmd.value
+                    }
+                    if (cmd.name in setOf("imageSource", "imageOwner")) {
+                        val properties = shadowImages.getOrPut(cmd.id) { HashMap() }
+                        if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name) else properties[cmd.name] = cmd.value
                     }
                     if (cmd.name in setOf("hostedPreferredWidth", "hostedPreferredHeight")) {
                         shadowPreferred[cmd.id]?.set(if (cmd.name.endsWith("Width")) 0 else 1,
@@ -2346,6 +2379,48 @@ class NativelyAndroidHost(
                 if (leading <= 0 || leading !in shadowChildren[id].orEmpty()) return NativelyWireError.INVALID_PROPERTY_TYPE
                 leadingItems[id] = leading
             }
+        }
+
+        for ((id, properties) in shadowImages) if (id in shadowNodes) {
+            properties["imageOwner"]?.let { value ->
+                val binding = NativelyImageWire.owner(value) ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                var ancestor = shadowParents[id]
+                while (ancestor != null && ancestor != binding.id) ancestor = shadowParents[ancestor]
+                val sourceValue = shadowImages[binding.id]?.get("imageSource")
+                val source = sourceValue?.let(NativelyImageWire::source)
+                if (shadowTypes[id] != "UIImageView" || ancestor != binding.id || source?.token != binding.token ||
+                    nativeImageProperties[binding.id]?.get("imageSource") != sourceValue || decorationStates[binding.id]?.bitmap == null)
+                    return NativelyWireError.INVALID_PROPERTY_TYPE
+            }
+        }
+        if (shadowEvents.any { it.eventType == "imageState" && shadowImages[it.nodeId]?.get("imageSource") == null })
+            return NativelyWireError.INVALID_PROPERTY_TYPE
+
+        for ((id, properties) in shadowDecoration) if (id in shadowNodes && properties.containsKey("imageCenterSlice")) {
+            val slice = decorationCenterSlice(properties.getValue("imageCenterSlice"))
+                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val uri = (properties["imageUri"] as? NativelyValue.StringValue)?.value
+                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val scale = (properties["imageScale"] as? NativelyValue.DoubleValue)?.value ?: 1.0
+            if (!uri.startsWith("asset://") || !managedDecorationAssetName(uri.removePrefix("asset://")) ||
+                properties["imageFit"] != NativelyValue.IntValue(0) ||
+                (properties["imageRepeat"] ?: NativelyValue.IntValue(3)) != NativelyValue.IntValue(3) ||
+                !scale.isFinite() || scale <= 0) return NativelyWireError.INVALID_PROPERTY_TYPE
+
+            val source = if (decorationStates[id]?.imageUri == uri) decorationStates[id]?.bitmap else null
+            val bitmap = source ?: managedDecorationBitmap(uri.removePrefix("asset://"))
+                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val width = bitmap.width / scale
+            val height = bitmap.height / scale
+            if (slice.right >= width || slice.bottom >= height) return NativelyWireError.INVALID_PROPERTY_TYPE
+            if (decorationSlicePixels(slice, scale, bitmap.width, bitmap.height) == null)
+                return NativelyWireError.INVALID_PROPERTY_TYPE
+            val frame = shadowDecorationFrames[id] ?: registry[id]?.let {
+                NativelyDensity.toLogicalPixels(it.width, density) to
+                    NativelyDensity.toLogicalPixels(it.height, density)
+            } ?: (0.0 to 0.0)
+            if (frame.first < width - slice.width() || frame.second < height - slice.height())
+                return NativelyWireError.INVALID_GEOMETRY
         }
 
         // Validate all root ownership and passivity against the final graph before native effects.
@@ -3658,6 +3733,7 @@ if (entry is PlatformNode.NativeView) {
                 is NativelyValue.NullValue -> true
                 else -> false
             }
+            "imageCenterSlice" -> value is NativelyValue.NullValue || decorationCenterSlice(value) != null
             "imageUri" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
             "imageFit" -> (value is NativelyValue.IntValue && value.value in 0L..6L) || value is NativelyValue.NullValue
             "imageRepeat" -> (value is NativelyValue.IntValue && value.value in 0L..3L) || value is NativelyValue.NullValue
@@ -4259,6 +4335,12 @@ if (entry is PlatformNode.NativeView) {
                 else -> {}
             }
 
+            "imageCenterSlice" -> {
+                val state = getOrCreateDecorationState(nodeId)
+                state.imageCenterSlice = decorationCenterSlice(value)
+                applyDecoration(view, nodeId)
+            }
+
             "imageUri" -> when (value) {
                 is NativelyValue.StringValue -> {
                     val state = getOrCreateDecorationState(nodeId)
@@ -4578,6 +4660,7 @@ if (entry is PlatformNode.NativeView) {
         drawable.gradientStops = state.gradientStops?.takeIf { it.isNotEmpty() }?.split(",")?.mapNotNull { it.toFloatOrNull() }?.toFloatArray()
         drawable.shadows = state.shadows
         drawable.bitmap = state.bitmap
+        drawable.imageCenterSlice = state.imageCenterSlice
         drawable.imageFit = state.imageFit
         drawable.imageRepeat = state.imageRepeat
         drawable.imageOpacity = state.imageOpacity.toFloat()
@@ -4792,6 +4875,14 @@ if (entry is PlatformNode.NativeView) {
         emitImageDiagnostic(nodeId, message)
     }
 
+    private fun managedDecorationBitmap(name: String): Bitmap? {
+        if (!managedDecorationAssetName(name)) return null
+        val context = contextProvider() ?: return null
+        return try {
+            context.assets.open("natively_assets/$name").use { decodeImageBytes(it.readBytes()) }
+        } catch (_: java.io.IOException) { null }
+    }
+
     private fun decodeImageBytes(bytes: ByteArray): Bitmap? {
         if (bytes.isEmpty()) return null
 
@@ -4916,7 +5007,7 @@ if (entry is PlatformNode.NativeView) {
                         "Android Context is unavailable while resolving asset \"$assetName\"."
                     )
                 } else {
-                    val candidates = listOf(
+                    val candidates = (if (state.imageSourceToken != null || state.imageCenterSlice != null) listOf("natively_assets/$assetName") else listOf(
                         "natively_assets/$assetName",
                         assetName,
                     ).distinct()

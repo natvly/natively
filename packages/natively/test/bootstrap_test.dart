@@ -494,6 +494,18 @@ class _MockBindings implements NativelyFfiBindings {
   int Function()? get appBarContentAbiVersion => null;
 
   @override
+  int Function()? get nativeImageAbiVersion => null;
+
+  @override
+  int Function()? get paragraphMetricsVersion => null;
+
+  @override
+  int Function()? get decorationImageStretchVersion => null;
+
+  @override
+  int Function()? get appBarMenuAbiVersion => null;
+
+  @override
   int Function()? get appBarSearchAbiVersion => null;
 
   @override

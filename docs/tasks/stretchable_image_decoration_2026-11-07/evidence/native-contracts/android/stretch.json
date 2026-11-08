@@ -1,0 +1,35 @@
+[
+  {
+    "destination": [
+      96,
+      40
+    ],
+    "density": 3,
+    "file": "stretch-96.png",
+    "topLeft": "ffff0000",
+    "bottomLeft": "ff0000ff",
+    "center": "ff00ff00"
+  },
+  {
+    "destination": [
+      240,
+      90
+    ],
+    "density": 3,
+    "file": "stretch-240.png",
+    "topLeft": "ffff0000",
+    "bottomLeft": "ff0000ff",
+    "center": "ff00ff00"
+  },
+  {
+    "destination": [
+      16,
+      16
+    ],
+    "density": 3,
+    "file": "stretch-16.png",
+    "topLeft": "ffff0000",
+    "bottomLeft": "ff0000ff",
+    "center": "ff00ff00"
+  }
+]

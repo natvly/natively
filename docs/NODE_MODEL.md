@@ -351,3 +351,20 @@ reset native bounds deduplication. No additional navigation or lifecycle owner i
 introduced. Native graph validation rejects duplicate roots, ordinary-parent
 attachment, incompatible role and interactive descendants before effects.
 See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
+
+### Stretchable decoration image (approved bounded admission)
+
+The existing decoration node optionally carries `imageCenterSlice`, a four-double
+`left,top,right,bottom` string in source logical coordinates; absent/null retains
+ordinary image painting. Existing native decoration state owns the retained value,
+source dimensions, fixed-cap validation and nine-grid painting. It introduces no
+native node or identity boundary. The final batch configuration is validated before
+application. [Contract](tasks/stretchable_image_decoration_2026-11-07/README.md).
+
+The approved TextWithTrailing extension composes a retained read-only native text
+view body and passive trailing subtree. Its paragraph request composes the existing
+text measurement key with alignment, direction and native metric identity; cached
+results retain final-line geometry. No native node kind or mutation is added.
+Native shaping remains in the existing measurement owner; structural positions
+remain in layout. See [trailing-text contract](tasks/trailing_text_layout_2026-11-07/README.md).
+

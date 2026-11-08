@@ -746,6 +746,16 @@ void main() {
 
 class _Bindings implements NativelyFfiBindings {
   @override
+  int Function()? get paragraphMetricsVersion => null;
+
+  @override
+  int Function()? get decorationImageStretchVersion => null;
+
+  @override
+  int Function()? get nativeImageAbiVersion =>
+      imageVersion == null ? null : () => imageVersion!;
+
+  @override
   int Function()? get circularProgressAbiVersion => null;
 
   @override

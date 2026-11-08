@@ -1767,6 +1767,7 @@ public final class NativelyIosHost: NSObject {
         public var gradientColors: String?
         public var gradientStops: String?
         public var shadows: [ShadowConfig] = []
+        public var imageCenterSlice: CGRect?
         public var imageUri: String?
         // DecorationImage defaults to BoxFit.scaleDown when it has no centre slice.
         public var imageFit: Int = 6
@@ -2449,7 +2450,7 @@ public final class NativelyIosHost: NSObject {
 
         } else if uri.hasPrefix("asset://") {
             let assetName = String(uri.dropFirst("asset://".count))
-            if let image = bundledAssetImage(named: assetName, nodeId: nodeId) {
+            if let image = bundledAssetImage(named: assetName, nodeId: nodeId, managedOnly: state.imageCenterSlice != nil) {
                 state.loadedImage = image
                 state.imageError = nil
             } else {
@@ -2910,7 +2911,7 @@ public final class NativelyIosHost: NSObject {
             let il = state.imageLayer ?? CALayer()
             il.sublayers?.removeAll()
             let rawSize = CGSize(width: CGFloat(img.cgImage?.width ?? 100), height: CGFloat(img.cgImage?.height ?? 100))
-            let sFactor = CGFloat(max(0.001, state.imageScale))
+            let sFactor = CGFloat(state.imageCenterSlice == nil ? max(0.001, state.imageScale) : state.imageScale)
             let logicalSize = CGSize(width: rawSize.width / sFactor, height: rawSize.height / sFactor)
             let destRect = calculateImageDestRect(bounds: bounds, imgSize: logicalSize, fit: state.imageFit, alignment: state.imageAlignment)
 
@@ -2971,6 +2972,22 @@ public final class NativelyIosHost: NSObject {
                 single.frame = destRect
                 single.contents = img.cgImage
                 single.contentsGravity = .resize
+                #if canImport(UIKit)
+                if let slice = state.imageCenterSlice {
+                    // CALayer's grid uses source-pixel centers. UIKit's native
+                    // resizable image mapping includes this half-pixel inset;
+                    // using pixel edges blends cap colors across the stretch.
+                    let sourceWidth = rawSize.width
+                    let sourceHeight = rawSize.height
+                    single.contentsScale = sFactor
+                    single.contentsCenter = CGRect(
+                        x: (slice.minX * sFactor + 0.5) / sourceWidth,
+                        y: (slice.minY * sFactor + 0.5) / sourceHeight,
+                        width: max(0, slice.width * sFactor - 1) / sourceWidth,
+                        height: max(0, slice.height * sFactor - 1) / sourceHeight
+                    )
+                }
+                #endif
                 il.addSublayer(single)
             }
 
@@ -3367,6 +3384,23 @@ public final class NativelyIosHost: NSObject {
 
         var parents = nodeParents
         var children = childrenMap
+        var shadowDecoration: [UInt64: [String: NativelyValue]] = [:]
+        func decorationProperties(_ id: UInt64) -> [String: NativelyValue] {
+            if let values = shadowDecoration[id] { return values }
+            guard let state = decorationStates[id] else { return [:] }
+            var values: [String: NativelyValue] = [
+                "imageFit": .intValue(Int64(state.imageFit)),
+                "imageRepeat": .intValue(Int64(state.imageRepeat)),
+                "imageScale": .doubleValue(state.imageScale),
+            ]
+            if let uri = state.imageUri { values["imageUri"] = .stringValue(uri) }
+            if let rect = state.imageCenterSlice {
+                values["imageCenterSlice"] = .stringValue("\(rect.minX),\(rect.minY),\(rect.maxX),\(rect.maxY)")
+            }
+            return values
+        }
+        var shadowDecorationFrames: [UInt64: CGSize] = [:]
+        var shadowImages = nativeImageProperties
         var shadowEvents = registeredEvents
 
         let retainedHolds = publicationHolds.values.filter {
@@ -3665,6 +3699,8 @@ public final class NativelyIosHost: NSObject {
                 children[parentId] = list
 
             case .setFrame(let id, _, _, let w, let h):
+                shadowDecorationFrames[id] = CGSize(width: w, height: h)
+                if decorationStates[id]?.imageCenterSlice != nil { shadowDecoration[id] = decorationProperties(id) }
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
@@ -3685,6 +3721,15 @@ public final class NativelyIosHost: NSObject {
                     return .invalidPropertyType
                 }
                 #if canImport(UIKit)
+                if ["imageUri", "imageFit", "imageRepeat", "imageScale", "imageCenterSlice"].contains(name) {
+                    shadowDecoration[id] = decorationProperties(id)
+                    if value == .nullValue { shadowDecoration[id]?.removeValue(forKey: name) }
+                    else { shadowDecoration[id, default: [:]][name] = value }
+                }
+                if name == "imageSource" || name == "imageOwner" {
+                    if value == .nullValue { shadowImages[id]?.removeValue(forKey: name) }
+                    else { shadowImages[id, default: [:]][name] = value }
+                }
                 if name == "hostedPreferredWidth" || name == "hostedPreferredHeight" {
                     if value == .nullValue { shadowPreferred[id]?.removeValue(forKey: name) }
                     else { shadowPreferred[id]?[name] = value }
@@ -3803,6 +3848,26 @@ public final class NativelyIosHost: NSObject {
         }
 
         #if canImport(UIKit)
+        for (id, properties) in shadowDecoration where nodes.contains(id) {
+            guard let value = properties["imageCenterSlice"] else { continue }
+            guard let slice = decorationCenterSlice(value),
+                  case .stringValue(let uri) = properties["imageUri"],
+                  uri.hasPrefix("asset://"),
+                  managedDecorationAssetName(String(uri.dropFirst(8))),
+                  properties["imageFit"] == .intValue(0),
+                  (properties["imageRepeat"] ?? .intValue(3)) == .intValue(3) else { return .invalidPropertyType }
+            let scale: Double
+            if case .doubleValue(let value) = properties["imageScale"] { scale = value } else { scale = 1 }
+            guard scale.isFinite, scale > 0,
+                  let image = bundledAssetImage(named: String(uri.dropFirst(8)), nodeId: id, managedOnly: true),
+                  let pixels = image.cgImage else { return .invalidPropertyType }
+            let source = CGSize(width: Double(pixels.width) / scale, height: Double(pixels.height) / scale)
+            guard slice.maxX < source.width, slice.maxY < source.height else { return .invalidPropertyType }
+            let destination = shadowDecorationFrames[id] ?? nativeView(id)?.bounds.size ?? .zero
+            guard destination.width >= source.width - slice.width,
+                  destination.height >= source.height - slice.height else { return .invalidGeometry }
+        }
+
         // Validate every final association before touching UIKit. Resolve the
         // nearest owned presentation root; never borrow an ancestor's bar for
         // a bare modal or a nested Navigator's route.
@@ -5288,6 +5353,16 @@ public final class NativelyIosHost: NSObject {
         case ("clipOval", .nullValue):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.isClipOval = false
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageCenterSlice", .stringValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageCenterSlice = decorationCenterSlice(value)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageCenterSlice", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageCenterSlice = nil
             applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("imageUri", .stringValue(let s)):

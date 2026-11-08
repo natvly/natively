@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.ScrollViewportAnchoringTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-07T22:03:23.350Z" hostname="Bins-MBP" time="4.387">
+  <properties/>
+  <testcase name="standaloneResizesRetainReaderAcrossReversalAndDensityRounding" classname="com.natively.android.ScrollViewportAnchoringTest" time="4.311"/>
+  <testcase name="activeNativeFlingKeepsPhysicalPositionInsteadOfSnapshot" classname="com.natively.android.ScrollViewportAnchoringTest" time="0.024"/>
+  <testcase name="newestFollowsEndAndHistoryClampsAtPhysicalEnd" classname="com.natively.android.ScrollViewportAnchoringTest" time="0.015"/>
+  <testcase name="historyRetainsPhysicalPositionAndPublishesLogicalPosition" classname="com.natively.android.ScrollViewportAnchoringTest" time="0.017"/>
+  <testcase name="commandsCorrectionsAndContentChangesKeepTheirPrecedence" classname="com.natively.android.ScrollViewportAnchoringTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

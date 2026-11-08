@@ -1,0 +1,89 @@
+import XCTest
+import UIKit
+
+final class ControlTests: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.example.chat")
+
+
+
+@MainActor
+func testNativeViewportFrameVersusBounds() {
+    for height: CGFloat in [643.6666666667, 557, 1600] {
+        for offset: CGFloat in [-143, 0, 80] {
+            for boundsMapping in [false, true] {
+                let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
+                scroll.contentInsetAdjustmentBehavior = .never
+                scroll.alwaysBounceVertical = true
+                scroll.contentSize = CGSize(width: 440, height: height)
+                scroll.contentOffset = CGPoint(x: 0, y: offset)
+                let before = scroll.contentOffset.y
+                let target = CGRect(x: 0, y: 0, width: 440, height: 561)
+                if boundsMapping {
+                    scroll.bounds.size = target.size
+                    scroll.center = CGPoint(x: target.midX, y: target.midY)
+                } else {
+                    scroll.frame = target
+                }
+                print("NATIVE_RESIZE content=\(height) offset=\(before) boundsMapping=\(boundsMapping) result=\(scroll.contentOffset.y) frame=\(scroll.frame)")
+                XCTAssertEqual(scroll.frame, target)
+            }
+        }
+    }
+}
+
+
+    @MainActor
+    func testNativeViewportOcclusionInset() {
+        for height: CGFloat in [643.6666666667, 557, 1600] {
+            for offset: CGFloat in [-143, 0, 80] {
+                let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 870))
+                scroll.contentInsetAdjustmentBehavior = .never
+                scroll.alwaysBounceVertical = true
+                scroll.contentSize = CGSize(width: 440, height: height)
+                scroll.contentInset.bottom = 313
+                scroll.contentOffset = CGPoint(x: 0, y: offset)
+                let before = scroll.contentOffset.y
+
+                scroll.contentInset.bottom = 309
+                print("NATIVE_INSET content=\(height) offset=\(before) result=\(scroll.contentOffset.y) frame=\(scroll.frame) inset=\(scroll.contentInset)")
+                XCTAssertEqual(scroll.contentOffset.y, before)
+                XCTAssertEqual(scroll.bounds.height - scroll.contentInset.bottom, 561)
+            }
+        }
+    }
+
+
+    func testOldestNativeManualBefore() { runOldestNative(inset: false, long: false, manual: true, live: false) }
+    func testOldestNativeManualLive() { runOldestNative(inset: false, long: false, manual: true, live: true) }
+    func testOldestNativeManualLongBefore() { runOldestNative(inset: false, long: true, manual: true, live: false) }
+    func testOldestNativeManualLongLive() { runOldestNative(inset: false, long: true, manual: true, live: true) }
+
+    func testOldestNativeFrameShort() { runOldestNative(inset: false, long: false) }
+    func testOldestNativeFrameLong() { runOldestNative(inset: false, long: true) }
+    func testOldestNativeInsetShort() { runOldestNative(inset: true, long: false) }
+    func testOldestNativeInsetLong() { runOldestNative(inset: true, long: true) }
+
+    private func runOldestNative(inset: Bool, long: Bool, manual: Bool = false, live: Bool = false) {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "dev.natively.chat.keyboardprobe")
+        probe.terminate()
+        probe.launchArguments = ["--oldest"] + (inset ? ["--inset"] : []) + (long ? ["--long"] : []) + (manual ? ["--manual-frame"] : []) + (live ? ["--live"] : [])
+        probe.launch()
+        let editor = probe.textViews["probe-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        editor.tap()
+        editor.typeText("Native oldest draft")
+        XCTAssertTrue(probe.keyboards.firstMatch.exists)
+        let start = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 220))
+        let end = probe.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 920))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        let container = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        print("NATIVE_OLDEST inset=\(inset) long=\(long) keyboard=\(probe.keyboards.firstMatch.exists) testContainer=\(container)")
+    }
+
+    func testOverscrollManualPrerequisite() {
+        continueAfterFailure = false
+}

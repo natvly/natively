@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-08",
+  "scope": "Extend the existing regression matrix with content height557 equal to initial viewport557. Nine focused tests pass, zero failures,0.078 seconds execution; no production change.",
+  "integrationLedger": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/PROVENANCE.json",
+  "entries": [
+    {
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/native-equal-viewport.log",
+      "source": "/tmp/chat-active-resize-equal-viewport.log",
+      "transformation": "Exact copy",
+      "sourceSha256": "9a8c01dd6d9282116ce5d6fc767784314d80a96a6e870c0fd8841cdd08d86af6",
+      "sha256": "9a8c01dd6d9282116ce5d6fc767784314d80a96a6e870c0fd8841cdd08d86af6",
+      "bytes": 40616
+    },
+    {
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyScrolling.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+      "transformation": "Exact copy",
+      "sourceSha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25",
+      "sha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25",
+      "bytes": 39490
+    },
+    {
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyIosTests.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "transformation": "Exact copy",
+      "sourceSha256": "8cb776eeb3593551c35e210e9d863b2b91b9f0f159f85d8ff950a536513bda36",
+      "sha256": "8cb776eeb3593551c35e210e9d863b2b91b9f0f159f85d8ff950a536513bda36",
+      "bytes": 273442
+    }
+  ],
+  "initialLedgerUncompressedSha256": "cdb8182ca8bb8c1d4f8320cf589611f2b3f0b1ae15d8cda8c08cca168402be06",
+  "relocations": [
+    {
+      "previous": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/native-equal-viewport.log",
+      "current": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/native-equal-viewport.log",
+      "sha256": "9a8c01dd6d9282116ce5d6fc767784314d80a96a6e870c0fd8841cdd08d86af6"
+    },
+    {
+      "previous": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/NativelyIosTests.swift.txt",
+      "current": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyIosTests.swift.txt",
+      "sha256": "8cb776eeb3593551c35e210e9d863b2b91b9f0f159f85d8ff950a536513bda36"
+    },
+    {
+      "previous": "docs/tasks/chat_example_2026-11-07/evidence/oldest-boundary-reversal/NativelyScrolling.swift.txt",
+      "current": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-equal-viewport/NativelyScrolling.swift.txt",
+      "sha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25"
+    }
+  ]
+}

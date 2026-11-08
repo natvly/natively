@@ -92,7 +92,7 @@ private final class NativelyScrollAnimator {
     private var startOffset: CGPoint = .zero
     private var targetOffset: CGPoint = .zero
     private var curveId: UInt8 = 0
-    private var isRunning: Bool = false
+    private(set) var isRunning: Bool = false
 
     init(scrollView: NativelyScrollView) {
         self.scrollView = scrollView
@@ -277,6 +277,92 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var currentLogical: Double = 0.0
     private var lastViewportSize: CGSize = .zero
     private var hostBatchDepth: Int = 0
+
+    // Geometry, not a retained scroll intent. A viewport-only change may keep
+    // an idle reader's physical coordinate instead of its distance from the end.
+    private struct GeometrySnapshot {
+        let viewport: CGSize
+        let content: CGSize
+        let insets: UIEdgeInsets
+        let axis: Int
+        let reverse: Bool
+        let direction: Int
+        let keyboardRange: Double
+        let physical: CGPoint
+        let logical: Double
+    }
+
+    private var batchGeometry: GeometrySnapshot?
+    private var viewportGeometry: GeometrySnapshot?
+
+    public override var frame: CGRect {
+        get { super.frame }
+        set {
+            resizeViewport(to: newValue.size) { super.frame = newValue }
+        }
+    }
+
+    public override var bounds: CGRect {
+        get { super.bounds }
+        set {
+            resizeViewport(to: newValue.size) { super.bounds = newValue }
+        }
+    }
+
+    private func resizeViewport(to size: CGSize, apply: () -> Void) {
+        captureViewportResize(size)
+        let live = captureGeometry()
+        let preserveDrag = !applyingHostMapping && isTracking && isDragging &&
+            scrollDirection == 0 && isReverse && !statusBarScrollToTopActive &&
+            live.viewport.height > 0 && live.viewport.width == size.width &&
+            live.viewport.height != size.height && live.physical.y < -live.insets.top &&
+            pendingCorrectionTarget == nil && pendingPreparedLogicalOffset == nil &&
+            (batchGeometry.map(hasUnchangedScrollMapping) ?? true)
+
+        guard preserveDrag else {
+            apply()
+            return
+        }
+
+        // A UIKit size setter can clamp elastic contentOffset even while the
+        // finger still owns it. Preserve only the position read in this call,
+        // never the batch snapshot or a Dart offset (ADR-0017 active resize).
+        applyHostMapping {
+            apply()
+            if hasUnchangedScrollMapping(live), contentOffset != live.physical {
+                contentOffset = live.physical
+            }
+        }
+        currentLogical = currentLogicalOffset()
+    }
+
+    private func captureViewportResize(_ size: CGSize) {
+        if size != bounds.size, hostBatchDepth == 0, viewportGeometry == nil {
+            viewportGeometry = captureGeometry()
+        }
+    }
+
+    private func captureGeometry() -> GeometrySnapshot {
+        GeometrySnapshot(
+            viewport: bounds.size, content: contentSize, insets: adjustedContentInset,
+            axis: scrollDirection, reverse: isReverse, direction: textDirection,
+            keyboardRange: keyboardExtraEndRange, physical: contentOffset,
+            logical: currentLogicalOffset())
+    }
+
+    private func isViewportOnlyResize(_ previous: GeometrySnapshot) -> Bool {
+        previous.axis == 0 && scrollDirection == 0 && previous.reverse && isReverse &&
+            previous.viewport.height > 0 && previous.viewport.height != bounds.height &&
+            hasUnchangedScrollMapping(previous)
+    }
+
+    private func hasUnchangedScrollMapping(_ previous: GeometrySnapshot) -> Bool {
+        previous.axis == scrollDirection && previous.reverse == isReverse &&
+            previous.direction == textDirection && previous.viewport.width == bounds.width &&
+            previous.content == contentSize && previous.insets == adjustedContentInset &&
+            previous.keyboardRange == keyboardExtraEndRange
+    }
+
     private var pendingScrollLogical: Double?
     private var scrollDispatchScheduled = false
     private var scrollDispatchDisplayLink: CADisplayLink?
@@ -345,6 +431,8 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public func beginHostBatchUpdate() {
         if hostBatchDepth == 0 {
             batchInitialLogicalOffset = currentLogicalOffset()
+            batchGeometry = captureGeometry()
+            viewportGeometry = nil
         }
         hostBatchDepth += 1
     }
@@ -357,6 +445,8 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     /// Shifts the current logical offset by [delta] once this batch's geometry
     /// is applied. Relative to the live position, never a jump.
     public func correctOffset(logicalDelta delta: Double) {
+        batchGeometry = nil
+        viewportGeometry = nil
         pendingCorrectionTarget = (pendingCorrectionTarget ?? batchInitialLogicalOffset ?? currentLogicalOffset()) + delta
         // Leading measurements translate the held offset and any destination
         // waiting for its prepared window into the same content coordinates.
@@ -378,6 +468,8 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             if applyOffset {
                 applyCurrentLogicalOffset()
             }
+            batchGeometry = nil
+            viewportGeometry = nil
             applyPendingPreparedOffsetIfPossible()
         }
     }
@@ -606,6 +698,8 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func jumpTo(logicalOffset: Double, animated: Bool, durationMicros: UInt32 = 0, curveId: UInt8 = 0) {
+        batchGeometry = nil
+        viewportGeometry = nil
         cancelActiveAnimation(notifyCompletion: false)
         let maxLogical = maxLogicalOffset()
         let clampedLogical = max(0.0, min(logicalOffset, maxLogical))
@@ -732,16 +826,36 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func applyCurrentLogicalOffset() {
+        let previous = batchGeometry ?? viewportGeometry
+        viewportGeometry = nil
+        let viewportOnly = previous.map(isViewportOnlyResize) ?? false
+
         // UIKit owns the physical position during status-bar scroll-to-top, touch,
         // and deceleration, including inset changes from collapsing navigation chrome.
         // A geometry/preparation batch must adopt that position, not replay the
         // logical value measured against the previous inset or extent.
         if statusBarScrollToTopActive || isTracking || isDragging || isDecelerating {
             currentLogical = currentLogicalOffset()
+            if viewportOnly {
+                dispatchScrollCoalesced(currentLogical)
+            }
             return
         }
 
         let maxLogical = maxLogicalOffset()
+        if viewportOnly, let previous, pendingPreparedLogicalOffset == nil,
+           animator?.isRunning != true {
+            if previous.logical > 0 {
+                let physicalY = max(-adjustedContentInset.top,
+                    min(previous.physical.y, CGFloat(maxLogical) - adjustedContentInset.top))
+                applyHostMapping { contentOffset.y = physicalY }
+                currentLogical = currentLogicalOffset()
+                dispatchScrollCoalesced(currentLogical)
+                return
+            }
+            currentLogical = 0
+        }
+
         currentLogical = max(0.0, min(currentLogical, maxLogical))
         let offset = physicalOffset(from: currentLogical)
         if contentOffset != offset {

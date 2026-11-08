@@ -353,9 +353,23 @@ position and adjusted content insets, including large-title collapse/expansion.
 A host geometry or prepared-window batch reads the current physical position
 and derives its logical position; it must not replay the previously stored
 logical position through the new insets. This applies to vertical, reverse,
-and horizontal/RTL mappings. When idle, content/viewport changes still remap
-the retained logical position. Explicit scroll commands and ADR-0018's
+and horizontal/RTL mappings. When idle, content/mapping changes still remap
+the retained logical position. ADR-0017's owner-approved 2026-11-07 exception
+preserves the physical reading position for height-only viewport changes in a
+vertical reverse host away from logical zero; logical zero follows the new end.
+Unchanged content, width, mapping, adjusted insets and keyboard reveal range are
+required. The existing geometry batch/standalone size owner captures the prior
+geometry and publishes the resulting logical offset through existing observation.
+Explicit scroll commands and ADR-0018's
 prepared-window touch protection retain their existing contracts.
+
+For active top overscroll in a vertical reverse host, ADR-0017’s owner-approved
+2026-11-08 clarification preserves the immediately current native physical offset
+within a height-only size setter while both tracking and dragging. The existing
+native sizing owner suppresses incidental intermediate clamp callbacks and restores
+only that same-call position if needed, with unchanged width/content/insets/mapping/
+keyboard range. No retained Dart or batch-start offset is written. UIKit still
+owns release, bounce and deceleration; commands/content corrections retain precedence.
 
 During the ADR-0018 status-bar scroll-to-top interaction, the same native-position
 ownership also applies without tracking/dragging/deceleration. The exception

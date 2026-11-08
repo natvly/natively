@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-07",
+  "status": "Before-correction evidence; amendment pending",
+  "simulator": "394B2939-328F-412D-9199-74C45E9164E6",
+  "files": [
+    {
+      "source": "/tmp/chat-keyboard-probe/Probe.swift",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/NativeComparison.swift",
+      "sha256": "147d8d676355d41bb1113e5f1f159bc7f6abf919acc37ae9226def8063d4dcf6",
+      "original_sha256": "147d8d676355d41bb1113e5f1f159bc7f6abf919acc37ae9226def8063d4dcf6",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-flutter-viewport.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-flutter-viewport.log",
+      "sha256": "4707c1341831d5da77884021cf11bb9a62e88f08b2aeeaeded8ad3636e3bc753",
+      "original_sha256": "4707c1341831d5da77884021cf11bb9a62e88f08b2aeeaeded8ad3636e3bc753",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-native-long-offset.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-long-offset.log",
+      "sha256": "cf6f6f1c9aaf71516d50a0bee90feb2230941363ccdb69184a8f23ec5538a856",
+      "original_sha256": "cf6f6f1c9aaf71516d50a0bee90feb2230941363ccdb69184a8f23ec5538a856",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-native-long.jsonl",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-long.jsonl.gz",
+      "sha256": "261862289d6992124fef1397031f19d4eae807799b334912b57f841e791733b4",
+      "original_sha256": "4396e001d5319b4b4f4e5ae4298d8d53aeb49d68b34f0504648087526066c3ee",
+      "transformation": "lossless gzip, mtime0"
+    },
+    {
+      "source": "/tmp/chat-reader-native-matched.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-matched.log",
+      "sha256": "beae0d5b3f3d305dcc6292adefb39e83f4bc721560a95972f49c51214410c507",
+      "original_sha256": "beae0d5b3f3d305dcc6292adefb39e83f4bc721560a95972f49c51214410c507",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-native-matched.mov",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-matched.mov",
+      "sha256": "ecb8d49f57527d661ccc8856c69e55030e48ab998b753977709d0dea464481a3",
+      "original_sha256": "ecb8d49f57527d661ccc8856c69e55030e48ab998b753977709d0dea464481a3",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-native-motion-inspected.png",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-motion-inspected.png",
+      "sha256": "5c39a86f7f14b73ab59eea2ea9e629e380a9979072e29cf1c3a71612bc682a07",
+      "original_sha256": "5c39a86f7f14b73ab59eea2ea9e629e380a9979072e29cf1c3a71612bc682a07",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reader-native-short.jsonl",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-short.jsonl.gz",
+      "sha256": "99352d05624a12ef9338784b0c61c2506735e056ce3bed63db18d5324fc417b7",
+      "original_sha256": "754e52fdb342049d1ad2a66dfd294458da7e8d5f0bcac32cf58ba9226359ff06",
+      "transformation": "lossless gzip, mtime0"
+    },
+    {
+      "source": "/tmp/chat-reader-native-short.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/chat-reader-native-short.log",
+      "sha256": "0f5e3cc1cf579e76945efde620187e3379ee6b496350d580610410aa7fbec0f9",
+      "original_sha256": "0f5e3cc1cf579e76945efde620187e3379ee6b496350d580610410aa7fbec0f9",
+      "transformation": "byte-for-byte copy"
+    },
+    {
+      "source": "/tmp/chat-reverse-oracle/test/viewport_resize_test.dart",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/viewport_resize_oracle.dart.txt",
+      "sha256": "f312145a20c5d5787e262b14f87dbf5fe0e9e275418e4c824289d53b0ece3925",
+      "original_sha256": "f312145a20c5d5787e262b14f87dbf5fe0e9e275418e4c824289d53b0ece3925",
+      "transformation": "byte-for-byte copy"
+    }
+  ]
+}

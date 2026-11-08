@@ -661,6 +661,50 @@ void main() {
   });
 
   group('ListView - Keyed Reconciliation', () {
+    test('extent clamping still reconciles shifted keyed children', () {
+      final controller = ScrollController();
+      final items = List.generate(10, (index) => 'row-$index');
+
+      final root = NativeControlRoot(
+        child: _KeyedClampingList(
+          items: items,
+          extent: 50,
+          controller: controller,
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 150)));
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      controller.jumpTo(350);
+      owner.flushLayout();
+      final before = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final lastId = _nodeWithText(before, 'row-9').id;
+
+      root.update(
+        NativeControlRoot(
+          child: _KeyedClampingList(
+            items: ['new', ...items],
+            extent: 30,
+            controller: controller,
+          ),
+        ),
+      );
+      owner.flushLayout();
+      final after = root.materialiseIncremental(before);
+
+      expect(controller.offset, 180);
+      expect(_nodeWithText(after, 'row-9').id, lastId);
+      final visibleTexts = after.nodes.values
+          .map((node) => node.properties['text'])
+          .whereType<NativeStringValue>()
+          .map((value) => value.value)
+          .toList();
+      expect(visibleTexts.toSet().length, visibleTexts.length);
+    });
+
     Widget buildList(List<String> items) {
       return Directionality(
         textDirection: TextDirection.ltr,
@@ -1070,6 +1114,43 @@ void main() {
       expect(range.$2, equals(500000));
     });
   });
+}
+
+class _KeyedClampingList extends StatelessWidget {
+  const _KeyedClampingList({
+    required this.items,
+    required this.extent,
+    required this.controller,
+  });
+
+  final List<String> items;
+  final double extent;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+
+      child: ListView.builder(
+        controller: controller,
+        itemCount: items.length,
+        itemExtent: extent,
+        cacheExtent: 0,
+        findChildIndexCallback: (key) => switch (key) {
+          ValueKey<String>(:final value) => items.indexOf(value),
+          _ => null,
+        },
+
+        itemBuilder: (context, index) => SizedBox(
+          key: ValueKey(items[index]),
+          height: extent,
+
+          child: Text(items[index]),
+        ),
+      ),
+    );
+  }
 }
 
 class _DisposeTrackingItem extends StatefulWidget {

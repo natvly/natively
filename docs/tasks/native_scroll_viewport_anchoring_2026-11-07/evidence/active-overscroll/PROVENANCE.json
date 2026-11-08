@@ -1,0 +1,180 @@
+{
+  "date": "2026-11-08",
+  "scope": "Independent disposable UIKit comparisons; not production Natively acceptance",
+  "approved_device": "394B2939-328F-412D-9199-74C45E9164E6",
+  "movie": {
+    "source": "/tmp/chat-oldest-native-live-comparison.mov",
+    "source_sha256": "b71bc2d6300584ed5427e7a6a94b66bcab018a87e453eb9cd73919ea0dde2931",
+    "duration_seconds": 72.548333,
+    "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-comparison.mp4",
+    "sha256": "ff8609166687aeb0c1fe16f63e71dae0006a7dab6172eb7a69918bf9bfeb6773",
+    "transformation": "ffmpeg scale=440:-2, libx264 crf23, audio omitted; complete duration retained"
+  },
+  "results": {
+    "frame_bounds": "one driver passed; both setters clamp negative offset",
+    "inset": "one comparison fails four assertions; inset mapping does not preserve overscroll",
+    "native_four_variants": "frame/inset short/long gesture drivers pass but all reproduce reset",
+    "manual_frame": "four gesture drivers pass; baseline snaps; live-native-position avoids same-call reset and native bounce settles after release"
+  },
+  "files": [
+    {
+      "source": "/tmp/chat-oldest-native-probe/LiveProbe.swift",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/LiveProbe.swift.txt",
+      "sha256": "ba78d8db57363316aaabad169907f6bba80f35c94f688d70159a4a757cbc23ba",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-oldest-native-probe/Probe.swift",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/Probe.swift.txt",
+      "sha256": "a4dffd85592bf49dcdae33be4b993906c54b770b20c21e86f9ce077a7d31d74c",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-oldest-native-probe/KeyboardProbe.app/Info.plist",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/Info.plist",
+      "sha256": "9ab4f30400fbc0d37c5d7a1642b16becdac06efa6790fd55b1f6f7fd3ea39964",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-live-sheet.jpg",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-live-sheet.jpg",
+      "sha256": "b361ff0ef7fb408b31ceb013e4fc0a44f7c46ea7b70a3903376d8c11bcf0c7dc",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-baseline-detail.jpg",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-baseline-detail.jpg",
+      "sha256": "dcd3ce566ba856200aacb8ebac1c216d948078744293c8e99b80f450b9da856d",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-preserved-detail.jpg",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-preserved-detail.jpg",
+      "sha256": "29948c6b1d7a3585a9cce491e110e437e376d1380f2e770a09e673a9465ae8fd",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-viewport-frame-bounds.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-viewport-frame-bounds.log",
+      "sha256": "d43bdee1110045bd984655c19efdae2509ac303421fae136934fbc601563ac47",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-viewport-inset.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-viewport-inset.log",
+      "sha256": "cb1ef6528207a14313d20ce65a7553e2238c08e14a384c20de0173803a81d95e",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualBefore.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualBefore.log",
+      "sha256": "afb93de99acb0dc96bb2346f0f5472bb551f4c85f930c093abb6ac6079a20c72",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualLive.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualLive.log",
+      "sha256": "019b7e8f37d8dbbb96c1d7313afc7b0bc22a313d809bbf878cc3312533aed4f0",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualLongBefore.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualLongBefore.log",
+      "sha256": "939a34add30d33e2cc7e465861d9f375315e831d2b302f0be408da94a536665a",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualLongLive.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualLongLive.log",
+      "sha256": "6ce3dee137d01146fd8a594a3614862e05c865f8d65df057a398202456dccefc",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-FrameLong.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-FrameLong.log",
+      "sha256": "f16fea80dfca498b689eb702e8431611be2f3f3501ae272e80c17b30cb64b898",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-FrameShort.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-FrameShort.log",
+      "sha256": "62a981bb126127ea3b0ebd9a8d8346c48b081b86903bf5edb2c014061f1160d7",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-InsetLong.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-InsetLong.log",
+      "sha256": "17e33c1c7fecb9e54f8a8533fdba4d53efd54ed1197e24d470f83892eadf3c83",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-InsetShort.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-InsetShort.log",
+      "sha256": "e91c44d26b335677cbca79682f403356104dd85e18471df520ea8fdef8af5847",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualBefore.jsonl",
+      "source_sha256": "3b34440a455f2852f0fa5685816cb32910af8c3b3c85d8a734ebc8c440097ead",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualBefore.jsonl.gz",
+      "sha256": "1ffd1794a218a609e977be053db58b31b17994696d9f01c939212536563d6ce0",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualLive.jsonl",
+      "source_sha256": "a921c0d2c5cd5fbfa84da48a3e350455610c997bba10d6e5f652ae1c96b18a57",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualLive.jsonl.gz",
+      "sha256": "80eaf3c6b87771bc1d9ef525d40e54af280f44d4fe995a95a60b9cd7dca76e9d",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualLongBefore.jsonl",
+      "source_sha256": "afbbbf7a6ee681f634cda1de6dd655fc314002399e4677e0aa2a7823084da732",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualLongBefore.jsonl.gz",
+      "sha256": "146df80f40d8f1f00eda88d746559b8f3eb86ca1be749a0f1236740a3ca07dd0",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-ManualLongLive.jsonl",
+      "source_sha256": "9f8e98fa6be21c3253bfc9fc59e1d6fd8e1c5fa7e1d0b1f5c57f91bdf096575f",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-ManualLongLive.jsonl.gz",
+      "sha256": "8df3c6f3edaffb7faa05ea8c2191267957298719141c15da2b16b7285339888c",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-FrameLong.jsonl",
+      "source_sha256": "c33941fb6842ab0a33c01b8c807cb5ee225ce8325196408d21734c4af20f9312",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-FrameLong.jsonl.gz",
+      "sha256": "7e9c2b12d4cbb1689d448de5783a129c6a49d7675ba007c359f23ec5e824412c",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-FrameShort.jsonl",
+      "source_sha256": "2ebd3fc84b921e35893f90160201cb692eab7bb6b18f09219bff60d007ff72a5",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-FrameShort.jsonl.gz",
+      "sha256": "b2acc87c81cabd57b24c4dd0036ef5b9716d839edcc012ab816e94c0584c0a2f",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-InsetLong.jsonl",
+      "source_sha256": "e5e191dad0c9225b791b724722c97057a61f5bcbbc322332e403659135f2edc5",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-InsetLong.jsonl.gz",
+      "sha256": "15b81c765679e6ff50032ba826da3a477d579b2abdca041a174a6331fe7d5c55",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/native-oldest-InsetShort.jsonl",
+      "source_sha256": "847d72cf6b3dc70d0b1c4b90a86e471740cbc521a38e57a544678b040b3651d2",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/native-oldest-InsetShort.jsonl.gz",
+      "sha256": "a3fd7ec8524cf0a10cefa8b9b15591f31d0100998739d89a384cee37568fe577",
+      "transformation": "lossless gzip"
+    },
+    {
+      "source": "/tmp/natively-chat-ui/ControlTests.swift",
+      "source_sha256": "7f0c4194db66ce110e3b756edb0f6980b4fb30ffb21ba1ba8c728d8c376c635b",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-overscroll/ControlTests_excerpt.swift.txt",
+      "sha256": "25d3c236f751bb64fe664fee690359a4a312fe96e86e4c4a75e91cfd88bf400f",
+      "transformation": "lines 1-88 plus closing class brace; executed native comparison tests only"
+    }
+  ]
+}

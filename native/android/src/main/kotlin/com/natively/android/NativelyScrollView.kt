@@ -229,6 +229,47 @@ class NativelyScrollView @JvmOverloads constructor(
     private var imeDismissedForGesture = false
     private var lastReportedOffset: Double = -1.0
     private var hostBatchDepth = 0
+
+    private data class GeometrySnapshot(
+        val width: Int,
+        val height: Int,
+        val contentWidth: Double,
+        val contentHeight: Double,
+        val density: Float,
+        val axis: Int,
+        val reverse: Boolean,
+        val direction: Int,
+        val keyboardRange: Double,
+        val physicalY: Int,
+        val logical: Double,
+    )
+
+    private var batchGeometry: GeometrySnapshot? = null
+    private var viewportGeometry: GeometrySnapshot? = null
+
+    private fun captureGeometry(viewportWidth: Int = width, viewportHeight: Int = height): GeometrySnapshot {
+        val oldMaxY = max(0, ((contentHeight + keyboardExtraEndRange) * density).roundToInt() - viewportHeight)
+        val oldPhysicalY = scrollY.coerceIn(0, oldMaxY)
+        val logical = if (scrollDirection == 0) {
+            (if (isReverse) oldMaxY - oldPhysicalY else oldPhysicalY) / density.toDouble()
+        } else {
+            currentLogicalOffset()
+        }
+
+        return GeometrySnapshot(
+            viewportWidth, viewportHeight, contentWidth, contentHeight, density,
+            scrollDirection, isReverse, logicalTextDirection, keyboardExtraEndRange,
+            scrollY, logical,
+        )
+    }
+
+    private fun isViewportOnlyResize(previous: GeometrySnapshot): Boolean =
+        previous.axis == 0 && scrollDirection == 0 && previous.reverse && isReverse &&
+            previous.direction == logicalTextDirection && previous.width == width &&
+            previous.height > 0 && previous.height != height &&
+            previous.contentWidth == contentWidth && previous.contentHeight == contentHeight &&
+            previous.density == density && previous.keyboardRange == keyboardExtraEndRange
+
     private var pendingScrollOffset: Double? = null
     private var scrollDispatchScheduled = false
     private var lastScrollDispatchNanos = 0L
@@ -275,6 +316,8 @@ class NativelyScrollView @JvmOverloads constructor(
     fun beginHostBatchUpdate() {
         if (hostBatchDepth == 0) {
             batchInitialLogicalOffset = currentLogicalOffset()
+            batchGeometry = captureGeometry()
+            viewportGeometry = null
         }
         hostBatchDepth++
     }
@@ -291,6 +334,8 @@ class NativelyScrollView @JvmOverloads constructor(
 
     /** Shifts the current logical offset by [delta] once this batch's geometry is applied. */
     fun correctOffset(delta: Double) {
+        batchGeometry = null
+        viewportGeometry = null
         pendingCorrectionTarget = (pendingCorrectionTarget ?: batchInitialLogicalOffset ?: currentLogicalOffset()) + delta
         // The held destination shares the newly measured rows' coordinates.
         pendingPreparedLogicalOffset = pendingPreparedLogicalOffset?.plus(delta)
@@ -324,6 +369,8 @@ class NativelyScrollView @JvmOverloads constructor(
             if (applyOffset) {
                 applyCurrentLogicalOffset()
             }
+            batchGeometry = null
+            viewportGeometry = null
             applyPendingPreparedOffsetIfPossible()
         }
     }
@@ -419,6 +466,13 @@ class NativelyScrollView @JvmOverloads constructor(
         )
 
         setMeasuredDimension(viewportW, viewportH)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (hostBatchDepth == 0 && viewportGeometry == null) {
+            viewportGeometry = captureGeometry(oldw, oldh)
+        }
+        super.onSizeChanged(w, h, oldw, oldh)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -535,8 +589,29 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     fun applyCurrentLogicalOffset() {
+        val previous = batchGeometry ?: viewportGeometry
+        viewportGeometry = null
+        val viewportOnly = previous?.let(::isViewportOnlyResize) == true
+
+        // A layout batch observes a live native drag/fling; it does not replay
+        // a logical position captured against the old viewport.
+        if (isTouchTracking || isBeingDragged || !scroller.isFinished) {
+            currentLogical = currentLogicalOffset()
+            if (viewportOnly) notifyScrollOffsetChanged()
+            return
+        }
+
         val currentDensity = density.toDouble()
         if (currentDensity <= 0.0) return
+        if (viewportOnly && pendingPreparedLogicalOffset == null && activeAnimator == null) {
+            if (previous.logical > 0.0) {
+                super.scrollTo(scrollX, previous.physicalY.coerceIn(0, maxScrollY))
+                notifyScrollOffsetChanged()
+                return
+            }
+            currentLogical = 0.0
+        }
+
         val maxLogical = if (scrollDirection == 0) {
             (maxScrollY / currentDensity).coerceAtLeast(0.0)
         } else {
@@ -758,6 +833,8 @@ class NativelyScrollView @JvmOverloads constructor(
         durationMicros: Long = 0L,
         curveId: Int = 0
     ) {
+        batchGeometry = null
+        viewportGeometry = null
         cancelActiveAnimation(interruptedByUser = false)
         activeAnimatorIsEnsureVisible = false
         suppressEnsureVisibleScrollDispatch = false

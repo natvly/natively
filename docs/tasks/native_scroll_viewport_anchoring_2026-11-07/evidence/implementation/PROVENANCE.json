@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-07",
+  "scope": "Approved reverse viewport-only mapping and suppression of numerically zero lazy corrections. Shared source snapshots include unrelated concurrent hunks; they are build provenance, not ownership claims.",
+  "files": [
+    {
+      "file": "NativelyScrolling.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+      "sourceSha256": "2334430c00b0b7dd35cd26d4ef30e654a45af1cb7b18c2215d5305bc3ea0f67a",
+      "sha256": "2334430c00b0b7dd35cd26d4ef30e654a45af1cb7b18c2215d5305bc3ea0f67a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "NativelyScrollView.kt.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt",
+      "sourceSha256": "1ca1ae1be65171675742a53762702dd74e2abcfe8c8cb9b08535bf8b138e41ae",
+      "sha256": "1ca1ae1be65171675742a53762702dd74e2abcfe8c8cb9b08535bf8b138e41ae",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "lazy_viewport.dart.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/packages/natively_widgets/lib/src/lazy_viewport.dart",
+      "sourceSha256": "ff67eea39400d7de256c5cc4994636d76a234ad45c08d30ce78f1b03e24451d6",
+      "sha256": "ff67eea39400d7de256c5cc4994636d76a234ad45c08d30ce78f1b03e24451d6",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "NativelyIosTests.swift.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "sourceSha256": "8fc3e92f5dd6f9281b14672f704907a60c591348ba0f43f90a915a011aed29ab",
+      "sha256": "8fc3e92f5dd6f9281b14672f704907a60c591348ba0f43f90a915a011aed29ab",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ScrollViewportAnchoringTest.kt.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/examples/chat/android/app/src/test/kotlin/com/natively/android/ScrollViewportAnchoringTest.kt",
+      "sourceSha256": "b801cf1c14c89711bc7d118765a6c95aa40cada026831ac0f941325cca182504",
+      "sha256": "b801cf1c14c89711bc7d118765a6c95aa40cada026831ac0f941325cca182504",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "chat_example_identity_test.dart.txt",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/test/unit/chat_example_identity_test.dart",
+      "sourceSha256": "5617a265277a53713a841794c7df876cb62fe08d7dc42b18d97660330dc5df86",
+      "sha256": "5617a265277a53713a841794c7df876cb62fe08d7dc42b18d97660330dc5df86",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-before.log",
+      "source": "/tmp/native-scroll-anchor-red.log",
+      "sourceSha256": "66334cc2f288f7519084a88133ef44b35dd92f8217307bf213a073442fa3892a",
+      "sha256": "66334cc2f288f7519084a88133ef44b35dd92f8217307bf213a073442fa3892a",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-focused-final.log",
+      "source": "/tmp/native-scroll-anchor-final.log",
+      "sourceSha256": "f4be9a67dd57c3f890f30b5711279f268b71bd298c071020e40403a941907b72",
+      "sha256": "f4be9a67dd57c3f890f30b5711279f268b71bd298c071020e40403a941907b72",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "ios-broader-failures.log",
+      "source": "/tmp/native-scroll-anchor-clean-integration.log",
+      "sourceSha256": "5b856a68955c2cee9cdd710a817af4edc2783ca87b4b018f16bfab3f3a87b0ee",
+      "sha256": "5b856a68955c2cee9cdd710a817af4edc2783ca87b4b018f16bfab3f3a87b0ee",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-before.log",
+      "source": "/tmp/native-scroll-android-red.log",
+      "sourceSha256": "e878fc3b008e38bc665afb05727f48749b58d9530b73a6221723252bc8302a96",
+      "sha256": "e878fc3b008e38bc665afb05727f48749b58d9530b73a6221723252bc8302a96",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-focused-final.log",
+      "source": "/tmp/native-scroll-android-clean-tests-final.log",
+      "sourceSha256": "17e1bf5e59b0368cb75e2856d979fdda328c1a3693a30a3717331dd9528ac90d",
+      "sha256": "17e1bf5e59b0368cb75e2856d979fdda328c1a3693a30a3717331dd9528ac90d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "android-focused-final.xml",
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/examples/chat/build/app/test-results/testDebugUnitTest/TEST-com.natively.android.ScrollViewportAnchoringTest.xml",
+      "sourceSha256": "073aef2a8705b61e3f8ca3a85539f176e5699da4c31aab605da83b6dc2498ee0",
+      "sha256": "073aef2a8705b61e3f8ca3a85539f176e5699da4c31aab605da83b6dc2498ee0",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "dart-before.log",
+      "source": "/tmp/chat-reader-fractional-red.log",
+      "sourceSha256": "e1810f57b3a4c3d03b802140610fca86136f8b55d6b11f54a08ddd0c2d7f47e3",
+      "sha256": "e1810f57b3a4c3d03b802140610fca86136f8b55d6b11f54a08ddd0c2d7f47e3",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "dart-final.log",
+      "source": "/tmp/chat-reader-final-dart.log",
+      "sourceSha256": "37a8138e7a75f4f504735c1dd8cab90574612aa7e4575898dcc0caed89e8f19d",
+      "sha256": "37a8138e7a75f4f504735c1dd8cab90574612aa7e4575898dcc0caed89e8f19d",
+      "derivation": "Unmodified copy"
+    },
+    {
+      "file": "analysis.log",
+      "source": "/tmp/chat-reader-final-analysis.log",
+      "sourceSha256": "2b3c91b9bd2f415997d0f496de0ec318869abf4d9e5aa1cf77108febe5900a88",
+      "sha256": "2b3c91b9bd2f415997d0f496de0ec318869abf4d9e5aa1cf77108febe5900a88",
+      "derivation": "Unmodified copy"
+    }
+  ],
+  "originals": [],
+  "historicalEvidence": "Existing ledgers are unchanged. These are fresh follow-up records, not replacement checksums."
+}

@@ -146,6 +146,43 @@ The native host translates between platform physical coordinates and this logica
 Initial offset (`initialScrollOffset`) is synchronised to the native scroll view upon initial layout.
 When runtime properties that alter the mapping between logical and physical coordinates change (such as `reverse` toggles, `Directionality` flips between LTR and RTL, or viewport/content resize), the logical scroll offset is preserved and re-applied to the native view behind the platform abstraction, clamping deterministically if bounds shrink.
 
+#### Approved amendment — vertical reverse viewport anchoring (2026-11-07)
+
+The owner approved the bounded exception in
+[Native scroll viewport anchoring](../tasks/native_scroll_viewport_anchoring_2026-11-07/README.md).
+For an idle vertical reverse host, a height-only viewport resize preserves the
+physical reading position when the prior logical offset is greater than zero,
+clamping only to the new physical range. Logical zero continues following the
+content end. This intentionally differs from pinned Flutter 3.47.2's reverse
+resize behavior; it adds no public API.
+
+The existing native geometry batch captures the initial viewport, content extent,
+mapping, insets and physical/logical offsets. Standalone native size changes use
+the same snapshot. Only unchanged width, content, mapping, adjusted insets and
+keyboard reveal range qualify. Explicit commands, relative keyed corrections,
+content changes and mapping changes retain their prior precedence and semantics.
+The resulting logical observation uses the existing scroll event path.
+
+Native tracking, dragging, deceleration and status-bar scroll-to-top remain
+authoritative: geometry updates adopt their live physical position, never a
+snapshot from before the gesture. This amendment does not change prepared-window
+admission, N1, keyboard animation/focus ownership, forward or horizontal scrolling.
+
+#### Approved clarification — active top overscroll during allocation (2026-11-08)
+
+The owner approved the bounded [active-resize correction](../tasks/native_scroll_viewport_anchoring_2026-11-07/ACTIVE_OVERSCROLL_DECISION.md).
+For a vertical reverse host while UIKit is
+both tracking and dragging beyond the
+adjusted physical top, a height-only allocation preserves the immediately current
+native physical position through that synchronous size setter. An incidental
+UIKit resize clamp must not replace the finger-owned coordinate. Width, content,
+insets, mapping and keyboard reveal range must remain unchanged. Explicit commands
+and relative content corrections keep their precedence. No batch-start or Dart
+offset is replayed, and no value survives the setter. The existing mapping
+suppression hides intermediate allocation callbacks; normal observation adopts the
+resulting live position. UIKit continues owning release, bounce, reversal and
+deceleration. Idle anchoring and other axis/mapping policies remain unchanged.
+
 ### 5. Insets, Padding, and SafeArea Integration
 
 UIKit's `UIScrollView.contentInsetAdjustmentBehavior` is explicitly set to `.never`. Automatic platform inset adjustment is strictly forbidden from interfering with Dart-owned `SafeArea` and `MediaQuery` geometry. Insets are consumed solely in Dart layout.

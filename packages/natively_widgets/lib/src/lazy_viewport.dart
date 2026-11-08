@@ -299,6 +299,43 @@ class ListViewportStrategy extends LazyViewportStrategy {
   final bool learnPatternFromLeadingCycle;
 
   final _SparseExtentIndex _extentIndex;
+  final Map<int, Key> _measuredKeys = {};
+
+  bool _recordKeyedExtent(int index, double extent, Key? key) {
+    if (itemExtent != null || itemExtentBuilder != null) return false;
+
+    if (key == null) {
+      _measuredKeys.remove(index);
+    } else {
+      _measuredKeys[index] = key;
+    }
+
+    return recordMeasuredChildExtent(index, extent);
+  }
+
+  void _remapMeasurements(SliverChildDelegate delegate, int itemCount) {
+    if (itemExtent != null || itemExtentBuilder != null) return;
+
+    final extents = <int, double>{};
+    final keys = <int, Key>{};
+    for (final entry in _extentIndex._measuredExtents.entries) {
+      final key = _measuredKeys[entry.key];
+      final index = key == null ? entry.key : delegate.findIndexByKey(key);
+      if (index == null || index < 0 || index >= itemCount) continue;
+
+      extents[index] = entry.value;
+      if (key != null) keys[index] = key;
+    }
+
+    _extentIndex._measuredExtents
+      ..clear()
+      ..addAll(extents);
+    _extentIndex._itemCount = itemCount;
+    _extentIndex._rebuildFenwick();
+    _measuredKeys
+      ..clear()
+      ..addAll(keys);
+  }
 
   double _effectiveItemExtent(int index) {
     if (itemExtent != null) return itemExtent!;
@@ -323,6 +360,8 @@ class ListViewportStrategy extends LazyViewportStrategy {
 
   @override
   void adoptStateFrom(covariant ListViewportStrategy oldStrategy) {
+    if (identical(this, oldStrategy)) return;
+
     if (itemExtent != oldStrategy.itemExtent ||
         !identical(itemExtentBuilder, oldStrategy.itemExtentBuilder) ||
         estimatePatternLength != oldStrategy.estimatePatternLength ||
@@ -331,6 +370,9 @@ class ListViewportStrategy extends LazyViewportStrategy {
       return;
     }
     _extentIndex.copyFrom(oldStrategy._extentIndex);
+    _measuredKeys
+      ..clear()
+      ..addAll(oldStrategy._measuredKeys);
   }
 
   double _offsetOfItem(int index) {
@@ -1098,6 +1140,38 @@ class LazyScrollViewElement extends NativeControlElement
       oldWidget.childrenDelegate,
     );
 
+    final delegate = incoming.childrenDelegate;
+    final hasIndexLookup = switch (delegate) {
+      SliverChildBuilderDelegate(:final findChildIndexCallback) =>
+        findChildIndexCallback != null,
+      SliverChildListDelegate() => true,
+      _ => false,
+    };
+    (int index, double offset)? anchor;
+    if (delegateChanged &&
+        hasIndexLookup &&
+        oldWidget.strategy is ListViewportStrategy &&
+        incoming.strategy is ListViewportStrategy &&
+        _lazyLayoutNode.hasSize &&
+        _pixels > 0.0 &&
+        _uncommittedScrollTos == 0 &&
+        !_isAnimating &&
+        oldWidget.scrollDirection == incoming.scrollDirection &&
+        oldWidget.reverse == incoming.reverse) {
+      final (start, end) = visibleRange;
+      for (var index = start; index <= end; index++) {
+        final key = _childElements[index]?.widget.key;
+        if (key == null) continue;
+
+        final nextIndex = delegate.findIndexByKey(key);
+        final offset = oldWidget.strategy.logicalOffsetForIndex(index);
+        if (nextIndex == null || offset == null) continue;
+
+        anchor = (nextIndex, offset);
+        break;
+      }
+    }
+
     // Child reconciliation and strategy-owned geometry state have independent
     // lifecycles. Builder delegates legitimately report that they should
     // rebuild on hot reload (and on ordinary parent rebuilds), but that alone
@@ -1108,6 +1182,31 @@ class LazyScrollViewElement extends NativeControlElement
     // still reconciles the retained child widgets below.
     if (incoming.strategy.runtimeType == oldWidget.strategy.runtimeType) {
       incoming.strategy.adoptStateFrom(oldWidget.strategy);
+    }
+
+    final strategy = incoming.strategy;
+    if (delegateChanged && hasIndexLookup && strategy is ListViewportStrategy) {
+      strategy._remapMeasurements(delegate, delegate.estimatedChildCount!);
+    }
+
+    if (anchor != null) {
+      final offset = incoming.strategy.logicalOffsetForIndex(anchor.$1);
+      if (offset != null) {
+        // Keyed data edits move content just as leading measurements do.
+        // Correct before choosing the retained range, so the same visible
+        // elements survive and the native host keeps its live momentum.
+        final correction = offset - anchor.$2;
+        // Rebuilding the sparse prefix index can change floating-point
+        // addition order without moving a row. Use the same geometric
+        // tolerance as measured extents; a false command would override the
+        // native viewport-only reader mapping.
+        if (correction.abs() > 1e-9) {
+          final corrected = max(0.0, _pixels + correction);
+          _pendingScrollCorrection += corrected - _pixels;
+          _pixels = corrected;
+          _geometryScrollCorrectionPending = true;
+        }
+      }
     }
 
     super.update(newWidget);
@@ -1167,8 +1266,12 @@ class LazyScrollViewElement extends NativeControlElement
     if (contentSizeChanged && _pixels > maxScrollExtent) {
       _geometryScrollCorrectionPending = false;
       _pendingScrollCorrection = 0.0;
-      jumpTo(maxScrollExtent);
-      return true;
+      _completeAnimationWaiters();
+      _queueScrollTo(maxScrollExtent, notifyImmediately: true);
+
+      // Keep the caller's reconciliation mode. A delegate update may shift
+      // keys while its new extent clamps the offset; jumpTo's range-only pass
+      // would retain old indexes and mount a second copy at each new index.
     }
 
     return _evaluateVirtualisation(
@@ -1250,9 +1353,15 @@ class LazyScrollViewElement extends NativeControlElement
       final extent = lazyWidget.scrollDirection == Axis.vertical
           ? layoutRoot.layoutNode.size.height
           : layoutRoot.layoutNode.size.width;
-      measurementChanged =
-          lazyWidget.strategy.recordMeasuredChildExtent(entry.key, extent) ||
-          measurementChanged;
+      final strategy = lazyWidget.strategy;
+      final changed = strategy is ListViewportStrategy
+          ? strategy._recordKeyedExtent(
+              entry.key,
+              extent,
+              entry.value.widget.key,
+            )
+          : strategy.recordMeasuredChildExtent(entry.key, extent);
+      measurementChanged = changed || measurementChanged;
     }
 
     if (!measurementChanged) {

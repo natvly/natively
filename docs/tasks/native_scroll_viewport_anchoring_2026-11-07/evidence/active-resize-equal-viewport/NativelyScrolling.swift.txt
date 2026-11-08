@@ -1,0 +1,1003 @@
+import Foundation
+import CoreGraphics
+#if canImport(CoreText)
+import CoreText
+#endif
+#if canImport(QuartzCore)
+import QuartzCore
+#endif
+
+public struct NativelyInsets: Equatable {
+    public let left: Double
+    public let top: Double
+    public let right: Double
+    public let bottom: Double
+
+    public init(left: Double, top: Double, right: Double, bottom: Double) {
+        self.left = left
+        self.top = top
+        self.right = right
+        self.bottom = bottom
+    }
+}
+
+public struct NativelyEnsureVisibleRequest: Equatable {
+    public let descendantRect: CGRect
+    public let scrollPadding: NativelyInsets
+    public let viewportInsets: NativelyInsets
+    public let animated: Bool
+    public let durationMicros: UInt32
+    public let curveId: UInt8
+
+    public init(
+        descendantRect: CGRect,
+        scrollPadding: NativelyInsets,
+        viewportInsets: NativelyInsets,
+        animated: Bool,
+        durationMicros: UInt32,
+        curveId: UInt8
+    ) {
+        self.descendantRect = descendantRect
+        self.scrollPadding = scrollPadding
+        self.viewportInsets = viewportInsets
+        self.animated = animated
+        self.durationMicros = durationMicros
+        self.curveId = curveId
+    }
+
+    public var hasKeyboardOcclusion: Bool {
+        viewportInsets.top > 0 || viewportInsets.left > 0 ||
+            viewportInsets.bottom > 0 || viewportInsets.right > 0
+    }
+}
+
+#if canImport(UIKit)
+import UIKit
+
+final class NativelyRuntimeFrameScheduler: NSObject {
+    private var displayLink: CADisplayLink?
+    private var callback: (() -> Void)?
+
+    func request(_ callback: @escaping () -> Void) {
+        self.callback = callback
+        guard displayLink == nil else { return }
+
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        // `.common` includes UITrackingRunLoopMode, so the runtime continues to
+        // service prepared-range work while a UIScrollView scrollbar is dragged.
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    func cancel() {
+        displayLink?.invalidate()
+        displayLink = nil
+        callback = nil
+    }
+
+    @objc private func tick() {
+        displayLink?.invalidate()
+        displayLink = nil
+        let pending = callback
+        callback = nil
+        pending?()
+    }
+}
+
+private final class NativelyScrollAnimator {
+    private weak var scrollView: NativelyScrollView?
+    private var displayLink: CADisplayLink?
+    private var startTime: CFTimeInterval = 0
+    private var duration: CFTimeInterval = 0
+    private var startOffset: CGPoint = .zero
+    private var targetOffset: CGPoint = .zero
+    private var curveId: UInt8 = 0
+    private(set) var isRunning: Bool = false
+
+    init(scrollView: NativelyScrollView) {
+        self.scrollView = scrollView
+    }
+
+    deinit {
+        cancel()
+    }
+
+    func start(from start: CGPoint, to target: CGPoint, durationMicros: UInt32, curveId: UInt8) {
+        cancel()
+        self.startOffset = start
+        self.targetOffset = target
+        self.duration = max(0.001, Double(durationMicros) / 1_000_000.0)
+        self.curveId = curveId
+        self.isRunning = true
+        self.startTime = CACurrentMediaTime()
+
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.displayLink = link
+    }
+
+    @objc private func tick() {
+        guard isRunning, let scroll = scrollView else {
+            cancel()
+            return
+        }
+        let elapsed = CACurrentMediaTime() - startTime
+        let t = min(1.0, elapsed / duration)
+        let progress = evaluateCurve(t, curveId: curveId)
+        let currentX = startOffset.x + (targetOffset.x - startOffset.x) * CGFloat(progress)
+        let currentY = startOffset.y + (targetOffset.y - startOffset.y) * CGFloat(progress)
+        scroll.setContentOffset(CGPoint(x: currentX, y: currentY), animated: false)
+
+        if t >= 1.0 {
+            cancel()
+            scroll.finishAnimation()
+        }
+    }
+
+    private func evaluateCurve(_ t: Double, curveId: UInt8) -> Double {
+        switch curveId {
+        case 0: // linear
+            return t
+        case 1: // ease
+            return cubicBezier(t, x1: 0.25, y1: 0.1, x2: 0.25, y2: 1.0)
+        case 2: // easeIn
+            return cubicBezier(t, x1: 0.42, y1: 0.0, x2: 1.0, y2: 1.0)
+        case 3: // easeOut
+            return cubicBezier(t, x1: 0.0, y1: 0.0, x2: 0.58, y2: 1.0)
+        case 4: // easeInOut
+            return cubicBezier(t, x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0)
+        default:
+            return t
+        }
+    }
+
+    private func cubicBezier(_ t: Double, x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
+        var u = t
+        for _ in 0..<8 {
+            let currentX = sampleCurve(u, p1: x1, p2: x2) - t
+            if abs(currentX) < 1e-6 { break }
+            let d = sampleCurveDerivative(u, p1: x1, p2: x2)
+            if abs(d) < 1e-6 { break }
+            u -= currentX / d
+            u = max(0.0, min(1.0, u))
+        }
+        return sampleCurve(u, p1: y1, p2: y2)
+    }
+
+    private func sampleCurve(_ u: Double, p1: Double, p2: Double) -> Double {
+        let inv = 1.0 - u
+        return 3.0 * inv * inv * u * p1 + 3.0 * inv * u * u * p2 + u * u * u
+    }
+
+    private func sampleCurveDerivative(_ u: Double, p1: Double, p2: Double) -> Double {
+        let inv = 1.0 - u
+        return 3.0 * inv * inv * p1 + 6.0 * inv * u * (p2 - p1) + 3.0 * u * u * (1.0 - p2)
+    }
+
+    @discardableResult
+    func cancel() -> Bool {
+        let wasRunning = isRunning
+        isRunning = false
+        displayLink?.invalidate()
+        displayLink = nil
+        return wasRunning
+    }
+}
+
+public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
+    public let contentContainer = UIView()
+    // Native viewport changes can conceal a mounted MenuAnchor without Dart input.
+    var viewportChanged: (() -> Void)?
+    public var onScroll: ((Double) -> Void)?
+    public var onScrollAnimationEnd: ((Double) -> Void)?
+    var prepareVisibleRange: ((Double, Double, Double, Double, Double) -> Int32)?
+    public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
+        didSet {
+            updateScrollIndicatorVisibility()
+            updateBounceAxes()
+            applyEffectiveContentSize()
+        }
+    }
+    public var scrollbarVisible: Bool = false {
+        didSet { updateScrollIndicatorVisibility() }
+    }
+    var isRouteContentScrollView = false
+    public var isReverse: Bool = false
+    public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
+    public var preparedScrollMin: Double = 0.0
+    public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
+    private var pendingPreparedLogicalOffset: Double?
+    private var applyingPreparedGate = false
+    private var statusBarScrollToTopActive = false
+    private var animator: NativelyScrollAnimator?
+    private var baseContentSize: CGSize = .zero
+    public private(set) var keyboardExtraEndRange: Double = 0.0
+    private var pendingKeyboardRangeCleanup = false
+    private var keyboardRangeCleanupAnimationActive = false
+    private var keyboardOcclusionEnded = false
+    private var keyboardRangeCleanupDurationMicros: UInt32 = 250_000
+    private var keyboardRangeCleanupCurveId: UInt8 = 4
+    private var suppressEnsureVisibleScrollDispatch = false
+    private var ensureVisibleAnimationActive = false
+
+    public override init(frame: CGRect) {
+        super.init(frame: frame)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+
+    deinit {
+        scrollDispatchDisplayLink?.invalidate()
+        cancelActiveAnimation()
+    }
+
+    private func setup() {
+        contentInsetAdjustmentBehavior = .never
+        delaysContentTouches = false
+        clipsToBounds = true
+        showsVerticalScrollIndicator = false
+        showsHorizontalScrollIndicator = false
+        updateBounceAxes()
+        delegate = self
+        addSubview(contentContainer)
+        animator = NativelyScrollAnimator(scrollView: self)
+    }
+
+    public override func touchesShouldCancel(in view: UIView) -> Bool {
+        // Immediate button tracking must yield to UIKit when a scroll begins.
+        if view is UIButton {
+            return true
+        }
+
+        return super.touchesShouldCancel(in: view)
+    }
+
+    private func updateBounceAxes() {
+        // Flutter's default iOS scroll behavior remains drag-responsive when
+        // content is shorter than the viewport. Let UIScrollView provide that
+        // elastic interaction on the configured axis; logical range and
+        // settled offsets remain unchanged.
+        alwaysBounceVertical = scrollDirection == 0
+        alwaysBounceHorizontal = scrollDirection == 1
+    }
+
+    private func updateScrollIndicatorVisibility() {
+        showsVerticalScrollIndicator = scrollbarVisible && scrollDirection == 0
+        showsHorizontalScrollIndicator = scrollbarVisible && scrollDirection == 1
+    }
+
+    public func insertContentChild(_ child: UIView, at index: Int) {
+        contentContainer.insertSubview(child, at: index)
+    }
+
+    public var currentLogical: Double = 0.0
+    private var lastViewportSize: CGSize = .zero
+    private var hostBatchDepth: Int = 0
+
+    // Geometry, not a retained scroll intent. A viewport-only change may keep
+    // an idle reader's physical coordinate instead of its distance from the end.
+    private struct GeometrySnapshot {
+        let viewport: CGSize
+        let content: CGSize
+        let insets: UIEdgeInsets
+        let axis: Int
+        let reverse: Bool
+        let direction: Int
+        let keyboardRange: Double
+        let physical: CGPoint
+        let logical: Double
+    }
+
+    private var batchGeometry: GeometrySnapshot?
+    private var viewportGeometry: GeometrySnapshot?
+
+    public override var frame: CGRect {
+        get { super.frame }
+        set {
+            resizeViewport(to: newValue.size) { super.frame = newValue }
+        }
+    }
+
+    public override var bounds: CGRect {
+        get { super.bounds }
+        set {
+            resizeViewport(to: newValue.size) { super.bounds = newValue }
+        }
+    }
+
+    private func resizeViewport(to size: CGSize, apply: () -> Void) {
+        captureViewportResize(size)
+        let live = captureGeometry()
+        let preserveDrag = !applyingHostMapping && isTracking && isDragging &&
+            scrollDirection == 0 && isReverse && !statusBarScrollToTopActive &&
+            live.viewport.height > 0 && live.viewport.width == size.width &&
+            live.viewport.height != size.height && live.physical.y < -live.insets.top &&
+            pendingCorrectionTarget == nil && pendingPreparedLogicalOffset == nil &&
+            (batchGeometry.map(hasUnchangedScrollMapping) ?? true)
+
+        guard preserveDrag else {
+            apply()
+            return
+        }
+
+        // A UIKit size setter can clamp elastic contentOffset even while the
+        // finger still owns it. Preserve only the position read in this call,
+        // never the batch snapshot or a Dart offset (ADR-0017 active resize).
+        applyHostMapping {
+            apply()
+            if hasUnchangedScrollMapping(live), contentOffset != live.physical {
+                contentOffset = live.physical
+            }
+        }
+        currentLogical = currentLogicalOffset()
+    }
+
+    private func captureViewportResize(_ size: CGSize) {
+        if size != bounds.size, hostBatchDepth == 0, viewportGeometry == nil {
+            viewportGeometry = captureGeometry()
+        }
+    }
+
+    private func captureGeometry() -> GeometrySnapshot {
+        GeometrySnapshot(
+            viewport: bounds.size, content: contentSize, insets: adjustedContentInset,
+            axis: scrollDirection, reverse: isReverse, direction: textDirection,
+            keyboardRange: keyboardExtraEndRange, physical: contentOffset,
+            logical: currentLogicalOffset())
+    }
+
+    private func isViewportOnlyResize(_ previous: GeometrySnapshot) -> Bool {
+        previous.axis == 0 && scrollDirection == 0 && previous.reverse && isReverse &&
+            previous.viewport.height > 0 && previous.viewport.height != bounds.height &&
+            hasUnchangedScrollMapping(previous)
+    }
+
+    private func hasUnchangedScrollMapping(_ previous: GeometrySnapshot) -> Bool {
+        previous.axis == scrollDirection && previous.reverse == isReverse &&
+            previous.direction == textDirection && previous.viewport.width == bounds.width &&
+            previous.content == contentSize && previous.insets == adjustedContentInset &&
+            previous.keyboardRange == keyboardExtraEndRange
+    }
+
+    private var pendingScrollLogical: Double?
+    private var scrollDispatchScheduled = false
+    private var scrollDispatchDisplayLink: CADisplayLink?
+    private var lastScrollDispatchUptime: TimeInterval = -.infinity
+
+    private func dispatchScrollCoalesced(_ logical: Double, deferred: Bool = false) {
+        guard onScroll != nil else {
+            pendingScrollLogical = nil
+            scrollDispatchDisplayLink?.invalidate()
+            scrollDispatchDisplayLink = nil
+            scrollDispatchScheduled = false
+            return
+        }
+
+        let now = ProcessInfo.processInfo.systemUptime
+        let minimumInterval = 1.0 / 120.0
+        if !deferred && !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
+            lastScrollDispatchUptime = now
+            onScroll?(logical)
+            return
+        }
+
+        pendingScrollLogical = logical
+        guard !scrollDispatchScheduled else { return }
+        scrollDispatchScheduled = true
+
+        // A timer/GCD delay can be starved while UIScrollView is in
+        // UITrackingRunLoopMode. CADisplayLink in `.common` continues to tick
+        // during scrollbar/thumb tracking and always delivers the latest sample.
+        let link = CADisplayLink(target: self, selector: #selector(flushScrollOnDisplayLink))
+        link.add(to: .main, forMode: .common)
+        scrollDispatchDisplayLink = link
+    }
+
+    @objc private func flushScrollOnDisplayLink() {
+        scrollDispatchDisplayLink?.invalidate()
+        scrollDispatchDisplayLink = nil
+        scrollDispatchScheduled = false
+        guard let latest = pendingScrollLogical else { return }
+        pendingScrollLogical = nil
+        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
+        onScroll?(latest)
+    }
+
+    private func flushPendingScrollDispatch() {
+        scrollDispatchDisplayLink?.invalidate()
+        scrollDispatchDisplayLink = nil
+        scrollDispatchScheduled = false
+        guard let latest = pendingScrollLogical else { return }
+        pendingScrollLogical = nil
+        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
+        onScroll?(latest)
+    }
+
+    private var applyingHostMapping = false
+
+    /// Applies a Natively-owned mapping change (axis, direction, extents or
+    /// prepared range). Scroll callbacks it causes are not user scrolls.
+    public func applyHostMapping(_ body: () -> Void) {
+        let previous = applyingHostMapping
+        applyingHostMapping = true
+        defer { applyingHostMapping = previous }
+        body()
+    }
+
+    public func beginHostBatchUpdate() {
+        if hostBatchDepth == 0 {
+            batchInitialLogicalOffset = currentLogicalOffset()
+            batchGeometry = captureGeometry()
+            viewportGeometry = nil
+        }
+        hostBatchDepth += 1
+    }
+
+    // ADR-0018: a batch's relative correction, as a logical target captured
+    // against the geometry the user saw before the batch.
+    private var batchInitialLogicalOffset: Double?
+    private var pendingCorrectionTarget: Double?
+
+    /// Shifts the current logical offset by [delta] once this batch's geometry
+    /// is applied. Relative to the live position, never a jump.
+    public func correctOffset(logicalDelta delta: Double) {
+        batchGeometry = nil
+        viewportGeometry = nil
+        pendingCorrectionTarget = (pendingCorrectionTarget ?? batchInitialLogicalOffset ?? currentLogicalOffset()) + delta
+        // Leading measurements translate the held offset and any destination
+        // waiting for its prepared window into the same content coordinates.
+        if let pending = pendingPreparedLogicalOffset {
+            pendingPreparedLogicalOffset = pending + delta
+        }
+    }
+
+    public func endHostBatchUpdate(applyOffset: Bool) {
+        if hostBatchDepth == 1, let target = pendingCorrectionTarget {
+            pendingCorrectionTarget = nil
+            applyCorrection(to: target)
+        }
+        if hostBatchDepth > 0 {
+            hostBatchDepth -= 1
+        }
+        if hostBatchDepth == 0 {
+            batchInitialLogicalOffset = nil
+            if applyOffset {
+                applyCurrentLogicalOffset()
+            }
+            batchGeometry = nil
+            viewportGeometry = nil
+            applyPendingPreparedOffsetIfPossible()
+        }
+    }
+
+    public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
+        let size = CGSize(width: width, height: height)
+        baseContentSize = size
+        applyEffectiveContentSize()
+        contentContainer.frame = CGRect(origin: .zero, size: size)
+        if applyOffset {
+            applyCurrentLogicalOffset()
+        }
+    }
+
+    private func applyEffectiveContentSize() {
+        var effective = baseContentSize
+        if scrollDirection == 0 {
+            effective.height += CGFloat(keyboardExtraEndRange)
+        } else {
+            effective.width += CGFloat(keyboardExtraEndRange)
+        }
+        contentSize = effective
+    }
+
+    private func normalPhysicalMax() -> Double {
+        if scrollDirection == 0 {
+            return max(0.0, Double(baseContentSize.height - bounds.height))
+        }
+        return max(0.0, Double(baseContentSize.width - bounds.width))
+    }
+
+    public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
+        if request.hasKeyboardOcclusion {
+            keyboardOcclusionEnded = false
+            if keyboardRangeCleanupAnimationActive {
+                cancelActiveAnimation(notifyCompletion: false)
+            }
+            pendingKeyboardRangeCleanup = false
+        }
+        // A user-owned scroll gesture cancels reveal intent. Keyboard avoidance
+        // is a one-shot response to focus/occlusion changes, not a persistent
+        // constraint that keeps a focused editor pinned inside the viewport.
+        if isDragging || isTracking || isDecelerating {
+            return
+        }
+
+        if !request.hasKeyboardOcclusion {
+            clearKeyboardRangeWhenHidden()
+        }
+
+        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
+        let viewportExtent = scrollDirection == 0 ? Double(bounds.height) : Double(bounds.width)
+        let insetStart = scrollDirection == 0
+            ? Double(request.viewportInsets.top)
+            : Double(request.viewportInsets.left)
+        let insetEnd = scrollDirection == 0
+            ? Double(request.viewportInsets.bottom)
+            : Double(request.viewportInsets.right)
+        let targetStart = scrollDirection == 0
+            ? Double(request.descendantRect.minY) - request.scrollPadding.top
+            : Double(request.descendantRect.minX) - request.scrollPadding.left
+        let targetEnd = scrollDirection == 0
+            ? Double(request.descendantRect.maxY) + request.scrollPadding.bottom
+            : Double(request.descendantRect.maxX) + request.scrollPadding.right
+        let visibleStart = current + insetStart
+        let visibleEnd = current + viewportExtent - insetEnd
+
+        var desired = current
+        if targetStart < visibleStart {
+            desired = targetStart - insetStart
+        } else if targetEnd > visibleEnd {
+            desired = targetEnd - (viewportExtent - insetEnd)
+        } else {
+            // Minimum-scroll invariant: an already-visible target causes no
+            // range, offset, or animation side effect.
+            return
+        }
+
+        let normalMax = normalPhysicalMax()
+        if request.hasKeyboardOcclusion && desired > normalMax {
+            keyboardExtraEndRange = max(keyboardExtraEndRange, desired - normalMax)
+            applyEffectiveContentSize()
+        }
+        desired = max(0.0, min(desired, maxLogicalOffset()))
+        if abs(desired - current) <= 0.000001 { return }
+
+        let target = scrollDirection == 0
+            ? CGPoint(x: contentOffset.x, y: CGFloat(desired))
+            : CGPoint(x: CGFloat(desired), y: contentOffset.y)
+        cancelActiveAnimation(notifyCompletion: true)
+        suppressEnsureVisibleScrollDispatch = true
+        ensureVisibleAnimationActive = request.animated && request.durationMicros > 0
+        if ensureVisibleAnimationActive {
+            animator?.start(
+                from: contentOffset,
+                to: target,
+                durationMicros: request.durationMicros,
+                curveId: request.curveId
+            )
+        } else {
+            setContentOffset(target, animated: false)
+            suppressEnsureVisibleScrollDispatch = false
+            currentLogical = currentLogicalOffset()
+        }
+    }
+
+    /// Starts releasing the temporary keyboard-only scroll range in step with
+    /// the platform keyboard dismissal instead of snapping immediately back to
+    /// the normal content extent. The extra range stays alive until the native
+    /// offset reaches the normal range, so shrinking contentSize cannot clamp
+    /// the scroll view underneath the keyboard animation.
+    public func beginKeyboardRangeCleanup(durationMicros: UInt32, curveId: UInt8) {
+        keyboardRangeCleanupDurationMicros = durationMicros
+        keyboardRangeCleanupCurveId = curveId
+        pendingKeyboardRangeCleanup = true
+        startKeyboardRangeCleanupIfPossible()
+    }
+
+    public func clearKeyboardRangeWhenHidden(animated: Bool = false) {
+        keyboardOcclusionEnded = true
+
+        // Once UIKit says the keyboard is actually gone, its temporary range
+        // must stop being real scrollable content immediately. If the user's
+        // finger or native inertia still owns the viewport, preserve the exact
+        // physical offset while shrinking contentSize. That turns any portion
+        // beyond the normal maximum into ordinary UIScrollView overscroll, so
+        // native bounce physics can settle it without a snap and without a
+        // second fast drag being able to scroll through keyboard-only space.
+        if isDragging || isTracking || isDecelerating {
+            retireKeyboardRangePreservingPhysicalOffset()
+            return
+        }
+
+        if keyboardRangeCleanupAnimationActive {
+            return
+        }
+        if animated {
+            pendingKeyboardRangeCleanup = true
+            startKeyboardRangeCleanupIfPossible()
+            return
+        }
+        finalizeKeyboardRangeCleanup()
+    }
+
+    private func retireKeyboardRangePreservingPhysicalOffset() {
+        pendingKeyboardRangeCleanup = false
+        keyboardRangeCleanupAnimationActive = false
+        guard keyboardExtraEndRange != 0 else {
+            suppressEnsureVisibleScrollDispatch = false
+            return
+        }
+
+        let physicalOffset = contentOffset
+        suppressEnsureVisibleScrollDispatch = true
+        keyboardExtraEndRange = 0
+        applyEffectiveContentSize()
+
+        // UIKit is allowed to adjust contentOffset when contentSize changes.
+        // Restore the gesture-owned physical position without clamping it to
+        // the new maximum; offsets beyond that maximum are now native bounce.
+        if contentOffset != physicalOffset {
+            setContentOffset(physicalOffset, animated: false)
+        }
+        currentLogical = currentLogicalOffset()
+        suppressEnsureVisibleScrollDispatch = false
+    }
+
+    private func startKeyboardRangeCleanupIfPossible() {
+        guard pendingKeyboardRangeCleanup, keyboardExtraEndRange != 0 else {
+            pendingKeyboardRangeCleanup = false
+            return
+        }
+        guard !isDragging, !isTracking else { return }
+
+        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
+        let targetValue = max(0.0, min(current, normalPhysicalMax()))
+        guard abs(targetValue - current) > 0.000001 else {
+            finalizeKeyboardRangeCleanup()
+            return
+        }
+
+        cancelActiveAnimation(notifyCompletion: true)
+        pendingKeyboardRangeCleanup = false
+        suppressEnsureVisibleScrollDispatch = true
+
+        // A fast interactive keyboard dismissal can leave UIScrollView
+        // decelerating inside the temporary keyboard-only range after the
+        // finger is up. Stop that inertia at its current physical position
+        // before starting our range-retirement animation. Otherwise momentum
+        // can continue further into the extra range and reveal blank space.
+        if isDecelerating {
+            setContentOffset(contentOffset, animated: false)
+        }
+
+        keyboardRangeCleanupAnimationActive = true
+        let target = scrollDirection == 0
+            ? CGPoint(x: contentOffset.x, y: CGFloat(targetValue))
+            : CGPoint(x: CGFloat(targetValue), y: contentOffset.y)
+        animator?.start(
+            from: contentOffset,
+            to: target,
+            durationMicros: keyboardRangeCleanupDurationMicros,
+            curveId: keyboardRangeCleanupCurveId
+        )
+    }
+
+    private func finalizeKeyboardRangeCleanup() {
+        pendingKeyboardRangeCleanup = false
+        keyboardRangeCleanupAnimationActive = false
+        guard keyboardExtraEndRange != 0 else {
+            suppressEnsureVisibleScrollDispatch = false
+            return
+        }
+        keyboardExtraEndRange = 0
+        applyEffectiveContentSize()
+        currentLogical = currentLogicalOffset()
+        suppressEnsureVisibleScrollDispatch = false
+        applyCurrentLogicalOffset()
+    }
+
+    private func finishDeferredKeyboardWork() {
+        if pendingKeyboardRangeCleanup {
+            startKeyboardRangeCleanupIfPossible()
+            return
+        }
+    }
+
+    public func jumpTo(logicalOffset: Double, animated: Bool, durationMicros: UInt32 = 0, curveId: UInt8 = 0) {
+        batchGeometry = nil
+        viewportGeometry = nil
+        cancelActiveAnimation(notifyCompletion: false)
+        let maxLogical = maxLogicalOffset()
+        let clampedLogical = max(0.0, min(logicalOffset, maxLogical))
+        currentLogical = clampedLogical
+        let target = physicalOffset(from: clampedLogical)
+
+        if animated && durationMicros > 0 {
+            if contentOffset == target {
+                flushPendingScrollDispatch()
+                onScrollAnimationEnd?(currentLogical)
+                return
+            }
+            animator?.start(from: contentOffset, to: target, durationMicros: durationMicros, curveId: curveId)
+        } else {
+            setContentOffset(target, animated: false)
+            if animated {
+                flushPendingScrollDispatch()
+                onScrollAnimationEnd?(currentLogicalOffset())
+            }
+        }
+    }
+
+    public func cancelActiveAnimation(notifyCompletion: Bool = false) {
+        guard animator?.cancel() == true else {
+            return
+        }
+        currentLogical = currentLogicalOffset()
+        let wasEnsureVisible = ensureVisibleAnimationActive
+        let wasKeyboardRangeCleanup = keyboardRangeCleanupAnimationActive
+        ensureVisibleAnimationActive = false
+        keyboardRangeCleanupAnimationActive = false
+        suppressEnsureVisibleScrollDispatch = false
+        if wasKeyboardRangeCleanup {
+            if keyboardOcclusionEnded {
+                retireKeyboardRangePreservingPhysicalOffset()
+            } else {
+                pendingKeyboardRangeCleanup = keyboardExtraEndRange != 0
+            }
+        }
+        if notifyCompletion && !wasEnsureVisible && !wasKeyboardRangeCleanup {
+            flushPendingScrollDispatch()
+            onScrollAnimationEnd?(currentLogical)
+        }
+    }
+
+    fileprivate func finishAnimation() {
+        currentLogical = currentLogicalOffset()
+        if keyboardRangeCleanupAnimationActive {
+            finalizeKeyboardRangeCleanup()
+        } else if ensureVisibleAnimationActive {
+            ensureVisibleAnimationActive = false
+            suppressEnsureVisibleScrollDispatch = false
+        } else {
+            flushPendingScrollDispatch()
+            onScrollAnimationEnd?(currentLogical)
+        }
+    }
+
+    public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if statusBarScrollToTopActive {
+            endStatusBarScrollToTop()
+        }
+        cancelActiveAnimation(notifyCompletion: true)
+        super.touchesBegan(touches, with: event)
+    }
+
+    public func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+        pendingPreparedLogicalOffset = nil
+        // UIKit may omit completion when there is no distance to animate.
+        // Status-bar scrolling is vertical, independent of list axis or reversal.
+        // Fractional chrome insets can leave a resting offset within half a pixel.
+        let top = -adjustedContentInset.top
+        let tolerance = 0.5 / traitCollection.displayScale
+        statusBarScrollToTopActive = contentOffset.y > top + tolerance
+        return true
+    }
+
+    public func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        endStatusBarScrollToTop()
+    }
+
+    // End ownership without releasing a destination retained before the tap.
+    // Preparation continues through ordinary coalesced native scroll events.
+    func endStatusBarScrollToTop() {
+        statusBarScrollToTopActive = false
+        pendingPreparedLogicalOffset = nil
+        currentLogical = currentLogicalOffset()
+    }
+
+    public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        endStatusBarScrollToTop()
+        cancelActiveAnimation(notifyCompletion: true)
+    }
+
+    public func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate { finishDeferredKeyboardWork() }
+    }
+
+    public func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        finishDeferredKeyboardWork()
+    }
+
+    public func maxLogicalOffset() -> Double {
+        if scrollDirection == 0 {
+            return max(0.0, Double(contentSize.height - bounds.height + adjustedContentInset.top + adjustedContentInset.bottom))
+        } else {
+            return max(0.0, Double(contentSize.width - bounds.width + adjustedContentInset.left + adjustedContentInset.right))
+        }
+    }
+
+    private func applyCorrection(to target: Double) {
+        // UIKit owns the offset during status-bar scroll-to-top: the batch's
+        // content change applies, the physical offset is left to UIKit.
+        guard !statusBarScrollToTopActive else {
+            currentLogical = currentLogicalOffset()
+            return
+        }
+        currentLogical = max(0.0, min(target, maxLogicalOffset()))
+        let offset = physicalOffset(from: currentLogical)
+        guard contentOffset != offset else { return }
+        // Assigning contentOffset keeps UIKit's deceleration;
+        // setContentOffset(_:animated:) would end it (ADR-0018 momentum probe).
+        applyHostMapping { contentOffset = offset }
+    }
+
+    public func applyCurrentLogicalOffset() {
+        let previous = batchGeometry ?? viewportGeometry
+        viewportGeometry = nil
+        let viewportOnly = previous.map(isViewportOnlyResize) ?? false
+
+        // UIKit owns the physical position during status-bar scroll-to-top, touch,
+        // and deceleration, including inset changes from collapsing navigation chrome.
+        // A geometry/preparation batch must adopt that position, not replay the
+        // logical value measured against the previous inset or extent.
+        if statusBarScrollToTopActive || isTracking || isDragging || isDecelerating {
+            currentLogical = currentLogicalOffset()
+            if viewportOnly {
+                dispatchScrollCoalesced(currentLogical)
+            }
+            return
+        }
+
+        let maxLogical = maxLogicalOffset()
+        if viewportOnly, let previous, pendingPreparedLogicalOffset == nil,
+           animator?.isRunning != true {
+            if previous.logical > 0 {
+                let physicalY = max(-adjustedContentInset.top,
+                    min(previous.physical.y, CGFloat(maxLogical) - adjustedContentInset.top))
+                applyHostMapping { contentOffset.y = physicalY }
+                currentLogical = currentLogicalOffset()
+                dispatchScrollCoalesced(currentLogical)
+                return
+            }
+            currentLogical = 0
+        }
+
+        currentLogical = max(0.0, min(currentLogical, maxLogical))
+        let offset = physicalOffset(from: currentLogical)
+        if contentOffset != offset {
+            setContentOffset(offset, animated: false)
+        }
+    }
+
+    private func preparedBounds() -> (Double, Double) {
+        let maximum = maxLogicalOffset()
+        let normalMaximum = normalPhysicalMax()
+        let extensionRange = max(0.0, maximum - normalMaximum)
+        let reversed = scrollDirection == 0
+            ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+
+        // The keyboard range reveals already-materialised trailing content.
+        // Admit it only when that physical end is backed. Reverse coordinates
+        // shift with the effective extent; partially prepared content stays gated.
+        let preparedLower = reversed && preparedScrollMin > 0
+            ? preparedScrollMin + extensionRange : preparedScrollMin
+        let preparedUpper = reversed
+            ? preparedScrollMax + extensionRange
+            : (preparedScrollMax >= normalMaximum ? maximum : preparedScrollMax)
+        let lower = max(0.0, min(preparedLower, maximum))
+        let upper = max(lower, min(preparedUpper, maximum))
+        return (lower, upper)
+    }
+
+    private func applyPendingPreparedOffsetIfPossible() {
+        guard !statusBarScrollToTopActive else { return }
+        guard let pending = pendingPreparedLogicalOffset else { return }
+        let (lower, upper) = preparedBounds()
+        guard pending >= lower && pending <= upper else { return }
+
+        pendingPreparedLogicalOffset = nil
+        currentLogical = pending
+        let target = physicalOffset(from: pending)
+        if contentOffset != target {
+            applyingPreparedGate = true
+            setContentOffset(target, animated: false)
+            applyingPreparedGate = false
+        }
+    }
+
+    #if canImport(UIKit)
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        viewportChanged?()
+        // UIScrollView may lay out while contentOffset changes during an active
+        // native gesture. Reapplying currentLogical on every layout pass can
+        // fight the user's physical scroll. Only remap when viewport size
+        // changes, which is when logical/physical bounds actually change.
+        if bounds.size != lastViewportSize {
+            lastViewportSize = bounds.size
+            if hostBatchDepth == 0 {
+                applyCurrentLogicalOffset()
+            }
+        }
+
+        // UIKit owns the animation. Preparation follows the physical bounds,
+        // including the area underneath translucent navigation chrome. It never
+        // moves the viewport or admits the synchronous path for touch scrolling.
+        if statusBarScrollToTopActive && hostBatchDepth == 0,
+           let prepare = prepareVisibleRange {
+            let vertical = scrollDirection == 0
+            let extent = Double(vertical ? contentSize.height : contentSize.width)
+            let position = Double(vertical ? contentOffset.y : contentOffset.x)
+            let viewport = Double(vertical ? bounds.height : bounds.width)
+            var start = max(0, min(extent, position))
+            var end = max(start, min(extent, position + viewport))
+            let reversed = vertical ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+            if reversed {
+                (start, end) = (extent - end, extent - start)
+            }
+            currentLogical = currentLogicalOffset()
+            dispatchScrollCoalesced(currentLogical, deferred: true)
+            _ = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
+            // Replace any older queued sample after the acknowledged layout.
+            // Listener delivery stays on the existing coalesced event path.
+            currentLogical = currentLogicalOffset()
+            dispatchScrollCoalesced(currentLogical, deferred: true)
+        }
+    }
+    #endif
+
+    public func physicalOffset(from logicalOffset: Double) -> CGPoint {
+        let maximum = maxLogicalOffset()
+        let clamped = max(0.0, min(logicalOffset, maximum))
+        let inset = adjustedContentInset
+        if scrollDirection == 0 {
+            let y = (isReverse ? maximum - clamped : clamped) - Double(inset.top)
+            return CGPoint(x: -inset.left, y: CGFloat(y))
+        }
+
+        let reversed = textDirection == 0 ? !isReverse : isReverse
+        let x = (reversed ? maximum - clamped : clamped) - Double(inset.left)
+        return CGPoint(x: CGFloat(x), y: -inset.top)
+    }
+
+    public func currentLogicalOffset() -> Double {
+        let maximum = maxLogicalOffset()
+        let position = scrollDirection == 0
+            ? Double(contentOffset.y + adjustedContentInset.top)
+            : Double(contentOffset.x + adjustedContentInset.left)
+        let clamped = max(0.0, min(position, maximum))
+        let reversed = scrollDirection == 0
+            ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+        return reversed ? maximum - clamped : clamped
+    }
+
+    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        viewportChanged?()
+        if applyingPreparedGate || applyingHostMapping { return }
+
+        let requested = currentLogicalOffset()
+        if suppressEnsureVisibleScrollDispatch {
+            currentLogical = requested
+            return
+        }
+        let (lower, upper) = preparedBounds()
+        if !statusBarScrollToTopActive && hostBatchDepth == 0 && (requested < lower || requested > upper) {
+            // The physical viewport has outrun the children committed by Dart.
+            // Keep UIKit on the nearest fully-backed offset, but report the real
+            // requested destination. Dart prepares that destination on the next
+            // platform-frame flush; endHostBatchUpdate then releases it.
+            pendingPreparedLogicalOffset = requested
+            let safeLogical = max(lower, min(requested, upper))
+            currentLogical = safeLogical
+            let safeOffset = physicalOffset(from: safeLogical)
+            if contentOffset != safeOffset {
+                applyingPreparedGate = true
+                setContentOffset(safeOffset, animated: false)
+                applyingPreparedGate = false
+            }
+            dispatchScrollCoalesced(requested)
+            return
+        }
+
+        pendingPreparedLogicalOffset = nil
+        currentLogical = requested
+        if !suppressEnsureVisibleScrollDispatch {
+            dispatchScrollCoalesced(requested)
+        }
+    }
+}
+#endif

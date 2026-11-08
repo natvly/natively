@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets(
+    'reverse viewport resize retains pixels rather than screen anchor',
+    (tester) async {
+      final controller = ScrollController(initialScrollOffset: 136);
+      var height = 869.0;
+
+      Future<void> showViewport() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 440,
+                height: height,
+                child: ListView.builder(
+                  controller: controller,
+                  reverse: true,
+                  padding: EdgeInsets.zero,
+                  itemExtent: 106.2,
+                  cacheExtent: 2000,
+                  itemCount: 10,
+                  itemBuilder: (_, index) => SizedBox(
+                    key: ValueKey('row-$index'),
+                    child: Text('Row $index'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      tester.view.physicalSize = const Size(440, 956);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await showViewport();
+      final before = tester.getTopLeft(find.byKey(const ValueKey('row-4'))).dy;
+      expect(controller.offset, 136);
+
+      height = 556;
+      await showViewport();
+      final after = tester.getTopLeft(find.byKey(const ValueKey('row-4'))).dy;
+      expect(controller.offset, 136);
+      expect(after - before, closeTo(-313, 0.001));
+      print(
+        'PINNED_REVERSE_VIEWPORT before=$before after=$after pixels=${controller.offset}',
+      );
+    },
+  );
+}

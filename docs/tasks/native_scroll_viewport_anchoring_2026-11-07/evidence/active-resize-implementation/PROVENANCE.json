@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-08",
+  "approval": "Owner approved bounded active-resize correction; ADR-0017 and NATIVE_HOSTS amended before production edit.",
+  "results": {
+    "red": "3 tests; 97 assertion failures across two tests; exclusion test passes",
+    "green": "9 tests; zero failures; 0.067 seconds"
+  },
+  "files": [
+    {
+      "source": "/tmp/chat-active-resize-red.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-implementation/native-red.log",
+      "sha256": "93d36d6411fa70f8f6c62da8c9a28935eae7a6115d3340e04126fb7367bb916e",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "/tmp/chat-active-resize-green.log",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-implementation/native-green.log",
+      "sha256": "9305ccc62f70cc3fe23f16246f2558c7a4b6f3d9bd88688d37c5493d2bf80dd7",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-implementation/NativelyScrolling.swift.txt",
+      "sha256": "2595100d528fd51939c652a1bb21e987915331f1b19693093a6d222df3e1ef25",
+      "transformation": "byte-for-byte snapshot"
+    },
+    {
+      "source": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "path": "docs/tasks/native_scroll_viewport_anchoring_2026-11-07/evidence/active-resize-implementation/NativelyIosTests.swift.txt",
+      "sha256": "5ffe0b113b76cd71e0e586fb63c483ad88e0daf4600b3218ef314152e55abab7",
+      "transformation": "byte-for-byte snapshot"
+    }
+  ]
+}

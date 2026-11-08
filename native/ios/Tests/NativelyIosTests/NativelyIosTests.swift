@@ -4144,6 +4144,214 @@ final class NativelyIosTests: XCTestCase {
     }
 
     #if canImport(UIKit)
+    func testReverseViewportOnlyResizePreservesHistoryAndReportsNewLogicalPosition() {
+        for direction in [0, 1] {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
+            scroll.isReverse = true
+            scroll.textDirection = direction
+            scroll.updateContentSize(width: 440, height: 1062)
+            scroll.jumpTo(logicalOffset: 136, animated: false)
+            XCTAssertEqual(scroll.contentOffset.y, 57, accuracy: 0.001)
+
+            var observations: [Double] = []
+            scroll.onScroll = { observations.append($0) }
+            scroll.beginHostBatchUpdate()
+            scroll.frame.size.height = 556
+            scroll.endHostBatchUpdate(applyOffset: true)
+
+            XCTAssertEqual(scroll.contentOffset.y, 57, accuracy: 0.001)
+            XCTAssertEqual(scroll.currentLogical, 449, accuracy: 0.001)
+            XCTAssertEqual(observations.last ?? -1, 449, accuracy: 0.001)
+
+            scroll.beginHostBatchUpdate()
+            scroll.frame.size.height = 869
+            scroll.endHostBatchUpdate(applyOffset: true)
+            XCTAssertEqual(scroll.contentOffset.y, 57, accuracy: 0.001)
+            XCTAssertEqual(scroll.currentLogical, 136, accuracy: 0.001)
+        }
+    }
+
+    func testReverseViewportOnlyResizeFollowsNewestAndClampsHistory() {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
+        scroll.isReverse = true
+        scroll.updateContentSize(width: 440, height: 1062)
+        scroll.jumpTo(logicalOffset: 0, animated: false)
+
+        scroll.beginHostBatchUpdate()
+        scroll.frame.size.height = 556
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 506, accuracy: 0.001)
+        XCTAssertEqual(scroll.currentLogical, 0)
+
+        scroll.jumpTo(logicalOffset: 100, animated: false)
+        scroll.beginHostBatchUpdate()
+        scroll.frame.size.height = 869
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 193, accuracy: 0.001)
+        XCTAssertEqual(scroll.currentLogical, 0)
+    }
+
+    func testStandaloneReverseViewportResizesRetainReaderThroughRepeatedReversal() {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
+        scroll.isReverse = true
+        scroll.updateContentSize(width: 440, height: 1062)
+        scroll.jumpTo(logicalOffset: 136, animated: false)
+        scroll.layoutSubviews()
+
+        for height in [556.0, 700, 610, 800, 869, 556] {
+            scroll.frame.size.height = height
+            scroll.layoutSubviews()
+            XCTAssertEqual(scroll.contentOffset.y, 57, accuracy: 0.001)
+            XCTAssertEqual(scroll.currentLogical, 1062 - height - 57, accuracy: 0.001)
+        }
+    }
+
+    func testReverseViewportResizeDoesNotOverrideCommandsContentOrMappingChanges() {
+        for change in 0..<6 {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
+            scroll.isReverse = true
+            scroll.updateContentSize(width: 440, height: 1062)
+            scroll.jumpTo(logicalOffset: 136, animated: false)
+            scroll.beginHostBatchUpdate()
+            scroll.frame.size.height = 556
+
+            switch change {
+            case 0:
+                scroll.jumpTo(logicalOffset: 20, animated: false)
+            case 1:
+                scroll.correctOffset(logicalDelta: 10)
+            case 2:
+                scroll.updateContentSize(width: 440, height: 1162, applyOffset: false)
+            case 3:
+                scroll.isReverse = false
+            case 4:
+                scroll.textDirection = 0
+            default:
+                scroll.frame.size.width = 320
+            }
+
+            scroll.endHostBatchUpdate(applyOffset: true)
+            let expectedLogical = change == 0 ? 20.0 : (change == 1 ? 146.0 : 136.0)
+            XCTAssertEqual(scroll.currentLogical, expectedLogical, accuracy: 0.001)
+            let maximum = change == 2 ? 606.0 : 506.0
+            XCTAssertEqual(scroll.contentOffset.y,
+                change == 3 ? expectedLogical : maximum - expectedLogical, accuracy: 0.001)
+        }
+    }
+
+    func testActiveReverseResizePreservesCurrentTopOverscroll() {
+        for contentHeight in [557.0, 643.6666666667, 1062.0] {
+            for useBounds in [false, true] {
+                for batched in [false, true] {
+                    for direction in [0, 1] {
+                        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
+                        scroll.isReverse = true
+                        scroll.textDirection = direction
+                        scroll.updateContentSize(width: 440, height: contentHeight)
+                        scroll.fixtureTracking = true
+                        scroll.fixtureDragging = true
+                        scroll.contentOffset.y = -20
+
+                        if batched { scroll.beginHostBatchUpdate() }
+                        // The finger moves after batch capture. Only this current
+                        // native position may survive the allocation, never -20.
+                        scroll.contentOffset.y = -48.6666666667
+                        scroll.currentLogical = 999
+                        scroll.offsetWrites = 0
+
+                        for height in [561.0, 620, 590, 870, 557] {
+                            if useBounds {
+                                scroll.bounds.size.height = height
+                            } else {
+                                scroll.frame.size.height = height
+                            }
+                            XCTAssertEqual(scroll.contentOffset.y, -48.6666666667, accuracy: 0.001)
+                        }
+
+                        if batched { scroll.endHostBatchUpdate(applyOffset: true) }
+                        scroll.layoutSubviews()
+                        XCTAssertEqual(scroll.contentOffset.y, -48.6666666667, accuracy: 0.001)
+                        XCTAssertEqual(scroll.currentLogical, max(0, contentHeight - 557), accuracy: 0.001)
+                        XCTAssertEqual(scroll.offsetWrites, 0, "Must not terminate the native drag with setContentOffset(animated:)")
+                    }
+                }
+            }
+        }
+    }
+
+    func testActiveOverscrollResizeDoesNotPublishIncidentalClamp() {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
+        scroll.isReverse = true
+        scroll.updateContentSize(width: 440, height: 1062)
+        scroll.fixtureTracking = true
+        scroll.fixtureDragging = true
+        scroll.contentOffset.y = -48
+
+        var observations: [Double] = []
+        scroll.onScroll = { observations.append($0) }
+        scroll.beginHostBatchUpdate()
+        scroll.frame.size.height = 600
+        scroll.endHostBatchUpdate(applyOffset: true)
+
+        XCTAssertEqual(scroll.contentOffset.y, -48)
+        XCTAssertTrue(observations.allSatisfy { abs($0 - 462) < 0.001 })
+        XCTAssertEqual(observations.last ?? -1, 462, accuracy: 0.001)
+    }
+
+    func testActiveOverscrollResizeExcludesOtherMappingsAndContentChanges() {
+        for change in 0..<8 {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
+            scroll.isReverse = true
+            scroll.updateContentSize(width: 440, height: 1062)
+            scroll.fixtureTracking = true
+            scroll.fixtureDragging = true
+            scroll.contentOffset.y = -48
+            scroll.beginHostBatchUpdate()
+
+            switch change {
+            case 0: scroll.isReverse = false
+            case 1: scroll.scrollDirection = 1
+            case 2: scroll.fixtureTracking = false
+            case 3: scroll.fixtureDragging = false
+            case 4: scroll.updateContentSize(width: 440, height: 1162, applyOffset: false)
+            case 5: scroll.textDirection = 0
+            case 6: scroll.correctOffset(logicalDelta: 10)
+            default: break
+            }
+
+            // Re-establish a live negative position after a content setter.
+            scroll.contentOffset.y = -48
+            scroll.frame.size = CGSize(width: change == 7 ? 400 : 440, height: 600)
+            XCTAssertEqual(scroll.contentOffset.y, 0, accuracy: 0.001)
+            scroll.endHostBatchUpdate(applyOffset: true)
+        }
+    }
+
+    func testViewportResizeAdoptsActiveNativeGestureWithoutWritingSnapshot() {
+        for interaction in 0..<3 {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
+            scroll.isReverse = true
+            scroll.updateContentSize(width: 440, height: 1062)
+            scroll.jumpTo(logicalOffset: 136, animated: false)
+            scroll.fixtureTracking = interaction == 0
+            scroll.fixtureDragging = interaction == 1
+            scroll.fixtureDecelerating = interaction == 2
+
+            for height in [556.0, 700, 600, 869] {
+                scroll.beginHostBatchUpdate()
+                scroll.frame.size.height = height
+                scroll.contentOffset.y = 23
+                scroll.currentLogical = 999
+                scroll.offsetWrites = 0
+                scroll.endHostBatchUpdate(applyOffset: true)
+
+                XCTAssertEqual(scroll.offsetWrites, 0)
+                XCTAssertEqual(scroll.contentOffset.y, 23, accuracy: 0.001)
+                XCTAssertEqual(scroll.currentLogical, 1062 - height - 23, accuracy: 0.001)
+            }
+        }
+    }
+
     func testInteractionBatchAdoptsPhysicalPositionAcrossInsetChanges() {
         for axis in [0, 1] {
             for reverse in [false, true] {

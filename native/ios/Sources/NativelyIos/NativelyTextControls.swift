@@ -665,6 +665,41 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
 #if canImport(UIKit)
 import UIKit
 
+extension UITextView {
+    /// Read-only text (SelectableText, trailing-text bodies) takes its paragraph
+    /// base direction from the Dart Directionality, like Flutter, instead of
+    /// TextKit's natural first-strong-character rule. The forced semantic
+    /// attribute carries that direction; `.unspecified` keeps natural behavior.
+    /// Editable NativelyTextView content is outside this rule (Phase 13).
+    func applyExplicitBaseWritingDirection() {
+        let direction: NSWritingDirection
+        switch semanticContentAttribute {
+        case .forceRightToLeft: direction = .rightToLeft
+        case .forceLeftToRight: direction = .leftToRight
+        default: return
+        }
+        guard let current = attributedText, current.length > 0 else { return }
+
+        let alignment = textAlignment
+        let source = NSMutableAttributedString(attributedString: current)
+        let whole = NSRange(location: 0, length: source.length)
+        var changed = false
+
+        source.enumerateAttribute(.paragraphStyle, in: whole) { value, range, _ in
+            let existing = value as? NSParagraphStyle
+            guard existing?.baseWritingDirection != direction else { return }
+
+            let style = (existing?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+            if existing == nil { style.alignment = alignment }
+            style.baseWritingDirection = direction
+            source.addAttribute(.paragraphStyle, value: style, range: range)
+            changed = true
+        }
+
+        if changed { attributedText = source }
+    }
+}
+
 /// A passive paragraph's allocation is independent of its native glyph viewport.
 /// Only this root participates in layout and accessibility. TextKit owns all
 /// shaping, line breaking and truncation; no text is shortened or replayed.

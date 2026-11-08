@@ -5044,6 +5044,17 @@ public final class NativelyIosHost: NSObject {
 
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
         #if canImport(UIKit)
+        // Whichever of these arrives last, a read-only text view ends with the
+        // Dart direction as its paragraph base (NativelyParagraph configures its
+        // own text view; editable NativelyTextView is excluded).
+        defer {
+            if let tv = view as? UITextView, !(tv is NativelyTextView), !(tv.superview is NativelyParagraph),
+               ["text", "textDirection", "textAlign", "fontSize", "fontWeight", "fontStyle",
+                "fontFamily", "textColor"].contains(name) {
+                tv.applyExplicitBaseWritingDirection()
+            }
+        }
+
         if let paragraph = view as? NativelyParagraph {
             switch name {
             case "maxLines":

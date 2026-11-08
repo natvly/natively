@@ -4956,6 +4956,50 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    /// Flutter lays out Text/SelectableText with the ambient Directionality as
+    /// the paragraph base direction. TextKit's default (natural) instead takes
+    /// the first strong character, so Arabic-first text in an LTR context would
+    /// render as an RTL paragraph ("!welcome … مرحبا"). Independent of order.
+    func testReadOnlyTextViewUsesExplicitBaseWritingDirection() {
+        let mixed = "Perfect\nمرحبا بالحديقة — welcome to the garden!"
+
+        for (index, directionFirst) in [false, true].enumerated() {
+            for direction: Int64 in [1, 0] {
+                NativelyIosHost.shared.reset()
+                let host = NativelyIosHost.shared
+                let id = UInt64(900 + index)
+                let text: NativelyCommand = .setProperty(id: id, name: "text", value: .stringValue(mixed))
+                let dir: NativelyCommand = .setProperty(id: id, name: "textDirection", value: .intValue(direction))
+                let commands: [NativelyCommand] = [
+                    .createNode(id: id, viewType: "UITextView"),
+                    .setFrame(id: id, x: 0, y: 0, width: 300, height: 80),
+                    .setProperty(id: id, name: "textAlign", value: .intValue(0)),
+                ] + (directionFirst ? [dir, text] : [text, dir]) + [
+                    .setProperty(id: id, name: "fontSize", value: .doubleValue(16)),
+                ]
+
+                buildBatchBuffer(commands: commands).withUnsafeBytes { raw in
+                    XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+                }
+
+                guard let view = host.registry[id] as? UITextView,
+                      let attributed = view.attributedText, attributed.length > 0 else {
+                    XCTFail("Node must be a UITextView with content")
+                    continue
+                }
+
+                let expected: NSWritingDirection = direction == 0 ? .rightToLeft : .leftToRight
+                let lastParagraph = (mixed as NSString).range(of: "مرحبا").location
+                for location in [0, lastParagraph] {
+                    let style = attributed.attribute(.paragraphStyle, at: location, effectiveRange: nil) as? NSParagraphStyle
+                    XCTAssertEqual(style?.baseWritingDirection, expected, "direction \(direction), at \(location)")
+                    XCTAssertEqual(style?.alignment, .left)
+                }
+                XCTAssertEqual(view.text, mixed)
+            }
+        }
+    }
+
     func testSelectableTextViewCreationAndProperties() {
         NativelyIosHost.shared.reset()
         let host = NativelyIosHost.shared

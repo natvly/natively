@@ -1389,6 +1389,7 @@ class NativelyAndroidHost(
 
     class NodeDecorationState {
         var backgroundColor: Long? = null
+        var editorVisualHeight: Double? = null
         var borderWidth: Double? = null
         var borderColor: Long? = null
         var borderStyle: Int = 1
@@ -3688,6 +3689,9 @@ if (entry is PlatformNode.NativeView) {
                 ((value is NativelyValue.IntValue && value.value in 0L..1L) || value is NativelyValue.NullValue)
             "placeholderFontFamily" -> (viewType == null || isEditableTextType(viewType)) &&
                 (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "editorVisualHeight" -> (viewType == null || viewType == "UIView" || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0) ||
+                    value is NativelyValue.NullValue)
             "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom" ->
                 (viewType == null || isEditableTextType(viewType)) &&
                     ((value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue)
@@ -3925,6 +3929,11 @@ if (entry is PlatformNode.NativeView) {
             "placeholderColor", "placeholderFontSize", "placeholderFontWeight",
             "placeholderFontStyle", "placeholderFontFamily" ->
                 applyPlaceholderStyle(view as? NativelyEditText, name, value)
+            "editorVisualHeight" -> {
+                getOrCreateDecorationState(nodeId).editorVisualHeight =
+                    (value as? NativelyValue.DoubleValue)?.value
+                applyDecoration(view, nodeId)
+            }
             "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom" ->
                 applyEditableContentPadding(view as? NativelyEditText, name, value)
             "isFocused" -> when (value) {
@@ -4555,6 +4564,7 @@ if (entry is PlatformNode.NativeView) {
         drawable.updateDensity(currentDensity)
 
         drawable.backgroundColor = state.backgroundColor?.toInt()
+        drawable.visibleHeight = state.editorVisualHeight?.let { (it * currentDensity).toFloat() }
         drawable.shape = state.shape
         drawable.isClipOval = state.isClipOval
         drawable.borderRadius = NativelyDensity.toDevicePixels(state.borderRadius, currentDensity).toFloat()

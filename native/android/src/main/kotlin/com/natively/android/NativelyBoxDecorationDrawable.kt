@@ -34,6 +34,14 @@ class NativelyBoxDecorationDrawable(
     private var density: Float = 1.0f
 ) : Drawable() {
 
+    var visibleHeight: Float? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            pathDirty = true
+            invalidateSelf()
+        }
+
     var backgroundColor: Int? = null
         set(value) {
             field = value
@@ -225,10 +233,18 @@ class NativelyBoxDecorationDrawable(
         }
     }
 
+    private fun decorationBounds(): RectF {
+        val rect = RectF(bounds)
+        visibleHeight?.let { height ->
+            rect.inset(0f, ((rect.height() - height) / 2).coerceAtLeast(0f))
+        }
+        return rect
+    }
+
     private fun ensurePath() {
         if (!pathDirty) return
         path.reset()
-        val rect = RectF(bounds)
+        val rect = decorationBounds()
         if (rect.isEmpty) return
 
         addDecorationPath(path, rect)
@@ -236,7 +252,7 @@ class NativelyBoxDecorationDrawable(
     }
 
     override fun draw(canvas: Canvas) {
-        val rect = RectF(bounds)
+        val rect = decorationBounds()
         if (rect.isEmpty) return
         ensurePath()
 

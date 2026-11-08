@@ -321,7 +321,7 @@ class TextButton extends NativeControl {
     context.ensureNativeConfigurationReady();
     return context._genericButton
         ? (context.widget as Button).properties
-        : context._configuration!.properties;
+        : context.configuredProperties;
   }
 
   @override
@@ -449,7 +449,7 @@ class _ButtonInputs extends NativeControl {
             if (context._menuAnchor case final anchor?)
               'menuAnchor': anchor._descriptor(context),
           }
-        : context._configuration!.properties;
+        : context.configuredProperties;
   }
 
   IconButton? get iconButton =>
@@ -543,6 +543,29 @@ class _ConfiguredButtonElement extends NativeControlElement
       : super.control.viewType;
 
   _ButtonConfiguration? _configuration;
+
+  @override
+  Map<String, NativeValue> get properties {
+    ensureNativeConfigurationReady();
+    return _genericButton ? super.properties : configuredProperties;
+  }
+
+  Map<String, NativeValue> get configuredProperties {
+    final configuration = _configuration!;
+    if (hosted) return configuration.properties;
+    final node = layoutNode;
+    return {
+      ...configuration.properties,
+      if (!hosted &&
+          node is _ConfiguredButtonLayoutNode &&
+          node.hasSize &&
+          configuration.separateGeometry) ...{
+        'buttonVisualInsetX': NativeValue.double(node.visualInsetX),
+        'buttonVisualInsetY': NativeValue.double(node.visualInsetY),
+      },
+    };
+  }
+
   bool _ready = false;
   _MenuAnchorScopeElement? _menuAnchor;
   WidgetStatesController? _internalController;
@@ -987,6 +1010,7 @@ class _ConfiguredButtonElement extends NativeControlElement
     final prominent = isolated && barStyle._prominent;
     if (!hosted) {
       final node = layoutNode as _ConfiguredButtonLayoutNode;
+      node.geometryChanged = () => root.markPropertyChanged(nativeId);
       node.composedContent = _composedContent;
       node.configuration = next;
     }
@@ -1081,6 +1105,8 @@ class _ConfiguredButtonElement extends NativeControlElement
             }),
             next.styleConstraints,
             next.fixedSize,
+            separateGeometry: next.separateGeometry,
+            interactionMinimum: next.interactionMinimum,
           );
     _ready = true;
   }
@@ -1168,16 +1194,22 @@ class _ButtonConfiguration {
     this.request,
     this.properties,
     this.styleConstraints,
-    this.fixedSize,
-  );
+    this.fixedSize, {
+    this.separateGeometry = false,
+    this.interactionMinimum = Size.zero,
+  });
 
   final ConfiguredButtonMeasurementRequest request;
   final Map<String, NativeValue> properties;
   final BoxConstraints styleConstraints;
   final Size? fixedSize;
+  final bool separateGeometry;
+  final Size interactionMinimum;
 
   BoxConstraints constraintsWithin(BoxConstraints parent) {
-    var c = styleConstraints.enforce(parent);
+    var c = styleConstraints.enforce(
+      separateGeometry ? parent.loosen() : parent,
+    );
     final fixed = fixedSize;
     if (fixed != null) {
       final constrained = c.constrain(fixed);
@@ -1332,6 +1364,20 @@ class _ButtonConfiguration {
     // while admitted typography and content colors remain shared inputs.
     final localStyle = iosStyle == null ? contentLocalStyle : null;
     final themeStyle = iosStyle == null ? contentThemeStyle : null;
+    // C2 admits explicit local geometry independently of platform appearance.
+    // Hosted controls retain C1's sizing and native bar ownership.
+    final geometryLocal = !element.hosted ? contentLocalStyle : localStyle;
+    final geometryTheme = themeStyle;
+    final separateGeometry =
+        !element.hosted &&
+        [geometryLocal, geometryTheme].any(
+          (style) =>
+              style?.minimumSize != null ||
+              style?.fixedSize != null ||
+              style?.maximumSize != null ||
+              style?.visualDensity != null ||
+              style?.tapTargetSize != null,
+        );
     final composed = element._composedContent != null;
     if (composed &&
         (iosStyle?.foregroundColor != null ||
@@ -1501,11 +1547,12 @@ class _ButtonConfiguration {
         iosStyle?.contentInsets ??
         resolve(localStyle?.padding, themeStyle?.padding);
     final minimum =
-        resolve(localStyle?.minimumSize, themeStyle?.minimumSize) ?? Size.zero;
+        resolve(geometryLocal?.minimumSize, geometryTheme?.minimumSize) ??
+        Size.zero;
     final maximum =
-        resolve(localStyle?.maximumSize, themeStyle?.maximumSize) ??
+        resolve(geometryLocal?.maximumSize, geometryTheme?.maximumSize) ??
         Size.infinite;
-    final fixed = resolve(localStyle?.fixedSize, themeStyle?.fixedSize);
+    final fixed = resolve(geometryLocal?.fixedSize, geometryTheme?.fixedSize);
     if (![minimum.width, minimum.height].every((v) => v.isFinite && v >= 0) ||
         [maximum.width, maximum.height].any((v) => v.isNaN || v < 0) ||
         maximum.width < minimum.width ||
@@ -1745,8 +1792,34 @@ class _ButtonConfiguration {
         if (resolved.containsKey('semanticsLabel'))
           'semanticsLabel': resolved['semanticsLabel']!,
       }),
-      _styleConstraints(localStyle, themeStyle, minimum, maximum),
+      _styleConstraints(
+        geometryLocal,
+        geometryTheme,
+        minimum,
+        maximum,
+        separateGeometry: separateGeometry,
+      ),
       fixed,
+      separateGeometry: separateGeometry,
+      interactionMinimum:
+          separateGeometry &&
+              (geometryLocal?.tapTargetSize ?? geometryTheme?.tapTargetSize) ==
+                  MaterialTapTargetSize.padded
+          ? Size(
+              48 +
+                  (geometryLocal?.visualDensity ??
+                          geometryTheme?.visualDensity ??
+                          VisualDensity.standard)
+                      .baseSizeAdjustment
+                      .dx,
+              48 +
+                  (geometryLocal?.visualDensity ??
+                          geometryTheme?.visualDensity ??
+                          VisualDensity.standard)
+                      .baseSizeAdjustment
+                      .dy,
+            )
+          : Size.zero,
     );
   }
 
@@ -1754,8 +1827,9 @@ class _ButtonConfiguration {
     ButtonStyle? local,
     ButtonStyle? theme,
     Size minimum,
-    Size maximum,
-  ) {
+    Size maximum, {
+    bool separateGeometry = false,
+  }) {
     final density =
         local?.visualDensity ?? theme?.visualDensity ?? VisualDensity.standard;
     if (!density.horizontal.isFinite ||
@@ -1765,8 +1839,9 @@ class _ButtonConfiguration {
       throw ArgumentError('Invalid button density.');
     }
     final padded =
+        !separateGeometry &&
         (local?.tapTargetSize ?? theme?.tapTargetSize) ==
-        MaterialTapTargetSize.padded;
+            MaterialTapTargetSize.padded;
     return density.effectiveConstraints(
       BoxConstraints(
         minWidth: padded
@@ -1796,6 +1871,10 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   void Function()? requireReady;
   bool _genericButton = false;
   _HostedContentElement? composedContent;
+  void Function()? geometryChanged;
+
+  double visualInsetX = 0;
+  double visualInsetY = 0;
 
   set genericButton(bool value) {
     if (_genericButton == value) return;
@@ -1808,7 +1887,9 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
     _configuration = next;
     if (previous?.request != next.request ||
         previous?.styleConstraints != next.styleConstraints ||
-        previous?.fixedSize != next.fixedSize) {
+        previous?.fixedSize != next.fixedSize ||
+        previous?.separateGeometry != next.separateGeometry ||
+        previous?.interactionMinimum != next.interactionMinimum) {
       markNeedsLayout();
     }
   }
@@ -1861,7 +1942,23 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
       throw StateError('Invalid configured button measurement.');
     }
     final previous = hasSize ? size : null;
-    size = c.constrain(measured);
+    final visible = c.constrain(measured);
+    final target = configuration.interactionMinimum;
+    size = configuration.separateGeometry
+        ? constraints!.constrain(
+            Size(
+              visible.width < target.width ? target.width : visible.width,
+              visible.height < target.height ? target.height : visible.height,
+            ),
+          )
+        : visible;
+    final insetX = (size.width - visible.width) / 2;
+    final insetY = (size.height - visible.height) / 2;
+    if (visualInsetX != insetX || visualInsetY != insetY) {
+      visualInsetX = insetX;
+      visualInsetY = insetY;
+      geometryChanged?.call();
+    }
     if (previous != size) root.markNativeGeometryChanged();
   }
 

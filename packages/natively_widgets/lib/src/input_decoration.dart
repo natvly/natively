@@ -210,9 +210,9 @@ class InputDecoration {
 
   /// A trailing icon widget.
   ///
-  /// This Flutter-compatible constructor parameter is currently not admitted:
-  /// a non-null value fails loudly because Natively has no complete symmetric
-  /// native accessory mapping for UITextField, UITextView, and EditText.
+  /// The native editor and accessory occupy disjoint allocations. The accessory
+  /// has a parent-constrained 48-unit minimum; style its native controls explicitly.
+  /// Material IconTheme and suffixIconConstraints are not admitted.
   final Widget? suffixIcon;
 
   /// Base border used when a state-specific border is absent.

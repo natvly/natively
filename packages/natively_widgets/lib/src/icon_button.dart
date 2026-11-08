@@ -368,7 +368,7 @@ class IconButton extends NativeControl {
       throw StateError('IconButton requires its configured element.');
     }
     context.ensureNativeConfigurationReady();
-    return context._configuration!.properties;
+    return context.configuredProperties;
   }
 
   @override

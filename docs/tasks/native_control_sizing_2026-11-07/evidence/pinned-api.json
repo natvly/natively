@@ -1,0 +1,112 @@
+{
+  "frameworkRevision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "flutterVersion": "3.47.2",
+  "dartBaseline": "3.13.2",
+  "method": "Read exact local Flutter Git objects; not the working SDK HEAD. No behavioral oracle run in this API check.",
+  "sources": [
+    {
+      "file": "packages/flutter/lib/src/material/text_field.dart",
+      "sha256": "1e9ce39e0a5bb5fd5997bdfa4ec557ad0f9fd5ac3cf2c93ffc700cef73c9dd1e"
+    },
+    {
+      "file": "packages/flutter/lib/src/material/input_decorator.dart",
+      "sha256": "ff5c452e674c92ed04edb73256691e9e2dab3601d2d1a6cdd9fda71e9528a10c"
+    },
+    {
+      "file": "packages/flutter/lib/src/material/button_style_button.dart",
+      "sha256": "528dc03be305b9ea12bcc1bcfde9d02b83a6c12c06b024a966a5e023ecdbf5dc"
+    }
+  ],
+  "textFieldConstructor": {
+    "count": 72,
+    "parameters": [
+      "key",
+      "groupId",
+      "controller",
+      "focusNode",
+      "undoController",
+      "decoration",
+      "textInputAction",
+      "textCapitalization",
+      "style",
+      "strutStyle",
+      "textAlign",
+      "textAlignVertical",
+      "textDirection",
+      "readOnly",
+      "toolbarOptions",
+      "showCursor",
+      "autofocus",
+      "statesController",
+      "obscuringCharacter",
+      "obscureText",
+      "autocorrect",
+      "enableSuggestions",
+      "maxLines",
+      "minLines",
+      "expands",
+      "maxLength",
+      "maxLengthEnforcement",
+      "onChanged",
+      "onEditingComplete",
+      "onSubmitted",
+      "onAppPrivateCommand",
+      "inputFormatters",
+      "enabled",
+      "ignorePointers",
+      "cursorWidth",
+      "cursorHeight",
+      "cursorRadius",
+      "cursorOpacityAnimates",
+      "cursorColor",
+      "cursorErrorColor",
+      "selectionHeightStyle",
+      "selectionWidthStyle",
+      "keyboardAppearance",
+      "scrollPadding",
+      "dragStartBehavior",
+      "selectAllOnFocus",
+      "selectionControls",
+      "onTap",
+      "onTapAlwaysCalled",
+      "onTapOutside",
+      "onTapUpOutside",
+      "mouseCursor",
+      "buildCounter",
+      "scrollController",
+      "scrollPhysics",
+      "autofillHints",
+      "contentInsertionConfiguration",
+      "clipBehavior",
+      "restorationId",
+      "scribbleEnabled",
+      "stylusHandwritingEnabled",
+      "enableIMEPersonalizedLearning",
+      "enableInlinePrediction",
+      "contextMenuBuilder",
+      "canRequestFocus",
+      "spellCheckConfiguration",
+      "magnifierConfiguration",
+      "hintLocales",
+      "keyboardType",
+      "smartDashesType",
+      "smartQuotesType",
+      "enableInteractiveSelection"
+    ],
+    "hasTapTargetSize": false,
+    "hasConstraints": false
+  },
+  "inputDecoration": {
+    "hasConstraints": true,
+    "hasIsCollapsed": true
+  },
+  "buttonStyleButton": {
+    "independentVisualConstraintsAndInputPadding": true,
+    "paddedMinimumUsesVisualDensityAdjustment": true,
+    "sourceLines": [
+      "473-495",
+      "578-613",
+      "724-752"
+    ]
+  }
+}

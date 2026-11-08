@@ -576,8 +576,13 @@ Autofill hint constants outside the audited subset are not admitted.
 Decoration/style updates retain the editor object, `NativeNodeId`, text,
 selection, composing range, focus, and IME session. Text metrics and
 `contentPadding` participate in Dart-owned intrinsic geometry and map to the
-same editor's native content inset. Fill and borders also belong to that editor;
-there is no generic native decoration wrapper.
+same editor's native content inset. Fill and borders belong to that editor when
+no suffixIcon is supplied. ADR-0022's 7 November amendment admits an experimental
+suffixIcon widget slot: a passive native decoration parent shares fill/borders
+around disjoint native editor/accessory allocations. Its default suffix minimum
+is 48, constrained by the parent; RTL reverses the logical trailing allocation.
+No automatic IconTheme, suffixIconColor/constraints or other accessory slots are
+admitted. Compatible accessory updates and clearing preserve the native editor.
 
 The admitted decoration surface also includes `isCollapsed` and the supported
 subset of `InputDecoration.collapsed`. Omitted padding on an outlined field is
@@ -585,13 +590,21 @@ normalized to Flutter 3.47.2's observable 56-pixel outer minimum and centered
 16-pixel content inset on both hosts; a collapsed field removes that decoration
 minimum and defaults to zero content inset.
 
+Experimental Natively extension `TextField.tapTargetSize` defaults to null,
+preserving ordinary editor fitting. Explicit padded/shrinkWrap separates native
+measured visible decoration height from the native interaction allocation;
+padded requests 48 logical units, shrinkWrap adds no floor. Parent constraints
+remain authoritative. Line/padding measurement, larger text and multiline growth
+remain native; no fixed compact height is imposed. See ADR-0038 C2 and the
+[native-control sizing contract](tasks/native_control_sizing_2026-11-07/README.md).
+
 Not admitted: `EditableText`, Material-integrated form error decoration,
 custom caret/selection/magnifier/context-menu
 rendering, Material labels/helper/error/counter layout, prefix/suffix text,
 style, color, and custom-constraint conveniences, baseline-aligned prefix/suffix layout,
 error borders, theme-derived fill and padding defaults, floating-label outline
 gaps, Flutter border painting/path APIs,
-arbitrary `prefixIcon`/`prefix`/`suffix`/`suffixIcon` widget accessories,
+arbitrary `prefixIcon`/`prefix`/`suffix` widget accessories,
 Flutter pointer/gesture/editor-internal scroll knobs other than admitted `scrollPadding`, per-field keyboard appearance, independent
 smart-dash/smart-quote switches, handwriting/personalized-learning/inline-
 prediction switches, and custom obscuring characters. The exhaustive pinned
@@ -1342,6 +1355,15 @@ resolves the next source; clearing all restores inherited/native defaults. Null
 fields retain applicable content/native defaults. A literal background on glass
 or clearGlass is rejected; use a verified fill factory such as prominentGlass or
 filled instead.
+
+ADR-0038 C2 admits standalone local `minimumSize`, `fixedSize`, `maximumSize`,
+`padding` and `tapTargetSize` with `IOSButtonStyle`. Visible sizing resolves
+independently of the interaction target; padded targets remain at least 48 where
+parent constraints allow. Explicit iOS contentInsets take precedence over shared
+padding. Component-theme geometry remains isolated by explicit iOS styling.
+Omitting/clearing local geometry restores native fitting. Ordinary AppBar hosting
+keeps its existing geometry contract. See
+[native control sizing](tasks/native_control_sizing_2026-11-07/README.md).
 
 The ordinary-button correction and focused evidence are recorded in
 [the 5 November report](tasks/ordinary_button_styling_2026-11-05/README.md).

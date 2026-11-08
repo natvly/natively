@@ -148,6 +148,8 @@ public enum NativelyMeasurementHost {
         var padding: UIEdgeInsets? = nil
         var resolvedForeground: Bool = false
         var hosted = false
+        var visualInsetX: CGFloat = 0
+        var visualInsetY: CGFloat = 0
         var background: UIColor? = nil
         var overlay: UIColor? = nil
         var verticalAlignment: Int = 0
@@ -221,7 +223,8 @@ public enum NativelyMeasurementHost {
             button.accessibilityLabel = input.title
             return
         }
-        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle {
+        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle ||
+            input.visualInsetX > 0 || input.visualInsetY > 0 {
             configureNativeButton(button, input: input)
             return
         }
@@ -378,6 +381,18 @@ public enum NativelyMeasurementHost {
             configuration.background.cornerRadius = CGFloat(input.cornerRadius)
         }
         if input.shape == 2 { configuration.cornerStyle = .capsule }
+        // Keep UIButton's entire frame interactive. Its native configuration
+        // owns both the inset background and content, including pressed states.
+        if input.visualInsetX > 0 || input.visualInsetY > 0 {
+            configuration.background.backgroundInsets.top += input.visualInsetY
+            configuration.background.backgroundInsets.bottom += input.visualInsetY
+            configuration.background.backgroundInsets.leading += input.visualInsetX
+            configuration.background.backgroundInsets.trailing += input.visualInsetX
+            configuration.contentInsets.top += input.visualInsetY
+            configuration.contentInsets.bottom += input.visualInsetY
+            configuration.contentInsets.leading += input.visualInsetX
+            configuration.contentInsets.trailing += input.visualInsetX
+        }
         return configuration
     }
 
@@ -501,10 +516,16 @@ public enum NativelyMeasurementHost {
             button.isEnabled = template.isEnabled
             return
         }
-        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle {
+        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle ||
+            input.visualInsetX > 0 || input.visualInsetY > 0 {
             // Clear legacy setters when changing representation on the retained
             // UIButton; they otherwise override Configuration's new content.
             if button.configuration == nil { button.tintColor = nil }
+            button.backgroundColor = nil
+            button.layer.borderWidth = 0
+            button.layer.borderColor = nil
+            button.layer.cornerRadius = 0
+            (button as? NativelyConfiguredButton)?.stadiumShape = false
             button.setTitle(nil, for: .normal)
             button.setAttributedTitle(nil, for: .normal)
             button.setImage(nil, for: .normal)
@@ -776,6 +797,13 @@ public enum NativelyMeasurementHost {
             input.cornerRadiusSpecified = true
         }
         if case .boolValue(let clips)? = properties["buttonClip"] { input.clips = clips }
+        for name in ["buttonVisualInsetX", "buttonVisualInsetY"] {
+            if case .doubleValue(let inset)? = properties[name] {
+                guard inset.isFinite, inset >= 0 else { throw ButtonFittingError.configuration }
+                if name == "buttonVisualInsetX" { input.visualInsetX = CGFloat(inset) }
+                else { input.visualInsetY = CGFloat(inset) }
+            }
+        }
         if case .boolValue(let role)? = properties["buttonSemanticRole"] { input.semanticRole = role }
         return try prepareButtonContent(input)
     }
@@ -929,7 +957,7 @@ public enum NativelyMeasurementHost {
             "buttonIOSControlSize", "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
             "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness",
             "buttonDensity", "buttonFontSize", "buttonTextScale", "textColor", "enabled",
-            "buttonPaddingMode", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom",
+            "buttonPaddingMode", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVisualInsetX", "buttonVisualInsetY",
             "buttonResolvedForeground", "buttonBackground", "buttonOverlay", "buttonVerticalAlignment", "buttonFocusRequest", "buttonFocusTarget", "buttonCanRequestFocus", "buttonAttributedTitle", "buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconCodePoint",
             "buttonIconFontWeight", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconMirror", "buttonIconColor",
             "buttonBorderWidth", "buttonBorderColor", "buttonShape", "buttonCornerRadius", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable"]
@@ -941,7 +969,7 @@ public enum NativelyMeasurementHost {
         case "buttonIOSAppearance", "buttonIOSCornerStyle", "buttonIOSControlSize", "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
              "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest", "buttonIconTag", "buttonIconCodePoint", "buttonIconFontWeight", "buttonIconPlacement", "buttonShape":
             if case .intValue = value { return true }
-        case "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius":
+        case "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVisualInsetX", "buttonVisualInsetY", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius":
             if case .doubleValue = value { return true }
         case "textColor", "buttonBackground", "buttonOverlay", "buttonIconColor", "buttonBorderColor": if case .colorValue = value { return true }
         case "buttonIOSNativeStyle", "enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus", "buttonIconMirror", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable": if case .boolValue = value { return true }

@@ -435,6 +435,12 @@ extension NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "editorVisualHeight":
+            if viewType == nil || viewType == "UIView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let height) = value { return height.isFinite && height >= 0 }
+                if case .nullValue = value { return true }
+            }
+
         case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
             if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .doubleValue(let inset) = value { return inset >= 0 }

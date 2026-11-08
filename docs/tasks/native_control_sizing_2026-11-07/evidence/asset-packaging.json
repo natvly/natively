@@ -1,0 +1,92 @@
+{
+  "checkedAt": "2026-11-07T13:58:26.940Z",
+  "excluded": [
+    "assets/.gitkeep (hidden placeholder, not a runtime asset)"
+  ],
+  "assets": [
+    {
+      "asset": "assets/PROVENANCE.md",
+      "source": "aed7742e11b63e1bf49425db56e7c0ad928ae82e384f89c570010837d8d6827d",
+      "android": "aed7742e11b63e1bf49425db56e7c0ad928ae82e384f89c570010837d8d6827d",
+      "ios": "aed7742e11b63e1bf49425db56e7c0ad928ae82e384f89c570010837d8d6827d"
+    },
+    {
+      "asset": "assets/garden-doodles-light.png",
+      "source": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+      "android": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941",
+      "ios": "4bf22fa231ca97cc78392bed5ecb5e8ce161a368e3f1d683eef37adb2e29c941"
+    },
+    {
+      "asset": "assets/garden-doodles.png",
+      "source": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+      "android": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4",
+      "ios": "e2b8fb545b6e1012073e276104ca42c247f0711813eed1b0c452c3e6cfe41dc4"
+    },
+    {
+      "asset": "assets/icons/ATTRIBUTION.md",
+      "source": "c944b7822ba64c7bb60d439c2b644befda3b3246e1625c2130859f823b2aeaa3",
+      "android": "c944b7822ba64c7bb60d439c2b644befda3b3246e1625c2130859f823b2aeaa3",
+      "ios": "c944b7822ba64c7bb60d439c2b644befda3b3246e1625c2130859f823b2aeaa3"
+    },
+    {
+      "asset": "assets/icons/MaterialIcons_LICENSE.txt",
+      "source": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74",
+      "android": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74",
+      "ios": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74"
+    },
+    {
+      "asset": "assets/icons/PHOSPHOR-LICENSE.txt",
+      "source": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2",
+      "android": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2",
+      "ios": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
+    },
+    {
+      "asset": "assets/icons/done-all-dark.png",
+      "source": "4bb77c5eb6ed5447a478b9442540f90a5ccaa44a7f84ad5f2fac6cf90fe96210",
+      "android": "4bb77c5eb6ed5447a478b9442540f90a5ccaa44a7f84ad5f2fac6cf90fe96210",
+      "ios": "4bb77c5eb6ed5447a478b9442540f90a5ccaa44a7f84ad5f2fac6cf90fe96210"
+    },
+    {
+      "asset": "assets/icons/done-all-light.png",
+      "source": "5c5813227e2dbec8ff5a62ce058449303e68d49828d6afa9d7b737d47b004582",
+      "android": "5c5813227e2dbec8ff5a62ce058449303e68d49828d6afa9d7b737d47b004582",
+      "ios": "5c5813227e2dbec8ff5a62ce058449303e68d49828d6afa9d7b737d47b004582"
+    },
+    {
+      "asset": "assets/icons/done-all-read-dark.png",
+      "source": "14f9a6793b0916cee912d815bdf1df32ddf120237513e9e55556049888744cc4",
+      "android": "14f9a6793b0916cee912d815bdf1df32ddf120237513e9e55556049888744cc4",
+      "ios": "14f9a6793b0916cee912d815bdf1df32ddf120237513e9e55556049888744cc4"
+    },
+    {
+      "asset": "assets/icons/done-all-read-light.png",
+      "source": "ef2934ce957f697de0d9ed9a2154d102783f5343f7c81c75b63f42b18b022956",
+      "android": "ef2934ce957f697de0d9ed9a2154d102783f5343f7c81c75b63f42b18b022956",
+      "ios": "ef2934ce957f697de0d9ed9a2154d102783f5343f7c81c75b63f42b18b022956"
+    },
+    {
+      "asset": "assets/icons/sticker-dark.png",
+      "source": "a058dbf7befa4dc205f15ca88cbb07bbd9d04fe21e8a81aee4eb509cdc480edd",
+      "android": "a058dbf7befa4dc205f15ca88cbb07bbd9d04fe21e8a81aee4eb509cdc480edd",
+      "ios": "a058dbf7befa4dc205f15ca88cbb07bbd9d04fe21e8a81aee4eb509cdc480edd"
+    },
+    {
+      "asset": "assets/icons/sticker-light.png",
+      "source": "b2042a9263d4c45198685732fa32e54bfe3242fad735e45a6878ba3cf5efd6b5",
+      "android": "b2042a9263d4c45198685732fa32e54bfe3242fad735e45a6878ba3cf5efd6b5",
+      "ios": "b2042a9263d4c45198685732fa32e54bfe3242fad735e45a6878ba3cf5efd6b5"
+    },
+    {
+      "asset": "assets/icons/sticker.svg",
+      "source": "7379d82ae678fe74e65cb01680c5df319e8b4aa05f5ecc02f3c483c681962faf",
+      "android": "7379d82ae678fe74e65cb01680c5df319e8b4aa05f5ecc02f3c483c681962faf",
+      "ios": "7379d82ae678fe74e65cb01680c5df319e8b4aa05f5ecc02f3c483c681962faf"
+    },
+    {
+      "asset": "assets/robin-sunflower.jpg",
+      "source": "6ce2fc0a6b8c7f60edb8b7ab6ae601c2ea6dc64a36167d735d5469d4f83a6d77",
+      "android": "6ce2fc0a6b8c7f60edb8b7ab6ae601c2ea6dc64a36167d735d5469d4f83a6d77",
+      "ios": "6ce2fc0a6b8c7f60edb8b7ab6ae601c2ea6dc64a36167d735d5469d4f83a6d77"
+    }
+  ]
+}

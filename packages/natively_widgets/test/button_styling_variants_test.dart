@@ -239,6 +239,64 @@ class _Case extends StatelessWidget {
 }
 
 void main() {
+  group('independent native paint and touch allocations', () {
+    for (final platform in [1, 2]) {
+      for (final ios in [false, true]) {
+        test('size/target/update/clear platform=$platform ios=$ios', () {
+          final fixture = _Fixture(
+            _SizingControl(
+              ios: ios,
+              fixed: const Size(32, 32),
+              target: .padded,
+            ),
+            platform: platform,
+          );
+          addTearDown(fixture.dispose);
+          final identity = fixture.trigger.id;
+          expect(fixture.trigger.dartFrame!.width, 48);
+          expect(fixture.trigger.dartFrame!.height, 48);
+          expect(
+            fixture.trigger.properties['buttonVisualInsetX'],
+            const NativeValue.double(8),
+          );
+          expect(
+            fixture.trigger.properties['buttonVisualInsetY'],
+            const NativeValue.double(8),
+          );
+
+          fixture.update(
+            _SizingControl(
+              ios: ios,
+              fixed: const Size(32, 32),
+              target: .shrinkWrap,
+            ),
+          );
+          expect(fixture.trigger.id, identity);
+          expect(fixture.trigger.dartFrame!.width, 32);
+          expect(
+            fixture.trigger.properties['buttonVisualInsetX'],
+            const NativeValue.double(0),
+          );
+
+          fixture.update(_SizingControl(ios: ios, fixed: const Size(32, 32)));
+          expect(fixture.trigger.id, identity);
+          expect(
+            fixture.trigger.dartFrame!.width,
+            32,
+            reason: 'Explicit visible bounds work without a tap-target switch',
+          );
+
+          fixture.update(_SizingControl(ios: ios));
+          expect(fixture.trigger.id, identity);
+          expect(
+            fixture.trigger.properties.containsKey('buttonVisualInsetX'),
+            false,
+          );
+        });
+      }
+    }
+  });
+
   for (final platform in [1, 2]) {
     for (var profile = 1; profile <= 4; profile++) {
       for (var slot = 0; slot <= 2; slot++) {
@@ -424,5 +482,34 @@ void main() {
         }
       }
     }
+  }
+}
+
+class _SizingControl extends StatelessWidget {
+  const _SizingControl({required this.ios, this.fixed, this.target});
+
+  final bool ios;
+  final Size? fixed;
+  final MaterialTapTargetSize? target;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      child: IconButton.filled(
+        tooltip: "Subject",
+        onPressed: () {},
+        ios: ios ? const IOSButtonStyle(appearance: .filled) : null,
+        style: IconButton.styleFrom(
+          fixedSize: fixed,
+          maximumSize: fixed,
+          tapTargetSize: target,
+        ),
+
+        icon: const Icon.adaptive(
+          material: Icons.mic,
+          sfSymbol: SFSymbols.micFill,
+        ),
+      ),
+    );
   }
 }

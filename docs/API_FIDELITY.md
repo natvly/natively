@@ -785,6 +785,16 @@ are classified below; omission never implies accidental support.
 
 ### `TextField` constructor
 
+7 November 2026 bounded sizing amendment: the complete pinned constructor
+inventory below remains unchanged. `tapTargetSize: MaterialTapTargetSize?` is an
+additional **Natively extension**, absent from Flutter 3.47.2's 72 parameters
+(revision `d3b14c876900e553bc736ca19295fc09e3853e8e`). Null preserves prior fitting;
+non-null separates native fitted decoration from interaction height. Padded adds
+a parent-constrained 48-unit target floor; shrinkWrap adds none. Native text and
+padding still determine visible height and multiline/accessibility growth.
+The complete source inventory and hashes are retained in
+[pinned-api.json](tasks/native_control_sizing_2026-11-07/evidence/pinned-api.json).
+
 | Flutter parameter/property | Classification | Natively decision |
 | --- | --- | --- |
 | `key` | admitted now | Existing widget/element identity. |
@@ -863,7 +873,8 @@ are classified below; omission never implies accidental support.
 | `fillColor` | admitted now when `filled == true` | Reuses the canonical native decoration background property. It is ignored when filling is disabled, matching Flutter's container-fill gate. |
 | `contentPadding` | admitted now | Non-negative resolved `EdgeInsetsGeometry` participates in Dart-owned intrinsic height and maps directly to the retained editor's native content inset (`UITextField` rect overrides, `UITextView.textContainerInset`, or `EditText.setPadding`). For an outlined Material 3 field with omitted padding, Natively publishes Flutter's observable 16px text inset and 56px minimum height. A compatible padding update may relayout the existing node, but never replaces the editor or rewrites editing/focus state. |
 | `isCollapsed` | admitted now | `true` removes the ordinary decorated-field minimum height and resolves omitted `contentPadding` to zero. Explicit padding remains authoritative. |
-| `prefixIcon`, `prefix`, `suffix`, `suffixIcon` | not admitted | A non-null value fails loudly. `UITextField.leftView/rightView` covers only single-line iOS; `UITextView` has no equivalent slots, and Android compound drawables do not represent arbitrary widget subtrees. Natively does not recreate Material `InputDecorator` with a generic wrapper. Future admission requires a deliberate platform-native accessory host with symmetric behavior and editor-identity evidence. |
+| `suffixIcon` | admitted now, experimental bounded composition (ADR-0022 amendment, 2026-11-07) | Ordinary widget at the logical trailing end inside shared native decoration; default minimum allocation 48, parent constrained. Retained native editor and accessory occupy disjoint Row allocations. Clearing retains the editor identity/controller/focus. No automatic Material IconTheme, suffixIconColor/constraints, floating label or accessory animation. Explicitly style the supplied widget. |
+| `prefixIcon`, `prefix`, `suffix` | not admitted | No approved symmetric native decoration composition for these slots. Non-null values fail loudly; suffixIcon admission does not implicitly admit the other slots. |
 | `border`, `enabledBorder`, `focusedBorder`, `disabledBorder` | admitted now | Resolution is disabled border when disabled, otherwise focused border when focused, otherwise enabled border; a missing state border falls back to `border`, then the default `UnderlineInputBorder`. Native focus drives the focused state. |
 | `errorBorder`, `focusedErrorBorder` | not admitted | Error content/state is not admitted, so no honest error-border state exists. |
 | `icon`, `iconColor`, `label`, `labelText`, `labelStyle`, `floatingLabelStyle`, `helper`, `helperText`, `helperStyle`, `helperMaxLines`, `hint`, `hintTextDirection`, `hintMaxLines`, `hintFadeDuration`, `maintainHintHeight`, `maintainHintSize`, `maintainLabelSize`, `error`, `errorText`, `errorStyle`, `errorMaxLines`, `floatingLabelBehavior`, `floatingLabelAlignment`, `isDense`, `prefixIconConstraints`, `prefixText`, `prefixStyle`, `prefixIconColor`, `suffixText`, `suffixStyle`, `suffixIconColor`, `suffixIconConstraints`, `counter`, `counterText`, `counterStyle`, `focusColor`, `hoverColor`, `enabled`, `semanticCounterText`, `alignLabelWithHint`, `constraints`, `visualDensity` | not admitted | These require Flutter's Material decorator layout/theme/widget-state system or have no complete symmetric native-control mapping in this phase. |
@@ -2188,3 +2199,23 @@ above remains the baseline classification; none of its omitted Flutter parameter
 is newly admitted. Descriptor/capability5 and the native public mappings are in
 [the approved bounded amendment](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/proposed-amendment.md).
 This does not imply Flutter role semantics, custom menu rendering or full parity.
+
+### Native control sizing amendment — 7 November 2026
+
+ADR-0038 C2 admits independent explicit local minimumSize/fixedSize/maximumSize,
+visualDensity and tapTargetSize for standalone configured buttons, including with
+IOSButtonStyle. Component-theme geometry remains isolated with that override.
+The complete existing ButtonStyle (25), styleFrom (29), IconButton constructors
+and IOSButtonStyle inventories above retain their other classifications. Hosted
+AppBar/toolbar precedence remains unchanged. Rebuilding with a field omitted
+clears its override; copyWith(null) keeps existing copy semantics.
+
+Sizes constrain native visible fitting; padded targets reserve interaction space
+independently, constrained by the parent. Explicit sizes do not require a target
+request. The pinned Flutter oracle verifies fixed-32 paint with padded-48 versus
+shrinkWrap-32 allocation; UIKit/Material native fitting evidence independently
+verifies the native mapping. TextField.tapTargetSize and the iOS precedence
+amendment are intentional Natively extensions, not Flutter API parity claims.
+See [contract, complete examples and evidence](tasks/native_control_sizing_2026-11-07/README.md).
+
+

@@ -80,3 +80,50 @@ explicitly admitted only in `natively_widgets` by the dependency hygiene gate.
 It introduces no framework, renderer, platform bridge or layout dependency.
 The user objective explicitly requests ecosystem segmentation instead of a new
 Unicode algorithm. Offsets at the native boundary remain UTF-16.
+
+## Amendment: native trailing decoration composition (2026-11-07)
+
+Accepted by the owner's explicit approval in the native-control sizing task,
+before implementation. Admit `InputDecoration.suffixIcon` as an ordinary widget
+at the logical trailing end, inside the shared native fill/border. The pinned
+Flutter 3.47.2 constructor and documentation establish a widget slot with a
+48-unit minimum allocation, not an editor-owned drawable.
+
+Existing owners inspected: TextField State, _NativeTextEditor, native decoration
+planes, ProxyLayoutNode, Row/Flex, ConstrainedBox, and InputDecoration. UIKit's
+single-line rightView and Android compound drawables do not provide arbitrary
+accessible multiline accessory widgets. No new hosting service is necessary.
+
+Keep a stable private decoration → Row → Expanded native-editor path, including
+when the accessory is absent. Row owns disjoint structural allocations and RTL
+ordering; the native editor and supplied accessory own their respective native
+interactions. A passive existing UIView decoration parent carries fill/borders
+only while the suffix is present. Without a suffix the editor retains its prior
+decoration and sizing. Native editing state, controller and focus ownership do
+not move. No replay, forwarding, overlap or competing focus mechanism is added.
+
+Exact internal representation: reuse the sizing amendment's optional
+`editorVisualHeight` SET_PROPERTY double on the shared decoration UIView as well
+as editors. It is the native editor's retained fitted height, capped by the
+container. The existing decoration plane/drawable centers its paint vertically;
+the UIView's full bounds contain two disjoint child interaction allocations.
+The editor retains original content padding and its compact outer surplus.
+Changing or clearing the suffix preserves the editor element/native identity.
+No ABI shape, opcode, event, view type or measurement record changes.
+
+Bounded limitations: no prefix/suffix text/widget slots, suffixIconConstraints,
+automatic Material IconTheme, floating labels or accessory animation are admitted.
+Callers style the suffix explicitly. The standard minimum is parent-constrained;
+an externally forced width below the accessory allocation cannot also promise a
+usable editor. Tests must distinguish this native composition from complete
+Flutter InputDecorator parity, and verify retained focus/selection/composition,
+clearing, growth, RTL, narrow constraints and real adjacent native taps.
+
+Suffix clearing/default fitting detail: the private Row passes original parent
+constraints directly to its sole editor when no suffix exists. This preserves
+the pre-composition tight/unbounded fitting contract instead of imposing Flex's
+loose cross-axis allocation on ordinary fields. With a suffix, normal Row/Flex
+allocation reserves disjoint editor and minimum-48 accessory rectangles. Local
+MediaQuery text scale drives native intrinsic fitting as well as the native font;
+using root scale for one and local scale for the other caused clipped large text.
+

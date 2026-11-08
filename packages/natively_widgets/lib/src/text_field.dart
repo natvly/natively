@@ -1,9 +1,9 @@
-import 'dart:convert';
 // Native editable text field widget for Natively.
 //
 // Conforms to docs/API_FIDELITY.md, docs/TEXT_INPUT.md, and the Flutter 3.47.2 baseline.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:natively_foundation/natively_foundation.dart';
@@ -13,6 +13,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'autofill.dart';
 import 'borders.dart';
+import 'button_style.dart';
+import 'constrained_box.dart';
 import 'directionality.dart';
 import 'focus_node.dart';
 import 'editor_payload.dart';
@@ -27,6 +29,8 @@ import 'text_input_configuration.dart';
 import 'text_input_formatter.dart';
 import 'text_style.dart';
 
+part 'text_field_decoration.dart';
+
 /// A Material Design text field backed by genuine platform native controls:
 /// - iOS: [UITextField] (or [UITextView] when multiline).
 /// - Android: `EditText`.
@@ -37,6 +41,7 @@ class TextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.decoration = const InputDecoration(),
+    this.tapTargetSize,
     this.keyboardType,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
@@ -86,6 +91,11 @@ class TextField extends StatefulWidget {
 
   /// The decoration to show around the text field.
   final InputDecoration? decoration;
+
+  /// Natively extension: separates native fitted decoration from touch height.
+  /// Null preserves existing sizing; padded requests a parent-constrained 48-unit
+  /// touch floor and shrinkWrap adds none. Native editing owns the whole frame.
+  final MaterialTapTargetSize? tapTargetSize;
 
   /// The type of keyboard to use for editing the text.
   final TextInputType? keyboardType;
@@ -376,7 +386,6 @@ class TextField extends StatefulWidget {
       if (decoration.prefixIcon != null) 'prefixIcon',
       if (decoration.prefix != null) 'prefix',
       if (decoration.suffix != null) 'suffix',
-      if (decoration.suffixIcon != null) 'suffixIcon',
     ];
     if (unsupported.isEmpty) return;
 
@@ -438,7 +447,9 @@ class TextField extends StatefulWidget {
 
   double _minimumFieldHeight({required bool enabled, required bool focused}) {
     final inputDecoration = decoration;
-    if (inputDecoration == null || (inputDecoration.isCollapsed ?? false)) {
+    if (tapTargetSize != null ||
+        inputDecoration == null ||
+        (inputDecoration.isCollapsed ?? false)) {
       return 0.0;
     }
     final border = _resolveInputBorder(
@@ -490,6 +501,9 @@ class TextField extends StatefulWidget {
       ..maxLines = maxLines
       ..contentPadding = resolvedPadding
       ..minimumHeight = fieldMinimumHeight
+      ..interactionMinimum = tapTargetSize == MaterialTapTargetSize.padded
+          ? const Size(48, 48)
+          : null
       // A fixed viewport depends on configured line metrics, not live text.
       // Native overflow scrolling must not invalidate outer geometry.
       ..secondaryContent = singleLine && hint?.isNotEmpty == true
@@ -601,6 +615,11 @@ class TextField extends StatefulWidget {
     _validateDecorationCapabilities();
     final service = root.measurementService;
     if (service == null) {
+      if (tapTargetSize != null) {
+        throw UnsupportedError(
+          'TextField.tapTargetSize requires native intrinsic measurement.',
+        );
+      }
       return _TextEditorFallbackLayoutNode(
         preferredHeight: _minimumFieldHeight(
           enabled: enabled ?? true,
@@ -640,6 +659,12 @@ class TextField extends StatefulWidget {
         focused: focusNode?.hasFocus ?? false,
       );
     } else if (node is _TextEditorFallbackLayoutNode) {
+      if (tapTargetSize != null) {
+        throw UnsupportedError(
+          'TextField.tapTargetSize requires native intrinsic measurement.',
+        );
+      }
+
       node.preferredHeight = _minimumFieldHeight(
         enabled: enabled ?? true,
         focused: focusNode?.hasFocus ?? false,
@@ -692,12 +717,35 @@ class _TextFieldState extends State<TextField> {
         _editorType != type &&
         _effectiveFocusNode.hasFocus;
     _editorType = type;
-    return _NativeTextEditor(
-      key: ValueKey<NativeViewType>(type),
+    return _TextFieldDecoration(
       textField: widget,
-      controller: _effectiveController,
-      focusNode: _effectiveFocusNode,
-      restoreFocusOnMount: restoreFocus,
+
+      child: _TextFieldRow(
+        textDirection:
+            widget.textDirection ??
+            Directionality.maybeOf(context) ??
+            TextDirection.ltr,
+        crossAxisAlignment: CrossAxisAlignment.end,
+
+        children: [
+          Expanded(
+            child: _NativeTextEditor(
+              key: ValueKey<NativeViewType>(type),
+              textField: widget,
+              controller: _effectiveController,
+              focusNode: _effectiveFocusNode,
+              restoreFocusOnMount: restoreFocus,
+            ),
+          ),
+
+          if (widget.decoration?.suffixIcon case final suffix?)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+
+              child: suffix,
+            ),
+        ],
+      ),
     );
   }
 
@@ -833,12 +881,27 @@ class _TextFieldElement extends NativeControlElement
     final properties = Map<String, NativeValue>.of(
       textField.computeProperties(this),
     );
+    properties['isFocused'] = _focusIntent;
+    if (textField.decoration?.suffixIcon != null) {
+      properties.removeWhere(
+        (name, _) => _fieldDecorationProperties.contains(name),
+      );
+      TextField._encodeInputBorder(properties, InputBorder.none);
+    }
     if (!_routeActive) {
       properties['autofillEnabled'] = const NativeBoolValue(false);
     }
     final node = layoutNode;
-    if (textField.maxLines != 1 && node is IntrinsicLeafLayoutNode) {
-      final halfSurplus = node.minimumHeightSurplus / 2;
+    if (node is IntrinsicLeafLayoutNode &&
+        node.hasSize &&
+        (textField.maxLines != 1 || textField.tapTargetSize != null)) {
+      final compact = textField.tapTargetSize != null;
+      final halfSurplus = compact
+          ? (node.size.height - node.fittedHeight) / 2
+          : node.minimumHeightSurplus / 2;
+      if (compact) {
+        properties['editorVisualHeight'] = NativeDoubleValue(node.fittedHeight);
+      }
       for (final name in const ['contentPaddingTop', 'contentPaddingBottom']) {
         final padding = properties[name] as NativeDoubleValue;
         properties[name] = NativeDoubleValue(padding.value + halfSurplus);
@@ -991,10 +1054,13 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _syncLayoutGeometry() {
+    _markSharedDecorationChanged();
     final node = layoutNode;
     if (node is! IntrinsicLeafLayoutNode) return;
     node.onLayout = () {
       root.markNativeGeometryChanged();
+      _markSharedDecorationChanged();
+      if (textField.tapTargetSize != null) root.markPropertyChanged(nativeId);
       final previousHeight = _lastLaidOutHeight;
       _lastLaidOutHeight = node.size.height;
       // A growing editor can extend behind an already-open keyboard without
@@ -1022,6 +1088,17 @@ class _TextFieldElement extends NativeControlElement
       focused: _localFocused,
       currentText: effectiveController.text,
     );
+  }
+
+  void _markSharedDecorationChanged() {
+    if (textField.decoration?.suffixIcon == null) return;
+    Element? ancestor = parent;
+    while (ancestor != null && ancestor is! _TextFieldDecorationElement) {
+      ancestor = ancestor.parent;
+    }
+    if (ancestor is _TextFieldDecorationElement) {
+      root.markPropertyChanged(ancestor.nativeId);
+    }
   }
 
   @override

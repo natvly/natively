@@ -122,7 +122,10 @@ object NativelyMeasurementHost {
         val typographyVersion: Int = 0,
         val iconMetricsVersion: Int = 0,
         val iconSizeScale: Double = 1.0,
-        val preferredContent: Pair<Double, Double>? = null
+        val preferredContent: Pair<Double, Double>? = null,
+        val visualInsetX: Double = 0.0,
+        val visualInsetY: Double = 0.0,
+        val hasVisualSizing: Boolean = false
     )
 
     internal fun makeConfiguredButton(
@@ -248,6 +251,21 @@ object NativelyMeasurementHost {
                 insetBottom = 0
                 setPadding(pixels[0], pixels[1], pixels[2], pixels[3])
             }
+            val x = ceil(input.visualInsetX * density).toInt()
+            val y = ceil(input.visualInsetY * density).toInt()
+            if (input.hasVisualSizing) {
+                val left = paddingLeft + x
+                val top = paddingTop + y
+                val right = paddingRight + x
+                val bottom = paddingBottom + y
+                // Explicit visible geometry replaces resource background insets.
+                // Resource defaults remain intact when geometry is absent.
+                insetLeft = x
+                insetRight = x
+                insetTop = y
+                insetBottom = y
+                setPadding(left, top, right, bottom)
+            }
             if (input.foreground != null) {
                 // The native resource still supplies its disabled foreground;
                 // enabled press/focus feedback remains in the managed ripple.
@@ -332,6 +350,8 @@ object NativelyMeasurementHost {
         }
         if (button.insetTop != template.insetTop) button.insetTop = template.insetTop
         if (button.insetBottom != template.insetBottom) button.insetBottom = template.insetBottom
+        if (button.insetLeft != template.insetLeft) button.insetLeft = template.insetLeft
+        if (button.insetRight != template.insetRight) button.insetRight = template.insetRight
         if (button.paddingStart != template.paddingStart || button.paddingTop != template.paddingTop ||
             button.paddingEnd != template.paddingEnd || button.paddingBottom != template.paddingBottom
         ) {
@@ -478,7 +498,11 @@ object NativelyMeasurementHost {
             (properties["buttonSemanticRole"] as? NativelyValue.BoolValue)?.value ?: true,
             (properties["buttonEnableFeedback"] as? NativelyValue.BoolValue)?.value ?: true,
             family, profile, (properties["buttonSelected"] as? NativelyValue.BoolValue)?.value ?: false,
-            (properties["buttonSelectable"] as? NativelyValue.BoolValue)?.value ?: false, typography.toInt(), iconMetrics.toInt(), iconScale)
+            (properties["buttonSelectable"] as? NativelyValue.BoolValue)?.value ?: false, typography.toInt(), iconMetrics.toInt(), iconScale,
+            visualInsetX = nonnegative("buttonVisualInsetX") ?: 0.0,
+            visualInsetY = nonnegative("buttonVisualInsetY") ?: 0.0,
+            hasVisualSizing = properties.containsKey("buttonVisualInsetX") ||
+                properties.containsKey("buttonVisualInsetY"))
     }
 
     internal val hostedBoundsProperties = setOf(
@@ -589,7 +613,7 @@ object NativelyMeasurementHost {
         val strings = setOf("title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale", "buttonIconSelector")
         val integers = setOf("buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext",
             "buttonIconMetricsVersion", "buttonTypographyVersion", "buttonFontWeight", "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest", "buttonIconTag", "buttonIconCodePoint", "buttonIconFontWeight", "buttonIconPlacement", "buttonShape")
-        val numbers = setOf("buttonIconSizeScale", "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius")
+        val numbers = setOf("buttonIconSizeScale", "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVisualInsetX", "buttonVisualInsetY", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius")
         val colors = setOf("textColor", "buttonBackground", "buttonOverlay", "buttonIconColor", "buttonBorderColor")
         val booleans = setOf("enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus", "buttonIconMirror", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable")
         if (name != "buttonAttributedTitle" && name !in strings && name !in integers && name !in numbers && name !in colors && name !in booleans) return false

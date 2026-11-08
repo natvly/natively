@@ -1,0 +1,107 @@
+{
+  "scope": "Final height correction; painted bounds estimated from unchanged 3x application captures, native touch frames from UI automation.",
+  "toleranceLogical": 1,
+  "visible": {
+    "reference": {
+      "viewportWidth": 430,
+      "inputHeight": 27,
+      "plus": [
+        20,
+        20
+      ],
+      "camera": [
+        23,
+        18
+      ],
+      "sticker": [
+        18.3,
+        18.3
+      ],
+      "actionBackground": [
+        32,
+        32
+      ]
+    },
+    "ios": {
+      "viewportWidth": 440,
+      "inputHeight": 30,
+      "plus": [
+        20.333333333333332,
+        20.666666666666668
+      ],
+      "camera": [
+        23.666666666666668,
+        18.666666666666668
+      ],
+      "sticker": [
+        18,
+        18
+      ],
+      "actionBackground": [
+        32,
+        32
+      ]
+    },
+    "android": {
+      "viewportWidth": 426.6666666666667,
+      "inputHeight": 29,
+      "plus": [
+        20.333333333333332,
+        20.333333333333332
+      ],
+      "camera": [
+        22.666666666666668,
+        20.333333333333332
+      ],
+      "sticker": [
+        18,
+        18
+      ],
+      "actionBackground": [
+        32,
+        32
+      ]
+    }
+  },
+  "inputHeightMethod": "Approximate outer decoration bounds at horizontal center; white interior alone excludes the border and is not treated as outer height. Native line fitting is authoritative; no fixed input height.",
+  "finalHeightEdit": "contentPadding top and bottom each 4 to 5 logical points",
+  "iosEmptyNativeTargets": {
+    "y": [
+      872,
+      920
+    ],
+    "attachmentsX": [
+      0,
+      48
+    ],
+    "editorX": [
+      48,
+      296
+    ],
+    "stickerX": [
+      296,
+      344
+    ],
+    "cameraX": [
+      344,
+      392
+    ],
+    "actionX": [
+      392,
+      440
+    ]
+  },
+  "androidTouchEvidence": "height/android/android-checks.json: 144 physical pixels at density 3 = 48 logical units",
+  "visualSources": [
+    "height/ios/ios-final-light-empty-hidden.png",
+    "height/android/android-light-empty-hidden.png"
+  ],
+  "comparisons": [
+    "composer-comparison.png",
+    "composer-comparison-dark.png"
+  ],
+  "limitations": [
+    "Native camera/plus silhouettes differ between Material and SF Symbols.",
+    "Measured ink bounds do not establish accessible hit geometry; native-frame assertions and real taps provide separate evidence."
+  ]
+}

@@ -339,6 +339,18 @@ An empty string passed to `clipboard_set_text` clears Natively's plain-text clip
 
 ## Native Text Measurement Protocol (`NATM` / `NATR`)
 
+Native control sizing (ADR-0038 C2 / ADR-0022, 7 November 2026) reuses existing
+SET_PROPERTY values; it does not change any measurement record, opcode, ABI
+version or event. Optional finite nonnegative doubles `buttonVisualInsetX/Y`
+describe centered visible button insets inside a standalone native interaction
+frame. Presence, including zero, requests total Android managed background
+insets; omission restores resource defaults. UIKit adds positive insets to its
+native configuration and leaves zero/default configurations untouched.
+Optional finite nonnegative `editorVisualHeight` centers native decoration paint
+within an existing editor or shared decoration UIView. Omission restores full
+decoration bounds. Native text/selection/focus and button event owners are
+unchanged; ordinary AppBar controls do not publish standalone paint insets.
+
 Android Expressive compatibility narrowing (owner, 2026-10-26): the existing v5
 button record retains its shape/corner fields, but Android admits only their
 zero/default values. Explicit `buttonShape` / `buttonCornerRadius` mutation

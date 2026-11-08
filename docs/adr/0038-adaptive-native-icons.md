@@ -2124,3 +2124,65 @@ new styling mechanism is introduced.
 
 [Focused failing-before tests, real application input and matched UIKit references](../tasks/app_bar_native_menu_2026-11-03/implementation/ios-background-2026-11-04/README.md)
 record the exact coverage and limitations.
+
+### Accepted amendment C2 — independent native control sizing
+
+Owner approved 7 November 2026 in the Chat/native-control-sizing task, explicitly
+approving the revised contract in
+[the sizing specification](../tasks/native_control_sizing_2026-11-07/README.md).
+This is approval of that bounded contract, not approval of accessory hosting.
+
+Standalone configured buttons admit local minimumSize, fixedSize, maximumSize,
+visualDensity and tapTargetSize independently alongside IOSButtonStyle. Component
+theme geometry remains isolated in that case. The three size bounds constrain
+visible native fitting; tapTargetSize constrains only the separately allocated
+interaction size. Parent maxima constrain both; parent minima may enlarge the
+touch frame without enlarging explicitly fixed paint. Native content, appearance,
+state colors, clearing and ordinary AppBar/hosted mappings keep their existing
+precedence. Omitted geometry retains the existing default mapping.
+
+TextField gains nullable tapTargetSize, explicitly a Natively extension absent
+from Flutter 3.47.2. Null preserves existing fitting. Non-null separates native
+line/padding decoration height from the parent-constrained interaction height;
+padded requests a 48-unit floor and shrinkWrap requests none. The editor fills
+its allotted width. No new editor, gesture recognizer, event replay or native
+interaction owner is introduced. Existing native measurement owns line metrics.
+
+Internal representation, fixed before production implementation:
+- Reuse ConfiguredButtonMeasurementRequest unchanged for visible fitting.
+  Existing configured-button layout retains the resulting visible Size and
+  computes the parent-constrained interaction Size. Existing SET_PROPERTY double
+  values buttonVisualInsetX/Y carry half of their nonnegative differences. They
+  are live appearance inputs, never part of native intrinsic measurement.
+- Reuse IntrinsicLeafLayoutNode with an optional interaction minimum and retained
+  fittedHeight. Existing TextField publishes editorVisualHeight and adds the
+  vertical difference to its existing native content padding. Existing native
+  decoration planes/drawables paint that centered height inside the editor frame.
+- Clearing removes these optional properties; native templates resolve zero
+  insets/full decoration again. No opcode, measurement record, capability version,
+  ABI layout, transport branch or native view type is added.
+- UIKit uses UIBackgroundConfiguration.backgroundInsets plus contentInsets;
+  Android MaterialButton uses its managed symmetric inset setters. Native views
+  retain the entire touch/accessibility frame. Adjacent frames remain disjoint.
+
+Bounded independent fitting evidence precedes implementation:
+[UIKit results](../tasks/native_control_sizing_2026-11-07/evidence/native-fit/ios.json)
+and [Material results](../tasks/native_control_sizing_2026-11-07/evidence/native-fit/android.json).
+Both paint 32 inside a 48 native allocation. UIKit highlighting retains insets
+and edge hit testing selects the correct adjacent native view. Material setters
+rebuild their managed drawable on geometry changes (the button identity remains
+owned by its existing host); do not claim drawable identity retention. Unchanged
+insets must not be reapplied during unrelated updates.
+
+C2 fitting verification amendment (7 November 2026): Android's existing Material
+IconButton resource has horizontal background insets, independently of explicit
+content padding. In the explicit standalone geometry path, `buttonVisualInsetX/Y`
+are the total native background insets for the requested visible rectangle, not
+additional resource margins. The parsed native configuration retains a private
+`hasVisualSizing` bit derived from those properties' presence (including zero).
+Omission restores ordinary resource defaults; hosted AppBar configurations do not
+publish these properties. Content padding remains independent. UIKit's native
+configuration is left untouched when both added insets are zero: materializing
+zero background insets changes native glass fitting, as the independent scaled
+UIButton comparison demonstrated. No transport record, public parameter or new
+interaction owner is added by this representation detail.

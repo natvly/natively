@@ -1,0 +1,266 @@
+[
+  {
+    "attachments": [
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "58267E9D-EFFC-4242-8A88-6E2FB657E90A.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dismissal-reopened_0_BCA1717B-68DF-4923-AC80-DB46CF6E4162.png",
+        "timestamp": 1794054820.586,
+        "taskFileName": "ios-final-dismissal-reopened.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "E2AFE1F9-DD27-4147-B55E-79EC9622B465.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dismissal-completed_0_434D5668-7008-4A62-9AB3-F8003CD4C694.png",
+        "timestamp": 1794054818.592,
+        "taskFileName": "ios-final-dismissal-completed.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "8BA86674-EA20-457E-BBE3-798BC5F6CA86.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dismissal-partial-release_0_95EBEFAB-90D9-4A4E-858F-B13ADA94AC60.png",
+        "timestamp": 1794054813.396,
+        "taskFileName": "ios-final-dismissal-partial-release.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "A1253F75-3FFA-4FFB-B0FE-190E257C9E89.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dismissal-before_0_8FC052C8-01D9-4461-B0B5-63E70B080B35.png",
+        "timestamp": 1794054809.908,
+        "taskFileName": "ios-final-dismissal-before.png"
+      }
+    ],
+    "testIdentifier": "ControlTests/testCompactTargetsAndDismissal()",
+    "testIdentifierURL": "test://com.apple.xcode/Control/ControlTests/ControlTests/testCompactTargetsAndDismissal"
+  },
+  {
+    "attachments": [
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "94F2A685-2088-403C-A4D1-C22A6B08AEF7.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-light-narrow-large_0_9FD1B91E-AA44-4E5F-9D08-D2D4E7A67C1E.png",
+        "timestamp": 1794054876.875,
+        "taskFileName": "ios-final-light-narrow-large.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "5381D108-A7DE-44A0-9A96-0560E2C2EDDE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dark-narrow-large_0_58F42D2C-6765-4C80-810F-BCCC81BF7484.png",
+        "timestamp": 1794054875.653,
+        "taskFileName": "ios-final-dark-narrow-large.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "141DE407-43E4-430E-9A7F-F55F4A04DE01.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dark-multiline_0_73B57F29-B121-4AA6-8219-9EA212AED34B.png",
+        "timestamp": 1794054863.289,
+        "taskFileName": "ios-final-dark-multiline.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "26A5258D-429F-41DA-AF46-D8AA530EFCFE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-light-multiline_0_B5583DAC-ADEB-45FE-B4A2-3A4242DDC306.png",
+        "timestamp": 1794054861.852,
+        "taskFileName": "ios-final-light-multiline.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "40ADC61D-9EF9-48AC-80C6-A940367C014C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-rapid-sent_0_347B834B-AA5F-48DE-A11C-E127DFC3FECC.png",
+        "timestamp": 1794054859.664,
+        "taskFileName": "ios-final-rapid-sent.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "DE2815DC-D858-44A3-98C6-57043AE95480.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-immediate-continuation_0_CBFFA230-71C0-4393-9199-D666BDCF09F0.png",
+        "timestamp": 1794054850.326,
+        "taskFileName": "ios-final-immediate-continuation.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "B4F774DC-1EC7-4F2D-B74A-B2AD0B9186E5.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-native-keyboard-committed_0_1A1B1B56-131B-44C7-A8E6-C8B53AE6A061.png",
+        "timestamp": 1794054846.608,
+        "taskFileName": "ios-final-native-keyboard-committed.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "05E77FAF-4129-4DEB-9E3C-11161B254741.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-light-native-keyboard-prefix_0_922967D6-1729-451F-828C-E55BC9CB765D.png",
+        "timestamp": 1794054843.659,
+        "taskFileName": "ios-final-light-native-keyboard-prefix.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "BCCFEE75-CCF7-4F18-AD96-34CB65D33E96.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-native-keyboard-prefix_0_F8D86163-AC7C-473B-A80D-143CA7C2E4B3.png",
+        "timestamp": 1794054840.914,
+        "taskFileName": "ios-final-native-keyboard-prefix.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "D742C258-7323-4610-8413-00B5F0A96885.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-deleted-empty_0_D848A68A-67CA-4C67-882F-47CE7DFDCD78.png",
+        "timestamp": 1794054837.793,
+        "taskFileName": "ios-final-deleted-empty.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "DF16EE39-66FC-482D-98C8-8B50162D95E7.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-first-character_0_37E32D7D-1BA3-4722-990B-FD48A021BA23.png",
+        "timestamp": 1794054835.531,
+        "taskFileName": "ios-final-first-character.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "EDF5EB69-C88F-4A10-AB28-0EC976812BDD.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dark-empty-focused_0_A200D8BD-EA05-4507-AC9C-2DA9E7C29CA9.png",
+        "timestamp": 1794054833.736,
+        "taskFileName": "ios-final-dark-empty-focused.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "5B97CC0E-8AEC-4A98-9E9A-D2E7278F2426.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-light-empty-hidden_0_9A58FE1C-56EA-4F92-9F0A-12CDBAE8E002.png",
+        "timestamp": 1794054831.14,
+        "taskFileName": "ios-final-light-empty-hidden.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "35F8253F-102F-429F-AF73-F2236776E90D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-final-dark-empty-hidden_0_926F266D-3195-4543-BE9C-A8F50355155C.png",
+        "timestamp": 1794054829.883,
+        "taskFileName": "ios-final-dark-empty-hidden.png"
+      }
+    ],
+    "testIdentifier": "ControlTests/testDraftTransitions()",
+    "testIdentifierURL": "test://com.apple.xcode/Control/ControlTests/ControlTests/testDraftTransitions"
+  },
+  {
+    "attachments": [
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "A66FC086-0BB1-4E8F-B3CA-6043CDC47363.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-multiline-publication_0_26280E12-1D1A-4752-A14B-466454E0E194.png",
+        "timestamp": 1794054890.037,
+        "taskFileName": "ios-multiline-publication.png"
+      }
+    ],
+    "testIdentifier": "ControlTests/testMultilinePublication()",
+    "testIdentifierURL": "test://com.apple.xcode/Control/ControlTests/ControlTests/testMultilinePublication"
+  },
+  {
+    "attachments": [
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "D5756A0B-DA19-4960-81AF-D23D80ADD46D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-selection-replaced_0_D2CB1E5C-E5C1-45F5-A3E6-576DA62EFEED.png",
+        "timestamp": 1794054914.757,
+        "taskFileName": "ios-selection-replaced.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "080F7CA6-3E7A-4545-9AF6-B3C39AF3F8C8.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-selection-dark_0_44C24772-208B-450E-8507-28FB8BBFC8E0.png",
+        "timestamp": 1794054912.691,
+        "taskFileName": "ios-selection-dark.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "E741F537-EFDD-454B-9904-67FDFBFB2CD4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-selection-light_0_50DD007E-1443-4176-A7F6-8C06373FA3A6.png",
+        "timestamp": 1794054911.265,
+        "taskFileName": "ios-selection-light.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "F4D3A9C2-1C8B-4026-AD5E-1A879DFABBD4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-selection-before-theme_0_02E29155-B1B0-4A7D-8816-127615C2D09B.png",
+        "timestamp": 1794054909.835,
+        "taskFileName": "ios-selection-before-theme.png"
+      },
+      {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "394B2939-328F-412D-9199-74C45E9164E6",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "D4199DB9-5388-44F2-BC0E-A9D630F789E1.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ios-selection-native-menu_0_A28C1828-BF4D-49BF-A32D-BA5D98A732F8.png",
+        "timestamp": 1794054906.22,
+        "taskFileName": "ios-selection-native-menu.png"
+      }
+    ],
+    "testIdentifier": "ControlTests/testNativeSelection()",
+    "testIdentifierURL": "test://com.apple.xcode/Control/ControlTests/ControlTests/testNativeSelection"
+  }
+]

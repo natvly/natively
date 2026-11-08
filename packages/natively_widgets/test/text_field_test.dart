@@ -1119,7 +1119,7 @@ void main() {
         const NativeTreeSnapshot.empty(),
       );
 
-      expect(snapshot.nodeCount, 2);
+      expect(snapshot.nodeCount, 3);
       final textNode = _editorNode(snapshot);
       expect(textNode.viewType, const NativeViewType('UITextField'));
       expect(
@@ -1374,7 +1374,6 @@ void main() {
         const InputDecoration(prefixIcon: Text('prefix icon')),
         const InputDecoration(prefix: Text('prefix')),
         const InputDecoration(suffix: Text('suffix')),
-        const InputDecoration(suffixIcon: Text('suffix icon')),
       ]) {
         expect(
           () => TextField(decoration: decoration).properties,
@@ -1653,7 +1652,11 @@ void main() {
       final after = root.materialiseIncremental(before);
       final afterEditor = _editorNode(after);
 
-      expect(after.nodeCount, 2, reason: 'root plus one native editor');
+      expect(
+        after.nodeCount,
+        3,
+        reason: 'root, passive decoration and native editor',
+      );
       expect(afterEditor.id, beforeEditor.id);
       expect(afterEditor.parentId, beforeEditor.parentId);
       expect(

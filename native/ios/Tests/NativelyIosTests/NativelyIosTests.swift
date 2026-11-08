@@ -1065,7 +1065,9 @@ final class NativelyIosTests: XCTestCase {
         let button = host.registry[0] as! UIButton
         // Package tests have no UIApplication event pump. Assert the UIKit
         // route here; the Flutter Zero Runner test executes sendActions end to end.
-        XCTAssertFalse(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        XCTAssertFalse(button.actions(forTarget: host, forControlEvent: .primaryActionTriggered)?.isEmpty ?? true)
+        XCTAssertTrue(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true,
+            "Configured buttons use one primary action, not a second release action")
         #endif
         XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), 0)
         XCTAssertEqual(sEventCount, 1)
@@ -1073,7 +1075,7 @@ final class NativelyIosTests: XCTestCase {
         let unregister = buildBatchBuffer(commands: [.unregisterEvent(id: 0, eventType: "onPressed")])
         unregister.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
         #if canImport(UIKit)
-        XCTAssertTrue(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        XCTAssertTrue(button.actions(forTarget: host, forControlEvent: .primaryActionTriggered)?.isEmpty ?? true)
         #endif
         XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), -1)
         XCTAssertEqual(sEventCount, 1)
@@ -2757,7 +2759,7 @@ final class NativelyIosTests: XCTestCase {
             ]), .ok)
             XCTAssertTrue(host.registry[984] === retainedRoot)
             XCTAssertTrue((host.nativeItem(983)?.customView as? NativelySubtreeSlot)?.button === control)
-            XCTAssertEqual(control.configuration?.image?.size, CGSize(width: size, height: size))
+            XCTAssertEqual(control.currentImage?.size, CGSize(width: size, height: size))
         }
     }
 

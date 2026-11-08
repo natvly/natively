@@ -1754,6 +1754,7 @@ public final class NativelyIosHost: NSObject {
 
     public final class NodeDecorationState {
         public var backgroundColor: UInt32?
+        var editorVisualHeight: Double?
         public var borderWidth: Double?
         public var borderColor: UInt32?
         public var borderStyle: Int = 1
@@ -1809,7 +1810,10 @@ public final class NativelyIosHost: NSObject {
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
         #endif
-        let viewport = view.bounds
+        var viewport = view.bounds
+        if let height = state.editorVisualHeight {
+            viewport = viewport.insetBy(dx: 0, dy: max(0, (viewport.height - CGFloat(height)) / 2))
+        }
         state.backgroundLayer?.frame = viewport
         state.foregroundLayer?.frame = viewport
         state.maskLayer?.frame = viewport
@@ -2612,7 +2616,10 @@ public final class NativelyIosHost: NSObject {
         #endif
         // Only the outer planes follow UIScrollView's bounds origin. Their
         // children and paths use local coordinates or the offset is doubled.
-        let viewport = view.bounds
+        var viewport = view.bounds
+        if let height = state.editorVisualHeight {
+            viewport = viewport.insetBy(dx: 0, dy: max(0, (viewport.height - CGFloat(height)) / 2))
+        }
         let bounds = CGRect(origin: .zero, size: viewport.size)
         let path = buildAsymmetricPath(rect: bounds, state: state)
 
@@ -2673,11 +2680,18 @@ public final class NativelyIosHost: NSObject {
 
             state.backgroundLayer?.frame = viewport
             if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
-                view.backgroundColor = argbToUIColor(bg)
+                if state.editorVisualHeight != nil {
+                    view.backgroundColor = nil
+                    state.backgroundLayer?.backgroundColor = argbToUIColor(bg).cgColor
+                } else {
+                    view.backgroundColor = argbToUIColor(bg)
+                    state.backgroundLayer?.backgroundColor = nil
+                }
             } else {
                 // Removing a decoration colour must not leave UIKit's previous
                 // UIView background behind.
                 view.backgroundColor = nil
+                state.backgroundLayer?.backgroundColor = nil
             }
         }
 
@@ -2754,6 +2768,11 @@ public final class NativelyIosHost: NSObject {
         // paint over a background border. All Phase 9 borders are rendered into
         // the selected background/foreground decoration plane below.
         let isUniformRect = state.shape == 0 && state.borderRadiusCorners == nil
+        if state.editorVisualHeight != nil {
+            state.backgroundLayer?.cornerRadius = isUniformRect ? CGFloat(state.borderRadius) : 0
+        } else {
+            state.backgroundLayer?.cornerRadius = 0
+        }
         view.layer.cornerRadius = isUniformRect ? CGFloat(state.borderRadius) : 0
         view.layer.borderWidth = 0
         view.layer.borderColor = nil
@@ -5543,6 +5562,12 @@ public final class NativelyIosHost: NSObject {
                 editor.nativelyPlaceholderStyle[name] = value
                 editor.refreshPlaceholder()
             }
+
+        case ("editorVisualHeight", _):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            if case .doubleValue(let height) = value { state.editorVisualHeight = height }
+            else { state.editorVisualHeight = nil }
+            applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("contentPaddingLeft", _), ("contentPaddingTop", _),
              ("contentPaddingRight", _), ("contentPaddingBottom", _):

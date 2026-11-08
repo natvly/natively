@@ -1,0 +1,9 @@
+{
+  "density": 3,
+  "interaction": 48,
+  "paintWidth": 32,
+  "paintHeight": 32,
+  "highlightPreservesInsets": true,
+  "clearInsets": true,
+  "managedBackgroundRetained": false
+}

@@ -1,0 +1,22 @@
+{
+  "clearInsets" : true,
+  "disjointFrames" : true,
+  "highlightPreservesInsets" : true,
+  "interaction" : [
+    48,
+    48
+  ],
+  "leftEdgeTargetsButton" : true,
+  "nativeFit" : [
+    33.333333333333336,
+    33.333333333333336
+  ],
+  "nativeLineHeight16" : 19.09375,
+  "platform" : "27.0",
+  "retainedIdentity" : true,
+  "rightEdgeTargetsEditor" : true,
+  "visibleRequested" : [
+    32,
+    32
+  ]
+}

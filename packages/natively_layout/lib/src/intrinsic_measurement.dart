@@ -1725,10 +1725,19 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
       measuredWidth = math.max(measuredWidth, secondary.size.width);
       measuredHeight = math.max(measuredHeight, secondary.size.height);
     }
+    final fittedHeight = math.max(
+      _minimumHeight,
+      measuredHeight + _contentPadding.vertical,
+    );
+    final interactionMinimum = _interactionMinimum;
+    _fittedHeight = fittedHeight.clamp(0, outerConstraints.maxHeight);
     size = outerConstraints.constrain(
       Size(
-        measuredWidth + _contentPadding.horizontal,
-        math.max(_minimumHeight, measuredHeight + _contentPadding.vertical),
+        math.max(
+          measuredWidth + _contentPadding.horizontal,
+          interactionMinimum?.width ?? 0,
+        ),
+        math.max(fittedHeight, interactionMinimum?.height ?? 0),
       ),
     );
     _minimumHeightSurplus = math.max(

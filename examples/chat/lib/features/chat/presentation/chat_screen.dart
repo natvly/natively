@@ -101,13 +101,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
               children: [
                 Expanded(
-                  child: SafeArea(
-                    top: false,
-
-                    child: MessageList(
-                      controller: _history,
-                      prepared: _conversation.messageRows,
-                    ),
+                  child: MessageList(
+                    controller: _history,
+                    prepared: _conversation.messageRows,
                   ),
                 ),
 

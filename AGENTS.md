@@ -699,6 +699,95 @@ between semantic sections.
 When editing existing code, match or improve its surrounding visual organization
 rather than compressing declarations together.
 
+### Required widget-tree formatting
+
+These rules apply to widget composition created or modified in framework code,
+examples and tests. They are requirements, not optional style preferences:
+
+- Use a block-bodied `build()` with an explicit `return` for a multiline widget
+  tree. Do not use `=>` for a deeply nested or multiline tree. Simple one-line
+  expressions may remain compact.
+- Leave one blank line between sibling widget entries in a multiline `children`
+  list, including spacer widgets such as `SizedBox`.
+- Separate scalar/configuration properties from nested composition properties
+  (`child`, `children`, `body`, `appBar`, and similar slots) with one blank line.
+  Separate distinct multiline composition slots with one blank line as well.
+- Leave one blank line between a multiline callback and the following widget
+  property. Inside callbacks, separate distinct logical steps, such as creating
+  a controller and initiating navigation, with one blank line.
+- Keep related short configuration properties together. Do not insert blank
+  lines after opening delimiters, before closing delimiters, or between every
+  scalar argument. Use a single blank line, never repeated blank lines.
+- Put reusable widget components in their own appropriately named files within
+  the owning feature/layer. Use dedicated widget classes, not widget-returning
+  helper methods. Small private components used only by one screen may remain
+  alongside that screen when they are not independently reusable.
+- Run `dart format`, then visually inspect the resulting widget trees against
+  these rules. Formatter success alone does not satisfy the readability check.
+  Preserve meaningful spacing without disabling formatting.
+
+Avoid this packed composition:
+
+```dart
+Widget build(BuildContext context) => Scaffold(
+  appBar: const AppBar(title: Text('Local chat lab')),
+  body: Padding(
+    padding: const EdgeInsets.all(20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Garden plans'),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () {
+            final controller = createConversation();
+            openConversation(context, controller);
+          },
+          child: const Text('Open garden chat'),
+        ),
+      ],
+    ),
+  ),
+);
+```
+
+Use explicit structure and spacing instead (application helpers are illustrative):
+
+```dart
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: const AppBar(title: Text('Local chat lab')),
+
+    body: Padding(
+      padding: const EdgeInsets.all(20),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          const Text('Garden plans'),
+
+          const SizedBox(height: 12),
+
+          TextButton(
+            onPressed: () {
+              final controller = createConversation();
+
+              openConversation(context, controller);
+            },
+
+            child: const Text('Open garden chat'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```
+
+Apply this to the task's changed composition only; it does not authorize a
+repository-wide formatting or file-extraction sweep.
+
 ### Widget-class composition
 
 Whenever creating or modifying widget composition in framework code, examples,

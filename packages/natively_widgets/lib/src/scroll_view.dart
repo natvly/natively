@@ -31,13 +31,31 @@ abstract class ScrollView extends StatelessWidget {
     this.reverse = false,
     this.controller,
     this.primary,
+    this.shrinkWrap = false,
     this.cacheExtent,
     this.keyboardDismissBehavior,
   });
 
   final Axis scrollDirection;
+
+  /// Whether scroll offset zero is at the trailing edge. Content shorter than
+  /// the viewport then sits against that edge (the bottom for a vertical list).
   final bool reverse;
+
   final ScrollController? controller;
+
+  /// Whether the extent of the scroll view in the scroll direction is
+  /// determined by its content, clamped to the incoming constraints, instead
+  /// of filling the maximum constraint.
+  ///
+  /// Pair with an aligning parent to position content shorter than the
+  /// available space, for example `Align(alignment: Alignment.topCenter)`
+  /// around a reversed list. Longer content fills the maximum and scrolls.
+  /// Under an unbounded main axis every row is measured, as in Flutter.
+  ///
+  /// A shrink-wrapped view is not an automatic iOS route content scroll view:
+  /// a null [primary] resolves to false, and `primary: true` is rejected.
+  final bool shrinkWrap;
 
   /// Designates a route content scroll view for native navigation chrome.
   /// Null selects a controller-less vertical scroll view. This does not attach
@@ -62,6 +80,7 @@ abstract class BoxScrollView extends ScrollView {
     super.reverse,
     super.controller,
     super.primary,
+    super.shrinkWrap,
     this.padding,
     super.cacheExtent,
     super.keyboardDismissBehavior,

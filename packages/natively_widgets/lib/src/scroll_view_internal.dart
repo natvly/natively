@@ -37,10 +37,23 @@ class NativelyBoxScrollView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     validateNativelyPrimary(view.primary, view.controller);
+
+    // The iOS route content path fills the route under native chrome, which
+    // contradicts sizing to content. Flutter has no such path; Natively makes
+    // shrink-wrapped views ineligible rather than silently ignoring either.
+    if (view.shrinkWrap && view.primary == true) {
+      throw ArgumentError(
+        'primary: true cannot be combined with shrinkWrap: true. A route '
+        'content scroll view fills its route.',
+      );
+    }
+
     return NativelyPrimaryScroll(
       candidate:
           view.primary ??
-          (view.controller == null && view.scrollDirection == Axis.vertical),
+          (!view.shrinkWrap &&
+              view.controller == null &&
+              view.scrollDirection == Axis.vertical),
       content: _BoxScrollContents(
         view: view,
         childrenDelegate: childrenDelegate,
@@ -75,6 +88,7 @@ class _BoxScrollContents extends StatelessWidget {
     final viewport = LazyScrollView(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
+      shrinkWrap: view.shrinkWrap,
       padding: padding,
       controller: view.controller,
       cacheExtent: resolveNativelyCacheExtent(view),

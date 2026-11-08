@@ -4284,6 +4284,53 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    /// A short reversed list reports content at least as tall as its viewport
+    /// (Flutter trailing-edge anchoring), so a keyboard-driven resize also
+    /// changes the content extent. That anchoring-only change must not disable
+    /// preservation of the finger's top overscroll while growing or shrinking.
+    /// The engine emits SET_FRAME before SET_PROPERTY in a batch (diff.dart
+    /// stages 5/6), so frame-first is the production order; content-first is
+    /// covered where anchoring is already observable from batch-start geometry.
+    func testActiveReverseResizePreservesOverscrollThroughAnchoredContent() {
+        let natural = 643.6666666667
+        // (start viewport, start content, end viewport, end content)
+        let steps: [(Double, Double, Double, Double)] = [
+            (556, natural, 870, 870),      // keyboard dismissal past natural height
+            (700, 700, 870, 870),          // already anchored, still growing
+            (870, 870, 600, natural),      // held reversal back below natural
+            (870, 870, 700, 700),
+        ]
+
+        for (startHeight, startContent, endHeight, endContent) in steps {
+            // Content-first growth from scrollable content is not observable as
+            // anchoring until the frame arrives; the engine never sends it.
+            let orders = startContent == startHeight ? [false, true] : [false]
+            for contentFirst in orders {
+                let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: startHeight))
+                scroll.isReverse = true
+                scroll.updateContentSize(width: 440, height: startContent)
+                scroll.fixtureTracking = true
+                scroll.fixtureDragging = true
+                scroll.contentOffset.y = -48
+                scroll.offsetWrites = 0
+
+                scroll.beginHostBatchUpdate()
+                if contentFirst {
+                    scroll.updateContentSize(width: 440, height: endContent, applyOffset: false)
+                    scroll.frame.size.height = endHeight
+                } else {
+                    scroll.frame.size.height = endHeight
+                    scroll.updateContentSize(width: 440, height: endContent, applyOffset: false)
+                }
+                scroll.endHostBatchUpdate(applyOffset: true)
+
+                XCTAssertEqual(scroll.contentOffset.y, -48, accuracy: 0.001,
+                    "\(startHeight)->\(endHeight), contentFirst \(contentFirst)")
+                XCTAssertEqual(scroll.offsetWrites, 0)
+            }
+        }
+    }
+
     func testActiveOverscrollResizeDoesNotPublishIncidentalClamp() {
         let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 557))
         scroll.isReverse = true

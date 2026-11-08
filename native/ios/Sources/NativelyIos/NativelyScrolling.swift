@@ -312,12 +312,10 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     private func resizeViewport(to size: CGSize, apply: () -> Void) {
         captureViewportResize(size)
         let live = captureGeometry()
-        let preserveDrag = !applyingHostMapping && isTracking && isDragging &&
-            scrollDirection == 0 && !statusBarScrollToTopActive &&
+        let preserveDrag = isActiveTopOverscroll(live) &&
             live.viewport.height > 0 && live.viewport.width == size.width &&
-            live.viewport.height != size.height && live.physical.y < -live.insets.top &&
-            pendingCorrectionTarget == nil && pendingPreparedLogicalOffset == nil &&
-            (batchGeometry.map(hasUnchangedScrollMapping) ?? true)
+            live.viewport.height != size.height &&
+            (batchGeometry.map { hasActiveResizeMapping($0, viewportHeight: size.height) } ?? true)
 
         guard preserveDrag else {
             apply()
@@ -361,6 +359,40 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             previous.direction == textDirection && previous.viewport.width == bounds.width &&
             previous.content == contentSize && previous.insets == adjustedContentInset &&
             previous.keyboardRange == keyboardExtraEndRange
+    }
+
+    /// The finger currently holds the physical top elastic boundary and no
+    /// explicit command or keyed correction owns the offset (ADR-0017).
+    private func isActiveTopOverscroll(_ live: GeometrySnapshot) -> Bool {
+        !applyingHostMapping && isTracking && isDragging && scrollDirection == 0 &&
+            !statusBarScrollToTopActive && live.physical.y < -live.insets.top &&
+            pendingCorrectionTarget == nil && pendingPreparedLogicalOffset == nil
+    }
+
+    /// Like hasUnchangedScrollMapping, but a vertical reverse host may also
+    /// change its content height when that change is only trailing-edge
+    /// anchoring: Dart reports short reversed content as tall as the viewport,
+    /// so content equals the viewport before or after the resize. Real content
+    /// edits (neither side viewport-sized) keep the existing exclusion.
+    private func hasActiveResizeMapping(_ previous: GeometrySnapshot, viewportHeight: CGFloat) -> Bool {
+        guard previous.axis == scrollDirection, previous.reverse == isReverse,
+              previous.direction == textDirection, previous.viewport.width == bounds.width,
+              previous.insets == adjustedContentInset,
+              previous.keyboardRange == keyboardExtraEndRange else { return false }
+        if previous.content == contentSize { return true }
+
+        return isAnchoringOnlyContentChange(
+            fromHeight: previous.content.height - CGFloat(previous.keyboardRange),
+            fromViewport: previous.viewport.height,
+            to: CGSize(width: contentSize.width, height: baseContentSize.height),
+            previousWidth: previous.content.width, viewport: viewportHeight)
+    }
+
+    private func isAnchoringOnlyContentChange(fromHeight: CGFloat, fromViewport: CGFloat, to content: CGSize,
+                                              previousWidth: CGFloat, viewport: CGFloat) -> Bool {
+        guard scrollDirection == 0, isReverse, previousWidth == content.width else { return false }
+        let tolerance: CGFloat = 0.001
+        return abs(fromHeight - fromViewport) < tolerance || abs(content.height - viewport) < tolerance
     }
 
     private var pendingScrollLogical: Double?
@@ -476,9 +508,38 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
         let size = CGSize(width: width, height: height)
-        baseContentSize = size
-        applyEffectiveContentSize()
-        contentContainer.frame = CGRect(origin: .zero, size: size)
+        let live = captureGeometry()
+
+        // The contentSize setter can clamp the finger's elastic top offset just
+        // like a frame change. Restore it in this call only for an
+        // anchoring-only change of a reverse host (see hasActiveResizeMapping).
+        // Within a batch the frame may already be resized (the engine emits
+        // SET_FRAME before SET_PROPERTY), so the old content is also compared
+        // with the viewport it was anchored to at batch start.
+        let viewports = [bounds.height] + (batchGeometry.map { [$0.viewport.height] } ?? [])
+        let preserveDrag = size != baseContentSize && isActiveTopOverscroll(live) &&
+            viewports.contains { viewport in
+                isAnchoringOnlyContentChange(
+                    fromHeight: baseContentSize.height, fromViewport: viewport, to: size,
+                    previousWidth: baseContentSize.width, viewport: bounds.height)
+            }
+
+        let apply = {
+            self.baseContentSize = size
+            self.applyEffectiveContentSize()
+            self.contentContainer.frame = CGRect(origin: .zero, size: size)
+        }
+
+        if preserveDrag {
+            applyHostMapping {
+                apply()
+                if contentOffset != live.physical { contentOffset = live.physical }
+            }
+            currentLogical = currentLogicalOffset()
+        } else {
+            apply()
+        }
+
         if applyOffset {
             applyCurrentLogicalOffset()
         }

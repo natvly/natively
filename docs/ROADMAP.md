@@ -896,7 +896,7 @@ Implemented surface:
 
 Deferred scope (not exposed as public constructor options until implemented):
 - `prototypeItem`, `itemExtentBuilder`, and unknown/unbounded builder child-count discovery
-- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, shrink-wrapping viewports, restoration, viewport-relative cache extents, and non-default hit-test/drag policies
+- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, restoration, viewport-relative cache extents, and non-default hit-test/drag policies
 - persistent/custom-painted scrollbar thumbs and tracks, thickness/radius styling, notification filtering, explicit scrollbar interaction/orientation, RawScrollbar/CupertinoScrollbar
 - `CustomScrollView`, `SliverList`, `SliverGrid`, `SliverAppBar`, `SliverPersistentHeader`
 - `KeepAlive` / persistent offscreen state retention

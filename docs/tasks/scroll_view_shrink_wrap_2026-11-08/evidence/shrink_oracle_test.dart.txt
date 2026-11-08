@@ -1,0 +1,140 @@
+// Disposable oracle: records pinned Flutter geometry for reverse/shrinkWrap.
+// Prints facts; expectations in Natively tests are written from this output.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _row(int i, {double h = 40}) =>
+    SizedBox(key: ValueKey('item-$i'), height: h, child: Text('item-$i'));
+
+Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(300, 200)}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(data: const MediaQueryData(), child: child),
+    ),
+  );
+}
+
+String _rect(WidgetTester tester, String key) {
+  final r = tester.getRect(find.byKey(ValueKey(key)));
+  return '${r.left},${r.top},${r.width}x${r.height}';
+}
+
+String _size(WidgetTester tester, Type t) {
+  final s = tester.getSize(find.byType(t).first);
+  return '${s.width}x${s.height}';
+}
+
+void main() {
+  tearDown(() {});
+
+  testWidgets('A reverse short, no shrinkWrap, viewport 300x200', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, ListView(controller: c, reverse: true,
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        children: [for (var i = 0; i < 3; i++) _row(i)]));
+    print('A list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+        'item2=${_rect(tester, 'item-2')} max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('B reverse shrinkWrap in Align(topCenter)', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, Align(alignment: Alignment.topCenter,
+        child: ListView(controller: c, reverse: true, shrinkWrap: true,
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            children: [for (var i = 0; i < 3; i++) _row(i)])));
+    print('B list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+        'item2=${_rect(tester, 'item-2')} max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('C reverse shrinkWrap tight 300x200', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, ListView(controller: c, reverse: true, shrinkWrap: true,
+        children: [for (var i = 0; i < 3; i++) _row(i)]));
+    print('C list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+        'item2=${_rect(tester, 'item-2')} max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('D forward shrinkWrap in Align(bottomCenter)', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, Align(alignment: Alignment.bottomCenter,
+        child: ListView(controller: c, shrinkWrap: true,
+            children: [for (var i = 0; i < 3; i++) _row(i)])));
+    print('D list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+        'max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('E reverse shrinkWrap in Align, long content', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, Align(alignment: Alignment.topCenter,
+        child: ListView.builder(controller: c, reverse: true, shrinkWrap: true,
+            itemCount: 10, itemBuilder: (_, i) => _row(i))));
+    print('E list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+        'max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('F shrinkWrap in Column (unbounded main)', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, Column(children: [
+      const SizedBox(height: 10),
+      ListView.builder(controller: c, shrinkWrap: true, itemCount: 3,
+          itemBuilder: (_, i) => _row(i)),
+      const SizedBox(key: ValueKey('after'), height: 10),
+    ]));
+    print('F list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+        'after=${_rect(tester, 'after')} max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('G shrinkWrap in Column, content beyond screen', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, Column(children: [
+      ListView.builder(controller: c, shrinkWrap: true, itemCount: 10,
+          itemBuilder: (_, i) => _row(i)),
+    ]));
+    print('G list=${_size(tester, ListView)} max=${c.position.maxScrollExtent} '
+        'exception=${tester.takeException()}');
+  });
+
+  testWidgets('H horizontal RTL short, no shrinkWrap', (tester) async {
+    tester.view.physicalSize = const Size(300, 60);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(Directionality(textDirection: TextDirection.rtl,
+        child: ListView(scrollDirection: Axis.horizontal, itemExtent: 50,
+            children: [for (var i = 0; i < 2; i++)
+              SizedBox(key: ValueKey('item-$i'), width: 50, child: Text('$i'))])));
+    print('H item0=${_rect(tester, 'item-0')} item1=${_rect(tester, 'item-1')}');
+  });
+
+  testWidgets('I reverse shrinkWrap resize: max 200 -> 120 -> 300', (tester) async {
+    final c = ScrollController();
+    Widget build() => Align(alignment: Alignment.topCenter,
+        child: ListView(controller: c, reverse: true, shrinkWrap: true,
+            children: [for (var i = 0; i < 4; i++) _row(i)]));
+    for (final h in [200.0, 120.0, 300.0]) {
+      await _pump(tester, build(), size: Size(300, h));
+      print('I h=$h list=${_size(tester, ListView)} item0=${_rect(tester, 'item-0')} '
+          'max=${c.position.maxScrollExtent} pixels=${c.position.pixels}');
+    }
+  });
+
+  testWidgets('J GridView shrinkWrap in Align', (tester) async {
+    final c = ScrollController();
+    await _pump(tester, Align(alignment: Alignment.topCenter,
+        child: GridView.count(controller: c, crossAxisCount: 3, shrinkWrap: true,
+            childAspectRatio: 2,
+            children: [for (var i = 0; i < 4; i++)
+              SizedBox(key: ValueKey('item-$i'), child: Text('$i'))])));
+    print('J list=${_size(tester, GridView)} item3=${_rect(tester, 'item-3')} '
+        'max=${c.position.maxScrollExtent}');
+  });
+
+  testWidgets('K no shrinkWrap in Column throws', (tester) async {
+    await _pump(tester, Column(children: [
+      ListView(children: [for (var i = 0; i < 2; i++) _row(i)]),
+    ]));
+    final e = tester.takeException();
+    print('K exception=${e.runtimeType}');
+  });
+}

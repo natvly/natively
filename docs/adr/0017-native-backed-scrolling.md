@@ -87,7 +87,7 @@ Constructor compatibility is intentionally capability-gated. Natively exposes
 only options whose semantics are implemented by the current Dart layout and
 real native scroll hosts. Flutter options that would require a synthetic
 physics layer, custom scrollbar painting, restoration, primary-controller
-inheritance, shrink wrapping, or other unimplemented behaviour are omitted
+inheritance, or other unimplemented behaviour are omitted
 from the public API rather than accepted and rejected later at runtime.
 
 `Scrollbar` is therefore a native-indicator opt-in with an optional explicit
@@ -145,6 +145,36 @@ The native host translates between platform physical coordinates and this logica
 
 Initial offset (`initialScrollOffset`) is synchronised to the native scroll view upon initial layout.
 When runtime properties that alter the mapping between logical and physical coordinates change (such as `reverse` toggles, `Directionality` flips between LTR and RTL, or viewport/content resize), the logical scroll offset is preserved and re-applied to the native view behind the platform abstraction, clamping deterministically if bounds shrink.
+
+#### Approved amendment — reversed anchoring and `shrinkWrap` (2026-11-08)
+
+The owner approved implementation in conversation on 2026-11-08 after the
+[audit and oracle record](../tasks/scroll_view_shrink_wrap_2026-11-08/README.md).
+
+- **Reversed anchoring.** A reversed main axis (`reverse`, or horizontal RTL)
+  places offset zero at the viewport's trailing edge, so content shorter than
+  the viewport sits against that edge, as in pinned Flutter 3.47.2. The Dart
+  lazy viewport owns this as structural layout: its reported main-axis content
+  extent is at least the viewport extent, so the scroll range stays zero and
+  reversed child frames land on the trailing edge inside native content bounds.
+  This replaces the earlier undocumented top-start result for short reversed
+  content. Forward lists are unchanged.
+- **`ScrollView.shrinkWrap`.** The Dart `LazyScrollLayoutNode` sizes its main
+  axis to the natural content extent clamped to its constraints, re-running the
+  retained-range/measurement loop until size and content agree. Unbounded main
+  axes measure every row, as in Flutter. A wrapping node is not a relayout
+  boundary; toggling `shrinkWrap` re-lays out the parent and keeps the native
+  host. Applications choose top-to-bottom short history with
+  `Align(alignment: Alignment.topCenter, child: ListView(reverse: true, shrinkWrap: true))`.
+- **Intentional deviation.** The iOS managed route content path fills the route
+  under native chrome, which contradicts content sizing. A shrink-wrapped view
+  never resolves an implicit `primary` to true, and `primary: true` with
+  `shrinkWrap: true` throws `ArgumentError`. Flutter has no such path.
+- **Active resize.** Because anchored short reversed content changes its extent
+  with the viewport, the active top-overscroll clarification below also accepts
+  a content-height change that is only anchoring (content equals the viewport
+  before or after, unchanged width) in both the frame setter and the content
+  size setter of a vertical reverse host. Real content edits remain excluded.
 
 #### Approved amendment — vertical reverse viewport anchoring (2026-11-07)
 

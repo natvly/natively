@@ -691,6 +691,7 @@ class LazyScrollView extends NativeControl {
     super.key,
     this.scrollDirection = Axis.vertical,
     this.reverse = false,
+    this.shrinkWrap = false,
     this.padding,
     this.controller,
     this.cacheExtent = 250.0,
@@ -704,6 +705,10 @@ class LazyScrollView extends NativeControl {
 
   /// Whether the scroll view scrolls in the reading direction.
   final bool reverse;
+
+  /// Whether the viewport sizes its main axis to its content, clamped to the
+  /// constraints, instead of filling the maximum main-axis constraint.
+  final bool shrinkWrap;
 
   /// The amount of space by which to inset the children.
   final EdgeInsetsGeometry? padding;
@@ -761,7 +766,10 @@ class LazyScrollView extends NativeControl {
 
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
-      LazyScrollLayoutNode(scrollDirection: scrollDirection);
+      LazyScrollLayoutNode(
+        scrollDirection: scrollDirection,
+        shrinkWrap: shrinkWrap,
+      );
 
   @override
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {}
@@ -1218,6 +1226,7 @@ class LazyScrollViewElement extends NativeControlElement
     }
 
     _lazyLayoutNode.scrollDirection = updated.scrollDirection;
+    _lazyLayoutNode.shrinkWrap = updated.shrinkWrap;
     _lazyLayoutNode.padding = _resolvedPadding;
 
     if (oldWidget.controller != updated.controller) {
@@ -1247,12 +1256,18 @@ class LazyScrollViewElement extends NativeControlElement
     final constraints = _lazyLayoutNode.constraints!;
     final itemCount = _itemCount;
 
-    final contentSize = lazyWidget.strategy.computeContentSize(
+    final natural = lazyWidget.strategy.computeContentSize(
       constraints: constraints,
       itemCount: itemCount,
       padding: _resolvedPadding,
       scrollDirection: lazyWidget.scrollDirection,
     );
+
+    _lazyLayoutNode.naturalMainExtent =
+        lazyWidget.scrollDirection == Axis.vertical
+        ? natural.height
+        : natural.width;
+    final contentSize = _anchorReversedContent(natural);
 
     final contentSizeChanged = _lazyLayoutNode.contentSize != contentSize;
     if (contentSizeChanged) {
@@ -1278,6 +1293,24 @@ class LazyScrollViewElement extends NativeControlElement
       reconcileChildren: reconcileChildren,
       forceGeometry: forceGeometry || contentSizeChanged,
     );
+  }
+
+  /// A reversed main axis (`reverse`, or a horizontal RTL list) places scroll
+  /// offset zero at the viewport's trailing edge, so content shorter than the
+  /// viewport hugs that edge (pinned Flutter 3.47.2 oracle, ADR-0017).
+  /// Extending the main-axis extent to the viewport keeps the scroll range at
+  /// zero while reversed child frames, measured from the content end, land on
+  /// the trailing edge inside the native content bounds. A shrink-wrapped
+  /// viewport is already content-sized unless its constraints force it longer.
+  Size _anchorReversedContent(Size natural) {
+    final viewport = _viewportExtent;
+    if (!_mainAxisReversed || !viewport.isFinite || viewport <= 0.0) {
+      return natural;
+    }
+
+    return lazyWidget.scrollDirection == Axis.vertical
+        ? Size(natural.width, max(natural.height, viewport))
+        : Size(max(natural.width, viewport), natural.height);
   }
 
   bool _evaluateVirtualisation({

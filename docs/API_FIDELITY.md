@@ -532,14 +532,16 @@ default/builder/custom/count/extent.
 
 | Pinned parameter/property | Classification | Mapping / boundary |
 | --- | --- | --- |
-| `key`, `scrollDirection`, `reverse`, `controller`, `keyboardDismissBehavior` | admitted now, unchanged | Existing identity, native axis/offset/controller/dismissal owners. |
+| `key`, `scrollDirection`, `controller`, `keyboardDismissBehavior` | admitted now, unchanged | Existing identity, native axis/offset/controller/dismissal owners. |
+| `reverse` | admitted now, corrected 2026-11-08 | Offset zero at the trailing edge; content shorter than the viewport now anchors to that edge (Dart lazy viewport reports content at least viewport-long). Oracle-verified against pinned Flutter 3.47.2, cases A/H in [shrinkWrap task](tasks/scroll_view_shrink_wrap_2026-11-08/README.md). |
+| `shrinkWrap` | admitted now, experimental (2026-11-08) | Dart LazyScrollLayoutNode sizes the main axis to the natural content extent clamped to constraints; not a relayout boundary while wrapping. Oracle cases B-G, I, J. Intentional deviation: a shrink-wrapped view is never an automatic iOS route content scroll view; `primary: true` with `shrinkWrap: true` throws `ArgumentError`. |
 | `primary` | admitted now, experimental | `primary ?? (controller == null && scrollDirection == Axis.vertical)`; `true` plus controller throws `ArgumentError`. |
 | BoxScrollView/SingleChildScrollView `padding`; SingleChildScrollView `child` | admitted now, unchanged | Structural composition; managed-primary exception below. |
 | `cacheExtent` | admitted now, unchanged | Pixel extent only; Flutter deprecates it in favour of `scrollCacheExtent`. |
 | `children`, `childrenDelegate`, `itemBuilder`, `itemCount`, `separatorBuilder`, `findChildIndexCallback`, ListView.separated `findItemIndexCallback` | admitted now, unchanged | Existing finite-child lazy layout/reconciliation. Nullable/infinite Flutter builder counts remain outside this subset. |
 | ListView `itemExtent`; GridView `gridDelegate`, `crossAxisCount`, `maxCrossAxisExtent`, `mainAxisSpacing`, `crossAxisSpacing`, `childAspectRatio`, `mainAxisExtent` | admitted now, unchanged | Existing fixed/list and admitted grid delegate strategies. |
 | `physics`, `scrollBehavior`, `dragStartBehavior`, `clipBehavior`, `hitTestBehavior` | not admitted, unchanged | No approved mapping of arbitrary Flutter gesture/physics/painting policies. |
-| `center`, `anchor`, `paintOrder`, `shrinkWrap` | not admitted, unchanged | No approved sliver-centred/paint-order/shrink-wrapping native viewport contract. |
+| `center`, `anchor`, `paintOrder` | not admitted, unchanged | No approved sliver-centred/paint-order native viewport contract. |
 | `scrollCacheExtent`, `prototypeItem`, `itemExtentBuilder` | deferred, unchanged | Future lazy-viewport strategy/cache extensions; no API admission here. |
 | `restorationId` | deferred, unchanged | Future scroll restoration subsystem. |
 | `semanticChildCount`, `addAutomaticKeepAlives`, `addRepaintBoundaries`, `addSemanticIndexes` | not admitted, unchanged | Flutter sliver semantics/retention/painting policies have no approved equivalent public mapping. |
@@ -601,7 +603,6 @@ Intentional omissions until native semantics exist:
 
 - `PrimaryScrollController` inheritance
 - custom `ScrollPhysics` and `ScrollBehavior`
-- `shrinkWrap`
 - viewport-relative cache extent
 - scroll restoration
 - non-default drag, clip, or hit-test policies

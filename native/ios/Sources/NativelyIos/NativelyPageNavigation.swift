@@ -613,11 +613,23 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                               self.active === tx, !self.preparationRollback, !self.faulted else { return }
                         let retained = Array(self.controller.viewControllers.prefix(retainedCount))
                         let isPlainPush = retainedCount == self.committed.count && incoming.count == 1
+                        // A plain push always has one incoming page, so this matches both calls.
+                        let animated = !self.committed.isEmpty && incoming.count == 1
                         if isPlainPush {
-                            self.controller.pushViewController(route, animated: !self.committed.isEmpty)
+                            self.controller.pushViewController(route, animated: animated)
                         } else {
-                            self.controller.setViewControllers(retained + [route],
-                                animated: !self.committed.isEmpty && incoming.count == 1)
+                            self.controller.setViewControllers(retained + [route], animated: animated)
+                        }
+
+                        // UIKit starts an animated push at the navigation controller's next
+                        // layout pass. If an interface rotation is handled before that pass,
+                        // UIKit starts the push inside the rotation and cancels it, leaving its
+                        // bar holding the cancelled item (reproduced without Natively on iOS 27).
+                        // This stage runs after synchronous Dart work, which widens that gap.
+                        // Let UIKit start its own transition now; a later rotation then finishes
+                        // the in-flight push, as UIKit does for any running push.
+                        if animated, self.active === tx, !self.preparationRollback, !self.faulted {
+                            self.controller.view.layoutIfNeeded()
                         }
                     } else {
                         guard let presenter = self.controller.topViewController,

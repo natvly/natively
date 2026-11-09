@@ -236,9 +236,13 @@ final class NativelySubtreeSlot: UIView {
         let allocation = CGSize(width: min(content?.bounds.width ?? 0, offer.width),
             height: min(content?.bounds.height ?? 0, offer.height))
         var visible = window != nil && allocation.width > 0 && allocation.height > 0
+        // Concealment is structural (`isHidden`). Opacity belongs to UIKit's own
+        // item presentation: an incoming bar item starts fully transparent and
+        // fades in without laying this slot out again, so treating alpha 0 as
+        // concealment could withhold Dart's first allocation indefinitely.
         var ancestor: UIView? = self
         while let view = ancestor {
-            if view.isHidden || view.alpha == 0 { visible = false }
+            if view.isHidden { visible = false }
             ancestor = view.superview
         }
         boundsChanged?(offer, allocation, visible)

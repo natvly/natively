@@ -494,20 +494,41 @@ void main() {
 
       fixture.safePadding(const EdgeInsets.only(left: 24, right: 7, top: 18));
 
-      // The app applies safe edges with SafeArea(top: false) around the list,
-      // so the scroll view itself is inset by 24 / 7 inside the 400 width.
+      // MessageList applies the safe edges as list padding (safe edge + 16),
+      // so the scroll view spans the full 400 width and its rows (left- or
+      // right-aligned bubbles) stay within 24 + 16 on the left and 7 + 16 on
+      // the right.
       final nodes = fixture.engine.committedSnapshot.nodes;
-      var node = nodes.values.singleWhere(
+      final scroll = nodes.values.singleWhere(
         (node) => node.viewType.value == 'UIScrollView',
       );
-      final width = node.frame.width;
+
+      var node = scroll;
       var left = node.frame.left;
       while (nodes[node.parentId] != null) {
         node = nodes[node.parentId]!;
         left += node.frame.left;
       }
-      expect(left, 24);
-      expect(width, 400 - 24 - 7);
+      expect(left, 0);
+      expect(scroll.frame.width, 400);
+
+      final content = nodes.values.where((node) => node.parentId == scroll.id);
+      expect(content, isNotEmpty);
+      for (final row in content) {
+        expect(row.frame.left, greaterThanOrEqualTo(24 + 16));
+        expect(
+          row.frame.left + row.frame.width,
+          lessThanOrEqualTo(400 - 7 - 16),
+        );
+      }
+
+      // At least one bubble reaches each inset edge, so the padding is the
+      // safe edge plus 16, not an unrelated margin.
+      expect(content.map((row) => row.frame.left), contains(24 + 16));
+      expect(
+        content.map((row) => row.frame.left + row.frame.width),
+        contains(400 - 7 - 16),
+      );
       expect(fixture.inputNode.id, editorId);
       expect(fixture.conversation.messageRows, same(rows));
     },

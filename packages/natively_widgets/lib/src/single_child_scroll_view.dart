@@ -22,9 +22,45 @@ import 'scrollbar_scope.dart';
 
 /// A box in which a single widget can be scrolled.
 ///
-/// Only options currently backed by Natively's real native scroll hosts are
-/// exposed.
+/// The whole [child] is built, laid out and given native views up front,
+/// however much of it is visible. Use it for content of bounded size, such as
+/// a form or a details page. For long or data-driven content use `ListView`
+/// or `GridView`, which build children lazily.
+///
+/// [SingleChildScrollView] is not a [ScrollView]. It has no `cacheExtent`,
+/// `shrinkWrap` or `keepsEndVisible`, and does not consume [MediaQuery]
+/// padding automatically.
+///
+/// Physical scrolling is native: the host is a `UIScrollView` on iOS and
+/// Natively's `NativelyScrollView` on Android. The platform owns touch
+/// handling, momentum, deceleration and viewport clipping, and ordinary user
+/// scrolling causes no Dart rebuild, layout pass or native mutation.
+///
+/// Platform differences in physical scrolling:
+///
+/// * iOS bounces on the scroll axis, including when the content is shorter
+///   than the viewport.
+/// * Android uses the platform edge overscroll effect (a stretch on Android
+///   12 and later) and starts a drag only after the platform touch slop.
+///
+/// The platform scroll indicator is hidden unless the view is wrapped in a
+/// `Scrollbar`. A focused text field inside the view is scrolled into view
+/// above the on-screen keyboard by the native host.
+///
+/// ## Layout
+///
+/// The [child] is given unbounded constraints along [scrollDirection]. On the
+/// cross axis it receives the incoming minimum and maximum constraints minus
+/// [padding]. The scroll view then sizes itself to its content (child plus
+/// padding), constrained by its own incoming constraints, so it is only as
+/// large as its content when its parent allows that.
 class SingleChildScrollView extends StatelessWidget {
+  /// Creates a scroll view around a single [child].
+  ///
+  /// [scrollDirection] defaults to [Axis.vertical] and [reverse] to `false`.
+  /// [padding], [controller], [primary], [keyboardDismissBehavior] and
+  /// [child] are optional; see each field for the value used when they are
+  /// null.
   const SingleChildScrollView({
     super.key,
     this.scrollDirection = Axis.vertical,
@@ -36,14 +72,88 @@ class SingleChildScrollView extends StatelessWidget {
     this.child,
   });
 
+  /// The axis along which the view scrolls.
+  ///
+  /// Defaults to [Axis.vertical].
   final Axis scrollDirection;
+
+  /// Whether the view scrolls from the end edge towards the start.
+  ///
+  /// Defaults to `false`. When `false`, offset zero is the top edge for a
+  /// vertical view and the leading edge for a horizontal view (the left edge
+  /// in a left-to-right [Directionality], the right edge in a right-to-left
+  /// one). When `true`, the starting edge is inverted.
+  ///
+  /// Changing [reverse] or the ambient [Directionality] preserves the logical
+  /// scroll offset and re-applies it to the native scroll host.
   final bool reverse;
+
+  /// The amount of space by which to inset the [child].
+  ///
+  /// Defaults to null, which applies no padding. Unlike `ListView` and
+  /// `GridView`, a null value does not consume the ambient
+  /// [MediaQueryData.padding]; wrap the view in a `SafeArea` or pass explicit
+  /// padding to avoid system obstructions. The exception is a view selected
+  /// as the route content scroll view (see [primary]). [EdgeInsetsDirectional]
+  /// values resolve against the ambient [Directionality] and update when it
+  /// changes.
+  ///
+  /// The padding is part of the scrollable content, so it scrolls with the
+  /// child.
   final EdgeInsetsGeometry? padding;
+
+  /// An optional controller for reading and changing the scroll offset.
+  ///
+  /// Defaults to null. Without a controller the native host does not deliver
+  /// scroll events to Dart at all. With a controller attached, the host
+  /// reports the logical offset, coalesced to at most the display cadence,
+  /// and [ScrollController.offset] and its listeners update without
+  /// rebuilding the tree.
+  ///
+  /// A [ScrollController] can be attached to only one scroll view at a time;
+  /// attaching it to a second one throws a [StateError]. When the controller
+  /// is first attached, its [ScrollController.initialScrollOffset] is applied
+  /// to the native scroll host after the first layout, clamped to the scroll
+  /// range. Replacing the controller with another instance on rebuild detaches
+  /// the old one (resolving any in-flight `animateTo` future) and attaches the
+  /// new one.
+  ///
+  /// If the content shrinks so that the current offset is past the end, the
+  /// offset is moved back to the new end.
+  ///
+  /// Cannot be combined with `primary: true`; see [primary]. When the view is
+  /// inside a `Scrollbar` that names a controller, this must be that same
+  /// controller, otherwise a [StateError] is thrown.
   final ScrollController? controller;
 
-  /// Route content-scroll designation; no inherited controller attachment.
+  /// Whether this is the route's content scroll view for native navigation
+  /// chrome.
+  ///
+  /// Experimental. When null, the view is a candidate if it has no
+  /// [controller] and scrolls vertically. `false` opts out. `true` with a
+  /// non-null [controller] throws an [ArgumentError] when the view is built.
+  ///
+  /// In a route with a managed native AppBar, the first candidate in tree
+  /// order that is not nested inside another scroll view is selected. On iOS
+  /// it uses UIKit's automatic content insets and fills the route under the
+  /// bar; on Android, inside a Scaffold's medium or large collapsing AppBar,
+  /// it takes part in the AppBar's nested scrolling. A selected view's
+  /// [child] sees the top and bottom [MediaQuery] padding removed. See
+  /// `ScrollView.primary` for the full selection rules.
+  ///
+  /// This does not look up or attach an inherited controller.
   final bool? primary;
+
+  /// How the view dismisses the on-screen keyboard.
+  ///
+  /// A null value resolves to [ScrollViewKeyboardDismissBehavior.manual]. See
+  /// [ScrollViewKeyboardDismissBehavior] for the iOS and Android behaviour of
+  /// each value.
   final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior;
+
+  /// The widget that scrolls.
+  ///
+  /// Defaults to null, in which case the content is only the [padding].
   final Widget? child;
 
   @override
@@ -158,6 +268,10 @@ class _NativelySingleChildScrollView extends NativeControl {
 
 /// Element for [SingleChildScrollView] managing native scroll host properties,
 /// layout synchronization, [ScrollController] attachment, and scroll events.
+///
+/// This element is the [ScrollPosition] that a [ScrollController] attaches to
+/// while the view is mounted. Applications reach it through
+/// [ScrollController.position] rather than directly.
 class SingleChildScrollViewElement extends NativeControlElement
     implements ScrollPosition, ScrollVisibilityHost {
   SingleChildScrollViewElement._(_NativelySingleChildScrollView super.widget);
@@ -354,6 +468,11 @@ class SingleChildScrollViewElement extends NativeControlElement
     return map;
   }
 
+  /// Handles a native `scroll` event carrying the current logical offset.
+  ///
+  /// [payload] is the offset as a number, or as at least eight bytes holding
+  /// a little-endian 64-bit float. Other payloads are ignored. The event is
+  /// subscribed only while a controller is attached.
   void handleScrollEvent([Object? payload]) {
     double? offset;
     if (payload is double) {
@@ -372,6 +491,11 @@ class SingleChildScrollViewElement extends NativeControlElement
     }
   }
 
+  /// Handles the native `scrollAnimationEnd` event that ends an `animateTo`.
+  ///
+  /// [payload] has the same encoding as for [handleScrollEvent]. Completes the
+  /// future of the animation the native host is running; a request that has
+  /// been queued but not yet committed is not completed by this event.
   void handleScrollAnimationEnd([Object? payload]) {
     double? offset;
     if (payload is double) {

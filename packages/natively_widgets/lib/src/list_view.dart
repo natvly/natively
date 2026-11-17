@@ -31,12 +31,14 @@ import 'sliver_child_delegate.dart';
 /// is unconstrained and sizes itself, unless [itemExtent] is set, in which
 /// case every child is forced to exactly that extent.
 ///
-/// Without [itemExtent], children not yet built are given a stable estimated
-/// extent. The scroll range is refined as children are measured, so
-/// [ScrollController.position]'s `maxScrollExtent` can change while the user
-/// scrolls through items for the first time. Setting [itemExtent] makes the
-/// scroll range exact and lets large jumps compute the destination range
-/// directly, without building intermediate items.
+/// Without [itemExtent], children not yet built are given an estimated extent:
+/// the measured extent of the first child when the list starts at its first
+/// child, otherwise a fixed default. The estimate does not change once any
+/// later child is measured. The scroll range is refined as children are
+/// measured, so [ScrollController.position]'s `maxScrollExtent` can change
+/// while the user scrolls through items for the first time. Setting
+/// [itemExtent] makes the scroll range exact and lets large jumps compute the
+/// destination range directly, without building intermediate items.
 ///
 /// ## Viewport size
 ///

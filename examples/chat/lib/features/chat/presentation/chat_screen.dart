@@ -40,13 +40,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _explain(String feature) {
     Navigator.of(context).push(
-      NativePageRoute<void>(builder: (_) => FeatureNotice(feature: feature)),
+      NativePageRoute(builder: (_) => FeatureNotice(feature: feature)),
     );
   }
 
   void _development() {
     Navigator.of(context).push(
-      NativePageRoute<void>(
+      NativePageRoute(
         builder: (_) => DevelopmentScreen(
           controller: _conversation,
           onChanged: () => _act(() {}),
@@ -84,7 +84,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 onOpen: _conversation.openMenu,
                 onCall: () => _explain('Voice calls'),
                 onDetails: () => Navigator.of(context).push(
-                  NativePageRoute<void>(builder: (_) => const LocalDetails()),
+                  NativePageRoute(builder: (_) => const LocalDetails()),
                 ),
                 onDevelopment: _development,
               ),

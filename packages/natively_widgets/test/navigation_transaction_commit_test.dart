@@ -122,10 +122,12 @@ void main() {
       ),
     ]);
     root.acknowledgePendingMutations();
-    expect(nav.active, same(tx));
+    // Settlement frees the slot; the transaction awaits release proof.
+    expect(nav.active, isNull);
+    expect(nav.isReleasing(tx), isTrue);
     expect(disposed, isEmpty);
     nav.released(tx.identity, []);
-    expect(nav.active, isNull);
+    expect(nav.isReleasing(tx), isFalse);
   });
 
   test('superseded content and begin never escape after new metrics', () async {

@@ -678,19 +678,19 @@ class NativelyPageNavigationTest {
     fun materialSheetOutsideTapUsesTheSameHiddenSettlement() = exercisePages(true, detailKind = 2)
 
     @Test
-    fun unacknowledgedCancellationConsumesOverlapWithoutChangingPresentation() = exercisePages(true, true, overlapBeforeAck = true)
+    fun settledCancellationLeavesBackToThePlatformBeforeAcknowledgement() = exercisePages(true, true, overlapBeforeAck = true)
 
     @Test
-    fun committedBackGuardConsumesUntilAcknowledged() = exercisePages(true, guardTerminal = 0)
+    fun settledBackLeavesBackToThePlatformBeforeAcknowledgement() = exercisePages(true, guardTerminal = 0)
 
     @Test
-    fun committedBackGuardRetainsStartedInteractionThroughCommit() = exercisePages(true, guardTerminal = 1)
+    fun backGestureStartedBeforeSettlementIsAbsorbedThroughCommit() = exercisePages(true, guardTerminal = 1)
 
     @Test
-    fun committedBackGuardRetainsStartedInteractionThroughCancel() = exercisePages(true, guardTerminal = 2)
+    fun backGestureStartedBeforeSettlementIsAbsorbedThroughCancel() = exercisePages(true, guardTerminal = 2)
 
     @Test
-    fun resetRemovesCommittedBackGuard() = exercisePages(true, guardTerminal = 3)
+    fun resetRemovesGuardOfGestureStartedBeforeSettlement() = exercisePages(true, guardTerminal = 3)
 
     @Test
     fun resetRemovesQueuedPresentationBeforeFreshSession() = exercisePages(false, resetStage = 1)
@@ -712,8 +712,8 @@ class NativelyPageNavigationTest {
         exercisePages(true, overlapDuringTransition = true)
 
     @Test
-    fun queuedPreparationAfterAcknowledgementDuringGuardedInteraction() =
-        exercisePages(true, guardTerminal = 4)
+    fun systemBackBeforePushAcknowledgementIsReported() =
+        exercisePages(true, backBeforePushAck = true)
 
     @Test fun suffixRemovalRetainsDestinationAndSettlesOnce() = exercisePages(false, suffixRemoval = true)
 
@@ -727,7 +727,8 @@ class NativelyPageNavigationTest {
                               verifyInitialAndForwardPresentation: Boolean = false,
                               verifyModalPresenter: Boolean = false,
                               modalAfterDetail: Boolean = false,
-                              verifyGoAdmission: Boolean = false) {
+                              verifyGoAdmission: Boolean = false,
+                              backBeforePushAck: Boolean = false) {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()
         val container = FrameLayout(activity).apply { id = View.generateViewId() }
@@ -908,6 +909,24 @@ class NativelyPageNavigationTest {
             assertSame(sheetView, (editor.parent as View).parent)
         }
         assertSame(homeParent, homeContent.parent)
+        if (backBeforePushAck) {
+            // ADR-0023 (2026-11-17): the push has settled; Dart has not yet
+            // acknowledged it. A system Back now is reported and pops at once.
+            val push = identity
+            events.clear()
+            activity.onBackPressedDispatcher.onBackPressed()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals("Back events: $events", 1, events.count { it == 1 })
+            assertEquals("Back events: $events", 1, events.count { it == 4 })
+            assertEquals(0, routeManager(activity).backStackEntryCount)
+            assertTrue(acknowledge(NativelyNavigationCommand(4, push, outcome = 0, actualRevision = 2)))
+            assertTrue(acknowledge(NativelyNavigationCommand(4, NativelyNavigationIdentity(1, 9, 2, 2),
+                outcome = 0, actualRevision = 3)))
+            assertEquals(2, events.count { it == 5 })
+            assertEquals(setOf(10L), adapter.ownedRoots)
+            controller.pause().stop().destroy()
+            return
+        }
         assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 2)))
         assertRootMountRejected(10) // Covered routes retain their native owner.
         assertRootMountRejected(20)
@@ -1102,19 +1121,22 @@ class NativelyPageNavigationTest {
             assertEquals(8, editor.selectionEnd)
             assertTrue(editor.hasFocus())
             if (overlapBeforeAck) {
+                // ADR-0023 (2026-11-17): a settled cancellation leaves Back to the
+                // platform before acknowledgement. A Back now is reported and pops.
                 events.clear()
                 dispatcher.onBackPressed()
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                assertTrue(events.isEmpty())
-                assertEquals(1, routeManager(activity).backStackEntryCount)
-                assertSame(detailParent, detailContent.parent)
-                assertSame(detailFragment, routeManager(activity).findFragmentByTag("natively:1:9:2"))
-                assertEquals("retained editor", editor.text.toString())
-                assertEquals(3, editor.selectionStart)
-                assertEquals(8, editor.selectionEnd)
-                assertTrue(editor.hasFocus())
-                assertEquals(setOf(10L, 20L), adapter.ownedRoots)
-                assertTrue(host.registry.containsKey(20))
+                assertEquals("Back events: $events", 1, events.count { it == 1 })
+                assertEquals("Back events: $events", 1, events.count { it == 4 })
+                assertEquals(0, routeManager(activity).backStackEntryCount)
+                assertTrue(acknowledge(NativelyNavigationCommand(4,
+                    NativelyNavigationIdentity(1, 9, 2, 2), outcome = 1, actualRevision = 2)))
+                assertTrue(acknowledge(NativelyNavigationCommand(4,
+                    NativelyNavigationIdentity(1, 9, 4, 2), outcome = 0, actualRevision = 3)))
+                assertEquals(2, events.count { it == 5 })
+                assertEquals(setOf(10L), adapter.ownedRoots)
+                controller.pause().stop().destroy()
+                return
             }
             assertRootMountRejected(20) // Cancellation does not release retained content.
             assertEquals("retained editor", editor.text.toString())
@@ -1141,6 +1163,13 @@ class NativelyPageNavigationTest {
                 activity.onBackPressedDispatcher.onBackPressed()
             } else {
                 activity.onBackPressedDispatcher.onBackPressed()
+                if (guardTerminal > 0) {
+                    // Commit installs the guard; a gesture starting before
+                    // settlement lands on it and must be absorbed to its end.
+                    routeManager(activity).executePendingTransactions()
+                    activity.onBackPressedDispatcher.dispatchOnBackStarted(
+                        androidx.activity.BackEventCompat(0f, 100f, 0f, 0))
+                }
             }
         } else {
             prepare(NativelyNavigationCommand(1, identity,
@@ -1166,13 +1195,12 @@ class NativelyPageNavigationTest {
         assertEquals(setOf(10L, 20L), adapter.ownedRoots)
         if (guardTerminal >= 0) {
             val dispatcher = activity.onBackPressedDispatcher
-            assertTrue(dispatcher.hasEnabledCallbacks())
-            val before = events.toList()
-            repeat(3) { dispatcher.onBackPressed() }
-            assertEquals(before, events)
+            // ADR-0023 (2026-11-17): settlement hands Back to the platform before
+            // acknowledgement. Only a gesture that started on the guard before
+            // settlement is still absorbed, until it ends.
+            assertEquals(guardTerminal > 0, dispatcher.hasEnabledCallbacks())
             assertEquals(0, routeManager(activity).backStackEntryCount)
             if (guardTerminal == 3) {
-                dispatcher.dispatchOnBackStarted(androidx.activity.BackEventCompat(0f, 100f, 0f, 0))
                 host.reset()
                 assertFalse(dispatcher.hasEnabledCallbacks())
                 assertTrue(host.pageNavigators.isEmpty())
@@ -1183,7 +1211,11 @@ class NativelyPageNavigationTest {
                 return
             }
             if (guardTerminal > 0) {
-                dispatcher.dispatchOnBackStarted(androidx.activity.BackEventCompat(0f, 100f, 0f, 0))
+                val before = events.toList()
+                dispatcher.dispatchOnBackProgressed(androidx.activity.BackEventCompat(100f, 100f, 0.5f, 0))
+                if (guardTerminal == 1) dispatcher.onBackPressed() else dispatcher.dispatchOnBackCancelled()
+                assertEquals(before, events)
+                assertFalse(dispatcher.hasEnabledCallbacks())
             }
         }
         assertRootMountRejected(20) // Detached exit is still reserved until acknowledgement.
@@ -1208,37 +1240,7 @@ class NativelyPageNavigationTest {
         assertTrue(adapter.acceptsControl(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 3)))
         assertFalse(adapter.acceptsControl(NativelyNavigationCommand(4, identity, outcome = 1, actualRevision = 2)))
         assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 3)))
-        if (guardTerminal >= 0) {
-            val dispatcher = activity.onBackPressedDispatcher
-            if (guardTerminal > 0) {
-                assertTrue(dispatcher.hasEnabledCallbacks())
-                if (guardTerminal == 4) {
-                    identity = NativelyNavigationIdentity(1, 9, 7, 3)
-                    incomingPresentation = 3
-                    beginAccepted = false
-                    host.registry[30] = View(activity)
-                    val next = NativelyNavigationPresentation(3, 3, 30, 0, 0)
-                    prepare(NativelyNavigationCommand(1, identity,
-                        edits = listOf(NativelyNavigationEdit(1, 1, incoming = next))))
-                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                    assertEquals(1, routeManager(activity).backStackEntryCount)
-                    dispatcher.onBackPressed()
-                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                    assertEquals(1, routeManager(activity).backStackEntryCount)
-                    assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 4)))
-                    dispatcher.onBackPressed()
-                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                    assertEquals(0, routeManager(activity).backStackEntryCount)
-                    controller.pause().stop().destroy()
-                    return
-                }
-                val before = events.toList()
-                dispatcher.dispatchOnBackProgressed(androidx.activity.BackEventCompat(100f, 100f, 0.5f, 0))
-                if (guardTerminal == 1) dispatcher.onBackPressed() else dispatcher.dispatchOnBackCancelled()
-                assertEquals(before, events)
-            }
-            assertFalse(dispatcher.hasEnabledCallbacks())
-        }
+        if (guardTerminal >= 0) assertFalse(activity.onBackPressedDispatcher.hasEnabledCallbacks())
         assertEquals(setOf(10L), adapter.ownedRoots)
         assertRootMountRejected(10)
         // Once released, the still-registered root is eligible for ordinary mounting.

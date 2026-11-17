@@ -241,6 +241,18 @@ class NavigationTransactions {
   int get revision => _revision;
   NavigationTransaction? _active;
   NavigationTransaction? get active => _active;
+
+  // Settled transactions awaiting native release proof. Settlement ends a
+  // transaction's ownership of the slot (ADR-0023, 2026-11-17): the stack is
+  // final, so the next native Back or queued operation may start; release only
+  // disposes that transaction's exits once native proof arrives.
+  final _releasing = <NavigationTransactionIdentity, NavigationTransaction>{};
+
+  /// Settled transactions whose exits still await native release proof.
+  Iterable<NavigationTransaction> get releasing => _releasing.values;
+
+  bool isReleasing(NavigationTransaction transaction) =>
+      identical(_releasing[transaction.identity], transaction);
   bool get hasPendingTransactions => _active != null || _queue.isNotEmpty;
   bool _isFaulted = false;
   bool get isFaulted => _isFaulted;
@@ -562,6 +574,7 @@ class NavigationTransactions {
         !_retirementDependenciesReleased ||
         _isFaulted ||
         _active != null ||
+        _releasing.isNotEmpty ||
         _retirementRequest != null) {
       return;
     }
@@ -720,6 +733,8 @@ class NavigationTransactions {
       return null;
     }
     if (_active?.identity == id) return _active;
+    final releasing = _releasing[id];
+    if (releasing != null) return releasing;
     diagnostic('Unknown navigation transaction ${id.transactionId}');
     return null;
   }
@@ -1042,6 +1057,15 @@ class NavigationTransactions {
       acknowledge(tx);
     } catch (error) {
       fault('Settlement acknowledgement failed: $error');
+      return;
+    }
+
+    // The platform settled this transaction; its stack is final. A rolled-back
+    // preparation keeps the slot until release, as the native owner does.
+    if (outcome != NavigationOutcome.rolledBack && identical(_active, tx)) {
+      _releasing[tx.identity] = tx;
+      _active = null;
+      _schedule();
     }
   }
 
@@ -1105,11 +1129,16 @@ class NavigationTransactions {
   }
 
   void _release(NavigationTransaction tx) {
-    final retiring = tx._outcome == NavigationOutcome.committed
-        ? tx.before
-        : tx.desired;
-    final retained = committed.map((e) => e.lifetimeId).toSet();
+    final committedOutcome = tx._outcome == NavigationOutcome.committed;
+    final retiring = committedOutcome ? tx.before : tx.desired;
+    // Only this transaction's exits: entries its own projection kept, or a
+    // later settlement committed again, are not disposed here.
+    final retained = {
+      for (final e in committedOutcome ? tx.desired : tx.before) e.lifetimeId,
+      for (final e in committed) e.lifetimeId,
+    };
     _finished.add(tx.identity);
+    _releasing.remove(tx.identity);
     for (final presentation in tx.releasePresentationIds) {
       _presentationOrigins.remove(presentation);
       _environments.remove(presentation);
@@ -1124,7 +1153,7 @@ class NavigationTransactions {
         }
       }
     }
-    _active = null;
+    if (identical(_active, tx)) _active = null;
     if (_retiring) {
       _requestRetirementIfReady();
     } else {

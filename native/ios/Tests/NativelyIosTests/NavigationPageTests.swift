@@ -2695,6 +2695,79 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertNotNil(host.registry[10]?.superview)
     }
 
+    /// ADR-0023 (2026-11-17): a Back UIKit accepts after a push settles but
+    /// before Dart acknowledges its release is reported at once, and both
+    /// transactions' releases then complete.
+    func testNativeBackBeforePushReleaseIsReported() throws {
+        let host = NativelyIosHost()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let parent = UIViewController()
+        window.rootViewController = parent; window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+        var id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        var presentation: UInt64 = 1
+        var generation: UInt64?
+        var tags: [UInt8] = []
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, payload in
+            if name == "navigation" {
+                let tag = payload[2]; tags.append(tag)
+                if tag == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[47 + $1]) << ($1 * 8) }
+                }
+            } else if name == "__natively_runtime_frame__", let current = generation {
+                guard current > 1 else { return }
+                generation = nil
+                XCTAssertEqual(self.apply(self.batch([
+                    self.command(NativelyNavigationCommand(action: 2, identity: id, presentation: presentation, generation: current)),
+                    self.command(NativelyNavigationCommand(action: 3, identity: id))
+                ]), host), .ok)
+            }
+        }
+
+        // Home, then a pushed page whose release Dart has not acknowledged yet.
+        for index in 0..<2 {
+            presentation = UInt64(index + 1)
+            id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: UInt64(index * 2 + 1), revision: UInt64(index))
+            tags.removeAll()
+            let route = NativelyNavigationPresentation(lifetime: presentation, presentation: presentation,
+                root: presentation * 10, presenter: 0, kind: 0)
+            XCTAssertEqual(apply(batch([node(route.root), command(NativelyNavigationCommand(action: 1, identity: id,
+                edits: [NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: route)]))]), host), .ok)
+            wait { tags.contains(4) || tags.contains(6) }
+            XCTAssertFalse(tags.contains(6), "Unexpected fault: \(tags)")
+            if index == 0 {
+                XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4, identity: id,
+                    outcome: 0, actualRevision: 1))]), host), .ok)
+            }
+        }
+        let push = id
+        XCTAssertEqual(owner.controller.viewControllers.count, 2)
+
+        // UIKit's Back, before the push's acknowledgement.
+        tags.removeAll()
+        owner.controller.popViewController(animated: true)
+        wait { tags.contains(4) || tags.contains(6) }
+        XCTAssertFalse(tags.contains(6), "Unexpected fault: \(tags)")
+        XCTAssertEqual(tags.filter { $0 == 1 }.count, 1, "The accepted Back must be reported")
+        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+        XCTAssertEqual(owner.controller.viewControllers.count, 1)
+
+        // Both releases complete, each once, in either order.
+        let back = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 2, revision: 2)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4, identity: push,
+            outcome: 0, actualRevision: 2))]), host), .ok)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4, identity: back,
+            outcome: 0, actualRevision: 3))]), host), .ok)
+        XCTAssertEqual(tags.filter { $0 == 5 }.count, 2)
+        XCTAssertNil(host.registry[20]?.superview, "The popped page is released")
+        XCTAssertEqual(owner.ownedRoots, [10])
+    }
+
     func testFailedVisibleBarPushRestoresVisibleBar() throws {
         try assertFailedPushRestoresChrome(committedHasBar: true, incomingHasBar: true)
     }

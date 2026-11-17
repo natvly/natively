@@ -142,7 +142,9 @@ void main() {
       commit(release: false);
       await pushed.committed;
       expect(retirementRequests, isEmpty);
-      nav.released(nav.active!.identity, nav.active!.releasePresentationIds);
+      // Settlement released the slot; retirement still waits for release.
+      final settled = nav.releasing.single;
+      nav.released(settled.identity, settled.releasePresentationIds);
       expect(retirementRequests, hasLength(1));
       expect(retirementRequests.single.baseRevision, nav.revision);
       expect(retirementRequests.single.transactionId.isOdd, isTrue);
@@ -699,6 +701,55 @@ void main() {
     expect(preparations.length, count);
     expect(nav.committed.length, 2);
   });
+  test(
+    'a native Back after settlement and before release is adopted at once',
+    () async {
+      // ADR-0023 (2026-11-17): UIKit may accept Back as soon as a push has
+      // settled. Its native start must not wait for the push's release.
+      await seed();
+      final push = nav.push(route<void>('details'));
+      await pump();
+      acceptAndBegin();
+      final pushed = nav.active!;
+      commit(release: false);
+      await push.committed;
+      expect(nav.revision, 2);
+
+      const identity = NavigationTransactionIdentity(7, 11, 2, 2);
+      expect(nav.startNative(identity, 2, 2), isTrue);
+      nav.settleNative(
+        NativeNavigationEvent.settled(
+          identity,
+          NavigationOutcome.committed,
+          3,
+          0,
+          [
+            NativeNavigationPresentation(
+              lifetimeId: 1,
+              presentationId: 1,
+              rootNodeId: 101,
+              presenterId: 0,
+              kind: NavigationPresentation.page,
+            ),
+          ],
+        ),
+        (entry) => 100 + entry.lifetimeId,
+      );
+      expect(nav.isFaulted, isFalse);
+      expect(nav.committed.map((e) => e.lifetimeId), [1]);
+      expect(nav.revision, 3);
+      expect(nav.releasing.length, 2);
+
+      // Each release disposes only its own exits, exactly once.
+      nav.released(pushed.identity, pushed.releasePresentationIds);
+      expect(disposed, isEmpty);
+      nav.released(identity, const [2]);
+      expect(disposed, [2]);
+      expect(nav.releasing, isEmpty);
+      expect(nav.isFaulted, isFalse);
+    },
+  );
+
   for (final mismatch in ['root', 'lifetime', 'presenter', 'kind']) {
     test(
       'native settlement rejects a mismatched $mismatch before adoption',
@@ -880,8 +931,9 @@ void main() {
     },
   );
   test(
-    'queue remains held after settlement until exact native release',
+    'queued work starts at settlement while its release is pending',
     () async {
+      // ADR-0023 (2026-11-17): settlement, not release, frees the slot.
       await seed();
       final first = nav.push(route<int>('a'));
       await pump();
@@ -891,11 +943,12 @@ void main() {
       commit(release: false);
       await first.committed;
       await pump();
-      expect(preparations.length, 2);
-      expect(nav.active!.identity, identity);
-      nav.released(identity, const []);
-      await pump();
       expect(preparations.length, 3);
+      expect(nav.active!.identity, isNot(identity));
+      expect(nav.releasing.single.identity, identity);
+      nav.released(identity, const []);
+      expect(nav.releasing, isEmpty);
+      expect(nav.isFaulted, isFalse);
     },
   );
   test(
@@ -1125,7 +1178,7 @@ void main() {
     acceptAndBegin();
     commit(release: false);
     await pop;
-    nav.released(nav.active!.identity, [999]);
+    nav.released(nav.releasing.single.identity, [999]);
     expect(nav.isFaulted, isTrue);
     expect(disposed, isEmpty);
   });
@@ -1408,11 +1461,12 @@ void main() {
       await pop;
       await pump();
       expect(next, isNotNull);
-      expect(nav.active, tx);
-      expect(preparations.length, 3);
+      // The reentrant push starts at settlement, before the pop's release.
+      expect(nav.releasing.single, same(tx));
+      expect(nav.active!.sourceRevision, 3);
       nav.released(tx.identity, tx.releasePresentationIds);
       await pump();
-      expect(nav.active!.sourceRevision, 3);
+      expect(nav.releasing, isEmpty);
       expect(nav.active!.identity.baseRevision, 3);
       acceptAndBegin();
       commit();

@@ -966,3 +966,79 @@ It does not authorize production/test changes or execute the debug-only follow-u
 No API/ABI, Android, modal/sheet, AppBar, or ADR-0024 no-chrome ownership change is
 approved. No provisional/borrowed geometry, hidden presentation, custom animation,
 offsets, timers, save/restore replay, or new synchronisation machinery is approved.
+
+### Proposed amendment: settled transactions release the slot — 2026-11-17
+
+**Status: Accepted** — the owner approved it and its implementation on 2026-11-17
+("Approve, implement").
+
+#### Problem and evidence
+
+On the owner's iPhone (iOS 27.2.1) and the iOS 27.0 simulator, `examples/counter/lib/icon_button.dart`:
+pushing a page and tapping UIKit's Back button about half a second apart, twice, leaves every
+Natively button on the revealed page ignored. The buttons highlight but their callbacks never
+run, and the `…` menu does not open; scrolling still works. The owner requirement (2026-11-17):
+UIKit sets no limit on how fast a user may swipe or tap Back, so Natively must not either.
+
+Trace (temporary prints, iOS 27.0 simulator): Dart push transaction 3 was accepted, began and
+settled; UIKit then performed a Back pop and showed the previous page, but no native start event
+reached Dart. Dart's committed stack still had the pushed page on top, and
+`NavigationActivity.acceptsNativeAction` refused every action on the visible page
+(`blocked onPressed`).
+
+Cause, from source: stage 4 above makes the next presentation transaction wait for Dart's
+settlement acknowledgement and the native release. Between UIKit settling a transaction and that
+release, the iOS host still holds `active`. `navigationController(_:willShow:animated:)` reports
+an accepted Back only when `active == nil`, so a Back inside that window is performed by UIKit
+and never reported. The edge swipe is disabled during the window
+(`setInteractiveBackEnabled(false)`) but UIKit's Back button cannot be, and Dart's `startNative`
+also rejects a native start while `_active` is set.
+
+#### Proposed decision
+
+Settlement, not release, ends a transaction's ownership of the Navigator slot.
+
+1. When native settlement is adopted (stage 3: committed, cancelled or failed with a proven
+   projection), the transaction leaves the active slot on both sides. Its committed stack and
+   revision are already final. The next transaction, native Back or queued Dart operation,
+   may start immediately, based on the settled revision.
+2. Release (stage 4) continues per transaction, matched by identity: Dart acknowledges, the host
+   closes that transaction's exits and emits release proof, and Dart disposes exactly those exit
+   entries once. Several settled transactions may await release at once; their exits are
+   disjoint because each exit left the committed stack at its own settlement.
+3. Native Back is always reported when UIKit or Android accepts it: the host no longer disables
+   the interactive pop or ignores `willShow` because an earlier transaction awaits release.
+   Platform limits still apply as the platform defines them (UIKit refuses Back while its own
+   transition is in flight).
+4. Unchanged: one transaction prepares or transitions at a time; preparation, readiness, begin,
+   cancellation, rollback, fault and status-recovery rules; identity and epoch checks; no
+   replay of Dart state over a native interaction. Retirement additionally waits for every
+   pending release, not only the active slot.
+
+#### Ownership analysis
+
+- Dart owns: the committed stack and revision (adopted at settlement), route results and disposal
+  of exit entries after release proof.
+- Natively owns: transaction identities, settlement adoption, per-transaction release matching.
+- Native platform owns: Back gestures and buttons, transitions, and when a pop happens.
+- Platform requirement being satisfied: a Back accepted by UIKit or Android must be reflected
+  in Natively's committed stack, however soon it follows the previous navigation.
+- Why existing ownership is insufficient: the release window is a Natively-created interval with
+  no platform counterpart; holding the slot through it drops platform-owned Backs.
+
+Existing abstractions inspected: `NavigationTransactions` (`_active`, `startNative`,
+`settleNative`, `released`, `_release`, retirement), `NavigationActivity` native-action
+eligibility, iOS `NativelyPageNavigation` (`active`, `willShow`, `settlePageShow`, action-4
+acknowledgement, `setInteractiveBackEnabled`, status recovery) and `NativelyNavigationTransaction`,
+and the Android `NativelyPageNavigation`/`NativelyNavigationTransaction` counterparts. No new
+abstraction: the active slot is split from a per-identity pending-release map on each side.
+
+#### Required tests before acceptance
+
+- Dart: a native start arriving after settlement and before release is accepted; exits of two
+  overlapping releases are each disposed once; retirement waits for pending releases; existing
+  queue, cancel, rollback and fault tests unchanged. Each new test fails before the change.
+- iOS (27.0, 26.4) and Android (Pixel_9_Pro_Fold) native: Back accepted while an earlier
+  transaction awaits release is reported; its release and the earlier one both complete.
+- Device: the owner's push/Back sequence at full speed on the iPhone, buttons and menus respond
+  afterwards; the Phase 14 core navigation smoke gate passes.

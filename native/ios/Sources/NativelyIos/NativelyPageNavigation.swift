@@ -16,6 +16,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private var committed: [NativelyNavigationPresentation] = []
     private var revision: UInt64 = 0
     private var active: NativelyNavigationTransaction?
+    /// Settled transactions awaiting Dart's acknowledgement and release proof,
+    /// by transaction ID. Settlement ends a transaction's ownership of the
+    /// slot (ADR-0023, 2026-11-17): a Back UIKit accepts meanwhile is reported.
+    private var releasing: [UInt64: NativelyNavigationTransaction] = [:]
     private var accepted: [UInt64: NativelyNavigationCommand] = [:]
     private var completed: [UInt64: NativelyNavigationCommand] = [:]
     private var completedTransactions: [UInt64: NativelyNavigationTransaction] = [:]
@@ -118,7 +122,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     var ownedRoots: Set<UInt64> {
-        Set((active.map { $0.before + $0.desired } ?? committed).map(\.root))
+        var presentations = active.map { $0.before + $0.desired } ?? committed
+        for tx in releasing.values { presentations += tx.before + tx.desired }
+        return Set(presentations.map(\.root))
     }
 
     private func presentedController(for route: NativelyRouteViewController) -> UIViewController {
@@ -695,7 +701,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if command.action == 5 { return true }
         if command.action == 6 {
             if let retirement { return retirement == command }
-            return !faulted && active == nil && command.identity.transaction > 0 &&
+            return !faulted && active == nil && releasing.isEmpty && command.identity.transaction > 0 &&
                 command.identity.transaction % 2 == 1 && command.identity.revision == revision &&
                 accepted[command.identity.transaction] == nil
         }
@@ -703,7 +709,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard !faulted else { return false }
         if command.action == 4 {
             if let previous = completed[command.identity.transaction] { return previous == command }
-            guard let exits = active?.acknowledge(command) else { return false }
+            guard let exits = acknowledging(command)?.acknowledge(command) else { return false }
             return exits.allSatisfy { isDetached($0) }
         }
         guard let tx = active, tx.identity == command.identity else { return false }
@@ -723,6 +729,27 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 .allSatisfy { routes[$0.presentation]?.canBegin(readyInBatch: readyInBatch.contains($0.presentation)) == true }
         default: return false
         }
+    }
+
+    /// The transaction an acknowledgement names: a settled one awaiting release,
+    /// or the active one (a rolled-back preparation keeps the slot until release).
+    private func acknowledging(_ command: NativelyNavigationCommand) -> NativelyNavigationTransaction? {
+        if let tx = releasing[command.identity.transaction], tx.identity == command.identity { return tx }
+        if let tx = active, tx.identity == command.identity { return tx }
+        return nil
+    }
+
+    /// Settlement ends this transaction's ownership of the slot (ADR-0023,
+    /// 2026-11-17). Its committed stack is final; only release remains, so the
+    /// next Back UIKit accepts, or the next Dart transaction, may start now.
+    private func releaseSlot(_ tx: NativelyNavigationTransaction) {
+        releasing[tx.identity.transaction] = tx
+        guard active === tx else { return }
+        active = nil
+        preparationPages = []
+        preparedPages = []
+        shownPages = []
+        setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
     }
 
     func rootForPresentation(_ presentation: UInt64) -> UInt64? {
@@ -771,7 +798,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     func releasableRoots(_ command: NativelyNavigationCommand) -> Set<UInt64>? {
         guard acceptsControl(command), command.action == 4 else { return nil }
         if completed[command.identity.transaction] != nil { return [] }
-        guard let tx = active, let exits = tx.acknowledge(command) else { return nil }
+        guard let tx = acknowledging(command), let exits = tx.acknowledge(command) else { return nil }
         return Set((tx.before + tx.desired).filter { exits.contains($0.presentation) }.map(\.root)).subtracting(committed.map(\.root))
     }
 
@@ -781,6 +808,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             if faulted { emit(try NativelyNavigationEvents.fault(command.identity, error: NativelyWireError.navigationFailed.rawValue)) }
             else {
                 let transaction = active?.identity == command.identity ? active :
+                    releasing[command.identity.transaction]?.identity == command.identity
+                        ? releasing[command.identity.transaction] :
                     completed[command.identity.transaction]?.identity == command.identity
                         ? completedTransactions[command.identity.transaction] : nil
                 emit(try NativelyNavigationEvents.status(command.identity, phase:
@@ -791,7 +820,29 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             return true
         }
         if command.action == 6 { return retire(command) }
-        if command.action == 4, completed[command.identity.transaction] != nil { return true }
+        if command.action == 4 {
+            if completed[command.identity.transaction] != nil { return true }
+            guard let tx = acknowledging(command), let exits = tx.acknowledge(command),
+                  let event = try tx.released(command, actualReleased: exits) else { return false }
+            exits.forEach {
+                routes.removeValue(forKey: $0)?.close()
+                sheetControllers.removeValue(forKey: $0)
+            }
+            completed[command.identity.transaction] = command
+            completedTransactions[command.identity.transaction] = tx
+            releasing.removeValue(forKey: command.identity.transaction)
+            if active === tx {
+                // A rolled-back preparation held the slot until its release.
+                active = nil
+                preparationPages = []
+                preparedPages = []
+                shownPages = []
+                preparationRollback = false
+                setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
+            }
+            emit(event)
+            return true
+        }
         guard let tx = active else { return false }
         switch command.action {
         case 2: return routes[command.presentation]?.contentReady(command.identity, generation: command.generation) == true
@@ -808,6 +859,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 guard let began = try tx.begin(command.identity) else { return false }
                 let settled = try tx.settle(outcome: 0, actual: committed)
                 revision = command.identity.revision + 1
+                releaseSlot(tx)
                 emit(began)
                 emit(settled)
                 return true
@@ -834,22 +886,6 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     beginRemoval(tx)
                 }
             }
-            return true
-        case 4:
-            guard let exits = tx.acknowledge(command), let event = try tx.released(command, actualReleased: exits) else { return false }
-            exits.forEach {
-                routes.removeValue(forKey: $0)?.close()
-                sheetControllers.removeValue(forKey: $0)
-            }
-            completed[command.identity.transaction] = command
-            completedTransactions[command.identity.transaction] = tx
-            active = nil
-            preparationPages = []
-            preparedPages = []
-            shownPages = []
-            preparationRollback = false
-            setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
-            emit(event)
             return true
         default: return false
         }
@@ -994,10 +1030,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             let event = try tx.settle(outcome: outcome, actual: actual)
             committed = actual
             revision = tx.identity.revision + (outcome == 0 ? 1 : 0)
-            // UIKit's accepted transition has ended; admit no next native swipe
-            // until its identity-bearing acknowledgement releases the slot.
+            // UIKit's accepted transition has ended and the stack is final: the
+            // next Back UIKit accepts is reported now (ADR-0023, 2026-11-17).
             clearEdgeInteraction()
-            setInteractiveBackEnabled(false)
+            releaseSlot(tx)
             emit(event)
         } catch { fault() }
     }
@@ -1041,7 +1077,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             let event = try tx.settle(outcome: outcome, actual: actual)
             committed = actual
             revision = tx.identity.revision + (outcome == 0 ? 1 : 0)
-            setInteractiveBackEnabled(false)
+            releaseSlot(tx)
             emit(event)
         } catch { fault() }
     }
@@ -1166,7 +1202,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         controller.willMove(toParent: nil)
         controller.view.removeFromSuperview()
         controller.removeFromParent()
-        routes.removeAll(); sheetControllers.removeAll(); active = nil
+        routes.removeAll(); sheetControllers.removeAll(); active = nil; releasing.removeAll()
         completedTransactions.removeAll()
         host.pageNavigators.removeValue(forKey: navigator)
     }

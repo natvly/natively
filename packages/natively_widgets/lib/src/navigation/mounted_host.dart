@@ -173,7 +173,8 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     container.root.retainNativeBranch(
       branch,
       navigatorId: container.nativeId,
-      hasUnreleasedTransaction: () => navigation.active != null,
+      hasUnreleasedTransaction: () =>
+          navigation.active != null || navigation.releasing.isNotEmpty,
     );
     _retainedBranch = branch;
     navigation.beginRetirement(waitForDescendants: descendants.isNotEmpty);
@@ -243,6 +244,10 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     final navigation = _navigation;
     final active = navigation?.active;
     final entries = <int, NavigationEntry>{
+      // Settled transactions keep their exits mounted until release proof.
+      for (final tx in navigation?.releasing ?? <NavigationTransaction>[])
+        for (final entry in [...tx.desired, ...tx.before])
+          entry.presentationId: entry,
       for (final entry in active?.desired ?? <NavigationEntry>[])
         entry.presentationId: entry,
       for (final entry in active?.before ?? <NavigationEntry>[])

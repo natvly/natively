@@ -28,7 +28,7 @@ internal class NativelyPageNavigation(
     internal val ownerFragment: Fragment get() = owner
     internal val committedFragmentBackRoot: Long?
         get() = committed.lastOrNull()?.takeIf { it.kind != 2 && committed.size > 1 }?.root
-    internal val isIdle: Boolean get() = !closed && active == null
+    internal val isIdle: Boolean get() = !closed && active == null && releasing.isEmpty()
     internal val committedRouteCount: Int get() = committed.size
     internal val navigatorNodeId: Long get() = navigator
     private val fragments = linkedMapOf<Long, NativelyRouteFragment>()
@@ -37,6 +37,10 @@ internal class NativelyPageNavigation(
     private var committed = emptyList<NativelyNavigationPresentation>()
     private var revision = 0L
     private var active: NativelyNavigationTransaction? = null
+    /** Settled transactions awaiting Dart's acknowledgement and release proof.
+     * Settlement ends a transaction's ownership of the slot (ADR-0023,
+     * 2026-11-17): a system Back accepted meanwhile is reported at once. */
+    private val releasing = linkedMapOf<NativelyNavigationIdentity, NativelyNavigationTransaction>()
     private var reconciliationIncoming = emptyList<NativelyNavigationPresentation>()
     private var reconciliationScheduled = false
     private var reconciliationApplying = false
@@ -47,17 +51,39 @@ internal class NativelyPageNavigation(
     val ownedRoots: Set<Long>
         get() {
             val transaction = active
-            return (if (transaction == null) committed else transaction.before + transaction.desired)
-                .map { it.root }.toSet()
+            val presentations = (if (transaction == null) committed else transaction.before + transaction.desired) +
+                releasing.values.flatMap { it.before + it.desired }
+            return presentations.map { it.root }.toSet()
         }
 
     fun releasableRoots(command: NativelyNavigationCommand): Set<Long>? {
         if (!acceptsControl(command) || command.action != 4) return null
         if (completedAcknowledgements.containsKey(command.identity)) return emptySet()
-        val transaction = active ?: return null
+        val transaction = acknowledging(command) ?: return null
         val exits = transaction.acknowledge(command)?.toSet() ?: return null
         return (transaction.before + transaction.desired).filter { it.presentation in exits }
             .map { it.root }.toSet() - committed.map { it.root }.toSet()
+    }
+
+    /** The transaction an acknowledgement names: settled and awaiting release, or
+     * the active one (a rolled-back preparation keeps the slot until release). */
+    private fun acknowledging(command: NativelyNavigationCommand): NativelyNavigationTransaction? =
+        releasing[command.identity] ?: active?.takeIf { it.identity == command.identity }
+
+    /** Settlement ends this transaction's ownership of the slot (ADR-0023,
+     * 2026-11-17). The stack is final; only release remains, so the next system
+     * Back reaches FragmentManager and is reported as a new transaction. A Back
+     * gesture the guard already absorbed finishes first, as before. */
+    private fun releaseSlot(transaction: NativelyNavigationTransaction) {
+        releasing[transaction.identity] = transaction
+        if (active !== transaction) return
+        active = null
+        reconciliationIncoming = emptyList()
+        reconciliationScheduled = false
+        nativeCancellation = false
+        guardAwaitingAcknowledgement = false
+        if (!guardedInteraction) removeBackGuard()
+        host.refreshPrimaryNavigationOwner()
     }
 
     fun rootForPresentation(presentation: Long): Long? =
@@ -152,6 +178,7 @@ internal class NativelyPageNavigation(
         acceptedPreparations.clear()
         completedAcknowledgements.clear()
         completedTransactions.clear()
+        releasing.clear()
         retirement = null
         if (host.pageNavigators[navigator] === this) host.pageNavigators.remove(navigator)
         pendingNativeTeardown = true
@@ -450,7 +477,7 @@ internal class NativelyPageNavigation(
         if (command.action == 5) return true
         if (command.action == 6) {
             retirement?.let { return it == command }
-            return !faulted && active == null && command.identity.transaction > 0 &&
+            return !faulted && active == null && releasing.isEmpty() && command.identity.transaction > 0 &&
                 command.identity.transaction % 2L == 1L && command.identity.revision == revision &&
                 command.identity.transaction !in acceptedPreparations
         }
@@ -458,7 +485,7 @@ internal class NativelyPageNavigation(
         if (faulted) return false
         if (command.action == 4) {
             completedAcknowledgements[command.identity]?.let { return it == command }
-            val exits = active?.acknowledge(command) ?: return false
+            val exits = acknowledging(command)?.acknowledge(command) ?: return false
             return exits.all { fragments[it]?.view == null }
         }
         val transaction = active ?: return false
@@ -493,7 +520,9 @@ internal class NativelyPageNavigation(
         emit(began)
         if (transaction.before == transaction.desired) {
             revision = transaction.identity.revision + 1
-            emit(transaction.settle(0, committed))
+            val settled = transaction.settle(0, committed)
+            releaseSlot(transaction)
+            emit(settled)
             return true
         }
         val firstExit = transaction.before[transaction.desired.size]
@@ -568,6 +597,7 @@ internal class NativelyPageNavigation(
         val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
         committed = actual.toList()
         revision = transaction.identity.revision + if (nativeCancellation) 0 else 1
+        releaseSlot(transaction)
         emit(event)
     }
 
@@ -649,7 +679,7 @@ internal class NativelyPageNavigation(
     fun acknowledge(command: NativelyNavigationCommand): Boolean {
         if (closed || faulted) return false
         completedAcknowledgements[command.identity]?.let { return it == command }
-        val transaction = active ?: return false
+        val transaction = acknowledging(command) ?: return false
         val exits = transaction.acknowledge(command) ?: return false
         // Exit destruction is a native fact, never forced by a Dart ack.
         if (exits.any { fragments[it]?.view != null }) return false
@@ -660,13 +690,17 @@ internal class NativelyPageNavigation(
         val event = transaction.released(command, exits) ?: return false
         completedAcknowledgements[command.identity] = command
         completedTransactions[command.identity] = transaction
-        active = null
-        reconciliationIncoming = emptyList()
-        reconciliationScheduled = false
-        nativeCancellation = false
-        guardAwaitingAcknowledgement = false
-        if (!guardedInteraction) removeBackGuard()
-        host.refreshPrimaryNavigationOwner()
+        releasing.remove(command.identity)
+        if (active === transaction) {
+            // A rolled-back preparation held the slot until its release.
+            active = null
+            reconciliationIncoming = emptyList()
+            reconciliationScheduled = false
+            nativeCancellation = false
+            guardAwaitingAcknowledgement = false
+            if (!guardedInteraction) removeBackGuard()
+            host.refreshPrimaryNavigationOwner()
+        }
         emit(event)
         return true
     }
@@ -680,6 +714,7 @@ internal class NativelyPageNavigation(
         }
         val transaction = when {
             active?.identity == command.identity -> active
+            command.identity in releasing -> releasing[command.identity]
             command.identity in completedAcknowledgements -> completedTransactions[command.identity]
             else -> null
         }

@@ -149,7 +149,7 @@ class NavigationTransactionCommit {
 
   void acknowledge() {
     final outcome = transaction.outcome;
-    if (!_current || outcome == null || _acknowledgeQueued) return;
+    if (navigation.isFaulted || outcome == null || _acknowledgeQueued) return;
     _acknowledgeQueued = true;
     final revision =
         transaction.identity.baseRevision +
@@ -162,10 +162,13 @@ class NavigationTransactionCommit {
           revision,
         ),
       ),
+      // Settlement may already have moved this transaction out of the slot
+      // (ADR-0023, 2026-11-17); a later settlement may advance the revision.
       isCurrent: () =>
-          _current &&
-          transaction.outcome == outcome &&
-          navigation.revision == revision,
+          !navigation.isFaulted &&
+          (identical(navigation.active, transaction) ||
+              navigation.isReleasing(transaction)) &&
+          transaction.outcome == outcome,
     );
     // Only the correlated native released event permits resource disposal.
   }

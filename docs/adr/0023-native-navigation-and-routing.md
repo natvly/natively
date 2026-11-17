@@ -1005,7 +1005,9 @@ Settlement, not release, ends a transaction's ownership of the Navigator slot.
 2. Release (stage 4) continues per transaction, matched by identity: Dart acknowledges, the host
    closes that transaction's exits and emits release proof, and Dart disposes exactly those exit
    entries once. Several settled transactions may await release at once; their exits are
-   disjoint because each exit left the committed stack at its own settlement.
+   disjoint because each exit left the committed stack at its own settlement. A mutation
+   batch may therefore carry several acknowledgements (one per transaction) next to at most
+   one prepare, begin or retire per Navigator.
 3. Native Back is always reported when UIKit or Android accepts it: the host no longer disables
    the interactive pop or ignores `willShow` because an earlier transaction awaits release.
    Platform limits still apply as the platform defines them (UIKit refuses Back while its own

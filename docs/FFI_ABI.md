@@ -701,7 +701,10 @@ existence, and the single active transaction slot. A retained root cannot be
 reparented by ordinary child mutations across its presentation-owner boundary.
 
 Acknowledgement revision equals base+1 for commit, base for cancel/rollback;
-overflow is invalid. Acceptance is idempotent for an exact repeated transaction
+overflow is invalid. A batch carries at most one prepare, begin or retire per Navigator;
+acknowledgements release one settled transaction each and may share a batch with
+each other and with that command, but not repeat a transaction (ADR-0023,
+2026-11-17). Acceptance is idempotent for an exact repeated transaction
 command; conflicting reuse is invalid. Completed identities cannot start new work.
 Full-batch validation precedes native preparation; accepted async failures report
 rollback proof or fault, never masquerade as atomic transport rejection.

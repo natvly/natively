@@ -2757,12 +2757,18 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
         XCTAssertEqual(owner.controller.viewControllers.count, 1)
 
-        // Both releases complete, each once, in either order.
+        // Both releases complete, each once. Dart can send both acknowledgements
+        // in one batch; the host must accept them together.
         let back = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 2, revision: 2)
-        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4, identity: push,
-            outcome: 0, actualRevision: 2))]), host), .ok)
-        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4, identity: back,
-            outcome: 0, actualRevision: 3))]), host), .ok)
+        XCTAssertEqual(apply(batch([
+            command(NativelyNavigationCommand(action: 4, identity: push, outcome: 0, actualRevision: 2)),
+            command(NativelyNavigationCommand(action: 4, identity: back, outcome: 0, actualRevision: 3)),
+        ]), host), .ok)
+        // The same acknowledgement twice in one batch is still refused.
+        XCTAssertEqual(apply(batch([
+            command(NativelyNavigationCommand(action: 4, identity: push, outcome: 0, actualRevision: 2)),
+            command(NativelyNavigationCommand(action: 4, identity: push, outcome: 0, actualRevision: 2)),
+        ]), host), .invalidNavigation)
         XCTAssertEqual(tags.filter { $0 == 5 }.count, 2)
         XCTAssertNil(host.registry[20]?.superview, "The popped page is released")
         XCTAssertEqual(owner.ownedRoots, [10])

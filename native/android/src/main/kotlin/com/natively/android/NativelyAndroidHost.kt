@@ -1995,6 +1995,9 @@ class NativelyAndroidHost(
         }
         val navigationReady = mutableMapOf<Long, MutableSet<Long>>()
         val navigationTransitions = mutableSetOf<Long>()
+        // Acknowledgements release one settled transaction each (ADR-0023,
+        // 2026-11-17); several may share a batch with one transition command.
+        val navigationAcknowledgements = mutableSetOf<Pair<Long, Long>>()
 
         // ---------------------------------------------------------------------
         // Phase A: Validate complete batch against shadow state
@@ -2011,7 +2014,10 @@ class NativelyAndroidHost(
                     val owner = pageNavigators[command.identity.navigator]
                     val navigator = command.identity.navigator
                     try {
-                        if (command.action in listOf(1, 3, 4, 6) && !navigationTransitions.add(navigator))
+                        if (command.action in listOf(1, 3, 6) && !navigationTransitions.add(navigator))
+                            return NativelyWireError.INVALID_NAVIGATION
+                        if (command.action == 4 &&
+                            !navigationAcknowledgements.add(navigator to command.identity.transaction))
                             return NativelyWireError.INVALID_NAVIGATION
                         if (command.action == 1) {
                             if (owner == null) {

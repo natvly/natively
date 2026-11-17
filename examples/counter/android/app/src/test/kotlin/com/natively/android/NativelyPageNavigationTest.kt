@@ -919,9 +919,11 @@ class NativelyPageNavigationTest {
             assertEquals("Back events: $events", 1, events.count { it == 1 })
             assertEquals("Back events: $events", 1, events.count { it == 4 })
             assertEquals(0, routeManager(activity).backStackEntryCount)
-            assertTrue(acknowledge(NativelyNavigationCommand(4, push, outcome = 0, actualRevision = 2)))
-            assertTrue(acknowledge(NativelyNavigationCommand(4, NativelyNavigationIdentity(1, 9, 2, 2),
-                outcome = 0, actualRevision = 3)))
+            // Dart can send both acknowledgements in one batch.
+            assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                NativelyNavigationCommand(4, push, outcome = 0, actualRevision = 2),
+                NativelyNavigationCommand(4, NativelyNavigationIdentity(1, 9, 2, 2),
+                    outcome = 0, actualRevision = 3))))
             assertEquals(2, events.count { it == 5 })
             assertEquals(setOf(10L), adapter.ownedRoots)
             controller.pause().stop().destroy()

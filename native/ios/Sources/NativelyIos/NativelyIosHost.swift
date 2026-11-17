@@ -3581,6 +3581,9 @@ public final class NativelyIosHost: NSObject {
 
         var navigationReady: [UInt64: Set<UInt64>] = [:]
         var navigationTransitions = Set<UInt64>()
+        // Acknowledgements release one settled transaction each (ADR-0023,
+        // 2026-11-17); several may share a batch with one transition command.
+        var navigationAcknowledgements = Set<[UInt64]>()
         #endif
 
         // ---------------------------------------------------------------------
@@ -3627,7 +3630,9 @@ public final class NativelyIosHost: NSObject {
                 let owner = pageNavigators[command.identity.navigator]
 
                 do {
-                    if [1, 3, 4, 6].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
+                    if [1, 3, 6].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
+                    if command.action == 4, !navigationAcknowledgements.insert(
+                        [command.identity.navigator, command.identity.transaction]).inserted { return .invalidNavigation }
                     if command.action == 1 {
                         if owner == nil {
                             let navigator = command.identity.navigator

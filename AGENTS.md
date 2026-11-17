@@ -538,6 +538,37 @@ creation. Reuse existing approved devices. Configure test tooling to avoid
 automatic device creation or cloning; if a new device is necessary, explain
 why and request approval before proceeding with that creation.
 
+## Instrumentation and measurement cleanup
+
+Instruments traces, device screenshots/recordings, crash or memory dumps
+and similar measurement artifacts are large. A single Instruments trace can
+exceed several gigabytes. Agents MUST clean up after instrumentation:
+
+-   Check free disk space before starting a recording or a batch of
+    recordings, and stop rather than start one when space is low.
+-   Export only the tables or summaries the task needs, then delete each
+    raw trace (`.trace`, `.xcresult`, `.hprof`, screen recordings and
+    similar) as soon as its numbers are recorded. Never let traces
+    accumulate across runs.
+-   `xctrace`/Instruments also leaves a raw `instruments*.ktrace` copy of
+    every recording (often more than 10 GB) in the system temporary
+    directory (`$TMPDIR`), separate from the `--output` trace. Deleting the
+    `.trace` does not remove it. Delete these after each recording once no
+    `xctrace` process is running, and confirm free space recovered.
+-   Keep measurement artifacts in the session's scratch or temporary
+    directory, never in the repository, unless the owner asks for specific
+    evidence to be retained; retained evidence must be the compact export,
+    not the raw trace.
+-   Remove disposable build products created only for measurement (for
+    example, probe-only builds or test-driver projects) when the
+    measurement work ends, and report what was removed.
+-   Before handing the device to the owner, or starting a recording the
+    owner will drive, confirm that no earlier measurement, launch or UI-test
+    loop is still running against that device. Never run two measurement
+    sessions against the same device at once.
+-   If an interrupted run leaves a partial trace behind, delete it before
+    continuing.
+
 ## Cross-chat communication
 
 Agents MUST obtain the owner's explicit approval before sending prompts,

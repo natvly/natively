@@ -34,9 +34,9 @@ import 'sliver_grid_delegate.dart';
 /// ## Viewport size
 ///
 /// By default the grid fills the maximum of its incoming constraints on each
-/// axis. Place it where both axes are bounded, for example inside an
-/// `Expanded` in a `Column`. On an axis whose maximum is unbounded it takes
-/// the minimum constraint instead, which is usually zero. With [shrinkWrap]
+/// axis, so give it bounded constraints on both axes. On an axis whose
+/// maximum is unbounded it takes the minimum constraint instead, which is
+/// usually zero. With [shrinkWrap]
 /// the main-axis extent follows the content instead.
 ///
 /// ## Child count and keys

@@ -23,9 +23,8 @@ import 'scrollbar_scope.dart';
 /// A box in which a single widget can be scrolled.
 ///
 /// The whole [child] is built, laid out and given native views up front,
-/// however much of it is visible. Use it for content of bounded size, such as
-/// a form or a details page. For long or data-driven content use `ListView`
-/// or `GridView`, which build children lazily.
+/// however much of it is visible, so its cost grows with the size of the
+/// content. `ListView` and `GridView` build children lazily instead.
 ///
 /// [SingleChildScrollView] is not a [ScrollView]. It has no `cacheExtent`,
 /// `shrinkWrap` or `keepsEndVisible`, and does not consume [MediaQuery]

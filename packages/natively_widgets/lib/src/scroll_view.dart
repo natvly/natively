@@ -93,9 +93,8 @@ abstract class ScrollView extends StatelessWidget {
   ///
   /// When the main axis is reversed (by [reverse], or by a right-to-left
   /// [Directionality] for a horizontal view), content shorter than the
-  /// viewport sits against the trailing edge: the bottom for a vertical list.
-  /// Combine with [shrinkWrap] and an aligning parent to place short content
-  /// elsewhere.
+  /// viewport sits against the trailing edge: the bottom for a vertical view.
+  /// With [shrinkWrap], the view is sized to such content instead.
   ///
   /// Changing [reverse] or the ambient [Directionality] preserves the logical
   /// scroll offset and re-applies it to the native scroll host.
@@ -127,10 +126,10 @@ abstract class ScrollView extends StatelessWidget {
   /// determined by its content, clamped to the incoming constraints, instead
   /// of filling the maximum constraint.
   ///
-  /// Defaults to `false`. Pair with an aligning parent to position content
-  /// shorter than the available space, for example
-  /// `Align(alignment: Alignment.topCenter)` around a reversed list. Longer
-  /// content fills the maximum and scrolls.
+  /// Defaults to `false`. When the content is shorter than the maximum
+  /// constraint, the view is only as long as its content and its parent
+  /// decides where it is placed. Longer content fills the maximum and
+  /// scrolls.
   ///
   /// Shrink-wrapping costs more layout than filling: the view re-runs layout
   /// until its size and its content extent agree. Under an unbounded main
@@ -145,10 +144,8 @@ abstract class ScrollView extends StatelessWidget {
   /// Whether a position at the end of the scroll extent stays at the end when
   /// the viewport or content extent changes.
   ///
-  /// Defaults to `false`. Use it for a forward list whose newest content is
-  /// at the end, such as a chat, so the newest message stays visible when the
-  /// keyboard opens or a message is appended. "The end" is the maximum scroll
-  /// offset: the bottom of a forward vertical list.
+  /// Defaults to `false`. "The end" is the maximum scroll offset: the
+  /// trailing edge of the scroll axis in the view's own scroll direction.
   ///
   /// * If the position is at the end (within half a physical pixel) just
   ///   before the viewport size or content extent changes, it is at the new

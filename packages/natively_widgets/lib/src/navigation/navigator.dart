@@ -1026,7 +1026,47 @@ class NavigatorState extends State<Navigator> {
         return pending.result as Future<T?>;
       }
     }
+
     final request = _beginRouterRequest(RouterIntentKind.push, location);
+
+    // The platform owns a running transition and already routes input to the
+    // page it reveals. A push requested meanwhile applies to the stack that
+    // transition settles, not to the one it is leaving (ADR-0023, 2026-11-17).
+    if (navigation.active?.native == true) {
+      final result = Completer<T?>();
+      final pending = (
+        revision: request.revision,
+        source: source,
+        location: location,
+        resultType: T,
+        result: result.future as Future<Object?>,
+      );
+      _pendingRoutedPushes.add(pending);
+
+      unawaited(
+        navigation
+            .whenReadyForRouterIntent(request.generation, () {
+              _pendingRoutedPushes.remove(pending);
+              if (!_requestHasCurrentOwner(request)) {
+                throw const NavigationFailure('Router intent was superseded');
+              }
+
+              _pushLocation<T>(
+                location,
+              ).then<void>(result.complete, onError: result.completeError);
+              return Future<void>.value();
+            })
+            .then<void>(
+              (_) {},
+              onError: (Object error, StackTrace stack) {
+                _pendingRoutedPushes.remove(pending);
+                result.completeError(error, stack);
+              },
+            ),
+      );
+      return result.future;
+    }
+
     final resolved = _resolve(request);
     if (resolved is Future<RouterConfiguration>) {
       final result = Completer<T?>();

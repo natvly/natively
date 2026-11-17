@@ -1,6 +1,8 @@
 import 'package:natively_framework/natively_framework.dart';
 
-/// Internal committed-route eligibility; never follows native gesture progress.
+/// Internal route eligibility: the committed top route accepts actions. While
+/// the platform runs its own transition, the page it reveals accepts them too,
+/// because the platform already routes input to it.
 /// Outside a Navigator, controls retain their ordinary application eligibility.
 class NavigationActivity extends InheritedWidget {
   const NavigationActivity({

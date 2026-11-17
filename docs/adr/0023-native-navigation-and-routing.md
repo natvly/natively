@@ -1044,3 +1044,31 @@ abstraction: the active slot is split from a per-identity pending-release map on
   transaction awaits release is reported; its release and the earlier one both complete.
 - Device: the owner's push/Back sequence at full speed on the iPhone, buttons and menus respond
   afterwards; the Phase 14 core navigation smoke gate passes.
+
+#### Addendum: the page a native transition reveals — 2026-11-17
+
+**Status: Implemented, awaiting the owner's confirmation.** It applies the accepted
+decision above (no Natively limit where the platform sets none) to a second window.
+
+Evidence (iOS 27.0 simulator, `examples/counter/lib/icon_button.dart`): open the sheet, swipe
+it down and press the camera button at once. UIKit delivers the press to the revealed page
+while its dismissal animation finishes, but `NavigationActivity.acceptsNativeAction` refused it
+(`blocked onPressed`) because the sheet stays Dart's committed top until settlement
+(`presentationControllerDidDismiss`). The owner saw this as buttons that need two presses after
+using the sheet.
+
+Decision:
+
+1. While a native transaction is active, the page it reveals (the last entry of its destination
+   stack) accepts actions, as the page it is leaving already does. The platform routes input
+   between them; Natively does not choose for it.
+2. A routed push requested while a native transaction is active waits for that transaction and
+   applies to the stack it settles, through the existing queue (`whenReadyForRouterIntent`, as
+   `go` already does). Before, it was built over the leaving page and then refused as superseded
+   or invalid. A repeated press during the same transition returns the same pending push.
+   Imperative pushes already build their stack at their turn and are unchanged.
+3. Unchanged: Dart-initiated transactions, cancellation (the revealed page stops accepting once
+   the platform cancels), settlement, release and retirement rules.
+
+Tests: `router_mounted_test.dart` "the page a native dismissal reveals accepts actions before
+settlement" fails before the change at both steps (refused action; push never committed).

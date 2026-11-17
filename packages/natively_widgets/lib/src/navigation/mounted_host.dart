@@ -300,12 +300,28 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                         final current = _navigation;
                         if (current == null ||
                             current.isRetiring ||
-                            current.committed.isEmpty ||
-                            current.committed.last.presentationId !=
-                                entry.presentationId) {
+                            current.committed.isEmpty) {
                           return false;
                         }
+
                         final transaction = current.active;
+
+                        // The platform routes input during its own
+                        // transition, including to the page it reveals
+                        // before settlement (ADR-0023, 2026-11-17).
+                        if (transaction != null &&
+                            transaction.native &&
+                            transaction.desired.isNotEmpty &&
+                            transaction.desired.last.lifetimeId ==
+                                entry.lifetimeId) {
+                          return true;
+                        }
+
+                        if (current.committed.last.presentationId !=
+                            entry.presentationId) {
+                          return false;
+                        }
+
                         return transaction == null ||
                             transaction.native ||
                             transaction.before.isEmpty ||

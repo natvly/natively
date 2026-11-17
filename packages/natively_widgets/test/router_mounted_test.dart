@@ -117,6 +117,35 @@ class _AlternateDriver implements RouterDriver {
   }
 }
 
+class _CapturingDriver extends _AlternateDriver {
+  final contexts = <String, BuildContext>{};
+
+  @override
+  RouterConfiguration configuration(
+    Uri location, {
+    RouterIntent? redirectedFrom,
+  }) {
+    final path = location.path;
+
+    return RouterConfiguration(
+      location: location,
+      hierarchy: [
+        NavigationPage<void>(
+          key: ValueKey(path),
+          location: location,
+          configuration: path,
+          builder: (context) {
+            contexts[path] = context;
+
+            return const _Leaf();
+          },
+        ),
+      ],
+      redirectedFrom: redirectedFrom,
+    );
+  }
+}
+
 const _environment = NativeEnvironmentSnapshot(
   logicalWidth: 400,
   logicalHeight: 800,
@@ -1047,6 +1076,208 @@ void main() {
         expect(resultCompletions, 1);
         expect(navigator.committedLocation?.path, '/store/42');
       }
+    },
+  );
+
+  test(
+    'the page a native dismissal reveals accepts actions before settlement',
+    () async {
+      // UIKit delivers input to the revealed page while its own dismissal
+      // animation finishes. Natively must not drop those actions until
+      // settlement (ADR-0023 amendment, 2026-11-17).
+      final driver = _CapturingDriver();
+      late NavigatorState navigator;
+      final root = NativeControlRoot(
+        navigationSessionEpoch: 17,
+        child: Navigator(
+          router: driver,
+          onGenerateInitialRoutes: (owner, _) {
+            navigator = owner;
+            return [];
+          },
+        ),
+      ).createElement();
+      final consumer = _Consumer();
+      final layout = LayoutOwner();
+      final engine = NativelyEngine(layoutOwner: layout, consumer: consumer)
+        ..rootElement = root;
+      engine.materializer = DelegateNativeTreeMaterializer(
+        root.materialise,
+        hasPendingNativeChanges: () => root.hasPendingNativeChanges,
+        materialiseIncrementalCallback: (_, previous) {
+          final snapshot = root.materialiseIncremental(previous);
+          return NativeMaterializationResult(
+            snapshot: snapshot,
+            changeSet: root.changeSet,
+            additionalMutations: root.stagePendingMutations(),
+            onCommitSuccess: () =>
+                root.acknowledgePendingMutations(snapshot: snapshot),
+            onCommitFailure: root.rollbackPendingMutations,
+          );
+        },
+      );
+      root.mount(null, null);
+      root.layoutNode.attach(layout);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      addTearDown(() {
+        root.deactivate();
+        root.unmount();
+      });
+
+      engine.flush();
+      root.didMountNativeContentRoot();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+
+      final navigatorId = consumer.commands.first.identity.navigatorId;
+      final event = NativeEventDescriptor(
+        nodeId: NativeNodeId(navigatorId),
+        eventType: 'navigation',
+      );
+      var revision = 0;
+
+      Future<NativeNavigationPresentation> settleNext(
+        List<NativeNavigationPresentation> projection,
+      ) async {
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+
+        final prepare = consumer.commands.lastWhere(
+          (command) => command.action == NativeNavigationAction.prepare,
+        );
+        final incoming = prepare.edits.last.incoming!;
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.metrics(
+            prepare.identity,
+            incoming.presentationId,
+            1,
+            _environment,
+          ),
+        );
+        engine.flush();
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.began(prepare.identity),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            prepare.identity,
+            NavigationOutcome.committed,
+            ++revision,
+            0,
+            [...projection, incoming],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(prepare.identity, const []),
+        );
+        engine.flush();
+
+        return incoming;
+      }
+
+      bool accepts(String path) =>
+          NavigationActivity.acceptsNativeAction(driver.contexts[path]!);
+
+      final home = await settleNext([]);
+      unawaited(navigator.pushNamed<void>('other'));
+      final other = await settleNext([home]);
+      expect(accepts('/'), isFalse);
+      expect(accepts('/other'), isTrue);
+
+      // A native dismissal that UIKit later cancels: both pages may act while
+      // it runs, and the covered page stops accepting once it is cancelled.
+      final cancelled = NavigationTransactionIdentity(
+        17,
+        navigatorId,
+        2,
+        revision,
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.start(
+          cancelled,
+          other.lifetimeId,
+          other.presentationId,
+        ),
+      );
+      expect(accepts('/'), isTrue);
+      expect(accepts('/other'), isTrue);
+
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          cancelled,
+          NavigationOutcome.cancelled,
+          revision,
+          0,
+          [home, other],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(cancelled, const []),
+      );
+      engine.flush();
+      expect(accepts('/'), isFalse);
+      expect(accepts('/other'), isTrue);
+
+      final dismissal = NavigationTransactionIdentity(
+        17,
+        navigatorId,
+        4,
+        revision,
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.start(
+          dismissal,
+          other.lifetimeId,
+          other.presentationId,
+        ),
+      );
+      expect(accepts('/'), isTrue);
+
+      // A push from the revealed page applies to the settled stack; a repeated
+      // press during the same transition is the same request.
+      Object? pushFailure;
+      final pushed = navigator.pushNamed<void>('other');
+      unawaited(pushed.catchError((Object error) => pushFailure = error));
+      expect(identical(navigator.pushNamed<void>('other'), pushed), isTrue);
+
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          dismissal,
+          NavigationOutcome.committed,
+          ++revision,
+          0,
+          [home],
+        ),
+      );
+      engine.flush();
+      expect(accepts('/'), isTrue);
+      expect(navigator.committedLocation?.path, '/');
+
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(dismissal, [other.presentationId]),
+      );
+      engine.flush();
+
+      await settleNext([home]);
+      expect(navigator.committedLocation?.path, '/other');
+      expect(pushFailure, isNull);
+      expect(accepts('/'), isFalse);
+      expect(accepts('/other'), isTrue);
     },
   );
 }

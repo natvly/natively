@@ -7240,6 +7240,9 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
             guard let self, let presentation = self.menuPresentations[id], presentation.source === button, button?.window == nil else { return }
             self.dismissMenuPresentation(presentation)
         }
+        // Items keep their declared order. UIKit's default (.automatic) reverses
+        // a menu that opens upward so the first item sits nearest the button.
+        button?.preferredMenuElementOrder = .fixed
         if let descriptor, descriptor.canOpen {
             button?.menu = descriptor.menu { [weak self, weak item, weak button] token in
                 guard let owner = (item as AnyObject?) ?? button else { return }

@@ -1742,6 +1742,10 @@ final class NativelyIosTests: XCTestCase {
                         XCTAssertEqual(bar.trailingItemGroups.first { $0.barButtonItems.contains(item) }?.barButtonItems.count, 1)
                     }
                     if index < 2 { XCTAssertEqual(button.menu != nil, association) }
+                    if index < 2 && association {
+                        // UIKit's .automatic reverses a menu that opens upward.
+                        XCTAssertEqual(button.preferredMenuElementOrder, .fixed, "Menu items keep their declared order")
+                    }
                 }
                 XCTAssertTrue(slot.content === decoration)
                 XCTAssertTrue(slot.button === avatar)

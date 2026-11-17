@@ -131,7 +131,7 @@ distinguish geometry verification from owner visual/swipe acceptance.
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text / Text.rich | experimental | Retained passive NativeParagraph allocation/UITextView paint child, native configured measurement and NSAttributedString; inherited defaults, per-font scaling, wrapping, all four overflow modes and maxLines ([current full audit](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md)) | Passive TextView/StaticLayout and SpannableStringBuilder; same resolved public paragraph subset and retained identity; native glyph metrics intentionally differ from Flutter |
+| Text / Text.rich | experimental | Retained passive NativeParagraph allocation/UILabel paint child (ADR-0050), native configured measurement with the same label configuration and NSAttributedString; inherited defaults, per-font scaling, wrapping, all four overflow modes and maxLines ([current full audit](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md)) | Passive TextView/StaticLayout and SpannableStringBuilder; same resolved public paragraph subset and retained identity; native glyph metrics intentionally differ from Flutter |
 | InlineSpan / TextSpan | experimental | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing |
 | WidgetSpan | unsupported | Not admitted; no approved UIKit-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership | Not admitted; no approved Android-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership |
 | Button | experimental | UIButton; Natively-specific required String `label` / required nullable `onPressed`; null disables, retained native identity and accessibility; finite tight constraints ([acceptance](tasks/stage_2_button_label_disabled_preimplementation.md)) | Framework Button; same label/callback contract, native enabled state/listener removal and retained identity; finite tight constraints |
@@ -442,7 +442,7 @@ Phase 12 establishes Natively's native read-only text selection, platform clipbo
 
 8 November 2026 Text-only amendment: the historical Phase 12 mapping below is
 superseded for ordinary Text/Text.rich by ADR-0012's resolved-paragraph contract.
-Text uses a bounded NativeParagraph allocation with a passive UITextView/TextView
+Text uses a bounded NativeParagraph allocation with a passive UILabel (iOS, ADR-0050)/TextView
 paint child, DefaultTextStyle, style inherit/overflow, per-widget TextScaler or
 deprecated scalar, softWrap, all four overflow modes and inherited maxLines.
 Native paragraph kind6/capability2 supplies metrics; clip remains capability1

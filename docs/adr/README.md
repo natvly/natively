@@ -103,3 +103,5 @@ None for Phase 14E.
   (**Proposed**, 2026-10-27; focused native probes support required retained results,
   native containment and terminal activity semantics. Public API, results-local
   environment and independent capability/wire approval remain required).
+- ADR-0050: [iOS Text paints with UILabel](0050-ios-text-paints-with-uilabel.md)
+  (**Accepted**, 2026-11-09; owner-approved after on-device frame measurements).

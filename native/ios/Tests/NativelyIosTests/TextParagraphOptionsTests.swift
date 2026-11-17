@@ -60,7 +60,18 @@ final class TextParagraphOptionsTests: XCTestCase {
                         var lineCount = 0
                         manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: display.textContainer)) {
                             fragment, used, _, range, _ in
-                            naturalWidth = max(naturalWidth, used.width)
+                            // The drawn line: trailing whitespace at a wrap is
+                            // not painted (ADR-0050 label metrics).
+                            var chars = manager.characterRange(forGlyphRange: range, actualGlyphRange: nil)
+                            let string = display.textStorage.string as NSString
+                            while chars.length > 0,
+                                  let scalar = Unicode.Scalar(string.character(at: chars.location + chars.length - 1)),
+                                  CharacterSet.whitespacesAndNewlines.contains(scalar) {
+                                chars.length -= 1
+                            }
+                            let drawn = chars.length == 0 ? 0
+                                : display.textStorage.attributedSubstring(from: chars).size().width
+                            naturalWidth = max(naturalWidth, min(used.width, drawn))
                             bottom = used.maxY
                             baseline = baseline ?? fragment.minY + manager.location(forGlyphAt: range.location).y
                             lineCount += 1

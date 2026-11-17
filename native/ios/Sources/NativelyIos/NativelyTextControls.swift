@@ -664,12 +664,13 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
 
 #if canImport(UIKit)
 import UIKit
+import CoreText
 
-/// Read-only `Text` content. Natively lays the frame out to the measured text
-/// and scrolling is disabled, so the bounds origin is never a scroll position
-/// that the user or UIKit owns; it must stay at zero (as NativelyParagraph's
-/// inner text view does). UIKit can otherwise leave a nonzero offset on a
-/// non-scrolling text view of a covered route that was laid out across an
+/// Read-only text views (SelectableText, trailing-text bodies). Natively lays
+/// the frame out to the measured text and scrolling is disabled, so the bounds
+/// origin is never a scroll position that the user or UIKit owns; it must stay
+/// at zero. UIKit can otherwise leave a nonzero offset on a non-scrolling text
+/// view of a covered route that was laid out across an
 /// interface rotation, which paints the text shifted up and clipped when the
 /// route returns (iOS 27: offset 18 on a 34 pt title after landscape push,
 /// portrait rotation and pop).
@@ -724,11 +725,16 @@ extension UITextView {
     }
 }
 
-/// A passive paragraph's allocation is independent of its native glyph viewport.
-/// Only this root participates in layout and accessibility. TextKit owns all
-/// shaping, line breaking and truncation; no text is shortened or replayed.
+/// The native glyph owner of an ordinary Text (ADR-0050): a top-aligned
+/// UILabel, the view UIKit itself uses for static list and cell text.
+final class NativelyParagraphLabel: NativelyLabel {}
+
+/// A passive paragraph's allocation is independent of its native glyph area.
+/// Only this root participates in layout and accessibility. UIKit's label text
+/// engine owns all shaping, line breaking and truncation; no text is shortened
+/// or replayed.
 final class NativelyParagraph: UIView {
-    let textView: UITextView = NativelyPassiveTextView()
+    let label = NativelyParagraphLabel()
 
     var softWrap = true
     var overflow = 0
@@ -747,45 +753,94 @@ final class NativelyParagraph: UIView {
         isAccessibilityElement = true
         accessibilityTraits = .staticText
         backgroundColor = .clear
-        Self.prepare(textView)
-        addSubview(textView)
+        Self.prepare(label)
+        addSubview(label)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    static func prepare(_ view: UITextView) {
-        view.isEditable = false
-        view.isSelectable = false
-        view.isScrollEnabled = false
-        view.isUserInteractionEnabled = false
-        view.isAccessibilityElement = false
-        view.accessibilityElementsHidden = true
-        view.showsVerticalScrollIndicator = false
-        view.showsHorizontalScrollIndicator = false
-        view.textContainerInset = .zero
-        view.textContainer.lineFragmentPadding = 0
-        view.backgroundColor = .clear
+    static func prepare(_ label: UILabel) {
+        label.isUserInteractionEnabled = false
+        label.isAccessibilityElement = false
+        label.accessibilityElementsHidden = true
+        label.backgroundColor = .clear
+        label.numberOfLines = 0
     }
 
     func contentDidChange() {
-        accessibilityLabel = explicitAccessibilityLabel ?? textView.attributedText?.string ?? textView.text
+        accessibilityLabel = explicitAccessibilityLabel ?? label.attributedText?.string ?? label.text
+        configuredWidth = nil
         setNeedsLayout()
+    }
+
+    /// The width the label was last configured for. Configuration depends only
+    /// on content, line options and width; every content or option change
+    /// arrives through `contentDidChange`. Ancestor layout passes that keep the
+    /// width (scrolling, sibling changes) reuse the configured label.
+    private var configuredWidth: CGFloat?
+
+    /// A never-configured label: the reference for UIKit's fresh defaults.
+    private static let freshLabel: UILabel = {
+        let label = NativelyParagraphLabel()
+        prepare(label)
+        return label
+    }()
+
+    /// Returns a recycled paragraph to the state of a newly created one, so no
+    /// text, style, line cap or overflow of its previous node can leak into the
+    /// node that reuses it. Generic view state is reset by the host.
+    func prepareForReuse() {
+        softWrap = true
+        overflow = 0
+        maxLines = 0
+        direction = 1
+        explicitAccessibilityLabel = nil
+        fadeFont = UIFont.systemFont(ofSize: 14)
+        usesAttributedContent = false
+        metrics = .zero
+        configuredWidth = nil
+
+        label.attributedText = nil
+        label.text = nil
+        label.font = Self.freshLabel.font
+        label.textColor = Self.freshLabel.textColor
+        label.textAlignment = Self.freshLabel.textAlignment
+        label.numberOfLines = 0
+        label.lineBreakMode = Self.freshLabel.lineBreakMode
+        label.semanticContentAttribute = .unspecified
+        label.layer.mask = nil
+        label.frame = .zero
+
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+        accessibilityLabel = nil
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        metrics = Self.configure(textView, width: bounds.width, softWrap: softWrap,
-                                 overflow: overflow, maxLines: maxLines, direction: direction)
-        let paintWidth = metrics.paintWidth
-        textView.frame = CGRect(x: direction == 0 ? bounds.width - paintWidth : 0, y: 0,
-                                width: paintWidth, height: metrics.height)
-        textView.contentOffset = .zero
+        // Wrapped, clipped text paints inside its allocation, which Dart sized
+        // from this same configuration's measurement: the label fills it and
+        // the paragraph clips, so mounting does not lay the text out again.
+        let fillsAllocation = softWrap && overflow == 0 && bounds.width != CGFloat.greatestFiniteMagnitude
+        if configuredWidth != bounds.width {
+            metrics = Self.configure(label, width: bounds.width, softWrap: softWrap,
+                                     overflow: overflow, maxLines: maxLines, direction: direction,
+                                     measuring: !fillsAllocation)
+            configuredWidth = bounds.width
+        }
+        if fillsAllocation {
+            label.frame = CGRect(origin: .zero, size: bounds.size)
+        } else {
+            let paintWidth = metrics.paintWidth
+            label.frame = CGRect(x: direction == 0 ? bounds.width - paintWidth : 0, y: 0,
+                                 width: paintWidth, height: metrics.height)
+        }
         clipsToBounds = overflow != 3
         updateFade()
     }
 
     private func updateFade() {
-        textView.layer.mask = nil
+        label.layer.mask = nil
         guard overflow == 1, bounds.width > 0, bounds.height > 0 else { return }
         let horizontal = metrics.paintWidth > bounds.width
         let vertical = metrics.unlimitedHeight > bounds.height || metrics.hiddenLines
@@ -795,7 +850,7 @@ final class NativelyParagraph: UIView {
         let extent = min(horizontal ? bounds.width : bounds.height,
                          horizontal ? token.width : token.height / 2)
         guard extent > 0 else { return }
-        let allocation = CGRect(x: -textView.frame.minX, y: 0, width: bounds.width, height: bounds.height)
+        let allocation = CGRect(x: -label.frame.minX, y: 0, width: bounds.width, height: bounds.height)
         fade.frame = allocation
         let fraction = extent / (horizontal ? bounds.width : bounds.height)
         if horizontal && direction == 0 {
@@ -807,72 +862,150 @@ final class NativelyParagraph: UIView {
         }
         fade.startPoint = .zero
         fade.endPoint = horizontal ? CGPoint(x: 1, y: 0) : CGPoint(x: 0, y: 1)
-        textView.layer.mask = fade
+        label.layer.mask = fade
     }
 
-    /// The shared native configuration used for detached measurement and mounted
-    /// paint. An unwrapped native pass supplies explicit-paragraph widths/caps;
-    /// the final TextKit container supplies all published metrics and glyphs.
-    static func configure(_ view: UITextView, width: CGFloat, softWrap: Bool,
-                          overflow: Int, maxLines: Int, direction: Int32) -> NativelyParagraphMetrics {
-        // Select the existing TextKit 1 paragraph owner before configuring its
-        // container. UIKit can replace the container during that first access.
-        _ = view.layoutManager
-        let source = NSMutableAttributedString(attributedString: view.attributedText ?? NSAttributedString(string: view.text ?? ""))
+    /// The shared native configuration used for detached measurement and
+    /// mounted paint, so both describe the same label layout.
+    ///
+    /// - The paragraph style carries alignment, the Dart base direction and the
+    ///   line-break mode (word wrapping; tail truncation for ellipsis).
+    /// - noWrap lays out at the widest explicit line, so only explicit newlines
+    ///   break; the allocation clips.
+    /// - An ellipsis without a cap stops at the first explicit line that
+    ///   overflows the allocation (pinned-baseline rule).
+    /// - Empty text and a trailing newline occupy one blank final line.
+    static func configure(_ label: UILabel, width: CGFloat, softWrap: Bool,
+                          overflow: Int, maxLines: Int, direction: Int32,
+                          measuring: Bool = true) -> NativelyParagraphMetrics {
+        let source = NSMutableAttributedString(
+            attributedString: label.attributedText ?? NSAttributedString(string: label.text ?? ""))
+        let whole = NSRange(location: 0, length: source.length)
+        let truncates = overflow == 2
         let style = NSMutableParagraphStyle()
-        style.alignment = view.textAlignment
+        style.alignment = label.textAlignment
         style.baseWritingDirection = direction == 0 ? .rightToLeft : .leftToRight
         style.lineBreakMode = .byWordWrapping
         if source.length > 0 {
-            source.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: source.length))
+            source.addAttribute(.paragraphStyle, value: style, range: whole)
         }
-        view.attributedText = source
-        view.textContainer.widthTracksTextView = false
-        view.textContainer.heightTracksTextView = false
-        view.textContainer.maximumNumberOfLines = 0
-        view.textContainer.lineBreakMode = .byWordWrapping
-        view.textContainer.size = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-        let unwrapped = fragments(view)
-        let naturalWidth = unwrapped.width
+
+        // Explicit-line natural widths only when a mode depends on them.
+        let needsNatural = !softWrap || truncates || width == CGFloat.greatestFiniteMagnitude
+        let explicitWidths = needsNatural ? explicitLineWidths(source) : []
+        let naturalWidth = explicitWidths.max() ?? 0
         let constrainedWidth = width == CGFloat.greatestFiniteMagnitude ? ceil(naturalWidth) : width
-        let layoutWidth = softWrap || overflow == 2 ? constrainedWidth : max(constrainedWidth, ceil(naturalWidth))
+        let layoutWidth = softWrap || truncates ? constrainedWidth : max(constrainedWidth, ceil(naturalWidth))
         var cap = maxLines
-        if overflow == 2 && cap == 0,
-           let first = unwrapped.widths.firstIndex(where: { $0 > constrainedWidth }) {
+        if truncates && cap == 0, let first = explicitWidths.firstIndex(where: { $0 > constrainedWidth }) {
             cap = first + 1
         }
 
-        view.textContainer.size = CGSize(width: layoutWidth, height: CGFloat.greatestFiniteMagnitude)
-        view.textContainer.maximumNumberOfLines = 0
-        let unlimited = fragments(view)
-        view.textContainer.maximumNumberOfLines = cap
-        view.textContainer.lineBreakMode = overflow == 2 ? .byTruncatingTail : .byWordWrapping
-        let final = fragments(view)
-        return NativelyParagraphMetrics(width: min(constrainedWidth, ceil(final.width)), height: ceil(final.height),
-            baseline: final.baseline, naturalWidth: naturalWidth, paintWidth: layoutWidth,
-            unlimitedHeight: unlimited.height, hiddenLines: cap > 0 && unlimited.widths.count > cap)
+        if truncates, source.length > 0 {
+            let truncating = style.mutableCopy() as! NSMutableParagraphStyle
+            truncating.lineBreakMode = .byTruncatingTail
+            source.addAttribute(.paragraphStyle, value: truncating, range: whole)
+        }
+        // A one-line UILabel is a single-line layout that never wraps. A
+        // wrapped Text capped at one line shows its first wrapped line, so it
+        // lays out unlimited and the paragraph clips to that line.
+        let firstWrappedLineOnly = cap == 1 && softWrap && !truncates
+        label.numberOfLines = firstWrappedLineOnly ? 0 : cap
+        label.clipsToBounds = firstWrappedLineOnly
+        label.attributedText = source
+        // The label's own mode governs its last line and overrides the
+        // paragraph style there (UILabel defaults to tail truncation). Clip
+        // keeps the capped last line word-wrapped, as the paragraph does.
+        label.lineBreakMode = truncates ? .byTruncatingTail : .byWordWrapping
+        guard measuring else {
+            return NativelyParagraphMetrics(width: width, height: 0, baseline: 0, naturalWidth: 0,
+                paintWidth: width, unlimitedHeight: 0, hiddenLines: false)
+        }
+
+        let bounds = CGRect(x: 0, y: 0, width: layoutWidth, height: CGFloat.greatestFiniteMagnitude)
+        let fitted: CGRect
+        if source.length == 0 {
+            fitted = .zero
+        } else if firstWrappedLineOnly {
+            fitted = firstLineRect(source, width: layoutWidth)
+        } else {
+            fitted = label.textRect(forBounds: bounds, limitedToNumberOfLines: cap)
+        }
+        var height = fitted.height
+        var unlimitedHeight = height
+        var hiddenLines = false
+        if overflow == 1 && cap > 0 {
+            unlimitedHeight = label.textRect(forBounds: bounds, limitedToNumberOfLines: 0).height
+            hiddenLines = unlimitedHeight > height + 0.5
+        }
+
+        // Empty text still occupies one blank line (a trailing newline's blank
+        // line is already part of the label's layout).
+        let finalFont = label.font ?? UIFont.systemFont(ofSize: 17)
+        if source.length == 0 {
+            height = finalFont.lineHeight
+            unlimitedHeight = height
+        }
+
+        return NativelyParagraphMetrics(
+            width: min(constrainedWidth, ceil(fitted.width)), height: ceil(height),
+            baseline: source.length == 0 ? finalFont.ascender : firstBaseline(source, width: layoutWidth),
+            naturalWidth: naturalWidth, paintWidth: layoutWidth,
+            unlimitedHeight: ceil(unlimitedHeight), hiddenLines: hiddenLines)
     }
 
-    private static func fragments(_ view: UITextView) -> (width: CGFloat, height: CGFloat, baseline: CGFloat, widths: [CGFloat]) {
-        let manager = view.layoutManager
-        manager.ensureLayout(for: view.textContainer)
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-        var baseline: CGFloat?
+    /// The extent of the first wrapped line at `width`: the label's text
+    /// engine (CoreText) chooses the break; the line is measured as the label
+    /// would draw it on its own.
+    private static func firstLineRect(_ text: NSAttributedString, width: CGFloat) -> CGRect {
+        let typesetter = CTTypesetterCreateWithAttributedString(text as CFAttributedString)
+        let count = max(1, CTTypesetterSuggestLineBreak(typesetter, 0, Double(width)))
+        var range = NSRange(location: 0, length: count)
+        // The break's trailing whitespace and newline are not drawn.
+        let string = text.string as NSString
+        while range.length > 1,
+              let scalar = Unicode.Scalar(string.character(at: range.length - 1)),
+              CharacterSet.whitespacesAndNewlines.contains(scalar) {
+            range.length -= 1
+        }
+        let line = text.attributedSubstring(from: range)
+        let rect = line.boundingRect(
+            with: CGSize(width: width, height: CGFloat.greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin], context: nil)
+        return CGRect(x: 0, y: 0, width: rect.width, height: rect.height)
+    }
+
+    /// Widths of the explicit (newline-separated) lines, unwrapped.
+    private static func explicitLineWidths(_ text: NSAttributedString) -> [CGFloat] {
         var widths: [CGFloat] = []
-        manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: view.textContainer)) { fragment, used, _, range, _ in
-            width = max(width, used.width)
-            height = used.maxY
-            widths.append(used.width)
-            baseline = baseline ?? fragment.minY + manager.location(forGlyphAt: range.location).y
+        let string = text.string as NSString
+        string.enumerateSubstrings(in: NSRange(location: 0, length: string.length),
+                                   options: [.byParagraphs, .substringNotRequired]) { _, range, _, _ in
+            guard range.length > 0 else { widths.append(0); return }
+            let line = text.attributedSubstring(from: range)
+            widths.append(line.boundingRect(
+                with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude),
+                options: [.usesLineFragmentOrigin], context: nil).width)
         }
-        if manager.extraLineFragmentTextContainer != nil &&
-           (view.textContainer.maximumNumberOfLines == 0 || widths.count < view.textContainer.maximumNumberOfLines) {
-            height = manager.extraLineFragmentUsedRect.maxY
-            baseline = baseline ?? manager.extraLineFragmentUsedRect.minY + (view.font?.ascender ?? 0)
-            widths.append(0)
+        return widths
+    }
+
+    /// The first line's baseline below the top of the label's text: its tallest
+    /// ascent. A single-font paragraph reads it from the font; mixed fonts ask
+    /// CoreText which runs share the first line.
+    private static func firstBaseline(_ text: NSAttributedString, width: CGFloat) -> CGFloat {
+        var fonts: [UIFont] = []
+        text.enumerateAttribute(.font, in: NSRange(location: 0, length: text.length)) { value, _, _ in
+            if let font = value as? UIFont, !fonts.contains(font) { fonts.append(font) }
         }
-        return (width, height, baseline ?? 0, widths)
+        if fonts.count <= 1 { return (fonts.first ?? UIFont.systemFont(ofSize: 17)).ascender }
+
+        let typesetter = CTTypesetterCreateWithAttributedString(text as CFAttributedString)
+        let count = CTTypesetterSuggestLineBreak(typesetter, 0, Double(width))
+        let line = CTTypesetterCreateLine(typesetter, CFRange(location: 0, length: max(1, count)))
+        var ascent: CGFloat = 0
+        _ = CTLineGetTypographicBounds(line, &ascent, nil, nil)
+        return ascent
     }
 }
 

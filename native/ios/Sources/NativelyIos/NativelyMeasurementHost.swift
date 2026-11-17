@@ -2033,19 +2033,21 @@ public enum NativelyMeasurementHost {
     static func measureReadOnlyParagraph(_ text: NSAttributedString, font: UIFont,
                                         width: CGFloat, direction: Int32, softWrap: Bool = true,
                                         maxLines: Int = 0, textOptions: Bool = false, overflow: Int = 0) -> (values: [CGFloat], direction: Int32) {
-        let view = UITextView(frame: CGRect(x: 0, y: 0, width: width, height: 0), textContainer: nil)
-        view.isEditable = false
-        view.isSelectable = false
-        view.isScrollEnabled = false
-        view.textContainerInset = .zero
-        view.textContainer.lineFragmentPadding = 0
-        view.font = font
-        view.attributedText = text
         if textOptions {
-            let result = NativelyParagraph.configure(view, width: width, softWrap: softWrap,
+            // Ordinary Text paints with NativelyParagraph's label (ADR-0050);
+            // measure with the same label configuration.
+            let label = paragraphMeasurementLabel
+            label.attributedText = nil
+            label.textAlignment = .natural
+            label.font = font
+            label.attributedText = text
+            let result = NativelyParagraph.configure(label, width: width, softWrap: softWrap,
                 overflow: overflow, maxLines: maxLines, direction: direction)
             return ([result.width, result.height, result.baseline, 0, 0, 0, 0, 0], direction == 0 ? -1 : 1)
         }
+        let view = readOnlyMeasurementView(textOptions: textOptions, width: width)
+        view.font = font
+        view.attributedText = text
         let fit = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
         view.frame.size = CGSize(width: width, height: fit.height)
         let manager = view.layoutManager
@@ -2075,6 +2077,60 @@ public enum NativelyMeasurementHost {
         return ([min(width, ceil(naturalWidth)), height, firstBaseline ?? 0,
                  final.minX, final.maxX, final.minY, final.maxY, finalBaseline],
                 resolved == .rightToLeft ? -1 : resolved == .leftToRight ? 1 : direction == 0 ? -1 : 1)
+    }
+
+    /// Reused for every Text paragraph measurement (main thread, synchronous).
+    /// Each use replaces its text, font, alignment and line options.
+    private static let paragraphMeasurementLabel: NativelyParagraphLabel = {
+        let label = NativelyParagraphLabel()
+        NativelyParagraph.prepare(label)
+        return label
+    }()
+
+    /// Measurement runs on the main thread and is synchronous, so one passive
+    /// UITextView per path is reused instead of constructing a TextKit stack
+    /// for every paragraph (the dominant cost while lazily scrolling many
+    /// rows). Each use restores every input the path reads, so results do not
+    /// depend on the previous paragraph.
+    private static var measurementViews: [Bool: (view: UITextView, container: (
+        widthTracks: Bool, heightTracks: Bool, maxLines: Int, lineBreak: NSLineBreakMode))] = [:]
+    private static var measurementTypingAttributes: [Bool: [NSAttributedString.Key: Any]] = [:]
+
+    private static func readOnlyMeasurementView(textOptions: Bool, width: CGFloat) -> UITextView {
+        let entry: (view: UITextView, container: (
+            widthTracks: Bool, heightTracks: Bool, maxLines: Int, lineBreak: NSLineBreakMode))
+        if let cached = measurementViews[textOptions] {
+            entry = cached
+        } else {
+            let view = UITextView(frame: .zero, textContainer: nil)
+            view.isEditable = false
+            view.isSelectable = false
+            view.isScrollEnabled = false
+            view.textContainerInset = .zero
+            view.textContainer.lineFragmentPadding = 0
+            let container = view.textContainer
+            entry = (view, (container.widthTracksTextView, container.heightTracksTextView,
+                            container.maximumNumberOfLines, container.lineBreakMode))
+            measurementViews[textOptions] = entry
+            measurementTypingAttributes[textOptions] = view.typingAttributes
+        }
+
+        let view = entry.view
+        view.attributedText = nil
+        view.textAlignment = .natural
+        // Typing attributes outlive the text. UIKit positions the blank final
+        // line (empty text, trailing newline) with them, so a previous
+        // paragraph's alignment or direction must not carry over.
+        view.typingAttributes = measurementTypingAttributes[textOptions] ?? [:]
+        view.textContainer.widthTracksTextView = entry.container.widthTracks
+        view.textContainer.heightTracksTextView = entry.container.heightTracks
+        view.textContainer.maximumNumberOfLines = entry.container.maxLines
+        view.textContainer.lineBreakMode = entry.container.lineBreak
+        view.frame = CGRect(x: 0, y: 0, width: width, height: 0)
+        if entry.container.widthTracks {
+            view.textContainer.size = CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
+        }
+        return view
     }
     #endif
 

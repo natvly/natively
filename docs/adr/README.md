@@ -105,3 +105,7 @@ None for Phase 14E.
   environment and independent capability/wire approval remain required).
 - ADR-0050: [iOS Text paints with UILabel](0050-ios-text-paints-with-uilabel.md)
   (**Accepted**, 2026-11-09; owner-approved after on-device frame measurements).
+- ADR-0052: [Lazy rows without State are reused](0052-lazy-row-reuse-for-stateless-rows.md)
+  (**Accepted**, 2026-11-17; owner-approved with the iOS scroll-parity measurements).
+  The same day, ADR-0018 gained an accepted learned-estimate amendment and
+  ADR-0043 an accepted tracked-relocation amendment.

@@ -933,6 +933,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(host.registry[42]?.frame, originalFrame, "Rejected batch must not partially mutate the host state")
     }
 
+    #if canImport(UIKit)
     func testResetClearsAllHostState() throws {
         let host = NativelyIosHost.shared
         let platformRoot = UIView()
@@ -968,6 +969,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(platformRoot.subviews.count, 0)
         XCTAssertEqual(host.triggerEvent(nodeId: 2, eventType: "onTap"), -1)
     }
+    #endif
 
     func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
         let bytes = dataFromHex("4e41545608000000ffffffff00000000")
@@ -978,6 +980,7 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    #if canImport(UIKit)
     func testButtonEnabledUsesExistingPropertyAndEventLifetime() {
         let host = NativelyIosHost.shared
         let setup = buildBatchBuffer(commands: [
@@ -1090,6 +1093,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), -1)
         XCTAssertNil(host.registry[0]?.superview, "Reset must discard the mounted-root relationship")
     }
+    #endif
 
     func testNewNodePropertyValidationIsAtomic() {
         let host = NativelyIosHost.shared
@@ -1101,6 +1105,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(host.registry[5])
     }
 
+    #if canImport(UIKit)
     func testDeleteNodeWithRegisteredEventIsRejectedAtomically() {
         let host = NativelyIosHost.shared
         host.eventDispatcher = testEventDispatcher
@@ -1167,6 +1172,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNotNil(host.registry[2])
         XCTAssertEqual(host.triggerEvent(nodeId: 1, eventType: "onPressed"), 0)
     }
+    #endif
 
     func testMalformedValueVectorsRejected() {
         let host = NativelyIosHost.shared
@@ -2510,6 +2516,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertGreaterThan(results[1].height, results[0].height)
     }
 
+    #if canImport(UIKit)
     /// Reference: the pre-reuse measurement, which built a fresh UITextView
     /// for every paragraph. Reused measurement views must match it exactly.
     private static func freshViewMeasureReadOnlyParagraph(_ text: NSAttributedString, font: UIFont,
@@ -2609,6 +2616,7 @@ final class NativelyIosTests: XCTestCase {
             }
         }
     }
+    #endif
 
     func testNativeTextMeasurementFixedMaxLinesCapsNativeLayoutHeight() {
         let requests = [
@@ -2653,6 +2661,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertLessThan(results[1].height, results[2].height)
     }
 
+    #if canImport(UIKit)
     @MainActor
     func testNativeParagraphHostRetainsRootAndChildAndClears() throws {
         let host = NativelyIosHost()
@@ -2972,6 +2981,7 @@ final class NativelyIosTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+    #endif
 
     func testNativeTextMeasurementMalformedBuffer() {
         var outBuf = [UInt8](repeating: 0, count: 100)
@@ -3094,6 +3104,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertTrue(initialView === updatedView, "UIView instance MUST be preserved across decoration updates")
     }
 
+    #if canImport(UIKit)
     @MainActor
     func testSubtreeAssociationsRejectMalformedFinalGraphsBeforeEffects() throws {
         let host = NativelyIosHost.shared
@@ -3307,6 +3318,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(host.registry[189])
         XCTAssertNil(state.loadedImage)
     }
+    #endif
 
     func testInvalidMemoryDecorationImageRecordsActionableError() {
         sReceivedEventType = ""
@@ -5370,6 +5382,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(scrollView.currentLogical, 100.0)
     }
 
+    #if canImport(UIKit)
     func testScrollTouchDeliveryPreservesNativeButtonFeedbackAndControlArbitration() {
         let scrollView = NativelyScrollView()
         let nativeDefault = UIScrollView()
@@ -5393,6 +5406,7 @@ final class NativelyIosTests: XCTestCase {
             )
         }
     }
+    #endif
 
     func testScrollAnimationInterruptionReportsActualOffsetExactlyOnce() {
         let scrollView = NativelyScrollView()
@@ -5467,6 +5481,7 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    #if canImport(UIKit)
     /// Flutter lays out Text/SelectableText with the ambient Directionality as
     /// the paragraph base direction. TextKit's default (natural) instead takes
     /// the first strong character, so Arabic-first text in an LTR context would
@@ -5508,7 +5523,9 @@ final class NativelyIosTests: XCTestCase {
         view.contentOffset = CGPoint(x: 0, y: 18)
         XCTAssertEqual(view.contentOffset, CGPoint(x: 0, y: 18))
     }
+    #endif
 
+    #if canImport(UIKit)
     func testReadOnlyTextViewUsesExplicitBaseWritingDirection() {
         let mixed = "Perfect\nمرحبا بالحديقة — welcome to the garden!"
 
@@ -5548,6 +5565,7 @@ final class NativelyIosTests: XCTestCase {
             }
         }
     }
+    #endif
 
     func testSelectableTextViewCreationAndProperties() {
         NativelyIosHost.shared.reset()
@@ -6233,6 +6251,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(field?.nativelyAutofillGroupId)
     }
 
+    #if canImport(UIKit)
     func testNativeTextFieldStylingPreservesEditorIdentityAndEditingState() {
         let host = NativelyIosHost.shared
         host.reset()
@@ -6321,7 +6340,9 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(field.nativelyContentInsets, NativelyInsets(left: 0, top: 0, right: 0, bottom: 0))
         XCTAssertEqual(host.getDecorationState(nodeId: 912)?.borderColor, 0xFF334455)
     }
+    #endif
 
+    #if canImport(UIKit)
     func testGenericNativeHierarchyRetainsEditorStateDuringSiblingChanges() {
         let host = NativelyIosHost.shared
         host.eventDispatcher = testEventDispatcher
@@ -6416,5 +6437,6 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertTrue(container.subviews[3] === suffixIcon)
         XCTAssertTrue(host.registry[943] === editor)
     }
+    #endif
 
 }

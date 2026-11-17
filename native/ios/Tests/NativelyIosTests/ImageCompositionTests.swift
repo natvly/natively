@@ -1,4 +1,5 @@
 import XCTest
+#if canImport(UIKit)
 import UIKit
 @testable import NativelyIos
 
@@ -256,3 +257,4 @@ final class ImageCompositionTests: XCTestCase {
         return header.withUnsafeBytes { host.applyMutations(buffer: $0) }
     }
 }
+#endif

@@ -1,4 +1,5 @@
 import XCTest
+#if canImport(UIKit)
 import UIKit
 @testable import NativelyIos
 
@@ -63,3 +64,4 @@ final class AppBarSubtitleTests: XCTestCase {
         }
     }
 }
+#endif

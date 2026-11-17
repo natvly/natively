@@ -195,6 +195,7 @@ final class NativeRecyclingTests: XCTestCase {
     }
     #endif
 
+    #if canImport(UIKit)
     func testCanonicalRangeReplacementReusesAndScrubsCompatibleViews() {
         let host = NativelyIosHost.shared
         host.reset()
@@ -278,7 +279,9 @@ final class NativeRecyclingTests: XCTestCase {
         #endif
         XCTAssertEqual(host.triggerEvent(nodeId: 3, eventType: "onPressed"), -1)
     }
+    #endif
 
+    #if canImport(UIKit)
     func testParagraphRecyclesAndResetsToAFreshParagraph() {
         // Every Text is a NativeParagraph. Lazy lists replace rows constantly,
         // so paragraphs are recycled like the former UILabel mapping, and a
@@ -357,7 +360,9 @@ final class NativeRecyclingTests: XCTestCase {
         XCTAssertEqual(old.label.font, fresh.label.font)
         XCTAssertEqual(old.accessibilityLabel, "New row")
     }
+    #endif
 
+    #if canImport(UIKit)
     func testGenericUIViewRecyclesButTypeMismatchDoesNotCrossPool() {
         let host = NativelyIosHost.shared
         host.reset()
@@ -432,6 +437,7 @@ final class NativeRecyclingTests: XCTestCase {
             currentButtonId = nextButtonId
         }
     }
+    #endif
 
     func testRecyclePoolDoesNotPersistAcrossMutationTransactions() {
         let host = NativelyIosHost.shared

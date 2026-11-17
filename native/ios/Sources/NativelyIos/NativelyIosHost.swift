@@ -99,6 +99,12 @@ public final class NativelyIosHost: NSObject {
     /// property or frame of the same view only repeats the walk.
     private var animationsClearedThisBatch = Set<ObjectIdentifier>()
 
+    #if canImport(UIKit)
+    /// Paragraphs recycled in the batch being applied whose label reset waits
+    /// for the batch's properties (`NativelyParagraph.settleLabelReset`).
+    private var paragraphsOwingLabelReset: [NativelyParagraph] = []
+    #endif
+
     /// Last logical context action received. UIKit owns context completion and
     /// exposes no public commit/cancel API, so this is intentionally diagnostic.
     public private(set) var lastAutofillContextAction: String?
@@ -2110,7 +2116,12 @@ public final class NativelyIosHost: NSObject {
             }
 
             #if canImport(UIKit)
-            (view as? NativelyParagraph)?.prepareForReuse()
+            // The label part waits for the batch's own properties; settled at
+            // the end of the batch (`paragraphsOwingLabelReset`).
+            if let paragraph = view as? NativelyParagraph {
+                paragraph.prepareForReuse(deferringLabel: true)
+                paragraphsOwingLabelReset.append(paragraph)
+            }
             #endif
 
             if let label = view as? UILabel {
@@ -3377,7 +3388,6 @@ public final class NativelyIosHost: NSObject {
         } catch {
             return .truncatedBuffer
         }
-
         if commands.count == 1 {
             switch commands[0] {
             case .publicationStage(let command): return stagePublication(command)
@@ -4293,6 +4303,23 @@ public final class NativelyIosHost: NSObject {
         animationsClearedThisBatch.removeAll(keepingCapacity: true)
         defer { animationsClearedThisBatch.removeAll(keepingCapacity: true) }
 
+        #if canImport(UIKit)
+        // However Phase B ends, every paragraph recycled in it gets the label
+        // parts its new node did not set back to fresh values before UIKit
+        // lays anything out. Paragraphs still unused in the batch's recycle
+        // pool are discarded with it and need no reset.
+        defer {
+            let discarded = Set(recyclePool.values.joined().map(ObjectIdentifier.init))
+            var settled = Set<ObjectIdentifier>()
+            for paragraph in paragraphsOwingLabelReset {
+                let id = ObjectIdentifier(paragraph)
+                guard !discarded.contains(id), settled.insert(id).inserted else { continue }
+                paragraph.settleLabelReset()
+            }
+            paragraphsOwingLabelReset.removeAll(keepingCapacity: true)
+        }
+        #endif
+
         for (commandIndex, command) in commands.enumerated() {
             switch command {
             case .publicationOpen(let open):
@@ -4387,7 +4414,7 @@ public final class NativelyIosHost: NSObject {
                 } else {
                     view = createPlatformView(type: type)
                     configurePlatformView(view, type: type)
-                    if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type) {
+                    if ["UIView", "UILabel", "NativeParagraph", "UITextView", "UIButton"].contains(type) {
                         captureRecyclableDefaults(view)
                     }
                     lastMutationBatchCreatedViewCount += 1
@@ -4504,10 +4531,14 @@ public final class NativelyIosHost: NSObject {
                 #endif
                 let parent = nativeView(parentId)!
                 let child = nativeView(childId)!
-                child.removeFromSuperview()
-                if let scroll = parent as? NativelyScrollView {
-                    scroll.insertContentChild(child, at: newIndex)
+                if parent is NativelyScrollView {
+                    // Scroll content children (lazy rows) are placed by their
+                    // frames and do not overlap, so a move keeps the physical
+                    // subview where it is; Natively's child order below still
+                    // follows it. Row reuse (ADR-0052) moves reused rows on
+                    // every batch, and reinserting each one doubled tree time.
                 } else {
+                    child.removeFromSuperview()
                     let siblings = (childrenMap[parentId] ?? []).filter { $0 != childId }
                     let physicalIndex = siblings.prefix(newIndex).filter { nativeView($0) != nil }.count
                     parent.insertSubview(child, at: physicalIndex)
@@ -5117,11 +5148,14 @@ public final class NativelyIosHost: NSObject {
             case "textDirection":
                 paragraph.direction = value == .intValue(0) ? 0 : 1
                 applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                paragraph.labelReceived(.direction)
             case "text":
                 if case .attributedText = value { paragraph.usesAttributedContent = true }
                 else { paragraph.usesAttributedContent = false }
                 applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                paragraph.labelReceived(.text)
             case "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily":
+                paragraph.labelReceived(name == "textColor" ? .color : .font)
                 // UIKit's whole-view setters overwrite explicit span attributes.
                 // The resolved attributed payload already contains each run style;
                 // base properties still configure plain text and fade-token metrics.
@@ -5130,6 +5164,7 @@ public final class NativelyIosHost: NSObject {
                 if let attributed { paragraph.label.attributedText = attributed }
             case "textAlign":
                 applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                paragraph.labelReceived(.alignment)
             default: break
             }
             let style = labelStyles[nodeId] ?? LabelStyle()

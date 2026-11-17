@@ -33,9 +33,11 @@ class _Fixture {
               child: ListView.builder(
                 controller: controller,
                 itemCount: 100000,
+                // Row 0 is 56 high, so the estimate learned from it (ADR-0018,
+                // 2026-11-17) stays 56 and every other row differs from it.
                 itemBuilder: (context, index) => Container(
                   key: ValueKey(index),
-                  height: _rowHeight,
+                  height: index == 0 ? 56 : _rowHeight,
                   color: Color(0xFF000000 | index),
                 ),
               ),

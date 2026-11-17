@@ -74,8 +74,13 @@ void main() {
           child: ListView.builder(
             controller: controller,
             itemCount: 20000,
-            itemBuilder: (context, index) =>
-                SizedBox(key: ValueKey('item_$index'), width: 300, height: 50),
+            // Row 0 is 56 high, so the estimate learned from it (ADR-0018,
+            // 2026-11-17) stays 56 and every other row differs from it.
+            itemBuilder: (context, index) => SizedBox(
+              key: ValueKey('item_$index'),
+              width: 300,
+              height: index == 0 ? 56 : 50,
+            ),
           ),
         ),
       ).createElement();

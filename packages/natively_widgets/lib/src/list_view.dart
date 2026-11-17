@@ -29,7 +29,7 @@ class ListView extends BoxScrollView {
     List<Widget> children = const <Widget>[],
   }) : childrenDelegate = SliverChildListDelegate(children),
        _estimatePatternLength = 1,
-       _learnPatternFromLeadingCycle = false {
+       _learnPatternFromLeadingCycle = true {
     _validateListInputs();
   }
 
@@ -54,7 +54,7 @@ class ListView extends BoxScrollView {
          findChildIndexCallback: findChildIndexCallback,
        ),
        _estimatePatternLength = 1,
-       _learnPatternFromLeadingCycle = false {
+       _learnPatternFromLeadingCycle = true {
     if (itemCount < 0) {
       throw ArgumentError.value(itemCount, 'itemCount', 'must be non-negative');
     }
@@ -124,7 +124,7 @@ class ListView extends BoxScrollView {
     super.cacheExtent,
     super.keyboardDismissBehavior,
   }) : _estimatePatternLength = 1,
-       _learnPatternFromLeadingCycle = false {
+       _learnPatternFromLeadingCycle = true {
     if (childrenDelegate.estimatedChildCount == null) {
       throw UnsupportedError(
         'ListView.custom currently requires a delegate with a finite child count.',
@@ -134,6 +134,7 @@ class ListView extends BoxScrollView {
   }
 
   final double? itemExtent;
+
   final SliverChildDelegate childrenDelegate;
   final int _estimatePatternLength;
   final bool _learnPatternFromLeadingCycle;

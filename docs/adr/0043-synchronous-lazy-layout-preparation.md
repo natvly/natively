@@ -336,3 +336,118 @@ Owner verification (2026-10-26): the owner tested the correction on their physic
 iPhone in profile mode and reports scroll-to-top working correctly. This is not
 an instrumented release-performance measurement and does not expand the approved
 synchronous-preparation scope.
+
+## Proposed amendment — scroll-indicator relocation (2026-11-17)
+
+Status: **Accepted** — the owner approved it and its implementation on
+2026-11-17 ("Approve, implement"). The device-acceptance items in "Required
+before implementation is accepted" remain to be recorded below.
+
+### Problem
+
+On iOS, dragging the scroll indicator quickly up and down a long list makes the
+indicator trail the finger in Natively; UIKit's indicator does not trail. The
+owner reported it and felt it on the iPhone 14 Pro Max (iOS 27.0.1, profile build,
+100,000-row chat list, about 15 million points tall).
+
+### Evidence
+
+Owner-driven sessions on the device. A passive touch recorder in the disposable
+coverage probe logged the finger's window position, and the probe logged the
+indicator's centre on every committed frame. The probe gate log recorded every
+prepared-window hold.
+
+| Session | Finger speed, p90 / top | Indicator off the finger's path | Gate holds |
+|---|---|---|---|
+| UITableView | 1,548 / 2,289 pt/s | 0–1 pt | (no gate) |
+| Natively, current | 3,929 / 6,867 pt/s | up to about 53 pt | 2,155 |
+| Natively, probe below | 4,167 / 5,595 pt/s | 0–1 pt | 7 (3,469 prepared) |
+
+Cause, measured on the current build: frames whose indicator trailed by 5–15,
+15–30 and 30+ pt had median hold shortfalls of 0.18M, 0.51M and 0.93M list points,
+equal to the indicator's shortfall converted at the list's 22,160 points per
+indicator point (0.18M, 0.51M, 0.93M). The longest hold, 1.2M points, is 54
+indicator points. At these speeds UIKit moves the logical position by about
+700,000 points per callback, beyond any prepared window, so the prepared-window
+clamp holds the list one or two frames short on almost every callback.
+
+The probe (`0332a4d`, `perf/ios-scroll-parity`) requested v1 preparation at the
+destination before clamping. The probe session showed no wrong or blank rows. Scripted fast-scrollbar Instruments runs on the same build with the probe off and
+on: hitches 4 and 6 against 2 and 1 (33 and 50 ms against 17 and 8 ms);
+main-thread time 12.3 and 11.8 s against 12.3 and 12.4 s. The earlier probe that
+prepared on every layout pass with the clamp off nearly doubled main-thread time
+and showed wrong rows in about 3% of moving frames; this scope does neither in
+the recorded runs.
+
+Limits: one device and runtime (iOS 27.0.1); two Instruments runs per variant;
+iOS 26.4, reversed and horizontal lists, and lists whose rows vary widely in
+height have not been measured.
+
+### Proposed decision
+
+Extend the approved v1 request beyond the status-bar scroll-to-top lifetime to
+one more narrowly classified case: **a tracked relocation**.
+
+A request is made from `scrollViewDidScroll` only when all of these hold:
+- UIKit is tracking a touch (`isTracking`);
+- the logical position UIKit has just set lies outside the prepared window;
+- it moved at least one viewport extent since the last observed position;
+- no native mutation batch is active and no status-bar return is active.
+
+The required interval is the full physical bounds at UIKit's current position,
+mapped as for the status-bar case, including content beneath translucent chrome.
+
+Finger drags do not qualify: each touch-move callback moves the content by the
+finger's movement, far less than a viewport (about 57 pt per 120 Hz frame at
+6,800 pt/s). Decelerations and programmatic or animated position changes are not
+tracked and keep the current path. UIKit exposes no public signal for
+scroll-indicator dragging, so classification uses observable movement only.
+
+On **Complete**, when UIKit's current position lies inside the resulting prepared
+window, Natively adopts that position without writing the offset and reports it
+on the ordinary coalesced scroll-event path (a deferred sample before the
+request and the current position after it, as in the status-bar case).
+
+On **Not admitted**, **Failed**, or Complete with the position still outside the
+window, the existing prepared-window protection applies unchanged. Unlike the
+status-bar exception, no unprepared rows are admitted for this case.
+
+All other v1 contract terms apply unchanged: admission and scope checks, result
+codes, no lease or readiness token, one request per callback, no nested
+preparation, listener ordering, transport equivalence, and callback lifetime.
+No new state, queue, timer, epoch, prediction or offset replay is added.
+
+### Ownership analysis
+
+- Dart owns: widget/State identity, range construction and structural row layout.
+- Natively owns: classification of the relocation, admission and scope checks,
+  canonical commit and truthful readiness, and the fallback protection.
+- Native platform owns: the touch, the scroll-indicator interaction, the physical
+  offset and display scheduling. Natively writes no offset on Complete.
+- Platform requirement being satisfied: when UIKit relocates the viewport during
+  its own indicator drag, the rows for that position must be drawable in the same
+  frame, without Natively holding UIKit's position back.
+- Why existing ownership is insufficient: asynchronous preparation arrives a frame
+  or more later, so the clamp moves UIKit's indicator away from the finger. This is
+  Natively overriding an interaction UIKit owns.
+
+Existing abstractions inspected: the v1 lazy-range preparer and its Dart handler
+(`bootstrap.dart`, `NativelyEngine.prepareVisibleRange`, `LazyScrollViewElement`),
+`NativelyScrollView.scrollViewDidScroll`, `preparedBounds`, the pending prepared
+offset and its release, the status-bar request in `layoutSubviews`, and
+`dispatchScrollCoalesced`. No new abstraction is necessary; the amendment adds
+one more admitted call site for the existing request.
+
+### Required before implementation is accepted
+
+1. Native tests on iOS 27.0 and 26.4:
+   - a tracked jump of one viewport or more outside the window requests once, and on Complete keeps UIKit's offset with no clamp write;
+   - results 1–6, or Complete with the position still outside the window, clamp exactly as today;
+   - tracked movement under one viewport, decelerating, programmatic and animated changes, an active mutation batch and an active status-bar return make no request;
+   - the required interval is correct for vertical, reversed and horizontal lists.
+2. The existing v1 Dart, transport-equivalence and lifetime tests stay green; a Dart test that a qualifying request leaves application listeners on the coalesced path.
+3. Device: owner indicator sessions and scripted Instruments A/B (at least four runs per variant) on iOS 27 and 26, comparing indicator trailing, wrong and blank rows, hitches and main-thread time against UITableView; finger drags and flings unchanged against the current build.
+4. `docs/SUPPORTED_SURFACE.md` and the lazy-viewport specification updated after the tests pass.
+
+The prepared-window clamp remains for every other path. Removing it is not
+proposed.

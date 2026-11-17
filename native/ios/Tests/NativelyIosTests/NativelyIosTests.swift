@@ -4799,6 +4799,144 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    /// ADR-0043 tracked relocation: a tracked jump of a viewport or more past the
+    /// prepared window requests preparation at UIKit's position; Complete with
+    /// that position inside the new window keeps UIKit's offset untouched.
+    func testTrackedRelocationPreparesDestinationWithoutOffsetWrites() {
+        for (axis, reverse) in [(0, false), (0, true), (1, false), (1, true)] {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            scroll.scrollDirection = axis
+            scroll.textDirection = 1
+            scroll.isReverse = reverse
+            if axis == 0 {
+                scroll.updateContentSize(width: 400, height: 30000)
+            } else {
+                scroll.updateContentSize(width: 30000, height: 600)
+            }
+            scroll.preparedScrollMin = 0
+            scroll.preparedScrollMax = 2000
+            scroll.currentLogical = 1000
+            scroll.fixtureTracking = true
+
+            var calls = 0
+            scroll.prepareVisibleRange = { offset, width, height, start, end in
+                calls += 1
+                XCTAssertEqual(width, 400)
+                XCTAssertEqual(height, 600)
+                XCTAssertEqual(offset, 20000, accuracy: 0.001)
+                XCTAssertEqual(start, 20000, accuracy: 0.001)
+                XCTAssertEqual(end - start, axis == 0 ? 600 : 400, accuracy: 0.001)
+
+                // The committed batch moves the prepared window to the destination.
+                scroll.preparedScrollMin = 19000
+                scroll.preparedScrollMax = 21000
+                return 0
+            }
+
+            // UIKit's indicator drag puts the viewport at logical 20000.
+            let physical = scroll.physicalOffset(from: 20000)
+            scroll.offsetWrites = 0
+            scroll.contentOffset = physical // UIKit calls scrollViewDidScroll.
+            scroll.scrollViewDidScroll(scroll)
+
+            XCTAssertEqual(calls, 1, "axis \(axis) reverse \(reverse)")
+            XCTAssertEqual(scroll.offsetWrites, 0, "No clamp write on Complete")
+            XCTAssertEqual(scroll.contentOffset, physical)
+            XCTAssertEqual(scroll.currentLogical, 20000, accuracy: 0.001)
+        }
+    }
+
+    /// Every result other than Complete, and Complete that leaves UIKit's
+    /// position outside the prepared window, keeps the prepared-window clamp.
+    func testTrackedRelocationFallsBackToPreparedWindowProtection() {
+        for result: Int32 in [0, 1, 2, 3, 4, 5, 6] {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            scroll.updateContentSize(width: 400, height: 30000)
+            scroll.preparedScrollMin = 0
+            scroll.preparedScrollMax = 2000
+            scroll.currentLogical = 1000
+            scroll.fixtureTracking = true
+
+            var calls = 0
+            scroll.prepareVisibleRange = { _, _, _, _, _ in
+                calls += 1
+                // A Complete that does not reach UIKit's position.
+                if result == 0 { scroll.preparedScrollMax = 5000 }
+                return result
+            }
+
+            scroll.offsetWrites = 0
+            scroll.contentOffset.y = 20000 // UIKit calls scrollViewDidScroll.
+            scroll.scrollViewDidScroll(scroll)
+
+            let held = result == 0 ? 5000.0 : 2000.0
+            XCTAssertEqual(calls, 1, "result \(result)")
+            XCTAssertEqual(scroll.contentOffset.y, held, accuracy: 0.001, "result \(result)")
+            XCTAssertEqual(scroll.currentLogical, held, accuracy: 0.001, "result \(result)")
+            XCTAssertGreaterThan(scroll.offsetWrites, 0, "result \(result)")
+        }
+    }
+
+    /// Finger-sized tracked movement, untracked movement (deceleration and
+    /// programmatic changes), an active mutation batch and an active status-bar
+    /// return never request preparation.
+    func testTrackedRelocationIgnoresOtherMovement() {
+        func fixture() -> (InteractionScrollView, () -> Int) {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            scroll.updateContentSize(width: 400, height: 30000)
+            scroll.preparedScrollMin = 0
+            scroll.preparedScrollMax = 2000
+            scroll.currentLogical = 1800
+
+            var calls = 0
+            scroll.prepareVisibleRange = { _, _, _, _, _ in
+                calls += 1
+                return 0
+            }
+            return (scroll, { calls })
+        }
+
+        // Tracked and past the window, but under a viewport from the last position.
+        let (finger, fingerCalls) = fixture()
+        finger.fixtureTracking = true
+        finger.contentOffset.y = 2300
+        finger.scrollViewDidScroll(finger)
+        XCTAssertEqual(fingerCalls(), 0)
+        XCTAssertEqual(finger.contentOffset.y, 2000, accuracy: 0.001)
+
+        // A viewport or more, but not tracked: deceleration.
+        let (decelerating, deceleratingCalls) = fixture()
+        decelerating.fixtureDecelerating = true
+        decelerating.contentOffset.y = 20000
+        decelerating.scrollViewDidScroll(decelerating)
+        XCTAssertEqual(deceleratingCalls(), 0)
+        XCTAssertEqual(decelerating.contentOffset.y, 2000, accuracy: 0.001)
+
+        // An untracked programmatic change.
+        let (programmatic, programmaticCalls) = fixture()
+        programmatic.contentOffset.y = 20000
+        programmatic.scrollViewDidScroll(programmatic)
+        XCTAssertEqual(programmaticCalls(), 0)
+
+        // A tracked jump during a native mutation batch.
+        let (batch, batchCalls) = fixture()
+        batch.fixtureTracking = true
+        batch.beginHostBatchUpdate()
+        batch.contentOffset.y = 20000
+        batch.scrollViewDidScroll(batch)
+        XCTAssertEqual(batchCalls(), 0)
+        batch.endHostBatchUpdate(applyOffset: false)
+
+        // A tracked jump while a status-bar return is active.
+        let (statusTop, statusTopCalls) = fixture()
+        statusTop.contentOffset.y = 24000
+        XCTAssertTrue(statusTop.scrollViewShouldScrollToTop(statusTop))
+        statusTop.fixtureTracking = true
+        statusTop.contentOffset.y = 4000
+        statusTop.scrollViewDidScroll(statusTop)
+        XCTAssertEqual(statusTopCalls(), 0)
+    }
+
     func testStatusBarScrollToTopAdoptsNativeProgressAndDiscardsPendingOffset() {
         for reverse in [false, true] {
             let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))

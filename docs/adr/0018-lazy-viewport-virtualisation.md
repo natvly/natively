@@ -800,3 +800,39 @@ regressions; restoring it passes. The two self-contained correction RunnerTests
 are explicitly classified as native, rather than deferred or excluded. Fresh
 suite results and the separation from earlier working changes are recorded in
 the [follow-up evidence](../tasks/stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md#review-follow-up--2026-10-25).
+
+## Amendment — learned estimate from the leading row (2026-11-17)
+
+**Status: Accepted.** The owner approved it on 2026-11-17 ("Go for what is
+best, but everything goes into Phase 15"). It amends §6's stable-estimate rule.
+
+### Decision
+
+Every `ListView` constructor learns the unmeasured-row estimate from its leading
+cycle: the first row for `ListView`, `ListView.builder` and `ListView.custom`,
+and the first item and separator for `ListView.separated` (which already did).
+Learning happens only while no row outside the leading cycle has been measured.
+Once any later row is measured, the estimate is fixed for the life of that index.
+
+So §6's guarantee holds where it matters: once the user can see rows beyond the
+first, unmeasured rows never move because of an estimate change. A list opened
+away from its start (an initial offset, or a reversed list opened at its end)
+never learns and keeps 56 pt; a leading row resized later does not change the
+estimate. Fixed-extent lists and grids are unchanged.
+
+### Evidence
+
+On the iPhone 14 Pro Max (iOS 27.0.1), a 100,000-row chat list whose rows are
+taller than 56 pt: with the fixed 56 pt estimate every far scrollbar jump built
+26–27 rows for the estimate and dropped 16–17 of them once they were measured.
+Instruments' Hitches instrument, fast scripted scrollbar test, four runs each on
+otherwise identical builds: 12, 6, 7 and 8 hitches (100, 58, 75 and 75 ms) with
+the fixed estimate against 5, 4, 6 and 6 (42, 42, 50 and 50 ms) with the learned
+one. Every learned run beat every fixed run.
+
+### Tests
+
+`list_view_test.dart`: a list opened at its start estimates every unmeasured
+row from row 0; a list opened deep keeps 56 pt, and measuring row 0 later moves
+no unmeasured row (with the stop rule removed, its extent jumps from about
+0.56M to 1.12M points).

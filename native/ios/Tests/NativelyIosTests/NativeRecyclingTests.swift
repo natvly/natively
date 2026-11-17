@@ -325,6 +325,39 @@ final class NativeRecyclingTests: XCTestCase {
         XCTAssertNil(reused.accessibilityLabel)
     }
 
+    func testReusedParagraphKeepsItsNewTextAndFreshDefaultsForTheRest() {
+        // The label reset of a recycled paragraph waits for the reusing batch:
+        // what the new node sets stays, everything it does not set is fresh.
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+
+        apply([
+            .create(40, "NativeParagraph"),
+            .stringProperty(40, "text", "Old row"),
+        ], host: host)
+        guard let old = host.registry[40] as? NativelyParagraph else {
+            return XCTFail("NativeParagraph must create a NativelyParagraph")
+        }
+        old.label.textColor = .red
+        old.label.textAlignment = .right
+        old.label.font = .systemFont(ofSize: 30)
+
+        apply([
+            .delete(40),
+            .create(41, "NativeParagraph"),
+            .stringProperty(41, "text", "New row"),
+        ], host: host)
+
+        XCTAssertTrue(old === host.registry[41])
+        let fresh = NativelyParagraph()
+        XCTAssertEqual(old.label.text, "New row")
+        XCTAssertEqual(old.label.textColor, fresh.label.textColor)
+        XCTAssertEqual(old.label.textAlignment, fresh.label.textAlignment)
+        XCTAssertEqual(old.label.font, fresh.label.font)
+        XCTAssertEqual(old.accessibilityLabel, "New row")
+    }
+
     func testGenericUIViewRecyclesButTypeMismatchDoesNotCrossPool() {
         let host = NativelyIosHost.shared
         host.reset()

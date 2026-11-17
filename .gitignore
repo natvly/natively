@@ -166,6 +166,7 @@ secrets/
 flutter/
 # Counter's checked-in Xcode configuration is source, not an SDK checkout.
 !examples/counter/ios/Flutter/
+!examples/scroll_parity/ios/Flutter/
 flutter_zero_sdk/
 vendor/flutter_zero/
 

@@ -25,6 +25,18 @@ import 'scrollbar_scope.dart';
 import 'sliver_child_delegate.dart';
 import 'sliver_grid_delegate.dart';
 
+/// Whether [element] or any descendant is a [StatefulElement]. Lazy rows that
+/// hold State are never reused for another index (ADR-0052).
+bool _holdsState(Element element) {
+  if (element is StatefulElement) return true;
+
+  var found = false;
+  element.visitChildren((child) {
+    if (!found && _holdsState(child)) found = true;
+  });
+  return found;
+}
+
 /// Abstract strategy defining how a lazy viewport positions and sizes children.
 abstract class LazyViewportStrategy {
   const LazyViewportStrategy();
@@ -108,6 +120,10 @@ class _SparseExtentIndex {
   final Map<int, double> _fenwickDeltas = <int, double>{};
   int _itemCount = 0;
 
+  /// Whether a child outside the leading cycle has been measured. The estimate
+  /// is learned only before then (ADR-0018 §6, 2026-11-17 amendment).
+  bool _measuredBeyondLeadingCycle = false;
+
   double _estimatedExtentAt(int index) =>
       _estimatedExtents[index % estimatePatternLength];
 
@@ -156,14 +172,17 @@ class _SparseExtentIndex {
     }
 
     var estimateChanged = false;
-    if (learnPatternFromLeadingCycle && index < estimatePatternLength) {
+    if (index >= estimatePatternLength) {
+      _measuredBeyondLeadingCycle = true;
+    } else if (learnPatternFromLeadingCycle && !_measuredBeyondLeadingCycle) {
       final slot = index % estimatePatternLength;
       if (_estimatedExtents[slot] != extent) {
         _estimatedExtents[slot] = extent;
         estimateChanged = true;
         // Changing the estimate changes every measured delta for this slot.
-        // The leading cycle is measured during the initial top-of-list layout,
-        // before random access or native scrolling can expose those estimates.
+        // Learning stops once any later child is measured: a list that opens
+        // away from its start, or a leading child resized later, keeps the
+        // estimate stable so unmeasured rows never move.
         _rebuildFenwick();
       }
     }
@@ -1048,6 +1067,9 @@ class LazyScrollViewElement extends NativeControlElement
     final decayedBefore = max(baseCache, _cacheExtentBefore * 0.72);
     final decayedAfter = max(baseCache, _cacheExtentAfter * 0.72);
 
+    final previousBefore = _cacheExtentBefore;
+    final previousAfter = _cacheExtentAfter;
+
     if (delta > 0.0) {
       _cacheExtentBefore = decayedBefore;
       _cacheExtentAfter = max(baseCache + predictiveExtra, decayedAfter);
@@ -1057,6 +1079,26 @@ class LazyScrollViewElement extends NativeControlElement
     } else {
       _cacheExtentBefore = decayedBefore;
       _cacheExtentAfter = decayedAfter;
+    }
+
+    // Continuous motion (each update moving less than a viewport: finger
+    // drags and flings) grows the runway by at most 15% of the viewport per
+    // update, so a fling start builds its runway rows over several frames
+    // instead of all in one. Measured on iPhone 14 Pro Max with Instruments'
+    // Hitches, that one-frame burst of 5-7 rows was the batch before most
+    // late frames. Relocations of a viewport or more (scrollbar thumb jumps)
+    // keep the full corridor at once, so the prepared-window gate does not
+    // hold and release the thumb on every sample. Shrinking is unchanged.
+    if (distance < viewportExtent) {
+      final step = viewportExtent * 0.15;
+      _cacheExtentBefore = min(
+        _cacheExtentBefore,
+        max(previousBefore, baseCache) + step,
+      );
+      _cacheExtentAfter = min(
+        _cacheExtentAfter,
+        max(previousAfter, baseCache) + step,
+      );
     }
 
     _lastScrollSampleMicros = nowMicros;
@@ -1638,13 +1680,33 @@ class LazyScrollViewElement extends NativeControlElement
         }
       }
 
+      // Row reuse (ADR-0052): an exiting row whose subtree holds no State is
+      // updated to an entering index instead of being disposed while the
+      // entering row is built from nothing, so its native views stay alive and
+      // reconciliation sends only what differs. A row holding State is never
+      // reused: State belongs to one row for its whole life.
+      final spare = [
+        for (final entry in oldElements.entries)
+          if (!next.containsKey(entry.key) && !_holdsState(entry.value))
+            entry.value,
+      ];
+
       if (newStart <= newEnd) {
         for (var index = newStart; index <= newEnd; index++) {
           if (next.containsKey(index)) continue;
           builderCallCount++;
           final childWidget = lazyWidget.childrenDelegate.build(this, index);
           if (childWidget == null) continue;
-          final childElement = updateChild(null, childWidget, index);
+
+          Element? reused;
+          for (var i = 0; i < spare.length; i++) {
+            if (Widget.canUpdate(spare[i].widget, childWidget)) {
+              reused = spare.removeAt(i);
+              break;
+            }
+          }
+
+          final childElement = updateChild(reused, childWidget, index);
           if (childElement != null) {
             next[index] = childElement;
             structuralChanged = true;

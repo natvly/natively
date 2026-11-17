@@ -468,6 +468,61 @@ void main() {
       // 5 * 40 + 4 * 10 = 240 content pixels; viewport = 100.
       expect(controller.position.maxScrollExtent, equals(140.0));
     });
+
+    test(
+      'a list opened at its start estimates unmeasured rows from the first row',
+      () {
+        final controller = ScrollController();
+
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: ListView.builder(
+              controller: controller,
+              itemCount: 10000,
+              itemBuilder: (context, index) =>
+                  SizedBox(key: ValueKey(index), width: 300, height: 112),
+            ),
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+
+        // Every row is 112 high, measured or not: 10000 * 112 - 600.
+        expect(controller.position.maxScrollExtent, equals(1119400.0));
+      },
+    );
+
+    test('a list opened away from its start keeps the fixed estimate', () {
+      final controller = ScrollController(initialScrollOffset: 280000);
+
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 10000,
+            itemBuilder: (context, index) =>
+                SizedBox(key: ValueKey(index), width: 300, height: 112),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+      final opened = controller.position.maxScrollExtent;
+
+      // Only the rows around 280000 are measured; the rest stay at 56.
+      expect(opened, lessThan(10000 * 80.0));
+
+      // Reaching row 0 later measures it, but no unmeasured row moves: the
+      // extent grows only by the newly measured rows (56 more each).
+      controller.jumpTo(0);
+      (LayoutOwner()..rootNode = root.layoutNode).flushLayout();
+      expect(controller.position.maxScrollExtent, greaterThan(opened));
+      expect(controller.position.maxScrollExtent, lessThan(opened + 40 * 56.0));
+    });
   });
 
   group('ListView.custom', () {
@@ -533,6 +588,94 @@ void main() {
       layoutOwner.flushLayout();
 
       expect(disposed, containsAll(<int>[0, 1]));
+    });
+
+    test('unkeyed rows holding State are disposed, never reused', () {
+      final disposed = <int>[];
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            itemCount: 100,
+            itemExtent: 50.0,
+            cacheExtent: 0.0,
+            itemBuilder: (context, index) => SizedBox(
+              height: 50,
+              child: _DisposeTrackingItem(
+                index: index,
+                onDispose: disposed.add,
+              ),
+            ),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 100)));
+      final layoutOwner = LayoutOwner()..rootNode = root.layoutNode;
+
+      final payload = ByteData(8)..setFloat64(0, 100.0, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      layoutOwner.flushLayout();
+
+      expect(disposed, containsAll(<int>[0, 1]));
+    });
+
+    test('a stateless row leaving the range is reused for an entering row', () {
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            itemCount: 100,
+            itemExtent: 50.0,
+            cacheExtent: 0.0,
+            itemBuilder: (context, index) => Text('Item $index'),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 100)));
+      final layoutOwner = LayoutOwner()..rootNode = root.layoutNode;
+      final before = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      root.takePendingMutations();
+      root.acknowledgePendingMutations(snapshot: before);
+      final exitingIds = {
+        _nodeWithText(before, 'Item 0').id,
+        _nodeWithText(before, 'Item 1').id,
+      };
+
+      final payload = ByteData(8)..setFloat64(0, 100.0, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      layoutOwner.flushLayout();
+      final after = root.materialiseIncremental(before);
+
+      // Items 2 and 3 enter in the native views items 0 and 1 left.
+      final enteringIds = {
+        _nodeWithText(after, 'Item 2').id,
+        _nodeWithText(after, 'Item 3').id,
+      };
+      expect(enteringIds, equals(exitingIds));
+      expect(
+        after.nodes.values.where(
+          (n) => n.properties['text'] == const NativeValue.string('Item 0'),
+        ),
+        isEmpty,
+      );
     });
 
     test(
@@ -831,6 +974,70 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test('continuous motion grows the runway a step per update', () {
+      // A fling start must not prepare its whole predictive runway in one
+      // frame: on iPhone that burst of rows was the work before most late
+      // frames. Each update moving less than a viewport may grow the runway
+      // by at most 15% of the viewport (60 px here).
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 10000,
+            itemExtent: 50.0,
+            cacheExtent: 200.0,
+            itemBuilder: (context, index) =>
+                SizedBox(height: 50, child: Text('step-$index')),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 400)));
+      var snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+
+      double preparedMaxAfterScroll(double offset) {
+        final payload = ByteData(8)..setFloat64(0, offset, Endian.little);
+        root.dispatchEvent(
+          const NativeEventDescriptor(
+            nodeId: NativeNodeId(1),
+            eventType: 'scroll',
+          ),
+          payload.buffer.asUint8List(),
+        );
+        owner.flushLayout();
+        snapshot = root.materialiseIncremental(snapshot);
+        final scroll = snapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+        return (scroll.properties['preparedScrollMax'] as NativeDoubleValue)
+            .value;
+      }
+
+      // Updates of 40 px in quick succession: a fast fling. Updates inside
+      // the prepared range lay nothing out, but the runway still grows one
+      // step each. Without the step limit the third update prepares to 2,120
+      // (more than four viewports ahead at once).
+      var previous = 200.0;
+      for (var update = 1; update <= 5; update++) {
+        final preparedMax = preparedMaxAfterScroll(40.0 * update);
+        // At most the travel so far plus one 60 px step per update, plus one
+        // row of rounding, beyond the initial 200 px.
+        expect(
+          preparedMax,
+          lessThanOrEqualTo(200.0 + update * (40.0 + 60.0) + 50.0),
+        );
+        expect(preparedMax, greaterThanOrEqualTo(previous));
+        previous = preparedMax;
+      }
+      expect(previous, greaterThan(200.0));
     });
   });
 

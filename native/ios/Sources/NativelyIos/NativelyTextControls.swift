@@ -789,7 +789,14 @@ final class NativelyParagraph: UIView {
     /// Returns a recycled paragraph to the state of a newly created one, so no
     /// text, style, line cap or overflow of its previous node can leak into the
     /// node that reuses it. Generic view state is reset by the host.
-    func prepareForReuse() {
+    ///
+    /// With [deferringLabel], the label keeps its contents until
+    /// [settleLabelReset], called once the batch that reuses this paragraph has
+    /// applied its properties: only the label parts the new node did not set
+    /// are then returned to their fresh values. Every UILabel setter rebuilds
+    /// its text content, so resetting a part the same batch overwrites is
+    /// wasted work (iOS scroll parity, 2026-11-16 profile).
+    func prepareForReuse(deferringLabel: Bool = false) {
         softWrap = true
         overflow = 0
         maxLines = 0
@@ -800,20 +807,63 @@ final class NativelyParagraph: UIView {
         metrics = .zero
         configuredWidth = nil
 
-        label.attributedText = nil
-        label.text = nil
-        label.font = Self.freshLabel.font
-        label.textColor = Self.freshLabel.textColor
-        label.textAlignment = Self.freshLabel.textAlignment
-        label.numberOfLines = 0
-        label.lineBreakMode = Self.freshLabel.lineBreakMode
-        label.semanticContentAttribute = .unspecified
-        label.layer.mask = nil
-        label.frame = .zero
+        if deferringLabel {
+            owedLabelReset = LabelPart.all
+        } else {
+            owedLabelReset = nil
+            resetLabel(LabelPart.all)
+        }
 
         isAccessibilityElement = true
         accessibilityTraits = .staticText
         accessibilityLabel = nil
+    }
+
+    /// The label's independently reset parts.
+    enum LabelPart: CaseIterable {
+        case text, font, color, alignment, direction
+        /// Line cap, line breaking, fade mask and frame. A paragraph whose
+        /// text is set is reconfigured for them at its next layout
+        /// (`configuredWidth` is nil after reuse), so text satisfies them.
+        case lineLayout
+
+        static let all = Set(allCases)
+    }
+
+    /// Label parts still owed their fresh values after a deferred reuse.
+    private var owedLabelReset: Set<LabelPart>?
+
+    /// The reusing node set [part]; its value replaces the old one.
+    func labelReceived(_ part: LabelPart) {
+        owedLabelReset?.remove(part)
+        if part == .text { owedLabelReset?.remove(.lineLayout) }
+    }
+
+    /// Returns every label part the reusing batch did not set to its fresh
+    /// value. A no-op unless the paragraph was reused with a deferred reset.
+    func settleLabelReset() {
+        guard let owed = owedLabelReset else { return }
+        owedLabelReset = nil
+        guard !owed.isEmpty else { return }
+        resetLabel(owed)
+        contentDidChange()
+    }
+
+    private func resetLabel(_ parts: Set<LabelPart>) {
+        if parts.contains(.text) {
+            label.attributedText = nil
+            label.text = nil
+        }
+        if parts.contains(.font) { label.font = Self.freshLabel.font }
+        if parts.contains(.color) { label.textColor = Self.freshLabel.textColor }
+        if parts.contains(.alignment) { label.textAlignment = Self.freshLabel.textAlignment }
+        if parts.contains(.direction) { label.semanticContentAttribute = .unspecified }
+        if parts.contains(.lineLayout) {
+            label.numberOfLines = 0
+            label.lineBreakMode = Self.freshLabel.lineBreakMode
+            label.layer.mask = nil
+            label.frame = .zero
+        }
     }
 
     override func layoutSubviews() {

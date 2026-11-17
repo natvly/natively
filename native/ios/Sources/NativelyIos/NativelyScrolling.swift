@@ -1090,16 +1090,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         // moves the viewport or admits the synchronous path for touch scrolling.
         if statusBarScrollToTopActive && hostBatchDepth == 0,
            let prepare = prepareVisibleRange {
-            let vertical = scrollDirection == 0
-            let extent = Double(vertical ? contentSize.height : contentSize.width)
-            let position = Double(vertical ? contentOffset.y : contentOffset.x)
-            let viewport = Double(vertical ? bounds.height : bounds.width)
-            var start = max(0, min(extent, position))
-            var end = max(start, min(extent, position + viewport))
-            let reversed = vertical ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
-            if reversed {
-                (start, end) = (extent - end, extent - start)
-            }
+            let (start, end) = requiredVisibleInterval()
             currentLogical = currentLogicalOffset()
             dispatchScrollCoalesced(currentLogical, deferred: true)
             _ = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
@@ -1108,6 +1099,25 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             currentLogical = currentLogicalOffset()
             dispatchScrollCoalesced(currentLogical, deferred: true)
         }
+    }
+
+    /// The full physical bounds at UIKit's current position, including content
+    /// beneath translucent chrome, as the ADR-0043 required content interval.
+    private func requiredVisibleInterval() -> (Double, Double) {
+        let vertical = scrollDirection == 0
+        let extent = Double(vertical ? contentSize.height : contentSize.width)
+        let position = Double(vertical ? contentOffset.y : contentOffset.x)
+        var start = max(0, min(extent, position))
+        var end = max(start, min(extent, position + viewportExtent()))
+        let reversed = vertical ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+        if reversed {
+            (start, end) = (extent - end, extent - start)
+        }
+        return (start, end)
+    }
+
+    private func viewportExtent() -> Double {
+        Double(scrollDirection == 0 ? bounds.height : bounds.width)
     }
     #endif
 
@@ -1145,7 +1155,35 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             currentLogical = requested
             return
         }
-        let (lower, upper) = preparedBounds()
+        var (lower, upper) = preparedBounds()
+        // Tracked relocation (ADR-0043, 2026-11-17 amendment). UIKit owns the
+        // touch and has already moved the viewport at least one viewport extent
+        // past the prepared window in a single callback, which finger drags never
+        // do (scroll-indicator drags do). Ask Dart to prepare the rows at UIKit's
+        // position now instead of holding UIKit back. Only Complete with the
+        // position inside the new prepared window is adopted; every other result
+        // keeps the prepared-window protection below unchanged.
+        if !statusBarScrollToTopActive && hostBatchDepth == 0, isTracking,
+           requested < lower || requested > upper,
+           abs(requested - currentLogical) >= viewportExtent(),
+           let prepare = prepareVisibleRange {
+            let (start, end) = requiredVisibleInterval()
+            pendingPreparedLogicalOffset = nil
+            currentLogical = requested
+            dispatchScrollCoalesced(requested, deferred: true)
+
+            let result = prepare(requested, Double(bounds.width), Double(bounds.height), start, end)
+
+            let position = currentLogicalOffset()
+            (lower, upper) = preparedBounds()
+            if result == 0 && position >= lower && position <= upper {
+                currentLogical = position
+                dispatchScrollCoalesced(position)
+                return
+            }
+        }
+
+        (lower, upper) = preparedBounds()
         if !statusBarScrollToTopActive && hostBatchDepth == 0 && (requested < lower || requested > upper) {
             // The physical viewport has outrun the children committed by Dart.
             // Keep UIKit on the nearest fully-backed offset, but report the real

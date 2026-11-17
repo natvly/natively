@@ -25,6 +25,11 @@ import UIKit
 public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     var pageNavigators: [UInt64: NativelyPageNavigation] = [:]
+    /// Page roots whose route the host released (ADR-0023 acknowledgement) but
+    /// whose nodes Dart has not deleted yet. Dart removes them after the released
+    /// event; a batch sent before then still carries their subtree, and an AppBar
+    /// there no longer has a page to belong to.
+    var releasedNavigationRoots = Set<UInt64>()
     private var retiredNavigators: [UInt64: (command: NativelyNavigationCommand, released: [UInt64])] = [:]
 
     func rememberNavigatorRetirement(_ command: NativelyNavigationCommand, released: [UInt64]) {
@@ -3984,12 +3989,18 @@ public final class NativelyIosHost: NSObject {
         // a bare modal or a nested Navigator's route.
         var appBarOwners: [UInt64: (NativelyPageNavigation, UInt64, UINavigationItem)] = [:]
         var occupiedAppBarRoots = Set<UInt64>()
-        for id in nodes where types[id] == "AppBar" {
+        var releasedAppBars = Set<UInt64>()
+        appBarScan: for id in nodes where types[id] == "AppBar" {
             var ancestor = parents[id]
             var seen = Set<UInt64>()
             var association: (NativelyPageNavigation, UInt64, UINavigationItem)?
             while let current = ancestor {
                 guard seen.insert(current).inserted else { return .invalidParent }
+                // Inside a released page awaiting Dart's deletion: no bar to configure.
+                if releasedNavigationRoots.contains(current) {
+                    releasedAppBars.insert(id)
+                    continue appBarScan
+                }
                 let owners = pageNavigators.values.filter { $0.ownedRoots.contains(current) }
                 if !owners.isEmpty {
                     guard owners.count == 1, let owner = owners.first,
@@ -4018,10 +4029,12 @@ public final class NativelyIosHost: NSObject {
             }
         }
         var contentScrollRoots: [UInt64: UInt64] = [:]
-        for id in contentScrollIds {
+        scrollScan: for id in contentScrollIds {
             var ancestor = parents[id]
             var root: UInt64?
             while let current = ancestor {
+                // Inside a released page awaiting Dart's deletion (see AppBar above).
+                if releasedNavigationRoots.contains(current) { continue scrollScan }
                 // Acknowledgement releases routes in Phase B. Their retained
                 // children still belong to the current owner during validation.
                 if pageNavigators.values.contains(where: { $0.ownedRoots.contains(current) }) {
@@ -4056,6 +4069,7 @@ public final class NativelyIosHost: NSObject {
             }
         }
         for id in nodes where types[id] == "AppBarSearch" {
+            if let parent = parents[id], releasedAppBars.contains(parent) { continue }
             let nextEntry = searchProperties[id]?["searchEntry"]
             if let retained = nativeView(id) as? NativelyAppBarSearch,
                retained.properties["searchEntry"] != nextEntry { return .invalidPropertyType }
@@ -4449,6 +4463,7 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .deleteNode(let id):
+                releasedNavigationRoots.remove(id)
                 #if canImport(UIKit)
                 if let item = nativeItem(id) { dismissApplicationMenu(item) }
                 if #available(iOS 16.0, *), let retired = menuPresentations[id] { finishMenu(retired) }
@@ -4970,6 +4985,7 @@ public final class NativelyIosHost: NSObject {
             })
         }
         for id in nodes where types[id] == "AppBarSearch" {
+            if let parent = parents[id], releasedAppBars.contains(parent) { continue }
             guard let search = nativeView(id) as? NativelyAppBarSearch,
                   let parent = parents[id], let (owner, root, _) = appBarOwners[parent],
                   let page = owner.viewController(forRoot: root) else { return .invalidNavigation }
@@ -5063,8 +5079,10 @@ public final class NativelyIosHost: NSObject {
                     emitNavigatorReleased(prior.command.identity, released: prior.released)
                     continue
                 }
-                guard let owner = pageNavigators[command.identity.navigator],
-                      try owner.control(command) else { return .navigationFailed }
+                guard let owner = pageNavigators[command.identity.navigator] else { return .navigationFailed }
+                let released = command.action == 4 ? owner.releasableRoots(command) ?? [] : []
+                guard try owner.control(command) else { return .navigationFailed }
+                releasedNavigationRoots.formUnion(released)
             } catch { return .navigationFailed }
         }
         #endif
@@ -6782,6 +6800,7 @@ public final class NativelyIosHost: NSObject {
         NativelyMeasurementHost.invalidateButtonContext()
         #endif
         navigationEpoch = 0
+        releasedNavigationRoots.removeAll()
         for stage in publicationStages.values {
             stage.compartment?.removeFromSuperview()
         }

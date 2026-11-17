@@ -2747,6 +2747,8 @@ final class NavigationPageTests: XCTestCase {
         }
         let push = id
         XCTAssertEqual(owner.controller.viewControllers.count, 2)
+        // The pushed page has an AppBar, as an ordinary Scaffold page does.
+        XCTAssertEqual(apply(batch([node(21, type: "AppBar"), insert(parent: 20, child: 21)]), host), .ok)
 
         // UIKit's Back, before the push's acknowledgement.
         tags.removeAll()
@@ -2772,6 +2774,10 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(tags.filter { $0 == 5 }.count, 2)
         XCTAssertNil(host.registry[20]?.superview, "The popped page is released")
         XCTAssertEqual(owner.ownedRoots, [10])
+        // Dart deletes the released page only after the released event. A batch
+        // sent before then still carries its AppBar and must not be refused.
+        XCTAssertEqual(apply(batch([node(99)]), host), .ok)
+        XCTAssertEqual(apply(batch([node(98)]), host), .ok)
     }
 
     func testFailedVisibleBarPushRestoresVisibleBar() throws {

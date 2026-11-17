@@ -250,6 +250,7 @@ class _SparseExtentIndex {
       return;
     }
     _itemCount = other._itemCount;
+    _measuredBeyondLeadingCycle = other._measuredBeyondLeadingCycle;
     for (var i = 0; i < _estimatedExtents.length; i++) {
       _estimatedExtents[i] = other._estimatedExtents[i];
     }
@@ -1445,6 +1446,10 @@ class LazyScrollViewElement extends NativeControlElement
   /// editor makes the platform end editing and hide the keyboard. Flutter
   /// keeps a focused EditableText alive outside the cache extent, so only that
   /// one child is retained; the contiguous retained range is unchanged.
+  ///
+  /// A keyed child is kept at the index its key resolves to in the current
+  /// delegate, as reconciliation matches it, so a keyed insertion before it
+  /// keeps the same Element. Otherwise its mounted index is kept.
   int? _focusedChildIndex() {
     final focused = root.focusedClient;
     if (focused is! Element) return null;
@@ -1456,7 +1461,13 @@ class LazyScrollViewElement extends NativeControlElement
     if (node == null) return null;
 
     for (final entry in _childElements.entries) {
-      if (identical(entry.value, node)) return entry.key;
+      if (!identical(entry.value, node)) continue;
+
+      final key = node.widget.key;
+      final moved = key == null
+          ? null
+          : lazyWidget.childrenDelegate.findIndexByKey(key);
+      return moved != null && moved >= 0 ? moved : entry.key;
     }
     return null;
   }

@@ -4463,8 +4463,8 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .deleteNode(let id):
-                releasedNavigationRoots.remove(id)
                 #if canImport(UIKit)
+                releasedNavigationRoots.remove(id)
                 if let item = nativeItem(id) { dismissApplicationMenu(item) }
                 if #available(iOS 16.0, *), let retired = menuPresentations[id] { finishMenu(retired) }
                 #endif
@@ -6798,9 +6798,9 @@ public final class NativelyIosHost: NSObject {
         #if canImport(UIKit)
         disposeEnvironmentObservers()
         NativelyMeasurementHost.invalidateButtonContext()
+        releasedNavigationRoots.removeAll()
         #endif
         navigationEpoch = 0
-        releasedNavigationRoots.removeAll()
         for stage in publicationStages.values {
             stage.compartment?.removeFromSuperview()
         }

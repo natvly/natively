@@ -3012,6 +3012,90 @@ void main() {
       },
     );
 
+    test(
+      'focused lazy child kept out of range follows its key to a new index',
+      () async {
+        final focusNode = FocusNode();
+        final scrollController = ScrollController();
+
+        NativeControlRoot buildRoot({required bool inserted}) {
+          final editorIndex = inserted ? 1 : 0;
+
+          return NativeControlRoot(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+
+              child: ListView.builder(
+                controller: scrollController,
+                primary: false,
+                itemExtent: 50,
+                itemCount: inserted ? 1001 : 1000,
+                findChildIndexCallback: (key) =>
+                    key == const ValueKey('editor') ? editorIndex : null,
+                itemBuilder: (context, index) {
+                  if (index == editorIndex) {
+                    return TextField(
+                      key: const ValueKey('editor'),
+                      focusNode: focusNode,
+                    );
+                  }
+
+                  return Text('Item $index');
+                },
+              ),
+            ),
+          );
+        }
+
+        final root = buildRoot(inserted: false).createElement();
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        void layout() {
+          root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+          owner.flushLayout();
+        }
+
+        Element? editor() {
+          Element? found;
+          void visit(Element element) {
+            if (element.widget is TextField) found = element;
+            element.visitChildren(visit);
+          }
+
+          visit(root);
+          return found;
+        }
+
+        layout();
+        focusNode.requestFocus();
+        await Future<void>.delayed(Duration.zero);
+        scrollController.jumpTo(30000);
+        layout();
+
+        final before = editor();
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final editorNode = _editorNode(snapshot).id;
+        expect(before, isNotNull);
+        expect(focusNode.hasFocus, isTrue);
+
+        // A keyed insertion moves the editor to index 1. Retention follows the
+        // key, as reconciliation does, so its Element, State and native editor
+        // survive and the platform keeps editing.
+        root.update(buildRoot(inserted: true));
+        layout();
+
+        expect(identical(editor(), before), isTrue);
+        expect(focusNode.hasFocus, isTrue);
+        final next = root.materialiseIncremental(snapshot);
+        expect(_editorNode(next).id, editorNode);
+        expect(root.changeSet.removedNodeIds, isNot(contains(editorNode)));
+      },
+    );
+
     test('Rebuild preserves NativeNodeId and emits minimal mutations', () {
       final controller = TextEditingController(text: 'Hello');
       final root = NativeControlRoot(

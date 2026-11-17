@@ -523,6 +523,40 @@ void main() {
       expect(controller.position.maxScrollExtent, greaterThan(opened));
       expect(controller.position.maxScrollExtent, lessThan(opened + 40 * 56.0));
     });
+
+    test('a rebuilt list keeps its estimate once later rows are measured', () {
+      // Each ListView build creates a new strategy that adopts the previous
+      // extent model. Its estimate must stay fixed through that adoption, so a
+      // leading row resized by a parent rebuild moves no unmeasured row.
+      final controller = ScrollController();
+
+      NativeControlRoot list(double firstRowHeight) => NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 10000,
+            itemBuilder: (context, index) => SizedBox(
+              key: ValueKey(index),
+              width: 300,
+              height: index == 0 ? firstRowHeight : 112,
+            ),
+          ),
+        ),
+      );
+
+      final root = list(112).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+      expect(controller.position.maxScrollExtent, equals(1119400.0));
+
+      root.update(list(200));
+      owner.flushLayout();
+
+      // Only row 0 changed: 200 + 9999 * 112 - 600.
+      expect(controller.position.maxScrollExtent, equals(1119488.0));
+    });
   });
 
   group('ListView.custom', () {

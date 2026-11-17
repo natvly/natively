@@ -279,6 +279,52 @@ final class NativeRecyclingTests: XCTestCase {
         XCTAssertEqual(host.triggerEvent(nodeId: 3, eventType: "onPressed"), -1)
     }
 
+    func testParagraphRecyclesAndResetsToAFreshParagraph() {
+        // Every Text is a NativeParagraph. Lazy lists replace rows constantly,
+        // so paragraphs are recycled like the former UILabel mapping, and a
+        // reused paragraph must carry nothing from its previous node.
+        let host = NativelyIosHost.shared
+        host.reset()
+
+        apply([
+            .create(30, "NativeParagraph"),
+            .stringProperty(30, "text", "A previous row with a long body of text"),
+        ], host: host)
+        guard let old = host.registry[30] as? NativelyParagraph else {
+            return XCTFail("NativeParagraph must create a NativelyParagraph")
+        }
+        old.maxLines = 2
+        old.overflow = 1
+        old.softWrap = false
+        old.direction = 0
+        old.explicitAccessibilityLabel = "previous"
+        old.label.textAlignment = .right
+        old.label.textColor = .red
+
+        apply([
+            .delete(30),
+            .create(31, "NativeParagraph"),
+        ], host: host)
+
+        XCTAssertTrue(old === host.registry[31])
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 1)
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 0)
+
+        let fresh = NativelyParagraph()
+        let reused = old
+        XCTAssertEqual(reused.maxLines, fresh.maxLines)
+        XCTAssertEqual(reused.overflow, fresh.overflow)
+        XCTAssertEqual(reused.softWrap, fresh.softWrap)
+        XCTAssertEqual(reused.direction, fresh.direction)
+        XCTAssertNil(reused.explicitAccessibilityLabel)
+        XCTAssertFalse(reused.usesAttributedContent)
+        XCTAssertEqual(reused.label.text ?? "", fresh.label.text ?? "")
+        XCTAssertEqual(reused.label.textAlignment, fresh.label.textAlignment)
+        XCTAssertEqual(reused.label.textColor, fresh.label.textColor)
+        XCTAssertEqual(reused.label.font, fresh.label.font)
+        XCTAssertNil(reused.accessibilityLabel)
+    }
+
     func testGenericUIViewRecyclesButTypeMismatchDoesNotCrossPool() {
         let host = NativelyIosHost.shared
         host.reset()

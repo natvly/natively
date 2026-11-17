@@ -76,9 +76,20 @@ class _HomePageState extends State<HomePage> {
 
       appBar: AppBar(
         title: const Text('Chats'),
-        subtitle: const Text('3 unread chats'),
+        // subtitle: const Text('3 unread chats'),
+        // centerTitle: false,
         titleSize: .large,
-        centerTitle: false,
+
+        actions: [
+          IconButton(
+            ios: const IOSBarItemStyle.prominent(),
+            icon: const Icon.adaptive(
+              material: Icons.arrow_upward,
+              sfSymbol: SFSymbols.arrowUp,
+            ),
+            onPressed: () {},
+          ),
+        ],
 
         /*  search: AppBarSearch(
           resultsBuilder: (context, query) => SearchResults(query),
@@ -87,7 +98,7 @@ class _HomePageState extends State<HomePage> {
           controller: searchController,
           retainResultsOnClose: true,
         ), */
-        leading: MenuAnchor(
+        /* leading: MenuAnchor(
           menuChildren: [
             MenuItemButton(
               onPressed: () => print('Select chats pressed'),
@@ -143,7 +154,7 @@ class _HomePageState extends State<HomePage> {
               material: Icons.add,
             ),
           ),
-        ],
+        ], */
       ),
 
       body: Scrollbar(
@@ -689,7 +700,6 @@ class _SearchResultsState extends State<SearchResults> {
         child: ListView.builder(
           // Doesn't work for placement .appBar, entry = .adaptive
           // padding: .only(bottom: viewInsets.bottom),
-
           padding: .only(
             bottom: viewInsets.bottom + padding.bottom,
 

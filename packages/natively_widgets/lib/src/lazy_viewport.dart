@@ -1391,9 +1391,32 @@ class LazyScrollViewElement extends NativeControlElement
     return _syncMountedRange(
       targetStart,
       targetEnd,
+      keepAlive: _focusedChildIndex(),
       reconcileExisting: reconcileChildren,
       forceGeometry: forceGeometry,
     );
+  }
+
+  /// The index of the mounted child that contains the focused editor.
+  ///
+  /// UIKit and Android own the first responder: removing the focused native
+  /// editor makes the platform end editing and hide the keyboard. Flutter
+  /// keeps a focused EditableText alive outside the cache extent, so only that
+  /// one child is retained; the contiguous retained range is unchanged.
+  int? _focusedChildIndex() {
+    final focused = root.focusedClient;
+    if (focused is! Element) return null;
+
+    Element? node = focused as Element;
+    while (node != null && !identical(node.parent, this)) {
+      node = node.parent;
+    }
+    if (node == null) return null;
+
+    for (final entry in _childElements.entries) {
+      if (identical(entry.value, node)) return entry.key;
+    }
+    return null;
   }
 
   bool _recordMeasuredExtentsAfterLayout() {
@@ -1481,21 +1504,34 @@ class LazyScrollViewElement extends NativeControlElement
   bool _syncMountedRange(
     int newStart,
     int newEnd, {
+    int? keepAlive,
     bool reconcileExisting = false,
     bool forceGeometry = false,
   }) {
     final oldElements = Map<int, Element>.of(_childElements);
     var structuralChanged = false;
 
+    // A kept-alive child sits outside the contiguous range only while it holds
+    // focus. It is rebuilt and positioned like any other mounted child.
+    final keptAlive =
+        keepAlive != null &&
+            (keepAlive < newStart || keepAlive > newEnd) &&
+            keepAlive < _itemCount
+        ? keepAlive
+        : null;
+
     if (reconcileExisting) {
       final desiredWidgets = <int, Widget>{};
-      if (newStart <= newEnd) {
-        for (var index = newStart; index <= newEnd; index++) {
-          builderCallCount++;
-          final childWidget = lazyWidget.childrenDelegate.build(this, index);
-          if (childWidget != null) {
-            desiredWidgets[index] = childWidget;
-          }
+      final desiredIndices = <int>[
+        if (newStart <= newEnd)
+          for (var index = newStart; index <= newEnd; index++) index,
+        ?keptAlive,
+      ];
+      for (final index in desiredIndices) {
+        builderCallCount++;
+        final childWidget = lazyWidget.childrenDelegate.build(this, index);
+        if (childWidget != null) {
+          desiredWidgets[index] = childWidget;
         }
       }
 
@@ -1517,7 +1553,9 @@ class LazyScrollViewElement extends NativeControlElement
       final callbackCandidates = <int, Element>{};
       for (final entry in oldByKey.entries) {
         final newIndex = lazyWidget.childrenDelegate.findIndexByKey(entry.key);
-        if (newIndex == null || newIndex < newStart || newIndex > newEnd) {
+        if (newIndex == null ||
+            (newIndex != keptAlive &&
+                (newIndex < newStart || newIndex > newEnd))) {
           continue;
         }
         final existing = callbackCandidates[newIndex];
@@ -1594,7 +1632,8 @@ class LazyScrollViewElement extends NativeControlElement
       // entering indexes invoke the builder; only exiting indexes are disposed.
       final next = <int, Element>{};
       for (final entry in oldElements.entries) {
-        if (entry.key >= newStart && entry.key <= newEnd) {
+        if ((entry.key >= newStart && entry.key <= newEnd) ||
+            entry.key == keptAlive) {
           next[entry.key] = entry.value;
         }
       }

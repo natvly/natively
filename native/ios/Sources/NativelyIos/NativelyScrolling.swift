@@ -254,8 +254,12 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public override func touchesShouldCancel(in view: UIView) -> Bool {
-        // Immediate button tracking must yield to UIKit when a scroll begins.
-        if view is UIButton {
+        // Touches reach content immediately (delaysContentTouches = false), so
+        // UIKit's default refuses to cancel a UIControl and a drag starting on
+        // one never scrolls. Buttons and text fields must yield when UIKit
+        // begins scrolling, as they do in a default-delay UIScrollView; text
+        // editing gestures (caret drag, selection) start with a press, not a pan.
+        if view is UIButton || view is UITextField {
             return true
         }
 
@@ -589,12 +593,26 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
         let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
         let viewportExtent = scrollDirection == 0 ? Double(bounds.height) : Double(bounds.width)
-        let insetStart = scrollDirection == 0
-            ? Double(request.viewportInsets.top)
-            : Double(request.viewportInsets.left)
-        let insetEnd = scrollDirection == 0
-            ? Double(request.viewportInsets.bottom)
-            : Double(request.viewportInsets.right)
+
+        // Two occlusions are measured from the same viewport edges: the
+        // keyboard (from Dart, in the request) and the bars/safe area UIKit
+        // reports as adjustedContentInset (a translucent large-title bar
+        // overlaps the top of the list). The larger one hides content.
+        let barInset = adjustedContentInset
+        let barStart = scrollDirection == 0 ? Double(barInset.top) : Double(barInset.left)
+        let barEnd = scrollDirection == 0 ? Double(barInset.bottom) : Double(barInset.right)
+        let insetStart = max(
+            barStart,
+            scrollDirection == 0
+                ? Double(request.viewportInsets.top)
+                : Double(request.viewportInsets.left)
+        )
+        let insetEnd = max(
+            barEnd,
+            scrollDirection == 0
+                ? Double(request.viewportInsets.bottom)
+                : Double(request.viewportInsets.right)
+        )
         let targetStart = scrollDirection == 0
             ? Double(request.descendantRect.minY) - request.scrollPadding.top
             : Double(request.descendantRect.minX) - request.scrollPadding.left
@@ -615,12 +633,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             return
         }
 
-        let normalMax = normalPhysicalMax()
+        // `desired` is a physical contentOffset. UIKit's physical range runs
+        // from -barStart to (logical maximum - barStart), not 0...logical.
+        let normalMax = normalPhysicalMax() + barEnd
         if request.hasKeyboardOcclusion && desired > normalMax {
             keyboardExtraEndRange = max(keyboardExtraEndRange, desired - normalMax)
             applyEffectiveContentSize()
         }
-        desired = max(0.0, min(desired, maxLogicalOffset()))
+        desired = max(-barStart, min(desired, maxLogicalOffset() - barStart))
         if abs(desired - current) <= 0.000001 { return }
 
         let target = scrollDirection == 0
@@ -640,6 +660,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             setContentOffset(target, animated: false)
             suppressEnsureVisibleScrollDispatch = false
             currentLogical = currentLogicalOffset()
+            reportRevealedOffset()
         }
     }
 
@@ -806,10 +827,22 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
                 pendingKeyboardRangeCleanup = keyboardExtraEndRange != 0
             }
         }
+        if wasEnsureVisible {
+            reportRevealedOffset()
+        }
         if notifyCompletion && !wasEnsureVisible && !wasKeyboardRangeCleanup {
             flushPendingScrollDispatch()
             onScrollAnimationEnd?(currentLogical)
         }
+    }
+
+    /// A reveal suppresses per-frame scroll reports while it animates, but the
+    /// position it reaches (or was interrupted at) is a real scroll offset.
+    /// Dart's lazy viewport prepares children from reported offsets; without
+    /// this, rapid focus traversal outruns the mounted range and the next
+    /// editor does not exist yet.
+    private func reportRevealedOffset() {
+        dispatchScrollCoalesced(currentLogicalOffset())
     }
 
     fileprivate func finishAnimation() {
@@ -819,6 +852,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         } else if ensureVisibleAnimationActive {
             ensureVisibleAnimationActive = false
             suppressEnsureVisibleScrollDispatch = false
+            reportRevealedOffset()
         } else {
             flushPendingScrollDispatch()
             onScrollAnimationEnd?(currentLogical)
@@ -1007,7 +1041,24 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         guard !statusBarScrollToTopActive else { return }
         guard let pending = pendingPreparedLogicalOffset else { return }
         let (lower, upper) = preparedBounds()
-        guard pending >= lower && pending <= upper else { return }
+        guard pending >= lower && pending <= upper else {
+            // Dart prepared a window for an earlier report while the finger
+            // moved on (a scrollbar thumb outruns a frame of preparation). The
+            // new window can exclude the held viewport, so its rows are gone:
+            // keep the destination pending and hold UIKit on the nearest
+            // backed offset of this window, as scrollViewDidScroll does.
+            let current = currentLogicalOffset()
+            guard current < lower || current > upper else { return }
+            let safeLogical = max(lower, min(pending, upper))
+            currentLogical = safeLogical
+            let safeOffset = physicalOffset(from: safeLogical)
+            if contentOffset != safeOffset {
+                applyingPreparedGate = true
+                setContentOffset(safeOffset, animated: false)
+                applyingPreparedGate = false
+            }
+            return
+        }
 
         pendingPreparedLogicalOffset = nil
         currentLogical = pending

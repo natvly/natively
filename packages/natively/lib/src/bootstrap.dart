@@ -17,6 +17,7 @@ import 'package:natively_native_model/natively_native_model.dart'
         NativeNode,
         NativeNodeId,
         NativePublicationIdentity,
+        NativeValue,
         MutationBatch,
         PublicationStageMutation,
         PublicationPublishMutation,
@@ -929,6 +930,13 @@ void _runApp(Widget app) {
             if (effectsConsumed) return;
             effectsConsumed = true;
 
+            // One responder hand-off is one native batch, gaining editor
+            // first. UIKit moves the first responder and keeps its keyboard
+            // when the destination becomes first responder; resigning the old
+            // editor first (or in an earlier batch) starts a keyboard hide that
+            // UIKit then cancels, so the keyboard leaves and returns.
+            final gains = <NativeMutation>[];
+            final losses = <NativeMutation>[];
             for (final entry in focusEffects.entries) {
               final effect = entry.value;
               if (!root.mounted ||
@@ -937,7 +945,14 @@ void _runApp(Widget app) {
                   !effect.isCurrent()) {
                 continue;
               }
-              consumer.consume(MutationBatch(effect.mutations));
+
+              final intent = effect.mutations.first as SetPropertyMutation;
+              final gainsFocus = intent.value == const NativeValue.bool(true);
+              (gainsFocus ? gains : losses).addAll(effect.mutations);
+            }
+
+            if (gains.isNotEmpty || losses.isNotEmpty) {
+              consumer.consume(MutationBatch([...gains, ...losses]));
             }
           },
         );

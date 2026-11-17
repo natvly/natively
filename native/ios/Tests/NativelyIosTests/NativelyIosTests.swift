@@ -2506,6 +2506,106 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertGreaterThan(results[1].height, results[0].height)
     }
 
+    /// Reference: the pre-reuse measurement, which built a fresh UITextView
+    /// for every paragraph. Reused measurement views must match it exactly.
+    private static func freshViewMeasureReadOnlyParagraph(_ text: NSAttributedString, font: UIFont,
+                                        width: CGFloat, direction: Int32, softWrap: Bool = true,
+                                        maxLines: Int = 0, textOptions: Bool = false, overflow: Int = 0) -> (values: [CGFloat], direction: Int32) {
+        if textOptions {
+            // Text paragraphs measure with a fresh paragraph label (ADR-0050).
+            let label = NativelyParagraphLabel()
+            NativelyParagraph.prepare(label)
+            label.font = font
+            label.attributedText = text
+            let result = NativelyParagraph.configure(label, width: width, softWrap: softWrap,
+                overflow: overflow, maxLines: maxLines, direction: direction)
+            return ([result.width, result.height, result.baseline, 0, 0, 0, 0, 0], direction == 0 ? -1 : 1)
+        }
+        let view = UITextView(frame: CGRect(x: 0, y: 0, width: width, height: 0), textContainer: nil)
+        view.isEditable = false
+        view.isSelectable = false
+        view.isScrollEnabled = false
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.font = font
+        view.attributedText = text
+        let fit = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        view.frame.size = CGSize(width: width, height: fit.height)
+        let manager = view.layoutManager
+        manager.ensureLayout(for: view.textContainer)
+
+        var naturalWidth: CGFloat = 0
+        var firstBaseline: CGFloat?
+        var final = CGRect.zero
+        var finalBaseline: CGFloat = 0
+        manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: view.textContainer)) {
+            fragment, used, _, range, _ in
+            naturalWidth = max(naturalWidth, used.width)
+            let baseline = fragment.minY + manager.location(forGlyphAt: range.location).y
+            firstBaseline = firstBaseline ?? baseline
+            final = used
+            finalBaseline = baseline
+        }
+        // A native extra fragment represents empty text or a trailing newline.
+        // Do not borrow the preceding glyph line's occupied interval.
+        if manager.extraLineFragmentTextContainer != nil {
+            final = manager.extraLineFragmentUsedRect
+            finalBaseline = final.minY + font.ascender
+            firstBaseline = firstBaseline ?? finalBaseline
+        }
+        let height = textOptions ? ceil(final.maxY) : max(fit.height, final.maxY)
+        let resolved = view.baseWritingDirection(for: view.endOfDocument, in: .backward)
+        return ([min(width, ceil(naturalWidth)), height, firstBaseline ?? 0,
+                 final.minX, final.maxX, final.minY, final.maxY, finalBaseline],
+                resolved == .rightToLeft ? -1 : resolved == .leftToRight ? 1 : direction == 0 ? -1 : 1)
+    }
+
+    func testReusedParagraphMeasurementMatchesFreshViewsInAnyOrder() {
+        let base = UIFont.systemFont(ofSize: 15)
+        func text(_ string: String, _ size: CGFloat = 15) -> NSAttributedString {
+            NSAttributedString(string: string, attributes: [.font: UIFont.systemFont(ofSize: size)])
+        }
+        let long = "The information and actions in the app bar should be contextual and specific to a page."
+        func aligned(_ string: String, _ alignment: NSTextAlignment, rtl: Bool) -> NSAttributedString {
+            let style = NSMutableParagraphStyle()
+            style.alignment = alignment
+            style.baseWritingDirection = rtl ? .rightToLeft : .leftToRight
+            return NSAttributedString(string: string, attributes: [.font: base, .paragraphStyle: style])
+        }
+        let cases: [(NSAttributedString, CGFloat, Int32, Bool, Int, Bool, Int)] = [
+            // Alignment and direction from a previous paragraph must not move
+            // the blank final line of empty text or a trailing newline.
+            (aligned("Yes", .right, rtl: true), 120, 0, true, 0, false, 0),
+            (aligned("", .natural, rtl: false), 120, 1, true, 0, false, 0),
+            (aligned("Yes", .center, rtl: false), 120, 1, true, 0, false, 0),
+            (aligned("Yes\n", .natural, rtl: false), 120, 1, true, 0, false, 0),
+            (aligned("Yes", .right, rtl: true), 120, 0, true, 0, true, 0),
+            (aligned("", .natural, rtl: false), 120, 1, true, 0, true, 0),
+            (text("Item 0", 30), 300, 1, true, 0, true, 0),
+            (text(long), 260, 1, true, 0, true, 0),
+            (text(long), 260, 1, true, 2, true, 1),
+            (text("שלום עולם, טקסט ארוך מימין לשמאל לבדיקה"), 120, 0, true, 0, true, 0),
+            (text(long), 260, 1, false, 0, true, 2),
+            (text(long), 200, 1, true, 0, false, 0),
+            (text("Item 0", 30), 300, 1, true, 0, true, 0),
+            (text(long), 260, 1, true, 0, true, 0),
+        ]
+        for (index, entry) in cases.enumerated() {
+            let (string, width, direction, softWrap, maxLines, textOptions, overflow) = entry
+            let reused = NativelyMeasurementHost.measureReadOnlyParagraph(
+                string, font: base, width: width, direction: direction, softWrap: softWrap,
+                maxLines: maxLines, textOptions: textOptions, overflow: overflow)
+            let fresh = Self.freshViewMeasureReadOnlyParagraph(
+                string, font: base, width: width, direction: direction, softWrap: softWrap,
+                maxLines: maxLines, textOptions: textOptions, overflow: overflow)
+            XCTAssertEqual(reused.direction, fresh.direction, "case \(index)")
+            XCTAssertEqual(reused.values.count, fresh.values.count, "case \(index)")
+            for (a, b) in zip(reused.values, fresh.values) {
+                XCTAssertEqual(a, b, accuracy: 0.001, "case \(index)")
+            }
+        }
+    }
+
     func testNativeTextMeasurementFixedMaxLinesCapsNativeLayoutHeight() {
         let requests = [
             MeasurementTestRequest(
@@ -2563,13 +2663,13 @@ final class NativelyIosTests: XCTestCase {
             .setFrame(id: 1, x: 0, y: 0, width: 100, height: 20),
         ]), .ok)
         let root = try XCTUnwrap(host.nativeView(1) as? NativelyParagraph)
-        let child = root.textView
+        let child = root.label
         XCTAssertEqual(root.fadeFont.pointSize, 16)
         for mode: Int64 in [0, 1, 2, 3] {
             XCTAssertEqual(apply([.setProperty(id: 1, name: "textOverflow", value: .intValue(mode))]), .ok)
             root.layoutIfNeeded()
             XCTAssertTrue(host.nativeView(1) === root)
-            XCTAssertTrue(root.textView === child)
+            XCTAssertTrue(root.label === child)
             XCTAssertEqual(root.overflow, Int(mode))
             XCTAssertEqual(root.accessibilityLabel, "Garden plans with friends\nOnline")
         }
@@ -2598,13 +2698,13 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 1, name: "textColor", value: .colorValue(0xff172018)),
         ]), .ok)
         root.layoutIfNeeded()
-        XCTAssertEqual(child.attributedText.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
+        XCTAssertEqual(child.attributedText?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
                        NativelyTextStyleResolver.resolveColor(0xffa43d22))
         XCTAssertEqual(apply([
             .setProperty(id: 1, name: "fontSize", value: .doubleValue(18)),
             .setProperty(id: 1, name: "textColor", value: .nullValue),
         ]), .ok)
-        XCTAssertEqual((child.attributedText.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize, 22)
+        XCTAssertEqual((child.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)?.pointSize, 22)
         XCTAssertEqual(root.fadeFont.pointSize, 18)
         XCTAssertEqual(apply([
             .setProperty(id: 1, name: "text", value: .stringValue("Plain again")),
@@ -4105,6 +4205,77 @@ final class NativelyIosTests: XCTestCase {
     }
     #endif
 
+    #if canImport(UIKit)
+    func testEnsureVisibleReportsWhereTheRevealLandsOrIsInterrupted() {
+        // Dart's lazy viewport prepares children from reported offsets. A
+        // reveal must report its result, or rapid focus traversal outruns the
+        // mounted rows and the next editor does not exist yet.
+        let scrollView = NativelyScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 600))
+        scrollView.updateContentSize(width: 100, height: 3000)
+        var reported: [Double] = []
+        scrollView.onScroll = { reported.append($0) }
+
+        func reveal(_ y: CGFloat, animated: Bool) {
+            scrollView.ensureVisible(NativelyEnsureVisibleRequest(
+                descendantRect: CGRect(x: 0, y: y, width: 100, height: 56),
+                scrollPadding: NativelyInsets(left: 0, top: 0, right: 0, bottom: 0),
+                viewportInsets: NativelyInsets(left: 0, top: 0, right: 0, bottom: 300),
+                animated: animated,
+                durationMicros: animated ? 250_000 : 0,
+                curveId: 3
+            ))
+        }
+
+        // Applied immediately: the settled offset is reported.
+        reveal(1000, animated: false)
+        XCTAssertEqual(reported.last ?? -1, Double(scrollView.contentOffset.y), accuracy: 0.001)
+
+        // Interrupted by the next reveal: the offset reached so far is
+        // reported before the next animation starts.
+        // Reports are coalesced to the display rate, so let one frame pass.
+        reveal(1600, animated: true)
+        let countBeforeInterruption = reported.count
+        reveal(2200, animated: true)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        XCTAssertGreaterThan(reported.count, countBeforeInterruption)
+    }
+
+    func testEnsureVisibleKeepsFocusedEditorOutOfTheTopBarInset() {
+        // A large-title bar overlaps the list top; UIKit reports it as
+        // adjustedContentInset. A revealed editor must land below that bar,
+        // and scrolling up may use UIKit's negative physical range.
+        let scrollView = NativelyScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 600))
+        scrollView.contentInset = UIEdgeInsets(top: 168, left: 0, bottom: 34, right: 0)
+        scrollView.updateContentSize(width: 100, height: 1200)
+        let keyboard = NativelyInsets(left: 0, top: 0, right: 0, bottom: 300)
+
+        func reveal(_ y: CGFloat) {
+            scrollView.ensureVisible(NativelyEnsureVisibleRequest(
+                descendantRect: CGRect(x: 0, y: y, width: 100, height: 56),
+                scrollPadding: NativelyInsets(left: 0, top: 0, right: 0, bottom: 0),
+                viewportInsets: keyboard,
+                animated: false,
+                durationMicros: 0,
+                curveId: 0
+            ))
+        }
+
+        // The editor sits behind the bar (content y 300 < offset 400 + 168).
+        scrollView.setContentOffset(CGPoint(x: 0, y: 400), animated: false)
+        reveal(300)
+        XCTAssertEqual(scrollView.contentOffset.y, 300 - 168, accuracy: 0.001)
+
+        // The first editor (content y 0) needs the bar's negative offset; a
+        // 0 clamp would leave it under the bar.
+        reveal(0)
+        XCTAssertEqual(scrollView.contentOffset.y, -168, accuracy: 0.001)
+
+        // Already visible between bar and keyboard: no movement.
+        reveal(40)
+        XCTAssertEqual(scrollView.contentOffset.y, -168, accuracy: 0.001)
+    }
+    #endif
+
     func testNegativeScrollToOffsetRejected() {
         NativelyIosHost.shared.reset()
         let host = NativelyIosHost.shared
@@ -5067,8 +5238,13 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertTrue(scrollView.touchesShouldCancel(in: textButton))
         XCTAssertTrue(scrollView.touchesShouldCancel(in: UIButton(type: .system)))
 
-        // Text editing and slider tracking keep UIKit's default policy.
-        for view in [UITextField(), UISlider(), UIView()] {
+        // A drag that starts on a text field must scroll its list. With
+        // immediate delivery UIKit's default would refuse (it is a UIControl).
+        XCTAssertFalse(nativeDefault.touchesShouldCancel(in: UITextField()))
+        XCTAssertTrue(scrollView.touchesShouldCancel(in: UITextField()))
+
+        // Slider tracking and plain views keep UIKit's default policy.
+        for view in [UISlider(), UIView()] {
             XCTAssertEqual(
                 scrollView.touchesShouldCancel(in: view),
                 nativeDefault.touchesShouldCancel(in: view)
@@ -5189,14 +5365,6 @@ final class NativelyIosTests: XCTestCase {
         view.contentSize = CGSize(width: 160, height: 100)
         view.contentOffset = CGPoint(x: 0, y: 18)
         XCTAssertEqual(view.contentOffset, CGPoint(x: 0, y: 18))
-
-        // The resolved paragraph host paints through the same passive view.
-        let paragraph = NativelyParagraph()
-        paragraph.frame = CGRect(x: 0, y: 0, width: 160, height: 34)
-        paragraph.textView.text = "Garden plans"
-        paragraph.layoutIfNeeded()
-        paragraph.textView.contentOffset = CGPoint(x: 0, y: 18)
-        XCTAssertEqual(paragraph.textView.contentOffset, .zero)
     }
 
     func testReadOnlyTextViewUsesExplicitBaseWritingDirection() {

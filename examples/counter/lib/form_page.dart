@@ -58,6 +58,240 @@ class FormPage extends StatelessWidget {
               const SizedBox(height: 20),
 
               TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                autofillHints: const [AutofillHints.email],
+                keyboardType: .emailAddress,
+                textInputAction: .next,
+
+                decoration: const InputDecoration(
+                  fillColor: Color(0x1F607D8B),
+                  filled: true,
+
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0x96607D8B)),
+                    borderRadius: .all(.circular(10)),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
                 autofillHints: [AutofillHints.password],
                 keyboardType: .visiblePassword,
                 textInputAction: .done,

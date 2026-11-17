@@ -94,6 +94,11 @@ public final class NativelyIosHost: NSObject {
     /// the most recent committed mutation batch.
     public private(set) var lastMutationBatchReusedViewCount: Int = 0
 
+    /// Views whose presentation animations were already cleared in the batch
+    /// being applied. Clearing is recursive, so repeating it for every later
+    /// property or frame of the same view only repeats the walk.
+    private var animationsClearedThisBatch = Set<ObjectIdentifier>()
+
     /// Last logical context action received. UIKit owns context completion and
     /// exposes no public commit/cancel API, so this is intentionally diagnostic.
     public private(set) var lastAutofillContextAction: String?
@@ -1912,6 +1917,12 @@ public final class NativelyIosHost: NSObject {
         if view is NativelyTextView || view is NativelyTextField {
             return nil
         }
+        #if canImport(UIKit)
+        // Every Text is a paragraph host; recycle it like the former UILabel.
+        if view is NativelyParagraph {
+            return "NativeParagraph"
+        }
+        #endif
         if view is UITextView {
             return "UITextView"
         }
@@ -1919,6 +1930,16 @@ public final class NativelyIosHost: NSObject {
             return "UIView"
         }
         return nil
+    }
+
+    /// The UILabel that paints an iOS Text paragraph (ADR-0050). The macOS
+    /// compilation stub has no paragraph label.
+    private static func isParagraphLabel(_ view: UIView) -> Bool {
+        #if canImport(UIKit)
+        return view is NativelyParagraphLabel
+        #else
+        return false
+        #endif
     }
 
     private func takeRecycledPlatformView(
@@ -2035,6 +2056,7 @@ public final class NativelyIosHost: NSObject {
     ) {
         #if canImport(UIKit)
         func clearAnimations(_ current: UIView) {
+            guard animationsClearedThisBatch.insert(ObjectIdentifier(current)).inserted else { return }
             current.layer.removeAllAnimations()
             for child in current.subviews {
                 clearAnimations(child)
@@ -2086,6 +2108,10 @@ public final class NativelyIosHost: NSObject {
                     child.removeFromSuperview()
                 }
             }
+
+            #if canImport(UIKit)
+            (view as? NativelyParagraph)?.prepareForReuse()
+            #endif
 
             if let label = view as? UILabel {
                 label.text = nil
@@ -2320,8 +2346,19 @@ public final class NativelyIosHost: NSObject {
         return message
     }
 
+    private static let managedAssetImages = NSCache<NSString, UIImage>()
+
     func bundledAssetImage(named assetName: String, nodeId: UInt64, bundle: Bundle = .main, managedOnly: Bool = false) -> UIImage? {
         let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+
+        // Bundled resources are immutable for the process lifetime. A list
+        // showing the same asset in every row otherwise resolves the bundle
+        // and checks the file system for each row; NSCache still yields under
+        // memory pressure. Keyed by bundle and asset before any path lookup.
+        let cacheKey = "\(bundle.bundlePath)\u{0}\(normalized)" as NSString
+        if let cached = Self.managedAssetImages.object(forKey: cacheKey) {
+            return cached
+        }
 
         // Assets declared under `natively.assets` are copied into one managed
         // folder reference so their project-relative keys stay intact without
@@ -2334,6 +2371,7 @@ public final class NativelyIosHost: NSObject {
                // UIKit shares immutable bundled resources and evicts unused images under
                // memory pressure. Full paths keep distinct asset keys independent.
                let image = UIImage(named: managedURL.path, in: bundle, compatibleWith: nil) {
+                Self.managedAssetImages.setObject(image, forKey: cacheKey)
                 return image
             }
         }
@@ -3239,6 +3277,13 @@ public final class NativelyIosHost: NSObject {
                 queue: .main
             ) { [weak self] _ in
                 guard let self else { return }
+
+                // didHide reports a past hide. Moving focus between editors can
+                // briefly start a hide that UIKit cancels; its didHide then
+                // arrives while the keyboard is back on screen. The live
+                // keyboard layout guide is authoritative.
+                if self.keyboardObservation?.visibleKeyboardFrame != nil { return }
+
                 self.keyboardFrameInScreen = nil
                 for node in self.platformNodes.values {
                     guard case .view(let view) = node else { continue }
@@ -4245,6 +4290,8 @@ public final class NativelyIosHost: NSObject {
         var navigationControls: [NativelyNavigationCommand] = []
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
+        animationsClearedThisBatch.removeAll(keepingCapacity: true)
+        defer { animationsClearedThisBatch.removeAll(keepingCapacity: true) }
 
         for (commandIndex, command) in commands.enumerated() {
             switch command {
@@ -4313,7 +4360,7 @@ public final class NativelyIosHost: NSObject {
                     view = prepared
                     liveConfiguredButtons.insert(id)
                     lastMutationBatchCreatedViewCount += 1
-                } else if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
+                } else if ["UIView", "UILabel", "NativeParagraph", "UITextView", "UIButton"].contains(type),
                    let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
                     resetRecyclableView(recycled)
                     configurePlatformView(recycled, type: type)
@@ -4324,7 +4371,7 @@ public final class NativelyIosHost: NSObject {
                 } else {
                     view = createPlatformView(type: type)
                     configurePlatformView(view, type: type)
-                    if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type) {
+                    if ["UIView", "UILabel", "NativeParagraph", "UITextView", "UIButton"].contains(type) {
                         captureRecyclableDefaults(view)
                     }
                     lastMutationBatchCreatedViewCount += 1
@@ -5069,20 +5116,20 @@ public final class NativelyIosHost: NSObject {
                 else { paragraph.explicitAccessibilityLabel = nil }
             case "textDirection":
                 paragraph.direction = value == .intValue(0) ? 0 : 1
-                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
             case "text":
                 if case .attributedText = value { paragraph.usesAttributedContent = true }
                 else { paragraph.usesAttributedContent = false }
-                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
             case "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily":
                 // UIKit's whole-view setters overwrite explicit span attributes.
                 // The resolved attributed payload already contains each run style;
                 // base properties still configure plain text and fade-token metrics.
-                let attributed = paragraph.usesAttributedContent ? paragraph.textView.attributedText : nil
-                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
-                if let attributed { paragraph.textView.attributedText = attributed }
+                let attributed = paragraph.usesAttributedContent ? paragraph.label.attributedText : nil
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                if let attributed { paragraph.label.attributedText = attributed }
             case "textAlign":
-                applyProperty(paragraph.textView, nodeId: nodeId, name: name, value: value)
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
             default: break
             }
             let style = labelStyles[nodeId] ?? LabelStyle()
@@ -5139,7 +5186,7 @@ public final class NativelyIosHost: NSObject {
             }
 
         case ("text", .attributedText(let attr)):
-            let attrStr = buildAttributedString(attr, allowZeroSize: view is UITextView && !(view is NativelyTextView))
+            let attrStr = buildAttributedString(attr, allowZeroSize: (view is UITextView && !(view is NativelyTextView)) || Self.isParagraphLabel(view))
             if let label = view as? UILabel {
                 label.attributedText = attrStr
             } else if let tv = view as? UITextView {
@@ -6107,7 +6154,7 @@ public final class NativelyIosHost: NSObject {
             fontSize: style.size,
             fontWeight: style.weight,
             fontStyle: style.style,
-            allowZeroSize: view is UITextView && !(view is NativelyTextView)
+            allowZeroSize: (view is UITextView && !(view is NativelyTextView)) || Self.isParagraphLabel(view)
         )
         if let label = view as? UILabel {
             label.font = resolvedFont

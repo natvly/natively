@@ -4,7 +4,8 @@ import 'dart:typed_data';
 
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart';
-import 'package:natively_framework/natively_framework.dart' show Widget;
+import 'package:natively_framework/natively_framework.dart'
+    show Element, Widget;
 import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -2855,6 +2856,159 @@ void main() {
         expect(reveal.animated, isTrue);
         expect(reveal.duration, const Duration(milliseconds: 250));
         expect(reveal.curveId, 3);
+      },
+    );
+
+    test(
+      'a rebuilt autofocus editor does not retake focus after focus moved on',
+      () async {
+        final other = FocusNode();
+        late FocusNode autofocused;
+
+        NativeControlRoot buildRoot({required bool showFirst}) {
+          return NativeControlRoot(
+            child: Column(
+              children: [
+                if (showFirst)
+                  SizedBox(
+                    key: const ValueKey('autofocus'),
+                    width: 200,
+                    height: 48,
+                    child: TextField(
+                      focusNode: autofocused = FocusNode(),
+                      autofocus: true,
+                    ),
+                  ),
+
+                SizedBox(
+                  key: const ValueKey('other'),
+                  width: 200,
+                  height: 48,
+                  child: TextField(focusNode: other),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final root = buildRoot(showFirst: true).createElement();
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        void layout() {
+          root.layoutNode.layout(BoxConstraints.tight(const Size(200, 96)));
+          owner.flushLayout();
+        }
+
+        layout();
+        await Future<void>.delayed(Duration.zero);
+        expect(autofocused.hasFocus, isTrue);
+
+        // The user moves on, then dismisses the keyboard (Done): the platform
+        // ends editing and reports the loss, which releases the focus slot.
+        other.requestFocus();
+        await Future<void>.delayed(Duration.zero);
+        final editors = _editorNodes(
+          root.materialiseIncremental(const NativeTreeSnapshot.empty()),
+        );
+        root.dispatchEvent(
+          NativeEventDescriptor(
+            nodeId: editors[1].id,
+            eventType: 'focusChange',
+          ),
+          Uint8List.fromList([0]),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(other.hasFocus, isFalse);
+
+        // A lazy list disposes the autofocus editor and later rebuilds it.
+        root.update(buildRoot(showFirst: false));
+        layout();
+        root.update(buildRoot(showFirst: true));
+        layout();
+        await Future<void>.delayed(Duration.zero);
+
+        // Flutter's FocusScopeNode.autofocus applies only while the scope has
+        // no focused child; this page has already had focus.
+        expect(autofocused.hasFocus, isFalse);
+        expect(other.hasFocus, isFalse);
+      },
+    );
+
+    test(
+      'focused lazy child stays mounted while scrolled far out of range',
+      () async {
+        final focusNode = FocusNode();
+        final scrollController = ScrollController();
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+
+            child: ListView.builder(
+              controller: scrollController,
+              primary: false,
+              itemExtent: 50,
+              itemCount: 1000,
+              itemBuilder: (context, index) {
+                if (index == 0) return TextField(focusNode: focusNode);
+
+                return Text('Item $index');
+              },
+            ),
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        void layout() {
+          root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+          owner.flushLayout();
+        }
+
+        layout();
+        focusNode.requestFocus();
+        await Future<void>.delayed(Duration.zero);
+        expect(focusNode.hasFocus, isTrue);
+
+        LazyScrollViewElement viewport() {
+          LazyScrollViewElement? found;
+          void visit(Element element) {
+            if (element is LazyScrollViewElement) found = element;
+            element.visitChildren(visit);
+          }
+
+          visit(root);
+          return found!;
+        }
+
+        int mountedEditors() {
+          var count = 0;
+          void visit(Element element) {
+            if (element.widget is TextField) count++;
+            element.visitChildren(visit);
+          }
+
+          visit(root);
+          return count;
+        }
+
+        // The platform owns the first responder: removing the focused editor
+        // would end editing. Only that one row is kept, not the 600 rows
+        // between it and the viewport.
+        scrollController.jumpTo(30000);
+        layout();
+        expect(mountedEditors(), 1);
+        expect(focusNode.hasFocus, isTrue);
+        expect(viewport().mountedElementCount, lessThan(20));
+
+        // Once focus moves away the row is released on the next range sync.
+        focusNode.unfocus();
+        scrollController.jumpTo(30050);
+        layout();
+        expect(mountedEditors(), 0);
       },
     );
 

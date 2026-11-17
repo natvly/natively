@@ -2771,15 +2771,42 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// logically focused before the native hierarchy has finished mounting.
   /// Explicit requests transfer the slot; later autofocus requests do not
   /// displace the first autofocus winner.
+  ///
+  /// Autofocus also does not apply on a page (route) where any control has
+  /// already held focus, matching Flutter's FocusScopeNode.autofocus, which
+  /// applies only while the scope has no focused child. A lazily rebuilt
+  /// `autofocus` editor must not take focus back after the user moved on or
+  /// dismissed the keyboard.
   bool claimFocus(FocusClient client, {bool autofocus = false}) {
     final previous = _focusedClient;
     if (identical(previous, client)) return true;
-    if (autofocus && previous != null) return false;
+
+    final scope = _focusScopeOf(client);
+    if (autofocus && (previous != null || _focusedScopes[scope] == true)) {
+      return false;
+    }
 
     _focusedClient = client;
+    _focusedScopes[scope] = true;
     previous?.resignNativeFocus();
     return true;
   }
+
+  /// Pages on which a control has held focus. Weak, so popped routes are
+  /// released with their elements.
+  final Expando<bool> _focusedScopes = Expando<bool>('focusedScopes');
+
+  /// The page a client belongs to: its route's activity element, or this root
+  /// when it is not inside a navigator route.
+  Object _focusScopeOf(FocusClient client) {
+    if (client is! Element) return this;
+    return (client as Element)
+            .getElementForInheritedWidgetOfExactType<NavigationActivity>() ??
+        this;
+  }
+
+  /// The client that currently owns the logical focus slot, if any.
+  FocusClient? get focusedClient => _focusedClient;
 
   /// Releases the logical focus slot when it is still owned by [client].
   void releaseFocus(FocusClient client) {

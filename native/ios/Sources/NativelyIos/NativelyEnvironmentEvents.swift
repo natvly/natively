@@ -211,13 +211,20 @@ final class NativelyKeyboardObservation: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard let root = superview, root.window != nil else { return }
+        guard superview?.window != nil else { return }
+        changed?(visibleKeyboardFrame)
+    }
+
+    /// The keyboard's current screen frame from UIKit's live keyboard layout
+    /// guide, or nil when no keyboard occludes the root.
+    var visibleKeyboardFrame: CGRect? {
+        guard let root = superview, root.window != nil else { return nil }
 
         // A hidden guide occupies the bottom safe area. It is not IME occlusion.
         let frame = root.convert(bounds, from: self)
         let hiddenTop = root.bounds.maxY - root.safeAreaInsets.bottom
         let visible = frame.minY < hiddenTop - 0.5
-        changed?(visible ? root.convert(frame, to: nil) : nil)
+        return visible ? root.convert(frame, to: nil) : nil
     }
 }
 #endif

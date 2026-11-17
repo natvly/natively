@@ -461,6 +461,9 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 
 class _MockBindings implements NativelyFfiBindings {
   @override
+  int Function()? get textParagraphOptionsVersion => null;
+
+  @override
   int Function()? get searchResultsReleasePublication => null;
 
   @override
@@ -1549,6 +1552,80 @@ void main() {
         expect(focusMutations(), isEmpty);
       },
     );
+  });
+
+  group('editor focus hand-off', () {
+    late _MockBindings bindings;
+    late _FakeAdapter adapter;
+    late FocusNode first;
+    late FocusNode second;
+    late NativelyEngine engine;
+
+    setUp(() {
+      bindings = _MockBindings();
+      adapter = _FakeAdapter();
+      first = FocusNode();
+      second = FocusNode();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(
+        Column(
+          children: [
+            SizedBox(
+              width: 250,
+              height: 60,
+              child: TextField(focusNode: first),
+            ),
+
+            SizedBox(
+              width: 250,
+              height: 60,
+              child: TextField(focusNode: second),
+            ),
+          ],
+        ),
+      );
+      engine = activeSessionForTesting!.engine;
+    });
+
+    tearDown(() {
+      activeSessionForTesting?.close();
+      first.dispose();
+      second.dispose();
+    });
+
+    test('moving focus is one native batch with the gaining editor first', () {
+      final editors = engine.committedSnapshot.nodes.values
+          .where((node) => node.eventTypes.contains('focusChange'))
+          .toList();
+      expect(editors, hasLength(2));
+
+      first.requestFocus();
+      engine.flush();
+      bindings.batches.clear();
+
+      // UIKit hands the first responder and its keyboard to the destination
+      // only when the destination acquires focus while the old editor still
+      // holds it. A separate or earlier resign starts a keyboard hide.
+      second.requestFocus();
+      engine.flush();
+
+      final focusBatches = bindings.batches
+          .map(
+            (batch) => batch.mutations
+                .whereType<SetPropertyMutation>()
+                .where((mutation) => mutation.name == 'isFocused')
+                .map((mutation) => (mutation.id, mutation.value))
+                .toList(),
+          )
+          .where((focus) => focus.isNotEmpty)
+          .toList();
+      expect(focusBatches, [
+        [
+          (editors[1].id, const NativeBoolValue(true)),
+          (editors[0].id, const NativeBoolValue(false)),
+        ],
+      ]);
+    });
   });
 
   for (final platform in [1, 2]) {

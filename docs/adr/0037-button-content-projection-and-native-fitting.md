@@ -490,8 +490,10 @@ or H4 admission changes are required. See the
 The default delay suppressed visible feedback on quick taps even though held
 presses faded. UIKit still owns tracking, highlighting, cancellation and scrolling.
 Its `touchesShouldCancel(in:)` hook permits cancellation for `UIButton`, including
-the existing `NativelyConfiguredButton`; text fields and sliders retain the
-superclass policy. With immediate delivery, ordinary button contacts must also
+the existing `NativelyConfiguredButton`; sliders retain the superclass policy.
+(Amended 2026-11-09: text fields also yield. Without the content-touch delay,
+the superclass policy refuses to cancel a `UITextField`, so a drag starting on a
+field never scrolled a form; a default-delay `UIScrollView` scrolls it.) With immediate delivery, ordinary button contacts must also
 yield when UIKit begins scrolling. UIKit's default cancellation policy excludes
 UIControl objects, so limiting the hook to TextButton blocks drags beginning on
 ordinary buttons in mixed content.

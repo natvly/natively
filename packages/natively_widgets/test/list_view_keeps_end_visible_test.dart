@@ -13,22 +13,33 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 class _Row extends StatelessWidget {
-  const _Row(this.index);
+  const _Row(this.index, this.height, {super.key});
 
   final int index;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(height: 40, child: Text('item-$index'));
+    return SizedBox(height: height, child: Text('item-$index'));
   }
 }
 
 class _List extends StatelessWidget {
-  const _List({required this.count, this.controller, this.keeps = true});
+  const _List({
+    required this.count,
+    this.controller,
+    this.keeps = true,
+    this.first = 0,
+    this.variable = false,
+    this.lastHeight,
+  });
 
   final int count;
   final ScrollController? controller;
   final bool keeps;
+  final int first;
+  final bool variable;
+  final double? lastHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -39,17 +50,30 @@ class _List extends StatelessWidget {
         controller: controller,
         primary: false,
         keepsEndVisible: keeps,
-        padding: EdgeInsets.zero,
-        itemExtent: 40,
+        padding: variable ? const EdgeInsets.only(top: 84) : EdgeInsets.zero,
+        cacheExtent: lastHeight == null ? null : 1000,
+        itemExtent: variable ? null : 40,
         itemCount: count,
-        itemBuilder: (context, index) => _Row(index),
+        findChildIndexCallback: (key) {
+          final index = (key as ValueKey<int>).value - first;
+          return index >= 0 && index < count ? index : null;
+        },
+        itemBuilder: (context, index) {
+          final item = first + index;
+          final regularHeight = variable && item < 0 ? 92.0 : 40.0;
+          final height = index == count - 1
+              ? lastHeight ?? regularHeight
+              : regularHeight;
+          return _Row(item, height, key: ValueKey(item));
+        },
       ),
     );
   }
 }
 
 class _Fixture {
-  _Fixture(Widget child) : root = NativeControlRoot(child: child).createElement() {
+  _Fixture(Widget child)
+    : root = NativeControlRoot(child: child).createElement() {
     root.mount(null, null);
     owner.rootNode = root.layoutNode;
   }
@@ -69,12 +93,15 @@ class _Fixture {
 
   /// Takes and acknowledges pending mutations, as the engine does once the
   /// native host has applied a batch.
-  List<ScrollToMutation> scrollCommands() {
+  List<NativeMutation> takeMutations() {
     final mutations = root.takePendingMutations();
     root.acknowledgePendingMutations();
 
-    return mutations.whereType<ScrollToMutation>().toList();
+    return mutations;
   }
+
+  Iterable<ScrollToMutation> scrollCommands() =>
+      takeMutations().whereType<ScrollToMutation>();
 
   LazyScrollViewElement get viewport {
     LazyScrollViewElement? found;
@@ -115,6 +142,36 @@ void main() {
     expect(fixture.scrollCommands().map((command) => command.offset), [600]);
   });
 
+  test('first publication opens at the measured end of a variable list', () {
+    final controller = ScrollController();
+    final fixture = _Fixture(
+      _List(count: 12, controller: controller, variable: true, lastHeight: 156),
+    );
+
+    final snapshot = fixture.layout();
+    final scroll = snapshot.nodes.values.singleWhere(
+      (node) => node.viewType == const NativeViewType('UIScrollView'),
+    );
+    // Eleven 40-point rows, a 156-point final row and 84 points of top padding
+    // in a 200-point viewport. All twelve rows fit in the initial cache.
+    const measuredEnd = 11 * 40.0 + 156 + 84 - 200;
+    expect(_texts(snapshot), contains('item-11'));
+    expect(fixture.viewport.maxScrollExtent, measuredEnd);
+    expect(
+      scroll.properties['preparedScrollMax'],
+      const NativeValue.double(measuredEnd),
+    );
+    final mutations = fixture.takeMutations();
+    expect(mutations.whereType<ScrollToMutation>().map((m) => m.offset), [
+      measuredEnd,
+    ]);
+    expect(mutations.whereType<CorrectScrollOffsetMutation>(), isEmpty);
+    expect(controller.offset, measuredEnd);
+
+    fixture.layout();
+    expect(fixture.scrollCommands(), isEmpty);
+  });
+
   test('appending at the end prepares the new row without a command', () {
     final controller = ScrollController();
     final fixture = _Fixture(_List(count: 20, controller: controller));
@@ -145,6 +202,80 @@ void main() {
     expect(fixture.scrollCommands(), isEmpty);
   });
 
+  test('prepending preserves the reader at the start of a long history', () {
+    final controller = ScrollController();
+    final fixture = _Fixture(_List(count: 20, controller: controller));
+    fixture.layout();
+    controller.jumpTo(0);
+    fixture.layout();
+    fixture.scrollCommands();
+
+    fixture.update(_List(count: 22, first: -2, controller: controller));
+    fixture.layout();
+
+    expect(controller.offset, 80);
+    final mutations = fixture.takeMutations();
+    expect(
+      mutations.whereType<CorrectScrollOffsetMutation>().map((m) => m.delta),
+      [80],
+    );
+    expect(mutations.whereType<ScrollToMutation>(), isEmpty);
+  });
+
+  test('a fitting history follows its new end when prepended', () {
+    final controller = ScrollController();
+    final fixture = _Fixture(_List(count: 3, controller: controller));
+    fixture.layout();
+    fixture.scrollCommands();
+
+    fixture.update(_List(count: 6, first: -3, controller: controller));
+    fixture.layout();
+
+    expect(controller.offset, 40);
+    expect(fixture.scrollCommands(), isEmpty);
+  });
+
+  test('measuring a prepend keeps the same keyed anchor below top padding', () {
+    final controller = ScrollController();
+    final fixture = _Fixture(
+      _List(count: 20, controller: controller, variable: true),
+    );
+    fixture.layout();
+    controller.jumpTo(0);
+    fixture.layout();
+    fixture.scrollCommands();
+
+    fixture.update(
+      _List(count: 24, first: -4, controller: controller, variable: true),
+    );
+    fixture.layout();
+
+    expect(controller.offset, 4 * 92);
+    final mutations = fixture.takeMutations();
+    expect(
+      mutations.whereType<CorrectScrollOffsetMutation>().map((m) => m.delta),
+      [4 * 92],
+    );
+    expect(mutations.whereType<ScrollToMutation>(), isEmpty);
+  });
+
+  test('with end following off, prepending keeps a list at its start', () {
+    final controller = ScrollController();
+    final fixture = _Fixture(
+      _List(count: 20, controller: controller, keeps: false),
+    );
+    fixture.layout();
+    fixture.scrollCommands();
+
+    fixture.update(
+      _List(count: 22, first: -2, controller: controller, keeps: false),
+    );
+    fixture.layout();
+
+    expect(controller.offset, 0);
+    expect(fixture.scrollCommands(), isEmpty);
+  });
+
   test('a nonzero initial offset keeps its meaning', () {
     final controller = ScrollController(initialScrollOffset: 80);
     final fixture = _Fixture(_List(count: 20, controller: controller));
@@ -156,7 +287,9 @@ void main() {
 
   test('off by default: opens at the start', () {
     final controller = ScrollController();
-    final fixture = _Fixture(_List(count: 20, controller: controller, keeps: false));
+    final fixture = _Fixture(
+      _List(count: 20, controller: controller, keeps: false),
+    );
 
     fixture.layout();
 

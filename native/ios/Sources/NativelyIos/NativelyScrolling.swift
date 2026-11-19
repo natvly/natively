@@ -54,6 +54,135 @@ public struct NativelyEnsureVisibleRequest: Equatable {
 #if canImport(UIKit)
 import UIKit
 
+#if NATIVELY_SCROLL_DIAGNOSTICS
+/// Opt-in build diagnostics. Capture scalar snapshots on the UI thread and
+/// format and write them on a worker. Nothing reads these records at runtime.
+final class NativelyScrollDiagnostics: @unchecked Sendable {
+    enum Event: String {
+        case sample, viewportBefore, viewportAfter, contentBefore, contentAfter, insetChange
+        case resizeRestore, contentRestore, ensureVisible, keyboardRestore, keyboardStop
+        case jump, animation, followEnd, correction, viewportRemap, replay
+        case preparedHold, preparedRehold, preparedRelease, prepareResult
+        case dragBegin, dragEnd, decelerationEnd, statusBarTop
+        case pageWillShow, pageDidShow, presentationWillShow, presentationWillDismiss, presentationDidDismiss
+        case navigationSettled, navigationFault
+        case menuShown, menuEnding, menuFinished
+    }
+
+    private struct Record {
+        let time: TimeInterval
+        let event: Event
+        let scrollID: UInt64
+        let values: [Double]
+    }
+
+    static let shared = NativelyScrollDiagnostics()
+
+    private let segmentLimit = 1_048_576
+    private let pendingLimit = 1_024
+    private let session = UUID()
+    private let lock = NSLock()
+    private let timer: DispatchSourceTimer
+    private var pending: [Record] = []
+    private var dropped = 0
+
+    @MainActor private static var lastScrollID: UInt64 = 0
+
+    @MainActor static func allocateScrollID() -> UInt64 {
+        lastScrollID += 1
+        return lastScrollID
+    }
+
+    private init() {
+        let worker = DispatchQueue(label: "NativelyScrollDiagnostics", qos: .utility)
+        timer = DispatchSource.makeTimerSource(queue: worker)
+        timer.schedule(deadline: .now() + .seconds(1), repeating: .seconds(1), leeway: .milliseconds(150))
+        timer.setEventHandler { [weak self] in self?.flush() }
+        timer.resume()
+    }
+
+    func record(_ event: Event, scrollID: UInt64 = 0, values: [Double] = []) {
+        let record = Record(time: CACurrentMediaTime(), event: event, scrollID: scrollID, values: values)
+        lock.lock()
+        if pending.count < pendingLimit {
+            pending.append(record)
+        } else {
+            dropped += 1
+        }
+        lock.unlock()
+    }
+
+    private func flush() {
+        lock.lock()
+        let records = pending
+        let lost = dropped
+        pending = []
+        dropped = 0
+        lock.unlock()
+        guard !records.isEmpty else { return }
+
+        // Pair wall time with uptime so a reported incident time can be located
+        // across app launches and each batch can be decoded after rotation.
+        var batch = "batch\t1\t\(session.uuidString)\t\(Date().timeIntervalSince1970)\t\(CACurrentMediaTime())\t\(lost)\n"
+        for record in records {
+            batch += "\(record.time)\t\(record.event.rawValue)\t\(record.scrollID)"
+            for value in record.values {
+                let rounded = (value * 100).rounded() / 100
+                batch += "\t\(rounded.isFinite ? String(rounded) : "-")"
+            }
+            batch += "\n"
+        }
+        let data = Data(batch.utf8)
+        guard data.count <= segmentLimit else { return }
+
+        do {
+            try append(data)
+        } catch {
+            // Diagnostics are best-effort; storage failure cannot affect UIKit.
+            NSLog("Natively scroll diagnostics could not write a batch")
+        }
+    }
+
+    private func append(_ data: Data) throws {
+        let files = FileManager.default
+        let support = try files.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                    appropriateFor: nil, create: true)
+        var directory = support.appendingPathComponent("NativelyScrollDiagnostics", isDirectory: true)
+        if !files.fileExists(atPath: directory.path) {
+            try files.createDirectory(at: directory, withIntermediateDirectories: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try directory.setResourceValues(values)
+        }
+
+        let current = directory.appendingPathComponent("current.tsv")
+        let previous = directory.appendingPathComponent("previous.tsv")
+        if files.fileExists(atPath: previous.path),
+           try previous.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 > segmentLimit {
+            try files.removeItem(at: previous)
+        }
+        if files.fileExists(atPath: current.path) {
+            let size = try current.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            if size > segmentLimit {
+                try files.removeItem(at: current)
+            } else if size > segmentLimit - data.count {
+                if files.fileExists(atPath: previous.path) { try files.removeItem(at: previous) }
+                try files.moveItem(at: current, to: previous)
+            }
+        }
+        if !files.fileExists(atPath: current.path) {
+            guard files.createFile(atPath: current.path, contents: nil,
+                                   attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+            else { throw CocoaError(.fileWriteUnknown) }
+        }
+        let handle = try FileHandle(forWritingTo: current)
+        defer { try? handle.close() }
+        try handle.seekToEnd()
+        try handle.write(contentsOf: data)
+    }
+}
+#endif
+
 final class NativelyRuntimeFrameScheduler: NSObject {
     private var displayLink: CADisplayLink?
     private var callback: (() -> Void)?
@@ -126,6 +255,9 @@ private final class NativelyScrollAnimator {
         let progress = evaluateCurve(t, curveId: curveId)
         let currentX = startOffset.x + (targetOffset.x - startOffset.x) * CGFloat(progress)
         let currentY = startOffset.y + (targetOffset.y - startOffset.y) * CGFloat(progress)
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        scroll.diagnoseScroll(.animation, target: CGPoint(x: currentX, y: currentY))
+        #endif
         scroll.setContentOffset(CGPoint(x: currentX, y: currentY), animated: false)
 
         if t >= 1.0 {
@@ -226,6 +358,50 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     private var suppressEnsureVisibleScrollDispatch = false
     private var ensureVisibleAnimationActive = false
 
+    #if NATIVELY_SCROLL_DIAGNOSTICS
+    private lazy var diagnosticID = NativelyScrollDiagnostics.allocateScrollID()
+    private var lastDiagnosticTime: TimeInterval = 0
+    private var lastDiagnosticOffset: CGPoint = .zero
+
+    fileprivate func diagnoseScroll(_ event: NativelyScrollDiagnostics.Event, target: CGPoint? = nil,
+                                     detail: Double = .nan) {
+        guard scrollbarVisible else { return }
+        let offset = contentOffset
+        let viewport = bounds.size
+        let insets = adjustedContentInset
+        let (lower, upper) = preparedBounds()
+
+        NativelyScrollDiagnostics.shared.record(event, scrollID: diagnosticID, values: [
+            offset.x, offset.y, target?.x ?? .nan, target?.y ?? .nan,
+            viewport.width, viewport.height, contentSize.width, contentSize.height,
+            insets.top, insets.left, insets.bottom, insets.right,
+            currentLogical, lower, upper, pendingPreparedLogicalOffset ?? .nan,
+            keyboardExtraEndRange, Double(scrollDirection), isReverse ? 1 : 0,
+            isTracking ? 1 : 0, isDragging ? 1 : 0, isDecelerating ? 1 : 0,
+            Double(panGestureRecognizer.state.rawValue), Double(hostBatchDepth),
+            applyingPreparedGate ? 1 : 0, applyingHostMapping ? 1 : 0,
+            animator?.isRunning == true ? 1 : 0, statusBarScrollToTopActive ? 1 : 0, detail,
+        ])
+    }
+
+    private func diagnoseScrollSample() {
+        guard scrollbarVisible else { return }
+        let now = CACurrentMediaTime()
+        let offset = contentOffset
+        let delta = scrollDirection == 0 ? offset.y - lastDiagnosticOffset.y : offset.x - lastDiagnosticOffset.x
+        // Keep abrupt jumps between samples while bounding ordinary gesture traffic.
+        guard now - lastDiagnosticTime >= 0.05 || abs(delta) >= max(1, viewportExtent()) else { return }
+        lastDiagnosticTime = now
+        lastDiagnosticOffset = offset
+        diagnoseScroll(.sample)
+    }
+
+    public override func adjustedContentInsetDidChange() {
+        super.adjustedContentInsetDidChange()
+        diagnoseScroll(.insetChange)
+    }
+    #endif
+
     public override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -320,6 +496,13 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     private func resizeViewport(to size: CGSize, apply: () -> Void) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        let sizeChanged = bounds.size != size
+        if sizeChanged { diagnoseScroll(.viewportBefore) }
+        defer {
+            if sizeChanged { diagnoseScroll(.viewportAfter) }
+        }
+        #endif
         captureViewportResize(size)
         let live = captureGeometry()
         let preserveDrag = isActiveTopOverscroll(live) &&
@@ -338,6 +521,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         applyHostMapping {
             apply()
             if hasUnchangedScrollMapping(live), contentOffset != live.physical {
+                #if NATIVELY_SCROLL_DIAGNOSTICS
+                diagnoseScroll(.resizeRestore, target: live.physical)
+                #endif
                 contentOffset = live.physical
             }
         }
@@ -543,7 +729,12 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         if preserveDrag {
             applyHostMapping {
                 apply()
-                if contentOffset != live.physical { contentOffset = live.physical }
+                if contentOffset != live.physical {
+                    #if NATIVELY_SCROLL_DIAGNOSTICS
+                    diagnoseScroll(.contentRestore, target: live.physical)
+                    #endif
+                    contentOffset = live.physical
+                }
             }
             currentLogical = currentLogicalOffset()
         } else {
@@ -562,7 +753,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         } else {
             effective.width += CGFloat(keyboardExtraEndRange)
         }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        let sizeChanged = contentSize != effective
+        if sizeChanged { diagnoseScroll(.contentBefore) }
+        #endif
         contentSize = effective
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        if sizeChanged { diagnoseScroll(.contentAfter) }
+        #endif
     }
 
     private func normalPhysicalMax() -> Double {
@@ -657,6 +855,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
                 curveId: request.curveId
             )
         } else {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.ensureVisible, target: target)
+            #endif
             setContentOffset(target, animated: false)
             suppressEnsureVisibleScrollDispatch = false
             currentLogical = currentLogicalOffset()
@@ -719,6 +920,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         // Restore the gesture-owned physical position without clamping it to
         // the new maximum; offsets beyond that maximum are now native bounce.
         if contentOffset != physicalOffset {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.keyboardRestore, target: physicalOffset)
+            #endif
             setContentOffset(physicalOffset, animated: false)
         }
         currentLogical = currentLogicalOffset()
@@ -749,6 +953,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         // before starting our range-retirement animation. Otherwise momentum
         // can continue further into the extra range and reveal blank space.
         if isDecelerating {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.keyboardStop, target: contentOffset)
+            #endif
             setContentOffset(contentOffset, animated: false)
         }
 
@@ -802,6 +1009,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             }
             animator?.start(from: contentOffset, to: target, durationMicros: durationMicros, curveId: curveId)
         } else {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.jump, target: target, detail: clampedLogical)
+            #endif
             setContentOffset(target, animated: false)
             if animated {
                 flushPendingScrollDispatch()
@@ -879,6 +1089,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        diagnoseScroll(.statusBarTop)
+        #endif
         endStatusBarScrollToTop()
     }
 
@@ -891,15 +1104,24 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        diagnoseScroll(.dragBegin)
+        #endif
         endStatusBarScrollToTop()
         cancelActiveAnimation(notifyCompletion: true)
     }
 
     public func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        diagnoseScroll(.dragEnd, detail: decelerate ? 1 : 0)
+        #endif
         if !decelerate { finishDeferredKeyboardWork() }
     }
 
     public func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        diagnoseScroll(.decelerationEnd)
+        #endif
         finishDeferredKeyboardWork()
     }
 
@@ -945,6 +1167,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
         let target = physicalOffset(from: reachable)
         if contentOffset != target {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.followEnd, target: target, detail: end)
+            #endif
             applyHostMapping { contentOffset = target }
         }
         currentLogical = reachable
@@ -972,6 +1197,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         guard contentOffset != offset else { return }
         // Assigning contentOffset keeps UIKit's deceleration;
         // setContentOffset(_:animated:) would end it (ADR-0018 momentum probe).
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        diagnoseScroll(.correction, target: offset, detail: target)
+        #endif
         applyHostMapping { contentOffset = offset }
     }
 
@@ -1002,6 +1230,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             if previous.logical > 0 {
                 let physicalY = max(-adjustedContentInset.top,
                     min(previous.physical.y, CGFloat(maxLogical) - adjustedContentInset.top))
+                #if NATIVELY_SCROLL_DIAGNOSTICS
+                diagnoseScroll(.viewportRemap, target: CGPoint(x: contentOffset.x, y: physicalY))
+                #endif
                 applyHostMapping { contentOffset.y = physicalY }
                 currentLogical = currentLogicalOffset()
                 dispatchScrollCoalesced(currentLogical)
@@ -1013,6 +1244,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         currentLogical = max(0.0, min(currentLogical, maxLogical))
         let offset = physicalOffset(from: currentLogical)
         if contentOffset != offset {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.replay, target: offset)
+            #endif
             setContentOffset(offset, animated: false)
         }
     }
@@ -1053,8 +1287,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             currentLogical = safeLogical
             let safeOffset = physicalOffset(from: safeLogical)
             if contentOffset != safeOffset {
+                #if NATIVELY_SCROLL_DIAGNOSTICS
+                diagnoseScroll(.preparedRehold, target: safeOffset, detail: pending)
+                #endif
                 applyingPreparedGate = true
-                setContentOffset(safeOffset, animated: false)
+                contentOffset = safeOffset
                 applyingPreparedGate = false
             }
             return
@@ -1064,8 +1301,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         currentLogical = pending
         let target = physicalOffset(from: pending)
         if contentOffset != target {
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.preparedRelease, target: target, detail: pending)
+            #endif
             applyingPreparedGate = true
-            setContentOffset(target, animated: false)
+            contentOffset = target
             applyingPreparedGate = false
         }
     }
@@ -1147,6 +1387,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        diagnoseScrollSample()
+        #endif
         viewportChanged?()
         if applyingPreparedGate || applyingHostMapping { return }
 
@@ -1174,6 +1417,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
             let result = prepare(requested, Double(bounds.width), Double(bounds.height), start, end)
 
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            diagnoseScroll(.prepareResult, detail: Double(result))
+            #endif
             let position = currentLogicalOffset()
             (lower, upper) = preparedBounds()
             if result == 0 && position >= lower && position <= upper {
@@ -1194,8 +1440,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             currentLogical = safeLogical
             let safeOffset = physicalOffset(from: safeLogical)
             if contentOffset != safeOffset {
+                // Apply the prepared-range hold by assigning contentOffset.
+                // The host tests verify that this avoids the explicit
+                // setContentOffset(_:animated:) call during a simulated drag.
+                #if NATIVELY_SCROLL_DIAGNOSTICS
+                diagnoseScroll(.preparedHold, target: safeOffset, detail: requested)
+                #endif
                 applyingPreparedGate = true
-                setContentOffset(safeOffset, animated: false)
+                contentOffset = safeOffset
                 applyingPreparedGate = false
             }
             dispatchScrollCoalesced(requested)

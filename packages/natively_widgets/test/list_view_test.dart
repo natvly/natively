@@ -1072,6 +1072,14 @@ void main() {
         previous = preparedMax;
       }
       expect(previous, greaterThan(200.0));
+
+      // A fast coast can fall back to base-cache random access before its
+      // next sample re-enters predictive range. The new viewport is backed
+      // immediately, and only the speculative runway grows in steps.
+      expect(preparedMaxAfterScroll(8000), equals(8200.0));
+      final preparedAfterReentry = preparedMaxAfterScroll(9200);
+      expect(preparedAfterReentry, greaterThan(9400.0));
+      expect(preparedAfterReentry, lessThanOrEqualTo(9460.0));
     });
   });
 

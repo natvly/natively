@@ -535,7 +535,8 @@ class NativelyScrollView @JvmOverloads constructor(
             else contentContainer.measuredWidth
         }
         val viewportExtent = if (scrollDirection == 0) height else width
-        val normalMaximum = max(0, baseExtent - viewportExtent) / currentDensity
+        val normalMaximumPx = max(0, baseExtent - viewportExtent)
+        val normalMaximum = normalMaximumPx / currentDensity
         val extensionRange = max(0.0, maxLogical - normalMaximum)
         val reversed = if (scrollDirection == 0) isReverse
             else if (logicalTextDirection == 0) !isReverse else isReverse
@@ -547,7 +548,10 @@ class NativelyScrollView @JvmOverloads constructor(
         } else preparedScrollMin
         val preparedUpper = if (reversed) {
             preparedScrollMax + extensionRange
-        } else if (preparedScrollMax >= normalMaximum) maxLogical else preparedScrollMax
+        } else if ((preparedScrollMax * currentDensity).roundToInt() >= normalMaximumPx) {
+            // The fractional prepared bound already backs the final physical pixel.
+            maxLogical
+        } else preparedScrollMax
         val minPrepared = preparedLower.coerceIn(0.0, maxLogical)
         val maxPrepared = preparedUpper.coerceIn(minPrepared, maxLogical)
         return minPrepared to maxPrepared

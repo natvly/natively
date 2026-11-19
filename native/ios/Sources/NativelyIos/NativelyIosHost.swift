@@ -207,35 +207,41 @@ public final class NativelyIosHost: NSObject {
         #if canImport(UIKit)
         if let keyboardFrameInScreen {
             let keyboardFrame = rootView.convert(keyboardFrameInScreen, from: nil)
-            let intersection = rootView.bounds.intersection(keyboardFrame)
+            let bounds = rootView.bounds
+            let intersection = bounds.intersection(keyboardFrame)
             if !intersection.isNull && !intersection.isEmpty {
                 let epsilon: CGFloat = 0.5
-                let coversFullWidth =
-                    intersection.minX <= rootView.bounds.minX + epsilon &&
-                    intersection.maxX >= rootView.bounds.maxX - epsilon
+                // A page sliding outside its window still needs its docked
+                // inset when the keyboard covers all of the exposed width.
+                let visibleBounds = rootView.window.map { window in
+                    bounds.intersection(rootView.convert(window.bounds, from: window))
+                } ?? bounds
+                let coversVisibleWidth = !visibleBounds.isEmpty &&
+                    intersection.minX <= visibleBounds.minX + epsilon &&
+                    intersection.maxX >= visibleBounds.maxX - epsilon
                 let coversFullHeight =
-                    intersection.minY <= rootView.bounds.minY + epsilon &&
-                    intersection.maxY >= rootView.bounds.maxY - epsilon
+                    intersection.minY <= bounds.minY + epsilon &&
+                    intersection.maxY >= bounds.maxY - epsilon
 
                 // Edge insets represent complete obscuration extending inward
                 // from an edge. A normal bottom keyboard spans the full width,
                 // so it contributes only a bottom inset rather than also
                 // looking like left/right obstruction.
                 if coversFullHeight &&
-                    abs(intersection.minX - rootView.bounds.minX) <= epsilon {
-                    viLeft = Double(intersection.maxX - rootView.bounds.minX)
+                    abs(intersection.minX - bounds.minX) <= epsilon {
+                    viLeft = Double(intersection.maxX - bounds.minX)
                 }
-                if coversFullWidth &&
-                    abs(intersection.minY - rootView.bounds.minY) <= epsilon {
-                    viTop = Double(intersection.maxY - rootView.bounds.minY)
+                if coversVisibleWidth &&
+                    abs(intersection.minY - bounds.minY) <= epsilon {
+                    viTop = Double(intersection.maxY - bounds.minY)
                 }
                 if coversFullHeight &&
-                    abs(intersection.maxX - rootView.bounds.maxX) <= epsilon {
-                    viRight = Double(rootView.bounds.maxX - intersection.minX)
+                    abs(intersection.maxX - bounds.maxX) <= epsilon {
+                    viRight = Double(bounds.maxX - intersection.minX)
                 }
-                if coversFullWidth &&
-                    abs(intersection.maxY - rootView.bounds.maxY) <= epsilon {
-                    viBottom = Double(rootView.bounds.maxY - intersection.minY)
+                if coversVisibleWidth &&
+                    abs(intersection.maxY - bounds.maxY) <= epsilon {
+                    viBottom = Double(bounds.maxY - intersection.minY)
                 }
             }
         }
@@ -7230,6 +7236,9 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
         }
         button?.menuEnding = { [weak self] configuration in
             guard let presentation = self?.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            NativelyScrollDiagnostics.shared.record(.menuEnding)
+            #endif
             presentation.closing = true
         }
         button?.menuEnded = { [weak self] configuration in
@@ -7367,6 +7376,9 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
               (presentation.item != nil ? nativeItem(presentation.id) === presentation.item : eventView(presentation.id) === presentation.button),
               presentation.observed != open else { return }
         presentation.observed = open
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        if open { NativelyScrollDiagnostics.shared.record(.menuShown) }
+        #endif
         var owner = presentation.owner.littleEndian
         var bytes = withUnsafeBytes(of: &owner) { Array($0) }
         bytes.append(open ? 1 : 0)
@@ -7384,6 +7396,9 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
 
     private func finishMenu(_ presentation: NativelyMenuPresentation) {
         guard menuPresentations[presentation.id] === presentation else { return }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.menuFinished, values: [presentation.observed ? 1 : 0])
+        #endif
         observeMenu(presentation, open: false)
         if let interaction = presentation.interaction { interaction.view?.removeInteraction(interaction) }
         menuPresentations.removeValue(forKey: presentation.id)
@@ -7419,6 +7434,9 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
     public func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration,
         animator: any UIEditMenuInteractionAnimating) {
         guard let presentation = presentation(for: interaction, configuration: configuration) else { return }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.menuEnding)
+        #endif
         presentation.closing = true
         animator.addCompletion { [weak self] in self?.finishMenu(presentation) }
     }

@@ -200,8 +200,11 @@ final class NativelyKeyboardObservation: UIView {
 
         let guide = root.keyboardLayoutGuide
         NSLayoutConstraint.activate([
-            leadingAnchor.constraint(equalTo: guide.leadingAnchor),
-            trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+            // The guide's default docked-keyboard policy supplies the vertical
+            // occlusion. UIKit can translate the guide horizontally during a
+            // page transition, even though the keyboard docks to this window.
+            leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            trailingAnchor.constraint(equalTo: root.trailingAnchor),
             topAnchor.constraint(equalTo: guide.topAnchor),
             bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])

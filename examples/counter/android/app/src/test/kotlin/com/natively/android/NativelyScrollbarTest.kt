@@ -2,6 +2,7 @@ package com.natively.android
 
 import android.content.Context
 import android.view.View
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -79,5 +80,56 @@ class NativelyScrollbarTest {
         assertTrue(scrollMetric(scrollView, "computeHorizontalScrollRange") > scrollMetric(scrollView, "computeHorizontalScrollExtent"))
         scrollView.scrollTo(400, 0)
         assertTrue(scrollMetric(scrollView, "computeHorizontalScrollOffset") > 0)
+    }
+
+    @Test
+    fun lastPreparedPixelFollowsTheEndThroughViewportResize() {
+        val scrollView = NativelyScrollView(context).apply {
+            keepsEndVisible = true
+            density = 1.0f
+            contentWidth = 100.0
+            contentHeight = 200.75
+            preparedScrollMax = 100.75
+            layoutViewport(100)
+        }
+        scrollView.scrollTo(0, 101)
+        assertEquals(101, scrollView.scrollY)
+
+        scrollView.beginHostBatchUpdate()
+        scrollView.preparedScrollMax = 120.75
+        scrollView.layoutViewport(80)
+        scrollView.endHostBatchUpdate(applyOffset = true)
+
+        assertEquals(121, scrollView.scrollY)
+    }
+
+    @Test
+    fun unpreparedTerminalPixelWaitsUntilTheRangeCoversIt() {
+        val physicalDensity = 2.4375
+        val scrollView = NativelyScrollView(context).apply {
+            density = physicalDensity.toFloat()
+            scrollDirection = 1
+            logicalTextDirection = 1
+            contentWidth = 200.75 / physicalDensity
+            contentHeight = 100.0 / physicalDensity
+            preparedScrollMax = 100.4 / physicalDensity
+            layoutViewport(height = 100)
+        }
+        scrollView.scrollTo(101, 0)
+        assertEquals(100, scrollView.scrollX)
+
+        scrollView.beginHostBatchUpdate()
+        scrollView.preparedScrollMax = 100.75 / physicalDensity
+        scrollView.endHostBatchUpdate(applyOffset = true)
+
+        assertEquals(101, scrollView.scrollX)
+    }
+
+    private fun NativelyScrollView.layoutViewport(height: Int) {
+        measure(
+            View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        layout(0, 0, 100, height)
     }
 }

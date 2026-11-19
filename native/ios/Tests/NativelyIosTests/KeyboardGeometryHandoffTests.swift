@@ -34,6 +34,40 @@ private func recordKeyboardHandoff(
 
 @MainActor
 final class KeyboardGeometryHandoffTests: XCTestCase {
+    func testDockedKeyboardCoversTheVisibleWidthOfATranslatedPage() throws {
+        let host = NativelyIosHost()
+        let controller = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        controller.view.frame = window.bounds
+        host.rootView = controller.view
+
+        defer {
+            host.reset()
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+
+        let page = UIView(frame: controller.view.bounds)
+        controller.view.addSubview(page)
+        let observer = try XCTUnwrap(controller.view.subviews.compactMap {
+            $0 as? NativelyKeyboardObservation
+        }.first)
+        observer.frame = CGRect(x: 0, y: 500, width: 400, height: 300)
+        observer.layoutSubviews()
+
+        // UINavigationController slides a full-width page beyond the window
+        // during a push/pop. The keyboard covers its exposed width throughout.
+        for translation in [-120.0, 120.0] {
+            page.transform = CGAffineTransform(translationX: translation, y: 0)
+            XCTAssertEqual(host.sampleEnvironment(in: page).viewInsetsBottom, 300)
+        }
+
+        page.transform = CGAffineTransform(translationX: 400, y: 0)
+        XCTAssertEqual(host.sampleEnvironment(in: page).viewInsetsBottom, 0)
+    }
+
     func testOfferFollowsEnvironmentReturnWithinNativeTransaction() throws {
         let host = NativelyIosHost.shared
         host.reset()

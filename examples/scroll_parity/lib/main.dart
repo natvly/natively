@@ -1,5 +1,4 @@
 import 'package:natively/natively.dart';
-import 'package:natively_widgets/natively_widgets.dart';
 
 /// Fixed measurement screen for iOS scroll parity against UIKit: the same
 /// 100,000-row Chats list as `~/Projects/scroll-bench`'s UIKit, SwiftUI,

@@ -78,28 +78,34 @@ ListView _reverseList({
 
 void main() {
   group('reversed viewport anchoring', () {
-    test('A: short reverse content sits against the trailing (bottom) edge', () {
-      final controller = ScrollController();
-      final fixture = _Fixture(_reverseList(controller: controller));
+    test(
+      'A: short reverse content sits against the trailing (bottom) edge',
+      () {
+        final controller = ScrollController();
+        final fixture = _Fixture(_reverseList(controller: controller));
 
-      final snapshot = fixture.layout(const Size(300, 200));
+        final snapshot = fixture.layout(const Size(300, 200));
 
-      expect(_scroll(snapshot).frame, const Rect.fromLTWH(0, 0, 300, 200));
-      expect(_text(snapshot, 'item-0').frame.top, 152);
-      expect(_text(snapshot, 'item-2').frame.top, 72);
-      expect(controller.position.maxScrollExtent, 0);
-      expect(_contentHeight(snapshot), 200);
-    });
+        expect(_scroll(snapshot).frame, const Rect.fromLTWH(0, 0, 300, 200));
+        expect(_text(snapshot, 'item-0').frame.top, 152);
+        expect(_text(snapshot, 'item-2').frame.top, 72);
+        expect(controller.position.maxScrollExtent, 0);
+        expect(_contentHeight(snapshot), 200);
+      },
+    );
 
-    test('A: the trailing edge follows a taller viewport, keeping identity', () {
-      final fixture = _Fixture(_reverseList());
+    test(
+      'A: the trailing edge follows a taller viewport, keeping identity',
+      () {
+        final fixture = _Fixture(_reverseList());
 
-      final first = fixture.layout(const Size(300, 200));
-      final second = fixture.layout(const Size(300, 320));
+        final first = fixture.layout(const Size(300, 200));
+        final second = fixture.layout(const Size(300, 320));
 
-      expect(_text(second, 'item-0').frame.top, 272);
-      expect(_text(second, 'item-0').id, _text(first, 'item-0').id);
-    });
+        expect(_text(second, 'item-0').frame.top, 272);
+        expect(_text(second, 'item-0').id, _text(first, 'item-0').id);
+      },
+    );
 
     test('H: short horizontal RTL content anchors to the right edge', () {
       final fixture = _Fixture(

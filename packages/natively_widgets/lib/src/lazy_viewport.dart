@@ -827,6 +827,7 @@ class LazyScrollViewElement extends NativeControlElement
   // ADR-0018: the relative correction that keeps the visible anchor still
   // after measurements before it, sent with this layout's geometry.
   double _pendingScrollCorrection = 0.0;
+  Key? _keyedMeasurementAnchor;
 
   // A Dart-owned SCROLL_TO not yet applied natively: nothing is on screen at
   // its destination yet, so the destination offset, not a row, is the anchor.
@@ -853,6 +854,7 @@ class LazyScrollViewElement extends NativeControlElement
   double _cacheExtentAfter = 0.0;
   final Stopwatch _scrollClock = Stopwatch()..start();
   int _lastScrollSampleMicros = 0;
+  bool _spreadPredictiveGrowth = false;
   static const double _predictionHorizonSeconds = 0.18;
   static const double _maxPredictiveViewports = 6.0;
 
@@ -1020,12 +1022,14 @@ class LazyScrollViewElement extends NativeControlElement
   }
 
   void _resetAdaptiveCache() {
+    _spreadPredictiveGrowth = false;
     _cacheExtentBefore = lazyWidget.cacheExtent;
     _cacheExtentAfter = lazyWidget.cacheExtent;
     _lastScrollSampleMicros = _scrollClock.elapsedMicroseconds;
   }
 
   void _useBaseCacheForRandomAccess(int nowMicros) {
+    _spreadPredictiveGrowth = true;
     _lastScrollSampleMicros = nowMicros;
     _cacheExtentBefore = lazyWidget.cacheExtent;
     _cacheExtentAfter = lazyWidget.cacheExtent;
@@ -1050,6 +1054,10 @@ class LazyScrollViewElement extends NativeControlElement
     final distance = delta.abs();
     final seconds = elapsedMicros / Duration.microsecondsPerSecond;
     final velocity = distance / seconds;
+
+    if (seconds > _predictionHorizonSeconds) {
+      _spreadPredictiveGrowth = false;
+    }
 
     // A fast fling needs enough runway for the distance likely to be travelled
     // before the next framework commit. A scrollbar scrub behaves more like a
@@ -1082,15 +1090,12 @@ class LazyScrollViewElement extends NativeControlElement
       _cacheExtentAfter = decayedAfter;
     }
 
-    // Continuous motion (each update moving less than a viewport: finger
-    // drags and flings) grows the runway by at most 15% of the viewport per
-    // update, so a fling start builds its runway rows over several frames
-    // instead of all in one. Measured on iPhone 14 Pro Max with Instruments'
-    // Hitches, that one-frame burst of 5-7 rows was the batch before most
-    // late frames. Relocations of a viewport or more (scrollbar thumb jumps)
-    // keep the full corridor at once, so the prepared-window gate does not
-    // hold and release the thumb on every sample. Shrinking is unchanged.
-    if (distance < viewportExtent) {
+    // A scroll sequence can cross back into predictive range many times as
+    // missed frames change the reported distance. Spread its growth after
+    // random access so every crossing does not rebuild a full runway at once.
+    // Small moves also grow in steps. An isolated relocation can still
+    // prepare the full corridor needed by a scrollbar thumb.
+    if (distance < viewportExtent || _spreadPredictiveGrowth) {
       final step = viewportExtent * 0.15;
       _cacheExtentBefore = min(
         _cacheExtentBefore,
@@ -1140,9 +1145,11 @@ class LazyScrollViewElement extends NativeControlElement
     _lazyLayoutNode.onAfterChildrenLayout = _recordMeasuredExtentsAfterLayout;
 
     _lazyLayoutNode.onLayout = () {
+      _keyedMeasurementAnchor = null;
       root.markNativeGeometryChanged(this);
       if (_initialJumpPending && _lazyLayoutNode.hasSize) {
         _initialJumpPending = false;
+        if (_viewportExtent > 0.0) _openAtEndPending = false;
         _geometryScrollCorrectionPending = false;
         _synchroniseNativeOffset(_pixels);
       } else if (_geometryScrollCorrectionPending && _lazyLayoutNode.hasSize) {
@@ -1209,18 +1216,34 @@ class LazyScrollViewElement extends NativeControlElement
       SliverChildListDelegate() => true,
       _ => false,
     };
-    (int index, double offset)? anchor;
+
+    // In an end-following forward history, zero can be an older reader's
+    // position. Keep its keyed anchor when history is prepended. A history
+    // that fits still follows the end, and ordinary lists keep their top.
+    final canAnchorAtStart =
+        _pixels == 0.0 &&
+        oldWidget.keepsEndVisible &&
+        !oldWidget.reverse &&
+        maxScrollExtent > 0.5;
+    (Key key, int index, double offset)? anchor;
     if (delegateChanged &&
         hasIndexLookup &&
         oldWidget.strategy is ListViewportStrategy &&
         incoming.strategy is ListViewportStrategy &&
         _lazyLayoutNode.hasSize &&
-        _pixels > 0.0 &&
+        (_pixels > 0.0 || canAnchorAtStart) &&
         _uncommittedScrollTos == 0 &&
         !_isAnimating &&
         oldWidget.scrollDirection == incoming.scrollDirection &&
         oldWidget.reverse == incoming.reverse) {
-      final (start, end) = visibleRange;
+      final oldAnchor = _keyedMeasurementAnchor;
+      final (visibleStart, visibleEnd) = visibleRange;
+      final retainedAnchor =
+          oldAnchor == null || delegate.findIndexByKey(oldAnchor) == null
+          ? null
+          : oldWidget.childrenDelegate.findIndexByKey(oldAnchor);
+      final start = retainedAnchor ?? visibleStart;
+      final end = retainedAnchor ?? visibleEnd;
       for (var index = start; index <= end; index++) {
         final key = _childElements[index]?.widget.key;
         if (key == null) continue;
@@ -1229,7 +1252,7 @@ class LazyScrollViewElement extends NativeControlElement
         final offset = oldWidget.strategy.logicalOffsetForIndex(index);
         if (nextIndex == null || offset == null) continue;
 
-        anchor = (nextIndex, offset);
+        anchor = (key, nextIndex, offset);
         break;
       }
     }
@@ -1252,12 +1275,13 @@ class LazyScrollViewElement extends NativeControlElement
     }
 
     if (anchor != null) {
-      final offset = incoming.strategy.logicalOffsetForIndex(anchor.$1);
+      final (key, index, previousOffset) = anchor;
+      final offset = incoming.strategy.logicalOffsetForIndex(index);
       if (offset != null) {
         // Keyed data edits move content just as leading measurements do.
         // Correct before choosing the retained range, so the same visible
         // elements survive and the native host keeps its live momentum.
-        final correction = offset - anchor.$2;
+        final correction = offset - previousOffset;
         // Rebuilding the sparse prefix index can change floating-point
         // addition order without moving a row. Use the same geometric
         // tolerance as measured extents; a false command would override the
@@ -1267,6 +1291,7 @@ class LazyScrollViewElement extends NativeControlElement
           _pendingScrollCorrection += corrected - _pixels;
           _pixels = corrected;
           _geometryScrollCorrectionPending = true;
+          _keyedMeasurementAnchor = key;
         }
       }
     }
@@ -1369,7 +1394,6 @@ class LazyScrollViewElement extends NativeControlElement
     _previousEndExtent = end;
 
     if (_openAtEndPending) {
-      _openAtEndPending = false;
       _pixels = end;
       _initialJumpPending = true;
       return;
@@ -1482,8 +1506,17 @@ class LazyScrollViewElement extends NativeControlElement
     int? anchorIndex;
     double? anchorOffsetBefore;
     final (visibleStart, visibleEnd) = _visibleRangeAt(_pixels);
-    if (visibleStart <= visibleEnd) {
-      anchorIndex = visibleStart;
+
+    // On first layout, follow the measured end until the initial jump is sent.
+    if (!_openAtEndPending && visibleStart <= visibleEnd) {
+      // Keyed reconciliation already selected the reader's row. With leading
+      // padding, estimated new rows may now intersect the viewport before it.
+      // Use the same key until this layout commits the relative correction.
+      final key = _keyedMeasurementAnchor;
+      final keyedIndex = key == null || _requiredVisibleInterval != null
+          ? null
+          : lazyWidget.childrenDelegate.findIndexByKey(key);
+      anchorIndex = keyedIndex ?? visibleStart;
       anchorOffsetBefore = lazyWidget.strategy.logicalOffsetForIndex(
         anchorIndex,
       );

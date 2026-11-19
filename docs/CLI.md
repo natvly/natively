@@ -125,6 +125,7 @@ receives the same revision and completeness checks and never bypasses validation
 | Command | Actual behavior |
 |---|---|
 | `runtime info` | Shows pinned identities, cache location and installed/verified status. |
+| `runtime info --machine [--ensure]` | Emits the SDK path, verification status and managed environment as JSON. `--ensure` uses the normal cache provisioning path and sends progress to stderr. |
 | `runtime verify` | Checks manifest metadata, actual Git HEAD and tracked-file cleanliness, engine content identity/stamps, embedded Dart version, executable tooling and required artifact files. Returns nonzero if missing or invalid. |
 | `runtime repair` | Stages and provisions a complete replacement with `precache`, writes metadata, verifies it, then activates it. |
 | `runtime list` | Lists public runtime entries; private staging/generation directories are excluded. |
@@ -184,3 +185,30 @@ runtime cache. Failed removals return nonzero. `--all` is unsupported.
 
 `version` (also `--version`/`-v`) reports CLI/framework/runtime identities.
 `--help`/`-h` displays command or runtime subcommand usage.
+
+## VS Code
+
+The [Natively extension](../tool/vscode/README.md) resolves the managed runtime
+through the CLI. F5 can launch an ordinary Natively project through
+`natively run` with the device selected in VS Code.
+
+### Android launch breakpoints
+
+Android apps created from the current template pass the embedding's
+`FlutterShellArgs.fromIntent(intent)` to their first `FlutterEngine` in
+debuggable builds. Android scaffolds created before this change need the same
+update to honor the managed runner's startup pause:
+
+1. Keep `startInitialization` in `Application.onCreate`. Remove early
+   `ensureInitializationComplete(..., null)` calls from the application and
+   activity.
+2. At the existing first engine creation, pass
+   `FlutterShellArgs.fromIntent(intent).toArray()` as the second
+   `FlutterEngine` argument only when
+   `applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE` is nonzero.
+   Use `null` in other builds. The engine completes initialization with the
+   supplied VM flags.
+
+The [canonical Android activity](../examples/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
+shows the mapping. The Dart entry point still starts after the root view is
+ready.

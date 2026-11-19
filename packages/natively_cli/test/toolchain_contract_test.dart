@@ -37,7 +37,12 @@ void main() {
     });
   }
 
-  test('accepts canonical development SDK independently of PATH', () {
-    expect(NativelyCommand.developmentDart(), Platform.resolvedExecutable);
+  test('selects the development SDK independently of PATH', () {
+    final running = Platform.resolvedExecutable;
+    expect(NativelyCommand.developmentDart(executable: running), running);
+    expect(
+      NativelyCommand.developmentDart(),
+      Platform.environment['NATIVELY_DART'] ?? running,
+    );
   });
 }

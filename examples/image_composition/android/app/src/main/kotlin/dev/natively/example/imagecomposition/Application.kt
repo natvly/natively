@@ -13,6 +13,5 @@ class Application : Application() {
 
         // Initialize the managed Flutter Zero runtime early for the Natively host.
         FlutterInjector.instance().flutterLoader().startInitialization(this)
-        FlutterInjector.instance().flutterLoader().ensureInitializationComplete(this, null)
     }
 }

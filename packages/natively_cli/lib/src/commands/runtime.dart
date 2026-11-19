@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../cache/runtime_cache.dart';
@@ -20,7 +21,7 @@ class RuntimeInfoCommand extends NativelyCommand {
       'Show details of the active pinned runtime and cache status.';
 
   @override
-  String get usage => 'natively runtime info';
+  String get usage => 'natively runtime info [--machine [--ensure]]';
 
   @override
   Future<int> run(
@@ -28,13 +29,43 @@ class RuntimeInfoCommand extends NativelyCommand {
     void Function(String line)? onOut,
     void Function(String line)? onErr,
   }) async {
-    if (args.isNotEmpty) {
+    final machine = args.contains('--machine');
+    final ensure = args.contains('--ensure');
+    if (args.any((arg) => arg != '--machine' && arg != '--ensure') ||
+        args.toSet().length != args.length ||
+        (ensure && !machine)) {
       (onErr ?? print)('Usage: $usage');
       return 64;
     }
     final out = onOut ?? print;
     final activeCache = cache ?? RuntimeCache();
     final activeManifest = manifest ?? RuntimeManifest.canonical;
+
+    if (machine) {
+      final void Function(String) err = onErr ?? stderr.writeln;
+      try {
+        final sdk = ensure
+            ? await activeCache.ensureRuntime(activeManifest, onProgress: err)
+            : activeCache.runtimeDirectory(activeManifest).absolute.path;
+        out(
+          jsonEncode({
+            'sdkPath': sdk,
+            'verified': ensure || activeCache.verifyRuntime(activeManifest),
+            'environment': {
+              'FLUTTER_ROOT': sdk,
+              'FLUTTER_STORAGE_BASE_URL': activeManifest.flutterStorageBaseUrl,
+              'FLUTTER_PREBUILT_ENGINE_VERSION':
+                  activeManifest.flutterEngineRevision,
+              'FLUTTER_REALM': '',
+            },
+          }),
+        );
+        return 0;
+      } catch (error) {
+        err('Unable to resolve the Natively runtime: $error');
+        return 1;
+      }
+    }
 
     final isInstalled = activeCache.isRuntimeInstalled(activeManifest);
     final isVerified = activeCache.verifyRuntime(activeManifest);

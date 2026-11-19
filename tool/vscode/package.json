@@ -1,0 +1,95 @@
+{
+  "name": "natively",
+  "displayName": "Natively",
+  "description": "Launch and edit Natively apps with the managed native toolchain.",
+  "version": "0.1.9",
+  "publisher": "natively",
+  "private": true,
+  "engines": {"vscode": "^1.96.0"},
+  "categories": ["Debuggers", "Programming Languages", "Snippets"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished", "onDebugInitialConfigurations", "onLanguage:dart", "onDebugResolve:natively"],
+  "capabilities": {"untrustedWorkspaces": {"supported": false}},
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "natively",
+        "label": "Dart & Natively",
+        "languages": ["dart"],
+        "configurationSnippets": [
+          {"label": "Natively: Debug mode", "description": "Launch a Natively app with Dart debugging.",
+            "body": {"name": "${1:app}", "request": "launch", "type": "natively"}},
+          {"label": "Natively: Profile mode", "description": "Launch a Natively app in profile mode.",
+            "body": {"name": "${1:app} (profile mode)", "request": "launch", "type": "natively", "nativelyMode": "profile"}},
+          {"label": "Natively: Release mode", "description": "Launch a Natively app in release mode.",
+            "body": {"name": "${1:app} (release mode)", "request": "launch", "type": "natively", "nativelyMode": "release"}}
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "program": {"type": "string", "description": "Dart entry point relative to cwd. Omit to use lib/main.dart.", "default": "lib/main.dart"},
+              "cwd": {"type": "string", "description": "Natively app directory relative to the workspace folder.", "default": "${workspaceFolder}"},
+              "nativelyMode": {"type": "string", "enum": ["debug", "profile", "release"], "default": "debug", "description": "Build mode. Debug mode enables Dart breakpoints and hot reload."},
+              "deviceId": {"type": "string", "description": "Pin a device and override the editor selection."},
+              "toolArgs": {"type": "array", "items": {"type": "string"}, "description": "Additional managed runner arguments."},
+              "args": {"type": "array", "items": {"type": "string"}, "description": "Application arguments."}
+            }
+          }
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Natively",
+      "properties": {
+        "natively.executablePath": {"type": "string", "default": "", "description": "Absolute path to the Natively CLI. Uses PATH and the pub cache by default.", "scope": "machine-overridable"},
+        "natively.hotReloadOnSave": {
+          "type": ["string", "boolean"],
+          "enum": ["manual", "all", "never", true, false],
+          "enumDescriptions": [
+            "Reload after an explicit Save.",
+            "Reload after automatic and explicit saves.",
+            "Only reload when requested.",
+            "Legacy setting equivalent to all.",
+            "Legacy setting equivalent to never."
+          ],
+          "default": "manual",
+          "description": "When saving a Dart file reloads the running Natively app.",
+          "scope": "resource"
+        }
+      }
+    },
+    "commands": [
+      {"command": "natively.selectDevice", "title": "Select Device", "category": "Natively"},
+      {"command": "natively.startDebugging", "title": "Start Debugging", "category": "Natively", "enablement": "natively.isApp"},
+      {"command": "natively.hotReload", "title": "Hot Reload", "category": "Natively"},
+      {"command": "natively.hotReload.withSave", "title": "Save and Hot Reload", "category": "Natively", "icon": {"dark": "media/hot-reload.svg", "light": "media/hot-reload.svg"}},
+      {"command": "natively.hotRestart", "title": "Hot Restart", "category": "Natively"},
+      {"command": "natively.moveWidgetUp", "title": "Move widget up", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.moveWidgetDown", "title": "Move widget down", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.wrapWidget", "title": "Wrap with widget...", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.extractWidget", "title": "Extract Widget", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.removeWidget", "title": "Remove widget", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.swapWidgetWithParent", "title": "Swap with Parent", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.swapWidgetWithChild", "title": "Swap with Child", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.convertToStatefulWidget", "title": "Convert to StatefulWidget", "category": "Natively", "enablement": "editorLangId == dart"},
+      {"command": "natively.insertStatelessWidget", "title": "Insert StatelessWidget", "category": "Natively", "enablement": "editorLangId == dart"}
+    ],
+    "menus": {
+      "debug/toolBar": [
+        {"command": "natively.hotReload.withSave", "when": "natively.debugBuild", "group": "navigation@59"}
+      ],
+      "commandPalette": [
+        {"command": "natively.hotReload", "when": "natively.debugBuild"},
+        {"command": "natively.hotReload.withSave", "when": "natively.debugBuild"},
+        {"command": "natively.hotRestart", "when": "natively.debugBuild"}
+      ]
+    },
+    "keybindings": [
+      {"command": "natively.startDebugging", "key": "f5", "when": "natively.activeDartApp && !inDebugMode && debugConfigurationType != natively"},
+      {"command": "natively.moveWidgetUp", "key": "ctrl+alt+up", "mac": "cmd+alt+up", "when": "editorTextFocus && editorLangId == dart && natively.isApp && !editorReadonly"},
+      {"command": "natively.moveWidgetDown", "key": "ctrl+alt+down", "mac": "cmd+alt+down", "when": "editorTextFocus && editorLangId == dart && natively.isApp && !editorReadonly"},
+      {"command": "natively.hotReload", "key": "ctrl+f5", "when": "inDebugMode && natively.debugBuild"}
+    ],
+    "snippets": [{"language": "dart", "path": "./snippets/natively.json"}]
+  }
+}

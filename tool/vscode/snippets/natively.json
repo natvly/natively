@@ -1,0 +1,42 @@
+{
+  "Natively import": {
+    "prefix": "nimport",
+    "body": ["import 'package:natively/natively.dart';"],
+    "description": "Import Natively"
+  },
+  "Natively app entry point": {
+    "prefix": "nmain",
+    "body": ["void main() {", "  runApp(const ${1:App}());", "}", "$0"],
+    "description": "Launch a Natively root widget"
+  },
+  "Natively stateful widget": {
+    "prefix": "nstateful",
+    "body": [
+      "class ${1:ExampleWidget} extends StatefulWidget {",
+      "  const ${1:ExampleWidget}({super.key});",
+      "",
+      "  @override",
+      "  State<${1:ExampleWidget}> createState() => _${1:ExampleWidget}State();",
+      "}",
+      "",
+      "class _${1:ExampleWidget}State extends State<${1:ExampleWidget}> {",
+      "  @override",
+      "  Widget build(BuildContext context) {",
+      "    return ${2:const SizedBox()};",
+      "  }",
+      "}",
+      "$0"
+    ],
+    "description": "Create a Natively StatefulWidget"
+  },
+  "Natively native button": {
+    "prefix": "nbutton",
+    "body": ["Button(", "  label: '${1:Continue}',", "  onPressed: () {", "    $0", "  },", ")"],
+    "description": "Insert a native Natively button"
+  },
+  "Natively column": {
+    "prefix": "ncolumn",
+    "body": ["Column(", "  children: [", "    $0", "  ],", ")"],
+    "description": "Insert a Natively Column"
+  }
+}

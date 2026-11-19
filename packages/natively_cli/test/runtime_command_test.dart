@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:natively_cli/natively_cli.dart';
 import 'package:test/test.dart';
+
+import 'support/runtime_fixture.dart';
 
 class _ProgressRuntimeCache extends RuntimeCache {
   _ProgressRuntimeCache({required super.cacheRoot});
@@ -87,6 +90,53 @@ void main() {
         text,
         contains('Integrity Status:       Corrupted/Unverified [✗]'),
       );
+    });
+
+    test(
+      'machine info distinguishes an absent runtime from a verified SDK',
+      () async {
+        final source = Directory('${tempDir.path}/source');
+        final fixture = createRuntimeFixture(source);
+        final cmd = RuntimeCommand(cache: cache, manifest: fixture);
+        final outLines = <String>[];
+        final errLines = <String>[];
+
+        expect(await cmd.run(['info', '--machine'], onOut: outLines.add), 0);
+        final missingInfo = jsonDecode(outLines.single) as Map<String, dynamic>;
+        expect(missingInfo['verified'], isFalse);
+        expect(cache.isRuntimeInstalled(fixture), isFalse);
+
+        final sdk = await cache.ensureRuntime(
+          fixture,
+          localSourceOverride: source.path,
+        );
+        outLines.clear();
+        expect(
+          await cmd.run(
+            ['info', '--machine', '--ensure'],
+            onOut: outLines.add,
+            onErr: errLines.add,
+          ),
+          0,
+        );
+        final info = jsonDecode(outLines.single) as Map<String, dynamic>;
+        expect(info['verified'], isTrue);
+        expect(info['sdkPath'], sdk);
+        final environment = info['environment'] as Map<String, dynamic>;
+        expect(environment['FLUTTER_ROOT'], sdk);
+        expect(
+          environment['FLUTTER_PREBUILT_ENGINE_VERSION'],
+          fixture.flutterEngineRevision,
+        );
+        expect(errLines, anyElement(contains('verified cached runtime')));
+      },
+    );
+
+    test('info rejects ensure without machine output', () async {
+      final errors = <String>[];
+      final cmd = RuntimeCommand(cache: cache, manifest: manifest);
+      expect(await cmd.run(['info', '--ensure'], onErr: errors.add), 64);
+      expect(errors.single, contains('--machine'));
     });
 
     test(

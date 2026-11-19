@@ -1,0 +1,7 @@
+.gitignore
+.vscodeignore
+refactor/.dart_tool/**
+refactor/.packages
+refactor/build/**
+test/**
+*.vsix

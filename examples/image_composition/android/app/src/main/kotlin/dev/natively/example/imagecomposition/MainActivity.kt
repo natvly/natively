@@ -2,6 +2,7 @@ package dev.natively.example.imagecomposition
 
 import androidx.fragment.app.FragmentActivity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -14,9 +15,9 @@ import android.view.WindowManager
 import com.natively.android.NativelyAndroidBridge
 import com.natively.android.NativelyAndroidHost
 import com.natively.android.NativelyViewGroup
-import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.embedding.engine.dart.DartExecutor
 
 class MainActivity : FragmentActivity() {
@@ -62,15 +63,17 @@ class MainActivity : FragmentActivity() {
         host.rootView = rootLayout
         NativelyAndroidBridge.init(host)
 
-        // Ensure Flutter loader is ready
-        FlutterInjector.instance().flutterLoader().startInitialization(this)
-        FlutterInjector.instance().flutterLoader().ensureInitializationComplete(this, null)
-
         // Launch Flutter engine running Natively Dart entrypoint once host container has real non-zero layout bounds
         val startEngine = {
             if (engine == null) {
                 Log.i(TAG, "Starting Flutter Engine after rootLayout measurement: ${rootLayout.width}x${rootLayout.height}")
-                val flutterEngine = FlutterEngine(this)
+                // The first engine must complete loader initialization with the debugger's VM flags.
+                val dartVmArgs = if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                    FlutterShellArgs.fromIntent(intent).toArray()
+                } else {
+                    null
+                }
+                val flutterEngine = FlutterEngine(this, dartVmArgs)
                 val entrypoint = DartExecutor.DartEntrypoint.createDefault()
                 flutterEngine.dartExecutor.executeDartEntrypoint(entrypoint)
                 FlutterEngineCache.getInstance().put(Application.ENGINE_ID, flutterEngine)

@@ -39,7 +39,7 @@ packages:
     source: path
     version: "0.1.0"
   natively_ffi:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "../../packages/natively_ffi"
       relative: true

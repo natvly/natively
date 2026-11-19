@@ -160,9 +160,9 @@ class _PlacementPageState extends State<_PlacementPage> {
                   material: Icons.add,
                 ),
               ),
-              TextButton(
+              const TextButton(
                 onPressed: null,
-                child: const Text('Unavailable action'),
+                child: Text('Unavailable action'),
               ),
             ],
       search: AppBarSearch(

@@ -855,6 +855,8 @@ final class ControlTests: XCTestCase {
         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
         app.activate()
         XCTAssertTrue(app.staticTexts["managed-appbar-inspection"].waitForExistence(timeout: 30))
+        let captures = URL(fileURLWithPath: "/tmp/natively-ios-managed-appbar-20261013")
+        try FileManager.default.createDirectory(at: captures, withIntermediateDirectories: true)
 
         func reach(_ name: String) -> XCUIElement {
             for _ in 0..<8 {
@@ -881,8 +883,7 @@ final class ControlTests: XCTestCase {
             return app.buttons[name]
         }
         func capture(_ name: String) throws {
-            try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath:
-                "/tmp/natively-ios-managed-appbar-20261013/input-\(name).png"))
+            try app.screenshot().pngRepresentation.write(to: captures.appendingPathComponent("input-\(name).png"))
         }
         func counter(_ taps: Int, callback: Int) {
             XCTAssertTrue(app.staticTexts["Taps: \(taps) / long: 0 / callback: \(callback)"].waitForExistence(timeout: 5))

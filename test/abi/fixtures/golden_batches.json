@@ -1,42 +1,42 @@
 {
-  "version": 5,
-  "comment": "Canonical mutation ABI v5 golden batches for cross-language validation between Dart and Swift",
+  "version": 8,
+  "comment": "Canonical mutation ABI v8 golden batches for cross-language validation between Dart and Swift",
   "fixtures": [
     {
       "name": "empty_batch",
       "description": "Empty batch with zero mutations",
       "mutation_count": 0,
-      "expected_hex": "4e415456050000000000000000000000"
+      "expected_hex": "4e415456080000000000000000000000"
     },
     {
       "name": "create_single_view",
       "description": "Single CreateNode mutation for UIView",
       "mutation_count": 1,
-      "expected_hex": "4e415456050000000100000011000000012a000000000000000600554956696577"
+      "expected_hex": "4e415456080000000100000011000000012a000000000000000600554956696577"
     },
     {
       "name": "set_frame_basic",
       "description": "Single SetFrame mutation with logical geometry (10.0, 20.0, 100.0, 200.0)",
       "mutation_count": 1,
-      "expected_hex": "4e415456050000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+      "expected_hex": "4e415456080000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
     },
     {
       "name": "set_property_int_color",
       "description": "SetProperty mutation with ARGB int color",
       "mutation_count": 1,
-      "expected_hex": "4e41545605000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+      "expected_hex": "4e41545608000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
     },
     {
       "name": "insert_child_basic",
       "description": "InsertChild mutation inserting node 42 at index 0 of parent 1",
       "mutation_count": 1,
-      "expected_hex": "4e4154560500000001000000150000000301000000000000002a0000000000000000000000"
+      "expected_hex": "4e4154560800000001000000150000000301000000000000002a0000000000000000000000"
     },
     {
       "name": "register_event_tap",
       "description": "RegisterEvent mutation for onTap on node 42",
       "mutation_count": 1,
-      "expected_hex": "4e415456050000000100000010000000082a0000000000000005006f6e546170"
+      "expected_hex": "4e415456080000000100000010000000082a0000000000000005006f6e546170"
     }
   ]
 }

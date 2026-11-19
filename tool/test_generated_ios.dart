@@ -82,9 +82,12 @@ Future<void> main(List<String> args) async {
       ? iosDeferredTests
       : const <String, DeferredIosTest>{};
   for (final entry in deferred.entries) {
+    final driver = entry.value.driver;
+    final setup = driver == null
+        ? ' + manual VM-service reload/restart'
+        : ' + ControlTests/$driver';
     stdout.writeln(
-      'DEFERRED ${entry.key}: lib/${entry.value.entrypoint} + '
-      'ControlTests/${entry.value.driver} (not run in CI)',
+      'DEFERRED ${entry.key}: lib/${entry.value.entrypoint}$setup (not run in CI)',
     );
   }
   if (listOnly) return;
@@ -119,6 +122,7 @@ Future<void> main(List<String> args) async {
     List<String> arguments,
     String name, {
     String? workingDirectory,
+    Map<String, String>? environment,
   }) async {
     stdout.writeln('Running $name');
     final log = File('${results.path}/$name.log');
@@ -127,6 +131,7 @@ Future<void> main(List<String> args) async {
       executable,
       arguments,
       workingDirectory: workingDirectory ?? app.path,
+      environment: environment,
     );
     final done =
         Future.wait([
@@ -157,6 +162,211 @@ Future<void> main(List<String> args) async {
     name,
     workingDirectory: workingDirectory,
   )).done;
+
+  Future<String> simulatorUi(String setting, [String? value]) async {
+    final result = await Process.run('xcrun', [
+      'simctl',
+      'ui',
+      simulator!,
+      setting,
+      ?value,
+    ]);
+    final output = result.stdout.toString().trim();
+    if (result.exitCode != 0 ||
+        (value == null &&
+            const {'', 'unknown', 'unsupported'}.contains(output))) {
+      throw StateError(
+        'Cannot access simulator setting $setting: $output ${result.stderr}',
+      );
+    }
+    return output;
+  }
+
+  Future<void> waitForOutput(
+    File log,
+    Future<int> done,
+    String marker,
+    Duration timeout,
+  ) async {
+    var exited = false;
+    unawaited(done.then((_) => exited = true));
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      if (log.existsSync() && log.readAsStringSync().contains(marker)) return;
+      if (exited) break;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    throw StateError('${log.uri.pathSegments.last} did not report $marker.');
+  }
+
+  Future<int> runThemeObserver(List<String> arguments, String name) async {
+    const steps = [
+      ('appearance', 'dark', 'PHASE15_UIKIT_OBSERVED_DARK'),
+      ('appearance', 'light', 'PHASE15_UIKIT_OBSERVED_LIGHT'),
+      ('increase_contrast', 'enabled', 'PHASE15_UIKIT_OBSERVED_CONTRAST'),
+      (
+        'content_size',
+        'accessibility-large',
+        'PHASE15_UIKIT_OBSERVED_TEXT_SCALE',
+      ),
+    ];
+    final settings = {
+      for (final setting in ['appearance', 'increase_contrast', 'content_size'])
+        setting: await simulatorUi(setting),
+    };
+    try {
+      await simulatorUi('appearance', 'light');
+      await simulatorUi('increase_contrast', 'disabled');
+      await simulatorUi('content_size', 'large');
+      final observer = await launch('xcodebuild', arguments, name);
+      try {
+        await waitForOutput(
+          observer.log,
+          observer.done,
+          'PHASE15_UIKIT_READY_FOR_SYSTEM_CHANGES',
+          const Duration(minutes: 2),
+        );
+        for (final (setting, value, marker) in steps) {
+          await simulatorUi(setting, value);
+          await waitForOutput(
+            observer.log,
+            observer.done,
+            marker,
+            const Duration(seconds: 15),
+          );
+        }
+      } on StateError catch (error) {
+        stdout.writeln('Simulator theme input failed: $error');
+        await observer.done;
+        return 1;
+      }
+      return await observer.done;
+    } finally {
+      for (final entry in settings.entries) {
+        await simulatorUi(entry.key, entry.value);
+      }
+    }
+  }
+
+  Future<int> runAvatarLifecycleObserver(
+    List<String> arguments,
+    IosSelection group,
+  ) async {
+    final fixture = File('${app.path}/lib/${group.entrypoint}');
+    final original = fixture.readAsStringSync();
+    const before = "'Update content and callback'";
+    const after = "'Updated content and callback'";
+    if (before.allMatches(original).length != 1) {
+      throw StateError(
+        'Cannot locate the avatar reload label in ${fixture.path}.',
+      );
+    }
+    final edited = original.replaceFirst(before, after);
+
+    final runtime = await Process.run('${repo.path}/bin/natively', [
+      'runtime',
+      'info',
+      '--machine',
+    ], workingDirectory: app.path);
+    if (runtime.exitCode != 0) {
+      throw StateError('Cannot resolve the managed runtime: ${runtime.stderr}');
+    }
+    final info = jsonDecode(runtime.stdout as String) as Map<String, dynamic>;
+    if (info['verified'] != true) {
+      throw StateError(
+        'The managed runtime must be verified before attaching.',
+      );
+    }
+    final sdk = info['sdkPath'] as String;
+    final runtimeEnvironment = (info['environment'] as Map)
+        .cast<String, String>();
+    final config = File('${app.path}/ios/Flutter/Generated.xcconfig');
+    final trackWidgetCreation = RegExp(
+      r'^TRACK_WIDGET_CREATION=(true|false)$',
+      multiLine: true,
+    ).firstMatch(config.readAsStringSync())?.group(1);
+    if (trackWidgetCreation == null) {
+      throw StateError(
+        'Missing widget creation tracking setting in ${config.path}.',
+      );
+    }
+
+    final observer = await launch('xcodebuild', arguments, group.name);
+    const timeout = Duration(seconds: 60);
+    ({Process process, Future<int> done, File log})? attach;
+    try {
+      await waitForOutput(
+        observer.log,
+        observer.done,
+        'AVATAR_VM READY',
+        timeout,
+      );
+      final service = RegExp(
+        r'The Dart VM service is listening on (https?://\S+)',
+      ).firstMatch(observer.log.readAsStringSync())?.group(1);
+      if (service == null) {
+        throw StateError('XCTest did not report a Dart VM service URL.');
+      }
+      attach = await launch(
+        '$sdk/bin/flutter',
+        [
+          'attach',
+          '-d',
+          simulator!,
+          '-t',
+          'lib/${group.entrypoint}',
+          '--debug-url',
+          service,
+          // Reload must use the same compiler transform as the running app.
+          if (trackWidgetCreation == 'true')
+            '--track-widget-creation'
+          else
+            '--no-track-widget-creation',
+        ],
+        '${group.name}-attach',
+        environment: runtimeEnvironment,
+      );
+      await waitForOutput(
+        attach.log,
+        attach.done,
+        'Flutter run key commands.',
+        timeout,
+      );
+
+      fixture.writeAsStringSync(edited);
+      attach.process.stdin.write('r');
+      await attach.process.stdin.flush();
+      await waitForOutput(
+        observer.log,
+        observer.done,
+        'AVATAR_VM RELOAD_RETAINED',
+        timeout,
+      );
+
+      fixture.writeAsStringSync(original);
+      attach.process.stdin.write('R');
+      await attach.process.stdin.flush();
+      await waitForOutput(
+        observer.log,
+        observer.done,
+        'AVATAR_VM RESTART_RELEASED',
+        timeout,
+      );
+      return await observer.done;
+    } on StateError catch (error) {
+      stdout.writeln('Avatar lifecycle input failed: $error');
+      await observer.done;
+      return 1;
+    } finally {
+      if (fixture.readAsStringSync() == edited) {
+        fixture.writeAsStringSync(original);
+      }
+      if (attach != null) {
+        attach.process.kill();
+        await attach.done;
+      }
+    }
+  }
 
   final outcomes = <Map<String, Object?>>[];
   Future<void> record(
@@ -308,14 +518,46 @@ Future<void> main(List<String> args) async {
     }
 
     final bundle = '${results.path}/${group.name}.xcresult';
-    final observer = await launch('xcodebuild', [
+    final observerArguments = [
       'test-without-building',
       ...common,
       for (final test in group.tests)
         '-only-testing:RunnerTests/RunnerTests/$test()',
       '-resultBundlePath',
       bundle,
-    ], group.name);
+    ];
+    if (group.name == 'testThemeFoundationMountedUIKit') {
+      final status = await runThemeObserver(observerArguments, group.name);
+      await record(
+        group.name,
+        group.entrypoint,
+        group.tests.length,
+        status,
+        bundle,
+      );
+      continue;
+    }
+    if (group.name == 'testAppBarAvatarLifecycleInspection') {
+      final status = await runAvatarLifecycleObserver(observerArguments, group);
+      await record(
+        group.name,
+        group.entrypoint,
+        group.tests.length,
+        status,
+        bundle,
+      );
+      continue;
+    }
+    final observer = await launch(
+      'xcodebuild',
+      observerArguments,
+      group.name,
+      environment: {
+        if (group.name ==
+            'testCircularProgressVisibilityAcrossNativePresentation')
+          'TEST_RUNNER_NATIVELY_PROGRESS_VISIBILITY': '1',
+      },
+    );
     final driver = group.driver;
     if (driver != null) {
       // The hosted observer must be running before its driver supplies input.

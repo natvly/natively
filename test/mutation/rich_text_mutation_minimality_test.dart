@@ -26,7 +26,7 @@ void main() {
         const NativeTreeSnapshot.empty(),
       );
       final textId = before.nodes.values
-          .firstWhere((node) => node.viewType.value == 'UILabel')
+          .firstWhere((node) => node.viewType.value == 'NativeParagraph')
           .id;
 
       root.update(
@@ -70,7 +70,7 @@ void main() {
         const NativeTreeSnapshot.empty(),
       );
       final textId = before.nodes.values
-          .firstWhere((node) => node.viewType.value == 'UILabel')
+          .firstWhere((node) => node.viewType.value == 'NativeParagraph')
           .id;
 
       root.update(const NativeControlRoot(child: Text('Plain')));

@@ -34,6 +34,10 @@ class _CaptureAutofillGroup extends StatelessWidget {
 
 class _Measure extends IntrinsicMeasurementService {
   @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(160, 32), baseline: 24);
 
@@ -654,6 +658,16 @@ void main() {
       final afterNext = root.materialiseIncremental(before);
       expect(root.stagePendingMutations(), <NativeMutation>[
         SetPropertyMutation(
+          id: firstEditorId,
+          name: 'isFocused',
+          value: const NativeBoolValue(false),
+        ),
+        SetPropertyMutation(
+          id: lastEditorId,
+          name: 'isFocused',
+          value: const NativeBoolValue(true),
+        ),
+        SetPropertyMutation(
           id: lastEditorId,
           name: 'selectionBase',
           value: const NativeIntValue(1),
@@ -676,6 +690,16 @@ void main() {
       );
       final afterPrevious = root.materialiseIncremental(afterNext);
       expect(root.stagePendingMutations(), <NativeMutation>[
+        SetPropertyMutation(
+          id: lastEditorId,
+          name: 'isFocused',
+          value: const NativeBoolValue(false),
+        ),
+        SetPropertyMutation(
+          id: firstEditorId,
+          name: 'isFocused',
+          value: const NativeBoolValue(true),
+        ),
         SetPropertyMutation(
           id: firstEditorId,
           name: 'selectionBase',

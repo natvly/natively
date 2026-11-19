@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.R
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.natively.counter.MainActivity
+import com.natively.counter.R as CounterResources
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -131,8 +132,7 @@ class CircularProgressOptionsAcceptanceTest {
                     uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or android.content.res.Configuration.UI_MODE_NIGHT_NO
                 }
                 val testContext = ContextThemeWrapper(activity.createConfigurationContext(light), testTheme)
-                val layout = activity.resources.getIdentifier("progress_options_reference", "layout", i.targetContext.packageName)
-                assertTrue(layout != 0)
+                val layout = CounterResources.layout.progress_options_reference
                 val candidate = NativelyCircularProgress(retained.context)
                 for (variant in listOf("flat", "wavy")) for (indeterminate in listOf(false, true)) {
                     val reference = if (variant == "wavy") LayoutInflater.from(testContext).inflate(layout, null) as CircularProgressIndicator

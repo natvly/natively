@@ -1,3 +1,5 @@
+import 'package:natively_foundation/natively_foundation.dart'
+    show FrameworkErrorDetails, setFrameworkErrorObserver;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_widgets/natively_widgets.dart';
@@ -5,6 +7,25 @@ import 'package:test/test.dart';
 
 void main() {
   group('Natively scrolling public API', () {
+    test('a failing scroll listener does not interrupt notification', () {
+      final controller = ScrollController();
+      final error = StateError('scroll listener rejected an update');
+      final stack = StackTrace.current;
+      final reports = <FrameworkErrorDetails>[];
+      var laterNotifications = 0;
+      setFrameworkErrorObserver(reports.add);
+      addTearDown(() => setFrameworkErrorObserver(null));
+      controller.addListener(() => Error.throwWithStackTrace(error, stack));
+      controller.addListener(() => laterNotifications++);
+
+      controller.notifyListeners();
+
+      expect(laterNotifications, 1);
+      expect(reports.single.exception, same(error));
+      expect(reports.single.stack, same(stack));
+      expect(reports.single.context, contains('ScrollController'));
+    });
+
     test('ListView and GridView preserve the ScrollView hierarchy', () {
       final list = ListView(children: const <Widget>[]);
       final grid = GridView(

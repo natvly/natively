@@ -1,18 +1,14 @@
-import 'dart:async';
-
 import 'package:natively/natively.dart';
 
 int _ingressErrors = 0;
 void Function()? _showIngressError;
 
 void main() {
-  runZonedGuarded(() => runApp(const NativeApp(home: _ImperativeHome())), (
-    error,
-    stack,
-  ) {
+  setFrameworkErrorObserver((_) {
     _ingressErrors++;
     _showIngressError?.call();
   });
+  runApp(const NativeApp(home: _ImperativeHome()));
 }
 
 class _ImperativeHome extends StatefulWidget {

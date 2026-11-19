@@ -1,7 +1,6 @@
 import 'dart:io' show Platform;
 
 import 'package:natively/natively.dart';
-import 'package:natively_widgets/natively_widgets.dart';
 
 /// App bar background during search dismissal (iOS 27.2 investigation).
 ///

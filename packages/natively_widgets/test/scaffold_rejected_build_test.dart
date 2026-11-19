@@ -7,6 +7,10 @@ import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(44, 44));
 

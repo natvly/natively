@@ -1434,6 +1434,36 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun paragraphRefreshesNativeDefaultColorAndPreservesExplicitColor() {
+        val implicitId = 21L
+        val explicitId = 22L
+        val nativeLabelId = 23L
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(implicitId, "NativeParagraph"),
+            NativelyCommand.CreateNode(explicitId, "NativeParagraph"),
+            NativelyCommand.CreateNode(nativeLabelId, "UILabel"),
+            NativelyCommand.SetProperty(
+                explicitId, "textColor", NativelyValue.ColorValue(0xffff00ffL),
+            ),
+        ))))
+        val implicit = host.registry.getValue(implicitId) as NativelyParagraph
+        val explicit = host.registry.getValue(explicitId) as NativelyParagraph
+        val nativeLabel = host.registry.getValue(nativeLabelId) as TextView
+        rootContainer.layout(0, 0, 400, 800)
+        host.updateEnvironment()
+
+        // Simulate a retained paint child whose colour still reflects the old appearance.
+        implicit.textView.setTextColor(Color.MAGENTA)
+        context.resources.configuration.uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+        assertTrue(host.updateEnvironment())
+
+        assertSame(implicit, host.registry[implicitId])
+        assertNotEquals(Color.MAGENTA, nativeLabel.currentTextColor)
+        assertEquals(nativeLabel.currentTextColor, implicit.textView.currentTextColor)
+        assertEquals(Color.MAGENTA, explicit.textView.currentTextColor)
+    }
+
+    @Test
     @Config(sdk = [24])
     fun themeApi24UsesDocumentedMotionFallbackAndUnavailableContrast() {
         android.provider.Settings.Global.putFloat(context.contentResolver,
@@ -3676,13 +3706,23 @@ class NativelyAndroidHostTest {
         }.apply { isDaemon = true; start() }
         val png = java.util.Base64.getDecoder().decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/5ncLrgAAAABJRU5ErkJggg==")
-        fun response(socket: java.net.Socket, bytes: ByteArray, status: Int = 200) {
-            socket.use {
-                val output = it.getOutputStream()
-                output.write(("HTTP/1.1 $status Result\r\nContent-Type: image/png\r\n" +
-                    "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray())
-                output.write(bytes)
-                output.flush()
+        fun response(
+            socket: java.net.Socket,
+            bytes: ByteArray,
+            status: Int = 200,
+            mayBeCancelled: Boolean = false,
+        ) {
+            try {
+                socket.use {
+                    val output = it.getOutputStream()
+                    val header = ("HTTP/1.1 $status Result\r\nContent-Type: image/png\r\n" +
+                        "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray()
+                    output.write(header + bytes)
+                    output.flush()
+                }
+            } catch (error: java.net.SocketException) {
+                // Replacement or removal may close the old connection before this write.
+                if (!mayBeCancelled) throw error
             }
         }
         fun await(condition: () -> Boolean) {
@@ -3712,7 +3752,7 @@ class NativelyAndroidHostTest {
             response(pending(), png)
             await { state.bitmap != null }
             val current = state.bitmap
-            response(slow, "stale invalid bytes".toByteArray())
+            response(slow, "stale invalid bytes".toByteArray(), mayBeCancelled = true)
             Thread.sleep(100)
             Shadows.shadowOf(Looper.getMainLooper()).idle()
             assertSame(current, state.bitmap)
@@ -3726,7 +3766,7 @@ class NativelyAndroidHostTest {
             provider("removed")
             val removed = pending()
             assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(NativelyCommand.DeleteNode(189L)))))
-            response(removed, png)
+            response(removed, png, mayBeCancelled = true)
             Thread.sleep(100)
             Shadows.shadowOf(Looper.getMainLooper()).idle()
             assertNull(host.registry[189L])

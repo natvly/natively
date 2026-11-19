@@ -131,9 +131,7 @@ void main() {
       final service = FakeIntrinsicMeasurementService()
         ..setHandler((request) {
           requests.add(request);
-          return MeasurementResult(
-            size: Size(60, request.fontSize * request.textScaleFactor * 2),
-          );
+          return MeasurementResult(size: Size(60, request.fontSize * 2));
         });
       final cache = MeasurementCache();
       final cached = CachedIntrinsicMeasurementService(
@@ -195,7 +193,7 @@ void main() {
       expect(metrics.nodes.keys, before.nodes.keys);
       final textId = metrics.nodes.values
           .singleWhere(
-            (node) => node.viewType == const NativeViewType('UILabel'),
+            (node) => node.viewType == const NativeViewType('NativeParagraph'),
           )
           .id;
       expect(metrics.nodes[textId]!.frame.height, 48);
@@ -211,7 +209,8 @@ void main() {
       owner.flushLayout();
       final scaled = root.materialiseIncremental(metrics);
       expect(requests.length, measured + 2);
-      expect(requests.last.textScaleFactor, 1.25);
+      expect(requests.last.fontSize, 30);
+      expect(requests.last.textScaleFactor, 1.0);
       expect(scaled.nodes[textId]!.frame.height, 60);
       expect(scaled.nodes.keys, before.nodes.keys);
       root.update(tree(const ThemeData(brightness: Brightness.light)));

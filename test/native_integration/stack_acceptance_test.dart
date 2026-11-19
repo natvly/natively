@@ -64,7 +64,7 @@ void main() {
         engine.flush();
 
         // Verify layout virtualization:
-        // 1 root (UIView) + 2 Text (UILabel) + 1 Button (UIButton) = 4 native nodes
+        // 1 root (UIView) + 2 Text (NativeParagraph) + 1 Button (UIButton) = 4 native nodes
         // Stack, Positioned, SizedBox MUST NOT produce NativeNodes
         expect(engine.committedSnapshot.nodeCount, 4);
         final viewTypes =
@@ -72,7 +72,12 @@ void main() {
                 .map((n) => n.viewType.value)
                 .toList()
               ..sort();
-        expect(viewTypes, ['UIButton', 'UILabel', 'UILabel', 'UIView']);
+        expect(viewTypes, [
+          'NativeParagraph',
+          'NativeParagraph',
+          'UIButton',
+          'UIView',
+        ]);
 
         final buttonNode = engine.committedSnapshot.nodes.values.firstWhere(
           (n) => n.viewType.value == 'UIButton',

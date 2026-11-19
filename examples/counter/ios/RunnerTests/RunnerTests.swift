@@ -281,6 +281,22 @@ private final class ButtonWriteObserver {
   }
 }
 
+@MainActor
+private func paintLabel(_ view: UIView) -> UILabel? {
+  if let paragraph = view as? NativelyParagraph {
+    return paragraph.label
+  }
+  return view as? UILabel
+}
+
+@MainActor
+private func textAllocation(_ label: UILabel) -> UIView {
+  if let paragraph = label.superview as? NativelyParagraph {
+    return paragraph
+  }
+  return label
+}
+
 final class RunnerTests: XCTestCase {
   @MainActor
   func testCircularProgressLifecycleInspection() throws {
@@ -477,7 +493,7 @@ final class RunnerTests: XCTestCase {
       try? image.pngData()?.write(to: directory.appendingPathComponent(suffix + ".png"))
     }
     observer.onFrame = {
-      counter = host.registry.values.compactMap { ($0 as? UILabel)?.text }
+      counter = host.registry.values.compactMap { paintLabel($0)?.text }
         .first(where: { $0.hasPrefix("Composition activations ") }) ?? counter
       let slots = host.registry.compactMap { id, view -> (UInt64, UIView, NativelySubtreeSlot)? in
         guard let slot = view.superview as? NativelySubtreeSlot else { return nil }
@@ -641,7 +657,7 @@ final class RunnerTests: XCTestCase {
     var lastSignature = ""
     var counter = ""
     observer.onFrame = {
-      counter = host.registry.values.compactMap { ($0 as? UILabel)?.text }
+      counter = host.registry.values.compactMap { paintLabel($0)?.text }
         .first(where: { $0.hasPrefix("Activations ") }) ?? counter
       let slots = host.registry.compactMap { id, view -> (UInt64, UIView, NativelySubtreeSlot)? in
         guard let slot = view.superview as? NativelySubtreeSlot else { return nil }
@@ -697,6 +713,7 @@ final class RunnerTests: XCTestCase {
   func testManagedAppBarPublicInspection() throws {
     let host = NativelyIosHost.shared
     let directory = URL(fileURLWithPath: "/tmp/natively-ios-managed-appbar-20261013")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let observer = NativeSequenceFrameObserver()
     var root: UIViewController?
     var originalBar: UINavigationBar?
@@ -723,9 +740,9 @@ final class RunnerTests: XCTestCase {
     }
 
     observer.onFrame = {
-      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      let labels = host.registry.values.compactMap { paintLabel($0) }
       guard let heading = labels.first(where: { $0.text == "IconButton and AppBar" }) else { return }
-      heading.accessibilityIdentifier = "managed-appbar-inspection"
+      textAllocation(heading).accessibilityIdentifier = "managed-appbar-inspection"
       if root == nil {
         var responder: UIResponder? = heading
         while responder != nil && !(responder is UIViewController) { responder = responder?.next }
@@ -875,7 +892,7 @@ final class RunnerTests: XCTestCase {
       RunLoop.main.run(until: Date().addingTimeInterval(0.02))
     }
     for pointSize in [16.0, 24.0, 48.0] {
-      let label = try XCTUnwrap(host.registry.values.compactMap { $0 as? UILabel }.first {
+      let label = try XCTUnwrap(host.registry.values.compactMap { paintLabel($0) }.first {
         $0.accessibilityLabel == "Natural symbol \(Int(pointSize))" && $0.window != nil
       })
       let reference = try XCTUnwrap(UIImage(systemName: "square.and.arrow.down",
@@ -904,7 +921,7 @@ final class RunnerTests: XCTestCase {
     // is not the published frame: wait until the heading is in the window.
     let deadline = Date().addingTimeInterval(15)
     while Date() < deadline && !host.registry.values.contains(where: {
-      ($0 as? UILabel)?.text == "IconButton and AppBar" && $0.window != nil
+      paintLabel($0)?.text == "IconButton and AppBar" && $0.window != nil
     }) {
       RunLoop.main.run(until: Date().addingTimeInterval(0.02))
     }
@@ -912,7 +929,7 @@ final class RunnerTests: XCTestCase {
     for owner in host.pageNavigators.values {
       print("MANAGED_INITIAL controller=\(owner.controller) routes=\(owner.controller.viewControllers) hidden=\(owner.controller.isNavigationBarHidden) roots=\(owner.ownedRoots)")
     }
-    let heading = try XCTUnwrap(host.registry.values.compactMap { $0 as? UILabel }
+    let heading = try XCTUnwrap(host.registry.values.compactMap { paintLabel($0) }
       .first { $0.text == "IconButton and AppBar" && $0.window != nil })
     var responder: UIResponder? = heading
     while responder != nil && !(responder is UIViewController) { responder = responder?.next }
@@ -929,11 +946,12 @@ final class RunnerTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(heading.convert(heading.bounds, to: route.view).minY,
       route.view.safeAreaInsets.top)
     if let window = heading.window {
+      let captures = URL(fileURLWithPath: "/tmp/natively-ios-managed-appbar-20261013")
+      try FileManager.default.createDirectory(at: captures, withIntermediateDirectories: true)
       let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
         window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
       }
-      try image.pngData()?.write(to: URL(fileURLWithPath:
-        "/tmp/natively-ios-managed-appbar-20261013/first-app-frame.png"))
+      try image.pngData()?.write(to: captures.appendingPathComponent("first-app-frame.png"))
     }
     print("MANAGED_GEOMETRY route=\(route.view.bounds) safe=\(route.view.safeAreaInsets) bar=\(navigation.navigationBar.frame) heading=\(heading.convert(heading.bounds, to: route.view))")
   }
@@ -952,7 +970,7 @@ final class RunnerTests: XCTestCase {
     var retainedWrapper = false
 
     observer.onFrame = {
-      let labels = NativelyIosHost.shared.registry.values.compactMap { $0 as? UILabel }
+      let labels = NativelyIosHost.shared.registry.values.compactMap { paintLabel($0) }
       guard let safe = labels.first(where: { $0.text == "Safe top" }),
         let media = labels.first(where: { $0.text?.hasPrefix("Media top: ") == true }),
         let phaseLabel = labels.first(where: { $0.text?.hasPrefix("Phase: ") == true }),
@@ -967,8 +985,10 @@ final class RunnerTests: XCTestCase {
       guard let route = responder as? UIViewController,
         let navigation = route.navigationController else { return }
       let safeTop = Double(route.view.safeAreaInsets.top)
-      let contentTop = Double(safe.convert(safe.bounds, to: route.view).minY)
-      let contentLeft = Double(safe.convert(safe.bounds, to: route.view).minX)
+      let allocation = textAllocation(safe)
+      let contentFrame = allocation.convert(allocation.bounds, to: route.view)
+      let contentTop = Double(contentFrame.minY)
+      let contentLeft = Double(contentFrame.minX)
       let barBottom = Double(navigation.navigationBar.convert(navigation.navigationBar.bounds, to: route.view).maxY)
       last[phase] = "media=\(mediaTop) safe=\(safeTop) content=\(contentTop),\(contentLeft) bar=\(barBottom) \(phaseLabel.text!)"
 
@@ -1060,7 +1080,7 @@ final class RunnerTests: XCTestCase {
     var recreated: UINavigationController?
 
     func label(_ text: String) -> UILabel? {
-      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == text && $0.window != nil }
+      host.registry.values.compactMap { paintLabel($0) }.first { $0.text == text && $0.window != nil }
     }
     func route(of view: UIView) -> UIViewController? {
       var responder: UIResponder? = view
@@ -1157,7 +1177,7 @@ final class RunnerTests: XCTestCase {
       RunLoop.main.run(until: Date().addingTimeInterval(0.5))
     }
     func heading() -> UILabel? {
-      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == "IconButton and AppBar" && $0.window != nil }
+      host.registry.values.compactMap { paintLabel($0) }.first { $0.text == "IconButton and AppBar" && $0.window != nil }
     }
     func profiles() -> [UIButton] {
       names.compactMap { name in
@@ -1255,7 +1275,7 @@ final class RunnerTests: XCTestCase {
     }
     observer.onFrame = {
       let host = NativelyIosHost.shared
-      guard let heading = host.registry.values.compactMap({ $0 as? UILabel })
+      guard let heading = host.registry.values.compactMap({ paintLabel($0) })
         .first(where: { $0.text == "IconButton and AppBar" }) else { return }
       // The route's navigation controller owns managed chrome; the bar is not
       // a registry view. Use the same owner as the public-flow observer below.
@@ -1263,7 +1283,7 @@ final class RunnerTests: XCTestCase {
       while responder != nil && !(responder is UIViewController) { responder = responder?.next }
       guard let bar = (responder as? UIViewController)?.navigationController?.navigationBar,
             bar.topItem?.title == "Native actions" else { return }
-      heading.accessibilityIdentifier = "stage3-inspection"
+      textAllocation(heading).accessibilityIdentifier = "stage3-inspection"
       let rtl = bar.semanticContentAttribute == .forceRightToLeft
       if let back = bar.topItem?.rightBarButtonItems?.first(where: { $0.accessibilityLabel == "Back action" }) {
         let expected = rtl ? "arrow.right" : "arrow.left"
@@ -1313,9 +1333,9 @@ final class RunnerTests: XCTestCase {
     let names = ["Standard icon", "Filled icon", "Tonal icon", "Outlined icon"]
 
     observer.onFrame = {
-      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      let labels = host.registry.values.compactMap { paintLabel($0) }
       guard let heading = labels.first(where: { $0.text == "IconButton and AppBar" }) else { return }
-      heading.accessibilityIdentifier = "stage3-inspection"
+      textAllocation(heading).accessibilityIdentifier = "stage3-inspection"
       // Controller-managed chrome (2026-10-13): the route's UINavigationController
       // owns the bar; it is not a Natively registry view.
       var responder: UIResponder? = heading
@@ -6755,6 +6775,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.pageNavigators[901] === child)
   }
 
+  @MainActor
   func testMountedNestedParentRetiresChildNativeOwnerFirst() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -6800,7 +6821,7 @@ final class RunnerTests: XCTestCase {
     waitUntil("Parent detail committed") { button("Pop parent detail")?.window != nil }
     try XCTUnwrap(button("Remove parent")).sendActions(for: .touchUpInside)
     waitUntil("Descendant result order") {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.text == "Settlement order: child:null, parent:null" }
     }
     waitUntil("Both native owners released") {
@@ -6827,6 +6848,7 @@ final class RunnerTests: XCTestCase {
     waitUntil("Recreated parent returned home") { button("Push parent detail")?.window != nil }
   }
 
+  @MainActor
   func testMountedSiblingRetirementKeepsNativeEditorAndOwner() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -6882,13 +6904,14 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.rootView === applicationRoot)
     try XCTUnwrap(button("Pop B detail")).sendActions(for: .touchUpInside)
     waitUntil("B result settles after sibling retirement") {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.text?.contains("B result: done") == true }
     }
     XCTAssertTrue(host.pageNavigators[bID] === b)
     XCTAssertTrue(host.rootView === applicationRoot)
   }
 
+  @MainActor
   func testMountedPublicationRecoversOneWithheldPublishedEvent() throws {
     let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
     UIApplication.shared.isIdleTimerDisabled = true
@@ -6902,7 +6925,7 @@ final class RunnerTests: XCTestCase {
     }
 
     func label(_ prefix: String) -> UILabel? {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .first { $0.text?.hasPrefix(prefix) == true && $0.window != nil }
     }
 
@@ -6938,8 +6961,8 @@ final class RunnerTests: XCTestCase {
     waitUntil("The retired A baseline is published") {
       button("Recreate A") != nil && label("A retired") != nil
     }
-    let oldLabel = try XCTUnwrap(label("A retired"))
-    let oldId = try XCTUnwrap(host.registry.first { $0.value === oldLabel }?.key)
+    let oldAllocation = textAllocation(try XCTUnwrap(label("A retired")))
+    let oldId = try XCTUnwrap(host.registry.first { $0.value === oldAllocation }?.key)
 
     let priorDispatcher = host.eventDispatcher
     sForwardingRuntimeEvent = priorDispatcher
@@ -6975,7 +6998,7 @@ final class RunnerTests: XCTestCase {
       candidate.isDescendant(of: $0.value.controller.view)
     })
     let aOwnerId = aOwnerEntry.key
-    XCTAssertFalse(host.registry.values.contains { $0 === oldLabel })
+    XCTAssertNil(host.registry[oldId])
     XCTAssertTrue(host.pageNavigators.values.contains { $0 === bOwner })
     XCTAssertTrue(bOwner.controller.view === bContainer)
     XCTAssertEqual(publicationTags.filter { $0 == 2 }.count, 1)
@@ -7119,6 +7142,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(hit === button || hit?.isDescendant(of: button) == true)
   }
 
+  @MainActor
   func testMountedRetiredEditorCanDeliverLateNativeInputAfterA2Mounts() throws {
     let host = NativelyIosHost.shared
 
@@ -7128,7 +7152,7 @@ final class RunnerTests: XCTestCase {
     }
 
     func label(_ text: String) -> Bool {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.window != nil && $0.text == text }
     }
 
@@ -7277,6 +7301,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
   }
 
+  @MainActor
   func testMountedRetiredSheetTerminalAfterA2Mounts() throws {
     let host = NativelyIosHost.shared
 
@@ -7286,7 +7311,7 @@ final class RunnerTests: XCTestCase {
     }
 
     func label(_ text: String) -> Bool {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.window != nil && $0.text == text }
     }
 
@@ -7297,7 +7322,7 @@ final class RunnerTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))
       }
       if !condition() {
-        let visibleLabels = host.registry.values.compactMap { $0 as? UILabel }
+        let visibleLabels = host.registry.values.compactMap { paintLabel($0) }
           .filter { $0.window != nil }.compactMap(\.text)
         print("SHEET_OVERLAP_DIAGNOSTIC \(description): \(visibleLabels)")
       }
@@ -7433,6 +7458,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
   }
 
+  @MainActor
   func testMountedProgrammaticPageRetirementDisposesEachRouteOnce() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -7440,7 +7466,7 @@ final class RunnerTests: XCTestCase {
         .first { $0.title(for: .normal) == title && $0.window != nil }
     }
     func label(_ text: String) -> Bool {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.window != nil && $0.text?.hasPrefix(text) == true }
     }
     func waitUntil(_ message: String, _ condition: @escaping () -> Bool) {
@@ -7475,6 +7501,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertNotNil(button("Push B detail"))
   }
 
+  @MainActor
   func testMountedRetirementRecreatesAWhileOldOwnerIsHeld() throws {
     let host = NativelyIosHost.shared
 
@@ -7484,7 +7511,7 @@ final class RunnerTests: XCTestCase {
     }
 
     func label(_ prefix: String) -> Bool {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.window != nil && $0.text?.hasPrefix(prefix) == true }
     }
 
@@ -7495,7 +7522,7 @@ final class RunnerTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))
       }
       if !condition() {
-        let visibleLabels = host.registry.values.compactMap { $0 as? UILabel }
+        let visibleLabels = host.registry.values.compactMap { paintLabel($0) }
           .filter { $0.window != nil }.compactMap(\.text)
         print("RETIREMENT_OVERLAP_DIAGNOSTIC \(description): \(visibleLabels)")
       }
@@ -7521,7 +7548,7 @@ final class RunnerTests: XCTestCase {
     var replacementIDForObservation: UInt64?
     var oldEventsAfterReplacement: [UInt8] = []
     var oldMetricsAfterReplacement: [Data] = []
-    var oldMetricHadThreeNativeOwners = false
+    var oldMetricsKeptThreeNativeOwners = true
     let priorDispatcher = host.eventDispatcher
     sForwardingRuntimeEvent = priorDispatcher
     sRuntimeRetirementEvent = { node, name, bytes in
@@ -7531,7 +7558,8 @@ final class RunnerTests: XCTestCase {
       }
       if let replacementIDForObservation, releases.isEmpty && bytes[2] == 2 {
         oldMetricsAfterReplacement.append(bytes)
-        oldMetricHadThreeNativeOwners = host.pageNavigators[oldID] === oldOwner &&
+        oldMetricsKeptThreeNativeOwners = oldMetricsKeptThreeNativeOwners &&
+          host.pageNavigators[oldID] === oldOwner &&
           host.pageNavigators[replacementIDForObservation] != nil &&
           host.pageNavigators[siblingID] === sibling
       }
@@ -7579,8 +7607,9 @@ final class RunnerTests: XCTestCase {
     let replacementBounds = replacement.controller.view.bounds
     let siblingBounds = sibling.controller.view.bounds
     let oldRoute = try XCTUnwrap(oldOwner.controller.topViewController)
-    let previousHeight = oldRoute.view.bounds.height
-    oldRoute.view.bounds.size.height -= 16
+    let probedHeight = oldRoute.view.bounds.height - 16
+    XCTAssertGreaterThan(probedHeight, 0)
+    oldRoute.view.bounds.size.height = probedHeight
     oldRoute.view.setNeedsLayout()
     oldRoute.view.layoutIfNeeded()
 
@@ -7588,21 +7617,22 @@ final class RunnerTests: XCTestCase {
       releases == [oldID] && host.pageNavigators[oldID] == nil &&
         host.pageNavigators[replacementID] === replacement
     }
-    XCTAssertEqual(oldMetricsAfterReplacement.count, 1,
-      "UIKit route layout must emit one real old-A metrics callback after A2 mounts")
-    XCTAssertTrue(oldMetricHadThreeNativeOwners)
-    let oldMetrics = try XCTUnwrap(oldMetricsAfterReplacement.first)
-    func uint64(_ offset: Int) -> UInt64 {
+    XCTAssertTrue(oldMetricsKeptThreeNativeOwners)
+    func uint64(_ metrics: Data, _ offset: Int) -> UInt64 {
       (0..<8).reduce(UInt64(0)) { value, index in
-        value | UInt64(oldMetrics[offset + index]) << (index * 8)
+        value | UInt64(metrics[offset + index]) << (index * 8)
       }
     }
-    XCTAssertEqual(uint64(15), oldID)
-    XCTAssertGreaterThan(uint64(23), 0, "Old metrics must retain its native transaction identity")
-    XCTAssertGreaterThan(uint64(39), 0, "Old metrics must name its presentation")
-    XCTAssertGreaterThan(uint64(47), 1, "The layout change must advance old route metrics")
-    XCTAssertGreaterThan(previousHeight, 16)
-    XCTAssertEqual(oldEventsAfterReplacement, [2, 4, 5, 8],
+    // UIKit can report another changed snapshot as the push settles. Identify
+    // the test's layout by its route-local height in the metrics payload.
+    let oldMetrics = try XCTUnwrap(oldMetricsAfterReplacement.first { metrics in
+      metrics.count == 231 && abs(Double(bitPattern: uint64(metrics, 71)) - Double(probedHeight)) < 0.001
+    }, "UIKit must report the resized old A route while A2 is mounted")
+    XCTAssertEqual(uint64(oldMetrics, 15), oldID)
+    XCTAssertGreaterThan(uint64(oldMetrics, 23), 0, "Old metrics must retain its native transaction identity")
+    XCTAssertGreaterThan(uint64(oldMetrics, 39), 0, "Old metrics must name its presentation")
+    XCTAssertGreaterThan(uint64(oldMetrics, 47), 1, "The layout change must advance old route metrics")
+    XCTAssertEqual(Array(oldEventsAfterReplacement.drop(while: { $0 == 2 })), [4, 5, 8],
       "Old push settlement and presentation release must precede exact scoped release after A2 mounts")
     XCTAssertEqual(replacement.controller.view.bounds, replacementBounds)
     XCTAssertEqual(sibling.controller.view.bounds, siblingBounds)
@@ -8102,6 +8132,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertNil(detail.window)
   }
 
+  @MainActor
   func testPublicRouterPresentationApplicationRuntime() {
     let host = NativelyIosHost.shared
 
@@ -8155,13 +8186,14 @@ final class RunnerTests: XCTestCase {
         nav.topViewController?.presentedViewController == nil &&
           button("Present modal") === modalButton &&
           host.registry.values.contains {
-            ($0 as? UILabel)?.text == "Overlay result: done"
+            paintLabel($0)?.text == "Overlay result: done"
           }
       }
       XCTAssertEqual(nav.viewControllers.count, 1)
     }
   }
 
+  @MainActor
   func testPublicRouterPolicyApplicationRuntime() {
     let host = NativelyIosHost.shared
 
@@ -8171,7 +8203,7 @@ final class RunnerTests: XCTestCase {
     }
 
     func visibleLabel(_ title: String) -> Bool {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.text == title && $0.window != nil }
     }
 
@@ -8617,6 +8649,7 @@ final class RunnerTests: XCTestCase {
     }
   }
 
+  @MainActor
   func testWarmBrowsingActivityRetainsPresenterThroughQueryAndNativeBack() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -8624,7 +8657,7 @@ final class RunnerTests: XCTestCase {
         .first { $0.title(for: .normal) == title }
     }
     func label(_ text: String) -> UILabel? {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .first { $0.text == text }
     }
     func navigation(_ controller: UIViewController?) -> UINavigationController? {
@@ -8694,10 +8727,11 @@ final class RunnerTests: XCTestCase {
     }
   }
 
+  @MainActor
   func testWarmBrowsingActivityRetainsNativeEditorComposition() throws {
     let host = NativelyIosHost.shared
     func label(_ text: String) -> UILabel? {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .first { $0.text == text }
     }
     func button(_ title: String) -> UIButton? {
@@ -8791,6 +8825,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertNil(freshEditor.markedTextRange)
   }
 
+  @MainActor
   func testBrowsingActivityGuardedNestedSheetUsesNativePresenter() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -8798,7 +8833,7 @@ final class RunnerTests: XCTestCase {
         .first { $0.title(for: .normal) == title }
     }
     func label(_ text: String) -> UILabel? {
-      host.registry.values.compactMap { $0 as? UILabel }
+      host.registry.values.compactMap { paintLabel($0) }
         .first { $0.text == text }
     }
     func navigation(_ controller: UIViewController?) -> UINavigationController? {
@@ -9008,12 +9043,13 @@ final class RunnerTests: XCTestCase {
     let host = NativelyIosHost.shared
     guard let originalRoot = host.rootView,
           let root = host.registry[0],
-          let label = host.registry[1] as? UILabel,
+          let paragraph = host.registry[1] as? NativelyParagraph,
           let button = host.registry[2] as? UIButton,
           let dispatcher = host.eventDispatcher,
           let presenter = originalRoot.window?.rootViewController else {
       return XCTFail("Requires the actual running Counter Dart session")
     }
+    let label = paragraph.label
     let destination = SheetPreparationProbe()
     destination.modalPresentationStyle = .pageSheet
     destination.sheetPresentationController?.detents = [.medium(), .large()]
@@ -9028,12 +9064,13 @@ final class RunnerTests: XCTestCase {
       XCTAssertTrue(root.superview === destination.view)
       XCTAssertEqual(root.bounds.size, destination.view.bounds.size)
       XCTAssertEqual(label.text, "Count: 0")
-      XCTAssertEqual(button.frame.size, CGSize(width: 200, height: 50))
+      XCTAssertEqual(button.frame.width, 200, accuracy: 0.001)
+      XCTAssertEqual(button.frame.height, 50, accuracy: 0.001)
       // Independent geometry derived from the Counter fixture's declared layout.
-      let expectedTop = (destination.view.bounds.height - (55 + label.frame.height + 10 + 50)) / 2 + 55
-      XCTAssertEqual(label.frame.minY, expectedTop, accuracy: 1)
+      let expectedTop = (destination.view.bounds.height - (55 + paragraph.frame.height + 10 + 50)) / 2 + 55
+      XCTAssertEqual(paragraph.frame.minY, expectedTop, accuracy: 1)
       XCTAssertEqual(button.frame.midX, destination.view.bounds.midX, accuracy: 1)
-      XCTAssertTrue(host.registry[1] === label)
+      XCTAssertTrue(host.registry[1] === paragraph)
       XCTAssertTrue(host.registry[2] === button)
     }
     destination.prepare = {
@@ -9493,7 +9530,7 @@ final class RunnerTests: XCTestCase {
     let host = NativelyIosHost.shared
 
     guard
-      let label = host.registry[1] as? UILabel,
+      let paragraph = host.registry[1] as? NativelyParagraph,
       let button = host.registry[2] as? UIButton,
       let root = host.registry[0]
     else {
@@ -9502,6 +9539,7 @@ final class RunnerTests: XCTestCase {
       )
     }
 
+    let label = paragraph.label
     XCTAssertEqual(label.text, "Count: 0")
     XCTAssertEqual(button.title(for: .normal), "Increment")
     XCTAssertEqual(label.numberOfLines, 0)
@@ -9515,8 +9553,8 @@ final class RunnerTests: XCTestCase {
     //
     // Validate the layout semantics rather than stale Phase 4 fixed frames.
 
-    XCTAssertGreaterThan(label.frame.width, 0)
-    XCTAssertGreaterThan(label.frame.height, 0)
+    XCTAssertGreaterThan(paragraph.frame.width, 0)
+    XCTAssertGreaterThan(paragraph.frame.height, 0)
 
     XCTAssertEqual(
       button.frame.width,
@@ -9531,7 +9569,7 @@ final class RunnerTests: XCTestCase {
 
     // Center keeps the visible Column children horizontally centred.
     XCTAssertEqual(
-      label.frame.midX,
+      paragraph.frame.midX,
       root.bounds.midX,
       accuracy: 1.0
     )
@@ -9543,7 +9581,7 @@ final class RunnerTests: XCTestCase {
 
     // Column spacing.
     XCTAssertEqual(
-      button.frame.minY - label.frame.maxY,
+      button.frame.minY - paragraph.frame.maxY,
       10,
       accuracy: 1.0
     )
@@ -9555,7 +9593,7 @@ final class RunnerTests: XCTestCase {
 
     let paddedSubtreeHeight =
       topPadding
-      + label.frame.height
+      + paragraph.frame.height
       + spacing
       + button.frame.height
 
@@ -9564,7 +9602,7 @@ final class RunnerTests: XCTestCase {
       + topPadding
 
     XCTAssertEqual(
-      label.frame.minY,
+      paragraph.frame.minY,
       expectedLabelTop,
       accuracy: 1.0
     )
@@ -9590,7 +9628,7 @@ final class RunnerTests: XCTestCase {
 
     XCTAssertEqual(label.text, "Count: 1")
 
-    XCTAssertTrue(host.registry[1] === label)
+    XCTAssertTrue(host.registry[1] === paragraph)
     XCTAssertTrue(host.registry[2] === button)
     XCTAssertTrue(host.registry[0] === root)
 
@@ -9601,7 +9639,7 @@ final class RunnerTests: XCTestCase {
     // UNREGISTER_EVENT(2, "onPressed").
     let unregister = Data([
       0x4e, 0x41, 0x54, 0x56,
-      5, 0, 0, 0,
+      8, 0, 0, 0,
       1, 0, 0, 0,
       20, 0, 0, 0,
       9,
@@ -10111,6 +10149,7 @@ final class RunnerTests: XCTestCase {
     host.reset()
   }
 
+  /// Runs with `lib/main.dart`; the acceptance runner drives Simulator settings.
   @MainActor
   func testThemeFoundationMountedUIKit() throws {
     let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
@@ -10237,10 +10276,26 @@ final class RunnerTests: XCTestCase {
       let brightness = bytes.withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(fromByteOffset: 176, as: UInt32.self)) }
       let flags = bytes.withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(fromByteOffset: 180, as: UInt32.self)) }
       let scaling = bytes.withUnsafeBytes { Double(bitPattern: UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 168, as: UInt64.self))) }
-      if brightness == 0 && !sawDark { sawDark = true; dark.fulfill() }
-      if brightness == 1 && sawDark && !sawLight { sawLight = true; light.fulfill() }
-      if flags & 1 != 0 && !sawContrast { sawContrast = true; contrast.fulfill() }
-      if scaling > 1.1 && !sawScale { sawScale = true; scale.fulfill() }
+      if brightness == 0 && !sawDark {
+        sawDark = true
+        dark.fulfill()
+        print("PHASE15_UIKIT_OBSERVED_DARK")
+      }
+      if brightness == 1 && sawDark && !sawLight {
+        sawLight = true
+        light.fulfill()
+        print("PHASE15_UIKIT_OBSERVED_LIGHT")
+      }
+      if flags & 1 != 0 && !sawContrast {
+        sawContrast = true
+        contrast.fulfill()
+        print("PHASE15_UIKIT_OBSERVED_CONTRAST")
+      }
+      if scaling > 1.1 && !sawScale {
+        sawScale = true
+        scale.fulfill()
+        print("PHASE15_UIKIT_OBSERVED_TEXT_SCALE")
+      }
     }
     shared.eventDispatcher = forwardingRuntimeRetirementEvent
     defer {
@@ -10846,6 +10901,13 @@ final class RunnerTests: XCTestCase {
     var payload = Data()
     for cmd in commands {
       switch cmd {
+      case .menuActive(let id, let owner, let active):
+        payload.append(0x10)
+        for value in [id, owner] {
+          var bits = value.littleEndian
+          payload.append(Data(bytes: &bits, count: 8))
+        }
+        payload.append(active ? 1 : 0)
       case .searchActive(let id, let active):
         payload.append(0x0F)
         var idLE = id.littleEndian

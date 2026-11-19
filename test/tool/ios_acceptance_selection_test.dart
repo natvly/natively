@@ -175,11 +175,29 @@ void main() {
       ).readAsStringSync();
       for (final driver in [
         ...iosPairedDrivers.values,
-        for (final deferred in iosDeferredTests.values) deferred.driver,
+        ...iosDeferredTests.values.map((deferred) => deferred.driver).nonNulls,
       ]) {
         expect(control, contains('func $driver('), reason: driver);
       }
     });
+
+    test(
+      'progress visibility selects its fixture and lifecycle requires a driver',
+      () {
+        final groups = selectIosGroups(source);
+        final visibility = groups.singleWhere(
+          (group) => group.tests.contains(
+            'testCircularProgressVisibilityAcrossNativePresentation',
+          ),
+        );
+        expect(visibility.entrypoint, 'circular_progress_main.dart');
+        expect(
+          iosDeferredTests['testCircularProgressLifecycleInspection']
+              ?.entrypoint,
+          'circular_progress_main.dart',
+        );
+      },
+    );
 
     test('an unclassified test fails instead of running against main.dart', () {
       final native = [...iosNativeTests]..remove('testScrollingAcceptance');

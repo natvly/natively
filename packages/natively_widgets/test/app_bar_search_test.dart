@@ -12,6 +12,10 @@ import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(80, 24));
 
@@ -52,9 +56,8 @@ class _Fixture {
     int platform = 2,
     int placementCapability = 1,
     int entryCapability = 1,
-    bool headings = true,
+    this.headings = true,
   }) {
-    this.headings = headings;
     engine = NativelyEngine(layoutOwner: owner, consumer: transport);
     root = _widget(search).createElement()
       ..assignScheduler(engine.dirtyQueue)
@@ -362,7 +365,7 @@ void main() {
     expect(fixture.engine.committedSnapshot.nodes.containsKey(oldId), isFalse);
     expect(
       fixture.search.properties['searchEntry'],
-      NativeValue.string('none'),
+      const NativeValue.string('none'),
     );
     expect(controller.isAttached, isTrue);
     fixture.dispose();
@@ -399,11 +402,11 @@ void main() {
         );
         expect(
           fixture.search.properties['searchEntry'],
-          NativeValue.string('field'),
+          const NativeValue.string('field'),
         );
         expect(
           fixture.search.properties['searchPlacement'],
-          NativeValue.string('appBar'),
+          const NativeValue.string('appBar'),
         );
         fixture.dispose();
         controller.dispose();
@@ -430,7 +433,7 @@ void main() {
       expect(fixture.search.id, id);
       expect(
         fixture.search.properties['searchPlacement'],
-        NativeValue.string('appBar'),
+        const NativeValue.string('appBar'),
       );
       fixture.update(
         AppBarSearch(controller: controller, results: const Text('Results')),
@@ -511,12 +514,12 @@ void main() {
             );
             expect(
               fixture.search.properties['searchEntry'],
-              NativeValue.string('icon'),
+              const NativeValue.string('icon'),
             );
             expect(
               fixture.search.properties['searchPlacement'],
               placement == AppBarSearchPlacement.appBar
-                  ? NativeValue.string('appBar')
+                  ? const NativeValue.string('appBar')
                   : isNull,
             );
           }
@@ -534,7 +537,7 @@ void main() {
           expect(fixture.search.id, id);
           expect(
             fixture.search.properties['searchEntry'],
-            NativeValue.string('icon'),
+            const NativeValue.string('icon'),
           );
         }
         fixture.event(
@@ -552,9 +555,11 @@ void main() {
   test(
     'content source admission rejects both and neither with assertions disabled',
     () async {
-      final result = await Process.run(Platform.resolvedExecutable, [
-        'test/support/search_content_validation.dart',
-      ]);
+      const script = 'test/support/search_content_validation.dart';
+      final path = File(script).existsSync()
+          ? script
+          : 'packages/natively_widgets/$script';
+      final result = await Process.run(Platform.resolvedExecutable, [path]);
       expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
       expect(result.stdout, contains('both and neither rejected'));
     },

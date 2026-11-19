@@ -58,7 +58,7 @@ void main() {
           (n) => n.viewType.value == 'UIScrollView',
         );
         final headerNode = initialSnapshot.nodes.values.firstWhere(
-          (n) => n.viewType.value == 'UILabel',
+          (n) => n.viewType.value == 'NativeParagraph',
         );
 
         expect(controller.hasClients, isTrue);

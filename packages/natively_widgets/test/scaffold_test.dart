@@ -621,7 +621,7 @@ void main() {
         root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
         final nodes = root.materialise(root).nodes.values.toList();
         final text = nodes.firstWhere(
-          (n) => n.viewType == const NativeViewType('UILabel'),
+          (n) => n.viewType == const NativeViewType('NativeParagraph'),
         );
         final d = h + (safe ? p : 0);
         expect(d, (c['bottom']! as List<Object?>)[3]);
@@ -848,6 +848,10 @@ void main() {
 }
 
 class _ScaffoldTextMeasurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
   int calls = 0;
 
   @override

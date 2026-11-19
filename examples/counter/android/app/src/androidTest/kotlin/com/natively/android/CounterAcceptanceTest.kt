@@ -27,6 +27,15 @@ import kotlin.math.ceil
 
 /** Runs the real Activity, Dart entrypoint, JNI bridge, and Android Views. */
 class CounterAcceptanceTest {
+    private val NativelyAndroidHost.textViews: List<TextView>
+        get() = registry.values.mapNotNull { view ->
+            when (view) {
+                is NativelyParagraph -> view.textView
+                is TextView -> view
+                else -> null
+            }
+        }
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     /** Runs lib/app_bar_leading_acceptance.dart through real touch input. */
@@ -77,7 +86,7 @@ class CounterAcceptanceTest {
         tap { button("Toggle custom leading")!! }
         await("Custom leading present") { bar().navigationContentDescription == "Custom leading" }
         tap { navigation() }
-        await("Custom callback ran without pop") { host.registry.values.filterIsInstance<TextView>().any { it.isShown && it.text.toString() == "Custom taps: 1" } }
+        await("Custom callback ran without pop") { host.textViews.any { it.isShown && it.text.toString() == "Custom taps: 1" } }
         assertEquals(1, main { bar().menu.size() })
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         await("System back remains functional") { button("Open leading detail") != null && bar().title.toString() == "Leading home" }
@@ -138,7 +147,7 @@ class CounterAcceptanceTest {
             }
         fun toolbar() = host.registry.values.filterIsInstance<NativelyAppBar>().map { it.toolbar }
             .lastOrNull { it.isShown }
-        fun heading() = host.registry.values.filterIsInstance<TextView>()
+        fun heading() = host.textViews
             .firstOrNull { it.isShown && it !is Button && it.text.toString() == "IconButton and AppBar" }
         fun profiles() = names.mapNotNull { name ->
             host.registry.values.filterIsInstance<Button>().firstOrNull { it.isShown && it.contentDescription?.toString() == name }
@@ -410,7 +419,7 @@ class CounterAcceptanceTest {
             SystemClock.sleep(300)
         }
         fun counter(taps: Int, long: Int = 0, version: Int = 1) = await("Current Dart callback $taps/$long/$version") {
-            main { host.registry.values.filterIsInstance<TextView>().any {
+            main { host.textViews.any {
                 it.isShown && it !is Button && it.text.toString() == "Taps: $taps / long: $long / callback: $version"
             } }
         }
@@ -3872,12 +3881,14 @@ class CounterAcceptanceTest {
         try {
             awaitLabel("Count: 0")
             lateinit var root: View
+            lateinit var paragraph: NativelyParagraph
             lateinit var label: TextView
             lateinit var button: Button
             instrumentation.runOnMainSync {
                 val host = NativelyAndroidHost.shared
                 root = host.registry.getValue(0)
-                label = host.registry.getValue(1) as TextView
+                paragraph = host.registry.getValue(1) as NativelyParagraph
+                label = paragraph.textView
                 button = host.registry.getValue(2) as Button
                 assertEquals(3, host.registry.size)
                 assertSame(host.rootView, root.parent)
@@ -3896,8 +3907,8 @@ class CounterAcceptanceTest {
 
                 assertTrue(root.width > 0)
                 assertTrue(root.height > 0)
-                assertTrue(label.width > 0)
-                assertTrue(label.height > 0)
+                assertTrue(paragraph.width > 0)
+                assertTrue(paragraph.height > 0)
 
                 assertEquals(200.0 * density, button.width.toDouble(), 0.5)
                 assertEquals(50.0 * density, button.height.toDouble(), 0.5)
@@ -3906,7 +3917,7 @@ class CounterAcceptanceTest {
                 // padded subtree is centred by the outer Center.
                 assertEquals(
                     root.width / 2.0,
-                    label.left + label.width / 2.0,
+                    paragraph.left + paragraph.width / 2.0,
                     1.0
                 )
                 assertEquals(
@@ -3919,17 +3930,17 @@ class CounterAcceptanceTest {
                 // intrinsic Text width/height.
                 assertEquals(
                     spacingPx,
-                    (button.top - label.bottom).toDouble(),
+                    (button.top - paragraph.bottom).toDouble(),
                     1.0
                 )
 
                 // Vertical Center placement can be derived from the actual
                 // native root size plus the intrinsic label height.
                 val paddedSubtreeHeightPx =
-                    topPaddingPx + label.height + spacingPx + button.height
+                    topPaddingPx + paragraph.height + spacingPx + button.height
                 val expectedLabelTop =
                     (root.height - paddedSubtreeHeightPx) / 2.0 + topPaddingPx
-                assertEquals(expectedLabelTop, label.top.toDouble(), 1.0)
+                assertEquals(expectedLabelTop, paragraph.top.toDouble(), 1.0)
 
                 // Phase 6 keeps system font scaling out until Phase 9;
                 // measurement and rendering must therefore both use density.
@@ -3947,7 +3958,8 @@ class CounterAcceptanceTest {
                 instrumentation.runOnMainSync {
                     val host = NativelyAndroidHost.shared
                     assertSame(root, host.registry[0])
-                    assertSame(label, host.registry[1])
+                    assertSame(paragraph, host.registry[1])
+                    assertSame(label, paragraph.textView)
                     assertSame(button, host.registry[2])
                     assertEquals(3, host.registry.size)
                     assertEquals("Increment", button.text.toString())
@@ -4514,7 +4526,7 @@ class CounterAcceptanceTest {
         var actual: String? = null
         do {
             instrumentation.runOnMainSync {
-                actual = (NativelyAndroidHost.shared.registry[1] as? TextView)?.text?.toString()
+                actual = (NativelyAndroidHost.shared.registry[1] as? NativelyParagraph)?.textView?.text?.toString()
             }
             if (actual == expected) return
             SystemClock.sleep(50)

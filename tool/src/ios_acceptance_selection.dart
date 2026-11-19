@@ -77,7 +77,6 @@ const iosNativeTests = <String>[
   'testStackNativeLayoutAcceptance',
   'testSystemTextInteractionPreservesLogicalFocusAndNativeSelection',
   'testTextOnlyCorrectionRetainsObservedNativeRanges',
-  'testThemeFoundationMountedUIKit',
   'testUIKitAttributedAssignmentNormalizesParagraphBreaks',
   'testUIKitTextInputReplacementNormalizesParagraphBreaks',
   'testVisualBoxDecorationAndTransformAcceptance',
@@ -87,6 +86,9 @@ const iosNativeTests = <String>[
 /// Each may change routes, dispatchers, editors or retirement state
 /// irreversibly, so each gets its own launch.
 const iosApplicationFixtures = <String, List<String>>{
+  'circular_progress_main.dart': [
+    'testCircularProgressVisibilityAcrossNativePresentation',
+  ],
   'app_bar_composition_main.dart': ['testAppBarCompositionInspection'],
   'app_bar_avatar_main.dart': [
     'testAppBarAvatarCompositionInspection',
@@ -96,6 +98,7 @@ const iosApplicationFixtures = <String, List<String>>{
     'testSceneHasOneVisibleNativelyRootAndOneRuntimeOwner',
     'testCounterUIKitRoundTripRetainsObjects',
     'testNavigationSheetSynchronousDartPreparation',
+    'testThemeFoundationMountedUIKit',
   ],
   'navigation_policy_main.dart': [
     'testPublicRouterPolicyApplicationRuntime',
@@ -157,7 +160,8 @@ const iosApplicationFixtures = <String, List<String>>{
 /// `tool/ios_navigation_control` (ControlTests), started once the observer runs.
 const iosPairedDrivers = <String, String>{
   'testAppBarCompositionInspection': 'testNativelyAppBarComposition',
-  'testAppBarAvatarCompositionInspection': 'testNativelyAppBarAvatarComposition',
+  'testAppBarAvatarCompositionInspection':
+      'testNativelyAppBarAvatarComposition',
   'testManagedAppBarPublicInspection': 'testNativelyManagedAppBarPublicFlow',
   'testIconButtonAppBarPublicInspection':
       'testNativelyIconButtonAppBarPublicFlow',
@@ -171,12 +175,18 @@ class DeferredIosTest {
   const DeferredIosTest(this.entrypoint, this.driver);
 
   final String entrypoint;
-  final String driver;
+  final String? driver;
 }
 
 /// Fixture-dependent observers outside the AppBar/IconButton surface. Fixture
 /// and driver are inferred from content and names, not yet run as CI pairs.
 const iosDeferredTests = <String, DeferredIosTest>{
+  // This observer needs a source edit and actual VM-service reload/restart
+  // within the observer's window, as described in maintained-hosted-tests.md.
+  'testCircularProgressLifecycleInspection': DeferredIosTest(
+    'circular_progress_main.dart',
+    null,
+  ),
   'testNativeTitleIconPublicInspection': DeferredIosTest(
     'text_button_demo.dart',
     'testNativelyNativeTitleIconPublicFlow',

@@ -534,7 +534,9 @@ void main() {
         const NativeTreeSnapshot.empty(),
       );
       final textId = snapshot.nodes.values
-          .singleWhere((n) => n.viewType == const NativeViewType('UILabel'))
+          .singleWhere(
+            (n) => n.viewType == const NativeViewType('NativeParagraph'),
+          )
           .id;
       final state = _RetainedBody.latest;
       expect(

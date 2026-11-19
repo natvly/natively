@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:natively/natively.dart';
 
 int _mounts = 0;
@@ -21,7 +23,7 @@ class _SearchPageState extends State<_SearchPage> {
   bool _reopenAfterClose = false;
 
   void _activityChanged(bool active) {
-    print('RESULTS_LIFETIME active=$active');
+    stdout.writeln('RESULTS_LIFETIME active=$active');
     if (!active && _reopenAfterClose) {
       _reopenAfterClose = false;
       _controller.open();
@@ -34,7 +36,7 @@ class _SearchPageState extends State<_SearchPage> {
       _controller = AppBarSearchController(text: previous.text);
       _retiredControllers.add(previous);
     });
-    print('RESULTS_LIFETIME controller replaced');
+    stdout.writeln('RESULTS_LIFETIME controller replaced');
   }
 
   void _closeAndReopen() {
@@ -44,7 +46,7 @@ class _SearchPageState extends State<_SearchPage> {
 
   void _changeTheme() {
     setState(() => _dark = !_dark);
-    print('RESULTS_LIFETIME theme=$_dark');
+    stdout.writeln('RESULTS_LIFETIME theme=$_dark');
   }
 
   void _reverseOpening() {
@@ -75,7 +77,7 @@ class _SearchPageState extends State<_SearchPage> {
           controller: _controller,
           hintText: 'Search documents',
           onActiveChanged: _activityChanged,
-          onSubmitted: (query) => print('RESULTS_LIFETIME submit=$query'),
+          onSubmitted: (query) => stdout.writeln('RESULTS_LIFETIME submit=$query'),
           results: _Results(
             key: const ValueKey('unchanged-results-key'),
             controller: _controller,
@@ -143,7 +145,7 @@ class _ResultsState extends State<_Results> {
     Future<void>.delayed(const Duration(milliseconds: 150), () {
       if (!mounted || request != _request) return;
       setState(() => _loaded = query);
-      print('RESULTS_LIFETIME loaded=$_identity query=$query');
+      stdout.writeln('RESULTS_LIFETIME loaded=$_identity query=$query');
     });
   }
 
@@ -154,7 +156,7 @@ class _ResultsState extends State<_Results> {
     _listeners++;
     widget.controller.addListener(_queryChanged);
     _queryChanged();
-    print('RESULTS_LIFETIME mount=$_identity listeners=$_listeners');
+    stdout.writeln('RESULTS_LIFETIME mount=$_identity listeners=$_listeners');
   }
 
   @override
@@ -172,7 +174,7 @@ class _ResultsState extends State<_Results> {
     widget.controller.removeListener(_queryChanged);
     _listeners--;
     _disposals++;
-    print(
+    stdout.writeln(
       'RESULTS_LIFETIME dispose=$_identity total=$_disposals listeners=$_listeners',
     );
     super.dispose();

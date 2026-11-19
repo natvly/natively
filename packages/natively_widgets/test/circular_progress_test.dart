@@ -7,6 +7,10 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
   final progress = <ProgressIndicatorMeasurementRequest>[];
   @override
   MeasurementResult measure(MeasurementRequest r) =>

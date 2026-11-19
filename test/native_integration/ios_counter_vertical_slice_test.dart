@@ -49,7 +49,7 @@ void main() {
         ),
         CreateNodeMutation(
           id: NativeNodeId(1),
-          viewType: NativeViewType('UILabel'),
+          viewType: NativeViewType('NativeParagraph'),
         ),
         CreateNodeMutation(
           id: NativeNodeId(2),
@@ -93,6 +93,16 @@ void main() {
           value: NativeIntValue(1),
         ),
         SetPropertyMutation(
+          id: NativeNodeId(1),
+          name: 'textOverflow',
+          value: NativeIntValue(0),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(1),
+          name: 'textSoftWrap',
+          value: NativeBoolValue(true),
+        ),
+        SetPropertyMutation(
           id: NativeNodeId(2),
           name: 'enabled',
           value: NativeBoolValue(true),
@@ -117,7 +127,7 @@ void main() {
       final before = engine.committedSnapshot;
       expect(before.nodeCount, 3);
       expect(before[const NativeNodeId(0)]!.viewType.value, 'UIView');
-      expect(before[const NativeNodeId(1)]!.viewType.value, 'UILabel');
+      expect(before[const NativeNodeId(1)]!.viewType.value, 'NativeParagraph');
       expect(before[const NativeNodeId(2)]!.viewType.value, 'UIButton');
       expect(before[const NativeNodeId(1)]!.properties, {
         'text': const NativeStringValue('Count: 0'),
@@ -125,6 +135,8 @@ void main() {
         'fontStyle': const NativeIntValue(0),
         'fontWeight': const NativeIntValue(400),
         'textDirection': const NativeIntValue(1),
+        'textOverflow': const NativeIntValue(0),
+        'textSoftWrap': const NativeBoolValue(true),
       });
       expect(before[const NativeNodeId(2)]!.properties, {
         'enabled': const NativeBoolValue(true),

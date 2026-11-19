@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:natively/natively.dart';
 
 final _router = Router(
@@ -58,15 +60,15 @@ class _SearchPageState extends State<_SearchPage> {
   bool _styled = false;
 
   void _remove() {
-    print(
+    stdout.writeln(
       'LIFECYCLE remove mounted=$mounted canPop=${Navigator.canPop(context)}',
     );
     Navigator.pop(context);
-    print('LIFECYCLE pop requested');
+    stdout.writeln('LIFECYCLE pop requested');
   }
 
   void _themeAndRemove() {
-    print('LIFECYCLE theme-remove begin');
+    stdout.writeln('LIFECYCLE theme-remove begin');
     setState(() => _dark = !_dark);
     // Fixture-only timing exercises a real Dart pop just after the theme frame.
     Future<void>.delayed(const Duration(milliseconds: 80), () {
@@ -97,9 +99,9 @@ class _SearchPageState extends State<_SearchPage> {
                   fontWeight: FontWeight.w700,
                 )
               : null,
-          onChanged: (value) => print('LIFECYCLE changed=$value'),
-          onActiveChanged: (value) => print('LIFECYCLE active=$value'),
-          onSubmitted: (value) => print('LIFECYCLE submit=$value'),
+          onChanged: (value) => stdout.writeln('LIFECYCLE changed=$value'),
+          onActiveChanged: (value) => stdout.writeln('LIFECYCLE active=$value'),
+          onSubmitted: (value) => stdout.writeln('LIFECYCLE submit=$value'),
           results: _Results(
             onTheme: () => setState(() => _dark = !_dark),
             onStyle: () => setState(() => _styled = !_styled),
@@ -174,12 +176,12 @@ class _ResultsState extends State<_Results> {
   void initState() {
     super.initState();
     _identity = ++_created;
-    print('LIFECYCLE results-init=$_identity');
+    stdout.writeln('LIFECYCLE results-init=$_identity');
   }
 
   @override
   void dispose() {
-    print('LIFECYCLE results-dispose=$_identity total=${++_disposed}');
+    stdout.writeln('LIFECYCLE results-dispose=$_identity total=${++_disposed}');
     super.dispose();
   }
 

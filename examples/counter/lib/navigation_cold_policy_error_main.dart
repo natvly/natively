@@ -1,12 +1,10 @@
 // ignore_for_file: avoid_print
 
-import 'dart:async';
-
 import 'package:natively/natively.dart';
 import 'package:natively/testing.dart';
 import 'package:natively_ffi/natively_ffi.dart';
 
-int _zoneErrors = 0;
+int _frameworkErrors = 0;
 
 final router = Router(
   defaultLocation: '/',
@@ -27,9 +25,11 @@ final router = Router(
 );
 
 void main() {
-  runZonedGuarded(() => runApp(NativeApp.router(router: router)), (error, _) {
-    _zoneErrors++;
-    print('C05_ASYNC_ZONE_ERROR count=$_zoneErrors error=$error');
+  setFrameworkErrorObserver((details) {
+    _frameworkErrors++;
+    print(
+      'C05_ASYNC_FRAMEWORK_ERROR count=$_frameworkErrors error=${details.exception}',
+    );
     final session = activeSessionForTesting;
     final pending = session == null
         ? 'session-unavailable'
@@ -38,4 +38,5 @@ void main() {
           ).readInitial();
     print('C05_NATIVE_INITIAL_PENDING $pending');
   });
+  runApp(NativeApp.router(router: router));
 }

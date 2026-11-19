@@ -40,7 +40,7 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final textId = initialSnapshot.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
         final buttonId = initialSnapshot.nodes.values
             .firstWhere((n) => n.viewType.value == 'UIButton')
@@ -219,7 +219,7 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final textId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
         final buttonId = before.nodes.values
             .firstWhere((n) => n.viewType.value == 'UIButton')

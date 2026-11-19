@@ -1,6 +1,4 @@
 import 'package:natively/natively.dart';
-import 'package:natively_widgets/natively_widgets.dart'
-    show ScrollViewKeyboardDismissBehavior;
 
 void main() => runApp(const NativeApp(home: _SearchPage()));
 

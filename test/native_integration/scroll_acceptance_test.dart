@@ -23,11 +23,6 @@ void main() {
       'Primary Phase Goal: SingleChildScrollView with Column, Text, and Button',
       () {
         final consumer = _RecordingConsumer();
-        final fakeMeasurement = FakeIntrinsicMeasurementService()
-          ..setHandler((req) {
-            return const MeasurementResult(size: Size(100, 20));
-          });
-
         final controller = ScrollController();
         final engine = NativelyEngine(
           consumer: consumer,
@@ -35,7 +30,8 @@ void main() {
         );
 
         final root = NativeControlRoot(
-          measurementService: fakeMeasurement,
+          measurementService: _FixedParagraphMeasurement(),
+
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: _ScrollAcceptanceWidget(controller: controller),
@@ -67,7 +63,7 @@ void main() {
         // 1. Initial Flush
         engine.flush();
 
-        // 1 root (UIView) + 1 UIScrollView + 2 Text (UILabel) + 1 Button (UIButton) = 5 nodes
+        // Root, scroll view, two paragraphs and one button.
         expect(engine.committedSnapshot.nodeCount, 5);
 
         final scrollNode = engine.committedSnapshot.nodes.values.firstWhere(
@@ -115,8 +111,10 @@ void main() {
         expect(root.layoutNode.needsLayout, isFalse);
 
         // 4. State update: Button tap increments counter
-        final stateElement = root.findDescendantElement<StatefulElement>()!;
-        stateElement.incrementScrollAcceptanceState();
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: buttonId, eventType: 'onPressed'),
+          null,
+        );
 
         engine.layoutOwner!.flushLayout();
         engine.flush();
@@ -135,8 +133,9 @@ void main() {
 }
 
 class _ScrollAcceptanceWidget extends StatefulWidget {
-  final ScrollController controller;
   const _ScrollAcceptanceWidget({required this.controller});
+
+  final ScrollController controller;
 
   @override
   State<_ScrollAcceptanceWidget> createState() =>
@@ -156,20 +155,40 @@ class _ScrollAcceptanceWidgetState extends State<_ScrollAcceptanceWidget> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       controller: widget.controller,
+
       child: Column(
         children: [
           const Text('Top'),
+
           const SizedBox(height: 1000),
+
           SizedBox(
             width: 200,
             height: 48,
+
             child: Button(label: 'Increment ($_count)', onPressed: increment),
           ),
+
           const SizedBox(height: 1000),
+
           const Text('Bottom'),
         ],
       ),
     );
+  }
+}
+
+class _FixedParagraphMeasurement extends FakeIntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) {
+    return const MeasurementResult(size: Size(100, 20));
+  }
+
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) {
+    return [for (final request in requests) measure(request.text)];
   }
 }
 
@@ -196,11 +215,5 @@ extension on Element {
 
     visitChildren(visit);
     return found;
-  }
-}
-
-extension on StatefulElement {
-  void incrementScrollAcceptanceState() {
-    (state as _ScrollAcceptanceWidgetState).increment();
   }
 }

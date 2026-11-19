@@ -10,6 +10,7 @@ dependencies:
   external_router_driver:
     path: ../external_router_driver
   natively: any
+  natively_ffi: any
   natively_framework: any
   natively_widgets: any
 

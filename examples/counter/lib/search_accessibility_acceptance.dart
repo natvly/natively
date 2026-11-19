@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:natively/natively.dart';
 
 void main() => runApp(const NativeApp(home: _SearchAccessibilityPage()));
@@ -27,7 +29,7 @@ class _SearchAccessibilityPageState extends State<_SearchAccessibilityPage> {
       search: AppBarSearch(
         controller: _search,
         hintText: 'Search documents',
-        onActiveChanged: (active) => print('DART_A11Y active=$active'),
+        onActiveChanged: (active) => stdout.writeln('DART_A11Y active=$active'),
         results: const _SearchResults(),
       ),
     ),
@@ -50,7 +52,7 @@ class _SearchResultsState extends State<_SearchResults> {
   @override
   void initState() {
     super.initState();
-    print('DART_A11Y results-init');
+    stdout.writeln('DART_A11Y results-init');
   }
 
   void _replace() {
@@ -58,7 +60,7 @@ class _SearchResultsState extends State<_SearchResults> {
       _clicks++;
       _loading = true;
     });
-    print('DART_A11Y obsolete-activated=$_clicks');
+    stdout.writeln('DART_A11Y obsolete-activated=$_clicks');
 
     // Application-owned asynchronous completion removes the loading label and
     // obsolete keyed row together, retaining the other row and results State.
@@ -68,13 +70,13 @@ class _SearchResultsState extends State<_SearchResults> {
         _loading = false;
         _replaced = true;
       });
-      print('DART_A11Y async-published clicks=$_clicks');
+      stdout.writeln('DART_A11Y async-published clicks=$_clicks');
     });
   }
 
   @override
   void dispose() {
-    print('DART_A11Y results-dispose');
+    stdout.writeln('DART_A11Y results-dispose');
     super.dispose();
   }
 
@@ -99,13 +101,13 @@ class _SearchResultsState extends State<_SearchResults> {
               ),
               TextButton(
                 key: const ValueKey('retained'),
-                onPressed: () => print('DART_A11Y retained-activated'),
+                onPressed: () => stdout.writeln('DART_A11Y retained-activated'),
                 child: const Text('Retained report result'),
               ),
               if (_replaced)
                 TextButton(
                   key: const ValueKey('fresh'),
-                  onPressed: () => print('DART_A11Y fresh-activated'),
+                  onPressed: () => stdout.writeln('DART_A11Y fresh-activated'),
                   child: const Text('New report result'),
                 ),
             ],

@@ -20,9 +20,10 @@ void main() {
             ..setHandler((request) {
               requests.add(request);
               expect(request.maxWidth, 140);
-              final scale = request.textScaleFactor;
+              expect(request.textScaleFactor, 1.0);
+              final scale = request.fontSize / 14;
               if (request.runs.isNotEmpty) {
-                expect(request.runs.single.fontSize, 14 * scale);
+                expect(request.runs.single.fontSize, request.fontSize);
               }
               // Independent fixture: a single line and a wrapping status line.
               return MeasurementResult(
@@ -63,7 +64,10 @@ void main() {
           final column = elements.first.parent as LayoutElement;
           expect(column.layoutNode.size, Size(140, scroll ? 60 : 400));
           final textIds = snapshot.nodes.values
-              .where((node) => node.viewType == const NativeViewType('UILabel'))
+              .where(
+                (node) =>
+                    node.viewType == const NativeViewType('NativeParagraph'),
+              )
               .map((node) => node.id)
               .toList();
           expect(requests.length, 2);

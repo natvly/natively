@@ -132,16 +132,11 @@ void main() {
     'overflow modes keep one paragraph and publish matching metric options',
     () {
       final recorder = _MetricRecorder();
-      final root =
-          NativeControlRoot(
-                measurementService: recorder,
+      final root = NativeControlRoot(
+        measurementService: recorder,
 
-                child: const Text(
-                  'One\nLong second paragraph',
-                  softWrap: false,
-                ),
-              ).createElement()
-              as NativeControlRootElement;
+        child: const Text('One\nLong second paragraph', softWrap: false),
+      ).createElement();
       root.mount(null, null);
       root.layoutNode.attach(LayoutOwner());
       var snapshot = const NativeTreeSnapshot.empty();

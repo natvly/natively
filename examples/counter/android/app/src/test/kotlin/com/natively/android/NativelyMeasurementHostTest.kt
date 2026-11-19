@@ -12,6 +12,7 @@ import com.google.android.material.button.MaterialButton
 import android.graphics.Color
 import android.widget.TextView
 import kotlin.math.ceil
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -576,6 +577,48 @@ class NativelyMeasurementHostTest {
         val nextSerial = exchange(contextQuery()).second.getLong(36)
         assertTrue(nextSerial > serial)
         assertEquals(-104, exchange(fitRequest()).second.getInt(24))
+
+        val previousHost = NativelyAndroidHost.shared
+        NativelyAndroidHost.shared = host
+        try {
+            val legacy = ByteBuffer.allocateDirect(120)
+            val response = ByteBuffer.allocateDirect(120)
+            val diagnostic = ByteBuffer.allocateDirect(256).order(ByteOrder.LITTLE_ENDIAN)
+            val legacyLength = NativelyAndroidBridge.measureText(fitRequest(count = 2), legacy)
+            val length = NativelyAndroidBridge.measureTextWithDiagnostics(
+                fitRequest(count = 2), response, diagnostic)
+            assertEquals(40L, legacyLength)
+            assertEquals(legacyLength, length)
+            fun bytes(buffer: ByteBuffer) = ByteArray(buffer.position()).also {
+                buffer.duplicate().apply { flip() }.get(it)
+            }
+            assertArrayEquals(bytes(legacy), bytes(response))
+            assertEquals(-104, diagnostic.getInt(0))
+            assertEquals(0, diagnostic.getInt(4))
+            assertEquals(1, diagnostic.getShort(8).toInt())
+            assertEquals(0, diagnostic.getShort(10).toInt())
+            val reason = ByteArray(diagnostic.getInt(12))
+            diagnostic.position(16)
+            diagnostic.get(reason)
+            assertEquals("Android button fitting uses a different measurement context than this request.",
+                String(reason, Charsets.UTF_8))
+
+            response.clear()
+            val shortDiagnostic = ByteBuffer.allocateDirect(17).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals(length, NativelyAndroidBridge.measureTextWithDiagnostics(
+                fitRequest(count = 2), response, shortDiagnostic))
+            assertArrayEquals(bytes(legacy), bytes(response))
+            assertEquals(0, shortDiagnostic.getInt(12))
+
+            response.clear()
+            diagnostic.clear()
+            assertEquals(68L, NativelyAndroidBridge.measureTextWithDiagnostics(
+                fitRequest(stamp = nextSerial), response, diagnostic))
+            assertEquals(0, diagnostic.getInt(12))
+        } finally {
+            NativelyAndroidHost.shared = previousHost
+        }
+
         val empty = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN).apply {
             putInt(0x4d54414e).putInt(3).putInt(0).putInt(0); flip()
         }

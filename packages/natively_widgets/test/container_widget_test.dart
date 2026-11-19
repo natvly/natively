@@ -246,10 +246,10 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
 
-        // Native node 1 is the Text UILabel
+        // Native node 1 is the native paragraph for Text
         final textNode = snapshot[const NativeNodeId(1)];
         expect(textNode, isNotNull);
-        expect(textNode!.viewType.value, 'UILabel');
+        expect(textNode!.viewType.value, 'NativeParagraph');
         expect(textNode.frame.left, 16.0);
         expect(textNode.frame.top, 55.0);
       });

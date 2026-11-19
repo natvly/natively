@@ -46,7 +46,7 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final bgId = initialSnapshot.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
         final buttonId = initialSnapshot.nodes.values
             .firstWhere((n) => n.viewType.value == 'UIButton')
@@ -139,7 +139,7 @@ void main() {
             .firstWhere((n) => n.viewType.value == 'UIButton')
             .id;
         final baseId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
 
         // Update width: 100 -> 120
@@ -316,7 +316,7 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final textId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
         expect(before[textId]?.frame, const Rect.fromLTWH(0, 0, 50, 50));
 
@@ -475,7 +475,7 @@ void main() {
         final stackNode =
             (root.layoutNode as SizedBoxLayoutNode).child! as StackLayoutNode;
         final textId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
 
         // Update text color only (non-metric property)

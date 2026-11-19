@@ -2,6 +2,9 @@ package com.natively.android
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Typeface
 import android.text.Spanned
 import android.text.TextPaint
@@ -9,6 +12,7 @@ import android.text.style.MetricAffectingSpan
 import android.view.ContextThemeWrapper
 import android.view.View
 import com.google.android.material.button.MaterialButton
+import org.json.JSONArray
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,32 +97,112 @@ class NativeButtonTypographyTest {
             val family = NativelyMeasurementHost.makeConfiguredButton(scaled, base.copy(fontFamily = "serif"))
             assertEquals(Typeface.create(Typeface.create("serif", 0), (native.typeface ?: Typeface.DEFAULT).weight, (native.typeface ?: Typeface.DEFAULT).isItalic), family.typeface)
         }
-        val rich = NativelyAttributedText("Continue", listOf(NativelyTextRun(0, 8, 0.0, 0, 255, null, null)))
+        val rich = NativelyAttributedText("Continue", listOf(
+            NativelyTextRun(0, 3, 0.0, 0, 255, null, null),
+            NativelyTextRun(3, 8, 19.0, 0, 255, null, null),
+        ))
         for (weight in listOf(0, 400, 700, 0)) {
-            val actual = NativelyMeasurementHost.makeConfiguredButton(context, input().copy(fontWeight = weight, attributedTitle = rich))
-            val paint = TextPaint(actual.paint)
-            (actual.text as Spanned).getSpans(0, 8, MetricAffectingSpan::class.java).forEach { it.updateMeasureState(paint) }
-            assertEquals(actual.typeface.weight, paint.typeface.weight)
-            assertEquals(actual.typeface.isItalic, paint.typeface.isItalic)
-            assertEquals(actual.textSize, paint.textSize, 0.001f)
+            val actual = NativelyMeasurementHost.makeConfiguredButton(
+                scaled, input().copy(fontWeight = weight, textScale = 1.5, attributedTitle = rich),
+            )
+            val text = actual.text as Spanned
+            val density = scaled.resources.displayMetrics.density
+            for ((start, end, size) in listOf(
+                Triple(0, 3, native.textSize * 1.5f),
+                Triple(3, 8, Math.round(19f * density).toFloat()),
+            )) {
+                val paint = TextPaint(actual.paint)
+                text.getSpans(start, end, MetricAffectingSpan::class.java)
+                    .forEach { it.updateMeasureState(paint) }
+                assertEquals(actual.typeface.weight, paint.typeface.weight)
+                assertEquals(actual.typeface.isItalic, paint.typeface.isItalic)
+                assertEquals(size, paint.textSize, 0.001f)
+            }
         }
     }
 
-    // Independent v13 kind-1 writer from the published field table.
-    private fun wire(weight: Int = 0, version: Int = 13): ByteBuffer {
+    private val phoneSelector = """["natively_widgets","MaterialIcons",400,"normal"]"""
+    private val phoneScalar = 0xe4a2
+
+    // Independent kind-1 writer from the published field table.
+    private fun wire(weight: Int = 0, version: Int = 13, profile: Int = 1,
+        dark: Boolean = false, glyphScale: Double = 1.0, owner: Long = 0): ByteBuffer {
         val c = NativelyMeasurementHost.currentButtonContext(context)
         val b = ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN)
+        val glyph = version == 26
         fun string(v: String) { val bytes = v.toByteArray(); b.putShort(bytes.size.toShort()).put(bytes) }
         b.putInt(0x4d54414e).putInt(version).putInt(1).putInt(0)
-        b.putInt(0).putShort(1).putShort(0).putShort(1).putShort(1).putInt(3).putLong(c.serial)
-        string(c.resource); string(c.locale); b.putDouble(c.density); string("Continue"); string("")
+        b.putInt(0).putShort(1).putShort(0).putShort(if (glyph) 2 else 1).putShort(profile.toShort()).putInt(3).putLong(c.serial)
+        string(c.resource); string(c.locale); b.putDouble(c.density); string(if (glyph) "" else "Continue"); string("")
         b.putDouble(0.0).putShort(weight.toShort()).put(255.toByte()).put(1).put(0).put(0).putShort(0)
         b.putDouble(1.0).putDouble(0.0).putDouble(-1.0).putDouble(0.0).putDouble(-1.0)
-        b.put(1).put(0).put(0).put(0).putInt(0); repeat(4) { b.putDouble(0.0) }
-        b.putInt(0).putShort(0).putShort(0).putInt(0).putDouble(0.0).putDouble(0.0)
-            .putInt(0).putShort(0).putShort(0).putInt(0)
+        b.put(if (dark) 0 else 1).put(0).put(0).put(0).putInt(0); repeat(4) { b.putDouble(0.0) }
+        val selector = if (glyph) phoneSelector.toByteArray() else byteArrayOf()
+        b.put(0).put(if (glyph) 1 else 0).put(0).put(0).putShort(0).putShort(0)
+            .putInt(if (glyph) phoneScalar else 0).putDouble(if (glyph) -1.0 else 0.0).putDouble(0.0)
+            .putInt(selector.size).putShort(if (glyph) 400 else 0).putShort(0).putInt(0).put(selector)
+        if (glyph) b.putDouble(glyphScale).putLong(owner).putInt(0)
         b.putInt(16, b.position() - 16).putInt(12, b.position() - 16)
         b.flip(); return b
+    }
+
+    @Test fun composedGlyphFittingAndMountedTintFollowTheNativeIconButton() {
+        fun paintedColor(label: NativelyLabel): Int {
+            val image = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+            label.layout(0, 0, 64, 64)
+            label.draw(Canvas(image))
+            val pixels = IntArray(64 * 64)
+            image.getPixels(pixels, 0, 64, 0, 0, 64, 64)
+            val pixel = pixels.maxBy(Color::alpha)
+            assertTrue(Color.alpha(pixel) > 0)
+            return pixel
+        }
+
+        val density = context.resources.displayMetrics.density
+        val label = NativelyLabel(context)
+        for ((family, profile, attribute) in attributes.drop(1)) {
+            val live = NativelyMeasurementHost.makeConfiguredButton(context, input(family, profile))
+            for (dark in listOf(false, true, false)) {
+                val stock = reference(dark, attribute)
+                val template = NativelyMeasurementHost.makeConfiguredButton(context,
+                    input(family, profile).copy(brightness = if (dark) 0 else 1, preferredContent = 32.0 to 28.0))
+                NativelyMeasurementHost.applyConfiguredButton(live, template)
+                for (scale in listOf(1.0, 1.5)) {
+                    val response = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+                    assertEquals(68L, NativelyMeasurementHost.measureBatch(
+                        wire(version = 26, profile = profile, dark = dark, glyphScale = scale), response, context))
+                    assertEquals(26, response.getInt(4))
+                    assertEquals(0, response.getInt(24))
+                    val expected = stock.iconSize / density.toDouble() * scale
+                    assertEquals(expected, response.getDouble(28), 0.001)
+                    assertEquals(expected, response.getDouble(36), 0.001)
+
+                    val descriptor = JSONArray(listOf(org.json.JSONObject.NULL, phoneSelector, phoneScalar, 400,
+                        org.json.JSONObject.NULL, scale, true)).toString()
+                    label.hostedGlyph = NativelyHostedGlyph.decode(context, descriptor)
+                    for (enabled in listOf(true, false, true)) {
+                        stock.isEnabled = enabled
+                        live.isEnabled = enabled
+                        stock.isSelected = !stock.isSelected
+                        live.isSelected = stock.isSelected
+                        label.updateHostedGlyph(live)
+                        assertEquals(kotlin.math.ceil(stock.iconSize * scale).toInt(), label.foreground.intrinsicWidth)
+                        val tint = stock.iconTint!!
+                        val expectedTint = tint.getColorForState(stock.drawableState, tint.defaultColor)
+                        val painted = paintedColor(label)
+                        for (component in listOf(Color::red, Color::green, Color::blue, Color::alpha)) {
+                            assertEquals(component(expectedTint).toDouble(), component(painted).toDouble(), 5.0)
+                        }
+                    }
+                }
+            }
+        }
+        label.hostedGlyph = null
+        assertNull(label.foreground)
+
+        val rejected = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+        val status = NativelyMeasurementHost.measureBatch(wire(version = 26, owner = 9), rejected, context)
+        assertTrue(status < 0 || rejected.getInt(24) < 0)
     }
 
     @Test fun wireMeasurementMatchesIndependentNativeRenderingAndRejectsLegacySentinels() {

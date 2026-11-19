@@ -1,6 +1,15 @@
 // In-memory deterministic scheduling contracts for Natively framework.
 
 import 'element.dart';
+import 'widget.dart';
+
+/// The original failure and the widget path captured before mount cleanup.
+/// The innermost widget is first.
+typedef FrameworkBuildFailure = ({
+  Object error,
+  StackTrace stack,
+  List<Widget> ancestry,
+});
 
 /// Scheduling delegate for dirty elements.
 abstract interface class ElementScheduler {
@@ -9,6 +18,14 @@ abstract interface class ElementScheduler {
 
   /// Internal synchronous descendant completion during an approved layout callback.
   void runLayoutConfiguration(Element scopeRoot, void Function() configure);
+
+  /// Records context while propagating the original exception to the owner.
+  void recordBuildFailure(
+    Object error,
+    StackTrace stack,
+    Element element, {
+    Widget? child,
+  });
 }
 
 /// A deterministic in-memory scheduler used by Phase 1 lifecycle tests.
@@ -27,6 +44,14 @@ class DeterministicScheduler implements ElementScheduler {
   bool _transactionOpen = false;
   int _maximumRebuilds = 1000;
   int _transactionRebuilds = 0;
+
+  @override
+  void recordBuildFailure(
+    Object error,
+    StackTrace stack,
+    Element element, {
+    Widget? child,
+  }) {}
 
   /// Shares one allowance across an ordinary drain and sequential layout scopes.
   void beginTransaction({int maxRebuilds = 1000}) {

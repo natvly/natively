@@ -1,9 +1,10 @@
 import XCTest
 #if canImport(UIKit)
+import CoreText
 import UIKit
 
-// Only interaction state and platform-reported insets are controlled here.
-// Offset conversion and batch completion use the production scroll view.
+// This simulates interaction flags and insets and counts explicit calls to
+// setContentOffset(_:animated:). It does not drive a UIKit scrollbar gesture.
 private final class InteractionScrollView: NativelyScrollView {
     var fixtureTracking = false
     var fixtureDragging = false
@@ -4463,7 +4464,7 @@ final class NativelyIosTests: XCTestCase {
                         XCTAssertEqual(scroll.contentOffset.y, -48.6666666667, accuracy: 0.001)
                         let expectedLogical = reverse ? max(0, contentHeight - 557) : 0
                         XCTAssertEqual(scroll.currentLogical, expectedLogical, accuracy: 0.001)
-                        XCTAssertEqual(scroll.offsetWrites, 0, "Must not terminate the native drag with setContentOffset(animated:)")
+                        XCTAssertEqual(scroll.offsetWrites, 0, "Active resize must avoid setContentOffset(_:animated:)")
                     }
                 }
             }
@@ -4889,7 +4890,7 @@ final class NativelyIosTests: XCTestCase {
             XCTAssertEqual(calls, 1, "result \(result)")
             XCTAssertEqual(scroll.contentOffset.y, held, accuracy: 0.001, "result \(result)")
             XCTAssertEqual(scroll.currentLogical, held, accuracy: 0.001, "result \(result)")
-            XCTAssertGreaterThan(scroll.offsetWrites, 0, "result \(result)")
+            XCTAssertEqual(scroll.offsetWrites, 0, "The hold must avoid setContentOffset(_:animated:), result \(result)")
         }
     }
 
@@ -5106,7 +5107,7 @@ final class NativelyIosTests: XCTestCase {
         scroll.contentOffset.y = 9000
         scroll.scrollViewDidScroll(scroll)
         XCTAssertEqual(scroll.contentOffset.y, 10000)
-        XCTAssertGreaterThan(scroll.offsetWrites, 0)
+        XCTAssertEqual(scroll.offsetWrites, 0, "The hold must avoid setContentOffset(_:animated:)")
         scroll.layoutSubviews()
         XCTAssertEqual(requests, 1)
     }
@@ -5128,7 +5129,7 @@ final class NativelyIosTests: XCTestCase {
         scroll.contentOffset.y = 9000
         scroll.scrollViewDidScroll(scroll)
         XCTAssertEqual(scroll.contentOffset.y, 10000)
-        XCTAssertGreaterThan(scroll.offsetWrites, 0)
+        XCTAssertEqual(scroll.offsetWrites, 0, "The hold must avoid setContentOffset(_:animated:)")
     }
 
     func testIdleBatchStillRemapsRetainedLogicalPosition() {
@@ -5885,6 +5886,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertGreaterThan(measuredHeight, 30.0, "Mixed style with 36pt font must yield height > 30")
 
         #if canImport(UIKit)
+        let wrappedWidth = 60.0
         let independentText = NSMutableAttributedString(
             string: content,
             attributes: [.font: UIFont.systemFont(ofSize: 12)]
@@ -5895,9 +5897,18 @@ final class NativelyIosTests: XCTestCase {
             range: NSRange(location: 6, length: 3)
         )
 
+        // Use Core Text to find the first wrap in the complete attributed string.
+        // A one-line UILabel would otherwise measure it without wrapping.
+        let typesetter = CTTypesetterCreateWithAttributedString(independentText)
+        let firstLineLength = CTTypesetterSuggestLineBreak(typesetter, 0, wrappedWidth)
+        let firstLine = independentText.attributedSubstring(
+            from: NSRange(location: 0, length: firstLineLength)
+        )
+        XCTAssertEqual(firstLine.string.trimmingCharacters(in: .whitespaces), "Small")
+
         for limit: Int32 in [1, 2, -1] {
             var limitedRequest = reqData
-            var widthBits = (60.0).bitPattern.littleEndian
+            var widthBits = wrappedWidth.bitPattern.littleEndian
             var lineBits = limit.littleEndian
             withUnsafeBytes(of: &widthBits) {
                 limitedRequest.replaceSubrange((16 + widthOffset)..<(24 + widthOffset), with: $0)
@@ -5922,14 +5933,11 @@ final class NativelyIosTests: XCTestCase {
             }
 
             let reference = UILabel()
-            reference.attributedText = independentText
+            reference.attributedText = limit == 1 ? firstLine : independentText
             reference.numberOfLines = limit > 0 ? Int(limit) : 0
             reference.lineBreakMode = .byWordWrapping
-            let fitted = reference.sizeThatFits(CGSize(
-                width: 60,
-                height: CGFloat.greatestFiniteMagnitude
-            ))
-            print("RICH_LINE_LIMIT limit=\(limit) native=\(height) reference=\(fitted)")
+            let bounds = CGRect(x: 0, y: 0, width: wrappedWidth, height: CGFloat.greatestFiniteMagnitude)
+            let fitted = reference.textRect(forBounds: bounds, limitedToNumberOfLines: reference.numberOfLines)
             XCTAssertEqual(height, ceil(fitted.height), accuracy: 1, "rich maxLines=\(limit)")
         }
         #endif

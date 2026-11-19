@@ -1,4 +1,3 @@
-import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -162,7 +161,7 @@ void main() {
           invalid = invalid.update(
             upsertNodes: [
               invalid[boundary.id]!.copyWith(
-                properties: {'opacity': NativeValue.double(0.5)},
+                properties: {'opacity': const NativeValue.double(0.5)},
               ),
             ],
           );
@@ -273,30 +272,36 @@ void main() {
     expect(h.root.openPublicationIdentity, removal.identity);
   });
 
-  test('terminal normalized replacement can recover against the held baseline', () {
-    final h = _SlotHarness();
-    addTearDown(h.dispose);
-    final first = h.root
-        .resolvePublicationBoundaries(h.before, h.desired)!
-        .opens
-        .single;
-    h.root.confirmPublicationOpen(first);
-    expect(h.root.observePublicationTerminal(first.identity, 0, 7), isTrue);
-    // Recovery uses the same approved removal/refill operation, not a new
-    // admission for arbitrary incompatible ordinary-widget replacement.
-    h.root.update(h.configuration(null));
-    h.root.update(
-      h.configuration(const _View(key: ValueKey('recovery'), child: _View())),
-    );
-    final desired = h.materialise(h.before);
-    final recovery = h.root
-        .resolvePublicationBoundaries(h.before, desired)!
-        .opens
-        .single;
-    expect(recovery.oldRootId, first.oldRootId);
-    expect(recovery.identity.expectedPublishedGeneration, 0);
-    expect(recovery.identity.candidateRootId, isNot(first.identity.candidateRootId));
-    expect(recovery.identity.publicationId, first.identity.publicationId + 1);
-    expect(h.root.observePublicationTerminal(first.identity, 0, 7), isFalse);
-  });
+  test(
+    'terminal normalized replacement can recover against the held baseline',
+    () {
+      final h = _SlotHarness();
+      addTearDown(h.dispose);
+      final first = h.root
+          .resolvePublicationBoundaries(h.before, h.desired)!
+          .opens
+          .single;
+      h.root.confirmPublicationOpen(first);
+      expect(h.root.observePublicationTerminal(first.identity, 0, 7), isTrue);
+      // Recovery uses the same approved removal/refill operation, not a new
+      // admission for arbitrary incompatible ordinary-widget replacement.
+      h.root.update(h.configuration(null));
+      h.root.update(
+        h.configuration(const _View(key: ValueKey('recovery'), child: _View())),
+      );
+      final desired = h.materialise(h.before);
+      final recovery = h.root
+          .resolvePublicationBoundaries(h.before, desired)!
+          .opens
+          .single;
+      expect(recovery.oldRootId, first.oldRootId);
+      expect(recovery.identity.expectedPublishedGeneration, 0);
+      expect(
+        recovery.identity.candidateRootId,
+        isNot(first.identity.candidateRootId),
+      );
+      expect(recovery.identity.publicationId, first.identity.publicationId + 1);
+      expect(h.root.observePublicationTerminal(first.identity, 0, 7), isFalse);
+    },
+  );
 }

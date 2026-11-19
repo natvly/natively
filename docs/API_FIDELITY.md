@@ -676,6 +676,12 @@ No `TextSpan` constructor parameter in the pinned baseline is left unaudited.
 
 Both Flutter constructors expose the same named-parameter surface; only the positional content parameter differs (`String data` versus `TextSpan textSpan`). Natively applies the same classification to both constructors.
 
+Both Natively constructors resolve their ambient text scale from the nearest
+`MediaQuery`. A mounted control uses its native root's scale when there is no
+local text scale. Plain and rich native paint use the same effective scale as
+their measurement. Per-widget scalar and `TextScaler` parameters remain
+outside this `SelectableText` contract.
+
 | Flutter parameter/property | Phase 12 classification | Natively decision |
 | --- | --- | --- |
 | `data` / `textSpan` | admitted now | Plain and attributed content map to one native read-only text control. |

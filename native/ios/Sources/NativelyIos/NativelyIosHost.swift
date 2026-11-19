@@ -4345,7 +4345,12 @@ public final class NativelyIosHost: NSObject {
             }
         }
         #endif
-        var liveConfiguredButtons = Set(configuredButtonProperties.keys)
+        // Legacy UIButton also stores properties here for menu validation.
+        // The family field identifies configured controls.
+        var liveConfiguredButtons = Set<UInt64>()
+        for (id, properties) in configuredButtonProperties where properties["buttonFamily"] != nil {
+            liveConfiguredButtons.insert(id)
+        }
         var navigationControls: [NativelyNavigationCommand] = []
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
@@ -4494,16 +4499,24 @@ public final class NativelyIosHost: NSObject {
 
             case .deleteNode(let id):
                 #if canImport(UIKit)
+                let retiredMenu = menuPresentations[id]
+                let hasActiveMenu = retiredMenu != nil
                 releasedNavigationRoots.remove(id)
                 if let item = nativeItem(id) { dismissApplicationMenu(item) }
-                if #available(iOS 16.0, *), let retired = menuPresentations[id] { finishMenu(retired) }
+                if #available(iOS 16.0, *), let retiredMenu { finishMenu(retiredMenu) }
+                #else
+                let hasActiveMenu = false
                 #endif
                 cleanupNodeResources(id)
                 if let view = nativeView(id) {
                     view.removeFromSuperview()
-                    if !liveConfiguredButtons.contains(id), let key = recyclingKey(for: view) {
+                    if !hasActiveMenu, !liveConfiguredButtons.contains(id),
+                       configuredButtonProperties[id]?["menuAnchor"] == nil,
+                       let key = recyclingKey(for: view) {
                         resetRecyclableView(view)
                         recyclePool[key, default: []].append(view)
+                    } else {
+                        recyclableViewDefaults.removeValue(forKey: ObjectIdentifier(view))
                     }
                 }
                 platformNodes.removeValue(forKey: id)
@@ -6688,8 +6701,8 @@ public final class NativelyIosHost: NSObject {
 
         // UIKit may change ancestor visibility while retaining a hosted leaf.
         // Consume its current state at the existing native layout boundary.
-        for progress in registry.values.compactMap({ $0 as? NativelyCircularProgress }) {
-            progress.updateActivity()
+        for case .view(let view) in platformNodes.values {
+            (view as? NativelyCircularProgress)?.updateActivity()
         }
 
         for slot in subtreeSlots.values {
@@ -7545,7 +7558,8 @@ extension NativelyIosHost {
             state.imageError = nil
             state.imageReported = false
             state.imageSourceToken = nil
-            for child in registry.values.compactMap({ $0 as? NativelyImageView }) {
+            for case .view(let view) in platformNodes.values {
+                guard let child = view as? NativelyImageView else { continue }
                 if let binding = child.properties["imageOwner"].flatMap(NativelyImageWire.owner), binding.id == nodeId { child.image = nil }
             }
             guard let source = NativelyImageWire.source(value) else { state.imageUri = nil; return true }

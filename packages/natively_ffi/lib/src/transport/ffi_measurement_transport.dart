@@ -69,14 +69,16 @@ class FfiMeasurementTransport {
         'Native paragraph capability $requiredVersion is unavailable.',
       );
     }
-    final bytes = _exchange(
+    final response = _exchange(
       encoder.encodeParagraphs(requests),
       16 + requests.length * (options ? 40 : 84),
       requests.length,
+      operation: options ? 'Text options measurement' : 'Paragraph measurement',
+      describeRequest: (index) => _describeText(requests[index].text),
     );
     return options
-        ? decoder.decodeTextOptions(bytes, requests.length)
-        : decoder.decodeParagraphs(bytes, [
+        ? decoder.decodeTextOptions(response.bytes, requests.length)
+        : decoder.decodeParagraphs(response.bytes, [
             for (final request in requests) request.text.maxWidth,
           ]);
   }
@@ -105,16 +107,32 @@ class FfiMeasurementTransport {
         NativelyMeasurementProtocol.headerLength +
         requests.length * NativelyMeasurementProtocol.resultRecordLength +
         64;
-    final bytes = _exchange(encoder.encode(requests), respCap, requests.length);
-    final results = decoder.decode(bytes);
+    final response = _exchange(
+      encoder.encode(requests),
+      respCap,
+      requests.length,
+      operation: 'Text measurement',
+      describeRequest: (index) => _describeText(requests[index]),
+    );
+    final results = decoder.decode(response.bytes);
     if (results.length != requests.length) {
       throw StateError('Native text measurement result count mismatch.');
     }
-    for (final result in results) {
+    for (var index = 0; index < results.length; index++) {
+      final result = results[index];
       if (result.status != 0) {
-        throw NativelyHostException(
+        final diagnostic = response.diagnostic;
+        throw NativelyMeasurementProtocol.hostFailure(
           result.status,
-          'Native text measurement failed.',
+          'Text measurement (record ${index + 1} of ${results.length}). '
+          '${_describeText(requests[index])}',
+          nativeReason:
+              diagnostic != null &&
+                  diagnostic.status == result.status &&
+                  diagnostic.index == index &&
+                  diagnostic.kind == null
+              ? diagnostic.reason
+              : null,
         );
       }
     }
@@ -144,13 +162,16 @@ class FfiMeasurementTransport {
         : 3;
     _requireButtons(version: version);
     _contextQueryCount++;
+    final response = _exchange(
+      encoder.encodeButtonContext(version: version),
+      NativelyMeasurementProtocol.buttonContextResponseCapacity,
+      0,
+      operation: 'Configured-button context query',
+    );
     return decoder.decodeButtonContext(
-      _exchange(
-        encoder.encodeButtonContext(version: version),
-        NativelyMeasurementProtocol.buttonContextResponseCapacity,
-        0,
-      ),
+      response.bytes,
       version: version,
+      diagnostic: response.diagnostic,
       appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
       circularProgressVersion: bindings.circularProgressAbiVersion?.call() ?? 0,
       nativeImageVersion: bindings.nativeImageAbiVersion?.call() ?? 0,
@@ -187,13 +208,20 @@ class FfiMeasurementTransport {
   ) {
     if (requests.isEmpty) return const [];
     // NATM envelopes have one version; mixed requests retain their original order.
-    if (requests.any((r) => r.preferredContentWidth != null) &&
-        requests.any((r) => r.preferredContentWidth == null)) {
+    final glyph = requests.first.glyphFit != null;
+    final preferred = requests.first.preferredContentWidth != null;
+    if (requests.any(
+      (r) =>
+          (r.glyphFit != null) != glyph ||
+          (r.preferredContentWidth != null) != preferred,
+    )) {
       return [
         for (final request in requests) ...measureButtonBatch([request]),
       ];
     }
-    final version = requests.any((r) => r.preferredContentWidth != null)
+    final version = glyph
+        ? 26
+        : preferred
         ? 23
         : requests.any((r) => r.iconMetricsVersion == 1)
         ? 14
@@ -201,13 +229,19 @@ class FfiMeasurementTransport {
         ? 13
         : requests.first.context.mappingVersion + 2;
     _requireButtons(
-      version: version == 23
+      version: version == 23 || version == 26
           ? (requests.first.context.platform == 1 ? 11 : 5)
           : version >= 13
           ? 5
           : version,
     );
-    if (version == 23 && bindings.appBarSubtreeAbiVersion?.call() != 2) {
+    final subtreeVersion = bindings.appBarSubtreeAbiVersion?.call();
+    if (glyph && subtreeVersion != 3) {
+      throw UnsupportedError(
+        'Composed icon fitting requires native subtree capability 3.',
+      );
+    }
+    if (preferred && subtreeVersion != 2 && subtreeVersion != 3) {
       throw UnsupportedError(
         'Body-subtree fitting requires native subtree capability 2.',
       );
@@ -225,17 +259,23 @@ class FfiMeasurementTransport {
       );
     }
     final bytes = encoder.encodeButtons(requests, version: version);
+    String describeRequest(int index) =>
+        _describeButton(requests[index], subtreeVersion);
     final response = _exchange(
       bytes,
       16 + 52 * requests.length,
       requests.length,
+      operation: 'Configured-button fitting',
+      describeRequest: describeRequest,
     );
     return decoder.decodeButtons(
-      response,
+      response.bytes,
       requests
           .map((request) => request.context.metricContextSerial)
           .toList(growable: false),
       version: version,
+      describeRequest: describeRequest,
+      diagnostic: response.diagnostic,
     );
   }
 
@@ -302,7 +342,11 @@ class FfiMeasurementTransport {
     }
     if (version >= 19 &&
         (capability < 4 ||
-            !const [1, 2].contains(bindings.appBarSubtreeAbiVersion?.call()))) {
+            !const [
+              1,
+              2,
+              3,
+            ].contains(bindings.appBarSubtreeAbiVersion?.call()))) {
       throw UnsupportedError(
         'Host does not support AppBar subtree sizing capability 1.',
       );
@@ -329,16 +373,28 @@ class FfiMeasurementTransport {
         "Host does not support native button typography capability 1.",
       );
     }
+    String describeRequest(int index) {
+      final request = requests[index];
+      return '${_describeContext(request.context)}, width=${request.width}, '
+          'presentation=${request.presentation}, actions=${request.actions.length}, '
+          'subtrees=${request.subtrees.length}, AppBar capability=$capability.';
+    }
+
+    final response = _exchange(
+      encoder.encodeAppBars(requests),
+      16 + 52 * requests.length,
+      requests.length,
+      operation: 'AppBar intrinsic measurement',
+      describeRequest: describeRequest,
+    );
     return decoder.decodeAppBars(
-      _exchange(
-        encoder.encodeAppBars(requests),
-        16 + 52 * requests.length,
-        requests.length,
-      ),
+      response.bytes,
       requests.map((r) => r.context.metricContextSerial).toList(),
       requests.map((r) => r.width).toList(),
       requests.map((r) => r.context.density).toList(),
       version: version,
+      describeRequest: describeRequest,
+      diagnostic: response.diagnostic,
     );
   }
 
@@ -370,14 +426,26 @@ class FfiMeasurementTransport {
       ];
       if (indices.isEmpty) continue;
       final group = [for (final i in indices) requests[i]];
+      String describeRequest(int index) {
+        final request = group[index];
+        return '${_describeContext(request.context)}, '
+            '${_describeBounds(request.minWidth, request.maxWidth, request.minHeight, request.maxHeight)}, '
+            'progress capability=$capability.';
+      }
+
+      final response = _exchange(
+        encoder.encodeProgress(group),
+        16 + 52 * group.length,
+        group.length,
+        operation: 'Progress indicator measurement',
+        describeRequest: describeRequest,
+      );
       final decoded = decoder.decodeProgress(
-        _exchange(
-          encoder.encodeProgress(group),
-          16 + 52 * group.length,
-          group.length,
-        ),
+        response.bytes,
         group.map((r) => r.context.metricContextSerial).toList(),
         version: mapping == 2 ? 22 : 20,
+        describeRequest: describeRequest,
+        diagnostic: response.diagnostic,
       );
       for (var i = 0; i < indices.length; i++) {
         results[indices[i]] = decoded[i];
@@ -395,22 +463,42 @@ class FfiMeasurementTransport {
     if (requests.isEmpty) return const [];
     final version = requests.first.context.mappingVersion + 2;
     _requireButtons(version: version);
+    String describeRequest(int index) {
+      final request = requests[index];
+      return '${_describeContext(request.context)}, '
+          'symbol=${_describeSymbol(request.name)}, size=${request.pointSize}, '
+          'weight=${request.weight}.';
+    }
+
+    final response = _exchange(
+      encoder.encodeSymbols(requests),
+      16 + 52 * requests.length,
+      requests.length,
+      operation: 'System symbol measurement',
+      describeRequest: describeRequest,
+    );
     return decoder.decodeSymbols(
-      _exchange(
-        encoder.encodeSymbols(requests),
-        16 + 52 * requests.length,
-        requests.length,
-      ),
+      response.bytes,
       requests.map((request) => request.context.metricContextSerial).toList(),
       version: version,
+      describeRequest: describeRequest,
+      diagnostic: response.diagnostic,
     );
   }
 
-  Uint8List _exchange(Uint8List reqBytes, int respCap, int leaves) {
+  ({Uint8List bytes, NativeMeasurementDiagnostic? diagnostic}) _exchange(
+    Uint8List reqBytes,
+    int respCap,
+    int leaves, {
+    required String operation,
+    String Function(int index)? describeRequest,
+  }) {
     final measureFn = bindings.measureText;
     if (measureFn == null) {
       throw UnsupportedError('Native measurement is unavailable.');
     }
+    final diagnosticFn = bindings.measureTextWithDiagnostics;
+
     final reqPtr = _malloc(reqBytes.length);
     if (reqPtr == nullptr) {
       throw const NativelyHostException(
@@ -437,24 +525,71 @@ class FfiMeasurementTransport {
       );
     }
 
+    const capacity = NativelyMeasurementProtocol.diagnosticCapacity;
+    final diagnosticPtr = diagnosticFn == null
+        ? nullptr.cast<Uint8>()
+        : _malloc(capacity + sizeOf<Uint64>());
     try {
       reqPtr.asTypedList(reqBytes.length).setAll(0, reqBytes);
       outLenPtr.value = 0;
       _nativeCrossingCount++;
       _measuredLeafCount += leaves;
 
-      final status = measureFn(
-        reqPtr,
-        reqBytes.length,
-        respPtr,
-        respCap,
-        outLenPtr,
-      );
+      final int status;
+      NativeMeasurementDiagnostic? diagnostic;
+      if (diagnosticFn != null && diagnosticPtr != nullptr) {
+        final diagnosticLength = (diagnosticPtr + capacity).cast<Uint64>();
+        diagnosticLength.value = 0;
+        status = diagnosticFn(
+          reqPtr,
+          reqBytes.length,
+          respPtr,
+          respCap,
+          outLenPtr,
+          diagnosticPtr,
+          capacity,
+          diagnosticLength,
+        );
+        final length = diagnosticLength.value;
+        if (length > 0 && length <= capacity) {
+          diagnostic = NativelyMeasurementProtocol.decodeDiagnostic(
+            diagnosticPtr.asTypedList(length),
+          );
+        }
+      } else {
+        status = measureFn(
+          reqPtr,
+          reqBytes.length,
+          respPtr,
+          respCap,
+          outLenPtr,
+        );
+      }
 
       if (status != 0) {
-        throw NativelyHostException(
+        final header = ByteData.sublistView(reqBytes);
+        final version = header.getUint32(4, Endian.little);
+        final count = header.getUint32(8, Endian.little);
+        final records = count == 1 ? 'request record' : 'request records';
+        final kind = version >= 3 && reqBytes.length >= 22
+            ? header.getUint16(20, Endian.little)
+            : null;
+        final diagnosticIndex = diagnostic?.index;
+        if (diagnostic?.status != status ||
+            (diagnostic?.kind != null && diagnostic?.kind != kind) ||
+            (diagnosticIndex != null && diagnosticIndex >= count)) {
+          diagnostic = null;
+        }
+        final index = diagnostic?.index ?? (count == 1 ? 0 : null);
+        final request = index == null ? null : describeRequest?.call(index);
+        final record = diagnostic?.index == null
+            ? ''
+            : ', record ${index! + 1}';
+        throw NativelyMeasurementProtocol.hostFailure(
           status,
-          'Native host measurement failed with error code $status',
+          '$operation exchange (NATM v$version, $count $records$record).'
+          '${request == null ? '' : ' $request'}',
+          nativeReason: diagnostic?.reason,
         );
       }
 
@@ -465,11 +600,61 @@ class FfiMeasurementTransport {
           0,
         );
       }
-      return Uint8List.fromList(respPtr.asTypedList(bytesWritten));
+      return (
+        bytes: Uint8List.fromList(respPtr.asTypedList(bytesWritten)),
+        diagnostic: diagnostic,
+      );
     } finally {
       _free(reqPtr);
       _free(respPtr);
       _free(outLenPtr);
+      if (diagnosticPtr != nullptr) _free(diagnosticPtr);
     }
   }
+}
+
+String _describeContext(NativeConfiguredButtonContext context) {
+  final platform = context.platform == 1 ? 'iOS' : 'Android';
+  final os = context.osMajorVersion == null
+      ? ''
+      : ' ${context.osMajorVersion}.${context.osMinorVersion}.${context.osPatchVersion}';
+  return '$platform$os, mapping=${context.mappingVersion}, '
+      'context=${context.metricContextSerial}, density=${context.density}';
+}
+
+String _describeBounds(
+  double minWidth,
+  double maxWidth,
+  double minHeight,
+  double maxHeight,
+) {
+  String limit(double value) => value == -1 ? 'unbounded' : '$value';
+  return 'width=$minWidth..${limit(maxWidth)}, height=$minHeight..${limit(maxHeight)}';
+}
+
+String _describeText(NativeMeasurementRequest request) =>
+    'fontSize=${request.fontSize}, textScale=${request.textScaleFactor}, '
+    '${_describeBounds(0, request.maxWidth, 0, request.maxHeight)}.';
+
+final _systemSymbolName = RegExp(r'^[a-zA-Z0-9._-]{1,80}$');
+
+String _describeSymbol(String name) =>
+    _systemSymbolName.hasMatch(name) ? name : '<name omitted>';
+
+String _describeButton(
+  NativeConfiguredButtonRequest request,
+  int? subtreeVersion,
+) {
+  final glyph = request.glyphFit;
+  final symbol = request.iconTag == 3 || glyph != null
+      ? ', symbol=${_describeSymbol(request.iconSymbol)}'
+      : '';
+  final hosted = glyph == null
+      ? ''
+      : ', glyph owner=${glyph.owner}, appearance flags=${glyph.appearanceFlags}, '
+            'subtree capability=${subtreeVersion ?? 0}';
+  return '${_describeContext(request.context)}, '
+      '${_describeBounds(request.minWidth, request.maxWidth, request.minHeight, request.maxHeight)}, '
+      'family=${request.family}, style=${request.style}, icon mode=${request.iconTag}'
+      '$symbol, icon size=${request.iconSize ?? 'default'}$hosted.';
 }

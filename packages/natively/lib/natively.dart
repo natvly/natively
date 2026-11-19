@@ -15,6 +15,7 @@ export 'package:natively_foundation/natively_foundation.dart'
         Colors,
         FontStyle,
         FontWeight,
+        FrameworkErrorDetails,
         Key,
         Listenable,
         LocalKey,
@@ -26,7 +27,8 @@ export 'package:natively_foundation/natively_foundation.dart'
         TextSelection,
         ValueKey,
         ValueListenable,
-        ValueNotifier;
+        ValueNotifier,
+        setFrameworkErrorObserver;
 export 'package:natively_framework/natively_framework.dart'
     show
         BuildContext,
@@ -70,6 +72,13 @@ export 'package:natively_layout/natively_layout.dart'
         StackParentData,
         TextDirection,
         VerticalDirection;
+@Deprecated('Use the corresponding IOSButton type.')
+export 'package:natively_widgets/natively_widgets.dart'
+    show
+        IOSIconButtonConfiguration,
+        IOSIconButtonStyle,
+        IOSIconButtonAppearance;
+
 export 'package:natively_widgets/natively_widgets.dart'
     show
         Align,
@@ -103,9 +112,6 @@ export 'package:natively_widgets/natively_widgets.dart'
         IOSButtonConfiguration,
         IOSButtonStyle,
         IOSButtonAppearance,
-        IOSIconButtonStyle,
-        IOSIconButtonConfiguration,
-        IOSIconButtonAppearance,
         IOSButtonCornerStyle,
         IOSButtonStateColors,
         IconButtonTheme,

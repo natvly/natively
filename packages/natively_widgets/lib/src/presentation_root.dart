@@ -36,6 +36,7 @@ class NativePresentationRoot extends NativeControl {
     return NativePresentationRoot._(
       key: key,
       environment: environment,
+      content: content,
       child: content == null
           ? null
           : MediaQuery(
@@ -51,10 +52,12 @@ class NativePresentationRoot extends NativeControl {
   NativePresentationRoot._({
     required super.key,
     required this.environment,
+    required this.content,
     super.child,
   });
 
   final MediaQueryData? environment;
+  final Widget? content;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');

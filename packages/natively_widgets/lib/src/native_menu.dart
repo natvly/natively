@@ -52,8 +52,9 @@ class MenuAnchor extends StatefulWidget {
   /// True does not admit arbitrary triggers, body hosting, hierarchy or styling;
   /// their existing composition and capability checks still apply independently.
   /// Applications choose a functional alternative when this returns false.
-  static bool isSupported(BuildContext context) =>
-      _supportsNativeMenu(_menuMeasurementContext(context));
+  static bool isSupported(BuildContext context) => _supportsNativeMenu(
+    _nearestNativeControlRoot(context)?.measurementContext,
+  );
 
   @override
   State<MenuAnchor> createState() => _MenuAnchorState();
@@ -221,9 +222,7 @@ bool _isMenuDeclaration(Widget widget) =>
     widget is CheckboxMenuButton ||
     widget is SubmenuButton;
 
-ConfiguredButtonMeasurementContext? _menuMeasurementContext(
-  BuildContext context,
-) {
+NativeControlRootElement? _nearestNativeControlRoot(BuildContext context) {
   if (context is! Element) return null;
 
   for (
@@ -232,7 +231,7 @@ ConfiguredButtonMeasurementContext? _menuMeasurementContext(
     ancestor = ancestor.parent
   ) {
     if (ancestor is NativeControlRootElement) {
-      return ancestor.measurementContext;
+      return ancestor;
     }
   }
 
@@ -407,7 +406,7 @@ class _MenuAnchorScopeElement extends InheritedElement {
   Widget build() {
     // Reject unavailable declarations before attaching a controller or rows.
     // Applications select their alternative using this same ingress snapshot.
-    _requireMenuCapability(_menuMeasurementContext(this));
+    _requireMenuCapability(_nearestNativeControlRoot(this)?.measurementContext);
     _attachController();
     for (final row in anchor.menuChildren) {
       if (!_isMenuDeclaration(row)) {

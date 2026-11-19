@@ -1462,7 +1462,7 @@ void main() {
       });
     }
 
-    for (final subtree in [0, 1, 2, 3]) {
+    for (final subtree in [0, 1, 2, 3, 4, 99]) {
       test('platform $platform body avatar subtree capability $subtree', () {
         final body = _BodyMenu(
           controller: MenuController(),
@@ -1470,7 +1470,7 @@ void main() {
           items: const [MenuItemButton(child: Text('Profile'))],
         );
 
-        if (subtree == 2) {
+        if (subtree == 2 || subtree == 3) {
           final fixture = _Fixture(
             body,
             platform: platform,

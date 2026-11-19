@@ -3,6 +3,8 @@
 // Conforms to docs/RUNTIME_LIFECYCLE.md, docs/PERFORMANCE_ARCHITECTURE.md,
 // docs/MODULE_BOUNDARIES.md, and ARCHITECTURE.md.
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -11,6 +13,14 @@ import 'diff.dart';
 import 'dirty_queue.dart';
 import 'materializer.dart';
 import 'metrics.dart';
+
+typedef FrameworkFlushFailure = ({
+  Object error,
+  StackTrace stack,
+  String phase,
+  List<Widget> ancestry,
+  LayoutNode? layoutNode,
+});
 
 /// Result codes of ADR-0043's optional synchronous range capability v1.
 enum RangePreparationResult {
@@ -72,6 +82,25 @@ class NativelyEngine {
   /// The active materializer turning elements into [NativeTreeSnapshot].
   NativeTreeMaterializer? materializer;
 
+  /// Applies pending application configuration in an ordinary frame.
+  void Function()? configureRoot;
+
+  /// Stages only acknowledgements for verified failed-destination restoration.
+  NativeMaterializationResult? Function(NativeTreeSnapshot)?
+  stageFailedDestinationAcknowledgements;
+
+  /// Lets a host adapter defer an unresolved layout retry until native release.
+  bool Function(LayoutNode)? blocksFailedLayoutRetry;
+
+  bool get _failedLayoutRetryBlocked {
+    final owner = layoutOwner;
+    final node = owner?.failedNode;
+    return node != null &&
+        identical(node.owner, owner) &&
+        node.needsLayout &&
+        (blocksFailedLayoutRetry?.call(node) ?? false);
+  }
+
   /// The active consumer receiving committed [MutationBatch]es.
   MutationConsumer? consumer;
 
@@ -117,6 +146,8 @@ class NativelyEngine {
   _eventCallbacks = {};
 
   final List<(NativeEventDescriptor, Object?)> _deferredCommitEvents = [];
+
+  void Function(NativeEventDescriptor, Object, StackTrace)? onEventError;
 
   bool _hasPendingFailedCommit = false;
   bool _hasEstablishedNativeState = false;
@@ -164,11 +195,17 @@ class NativelyEngine {
     _dispatchEventNow(descriptor, payload);
   }
 
+  @pragma('vm:notify-debugger-on-exception')
   void _dispatchEventNow(NativeEventDescriptor descriptor, Object? payload) {
     _state = EngineState.dispatchingEvent;
     try {
       final callback = _eventCallbacks[descriptor];
       callback?.call(payload);
+    } catch (error, stack) {
+      final report = onEventError;
+      if (report == null) rethrow;
+      _state = EngineState.idle;
+      report(descriptor, error, stack);
     } finally {
       _state = EngineState.idle;
     }
@@ -196,6 +233,7 @@ class NativelyEngine {
     required NativeMaterializationResult Function(NativeTreeSnapshot)
     materialise,
     required void Function(Object, StackTrace) onError,
+    void Function(FrameworkFlushFailure)? onFlushFailure,
   }) {
     if (_state != EngineState.idle) return RangePreparationResult.busy;
     if (_rootElement == null || !scope.isActive) {
@@ -210,12 +248,20 @@ class NativelyEngine {
         !owner.workIsConfinedTo(layoutScope)) {
       return RangePreparationResult.scope;
     }
+    if (_failedLayoutRetryBlocked) return RangePreparationResult.failureBarrier;
 
+    var failed = false;
     try {
       _flush(
         scope: scope,
         layoutScope: layoutScope,
         prepare: prepare,
+        onFlushFailure: onFlushFailure == null
+            ? null
+            : (failure) {
+                failed = true;
+                onFlushFailure(failure);
+              },
         scopedMaterialise: (previous) {
           if (!isReady()) throw const _RangeNotReady();
           final result = materialise(previous);
@@ -239,7 +285,7 @@ class NativelyEngine {
           return result;
         },
       );
-      return dirtyQueue.hasUnresolvedBuildFailure
+      return failed || dirtyQueue.hasUnresolvedBuildFailure
           ? RangePreparationResult.failed
           : RangePreparationResult.complete;
     } catch (error, stack) {
@@ -300,15 +346,27 @@ class NativelyEngine {
   ///
   /// Reentrancy guard: Throws [StateError] if invoked while already flushing,
   /// committing, or dispatching an event.
-  MutationBatch flush({int maxRebuilds = 1000, EngineMetrics? metrics}) =>
-      _flush(maxRebuilds: maxRebuilds, metrics: metrics);
+  MutationBatch flush({
+    int maxRebuilds = 1000,
+    EngineMetrics? metrics,
+    void Function(FrameworkFlushFailure)? onFlushFailure,
+    void Function()? onRollbackAcknowledgement,
+  }) => _flush(
+    maxRebuilds: maxRebuilds,
+    metrics: metrics,
+    onFlushFailure: onFlushFailure,
+    onRollbackAcknowledgement: onRollbackAcknowledgement,
+  );
 
+  @pragma('vm:notify-debugger-on-exception')
   MutationBatch _flush({
     int maxRebuilds = 1000,
     EngineMetrics? metrics,
     Element? scope,
     LayoutNode? layoutScope,
     void Function()? prepare,
+    void Function(FrameworkFlushFailure)? onFlushFailure,
+    void Function()? onRollbackAcknowledgement,
     NativeMaterializationResult Function(NativeTreeSnapshot)? scopedMaterialise,
   }) {
     if (_state == EngineState.flushingFramework) {
@@ -329,14 +387,79 @@ class NativelyEngine {
     }
 
     void Function()? afterCommit;
+    FrameworkFlushFailure? failure;
+    FrameworkFlushFailure? commitCleanupFailure;
+    var rollbackAcknowledged = false;
+    var phase = 'reconciliation';
     final effectRoot = _rootElement;
+
+    void recordCommitCleanupFailure(Object error, StackTrace stack) {
+      commitCleanupFailure = (
+        error: error,
+        stack: stack,
+        phase: '$phase cleanup',
+        ancestry: const [],
+        layoutNode: null,
+      );
+    }
 
     dirtyQueue.beginTransaction(maxRebuilds);
     _state = EngineState.flushingFramework;
     try {
+      if (scope == null) {
+        final recovery = stageFailedDestinationAcknowledgements?.call(
+          _committedSnapshot,
+        );
+        if (recovery != null) {
+          phase = 'native rollback acknowledgement';
+          final commands = recovery.additionalMutations;
+          if (commands.isEmpty ||
+              !identical(recovery.snapshot, _committedSnapshot) ||
+              recovery.promoteSnapshotOnCommit ||
+              commands.any(
+                (mutation) =>
+                    mutation is! NavigationMutation ||
+                    mutation.command.action !=
+                        NativeNavigationAction.acknowledgeSettlement ||
+                    mutation.command.outcome != NavigationOutcome.rolledBack ||
+                    _committedSnapshot[NativeNodeId(
+                          mutation.command.identity.navigatorId,
+                        )] ==
+                        null,
+              )) {
+            _runCommitFailureHandler(recovery, recordCommitCleanupFailure);
+            throw StateError('Invalid failed-destination acknowledgement.');
+          }
+          onRollbackAcknowledgement?.call();
+          final batch = MutationBatch(commands);
+          _commitNativeBatch(
+            batch,
+            recovery,
+            recordCommitCleanupFailure,
+            acknowledgementOnly: true,
+          );
+          rollbackAcknowledged = true;
+          return batch;
+        }
+      }
+
       // Step 1: Process dirty framework elements.
       if (scope == null) {
-        dirtyQueue.flush(maxRebuilds: maxRebuilds);
+        final configure = configureRoot;
+        final root = _rootElement;
+        dirtyQueue.flush(
+          maxRebuilds: maxRebuilds,
+          rootConfiguration: configure == null || root == null
+              ? null
+              : (
+                  root: root,
+                  apply: () {
+                    phase = 'root configuration';
+                    configure();
+                    phase = 'reconciliation';
+                  },
+                ),
+        );
       } else {
         dirtyQueue.permitLayoutConfiguration(true);
         dirtyQueue.runLayoutConfiguration(scope, prepare!);
@@ -344,9 +467,13 @@ class NativelyEngine {
 
       // A failed projection is not a successful empty frame. Healthy Dart
       // builds may advance, but the shared native snapshot waits for recovery.
-      if (dirtyQueue.hasUnresolvedBuildFailure) return MutationBatch.empty;
+      if (dirtyQueue.hasUnresolvedBuildFailure ||
+          (scope == null && _failedLayoutRetryBlocked)) {
+        return MutationBatch.empty;
+      }
 
       // Step 2: Flush dirty layout nodes.
+      phase = 'layout';
       dirtyQueue.permitLayoutConfiguration(true);
       final int laidOut;
       try {
@@ -376,6 +503,7 @@ class NativelyEngine {
       // Step 3: Materialise next desired native logical state. A mounted
       // framework root requires an explicit materializer; silently treating a
       // configured tree as empty could generate destructive deletions.
+      phase = 'native projection';
       final activeRoot = _rootElement;
       final activeMaterializer = materializer;
       if (activeRoot != null && activeMaterializer == null) {
@@ -473,45 +601,108 @@ class NativelyEngine {
 
       // Step 5: Commit to native consumer. A non-empty batch must never be
       // treated as committed when there is no consumer to receive it.
-      _state = EngineState.committingNative;
-      try {
-        final activeConsumer = consumer;
-        if (activeConsumer == null) {
-          throw StateError(
-            'NativelyEngine cannot commit a non-empty MutationBatch without '
-            'a MutationConsumer.',
-          );
-        }
-        activeConsumer.consume(finalBatch);
-        // Step 6: Staging commits do not replace the published baseline.
-        if (matResult.promoteSnapshotOnCommit) {
-          _committedSnapshot = nextSnapshot;
-        }
-        _hasPendingFailedCommit = false;
-        _hasEstablishedNativeState = true;
-        matResult.onCommitSuccess?.call();
-        if (matResult.promoteSnapshotOnCommit) {
-          afterCommit = matResult.afterCommit;
-        }
-        return finalBatch;
-      } catch (commitError) {
-        _deferredCommitEvents.clear();
-        _hasPendingFailedCommit = true;
-        matResult.onCommitFailure?.call();
+      phase = 'native commit';
+      _commitNativeBatch(finalBatch, matResult, recordCommitCleanupFailure);
+      if (matResult.promoteSnapshotOnCommit) {
+        afterCommit = matResult.afterCommit;
+      }
+      return finalBatch;
+    } catch (error, stack) {
+      if (onFlushFailure == null) rethrow;
+      final build = dirtyQueue.describeBuildFailure(error, stack);
+      final layoutNode = phase == 'layout' ? layoutOwner?.failedNode : null;
+      if (scope != null &&
+          (error is _RangeNotReady ||
+              (build == null &&
+                  layoutNode == null &&
+                  (!dirtyQueue.workIsConfinedTo(scope) ||
+                      !layoutOwner!.workIsConfinedTo(layoutScope!))))) {
         rethrow;
       }
+      failure = (
+        error: error,
+        stack: build?.stack ?? stack,
+        phase: build == null ? phase : 'build',
+        ancestry: build?.ancestry ?? const [],
+        layoutNode: build == null ? layoutNode : null,
+      );
+      return MutationBatch.empty;
     } finally {
       dirtyQueue.endTransaction();
       _state = EngineState.idle;
-      if (scope == null && !_hasPendingFailedCommit) {
+      if (failure != null) {
+        onFlushFailure!(failure);
+      }
+      if (commitCleanupFailure case final cleanup?) {
+        if (onFlushFailure == null) {
+          reportFrameworkError(cleanup.phase, cleanup.error, cleanup.stack);
+        } else {
+          onFlushFailure(cleanup);
+        }
+      }
+      if (scope == null && (rollbackAcknowledged || !_hasPendingFailedCommit)) {
         _drainDeferredCommitEvents();
         if (identical(_rootElement, effectRoot) &&
             effectRoot?.isActive == true) {
           // Outside the configuration failure/rollback boundary. Native effects
           // can synchronously publish geometry through the idle frame handoff.
-          afterCommit?.call();
+          try {
+            afterCommit?.call();
+          } catch (error, stack) {
+            if (onFlushFailure == null) rethrow;
+            onFlushFailure((
+              error: error,
+              stack: stack,
+              phase: 'native post-commit effect',
+              ancestry: const [],
+              layoutNode: null,
+            ));
+          }
         }
       }
+    }
+  }
+
+  void _commitNativeBatch(
+    MutationBatch batch,
+    NativeMaterializationResult result,
+    void Function(Object, StackTrace) recordCleanupFailure, {
+    bool acknowledgementOnly = false,
+  }) {
+    _state = EngineState.committingNative;
+    try {
+      final activeConsumer = consumer;
+      if (activeConsumer == null) {
+        throw StateError(
+          'NativelyEngine cannot commit a non-empty MutationBatch without '
+          'a MutationConsumer.',
+        );
+      }
+      activeConsumer.consume(batch);
+      if (!acknowledgementOnly) {
+        if (result.promoteSnapshotOnCommit) {
+          _committedSnapshot = result.snapshot;
+        }
+        _hasPendingFailedCommit = false;
+        _hasEstablishedNativeState = true;
+      }
+      result.onCommitSuccess?.call();
+    } catch (_) {
+      _deferredCommitEvents.clear();
+      if (!acknowledgementOnly) _hasPendingFailedCommit = true;
+      _runCommitFailureHandler(result, recordCleanupFailure);
+      rethrow;
+    }
+  }
+
+  void _runCommitFailureHandler(
+    NativeMaterializationResult result,
+    void Function(Object, StackTrace) recordCleanupFailure,
+  ) {
+    try {
+      result.onCommitFailure?.call();
+    } catch (error, stack) {
+      recordCleanupFailure(error, stack);
     }
   }
 
@@ -525,6 +716,9 @@ class NativelyEngine {
       layoutOwner = null;
       _rootElement = null;
       materializer = null;
+      configureRoot = null;
+      stageFailedDestinationAcknowledgements = null;
+      blocksFailedLayoutRetry = null;
       _eventCallbacks.clear();
       _deferredCommitEvents.clear();
       _committedSnapshot = const NativeTreeSnapshot.empty();

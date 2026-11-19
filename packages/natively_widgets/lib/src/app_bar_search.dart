@@ -227,7 +227,7 @@ class _AppBarSearchElement extends NativeControlElement {
       if (search.entry != AppBarSearchEntry.adaptive)
         'searchEntry': NativeValue.string(search.entry.name),
       if (search.placement == AppBarSearchPlacement.appBar)
-        'searchPlacement': NativeValue.string('appBar'),
+        'searchPlacement': const NativeValue.string('appBar'),
       'selectionBase': NativeValue.int(value.selection.baseOffset),
       'selectionExtent': NativeValue.int(value.selection.extentOffset),
       'composingStart': NativeValue.int(value.composing.start),

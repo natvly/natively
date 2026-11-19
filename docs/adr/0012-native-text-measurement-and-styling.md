@@ -164,6 +164,22 @@ not replace that local value. No second renderer, editor, transport or
 text-measurement algorithm is introduced. Ordinary SelectableText behavior is
 unchanged.
 
+### Application ownership amendment — 18 November 2026
+
+The owner withdrew the experimental `TextWithTrailing` widget and its dedicated
+layout primitive. Surrounding layout and the decision to place metadata inline
+belong to the application. Chat composes its message and footer using the
+existing multi-child layout extension points.
+
+The existing passive plain `SelectableText` leaf supplies final-line geometry
+through the existing `NativeParagraphLayoutNode` on hosts that advertise
+paragraph metrics. The retained text view continues to own native glyph layout,
+painting and accessibility. The intrinsic cache owns the requests, including the
+same inherited scale and direction used for paint. Selectable and rich text and
+hosts without kind5 continue to use the previous intrinsic measurement. A
+composition that requires final-line geometry needs a capable host. This uses
+the established widget, wire format, text renderer and interaction ownership.
+
 ## Accepted amendment — native Text line limits (8 November 2026)
 
 Owner approval admits optional positive `Text.maxLines` on the plain and rich
@@ -241,3 +257,37 @@ with version1. Old request families, wire envelope and transport are unchanged.
 Exact precedence, clearing, root/child identity, masks, null-cap behavior and
 acceptance are specified in the approved Section C. Approval does not establish
 acceptance: mounted rendering must agree with measurement on both platforms.
+
+## Accepted amendment — synchronous native rejection details
+
+Accepted on 2026-11-18 by the coordinating reviewer under the owner's delegated
+approval. iOS and Android may provide optional diagnostic output from the
+same synchronous measurement call that failed. Use the existing measurement
+owner and preserve successful measures, failed statuses, and the NATM/NATR
+payloads and their validation. The Dart caller owns the bounded diagnostic
+buffer and verifies correlation before attaching the host's reason to the
+reported error. No callback into Dart, last-error state, second measurement
+exchange or change to native fitting ownership is admitted. Older hosts retain
+the legacy call and the contextual numeric status.
+
+[Approved buffer contract and rationale](../tasks/framework_error_reporting_2026-11-18/NATIVE_MEASUREMENT_REASON_PROPOSAL.md)
+
+## Trailing-child measurement decision — 18 November 2026
+
+The coordinating reviewer approved the plain `Text` trailing-child design under
+delegated authority. The staged ordinary paragraph v27 query was withdrawn
+after the mounted UIKit threshold test found overlaps. Capability 3 and the
+unused v27 wire and cache path were removed. ADR-0050 still governs ordinary
+iOS `Text` paint. The supported v24 read-only text-view geometry, v25 ordinary
+text measurement and optional synchronous diagnostics retain their existing
+contracts.
+
+The existing passive text view is under review solely for eligible trailing
+composition. Its own line fragments can supply geometry for its paint.
+Ordinary iOS `Text` continues using `UILabel`. Any conditional paint ownership
+requires separate approval after an independent native placement, lifecycle,
+accessibility and performance check. Dart continues to own the composition and
+child positions. Wrapped placement needs the full native paragraph height
+before applying the composite's own constraints and overflow behavior.
+
+[Design and native evidence](../tasks/chat_example_2026-11-07/INLINE_WIDGET_COMPOSITION_PROPOSAL.md#ordinary-text-measurement-and-compatibility)

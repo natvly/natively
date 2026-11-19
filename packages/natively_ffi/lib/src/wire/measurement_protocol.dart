@@ -9,6 +9,18 @@
 // - Request buffer magic: 'NATM' (0x4D54414E).
 // - Result buffer magic: 'NATR' (0x5254414E).
 
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'protocol.dart';
+
+typedef NativeMeasurementDiagnostic = ({
+  int status,
+  int? index,
+  int? kind,
+  String reason,
+});
+
 abstract final class NativelyMeasurementProtocol {
   /// Request buffer magic bytes 'N', 'A', 'T', 'M' (0x4D54414E in Little-Endian uint32).
   static const int requestMagic = 0x4D54414E;
@@ -31,4 +43,70 @@ abstract final class NativelyMeasurementProtocol {
 
   /// Length of a single result record in bytes (width: 8, height: 8, baseline: 8, status: 4).
   static const int resultRecordLength = 28;
+
+  static const int diagnosticCapacity = 256;
+  static const int _diagnosticHeaderLength = 16;
+
+  static NativeMeasurementDiagnostic? decodeDiagnostic(Uint8List bytes) {
+    if (bytes.length <= _diagnosticHeaderLength ||
+        bytes.length > diagnosticCapacity) {
+      return null;
+    }
+    final header = ByteData.sublistView(bytes);
+    final status = header.getInt32(0, Endian.little);
+    final index = header.getUint32(4, Endian.little);
+    final kind = header.getUint16(8, Endian.little);
+    if (status >= 0 ||
+        header.getUint16(10, Endian.little) != 0 ||
+        header.getUint32(12, Endian.little) !=
+            bytes.length - _diagnosticHeaderLength) {
+      return null;
+    }
+
+    try {
+      final reason = utf8.decode(
+        Uint8List.sublistView(bytes, _diagnosticHeaderLength),
+      );
+      if (reason.trim().isEmpty ||
+          reason.codeUnits.any((unit) => unit < 32 || unit == 127)) {
+        return null;
+      }
+      return (
+        status: status,
+        index: index == 0xffffffff ? null : index,
+        kind: kind == 0xffff ? null : kind,
+        reason: reason,
+      );
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Intrinsic fitting statuses share the C result type with mutation statuses,
+  /// but their descriptions belong to this protocol.
+  static NativelyHostException hostFailure(
+    int status,
+    String operation, {
+    String? nativeReason,
+  }) {
+    final description = switch (status) {
+      -14 => 'Measurement called off the platform thread',
+      -101 => 'Unsupported intrinsic measurement record kind',
+      -102 => 'Unsupported intrinsic measurement profile',
+      -103 => 'Invalid intrinsic measurement request',
+      -104 => 'Stale native measurement context',
+      -105 => 'Native fitting rejected',
+      -106 => 'Invalid native fitting result',
+      -107 => 'Measurement response buffer too small',
+      _ => null,
+    };
+    final details = nativeReason != null
+        ? '$operation Native reason: $nativeReason'
+        : status == -105
+        ? '$operation The host did not provide the underlying rejection reason.'
+        : operation;
+    return description == null
+        ? NativelyHostException(status, details)
+        : NativelyHostException.described(status, description, details);
+  }
 }

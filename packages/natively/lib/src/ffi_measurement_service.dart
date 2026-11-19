@@ -231,6 +231,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
     ConfiguredButtonMeasurementRequest request,
   ) => NativeConfiguredButtonRequest(
     context: NativeConfiguredButtonContext(
+      appBarSubtreeVersion: request.context.appBarSubtreeVersion,
       nativeButtonTypographyVersion:
           request.context.nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion:
@@ -245,6 +246,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       osMinorVersion: request.context.osMinorVersion,
       osPatchVersion: request.context.osPatchVersion,
     ),
+    glyphFit: request.glyphFit,
     preferredContentWidth: request.preferredContentWidth,
     preferredContentHeight: request.preferredContentHeight,
     typographyVersion: request.typographyVersion,

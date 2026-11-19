@@ -31,18 +31,15 @@ void main() {
   );
 
   test('public iOS icon styling exposes the sole control-size API', () {
-    const style = IOSIconButtonStyle(
+    const style = IOSButtonStyle(
       controlSize: IOSControlSize.large,
-      appearance: IOSIconButtonAppearance.glass,
+      appearance: IOSButtonAppearance.glass,
       cornerStyle: IOSButtonCornerStyle.capsule,
       foregroundStateColors: IOSButtonStateColors(),
     );
     const button = IconButton(onPressed: null, icon: Icon(null), ios: style);
     expect(button.ios, same(style));
-    expect(
-      (button.ios! as IOSIconButtonStyle).controlSize,
-      IOSControlSize.large,
-    );
+    expect((button.ios! as IOSButtonStyle).controlSize, IOSControlSize.large);
   });
 
   test('canonical Button fields accept a required nullable callback', () {
@@ -73,7 +70,9 @@ void main() {
     addTearDown(() => temporary.deleteSync(recursive: true));
     final fixtures = <String, String>{
       'positive':
-          "const a = Button(label: 'Save', onPressed: null);\nfinal b = Button(label: 'Save', onPressed: () {});",
+          "const a = Button(label: 'Save', onPressed: null);\n"
+          "final b = Button(label: 'Save', onPressed: () {});\n"
+          "const IOSIconButtonConfiguration legacy = IOSIconButtonStyle(appearance: IOSIconButtonAppearance.glass);",
       'old-icon-control-size':
           'final a = IconButton(onPressed: null, icon: const Icon(null), iosControlSize: IOSControlSize.large);',
       'missing-label': 'final a = Button(onPressed: null);',

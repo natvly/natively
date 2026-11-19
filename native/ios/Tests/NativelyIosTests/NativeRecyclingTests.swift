@@ -268,7 +268,7 @@ final class NativeRecyclingTests: XCTestCase {
         XCTAssertNil(button.backgroundColor)
         #if canImport(UIKit)
         XCTAssertEqual(button.title(for: .normal), "fresh-button")
-        button.invokeRegisteredActions(for: .touchUpInside)
+        button.invokeRegisteredActions(for: .primaryActionTriggered)
         XCTAssertEqual(recyclingEventNodeId, 5)
         XCTAssertEqual(recyclingEventType, "onPressed")
         #else

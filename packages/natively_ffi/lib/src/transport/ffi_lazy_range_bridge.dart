@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:ffi';
+
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
 
 import 'bindings.dart';
 
@@ -26,9 +30,11 @@ class FfiLazyRangeBridge {
   final int Function(int, double, double, double, double, double) onPrepare;
   NativeCallable<NativePrepareVisibleRange>? _callable;
   bool _closed = false;
+  final Zone _registrationZone = Zone.current;
 
   bool get available => _callable != null && !_closed;
 
+  @pragma('vm:notify-debugger-on-exception')
   int _prepare(
     int id,
     double offset,
@@ -36,7 +42,22 @@ class FfiLazyRangeBridge {
     double height,
     double start,
     double end,
-  ) => _closed ? 3 : onPrepare(id, offset, width, height, start, end);
+  ) {
+    if (_closed) return 3;
+    try {
+      return _registrationZone.run(
+        () => onPrepare(id, offset, width, height, start, end),
+      );
+    } catch (error, stack) {
+      reportFrameworkError(
+        'visible range callback for node $id',
+        error,
+        stack,
+        zone: _registrationZone,
+      );
+      return 6; // Admitted work failed (lazy-range ABI v1).
+    }
+  }
 
   void close() {
     if (_closed) return;

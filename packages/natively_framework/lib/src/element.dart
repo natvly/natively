@@ -144,6 +144,7 @@ abstract class Element implements BuildContext {
   /// Causes the element to update its configuration.
   ///
   /// Rebuilds only if [dirty] is true or [force] is true.
+  @pragma('vm:notify-debugger-on-exception')
   void rebuild({bool force = false}) {
     assert(_lifecycleState != _ElementLifecycle.initial);
     if (_lifecycleState != _ElementLifecycle.active || (!_dirty && !force)) {
@@ -153,7 +154,8 @@ abstract class Element implements BuildContext {
       performRebuild();
       _buildFailed = false;
       assert(!_dirty);
-    } catch (_) {
+    } catch (error, stack) {
+      _scheduler?.recordBuildFailure(error, stack, this);
       // Rebuild failure must not silently consume dirty work. The production
       // scheduler retains it without a frame request; new affected input makes
       // the failed work eligible again.
@@ -354,7 +356,12 @@ abstract class Element implements BuildContext {
         if (child.slot != newSlot) {
           child.updateSlot(newSlot);
         }
-        child.update(newWidget);
+        try {
+          child.update(newWidget);
+        } catch (error, stack) {
+          _scheduler?.recordBuildFailure(error, stack, child);
+          rethrow;
+        }
         assert(child.widget == newWidget);
         newChild = child;
       } else {
@@ -379,16 +386,19 @@ abstract class Element implements BuildContext {
   }
 
   /// Inflates the given widget into a new element and mounts it as a child.
+  @pragma('vm:notify-debugger-on-exception')
   Element inflateWidget(Widget newWidget, Object? newSlot) {
-    final newChild = scopedChildElement(newWidget) ?? newWidget.createElement();
+    Element? newChild;
     try {
+      newChild = scopedChildElement(newWidget) ?? newWidget.createElement();
       newChild.mount(this, newSlot);
       return newChild;
-    } catch (_) {
+    } catch (error, stack) {
+      _scheduler?.recordBuildFailure(error, stack, this, child: newWidget);
       // The parent has not published this child yet. It still owns cleanup of
       // State created before an initial build failed.
-      if (newChild._lifecycleState == _ElementLifecycle.active) {
-        deactivateChild(newChild);
+      if (newChild?._lifecycleState == _ElementLifecycle.active) {
+        deactivateChild(newChild!);
       }
       rethrow;
     }

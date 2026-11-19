@@ -207,6 +207,11 @@ physical offset. Phase 13 joins those contracts:
 The native editor continues to own caret, selection, composition, and IME state
 throughout the reveal operation.
 
+A failed deferred reveal reports the original exception and stack through
+the framework error observer. Geometry is recorded for deduplication only
+after the scroll host accepts the request. A fresh visibility check can retry
+the same geometry without disturbing the focused editor.
+
 ## Selection
 
 Selection changes are first-class editing state.

@@ -2,8 +2,8 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'inline_span.dart';
-import 'text_style.dart';
 import 'text_scaler.dart';
+import 'text_style.dart';
 
 /// An intermediate resolved run of text with an effective [TextStyle].
 class TextRun {

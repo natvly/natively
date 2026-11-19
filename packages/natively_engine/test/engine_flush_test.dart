@@ -1,4 +1,6 @@
 import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart'
+    show FrameworkErrorDetails, setFrameworkErrorObserver;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -153,6 +155,7 @@ void main() {
       NativeTreeSnapshot Function()? desired,
       bool ready = true,
       void Function()? acknowledge,
+      void Function(FrameworkFlushFailure)? onFlushFailure,
     }) => engine.prepareVisibleRange(
       scope: element,
       layoutScope: layout,
@@ -168,6 +171,7 @@ void main() {
         onCommitSuccess: acknowledge,
       ),
       onError: (error, _) => errors.add(error),
+      onFlushFailure: onFlushFailure,
     );
 
     test('complete follows canonical commit and acknowledgement', () {
@@ -266,6 +270,40 @@ void main() {
       expect(identical(engine.committedSnapshot, before), isTrue);
       expect(request(), RangePreparationResult.failureBarrier);
     });
+
+    test(
+      'scoped layout waits for owned failure and ignores a detached node',
+      () {
+        final before = engine.committedSnapshot;
+        final failedNode = layout;
+        engine.blocksFailedLayoutRetry = (node) => identical(node, failedNode);
+        final reports = <FrameworkFlushFailure>[];
+        expect(
+          request(
+            prepare: () {
+              layout.shouldThrow = true;
+              layout.markNeedsLayout();
+            },
+            onFlushFailure: reports.add,
+          ),
+          RangePreparationResult.failed,
+        );
+        expect(reports.single.layoutNode, same(failedNode));
+        final attempts = failedNode.layoutCount;
+        expect(request(), RangePreparationResult.failureBarrier);
+        expect(failedNode.layoutCount, attempts);
+        expect(consumer.committedBatches, isEmpty);
+        expect(engine.committedSnapshot, same(before));
+
+        layout = _ToggleFailureLayoutNode();
+        owner.rootNode = layout;
+        layout.layout(const BoxConstraints.tightFor(width: 100, height: 200));
+        expect(owner.failedNode, same(failedNode));
+        expect(request(), RangePreparationResult.complete);
+        expect(consumer.committedBatches, hasLength(1));
+        expect(failedNode.layoutCount, attempts);
+      },
+    );
 
     test(
       'native commit refuses recursive preparation without another batch',
@@ -877,6 +915,68 @@ void main() {
         expect(engine.committedSnapshot, equals(snapshot));
         expect(consumer.committedBatches, hasLength(1));
         expect(engine.hasPendingFailedCommit, isFalse);
+      },
+    );
+
+    test(
+      'commit failure retains its original cause when cleanup also fails',
+      () {
+        final nativeError = StateError('native transport rejected the batch');
+        final nativeStack = StackTrace.current;
+        final cleanupError = StateError('failed commit cleanup');
+        final cleanupStack = StackTrace.fromString('cleanup original stack');
+        const id = NativeNodeId(1);
+        final desired = NativeTreeSnapshot(
+          rootId: id,
+          nodes: {
+            id: NativeNode(id: id, viewType: const NativeViewType('view')),
+          },
+        );
+        final consumer = _MockConsumer()
+          ..onConsume = () =>
+              Error.throwWithStackTrace(nativeError, nativeStack);
+        final engine = NativelyEngine(
+          consumer: consumer,
+          materializer: DelegateNativeTreeMaterializer(
+            (_) => desired,
+            materialiseIncrementalCallback: (_, _) =>
+                NativeMaterializationResult(
+                  snapshot: desired,
+                  onCommitFailure: () =>
+                      Error.throwWithStackTrace(cleanupError, cleanupStack),
+                ),
+          ),
+        );
+        engine.rootElement = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+
+        final managed = <FrameworkFlushFailure>[];
+        engine.flush(onFlushFailure: managed.add);
+        expect(managed.map((failure) => failure.error), [
+          nativeError,
+          cleanupError,
+        ]);
+        expect(managed.map((failure) => failure.stack.toString()), [
+          nativeStack.toString(),
+          cleanupStack.toString(),
+        ]);
+        expect(managed.map((failure) => failure.phase), [
+          'native commit',
+          'native commit cleanup',
+        ]);
+        expect(engine.committedSnapshot.nodeCount, 0);
+
+        final direct = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(direct.add);
+        addTearDown(() => setFrameworkErrorObserver(null));
+        expect(() => engine.flush(), throwsA(same(nativeError)));
+        expect(direct.single.exception, same(cleanupError));
+        expect(direct.single.stack.toString(), cleanupStack.toString());
+        expect(engine.hasPendingFailedCommit, isTrue);
+
+        consumer.onConsume = null;
+        expect(engine.flush().isNotEmpty, isTrue);
+        expect(engine.committedSnapshot, same(desired));
       },
     );
 

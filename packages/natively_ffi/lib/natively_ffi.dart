@@ -16,6 +16,7 @@ export 'src/transport/bindings.dart'
         NativeSetLazyRangePreparer,
         NativeGetEnvironmentFn,
         NativeMeasureTextFn,
+        NativeMeasureTextWithDiagnosticsFn,
         NativelyFfiBindings;
 export 'src/transport/ffi_clipboard_service.dart' show FfiClipboardService;
 export 'src/transport/ffi_consumer.dart' show FfiMutationConsumer;

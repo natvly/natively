@@ -583,6 +583,50 @@ final class AdaptiveIconTests: XCTestCase {
             (0..<count).reduce(0) { $0 | UInt64(bytes[offset + $1]) << ($1 * 8) }
         }
 
+        func exchangeWithDiagnostic(_ request: [UInt8], capacity: Int = 256)
+            -> (status: Int32, length: UInt64, response: [UInt8], reasonLength: UInt64, diagnostic: [UInt8]) {
+            var response = [UInt8](repeating: 0xAA, count: 68)
+            var diagnostic = [UInt8](repeating: 0xAA, count: 256)
+            var length: UInt64 = 999
+            var reasonLength: UInt64 = 999
+            let status = request.withUnsafeBufferPointer { input in
+                response.withUnsafeMutableBufferPointer { output in
+                    diagnostic.withUnsafeMutableBufferPointer { details in
+                        natively_ios_measure_text_with_diagnostics_v1(
+                            input.baseAddress, UInt64(input.count), output.baseAddress, UInt64(output.count),
+                            &length, details.baseAddress, UInt64(capacity), &reasonLength)
+                    }
+                }
+            }
+            return (status, length, response, reasonLength, diagnostic)
+        }
+
+        let missingSymbol = request("missing.natively.symbol", 24, 400)
+        let legacy = exchange(missingSymbol)
+        let rejected = exchangeWithDiagnostic(missingSymbol)
+        XCTAssertEqual(rejected.status, legacy.0)
+        XCTAssertEqual(rejected.length, legacy.1)
+        XCTAssertEqual(rejected.response, legacy.2)
+        XCTAssertEqual(integer(rejected.diagnostic, 0, 4), UInt64(UInt32(bitPattern: -105)))
+        XCTAssertEqual(integer(rejected.diagnostic, 4, 4), 0)
+        XCTAssertEqual(integer(rejected.diagnostic, 8, 2), 2)
+        XCTAssertEqual(integer(rejected.diagnostic, 10, 2), 0)
+        let reason = Array(rejected.diagnostic.dropFirst(16).prefix(Int(integer(rejected.diagnostic, 12, 4))))
+        XCTAssertEqual(rejected.reasonLength, UInt64(16 + reason.count))
+        XCTAssertEqual(String(decoding: reason, as: UTF8.self), "UIKit could not resolve the requested SF Symbol.")
+
+        let shortBuffer = exchangeWithDiagnostic(missingSymbol, capacity: 17)
+        XCTAssertEqual(shortBuffer.status, legacy.0)
+        XCTAssertEqual(shortBuffer.response, legacy.2)
+        XCTAssertEqual(shortBuffer.reasonLength, 0)
+        XCTAssertTrue(shortBuffer.diagnostic.allSatisfy { $0 == 0xAA })
+
+        let validSymbol = request("checkmark", 24, 400)
+        let success = exchangeWithDiagnostic(validSymbol)
+        XCTAssertEqual(success.status, 0)
+        XCTAssertEqual(success.response, exchange(validSymbol).2)
+        XCTAssertEqual(success.reasonLength, 0)
+
         for name in ["square.and.arrow.down", "checkmark", "arrow.left", "arrow.right"] {
             for size in [16.0, 24.0, 48.0] {
                 for (weight, nativeWeight) in [(UInt16(400), UIImage.SymbolWeight.regular), (700, .bold)] {

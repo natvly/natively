@@ -140,6 +140,24 @@ class DefaultRuntimeAdapter implements RuntimeAdapter {
   }
 }
 
+String? _describeDebugWidgetCreation(Widget widget) {
+  String? source;
+  assert(() {
+    try {
+      final location = readWidgetCreationLocation(widget);
+      if (location != null) {
+        source =
+            '${objectRuntimeType(widget, 'Widget')} at '
+            '${location.file}:${location.line}:${location.column}';
+      }
+    } catch (_) {
+      // Missing optional creation metadata must preserve the primary report.
+    }
+    return true;
+  }());
+  return source;
+}
+
 /// Internal root scope injecting [Directionality] and [MediaQuery] around the user application.
 class _NativelyRootScope extends StatelessWidget {
   const _NativelyRootScope({
@@ -180,7 +198,7 @@ class _AppLinkIngress {
       initialDelivery = bridge.readInitial();
     } on FormatException catch (error, stack) {
       // A native rejection has no delivery identity to acknowledge. Keep the
-      // startup route empty and report through the application's error Zone.
+      // startup route empty and report through the framework error observer.
       initialError = error;
       initialErrorStack = stack;
       return;
@@ -287,11 +305,12 @@ class _AppLinkIngress {
   }
 
   void _report(Object error, StackTrace stack) {
+    if (isReportedNavigationFailure(error)) return;
     if (error is NavigationFailure &&
         error.message == 'Router intent was superseded') {
       return;
     }
-    errorZone.handleUncaughtError(error, stack);
+    reportFrameworkError('app link handling', error, stack, zone: errorZone);
   }
 
   void close() {
@@ -323,11 +342,13 @@ class NativelySession {
     required Widget initialApp,
     required MediaQueryData initialMediaQuery,
     required TextDirection initialTextDirection,
+    required Size initialViewportSize,
     this.measurementCache,
     this.reportMetrics,
   }) : _currentApp = initialApp,
        _currentMediaQueryData = initialMediaQuery,
-       _currentTextDirection = initialTextDirection;
+       _currentTextDirection = initialTextDirection,
+       _viewportSize = initialViewportSize;
 
   final NativelyFfiBindings bindings;
   final FfiMutationConsumer consumer;
@@ -345,8 +366,11 @@ class NativelySession {
   bool _isClosed = false;
 
   Widget _currentApp;
+  bool _rootConfigurationPending = false;
+  bool _configuringRoot = false;
   MediaQueryData _currentMediaQueryData;
   TextDirection _currentTextDirection;
+  Size _viewportSize;
 
   bool get isClosed => _isClosed;
 
@@ -367,31 +391,77 @@ class NativelySession {
       return true;
     } catch (error, stack) {
       rootElement.updateMeasurementContext(null);
-      _errorZone.handleUncaughtError(error, stack);
+      reportFrameworkError(
+        'refresh of native button context',
+        error,
+        stack,
+        zone: _errorZone,
+      );
       return false;
     }
   }
 
-  /// Deterministically updates the root widget for repeated [runApp] calls.
+  /// Submits the next root widget to the ordinary framework frame.
   void updateRoot(Widget newApp) {
     if (_isClosed) return;
-    if (!_refreshConfiguredButtonContext()) return;
+    final previousApp = _currentApp;
+    final hadPendingConfiguration = _rootConfigurationPending;
     _currentApp = newApp;
-    rootElement.update(
-      NativeControlRoot(
-        measurementService: measurementService,
-        navigationSessionEpoch: rootElement.navigationSessionEpoch,
-        textScaleFactor: _currentMediaQueryData.textScaleFactor,
-        child: _NativelyRootScope(
-          mediaQueryData: _currentMediaQueryData,
-          textDirection: _currentTextDirection,
-          ingress: _ingress,
-          child: _currentApp,
+    _rootConfigurationPending = true;
+    try {
+      runtimeSession.requestFlush();
+    } catch (_) {
+      _currentApp = previousApp;
+      _rootConfigurationPending = hadPendingConfiguration;
+      rethrow;
+    }
+  }
+
+  void _configurePendingRoot() {
+    if (!_rootConfigurationPending) return;
+    _rootConfigurationPending = false;
+
+    final app = _currentApp;
+    final data = _currentMediaQueryData;
+    final direction = _currentTextDirection;
+    final viewport = _viewportSize;
+    _configuringRoot = true;
+    try {
+      final query = _queryButtonContext;
+      if (query != null) {
+        try {
+          rootElement.updateMeasurementContext(query());
+        } catch (_) {
+          rootElement.updateMeasurementContext(null);
+          rethrow;
+        }
+      }
+
+      rootElement.update(
+        NativeControlRoot(
+          measurementService: measurementService,
+          navigationSessionEpoch: rootElement.navigationSessionEpoch,
+          textScaleFactor: data.textScaleFactor,
+
+          child: _NativelyRootScope(
+            mediaQueryData: data,
+            textDirection: direction,
+            ingress: _ingress,
+            child: app,
+          ),
         ),
-      ),
-    );
-    rootElement.markNeedsBuild();
-    runtimeSession.requestFlush();
+      );
+      rootElement.markNeedsBuild();
+      layoutOwner.stageRootConstraints(BoxConstraints.tight(viewport));
+    } finally {
+      _configuringRoot = false;
+    }
+  }
+
+  void _requestFlushForRootInvalidation() {
+    // The active configuration frame already drains the work it creates.
+    // An explicit new configuration requests a separate frame directly.
+    if (!_configuringRoot) runtimeSession.requestFlush();
   }
 
   /// Updates the root environment without application restart.
@@ -417,32 +487,21 @@ class NativelySession {
         'Invalid environment textScaleFactor: ${data.textScaleFactor}.',
       );
     }
-    final previousContext = rootElement.measurementContext;
-    if (!_refreshConfiguredButtonContext()) return;
     if (_currentMediaQueryData == data && _currentTextDirection == direction) {
-      if (previousContext != rootElement.measurementContext) {
+      final previousContext = rootElement.measurementContext;
+      if (!_rootConfigurationPending &&
+          !_configuringRoot &&
+          _refreshConfiguredButtonContext() &&
+          previousContext != rootElement.measurementContext) {
+        if (rootElement.buildFailed) _rootConfigurationPending = true;
         runtimeSession.requestFlush();
       }
       return;
     }
     _currentMediaQueryData = data;
     _currentTextDirection = direction;
-
-    rootElement.update(
-      NativeControlRoot(
-        measurementService: measurementService,
-        navigationSessionEpoch: rootElement.navigationSessionEpoch,
-        textScaleFactor: _currentMediaQueryData.textScaleFactor,
-        child: _NativelyRootScope(
-          mediaQueryData: _currentMediaQueryData,
-          textDirection: _currentTextDirection,
-          ingress: _ingress,
-          child: _currentApp,
-        ),
-      ),
-    );
-    rootElement.markNeedsBuild();
-    layoutOwner.stageRootConstraints(BoxConstraints.tight(newSize));
+    _viewportSize = newSize;
+    _rootConfigurationPending = true;
     runtimeSession.requestFlush();
   }
 
@@ -473,9 +532,9 @@ class NativelySession {
 /// - Resolves the platform C ABI host bindings.
 /// - Validates ABI protocol version and host readiness.
 /// - Establishes the canonical engine, layout owner, and mutation consumer.
-/// - Mounts the root element under [NativeControlRoot].
+/// - Schedules the application tree under [NativeControlRoot].
 /// - Wires native event dispatching and deferred frame scheduling.
-/// - Mounts the content root into the platform container.
+/// - Attaches the native content root after the first successful app frame.
 /// - Handles repeated calls, hot reload, hot restart, and teardown deterministically.
 void runApp(Widget app) {
   if (_bootstrapping) throw StateError('runApp cannot reenter bootstrap.');
@@ -676,18 +735,18 @@ void _runApp(Widget app) {
     clipboardServiceInstalled = true;
   }
 
-  // 8. Mount root element.
-  final rootWidget = _NativelyRootScope(
-    mediaQueryData: initialMediaQuery,
-    textDirection: initialTextDirection,
-    ingress: ingress,
-    child: app,
-  );
+  // 8. Mount the infrastructure shell. Only an application frame can commit it.
   final root = NativeControlRoot(
-    child: rootWidget,
     navigationSessionEpoch: navigationEpoch,
     measurementService: measurementService,
     textScaleFactor: initialMediaQuery.textScaleFactor,
+
+    child: _NativelyRootScope(
+      mediaQueryData: initialMediaQuery,
+      textDirection: initialTextDirection,
+
+      child: const SizedBox.shrink(),
+    ),
   ).createElement();
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
@@ -713,15 +772,27 @@ void _runApp(Widget app) {
       : null;
   final errorZone = Zone.current;
   try {
-    if (queryButtonContext != null) {
-      final context = queryButtonContext();
-      context.validate();
-      root.updateMeasurementContext(context);
-    }
     mounted = true;
     root.mount(null, null);
     layoutOwner.rootNode = root.layoutNode;
-    layoutOwner.stageRootConstraints(BoxConstraints.tight(viewportSize));
+
+    engine.stageFailedDestinationAcknowledgements = (previous) {
+      final commands = root.stageFailedDestinationAcknowledgements(previous);
+      if (commands.isEmpty) return null;
+      return NativeMaterializationResult(
+        snapshot: previous,
+        additionalMutations: commands,
+        promoteSnapshotOnCommit: false,
+        onCommitSuccess: root.acknowledgePendingMutations,
+        onCommitFailure: root.rollbackPendingMutations,
+      );
+    };
+    engine.blocksFailedLayoutRetry = (node) =>
+        root
+            .navigationActivityForLayoutFailure(node)
+            ?.blocksFailedLayoutRetry
+            ?.call() ??
+        false;
 
     engine.materializer = DelegateNativeTreeMaterializer(
       root.materialise,
@@ -974,16 +1045,11 @@ void _runApp(Widget app) {
           return;
         }
 
-        if (descriptor.eventType == '__natively_environment__' &&
-            payload is List<int>) {
-          late final NativeEnvironmentSnapshot snapshot;
-          try {
-            final byteData = Uint8List.fromList(payload);
-            snapshot = NativeEnvironmentCodec.decodeRoot(byteData);
-          } catch (_) {
-            // Malformed environment transport input is rejected safely.
-            return;
+        if (descriptor.eventType == '__natively_environment__') {
+          if (payload is! Uint8List) {
+            throw const FormatException('Missing native environment snapshot.');
           }
+          final snapshot = NativeEnvironmentCodec.decodeRoot(payload);
           sessionRef?.updateEnvironment(
             snapshotToMediaQueryData(snapshot),
             snapshot.textDirection == 0 ? TextDirection.rtl : TextDirection.ltr,
@@ -1110,15 +1176,155 @@ void _runApp(Widget app) {
       element.visitChildren(reassemble);
     }
 
+    void attachContentRoot() {
+      final status = bindings.mountContentRoot(root.nativeId.value);
+      if (status != 0) {
+        throw NativelyHostException(
+          status,
+          'Content mount failed for node ${root.nativeId.value}.',
+        );
+      }
+    }
+
+    var rootContentReady = false;
     void afterFlush() {
+      if (!rootContentReady) {
+        rootContentReady = true;
+        root.didMountNativeContentRoot();
+      }
       reportMetrics?.call(consumer.commitCallCount, root.materializedNodeCount);
     }
+
+    Iterable<Widget> widgetAncestry(Element? element) sync* {
+      for (var current = element; current != null; current = current.parent) {
+        if (current.mounted) yield current.widget;
+      }
+    }
+
+    String describeAncestry(Iterable<Widget> ancestry) => ancestry
+        .map((widget) => objectRuntimeType(widget, 'Widget'))
+        .join(' ← ');
+
+    Iterable<Widget> flushFailureAncestry(FrameworkFlushFailure failure) {
+      if (failure.ancestry.isNotEmpty) return failure.ancestry;
+
+      Element? owner;
+      final layoutNode = failure.layoutNode;
+      if (layoutNode != null) {
+        void findOwner(Element element) {
+          if (owner != null || !element.isActive) return;
+          if (element is LayoutElement &&
+              !element.hasNativeOwnedGeometry &&
+              identical(element.layoutNode, layoutNode)) {
+            owner = element;
+          } else {
+            element.visitChildren(findOwner);
+          }
+        }
+
+        findOwner(root);
+      }
+
+      return widgetAncestry(owner);
+    }
+
+    void reportFlushFailure(FrameworkFlushFailure failure) {
+      final refill = failure.phase == 'native projection'
+          ? root.takeRefillFailureDiagnostic(
+              failure.error,
+              describeCreation: _describeDebugWidgetCreation,
+            )
+          : null;
+      if (refill?.repeated ?? false) return;
+
+      final layoutNode = failure.layoutNode;
+      final layoutActivity = layoutNode == null
+          ? null
+          : root.navigationActivityForLayoutFailure(layoutNode);
+      if (layoutNode != null) {
+        layoutActivity?.onContentFailure?.call(failure.error, failure.stack);
+      } else {
+        associateNavigationContentFailure(
+          failure.ancestry,
+          failure.error,
+          failure.stack,
+        );
+      }
+
+      Iterable<Widget> ancestry = failure.ancestry;
+      try {
+        ancestry = flushFailureAncestry(failure);
+      } catch (_) {
+        // Partially reconciled layout can leave the owning Element unavailable.
+      }
+
+      String? route;
+      try {
+        route = layoutNode == null
+            ? describeNavigationContentFailure(ancestry)
+            : layoutActivity?.describeContentFailure?.call();
+      } catch (_) {
+        // Route descriptions may read application-supplied metadata.
+      }
+      final path = describeAncestry(ancestry);
+      final owner = ancestry.firstOrNull;
+      final creation = refill == null && owner != null
+          ? _describeDebugWidgetCreation(owner)
+          : null;
+      String? constraints;
+      try {
+        constraints = layoutNode?.constraints.toString();
+      } catch (_) {
+        // Constraints are optional report metadata.
+      }
+      final context = [
+        if (refill != null) refill.context,
+        if (route != null) 'Destination: $route',
+        if (creation != null) 'Widget creation: $creation',
+        if (path.isNotEmpty) 'Widget ancestry: $path',
+        if (layoutNode != null && path.isEmpty)
+          'Layout node: ${objectRuntimeType(layoutNode, 'LayoutNode')}',
+        if (constraints != null) 'Constraints: $constraints',
+      ];
+
+      reportFrameworkError(
+        failure.phase,
+        failure.error,
+        failure.stack,
+        zone: errorZone,
+        context: context.isEmpty ? null : context.join('\n'),
+      );
+    }
+
+    engine.onEventError = (descriptor, error, stack) {
+      final element = root.nativeControl(descriptor.nodeId);
+      final ancestry = widgetAncestry(element);
+      final owner = ancestry.firstOrNull;
+      final creation = owner == null
+          ? null
+          : _describeDebugWidgetCreation(owner);
+      final path = describeAncestry(ancestry);
+      final context = [
+        if (creation != null) 'Widget creation: $creation',
+        if (path.isNotEmpty) 'Widget ancestry: $path',
+      ];
+      reportFrameworkError(
+        'native event "${descriptor.eventType}" for node ${descriptor.nodeId.value}',
+        error,
+        stack,
+        zone: errorZone,
+        context: context.isEmpty ? null : context.join('\n'),
+      );
+    };
 
     runtimeSession = pendingRuntime = RuntimeSession(
       adapter: adapter,
       engine: engine,
       reassembleTree: () {
-        if (sessionRef?._refreshConfiguredButtonContext() != false) {
+        final session = sessionRef!;
+        if (root.buildFailed) session._rootConfigurationPending = true;
+        if (session._rootConfigurationPending ||
+            session._refreshConfiguredButtonContext()) {
           reassemble(root);
         }
       },
@@ -1169,12 +1375,12 @@ void _runApp(Widget app) {
         }
       },
       resetHost: resetHost,
+      attachContentRoot: attachContentRoot,
       afterFlush: afterFlush,
+      onFlushFailure: reportFlushFailure,
     );
 
-    root.onWorkScheduled = runtimeSession.requestFlush;
     engine.dirtyQueue.onWorkScheduled = runtimeSession.requestFlush;
-    layoutOwner.onNeedsLayout = runtimeSession.requestFlush;
 
     pendingRangeBridge = FfiLazyRangeBridge(
       bindings: bindings,
@@ -1223,7 +1429,13 @@ void _runApp(Widget app) {
                     },
                   );
                 },
-                onError: errorZone.handleUncaughtError,
+                onError: (error, stack) => reportFrameworkError(
+                  'visible range preparation',
+                  error,
+                  stack,
+                  zone: errorZone,
+                ),
+                onFlushFailure: reportFlushFailure,
               );
             } finally {
               viewport.finishVisibleRange();
@@ -1252,52 +1464,70 @@ void _runApp(Widget app) {
       initialApp: app,
       initialMediaQuery: initialMediaQuery,
       initialTextDirection: initialTextDirection,
+      initialViewportSize: viewportSize,
       measurementCache: measurementCache,
       reportMetrics: reportMetrics,
     );
+    engine.configureRoot = session._configurePendingRoot;
+    root.onWorkScheduled = session._requestFlushForRootInvalidation;
+    layoutOwner.onNeedsLayout = session._requestFlushForRootInvalidation;
 
-    // 9. Start runtime session and perform initial mutation commit.
+    // 9. Admit the session, then schedule the first application projection.
     runtimeSession.start();
-    runtimeSession.requestFlush();
-    engine.flush();
-
-    // 10. Mount content root on native host.
-    final mountResult = bindings.mountContentRoot(root.nativeId.value);
-    if (mountResult != 0) {
-      throw StateError(
-        'Content mount failed for node ${root.nativeId.value} with error code $mountResult',
-      );
+    _activeSession = session;
+    session.updateRoot(app);
+  } catch (error, stack) {
+    void cleanup(String stage, void Function() action) {
+      try {
+        action();
+      } catch (cleanupError, cleanupStack) {
+        reportFrameworkError(
+          'bootstrap cleanup ($stage)',
+          cleanupError,
+          cleanupStack,
+          zone: errorZone,
+          context: 'Cleanup after the initial runApp failure.',
+        );
+      }
     }
 
-    root.didMountNativeContentRoot();
-    afterFlush();
-    _activeSession = session;
-  } catch (_) {
-    ingress?.close();
     try {
-      if (pendingRuntime != null) {
-        pendingRuntime.close();
+      final runtime = pendingRuntime;
+      if (runtime != null) {
+        // Runtime owns event ingress and closes it before attempting reset.
+        runtime.close(
+          onFailure: (failure) => reportFrameworkError(
+            'bootstrap cleanup (${failure.phase})',
+            failure.error,
+            failure.stack,
+            zone: errorZone,
+            context: 'Cleanup after the initial runApp failure.',
+          ),
+        );
       } else {
-        pendingRangeBridge?.close();
-        pendingBridge?.close();
-        resetHost();
-        if (mounted) {
-          void dispose(Element element) {
-            element.deactivate();
-            element.visitChildren(dispose);
-            element.unmount();
-          }
+        cleanup('app link ingress', () => ingress?.close());
+        cleanup('visible range bridge', () => pendingRangeBridge?.close());
+        cleanup('native event bridge', () => pendingBridge?.close());
+        cleanup('native host reset and tree release', () {
+          resetHost();
+          if (mounted) {
+            void dispose(Element element) {
+              element.deactivate();
+              element.visitChildren(dispose);
+              element.unmount();
+            }
 
-          dispose(root);
-        }
-        engine.reset();
+            dispose(root);
+          }
+          engine.reset();
+        });
       }
     } finally {
       if (clipboardServiceInstalled) {
         Clipboard.reset();
       }
     }
-    rethrow;
+    Error.throwWithStackTrace(error, stack);
   }
 }
 

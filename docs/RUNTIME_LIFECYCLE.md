@@ -41,10 +41,13 @@ Dart main()
 runApp(...)
     |
     v
-initial build/layout/native materialisation
+synchronous host/session admission
     |
     v
-initial MutationBatch commit
+ordinary runtime frame: app configuration → build → layout → materialise
+    |
+    v
+initial MutationBatch commit → native content root attachment → readiness
 ```
 
 ## Platform thread
@@ -204,6 +207,67 @@ Initial target:
 ```
 
 The exact implementation may evolve, but ordering changes require tests and potentially an ADR.
+
+### Framework error reporting
+
+The runtime reports scheduled and native-requested flush failures at the
+operation that owns the work. The diagnostic includes the original exception and
+stack. Build failures capture the innermost available widget ancestry before
+mount cleanup. Layout failures use the failing layout node and its widget owner
+when present. Synchronous native event failures include the event, node and
+available widget ancestry. Buffered events pass through the same owner and a
+failed callback does not discard the other events in that batch.
+FFI delivery enters the Dart Zone that registered the bridge. It remains
+synchronous. Errors thrown during dispatch are managed framework failures.
+An independent Future started by an application callback uses that Zone's
+ordinary uncaught-error policy.
+
+ChangeNotifier and ScrollController report a throwing listener with its
+original exception and stack, then continue the current notification.
+Malformed FFI event names and root environment snapshots report at the
+ingress boundary before invalid data affects the application tree.
+
+For a rejected ordinary publication refill, the diagnostic identifies the
+failed admission condition. A managed native debug build can also identify
+where the candidate widget was constructed. A reused widget can carry the
+position from an earlier source revision. The throw stack remains the source
+for where the rejection occurred. Other builds and widgets without creation
+metadata still report the admission condition and available ancestry.
+See [ADR-0039](adr/0039-wireless-debugger-runtime-correction.md).
+Managed native debug can also report an available build, layout or event
+owner's construction site. A rejecting native commit remains the primary
+failure when the existing cleanup handler also throws. Managed flushing
+reports both throws in order. Direct flushing propagates the primary.
+
+A failed flush does not acknowledge a successful frame or publish an invalid
+projection. Work generated during an active reconciliation or layout drain
+does not request a duplicate drain. Existing invalidation and recovery rules
+still apply. For live UIKit preparation, subsequent measurements of a failed
+candidate do not request another build while the native host restores the
+previous route. The transaction associates the failure independently of
+diagnostic formatting. The diagnostic includes the presentation and route name
+when available. Only the verified restoration acknowledgement may cross the
+failed-projection barrier, and native release still gates disposal (ADR-0035).
+
+Natively prints one diagnostic for each managed failure. Applications can
+register an isolate-local `setFrameworkErrorObserver` callback to receive
+`FrameworkErrorDetails` with the original exception and stack. The callback
+runs in its registration Zone. A synchronous throw or returned Future failure
+from the observer produces a separate diagnostic. Passing `null` clears it.
+
+This changes delivery for applications that collected managed failures through
+`runZonedGuarded` or `ZoneSpecification.handleUncaughtError`. Move collection
+of managed failures to `setFrameworkErrorObserver`. Keep Dart Zone handling
+for independent application async errors. Explicit synchronous callers can
+still catch synchronous admission errors, including `runApp` setup failure
+after cleanup. Initial and repeated app builds run in the ordinary scheduled
+frame. The latest pending root configuration is applied before other dirty
+builds and root layout. A request made during configuration is eligible in a
+following frame. The initial native root attaches only after the first
+successful application projection, and an attachment failure withholds
+readiness. A corrected request can recover on the same session. A restart
+invalidates pending frames and cancels startup before application inflation.
+Returned navigation Futures still reject if their operations fail.
 
 ### Measured descendant configuration during layout
 

@@ -150,12 +150,13 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | Feature | Status | Notes |
 |---|---|---|
 | Flutter Zero runtime adapter | experimental | RuntimeAdapter / RuntimeSession; concrete pinned adapter in the natively composition root |
-| canonical application bootstrap | experimental | Canonical `runApp(Widget app)` in `package:natively/natively.dart`; platform detection, C ABI bindings, engine, and root mount are internal (ADR-0008) |
+| canonical application bootstrap | experimental | Canonical `runApp(Widget app)` in `package:natively/natively.dart`. Synchronous host admission, managed initial and repeated app configuration, and native attachment after successful initial projection (ADR-0008) |
+| framework error observer | experimental | `setFrameworkErrorObserver` and `FrameworkErrorDetails` in `package:natively/natively.dart` on iOS and Android. Managed failures go to the default diagnostic and registered isolate-local observer. See [migration from Dart Zone handling](RUNTIME_LIFECYCLE.md#framework-error-reporting) (ADR-0008). |
 | managed runtime toolchain | experimental | Pinned Flutter Zero and engine content identity; verified generations with atomic link activation, identity/completeness checks, and documented legacy migration limits (ADRs 0009/0011) |
 | Natively CLI | experimental | Structured CLI suite: `create`, `run`, `build`, `doctor`, `devices`, `clean`, `test`, `runtime`, `version`, `format`, `analyze`, `pub` (`docs/CLI.md`) |
 | hot reload / reassemble | experimental | Schedules rebuild using retained tree; runtime unit tests; interactive tool validation remains separate |
 | hot restart / reset | experimental | Cancels pending flush, unregisters callback before callable close, disposes tree, resets engine/host |
-| VM service/debug integration | planned | Reuse substrate |
+| VM service/debug integration | experimental | VS Code F5 uses the Natively device picker and `natively run` with the managed debug adapter. Startup and later Dart breakpoints, hot reload on save, and stop/relaunch were verified on iOS 26.4 Simulator and Android API 36 emulator. Older Android scaffolds need the [launch flag migration](CLI.md#android-launch-breakpoints). |
 
 
 ## Native logical model
@@ -452,6 +453,13 @@ extend SelectableText/TextField or native button/plain-title projections.
 and [complete pinned API inventory](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md)
 are authoritative for that amendment. Full Text compatibility is not complete.
 The remaining Phase 12 descriptions are historical where this amendment differs.
+
+18 November 2026 application ownership amendment. The experimental
+`TextWithTrailing` widget and its dedicated layout primitive are withdrawn.
+The existing passive plain `SelectableText` leaf provides final-line metrics
+on hosts with paragraph capability 1. Chat owns the footer layout. Older
+hosts and interactive or rich text retain their existing measurement path.
+[ADR-0012 application ownership amendment](adr/0012-native-text-measurement-and-styling.md#application-ownership-amendment--18-november-2026)
 
 Phase 12 explicitly provides:
 - plain read-only text (`Text`)
@@ -1542,8 +1550,12 @@ for exact tests and limits. Phase 15 remains open.
   added on a root route; Android ignores the property. Requires AppBar-content
   capability 4 (iOS 16+); prior hosts reject nonnull use clearly. Runtime acceptance
   covers iOS 27 retained updates/clearing, native-size comparison, light/dark, RTL,
-  larger text and actual Back cancellation/completion/history. Older runtime and
-  spoken accessibility remain unverified. [Contract, tests and evidence](tasks/app_bar_title_placement_2026-11-07/BACK_INDICATOR_IMPLEMENTATION.md).
+  larger text and actual Back cancellation/completion/history. The minimum UIKit
+  arrow size at smaller text settings was checked on iOS 26.4 and 27.0 and
+  confirmed on an iPhone XS on iOS 18.7.11, including touch and history. VoiceOver
+  spoke “Back button” on iOS 27.0 and physical iOS 27.2.1. Earlier iOS runtimes
+  remain open. [Framework contract](tasks/app_bar_title_placement_2026-11-07/BACK_INDICATOR_IMPLEMENTATION.md) ·
+  [Chat hardware and spoken evidence](tasks/chat_example_2026-11-07/BACK_INDICATOR_VALIDATION.md).
 - `AppBar.subtitle`: optional plain Text, including the existing admitted component
   wrappers. Supported partial style: font family, size, weight, style and color;
   direction is retained. Ordinary Text defaults are not injected. Rich/interactive
@@ -1700,17 +1712,27 @@ admits passive native-backed leading and standard compact titles, plus passive
 leading/actions. No public Avatar/CircleAvatar or host widget is added.
 Image/initials leading, actionable avatars and Row/avatar/name/status titles use
 existing primitives, constraints, State and native descendants. Native controls
-retain placement/input/background feedback; composed foreground does not inherit
-native title/image fading or general tint. Unsupported composed button foreground
-requests (including themed/inactive-state requests) reject before publication.
-Descendants retain supported explicit Text/decoration styling. Owner-approved
-7 November admission also permits nested passive Icon leaves with explicit size
-and color; inherited icon sizing/tint remains deferred (ADR-0045 amendment).
+retain placement, input and background feedback. Composed foreground keeps its
+existing native title/image fade limitation. Descendants retain explicit
+Text and decoration styling. With subtree capability 3, passive Icon leaves
+inside an existing configured IconButton inherit size and tint independently
+from the button's admitted style, theme and native defaults. An explicit value
+on the Icon takes precedence for that field. Subtree capability 2 retains the
+explicit Icon size and color contract. The inheritance is experimental and the
+fresh application checks cover Android API 37 and iOS 26.4. [ADR-0045 amendment](adr/0045-native-subtree-hosting-for-appbar-composition.md#accepted-bounded-amendment--composed-iconbutton-inheritance-18-november-2026)
+
+`IconButton.supportsComposedIconDefaults(context)` is an experimental Natively
+extension. It reads the nearest active native host and returns true only for
+negotiated subtree capability 3. Detached and inactive contexts, missing
+snapshots and unrecognized capabilities return false. It does not subscribe
+and does not imply that a particular placement, composition or menu is supported.
+Chat uses an ordinary native phone as its explicit fallback with the same menu
+and all its actions. The matched iOS 16 path is covered by Dart fixtures, with
+native execution still open. [Compatibility matrix and tests](tasks/chat_example_2026-11-07/COMPOSED_ICON_INHERITANCE_PROPOSAL.md#older-host-compatibility)
 
 Actionable content requires a nonempty tooltip and one primary action. Enabled,
 selected and current callback semantics use existing button/semantic native overflow
-paths. Nested controls/events, onLongPress, standalone arbitrary IconButton content,
-button-provided Icon inheritance, external subtitle with composed title and custom
+paths. Nested controls/events, onLongPress, external subtitle with composed title and custom
 expanded/collapsing title combinations are not admitted by this slice. Standard
 custom titles replace the ordinary title/subtitle. Ordinary native expanded titles
 with leading/action avatars retain their existing mapping. Long/large text is
@@ -1891,8 +1913,8 @@ closeChildren is the approved attached-only no-op for flat declarations; it thro
 UnsupportedError for hierarchical anchors, because native child-only control has
 no admitted mapping. close dismisses the complete native presentation. Root
 isOpen/onOpen/onClose report root activity, never child-navigation state.
-Body/hierarchy requires menu capability3/4/5; body composed hosting requires subtree2
-and NATM/NATR23. Flat AppBar capability2 remains compatible. Unknown capabilities
+Body/hierarchy requires menu capability3/4/5; body composed hosting requires subtree
+capability 2 or 3 and NATM/NATR23. Flat AppBar capability2 remains compatible. Unknown capabilities
 reject the request rather than flatten hierarchy or silently drop actions.
 
 [Implementation evidence and limitations](tasks/app_bar_native_menu_2026-11-03/implementation/README.md)

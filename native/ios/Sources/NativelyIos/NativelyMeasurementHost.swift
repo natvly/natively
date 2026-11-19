@@ -17,6 +17,13 @@ final class NativelyConfiguredButton: UIButton {
     var menuEnded: ((UIContextMenuConfiguration) -> Void)?
     var menuAttachmentChanged: (() -> Void)?
     var hostedContentLayout: (() -> Void)?
+    weak var composedGlyphOwner: NativelySubtreeSlot?
+    var composedGlyphAppearance: NativelyMeasurementHost.ButtonConfiguration?
+
+    override func updateConfiguration() {
+        super.updateConfiguration()
+        composedGlyphOwner?.refreshGlyphs()
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -74,6 +81,7 @@ final class NativelyConfiguredButton: UIButton {
         super.layoutSubviews()
         if stadiumShape { layer.cornerRadius = min(bounds.width, bounds.height) / 2 }
         hostedContentLayout?()
+        composedGlyphOwner?.refreshGlyphs()
     }
 
     override var canBecomeFocused: Bool { permitsFocus && isEnabled && super.canBecomeFocused }
@@ -113,6 +121,8 @@ final class NativelyConfiguredButton: UIButton {
 ///
 /// Conforms to docs/FFI_ABI.md and ADR-0012.
 public enum NativelyMeasurementHost {
+    fileprivate typealias RecordDiagnostic = (Int32, UInt32?, UInt16?, String) -> Void
+
     // Feature admission, not the framework deployment floor. Kept numeric so
     // both availability branches can be unit tested without claiming execution.
     static func menuVersion(forIOS version: OperatingSystemVersion) -> UInt32 {
@@ -214,6 +224,7 @@ public enum NativelyMeasurementHost {
     }
 
     static func configureButton(_ button: UIButton, input: ButtonConfiguration) {
+        (button as? NativelyConfiguredButton)?.composedGlyphAppearance = input
         defer {
             if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
             else { button.accessibilityTraits.insert(.notEnabled) }
@@ -487,6 +498,10 @@ public enum NativelyMeasurementHost {
         _ button: UIButton, template: UIButton, input: ButtonConfiguration,
         foregroundChanged: Bool = true, iconChanged: Bool = true
     ) {
+        if let owner = button as? NativelyConfiguredButton {
+            owner.composedGlyphAppearance = input
+            if owner.composedGlyphOwner != nil { owner.setNeedsLayout() }
+        }
         defer {
             if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
             else { button.accessibilityTraits.insert(.notEnabled) }
@@ -982,6 +997,33 @@ public enum NativelyMeasurementHost {
 
     // A preferred-size query does not allocate the outer frame. ADR-0037 E's
     // verified single-line mapping leaves final constraint application to Dart.
+    @available(iOS 17.0, *)
+    static func fitComposedSymbol(_ stock: UIImage, input: ButtonConfiguration,
+        category: UIContentSizeCategory) -> (CGSize, UIImage.SymbolConfiguration?) {
+        var reference = input
+        reference.iconTag = 4
+        reference.iconImage = stock
+        let button = makeConfiguredButton(reference)
+        button.traitOverrides.preferredContentSizeCategory = category
+        button.updateTraitsIfNeeded()
+        button.frame.size = button.sizeThatFits(.zero)
+        button.setNeedsLayout()
+        button.layoutIfNeeded()
+
+        let configuration = button.imageView?.preferredSymbolConfiguration
+        if reference.usesToolbarContentOnlyIcon, let image = button.imageView {
+            // The legacy system button's image rectangle can differ from the
+            // image view's own preferred size after a content-size change.
+            return (image.bounds.size, configuration)
+        }
+
+        let image = UIImageView(image: stock)
+        image.traitOverrides.preferredContentSizeCategory = category
+        image.updateTraitsIfNeeded()
+        image.preferredSymbolConfiguration = configuration
+        return (image.sizeThatFits(.zero), configuration)
+    }
+
     static func fitButton(
         _ input: ButtonConfiguration,
         minWidth: Double = 0,
@@ -1198,6 +1240,7 @@ public enum NativelyMeasurementHost {
         let minHeight: Double
         let maxHeight: Double
         let status: Int32
+        var glyphOwner: UInt64? = nil
     }
 
     private struct SymbolFitRecord {
@@ -1233,13 +1276,13 @@ public enum NativelyMeasurementHost {
 
     private static func measureProgress(request: UnsafeRawBufferPointer, count: UInt32, version: UInt32,
         responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
-        outResponseLen: UnsafeMutablePointer<UInt64>) -> Int32 {
+        outResponseLen: UnsafeMutablePointer<UInt64>, diagnostic: RecordDiagnostic?) -> Int32 {
         guard count > 0, count <= 4096, request.count <= 16 * 1024 * 1024 else { return -2 }
         do {
             let current = try currentButtonContext()
             var reader = ButtonWireReader(bytes: request, offset: 16)
             var payload = Data()
-            for _ in 0..<count {
+            for index in 0..<count {
                 let start = reader.offset
                 let length = Int(try reader.u32())
                 guard length >= 88, length <= 1024 * 1024, length <= request.count - start else { return -5 }
@@ -1266,7 +1309,10 @@ public enum NativelyMeasurementHost {
                     stroke.bitPattern == 0, gap.bitPattern == 0,
                     validButtonBounds(minW, maxW), validButtonBounds(minH, maxH) else { return -103 }
                 guard serial == current.serial, resource == current.resource, locale == current.locale,
-                    density == current.density else { return -104 }
+                    density == current.density else {
+                    diagnostic?(-104, index, 4, "UIKit progress fitting uses a different measurement context than this request.")
+                    return -104
+                }
                 let control = NativelyCircularProgress()
                 var properties: [String: NativelyValue] = ["progressMappingVersion": .intValue(version == 22 ? 2 : 1),
                     "progressMetricContextSerial": .intValue(Int64(serial)),
@@ -1301,7 +1347,7 @@ public enum NativelyMeasurementHost {
 
         request: UnsafeRawBufferPointer, count: UInt32, version: UInt32,
         responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
-        outResponseLen: UnsafeMutablePointer<UInt64>
+        outResponseLen: UnsafeMutablePointer<UInt64>, diagnostic: RecordDiagnostic?
     ) -> Int32 {
         // Complete framing is established before fitting or touching the output.
         guard request.count <= 16 * 1024 * 1024 else { return -2 }
@@ -1332,7 +1378,7 @@ public enum NativelyMeasurementHost {
                 if let kind, currentKind != kind { return -103 }
                 kind = currentKind
                 if currentKind == 0 {
-                    guard count == 1 else { return -103 }
+                    guard count == 1 && version != 26 else { return -103 }
                     let family = try reader.u16()
                     let style = try reader.u16()
                     contextStatus = flags != 0 ? -103 : ((family == 1 && style == 1) || (family == 2 && (1...4).contains(style) && version >= 5) ? 0 : -102)
@@ -1397,7 +1443,28 @@ public enum NativelyMeasurementHost {
                                 .image { _ in }.withRenderingMode(.alwaysOriginal)
                         }
                     }
-                    let valid = canonicalSubtree && validPreferred && validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2 || (family == 1 && version >= 11)) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
+                    configuration.family = family
+                    configuration.profile = style
+                    let glyphOwner = version == 26 ? try reader.u64() : nil
+                    let appearanceFlags = version == 26 ? try reader.u32() : 0
+                    let validGlyph = glyphOwner == nil ||
+                        (family == 2 && configuration.iconTag == 4 && configuration.attributedTitle == nil &&
+                            glyphOwner! <= UInt64(Int64.max) && appearanceFlags <= 7 &&
+                            (glyphOwner! != 0 || appearanceFlags & 2 == 0))
+                    if let glyphOwner {
+                        configuration.hosted = glyphOwner != 0
+                        configuration.iosNativeStyle = appearanceFlags & 1 != 0
+                        if appearanceFlags & 4 != 0 { configuration.borderWidthSpecified = true }
+                        if appearanceFlags & 2 != 0 {
+                            configuration.iosAppearance = 1
+                            configuration.barProminent = true
+                        }
+                        if configuration.hosted && configuration.iosAppearance == 1 &&
+                            !configuration.usesToolbarContentOnlyIcon {
+                            configuration.iosNativeStyle = true
+                        }
+                    }
+                    let valid = validGlyph && canonicalSubtree && validPreferred && validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2 || (family == 1 && version >= 11)) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
                         fontSize.isFinite && fontSize > 0 && scale.isFinite && scale > 0 &&
                         (fontSize * scale).isFinite && weight >= 100 && weight <= 900 && weight % 100 == 0 &&
                         fontStyle <= 1 && direction <= 1 && alignment <= 3 && linePolicy == 0 && brightness <= 1 &&
@@ -1405,15 +1472,13 @@ public enum NativelyMeasurementHost {
                         !resource.isEmpty && !locale.isEmpty && density.isFinite && density > 0 &&
                         serial > 0 && serial <= UInt64(Int64.max) &&
                         validButtonBounds(minWidth, maxWidth) && validButtonBounds(minHeight, maxHeight)
-                    configuration.family = family
-                    configuration.profile = style
                     let profile = ((family == 1 && style == 1) ||
-                        (family == 2 && (1...4).contains(style) && version >= 5 && title.isEmpty)) && mapping == (version == 23 ? 9 : version - 2)
+                        (family == 2 && (1...4).contains(style) && version >= 5 && title.isEmpty)) && mapping == ((version == 23 || version == 26) ? 9 : version - 2)
                     let status: Int32 = !profile ? -102 : (valid ? 0 : -103)
                     fits.append(ButtonFitRecord(serial: serial, resource: resource, locale: locale, density: density,
                         configuration: configuration,
-                        minWidth: minWidth, maxWidth: maxWidth, minHeight: minHeight, maxHeight: maxHeight, status: status))
-                } else if currentKind == 2 && version >= 6 {
+                        minWidth: minWidth, maxWidth: maxWidth, minHeight: minHeight, maxHeight: maxHeight, status: status, glyphOwner: glyphOwner))
+                } else if currentKind == 2 && version >= 6 && version != 26 {
                     let mapping = try reader.u32()
                     let serial = try reader.u64()
                     let resource = try reader.string()
@@ -1466,21 +1531,51 @@ public enum NativelyMeasurementHost {
                 }
             } else if kind == 1 {
                 let context = try currentButtonContext()
-                for fit in fits {
+                for (index, fit) in fits.enumerated() {
                     var status = fit.status
                     var body = Data()
                     if status == 0 && (fit.serial != context.serial || fit.resource != context.resource ||
-                        fit.locale != context.locale || fit.density != context.density) { status = -104 }
+                        fit.locale != context.locale || fit.density != context.density) {
+                        status = -104
+                        diagnostic?(status, UInt32(index), 1, "UIKit button fitting uses a different measurement context than this request.")
+                    }
                     if status == 0 {
                         do {
-                            let size = try fitButton(fit.configuration, minWidth: fit.minWidth, maxWidth: fit.maxWidth,
-                                minHeight: fit.minHeight, maxHeight: fit.maxHeight)
+                            let size: CGSize
+                            if let owner = fit.glyphOwner {
+                                guard #available(iOS 17.0, *) else {
+                                    diagnostic?(-105, UInt32(index), 1, "Composed system-symbol fitting requires iOS 17 or newer.")
+                                    throw ButtonFittingError.configuration
+                                }
+                                guard let category = NativelyIosHost.shared.composedGlyphCategory(owner) else {
+                                    diagnostic?(-105, UInt32(index), 1, owner == 0
+                                        ? "The UIKit root view did not provide a content-size category for symbol fitting."
+                                        : "The hosted UIKit control did not provide a content-size category for symbol fitting.")
+                                    throw ButtonFittingError.configuration
+                                }
+                                let input = fit.configuration
+                                let stock = try NativelyTextStyleResolver.systemSymbol(
+                                    name: input.iconSymbol, size: nil, weight: input.iconSymbolWeight)
+                                size = fitComposedSymbol(stock, input: input, category: category).0
+                                guard size.width.isFinite && size.width > 0 && size.height.isFinite && size.height > 0 else {
+                                    throw ButtonFittingError.result
+                                }
+                            } else {
+                                size = try fitButton(fit.configuration, minWidth: fit.minWidth, maxWidth: fit.maxWidth,
+                                    minHeight: fit.minHeight, maxHeight: fit.maxHeight)
+                            }
                             appendLE(Double(size.width).bitPattern, to: &body)
                             appendLE(Double(size.height).bitPattern, to: &body)
                             appendLE(UInt64(0), to: &body) // No baseline; seven reserved bytes.
                             appendLE(UInt64(0), to: &body) // Baseline value.
                             appendLE(context.serial, to: &body)
-                        } catch ButtonFittingError.result { status = -106 }
+                        } catch ButtonFittingError.result {
+                            status = -106
+                            diagnostic?(status, UInt32(index), 1, "UIKit returned invalid dimensions for the configured button.")
+                        } catch let error as NativelyTextStyleResolver.UnavailableSymbol {
+                            status = -105
+                            diagnostic?(status, UInt32(index), 1, symbolRejectionReason(error))
+                        }
                         catch { status = -105 }
                     }
                     payload.append(buttonResponseRecord(kind: 1, status: status, body: body))
@@ -1488,11 +1583,14 @@ public enum NativelyMeasurementHost {
             }
             if kind == 2 && version >= 6 {
                 let context = try currentButtonContext()
-                for symbol in symbols {
+                for (index, symbol) in symbols.enumerated() {
                     var status = symbol.status
                     var body = Data()
                     if status == 0 && (symbol.serial != context.serial || symbol.resource != context.resource ||
-                        symbol.locale != context.locale || symbol.density != context.density) { status = -104 }
+                        symbol.locale != context.locale || symbol.density != context.density) {
+                        status = -104
+                        diagnostic?(status, UInt32(index), 2, "UIKit symbol fitting uses a different measurement context than this request.")
+                    }
                     if status == 0 {
                         do {
                             let image = try NativelyTextStyleResolver.systemSymbol(name: symbol.name,
@@ -1505,7 +1603,13 @@ public enum NativelyMeasurementHost {
                             appendLE(UInt64(0), to: &body)
                             appendLE(UInt64(0), to: &body)
                             appendLE(context.serial, to: &body)
-                        } catch ButtonFittingError.result { status = -106 }
+                        } catch ButtonFittingError.result {
+                            status = -106
+                            diagnostic?(status, UInt32(index), 2, "UIKit returned invalid dimensions for the requested SF Symbol.")
+                        } catch let error as NativelyTextStyleResolver.UnavailableSymbol {
+                            status = -105
+                            diagnostic?(status, UInt32(index), 2, symbolRejectionReason(error))
+                        }
                         catch { status = -105 }
                     }
                     payload.append(buttonResponseRecord(kind: 2, status: status, body: body))
@@ -1523,6 +1627,13 @@ public enum NativelyMeasurementHost {
             return 0
         } catch let error as ButtonWireError { return error.code }
         catch { return -105 }
+    }
+
+    private static func symbolRejectionReason(_ error: NativelyTextStyleResolver.UnavailableSymbol) -> String {
+        if let version = error.introducedIn {
+            return "The requested SF Symbol requires iOS \(version)."
+        }
+        return "UIKit could not resolve the requested SF Symbol."
     }
     #endif
 
@@ -1601,6 +1712,18 @@ public enum NativelyMeasurementHost {
         responseCapacity: UInt64,
         outResponseLen: UnsafeMutablePointer<UInt64>
     ) -> Int32 {
+        return measureBatch(requestBytes: requestBytes, requestLen: requestLen, responseBytes: responseBytes,
+            responseCapacity: responseCapacity, outResponseLen: outResponseLen, diagnostic: nil)
+    }
+
+    fileprivate static func measureBatch(
+        requestBytes: UnsafePointer<UInt8>,
+        requestLen: UInt64,
+        responseBytes: UnsafeMutablePointer<UInt8>,
+        responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>,
+        diagnostic: RecordDiagnostic?
+    ) -> Int32 {
         outResponseLen.pointee = 0
         guard requestLen <= UInt64(Int.max), responseCapacity <= UInt64(Int.max) else { return -2 }
         #if canImport(UIKit)
@@ -1630,12 +1753,13 @@ public enum NativelyMeasurementHost {
         #if canImport(UIKit)
         if version == 20 || version == 22 {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
-            return measureProgress(request: reqBuffer, count: count, version: version, responseBytes: responseBytes, responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+            return measureProgress(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen, diagnostic: diagnostic)
         }
-        if (3...contentButtonMeasurementABIVersion).contains(version) || version == 23 {
+        if (3...contentButtonMeasurementABIVersion).contains(version) || version == 23 || version == 26 {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
             return measureButtons(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
-                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen, diagnostic: diagnostic)
         }
         #endif
         #if canImport(UIKit)
@@ -2211,6 +2335,50 @@ public func natively_ios_measure_text(
     )
 }
 
+@_cdecl("natively_ios_measure_text_with_diagnostics_v1")
+public func natively_ios_measure_text_with_diagnostics_v1(
+    _ requestBytes: UnsafePointer<UInt8>?,
+    _ requestLen: UInt64,
+    _ responseBytes: UnsafeMutablePointer<UInt8>?,
+    _ responseCapacity: UInt64,
+    _ outResponseLen: UnsafeMutablePointer<UInt64>?,
+    _ diagnosticBytes: UnsafeMutablePointer<UInt8>?,
+    _ diagnosticCapacity: UInt64,
+    _ outDiagnosticLength: UnsafeMutablePointer<UInt64>?
+) -> Int32 {
+    outResponseLen?.pointee = 0
+    outDiagnosticLength?.pointee = 0
+    guard let requestBytes, let responseBytes, let outResponseLen else { return -1 }
+    let diagnostic: NativelyMeasurementHost.RecordDiagnostic?
+    if let diagnosticBytes, let outDiagnosticLength, diagnosticCapacity > 16 {
+        diagnostic = { status, index, kind, reason in
+            guard outDiagnosticLength.pointee == 0, !reason.isEmpty else { return }
+            let text = Data(reason.utf8)
+            let length = 16 + text.count
+            guard length <= Int(min(diagnosticCapacity, 256)) else { return }
+            var wire = Data()
+            func append<T: FixedWidthInteger>(_ number: T) {
+                var value = number.littleEndian
+                withUnsafeBytes(of: &value) { wire.append(contentsOf: $0) }
+            }
+            append(status)
+            append(index ?? UInt32.max)
+            append(kind ?? UInt16.max)
+            append(UInt16(0))
+            append(UInt32(text.count))
+            wire.append(text)
+            wire.copyBytes(to: diagnosticBytes, count: wire.count)
+            outDiagnosticLength.pointee = UInt64(wire.count)
+        }
+    } else {
+        diagnostic = nil
+    }
+    return NativelyMeasurementHost.measureBatch(
+        requestBytes: requestBytes, requestLen: requestLen, responseBytes: responseBytes,
+        responseCapacity: responseCapacity, outResponseLen: outResponseLen, diagnostic: diagnostic
+    )
+}
+
 // Configured-button capability is independent of mutation ABI v5.
 @_cdecl("natively_ios_measurement_abi_version")
 public func natively_ios_measurement_abi_version() -> UInt32 {
@@ -2270,6 +2438,7 @@ public func natively_ios_scroll_keyboard_dismissal_version() -> UInt32 { 1 }
 @_cdecl("natively_ios_app_bar_subtree_abi_version")
 public func natively_ios_app_bar_subtree_abi_version() -> UInt32 {
     #if canImport(UIKit)
+    if #available(iOS 17.0, *) { return 3 }
     return 2
     #else
     return 0

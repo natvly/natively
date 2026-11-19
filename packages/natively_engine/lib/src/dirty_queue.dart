@@ -42,6 +42,7 @@ class ProductionDirtyQueue implements ElementScheduler {
   bool _escapedScope = false;
   final Set<Element> _failed = {};
   bool _retainingFailure = false;
+  final List<FrameworkBuildFailure> _buildFailures = [];
 
   /// Retained failures block publication, but do not constitute runnable work.
   bool get hasUnresolvedBuildFailure {
@@ -50,6 +51,41 @@ class ProductionDirtyQueue implements ElementScheduler {
   }
 
   int get transactionRebuilds => _transactionRebuilds;
+
+  FrameworkBuildFailure? describeBuildFailure(Object error, StackTrace stack) {
+    for (final failure in _buildFailures) {
+      if (identical(error, failure.error) &&
+          (identical(stack, failure.stack) ||
+              stack.toString() == failure.stack.toString())) {
+        return failure;
+      }
+    }
+    return null;
+  }
+
+  @override
+  void recordBuildFailure(
+    Object error,
+    StackTrace stack,
+    Element element, {
+    Widget? child,
+  }) {
+    if (!_isFlushing || describeBuildFailure(error, stack) != null) return;
+
+    final ancestry = <Widget>[?child];
+    for (
+      Element? current = element;
+      current != null;
+      current = current.parent
+    ) {
+      if (current.mounted) ancestry.add(current.widget);
+    }
+    _buildFailures.add((
+      error: error,
+      stack: stack,
+      ancestry: List.unmodifiable(ancestry),
+    ));
+  }
 
   /// Engine-owned permission and allowance; never reset for individual scopes.
   void beginTransaction(int maxRebuilds) {
@@ -67,6 +103,7 @@ class ProductionDirtyQueue implements ElementScheduler {
   }
 
   void endTransaction() {
+    _buildFailures.clear();
     _layoutConfigurationAllowed = false;
     _transactionOpen = false;
   }
@@ -110,8 +147,9 @@ class ProductionDirtyQueue implements ElementScheduler {
       configure();
       configurationCompleted = true;
       _drain();
-    } catch (_) {
+    } catch (error, stack) {
       if (!configurationCompleted || scopeRoot.hasFailedBuildInSubtree) {
+        recordBuildFailure(error, stack, scopeRoot);
         scopeRoot.retainBuildFailure();
         _failed.add(scopeRoot);
       }
@@ -172,7 +210,9 @@ class ProductionDirtyQueue implements ElementScheduler {
         !element.isActiveDescendantOf(scope)) {
       _escapedScope = true;
     }
-    if (!_retainingFailure && (scope == null || _escapedScope)) {
+    // The ordinary drain already consumes any work enqueued by a build. A
+    // build loop must not schedule a new frame each time it exhausts its budget.
+    if (!_retainingFailure && (!_isFlushing || _escapedScope)) {
       onWorkScheduled?.call();
     }
   }
@@ -199,7 +239,10 @@ class ProductionDirtyQueue implements ElementScheduler {
   ///
   /// Returns the number of elements that actually rebuilt. Returning the count
   /// lets the engine expose truthful optional metrics without timing hooks.
-  int flush({int maxRebuilds = 1000}) {
+  int flush({
+    int maxRebuilds = 1000,
+    ({Element root, void Function() apply})? rootConfiguration,
+  }) {
     if (_isFlushing) {
       throw StateError(
         'ProductionDirtyQueue.flush() called reentrantly while already flushing.',
@@ -211,6 +254,16 @@ class ProductionDirtyQueue implements ElementScheduler {
     final before = _transactionRebuilds;
     _isFlushing = true;
     try {
+      if (rootConfiguration != null) {
+        final (:root, :apply) = rootConfiguration;
+        try {
+          apply();
+        } catch (_) {
+          root.retainBuildFailure();
+          _failed.add(root);
+          rethrow;
+        }
+      }
       _drain();
       return _transactionRebuilds - before;
     } finally {
@@ -265,7 +318,8 @@ class ProductionDirtyQueue implements ElementScheduler {
       _transactionRebuilds++;
       try {
         element.rebuild();
-      } catch (_) {
+      } catch (error, stack) {
+        recordBuildFailure(error, stack, element);
         element.retainBuildFailure();
         _failed.add(element);
         final replacement = _scheduled.remove(element);

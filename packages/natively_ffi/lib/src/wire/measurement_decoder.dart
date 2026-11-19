@@ -344,10 +344,16 @@ class NativelyMeasurementDecoder {
     int searchResultsReleasePublication = 0,
     int nativeButtonTypographyVersion = 0,
     int nativeButtonIconMetricsVersion = 0,
+    NativeMeasurementDiagnostic? diagnostic,
   }) {
     _buttonEnvelope(bytes, 1, version);
     final record = _ButtonResponseReader(bytes, 16, bytes.length);
-    final end = _buttonRecord(record, 0);
+    final end = _buttonRecord(
+      record,
+      0,
+      version: version,
+      diagnostic: diagnostic,
+    );
     if (end != bytes.length) record.fail('Trailing button context bytes.');
     final result = NativeConfiguredButtonContext(
       appBarButtonHostingVersion: appBarButtonHostingVersion,
@@ -396,21 +402,48 @@ class NativelyMeasurementDecoder {
     Uint8List bytes,
     List<int> serials, {
     int version = 3,
+    String Function(int index)? describeRequest,
+    NativeMeasurementDiagnostic? diagnostic,
   }) {
-    return _decodeIntrinsicResults(bytes, serials, version: version, kind: 1);
+    return _decodeIntrinsicResults(
+      bytes,
+      serials,
+      version: version,
+      kind: 1,
+      describeRequest: describeRequest,
+      diagnostic: diagnostic,
+    );
   }
 
   List<NativeMeasurementResult> decodeSymbols(
     Uint8List bytes,
     List<int> serials, {
     int version = 6,
-  }) => _decodeIntrinsicResults(bytes, serials, version: version, kind: 2);
+    String Function(int index)? describeRequest,
+    NativeMeasurementDiagnostic? diagnostic,
+  }) => _decodeIntrinsicResults(
+    bytes,
+    serials,
+    version: version,
+    kind: 2,
+    describeRequest: describeRequest,
+    diagnostic: diagnostic,
+  );
 
   List<NativeMeasurementResult> decodeProgress(
     Uint8List bytes,
     List<int> serials, {
     int version = 20,
-  }) => _decodeIntrinsicResults(bytes, serials, version: version, kind: 4);
+    String Function(int index)? describeRequest,
+    NativeMeasurementDiagnostic? diagnostic,
+  }) => _decodeIntrinsicResults(
+    bytes,
+    serials,
+    version: version,
+    kind: 4,
+    describeRequest: describeRequest,
+    diagnostic: diagnostic,
+  );
 
   List<NativeMeasurementResult> decodeAppBars(
     Uint8List bytes,
@@ -418,6 +451,8 @@ class NativelyMeasurementDecoder {
     List<double> widths,
     List<double> densities, {
     int version = 12,
+    String Function(int index)? describeRequest,
+    NativeMeasurementDiagnostic? diagnostic,
   }) {
     if (widths.length != serials.length ||
         densities.length != serials.length ||
@@ -430,6 +465,8 @@ class NativelyMeasurementDecoder {
       serials,
       version: version,
       kind: 3,
+      describeRequest: describeRequest,
+      diagnostic: diagnostic,
     );
     for (var i = 0; i < results.length; i++) {
       final result = results[i];
@@ -450,13 +487,24 @@ class NativelyMeasurementDecoder {
     List<int> serials, {
     required int version,
     required int kind,
+    String Function(int index)? describeRequest,
+    NativeMeasurementDiagnostic? diagnostic,
   }) {
     _buttonEnvelope(bytes, serials.length, version, appBar: kind == 3);
     final results = <NativeMeasurementResult>[];
     var offset = 16;
-    for (final serial in serials) {
+    for (var index = 0; index < serials.length; index++) {
+      final serial = serials[index];
       final record = _ButtonResponseReader(bytes, offset, bytes.length);
-      final end = _buttonRecord(record, kind);
+      final end = _buttonRecord(
+        record,
+        kind,
+        version: version,
+        index: index,
+        count: serials.length,
+        describeRequest: describeRequest,
+        diagnostic: diagnostic,
+      );
       if (end - offset != 52) record.fail('Noncanonical button fit record.');
       final width = record.f64();
       final height = record.f64();
@@ -503,7 +551,8 @@ class NativelyMeasurementDecoder {
                       version != 14 &&
                       version != 20 &&
                       version != 22 &&
-                      version != 23))) {
+                      version != 23 &&
+                      version != 26))) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||
@@ -513,7 +562,15 @@ class NativelyMeasurementDecoder {
     }
   }
 
-  int _buttonRecord(_ButtonResponseReader reader, int kind) {
+  int _buttonRecord(
+    _ButtonResponseReader reader,
+    int kind, {
+    required int version,
+    int index = 0,
+    int count = 1,
+    String Function(int index)? describeRequest,
+    NativeMeasurementDiagnostic? diagnostic,
+  }) {
     final start = reader.offset;
     final length = reader.u32();
     if (length < 12 || length > reader.limit - start) {
@@ -528,9 +585,27 @@ class NativelyMeasurementDecoder {
       if (length != 12 || status < -106 || status > -101) {
         reader.fail('Invalid button error record.');
       }
-      throw NativelyHostException(
+      final operation = switch (kind) {
+        0 => 'Configured-button context query',
+        1 => 'Configured-button fitting',
+        2 => 'System symbol measurement',
+        3 => 'AppBar intrinsic measurement',
+        4 => 'Progress indicator measurement',
+        _ => 'Intrinsic measurement kind $kind',
+      };
+      final request = describeRequest?.call(index);
+      final nativeReason =
+          diagnostic != null &&
+              diagnostic.status == status &&
+              diagnostic.index == index &&
+              diagnostic.kind == kind
+          ? diagnostic.reason
+          : null;
+      throw NativelyMeasurementProtocol.hostFailure(
         status,
-        'Native configured-button measurement failed.',
+        '$operation (NATR v$version, record ${index + 1} of $count).'
+        '${request == null ? '' : ' $request'}',
+        nativeReason: nativeReason,
       );
     }
     return start + length;

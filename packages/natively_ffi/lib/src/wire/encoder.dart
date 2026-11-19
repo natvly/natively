@@ -390,8 +390,9 @@ class BinaryMutationBatchEncoder {
         }
 
       case MenuActiveMutation(:final id, :final owner, :final active):
-        if (owner <= 0 || owner > 0x7fffffffffffffff)
+        if (owner <= 0 || owner > 0x7fffffffffffffff) {
           throw ArgumentError('Invalid menu owner.');
+        }
         final data = ByteData(18);
         data.setUint8(0, NativeOpcode.menuActive.code);
         data.setUint64(1, id.value, Endian.little);

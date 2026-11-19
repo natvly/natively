@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
 import 'package:natively_native_model/natively_native_model.dart';
 
-import 'bindings.dart';
 import '../wire/environment_wire.dart';
+import 'bindings.dart';
 
 const String _nativeDiagnosticEventType = '__natively_diagnostic__';
 
@@ -55,6 +57,8 @@ class FfiEventBridge {
   final void Function(NativeEventDescriptor descriptor, [Object? payload])
   onEvent;
 
+  final Zone _registrationZone = Zone.current;
+
   late final NativeCallable<NativeEventCallback> _callable;
   bool _closed = false;
   int _dispatchCount = 0;
@@ -63,6 +67,7 @@ class FfiEventBridge {
   int get dispatchCount => _dispatchCount;
 
   /// Internal C callback entry point invoked by the native host.
+  @pragma('vm:notify-debugger-on-exception')
   void _nativeCallback(
     int nodeId,
     Pointer<Char> eventTypePtr,
@@ -70,35 +75,45 @@ class FfiEventBridge {
     int payloadLen,
   ) {
     if (_closed) return;
-    final eventType = _readCString(eventTypePtr);
-    final payload = payloadPtr != nullptr && payloadLen > 0
-        ? Uint8List.fromList(payloadPtr.asTypedList(payloadLen))
-        : null;
-
-    if (eventType == _nativeDiagnosticEventType) {
-      if (payload != null && payload.isNotEmpty) {
-        // Native platform logs are not guaranteed to be attached to the
-        // managed runtime process. Re-emit the diagnostic from Dart so it is
-        // consistently visible in `natively run` on Android and iOS.
-        print(utf8.decode(payload, allowMalformed: true));
-      }
-      return;
-    }
-
-    final descriptor = NativeEventDescriptor(
-      nodeId: NativeNodeId(nodeId),
-      eventType: eventType,
-    );
-    _dispatchCount++;
+    String? eventType;
     try {
-      onEvent(descriptor, eventType == 'searchEnvironment' && payload != null
-          ? NativeEnvironmentCodec.decodeRoot(payload) : payload);
+      eventType = _readCString(eventTypePtr);
+      final payload = payloadPtr != nullptr && payloadLen > 0
+          ? Uint8List.fromList(payloadPtr.asTypedList(payloadLen))
+          : null;
+
+      if (eventType == _nativeDiagnosticEventType) {
+        if (payload != null && payload.isNotEmpty) {
+          // Native platform logs may be detached from the managed runtime.
+          final message = utf8.decode(payload, allowMalformed: true);
+          try {
+            _registrationZone.print(message);
+          } catch (_) {
+            Zone.root.print(message);
+          }
+        }
+        return;
+      }
+
+      final descriptor = NativeEventDescriptor(
+        nodeId: NativeNodeId(nodeId),
+        eventType: eventType,
+      );
+      _dispatchCount++;
+      final eventPayload = eventType == 'searchEnvironment' && payload != null
+          ? NativeEnvironmentCodec.decodeRoot(payload)
+          : payload;
+      _registrationZone.runBinary(onEvent, descriptor, eventPayload);
     } catch (error, stack) {
-      // An exception cannot cross this isolate-local native callback; it would
-      // be lost. Report it as an ordinary uncaught error so the original cause
-      // (for example a build failure during a native-requested frame) stays
-      // visible instead of only its downstream consequences.
-      Zone.current.handleUncaughtError(error, stack);
+      // An exception escaping an isolate-local native callback is discarded.
+      reportFrameworkError(
+        eventType == null
+            ? 'decode of native event for node $nodeId'
+            : 'dispatch of native event "$eventType" for node $nodeId',
+        error,
+        stack,
+        zone: _registrationZone,
+      );
     }
   }
 

@@ -1154,11 +1154,24 @@ class _TextFieldElement extends NativeControlElement
     _forceReveal |= force;
     if (!_localFocused || _ensureVisibleScheduled || !mounted) return;
     _ensureVisibleScheduled = true;
-    scheduleMicrotask(() {
-      _ensureVisibleScheduled = false;
-      if (!mounted || !_localFocused) return;
+    scheduleMicrotask(_runScheduledReveal);
+  }
+
+  @pragma('vm:notify-debugger-on-exception')
+  void _runScheduledReveal() {
+    _ensureVisibleScheduled = false;
+    if (!mounted || !_localFocused) return;
+
+    try {
       _ensureVisibleInScrollable();
-    });
+    } catch (error, stack) {
+      reportFrameworkError(
+        'TextField reveal',
+        error,
+        stack,
+        context: 'TextField native node ${nativeId.value}',
+      );
+    }
   }
 
   void _ensureVisibleInScrollable() {
@@ -1204,12 +1217,13 @@ class _TextFieldElement extends NativeControlElement
     final force = _forceReveal;
     _forceReveal = false;
     if (!force && geometry == _lastVisibilityGeometry) return;
-    _lastVisibilityGeometry = geometry;
+
     host.ensureDescendantVisible(
       revealNode,
       viewInsets: boundary.insets,
       scrollPadding: textField.scrollPadding,
     );
+    _lastVisibilityGeometry = geometry;
   }
 
   @override

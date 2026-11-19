@@ -39,6 +39,21 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get appBarSubtreeAbiVersion => null;
 
   @override
+  int Function()? get appBarMenuAbiVersion => null;
+
+  @override
+  int Function()? get decorationImageStretchVersion => null;
+
+  @override
+  int Function()? get nativeImageAbiVersion => null;
+
+  @override
+  int Function()? get paragraphMetricsVersion => null;
+
+  @override
+  int Function()? get textParagraphOptionsVersion => null;
+
+  @override
   int Function()? get circularProgressAbiVersion => null;
 
   @override
@@ -117,6 +132,9 @@ class _NoopBindings implements NativelyFfiBindings {
   @override
   bool Function()? get isMainThread =>
       () => true;
+
+  @override
+  NativeMeasureTextWithDiagnosticsFn? get measureTextWithDiagnostics => null;
 
   @override
   NativeMeasureTextFn? get measureText =>

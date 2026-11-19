@@ -103,6 +103,30 @@ typedef NativeMeasureTextFn =
       Pointer<Uint64> outResponseLen,
     );
 
+typedef _MeasureTextWithDiagnosticsC =
+    Int32 Function(
+      Pointer<Uint8>,
+      Uint64,
+      Pointer<Uint8>,
+      Uint64,
+      Pointer<Uint64>,
+      Pointer<Uint8>,
+      Uint64,
+      Pointer<Uint64>,
+    );
+
+typedef NativeMeasureTextWithDiagnosticsFn =
+    int Function(
+      Pointer<Uint8>,
+      int,
+      Pointer<Uint8>,
+      int,
+      Pointer<Uint64>,
+      Pointer<Uint8>,
+      int,
+      Pointer<Uint64>,
+    );
+
 /// Native C function signature for querying the host environment snapshot.
 typedef _GetEnvironmentC =
     Int32 Function(Pointer<Uint8> outBuffer, Uint64 bufferLen);
@@ -255,6 +279,13 @@ class NativelyFfiBindings {
           ? library.lookupFunction<_MeasureTextC, NativeMeasureTextFn>(
               '${prefix}_measure_text',
             )
+          : null,
+      measureTextWithDiagnostics =
+          library.providesSymbol('${prefix}_measure_text_with_diagnostics_v1')
+          ? library.lookupFunction<
+              _MeasureTextWithDiagnosticsC,
+              NativeMeasureTextWithDiagnosticsFn
+            >('${prefix}_measure_text_with_diagnostics_v1')
           : null,
       measurementAbiVersion =
           library.providesSymbol('${prefix}_measurement_abi_version')
@@ -494,6 +525,9 @@ class NativelyFfiBindings {
 
   /// Native text measurement API: measures a batch of text requests on the host platform.
   final NativeMeasureTextFn? measureText;
+
+  /// Optional same-exchange measurement rejection details.
+  final NativeMeasureTextWithDiagnosticsFn? measureTextWithDiagnostics;
 
   /// Independently negotiated capability; absent hosts remain text-only.
   final NativeAbiVersionFn? measurementAbiVersion;

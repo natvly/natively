@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:ffi';
 
 import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_foundation/natively_foundation.dart'
+    show setFrameworkErrorObserver;
 import 'package:test/test.dart';
 
 class _Bindings implements NativelyFfiBindings {
@@ -23,6 +26,32 @@ class _Bindings implements NativelyFfiBindings {
 }
 
 void main() {
+  test('synchronous range preparation runs in its registration Zone', () {
+    final bindings = _Bindings();
+    final registrationZone = Zone.current.fork();
+    Zone? deliveredZone;
+    final bridge = registrationZone.run(
+      () => FfiLazyRangeBridge(
+        bindings: bindings,
+        onPrepare: (_, _, _, _, _, _) {
+          deliveredZone = Zone.current;
+          return 0;
+        },
+      ),
+    );
+    try {
+      final invoke = bindings.callback
+          .asFunction<
+            int Function(int, double, double, double, double, double)
+          >();
+      expect(invoke(42, 1000, 440, 900, 950, 1850), 0);
+    } finally {
+      bridge.close();
+    }
+
+    expect(deliveredZone, same(registrationZone));
+  });
+
   test('only capability v1 registers; missing and newer hosts fall back', () {
     for (final version in <int?>[null, 0, 2]) {
       final bindings = _Bindings()..version = version;
@@ -87,5 +116,46 @@ void main() {
       expect(bindings.callback, nullptr);
     }
     expect(bindings.registrations, 6);
+  });
+
+  test('a throwing range callback reports the cause and returns Failed', () {
+    final bindings = _Bindings();
+    final failure = StateError('invalid requested range');
+    final stack = StackTrace.current;
+    final errors = <(Object, StackTrace)>[];
+    final output = <String>[];
+    final uncaught = <Object>[];
+    setFrameworkErrorObserver(
+      (details) => errors.add((details.exception, details.stack)),
+    );
+    addTearDown(() => setFrameworkErrorObserver(null));
+
+    runZonedGuarded(
+      () {
+        final bridge = FfiLazyRangeBridge(
+          bindings: bindings,
+          onPrepare: (_, _, _, _, _, _) =>
+              Error.throwWithStackTrace(failure, stack),
+        );
+        try {
+          final invoke = bindings.callback
+              .asFunction<
+                int Function(int, double, double, double, double, double)
+              >();
+          expect(invoke(42, 1000, 440, 900, 950, 1850), 6);
+        } finally {
+          bridge.close();
+        }
+      },
+      (error, _) => uncaught.add(error),
+      zoneSpecification: ZoneSpecification(
+        print: (_, _, _, line) => output.add(line),
+      ),
+    );
+
+    expect(errors.single.$1, same(failure));
+    expect(errors.single.$2.toString(), stack.toString());
+    expect(uncaught, isEmpty);
+    expect(output.single, contains('visible range callback for node 42'));
   });
 }

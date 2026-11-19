@@ -29,6 +29,12 @@ internal class NativelyConfiguredButton(
 ) : MaterialButton(context, null, styleAttribute) {
     var stateEvent: ((String, Boolean) -> Unit)? = null
     var semanticButtonRole = true
+    var defaultIconSize = iconSize
+        private set
+
+    fun copyDefaultIconSize(template: NativelyConfiguredButton) {
+        defaultIconSize = template.defaultIconSize
+    }
 
     override fun getAccessibilityClassName(): CharSequence =
         if (semanticButtonRole) super.getAccessibilityClassName() else android.view.View::class.java.name
@@ -132,7 +138,7 @@ object NativelyMeasurementHost {
         context: Context,
         input: ButtonConfiguration,
         density: Float = context.resources.displayMetrics.density
-    ): MaterialButton {
+    ): NativelyConfiguredButton {
         require(input.shape == 0 && input.cornerRadius == 0.0) {
             "Android button shape overrides are not supported; native Expressive styles own shape motion"
         }
@@ -187,8 +193,11 @@ object NativelyMeasurementHost {
             require(resolvedPixels.isFinite() && resolvedPixels > 0 && resolvedPixels <= Float.MAX_VALUE)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, resolvedPixels.toFloat())
             text = input.attributedTitle?.let {
-                NativelyTextStyleResolver.buildSpannable(it, themed, density,
-                    if (optionalTypography) typeface else null)
+                NativelyTextStyleResolver.buildSpannable(
+                    it, themed, density,
+                    nativeDefaults = if (optionalTypography) typeface else null,
+                    inheritOmittedSize = optionalTypography,
+                )
             } ?: input.title
             if (input.preferredContent != null) {
                 val (w, h) = input.preferredContent
@@ -208,7 +217,7 @@ object NativelyMeasurementHost {
                     (input.iconSize == -1.0 || input.iconSizeScale == 1.0))
                 // Read the selected component's resource configuration before assigning
                 // an image. A fresh template also restores current defaults on clear.
-                val resolvedSize = if (input.iconSize == -1.0) iconSize / density.toDouble() * input.iconSizeScale else input.iconSize
+                val resolvedSize = if (input.iconSize == -1.0) defaultIconSize / density.toDouble() * input.iconSizeScale else input.iconSize
                 val resolvedGap = if (input.iconGap == -1.0) iconPadding / density.toDouble() else input.iconGap
                 require(resolvedSize.isFinite() && resolvedSize in 0.0..4096.0 && resolvedGap in 0.0..4096.0)
                 require(ceil(resolvedSize * density) <= 0x3fffffff && ceil(resolvedGap * density) <= 0x3fffffff)
@@ -313,6 +322,9 @@ object NativelyMeasurementHost {
         if (button.isCheckable != template.isCheckable) button.isCheckable = template.isCheckable
         if (button.isChecked != template.isChecked) button.isChecked = template.isChecked
         if (contentChanged || !TextUtils.equals(button.text, template.text)) button.text = template.text
+        if (button is NativelyConfiguredButton && template is NativelyConfiguredButton) {
+            button.copyDefaultIconSize(template)
+        }
         if (iconChanged) {
             button.icon = template.icon
             button.iconTint = template.iconTint
@@ -796,7 +808,8 @@ object NativelyMeasurementHost {
     }
 
     private fun readButtonFit(record: ByteBuffer, flags: Int, version: Int): ButtonFitRecord {
-        val optional = version == 13 || version == 14
+        val glyphFit = version == 26
+        val optional = version == 13 || version == 14 || glyphFit
         val family = record.short.toInt() and 0xffff
         val style = record.short.toInt() and 0xffff
         val mapping = record.int
@@ -836,14 +849,24 @@ object NativelyMeasurementHost {
             if (mode == 1 && validPadding) padding = values
         }
         var input = ButtonConfiguration(title, size, scale, weight, fontStyle,
-            fontFamily.ifEmpty { null }, direction, alignment, brightness, padding = padding, typographyVersion = if (optional) 1 else 0, iconMetricsVersion = if (version == 14) 1 else 0)
+            fontFamily.ifEmpty { null }, direction, alignment, brightness, padding = padding,
+            typographyVersion = if (optional) 1 else 0, iconMetricsVersion = if (version == 14 || glyphFit) 1 else 0)
         val canonicalSubtree = version != 23 || record.remaining() >= 56 &&
             (0 until 40).all { record.get(record.position() + it) == 0.toByte() }
         val content = if (version == 5 || optional || version == 23) readButtonContent(record, input) else input to true
         input = content.first.copy(family = family, profile = style)
         val preferred = if (version == 23) record.double to record.double else null
         if (preferred != null) input = input.copy(preferredContent = preferred)
-        val valid = canonicalSubtree && (preferred == null || family == 2 && title.isEmpty() &&
+        val canonicalGlyph = if (glyphFit) {
+            val owner = record.long
+            val appearance = record.int
+            owner == 0L && appearance == 0 && family == 2 && input.iconTag == 1 &&
+                input.iconSize == -1.0 && input.iconGap == 0.0 && input.iconPlacement == 0 &&
+                !input.iconMirror && input.attributedTitle == null && size == 0.0 && weight == 0 &&
+                fontFamily.isEmpty() && fontStyle == 255 && scale == 1.0 &&
+                minWidth == 0.0 && maxWidth == -1.0 && minHeight == 0.0 && maxHeight == -1.0
+        } else true
+        val valid = canonicalSubtree && canonicalGlyph && (preferred == null || family == 2 && title.isEmpty() &&
             listOf(preferred.first, preferred.second).all { it.isFinite() && it >= 0 && representable(it) }) && content.second && validPadding && flags == 0 && reserved == 0 && tail.all { it == 0.toByte() } &&
             serial > 0 && resource.isNotEmpty() && locale.isNotEmpty() &&
             density.isFinite() && density > 0 && size.isFinite() && (size > 0 || optional && size == 0.0) && (!optional || size <= 4096) &&
@@ -860,8 +883,21 @@ object NativelyMeasurementHost {
             minWidth, maxWidth, minHeight, maxHeight, status)
     }
 
+    private fun recordMeasurementDiagnostic(
+        output: ByteBuffer?, status: Int, index: Int, kind: Int, reason: String
+    ) {
+        if (output == null || output.getInt(12) != 0) return
+        val text = reason.toByteArray(Charsets.UTF_8)
+        if (text.isEmpty() || text.size > minOf(output.limit(), 256) - 16) return
+
+        output.position(0)
+        output.putInt(status).putInt(index).putShort(kind.toShort()).putShort(0)
+        output.putInt(text.size).put(text)
+    }
+
     private fun measureButtons(
-        request: ByteBuffer, response: ByteBuffer, count: Int, version: Int, context: Context?
+        request: ByteBuffer, response: ByteBuffer, count: Int, version: Int, context: Context?,
+        diagnostic: ByteBuffer?
     ): Long {
         if (Looper.myLooper() != Looper.getMainLooper()) return -14
         if (count > request.remaining() / 8) return -5
@@ -929,20 +965,38 @@ object NativelyMeasurementHost {
                     putButtonString(output, current.locale)
                     putButtonString(output, current.resource)
                 }
-                1 -> for (fit in fits) {
+                1 -> for ((index, fit) in fits.withIndex()) {
                     var status = fit.status
                     if (status == 0 && (fit.serial != current!!.serial || fit.density != current.density ||
-                            fit.locale != current.locale || fit.resource != current.resource)) status = -104
+                            fit.locale != current.locale || fit.resource != current.resource)) {
+                        status = -104
+                        recordMeasurementDiagnostic(diagnostic, status, index, 1,
+                            "Android button fitting uses a different measurement context than this request.")
+                    }
                     var size: Pair<Double, Double>? = null
                     if (status == 0) {
                         try {
-                            size = fitButton(context!!, fit.input, current!!.density.toFloat(),
+                            val density = current!!.density.toFloat()
+                            size = if (version == 26) {
+                                val native = makeConfiguredButton(context!!, fit.input, density)
+                                val square = native.defaultIconSize / density.toDouble() * fit.input.iconSizeScale
+                                square to square
+                            } else fitButton(context!!, fit.input, density,
                                 fit.minWidth, fit.maxWidth, fit.minHeight, fit.maxHeight)
                             if (!size.first.isFinite() || size.first < 0 || !size.second.isFinite() || size.second < 0) {
                                 status = -106
+                                recordMeasurementDiagnostic(diagnostic, status, index, 1,
+                                    "Android returned invalid dimensions for the configured button.")
                             }
-                        } catch (_: IllegalArgumentException) { status = -105 }
-                        catch (_: IllegalStateException) { status = -105 }
+                        } catch (_: IllegalArgumentException) {
+                            status = -105
+                            recordMeasurementDiagnostic(diagnostic, status, index, 1,
+                                "Android rejected the arguments while configuring or fitting the button.")
+                        } catch (_: IllegalStateException) {
+                            status = -105
+                            recordMeasurementDiagnostic(diagnostic, status, index, 1,
+                                "Android control state prevented configured-button fitting.")
+                        }
                     }
                     if (status != 0) error(1, status) else {
                         output.putInt(52).putShort(1).putShort(0).putInt(0)
@@ -1229,7 +1283,8 @@ object NativelyMeasurementHost {
         return width / density to bar.measuredHeight / density
     }
 
-    private fun measureAppBars(request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?, version: Int): Long {
+    private fun measureAppBars(request: ByteBuffer, response: ByteBuffer, count: Int,
+        context: Context?, version: Int, diagnostic: ByteBuffer?): Long {
         if (Looper.myLooper() != Looper.getMainLooper()) return -14
         if (context == null) return -19
         if (response.remaining() < 16 + 52 * count) return -107
@@ -1237,8 +1292,13 @@ object NativelyMeasurementHost {
             val inputs = List(count) { readAppBar(boundedRecord(request), version) }
             if (request.hasRemaining()) return -15
             val current = currentButtonContext(context)
-            if (inputs.any { it.serial != current.serial || it.density != current.density ||
-                    it.locale != current.locale || it.resource != current.resource }) return -104
+            val stale = inputs.indexOfFirst { it.serial != current.serial || it.density != current.density ||
+                it.locale != current.locale || it.resource != current.resource }
+            if (stale >= 0) {
+                recordMeasurementDiagnostic(diagnostic, -104, stale, 3,
+                    "Android AppBar fitting uses a different measurement context than this request.")
+                return -104
+            }
             val sizes = inputs.map { fitAppBar(context, it) }
             if (sizes.any { !it.first.isFinite() || !it.second.isFinite() || it.second <= 0 }) return -106
             val output = ByteBuffer.allocate(16 + 52 * count).order(ByteOrder.LITTLE_ENDIAN)
@@ -1256,14 +1316,15 @@ object NativelyMeasurementHost {
         catch (_: IllegalStateException) { return -105 }
     }
 
-    private fun measureProgress(request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?, version: Int): Long {
+    private fun measureProgress(request: ByteBuffer, response: ByteBuffer, count: Int,
+        context: Context?, version: Int, diagnostic: ByteBuffer?): Long {
         if (Looper.myLooper() != Looper.getMainLooper()) return -14
         if (context == null) return -19
         if (response.remaining() < 16 + 52 * count) return -107
         try {
             val current = currentButtonContext(context)
             val sizes = ArrayList<Pair<Double, Double>>()
-            repeat(count) {
+            repeat(count) { index ->
                 val r = boundedRecord(request)
                 if (r.short.toInt() != 4 || r.short.toInt() != 0 || r.int != (if (version == 22) 2 else 1)) return -103
                 val serial = r.long
@@ -1286,7 +1347,11 @@ object NativelyMeasurementHost {
                     brightness !in 0..1 || direction !in 0..1 || mode !in 0..1 || reserved != 0 || mask !in 0..3 ||
                     (mask and 1 == 0 && stroke.toRawBits() != 0L) || (mask and 1 != 0 && (!stroke.isFinite() || stroke <= 0)) ||
                     (mask and 2 == 0 && gap.toRawBits() != 0L) || (mask and 2 != 0 && (!gap.isFinite() || gap < 0))) return -103
-                if (serial != current.serial || resource != current.resource || locale != current.locale || density != current.density) return -104
+                if (serial != current.serial || resource != current.resource || locale != current.locale || density != current.density) {
+                    recordMeasurementDiagnostic(diagnostic, -104, index, 4,
+                        "Android progress fitting uses a different measurement context than this request.")
+                    return -104
+                }
                 val properties = mutableMapOf<String, NativelyValue>(
                     "progressMappingVersion" to NativelyValue.IntValue(if (version == 22) 2 else 1),
                     "progressMetricContextSerial" to NativelyValue.IntValue(serial),
@@ -1351,8 +1416,12 @@ object NativelyMeasurementHost {
         requestBuffer: ByteBuffer,
         responseBuffer: ByteBuffer,
         context: Context? = NativelyAndroidHost.shared.contextProvider(),
-        densityOverride: Float? = null
+        densityOverride: Float? = null,
+        diagnosticBuffer: ByteBuffer? = null
     ): Long {
+        val diagnostic = diagnosticBuffer?.takeIf { it.remaining() > 16 && !it.isReadOnly }
+            ?.slice()?.order(ByteOrder.LITTLE_ENDIAN)
+        diagnostic?.putInt(12, 0)
         if (requestBuffer.remaining() < HEADER_LENGTH) {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
         }
@@ -1366,7 +1435,8 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19 && version != 20 && version != 21 && version != 22 && version != 23 && version != 24 && version != 25) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 &&
+            version !in 12..26) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1379,23 +1449,23 @@ object NativelyMeasurementHost {
 
         if (version == 20 || version == 22) {
             if (count == 0 || requestBuffer.remaining() != payloadLen) return -15
-            return measureProgress(requestBuffer, responseBuffer, count, context, version)
+            return measureProgress(requestBuffer, responseBuffer, count, context, version, diagnostic)
         }
         if (version >= 13 && version != 24 && version != 25) {
             if (count == 0 || requestBuffer.remaining() != payloadLen || payloadLen < 8) return -15
             return when (requestBuffer.getShort(requestBuffer.position() + 4).toInt()) {
-                1 -> if (version >= 15 && version != 23) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
-                3 -> measureAppBars(requestBuffer, responseBuffer, count, context, version)
+                1 -> if (version >= 15 && version != 23 && version != 26) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context, diagnostic)
+                3 -> if (version == 26) -103 else measureAppBars(requestBuffer, responseBuffer, count, context, version, diagnostic)
                 else -> -103
             }
         }
         if (version == 12) {
             if (count == 0 || requestBuffer.remaining() != payloadLen) return -15
-            return measureAppBars(requestBuffer, responseBuffer, count, context, version)
+            return measureAppBars(requestBuffer, responseBuffer, count, context, version, diagnostic)
         }
         if (version == 3 || version == 4 || version == 5) {
             if (requestBuffer.remaining() != payloadLen) return -15
-            return measureButtons(requestBuffer, responseBuffer, count, version, context)
+            return measureButtons(requestBuffer, responseBuffer, count, version, context, diagnostic)
         }
 
         val isParagraph = version == 24

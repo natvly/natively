@@ -44,6 +44,13 @@ object NativelyAndroidBridge {
         return NativelyMeasurementHost.measureBatch(requestBuffer, responseBuffer)
     }
 
+    @JvmStatic
+    fun measureTextWithDiagnostics(
+        requestBuffer: ByteBuffer, responseBuffer: ByteBuffer, diagnosticBuffer: ByteBuffer
+    ): Long = NativelyMeasurementHost.measureBatch(
+        requestBuffer, responseBuffer, diagnosticBuffer = diagnosticBuffer
+    )
+
     /**
      * Invoked from C++ natively_android_mount_content_root.
      */

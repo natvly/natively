@@ -1,3 +1,5 @@
+import 'package:natively_foundation/natively_foundation.dart'
+    show objectRuntimeType;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -7,6 +9,7 @@ import 'layout_element.dart';
 import 'lazy_viewport.dart';
 import 'navigation/activity.dart';
 import 'navigation/navigator.dart';
+import 'presentation_root.dart';
 import 'primary_scroll.dart';
 import 'scroll_visibility.dart';
 
@@ -15,6 +18,16 @@ typedef _QueuedMutation = ({
   bool Function()? isCurrent,
   void Function()? onSuccess,
   void Function()? onFailure,
+  bool acknowledgesFailedDestination,
+});
+
+typedef _RefillFailureEvidence = ({
+  NativePublicationIdentity? identity,
+  int revision,
+  List<Element> branches,
+  String nativeRoots,
+  String condition,
+  Object? observed,
 });
 
 class _PublicationAdmission {
@@ -26,6 +39,7 @@ class _PublicationAdmission {
     this.removedSlotOwner,
     this.removedSlot,
     this.removalBaseline,
+    this.removedWidgetAncestry,
   });
 
   final NativeNodeId boundaryId;
@@ -38,6 +52,8 @@ class _PublicationAdmission {
   final Element? removedSlotOwner;
   final Object? removedSlot;
   final NativeTreeSnapshot? removalBaseline;
+  final String? removedWidgetAncestry;
+  _RefillFailureEvidence? reportedRefillFailure;
 
   final Map<NativeNodeId, NativeNode> coupledBaselines = {};
   final Map<NativeNodeId, NativeNode> coupledTargets = {};
@@ -63,6 +79,13 @@ class _PublicationAdmission {
   int? terminalPhase;
   bool supersessionPending = false;
   bool statusQueryPending = false;
+  void Function()? releaseAbandonedRoute;
+
+  void releaseAbandonedRouteWithNativeProof() {
+    final release = releaseAbandonedRoute;
+    releaseAbandonedRoute = null;
+    release?.call();
+  }
 }
 
 /// Internal native-leaf and container contract. Identity belongs to the mounted element.
@@ -463,6 +486,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   late final NativeNodeId nativeId;
   final Map<NativeNodeId, NativeHostElement> _controls = {};
   ConfiguredButtonMeasurementContext? _measurementContext;
+  ({
+    StateError error,
+    _PublicationAdmission admission,
+    _RefillFailureEvidence evidence,
+  })?
+  _refillFailure;
 
   final Set<NativeNodeId> _frames = {};
   final Set<NativeNodeId> _properties = {};
@@ -621,6 +650,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final removedSlotOwner = newWidget == null ? oldChild?.parent : null;
     final removedSlot = oldChild?.slot;
     final removalBaseline = _committedNativeTree;
+    final removedWidgetAncestry = removedSlotOwner == null
+        ? null
+        : _describeWidgetAncestry(_controls[oldRootId] ?? oldChild);
+
+    if (supersededAdmission != null &&
+        oldChild != null &&
+        newWidget is Navigator) {
+      _abandonFailedStagedInitialPage(supersededAdmission, oldChild, newWidget);
+    }
 
     return (replacement) {
       final newRoots = replacement == null
@@ -661,6 +699,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         removedSlotOwner: removedSlotOwner,
         removedSlot: removedSlot,
         removalBaseline: removalBaseline,
+        removedWidgetAncestry: removedWidgetAncestry,
       );
 
       if (supersedesCandidate) {
@@ -669,6 +708,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           throw StateError('Publication successor is already pending.');
         }
         if (active.terminalPhase != null) {
+          admission.releaseAbandonedRoute = active.releaseAbandonedRoute;
           _openPublications.remove(boundaryId);
           _pendingPublications[boundaryId] = admission;
         } else {
@@ -727,6 +767,51 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _refreshUnpublishedAncestry();
       markNativeStructureChanged();
     };
+  }
+
+  void _abandonFailedStagedInitialPage(
+    _PublicationAdmission admission,
+    Element oldChild,
+    Navigator replacement,
+  ) {
+    final staged = admission.stagedSnapshot;
+    final oldWidget = oldChild.widget;
+    if (measurementContext?.platform != 1 ||
+        !identical(oldChild, admission.candidateBranch) ||
+        oldWidget is! Navigator ||
+        oldWidget.router != null ||
+        oldWidget.key == null ||
+        replacement.key == null ||
+        oldWidget.key == replacement.key ||
+        admission.unpublishedAncestor != null ||
+        admission.terminalPhase != null ||
+        admission.supersessionPending ||
+        admission.publishingRevision != null ||
+        admission.incoming.length != 1 ||
+        staged == null ||
+        !staged.contains(admission.candidateRootId)) {
+      return;
+    }
+
+    final incoming = admission.incoming.entries.single;
+    final (navigatorId, presentationId) = incoming.key;
+    final routeRoot = NativeNodeId(incoming.value.rootNodeId);
+    if (navigatorId != admission.candidateRootId.value ||
+        !staged.contains(routeRoot) ||
+        _attachedPresentationRoots.contains(routeRoot) ||
+        [
+          ..._pendingPublications.values,
+          ..._openPublications.values,
+          ..._successorPublications.values,
+        ].any((child) => identical(child.unpublishedAncestor, admission))) {
+      return;
+    }
+
+    admission.releaseAbandonedRoute = abandonFailedStagedNavigator(
+      oldChild,
+      navigatorId: navigatorId,
+      presentationId: presentationId,
+    );
   }
 
   void _refreshUnpublishedAncestry() {
@@ -833,6 +918,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     NativeTreeSnapshot previous,
     NativeTreeSnapshot desired,
   ) {
+    _refillFailure = null;
     final boundaries = {
       ..._pendingPublications.keys,
       ..._openPublications.keys,
@@ -870,6 +956,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     NativeTreeSnapshot previous,
     NativeTreeSnapshot desired,
   ) {
+    _refillFailure = null;
     final boundaries = {
       ..._pendingPublications.keys,
       ..._openPublications.keys,
@@ -944,6 +1031,72 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
+  String _describeWidgetAncestry(Element? element) {
+    final names = <String>[];
+    for (var current = element; current != null; current = current.parent) {
+      if (current.mounted) {
+        names.add(objectRuntimeType(current.widget, 'Widget'));
+      }
+    }
+    return names.join(' ← ');
+  }
+
+  /// Returns context only for the exact error issued by this publication owner.
+  ({bool repeated, String context})? takeRefillFailureDiagnostic(
+    Object error, {
+    String? Function(Widget)? describeCreation,
+  }) {
+    final failure = _refillFailure;
+    if (failure == null || !identical(failure.error, error)) return null;
+    _refillFailure = null;
+
+    final admission = failure.admission;
+    final evidence = failure.evidence;
+    final reported = admission.reportedRefillFailure;
+    if (reported != null &&
+        reported.identity == evidence.identity &&
+        reported.revision == evidence.revision &&
+        reported.condition == evidence.condition &&
+        reported.observed == evidence.observed &&
+        reported.nativeRoots == evidence.nativeRoots &&
+        reported.branches.length == evidence.branches.length) {
+      var sameBranches = true;
+      for (var i = 0; i < evidence.branches.length; i++) {
+        if (!identical(reported.branches[i], evidence.branches[i])) {
+          sameBranches = false;
+          break;
+        }
+      }
+      if (sameBranches) return (repeated: true, context: '');
+    }
+
+    admission.reportedRefillFailure = evidence;
+    final removedAncestry = admission.removedWidgetAncestry;
+    final candidate = evidence.branches.singleOrNull;
+    String? creation;
+    if (candidate != null && candidate.mounted) {
+      try {
+        creation = describeCreation?.call(candidate.widget);
+      } catch (_) {
+        // Optional creation metadata cannot replace the original failure.
+      }
+    }
+    final context = [
+      'Publication condition: ${evidence.condition}',
+      'Native boundary ${admission.boundaryId.value}, '
+          'published child ${admission.oldRootId.value}'
+          '${evidence.identity == null ? '' : ', publication ${evidence.identity!.publicationId}, stage ${evidence.revision}'}',
+      if (creation != null) 'Refill widget creation: $creation',
+      if (removedAncestry != null && removedAncestry.isNotEmpty)
+        'Published child ancestry: $removedAncestry',
+      if (candidate != null)
+        'Refill widget ancestry: ${_describeWidgetAncestry(candidate)}',
+      if (candidate == null)
+        'Slot owner ancestry: ${_describeWidgetAncestry(admission.removedSlotOwner)}',
+    ];
+    return (repeated: false, context: context.join('\n'));
+  }
+
   Set<NativeNodeId> _normalizeUnopenedSameSlotReplacement(
     _PublicationAdmission admission,
     NativeTreeSnapshot previous,
@@ -953,6 +1106,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (admission.candidateRootId.value != 0 ||
         owner == null ||
         !owner.isActive) {
+      admission.reportedRefillFailure = null;
       return const {};
     }
     final children = <Element>[];
@@ -960,6 +1114,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       if (child.slot == admission.removedSlot) children.add(child);
     });
     if (children.isEmpty) {
+      admission.reportedRefillFailure = null;
       return const {}; // An ordinary removal still has no candidate.
     }
 
@@ -967,9 +1122,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     // A reused numeric slot is not a fresh same-slot replacement. Leave these
     // branches to coupled-removal validation, which proves retained parent/order,
     // eligible entries/exits and geometry against the published baseline.
-    if (children.length == 1) {
-      final roots = _immediateNativeRoots(children.single);
-      if (roots.isNotEmpty && roots.every(previous.contains)) return const {};
+    final branch = children.singleOrNull;
+    final roots = branch == null
+        ? const <NativeNodeId>[]
+        : _immediateNativeRoots(branch);
+    if (roots.isNotEmpty && roots.every(previous.contains)) {
+      admission.reportedRefillFailure = null;
+      return const {};
     }
 
     // A reopened search lifetime is not a replacement candidate for an already
@@ -991,52 +1150,166 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         searchOwners.length == 1 &&
         desired[searchOwners.single.id] == searchOwners.single;
 
-    Never reject() => throw StateError(
-      'Unopened replacement must refill the original ordinary slot only.',
-    );
-
-    if (children.length != 1 ||
-        !identical(children.single.parent, owner) ||
-        !children.single.isActive ||
-        (!openedSearchCleanup &&
-            (_pendingPublications[admission.boundaryId] != admission ||
-                admission.open != null ||
-                admission.stagedSnapshot != null)) ||
-        admission.unpublishedAncestor != null ||
-        admission.supersessionPending ||
-        admission.terminalPhase != null ||
-        (!openedSearchCleanup &&
-            (admission.publishingRevision != null ||
-                admission.drawableRevision != null)) ||
-        admission.entryNodes.isNotEmpty ||
-        admission.exitNodes.isNotEmpty ||
-        admission.coupledBaselines.isNotEmpty ||
-        (!openedSearchCleanup &&
-            _openPublications.containsKey(admission.boundaryId)) ||
-        _successorPublications.containsKey(admission.boundaryId) ||
-        (!openedSearchCleanup &&
-            !identical(admission.removalBaseline, _committedNativeTree))) {
-      reject();
+    Never reject(String condition, [Object? observed]) {
+      final error = StateError(
+        'Unopened replacement must refill the original ordinary slot only.',
+      );
+      _refillFailure = (
+        error: error,
+        admission: admission,
+        evidence: (
+          identity: admission.open?.identity,
+          revision: admission.stageRevision,
+          branches: children,
+          nativeRoots: roots.map((id) => id.value).join(','),
+          condition: condition,
+          observed: observed,
+        ),
+      );
+      throw error;
     }
 
-    final branch = children.single;
-    final roots = _immediateNativeRoots(branch);
+    if (branch == null) {
+      reject(
+        'Expected one refill branch in the original slot; '
+        'found ${children.length}.',
+      );
+    }
+
+    if (!identical(branch.parent, owner) || !branch.isActive) {
+      reject(
+        'The refill branch must be active under the original slot owner.',
+        (branch.parent, branch.isActive),
+      );
+    }
+    if (!openedSearchCleanup) {
+      if (admission.open != null) {
+        reject(
+          'The removal already accepted OPEN. '
+          'An ordinary refill must be admitted before OPEN.',
+        );
+      }
+      if (admission.stagedSnapshot != null) {
+        reject(
+          'An ordinary refill cannot replace an existing staged snapshot.',
+        );
+      }
+      if (_pendingPublications[admission.boundaryId] != admission) {
+        reject(
+          'The original removal is no longer the pending admission.',
+          _pendingPublications[admission.boundaryId],
+        );
+      }
+    }
+    if (admission.unpublishedAncestor != null) {
+      reject(
+        'An unpublished ancestor owns this refill.',
+        admission.unpublishedAncestor,
+      );
+    }
+    if (admission.supersessionPending || admission.terminalPhase != null) {
+      reject(
+        'The removal is being superseded or already reached a terminal phase.',
+        (admission.supersessionPending, admission.terminalPhase),
+      );
+    }
+    if (!openedSearchCleanup &&
+        (admission.publishingRevision != null ||
+            admission.drawableRevision != null)) {
+      reject('The removal already has drawable or publishing evidence.', (
+        admission.drawableRevision,
+        admission.publishingRevision,
+      ));
+    }
+    if (admission.entryNodes.isNotEmpty ||
+        admission.exitNodes.isNotEmpty ||
+        admission.coupledBaselines.isNotEmpty) {
+      reject(
+        'The removal includes separate entries, exits, or coupled geometry.',
+        (
+          admission.entryNodes.length,
+          admission.exitNodes.length,
+          admission.coupledBaselines.length,
+        ),
+      );
+    }
+    if (!openedSearchCleanup &&
+        _openPublications.containsKey(admission.boundaryId)) {
+      reject(
+        'Another publication already owns the native boundary.',
+        _openPublications[admission.boundaryId],
+      );
+    }
+    if (_successorPublications.containsKey(admission.boundaryId)) {
+      reject(
+        'A successor already owns the next admission for this boundary.',
+        _successorPublications[admission.boundaryId],
+      );
+    }
+    if (!openedSearchCleanup &&
+        !identical(admission.removalBaseline, _committedNativeTree)) {
+      reject(
+        'The current published baseline differs from the removal baseline.',
+        _committedNativeTree,
+      );
+    }
+
     final old = previous[admission.oldRootId];
     final boundary = previous[admission.boundaryId];
-    if (roots.length != 1 || old == null || boundary == null) reject();
+    if (roots.length != 1) {
+      reject(
+        'Expected one native root in the refill branch; found ${roots.length}.',
+        roots.map((id) => id.value).join(','),
+      );
+    }
+    if (old == null || boundary == null) {
+      reject('The original published child or native boundary is missing.', (
+        old?.id,
+        boundary?.id,
+      ));
+    }
     final candidate = desired[roots.single];
     final nextBoundary = desired[admission.boundaryId];
-    if (old.viewType.value != 'UIView' ||
-        boundary.viewType.value != 'UIView' ||
-        candidate == null ||
-        candidate.viewType.value != 'UIView' ||
-        candidate.parentId != boundary.id ||
-        nextBoundary == null ||
-        boundary.copyWith(children: nextBoundary.children) != nextBoundary ||
-        !boundary.children.contains(old.id) ||
-        boundary.children.indexOf(old.id) !=
-            nextBoundary.children.indexOf(candidate.id)) {
-      reject();
+    if (old.viewType.value != 'UIView') {
+      reject(
+        'The published child is ${old.viewType.value}. '
+        'An ordinary refill requires a published UIView child.',
+      );
+    }
+    if (boundary.viewType.value != 'UIView') {
+      reject(
+        'The published boundary is ${boundary.viewType.value}. '
+        'An ordinary refill requires a UIView boundary.',
+      );
+    }
+    if (candidate == null || candidate.viewType.value != 'UIView') {
+      reject(
+        'The refill requires a new UIView root; '
+        'found ${candidate?.viewType.value ?? 'no native node'}.',
+        roots.single,
+      );
+    }
+    if (candidate.parentId != boundary.id) {
+      reject('The refill root must attach to the original native boundary.', (
+        candidate.id,
+        candidate.parentId,
+      ));
+    }
+    if (nextBoundary == null ||
+        boundary.copyWith(children: nextBoundary.children) != nextBoundary) {
+      reject('Refilling changed or removed the retained native boundary.', (
+        boundary,
+        nextBoundary,
+      ));
+    }
+    final oldIndex = boundary.children.indexOf(old.id);
+    final candidateIndex = nextBoundary.children.indexOf(candidate.id);
+    if (oldIndex < 0 || oldIndex != candidateIndex) {
+      reject('The refill must preserve the original native child index.', (
+        candidate.id,
+        oldIndex,
+        candidateIndex,
+      ));
     }
 
     final candidateIds = _candidateNativeIds(branch);
@@ -1050,12 +1323,22 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
     collect(old.id);
     final leased = _leasedNativeIds();
-    if (!candidateIds.contains(candidate.id) ||
-        candidateIds.any(
-          (id) => previous.contains(id) || leased.contains(id),
-        ) ||
-        oldIds.any(leased.contains)) {
-      reject();
+    if (!candidateIds.contains(candidate.id)) {
+      reject('The refill root is outside the candidate branch.', candidate.id);
+    }
+    for (final id in candidateIds) {
+      if (previous.contains(id) || leased.contains(id)) {
+        reject('Candidate node ${id.value} is already published or leased.', (
+          id,
+          previous.contains(id),
+          leased.contains(id),
+        ));
+      }
+    }
+    for (final id in oldIds) {
+      if (leased.contains(id)) {
+        reject('Published node ${id.value} still has a native lease.', id);
+      }
     }
     for (final id in candidateIds) {
       var node = desired[id];
@@ -1064,7 +1347,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           candidateIds.contains(node.id)) {
         node = node.parentId == null ? null : desired[node.parentId!];
       }
-      if (node?.id != candidate.id) reject();
+      if (node?.id != candidate.id) {
+        reject('Candidate node ${id.value} is outside the refill root.', (
+          id,
+          node?.id,
+          candidate.id,
+        ));
+      }
     }
     for (final other in <_PublicationAdmission>{
       ..._pendingPublications.values,
@@ -1077,7 +1366,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           ).any(candidateIds.contains) ||
           _isInsidePublishedRoot(previous, other.boundaryId, old.id) ||
           candidateIds.contains(other.boundaryId)) {
-        reject();
+        reject(
+          'Another publication overlaps the refill or its old subtree.',
+          other,
+        );
       }
     }
 
@@ -1085,15 +1377,29 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     // The ordinary resolver below also proves the exact parent/index and order.
     for (final node in previous.nodes.values) {
       if (oldIds.contains(node.id) || node.id == boundary.id) continue;
-      if (desired[node.id] != node) reject();
+      if (desired[node.id] != node) {
+        reject('Retained node ${node.id.value} changed outside the refill.', (
+          node,
+          desired[node.id],
+        ));
+      }
     }
     for (final node in desired.nodes.values) {
       if (!previous.contains(node.id) && !candidateIds.contains(node.id)) {
-        reject();
+        reject(
+          'Unexpected new node ${node.id.value} outside the refill.',
+          node,
+        );
       }
-      if (oldIds.contains(node.id)) reject();
+      if (oldIds.contains(node.id)) {
+        reject(
+          'Published node ${node.id.value} is still in the desired tree.',
+          node,
+        );
+      }
     }
 
+    admission.reportedRefillFailure = null;
     if (openedSearchCleanup) return candidateIds;
 
     admission.candidateRootId = candidate.id;
@@ -1765,6 +2071,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         open.identity.publicationId;
     _openPublications[boundaryId] = pending;
     _pendingPublications.remove(boundaryId);
+    // The host rejects OPEN while the prior stage still owns native resources.
+    pending.releaseAbandonedRouteWithNativeProof();
     markNativeStructureChanged();
     _scheduleWork();
   }
@@ -2224,7 +2532,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         oldRootId: admission.oldRootId,
         candidateRootId: successor.candidateRootId,
         candidateBranch: successor.candidateBranch,
-      );
+      )..releaseAbandonedRoute = admission.releaseAbandonedRoute;
     }
     _scheduleWork();
     return true;
@@ -2524,12 +2832,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     bool Function()? isCurrent,
     void Function()? onSuccess,
     void Function()? onFailure,
+    bool acknowledgesFailedDestination = false,
   }) {
     _pendingMutations.add((
       mutation: mutation,
       isCurrent: isCurrent,
       onSuccess: onSuccess,
       onFailure: onFailure,
+      acknowledgesFailedDestination: acknowledgesFailedDestination,
     ));
     _scheduleWork();
   }
@@ -2564,26 +2874,47 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Lets a leased Navigator acknowledge a native terminal outcome before a
   /// replacement publication can remove its still-owned native branch.
   List<NativeMutation> stageRetiredNavigationAcknowledgements() {
+    final leasedNavigators = _nativeLeases.values
+        .map((lease) => lease.navigatorId)
+        .toSet();
+    return _stageNavigationAcknowledgements(
+      (_, command) =>
+          leasedNavigators.contains(NativeNodeId(command.identity.navigatorId)),
+    );
+  }
+
+  /// The sole ADR-0035 exception to the failed projection barrier.
+  List<NativeMutation> stageFailedDestinationAcknowledgements(
+    NativeTreeSnapshot committed,
+  ) {
+    if (_stagedMutations.isNotEmpty || _pendingMutations.isEmpty) {
+      return const [];
+    }
+
+    return _stageNavigationAcknowledgements(
+      (entry, command) =>
+          entry.acknowledgesFailedDestination &&
+          command.outcome == NavigationOutcome.rolledBack &&
+          committed[NativeNodeId(command.identity.navigatorId)] != null,
+    );
+  }
+
+  List<NativeMutation> _stageNavigationAcknowledgements(
+    bool Function(_QueuedMutation, NativeNavigationCommand) admit,
+  ) {
     if (_stagedMutations.isNotEmpty) {
       throw StateError('A native batch is already staged.');
     }
 
-    final leasedNavigators = _nativeLeases.values
-        .map((lease) => lease.navigatorId)
-        .toSet();
     final eligible = <_QueuedMutation>[];
     final remaining = <_QueuedMutation>[];
     for (final entry in _pendingMutations) {
-      if (!(entry.isCurrent?.call() ?? true)) continue;
-
       final mutation = entry.mutation;
       if (mutation is NavigationMutation &&
           mutation.command.action ==
               NativeNavigationAction.acknowledgeSettlement &&
-          leasedNavigators.contains(
-            NativeNodeId(mutation.command.identity.navigatorId),
-          )) {
-        eligible.add(entry);
+          admit(entry, mutation.command)) {
+        if (entry.isCurrent?.call() ?? true) eligible.add(entry);
       } else {
         remaining.add(entry);
       }
@@ -2748,6 +3079,34 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
+  /// Identifies the nearest presentation on the failing node's layout path.
+  NavigationActivity? navigationActivityForLayoutFailure(LayoutNode node) {
+    final ancestors = Set<LayoutNode>.identity();
+    for (
+      LayoutNode? current = node;
+      current != null;
+      current = current.parent
+    ) {
+      ancestors.add(current);
+    }
+
+    NativePresentationRoot? presentation;
+    var depth = -1;
+    for (final control in _controls.values.whereType<NativeControlElement>()) {
+      if (control.widget case final NativePresentationRoot candidate) {
+        final layout = control._layoutNode;
+        if (layout != null &&
+            layout.depth > depth &&
+            ancestors.contains(layout)) {
+          presentation = candidate;
+          depth = layout.depth;
+        }
+      }
+    }
+    final content = presentation?.content;
+    return content is NavigationActivity ? content : null;
+  }
+
   /// Unregisters a native control/host element from this root.
   void unregisterControl(NativeNodeId id) {
     (layoutNode as _NativeRootLayout).removePresentation(id);
@@ -2833,6 +3192,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   @override
   void unmount() {
+    // Runtime teardown has already reset the native host at this point.
+    _refillFailure = null;
+    for (final admission in [
+      ..._openPublications.values,
+      ..._pendingPublications.values,
+      ..._successorPublications.values,
+    ]) {
+      admission.releaseAbandonedRouteWithNativeProof();
+    }
     for (final branch in _nativeLeases.keys.toList()) {
       deactivateChild(branch);
     }

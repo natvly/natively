@@ -14,7 +14,7 @@ export 'src/element.dart' show Element, ElementVisitor;
 export 'src/inherited_element.dart' show InheritedElement;
 export 'src/inherited_model.dart' show InheritedModel, InheritedModelElement;
 export 'src/inherited_widget.dart' show InheritedWidget;
-export 'src/scheduler.dart' show ElementScheduler;
+export 'src/scheduler.dart' show ElementScheduler, FrameworkBuildFailure;
 export 'src/stateful_lifecycle.dart'
     show State, StatefulElement, StatefulWidget;
 export 'src/stateless_element.dart' show StatelessElement;

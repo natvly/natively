@@ -177,6 +177,18 @@ int32_t natively_ios_measure_text(
     uint64_t* out_response_len
 );
 
+/** Optional ABI v1 with a synchronous caller-owned failure diagnostic. */
+int32_t natively_ios_measure_text_with_diagnostics_v1(
+    const uint8_t* request_bytes,
+    uint64_t request_len,
+    uint8_t* response_bytes,
+    uint64_t response_capacity,
+    uint64_t* out_response_len,
+    uint8_t* diagnostic_bytes,
+    uint64_t diagnostic_capacity,
+    uint64_t* out_diagnostic_len
+);
+
 /**
  * Queries the current native environment snapshot synchronously.
  *

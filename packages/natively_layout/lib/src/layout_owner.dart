@@ -24,6 +24,15 @@ class LayoutOwner {
   final Map<LayoutNode, _ScheduledLayoutNode> _scheduled = {};
   var _nextSequence = 0;
   bool _isFlushing = false;
+  LayoutNode? _flushScope;
+  LayoutNode? _failedNode;
+
+  /// The innermost layout node that threw during the most recent drain.
+  LayoutNode? get failedNode => _failedNode;
+
+  void recordLayoutFailure(LayoutNode node) {
+    if (_isFlushing) _failedNode ??= node;
+  }
 
   LayoutNode? _rootNode;
   BoxConstraints? _stagedRootConstraints;
@@ -113,7 +122,11 @@ class LayoutOwner {
     );
     _scheduled[node] = record;
     _bucket(record.depth)[record.sequence] = node;
-    if (shouldWakeRuntime) {
+    // A normal drain consumes this record itself. Scoped preparation cannot
+    // consume escaped work, which still needs the ordinary wake-up.
+    final scope = _flushScope;
+    final escaped = scope != null && !_inside(node, scope);
+    if (escaped || (shouldWakeRuntime && !_isFlushing)) {
       onNeedsLayout?.call();
     }
   }
@@ -142,11 +155,14 @@ class LayoutOwner {
     if (_isFlushing) {
       throw StateError('LayoutOwner.flushLayout called reentrantly.');
     }
+    _failedNode = null;
     _isFlushing = true;
+    _flushScope = scope;
     try {
       return _flushLayout(maxIterations, scope);
     } finally {
       _isFlushing = false;
+      _flushScope = null;
     }
   }
 

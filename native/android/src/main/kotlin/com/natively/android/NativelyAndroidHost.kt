@@ -1772,8 +1772,15 @@ class NativelyAndroidHost(
         if (lastEnvironmentSnapshot?.platformBrightness != snapshot.platformBrightness ||
             lastEnvironmentSnapshot?.highContrast != snapshot.highContrast) {
             registry.forEach { (id, view) ->
-                if (view is TextView && view !is Button && view !is NativelyEditText &&
-                    textStyles[id]?.colorOverridden != true) view.setTextColor(currentTextColors(view))
+                val textView = when (view) {
+                    is NativelyParagraph -> view.textView
+                    is Button, is NativelyEditText -> null
+                    is TextView -> view
+                    else -> null
+                }
+                if (textView != null && textStyles[id]?.colorOverridden != true) {
+                    textView.setTextColor(currentTextColors(textView))
+                }
                 if (view is NativelyAppBar) {
                     applyAppBarDefaults(id, view.toolbar)
                     view.refreshTheme(liveAppBarTheme(view.context))
@@ -1925,7 +1932,9 @@ class NativelyAndroidHost(
             it is NativelySelectableTextView && !it.isTextSelectable
         }.keys.toMutableSet()
         val shadowTypes = HashMap<Long, String>()
+        val shadowHostedGlyphs = HashSet<Long>()
         for ((id, view) in registry) {
+            if (view is NativelyLabel && view.hostedGlyph != null) shadowHostedGlyphs.add(id)
             shadowTypes[id] = when (view) {
                 is TextView -> when {
                     view is Button -> "UIButton"
@@ -2235,6 +2244,10 @@ class NativelyAndroidHost(
                         if (cmd.value == NativelyValue.BoolValue(false)) shadowPassiveText.add(cmd.id)
                         else shadowPassiveText.remove(cmd.id)
                     }
+                    if (cmd.name == "hostedButtonGlyph") {
+                        if (cmd.value is NativelyValue.NullValue) shadowHostedGlyphs.remove(cmd.id)
+                        else shadowHostedGlyphs.add(cmd.id)
+                    }
                     if (cmd.name in setOf("imageUri", "imageFit", "imageRepeat", "imageScale", "imageCenterSlice")) {
                         val properties = decorationProperties(cmd.id)
                         if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name)
@@ -2444,6 +2457,7 @@ class NativelyAndroidHost(
         // Validate all root ownership and passivity against the final graph before native effects.
         val associations = HashMap<Long, Pair<Long, Int>>()
         val claimedRoots = HashSet<Long>()
+        val interactiveRoots = HashSet<Long>()
         fun passive(id: Long, root: Long): Boolean =
             (isPassiveNativeContent(shadowTypes[id]) || id in shadowPassiveText) &&
             shadowEvents.none { it.nodeId == id && !(id == root && it.eventType == "hostedBounds") && !(it.eventType == "imageState" && shadowImages[id]?.get("imageSource") != null) } &&
@@ -2478,8 +2492,15 @@ class NativelyAndroidHost(
                     shadowEvents.contains(EventKey(id, "onLongPress"))) return NativelyWireError.INVALID_PROPERTY_TYPE
             }
             associations[id] = root to mode!!
+            if (mode == 1) interactiveRoots.add(root)
         }
         if (shadowEvents.any { it.eventType == "hostedBounds" && it.nodeId !in claimedRoots }) return NativelyWireError.INVALID_PROPERTY_TYPE
+        for (id in shadowHostedGlyphs) {
+            if (id !in shadowNodes) continue
+            var root = id
+            while (shadowParents[root] != null) root = shadowParents.getValue(root)
+            if (root !in interactiveRoots) return NativelyWireError.INVALID_PROPERTY_TYPE
+        }
 
         // Prepare complete, detached descriptors and ordering before live changes.
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
@@ -2505,7 +2526,11 @@ class NativelyAndroidHost(
         val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
         val editingStateNodes = LinkedHashSet<Long>()
         val recyclePool = HashMap<String, ArrayDeque<View>>()
-        val liveConfiguredButtons = configuredButtonProperties.keys.toMutableSet()
+        // The property table also holds legacy UIButton menu metadata.
+        val liveConfiguredButtons = configuredButtonProperties.entries
+            .mapNotNullTo(mutableSetOf()) { (id, properties) ->
+                id.takeIf { "buttonFamily" in properties }
+            }
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
 
@@ -2932,13 +2957,15 @@ class NativelyAndroidHost(
 
                 is NativelyCommand.DeleteNode -> {
                     val configured = liveConfiguredButtons.remove(cmd.id)
+                    val ownsMenu = bodyMenuOwner == cmd.id ||
+                        configuredButtonProperties[cmd.id]?.containsKey("menuAnchor") == true
                     cleanupNodeResources(cmd.id)
                     val view = registry[cmd.id]
                     platformNodes.remove(cmd.id)
                     configuredButtonProperties.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
                     if (view != null) {
-                        val recycleKey = if (configured) null else recyclingKeyForView(view)
+                        val recycleKey = if (configured || ownsMenu) null else recyclingKeyForView(view)
                         if (recycleKey != null) {
                             resetRecyclableView(view)
                             recyclePool.getOrPut(recycleKey) { ArrayDeque() }.addLast(view)
@@ -3725,6 +3752,13 @@ if (entry is PlatformNode.NativeView) {
                 is NativelyValue.NullValue -> true
                 else -> false
             }
+            "hostedButtonGlyph" -> viewType == "UILabel" && when (value) {
+                is NativelyValue.StringValue -> runCatching {
+                    NativelyHostedGlyph.decode(requireNotNull(context), value.value)
+                }.isSuccess
+                is NativelyValue.NullValue -> true
+                else -> false
+            }
             "fontFamily" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "textAlign" -> (viewType == null || isAnyTextType(viewType)) &&
@@ -3991,6 +4025,11 @@ if (entry is PlatformNode.NativeView) {
                     label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (glyph.third * density).toFloat())
                     label.gravity = android.view.Gravity.CENTER
                 } else label.text = null
+            }
+            "hostedButtonGlyph" -> (view as? NativelyLabel)?.let { label ->
+                label.hostedGlyph = (value as? NativelyValue.StringValue)?.let {
+                    NativelyHostedGlyph.decode(label.context, it.value)
+                }
             }
             "fontFamily" -> when (value) {
                 is NativelyValue.StringValue -> {
@@ -5260,9 +5299,8 @@ if (entry is PlatformNode.NativeView) {
     // -------------------------------------------------------------------------
 
     private fun recyclingKeyForType(type: String): String? = when {
-        type == "TextButton" -> null
         isScrollType(type) -> null
-        isButtonType(type) -> "UIButton"
+        type == "UIButton" || type == "Button" -> "UIButton"
         isSelectableTextType(type) -> "UITextView"
         isTextType(type) -> "UILabel"
         type == "UIView" -> "UIView"
@@ -5272,7 +5310,7 @@ if (entry is PlatformNode.NativeView) {
     private fun recyclingKeyForView(view: View): String? = when (view) {
         is NativelyScrollView -> null
         is NativelyEditText -> null
-        is Button -> "UIButton"
+        is Button -> if (view.javaClass == Button::class.java) "UIButton" else null
         is NativelySelectableTextView -> "UITextView"
         is TextView -> "UILabel"
         is NativelyViewGroup -> "UIView"
@@ -5345,6 +5383,7 @@ if (entry is PlatformNode.NativeView) {
         (view.parent as? ViewGroup)?.removeView(view)
         view.setOnClickListener(null)
         view.clearAnimation()
+        if (view is NativelyLabel) view.hostedGlyph = null
         // Android View.setLayoutParams does not accept null. Recycled views may
         // still carry the previous logical child's Natively layout metadata, so
         // replace it with neutral host-owned params before rebinding. A later
@@ -5443,7 +5482,7 @@ if (entry is PlatformNode.NativeView) {
                     hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
                 }
             }
-            isTextType(type) -> TextView(context).apply {
+            isTextType(type) -> NativelyLabel(context).apply {
                 setPadding(0, 0, 0, 0)
                 includeFontPadding = false
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

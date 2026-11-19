@@ -29,6 +29,10 @@ ConfiguredButtonMeasurementContext _context(int platform) =>
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(50, 20));
 

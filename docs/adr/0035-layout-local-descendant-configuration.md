@@ -537,3 +537,23 @@ counter update, then displays it after correction; hot reload preserves State.
 [Evidence and validation](../tasks/stage_3_appbar_evidence/build_recovery_2026-10-23/README.md).
 Live evidence is iOS 27.0 only; no release executable was run. Debug/release policy
 is identical and outside assertions. Phase 15 remains incomplete.
+
+## Accepted amendment — acknowledgement of verified failed-destination restoration
+
+Accepted on 2026-11-18 by the coordinating reviewer under the owner's delegated
+approval. This is a narrow exception to withholding all native commits during
+an unresolved build or layout failure.
+
+ADR-0023 requires native release proof before Dart may dispose the destination
+after a rollback. The acknowledgement of verified restoration is the existing
+command that enables release. After Dart validates a correlated rollback for a
+destination whose build or layout failed during preparation, it may send only
+that settlement acknowledgement in a command-only commit against the last
+acknowledged native snapshot. The commit does not perform reconciliation,
+layout or materialisation, advance the projection, or acknowledge a successful
+frame. Failed submission retains the command and the original resource lease.
+Stale or unrelated settlements cannot qualify. Native release still precedes
+Dart disposal. The ordinary commit barrier continues to apply to every other
+command and all new projection work.
+
+[Reviewed rationale](../tasks/framework_error_reporting_2026-11-18/ROLLBACK_ACKNOWLEDGEMENT.md)

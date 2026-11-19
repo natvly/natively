@@ -28,18 +28,16 @@ class NativeProgressIndicatorRequest {
     required this.context,
     this.brightness = 1,
     this.direction = 1,
-    bool determinate = false,
-    double? strokeWidth,
-    double? trackGap,
+    this._determinate = false,
+    this._strokeWidth,
+    this._trackGap,
     this.androidVariant = 0,
     this.iosStyle = 0,
     this.minWidth = 0,
     this.maxWidth = -1,
     this.minHeight = 0,
     this.maxHeight = -1,
-  }) : _determinate = determinate,
-       _strokeWidth = strokeWidth,
-       _trackGap = trackGap;
+  });
 
   final NativeConfiguredButtonContext context;
   final int brightness, direction;
@@ -154,6 +152,7 @@ class NativeConfiguredButtonRequest {
     this.iconMirror = false,
     this.preferredContentWidth,
     this.preferredContentHeight,
+    this.glyphFit,
   });
 
   final NativeConfiguredButtonContext context;
@@ -204,6 +203,7 @@ class NativeConfiguredButtonRequest {
   final bool iconMirror;
   final double? preferredContentWidth;
   final double? preferredContentHeight;
+  final ({int owner, int appearanceFlags})? glyphFit;
 }
 
 /// Preferred passive content extent for the independently negotiated v19 record.
@@ -748,7 +748,7 @@ class NativelyMeasurementEncoder {
         );
       }
       if (version >= 19 &&
-          (!const [1, 2].contains(context.appBarSubtreeVersion) ||
+          (!const [1, 2, 3].contains(context.appBarSubtreeVersion) ||
               context.staticAppBarMeasurementVersion < 4)) {
         throw UnsupportedError(
           'v19 requires subtree hosting 1 and intrinsic capability 4.',
@@ -1021,7 +1021,9 @@ class NativelyMeasurementEncoder {
   }) {
     final wireVersion =
         version ??
-        (requests.any((r) => r.preferredContentWidth != null)
+        (requests.any((r) => r.glyphFit != null)
+            ? 26
+            : requests.any((r) => r.preferredContentWidth != null)
             ? 23
             : requests.any((r) => r.iconMetricsVersion == 1)
             ? 14
@@ -1036,11 +1038,27 @@ class NativelyMeasurementEncoder {
     var payload = 0;
     for (final request in requests) {
       request.context.validate();
-      final optional = wireVersion == 13 || wireVersion == 14;
-      if (wireVersion == 14 &&
+      final fit = request.glyphFit;
+      final ios = request.context.platform == 1;
+      if (wireVersion == 26
+          ? fit == null ||
+                request.context.appBarSubtreeVersion != 3 ||
+                request.family != 2 ||
+                request.iconTag != (ios ? 4 : 1) ||
+                request.iconSize != (ios ? 0 : null) ||
+                fit.owner < 0 ||
+                fit.appearanceFlags < 0 ||
+                fit.appearanceFlags > 7 ||
+                (!ios && (fit.owner != 0 || fit.appearanceFlags != 0))
+          : fit != null) {
+        throw ArgumentError('Invalid composed button glyph fitting input.');
+      }
+      final contentVersion = wireVersion == 26 ? (ios ? 11 : 14) : wireVersion;
+      final optional = contentVersion == 13 || contentVersion == 14;
+      if (contentVersion == 14 &&
               request.context.nativeButtonIconMetricsVersion != 1 ||
           request.iconMetricsVersion != 0 &&
-              (request.iconMetricsVersion != 1 || wireVersion != 14)) {
+              (request.iconMetricsVersion != 1 || contentVersion != 14)) {
         throw ArgumentError('Native icon metrics capability/version mismatch.');
       }
       if (optional &&
@@ -1077,7 +1095,7 @@ class NativelyMeasurementEncoder {
                   ? (request.context.platform == 1 ? 9 : 3)
                   : optional
                   ? 3
-                  : wireVersion - 2) ||
+                  : contentVersion - 2) ||
           (request.paddingMode != 0 && request.paddingMode != 1) ||
           (wireVersion == 3 && request.paddingMode != 0) ||
           ![
@@ -1158,7 +1176,7 @@ class NativelyMeasurementEncoder {
           throw ArgumentError('Button string exceeds u16 UTF-8 length.');
         }
       }
-      final content = _buttonContent(request, wireVersion);
+      final content = _buttonContent(request, contentVersion);
       final extension = wireVersion == 23
           ? (BytesBuilder(copy: false)
                   ..add(content)
@@ -1174,6 +1192,17 @@ class NativelyMeasurementEncoder {
                             request.preferredContentHeight!,
                             Endian.little,
                           ))
+                        .buffer
+                        .asUint8List(),
+                  ))
+                .takeBytes()
+          : fit != null
+          ? (BytesBuilder(copy: false)
+                  ..add(content)
+                  ..add(
+                    (ByteData(12)
+                          ..setUint64(0, fit.owner, Endian.little)
+                          ..setUint32(8, fit.appearanceFlags, Endian.little))
                         .buffer
                         .asUint8List(),
                   ))
@@ -1460,7 +1489,8 @@ class NativelyMeasurementEncoder {
             version != 14 &&
             version != 20 &&
             version != 22 &&
-            version != 23) {
+            version != 23 &&
+            version != 26) {
       throw ArgumentError("Unsupported button measurement version.");
     }
     if (count < (version >= 13 ? 1 : 0) ||

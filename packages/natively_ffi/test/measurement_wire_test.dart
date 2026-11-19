@@ -224,6 +224,9 @@ void main() {
 // handling rather than only decoding a status field.
 class _MeasurementBindings implements NativelyFfiBindings {
   @override
+  NativeMeasureTextWithDiagnosticsFn? get measureTextWithDiagnostics => null;
+
+  @override
   NativeMeasureTextFn get measureText =>
       (request, requestLength, response, capacity, length) {
         final bytes = ByteData(44)

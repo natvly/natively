@@ -2,6 +2,9 @@
 //
 // Conforms to docs/MODULE_BOUNDARIES.md and ADR-0017.
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
+
 import 'curves.dart';
 
 /// Signature for callbacks that report changes without arguments.
@@ -273,10 +276,20 @@ class ScrollController {
   /// Called by the attached position when the offset changes. Listeners added
   /// or removed during notification take effect from the next notification.
   /// Does nothing after [dispose].
+  @pragma('vm:notify-debugger-on-exception')
   void notifyListeners() {
     if (_isDisposed) return;
     for (final listener in List.of(_listeners)) {
-      listener();
+      try {
+        listener();
+      } catch (error, stack) {
+        reportFrameworkError(
+          'scroll listener notification',
+          error,
+          stack,
+          context: 'Controller: ${Error.safeToString(this)}',
+        );
+      }
     }
   }
 

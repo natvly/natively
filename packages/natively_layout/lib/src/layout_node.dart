@@ -178,6 +178,7 @@ abstract class LayoutNode {
   /// If [parentUsesSize] is false, or if constraints are tight, or if this node
   /// is [sizedByConstraints], or has no parent, this node becomes a relayout
   /// boundary.
+  @pragma('vm:notify-debugger-on-exception')
   void layout(BoxConstraints constraints, {bool parentUsesSize = false}) {
     assert(
       constraints.isNormalized,
@@ -210,6 +211,7 @@ abstract class LayoutNode {
       );
       _needsLayout = false;
     } catch (_) {
+      _owner?.recordLayoutFailure(this);
       // Changed constraints must not make a failed clean node look cached.
       markNeedsLayout();
       rethrow;

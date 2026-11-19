@@ -234,20 +234,29 @@ const int nativelyWireAbiVersion = 8;
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;
 
-/// Exception thrown when the native host rejects a mutation batch commit.
+/// Exception thrown when a native host operation fails.
 class NativelyHostException implements Exception {
-  const NativelyHostException(this.errorCode, [this.details]);
+  const NativelyHostException(this.errorCode, [this.details])
+    : _statusDescription = null;
+
+  const NativelyHostException.described(
+    this.errorCode,
+    String statusDescription,
+    this.details,
+  ) : _statusDescription = statusDescription;
 
   /// The native host error code.
   final int errorCode;
 
   /// Optional contextual details.
   final String? details;
+  final String? _statusDescription;
 
   @override
   String toString() {
     final known = NativeHostErrorCode.tryFromCode(errorCode);
-    final desc = known?.description ?? 'Unknown host error';
+    final desc =
+        _statusDescription ?? known?.description ?? 'Unknown host error';
     return details == null || details!.isEmpty
         ? 'NativelyHostException($errorCode: $desc)'
         : 'NativelyHostException($errorCode: $desc, details: $details)';

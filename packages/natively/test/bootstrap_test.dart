@@ -21,6 +21,7 @@ import 'package:natively_layout/natively_layout.dart'
         IntrinsicMeasurementService,
         MeasurementRequest,
         MeasurementResult,
+        ParagraphMeasurementRequest,
         ConfiguredButtonMeasurementContext,
         ConfiguredButtonMeasurementRequest,
         StaticAppBarMeasurementRequest;
@@ -170,6 +171,137 @@ class _MountObservedElement extends NativeControlElement {
   }
 }
 
+class _DestinationBuildFailure extends StatelessWidget {
+  const _DestinationBuildFailure(this.fail);
+
+  final Never Function() fail;
+
+  @override
+  Widget build(BuildContext context) => fail();
+}
+
+class _RecoverableDestination extends StatelessWidget {
+  const _RecoverableDestination(this.onBuild);
+
+  final void Function(BuildContext) onBuild;
+
+  @override
+  Widget build(BuildContext context) {
+    onBuild(context);
+    return const _PublicationLeaf();
+  }
+}
+
+class _UninspectableRouteSettings extends RouteSettings {
+  @override
+  String? get name => throw StateError('route name is unavailable');
+}
+
+class _LayoutFailureControl extends NativeControl {
+  const _LayoutFailureControl(this.beforeLayout, {this.inspectLayout});
+
+  final void Function() beforeLayout;
+  final void Function()? inspectLayout;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  NativeControlElement createElement() => _LayoutFailureElement(this);
+
+  @override
+  LayoutNode createLayoutNode(NativeControlRootElement root) =>
+      _FailingLayoutNode(beforeLayout);
+
+  @override
+  void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
+    (node as _FailingLayoutNode).beforeLayout = beforeLayout;
+    node.markNeedsLayout();
+  }
+}
+
+class _LayoutFailureElement extends NativeControlElement {
+  _LayoutFailureElement(super.widget);
+
+  @override
+  LayoutNode get layoutNode {
+    (widget as _LayoutFailureControl).inspectLayout?.call();
+    return super.layoutNode;
+  }
+}
+
+class _AppBarLayoutFailurePage extends StatelessWidget {
+  const _AppBarLayoutFailurePage({required this.body});
+
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+
+      children: [
+        const Scaffold(
+          appBar: AppBar(leading: Button(label: 'Back', onPressed: null)),
+        ),
+
+        body,
+      ],
+    );
+  }
+}
+
+class _FailingLayoutNode extends LayoutNode {
+  _FailingLayoutNode(this.beforeLayout);
+
+  void Function() beforeLayout;
+
+  @override
+  void performLayout() {
+    beforeLayout();
+    size = constraints!.smallest;
+  }
+
+  @override
+  void visitChildren(void Function(LayoutNode child) visitor) {}
+}
+
+Future<void> _exerciseDiagnostics(
+  Future<void> Function() exercise, {
+  required List<String> output,
+  required List<(Object, StackTrace)> errors,
+  List<(Object, StackTrace)>? uncaught,
+}) async {
+  final done = Completer<void>();
+  final zoneErrors = uncaught ?? [];
+  runZonedGuarded(
+    () {
+      setFrameworkErrorObserver(
+        (details) => errors.add((details.exception, details.stack)),
+      );
+      unawaited(
+        exercise().then<void>(
+          (_) => done.complete(),
+          onError: done.completeError,
+        ),
+      );
+    },
+    (error, stack) => zoneErrors.add((error, stack)),
+    zoneSpecification: ZoneSpecification(
+      print: (_, _, _, line) => output.add(line),
+    ),
+  );
+  try {
+    await done.future;
+    if (uncaught == null) expect(zoneErrors, isEmpty);
+  } finally {
+    setFrameworkErrorObserver(null);
+  }
+}
+
 class _FakeAdapter implements RuntimeAdapter {
   _FakeAdapter({
     this.failStart = false,
@@ -284,6 +416,7 @@ class _MountedIngressFixture {
     RouterDriver router, {
     String? initialUri,
     _MockBindings? hostBindings,
+    IntrinsicMeasurementService? measurementService,
   }) : bindings = hostBindings ?? _MockBindings(),
        adapter = _FakeAdapter(),
        ingress = _FakeIngressBridge() {
@@ -298,6 +431,7 @@ class _MountedIngressFixture {
     setBootstrapTestOverrides(
       bindings: bindings,
       adapter: adapter,
+      measurementService: measurementService,
       ingressBridge: ingress.bindings,
       linkConfiguration: AppLinkConfiguration.parse(
         '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
@@ -327,6 +461,7 @@ class _MountedIngressFixture {
       .toList();
 
   Future<void> pump() async {
+    adapter.drain();
     await Future<void>.delayed(Duration.zero);
     adapter.drain();
   }
@@ -342,6 +477,7 @@ class _MountedIngressFixture {
 
   Future<NativeNavigationCommand> settleNext({
     NavigationOutcome outcome = NavigationOutcome.committed,
+    int metricsGeneration = 1,
   }) async {
     await pump();
     final prepare = preparations.firstWhere(
@@ -366,7 +502,7 @@ class _MountedIngressFixture {
           NativeNavigationEvent.metrics(
             prepare.identity,
             incoming.presentationId,
-            1,
+            metricsGeneration,
             bindings.testEnvironment!,
           ),
         );
@@ -681,6 +817,9 @@ class _MockBindings implements NativelyFfiBindings {
       () => mainThread;
 
   @override
+  NativeMeasureTextWithDiagnosticsFn? get measureTextWithDiagnostics => null;
+
+  @override
   NativeMeasureTextFn? get measureText => null;
 
   NativeEnvironmentSnapshot? testEnvironment = const NativeEnvironmentSnapshot(
@@ -803,6 +942,19 @@ class _ButtonProbe extends StatelessWidget {
       height: 50,
       child: Button(label: 'Probe', onPressed: onPressed),
     );
+  }
+}
+
+class _DiagnosticTypeButton extends Button {
+  const _DiagnosticTypeButton(this.typeUnavailable, {required super.onPressed})
+    : super(label: 'Probe');
+
+  final bool Function() typeUnavailable;
+
+  @override
+  Type get runtimeType {
+    if (typeUnavailable()) throw StateError('widget type unavailable');
+    return super.runtimeType;
   }
 }
 
@@ -987,6 +1139,17 @@ class _PublicationLeaf extends NativeControl {
 
   @override
   Map<String, Function> get callbacks => {'onPressed': ?onPressed};
+}
+
+class _OrdinaryRefillFixture extends StatelessWidget {
+  const _OrdinaryRefillFixture(this.content);
+
+  final Widget? content;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PublicationGroup(child: SizedBox.expand(child: content));
+  }
 }
 
 class _CoupledPublicationRoot extends StatefulWidget {
@@ -1228,12 +1391,14 @@ class _AsyncSearchResultsState extends State<_AsyncSearchResults> {
 
 class _ButtonContextMeasurement extends IntrinsicMeasurementService {
   int platform = 1;
+  int appBarButtonHostingVersion = 0;
   int searchVersion = 0;
   int serial = 1;
   int contextQueries = 0;
   int fits = 0;
   bool failContext = false;
   String locale = 'en';
+  MeasurementResult Function(ParagraphMeasurementRequest)? paragraph;
 
   @override
   ConfiguredButtonMeasurementContext queryButtonContext() {
@@ -1242,6 +1407,7 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
     return ConfiguredButtonMeasurementContext(
       nativeButtonTypographyVersion: 1,
       nativeButtonIconMetricsVersion: 1,
+      appBarButtonHostingVersion: appBarButtonHostingVersion,
       appBarSearchVersion: searchVersion,
       appBarSearchResultsLifecycleVersion: searchVersion,
       searchResultsReleasePublication: searchVersion,
@@ -1274,6 +1440,10 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
   @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(50, 20));
+
+  @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      paragraph?.call(request) ?? measure(request.text);
 
   @override
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
@@ -1393,6 +1563,7 @@ void main() {
           child: TextField(focusNode: focus, controller: editor),
         ),
       );
+      adapter.drain();
       engine = activeSessionForTesting!.engine;
       editorId = engine.committedSnapshot.nodes.values
           .singleWhere((node) => node.eventTypes.contains('focusChange'))
@@ -1584,6 +1755,7 @@ void main() {
           ],
         ),
       );
+      adapter.drain();
       engine = activeSessionForTesting!.engine;
     });
 
@@ -1626,6 +1798,130 @@ void main() {
         ],
       ]);
     });
+  });
+
+  test('an unchanged rejected publication refill reports once', () {
+    final bindings = _MockBindings()..buttonAbi = 3;
+    final adapter = _FakeAdapter();
+    final reports = <FrameworkErrorDetails>[];
+    setFrameworkErrorObserver(reports.add);
+    setBootstrapTestOverrides(
+      bindings: bindings,
+      adapter: adapter,
+      measurementService: _ButtonContextMeasurement(),
+    );
+
+    runApp(const _OrdinaryRefillFixture(_PublicationLeaf()));
+    adapter.drain();
+    final session = activeSessionForTesting!;
+    final published = session.engine.committedSnapshot;
+
+    runApp(const _OrdinaryRefillFixture(null));
+    adapter.drain();
+    final open = session.rootElement.openPublicationIdentity!;
+    expect(open.candidateRootId.value, 0);
+    expect(session.rootElement.hasPublicationStageFor(open), isTrue);
+    final acceptedBatchCount = bindings.batches.length;
+    expect(reports, isEmpty);
+
+    const firstRefill = _OrdinaryRefillFixture(
+      DecoratedBox(key: ValueKey('first refill'), decoration: BoxDecoration()),
+    );
+    runApp(firstRefill);
+    adapter.drain();
+    final reportsAfterReplacement = reports.length;
+    void retryUnchangedProjection() {
+      session.rootElement.markNativeStructureChanged();
+      session.runtimeSession.requestFlush();
+      adapter.drain();
+    }
+
+    retryUnchangedProjection();
+    printOnFailure(
+      'reports after replacement: $reportsAfterReplacement, '
+      'after explicit frame: ${reports.length}',
+    );
+    expect(reports, hasLength(1));
+    expect(reports.single.operation, 'native projection');
+    expect(reports.single.exception, isA<StateError>());
+    expect(
+      reports.single.context,
+      contains('The removal already accepted OPEN.'),
+    );
+    expect(
+      reports.single.context,
+      contains('Published child ancestry: _PublicationLeaf'),
+    );
+    expect(
+      reports.single.context,
+      contains('Refill widget ancestry: DecoratedBox'),
+    );
+    expect(reports.single.context, contains('_OrdinaryRefillFixture'));
+    expect(reports.single.context, isNot(contains('bootstrap_test.dart:')));
+    expect(
+      reports.single.exception.toString(),
+      contains(
+        'Unopened replacement must refill the original ordinary slot only.',
+      ),
+    );
+    expect(
+      reports.single.stack.toString(),
+      contains(
+        'NativeControlRootElement._normalizeUnopenedSameSlotReplacement',
+      ),
+    );
+    expect(session.engine.committedSnapshot, same(published));
+    expect(bindings.batches, hasLength(acceptedBatchCount));
+
+    session.rootElement.markNativeStructureChanged();
+    expect(session.engine.flush, throwsStateError);
+    expect(reports, hasLength(1));
+
+    runApp(
+      const _OrdinaryRefillFixture(
+        DecoratedBox(
+          key: ValueKey('distinct refill'),
+          decoration: BoxDecoration(),
+        ),
+      ),
+    );
+    adapter.drain();
+    expect(reports, hasLength(2));
+    retryUnchangedProjection();
+    expect(reports, hasLength(2));
+    expect(session.engine.committedSnapshot, same(published));
+    expect(bindings.batches, hasLength(acceptedBatchCount));
+
+    runApp(const _OrdinaryRefillFixture(null));
+    adapter.drain();
+    expect(reports, hasLength(2));
+    runApp(firstRefill);
+    adapter.drain();
+    expect(reports, hasLength(3));
+    retryUnchangedProjection();
+    expect(reports, hasLength(3));
+
+    runApp(const _OrdinaryRefillFixture(null));
+    adapter.drain();
+    final stage = bindings.batches
+        .expand((batch) => batch.mutations)
+        .whereType<PublicationStageMutation>()
+        .single;
+    bindings.dispatchNativeEvent(
+      open.boundaryNodeId.value,
+      'publication',
+      _publicationEvent(open, stage.stageRevision, 1, 2),
+    );
+    adapter.drain();
+    bindings.dispatchNativeEvent(
+      open.boundaryNodeId.value,
+      'publication',
+      _publicationEvent(open, stage.stageRevision, 2, 4),
+    );
+    adapter.drain();
+    expect(reports, hasLength(3));
+    expect(session.rootElement.openPublicationIdentity, isNull);
+    expect(session.engine.committedSnapshot.nodeCount, published.nodeCount - 1);
   });
 
   for (final platform in [1, 2]) {
@@ -2025,7 +2321,7 @@ void main() {
         expect(states.single.disposed, isFalse);
         final protectedBaseline = session.engine.committedSnapshot;
         composition.retention(false);
-        expect(adapter.drain, throwsStateError);
+        expect(session.engine.flush, throwsStateError);
         expect(
           bindings.batches
               .expand((batch) => batch.mutations)
@@ -2199,7 +2495,7 @@ void main() {
               _publicationEvent(open.identity, stage.stageRevision, 1, 2),
             );
             bindings.failCommit = true;
-            expect(adapter.drain, throwsStateError);
+            expect(session.engine.flush, throwsStateError);
             expect(session.engine.committedSnapshot.nodes, before.nodes);
             bindings.failCommit = false;
             session.engine.flush();
@@ -2354,15 +2650,16 @@ void main() {
         // deliberately withheld. Its boundary is inside the results lifetime,
         // not the presentation root eligible for hidden-results cleanup.
         // The normalizer must reject before coupled-removal validation.
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
         state.beginReload();
+        adapter.drain();
         expect(
-          adapter.drain,
-          throwsA(
-            isA<StateError>().having(
-              (error) => error.message,
-              'reason',
-              'Unopened replacement must refill the original ordinary slot only.',
-            ),
+          reports.single.exception,
+          isA<StateError>().having(
+            (error) => error.message,
+            'reason',
+            'Unopened replacement must refill the original ordinary slot only.',
           ),
         );
         expect(session.engine.committedSnapshot, same(published));
@@ -2738,10 +3035,9 @@ void main() {
           adapter: adapter,
           measurementService: measurement,
         );
-        runZonedGuarded(() {
-          runApp(const TextButton(onPressed: null, child: Text('Save')));
-          adapter.drain();
-        }, (error, _) => errors.add(error));
+        setFrameworkErrorObserver((details) => errors.add(details.exception));
+        runApp(const TextButton(onPressed: null, child: Text('Save')));
+        adapter.drain();
         final session = activeSessionForTesting!;
         final before = session.engine.committedSnapshot;
         final commits = bindings.applyCount;
@@ -2754,9 +3050,9 @@ void main() {
           '__natively_environment__',
           environment,
         );
+        adapter.drain();
         expect(errors, hasLength(1));
         expect(session.rootElement.measurementContext, isNull);
-        expect(session.engine.flush, throwsUnsupportedError);
         expect(session.engine.committedSnapshot, same(before));
         expect(bindings.applyCount, commits);
         measurement.failContext = false;
@@ -2837,9 +3133,14 @@ void main() {
         expect(measurement.contextQueries, 0);
         expect(measurement.fits, 0);
         activeSessionForTesting!.close();
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        runApp(const TextButton(onPressed: null, child: Text('Save')));
+        adapter.drain();
+        expect(reports.single.exception, isA<UnsupportedError>());
         expect(
-          () => runApp(const TextButton(onPressed: null, child: Text('Save'))),
-          throwsUnsupportedError,
+          activeSessionForTesting!.engine.committedSnapshot.isEmpty,
+          isTrue,
         );
         expect(measurement.contextQueries, 0);
       },
@@ -2899,7 +3200,7 @@ void main() {
       _publicationEvent(open.identity, stage.stageRevision, 1, 2),
     );
     bindings.failCommit = true;
-    expect(adapter.drain, throwsStateError);
+    expect(session.engine.flush, throwsStateError);
     expect(session.engine.committedSnapshot, same(original));
     bindings.failCommit = false;
     session.engine.flush();
@@ -3047,6 +3348,7 @@ void main() {
     setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
 
     runApp(_ReplacementOrderRoot(trace));
+    adapter.drain();
     final session = activeSessionForTesting!;
     final originalMaterializer =
         session.engine.materializer! as IncrementalNativeTreeMaterializer;
@@ -3118,7 +3420,8 @@ void main() {
     'navigation ingress decodes copied payload and rejects mismatched targets',
     () {
       final bindings = _MockBindings();
-      setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
       final received = <Object?>[];
       runApp(
         SizedBox(
@@ -3127,6 +3430,7 @@ void main() {
           child: _NavigationIngressProbe(received.add),
         ),
       );
+      adapter.drain();
       NativeControlElement? target;
       void find(Element element) {
         if (element is NativeControlElement &&
@@ -3163,6 +3467,7 @@ void main() {
   );
 
   tearDown(() {
+    setFrameworkErrorObserver(null);
     activeSessionForTesting?.close();
     clearBootstrapTestOverrides();
   });
@@ -3186,6 +3491,7 @@ void main() {
             body: _BootstrapMediaConsumer((_, media) => observed.add(media)),
           ),
         );
+        adapter.drain();
         final session = activeSessionForTesting!;
         expect(
           session.rootElement.layoutNode.constraints,
@@ -3305,6 +3611,7 @@ void main() {
         );
         setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
         runApp(app);
+        adapter.drain();
         final session = activeSessionForTesting!;
         final ids = session.engine.committedSnapshot.nodes.keys.toSet();
         adapter.reassembleHook!();
@@ -3316,6 +3623,7 @@ void main() {
         expect(session.rootElement.mounted, isFalse);
         expect(bindings.dispatcherRegistered, isFalse);
         runApp(app);
+        adapter.drain();
         expect(activeSessionForTesting, isNot(same(session)));
         expect(states.last, isNot(same(states.first)));
         expect(bindings.resetCount, 3);
@@ -3340,6 +3648,7 @@ void main() {
         setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
         bindings.onApply = () => expect(observed.last.padding.top, 115);
         runApp(app);
+        adapter.drain();
         final session = activeSessionForTesting!;
         final ids = session.engine.committedSnapshot.nodes.keys.toSet();
         adapter.reassembleHook!();
@@ -3365,6 +3674,7 @@ void main() {
         adapter.restartHook!();
         bindings.onApply = () => expect(observed.last.padding.top, 115);
         runApp(app);
+        adapter.drain();
         expect(activeSessionForTesting, isNot(same(session)));
         expect(states.last, isNot(same(states.first)));
         expect(bindings.resetCount, 3);
@@ -3393,22 +3703,18 @@ void main() {
         ),
       );
 
-      runZonedGuarded(
-        () => runApp(
-          NativeApp.router(
-            router: Router(
-              defaultLocation: '/',
-              routes: [
-                NativeRoute<void>(
-                  path: '/',
-                  builder: (_, _) => const Text('Home'),
-                ),
-              ],
-            ),
+      setFrameworkErrorObserver((details) => errors.add(details.exception));
+      runApp(
+        NativeApp.router(
+          router: Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(path: '/', builder: (_, _) => const SizedBox()),
+            ],
           ),
         ),
-        (error, _) => errors.add(error),
       );
+      adapter.drain();
       await Future<void>.delayed(Duration.zero);
       adapter.drain();
 
@@ -3448,22 +3754,18 @@ void main() {
         ),
       );
 
-      runZonedGuarded(
-        () => runApp(
-          NativeApp.router(
-            router: Router(
-              defaultLocation: '/',
-              routes: [
-                NativeRoute<void>(
-                  path: '/',
-                  builder: (_, _) => const Text('Home'),
-                ),
-              ],
-            ),
+      setFrameworkErrorObserver((details) => errors.add(details.exception));
+      runApp(
+        NativeApp.router(
+          router: Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(path: '/', builder: (_, _) => const SizedBox()),
+            ],
           ),
         ),
-        (error, _) => errors.add(error),
       );
+      adapter.drain();
       await Future<void>.delayed(Duration.zero);
       adapter.drain();
 
@@ -3508,28 +3810,27 @@ void main() {
           ),
         );
 
-        runZonedGuarded(
-          () => runApp(
-            NativeApp.router(
-              router: Router(
-                defaultLocation: '/',
-                routes: [
+        setFrameworkErrorObserver((details) => errors.add(details.exception));
+        runApp(
+          NativeApp.router(
+            router: Router(
+              defaultLocation: '/',
+              routes: [
+                NativeRoute<void>(
+                  path: '/',
+                  builder: (_, _) => const SizedBox(),
+                ),
+                if (asynchronous)
                   NativeRoute<void>(
-                    path: '/',
-                    builder: (_, _) => const Text('Home'),
+                    path: '/protected',
+                    guard: (_) async => throw StateError('policy failed'),
+                    builder: (_, _) => const SizedBox(),
                   ),
-                  if (asynchronous)
-                    NativeRoute<void>(
-                      path: '/protected',
-                      guard: (_) async => throw StateError('policy failed'),
-                      builder: (_, _) => const Text('Protected'),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
-          (error, _) => errors.add(error),
         );
+        adapter.drain();
         await Future<void>.delayed(Duration.zero);
         adapter.drain();
 
@@ -3563,10 +3864,9 @@ void main() {
         ),
       );
 
-      runZonedGuarded(
-        () => runApp(const NativeApp(home: Text('Home'))),
-        (error, _) => errors.add(error),
-      );
+      setFrameworkErrorObserver((details) => errors.add(details.exception));
+      runApp(const NativeApp(home: SizedBox()));
+      adapter.drain();
       await Future<void>.delayed(Duration.zero);
       adapter.drain();
 
@@ -3810,11 +4110,8 @@ void main() {
           ),
         );
         final errors = <Object>[];
-        late _MountedIngressFixture fixture;
-        runZonedGuarded(
-          () => fixture = _MountedIngressFixture(driver),
-          (error, _) => errors.add(error),
-        );
+        setFrameworkErrorObserver((details) => errors.add(details.exception));
+        final fixture = _MountedIngressFixture(driver);
         await fixture.settleNext();
         final original = fixture.presentations.single;
         final delivery = NativeIngressDelivery(
@@ -3909,8 +4206,8 @@ void main() {
           driver,
           initialUri: 'https://example.test/app/store/42',
         );
-        final cold = fixture.ingress.acknowledged.single;
         await fixture.settleNext();
+        final cold = fixture.ingress.acknowledged.single;
         final originalRoot = activeSessionForTesting!.rootElement;
         final originalPresenter = fixture.presentations.single;
 
@@ -4138,22 +4435,23 @@ void main() {
     ]) {
       test('queued warm URI revalidates after ${outcome.name}', () async {
         final errors = <Object>[];
-        await runZonedGuarded(() async {
+        setFrameworkErrorObserver((details) => errors.add(details.exception));
+        {
           final driver = _RecordingRouterDriver(
             Router(
               defaultLocation: '/',
               routes: [
                 NativeRoute<void>(
                   path: '/',
-                  builder: (_, _) => const Text('Home'),
+                  builder: (_, _) => const SizedBox(),
                 ),
                 NativeRoute<void>(
                   path: '/first',
-                  builder: (_, _) => const Text('First'),
+                  builder: (_, _) => const SizedBox(),
                 ),
                 NativeRoute<void>(
                   path: '/second',
-                  builder: (_, _) => const Text('Second'),
+                  builder: (_, _) => const SizedBox(),
                 ),
               ],
             ),
@@ -4199,7 +4497,7 @@ void main() {
           );
           await fixture.settleNext();
           expect(driver.committed.last.committedLocation?.path, '/second');
-        }, (error, _) => errors.add(error));
+        }
         expect(errors, hasLength(1));
         expect(errors.single, isA<NavigationFailure>());
       });
@@ -4391,6 +4689,7 @@ void main() {
       setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
 
       runApp(const NativeApp(home: Text('Home')));
+      adapter.drain();
       await Future<void>.delayed(Duration.zero);
       adapter.drain();
 
@@ -4423,6 +4722,7 @@ void main() {
       );
 
       runApp(NativeApp.router(router: router));
+      adapter.drain();
       await Future<void>.delayed(Duration.zero);
       adapter.drain();
 
@@ -4501,20 +4801,23 @@ void main() {
       final adapter = _FakeAdapter();
       setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
 
-      expect(
-        () => runApp(
-          NavigationIngressScope(
-            initialLocation: Uri.parse('/store/42'),
-            onRootReady: (_, _) {},
-            child: const NativeApp(home: Text('Home')),
-          ),
+      final failures = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(failures.add);
+      runApp(
+        NavigationIngressScope(
+          initialLocation: Uri.parse('/store/42'),
+          onRootReady: (_, _) {},
+          child: const NativeApp(home: Text('Home')),
         ),
-        throwsA(
-          isA<StateError>().having(
-            (error) => error.message,
-            'message',
-            'An external location requires a RouterDriver.',
-          ),
+      );
+      expect(failures, isEmpty);
+      adapter.drain();
+      expect(
+        failures.single.exception,
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          'An external location requires a RouterDriver.',
         ),
       );
 
@@ -4555,6 +4858,7 @@ void main() {
         ),
       );
 
+      adapter.drain();
       expect(startup, isNotNull);
       await expectLater(startup, throwsA(isA<ArgumentError>()));
       await Future<void>.delayed(Duration.zero);
@@ -4597,6 +4901,7 @@ void main() {
             .toList();
 
         runApp(NativeApp.router(router: router));
+        adapter.drain();
         await Future<void>.delayed(Duration.zero);
         adapter.drain();
         final oldRoot = activeSessionForTesting!.rootElement;
@@ -4610,6 +4915,7 @@ void main() {
         adapter.restartHook!();
         expect(activeSessionForTesting, isNull);
         runApp(NativeApp.router(router: router));
+        adapter.drain();
         await Future<void>.delayed(Duration.zero);
         adapter.drain();
         final newPrepare = preparations().last;
@@ -4663,10 +4969,11 @@ void main() {
 
     test('failed bootstrap releases injected clipboard platform service', () {
       final clipboardService = _RecordingClipboardService();
-      final bindings = _MockBindings()..failMount = true;
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter()..failSchedule = true;
       setBootstrapTestOverrides(
         bindings: bindings,
-        adapter: _FakeAdapter(),
+        adapter: adapter,
         viewportSize: const Size(393, 852),
         clipboardService: clipboardService,
       );
@@ -4696,18 +5003,371 @@ void main() {
       expect(activeSessionForTesting, isNull);
     });
 
-    test('initial build failure disposes state before runtime start', () {
-      _disposeCount = 0;
+    test(
+      'first failed build reports and leaves the native root unattached',
+      () {
+        _disposeCount = 0;
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        final reported = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reported.add);
+        runApp(const _FailingWidget());
+        final session = activeSessionForTesting!;
+        expect(reported, isEmpty);
+        expect(bindings.applyCount, 0);
+        expect(bindings.mountCount, 0);
+        expect(_disposeCount, 0);
+
+        adapter.drain();
+        expect(_disposeCount, 1);
+        expect(reported.single.operation, 'build');
+        expect(
+          reported.single.exception.toString(),
+          contains('initial build failed'),
+        );
+        expect(
+          reported.single.stack.toString(),
+          contains('_FailingState.build'),
+        );
+        expect(session.engine.committedSnapshot.isEmpty, isTrue);
+        expect(bindings.mountCount, 0);
+        expect(bindings.dispatcherRegistered, isTrue);
+
+        session.runtimeSession.requestFlush();
+        adapter.drain();
+        expect(reported, hasLength(1));
+        expect(bindings.mountCount, 0);
+
+        runApp(const SizedBox());
+        adapter.drain();
+        expect(activeSessionForTesting, same(session));
+        expect(bindings.applyCount, 1);
+        expect(bindings.mountCount, 1);
+        expect(bindings.resetCount, 1);
+      },
+    );
+
+    test('admission failure keeps its error when host cleanup fails', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      final setupError = StateError('the first frame could not be scheduled');
+      final setupStack = StackTrace.current;
+      final cleanupError = StateError('host reset rejected during cleanup');
+      final cleanupStack = StackTrace.current;
+      bindings.onReset = () {
+        if (bindings.resetCount == 2) {
+          Error.throwWithStackTrace(cleanupError, cleanupStack);
+        }
+      };
+      final reported = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reported.add);
+      addTearDown(() => setFrameworkErrorObserver(null));
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      adapter.onSchedule = () =>
+          Error.throwWithStackTrace(setupError, setupStack);
+
+      try {
+        runApp(const SizedBox());
+        fail('Expected initial runApp to throw');
+      } catch (error, stack) {
+        expect(error, same(setupError));
+        expect(stack, same(setupStack));
+      }
+      expect(reported.single.exception, same(cleanupError));
+      expect(reported.single.stack, same(cleanupStack));
+      expect(reported.single.operation, contains('native host reset'));
+      expect(bindings.dispatcherRegistered, isFalse);
+      expect(activeSessionForTesting!.isClosed, isTrue);
+
+      adapter.onSchedule = null;
+      runApp(const SizedBox());
+      expect(activeSessionForTesting, isNotNull);
+    });
+
+    test(
+      'repeated runApp reports root build failures in a scheduled frame',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        final failure = StateError('invalid replacement application');
+        final stack = StackTrace.current;
+        final reported = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reported.add);
+        addTearDown(() => setFrameworkErrorObserver(null));
+        runApp(const SizedBox());
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final snapshot = session.engine.committedSnapshot;
+
+        runApp(
+          _DestinationBuildFailure(() {
+            Error.throwWithStackTrace(failure, stack);
+          }),
+        );
+        expect(reported, isEmpty);
+        adapter.drain();
+        expect(reported.single.exception, same(failure));
+        expect(reported.single.stack, same(stack));
+        expect(reported.single.operation, 'build');
+        expect(session.engine.committedSnapshot, same(snapshot));
+
+        session.runtimeSession.requestFlush();
+        adapter.drain();
+        expect(reported, hasLength(1));
+        expect(session.engine.committedSnapshot, same(snapshot));
+
+        runApp(const SizedBox(width: 20));
+        adapter.drain();
+        expect(activeSessionForTesting, same(session));
+        expect(reported, hasLength(1));
+        expect(session.engine.dirtyQueue.hasUnresolvedBuildFailure, isFalse);
+      },
+    );
+
+    test('runApp coalesces requests and preserves one raised during build', () {
       final bindings = _MockBindings();
       final adapter = _FakeAdapter();
       setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
-      expect(() => runApp(const _FailingWidget()), throwsStateError);
-      expect(_disposeCount, 1);
-      expect(adapter.restartHook, isNull);
+      final builds = <String>[];
+      final states = <State>[];
+      final latest = _BootstrapMediaConsumer((state, _) {
+        states.add(state);
+        builds.add('during configuration');
+      });
+      runApp(_BootstrapMediaConsumer((state, _) => states.add(state)));
+      adapter.drain();
+      final session = activeSessionForTesting!;
+      final root = session.rootElement;
+      final ids = session.engine.committedSnapshot.nodes.keys.toSet();
+
+      runApp(_BootstrapMediaConsumer((_, _) => builds.add('superseded')));
+      runApp(
+        _BootstrapMediaConsumer((state, _) {
+          if (builds.isNotEmpty) return;
+          states.add(state);
+          builds.add('latest selected');
+          runApp(latest);
+        }),
+      );
+      expect(builds, isEmpty);
+      adapter.scheduled.removeAt(0)();
+      expect(builds, ['latest selected']);
+      adapter.drain();
+      expect(builds, ['latest selected', 'during configuration']);
+      expect(states, everyElement(same(states.first)));
+      expect(activeSessionForTesting!.rootElement, same(root));
+      expect(session.engine.committedSnapshot.nodes.keys.toSet(), ids);
+      expect(bindings.mountCount, 1);
+    });
+
+    test('a rejected scheduling request leaves the admitted app intact', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(const SizedBox());
+      adapter.drain();
+      final session = activeSessionForTesting!;
+      final snapshot = session.engine.committedSnapshot;
+      var builds = 0;
+
+      adapter.failSchedule = true;
+      expect(
+        () => runApp(_BootstrapMediaConsumer((_, _) => builds++)),
+        throwsStateError,
+      );
+      adapter.failSchedule = false;
+      session.runtimeSession.requestFlush();
+      adapter.drain();
+
+      expect(builds, 0);
+      expect(session.engine.committedSnapshot, same(snapshot));
+    });
+
+    for (final phase in [
+      'layout',
+      'native commit',
+      'native content root attachment',
+    ]) {
+      test('first $phase failure withholds readiness and permits recovery', () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final error = const NativelyHostException(
+          -104,
+          'Injected initial failure',
+        );
+        final stack = StackTrace.current;
+        var failed = true;
+        var ready = 0;
+        void reject() => Error.throwWithStackTrace(error, stack);
+        final app = phase == 'layout'
+            ? _LayoutFailureControl(() {
+                if (failed) reject();
+              })
+            : _MountObservedControl(() => ready++);
+        if (phase == 'native commit') {
+          bindings.onApply = () {
+            if (failed) reject();
+          };
+        }
+        bindings.failMount = phase == 'native content root attachment';
+        final reported = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reported.add);
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        runApp(app);
+        final session = activeSessionForTesting!;
+        expect(bindings.applyCount, 0);
+        expect(bindings.mountCount, 0);
+        adapter.drain();
+        expect(reported.single.operation, phase);
+        expect(ready, 0);
+        expect(adapter.scheduled, isEmpty);
+        if (phase == 'native content root attachment') {
+          expect(bindings.applyCount, 1);
+          expect(bindings.mountCount, 1);
+          expect(
+            reported.single.exception,
+            isA<NativelyHostException>().having(
+              (failure) => failure.errorCode,
+              'native attachment status',
+              -19,
+            ),
+          );
+        } else {
+          expect(reported.single.exception, same(error));
+          expect(reported.single.stack, same(stack));
+          expect(bindings.applyCount, 0);
+          expect(bindings.mountCount, 0);
+          expect(session.engine.committedSnapshot.isEmpty, isTrue);
+        }
+
+        failed = false;
+        bindings.failMount = false;
+        runApp(phase == 'layout' ? _LayoutFailureControl(() {}) : app);
+        adapter.drain();
+        expect(activeSessionForTesting, same(session));
+        expect(bindings.resetCount, 1);
+        expect(bindings.applyCount, 1);
+        expect(
+          bindings.mountCount,
+          phase == 'native content root attachment' ? 2 : 1,
+        );
+        expect(reported, hasLength(1));
+        if (phase != 'layout') expect(ready, 1);
+      });
+    }
+
+    test('environment and reassembly before the first app frame coalesce', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      final viewports = <(Size, TextDirection)>[];
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(
+        _BootstrapMediaConsumer((state, data) {
+          viewports.add((data.size, Directionality.of(state.context)));
+        }),
+      );
+      final session = activeSessionForTesting!;
+      final environment = session.currentMediaQueryData.copyWith(
+        size: const Size(510, 790),
+      );
+      session.updateEnvironment(environment, TextDirection.rtl);
+      adapter.reassembleHook!();
+
+      expect(viewports, isEmpty);
+      expect(bindings.applyCount, 0);
+      expect(bindings.mountCount, 0);
+      adapter.drain();
+      expect(viewports, [(environment.size, TextDirection.rtl)]);
+      expect(session.rootElement.layoutNode.size, environment.size);
+      expect(bindings.applyCount, 1);
+      expect(bindings.mountCount, 1);
+    });
+
+    test('the first native text measurement can fail and recover', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      const failure = NativelyHostException(
+        -105,
+        'Injected native fitting failure',
+      );
+      final stack = StackTrace.current;
+      final requests = <ParagraphMeasurementRequest>[];
+      final measurement = _ButtonContextMeasurement()
+        ..paragraph = (request) {
+          requests.add(request);
+          if (request.text.content == 'invalid') {
+            Error.throwWithStackTrace(failure, stack);
+          }
+          return const MeasurementResult(size: Size(50, 20), baseline: 14);
+        };
+      final reports = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reports.add);
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        measurementService: measurement,
+      );
+      runApp(
+        const Align(
+          alignment: Alignment.topLeft,
+
+          child: SizedBox(width: 120, child: Text('invalid')),
+        ),
+      );
+      final session = activeSessionForTesting!;
+      expect(requests, isEmpty);
+
+      adapter.drain();
+      expect(requests.single.text.maxWidth, 120);
+      expect(reports.single.exception, same(failure));
+      expect(reports.single.stack, same(stack));
+      expect(reports.single.operation, 'layout');
+      expect(reports.single.context, contains('Constraints:'));
+      expect(reports.single.context, contains('Widget ancestry: Text'));
+      expect(bindings.applyCount, 0);
+      expect(bindings.mountCount, 0);
+
+      runApp(
+        const Align(
+          alignment: Alignment.topLeft,
+
+          child: SizedBox(width: 120, child: Text('valid')),
+        ),
+      );
+      adapter.drain();
+      expect(requests.map((request) => request.text.content), [
+        'invalid',
+        'valid',
+      ]);
+      expect(reports, hasLength(1));
+      expect(activeSessionForTesting, same(session));
+      expect(bindings.applyCount, 1);
+      expect(bindings.mountCount, 1);
+    });
+
+    test('restart invalidates an application frame before it builds', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      var builds = 0;
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(_BootstrapMediaConsumer((_, _) => builds++));
+      final old = activeSessionForTesting!;
+      adapter.restartHook!();
+      adapter.drain();
+      expect(old.isClosed, isTrue);
       expect(activeSessionForTesting, isNull);
-      expect(bindings.dispatcherRegistered, isFalse);
-      runApp(const _TestWidget(title: 'retry'));
-      expect(activeSessionForTesting, isNotNull);
+      expect(builds, 0);
+      expect(bindings.applyCount, 0);
+      expect(bindings.mountCount, 0);
+
+      runApp(_BootstrapMediaConsumer((_, _) => builds++));
+      adapter.drain();
+      expect(builds, 1);
+      expect(bindings.applyCount, 1);
+      expect(bindings.mountCount, 1);
     });
 
     test('adapter thread contract is checked before reset', () {
@@ -4721,12 +5381,9 @@ void main() {
       expect(bindings.dispatcherRegistered, isFalse);
     });
 
-    for (final stage in ['bridge', 'start', 'schedule', 'commit', 'mount']) {
+    for (final stage in ['bridge', 'start', 'schedule']) {
       test('failure during $stage rolls back and permits fresh bootstrap', () {
-        final bindings = _MockBindings()
-          ..failBridge = stage == 'bridge'
-          ..failCommit = stage == 'commit'
-          ..failMount = stage == 'mount';
+        final bindings = _MockBindings()..failBridge = stage == 'bridge';
         final adapter = _FakeAdapter(
           failStart: stage == 'start',
           failSchedule: stage == 'schedule',
@@ -4738,10 +5395,7 @@ void main() {
         adapter.reassembleHook?.call();
         adapter.restartHook?.call();
         adapter.drain();
-        bindings
-          ..failBridge = false
-          ..failCommit = false
-          ..failMount = false;
+        bindings.failBridge = false;
         adapter.failStart = false;
         adapter.failSchedule = false;
         runApp(const _TestWidget(title: 'retry'));
@@ -4758,9 +5412,12 @@ void main() {
 
         setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
 
-        runApp(const _TestWidget(title: 'First'));
+        runApp(const SizedBox());
 
         expect(mockBindings.resetCount, 1);
+        expect(mockBindings.applyCount, 0);
+        expect(mockBindings.mountCount, 0);
+        fakeAdapter.drain();
         expect(mockBindings.applyCount, 1);
         expect(mockBindings.mountCount, 1);
         expect(mockBindings.lastMountedNodeId, 0);
@@ -4779,13 +5436,18 @@ void main() {
 
         setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
 
-        runApp(const _TestWidget(title: 'First'));
+        runApp(
+          const DecoratedBox(decoration: BoxDecoration(color: Colors.black)),
+        );
+        fakeAdapter.drain();
         final session1 = activeSessionForTesting;
         expect(session1, isNotNull);
         expect(mockBindings.applyCount, 1);
 
         // Second runApp call with new widget.
-        runApp(const _TestWidget(title: 'Second'));
+        runApp(
+          const DecoratedBox(decoration: BoxDecoration(color: Colors.white)),
+        );
 
         final session2 = activeSessionForTesting;
         // Must preserve the identical session instance.
@@ -4867,6 +5529,7 @@ void main() {
           );
         }),
       );
+      adapter.drain();
       for (var index = 0; index < 2; index++) {
         await Future<void>.delayed(Duration.zero);
         adapter.drain();
@@ -4914,6 +5577,7 @@ void main() {
           ),
         );
         Future<void> pump() async {
+          adapter.drain();
           await Future<void>.delayed(Duration.zero);
           adapter.drain();
         }
@@ -5022,6 +5686,1305 @@ void main() {
         await pump();
         expect(commands().length, count);
         expect(navigator.canPop(), isFalse);
+      },
+    );
+
+    for (final (staged, abandon, resetBeforeSuccessor, failInLayout) in [
+      (false, false, false, false),
+      (true, false, false, false),
+      (false, true, false, false),
+      (true, true, false, false),
+      (true, true, true, false),
+      (false, false, false, true),
+      (true, false, false, true),
+      (true, true, false, true),
+    ]) {
+      test(
+        '${staged ? 'staged UIKit' : 'Android'} ${abandon ? 'abandons failed preparation with ${staged && !resetBeforeSuccessor ? 'a successor' : 'a session reset'}' : 'recovers failed preparation on fresh metrics'}'
+        '${failInLayout ? ' after layout failure' : ''}',
+        () async {
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final adapter = _FakeAdapter();
+          final primary = StateError('destination configuration unavailable');
+          final stack = StackTrace.current;
+          final successorFailure = StateError(
+            'successor configuration unavailable',
+          );
+          final successorStack = StackTrace.current;
+          final reports = <FrameworkErrorDetails>[];
+          setFrameworkErrorObserver(reports.add);
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = staged ? 1 : 2,
+          );
+          var invalid = true;
+          var successorInvalid = staged && abandon;
+          var attempts = 0;
+          var contextUnavailable = false;
+          var inspectionFailures = 0;
+          void rejectDestinationWhileInvalid() {
+            attempts++;
+            if (invalid) {
+              contextUnavailable = failInLayout;
+              Error.throwWithStackTrace(primary, stack);
+            }
+          }
+
+          late NavigatorState navigator;
+          final destination = _DisposalRoute<void>(
+            builder: (_) => failInLayout
+                ? _LayoutFailureControl(
+                    rejectDestinationWhileInvalid,
+                    inspectLayout: () {
+                      if (!contextUnavailable) return;
+                      contextUnavailable = false;
+                      inspectionFailures++;
+                      throw StateError(
+                        'destination layout context unavailable',
+                      );
+                    },
+                  )
+                : _RecoverableDestination((context) {
+                    rejectDestinationWhileInvalid();
+                  }),
+          );
+          final destinationFailures = <(Object, StackTrace)>[];
+          if (staged && abandon) {
+            unawaited(
+              destination.popped.then<void>(
+                (_) => fail('The explicitly abandoned page returned success.'),
+                onError: (Object error, StackTrace stack) {
+                  destinationFailures.add((error, stack));
+                },
+              ),
+            );
+          }
+          final home = NativePageRoute<void>(builder: (_) => const SizedBox());
+          final app = Navigator(
+            key: const ValueKey('recoverable navigator'),
+            onGenerateInitialRoutes: (state, _) {
+              navigator = state;
+              return [staged ? destination : home];
+            },
+          );
+
+          Future<void> pump() async {
+            adapter.drain();
+            await Future<void>.delayed(Duration.zero);
+            adapter.drain();
+          }
+
+          final host = staged
+              ? const _PublicationGroup(child: _PublicationLeaf())
+              : app;
+          runApp(host);
+          await pump();
+          final session = activeSessionForTesting!;
+
+          Iterable<NativeMutation> mutations() =>
+              bindings.batches.expand((batch) => batch.mutations);
+          Iterable<NativeNavigationCommand> commands(
+            NativeNavigationAction action,
+          ) sync* {
+            for (final mutation in mutations()) {
+              final records = mutation is PublicationStageMutation
+                  ? mutation.mutations
+                  : [mutation];
+              for (final entry in records.whereType<NavigationMutation>()) {
+                if (entry.command.action == action) yield entry.command;
+              }
+            }
+          }
+
+          void dispatch(NativeNavigationEvent event) {
+            bindings.dispatchNativeEvent(
+              event.identity.navigatorId,
+              'navigation',
+              NativeNavigationCodec.encodeEvent(event),
+            );
+          }
+
+          void measure(NativeNavigationCommand prepare, int generation) {
+            final environment = generation == 1
+                ? bindings.testEnvironment!
+                : NativeEnvironmentSnapshot(
+                    logicalWidth: generation == 2 ? 360 : 350,
+                    logicalHeight: 780,
+                    devicePixelRatio: 3,
+                    paddingLeft: 0,
+                    paddingTop: 59,
+                    paddingRight: 0,
+                    paddingBottom: 34,
+                    viewPaddingLeft: 0,
+                    viewPaddingTop: 59,
+                    viewPaddingRight: 0,
+                    viewPaddingBottom: 34,
+                    viewInsetsLeft: 0,
+                    viewInsetsTop: 0,
+                    viewInsetsRight: 0,
+                    viewInsetsBottom: 0,
+                    orientation: 0,
+                    textDirection: 1,
+                  );
+            dispatch(
+              NativeNavigationEvent.metrics(
+                prepare.identity,
+                prepare.edits.single.incoming!.presentationId,
+                generation,
+                environment,
+              ),
+            );
+          }
+
+          void publication(
+            NativePublicationIdentity identity,
+            int revision,
+            int tag,
+            int phase,
+          ) {
+            bindings.dispatchNativeEvent(
+              identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(identity, revision, tag, phase),
+            );
+          }
+
+          Future<void> settle(
+            NativeNavigationCommand prepare,
+            List<NativeNavigationPresentation> projection,
+          ) async {
+            dispatch(NativeNavigationEvent.began(prepare.identity));
+            dispatch(
+              NativeNavigationEvent.settled(
+                prepare.identity,
+                NavigationOutcome.committed,
+                prepare.identity.baseRevision + 1,
+                0,
+                projection,
+              ),
+            );
+            await pump();
+            expect(
+              commands(
+                NativeNavigationAction.acknowledgeSettlement,
+              ).last.identity,
+              prepare.identity,
+            );
+            dispatch(NativeNavigationEvent.released(prepare.identity, []));
+            await pump();
+          }
+
+          NativeNavigationPresentation? retainedPage;
+          if (staged) {
+            runApp(_PublicationGroup(child: app));
+          } else {
+            final first = commands(NativeNavigationAction.prepare).single;
+            retainedPage = first.edits.single.incoming!;
+            measure(first, 1);
+            await pump();
+            await settle(first, [retainedPage]);
+            unawaited(navigator.push(destination));
+          }
+          await pump();
+
+          final prepared = commands(NativeNavigationAction.prepare).last;
+          final navigatorId = NativeNodeId(prepared.identity.navigatorId);
+          final retained = session.engine.committedSnapshot;
+          final publishedNodes = mutations()
+              .whereType<PublicationPublishMutation>();
+          Iterable<NativeNavigationCommand> forDestination(
+            NativeNavigationAction action,
+          ) => commands(
+            action,
+          ).where((command) => command.identity == prepared.identity);
+          expect(session.rootElement.isStagedNativeNode(navigatorId), staged);
+          expect(publishedNodes, isEmpty);
+
+          measure(prepared, 1);
+          if (failInLayout) {
+            // Inspect the first native frame. The next ordinary frame can
+            // retry layout once new input has corrected the destination.
+            bindings.dispatchNativeEvent(0, '__natively_runtime_frame__', null);
+          } else {
+            await pump();
+          }
+          expect(attempts, 1);
+          expect(reports.single.exception, same(primary));
+          expect(reports.single.stack, same(stack));
+          expect(reports.single.operation, failInLayout ? 'layout' : 'build');
+          expect(inspectionFailures, failInLayout ? 1 : 0);
+          expect(session.engine.committedSnapshot, same(retained));
+          expect(forDestination(NativeNavigationAction.contentReady), isEmpty);
+          expect(forDestination(NativeNavigationAction.begin), isEmpty);
+          expect(
+            session.rootElement.hasCommittedNativeNode(navigatorId),
+            !staged,
+          );
+
+          if (!failInLayout) {
+            // A duplicate generation and an ordinary frame supply no new input.
+            measure(prepared, 1);
+            session.runtimeSession.requestFlush();
+            await pump();
+            expect(attempts, 1);
+            expect(reports, hasLength(1));
+            expect(session.engine.committedSnapshot, same(retained));
+            expect(publishedNodes, isEmpty);
+          }
+
+          var recovering = prepared;
+          NativePageRoute<void> finalDestination = destination;
+          if (abandon) {
+            finalDestination = NativePageRoute<void>(
+              builder: (_) => _RecoverableDestination((context) {
+                if (successorInvalid) {
+                  Error.throwWithStackTrace(successorFailure, successorStack);
+                }
+              }),
+            );
+            final successor = Navigator(
+              key: const ValueKey('successor navigator'),
+              onGenerateInitialRoutes: (_, _) => [finalDestination],
+            );
+            final oldEpoch = bindings.epoch;
+            if (staged) {
+              final failedStage = mutations()
+                  .whereType<PublicationStageMutation>()
+                  .last;
+              final opens = mutations().whereType<PublicationOpenMutation>();
+              final beforeReplacement = opens.length;
+              // Reject ABORT and verify result settlement and release are
+              // independent even while the host is unavailable.
+              bindings.failCommit = true;
+              runApp(_PublicationGroup(child: successor));
+              await pump();
+              expect(destinationFailures.single.$1, isA<NavigationFailure>());
+              expect(destinationFailures.single.$2, same(stack));
+              expect(destination.disposalCount, 0);
+              expect(destination.navigator, same(navigator));
+              expect(opens, hasLength(beforeReplacement));
+              expect(
+                reports.where((report) => report.exception == primary),
+                hasLength(1),
+              );
+              bindings.failCommit = false;
+              session.runtimeSession.requestFlush();
+              await pump();
+              expect(
+                mutations()
+                    .whereType<PublicationAbortMutation>()
+                    .lastOrNull
+                    ?.identity,
+                failedStage.identity,
+                reason:
+                    'Only the enclosing publication can release the staged Navigator.',
+              );
+              expect(session.engine.committedSnapshot, same(retained));
+              publication(
+                failedStage.identity,
+                failedStage.stageRevision + 1,
+                3,
+                6,
+              );
+              await pump();
+              expect(opens, hasLength(beforeReplacement));
+              expect(destination.disposalCount, 0);
+
+              bindings.failCommit = true;
+              publication(
+                failedStage.identity,
+                failedStage.stageRevision,
+                3,
+                6,
+              );
+              await pump();
+              expect(opens, hasLength(beforeReplacement));
+              expect(destination.disposalCount, 0);
+              expect(destination.navigator, same(navigator));
+              expect(session.engine.committedSnapshot, same(retained));
+              if (resetBeforeSuccessor) {
+                bindings.failCommit = false;
+                adapter.restartHook!();
+                await pump();
+                expect(activeSessionForTesting, isNull);
+                expect(bindings.epoch, greaterThan(oldEpoch));
+                expect(destinationFailures, hasLength(1));
+                expect(destination.disposalCount, 1);
+                expect(destination.navigator, isNull);
+                return;
+              }
+
+              bindings.failCommit = false;
+              session.runtimeSession.requestFlush();
+              await pump();
+              expect(opens, hasLength(beforeReplacement + 1));
+              expect(
+                opens.last.identity.boundaryNodeId,
+                failedStage.identity.boundaryNodeId,
+              );
+              expect(
+                opens.last.identity.expectedPublishedGeneration,
+                failedStage.identity.expectedPublishedGeneration,
+              );
+              expect(destination.disposalCount, 1);
+              expect(destination.ownerAtDisposal, same(navigator));
+              expect(destination.navigator, isNull);
+              publication(
+                failedStage.identity,
+                failedStage.stageRevision,
+                3,
+                6,
+              );
+              await pump();
+              expect(destination.disposalCount, 1);
+              expect(destinationFailures, hasLength(1));
+            } else {
+              final queued = NativePageRoute<void>(
+                builder: (_) => const _PublicationLeaf(),
+              );
+              unawaited(navigator.push(queued));
+              await pump();
+              expect(commands(NativeNavigationAction.prepare).last, prepared);
+              expect(commands(NativeNavigationAction.retireNavigator), isEmpty);
+              expect(home.isCurrent, isTrue);
+              expect(destination.navigator, same(navigator));
+              adapter.restartHook!();
+              await pump();
+              expect(activeSessionForTesting, isNull);
+              expect(destination.navigator, isNull);
+              expect(bindings.epoch, greaterThan(oldEpoch));
+              retainedPage = null;
+              runApp(successor);
+              await pump();
+            }
+            recovering = commands(NativeNavigationAction.prepare).last;
+            expect(recovering.identity, isNot(prepared.identity));
+          } else {
+            invalid = false;
+          }
+
+          Iterable<NativeNavigationCommand> forRecovered(
+            NativeNavigationAction action,
+          ) => commands(
+            action,
+          ).where((command) => command.identity == recovering.identity);
+          var recoveryGeneration = 2;
+          if (successorInvalid) {
+            measure(recovering, recoveryGeneration);
+            await pump();
+            final report = reports.singleWhere(
+              (report) => identical(report.exception, successorFailure),
+            );
+            expect(report.stack, same(successorStack));
+            expect(forRecovered(NativeNavigationAction.contentReady), isEmpty);
+            expect(forRecovered(NativeNavigationAction.begin), isEmpty);
+            expect(publishedNodes, isEmpty);
+            expect(session.engine.committedSnapshot, same(retained));
+            expect(destination.disposalCount, 1);
+            expect(finalDestination.navigator, isNotNull);
+            successorInvalid = false;
+            recoveryGeneration++;
+          }
+          measure(recovering, recoveryGeneration);
+          await pump();
+          expect(attempts, abandon ? 1 : 2);
+          expect(
+            reports.where((report) => report.exception == primary),
+            hasLength(1),
+          );
+          expect(
+            forRecovered(NativeNavigationAction.contentReady).single.generation,
+            recoveryGeneration,
+          );
+          if (staged) {
+            expect(session.engine.committedSnapshot, same(retained));
+            expect(publishedNodes, isEmpty);
+            expect(forRecovered(NativeNavigationAction.begin), isEmpty);
+            final stage = mutations()
+                .whereType<PublicationStageMutation>()
+                .last;
+            expect(
+              stage.requiredPresentations.single.metricsGeneration,
+              recoveryGeneration,
+            );
+            publication(stage.identity, stage.stageRevision - 1, 1, 2);
+            await pump();
+            expect(publishedNodes, isEmpty);
+            publication(stage.identity, stage.stageRevision, 1, 2);
+            await pump();
+            expect(publishedNodes.single.identity, stage.identity);
+            expect(forRecovered(NativeNavigationAction.begin), isEmpty);
+            publication(stage.identity, stage.stageRevision, 2, 4);
+            await pump();
+            expect(
+              session.engine.committedSnapshot.contains(
+                NativeNodeId(recovering.identity.navigatorId),
+              ),
+              isTrue,
+            );
+          }
+          expect(forRecovered(NativeNavigationAction.begin), hasLength(1));
+          await settle(recovering, [
+            ?retainedPage,
+            recovering.edits.single.incoming!,
+          ]);
+          expect(finalDestination.isCurrent, isTrue);
+          expect(
+            reports.where((report) => report.exception == primary),
+            hasLength(1),
+          );
+        },
+      );
+    }
+
+    for (final (canInspectRoute, failInLayout) in [
+      (true, false),
+      (false, false),
+      (true, true),
+    ]) {
+      test(
+        'destination ${failInLayout ? 'layout' : 'build'} failure is reported before native rollback'
+        '${failInLayout ? ' with unavailable layout ownership diagnostics' : ''}'
+        '${canInspectRoute ? '' : ' even with failing diagnostic inspection'}',
+        () async {
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final adapter = _FakeAdapter();
+          final output = <String>[];
+          final uncaught = <(Object, StackTrace)>[];
+          final original = UnsupportedError('destination content is invalid');
+          StackTrace? originalStack;
+          var attempts = 0;
+          var contextUnavailable = false;
+          var inspectionFailures = 0;
+
+          Never rejectDestination() {
+            attempts++;
+            contextUnavailable = failInLayout;
+            try {
+              throw original;
+            } catch (_, stack) {
+              originalStack ??= stack;
+              rethrow;
+            }
+          }
+
+          late NavigatorState navigator;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement(),
+          );
+
+          await _exerciseDiagnostics(
+            () async {
+              final home = NativePageRoute<void>(
+                builder: (_) => const SizedBox(),
+              );
+              final failing = NativePageRoute<void>(
+                settings: canInspectRoute
+                    ? const RouteSettings(name: 'broken-detail')
+                    : _UninspectableRouteSettings(),
+                builder: (_) => failInLayout
+                    ? _LayoutFailureControl(
+                        rejectDestination,
+                        inspectLayout: () {
+                          if (!contextUnavailable) return;
+                          contextUnavailable = false;
+                          inspectionFailures++;
+                          throw StateError(
+                            'destination layout owner unavailable',
+                          );
+                        },
+                      )
+                    : _DestinationBuildFailure(rejectDestination),
+              );
+              runApp(
+                Navigator(
+                  onGenerateInitialRoutes: (state, _) {
+                    navigator = state;
+                    return [home];
+                  },
+                ),
+              );
+              final session = activeSessionForTesting!;
+
+              Future<void> pump() async {
+                await Future<void>.delayed(Duration.zero);
+                adapter.drain();
+              }
+
+              Iterable<NativeNavigationCommand> commands(
+                NativeNavigationAction action,
+              ) => bindings.batches
+                  .expand((batch) => batch.mutations)
+                  .whereType<NavigationMutation>()
+                  .map((entry) => entry.command)
+                  .where((command) => command.action == action);
+
+              void event(NativeNavigationEvent event) {
+                bindings.dispatchNativeEvent(
+                  event.identity.navigatorId,
+                  'navigation',
+                  NativeNavigationCodec.encodeEvent(event),
+                );
+              }
+
+              void frame() {
+                bindings.dispatchNativeEvent(
+                  0,
+                  '__natively_runtime_frame__',
+                  null,
+                );
+                adapter.drain();
+              }
+
+              NativeNavigationPresentation measure(
+                NativeNavigationCommand prepare,
+                int generation,
+              ) {
+                final incoming = prepare.edits.single.incoming!;
+                event(
+                  NativeNavigationEvent.metrics(
+                    prepare.identity,
+                    incoming.presentationId,
+                    generation,
+                    bindings.testEnvironment!,
+                  ),
+                );
+                frame();
+                return incoming;
+              }
+
+              void commit(
+                NativeNavigationCommand prepare,
+                List<NativeNavigationPresentation> projection,
+              ) {
+                event(NativeNavigationEvent.began(prepare.identity));
+                event(
+                  NativeNavigationEvent.settled(
+                    prepare.identity,
+                    NavigationOutcome.committed,
+                    prepare.identity.baseRevision + 1,
+                    0,
+                    projection,
+                  ),
+                );
+                frame();
+                expect(
+                  commands(
+                    NativeNavigationAction.acknowledgeSettlement,
+                  ).last.identity,
+                  prepare.identity,
+                );
+                event(NativeNavigationEvent.released(prepare.identity, []));
+                frame();
+              }
+
+              adapter.drain();
+              await pump();
+              final initial = commands(NativeNavigationAction.prepare).single;
+              final first = measure(initial, 2);
+              commit(initial, [first]);
+              expect(home.isCurrent, isTrue);
+
+              final result = navigator.push(failing);
+              await pump();
+              final prepared = commands(NativeNavigationAction.prepare).last;
+              final rejected = measure(prepared, 1);
+              measure(prepared, 2);
+              expect(attempts, 1);
+              expect(inspectionFailures, failInLayout ? 1 : 0);
+              expect(
+                commands(
+                  NativeNavigationAction.contentReady,
+                ).where((command) => command.identity == prepared.identity),
+                isEmpty,
+              );
+
+              bindings.dispatchNativeEvent(
+                prepared.identity.navigatorId,
+                '__natively_diagnostic__',
+                Uint8List.fromList(
+                  utf8.encode(
+                    'Natively navigation: preparation failed for navigator '
+                    '${prepared.identity.navigatorId} transaction '
+                    '${prepared.identity.transactionId}. Restoring the previous '
+                    'navigation state.',
+                  ),
+                ),
+              );
+              final committed = session.engine.committedSnapshot;
+              final unrelated = SetPropertyMutation(
+                id: NativeNodeId(prepared.identity.navigatorId),
+                name: 'visible',
+                value: const NativeValue.bool(true),
+              );
+              session.rootElement.queueMutation(unrelated);
+
+              void rollbackEvent(NativeNavigationCommand command) {
+                event(
+                  NativeNavigationEvent.settled(
+                    command.identity,
+                    NavigationOutcome.rolledBack,
+                    command.identity.baseRevision,
+                    -22,
+                    [first],
+                  ),
+                );
+              }
+
+              rollbackEvent(initial);
+              await pump();
+              expect(
+                commands(NativeNavigationAction.acknowledgeSettlement),
+                hasLength(1),
+              );
+              expect(session.engine.committedSnapshot, same(committed));
+
+              bindings.failCommit = true;
+              rollbackEvent(prepared);
+              await pump();
+              expect(
+                commands(NativeNavigationAction.acknowledgeSettlement),
+                hasLength(1),
+              );
+              expect(session.engine.committedSnapshot, same(committed));
+              expect(failing.navigator, same(navigator));
+
+              bindings.failCommit = false;
+              session.runtimeSession.requestFlush();
+              await pump();
+              expect(
+                commands(NativeNavigationAction.acknowledgeSettlement),
+                hasLength(2),
+              );
+              expect(bindings.batches.last.mutations, [
+                isA<NavigationMutation>()
+                    .having(
+                      (mutation) => mutation.command.identity,
+                      'identity',
+                      prepared.identity,
+                    )
+                    .having(
+                      (mutation) => mutation.command.outcome,
+                      'outcome',
+                      NavigationOutcome.rolledBack,
+                    ),
+              ]);
+              expect(session.engine.committedSnapshot, same(committed));
+              expect(failing.navigator, same(navigator));
+
+              event(
+                NativeNavigationEvent.released(prepared.identity, [
+                  rejected.presentationId,
+                ]),
+              );
+              await pump();
+              expect(failing.navigator, isNull);
+              expect(
+                bindings.batches
+                    .expand((batch) => batch.mutations)
+                    .whereType<SetPropertyMutation>(),
+                contains(unrelated),
+              );
+
+              // An initially ignored public result still rejects for the caller,
+              // without a second uncaught report for the diagnosed rollback.
+              final rollback = await result.then<Object?>(
+                (_) => null,
+                onError: (Object error, StackTrace _) => error,
+              );
+              expect(
+                rollback,
+                isA<NavigationFailure>().having(
+                  (failure) => failure.outcome,
+                  'outcome',
+                  NavigationOutcome.rolledBack,
+                ),
+              );
+
+              printOnFailure(
+                'attempts=$attempts, errors=${uncaught.map((entry) => entry.$1)}\n'
+                '${output.join('\n')}\n'
+                'acknowledgements=${commands(NativeNavigationAction.acknowledgeSettlement).map((entry) => entry.identity.transactionId)}',
+              );
+              expect(home.isCurrent, isTrue);
+
+              expect(attempts, 1);
+              expect(uncaught, hasLength(2));
+              expect(uncaught.first.$1, same(original));
+              expect(uncaught.first.$2, same(originalStack));
+              final diagnostic = output.singleWhere(
+                (text) => text.startsWith(
+                  failInLayout
+                      ? 'Natively layout failed'
+                      : 'Natively build failed',
+                ),
+              );
+              expect(diagnostic, contains('destination content is invalid'));
+              expect(
+                diagnostic,
+                contains(
+                  failInLayout
+                      ? 'Layout node: _FailingLayoutNode'
+                      : '_DestinationBuildFailure ← _RouteContent',
+                ),
+              );
+              if (canInspectRoute) {
+                expect(diagnostic, contains('broken-detail'));
+              }
+              expect(diagnostic, isNot(contains('route name is unavailable')));
+              expect(diagnostic, contains('bootstrap_test.dart'));
+              expect(
+                output.indexOf(diagnostic),
+                lessThan(
+                  output.indexWhere(
+                    (text) => text.startsWith(
+                      'Natively navigation: preparation failed',
+                    ),
+                  ),
+                ),
+              );
+              expect(
+                output.where((line) => line.contains('was rolled back')),
+                hasLength(1),
+              );
+              expect(
+                output.where(
+                  (line) => line.startsWith(
+                    'Natively native rollback acknowledgement failed',
+                  ),
+                ),
+                hasLength(1),
+              );
+
+              final healthy = NativePageRoute<void>(
+                builder: (_) => const SizedBox(),
+              );
+              unawaited(navigator.push(healthy));
+              await pump();
+              final next = commands(NativeNavigationAction.prepare).last;
+              expect(next.identity, isNot(prepared.identity));
+              final second = measure(next, 2);
+              commit(next, [first, second]);
+              expect(healthy.isCurrent, isTrue);
+            },
+            output: output,
+            errors: uncaught,
+          );
+        },
+      );
+    }
+
+    for (final replace in [false, true]) {
+      test(
+        'async routed ${replace ? 'replace' : 'push'} reports a failed destination once',
+        () async {
+          final output = <String>[];
+          final errors = <(Object, StackTrace)>[];
+          final uncaught = <(Object, StackTrace)>[];
+          final failure = StateError(
+            'asynchronously resolved destination build failed',
+          );
+          final policyFailure = StateError('independent route policy failed');
+          final stack = StackTrace.current;
+          late NavigatorState navigator;
+
+          await _exerciseDiagnostics(
+            () async {
+              final fixture = _MountedIngressFixture(
+                Router(
+                  defaultLocation: '/',
+                  routes: [
+                    NativeRoute<void>(
+                      path: '/',
+                      builder: (context, _) {
+                        navigator = Navigator.of(context);
+                        return const SizedBox();
+                      },
+                    ),
+                    NativeRoute<void>(
+                      path: '/broken',
+                      guard: (_) async => null,
+                      builder: (_, _) => _DestinationBuildFailure(
+                        () => Error.throwWithStackTrace(failure, stack),
+                      ),
+                    ),
+                    NativeRoute<void>(
+                      path: '/denied',
+                      guard: (_) async => throw policyFailure,
+                      builder: (_, _) => const SizedBox(),
+                    ),
+                  ],
+                ),
+                hostBindings: _MockBindings()..buttonAbi = 3,
+                measurementService: _ButtonContextMeasurement(),
+              );
+              await fixture.settleNext(metricsGeneration: 2);
+
+              Future<void> open(String path) => replace
+                  ? navigator.replacePath<void>(path)
+                  : navigator.pushPath<void>(path);
+
+              final denied = open('/denied');
+              await fixture.pump();
+              expect(fixture.preparations, hasLength(1));
+              expect(errors, isEmpty);
+              expect(uncaught.single.$1, same(policyFailure));
+              expect(
+                await denied.then<Object?>(
+                  (_) => null,
+                  onError: (Object error, StackTrace _) => error,
+                ),
+                same(policyFailure),
+              );
+              uncaught.clear();
+
+              final result = open('/broken');
+              await fixture.pump();
+              final prepare = fixture.preparations.last;
+              final incoming = prepare.edits
+                  .map((edit) => edit.incoming)
+                  .whereType<NativeNavigationPresentation>()
+                  .single;
+              fixture.deliverEvent(
+                NativeNavigationEvent.metrics(
+                  prepare.identity,
+                  incoming.presentationId,
+                  1,
+                  fixture.bindings.testEnvironment!,
+                ),
+              );
+              fixture.deliverEvent(
+                NativeNavigationEvent.settled(
+                  prepare.identity,
+                  NavigationOutcome.rolledBack,
+                  prepare.identity.baseRevision,
+                  -22,
+                  fixture.presentations,
+                ),
+              );
+              await fixture.pump();
+
+              expect(errors.map((entry) => entry.$1), [same(failure)]);
+              expect(uncaught, isEmpty);
+              expect(errors.single.$2.toString(), stack.toString());
+              expect(navigator.committedLocation?.path, '/');
+              final lateResult = await result.then<Object?>(
+                (_) => null,
+                onError: (Object error, StackTrace _) => error,
+              );
+              expect(
+                lateResult,
+                isA<NavigationFailure>().having(
+                  (error) => error.outcome,
+                  'outcome',
+                  NavigationOutcome.rolledBack,
+                ),
+              );
+            },
+            output: output,
+            errors: errors,
+            uncaught: uncaught,
+          );
+        },
+      );
+    }
+
+    test(
+      'layout failure retains the committed projection and recovers',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final output = <String>[];
+        final errors = <(Object, StackTrace)>[];
+        final failure = StateError('injected layout error');
+        var attempts = 0;
+        StackTrace? originalStack;
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        await _exerciseDiagnostics(
+          () async {
+            runApp(_LayoutFailureControl(() {}));
+            adapter.drain();
+            final session = activeSessionForTesting!;
+            final before = session.engine.committedSnapshot;
+            final commitCount = bindings.applyCount;
+            runApp(
+              _LayoutFailureControl(() {
+                attempts++;
+                try {
+                  throw failure;
+                } catch (_, stack) {
+                  originalStack = stack;
+                  rethrow;
+                }
+              }),
+            );
+
+            adapter.drain();
+            expect(attempts, 1);
+            expect(adapter.scheduled, isEmpty);
+            expect(bindings.applyCount, commitCount);
+            expect(session.engine.committedSnapshot, same(before));
+            expect(errors.single.$1, same(failure));
+            expect(errors.single.$2.toString(), originalStack.toString());
+            expect(
+              output.singleWhere(
+                (line) => line.startsWith('Natively layout failed'),
+              ),
+              contains('_LayoutFailureControl'),
+            );
+
+            runApp(_LayoutFailureControl(() {}));
+            adapter.drain();
+            expect(session.layoutOwner.hasPendingLayout, isFalse);
+            expect(errors, hasLength(1));
+          },
+          output: output,
+          errors: errors,
+        );
+      },
+    );
+
+    test(
+      'layout diagnostics traverse past native-owned AppBar content',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final output = <String>[];
+        final observed = <(Object, StackTrace)>[];
+        final failure = StateError('independent AppBar page layout failure');
+        final stack = StackTrace.current;
+        var attempts = 0;
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = 2
+            ..appBarButtonHostingVersion = 1,
+        );
+
+        await _exerciseDiagnostics(
+          () async {
+            runApp(
+              _AppBarLayoutFailurePage(body: _LayoutFailureControl(() {})),
+            );
+            adapter.drain();
+            final session = activeSessionForTesting!;
+            final before = session.engine.committedSnapshot;
+            final buttons = <NativeControlElement>[];
+            void findButtons(Element element) {
+              if (element is NativeControlElement && element.widget is Button) {
+                buttons.add(element);
+              }
+              element.visitChildren(findButtons);
+            }
+
+            findButtons(session.rootElement);
+            expect(buttons.single.hasNativeOwnedGeometry, isTrue);
+
+            runApp(
+              _AppBarLayoutFailurePage(
+                body: _LayoutFailureControl(() {
+                  attempts++;
+                  Error.throwWithStackTrace(failure, stack);
+                }),
+              ),
+            );
+            bindings.dispatchNativeEvent(0, '__natively_runtime_frame__', null);
+            adapter.drain();
+
+            expect(observed.map((entry) => entry.$1), [same(failure)]);
+            expect(observed.single.$2.toString(), stack.toString());
+            final reports = output.where(
+              (line) => line.startsWith('Natively layout failed'),
+            );
+            expect(reports.single, contains('_LayoutFailureControl'));
+            expect(reports.single, contains('_AppBarLayoutFailurePage'));
+            expect(
+              output.any((line) => line.contains('has no Dart layout node')),
+              isFalse,
+            );
+            expect(attempts, 1);
+            expect(session.engine.committedSnapshot, same(before));
+          },
+          output: output,
+          errors: observed,
+        );
+      },
+    );
+
+    test(
+      'unavailable layout context preserves the original diagnostic',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final output = <String>[];
+        final observed = <(Object, StackTrace)>[];
+        final failure = StateError('original layout failure');
+        final stack = StackTrace.current;
+        var contextUnavailable = false;
+        var inspectionFailures = 0;
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        await _exerciseDiagnostics(
+          () async {
+            runApp(_LayoutFailureControl(() {}));
+            adapter.drain();
+            runApp(
+              _LayoutFailureControl(
+                () {
+                  contextUnavailable = true;
+                  Error.throwWithStackTrace(failure, stack);
+                },
+                inspectLayout: () {
+                  if (contextUnavailable) {
+                    inspectionFailures++;
+                    throw StateError('layout context unavailable');
+                  }
+                },
+              ),
+            );
+            try {
+              adapter.drain();
+            } finally {
+              contextUnavailable = false;
+            }
+
+            expect(inspectionFailures, 1);
+            expect(observed.single.$1, same(failure));
+            expect(observed.single.$2.toString(), stack.toString());
+            final report = output.singleWhere(
+              (line) => line.startsWith('Natively layout failed'),
+            );
+            expect(report, contains('original layout failure'));
+            expect(report, contains('Layout node: _FailingLayoutNode'));
+            expect(
+              output.any((line) => line.contains('layout context unavailable')),
+              isFalse,
+            );
+          },
+          output: output,
+          errors: observed,
+        );
+      },
+    );
+
+    test(
+      'native callback and independent asynchronous errors keep their respective owners',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final output = <String>[];
+        final errors = <(Object, StackTrace)>[];
+        final uncaught = <(Object, StackTrace)>[];
+        final sync = StateError('synchronous application callback');
+        final async = StateError('asynchronous application callback');
+        final unrelated = StateError(
+          'independently scheduled application future',
+        );
+        var presses = 0;
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        await _exerciseDiagnostics(
+          () async {
+            runApp(
+              _ButtonProbe(
+                onPressed: () {
+                  presses++;
+                  if (presses == 1) throw sync;
+                  unawaited(Future<void>.microtask(() => throw async));
+                },
+              ),
+            );
+            adapter.drain();
+            bindings.dispatchNativeEvent(1, 'onPressed', null);
+            bindings.dispatchNativeEvent(1, 'onPressed', null);
+            unawaited(Future<void>.microtask(() => throw unrelated));
+            adapter.drain();
+            await Future<void>.delayed(Duration.zero);
+
+            expect(presses, 2);
+            expect(errors.map((entry) => entry.$1), [sync]);
+            expect(uncaught.map((entry) => entry.$1), [async, unrelated]);
+            final diagnostic = output.singleWhere(
+              (line) => line.startsWith('Natively native event'),
+            );
+            expect(diagnostic, contains('"onPressed"'));
+            expect(diagnostic, contains('Button ← SizedBox ← _ButtonProbe'));
+            expect(diagnostic, contains('synchronous application callback'));
+            expect(diagnostic, contains('bootstrap_test.dart'));
+            expect(
+              output.where((line) => line.contains('independently scheduled')),
+              isEmpty,
+            );
+          },
+          output: output,
+          errors: errors,
+          uncaught: uncaught,
+        );
+      },
+    );
+
+    test(
+      'native event still reports its original cause when widget type is unavailable',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final output = <String>[];
+        final errors = <(Object, StackTrace)>[];
+        final error = StateError('original native callback failure');
+        final stack = StackTrace.current;
+        var typeUnavailable = false;
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        await _exerciseDiagnostics(
+          () async {
+            runApp(
+              _DiagnosticTypeButton(
+                () => typeUnavailable,
+                onPressed: () {
+                  typeUnavailable = true;
+                  Error.throwWithStackTrace(error, stack);
+                },
+              ),
+            );
+            adapter.drain();
+            try {
+              bindings.dispatchNativeEvent(1, 'onPressed', null);
+            } finally {
+              typeUnavailable = false;
+            }
+
+            expect(errors.single.$1, same(error));
+            expect(errors.single.$2.toString(), stack.toString());
+            final report = output.singleWhere(
+              (line) => line.startsWith('Natively native event'),
+            );
+            expect(report, contains('"onPressed" for node 1'));
+            expect(report, contains('original native callback failure'));
+            expect(report, contains('Widget ancestry: Widget'));
+          },
+          output: output,
+          errors: errors,
+        );
+      },
+    );
+
+    test(
+      'scheduled native commit failure is reported and preserves retry state',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final output = <String>[];
+        final errors = <(Object, StackTrace)>[];
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        await _exerciseDiagnostics(
+          () async {
+            runApp(
+              const DecoratedBox(
+                decoration: BoxDecoration(color: Color(0xff112233)),
+              ),
+            );
+            adapter.drain();
+            final session = activeSessionForTesting!;
+            final committed = session.engine.committedSnapshot;
+            bindings.failCommit = true;
+            runApp(
+              const DecoratedBox(
+                decoration: BoxDecoration(color: Color(0xff445566)),
+              ),
+            );
+            adapter.drain();
+
+            expect(session.engine.committedSnapshot, same(committed));
+            expect(session.engine.hasPendingFailedCommit, isTrue);
+            expect(adapter.scheduled, isEmpty);
+            expect(
+              errors.single.$1.toString(),
+              contains('injected commit failure'),
+            );
+            expect(
+              errors.single.$2.toString(),
+              contains('bootstrap_test.dart'),
+            );
+            expect(
+              output.where(
+                (line) => line.startsWith('Natively native commit failed'),
+              ),
+              hasLength(1),
+            );
+
+            // A direct synchronous engine call still returns its error to its caller.
+            expect(session.engine.flush, throwsStateError);
+            expect(errors, hasLength(1));
+
+            bindings.failCommit = false;
+            session.runtimeSession.requestFlush();
+            adapter.drain();
+            expect(session.engine.hasPendingFailedCommit, isFalse);
+            expect(session.engine.committedSnapshot, isNot(same(committed)));
+          },
+          output: output,
+          errors: errors,
+        );
+      },
+    );
+
+    test(
+      'framework-owned app link reports asynchronous policy failure once',
+      () async {
+        final output = <String>[];
+        final errors = <(Object, StackTrace)>[];
+        final failure = StateError('injected app link policy failure');
+
+        await _exerciseDiagnostics(
+          () async {
+            final fixture = _MountedIngressFixture(
+              Router(
+                defaultLocation: '/',
+                routes: [
+                  NativeRoute<void>(
+                    path: '/',
+                    builder: (_, _) => const SizedBox(),
+                  ),
+                  NativeRoute<void>(
+                    path: '/denied',
+                    guard: (_) async => throw failure,
+                    builder: (_, _) => const SizedBox(),
+                  ),
+                ],
+              ),
+            );
+            await fixture.settleNext();
+            final original = fixture.presentations.single;
+            final delivery = NativeIngressDelivery(
+              hostIncarnation: 1,
+              sequence: 1,
+              sessionEpoch: fixture.bindings.epoch,
+              originalUri: 'https://example.test/app/denied',
+            );
+            fixture.ingress.deliver(delivery);
+            await fixture.pump();
+
+            expect(fixture.ingress.acknowledged, [delivery]);
+            expect(fixture.preparations, hasLength(1));
+            expect(fixture.presentations.single, same(original));
+            expect(errors, hasLength(1));
+            expect(
+              output.singleWhere(
+                (line) => line.startsWith('Natively app link handling'),
+              ),
+              contains('injected app link policy failure'),
+            );
+          },
+          output: output,
+          errors: errors,
+        );
       },
     );
 
@@ -5143,6 +7106,7 @@ void main() {
         event(NativeNavigationEvent.released(ack.identity, exits));
       }
 
+      adapter.drain();
       expect(home.isActive, isFalse);
       expect(navigator.canPop(), isFalse);
       final first = await measurePush();
@@ -5346,8 +7310,9 @@ void main() {
         commands()
             .where((c) => c.action == NativeNavigationAction.prepare)
             .length,
-        preparesBeforeReveal,
+        preparesBeforeReveal + 1,
       );
+      expect(exiting.disposalCount, 0);
       release([exitingPresentation.presentationId]);
       final reentrantPresentation = await measurePush();
       expect(exiting.disposalCount, 1);
@@ -5395,6 +7360,7 @@ void main() {
           ),
         );
         final session = activeSessionForTesting!;
+        adapter.drain();
         Future<void> pump() async {
           await Future<void>.delayed(Duration.zero);
           adapter.drain();
@@ -5459,7 +7425,7 @@ void main() {
           event(NativeNavigationEvent.began(tx.identity));
         }
 
-        void settle() {
+        NavigationTransaction settle() {
           final tx = nav.active!;
           event(
             NativeNavigationEvent.settled(
@@ -5483,10 +7449,10 @@ void main() {
             commands().last.action,
             NativeNavigationAction.acknowledgeSettlement,
           );
+          return tx;
         }
 
-        void release() {
-          final tx = nav.active!;
+        void release(NavigationTransaction tx) {
           event(
             NativeNavigationEvent.released(
               tx.identity,
@@ -5509,28 +7475,27 @@ void main() {
         prepareContent();
         expect(builds, 1);
         expect(nav.committed, isEmpty);
-        settle();
-        release();
+        release(settle());
         await first.committed;
         final homeRoot = roots[nav.committed.single.presentationId]!;
         final second = nav.push(route('details'));
         await pump();
         expect(nav.committed.length, 1);
         prepareContent();
-        settle();
-        release();
+        release(settle());
         await second.committed;
         expect(nav.committed.length, 2);
         expect(builds, 2);
         final popped = nav.pop('done');
         await pump();
         prepareContent();
-        settle();
+        final removal = settle();
         expect(nav.committed.length, 1);
         expect(session.engine.committedSnapshot.presentationRootIds.length, 2);
-        release();
+        release(removal);
         await popped;
         expect(await second.result, 'done');
+        await pump();
         expect(session.engine.committedSnapshot.presentationRootIds, [
           NativeNodeId(homeRoot),
         ]);
@@ -5543,7 +7508,8 @@ void main() {
       final bindings = _MockBindings();
       final adapter = _FakeAdapter();
       setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
-      runApp(const _TestWidget(title: 'Owned content'));
+      runApp(const SizedBox());
+      adapter.drain();
       final session = activeSessionForTesting!;
       final root = session.rootElement;
       var observedReset = false;
@@ -5566,12 +7532,18 @@ void main() {
     test('failed native reset retains old tree until retry before new app', () {
       final bindings = _MockBindings();
       final adapter = _FakeAdapter();
+      final errors = <Object>[];
       setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
-      runApp(const _TestWidget(title: 'Old content'));
+      setFrameworkErrorObserver((details) => errors.add(details.exception));
+      runApp(
+        const DecoratedBox(decoration: BoxDecoration(color: Color(0xff112233))),
+      );
+      adapter.drain();
+      bindings.failReset = true;
+      adapter.restartHook!();
       final session = activeSessionForTesting!;
       final root = session.rootElement;
-      bindings.failReset = true;
-      expect(adapter.restartHook!, throwsStateError);
+      expect(errors.single, isStateError);
       expect(root.mounted, isTrue);
       expect(session.engine.committedSnapshot.isEmpty, isFalse);
       expect(bindings.dispatcherRegistered, isFalse);
@@ -5586,7 +7558,9 @@ void main() {
       expect(root.mounted, isTrue);
       expect(bindings.applyCount, commits);
       bindings.failReset = false;
-      runApp(const _TestWidget(title: 'New content'));
+      runApp(
+        const DecoratedBox(decoration: BoxDecoration(color: Color(0xff445566))),
+      );
       expect(root.mounted, isFalse);
       expect(session.engine.committedSnapshot.isEmpty, isTrue);
       expect(activeSessionForTesting, isNot(same(session)));
@@ -5597,11 +7571,10 @@ void main() {
         'reset requires fresh epoch before disposal (unavailable=$unavailable)',
         () {
           final bindings = _MockBindings();
-          setBootstrapTestOverrides(
-            bindings: bindings,
-            adapter: _FakeAdapter(),
-          );
-          runApp(const _TestWidget(title: 'Owned content'));
+          final adapter = _FakeAdapter();
+          setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+          runApp(const SizedBox());
+          adapter.drain();
           final session = activeSessionForTesting!;
           final root = session.rootElement;
           bindings.unavailableEpoch = unavailable;
@@ -5649,6 +7622,7 @@ void main() {
       runApp(Navigator(onGenerateInitialRoutes: (_, _) => [oldRoute]));
 
       Future<void> pump() async {
+        adapter.drain();
         await Future<void>.delayed(Duration.zero);
         adapter.drain();
       }
@@ -5778,6 +7752,7 @@ void main() {
 
       _dynamicTitle = 'Initial';
       runApp(const _ReloadableWidget());
+      fakeAdapter.drain();
       expect(mockBindings.applyCount, 1);
       final root = activeSessionForTesting!.rootElement;
       expect(root.navigationSessionEpoch, 41);
@@ -5805,7 +7780,8 @@ void main() {
       'native node readiness follows successful application root mounting',
       () {
         final bindings = _MockBindings();
-        setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
         var ready = 0;
         runApp(
           _MountObservedControl(() {
@@ -5814,21 +7790,25 @@ void main() {
             ready++;
           }),
         );
+        expect(ready, 0);
+        adapter.drain();
         expect(ready, 1);
       },
     );
 
     test('failed application mount never notifies native node readiness', () {
       final bindings = _MockBindings()..failMount = true;
-      setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      final failures = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(failures.add);
       var ready = 0;
-      expect(
-        () => runApp(_MountObservedControl(() => ready++)),
-        throwsStateError,
-      );
+      runApp(_MountObservedControl(() => ready++));
+      adapter.drain();
       expect(bindings.mountCount, 1);
       expect(ready, 0);
-      expect(activeSessionForTesting, isNull);
+      expect(failures.single.operation, 'native content root attachment');
+      expect(activeSessionForTesting!.isClosed, isFalse);
     });
 
     test(
@@ -5983,6 +7963,7 @@ void main() {
         setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
         _reloadThemeColor = Colors.black;
         runApp(const _ReloadableTheme());
+        adapter.drain();
         final session = activeSessionForTesting!;
         final state = _themeState;
         final root = session.rootElement;
@@ -6040,6 +8021,7 @@ void main() {
         expect(activeSessionForTesting, isNull);
         expect(bindings.resetCount, 2);
         runApp(const _ReloadableTheme());
+        adapter.drain();
         expect(identical(_themeState, state), isFalse);
         expect(identical(activeSessionForTesting, session), isFalse);
         expect(_observedThemeBrightness, Brightness.dark);
@@ -6049,7 +8031,7 @@ void main() {
     );
 
     test(
-      'initial environment snapshot synchronously configures viewport and MediaQuery',
+      'initial environment snapshot configures MediaQuery and the first frame',
       () {
         final mockBindings = _MockBindings();
         mockBindings.testEnvironment = const NativeEnvironmentSnapshot(
@@ -6094,6 +8076,7 @@ void main() {
         );
         expect(session.currentMediaQueryData.orientation, Orientation.portrait);
         expect(session.currentTextDirection, TextDirection.ltr);
+        fakeAdapter.drain();
         expect(
           session.rootElement.layoutNode.constraints,
           BoxConstraints.tight(const Size(390, 844)),
@@ -6169,6 +8152,7 @@ void main() {
         setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
 
         runApp(const _TestWidget(title: 'ResizeTest'));
+        fakeAdapter.drain();
         final session = activeSessionForTesting!;
         expect(mockBindings.applyCount, 1);
 
@@ -6288,9 +8272,12 @@ void main() {
       },
     );
 
-    test('malformed environment transport payload is safely ignored', () {
+    test('malformed environment transport reports without mutating state', () {
       final mockBindings = _MockBindings();
       final fakeAdapter = _FakeAdapter();
+      final reports = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reports.add);
+      addTearDown(() => setFrameworkErrorObserver(null));
       setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
 
       runApp(const _TestWidget(title: 'MalformedTest'));
@@ -6306,10 +8293,16 @@ void main() {
       expect(session.currentMediaQueryData, initialData);
 
       // Invalid magic bytes.
-      final badMagic = Uint8List(NativeEnvironmentCodec.packetSize);
+      final badMagic = Uint8List(NativeEnvironmentCodec.rootPacketSize);
       badMagic[0] = 0xFF;
       mockBindings.dispatchNativeEvent(0, '__natively_environment__', badMagic);
       expect(session.currentMediaQueryData, initialData);
+      expect(reports, hasLength(2));
+      for (final report in reports) {
+        expect(report.exception, isA<FormatException>());
+        expect(report.stack.toString(), contains('environment_wire.dart'));
+        expect(report.operation, contains('__natively_environment__'));
+      }
     });
 
     test('unchanged environment snapshot does not trigger redundant flush', () {

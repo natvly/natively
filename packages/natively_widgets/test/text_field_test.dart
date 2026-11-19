@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -10,10 +11,103 @@ import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/native_control.dart' show NativeControl;
 import 'package:natively_widgets/src/navigation/activity.dart';
+import 'package:natively_widgets/src/scroll_visibility.dart';
 import 'package:test/test.dart';
 
+class _RevealHost extends NativeControl {
+  const _RevealHost({required this.onReveal, required super.child});
+
+  final void Function(LayoutNode) onReveal;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  NativeControlElement createElement() => _RevealHostElement(this);
+}
+
+class _RevealHostElement extends NativeControlElement
+    implements ScrollVisibilityHost {
+  _RevealHostElement(super.widget);
+
+  @override
+  Axis get visibilityAxis => Axis.vertical;
+
+  @override
+  void ensureDescendantVisible(
+    LayoutNode descendant, {
+    required EdgeInsets viewInsets,
+    required EdgeInsets scrollPadding,
+  }) {
+    (widget as _RevealHost).onReveal(descendant);
+  }
+}
+
 void main() {
+  test(
+    'failed deferred reveal preserves the cause and permits a fresh check',
+    () async {
+      final focus = FocusNode();
+      final error = StateError('visibility host rejected reveal');
+      final stack = StackTrace.current;
+      final reports = <FrameworkErrorDetails>[];
+      final uncaught = <Object>[];
+      final revealed = <LayoutNode>[];
+      var attempts = 0;
+      final root = NativeControlRoot(
+        child: _RevealHost(
+          onReveal: (descendant) {
+            if (attempts++ == 0) Error.throwWithStackTrace(error, stack);
+            revealed.add(descendant);
+          },
+
+          child: TextField(focusNode: focus),
+        ),
+      ).createElement()..mount(null, null);
+      root.layoutNode.attach(LayoutOwner());
+      root.layoutNode.layout(BoxConstraints.tight(const Size(200, 80)));
+      addTearDown(() {
+        setFrameworkErrorObserver(null);
+        root.deactivate();
+        root.unmount();
+        focus.dispose();
+      });
+
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final editor = root.nativeControl(_editorNode(snapshot).id)!;
+      final visibility = editor as FocusedVisibilityClient;
+      setFrameworkErrorObserver(reports.add);
+
+      runZonedGuarded(focus.requestFocus, (error, _) => uncaught.add(error));
+      await Future<void>.delayed(Duration.zero);
+      expect(attempts, 1);
+      expect(revealed, isEmpty);
+      expect(uncaught, isEmpty);
+      expect(reports.single.exception, same(error));
+      expect(reports.single.stack, same(stack));
+      expect(reports.single.operation, 'TextField reveal');
+      expect(reports.single.context, contains('${editor.nativeId.value}'));
+      expect(focus.hasFocus, isTrue);
+
+      visibility.scheduleVisibilityCheck();
+      await Future<void>.delayed(Duration.zero);
+      expect(attempts, 2);
+      expect(revealed.single, same(editor.layoutNode));
+
+      visibility.scheduleVisibilityCheck();
+      await Future<void>.delayed(Duration.zero);
+      expect(attempts, 2);
+      expect(reports, hasLength(1));
+    },
+  );
+
   for (final invalidation in [
     'removed editor',
     'replaced node',
@@ -3017,6 +3111,7 @@ void main() {
       () async {
         final focusNode = FocusNode();
         final scrollController = ScrollController();
+        final controller = TextEditingController();
 
         NativeControlRoot buildRoot({required bool inserted}) {
           final editorIndex = inserted ? 1 : 0;
@@ -3036,6 +3131,7 @@ void main() {
                   if (index == editorIndex) {
                     return TextField(
                       key: const ValueKey('editor'),
+                      controller: controller,
                       focusNode: focusNode,
                     );
                   }
@@ -3071,6 +3167,13 @@ void main() {
         layout();
         focusNode.requestFocus();
         await Future<void>.delayed(Duration.zero);
+
+        // A draft with a selection inside an IME composition.
+        controller.value = const TextEditingValue(
+          text: 'Draft message',
+          selection: TextSelection(baseOffset: 6, extentOffset: 13),
+          composing: TextRange(start: 6, end: 13),
+        );
         scrollController.jumpTo(30000);
         layout();
 
@@ -3079,8 +3182,23 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final editorNode = _editorNode(snapshot).id;
+        final editingProperties = {
+          for (final name in [
+            'text',
+            'selectionBase',
+            'selectionExtent',
+            'composingStart',
+            'composingEnd',
+          ])
+            name: snapshot[editorNode]!.properties[name],
+        };
         expect(before, isNotNull);
         expect(focusNode.hasFocus, isTrue);
+        expect(
+          editingProperties['text'],
+          const NativeStringValue('Draft message'),
+        );
+        expect(editingProperties['composingStart'], const NativeIntValue(6));
 
         // A keyed insertion moves the editor to index 1. Retention follows the
         // key, as reconciliation does, so its Element, State and native editor
@@ -3090,9 +3208,25 @@ void main() {
 
         expect(identical(editor(), before), isTrue);
         expect(focusNode.hasFocus, isTrue);
+        expect(controller.value.text, 'Draft message');
+        expect(
+          controller.value.selection,
+          const TextSelection(baseOffset: 6, extentOffset: 13),
+        );
+        expect(controller.value.composing, const TextRange(start: 6, end: 13));
+
         final next = root.materialiseIncremental(snapshot);
         expect(_editorNode(next).id, editorNode);
         expect(root.changeSet.removedNodeIds, isNot(contains(editorNode)));
+
+        // Nothing is replayed over the platform's live editing state.
+        expect(
+          root.changeSet.propertyChangedNodeIds,
+          isNot(contains(editorNode)),
+        );
+        for (final entry in editingProperties.entries) {
+          expect(next[editorNode]!.properties[entry.key], entry.value);
+        }
       },
     );
 

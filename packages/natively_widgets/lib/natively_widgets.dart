@@ -36,14 +36,14 @@ export 'src/curves.dart';
 export 'src/decorated_box.dart';
 export 'src/decoration.dart';
 export 'src/decoration_image.dart';
-export 'src/directionality.dart';
 export 'src/default_text_style.dart';
+export 'src/directionality.dart';
 export 'src/flex.dart';
 export 'src/focus_node.dart';
 export 'src/form.dart';
 export 'src/gradients.dart';
 export 'src/grid_view.dart';
-export 'src/icon.dart';
+export 'src/icon.dart' hide ComposedIconHost;
 export 'src/icon_button_theme.dart';
 export 'src/image.dart';
 export 'src/inline_span.dart';
@@ -57,8 +57,11 @@ export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
 export 'src/native_theme.dart';
+export 'src/navigation/activity.dart'
+    show associateNavigationContentFailure, describeNavigationContentFailure;
 export 'src/navigation/navigator.dart';
-export 'src/navigation/transaction.dart' show NavigationFailure;
+export 'src/navigation/transaction.dart'
+    show NavigationFailure, isReportedNavigationFailure;
 export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';

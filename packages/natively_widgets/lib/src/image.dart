@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -166,7 +168,7 @@ class _ImageState extends State<Image> {
           : Exception('Native Image acquisition failed ($error).');
     });
     if (_error != null && widget.errorBuilder == null) {
-      Zone.current.handleUncaughtError(_error!, StackTrace.current);
+      reportFrameworkError('Image acquisition', _error!, StackTrace.current);
     }
   }
 
@@ -307,7 +309,11 @@ class _ImageSourceElement extends NativeControlElement {
     // a later Dart turn; a source change/disposal in between invalidates delivery.
     scheduleMicrotask(() {
       if (mounted && deliveredToken == token) {
-        configuration.onState(pixels, error);
+        try {
+          configuration.onState(pixels, error);
+        } catch (error, stack) {
+          reportFrameworkError('Image state delivery', error, stack);
+        }
       }
     });
   }

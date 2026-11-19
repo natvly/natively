@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:typed_data';
 
 import 'package:natively_ffi/natively_ffi.dart';
@@ -39,6 +40,43 @@ const _button = NativeConfiguredButtonRequest(
 void main() {
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
+
+  test('static AppBar subtree fitting accepts known capabilities only', () {
+    for (final subtreeVersion in [0, 1, 2, 3, 4]) {
+      final bindings = _SubtreeBindings(subtreeVersion);
+      final transport = FfiMeasurementTransport(bindings: bindings);
+      final request = NativeStaticAppBarRequest(
+        context: NativeConfiguredButtonContext(
+          platform: 2,
+          mappingVersion: 3,
+          staticAppBarMeasurementVersion: 4,
+          appBarSubtreeVersion: subtreeVersion,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'r',
+        ),
+        width: 260,
+        presentation: 2,
+        title: '',
+        subtrees: const [
+          NativeAppBarSubtreeSize(role: 0, mode: 0, width: 40, height: 20),
+        ],
+      );
+
+      if (subtreeVersion >= 1 && subtreeVersion <= 3) {
+        expect(transport.measureAppBarBatch([request]).single.height, 154);
+        expect(bindings.observedVersion, 19);
+      } else {
+        expect(
+          () => transport.measureAppBarBatch([request]),
+          throwsUnsupportedError,
+        );
+        expect(bindings.observedVersion, isNull);
+      }
+    }
+  });
+
   test('v18 independent entry byte preserves complete v17 framing', () {
     const context = NativeConfiguredButtonContext(
       platform: 2,
@@ -653,4 +691,36 @@ void main() {
       );
     },
   );
+}
+
+class _SubtreeBindings implements NativelyFfiBindings {
+  _SubtreeBindings(this.subtreeVersion);
+
+  final int subtreeVersion;
+  int? observedVersion;
+
+  @override
+  int Function()? get staticAppBarMeasurementAbiVersion =>
+      () => 4;
+
+  @override
+  int Function()? get appBarSubtreeAbiVersion =>
+      () => subtreeVersion;
+
+  @override
+  NativeMeasureTextWithDiagnosticsFn? get measureTextWithDiagnostics => null;
+
+  @override
+  NativeMeasureTextFn get measureText =>
+      (request, length, response, capacity, outLength) {
+        final bytes = ByteData.sublistView(request.asTypedList(length));
+        observedVersion = bytes.getUint32(4, Endian.little);
+        final fixture = _hex(_response)..[4] = 19;
+        response.asTypedList(fixture.length).setAll(0, fixture);
+        outLength.value = fixture.length;
+        return 0;
+      };
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

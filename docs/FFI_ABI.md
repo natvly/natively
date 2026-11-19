@@ -339,6 +339,31 @@ An empty string passed to `clipboard_set_text` clears Natively's plain-text clip
 
 ## Native Text Measurement Protocol (`NATM` / `NATR`)
 
+### Optional synchronous rejection diagnostics v1
+
+The optional platform export
+`natively_<platform>_measure_text_with_diagnostics_v1` uses the exact
+legacy measurement signature followed by `uint8_t* diagnostic_bytes`,
+`uint64_t diagnostic_capacity` and `uint64_t* out_diagnostic_length`.
+It returns the legacy Int32 status and writes the same NATR data as the
+legacy export. Dart selects it when present and otherwise uses the legacy
+entry point.
+
+Diagnostics use at most 256 caller-owned bytes. The host initializes the
+diagnostic length to zero, and can write a 16-byte little-endian header
+followed by at most 240 UTF-8 bytes. Header fields in order are `i32 status`,
+`u32 record_index`, `u16 kind`, `u16 reserved` and `u32 text_length`.
+An unknown exchange-level record is `0xffffffff` and unknown kind is
+`0xffff`; reserved is zero. The text is a bounded platform-authored reason
+without application payloads or raw native exception strings.
+
+Dart checks the output length, UTF-8, status, record index and known kind
+against the actual failure before using it. Invalid or absent diagnostics
+leave the original outcome and contextual status intact. The memory is
+borrowed only during the existing platform-thread measurement call. This
+boundary does not invoke a native callback, retain pointers or use
+last-error state. See ADR-0012's 18 November amendment.
+
 Native control sizing (ADR-0038 C2 / ADR-0022, 7 November 2026) reuses existing
 SET_PROPERTY values; it does not change any measurement record, opcode, ABI
 version or event. Optional finite nonnegative doubles `buttonVisualInsetX/Y`
@@ -539,7 +564,7 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 
 ## Native to Dart Event Return Path
 
-1. UIButton uses target/action for `.touchUpInside`, mapped to logical `onPressed`. The earlier `onTap` event remains available for low-level transport tests.
+1. UIKit buttons backed by `NativelyConfiguredButton`, including ordinary `UIButton` nodes, use target/action for `.primaryActionTriggered`, mapped to logical `onPressed`. The plain UIKit `UIButton` fallback uses `.touchUpInside`. The earlier `onTap` event remains available for low-level transport tests.
 2. The host invokes `NativelyEventDispatcher(node_id, event_type, payload, payload_len)` synchronously; the current button event carries null payload and zero length.
 3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)` and copies any payload before the borrowed native pointer becomes invalid.
 4. For an ordinary host-origin event while the engine is idle, `NativelyEngine.dispatchEvent(descriptor)` invokes the registered Dart callback synchronously. The callback may mutate `State` and schedule dirty framework work, but it may not start a nested framework commit. After non-scroll user events, the runtime also ensures at least one deferred Dart event-loop turn when no framework flush is already pending. This is required because an async callback can reach its first `await` while entered synchronously through `NativeCallable.isolateLocal`; the deferred turn lets the queued microtask continuation resume after native ingress unwinds.
@@ -547,7 +572,7 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 6. After `apply_mutations` returns successfully, the committed snapshot advances and pending mutation callbacks are acknowledged. The engine then returns to `IDLE` and drains the queued commit-generated events in order. If the native commit fails, commit-generated queued events are discarded with that failed transaction.
 7. Any resulting application state changes schedule later framework work; the native event/commit stack is never recursively used for another framework commit.
 8. A subsequent framework flush generates and applies the next incremental `MutationBatch` when required.
-9. `NativeCallable.isolateLocal` discards an exception that escapes the Dart callback. `FfiEventBridge` therefore forwards any exception raised while dispatching an event (for example a rejected build during a navigation readiness callback) to `Zone.current.handleUncaughtError`, so the first cause is reported before any later navigation failure.
+9. `NativeCallable.isolateLocal` discards an exception that escapes the Dart callback. Framework work that fails during a native-requested frame is reported by the owning runtime boundary. If dispatch itself throws, `FfiEventBridge` reports the original exception and stack with the event and node context before returning across FFI. The optional `setFrameworkErrorObserver` callback receives the original exception and stack. Managed failures bypass Dart's uncaught-error handler. See [Framework error reporting](RUNTIME_LIFECYCLE.md#framework-error-reporting) for migration.
 10. `__natively_diagnostic__` carries a UTF-8 developer message without application text. Both hosts emit it for navigation preparation and reconciliation faults, naming the navigator, transaction, revision, stage and readiness generations; Dart prints it. Dart's `NavigationFailure` then states whether the operation was cancelled by the platform or rolled back, with the native error code and the restored revision.
 
 ## Packing and fixed-width C parameters
@@ -1408,7 +1433,8 @@ uses the documented immediate-on-drag fallback.
 The mutation ABI remains 8; no opcode is added. Optional
 `natively_<platform>_app_bar_subtree_abi_version()` returns 2 on the
 implemented iOS/Android hosts (0 on macOS). Known1 remains compatible for AppBar
-composition; known2 adds body composed IconButton hosting/fitting (E1–E4).
+composition. Known2 adds body composed IconButton hosting and fitting (E1–E4).
+Known3 retains both and adds the composed glyph contract below.
 Missing/unknown capability rejects
 requested composed configuration before publication; ordinary bars retain their
 prior protocol. This is independent of runtime OS availability and search support.
@@ -1446,6 +1472,46 @@ See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md) and it
 [byte/native/application evidence](tasks/app_bar_avatar_2026-11-03/README.md).
 The platform-neutral model is shared. No executable Live Dev consumer exists;
 no application-level Dev execution is claimed.
+
+### Composed IconButton glyphs — subtree capability 3 (ADR-0045)
+
+Android and iOS 17+ advertise capability 3. iOS 16 advertises 2 and
+retains the explicit icon-size and color contract. NATM/NATR v19 accepts
+known capabilities 1–3. Body fitting (v23) accepts 2 and 3.
+
+NATM/NATR v26 fits native-default glyphs with the existing 16-byte envelope
+and configured-button kind 1. The request uses the platform's existing
+configured-button fields and appends `u64 ownerId` and `u32 appearanceFlags`
+in little-endian order. These fields are part of the measurement cache key.
+
+- iOS uses the v11 fields, mapping 9, family 2, and system symbol tag 4.
+  `ownerId` is zero for body fitting or the positive signed-64 identifier
+  of the mounted toolbar button. Flags carry the existing iOS native style
+  (bit 0), prominent toolbar treatment (bit 1), and an explicit border
+  width (bit 2). The toolbar treatment requires a nonzero owner. Other bits
+  are reserved. The host uses the root's UIKit content-size category for
+  body fitting. For toolbar fitting, the existing bounds event first
+  publishes an offer once UIKit mounts the button. The offer carries the
+  host's metric context serial, and the host fits against the button's
+  effective content-size category sampled with that offer.
+- Android uses the v14 fields, mapping 3, family 2, and bundled font glyph
+  tag 1 with the native-size sentinel `-1`. Both trailing fields are zero.
+  The host queries the stock MaterialButton size in the matching style and
+  resource context.
+
+Successful fits return the existing 52-byte kind-1 response with no baseline.
+The transport splits mixed versions and preserves input order. The native
+host validates the configured context before fitting.
+
+The existing passive glyph leaf may set `hostedButtonGlyph` to the JSON array
+`[symbol, selector, codePoint, weight, size, scale, nativeTint]`. iOS supplies
+`symbol` and null for the bundled glyph fields. Android supplies `selector`
+and `codePoint` with a null symbol. A null `size` requests the native default
+multiplied by the positive layout scale. Explicit resolved sizes use scale 1.
+`nativeTint` selects the live button's state-dependent tint. The existing
+`textColor` property carries explicit tint. Pre-effect validation requires a
+matching passive descendant of a configured button slot. The native button
+continues to own input and accessibility for the composition.
 
 ## Native circular progress and passive actions — ADR-0046
 

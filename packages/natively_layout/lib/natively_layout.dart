@@ -74,5 +74,3 @@ export 'src/single_child_layout_node.dart' show SingleChildLayoutNode;
 export 'src/sized_box_layout_node.dart' show SizedBoxLayoutNode;
 export 'src/stack_enums.dart' show StackFit;
 export 'src/stack_layout_node.dart' show StackLayoutNode;
-
-export 'src/trailing_text_layout_node.dart' show TrailingTextLayoutNode;

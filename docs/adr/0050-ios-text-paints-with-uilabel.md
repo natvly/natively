@@ -77,3 +77,34 @@ required.
 - Tests compare paragraph metrics with an independent label or TextKit
   oracle measuring the drawn lines.
 - `docs/SUPPORTED_SURFACE.md` records the UILabel paint child.
+
+## Proposed amendment under reconsideration — Text with a trailing child
+
+The coordinating reviewer initially approved the composition-only exception.
+The owner paused implementation on 18 November 2026 pending comparison with an
+empty inline reservation and an overlay. The following is the paused design.
+Plain `Text` may supply one passive trailing
+child and independent nonnegative inline and wrapped spacing. An eligible
+composition keeps `NativelyParagraph` as the retained allocation and static
+accessibility root. Its private paint child is the existing noninteractive
+`NativelyPassiveTextView`, with matching v24 TextKit final-line measurement.
+Width and placement updates retain that paint child. Adding or removing the
+slot, or changing resolved eligibility, can replace the private paint child
+while preserving the allocation, full body label and any surviving footer.
+
+The Dart structural layout chooses the position from occupied native line
+geometry and owns both child allocations. It lays out the full painted body
+height before constraining the composition. The native group exposes the body
+before the footer while keeping the passive paint child out of accessibility.
+Ordinary text without a child still paints with the retained label. Ineligible
+options and older matched hosts retain ordinary paint and use wrapped placement.
+Android reuses its native `TextView` paint owner.
+
+The paused design would extend the existing ordinary text options export with
+additive capability 3 for the paint-owner and ordered-group properties. v25 keeps its ordinary
+measurement meaning and v24 keeps its existing configured line geometry; no
+new measurement packet is introduced. New native properties are scoped to
+`NativeParagraph` paint mode and the containing `UIView`'s child accessibility
+order. Existing native structural layout and accessibility roles stay in use.
+
+[Native ownership evidence and API](../tasks/chat_example_2026-11-07/INLINE_WIDGET_COMPOSITION_PROPOSAL.md#composition-only-passive-text-view-candidate)

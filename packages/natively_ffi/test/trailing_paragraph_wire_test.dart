@@ -37,6 +37,9 @@ class _OldHost implements NativelyFfiBindings {
       version == null ? null : () => version!;
 
   @override
+  NativeMeasureTextWithDiagnosticsFn? get measureTextWithDiagnostics => null;
+
+  @override
   NativeMeasureTextFn get measureText => (_, _, _, _, _) {
     calls++;
     return -4;

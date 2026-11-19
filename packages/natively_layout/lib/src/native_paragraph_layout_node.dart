@@ -1,7 +1,5 @@
 // ignore_for_file: prefer_initializing_formals
 
-import 'dart:math' as math;
-
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_geometry/natively_geometry.dart';
 
@@ -9,7 +7,7 @@ import 'intrinsic_measurement.dart';
 
 /// Configured native paragraph measurement through the existing intrinsic cache.
 /// Ordinary text uses bounded allocation with independent native glyph paint;
-/// trailing-text composition retains its separate final-line metrics contract.
+/// passive read-only text can also supply the native final-line geometry.
 class NativeParagraphLayoutNode extends IntrinsicLeafLayoutNode {
   NativeParagraphLayoutNode({
     required super.content,
@@ -26,24 +24,32 @@ class NativeParagraphLayoutNode extends IntrinsicLeafLayoutNode {
     super.maxLines,
     bool? paragraphSoftWrap,
     int paragraphOverflow = 0,
+    bool measureFinalLine = true,
     super.onLayout,
   }) : _context = context,
        _alignment = alignment,
        _direction = direction,
        _paragraphSoftWrap = paragraphSoftWrap,
-       _paragraphOverflow = paragraphOverflow;
+       _paragraphOverflow = paragraphOverflow,
+       _measureFinalLine = measureFinalLine;
 
   ConfiguredButtonMeasurementContext? _context;
   bool? _paragraphSoftWrap;
   int _paragraphOverflow;
+  bool _measureFinalLine;
   int _alignment;
   TextDirection _direction;
   MeasurementResult? _result;
 
-  NativeParagraphMetrics get paragraph => _result!.paragraph!;
+  NativeParagraphMetrics get paragraph =>
+      _result?.paragraph ??
+      (throw StateError('Layout did not provide native final-line geometry.'));
 
   @override
-  double? get alphabeticBaseline => _result?.baseline;
+  double? get alphabeticBaseline {
+    final result = _result;
+    return result == null ? super.alphabeticBaseline : result.baseline;
+  }
 
   void configure({
     required ConfiguredButtonMeasurementContext? context,
@@ -51,12 +57,14 @@ class NativeParagraphLayoutNode extends IntrinsicLeafLayoutNode {
     required TextDirection direction,
     bool? paragraphSoftWrap,
     int paragraphOverflow = 0,
+    bool measureFinalLine = true,
   }) {
     if (_context == context &&
         _alignment == alignment &&
         _direction == direction &&
         _paragraphSoftWrap == paragraphSoftWrap &&
-        _paragraphOverflow == paragraphOverflow) {
+        _paragraphOverflow == paragraphOverflow &&
+        _measureFinalLine == measureFinalLine) {
       return;
     }
 
@@ -65,16 +73,23 @@ class NativeParagraphLayoutNode extends IntrinsicLeafLayoutNode {
     _direction = direction;
     _paragraphSoftWrap = paragraphSoftWrap;
     _paragraphOverflow = paragraphOverflow;
+    _measureFinalLine = measureFinalLine;
     markNeedsLayout();
   }
 
   @override
   void performLayout() {
-    final incoming = constraints!;
     final options = _paragraphSoftWrap != null;
+    if (!options && !_measureFinalLine) {
+      _result = null;
+      super.performLayout();
+      return;
+    }
+
+    final incoming = constraints!;
     if (!options && _context?.paragraphMetricsVersion != 1) {
       throw UnsupportedError(
-        'TextWithTrailing requires native paragraph metrics 1.',
+        'Native final-line geometry requires paragraph metrics capability 1.',
       );
     }
 
@@ -113,8 +128,4 @@ class NativeParagraphLayoutNode extends IntrinsicLeafLayoutNode {
     size = incoming.constrain(Size(width, measured.size.height));
     onLayout?.call();
   }
-
-  double get occupiedTrailingExtent => _direction == TextDirection.ltr
-      ? paragraph.right
-      : math.max(0, size.width - paragraph.left);
 }

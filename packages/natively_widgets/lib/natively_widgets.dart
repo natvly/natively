@@ -74,17 +74,28 @@ export 'src/sliver_child_delegate.dart';
 export 'src/sliver_grid_delegate.dart';
 export 'src/stack.dart';
 export 'src/text.dart';
-export 'src/text_button.dart' hide measureCollapsedAppBarHeight;
+@Deprecated('Use the corresponding IOSButton type.')
+export 'src/text_button.dart'
+    show
+        IOSIconButtonConfiguration,
+        IOSIconButtonStyle,
+        IOSIconButtonAppearance;
+
+export 'src/text_button.dart'
+    hide
+        IOSIconButtonConfiguration,
+        IOSIconButtonStyle,
+        IOSIconButtonAppearance,
+        measureCollapsedAppBarHeight;
 export 'src/text_button_theme.dart';
 export 'src/text_editing_controller.dart';
 export 'src/text_field.dart';
 export 'src/text_form_field.dart';
 export 'src/text_input_configuration.dart';
 export 'src/text_input_formatter.dart';
-export 'src/text_style.dart';
-export 'src/text_scaler.dart' hide validatedScaledFontSize;
 export 'src/text_overflow.dart';
-export 'src/text_with_trailing.dart';
+export 'src/text_scaler.dart' hide validatedScaledFontSize;
+export 'src/text_style.dart';
 export 'src/transform.dart';
 
 export 'src/widget_state.dart';

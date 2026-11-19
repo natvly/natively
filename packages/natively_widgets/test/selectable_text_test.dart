@@ -4,8 +4,140 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+class _ScaleMeasurement extends IntrinsicMeasurementService {
+  final textRequests = <MeasurementRequest>[];
+  final paragraphRequests = <ParagraphMeasurementRequest>[];
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) {
+    textRequests.add(request);
+    return const MeasurementResult(size: Size(60, 20));
+  }
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) {
+    paragraphRequests.addAll(requests);
+    return requests.map((_) {
+      return const MeasurementResult(
+        size: Size(60, 20),
+        baseline: 15,
+        paragraph: NativeParagraphMetrics(
+          left: 0,
+          right: 60,
+          top: 0,
+          bottom: 20,
+          baseline: 15,
+          direction: TextDirection.ltr,
+        ),
+      );
+    }).toList();
+  }
+}
+
 void main() {
   group('SelectableText Widget and Reconciliation Tests', () {
+    test('Local scale applies to rendering and passive paragraph fitting', () {
+      final measurement = _ScaleMeasurement();
+      final root =
+          NativeControlRoot(
+            textScaleFactor: 1.25,
+            measurementService: measurement,
+
+            child: const MediaQuery(
+              data: MediaQueryData(size: Size(220, 60), textScaleFactor: 1.75),
+
+              child: SelectableText(
+                'Scaled paragraph',
+                style: TextStyle(fontSize: 16),
+                enableInteractiveSelection: false,
+              ),
+            ),
+          ).createElement()..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 1,
+              mappingVersion: 4,
+              osMajorVersion: 26,
+              osMinorVersion: 4,
+              osPatchVersion: 0,
+              metricContextSerial: 2,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'selectable-scale',
+              paragraphMetricsVersion: 1,
+            ),
+          );
+
+      root.mount(null, null);
+      root.layoutNode.attach(LayoutOwner());
+      root.layoutNode.layout(BoxConstraints.tight(const Size(220, 60)));
+
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      expect(
+        snapshot[const NativeNodeId(1)]!.properties['fontSize'],
+        const NativeDoubleValue(28),
+      );
+      expect(measurement.textRequests, isEmpty);
+      final request = measurement.paragraphRequests.last.text;
+      expect(request.fontSize, 16);
+      expect(request.textScaleFactor, 1.75);
+    });
+
+    test(
+      'Root scale changes rich rendering and fitting on the retained node',
+      () {
+        final measurement = _ScaleMeasurement();
+        const text = SelectableText.rich(
+          TextSpan(text: 'Scaled runs', style: TextStyle(fontSize: 16)),
+        );
+        final root = NativeControlRoot(
+          textScaleFactor: 1.25,
+          measurementService: measurement,
+
+          child: text,
+        ).createElement();
+        final constraints = BoxConstraints.tight(const Size(220, 60));
+        const id = NativeNodeId(1);
+
+        root.mount(null, null);
+        final owner = LayoutOwner()..rootNode = root.layoutNode;
+        owner.stageRootConstraints(constraints);
+        owner.flushLayout();
+
+        final initial = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final initialText =
+            initial[id]!.properties['text'] as NativeAttributedTextValue;
+        expect(initialText.value.runs.single.fontSize, 20);
+        expect(measurement.textRequests.last.runs.single.fontSize, 20);
+
+        root.update(
+          NativeControlRoot(
+            textScaleFactor: 1.5,
+            measurementService: measurement,
+
+            child: text,
+          ),
+        );
+        owner.flushLayout();
+
+        final updated = root.materialiseIncremental(initial);
+        final updatedText =
+            updated[id]!.properties['text'] as NativeAttributedTextValue;
+        expect(updatedText.value.runs.single.fontSize, 24);
+        expect(measurement.textRequests.last.runs.single.fontSize, 24);
+        expect(root.changeSet.removedNodeIds, isEmpty);
+      },
+    );
+
     test('SelectableText creates a native node of type UITextView', () {
       final root = const NativeControlRoot(
         child: SelectableText('Hello Selectable'),
@@ -30,7 +162,7 @@ void main() {
     });
 
     test(
-      'Ordinary Text creates UILabel and remains distinct from SelectableText',
+      'Ordinary Text creates a native paragraph distinct from SelectableText',
       () {
         final root = const NativeControlRoot(
           child: Text('Plain Text'),
@@ -46,7 +178,7 @@ void main() {
         );
 
         final textNode = snapshot[const NativeNodeId(1)]!;
-        expect(textNode.viewType, const NativeViewType('UILabel'));
+        expect(textNode.viewType, const NativeViewType('NativeParagraph'));
         expect(
           textNode.viewType,
           isNot(equals(const NativeViewType('UITextView'))),

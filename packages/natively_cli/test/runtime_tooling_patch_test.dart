@@ -82,11 +82,15 @@ void main() {
       final source = Directory('${temp.path}/sdk');
       createRuntimeFixture(source);
       final file = File('${source.path}/repeated-blocks.txt');
+      const fixtureDirectory = 'test/fixtures/runtime_diff';
+      final directory = Directory(fixtureDirectory).existsSync()
+          ? fixtureDirectory
+          : 'packages/natively_cli/$fixtureDirectory';
       final before = File(
-        'test/fixtures/runtime_diff/${fixture.name}.before.txt',
+        '$directory/${fixture.name}.before.txt',
       ).readAsStringSync();
       final after = File(
-        'test/fixtures/runtime_diff/${fixture.name}.after.txt',
+        '$directory/${fixture.name}.after.txt',
       ).readAsStringSync();
       file.writeAsStringSync(before);
       _git(source, ['add', 'repeated-blocks.txt']);

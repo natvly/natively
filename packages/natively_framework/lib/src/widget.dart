@@ -17,6 +17,7 @@ import 'element.dart';
 /// [StatefulWidget], which creates a [State] object (via
 /// [StatefulWidget.createState]) whenever it is put into the tree and inflated
 /// to an element.
+@pragma('track-creation-locations')
 abstract class Widget {
   /// Initializes [key] for subclasses.
   const Widget({this.key});

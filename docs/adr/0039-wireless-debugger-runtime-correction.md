@@ -1,5 +1,35 @@
 # ADR-0039: Reproducible wireless-debugger toolchain correction
 
+## Approved amendment: managed creation locations on native debug builds
+
+The managed tooling patch can also provide application widget creation
+locations for the existing ordinary publication refill diagnostic. The
+owner approved the bounded [managed source-link decision](../tasks/framework_error_reporting_2026-11-18/MANAGED_SOURCE_LINK_INTEGRATION.md)
+on 18 November 2026.
+
+The Dart 3.12 package graph contains the null reader at
+`package:natively_runtime/src/creation_location_v1.dart`. The managed
+native debug frontend selects a compiler-only package map that resolves
+this file to the SDK reader, while the rest of the runtime package keeps
+its normal sources. Both resident and packaged compilation pass one
+selected package map. Pub, assets, and the analyzer keep the ordinary
+configuration. Generated inputs are keyed by package-map and provider
+content and published atomically.
+
+For packages with this marker, the shared build-mode selection enables
+the reader and compiler tracking together in native debug. Debug tracking
+opt-out, profile, and release use the fallback. A caller that explicitly
+supplies raw frontend package-map or filesystem flags retains those
+compiler inputs. Managed debug creation metadata can distinguish const
+instances created at different sites. Key equality and Element
+compatibility keep their existing contracts.
+
+Bootstrap supplies the optional lookup to the Dart publication diagnostic
+after admission fails. It preserves the existing exception and throw stack.
+The managed SDK keeps its pinned revisions and verifies the combined
+patch bytes under a new digest. Native hosts and mutation transport have
+no role in the lookup.
+
 Status: Accepted — owner approved 23 October 2026.
 
 ## Problem and evidence

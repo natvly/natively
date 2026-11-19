@@ -39,6 +39,10 @@ class StackLayoutNode extends MultiChildLayoutNode {
   }
 
   StackFit _fit;
+  bool _hasVisualOverflow = false;
+
+  /// Whether a direct positioned child extends outside the Stack's box.
+  bool get hasVisualOverflow => _hasVisualOverflow;
 
   /// How to size the non-positioned children in the stack.
   StackFit get fit => _fit;
@@ -65,6 +69,7 @@ class StackLayoutNode extends MultiChildLayoutNode {
 
     final children = this.children;
     var hasNonPositionedChildren = false;
+    _hasVisualOverflow = false;
 
     if (children.isEmpty) {
       final biggest = constraints.biggest;
@@ -168,6 +173,12 @@ class StackLayoutNode extends MultiChildLayoutNode {
         }
 
         parentData.offset = Offset(x, y);
+        _hasVisualOverflow =
+            _hasVisualOverflow ||
+            x < 0 ||
+            y < 0 ||
+            x + child.size.width > size.width ||
+            y + child.size.height > size.height;
       }
     }
   }

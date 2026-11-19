@@ -22,7 +22,7 @@ internal fun isButtonType(type: String): Boolean =
     type == "UIButton" || type == "Button" || type == "TextButton" || type == "IconButton" || type == "AppBarIconButton"
 
 internal fun isContainerType(type: String): Boolean =
-    type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" ||
+    type == "UIView" || type == "IndexedStack" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" ||
         type == "AppBarEnvelope" || type == "AppBarSearch" || isScrollType(type)
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {

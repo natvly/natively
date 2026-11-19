@@ -19,6 +19,7 @@ import 'directionality.dart';
 import 'editor_payload.dart';
 import 'flex.dart';
 import 'focus_node.dart';
+import 'indexed_stack.dart';
 import 'input_decoration.dart';
 import 'layout_element.dart';
 import 'media_query.dart';
@@ -914,6 +915,7 @@ class _TextFieldElement extends NativeControlElement
   bool get isEligibleForFocusTraversal =>
       mounted &&
       _routeActive &&
+      isIndexedStackBranchVisible(this) &&
       NavigationActivity.acceptsNativeAction(this) &&
       (textField.enabled ?? true) &&
       textField.canRequestFocus &&
@@ -1228,13 +1230,7 @@ class _TextFieldElement extends NativeControlElement
 
   @override
   void requestNativeFocus({bool restoreSelection = false}) {
-    if (!_routeActive ||
-        !NavigationActivity.acceptsNativeAction(this) ||
-        !(textField.enabled ?? true) ||
-        !textField.canRequestFocus ||
-        !effectiveFocusNode.canRequestFocus) {
-      return;
-    }
+    if (!isEligibleForFocusTraversal) return;
     if (!root.claimFocus(this)) return;
     if (_localFocused && !restoreSelection) return;
     _localFocused = true;
@@ -1284,7 +1280,10 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _handleHostEdit([Object? payload]) {
-    if (!NavigationActivity.acceptsNativeAction(this)) return;
+    if (!isIndexedStackBranchVisible(this) ||
+        !NavigationActivity.acceptsNativeAction(this)) {
+      return;
+    }
     if (payload is! Uint8List) {
       throw const FormatException('edit payload must be binary bytes');
     }
@@ -1349,7 +1348,10 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _handleHostSubmit([Object? payload]) {
-    if (!NavigationActivity.acceptsNativeAction(this)) return;
+    if (!isIndexedStackBranchVisible(this) ||
+        !NavigationActivity.acceptsNativeAction(this)) {
+      return;
+    }
     if (payload is! Uint8List) {
       throw const FormatException('submit payload must be binary bytes');
     }
@@ -1420,6 +1422,17 @@ class _TextFieldElement extends NativeControlElement
       throw const FormatException('focusChange payload must be 0 or 1');
     }
     final hasFocus = value == 1;
+    if (hasFocus && !isIndexedStackBranchVisible(this)) {
+      root.queueMutation(
+        SetPropertyMutation(
+          id: nativeId,
+          name: 'isFocused',
+          value: const NativeBoolValue(false),
+        ),
+        isCurrent: () => mounted && !isIndexedStackBranchVisible(this),
+      );
+      return;
+    }
     if (hasFocus && !NavigationActivity.acceptsNativeAction(this)) {
       // Enforce committed route eligibility without granting the stale native
       // observation the application's logical focus slot. Ordinary active-route

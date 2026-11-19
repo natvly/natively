@@ -179,6 +179,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         ImageProvider,
         ImageRepeat,
         InlineSpan,
+        IndexedStack,
         InputDecoration,
         InputBorder,
         OutlineInputBorder,

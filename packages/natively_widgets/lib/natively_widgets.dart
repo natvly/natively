@@ -46,6 +46,7 @@ export 'src/grid_view.dart';
 export 'src/icon.dart' hide ComposedIconHost;
 export 'src/icon_button_theme.dart';
 export 'src/image.dart';
+export 'src/indexed_stack.dart' show IndexedStack;
 export 'src/inline_span.dart';
 export 'src/input_decoration.dart';
 export 'src/layout_element.dart';

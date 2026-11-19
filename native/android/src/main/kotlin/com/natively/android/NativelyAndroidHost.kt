@@ -2240,6 +2240,7 @@ class NativelyAndroidHost(
                     if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
+                    if (cmd.name == "hidden") continue
                     if (cmd.name == "interactiveSelectionEnabled" && type == "UITextView") {
                         if (cmd.value == NativelyValue.BoolValue(false)) shadowPassiveText.add(cmd.id)
                         else shadowPassiveText.remove(cmd.id)
@@ -2554,6 +2555,7 @@ class NativelyAndroidHost(
                     val params = slot.layoutParams
                     slot.removeView(slot.button)
                     parent?.removeView(slot)
+                    slot.button.visibility = slot.visibility
                     (platformNodes[id] as? PlatformNode.NativeView)?.view = slot.button
                     if (parent != null) parent.addView(slot.button, index, params)
                 } else (slot.parent as? ViewGroup)?.removeView(slot)
@@ -2577,6 +2579,8 @@ class NativelyAndroidHost(
                 slot = NativelySubtreeSlot(context, control)
                 subtreeSlots[owner] = slot
                 if (body) {
+                    slot.visibility = control?.visibility ?: View.VISIBLE
+                    control?.visibility = View.VISIBLE
                     (platformNodes[owner] as PlatformNode.NativeView).view = slot
                     if (parent != null) parent.addView(slot, index, params)
                     if (oldBounds != null) slot.layout(oldBounds.left, oldBounds.top, oldBounds.right, oldBounds.bottom)
@@ -3070,6 +3074,16 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.SetProperty -> {
+                    if (cmd.name == "hidden") {
+                        val view = registry[cmd.id] ?: continue
+                        val hidden = cmd.value == NativelyValue.BoolValue(true)
+                        if (hidden) {
+                            // Losing view focus alone does not dismiss the editor's IME.
+                            (view.findFocus() as? NativelyEditText)?.setNativeFocus(false)
+                        }
+                        view.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+                        continue
+                    }
                     if (cmd.name == "menuAnchor" || (shadowTypes[cmd.id] != "UIButton" && (cmd.id in liveConfiguredButtons || cmd.id in changedButtons)) || cmd.id in shadowSearch) continue
                     val view = registry[cmd.id] ?: continue
                     if (view is NativelyScrollView &&
@@ -3667,6 +3681,8 @@ if (entry is PlatformNode.NativeView) {
     // -------------------------------------------------------------------------
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        if (name == "hidden") return viewType !in setOf("AppBarIconButton", "AppBarSearch") &&
+            (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
         NativelyImageWire.valid(viewType, name, value)?.let { return it }
         if (viewType == "NativeCircularProgress") return NativelyCircularProgress.validProperty(name, value)
         if (viewType == "AppBarSearch") return NativelyAppBarSearch.valid(name, value)
@@ -3723,7 +3739,6 @@ if (entry is PlatformNode.NativeView) {
                 is NativelyValue.NullValue -> true
                 else -> false
             }
-            "hidden" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "text" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue ||
                         (value is NativelyValue.AttributedTextValue && value.value.runs.all {
@@ -3905,12 +3920,6 @@ if (entry is PlatformNode.NativeView) {
                 is NativelyValue.NullValue -> {
                     view.alpha = 1.0f
                 }
-                else -> {}
-            }
-
-            "hidden" -> when (value) {
-                is NativelyValue.BoolValue -> view.visibility = if (value.value) View.INVISIBLE else View.VISIBLE
-                is NativelyValue.NullValue -> view.visibility = View.VISIBLE
                 else -> {}
             }
 

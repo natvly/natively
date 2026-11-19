@@ -351,6 +351,26 @@ Tests:
   - Android connected instrumentation tests: `CounterAcceptanceTest.testStackNativeLayoutAcceptance()` on Android emulator.
 - Generated app acceptance: `./tool/accept_generated.sh ios --warm` and `./tool/accept_generated.sh android --warm`.
 
+### Standalone IndexedStack
+
+`IndexedStack` is **experimental**. Its const constructor exposes
+`key`, `alignment = AlignmentDirectional.topStart`, nullable `textDirection`,
+`clipBehavior = Clip.hardEdge`, `sizing = StackFit.loose`, nullable
+`index = 0`, and `children = const <Widget>[]`. All children stay mounted and
+take part in Dart Stack layout while only the indexed child is visible and
+eligible for native input, accessibility, focus and primary-scroll selection.
+Null hides all children. Empty children allow the default index or null. Other
+out-of-range indices throw. Compatible keyed moves retain state according to
+ordinary Natively reconciliation.
+
+Positioned geometry overflow applies the requested supported native clip.
+The existing rectangular clip-quality limits apply. A branch change preserves
+the native views and ends editing only when the outgoing subtree owns focus.
+Revealing a child issues no focus request. Hits on the stack's own blank
+surface pass through to siblings behind it. Controller-managed AppBars and
+native presentation roots inside branches remain outside this slice.
+[API and device evidence](tasks/indexed_stack_2026-11-19/README.md).
+
 ## Phase 9: Box Decoration and Container Composition
 
 Phase 9 establishes Natively's generic box rendering and container composition model (`Container`, `DecoratedBox`, `BoxDecoration`, `Transform`, clipping) (ADR-0015).

@@ -5,6 +5,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'focus_node.dart';
+import 'indexed_stack.dart';
 import 'layout_element.dart';
 import 'lazy_viewport.dart';
 import 'navigation/activity.dart';
@@ -294,6 +295,14 @@ class NativeControlElement extends NativeHostElement {
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
     _root.markNativeStructureChanged();
+    if ((isPresentationRoot ||
+            (hasNativeOwnedGeometry && viewType.value == 'AppBar')) &&
+        isInsideIndexedStack(this)) {
+      throw UnsupportedError(
+        'Native presentations and controller-managed AppBars cannot be '
+        'hosted inside an IndexedStack branch.',
+      );
+    }
     if (!hasNativeOwnedGeometry) attachToLayoutHost();
     _reconcileChild();
     performRebuild();
@@ -3137,6 +3146,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// `autofocus` editor must not take focus back after the user moved on or
   /// dismissed the keyboard.
   bool claimFocus(FocusClient client, {bool autofocus = false}) {
+    if (client is Element && !isIndexedStackBranchVisible(client as Element)) {
+      return false;
+    }
     final previous = _focusedClient;
     if (identical(previous, client)) return true;
 
@@ -3287,14 +3299,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
     final control = _controls[descriptor.nodeId];
     if (control == null) return;
-    // Native lifecycle events still reach covered controls so they can release
-    // focus and editing state. Only user action callbacks require live route
-    // ownership at delivery time.
+    // Native lifecycle events still reach covered and hidden controls so they
+    // can release focus and editing state. User actions require current route
+    // and branch eligibility.
     if ((descriptor.eventType == 'onPressed' ||
             descriptor.eventType == 'onTap' ||
             descriptor.eventType == 'onLongPress' ||
             descriptor.eventType == 'nativeMenuSelect') &&
-        !NavigationActivity.acceptsNativeAction(control)) {
+        (!isIndexedStackBranchVisible(control) ||
+            !NavigationActivity.acceptsNativeAction(control))) {
       return;
     }
     final callback = control.callbacks[descriptor.eventType];
@@ -3440,6 +3453,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
+  Map<String, NativeValue> _projectedProperties(NativeHostElement element) {
+    final properties = element.properties;
+    if (isIndexedStackBranchVisible(element, localProjection: true)) {
+      return properties;
+    }
+    return {...properties, 'hidden': const NativeBoolValue(true)};
+  }
+
   NativeNode _node(NativeHostElement element) {
     final parent = _findNearestNativeAncestor(element);
     final parentId = element.isPresentationRoot
@@ -3458,7 +3479,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         viewType: element.viewType,
         children: children,
         parentId: parentId,
-        properties: element.properties,
+        properties: _projectedProperties(element),
         eventTypes: element.callbacks.keys.toSet(),
       );
     }
@@ -3467,7 +3488,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       viewType: element.viewType,
       parentId: parentId,
       frame: _elementFrame(element),
-      properties: element.properties,
+      properties: _projectedProperties(element),
       eventTypes: element.callbacks.keys.toSet(),
       children: children.isEmpty ? null : children,
     );
@@ -3708,7 +3729,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           return existing.copyWith(
             frame: changedFrames[id],
             properties: propertyChangedNodeIds.contains(id)
-                ? element.properties
+                ? _projectedProperties(element)
                 : null,
             eventTypes: eventChangedNodeIds.contains(id)
                 ? element.callbacks.keys.toSet()

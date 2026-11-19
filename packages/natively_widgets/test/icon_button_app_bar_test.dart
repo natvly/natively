@@ -3504,6 +3504,59 @@ void main() {
     },
   );
 
+  test('only the selected IndexedStack branch offers a primary scroll', () {
+    Widget screen(int? index) {
+      return _ManagedScreen(
+        behind: false,
+        appBar: const AppBar(
+          titleSize: AppBarTitleSize.large,
+          title: Text('Managed'),
+        ),
+
+        body: IndexedStack(
+          index: index,
+          sizing: StackFit.expand,
+          textDirection: TextDirection.ltr,
+
+          children: const [
+            SingleChildScrollView(child: SizedBox(height: 900)),
+
+            SingleChildScrollView(child: SizedBox(height: 1000)),
+          ],
+        ),
+      );
+    }
+
+    final fixture = _Fixture(
+      screen(0),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+    );
+    addTearDown(fixture.dispose);
+    List<NativeNode> scrolls() => fixture.engine.committedSnapshot.nodes.values
+        .where((node) => node.viewType.value == 'UIScrollView')
+        .toList();
+
+    final before = scrolls();
+    expect(before.map((node) => node.properties['contentScrollView']), [
+      const NativeValue.bool(true),
+      null,
+    ]);
+
+    fixture.update(screen(1));
+    final switched = scrolls();
+    expect(switched.map((node) => node.id), before.map((node) => node.id));
+    expect(switched.map((node) => node.properties['contentScrollView']), [
+      null,
+      const NativeValue.bool(true),
+    ]);
+
+    fixture.update(screen(null));
+    expect(scrolls().map((node) => node.properties['contentScrollView']), [
+      null,
+      null,
+    ]);
+  });
+
   test('lazy range shifts leave retained primary layout nodes clean', () {
     final controller = ScrollController();
     var rootWalks = 0;

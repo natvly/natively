@@ -112,3 +112,50 @@ Following Phase 7 (ADR-0013), which introduced linear multi-child layout (`Flex`
 This ADR may only be revisited if:
 1. Phase 9/10 introduces native clipping primitives, enabling `clipBehavior` support.
 2. Phase 10 introduces ambient `Directionality`, enabling `PositionedDirectional`.
+
+## Accepted amendment — standalone IndexedStack, 2026-11-19
+
+`IndexedStack` is a Class B composition with Dart-owned geometry. Its
+Flutter 3.47.2 constructor admits `key`, `alignment`, `textDirection`,
+`clipBehavior`, `sizing`, `index`, and `children`. All children participate in
+the existing Stack kernel, including `Positioned`; the inherited text direction
+and all three Stack fits resolve identically to Stack. A null index selects no
+branch. Empty children accept the default index 0 or null. Other non-null
+indices must identify a child. Reconciliation still uses the ordinary sibling
+keys and slots, including retained keyed moves. Inactive children stay mounted
+and continue to receive configuration and layout.
+
+The stack uses one retained passive native container. It accepts child hits
+and leaves hits on its own blank surface available to siblings behind it.
+UIKit uses a thin UIView subclass to decline self-hits. Android uses the
+existing non-clickable ViewGroup. At each inactive branch's
+first native views, the existing boolean `hidden` property suppresses that
+subtree. A virtual branch can project several first views. This avoids a
+Dart layout wrapper that would interrupt `Positioned` or change constraints.
+Index-only changes keep native parent edges and update only the old/new branch
+frontiers. Nested stacks combine ancestor visibility through native ancestry
+and through the same logical activity check. For clipping, the Stack kernel
+reports direct positioned geometry overflow, including inactive children.
+`IndexedStack` applies its rectangular native clip when that overflow exists
+and clipping is requested. The current native clip-quality contract still
+applies. Plain `Stack` retains its existing projection and clip behavior.
+
+The app owns the selected index. Natively uses branch activity for user-action
+delivery, focus eligibility and the existing route-local primary scroll
+selection. It releases logical focus only if its owner becomes inactive.
+UIKit and Android own the editing session and end editing in the native
+subtree before hiding it, preserving editor contents and scroll identity.
+Revealing a branch does not issue a focus request. The platform owns native
+hit testing and accessibility visibility. Active native editing and selection
+are not replayed across a switch. Structural layout remains in Dart, and the
+existing mutation transports carry identical properties. The passive container
+has its own native view type to avoid changing ordinary UIView hit testing.
+No opcode, route session, or new platform capability is introduced.
+
+Route presentation roots and controller-managed AppBars inside stack branches
+are outside this containment slice. Their native edges are owned separately
+from the projected body. A stack inside a route and an AppBar outside the stack
+retain the existing contracts. This amendment does not change collapsing
+AppBar slot admission, controller containment, or the scope of native
+navigation. The [preimplementation probe](../tasks/phase_15_navigation_bar_indexed_stack_preimplementation.md)
+records the API audit and platform evidence behind the decision.

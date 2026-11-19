@@ -70,6 +70,12 @@ extension NativelyIosHost {
     }
 
     func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
+        if name == "hidden" {
+            guard viewType != "AppBar", viewType != "AppBarIconButton",
+                  viewType != "AppBarSearch" else { return false }
+            if case .boolValue = value { return true }
+            return value == .nullValue
+        }
         if let valid = NativelyImageWire.valid(viewType, name, value) { return valid }
         #if canImport(UIKit)
         if viewType == "NativeCircularProgress" { return NativelyCircularProgress.validProperty(name, value) }
@@ -202,10 +208,6 @@ extension NativelyIosHost {
 
         case "opacity":
             if case .doubleValue(let d) = value { return d >= 0 && d <= 1 }
-            if case .nullValue = value { return true }
-
-        case "hidden":
-            if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
         case "text":

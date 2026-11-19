@@ -1994,6 +1994,12 @@ public final class NativelyIosHost: NSObject {
 
     private func createPlatformView(type: String) -> UIView {
         switch type {
+        case "IndexedStack":
+            #if canImport(UIKit)
+            return NativelyIndexedStackView()
+            #else
+            return UIView()
+            #endif
         case "UIImageView":
             #if canImport(UIKit)
             let image = NativelyImageView(); image.host = self; return image
@@ -3707,7 +3713,7 @@ public final class NativelyIosHost: NSObject {
                 #if !canImport(UIKit)
                 if type == "NativeCircularProgress" { return .invalidPropertyType }
                 #endif
-                guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -3851,6 +3857,7 @@ public final class NativelyIosHost: NSObject {
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
                 }
+                if name == "hidden" { continue }
                 if name == "interactiveSelectionEnabled", types[id] == "UITextView" {
                     if value == .boolValue(false) { shadowPassiveText.insert(id) }
                     else { shadowPassiveText.remove(id) }
@@ -4641,6 +4648,15 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .setProperty(let id, let name, let value):
+                if name == "hidden" {
+                    let view = nativeView(id)!
+                    let hidden = value == .boolValue(true)
+#if canImport(UIKit)
+                    if hidden { view.endEditing(true) }
+#endif
+                    view.isHidden = hidden
+                    continue
+                }
                 if name == "menuAnchor" || (types[id] != "UIButton" && (changedButtons.contains(id) || liveConfiguredButtons.contains(id))) { continue }
                 #if canImport(UIKit)
                 if nativeView(id) is NativelyAppBarSearch || name == "hostedPreferredWidth" || name == "hostedPreferredHeight" { continue }
@@ -5264,12 +5280,6 @@ public final class NativelyIosHost: NSObject {
 
         case ("opacity", .nullValue):
             view.alpha = 1.0
-
-        case ("hidden", .boolValue(let h)):
-            view.isHidden = h
-
-        case ("hidden", .nullValue):
-            view.isHidden = false
 
         case ("text", .stringValue(let s)):
             if let label = view as? UILabel {
@@ -7132,6 +7142,13 @@ public func natively_ios_set_lazy_range_preparer(_ callback: NativelyLazyRangePr
 
 #if canImport(UIKit)
 import UIKit
+
+private final class NativelyIndexedStackView: UIView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        return hit === self ? nil : hit
+    }
+}
 
 /// UIKit owns animation. Only attachment and ancestor visibility determine activity.
 final class NativelyCircularProgress: UIActivityIndicatorView {

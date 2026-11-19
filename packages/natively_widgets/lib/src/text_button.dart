@@ -18,6 +18,7 @@ import 'editor_payload.dart';
 import 'focus_node.dart';
 import 'icon.dart';
 import 'icon_button_theme.dart';
+import 'indexed_stack.dart';
 import 'layout_element.dart';
 import 'media_query.dart';
 import 'native_control.dart';
@@ -702,6 +703,7 @@ class _ConfiguredButtonElement extends NativeControlElement
       isActive &&
       button.enabled &&
       focus.canRequestFocus &&
+      isIndexedStackBranchVisible(this) &&
       NavigationActivity.acceptsNativeAction(this);
 
   @override

@@ -11728,3 +11728,120 @@ final class RunnerTests: XCTestCase {
     print("MANAGEDREOPEN os=\(UIDevice.current.systemVersion) \(entry) collapse natively=\(nativelyCollapse) uikit-never=\(referenceCollapse) uikit-automatic=\(automaticCollapse)")
   }
 }
+
+@MainActor
+final class IndexedStackHostTests: XCTestCase {
+  func testRetainedViewsAndKeyboard() throws {
+    let host = NativelyIosHost.shared
+
+    func wait(_ label: String, _ condition: () -> Bool) throws {
+      let deadline = Date().addingTimeInterval(12)
+      while !condition(), Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+      }
+      guard condition() else {
+        XCTFail(label)
+        throw NSError(domain: label, code: 1)
+      }
+    }
+
+    func visible(_ view: UIView) -> Bool {
+      guard view.window != nil else { return false }
+      return sequence(first: view, next: { $0.superview }).allSatisfy { !$0.isHidden }
+    }
+
+    func editor(_ label: String) -> NativelyTextField? {
+      host.registry.values.compactMap { $0 as? NativelyTextField }.first {
+        $0.placeholder == label || $0.attributedPlaceholder?.string == label
+      }
+    }
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first {
+        $0.currentTitle == title || $0.configuration?.title == title
+      }
+    }
+
+    func activate(_ title: String, verifyHit: Bool = true) throws {
+      let button = try XCTUnwrap(button(title), title)
+      XCTAssertTrue(visible(button), title)
+      if verifyHit {
+        let window = try XCTUnwrap(button.window)
+        let point = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: window)
+        let hit = try XCTUnwrap(window.hitTest(point, with: nil), title)
+        XCTAssertTrue(hit === button || hit.isDescendant(of: button), title)
+      }
+      button.sendActions(for: .touchUpInside)
+    }
+
+    func range(_ field: UITextField) -> [Int] {
+      guard let selection = field.selectedTextRange else { return [] }
+      return [field.offset(from: field.beginningOfDocument, to: selection.start),
+              field.offset(from: field.beginningOfDocument, to: selection.end)]
+    }
+
+    try wait("Dart content mounted") {
+      guard let field = editor("A draft"), let action = button("A taps: 0") else { return false }
+      return visible(field) && visible(action)
+    }
+    let alpha = try XCTUnwrap(editor("A draft"))
+    let beta = try XCTUnwrap(editor("B draft"))
+    let outside = try XCTUnwrap(editor("Outside draft"))
+    let initialAlphaButton = try XCTUnwrap(button("A taps: 0"))
+    let scroll = try XCTUnwrap(sequence(first: alpha.superview, next: { $0?.superview })
+      .compactMap { $0 as? NativelyScrollView }.first)
+    let alphaID = try XCTUnwrap(host.registry.first { $0.value === alpha }?.key)
+    let scrollID = try XCTUnwrap(host.registry.first { $0.value === scroll }?.key)
+    XCTAssertFalse(visible(beta))
+
+    try activate("A taps: 0")
+    try wait("A State updated") { button("A taps: 1") === initialAlphaButton }
+    XCTAssertTrue(alpha.becomeFirstResponder())
+    try wait("A software keyboard open") { alpha.isFirstResponder && host.sampleEnvironment().viewInsetsBottom > 0 }
+    alpha.insertText("retained draft")
+    let lo = try XCTUnwrap(alpha.position(from: alpha.beginningOfDocument, offset: 2))
+    let hi = try XCTUnwrap(alpha.position(from: alpha.beginningOfDocument, offset: 7))
+    alpha.selectedTextRange = alpha.textRange(from: lo, to: hi)
+    try activate("Scroll A")
+    try wait("Nonzero scroll with software keyboard") { abs(scroll.contentOffset.y - 95) < 0.5 }
+    let previousOffset = scroll.contentOffset.y
+    let previousInset = host.sampleEnvironment().viewInsetsBottom
+    XCTAssertEqual(range(alpha), [2, 7])
+
+    try activate("Show B")
+    try wait("A hidden, B visible and keyboard dismissed") {
+      !visible(alpha) && visible(beta) && !alpha.isFirstResponder &&
+        host.sampleEnvironment().viewInsetsBottom == 0
+    }
+    try activate("Request A focus")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+    XCTAssertFalse(alpha.isFirstResponder)
+    XCTAssertEqual(host.sampleEnvironment().viewInsetsBottom, 0)
+    try activate("B taps: 0")
+    try wait("Only B accepted the overlapping hit") { button("B taps: 1") != nil }
+    XCTAssertTrue(button("A taps: 1") === initialAlphaButton)
+
+    try activate("Show A")
+    try wait("A visible again") { visible(alpha) && !visible(beta) }
+    XCTAssertTrue(host.registry[alphaID] === alpha)
+    XCTAssertTrue(host.registry[scrollID] === scroll)
+    XCTAssertTrue(button("A taps: 1") === initialAlphaButton)
+    XCTAssertEqual(alpha.text, "retained draft")
+    XCTAssertEqual(range(alpha), [2, 7])
+    XCTAssertEqual(scroll.contentOffset.y, previousOffset, accuracy: 0.5)
+    XCTAssertFalse(alpha.isFirstResponder)
+    XCTAssertEqual(host.sampleEnvironment().viewInsetsBottom, 0)
+    print("INDEXED_IOS_RETAINED editor=\(alphaID) scroll=\(scrollID) offset=\(previousOffset) keyboardWas=\(previousInset) selection=\(range(alpha))")
+
+    XCTAssertTrue(outside.becomeFirstResponder())
+    try wait("Outside editor keyboard visible") { outside.isFirstResponder && host.sampleEnvironment().viewInsetsBottom > 0 }
+    let outsideInset = host.sampleEnvironment().viewInsetsBottom
+    try activate("Hide all")
+    try wait("Both branches hidden") { !visible(alpha) && !visible(beta) }
+    try activate("Under taps: 0")
+    try wait("Empty IndexedStack passes hits to a sibling behind it") { button("Under taps: 1") != nil }
+    XCTAssertTrue(outside.isFirstResponder)
+    XCTAssertEqual(host.sampleEnvironment().viewInsetsBottom, outsideInset)
+    print("INDEXED_IOS_OUTSIDE stillFocused=\(outside.isFirstResponder) inset=\(outsideInset)")
+  }
+}

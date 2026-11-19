@@ -2,6 +2,7 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
+import 'indexed_stack.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
@@ -66,6 +67,7 @@ bool hostsManagedAppBar(Element element) {
   var found = false;
   void visit(Element current) {
     if (found) return;
+    if (!isActiveIndexedStackChild(current)) return;
     if (current is NativeControlElement && current.isPresentationRoot) return;
     if (isManagedAppBarElement(current)) {
       found = true;
@@ -212,6 +214,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   }
 
   bool _isAutomatic() {
+    if (!isIndexedStackBranchVisible(this)) return false;
     final configuration = widget as NativelyPrimaryScroll;
 
     Element? boundary = parent;
@@ -239,7 +242,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     var scrollDepth = 0;
     final scrolls = <_PrimaryScrollElement>[];
     void visit(Element element) {
-      if (!element.isActive) return;
+      if (!element.isActive || !isActiveIndexedStackChild(element)) return;
       if (element is NativeControlElement && element.isPresentationRoot) return;
       if (isManagedAppBarElement(element)) {
         managedBar = true;

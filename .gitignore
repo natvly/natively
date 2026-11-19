@@ -139,6 +139,7 @@ temp/
 
 # Crash / profiling output
 *.crash
+*.hprof
 *.trace
 *.prof
 *.profraw

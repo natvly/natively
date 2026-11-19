@@ -555,6 +555,9 @@ List<HygieneViolation> validatePhase0BarrelContent(
 ) {
   final violations = <HygieneViolation>[];
   final directiveStartPattern = RegExp(r'^(?:library|import|export)\b');
+  final deprecatedExportMetadata = RegExp(
+    r"""^@Deprecated\((?:'[^']*'|"[^"]*")\)$""",
+  );
 
   bool inBlockComment = false;
   bool inDirective = false;
@@ -630,6 +633,14 @@ List<HygieneViolation> validatePhase0BarrelContent(
           }
         }
       }
+      continue;
+    }
+
+    // An annotated re-export remains a directive. Metadata attached to a
+    // declaration still falls through to the Phase 0 violation below.
+    if (deprecatedExportMetadata.hasMatch(line) &&
+        i + 1 < lines.length &&
+        lines[i + 1].trimLeft().startsWith('export ')) {
       continue;
     }
 

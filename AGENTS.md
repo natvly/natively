@@ -11,16 +11,17 @@ Before modifying framework code, read:
 2.  `NATIVELY_CONTEXT.md`
 3.  `ARCHITECTURE.md`
 4.  `QUALITY_BAR.md`
-5.  `docs/MODULE_BOUNDARIES.md`
-6.  `docs/NODE_MODEL.md`
-7.  `docs/RECONCILIATION.md`
-8.  `docs/LAYOUT.md`
-9.  `docs/FFI_ABI.md`
-10. `docs/NATIVE_HOSTS.md`
-11. `docs/TESTING.md`
-12. `docs/COMPATIBILITY.md`
-13. `docs/SUPPORTED_SURFACE.md`
-14. every ADR relevant to the task
+5.  `CONTRIBUTING.md`
+6.  `docs/MODULE_BOUNDARIES.md`
+7.  `docs/NODE_MODEL.md`
+8.  `docs/RECONCILIATION.md`
+9.  `docs/LAYOUT.md`
+10. `docs/FFI_ABI.md`
+11. `docs/NATIVE_HOSTS.md`
+12. `docs/TESTING.md`
+13. `docs/COMPATIBILITY.md`
+14. `docs/SUPPORTED_SURFACE.md`
+15. every ADR relevant to the task
 
 For a scoped task, also read the task specification before editing code.
 

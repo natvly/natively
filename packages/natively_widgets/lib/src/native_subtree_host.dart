@@ -133,7 +133,7 @@ class _HostedContentElement extends Element {
         'Passive AppBar actions require native capability 1. Rebuild the native host.',
       );
     }
-    if (!(body ? const [2] : const [1, 2]).contains(
+    if (!(body ? const [2, 3] : const [1, 2, 3]).contains(
       root.measurementContext?.appBarSubtreeVersion,
     )) {
       throw UnsupportedError(
@@ -318,16 +318,52 @@ class _HostedRoot extends NativeControl {
   NativeControlElement createElement() => _HostedRootElement(this);
 }
 
-class _HostedRootElement extends NativeControlElement {
+class _HostedRootElement extends NativeControlElement
+    implements ComposedIconHost {
   _HostedRootElement(_HostedRoot super.widget);
 
   _HostedContentElement get owner => (widget as _HostedRoot).owner;
+
+  @override
+  ({double? size, Color? color, FontWeight? weight})? get iconDefaults =>
+      root.measurementContext?.appBarSubtreeVersion == 3
+      ? owner.button?._composedIconDefaults(this)
+      : null;
+
+  @override
+  Object? get fitRevision => owner.button?._composedIconFitRevision;
+
+  @override
+  Size fitGlyph(IconResource resource, FontWeight weight, double scale) =>
+      owner.button!._fitComposedIcon(resource, weight, scale);
+
+  void rebuildIcons() {
+    void visit(Element element) {
+      if (element.widget is Icon) {
+        element.markNeedsBuild();
+      } else {
+        element.visitChildren(visit);
+      }
+    }
+
+    if (child case final element?) visit(element);
+  }
 
   @override
   bool get isPresentationRoot => true;
 
   @override
   bool get publishesNativeChildren => owner.hasAllocation;
+
+  @override
+  void Function(Element? replacement)? prepareIncompatibleChildReplacement(
+    Element? oldChild,
+    Widget? newWidget,
+  ) {
+    // The retained host publishes its passive descendants in the ordinary
+    // native batch. Their slots have no independent presentation to stage.
+    return null;
+  }
 
   @override
   void mount(Element? parent, Object? slot) {
@@ -366,6 +402,7 @@ class _HostedRootElement extends NativeControlElement {
       );
     }
     if (owner.interactive &&
+        root.measurementContext?.appBarSubtreeVersion != 3 &&
         candidate is Icon &&
         (candidate.size == null || candidate.color == null)) {
       throw UnsupportedError(

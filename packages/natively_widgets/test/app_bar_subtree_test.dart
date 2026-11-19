@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:natively_engine/natively_engine.dart';
@@ -6,10 +7,15 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/icon.dart'
+    show ComposedIconHost, IconResource;
+import 'package:natively_widgets/src/native_control.dart'
+    show NativeHostElement;
 import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   bool scaleAware = false;
+  final glyphRequests = <ConfiguredButtonMeasurementRequest>[];
 
   @override
   MeasurementResult measure(MeasurementRequest request) {
@@ -35,8 +41,19 @@ class _Measurement extends IntrinsicMeasurementService {
   @override
   List<MeasurementResult> measureButtonBatch(
     List<ConfiguredButtonMeasurementRequest> requests,
-  ) =>
-      requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
+  ) {
+    for (final request in requests) {
+      request.validate();
+      if (request.glyphFit != null) glyphRequests.add(request);
+    }
+    return [
+      for (final request in requests)
+        if (request.glyphFit == null)
+          const MeasurementResult(size: Size(48, 48))
+        else
+          const MeasurementResult(size: Size(20, 20)),
+    ];
+  }
 
   @override
   List<MeasurementResult> measureSymbolBatch(
@@ -55,6 +72,44 @@ class _Measurement extends IntrinsicMeasurementService {
 class _Consumer implements MutationConsumer {
   @override
   void consume(MutationBatch batch) {}
+}
+
+class _IconLookupElement extends Element {
+  _IconLookupElement() : super(const SizedBox());
+}
+
+class _IconLookupOwner extends Element implements ComposedIconHost {
+  _IconLookupOwner(Icon super.widget);
+
+  @override
+  ({double? size, Color? color, FontWeight? weight}) get iconDefaults =>
+      (size: 16, color: (widget as Icon).color, weight: null);
+
+  @override
+  Object? get fitRevision => null;
+
+  @override
+  Size fitGlyph(IconResource resource, FontWeight weight, double scale) =>
+      throw UnsupportedError('The lookup fixture does not fit glyphs.');
+}
+
+class _IconLookupPresentation extends NativeHostElement {
+  _IconLookupPresentation() : super(const SizedBox());
+
+  @override
+  bool get isPresentationRoot => true;
+
+  @override
+  NativeNodeId get nativeId => throw UnimplementedError();
+
+  @override
+  NativeViewType get viewType => throw UnimplementedError();
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  LayoutNode get layoutNode => throw UnimplementedError();
 }
 
 class _Avatar extends StatefulWidget {
@@ -154,11 +209,55 @@ class _CallIconContent extends StatelessWidget {
   }
 }
 
+class _EditedCallIcon extends StatelessWidget {
+  const _EditedCallIcon({required this.positioned, required this.platform});
+
+  final ValueNotifier<bool> positioned;
+  final int platform;
+
+  @override
+  Widget build(BuildContext context) {
+    final handset = Icon.adaptive(
+      material: Icons.call_outlined,
+      sfSymbol: SFSymbols.phone,
+      semanticLabel: '',
+      color: Colors.black,
+      size: positioned.value ? 24 : null,
+    );
+
+    return SizedBox(
+      width: 34,
+      height: 26,
+
+      child: Stack(
+        children: [
+          if (positioned.value) Positioned(top: 1, child: handset) else handset,
+
+          Positioned(
+            bottom: 8,
+            right: -1,
+
+            child: Icon.adaptive(
+              material: Icons.expand_more,
+              sfSymbol: SFSymbols.chevronDown,
+              fontWeight: platform == 1 ? FontWeight.bold : FontWeight.normal,
+              size: 10,
+              color: Colors.black,
+              semanticLabel: '',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Fixture {
   _Fixture(
     AppBar bar, {
     int capability = 1,
     int contentVersion = 1,
+    int menuVersion = 0,
     int platform = 2,
     this.epoch,
   }) {
@@ -168,7 +267,10 @@ class _Fixture {
       ..updateMeasurementContext(
         ConfiguredButtonMeasurementContext(
           platform: platform,
-          mappingVersion: platform == 1 ? 4 : 3,
+          mappingVersion: platform == 1 ? (capability == 3 ? 9 : 4) : 3,
+          osMajorVersion: menuVersion > 0 ? (platform == 1 ? 26 : 37) : null,
+          osMinorVersion: menuVersion > 0 ? (platform == 1 ? 4 : 0) : null,
+          osPatchVersion: menuVersion > 0 ? 0 : null,
           metricContextSerial: 7,
           density: 2,
           locale: 'en',
@@ -176,6 +278,7 @@ class _Fixture {
           appBarButtonHostingVersion: 1,
           appBarSubtreeVersion: capability,
           appBarContentVersion: contentVersion,
+          appBarMenuVersion: menuVersion,
           staticAppBarMeasurementVersion: 4,
           nativeButtonTypographyVersion: 1,
           nativeButtonIconMetricsVersion: 1,
@@ -254,6 +357,317 @@ class _Fixture {
 }
 
 void main() {
+  test(
+    'icon lookup stops at presentation roots and follows a changed parent',
+    () {
+      const red = Color(0xffff0000);
+      const blue = Color(0xff0000ff);
+      const green = Color(0xff00aa00);
+      final outer = _IconLookupOwner(const Icon(null, color: red))
+        ..mount(null, null);
+      final firstRoot = _IconLookupPresentation()..mount(outer, null);
+      final secondRoot = _IconLookupPresentation()..mount(firstRoot, null);
+      final inner = _IconLookupOwner(const Icon(null, color: blue))
+        ..mount(secondRoot, null);
+      final context = _IconLookupElement()..mount(inner, null);
+      const icon = Icon(null);
+
+      NativeValue? tint() => icon.computeProperties(context)['textColor'];
+
+      expect(tint(), NativeValue.color(blue.value));
+      inner.update(const Icon(null, color: green));
+      expect(tint(), NativeValue.color(green.value));
+
+      context.detachForNativeLease(inner);
+      context.attachToNativeLease(secondRoot);
+      expect(tint(), isNull);
+
+      context.detachForNativeLease(secondRoot);
+      context.attachToNativeLease(outer);
+      expect(tint(), NativeValue.color(red.value));
+    },
+  );
+
+  test('composed default query admits only the negotiated subtree version', () {
+    for (final platform in [1, 2]) {
+      for (final capability in [0, 1, 2, 3, 4, 99]) {
+        final fixture = _Fixture(
+          const AppBar(),
+          platform: platform,
+          capability: capability,
+        );
+        expect(
+          IconButton.supportsComposedIconDefaults(fixture.root),
+          capability == 3,
+          reason: '$platform / $capability',
+        );
+      }
+    }
+  });
+
+  test('composed default query reads the active host for each context', () {
+    ConfiguredButtonMeasurementContext snapshot(int version, int serial) {
+      return ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        metricContextSerial: serial,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'icon-query',
+        appBarSubtreeVersion: version,
+      );
+    }
+
+    Element leafOf(NativeControlRootElement root) {
+      late Element leaf;
+      root.visitChildren((element) => leaf = element);
+      return leaf;
+    }
+
+    const configuration = NativeControlRoot(child: SizedBox());
+    final root = configuration.createElement();
+    root.updateMeasurementContext(snapshot(3, 7));
+    expect(IconButton.supportsComposedIconDefaults(root), isFalse);
+
+    root.mount(null, null);
+    final leaf = leafOf(root);
+    expect(IconButton.supportsComposedIconDefaults(root), isTrue);
+    expect(IconButton.supportsComposedIconDefaults(leaf), isTrue);
+
+    root.updateMeasurementContext(snapshot(3, 8));
+    expect(leafOf(root), same(leaf));
+    expect(IconButton.supportsComposedIconDefaults(leaf), isTrue);
+
+    final replacement = configuration.createElement()..mount(null, null);
+    expect(
+      IconButton.supportsComposedIconDefaults(leafOf(replacement)),
+      isFalse,
+    );
+    replacement.updateMeasurementContext(snapshot(2, 9));
+    expect(
+      IconButton.supportsComposedIconDefaults(leafOf(replacement)),
+      isFalse,
+    );
+    expect(IconButton.supportsComposedIconDefaults(leaf), isTrue);
+
+    root.deactivate();
+    expect(root.mounted, isTrue);
+    expect(IconButton.supportsComposedIconDefaults(root), isFalse);
+    expect(IconButton.supportsComposedIconDefaults(leaf), isFalse);
+    root.unmount();
+    expect(IconButton.supportsComposedIconDefaults(root), isFalse);
+    replacement.deactivate();
+    replacement.unmount();
+  });
+
+  for (final platform in [1, 2]) {
+    test(
+      'reassembly replaces a hosted handset inside its retained menu ($platform)',
+      () {
+        final positioned = ValueNotifier(false);
+        addTearDown(positioned.dispose);
+        var selected = 0;
+        final bar = AppBar(
+          actions: [
+            MenuAnchor(
+              menuChildren: [
+                MenuItemButton(
+                  onPressed: () => selected++,
+
+                  child: const Text('Voice call'),
+                ),
+              ],
+
+              builder: (context, controller, child) {
+                return IconButton(
+                  tooltip: 'Call options',
+                  onPressed: controller.open,
+
+                  icon: _EditedCallIcon(
+                    positioned: positioned,
+                    platform: platform,
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+
+        final cold = _Fixture(
+          bar,
+          capability: 3,
+          menuVersion: 5,
+          platform: platform,
+          epoch: 71,
+        )..bounds(width: 34, height: 26);
+        expect(cold.hosted.children, hasLength(2));
+        final coldHandset =
+            cold.engine.committedSnapshot[cold.hosted.children.first]!;
+        expect(coldHandset.properties['hostedButtonGlyph'], isNotNull);
+
+        positioned.value = true;
+        final live = _Fixture(
+          bar,
+          capability: 3,
+          menuVersion: 5,
+          platform: platform,
+          epoch: 71,
+        )..bounds(width: 34, height: 26);
+        final before = live.engine.committedSnapshot;
+        final host = live.hosted;
+        final [handset, chevron] = host.children;
+        final trigger = before.nodes.values.singleWhere(
+          (node) => node.properties.containsKey('menuAnchor'),
+        );
+        final triggerElement = live.root.nativeControl(trigger.id);
+        final chevronElement = live.root.nativeControl(chevron);
+        live.root.acknowledgePendingMutations(snapshot: before);
+
+        void reassemble(Element element) {
+          element.markNeedsBuild();
+          element.visitChildren(reassemble);
+        }
+
+        positioned.value = false;
+        reassemble(live.root);
+        live.engine.flush();
+        final after = live.engine.committedSnapshot;
+
+        expect(live.root.resolvePublicationBoundaries(before, after), isNull);
+        expect(live.hosted.id, host.id);
+        expect(live.hosted.children.last, chevron);
+        expect(live.root.nativeControl(chevron), same(chevronElement));
+        expect(live.root.nativeControl(trigger.id), same(triggerElement));
+        expect(
+          after[trigger.id]!.properties['menuAnchor'],
+          trigger.properties['menuAnchor'],
+        );
+        expect(after.contains(handset), isFalse);
+
+        final updatedHandset = after[live.hosted.children.first]!;
+        expect(updatedHandset.frame, coldHandset.frame);
+        expect(updatedHandset.properties, coldHandset.properties);
+
+        final menu =
+            jsonDecode(
+                  (trigger.properties['menuAnchor']! as NativeStringValue)
+                      .value,
+                )
+                as Map<String, Object?>;
+        final [row] = menu['items']! as List<Object?>;
+        final token = (row! as Map<String, Object?>)['token']! as String;
+        final payload = ByteData(8)
+          ..setUint64(0, int.parse(token, radix: 16), Endian.little);
+        live.root.dispatchEvent(
+          NativeEventDescriptor(
+            nodeId: trigger.id,
+            eventType: 'nativeMenuSelect',
+          ),
+          payload.buffer.asUint8List(),
+        );
+        expect(selected, 1);
+      },
+    );
+
+    test('composed glyph inherits size and tint independently ($platform)', () {
+      const red = Color(0xffff0000);
+      const blue = Color(0xff0000ff);
+      AppBar appBar({double? size, Color? color, ButtonStyle? style}) {
+        return AppBar(
+          actions: [
+            IconButton(
+              onPressed: () {},
+              tooltip: 'Call',
+              style: style,
+
+              icon: Padding(
+                padding: EdgeInsets.zero,
+
+                child: Icon.adaptive(
+                  sfSymbol: SFSymbols.phone,
+                  material: Icons.call_outlined,
+                  size: size,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      final fixture = _Fixture(appBar(), capability: 3, platform: platform);
+      fixture.bounds(width: 20, height: 20);
+      NativeNode glyph() =>
+          fixture.engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.properties.keys.any(
+              (name) =>
+                  name == 'hostedButtonGlyph' ||
+                  name == 'systemSymbol' ||
+                  name == 'fontGlyph',
+            ),
+          );
+      final id = glyph().id;
+      final directProperty = platform == 1 ? 'systemSymbol' : 'fontGlyph';
+      final resource =
+          glyph().properties['hostedButtonGlyph']! as NativeStringValue;
+      expect(resource.value, endsWith(',400,null,1.0,true]'));
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(20),
+      );
+      expect(fixture.measurement.glyphRequests, isNotEmpty);
+      final fit = fixture.measurement.glyphRequests.first;
+      expect(fit.glyphFit!.owner == 0, platform == 2);
+      expect(fit.iconSize, platform == 2 ? isNull : 0);
+
+      fixture.update(appBar(color: red));
+      expect(glyph().properties['textColor'], NativeValue.color(red.value));
+      expect(
+        (glyph().properties['hostedButtonGlyph']! as NativeStringValue).value,
+        endsWith(',400,null,1.0,false]'),
+      );
+      expect(glyph().id, id);
+
+      fixture.update(appBar(size: 12));
+      expect(glyph().properties['textColor'], isNull);
+      expect(
+        (glyph().properties['hostedButtonGlyph']! as NativeStringValue).value,
+        endsWith(',400,12.0,1,true]'),
+      );
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(12),
+      );
+
+      fixture.update(
+        appBar(
+          color: red,
+          style: const ButtonStyle(
+            iconSize: WidgetStatePropertyAll(16),
+            foregroundColor: WidgetStatePropertyAll(blue),
+          ),
+        ),
+      );
+      expect(glyph().properties['hostedButtonGlyph'], isNull);
+      expect(glyph().properties[directProperty], isNotNull);
+      expect(glyph().properties['textColor'], NativeValue.color(red.value));
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(16),
+      );
+      expect(glyph().id, id);
+
+      fixture.update(appBar());
+      expect(glyph().properties['textColor'], isNull);
+      expect(glyph().properties['hostedButtonGlyph'], resource);
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(20),
+      );
+      expect(glyph().id, id);
+    });
+  }
+
   setUp(() {
     _Avatar.mounts = 0;
     _Avatar.disposals = 0;

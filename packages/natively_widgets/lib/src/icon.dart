@@ -161,14 +161,34 @@ class Icon extends NativeControl {
   final bool? applyTextScaling;
   final FontWeight? fontWeight;
 
+  static ComposedIconHost? _composedHost(BuildContext? context) {
+    for (
+      Element? current = context is Element ? context : null;
+      current != null;
+      current = current.parent
+    ) {
+      if (current case final ComposedIconHost owner) return owner;
+
+      // A separate native projection cannot inherit a button's glyph defaults.
+      if (current is NativeControlRootElement ||
+          current is NativeHostElement && current.isPresentationRoot) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  double _textScale(BuildContext? context) =>
+      applyTextScaling == true && context != null
+      ? MediaQuery.maybeTextScaleFactorOf(context) ?? 1
+      : 1;
+
   double resolvedSize(
     BuildContext? context, {
     double? buttonSize,
     double? overrideSize,
   }) {
-    final scale = applyTextScaling == true && context != null
-        ? MediaQuery.maybeTextScaleFactorOf(context) ?? 1
-        : 1;
+    final scale = _textScale(context);
     final result = (overrideSize ?? size ?? buttonSize ?? 24) * scale;
     if (!result.isFinite || result < 0 || result > 4096) {
       throw ArgumentError('Invalid native icon size.');
@@ -261,19 +281,38 @@ class Icon extends NativeControl {
 
   @override
   Map<String, NativeValue> computeProperties(BuildContext? context) {
-    final square = resolvedSize(context);
+    final host = _composedHost(context);
+    final defaults = host?.iconDefaults;
+    final pointSize = size ?? defaults?.size;
+    final nativeSize = defaults != null && pointSize == null;
+    final tint = color ?? defaults?.color;
+    final nativeTint = defaults != null && tint == null;
+    final weight = fontWeight ?? defaults?.weight ?? FontWeight.normal;
+    final square = resolvedSize(context, buttonSize: defaults?.size);
     final resource = resolveResource(context, _hostOf(context));
     final symbol = resource?.symbol;
     final glyph = resource?.glyph;
 
     return {
-      if (symbol != null && square > 0)
-        'systemSymbol': NativeValue.string(
-          jsonEncode([symbol, square, (fontWeight ?? FontWeight.normal).value]),
+      if (resource != null && (nativeSize || (nativeTint && square > 0)))
+        'hostedButtonGlyph': NativeValue.string(
+          jsonEncode([
+            symbol,
+            glyph?.selector(weight),
+            glyph?.codePoint,
+            weight.value,
+            nativeSize ? null : square,
+            nativeSize ? _textScale(context) : 1,
+            nativeTint,
+          ]),
         ),
-      if (glyph != null && square > 0)
+      if (symbol != null && square > 0 && !nativeSize && !nativeTint)
+        'systemSymbol': NativeValue.string(
+          jsonEncode([symbol, square, weight.value]),
+        ),
+      if (glyph != null && square > 0 && !nativeSize && !nativeTint)
         'fontGlyph': NativeValue.string(
-          jsonEncode([glyph.selector(fontWeight), glyph.codePoint, square]),
+          jsonEncode([glyph.selector(weight), glyph.codePoint, square]),
         ),
       // Curated pairs are selected; other symbols retain UIKit adaptation.
       // Only Material glyphs use Natively mirroring.
@@ -283,7 +322,7 @@ class Icon extends NativeControl {
         ),
         'transformAlignment': const NativeValue.string('0.0,0.0'),
       },
-      if (color != null) 'textColor': NativeValue.color(color!.value),
+      if (tint != null) 'textColor': NativeValue.color(tint.value),
       if (semanticLabel != null)
         'semanticsLabel': NativeValue.string(semanticLabel!),
     };
@@ -302,19 +341,59 @@ class Icon extends NativeControl {
     LayoutNode node,
     NativeControlRootElement root,
   ) {
-    final pointSize = resolvedSize(context);
-    final symbol = resolveResource(context, root.measurementContext)?.symbol;
+    final host = _composedHost(context);
+    final defaults = host?.iconDefaults;
+    final resource = resolveResource(context, root.measurementContext);
+    final weight = fontWeight ?? defaults?.weight ?? FontWeight.normal;
+    final layout = node as _IconLayoutNode;
+    if (defaults != null &&
+        size == null &&
+        defaults.size == null &&
+        resource != null) {
+      layout.configure(
+        null,
+        0,
+        composedFit: (
+          host: host!,
+          revision: host.fitRevision,
+          resource: resource,
+          weight: weight,
+          scale: _textScale(context),
+        ),
+      );
+      return;
+    }
+
+    final pointSize = resolvedSize(context, buttonSize: defaults?.size);
+    final symbol = resource?.symbol;
     final request = symbol == null || pointSize == 0
         ? null
         : SystemSymbolMeasurementRequest(
             context: root.measurementContext!,
             name: symbol,
             pointSize: pointSize,
-            weight: fontWeight ?? FontWeight.normal,
+            weight: weight,
           );
-    (node as _IconLayoutNode).configure(request, pointSize);
+    layout.configure(request, pointSize);
   }
 }
+
+/// Internal bridge used only by the passive configured-button subtree root.
+abstract interface class ComposedIconHost {
+  ({double? size, Color? color, FontWeight? weight})? get iconDefaults;
+
+  Object? get fitRevision;
+
+  Size fitGlyph(IconResource resource, FontWeight weight, double scale);
+}
+
+typedef _ComposedIconFit = ({
+  ComposedIconHost host,
+  Object? revision,
+  IconResource resource,
+  FontWeight weight,
+  double scale,
+});
 
 class _IconElement extends NativeControlElement {
   _IconElement(Icon super.widget);
@@ -333,10 +412,20 @@ class _IconLayoutNode extends LayoutNode {
   final IntrinsicMeasurementService? service;
   SystemSymbolMeasurementRequest? _request;
   double _square = 24;
+  _ComposedIconFit? _composedFit;
 
-  void configure(SystemSymbolMeasurementRequest? request, double square) {
+  void configure(
+    SystemSymbolMeasurementRequest? request,
+    double square, {
+    _ComposedIconFit? composedFit,
+  }) {
     request?.validate();
-    if (_request == request && _square == square) return;
+    if (_request == request &&
+        _square == square &&
+        _composedFit == composedFit) {
+      return;
+    }
+    _composedFit = composedFit;
     _request = request;
     _square = square;
     markNeedsLayout();
@@ -345,7 +434,10 @@ class _IconLayoutNode extends LayoutNode {
   @override
   void performLayout() {
     final request = _request;
-    var natural = Size(_square, _square);
+    final fit = _composedFit;
+    var natural = fit == null
+        ? Size(_square, _square)
+        : fit.host.fitGlyph(fit.resource, fit.weight, fit.scale);
     if (request != null) {
       final measurement = service;
       if (measurement == null) {

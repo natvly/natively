@@ -2142,6 +2142,7 @@ public final class NativelyIosHost: NSObject {
             if let label = view as? UILabel {
                 label.text = nil
                 #if canImport(UIKit)
+                (label as? NativelyLabel)?.hostedGlyph = nil
                 updateSymbolAccessibility(label)
                 label.textColor = defaults?.textColor ?? .label
                 label.font = UIFont.systemFont(ofSize: 14.0, weight: .regular)
@@ -3450,6 +3451,7 @@ public final class NativelyIosHost: NSObject {
                   !(view is NativelyTextView), !text.isSelectable else { return nil }
             return id
         })
+        var shadowHostedGlyphs = Set<UInt64>()
         var types = platformNodes.compactMapValues { node -> String? in
             guard case .view(let view) = node else { return nil }
             #if canImport(UIKit)
@@ -3464,6 +3466,13 @@ public final class NativelyIosHost: NSObject {
             if view is UIScrollView { return "UIScrollView" }
             return "UIView"
         }
+        #if canImport(UIKit)
+        for (id, node) in platformNodes {
+            if case .view(let label as NativelyLabel) = node, label.hostedGlyph != nil {
+                shadowHostedGlyphs.insert(id)
+            }
+        }
+        #endif
 
         #if canImport(UIKit)
         for (id, node) in platformNodes {
@@ -3846,6 +3855,10 @@ public final class NativelyIosHost: NSObject {
                     if value == .boolValue(false) { shadowPassiveText.insert(id) }
                     else { shadowPassiveText.remove(id) }
                 }
+                if name == "hostedButtonGlyph" {
+                    if value == .nullValue { shadowHostedGlyphs.remove(id) }
+                    else { shadowHostedGlyphs.insert(id) }
+                }
                 #if canImport(UIKit)
                 if ["imageUri", "imageFit", "imageRepeat", "imageScale", "imageCenterSlice"].contains(name) {
                     shadowDecoration[id] = decorationProperties(id)
@@ -4153,6 +4166,7 @@ public final class NativelyIosHost: NSObject {
         var preparedDeletedCreations: [Int: UIButton] = [:]
         var associations: [UInt64: (UInt64, Int64)] = [:]
         var claimedRoots = Set<UInt64>()
+        var interactiveRoots = Set<UInt64>()
         func passive(_ id: UInt64, root: UInt64) -> Bool {
             (isPassiveNativeContent(types[id]) || shadowPassiveText.contains(id)) &&
                 !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") && !($0.eventType == "imageState" && shadowImages[id]?["imageSource"] != nil) } &&
@@ -4189,11 +4203,17 @@ public final class NativelyIosHost: NSObject {
                     !shadowEvents.contains(EventKey(nodeId: id, eventType: "onLongPress")) else { return .invalidPropertyType }
             }
             associations[id] = (root, mode)
+            if mode == 1 { interactiveRoots.insert(root) }
             if mode == 1 && shadowPreferred[root] != subtreePreferred[root] {
                 changedButtons.insert(id)
             }
         }
         guard !shadowEvents.contains(where: { $0.eventType == "hostedBounds" && !claimedRoots.contains($0.nodeId) }) else { return .invalidPropertyType }
+        for id in shadowHostedGlyphs where nodes.contains(id) {
+            var root = id
+            while let parent = parents[root] { root = parent }
+            guard interactiveRoots.contains(root) else { return .invalidPropertyType }
+        }
         var preparedMenus: [UInt64: NativelyNativeMenu] = [:]
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
         defer {
@@ -5430,6 +5450,16 @@ public final class NativelyIosHost: NSObject {
             labelStyles[nodeId] = style
             updateLabelFont(view, style: style)
 
+        case ("hostedButtonGlyph", .stringValue(let descriptor)):
+            #if canImport(UIKit)
+            (view as? NativelyLabel)?.hostedGlyph = try? NativelyHostedSymbol(descriptor)
+            #endif
+
+        case ("hostedButtonGlyph", .nullValue):
+            #if canImport(UIKit)
+            (view as? NativelyLabel)?.hostedGlyph = nil
+            #endif
+
         case ("systemSymbol", .stringValue(let descriptor)):
             #if canImport(UIKit)
             // ADR-0038: a live SF Symbol attachment, tinted by the label colour.
@@ -6438,6 +6468,13 @@ public final class NativelyIosHost: NSObject {
         var value = token.littleEndian
         let bytes = withUnsafeBytes(of: &value) { Array($0) }
         dispatch(nodeId: id, eventType: "nativeMenuSelect", payload: bytes)
+    }
+    #endif
+
+    #if canImport(UIKit)
+    func composedGlyphCategory(_ owner: UInt64) -> UIContentSizeCategory? {
+        if owner == 0 { return rootView?.traitCollection.preferredContentSizeCategory }
+        return subtreeSlots[owner]?.glyphContentSizeCategory
     }
     #endif
 

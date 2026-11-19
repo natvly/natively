@@ -233,7 +233,131 @@ final class AppBarSubtreeTests: XCTestCase {
     }
 
     func testCapabilityIsIndependentOfButtonAndSearchCapabilities() {
-        XCTAssertEqual(natively_ios_app_bar_subtree_abi_version(), 2)
+        if #available(iOS 17.0, *) {
+            XCTAssertEqual(natively_ios_app_bar_subtree_abi_version(), 3)
+        } else {
+            XCTAssertEqual(natively_ios_app_bar_subtree_abi_version(), 2)
+        }
+    }
+
+    @MainActor
+    func testComposedGlyphMatchesMountedUIKitImageAndTint() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native toolbar glass requires iOS 26") }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 956))
+        let page = UIViewController()
+        let navigation = UINavigationController(rootViewController: page)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        for category in [UIContentSizeCategory.small, .large, .accessibilityLarge] {
+            for appearance: UInt8 in [0, 1, 9, 10] {
+                let referenceSlot = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 48))
+                page.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: referenceSlot)
+                window.traitOverrides.preferredContentSizeCategory = category
+                window.layoutIfNeeded()
+                navigation.navigationBar.layoutIfNeeded()
+
+                let symbol = try XCTUnwrap(UIImage(systemName: "phone",
+                    withConfiguration: UIImage.SymbolConfiguration(weight: .regular)))
+                let reference = UIButton(type: .system)
+                referenceSlot.addSubview(reference)
+                reference.updateTraitsIfNeeded()
+                if appearance == 0 {
+                    reference.tintColor = .label
+                    reference.setImage(symbol, for: .normal)
+                } else {
+                    var configuration: UIButton.Configuration =
+                        appearance == 1 ? .plain() : appearance == 9 ? .glass() : .prominentGlass()
+                    configuration.image = symbol
+                    reference.configuration = configuration
+                }
+                reference.frame.size = reference.intrinsicContentSize
+                reference.layoutIfNeeded()
+                let referenceImage = try XCTUnwrap(reference.imageView)
+                let effectiveCategory = reference.traitCollection.preferredContentSizeCategory
+
+                var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2, hosted: true)
+                input.iosAppearance = appearance
+                input.iosNativeStyle = appearance != 0
+                let (fit, _) = NativelyMeasurementHost.fitComposedSymbol(symbol, input: input,
+                    category: effectiveCategory)
+                let scope = "appearance \(appearance), requested \(category), effective \(effectiveCategory)"
+                XCTAssertEqual(fit.width, referenceImage.bounds.width, accuracy: 0.34, scope)
+                XCTAssertEqual(fit.height, referenceImage.bounds.height, accuracy: 0.34, scope)
+
+                input.iconTag = 2
+                input.iconImage = UIGraphicsImageRenderer(size: fit).image { _ in }
+                let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                let slot = NativelySubtreeSlot(button: button)
+                let label = NativelyLabel(frame: CGRect(origin: .zero, size: fit))
+                let root = UIView()
+                root.addSubview(label)
+                label.hostedGlyph = try NativelyHostedSymbol("[\"phone\",null,null,400,null,1,true]")
+                slot.attach(root, decorative: true)
+                slot.containingBar = { [weak navigation] in navigation?.navigationBar }
+                var offered = false
+                slot.boundsChanged = { _, _, _ in offered = true }
+                XCTAssertNil(button.window)
+                slot.publishBounds()
+                XCTAssertFalse(offered, scope)
+                XCTAssertNil(slot.glyphContentSizeCategory, scope)
+                slot.frame.size = slot.intrinsicContentSize
+                page.navigationItem.leftBarButtonItem = UIBarButtonItem(customView: slot)
+                navigation.navigationBar.layoutIfNeeded()
+                XCTAssertTrue(offered, scope)
+                XCTAssertEqual(slot.glyphContentSizeCategory, effectiveCategory, scope)
+                slot.preferred = fit
+                slot.layoutIfNeeded()
+                let image = try XCTUnwrap(label.subviews.first as? UIImageView)
+                XCTAssertEqual(image.bounds.size, fit, scope)
+
+                for interfaceStyle in [UIUserInterfaceStyle.light, .dark] {
+                    window.overrideUserInterfaceStyle = interfaceStyle
+                    input.brightness = interfaceStyle == .dark ? 0 : 1
+                    let template = NativelyMeasurementHost.makeConfiguredButton(input)
+                    NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+                    reference.overrideUserInterfaceStyle = interfaceStyle
+                    window.layoutIfNeeded()
+                    for enabled in [true, false, true] {
+                        button.isEnabled = enabled
+                        reference.isEnabled = enabled
+                        button.isSelected.toggle()
+                        reference.isSelected = button.isSelected
+                        button.updateConfiguration()
+                        reference.updateConfiguration()
+                        button.layoutIfNeeded()
+                        reference.layoutIfNeeded()
+                        slot.refreshGlyphs()
+                        let tint = try XCTUnwrap(image.tintColor)
+                        let expected = try XCTUnwrap(reference.imageView?.tintColor)
+                        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+                        var referenceRed: CGFloat = 0, referenceGreen: CGFloat = 0
+                        var referenceBlue: CGFloat = 0, referenceAlpha: CGFloat = 0
+                        XCTAssertTrue(tint.resolvedColor(with: button.traitCollection)
+                            .getRed(&red, green: &green, blue: &blue, alpha: &alpha), scope)
+                        XCTAssertTrue(expected.resolvedColor(with: reference.traitCollection)
+                            .getRed(&referenceRed, green: &referenceGreen, blue: &referenceBlue,
+                                alpha: &referenceAlpha), scope)
+                        XCTAssertEqual(red, referenceRed, accuracy: 0.005, scope)
+                        XCTAssertEqual(green, referenceGreen, accuracy: 0.005, scope)
+                        XCTAssertEqual(blue, referenceBlue, accuracy: 0.005, scope)
+                        XCTAssertEqual(alpha, referenceAlpha, accuracy: 0.005, scope)
+                        XCTAssertTrue(label.subviews.first === image)
+                    }
+                }
+
+                label.textColor = .systemPurple
+                label.hostedGlyph = try NativelyHostedSymbol("[\"phone\",null,null,400,null,1,false]")
+                slot.refreshGlyphs()
+                XCTAssertEqual(image.tintColor, .systemPurple, scope)
+                XCTAssertEqual(image.bounds.size, fit, scope)
+                label.hostedGlyph = nil
+                XCTAssertNil(image.superview)
+                XCTAssertTrue(label.superview === root)
+                page.navigationItem.leftBarButtonItem = nil
+            }
+        }
     }
 
     @MainActor

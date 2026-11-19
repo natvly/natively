@@ -493,3 +493,44 @@ back to a direct icon uses the existing projection/host cleanup behavior.
 The complete Icon/IconButton baseline audit in ADR-0038 remains applicable;
 there is no new constructor parameter. This is a bounded admission change to the
 existing experimental composition surface, not general IconTheme inheritance.
+
+## Accepted bounded amendment — composed IconButton inheritance, 18 November 2026
+
+The owner approved the [composed icon proposal](../tasks/chat_example_2026-11-07/COMPOSED_ICON_INHERITANCE_PROPOSAL.md)
+in the coordinating Chat review and asked for independent native defaults
+validation on both platforms. This supersedes the explicit-only limit above
+for supported composed IconButton glyphs on hosts advertising the new capability.
+
+An explicit descendant size or color takes precedence independently. A
+missing field resolves through the existing button style and button theme,
+then through the configured native control's glyph defaults. Native default
+tint follows the backing control's live state. Existing explicit descendant
+weight, direction and media scaling remain applicable. Direct projections
+retain their established precedence. Lead/title text and decoration keep
+their ordinary leaf styling. The passive subtree retains its existing limit
+on projected-image transition animation.
+
+The configured-button intrinsic measurement service gains a versioned glyph
+fit. It uses the platform's chosen control and effective traits. Admission
+for each role requires matching a mounted native reference, including after
+native trait changes. The existing slotted content association identifies
+glyph leaves requiring native defaults. The retained native button still
+owns interaction, accessibility, menus and appearance transitions. Dart
+owns descendant configuration and placement. The native host translates
+glyph properties for the existing passive leaf and owns native tint.
+
+Older hosts keep the explicit-only path. The scope adds no public widget,
+constructor parameter, generic IconTheme, mutation opcode, navigation
+coordination or alternate glyph renderer.
+
+### Accepted older-host capability query, 18 November 2026
+
+The delegated Chat review approved `IconButton.supportsComposedIconDefaults`
+as an experimental Natively extension. It reads the nearest active native
+root's negotiated subtree capability and returns true only for version 3.
+Inactive or detached contexts, missing roots or snapshots, and unknown
+capabilities return false. The query does not subscribe to changes. Host ABI
+selection is fixed for the mounted host and independent of metric revisions.
+Callers may choose an ordinary projected icon to keep the same native action
+on an older host. Menu availability and allowable composition are independent.
+See the [host matrix and compatibility evidence](../tasks/chat_example_2026-11-07/COMPOSED_ICON_INHERITANCE_PROPOSAL.md#older-host-compatibility).

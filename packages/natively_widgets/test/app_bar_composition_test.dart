@@ -13,6 +13,10 @@ import '../../../examples/counter/lib/app_bar_composition_main.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       MeasurementResult(size: Size(request.content.length * 8, 20));
 

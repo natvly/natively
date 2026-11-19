@@ -208,11 +208,11 @@ void main() {
   );
 
   test('body extent negotiates v23 and mixed batches retain request order', () {
-    for (final platform in [1, 2]) {
+    for (final (platform, capability) in [(1, 2), (1, 3), (2, 2), (2, 3)]) {
       final bindings = _Bindings(
         3,
         contentVersion: platform == 1 ? 11 : 5,
-        subtreeVersion: 2,
+        subtreeVersion: capability,
         platform: platform,
       );
       final transport = FfiMeasurementTransport(bindings: bindings);
@@ -245,7 +245,7 @@ void main() {
   test(
     'body fitting fails before exchange without exact subtree capability',
     () {
-      for (final capability in [null, 0, 1, 3]) {
+      for (final capability in [null, 0, 1, 4]) {
         final bindings = _Bindings(
           3,
           contentVersion: 11,
@@ -269,6 +269,53 @@ void main() {
       }
     },
   );
+
+  test('composed symbol fitting uses v26 only on capability 3', () {
+    for (final capability in [null, 1, 2, 3, 4]) {
+      final bindings = _Bindings(
+        3,
+        contentVersion: 11,
+        subtreeVersion: capability,
+      );
+      final transport = FfiMeasurementTransport(bindings: bindings);
+      final context = transport.queryButtonContext();
+      final glyph = NativeConfiguredButtonRequest(
+        context: context,
+        title: '',
+        family: 2,
+        iconTag: 4,
+        iconSymbol: 'phone',
+        iconFontWeight: 400,
+        iconSize: 0,
+        glyphFit: (owner: 37, appearanceFlags: 5),
+      );
+      if (capability == 3) {
+        final body = NativeConfiguredButtonRequest(
+          context: context,
+          title: '',
+          family: 2,
+          preferredContentWidth: 32,
+          preferredContentHeight: 24,
+        );
+        final results = transport.measureButtonBatch([glyph, body, glyph]);
+        expect(results.map((result) => result.width), [82.5, 82.5, 82.5]);
+        expect(bindings.observedVersions, [11, 26, 23, 26]);
+        expect(transport.measuredLeafCount, 3);
+        final bytes = bindings.observedRequests[1];
+        final data = ByteData.sublistView(bytes);
+        expect(data.getUint32(12, Endian.little), bytes.length - 16);
+        expect(data.getUint16(20, Endian.little), 1);
+        expect(data.getUint64(bytes.length - 12, Endian.little), 37);
+        expect(data.getUint32(bytes.length - 4, Endian.little), 5);
+      } else {
+        expect(
+          () => transport.measureButtonBatch([glyph]),
+          throwsUnsupportedError,
+        );
+        expect(bindings.observedVersions, [11]);
+      }
+    }
+  });
 
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
@@ -839,6 +886,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? imageVersion;
   final int platform;
   final observedVersions = <int>[];
+  final observedRequests = <Uint8List>[];
   bool invalidLength = false;
   int calls = 0;
 
@@ -863,6 +911,9 @@ class _Bindings implements NativelyFfiBindings {
       version == null ? null : () => version!;
 
   @override
+  NativeMeasureTextWithDiagnosticsFn? get measureTextWithDiagnostics => null;
+
+  @override
   NativeMeasureTextFn get measureText =>
       (request, length, response, capacity, outLength) {
         calls++;
@@ -872,6 +923,7 @@ class _Bindings implements NativelyFfiBindings {
           return 0;
         }
         final input = request.asTypedList(length);
+        observedRequests.add(Uint8List.fromList(input));
         final protocolVersion = ByteData.sublistView(
           input,
         ).getUint32(4, Endian.little);

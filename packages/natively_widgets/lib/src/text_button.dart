@@ -915,8 +915,131 @@ class _ConfiguredButtonElement extends NativeControlElement
     _ready = false;
   }
 
+  bool get _supportsComposedIconDefaults =>
+      root.measurementContext?.appBarSubtreeVersion == 3;
+
+  ({double? size, Color? color, FontWeight? weight}) _composedIconDefaults(
+    BuildContext context,
+  ) {
+    final local = button.iconButton!._localStyle;
+    final theme = IconButtonTheme.of(context).style;
+    final ios = root.measurementContext?.platform == 1
+        ? button._iosStyle
+        : null;
+    final active = {
+      ...states.value,
+      if (!button.enabled) WidgetState.disabled,
+      if (button.iconButton!.isSelected == true) WidgetState.selected,
+    }..removeWhere((state) => state == WidgetState.disabled && button.enabled);
+    final palette = ios?.foregroundStateColors;
+    final tint =
+        (!button.enabled ? palette?.disabled : null) ??
+        (active.contains(WidgetState.pressed) ? palette?.highlighted : null) ??
+        (active.contains(WidgetState.selected) ? palette?.selected : null) ??
+        (active.contains(WidgetState.focused) ? palette?.focused : null) ??
+        ios?.foregroundColor ??
+        local.iconColor?.resolve(active) ??
+        theme?.iconColor?.resolve(active) ??
+        local.foregroundColor?.resolve(active) ??
+        theme?.foregroundColor?.resolve(active);
+    return (
+      size:
+          ios?.symbolSize ??
+          local.iconSize?.resolve(active) ??
+          theme?.iconSize?.resolve(active),
+      color: tint,
+      weight: ios?.symbolWeight,
+    );
+  }
+
+  Object? get _composedIconFitRevision {
+    final configuration = _configuration;
+    if (configuration == null) return null;
+    return (
+      configuration.request.context,
+      configuration.request.style,
+      configuration.request.iosAppearance,
+      configuration.request.iosCornerStyle,
+      configuration.request.iosControlSize,
+      configuration.request.brightness,
+      configuration.request.direction,
+      _glyphAppearanceFlags(configuration.properties),
+    );
+  }
+
+  int _glyphAppearanceFlags(Map<String, NativeValue> properties) {
+    final explicitFactory =
+        properties['buttonIOSNativeStyle'] == const NativeValue.bool(true);
+    final prominent =
+        properties['buttonIOSBarProminent'] == const NativeValue.bool(true);
+    final customDecoration = properties.keys.any(
+      (name) =>
+          const {
+            'buttonBackground',
+            'buttonOverlay',
+            'buttonShape',
+            'buttonBorderWidth',
+            'buttonBorderColor',
+            'buttonCornerRadius',
+          }.contains(name) ||
+          name.startsWith('buttonIOSForeground') ||
+          name.startsWith('buttonIOSBackground'),
+    );
+    return (explicitFactory ? 1 : 0) |
+        (prominent ? 2 : 0) |
+        (customDecoration ? 4 : 0);
+  }
+
+  Size _fitComposedIcon(
+    IconResource resource,
+    FontWeight weight,
+    double scale,
+  ) {
+    final configuration = _configuration!;
+    final input = configuration.request;
+    final ios = input.context.platform == 1;
+    final glyph = resource.glyph;
+    final fit = root.measurementService!
+        .measureButton(
+          ConfiguredButtonMeasurementRequest(
+            context: input.context,
+            title: '',
+            family: 2,
+            style: input.style,
+            typographyVersion: ios ? 0 : 1,
+            iconMetricsVersion: ios ? 0 : 1,
+            fontSize: ios ? 14 : 0,
+            fontWeight: ios ? FontWeight.normal : null,
+            fontStyle: ios ? FontStyle.normal : null,
+            iconTag: ios ? 4 : 1,
+            iconSymbol: resource.symbol ?? '',
+            iconSelector: glyph?.selector(weight) ?? '',
+            iconCodePoint: glyph?.codePoint ?? 0,
+            iconFontWeight: weight.value,
+            iconSize: ios ? 0 : null,
+            iconSizeScale: ios ? 1 : scale,
+            iosAppearance: input.iosAppearance,
+            iosCornerStyle: input.iosCornerStyle,
+            iosControlSize: input.iosControlSize,
+            brightness: input.brightness,
+            direction: input.direction,
+            paddingMode: input.paddingMode,
+            padding: input.padding,
+            glyphFit: (
+              owner: ios && hosted ? nativeId.value : 0,
+              appearanceFlags: ios
+                  ? _glyphAppearanceFlags(configuration.properties)
+                  : 0,
+            ),
+          ),
+        )
+        .size;
+    return ios ? Size(fit.width * scale, fit.height * scale) : fit;
+  }
+
   @override
   void completeChildConfiguration() {
+    final previous = _configuration;
     _ready = false;
     _MenuAnchorScopeElement? anchor;
     for (Element? current = parent; current != null; current = current.parent) {
@@ -997,8 +1120,9 @@ class _ConfiguredButtonElement extends NativeControlElement
           'Composed AppBar IconButton.onLongPress has no admitted overflow representation.',
         );
       }
-      if (next.properties.containsKey('textColor') ||
-          next.properties.containsKey('buttonIconColor')) {
+      if (!_supportsComposedIconDefaults &&
+          (next.properties.containsKey('textColor') ||
+              next.properties.containsKey('buttonIconColor'))) {
         throw UnsupportedError(
           'Composed AppBar content does not inherit button foreground/tint. Style its Text and decoration explicitly.',
         );
@@ -1127,6 +1251,9 @@ class _ConfiguredButtonElement extends NativeControlElement
             interactionMinimum: next.interactionMinimum,
           );
     _ready = true;
+    if (_supportsComposedIconDefaults && previous != null) {
+      _composedContent?.contentRoot?.rebuildIcons();
+    }
   }
 
   @override
@@ -1397,17 +1524,20 @@ class _ButtonConfiguration {
               style?.tapTargetSize != null,
         );
     final composed = element._composedContent != null;
-    if (composed &&
-        (iosStyle?.foregroundColor != null ||
-            iosStyle?.foregroundStateColors != null ||
-            [contentLocalStyle, contentThemeStyle].any(
+    final composedStyles = [contentLocalStyle, contentThemeStyle];
+    final legacyComposedColor =
+        !element._supportsComposedIconDefaults &&
+        (composedStyles.any(
               (style) =>
-                  style?.foregroundColor != null ||
-                  style?.iconColor != null ||
-                  style?.textStyle != null,
-            ))) {
+                  style?.foregroundColor != null || style?.iconColor != null,
+            ) ||
+            iosStyle?.foregroundColor != null ||
+            iosStyle?.foregroundStateColors != null);
+    if (composed &&
+        (legacyComposedColor ||
+            composedStyles.any((style) => style?.textStyle != null))) {
       throw UnsupportedError(
-        'Composed AppBar IconButton does not project ButtonStyle foregroundColor, iconColor or textStyle, including state properties and button themes. Style descendant Text and decoration explicitly; clear the button style entry to restore native defaults.',
+        'Composed IconButton supports only the negotiated icon style. Style descendant Text explicitly and use explicit Icon values on older hosts.',
       );
     }
     if (context.platform == 2 &&

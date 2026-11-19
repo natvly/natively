@@ -121,6 +121,7 @@ final class NativelySubtreeSlot: UIView {
     var containingBar: (() -> UINavigationBar?)?
     var boundsChanged: ((CGSize, CGSize, Bool) -> Void)?
     var lastPayload: [UInt8]?
+    private(set) var glyphContentSizeCategory: UIContentSizeCategory?
 
     init(button: UIButton? = nil, body: Bool = false) {
         self.button = button
@@ -185,8 +186,21 @@ final class NativelySubtreeSlot: UIView {
             content = root
             addSubview(root)
         }
+        (button as? NativelyConfiguredButton)?.composedGlyphOwner = self
         root.isUserInteractionEnabled = false
         root.accessibilityElementsHidden = decorative || button != nil
+    }
+
+    func refreshGlyphs() {
+        guard let button = button as? NativelyConfiguredButton, let content else { return }
+        func refresh(_ view: UIView) {
+            if let label = view as? NativelyLabel {
+                label.refreshHostedGlyph(button)
+            } else if !(view is NativelySubtreeSlot) {
+                view.subviews.forEach(refresh)
+            }
+        }
+        refresh(content)
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
@@ -209,6 +223,7 @@ final class NativelySubtreeSlot: UIView {
             content?.frame = CGRect(origin: .zero, size: CGSize(
                 width: min(preferred.width, bounds.width), height: min(preferred.height, bounds.height)))
         }
+        refreshGlyphs()
         publishBounds()
     }
 
@@ -233,6 +248,15 @@ final class NativelySubtreeSlot: UIView {
         // them here would prematurely constrain Dart's preferred content.
         let offer = CGSize(width: bar.bounds.width, height: row.height)
         guard offer.width > 0, offer.height > 0 else { return }
+        if #available(iOS 17.0, *), let button {
+            // UIKit can limit the button's Dynamic Type category inside a bar.
+            // Pair the offer with the button's traits once UIKit mounts it.
+            if button.window != nil {
+                button.updateTraitsIfNeeded()
+                glyphContentSizeCategory = button.traitCollection.preferredContentSizeCategory
+            }
+            guard glyphContentSizeCategory != nil else { return }
+        }
         let allocation = CGSize(width: min(content?.bounds.width ?? 0, offer.width),
             height: min(content?.bounds.height ?? 0, offer.height))
         var visible = window != nil && allocation.width > 0 && allocation.height > 0

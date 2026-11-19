@@ -313,7 +313,8 @@ object NativelyTextStyleResolver {
         attrText: NativelyAttributedText,
         context: Context?,
         density: Float,
-        nativeDefaults: Typeface? = null
+        nativeDefaults: Typeface? = null,
+        inheritOmittedSize: Boolean = false,
     ): SpannableStringBuilder {
         val ssb = SpannableStringBuilder(attrText.text)
         val textLen = attrText.text.length
@@ -323,7 +324,9 @@ object NativelyTextStyleResolver {
             if (start < 0 || end > textLen || start >= end) continue
 
             val sizePx = Math.round(run.fontSize * density).toInt()
-            if (sizePx >= 0) {
+            // Optional button typography uses zero for an absent run size.
+            // In that case the TextView paint already has the resolved size.
+            if (sizePx >= 0 && (!inheritOmittedSize || run.fontSize != 0.0)) {
                 ssb.setSpan(
                     AbsoluteSizeSpan(sizePx),
                     start,

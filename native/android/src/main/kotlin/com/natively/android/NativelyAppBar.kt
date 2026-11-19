@@ -638,7 +638,17 @@ internal class NativelySubtreeSlot(
         // passive content on that same plane, after the control in child order.
         // The button's own state animator and background remain authoritative.
         root?.z = button?.z ?: 0f
+        if (button is NativelyConfiguredButton) {
+            root?.let { updateHostedGlyphs(it, button) }
+        }
         super.dispatchDraw(canvas)
+    }
+
+    private fun updateHostedGlyphs(view: android.view.View, owner: NativelyConfiguredButton) {
+        if (view is NativelyLabel) view.updateHostedGlyph(owner)
+        if (view is ViewGroup) {
+            repeat(view.childCount) { updateHostedGlyphs(view.getChildAt(it), owner) }
+        }
     }
 
     override fun onDetachedFromWindow() {

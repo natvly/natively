@@ -93,19 +93,36 @@ void main() {
     // independently packed v13 native-default record above. No codec oracle.
     final nested = _hex(_golden).sublist(16);
     final header = _hex('4e41544d0d0000000100000000000000');
-    final outer = _hex('0000000003000000070000000000000000000000000000400100020072656e000000000040704002010103000000000000f03f04000000446f637300000000000000000000ff00');
-    final expected = BytesBuilder()..add(header)..add(outer);
+    final outer = _hex(
+      '0000000003000000070000000000000000000000000000400100020072656e000000000040704002010103000000000000f03f04000000446f637300000000000000000000ff00',
+    );
+    final expected = BytesBuilder()
+      ..add(header)
+      ..add(outer);
     final length = ByteData(4)..setUint32(0, nested.length, Endian.little);
-    expected..add(length.buffer.asUint8List())..add(nested)
-      ..add([1, 0, 0, 0, 1, 0, 0, 0])..add(nested);
+    expected
+      ..add(length.buffer.asUint8List())
+      ..add(nested)
+      ..add([1, 0, 0, 0, 1, 0, 0, 0])
+      ..add(nested);
     final bytes = expected.takeBytes();
     final data = ByteData.sublistView(bytes);
     data.setUint32(12, bytes.length - 16, Endian.little);
     data.setUint32(16, bytes.length - 16, Endian.little);
-    expect(encoder.encodeAppBars([NativeStaticAppBarRequest(
-      context: _context, width: 260, presentation: 2, title: 'Docs',
-      leading: _request(), actions: [_request()], actionPresentations: [1],
-    )]), bytes);
+    expect(
+      encoder.encodeAppBars([
+        NativeStaticAppBarRequest(
+          context: _context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          leading: _request(),
+          actions: [_request()],
+          actionPresentations: [1],
+        ),
+      ]),
+      bytes,
+    );
   });
 
   test('v13 response validates version, serial, flags and finite dimensions', () {

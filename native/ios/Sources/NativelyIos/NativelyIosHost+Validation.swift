@@ -263,6 +263,17 @@ extension NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "hostedButtonGlyph":
+            #if canImport(UIKit)
+            guard viewType == "UILabel", #available(iOS 17.0, *) else { return false }
+            switch value {
+            case .nullValue: return true
+            case .stringValue(let descriptor): return (try? NativelyHostedSymbol(descriptor)) != nil
+            default: return false
+            }
+            #else
+            return false
+            #endif
         case "systemSymbol":
             guard viewType == "UILabel" else { return false }
             if case .nullValue = value { return true }

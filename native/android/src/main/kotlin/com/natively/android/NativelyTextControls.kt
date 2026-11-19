@@ -15,9 +15,74 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.MotionEvent
 import android.view.View
+import android.view.Gravity
 import android.view.autofill.AutofillValue
 import android.widget.EditText
 import android.widget.TextView
+import org.json.JSONArray
+
+internal data class NativelyHostedGlyph(
+    val selector: String,
+    val scalar: Int,
+    val size: Double?,
+    val scale: Double,
+    val inheritsTint: Boolean,
+) {
+    companion object {
+        fun decode(context: Context, descriptor: String): NativelyHostedGlyph {
+            val values = JSONArray(descriptor)
+            require(values.length() == 7 && values.isNull(0))
+            val selector = values.get(1) as String
+            val scalar = (values.get(2) as Number).toDouble()
+            val weight = (values.get(3) as Number).toDouble()
+            val size = if (values.isNull(4)) null else (values.get(4) as Number).toDouble()
+            val scale = (values.get(5) as Number).toDouble()
+            val inheritsTint = values.get(6) as Boolean
+            require(scalar in 0.0..0x10ffff.toDouble() && scalar == scalar.toInt().toDouble())
+            require(weight in 100.0..900.0 && weight % 100 == 0.0)
+            require(JSONArray(selector).getDouble(2) == weight)
+            require(scale.isFinite() && scale > 0 &&
+                (size == null || size > 0 && size <= 4096 && scale == 1.0 && inheritsTint))
+            NativelyTextStyleResolver.glyphLabel(context, JSONArray(listOf(selector, scalar, size ?: 1.0)).toString())
+            return NativelyHostedGlyph(selector, scalar.toInt(), size, scale, inheritsTint)
+        }
+    }
+}
+
+/** Keeps a button's passive bundled glyph in the ordinary native label slot. */
+internal class NativelyLabel(context: Context) : TextView(context) {
+    var hostedGlyph: NativelyHostedGlyph? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            renderedKey = null
+            foreground = null
+            if (value != null) foregroundGravity = Gravity.CENTER
+        }
+
+    private var renderedKey: Triple<NativelyHostedGlyph, Double, Float>? = null
+    private var renderedTint: Int? = null
+
+    fun updateHostedGlyph(button: NativelyConfiguredButton) {
+        val glyph = hostedGlyph ?: return
+        val density = resources.displayMetrics.density
+        val size = glyph.size ?: button.defaultIconSize / density.toDouble() * glyph.scale
+        val key = Triple(glyph, size, density)
+        if (renderedKey != key) {
+            foreground = NativelyTextStyleResolver.bundledGlyph(context, glyph.selector, glyph.scalar, size, false, density)
+            renderedKey = key
+            renderedTint = null
+        }
+        val tint = if (glyph.inheritsTint) {
+            button.iconTint?.let { it.getColorForState(button.drawableState, it.defaultColor) }
+                ?: button.currentTextColor
+        } else currentTextColor
+        if (renderedTint != tint) {
+            foreground?.setTint(tint)
+            renderedTint = tint
+        }
+    }
+}
 
 /**
  * Stable native type for Natively's selectable read-only text control.

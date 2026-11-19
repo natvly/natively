@@ -27,6 +27,10 @@ const _context = ConfiguredButtonMeasurementContext(
 );
 
 class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
+      measure(request.text);
+
   final requests = <ConfiguredButtonMeasurementRequest>[];
   bool fail = false;
 
@@ -406,7 +410,7 @@ class _GroupedAction extends StatelessWidget {
 class _StyledBar extends StatelessWidget {
   const _StyledBar(this.ios);
 
-  final IOSIconButtonConfiguration? ios;
+  final IOSButtonConfiguration? ios;
 
   @override
   Widget build(BuildContext context) => AppBar(
@@ -1570,7 +1574,7 @@ void main() {
   test(
     'iOS 18 flow builds the home bar and then the next page\'s explicit glass buttons',
     () {
-      final context = ConfiguredButtonMeasurementContext(
+      final context = const ConfiguredButtonMeasurementContext(
         nativeButtonTypographyVersion: 1,
         nativeButtonIconMetricsVersion: 1,
         platform: 1,
@@ -2540,11 +2544,11 @@ void main() {
   }
 
   test('standalone configurations compare by all values', () {
-    const one = IOSIconButtonStyle(
+    const one = IOSButtonStyle(
       symbolSize: 24,
       foregroundStateColors: IOSButtonStateColors(disabled: Colors.red),
     );
-    final two = IOSIconButtonStyle(
+    final two = IOSButtonStyle(
       symbolSize: 24,
       foregroundStateColors: IOSButtonStateColors(
         disabled: Color(Colors.red.value),
@@ -2552,7 +2556,7 @@ void main() {
     );
     expect(one, two);
     expect(one.hashCode, two.hashCode);
-    expect(one, isNot(const IOSIconButtonStyle(symbolSize: 25)));
+    expect(one, isNot(const IOSButtonStyle(symbolSize: 25)));
     expect(
       const IOSButtonStateColors(disabled: Colors.red),
       isNot(const IOSButtonStateColors(selected: Colors.red)),
@@ -4194,7 +4198,7 @@ void main() {
     },
   );
 
-  for (final parameter in ['ios: IOSIconButtonStyle', 'style', 'padding']) {
+  for (final parameter in ['ios: IOSButtonStyle', 'style', 'padding']) {
     test('old host rejects configured action $parameter', () {
       expect(
         () => _Fixture(
@@ -4206,10 +4210,8 @@ void main() {
                   material: Icons.save,
                   sfSymbol: SFSymbols.squareAndArrowDown,
                 ),
-                ios: parameter == 'ios: IOSIconButtonStyle'
-                    ? const IOSIconButtonStyle(
-                        backgroundColor: Color(0xff000000),
-                      )
+                ios: parameter == 'ios: IOSButtonStyle'
+                    ? const IOSButtonStyle(backgroundColor: Color(0xff000000))
                     : null,
                 style: parameter == 'style' ? const ButtonStyle() : null,
                 padding: parameter == 'padding' ? EdgeInsets.zero : null,

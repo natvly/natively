@@ -527,7 +527,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       );
     }
     if (subtrees.isNotEmpty) {
-      if (!const [1, 2].contains(context.appBarSubtreeVersion) ||
+      if (!const [1, 2, 3].contains(context.appBarSubtreeVersion) ||
           context.staticAppBarMeasurementVersion < 4) {
         throw UnsupportedError(
           'AppBar subtree sizing requires hosting 1 and intrinsic capability 4.',
@@ -582,7 +582,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     if (passive &&
         (context.passiveAppBarActionsVersion != 1 ||
             context.staticAppBarMeasurementVersion != 5 ||
-            !const [1, 2].contains(context.appBarSubtreeVersion))) {
+            !const [1, 2, 3].contains(context.appBarSubtreeVersion))) {
       throw UnsupportedError(
         'Passive AppBar actions require passive capability 1, subtree 1 and intrinsic capability 5. Rebuild the native host.',
       );
@@ -888,6 +888,7 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     this.iconMirror = false,
     this.preferredContentWidth,
     this.preferredContentHeight,
+    this.glyphFit,
   });
 
   final ConfiguredButtonMeasurementContext context;
@@ -940,7 +941,26 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final double? preferredContentWidth;
   final double? preferredContentHeight;
 
+  /// The glyph allocation instead of the outer button (NATM 26).
+  /// A nonzero owner identifies the mounted toolbar control for UIKit traits.
+  final ({int owner, int appearanceFlags})? glyphFit;
+
   void validate() {
+    final fit = glyphFit;
+    if (fit != null &&
+        (context.appBarSubtreeVersion != 3 ||
+            family != 2 ||
+            iconTag != (context.platform == 1 ? 4 : 1) ||
+            iconSize != (context.platform == 1 ? 0 : null) ||
+            fit.owner < 0 ||
+            fit.appearanceFlags < 0 ||
+            fit.appearanceFlags > 7 ||
+            (context.platform == 2 &&
+                (fit.owner != 0 || fit.appearanceFlags != 0)) ||
+            preferredContentWidth != null ||
+            preferredContentHeight != null)) {
+      throw ArgumentError('Invalid composed button glyph fitting request.');
+    }
     final hasPreferred =
         preferredContentWidth != null || preferredContentHeight != null;
     if (hasPreferred &&
@@ -952,7 +972,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
             preferredContentHeight! < 0 ||
             preferredContentWidth! * context.density > 0x3fffffff ||
             preferredContentHeight! * context.density > 0x3fffffff ||
-            context.appBarSubtreeVersion != 2 ||
+            !(context.appBarSubtreeVersion == 2 ||
+                context.appBarSubtreeVersion == 3) ||
             family != 2 ||
             typographyVersion != 0 ||
             iconMetricsVersion != 0 ||
@@ -1157,7 +1178,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
       iconPlacement == other.iconPlacement &&
       iconMirror == other.iconMirror &&
       preferredContentWidth == other.preferredContentWidth &&
-      preferredContentHeight == other.preferredContentHeight;
+      preferredContentHeight == other.preferredContentHeight &&
+      glyphFit == other.glyphFit;
 
   @override
   int get hashCode => Object.hashAll([
@@ -1199,6 +1221,7 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     iconMirror,
     preferredContentWidth,
     preferredContentHeight,
+    glyphFit,
   ]);
 }
 
@@ -1587,6 +1610,19 @@ class FakeIntrinsicMeasurementService extends IntrinsicMeasurementService {
   @override
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
     return requests.map(measure).toList();
+  }
+
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) {
+    // Ordinary Text fixtures seed intrinsic sizes using their text record.
+    // Tests that exercise paragraph options or line geometry supply their own
+    // paragraph implementation.
+    if (requests.any((request) => request.softWrap == null)) {
+      return super.measureParagraphBatch(requests);
+    }
+    return [for (final request in requests) measure(request.text)];
   }
 }
 

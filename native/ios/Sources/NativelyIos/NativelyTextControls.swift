@@ -1,8 +1,122 @@
 import Foundation
 #if canImport(UIKit)
 import UIKit
+import CoreFoundation
+
+struct NativelyHostedSymbol {
+    let image: UIImage
+    let usesNativeSize: Bool
+    let scale: CGFloat
+    let usesNativeTint: Bool
+
+    init(_ descriptor: String) throws {
+        guard let values = try JSONSerialization.jsonObject(with: Data(descriptor.utf8)) as? [Any],
+              values.count == 7, let name = values[0] as? String,
+              values[1] is NSNull, values[2] is NSNull,
+              let weight = values[3] as? NSNumber, CFGetTypeID(weight) != CFBooleanGetTypeID(),
+              (100...900).contains(weight.doubleValue), weight.doubleValue.truncatingRemainder(dividingBy: 100) == 0,
+              let scale = values[5] as? NSNumber, CFGetTypeID(scale) != CFBooleanGetTypeID(),
+              scale.doubleValue.isFinite, scale.doubleValue > 0, scale.doubleValue <= 4096,
+              let tint = values[6] as? NSNumber, CFGetTypeID(tint) == CFBooleanGetTypeID()
+        else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+        let pointSize: Double?
+        if values[4] is NSNull {
+            pointSize = nil
+        } else if let size = values[4] as? NSNumber, CFGetTypeID(size) != CFBooleanGetTypeID(),
+                  scale.doubleValue == 1, tint.boolValue {
+            pointSize = size.doubleValue
+        } else {
+            throw NativelyMeasurementHost.ButtonFittingError.configuration
+        }
+        image = try NativelyTextStyleResolver.systemSymbol(name: name, size: pointSize, weight: weight.uint16Value)
+        usesNativeSize = pointSize == nil
+        self.scale = CGFloat(scale.doubleValue)
+        usesNativeTint = tint.boolValue
+    }
+}
 
 public class NativelyLabel: UILabel {
+    private struct GlyphTraits: Equatable {
+        let category: UIContentSizeCategory
+        let appearance: UInt8
+        let controlSize: UInt8
+    }
+
+    var hostedGlyph: NativelyHostedSymbol? {
+        didSet {
+            glyphTraits = nil
+            if hostedGlyph == nil {
+                hostedImage?.removeFromSuperview()
+                hostedImage = nil
+            }
+            setNeedsLayout()
+        }
+    }
+
+    private var hostedImage: UIImageView?
+    private var glyphTraits: GlyphTraits?
+    private var glyphSize = CGSize.zero
+
+    public override var textColor: UIColor! {
+        didSet {
+            if hostedGlyph?.usesNativeTint == false { hostedImage?.tintColor = textColor }
+        }
+    }
+
+    func refreshHostedGlyph(_ button: NativelyConfiguredButton) {
+        guard #available(iOS 17.0, *), let glyph = hostedGlyph,
+              let appearance = button.composedGlyphAppearance else { return }
+
+        let image: UIImageView
+        if let current = hostedImage {
+            image = current
+        } else {
+            image = UIImageView()
+            image.isAccessibilityElement = false
+            image.isUserInteractionEnabled = false
+            image.contentMode = .scaleAspectFit
+            addSubview(image)
+            hostedImage = image
+        }
+        let category = button.traitCollection.preferredContentSizeCategory
+        let traits = GlyphTraits(category: category, appearance: appearance.effectiveIOSAppearance,
+            controlSize: appearance.iosControlSize)
+        if traits != glyphTraits {
+            glyphTraits = traits
+            image.image = glyph.image
+            image.traitOverrides.preferredContentSizeCategory = category
+            if glyph.usesNativeSize {
+                let (size, configuration) = NativelyMeasurementHost.fitComposedSymbol(
+                    glyph.image, input: appearance, category: category)
+                glyphSize = CGSize(width: size.width * glyph.scale, height: size.height * glyph.scale)
+                image.preferredSymbolConfiguration = configuration
+            } else {
+                glyphSize = glyph.image.size
+                image.preferredSymbolConfiguration = nil
+            }
+        }
+
+        image.tintColor = glyph.usesNativeTint
+            ? (button.imageView?.tintColor ?? button.tintColor)
+            : textColor
+        image.frame = CGRect(x: bounds.midX - glyphSize.width / 2, y: bounds.midY - glyphSize.height / 2,
+            width: glyphSize.width, height: glyphSize.height)
+    }
+
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        guard hostedGlyph != nil else { return }
+        var ancestor = superview
+        while let view = ancestor {
+            if let slot = view as? NativelySubtreeSlot {
+                if let button = slot.button as? NativelyConfiguredButton { refreshHostedGlyph(button) }
+                return
+            }
+            ancestor = view.superview
+        }
+    }
+
+
     public override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
         var rect = super.textRect(forBounds: bounds, limitedToNumberOfLines: numberOfLines)
         rect.origin.y = bounds.origin.y

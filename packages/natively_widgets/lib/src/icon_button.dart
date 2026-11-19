@@ -156,13 +156,10 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
 }
 
 /// Compatibility names for existing icon-button callers.
-@Deprecated('Use IOSButtonConfiguration.')
 typedef IOSIconButtonConfiguration = IOSButtonConfiguration;
 
-@Deprecated('Use IOSButtonStyle.')
 typedef IOSIconButtonStyle = IOSButtonStyle;
 
-@Deprecated('Use IOSButtonAppearance.')
 typedef IOSIconButtonAppearance = IOSButtonAppearance;
 
 /// Styling for a hosted AppBar item, never a standalone button.
@@ -202,9 +199,9 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
 /// IconButtonTheme is merged. Explicit icon color and iOS content overrides keep
 /// their existing precedence. Clearing overrides restores the next native/theme
 /// source; a null onPressed keeps the control disabled, including menu triggers.
-/// Composed content may contain passive Icons with explicit size and color.
-/// Button-provided icon size/tint inheritance remains deferred for descendants;
-/// native feedback belongs to the enclosing button (ADR-0045).
+/// Composed content may contain passive Icons. Subtree capability 3 admits
+/// inherited size and color. Older hosts require explicit values for both.
+/// Native feedback belongs to the enclosing button (ADR-0045).
 class IconButton extends NativeControl {
   const IconButton({
     super.key,
@@ -348,6 +345,21 @@ class IconButton extends NativeControl {
   ValueChanged<bool>? get onFocusChange => null;
   Clip? get clipBehavior => Clip.none;
   bool? get isSemanticButton => true;
+
+  /// Whether the nearest active native host supplies composed icon defaults.
+  ///
+  /// This experimental Natively extension reads the existing host snapshot
+  /// without subscribing. Detached or inactive contexts, missing snapshots,
+  /// and unrecognized host versions return false. Placement, composition and
+  /// menu declarations remain subject to their own admission checks.
+  static bool supportsComposedIconDefaults(BuildContext context) {
+    if (context is! Element || !context.isActive) return false;
+
+    final root = _nearestNativeControlRoot(context);
+    return root != null &&
+        root.isActive &&
+        root.measurementContext?.appBarSubtreeVersion == 3;
+  }
 
   IOSButtonStyle? get _iosStyle =>
       ios is IOSButtonStyle ? ios as IOSButtonStyle : null;

@@ -217,7 +217,7 @@ class _PlatformStyleButton extends StatelessWidget {
     this.color,
   });
 
-  final IOSIconButtonStyle? ios;
+  final IOSButtonStyle? ios;
   final double? symbolSize;
   final FontWeight? symbolWeight;
   final Color? color;
@@ -304,8 +304,8 @@ void main() {
     () {
       final fixture = _Fixture(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(
-            appearance: IOSIconButtonAppearance.tinted,
+          ios: IOSButtonStyle(
+            appearance: IOSButtonAppearance.tinted,
             cornerStyle: IOSButtonCornerStyle.fixed,
             cornerRadius: 9,
             borderWidth: 2,
@@ -340,7 +340,7 @@ void main() {
         const NativeColorValue(0xff654321),
       );
       expect(node.properties['buttonCornerRadius'], const NativeDoubleValue(9));
-      fixture.update(const _PlatformStyleButton(ios: IOSIconButtonStyle()));
+      fixture.update(const _PlatformStyleButton(ios: IOSButtonStyle()));
       expect(fixture.nodes('IconButton').single.id, node.id);
       expect(
         fixture
@@ -360,7 +360,7 @@ void main() {
     () {
       final fixture = _Fixture(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(appearance: IOSIconButtonAppearance.plain),
+          ios: IOSButtonStyle(appearance: IOSButtonAppearance.plain),
         ),
         _context(1, mapping: 7),
       );
@@ -368,7 +368,7 @@ void main() {
       final first = fixture.service.requests.last;
       fixture.update(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(appearance: IOSIconButtonAppearance.tinted),
+          ios: IOSButtonStyle(appearance: IOSButtonAppearance.tinted),
         ),
       );
       final second = fixture.service.requests.last;
@@ -376,8 +376,8 @@ void main() {
       expect(second.iosAppearance, 3);
       fixture.update(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(
-            appearance: IOSIconButtonAppearance.tinted,
+          ios: IOSButtonStyle(
+            appearance: IOSButtonAppearance.tinted,
             cornerStyle: IOSButtonCornerStyle.capsule,
           ),
         ),
@@ -404,7 +404,7 @@ void main() {
       expect(
         () => _Fixture(
           const _PlatformStyleButton(
-            ios: IOSIconButtonStyle(appearance: IOSIconButtonAppearance.glass),
+            ios: IOSButtonStyle(appearance: IOSButtonAppearance.glass),
           ),
           context,
         ),
@@ -424,15 +424,15 @@ void main() {
   );
 
   for (final appearance in [
-    IOSIconButtonAppearance.glass,
-    IOSIconButtonAppearance.prominentGlass,
-    IOSIconButtonAppearance.clearGlass,
-    IOSIconButtonAppearance.prominentClearGlass,
+    IOSButtonAppearance.glass,
+    IOSButtonAppearance.prominentGlass,
+    IOSButtonAppearance.clearGlass,
+    IOSButtonAppearance.prominentClearGlass,
   ]) {
     for (final version in ['16.7', '25.0', '26.0']) {
       test('$appearance availability on iOS $version', () {
         final child = _PlatformStyleButton(
-          ios: IOSIconButtonStyle(appearance: appearance),
+          ios: IOSButtonStyle(appearance: appearance),
         );
         if (version == '26.0') {
           final fixture = _Fixture(
@@ -444,17 +444,17 @@ void main() {
           // Before iOS 26 the request uses the constructor-default fallback:
           // the same control as explicitly requesting plain or filled.
           final fallback =
-              appearance == IOSIconButtonAppearance.prominentGlass ||
-                  appearance == IOSIconButtonAppearance.prominentClearGlass
-              ? IOSIconButtonAppearance.filled
-              : IOSIconButtonAppearance.plain;
+              appearance == IOSButtonAppearance.prominentGlass ||
+                  appearance == IOSButtonAppearance.prominentClearGlass
+              ? IOSButtonAppearance.filled
+              : IOSButtonAppearance.plain;
           final fixture = _Fixture(
             child,
             _context(1, mapping: 7, version: version),
           );
           addTearDown(fixture.dispose);
           final reference = _Fixture(
-            _PlatformStyleButton(ios: IOSIconButtonStyle(appearance: fallback)),
+            _PlatformStyleButton(ios: IOSButtonStyle(appearance: fallback)),
             _context(1, mapping: 7, version: version),
           );
           addTearDown(reference.dispose);
@@ -484,11 +484,11 @@ void main() {
   test('older iOS keeps default and explicit non-glass appearances', () {
     for (final appearance in [
       null,
-      IOSIconButtonAppearance.plain,
-      IOSIconButtonAppearance.filled,
+      IOSButtonAppearance.plain,
+      IOSButtonAppearance.filled,
     ]) {
       final fixture = _Fixture(
-        _PlatformStyleButton(ios: IOSIconButtonStyle(appearance: appearance)),
+        _PlatformStyleButton(ios: IOSButtonStyle(appearance: appearance)),
         _context(1, mapping: 7, version: '16.0'),
       );
       addTearDown(fixture.dispose);
@@ -499,17 +499,17 @@ void main() {
     expect(
       () => _Fixture(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(appearance: IOSIconButtonAppearance.glass),
+          ios: IOSButtonStyle(appearance: IOSButtonAppearance.glass),
         ),
         _context(1, mapping: 6),
       ),
       throwsUnsupportedError,
     );
     for (final style in [
-      const IOSIconButtonStyle(cornerRadius: 9),
-      const IOSIconButtonStyle(borderColor: Color(0xff000000)),
-      const IOSIconButtonStyle(borderWidth: -1),
-      const IOSIconButtonStyle(contentInsets: EdgeInsets.all(-1)),
+      const IOSButtonStyle(cornerRadius: 9),
+      const IOSButtonStyle(borderColor: Color(0xff000000)),
+      const IOSButtonStyle(borderWidth: -1),
+      const IOSButtonStyle(contentInsets: EdgeInsets.all(-1)),
     ]) {
       expect(
         () =>
@@ -529,22 +529,19 @@ void main() {
     expect(fixture.service.requests.last.iconSize, 24);
     fixture.update(
       const _PlatformStyleButton(
-        ios: IOSIconButtonStyle(
-          controlSize: IOSControlSize.large,
-          symbolSize: 40,
-        ),
+        ios: IOSButtonStyle(controlSize: IOSControlSize.large, symbolSize: 40),
       ),
     );
     expect(fixture.nodes('IconButton').single.id, node.id);
     expect(fixture.service.requests.last.iconSize, 40);
     expect(fixture.service.requests.last.paddingMode, 0);
     expect(fixture.service.requests.last.iosControlSize, 4);
-    fixture.update(const _PlatformStyleButton(ios: IOSIconButtonStyle()));
+    fixture.update(const _PlatformStyleButton(ios: IOSButtonStyle()));
     expect(fixture.service.requests.last.iconTag, 4);
     expect(fixture.service.requests.last.iosControlSize, 0);
     fixture.update(
       const _PlatformStyleButton(
-        ios: IOSIconButtonStyle(symbolSize: 40),
+        ios: IOSButtonStyle(symbolSize: 40),
         symbolSize: 25,
       ),
     );
@@ -560,7 +557,7 @@ void main() {
         symbolSize: 25,
         symbolWeight: FontWeight.w300,
         color: Color(0xff112233),
-        ios: IOSIconButtonStyle(
+        ios: IOSButtonStyle(
           symbolSize: 40,
           symbolWeight: FontWeight.w700,
           foregroundColor: Color(0xffabcdef),
@@ -589,7 +586,7 @@ void main() {
         symbolSize: 25,
         symbolWeight: FontWeight.w300,
         color: Color(0xff112233),
-        ios: IOSIconButtonStyle(
+        ios: IOSButtonStyle(
           foregroundStateColors: IOSButtonStateColors(
             highlighted: Color(0xff123456),
           ),
@@ -610,7 +607,7 @@ void main() {
         symbolSize: 25,
         symbolWeight: FontWeight.w300,
         color: Color(0xff112233),
-        ios: IOSIconButtonStyle(),
+        ios: IOSButtonStyle(),
       ),
     );
     expect(fixture.nodes('IconButton').single.id, id);
@@ -632,7 +629,7 @@ void main() {
           data: const MediaQueryData(textScaleFactor: 1.5),
           child: IconButton(
             onPressed: () {},
-            ios: const IOSIconButtonStyle(symbolSize: 40),
+            ios: const IOSButtonStyle(symbolSize: 40),
             icon: const Icon.adaptive(
               material: Icons.add,
               sfSymbol: SFSymbols.plus,
@@ -669,7 +666,7 @@ void main() {
             child: IconButton(
               onPressed: () {},
               icon: _save,
-              ios: const IOSIconButtonStyle(),
+              ios: const IOSButtonStyle(),
               iconSize: 24,
             ),
           ),
@@ -693,7 +690,7 @@ void main() {
               iconSize: 30,
               foregroundColor: const Color(0xffabcdef),
             ),
-            ios: const IOSIconButtonStyle(
+            ios: const IOSButtonStyle(
               symbolSize: 50,
               foregroundColor: Color(0xff654321),
             ),
@@ -725,7 +722,7 @@ void main() {
               iconSize: 30,
               foregroundColor: const Color(0xffabcdef),
             ),
-            ios: const IOSIconButtonStyle(
+            ios: const IOSButtonStyle(
               symbolSize: 50,
               foregroundColor: Color(0xff654321),
             ),
@@ -766,11 +763,11 @@ void main() {
         symbolSize: 25,
         symbolWeight: FontWeight.normal,
         color: Color(0xff112233),
-        ios: IOSIconButtonStyle(
+        ios: IOSButtonStyle(
           controlSize: IOSControlSize.large,
           symbolSize: 40,
           symbolWeight: FontWeight.w700,
-          appearance: IOSIconButtonAppearance.prominentClearGlass,
+          appearance: IOSButtonAppearance.prominentClearGlass,
           cornerStyle: IOSButtonCornerStyle.fixed,
           cornerRadius: 12,
           borderWidth: 2,
@@ -802,7 +799,7 @@ void main() {
             child: IconButton(
               onPressed: () {},
               icon: _save,
-              ios: const IOSIconButtonStyle(),
+              ios: const IOSButtonStyle(),
               iconSize: 40,
             ),
           ),
@@ -812,7 +809,7 @@ void main() {
       );
       expect(
         () => _Fixture(
-          const _PlatformStyleButton(ios: IOSIconButtonStyle(symbolSize: -1)),
+          const _PlatformStyleButton(ios: IOSButtonStyle(symbolSize: -1)),
           context,
         ),
         throwsArgumentError,
@@ -821,7 +818,7 @@ void main() {
     expect(
       () => _Fixture(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(controlSize: IOSControlSize.large),
+          ios: IOSButtonStyle(controlSize: IOSControlSize.large),
         ),
         _ios,
       ),
@@ -831,25 +828,21 @@ void main() {
 
   test('all profiles admit platform style and hosted actions reject it', () {
     final buttons = [
-      IconButton(
-        onPressed: () {},
-        icon: _save,
-        ios: const IOSIconButtonStyle(),
-      ),
+      IconButton(onPressed: () {}, icon: _save, ios: const IOSButtonStyle()),
       IconButton.filled(
         onPressed: () {},
         icon: _save,
-        ios: const IOSIconButtonStyle(),
+        ios: const IOSButtonStyle(),
       ),
       IconButton.filledTonal(
         onPressed: () {},
         icon: _save,
-        ios: const IOSIconButtonStyle(),
+        ios: const IOSButtonStyle(),
       ),
       IconButton.outlined(
         onPressed: () {},
         icon: _save,
-        ios: const IOSIconButtonStyle(),
+        ios: const IOSButtonStyle(),
       ),
     ];
     for (final button in buttons) {
@@ -886,7 +879,7 @@ void main() {
         child: IconButton(
           icon: icon,
           onPressed: () {},
-          ios: const IOSIconButtonStyle(controlSize: IOSControlSize.small),
+          ios: const IOSButtonStyle(controlSize: IOSControlSize.small),
         ),
       ),
       _context(1, mapping: 6),
@@ -903,7 +896,7 @@ void main() {
         child: IconButton(
           icon: icon,
           onPressed: () {},
-          ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+          ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
         ),
       ),
     );
@@ -945,7 +938,7 @@ void main() {
         child: IconButton(
           icon: _save,
           onPressed: () {},
-          ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+          ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
         ),
       ),
     );
@@ -958,27 +951,27 @@ void main() {
       IconButton(
         icon: _save,
         onPressed: () {},
-        ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+        ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
       ),
       IconButton.filled(
         icon: _save,
         onPressed: () {},
-        ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+        ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
       ),
       IconButton.filledTonal(
         icon: _save,
         onPressed: () {},
-        ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+        ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
       ),
       IconButton.outlined(
         icon: _save,
         onPressed: () {},
-        ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+        ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
       ),
     ];
     for (final button in buttons) {
       expect(
-        (button.ios as IOSIconButtonStyle?)?.controlSize,
+        (button.ios as IOSButtonStyle?)?.controlSize,
         IOSControlSize.large,
       );
       for (final context in [_context(1, mapping: 6), _android]) {
@@ -1004,7 +997,7 @@ void main() {
           child: IconButton(
             icon: _save,
             onPressed: () {},
-            ios: const IOSIconButtonStyle(controlSize: IOSControlSize.large),
+            ios: const IOSButtonStyle(controlSize: IOSControlSize.large),
           ),
         ),
         _ios,
@@ -1082,7 +1075,11 @@ void main() {
   });
 
   test('recorded native symbol metrics flow through real Dart leaf frames', () {
-    final file = File('test/fixtures/ios_symbol_leaf_frames.json');
+    const fixture = 'test/fixtures/ios_symbol_leaf_frames.json';
+    final local = File(fixture);
+    final file = local.existsSync()
+        ? local
+        : File('packages/natively_widgets/$fixture');
     final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
     final symbols = {
       'square.and.arrow.down': SFSymbols.squareAndArrowDown,
@@ -1172,7 +1169,7 @@ void main() {
     () {
       final fixture = _Fixture(
         const _PlatformStyleButton(
-          ios: IOSIconButtonStyle(symbolWeight: FontWeight.w700),
+          ios: IOSButtonStyle(symbolWeight: FontWeight.w700),
         ),
         _context(1, mapping: 6),
       );

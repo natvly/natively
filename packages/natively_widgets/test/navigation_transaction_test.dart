@@ -17,6 +17,40 @@ NavigationRouteSpec<T> route<T>(
 );
 
 void main() {
+  test(
+    'a throwing preparation adapter faults with its original error and stack',
+    () async {
+      final error = StateError('injected preparation adapter failure');
+      final stack = StackTrace.current;
+      final reports = <(String, Object, StackTrace)>[];
+      final nav = NavigationTransactions(
+        epoch: 1,
+        navigatorId: 42,
+        prepare: (_) => Error.throwWithStackTrace(error, stack),
+        acknowledge: (_) =>
+            fail('a throwing adapter cannot acknowledge readiness'),
+        dispose: (_) => fail('faulted navigation cannot prove it may dispose'),
+        diagnostic: (message) => fail('lost original error in $message'),
+        reportException: (context, error, stack) =>
+            reports.add((context, error, stack)),
+      );
+      final operation = nav.push(route<void>('broken'));
+      await Future.wait([
+        expectLater(operation.committed, throwsA(isA<NavigationFailure>())),
+        expectLater(operation.result, throwsA(isA<NavigationFailure>())),
+      ]);
+
+      expect(nav.isFaulted, isTrue);
+      expect(nav.committed, isEmpty);
+      expect(
+        reports.single.$1,
+        contains('Navigator 42 revision 0, transaction 1'),
+      );
+      expect(reports.single.$2, same(error));
+      expect(reports.single.$3.toString(), stack.toString());
+    },
+  );
+
   late NavigationTransactions nav;
   late List<NavigationTransaction> preparations;
   late List<NavigationTransaction> acknowledgements;
@@ -724,7 +758,7 @@ void main() {
           3,
           0,
           [
-            NativeNavigationPresentation(
+            const NativeNavigationPresentation(
               lifetimeId: 1,
               presentationId: 1,
               rootNodeId: 101,
@@ -1048,7 +1082,7 @@ void main() {
     },
   );
   test(
-    'rolled-back push names the operation, cause and restored state; a later push commits',
+    'independent rollback names the operation and restored state; a later push commits',
     () async {
       await seed();
       final op = nav.push(route<int>('a'));
@@ -1084,7 +1118,6 @@ void main() {
           contains('transaction ${tx.identity.transactionId}'),
           contains('native error -22'),
           contains('restored at revision 1'),
-          contains('is the first cause'),
         ),
       );
 

@@ -974,11 +974,11 @@ offsets, timers, save/restore replay, or new synchronisation machinery is approv
 
 #### Problem and evidence
 
-On the owner's iPhone (iOS 27.2.1) and the iOS 27.0 simulator, `examples/counter/lib/icon_button.dart`:
-pushing a page and tapping UIKit's Back button about half a second apart, twice, leaves every
-Natively button on the revealed page ignored. The buttons highlight but their callbacks never
-run, and the `…` menu does not open; scrolling still works. The owner requirement (2026-11-17):
-UIKit sets no limit on how fast a user may swipe or tap Back, so Natively must not either.
+The owner reported on iPhone (iOS 27.2.1) that after two quick push/Back sequences
+in `examples/counter/lib/icon_button.dart`, buttons highlighted on the revealed page
+without firing callbacks, the `…` menu did not open, and scrolling continued.
+The iOS 27.0 simulator reproduced the ignored actions. The owner's requirement
+(2026-11-17) is to reflect each Back that UIKit accepts at the user's pace.
 
 Trace (temporary prints, iOS 27.0 simulator): Dart push transaction 3 was accepted, began and
 settled; UIKit then performed a Back pop and showed the previous page, but no native start event
@@ -1047,15 +1047,24 @@ abstraction: the active slot is split from a per-identity pending-release map on
 
 #### Addendum: the page a native transition reveals — 2026-11-17
 
-**Status: Implemented, awaiting the owner's confirmation.** It applies the accepted
-decision above (no Natively limit where the platform sets none) to a second window.
+**Status: Accepted** — the owner approved it on 2026-11-17: accept actions the native
+platform delivers to the revealed page, and defer routed pushes until the active native
+transition settles, preserving cancellation behaviour. The approval applies to this
+addendum. Overall navigation and Chat acceptance remain separate, and the intermittent
+scrollbar snap remains provisional.
 
-Evidence (iOS 27.0 simulator, `examples/counter/lib/icon_button.dart`): open the sheet, swipe
-it down and press the camera button at once. UIKit delivers the press to the revealed page
-while its dismissal animation finishes, but `NavigationActivity.acceptsNativeAction` refused it
-(`blocked onPressed`) because the sheet stays Dart's committed top until settlement
-(`presentationControllerDidDismiss`). The owner saw this as buttons that need two presses after
-using the sheet.
+The 17 November iOS 27.0 simulator reproduction in
+`examples/counter/lib/icon_button.dart` logged `blocked onPressed` when UIKit
+delivered an action to the revealed page. Dart still treated the sheet as its
+committed top while waiting for `presentationControllerDidDismiss`.
+
+The saved iOS simulator contact sheet shows the Counter sheet at several heights
+and the Buttons destination after dismissal. An app log records a menu close.
+The Android emulator screenshots show the Home actions page with and without
+its sheet. These captures establish visible states at the sampled instants.
+Exact tap delivery, including Android's dialog-window input ownership during
+exit, would require input and lifecycle timestamps. The preceding addendum's
+physical-device evidence concerns the earlier push/Back sequence.
 
 Decision:
 
@@ -1070,5 +1079,34 @@ Decision:
 3. Unchanged: Dart-initiated transactions, cancellation (the revealed page stops accepting once
    the platform cancels), settlement, release and retirement rules.
 
-Tests: `router_mounted_test.dart` "the page a native dismissal reveals accepts actions before
-settlement" fails before the change at both steps (refused action; push never committed).
+The Dart regression in `router_mounted_test.dart` verifies that a delivered action
+is accepted before settlement and that its deferred push commits afterwards. The
+recorded pre-fix run failed at both steps. The regression passed in the 17 November
+continuation.
+
+#### Addendum: abandoned staged UIKit initial page — 2026-11-18
+
+The scoped decision in [ADR-0027](0027-native-staging-and-publication-abi.md#failed-uikit-initial-page-supersession--2026-11-18)
+applies when an explicit keyed same-slot replacement abandons a failed
+preparation of a publication-staged UIKit navigator's only initial page.
+Dart rejects the pending route before it requests supersession, with the
+stack of the reported preparation error. Publication owns native disposal.
+The route remains retained until successor OPEN confirms release at that slot
+or a host reset releases the old session.
+
+#### Failed live UIKit destination layout — 2026-11-18
+
+The widget adapter correlates a thrown layout node with its nearest registered
+presentation boundary on the actual layout path. Element ancestry and route
+descriptions are diagnostic context. Failure to read them cannot skip
+correlation or replace the original exception.
+
+When that presentation owns an already failed live UIKit preparation,
+ordinary frames can reconcile Dart changes but cannot rerun the same pending
+layout or publish its projection while UIKit is restoring or releasing it.
+The existing command-only rollback acknowledgement runs before that check.
+After native release, reconciliation removes the retired subtree and the old
+layout node no longer blocks a drain. Scoped visible-range preparation
+continues to require confined work and cannot consume the blocked layout.
+Unrelated layout failures, Android and publication-staged UIKit keep their
+ordinary retry path with valid fresh input.

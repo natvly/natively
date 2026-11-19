@@ -132,6 +132,41 @@ The host records drawability and emits one `DRAWABLE` event for the exact curren
 
 `ABORTED` and `SUPERSEDED` terminate the candidate, not the boundary's recovery obligation. If the last coherent old projection remains visible and inert, the framework owns a bounded resolution: open and eventually publish a successor, publish a coherent no-slot/removal candidate, resolve the boundary through an explicit recovery/fault path, or remove the old projection through session teardown/reset. It must not leave inert UI visible indefinitely without a recovery owner, use a timeout as that owner, or restore the old projection's application/logical authority merely because a candidate failed.
 
+#### Failed UIKit initial-page supersession · 2026-11-18
+
+Accepted by the coordinating reviewer under the owner's delegated approval.
+This amendment covers explicit keyed replacement of an already staged
+Navigator whose only accepted initial page failed before content readiness or
+BEGIN. The exact stage owns the Navigator and presentation roots. There are
+no committed or releasing routes, subordinate publications, or native
+interactions in this slice.
+
+The Dart Navigator establishes rejection of the abandoned request when the
+app supplies that successor. It uses the independently recorded primary
+error and stack and the existing already-reported failure semantics. The
+uncommitted branch leaves logical configuration, and the publication
+admission retains its native-dependent Dart route resources. The ordinary
+failed-build barrier continues to apply to unrelated work. The publication
+owner sends its existing supersession ABORT.
+
+UIKit may release this never-ready initial page through existing stage
+disposal after terminal revocation, even though the Navigator has an
+accepted preparation. Preserve the checks for stage/route ownership,
+post-BEGIN work, first responders, presented controllers, active
+transitions, and interactive navigation. The exact publication terminal
+only revokes authority. It does not settle a route result or prove physical
+release. A distinct successor OPEN accepted at the same boundary after its
+existing pending-release guard, or a successful host reset, proves release
+for the retained Dart route resources in this slice.
+
+Rejected commands and stale evidence preserve the lease and published
+baseline. Retry admission on fresh explicit input. If a native interaction
+prevents release, the successor remains inadmissible and explicit host reset
+is the existing bounded exit. A successor that opens and later fails owns a
+new, independently recoverable preparation.
+
+[Reviewed scope and evidence](../tasks/framework_error_reporting_2026-11-18/PRE_BEGIN_RECOVERY_PROPOSAL.md)
+
 ## Exact proposed ABI v5 wire contract
 
 This is an **accepted wire design**, not an allocated production constant. The four acceptance clarifications do not change its proposed numeric tags, binary layout or wire meaning. Keep the existing `NATV` header (`magic:u32`, `abiVersion:u32`, `mutationCount:u32`, `payloadLength:u32`) and all v4 ordinary/navigation record encodings, little-endian and tightly packed. ABI **v5** is required because this contract changes `CREATE` interpretation under a publication envelope, host registry ownership and batch validation/commit semantics; an additive v4 capability would hide those changed semantics from an otherwise valid v4 decoder. Bootstrap continues exact-version equality. New Dart + v4 host fails before reset or mutation with a clear expected-v5 error. Old Dart + v5 host also fails early under the current exact-version rule; matched source distribution is required. ABI v5 itself means both platforms implement publication; **no additional capability flag** is proposed. `isHostReady` remains a separate attachment/readiness check. Existing v4 scoped-retirement capability becomes mandatory v5 behavior, without changing its route wire contract.

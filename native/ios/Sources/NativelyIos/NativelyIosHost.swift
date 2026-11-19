@@ -1538,7 +1538,8 @@ public final class NativelyIosHost: NSObject {
                              boundary: command.identity.boundaryNodeId)
     }
 
-    private func releaseTerminatedPublicationStage(_ boundaryId: UInt64) {
+    private func releaseTerminatedPublicationStage(_ boundaryId: UInt64,
+                                                   superseded: Bool) {
         guard let stage = publicationStages[boundaryId] else { return }
         let ids = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
 
@@ -1547,8 +1548,9 @@ public final class NativelyIosHost: NSObject {
         // leased until a later safe host entry point.
         #if canImport(UIKit)
         let blocksNavigationRemoval = stage.candidate.map { candidate in
-            pageNavigators.values.contains {
-                $0.blocksPublicationRemoval(of: ids, oldView: candidate)
+            pageNavigators.values.contains { navigator in
+                navigator.blocksPublicationRemoval(of: ids, oldView: candidate) &&
+                    !(superseded && navigator.canDiscardStagedInitialPage(in: ids))
             }
         } ?? false
         #else
@@ -1614,7 +1616,9 @@ public final class NativelyIosHost: NSObject {
                 abort: NativelyPublicationAbort(identity: child.identity, reason: 1))
         }
 
-        releaseTerminatedPublicationStage(identity.boundaryNodeId)
+        releaseTerminatedPublicationStage(
+            identity.boundaryNodeId, superseded: phase == 6 && abort?.reason == 1
+        )
         if emit {
             let evidence = phase == 7
                 ? NativelyPublicationEvents.fault(identity, revision: revision, error: error)

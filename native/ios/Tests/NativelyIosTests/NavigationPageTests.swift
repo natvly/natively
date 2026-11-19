@@ -47,7 +47,8 @@ final class NavigationPageTests: XCTestCase {
         let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
         let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
         let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
-        var generation: UInt64 = 0
+        var pendingGeneration: UInt64?
+        var submittedReadiness = false
         var settled = false
         var observations: [UInt64: [Bool]] = [:]
         host.eventDispatcher = receiveNavigation
@@ -58,13 +59,14 @@ final class NavigationPageTests: XCTestCase {
                 }
                 observations[owner, default: []].append(bytes[8] == 1)
             } else if name == "navigation" {
-                if bytes[2] == 2 {
-                    generation = (0..<8).reduce(UInt64(0)) {
+                if bytes[2] == 2, !submittedReadiness {
+                    pendingGeneration = (0..<8).reduce(UInt64(0)) {
                         $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
                     }
                 }
                 if bytes[2] == 4 { settled = true }
-            } else if name == "__natively_runtime_frame__" {
+            } else if name == "__natively_runtime_frame__", let generation = pendingGeneration {
+                pendingGeneration = nil
                 if generation == 1 {
                     let context = try! NativelyMeasurementHost.currentButtonContext()
                     var properties: [String: NativelyValue] = [
@@ -105,6 +107,7 @@ final class NavigationPageTests: XCTestCase {
                         self.hostedEvent(12, "nativeMenuSelect", registered: true),
                         self.hostedEvent(12, "nativeMenuLifecycle", registered: true)]), host), .ok)
                 } else {
+                    submittedReadiness = true
                     XCTAssertEqual(self.apply(self.batch([
                         self.command(.init(action: 2, identity: identity, presentation: 1, generation: generation)),
                         self.command(.init(action: 3, identity: identity))]), host), .ok)
@@ -114,8 +117,12 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(apply(batch([node(10), command(.init(action: 1, identity: identity,
             edits: [.init(kind: 1, index: 0, incoming: page)]))]), host), .ok)
         wait { settled }
+        // Settlement ends readiness even while the acknowledgement is pending.
+        "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
         XCTAssertEqual(apply(batch([command(.init(action: 4, identity: identity,
             outcome: 0, actualRevision: 1))]), host), .ok)
+        // Runtime frames can still service unrelated work after settlement.
+        "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
         let leadingItem = try XCTUnwrap(host.nativeItem(12))
         let actionItem = try XCTUnwrap(host.nativeItem(13))
         let leading = try XCTUnwrap(leadingItem.customView as? NativelyConfiguredButton)
@@ -1279,21 +1286,24 @@ final class NavigationPageTests: XCTestCase {
 
         let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
         let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
-        var generation: UInt64 = 0
+        var pendingGeneration: UInt64?
+        var submittedReadiness = false
         var settled = false
         host.eventDispatcher = receiveNavigation
         navigationReceiver = { name, bytes in
             if name == "navigation" {
-                if bytes[2] == 2 {
-                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                if bytes[2] == 2, !submittedReadiness {
+                    pendingGeneration = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
                 }
                 if bytes[2] == 4 { settled = true }
-            } else if name == "__natively_runtime_frame__" {
+            } else if name == "__natively_runtime_frame__", let generation = pendingGeneration {
+                pendingGeneration = nil
                 if generation == 1 {
                     XCTAssertEqual(self.apply(self.batch([
                         self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11)
                     ]), host), .ok)
                 } else {
+                    submittedReadiness = true
                     XCTAssertEqual(self.apply(self.batch([
                         self.command(NativelyNavigationCommand(action: 2, identity: identity,
                             presentation: 1, generation: generation)),
@@ -1305,6 +1315,11 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1,
             identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))]), host), .ok)
         wait { settled }
+        // A runtime frame can arrive while the settled transaction awaits release.
+        "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
+        XCTAssertEqual(apply(batch([command(.init(action: 4, identity: identity,
+            outcome: 0, actualRevision: 1))]), host), .ok)
+        "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
 
         // Exercise the existing route's chrome against an independent UIKit
         // predecessor. This tests appearance ownership, not route transactions.
@@ -1349,6 +1364,15 @@ final class NavigationPageTests: XCTestCase {
                                     "Adding text must not shrink UIKit's native arrow")
 
         if #available(iOS 17.0, *) {
+            owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: ""])
+            owner.controller.traitOverrides.preferredContentSizeCategory = .extraSmall
+            wait { route.traitCollection.preferredContentSizeCategory == .extraSmall }
+            let smallNativeArrow = try ordinaryNativeBackArrowSize(contentSizeCategory: .extraSmall)
+            XCTAssertEqual(route.navigationItem.standardAppearance?.backIndicatorImage.size, smallNativeArrow,
+                           "Small text must preserve UIKit's native Back indicator dimensions")
+            owner.controller.traitOverrides.preferredContentSizeCategory = .large
+            wait { route.traitCollection.preferredContentSizeCategory == .large }
+
             owner.configureAppBars([10: 11], directions: [10: 1], backIndicatorTexts: [10: "3"])
             let ordinarySize = route.navigationItem.standardAppearance!.backIndicatorImage.size
             owner.controller.traitOverrides.preferredContentSizeCategory = .accessibilityMedium
@@ -1380,7 +1404,7 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertNil(route.navigationItem.standardAppearance)
     }
 
-    private func ordinaryNativeBackArrowSize() throws -> CGSize {
+    private func ordinaryNativeBackArrowSize(contentSizeCategory: UIContentSizeCategory? = nil) throws -> CGSize {
         let previous = UIViewController()
         previous.title = "Local chat lab"
         previous.navigationItem.backButtonDisplayMode = .minimal
@@ -1389,6 +1413,9 @@ final class NavigationPageTests: XCTestCase {
         window.rootViewController = controller
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
+        if #available(iOS 17.0, *), let contentSizeCategory {
+            controller.traitOverrides.preferredContentSizeCategory = contentSizeCategory
+        }
 
         let destination = UIViewController()
         destination.title = "Garden plans"
@@ -2693,6 +2720,31 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertTrue(host.registry[20]?.superview === parent.view)
         XCTAssertNil(applicationContent.superview)
         XCTAssertNotNil(host.registry[10]?.superview)
+
+        // A retained page can move horizontally without a layout pass or a new
+        // keyboard guide sample. The settled page must publish the docked overlap.
+        withholdReadiness = true
+        let retained = try XCTUnwrap(owner.viewController(forRoot: 10))
+        let keyboard = try XCTUnwrap(parent.view.subviews.compactMap { $0 as? NativelyKeyboardObservation }.first)
+        let viewport = parent.view.bounds
+        retained.view.transform = CGAffineTransform(translationX: viewport.width, y: 0)
+        keyboard.frame = CGRect(x: 0, y: viewport.maxY - 200, width: viewport.width, height: 200)
+        keyboard.layoutSubviews()
+        XCTAssertEqual(host.sampleEnvironment(in: retained.view).viewInsetsBottom, 0)
+
+        tags.removeAll()
+        retained.view.transform = .identity
+        owner.navigationController(owner.controller, didShow: retained, animated: true)
+        XCTAssertEqual(tags, [2])
+        let refreshedMetrics = try XCTUnwrap(latestMetrics)
+        let bottomInset = refreshedMetrics.withUnsafeBytes {
+            // NAV1 metrics embed the NATE v2 environment at byte 55.
+            Double(bitPattern: UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 55 + 120, as: UInt64.self)))
+        }
+        XCTAssertEqual(bottomInset, 200, accuracy: 0.5)
+
+        owner.navigationController(owner.controller, didShow: retained, animated: true)
+        XCTAssertEqual(tags, [2], "An unchanged settled environment must not emit another event")
     }
 
     /// ADR-0023 (2026-11-17): a Back UIKit accepts after a push settles but

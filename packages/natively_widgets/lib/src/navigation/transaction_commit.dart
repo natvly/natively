@@ -162,6 +162,7 @@ class NavigationTransactionCommit {
           revision,
         ),
       ),
+      acknowledgesFailedDestination: transaction.acknowledgesFailedDestination,
       // Settlement may already have moved this transaction out of the slot
       // (ADR-0023, 2026-11-17); a later settlement may advance the revision.
       isCurrent: () =>

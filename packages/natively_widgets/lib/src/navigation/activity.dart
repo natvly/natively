@@ -1,5 +1,21 @@
 import 'package:natively_framework/natively_framework.dart';
 
+void associateNavigationContentFailure(
+  Iterable<Widget> ancestry,
+  Object exception,
+  StackTrace stack,
+) => ancestry
+    .whereType<NavigationActivity>()
+    .firstOrNull
+    ?.onContentFailure
+    ?.call(exception, stack);
+
+String? describeNavigationContentFailure(Iterable<Widget> ancestry) => ancestry
+    .whereType<NavigationActivity>()
+    .firstOrNull
+    ?.describeContentFailure
+    ?.call();
+
 /// Internal route eligibility: the committed top route accepts actions. While
 /// the platform runs its own transition, the page it reveals accepts them too,
 /// because the platform already routes input to it.
@@ -10,6 +26,9 @@ class NavigationActivity extends InheritedWidget {
     this.nativeActionEligible,
     this.pageCanPop = false,
     this.isSheet = false,
+    this.onContentFailure,
+    this.blocksFailedLayoutRetry,
+    this.describeContentFailure,
     required super.child,
   });
   final bool active;
@@ -20,6 +39,14 @@ class NavigationActivity extends InheritedWidget {
   /// Whether this route is presented as a sheet. Internal: Scaffold uses it to
   /// reject compositions not admitted inside sheets (ADR-0042 stage 2).
   final bool isSheet;
+
+  /// Associates a failed projection with the route's active preparation.
+  final void Function(Object exception, StackTrace stack)? onContentFailure;
+
+  final bool Function()? blocksFailedLayoutRetry;
+
+  /// Describes this route for diagnostics.
+  final String Function()? describeContentFailure;
 
   static bool isSheetOf(BuildContext context) =>
       context

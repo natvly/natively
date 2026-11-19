@@ -281,6 +281,23 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         return blocked
     }
 
+    // A superseded stage owns this placeholder. UIKit has never adopted its
+    // content, so closing the stage need not wait for navigation settlement.
+    func canDiscardStagedInitialPage(in stageIds: Set<UInt64>) -> Bool {
+        guard stageIds.contains(navigator), host.isStagedPublicationNode(navigator),
+              !closed, !faulted, retirement == nil,
+              committed.isEmpty, releasing.isEmpty,
+              let tx = active, tx.acceptsBegin(tx.identity),
+              tx.before.isEmpty, tx.desired.count == 1,
+              let page = tx.desired.first, page.kind == 0,
+              stageIds.contains(page.root), ownedRoots.isSubset(of: stageIds),
+              let content = host.nativeView(page.root), content.superview == nil,
+              edgeInteraction == nil, controller.transitionCoordinator == nil,
+              controller.presentedViewController == nil,
+              controller.topViewController?.presentedViewController == nil else { return false }
+        return true
+    }
+
     func alignStagedDirection(_ direction: UIUserInterfaceLayoutDirection) {
         let semantic: UISemanticContentAttribute = direction == .rightToLeft
             ? .forceRightToLeft : .forceLeftToRight
@@ -641,6 +658,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                         guard let presenter = self.controller.topViewController,
                               presenter.presentedViewController == nil else { self.fault(); return }
                         let presented = self.presentedController(for: route)
+                        #if NATIVELY_SCROLL_DIAGNOSTICS
+                        NativelyScrollDiagnostics.shared.record(.presentationWillShow, values: [Double(route.presentation.kind)])
+                        #endif
                         presenter.present(presented, animated: true) { [weak self] in
                             presented.presentationController?.delegate = self
                             self?.settleOverlay(tx, outcome: 0)
@@ -653,6 +673,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                         self.fault(); return
                     }
                     self.dismissingCommittedOverlayForPreparation = tx.identity.transaction
+                    #if NATIVELY_SCROLL_DIAGNOSTICS
+                    NativelyScrollDiagnostics.shared.record(.presentationWillDismiss,
+                        values: [Double(tx.before.last?.kind ?? 0), 0])
+                    #endif
                     old.dismiss(animated: false) { [weak self] in
                         guard let self, self.active === tx else { return }
                         self.dismissingCommittedOverlayForPreparation = nil
@@ -687,6 +711,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 guard route.presentedViewController == nil,
                       next.presentation.presenter == route.presentation.presentation else { fault(); return }
                 let presented = presentedController(for: next)
+                #if NATIVELY_SCROLL_DIAGNOSTICS
+                NativelyScrollDiagnostics.shared.record(.presentationWillShow, values: [Double(next.presentation.kind)])
+                #endif
                 route.present(presented, animated: true) { [weak self] in
                     presented.presentationController?.delegate = self
                     self?.settleOverlay(tx, outcome: 0)
@@ -934,6 +961,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 controller.popToViewController(destination, animated: true)
             } else {
                 guard let departing = tx.before.last.flatMap({ presentedController(for: $0.presentation) }) else { fault(); return }
+                #if NATIVELY_SCROLL_DIAGNOSTICS
+                NativelyScrollDiagnostics.shared.record(.presentationWillDismiss,
+                    values: [Double(tx.before.last?.kind ?? 0), 0])
+                #endif
                 departing.dismiss(animated: true) { [weak self] in
                     guard let self, !self.closed, self.active === tx, tx.phase == 1 else { return }
                     self.settleOverlay(tx, outcome: 0)
@@ -964,6 +995,12 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.pageWillShow, values: [
+            Double(navigationController.viewControllers.count), animated ? 1 : 0,
+            navigationController.transitionCoordinator?.isInteractive == true ? 1 : 0,
+        ])
+        #endif
         if let route = viewController as? NativelyRouteViewController {
             applyChrome(for: route, animated: animated)
         }
@@ -988,8 +1025,16 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.pageDidShow, values: [
+            Double(navigationController.viewControllers.count), animated ? 1 : 0,
+        ])
+        #endif
         if let route = viewController as? NativelyRouteViewController {
             applyChrome(for: route, animated: false)
+            // A retained page can move back into the window without laying
+            // out again. Recheck its overlap after UIKit finishes the move.
+            route.refreshEnvironment()
         }
         if preparationRollback { observePreparationRollback(); return }
         if let tx = active, tx.phase == 0,
@@ -1028,6 +1073,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         gestureTrace("didShow navigator=\(navigator) transaction=\(tx.identity.transaction) outcome=\(outcome) inputEnded=\(edgeInputEnded) retiring=\(retirement != nil) owners=\(host.pageNavigators.keys.sorted()) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
         do {
             let event = try tx.settle(outcome: outcome, actual: actual)
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            NativelyScrollDiagnostics.shared.record(.navigationSettled, values: [
+                Double(outcome), Double(tx.before.count), Double(actual.count), 0,
+            ])
+            #endif
             committed = actual
             revision = tx.identity.revision + (outcome == 0 ? 1 : 0)
             // UIKit's accepted transition has ended and the stack is final: the
@@ -1043,6 +1093,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               let outgoing = committed.last, outgoing.kind != 0,
               presentationController.presentedViewController === presentedController(for: outgoing.presentation),
               nextNativeTransaction <= UInt64(Int64.max) - 2 else { return }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.presentationWillDismiss, values: [Double(outgoing.kind), 1])
+        #endif
         let id = NativelyNavigationIdentity(epoch: epoch, navigator: navigator,
                                             transaction: nextNativeTransaction, revision: revision)
         nextNativeTransaction += 2
@@ -1063,6 +1116,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard let tx = active, tx.identity.transaction % 2 == 0,
               let outgoing = tx.before.last,
               presentationController.presentedViewController === presentedController(for: outgoing.presentation) else { return }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.presentationDidDismiss, values: [Double(outgoing.kind)])
+        #endif
         settleOverlay(tx, outcome: 0)
     }
 
@@ -1075,6 +1131,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard overlay.kind == 0 ? presented == nil : overlayIsVisible else { fault(); return }
         do {
             let event = try tx.settle(outcome: outcome, actual: actual)
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            NativelyScrollDiagnostics.shared.record(.navigationSettled, values: [
+                Double(outcome), Double(tx.before.count), Double(actual.count), 1,
+            ])
+            #endif
             committed = actual
             revision = tx.identity.revision + (outcome == 0 ? 1 : 0)
             releaseSlot(tx)
@@ -1172,6 +1233,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private func fault() {
         guard !closed, !faulted else { return }
         faulted = true
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.navigationFault)
+        #endif
         setInteractiveBackEnabled(false)
         if edgeInteraction != nil && !edgeInputEnded { edgeInteraction?.cancel() }
         if let id = active?.identity, let event = try? NativelyNavigationEvents.fault(id, error: NativelyWireError.navigationFailed.rawValue) { emit(event) }
@@ -1474,9 +1538,15 @@ private final class NativelyRouteViewController: UIViewController {
         let labelSize = text.isEmpty ? .zero : label.size(withAttributes: attributes)
         let gap = text.isEmpty ? 0 : (" " as NSString).size(withAttributes: attributes).width
         // UIKit's ordinary Back uses an emphasized-body, semibold, large
-        // symbol. Rasterizing its unconfigured base image would shrink it.
+        // symbol with a standard body size minimum. The count still follows
+        // Dynamic Type at smaller text sizes.
         // Preserve the appearance's existing indicator, including custom images.
-        let symbolConfiguration = UIImage.SymbolConfiguration(font: font, scale: .large)
+        let standardTraits = UITraitCollection(traitsFrom: [
+            traitCollection, UITraitCollection(preferredContentSizeCategory: .large),
+        ])
+        let standardBody = UIFont.preferredFont(forTextStyle: .body, compatibleWith: standardTraits)
+        let arrowFont = font.pointSize < standardBody.pointSize ? standardBody : font
+        let symbolConfiguration = UIImage.SymbolConfiguration(font: arrowFont, scale: .large)
             .applying(UIImage.SymbolConfiguration(weight: .semibold))
 
         guard let appearances = indicatorAppearances else { return }

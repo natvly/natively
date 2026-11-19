@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -19,6 +21,7 @@ class NavigationMountedHost extends StatefulWidget {
     required this.onMounted,
     required this.content,
     required this.diagnostic,
+    this.routeName,
     this.onRetirementReady,
     this.onReleased,
     this.onSessionReset,
@@ -28,6 +31,7 @@ class NavigationMountedHost extends StatefulWidget {
   final void Function(NavigationTransactions) onMounted;
   final Widget Function(NavigationEntry) content;
   final void Function(String) diagnostic;
+  final String? Function(NavigationEntry)? routeName;
   final void Function(Future<bool> Function(List<Future<bool>>))?
   onRetirementReady;
   final void Function(NavigationEntry)? onReleased;
@@ -56,6 +60,30 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     if (epoch == null) {
       throw StateError('Mounted navigation requires a native session epoch.');
     }
+    final errorZone = Zone.current;
+    void diagnostic(String message, [Object? error, StackTrace? stack]) {
+      if (_navigation?.isFaulted == true) {
+        _retirementRecovery?.cancel();
+        _retirementRecovery = null;
+        final completion = _retirementCompletion;
+        if (completion != null && !completion.isCompleted) {
+          completion.complete(false);
+        }
+      }
+
+      if (error != null && stack != null) {
+        reportFrameworkError(
+          'navigation operation',
+          error,
+          stack,
+          zone: errorZone,
+          context: message,
+        );
+      } else {
+        widget.diagnostic(message);
+      }
+    }
+
     final navigation = _navigation = NavigationTransactions(
       epoch: epoch,
       navigatorId: container.nativeId.value,
@@ -116,19 +144,9 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
         }
       },
       dispose: (entry) => widget.onReleased?.call(entry),
-      diagnostic: (message) {
-        if (_navigation?.isFaulted == true) {
-          _retirementRecovery?.cancel();
-          _retirementRecovery = null;
-        }
-        final completion = _retirementCompletion;
-        if (_navigation?.isFaulted == true &&
-            completion != null &&
-            !completion.isCompleted) {
-          completion.complete(false);
-        }
-        widget.diagnostic(message);
-      },
+      diagnostic: diagnostic,
+      reportException: diagnostic,
+      reportRollback: errorZone.print,
     );
     widget.onRetirementReady?.call(_beginRetirement);
     widget.onMounted(navigation);
@@ -163,7 +181,11 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
             }
           },
           onError: (Object error, StackTrace stack) {
-            navigation.fault('Descendant Navigator retirement failed: $error');
+            navigation.fault(
+              'Descendant Navigator retirement failed',
+              error,
+              stack,
+            );
           },
         );
       }
@@ -188,7 +210,11 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
           }
         },
         onError: (Object error, StackTrace stack) {
-          navigation.fault('Descendant Navigator retirement failed: $error');
+          navigation.fault(
+            'Descendant Navigator retirement failed',
+            error,
+            stack,
+          );
         },
       );
     }
@@ -239,6 +265,24 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     }
   }
 
+  void _recordContentFailure(
+    int presentationId,
+    Object exception,
+    StackTrace stack,
+  ) {
+    final container = _container;
+    if (container == null || container.root.measurementContext?.platform != 1) {
+      return;
+    }
+
+    _navigation?.recordContentFailure(
+      presentationId,
+      stagedFailure: container.root.isStagedNativeNode(container.nativeId)
+          ? (exception: exception, stack: stack)
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final navigation = _navigation;
@@ -282,6 +326,29 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                   navigation.measuredEnvironment(entry.presentationId) == null
                   ? null
                   : NavigationActivity(
+                      onContentFailure: (exception, stack) =>
+                          _recordContentFailure(
+                            entry.presentationId,
+                            exception,
+                            stack,
+                          ),
+                      blocksFailedLayoutRetry: () => navigation
+                          .blocksFailedLayoutRetry(entry.presentationId),
+                      describeContentFailure: () {
+                        final name = widget.routeName?.call(entry);
+                        final route = name == null
+                            ? entry.spec.presentation.name
+                            : '${entry.spec.presentation.name} "$name"';
+                        final origin = navigation.presentationOrigin(
+                          entry.presentationId,
+                        );
+                        final transaction = origin == null
+                            ? ''
+                            : ', transaction ${origin.transactionId}';
+                        return '$route (navigator ${navigation.navigatorId}'
+                            '$transaction, presentation ${entry.presentationId})';
+                      },
+
                       isSheet:
                           entry.spec.presentation ==
                           NavigationPresentation.sheet,
@@ -328,6 +395,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                             transaction.before.last.lifetimeId !=
                                 entry.lifetimeId;
                       },
+
                       child: _content.putIfAbsent(
                         entry.presentationId,
                         () => widget.content(entry),

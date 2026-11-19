@@ -125,34 +125,39 @@ void main() {
     expect(() => root.materialise(root), throwsStateError);
   });
 
-  test('measured empty root retains its bounds and identity without descendants', () {
-    NativeControlRoot configuration(Widget? content) => NativeControlRoot(
-      child: NavigationPresentationRoot(
-        key: const ValueKey('retained'),
-        environment: const MediaQueryData(size: Size(280, 320)),
-        textDirection: TextDirection.ltr,
-        content: content,
-      ),
-    );
-    final root = configuration(Button(label: 'Result', onPressed: () {})).createElement();
-    root.mount(null, null);
-    final owner = LayoutOwner();
-    root.layoutNode.attach(owner);
-    root.layoutNode.layout(BoxConstraints.tight(const Size(280, 320)));
-    final populated = root.materialise(root);
-    final id = populated.presentationRootIds.single;
-    expect(populated[id]!.children, isNotEmpty);
+  test(
+    'measured empty root retains its bounds and identity without descendants',
+    () {
+      NativeControlRoot configuration(Widget? content) => NativeControlRoot(
+        child: NavigationPresentationRoot(
+          key: const ValueKey('retained'),
+          environment: const MediaQueryData(size: Size(280, 320)),
+          textDirection: TextDirection.ltr,
+          content: content,
+        ),
+      );
+      final root = configuration(
+        Button(label: 'Result', onPressed: () {}),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(280, 320)));
+      final populated = root.materialise(root);
+      final id = populated.presentationRootIds.single;
+      expect(populated[id]!.children, isNotEmpty);
 
-    root.update(configuration(null));
-    owner.flushLayout();
-    final empty = root.materialiseIncremental(populated);
-    expect(empty.presentationRootIds, {id});
-    expect(empty[id]!.frame, const Rect.fromLTWH(0, 0, 280, 320));
-    expect(empty[id]!.children, isEmpty);
-    expect(empty.nodeCount, 2);
-    expect(empty.rootNode!.children, isEmpty);
-    expect(empty, root.materialise(root));
-    root.deactivate();
-    root.unmount();
-  });
+      root.update(configuration(null));
+      owner.flushLayout();
+      final empty = root.materialiseIncremental(populated);
+      expect(empty.presentationRootIds, {id});
+      expect(empty[id]!.frame, const Rect.fromLTWH(0, 0, 280, 320));
+      expect(empty[id]!.children, isEmpty);
+      expect(empty.nodeCount, 2);
+      expect(empty.rootNode!.children, isEmpty);
+      expect(empty, root.materialise(root));
+      root.deactivate();
+      root.unmount();
+    },
+  );
 }

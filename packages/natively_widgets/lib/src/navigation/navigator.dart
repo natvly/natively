@@ -1,13 +1,45 @@
 import 'dart:async';
 
 import 'package:natively_foundation/natively_foundation.dart'
-    show Listenable, VoidCallback;
+    show Listenable, VoidCallback, reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 
 import 'mounted_host.dart';
 import 'transaction.dart';
 
 part 'router.dart';
+
+/// Publication owns release of this never-attached staged route.
+VoidCallback? abandonFailedStagedNavigator(
+  Element candidate, {
+  required int navigatorId,
+  required int presentationId,
+}) {
+  if (candidate is! StatefulElement || candidate.state is! NavigatorState) {
+    return null;
+  }
+
+  final state = candidate.state as NavigatorState;
+  final navigation = state._navigation;
+  if (state._retirementCompletion != null ||
+      state._routes.length != 1 ||
+      navigation == null ||
+      !navigation.abandonFailedStagedInitialPage(
+        navigatorId: navigatorId,
+        presentationId: presentationId,
+      )) {
+    return null;
+  }
+
+  final route = state._routes.values.single;
+  final release = Completer<bool>();
+  state._retirementCompletion = release.future;
+  return () {
+    state._boundPageResults.remove(route._spec.key);
+    state._disposeFailedRoute(route);
+    release.complete(true);
+  };
+}
 
 typedef _RouterRequest = ({
   NavigationTransactions navigation,
@@ -45,7 +77,7 @@ final class _RoutedResultRequest<T extends Object?> {
             ),
           );
         }
-      }, onError: _completion.completeError),
+      }, onError: _completion.completeNavigationError),
     );
   }
 
@@ -58,7 +90,7 @@ final class _RoutedResultRequest<T extends Object?> {
   void fail(Object error, StackTrace stack) {
     if (_terminal) return;
     _terminal = true;
-    _completion.completeError(error, stack);
+    _completion.completeNavigationError(error, stack);
   }
 }
 
@@ -86,6 +118,11 @@ abstract class Route<T> {
   NavigatorState? get navigator => _navigator;
   final _result = Completer<T?>();
   Future<T?> get popped => _result.future;
+
+  void _completeResultError(Object error, StackTrace stack) {
+    _result.completeNavigationError(error, stack);
+  }
+
   late final _ownedSpec = NavigationRouteSpec<T>(
     key: ValueKey(this),
     compatibility: runtimeType,
@@ -349,7 +386,7 @@ class NavigatorState extends State<Navigator> {
         try {
           operation = _reevaluateCurrentLocation();
         } catch (error, stack) {
-          errorZone.handleUncaughtError(error, stack);
+          reportFrameworkError('router refresh', error, stack, zone: errorZone);
           return;
         }
         unawaited(
@@ -360,7 +397,14 @@ class NavigatorState extends State<Navigator> {
                   error.message == 'Router intent was superseded') {
                 return;
               }
-              errorZone.handleUncaughtError(error, stack);
+              if (!isReportedNavigationFailure(error)) {
+                reportFrameworkError(
+                  'router refresh',
+                  error,
+                  stack,
+                  zone: errorZone,
+                );
+              }
             },
           ),
         );
@@ -431,7 +475,14 @@ class NavigatorState extends State<Navigator> {
                 error.message == 'Router intent was superseded') {
               return;
             }
-            startupZone.handleUncaughtError(error, stack);
+            if (!isReportedNavigationFailure(error)) {
+              reportFrameworkError(
+                'initial route resolution',
+                error,
+                stack,
+                zone: startupZone,
+              );
+            }
           },
         ),
       );
@@ -452,9 +503,22 @@ class NavigatorState extends State<Navigator> {
     }
 
     for (final route in routes) {
-      // Initial routes have no push caller. Report failures through the ordinary
-      // application error channel; successful results need no acknowledgement.
-      unawaited(_pushRoute(route, coalesce: false));
+      // Initial routes have no push caller.
+      unawaited(
+        _pushRoute(route, coalesce: false).then<void>(
+          (_) {},
+          onError: (Object error, StackTrace stack) {
+            if (navigation.isRetiring &&
+                error is NavigationFailure &&
+                error.message == 'Navigator is retiring') {
+              return;
+            }
+            if (!isReportedNavigationFailure(error)) {
+              reportFrameworkError('initial route preparation', error, stack);
+            }
+          },
+        ),
+      );
     }
 
     // An imperative root still owns the application ingress boundary. Binding
@@ -1051,16 +1115,17 @@ class NavigatorState extends State<Navigator> {
                 throw const NavigationFailure('Router intent was superseded');
               }
 
-              _pushLocation<T>(
-                location,
-              ).then<void>(result.complete, onError: result.completeError);
+              _pushLocation<T>(location).then<void>(
+                result.complete,
+                onError: result.completeNavigationError,
+              );
               return Future<void>.value();
             })
             .then<void>(
               (_) {},
               onError: (Object error, StackTrace stack) {
                 _pendingRoutedPushes.remove(pending);
-                result.completeError(error, stack);
+                result.completeNavigationError(error, stack);
               },
             ),
       );
@@ -1087,16 +1152,16 @@ class NavigatorState extends State<Navigator> {
               unawaited(
                 routeResult.then<void>(
                   result.complete,
-                  onError: result.completeError,
+                  onError: result.completeNavigationError,
                 ),
               );
             } catch (error, stack) {
-              result.completeError(error, stack);
+              result.completeNavigationError(error, stack);
             }
           },
           onError: (Object error, StackTrace stack) {
             _pendingRoutedPushes.remove(pending);
-            result.completeError(error, stack);
+            result.completeNavigationError(error, stack);
           },
         ),
       );
@@ -1358,13 +1423,13 @@ class NavigatorState extends State<Navigator> {
             unawaited(
               routeResult.then<void>(
                 result.complete,
-                onError: result.completeError,
+                onError: result.completeNavigationError,
               ),
             );
           } catch (error, stack) {
-            result.completeError(error, stack);
+            result.completeNavigationError(error, stack);
           }
-        }, onError: result.completeError),
+        }, onError: result.completeNavigationError),
       );
       return result.future;
     }
@@ -1488,10 +1553,10 @@ class NavigatorState extends State<Navigator> {
                   (entry) => entry.spec.key == route._spec.key,
                 ) ??
                 false;
-            if (!retained) _routes.remove(route._spec.key)?.dispose();
             if (!route._result.isCompleted) {
-              route._result.completeError(error, stack);
+              route._completeResultError(error, stack);
             }
+            if (!retained) _disposeFailedRoute(route);
           }
         },
       ),
@@ -1556,12 +1621,25 @@ class NavigatorState extends State<Navigator> {
                 (entry) => entry.spec.key == route._spec.key,
               ) ??
               false;
-          if (!retained) _routes.remove(route._spec.key)?.dispose();
-          route._result.completeError(error, stack);
+          route._completeResultError(error, stack);
+          if (!retained) _disposeFailedRoute(route);
         },
       ),
     );
     return route.popped;
+  }
+
+  void _disposeFailedRoute(Route<dynamic> route) {
+    final removed = _routes.remove(route._spec.key);
+    try {
+      removed?.dispose();
+    } catch (error, stack) {
+      reportFrameworkError(
+        'disposal of failed ${route.runtimeType}',
+        error,
+        stack,
+      );
+    }
   }
 
   bool canPop() =>
@@ -1619,7 +1697,14 @@ class NavigatorState extends State<Navigator> {
                       navigation.committed.last.lifetimeId != target)) {
                 return;
               }
-              callerZone.handleUncaughtError(error, stack);
+              if (!isReportedNavigationFailure(error)) {
+                reportFrameworkError(
+                  'navigation pop',
+                  error,
+                  stack,
+                  zone: callerZone,
+                );
+              }
             },
           ),
     );
@@ -1676,7 +1761,7 @@ class NavigatorState extends State<Navigator> {
             route._result.complete,
             onError: (Object error, StackTrace stack) {
               if (!route._result.isCompleted) {
-                route._result.completeError(error, stack);
+                route._completeResultError(error, stack);
               }
             },
           ),
@@ -1777,14 +1862,27 @@ class NavigatorState extends State<Navigator> {
         _boundPageResults.clear();
       },
 
-      diagnostic: (message) => Zone.current.handleUncaughtError(
+      diagnostic: (message) => reportFrameworkError(
+        'navigation protocol',
         StateError(message),
         StackTrace.current,
       ),
 
       content: (entry) => _RouteContent(route: _routes[entry.spec.key]!),
+      routeName: (entry) => _routes[entry.spec.key]?.settings.name,
     ),
   );
+}
+
+extension _NavigationResultCompletion<T> on Completer<T> {
+  void completeNavigationError(Object error, StackTrace stack) {
+    if (isReportedNavigationFailure(error)) {
+      // Each framework-returned Future still rejects. An ignored result
+      // should not repeat a fault or rollback already reported by its owner.
+      unawaited(future.then<void>((_) {}, onError: (Object _) {}));
+    }
+    completeError(error, stack);
+  }
 }
 
 Type _resultTypeOf<T>() => T;

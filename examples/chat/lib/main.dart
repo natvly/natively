@@ -14,7 +14,7 @@ final router = Router(
     NativeRoute(
       path: '/',
       builder: (context, state) => ChatHome(
-        createConversation: () => ChatController(InMemoryConversation()),
+        createConversation: () => chatController,
       ),
     ),
 

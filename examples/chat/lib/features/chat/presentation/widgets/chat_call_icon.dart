@@ -17,17 +17,14 @@ class ChatCallIcon extends StatelessWidget {
       height: 26,
 
       child: Stack(
+        alignment: .center,
         children: [
-          Positioned(
-            top: 1,
-
-            child: Icon.adaptive(
-              material: Icons.call_outlined,
-              sfSymbol: SFSymbols.phone,
-              semanticLabel: '',
-              color: color,
-              size: 24,
-            ),
+          Icon.adaptive(
+            material: Icons.call_outlined,
+            sfSymbol: SFSymbols.phone,
+            semanticLabel: '',
+            color: color,
+            // size: 24,
           ),
 
           Positioned(

@@ -19,6 +19,32 @@ Native image bounds are 16.33×23 points; the former base raster was 12.67×17.3
 The 3/4/12 native interaction allocation stays 44×44, with no arbitrary size cap.
 The wider 128 count naturally fits at about 48.67×44.
 
+## iPhone XS follow-up, 18 November 2026
+
+The owner's iOS 18.7.11 comparison reproduced the smaller arrow with the
+phone's extra-small Dynamic Type setting. The full-screen UIKit reference and
+Chat used the same 375 × 812-point viewport and 44 × 44-point Back target.
+A fixed crop and tint threshold measured baseline Chat at 27 × 46 physical
+pixels and ordinary UIKit at 33 × 56 in that run. After the framework's symbol
+configuration change, both measured 32 × 56 in a new matched run. The decorated
+arrow's ink sat two physical pixels higher than the ordinary arrow in the
+corrected comparison. The phone's text setting was left as found.
+
+The corrected separate Chat build passed native edge cancellation, count-side
+long press, genuine `Local chat lab` history selection and count-side tap to
+pop. The independent UIKit reference also exposed the same history destination
+and the two Back controls had the same accessibility label. The normal-size
+and retained count cases above remain the evidence for their respective
+settings. The focused source fixture independently compares arrow-only image
+dimensions at extra-small text on iOS 26.4 and 27.0. See the
+[current checklist](REMAINING_WORK.md) for other runtime and speech limits.
+
+The iPhone XS physical test `testOlderNativeBackReferenceAndChat` passed in
+35.598 seconds. The corrected Chat ink occupied physical rows 168–223 and
+the ordinary UIKit arrow occupied 170–225. On the iOS 27 simulator and
+iPhone 14 Pro Max on iOS 27.2.1, VoiceOver uttered “Back button” in the
+recorded Chat traversal. These traversals predate the inherited call icon.
+
 ## Fresh actual application evidence
 
 - Final normal Chat navigation driver passes in **75.219 seconds**. Inspected
@@ -77,15 +103,14 @@ No stale-offset replay, guessed keyboard timing or second animator was added.
 All currently authorized implementation slices have been applied to Chat. The
 remaining acceptance requirements are not silently marked passed:
 
-- Older supported iOS runtime visual/transition behavior: requires an approved,
-  unoccupied existing target. Public APIs support the deployment range; that is
-  not execution evidence.
+- The iPhone XS follow-up covers iOS 18.7.11. Native visual and transition
+  behavior on earlier supported runtimes still requires an existing target.
 - Extreme actual native-bar width and full bidirectional text conformance: current
   actual narrow checks constrain the body, not the full native bar. The independent
   280-point native probe is narrower evidence, not full Chat acceptance.
-- Spoken VoiceOver/TalkBack and real composing IME require actual interaction
-  checks. The decorative count's non-announcement is the explicitly approved
-  contract, not an unreported gap.
+- The inherited call icon still needs fresh spoken VoiceOver and TalkBack
+  traversal. The approved Back contract keeps the decorative count silent.
+  See [the current checklist](REMAINING_WORK.md) for composing-IME evidence.
 - Held Android keyboard reversal was not established; iOS owner-performed newest
   and older-history cancellation recordings are reused, not claimed fresh here.
 - Fresh broader native class: 105 tests, one skip, three assertions across two

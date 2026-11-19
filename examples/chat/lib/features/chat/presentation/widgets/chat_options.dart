@@ -18,6 +18,10 @@ class ChatOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inheritsIconDefaults = IconButton.supportsComposedIconDefaults(
+      context,
+    );
+
     return MenuAnchor(
       onOpen: onOpen,
       menuChildren: [
@@ -35,7 +39,12 @@ class ChatOptions extends StatelessWidget {
         tooltip: 'Call and chat options',
         onPressed: controller.open,
 
-        icon: const ChatCallIcon(),
+        icon: inheritsIconDefaults
+            ? const ChatCallIcon()
+            : const Icon.adaptive(
+                material: Icons.call_outlined,
+                sfSymbol: SFSymbols.phone,
+              ),
       ),
     );
   }

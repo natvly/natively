@@ -132,9 +132,18 @@ xcodebuild test -scheme NativelyIos -destination 'platform=iOS Simulator,id=394B
 source snapshots, native probe and final logs, with exact source paths/hashes.
 Historical [proposal/probe ledger](evidence/indicator-owner/PROVENANCE.json) is
 unchanged. Probe sources are disposable evidence, not production architecture.
-Older-runtime visual/transition checks, spoken accessibility and extreme actual
-Chat-bar fitting are unavailable; see the consolidated Chat checklist. No global
-native-suite readiness is claimed. Three superseded native integration fixtures
+On 18 November 2026 the iPhone XS reproduced an undersized decorated arrow at
+extra-small Dynamic Type. UIKit renders its ordinary Back symbol at least at the
+standard body size. The retained item appearance composition now applies this
+minimum to the symbol alone. The label still uses the current text size. UIKit
+retains its existing view, hit target, navigation, history and accessibility.
+The independent UIKit image-size assertion failed before the change on iOS 26.4,
+then passed on iOS 26.4 and 27.0. The corrected actual Chat and UIKit arrows
+both occupied 32 × 56 physical pixels on iOS 18.7.11. The same test passed
+count-side tap, history selection and interactive cancellation. Earlier iOS
+runtimes and broader fitting remain open. [Current Chat evidence](../chat_example_2026-11-07/REMAINING_WORK.md).
+
+Three historical native integration fixtures
 were refreshed and pass; the fresh broader class run has three assertions across
 two failing tests (105 tests, one skip), without an isolated baseline establishing
 prior status. [Fixture changes, fresh logs and remaining failures](../interactive_keyboard_geometry_2026-11-07/INTEGRATION_FIXTURE_VALIDATION.md)

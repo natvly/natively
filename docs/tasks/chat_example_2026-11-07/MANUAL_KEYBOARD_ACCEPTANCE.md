@@ -28,7 +28,9 @@ Samples include idle frames and are not a frame-rate or latency benchmark. No
 marked text occurred, so these traces do not establish composing-IME acceptance.
 The 33-second derived recording omits long idle portions of the original recording;
 its transformation and the original movie hash are recorded, not substituted for
-historical checksums. The contact sheet samples the actual recording at 2 fps.
+historical checksums. The contact sheet samples visible positions at 2 fps.
+The geometry trace separately records the sampled positions and gaps used to
+verify the reported reversals.
 
 [Inspected newest motion](evidence/remaining/manual-keyboard/newest-motion.mp4)
 and [motion sheet](evidence/remaining/manual-keyboard/newest-motion-sheet.png).

@@ -17,6 +17,10 @@ import '../../examples/chat/lib/features/chat/presentation/chat_controller.dart'
 // ignore: avoid_relative_lib_imports
 import '../../examples/chat/lib/features/chat/presentation/chat_screen.dart';
 // ignore: avoid_relative_lib_imports
+import '../../examples/chat/lib/features/chat/presentation/widgets/chat_call_icon.dart';
+// ignore: avoid_relative_lib_imports
+import '../../examples/chat/lib/features/chat/presentation/widgets/chat_options.dart';
+// ignore: avoid_relative_lib_imports
 import '../../examples/chat/lib/features/chat/presentation/widgets/contact_header.dart';
 // ignore: avoid_relative_lib_imports
 import '../../examples/chat/lib/features/chat/presentation/widgets/day_separator.dart';
@@ -147,7 +151,7 @@ class _ChatFixture {
               appBarMenuVersion: menuVersion,
               scrollKeyboardDismissalVersion: 1,
               appBarButtonHostingVersion: 1,
-              appBarSubtreeVersion: 2,
+              appBarSubtreeVersion: 3,
               appBarContentVersion: 1,
               staticAppBarMeasurementVersion: 4,
               nativeButtonTypographyVersion: 1,
@@ -286,9 +290,92 @@ class _ChatFixture {
     );
     engine.flush();
   }
+
+  void resizeViewport(Size size) {
+    final element =
+        elements.firstWhere((e) => e.widget is MediaQuery) as InheritedElement;
+    final media = element.widget as MediaQuery;
+
+    owner.stageRootConstraints(BoxConstraints.tight(size));
+    element.update(
+      MediaQuery(
+        data: media.data.copyWith(size: size),
+        child: media.child,
+      ),
+    );
+    engine.flush();
+  }
 }
 
 void main() {
+  test('iOS 16 Chat keeps one native menu with a direct adaptive phone', () {
+    final actions = <String>[];
+    final root = NativeControlRoot(
+      measurementService: _Measurement(),
+
+      child: AppBar(
+        actions: [
+          ChatOptions(
+            onOpen: () {},
+            onCall: () => actions.add('call'),
+            onDetails: () => actions.add('details'),
+            onDevelopment: () => actions.add('development'),
+          ),
+        ],
+      ),
+    ).createElement();
+    root.updateMeasurementContext(
+      const ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 9,
+        osMajorVersion: 16,
+        osMinorVersion: 0,
+        osPatchVersion: 0,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'chat-test',
+        appBarMenuVersion: 6,
+        appBarButtonHostingVersion: 1,
+        appBarSubtreeVersion: 2,
+        appBarContentVersion: 4,
+        staticAppBarMeasurementVersion: 4,
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+      ),
+    );
+    root.mount(null, null);
+    addTearDown(() {
+      root.deactivate();
+      root.unmount();
+    });
+
+    final widgets = <Widget>[];
+    void visit(Element element) {
+      widgets.add(element.widget);
+      element.visitChildren(visit);
+    }
+
+    visit(root);
+    expect(widgets.whereType<MenuAnchor>(), hasLength(1));
+    final trigger = widgets.whereType<IconButton>().single;
+    expect(trigger.tooltip, 'Call and chat options');
+    expect(trigger.onPressed, isNotNull);
+    expect((trigger.icon as Icon).sfSymbol, SFSymbols.phone);
+    expect(widgets.whereType<ChatCallIcon>(), isEmpty);
+
+    final rows = widgets.whereType<MenuItemButton>();
+    expect(rows.map((row) => (row.child as Text).data), [
+      'Voice call',
+      'Chat details',
+      'Development tools',
+    ]);
+    for (final row in rows) {
+      row.onPressed!();
+    }
+    expect(actions, ['call', 'details', 'development']);
+  });
+
   test('contact labels retain one line and explicit overflow handling', () {
     final fixture = _ChatFixture();
     addTearDown(() {
@@ -338,6 +425,7 @@ void main() {
 
         expect(trigger, isNotNull);
         expect(trigger!.onPressed, isNotNull);
+        expect(trigger.icon, isA<ChatCallIcon>());
         expect(widgets.whereType<MenuAnchor>(), hasLength(1));
         expect(
           widgets.whereType<MenuItemButton>().map(
@@ -460,8 +548,8 @@ void main() {
       final footerId = footer().id;
       final row = fixture.keyed(message.id);
 
-      fixture.conversation.narrow = true;
       fixture.conversation.large = true;
+      fixture.resizeViewport(const Size(280, 800));
       fixture.refresh();
       expect(body().properties['fontSize'], const NativeDoubleValue(25.6));
       expect(body().id, bodyId);
@@ -554,16 +642,14 @@ void main() {
       final value = controller.value;
       final width = fixture.inputNode.frame.width;
 
-      fixture.conversation.narrow = true;
-      fixture.refresh();
+      fixture.resizeViewport(const Size(280, 800));
       expect(fixture.inputNode.frame.width, width - 120);
       expect(fixture.inputNode.id, id);
       expect(fixture.editor.controller, same(controller));
       expect(fixture.editor.focusNode, same(focus));
       expect(controller.value, value);
 
-      fixture.conversation.narrow = false;
-      fixture.refresh();
+      fixture.resizeViewport(const Size(400, 800));
       expect(fixture.inputNode.frame.width, width);
       expect(fixture.inputNode.id, id);
       expect(controller.value, value);
@@ -993,42 +1079,39 @@ void main() {
     );
   });
 
-  test(
-    'lazy history indices follow chronological display order',
-    () {
-      final fixture = _ChatFixture();
-      addTearDown(() {
-        fixture.root.deactivate();
-        fixture.root.unmount();
+  test('lazy history indices follow chronological display order', () {
+    final fixture = _ChatFixture();
+    addTearDown(() {
+      fixture.root.deactivate();
+      fixture.root.unmount();
+    });
+    final list = fixture.keyed('chat-history').widget as ListView;
+    final delegate = list.childrenDelegate;
+    final visualOrder = <String>[];
+
+    expect(list.reverse, isFalse);
+    expect(list.itemExtent, isNull);
+    for (var index = 0; index < delegate.estimatedChildCount!; index++) {
+      final row = delegate.build(fixture.root, index)!;
+      expect(delegate.findIndexByKey(row.key!), index);
+      visualOrder.add(switch (row) {
+        ChatMessageRow(:final message) => message.id,
+        DaySeparator(:final day) => 'day:$day',
+        _ => throw StateError('Unexpected history row $row'),
       });
-      final list = fixture.keyed('chat-history').widget as ListView;
-      final delegate = list.childrenDelegate;
-      final visualOrder = <String>[];
+    }
 
-      expect(list.reverse, isFalse);
-      expect(list.itemExtent, isNull);
-      for (var index = 0; index < delegate.estimatedChildCount!; index++) {
-        final row = delegate.build(fixture.root, index)!;
-        expect(delegate.findIndexByKey(row.key!), index);
-        visualOrder.add(switch (row) {
-          ChatMessageRow(:final message) => message.id,
-          DaySeparator(:final day) => 'day:$day',
-          _ => throw StateError('Unexpected history row $row'),
-        });
+    final expected = <String>[];
+    final messages = fixture.conversation.messages;
+    for (var index = 0; index < messages.length; index++) {
+      if (index == 0 || messages[index - 1].day != messages[index].day) {
+        expected.add('day:${messages[index].day}');
       }
-
-      final expected = <String>[];
-      final messages = fixture.conversation.messages;
-      for (var index = 0; index < messages.length; index++) {
-        if (index == 0 || messages[index - 1].day != messages[index].day) {
-          expected.add('day:${messages[index].day}');
-        }
-        expected.add(messages[index].id);
-      }
-      expect(visualOrder, expected);
-      expect(delegate.findIndexByKey(const ValueKey('absent')), isNull);
-    },
-  );
+      expected.add(messages[index].id);
+    }
+    expect(visualOrder, expected);
+    expect(delegate.findIndexByKey(const ValueKey('absent')), isNull);
+  });
 
   test(
     'draft eligibility reclaims camera space and retains composing editor',

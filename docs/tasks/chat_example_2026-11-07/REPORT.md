@@ -6,7 +6,25 @@ platforms. This report supersedes the earlier current report. The archived
 current acceptance. No complete reference-design acceptance is claimed; remaining differences are identified below and in
 [FRAMEWORK_GAPS.md](FRAMEWORK_GAPS.md).
 
-## Current consolidated result — 8 November
+## Current acceptance checklist
+
+The message timestamp and delivery indicator still use an interim private
+layout node in `message_paragraph.dart`. It reads the framework's paragraph
+geometry directly. The owner feedback calls for application composition through
+the public widget surface. Remove this private layout and Chat's layout-package
+dependency when the approved plain `Text` trailing child passes native fitting,
+retained identity and accessibility checks. [Design and measurement status](INLINE_WIDGET_COMPOSITION_PROPOSAL.md#terminal-placement)
+
+The owner paused `Text(trailing:)` before implementation. The mounted
+reservation-overlay comparison identified same-layout size dependencies and
+baseline and wrapped-spacing differences. The current app continues its
+existing inline and wrapped placement while both public designs are reviewed.
+[Owner comparison](INLINE_WIDGET_COMPOSITION_PROPOSAL.md#owner-review--empty-inline-reservation-and-bottom-end-overlay)
+
+[Original Chat and navigation acceptance](REMAINING_WORK.md) records the current
+status, exact fresh evidence, reused results and open device checks.
+
+## Historical consolidated result — 8 November
 
 [Text and menu integration acceptance](TEXT_AND_MENU_ACCEPTANCE.md) is the latest
 continuation report, with the complete API audit, exact scoped file inventory,

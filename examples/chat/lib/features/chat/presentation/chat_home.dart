@@ -13,6 +13,25 @@ class ChatHome extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Local chat lab'),
 
+        leading: MenuAnchor(
+          menuChildren: [
+            MenuItemButton(onPressed: () {}, child: const Text('Option 1')),
+            MenuItemButton(onPressed: () {}, child: const Text('Option 2')),
+            MenuItemButton(onPressed: () {}, child: const Text('Option 3')),
+            MenuItemButton(onPressed: () {}, child: const Text('Option 4')),
+            MenuItemButton(onPressed: () {}, child: const Text('Option 5')),
+          ],
+
+          builder: (context, controller, child) => IconButton(
+            onPressed: controller.open,
+            tooltip: 'Options',
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.ellipsis,
+              material: Icons.more_horiz,
+            ),
+          ),
+        ),
+
         actions: [
           IconButton.filledTonal(
             onPressed: () {
@@ -51,6 +70,11 @@ class ChatHome extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pushPath('/chat');
               },
+
+              ios: const IOSButtonStyle(
+                appearance: .glass,
+                controlSize: .large,
+              ),
 
               child: const Text('Open garden chat'),
             ),

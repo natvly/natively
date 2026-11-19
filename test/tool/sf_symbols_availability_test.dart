@@ -38,11 +38,29 @@ void main() {
       reason: 'No duplicate symbol identities',
     );
     expect(declarations.map((m) => m[1]).toSet().length, declarations.length);
-    expect(actual, {
+    final expected = {
       for (final record in records)
         if ((record['excluded'] as List).isEmpty)
           record['name']: record['introducedIn'],
-    });
+    };
+    expect(actual, expected);
+
+    final swiftSource = File(
+      'native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift',
+    ).readAsStringSync();
+    final swiftGroups = RegExp(
+      r'\("([^"]+)", """\n(.*?)\n\s*"""\),',
+      dotAll: true,
+    ).allMatches(swiftSource);
+    final swiftEntries = [
+      for (final group in swiftGroups)
+        for (final line in group[2]!.split('\n'))
+          MapEntry(jsonDecode('"${line.trimLeft()}"') as String, group[1]!),
+    ];
+    final swiftVersions = Map.fromEntries(swiftEntries);
+    expect(swiftEntries.length, swiftVersions.length);
+    expect(swiftVersions, expected);
+
     expect(actual.length, 9524);
     expect(actual.values, contains('27.0'));
     for (final name in [

@@ -318,11 +318,15 @@ abstract final class SFSymbols {
 
 // Shared by resolution and the catalogue sweep. No symbol artwork is bundled.
 enum NativelySymbolCatalogue {
-    static let introduced: [String: String] = [
+    static let introduced: [String: String] = {
+        // Store names as text grouped by version to keep Swift from compiling
+        // a dictionary literal with thousands of separate expressions.
+        let groups: [(String, String)] = [
 ''');
+  final swiftNamesByVersion = <String, List<String>>{};
   for (final entry in admitted) {
     final name = entry['name'] as String;
-    final version = entry['introducedIn'];
+    final version = entry['introducedIn'] as String;
     dart.writeln('  /// `$name` — available since iOS $version.');
     if (entry['aliasOf'] != null) {
       dart.writeln(
@@ -340,10 +344,34 @@ enum NativelySymbolCatalogue {
     dart.writeln(
       "  static const ${entry['identifier']} = SFSymbol._('$name', introducedIn: '$version'${name == 'arrow.backward' ? ", leftToRight: 'arrow.left', rightToLeft: 'arrow.right'" : ''});",
     );
-    swift.writeln('        "$name": "$version",');
+    if (name.contains('\n') || name.contains('\r')) {
+      throw StateError('SF Symbol names cannot span multiple lines.');
+    }
+    final swiftName = name.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+    swiftNamesByVersion.putIfAbsent(version, () => []).add(swiftName);
   }
   dart.writeln('}');
-  swift.writeln('    ]\n}');
+  for (final MapEntry(key: version, value: names)
+      in swiftNamesByVersion.entries) {
+    swift.writeln('            ("$version", """');
+    for (final name in names) {
+      swift.writeln('            $name');
+    }
+    swift.writeln('            """),');
+  }
+  swift.write('''        ]
+
+        var versions: [String: String] = [:]
+        versions.reserveCapacity(${admitted.length})
+        for (version, names) in groups {
+            for name in names.utf8.split(separator: UInt8(ascii: "\\n")) {
+                versions[String(decoding: name, as: UTF8.self)] = version
+            }
+        }
+        return versions
+    }()
+}
+''');
   final report = StringBuffer('''# SF Symbol inventory reconciliation
 
 Generated from Apple SF Symbols ${baseline['appVersion']} (${baseline['appBuild']}).

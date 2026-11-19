@@ -10,9530 +10,9593 @@ import Foundation
 
 // Shared by resolution and the catalogue sweep. No symbol artwork is bundled.
 enum NativelySymbolCatalogue {
-    static let introduced: [String: String] = [
-        "0.circle": "13.0",
-        "0.circle.ar": "16.1",
-        "0.circle.fill": "13.0",
-        "0.circle.fill.ar": "16.1",
-        "0.circle.fill.hi": "17.2",
-        "0.circle.hi": "17.2",
-        "0.square": "13.0",
-        "0.square.ar": "16.1",
-        "0.square.fill": "13.0",
-        "0.square.fill.ar": "16.1",
-        "0.square.fill.hi": "17.2",
-        "0.square.hi": "17.2",
-        "00.circle": "13.0",
-        "00.circle.ar": "17.2",
-        "00.circle.fill": "13.0",
-        "00.circle.fill.ar": "17.2",
-        "00.circle.fill.hi": "17.2",
-        "00.circle.hi": "17.2",
-        "00.square": "13.0",
-        "00.square.ar": "17.2",
-        "00.square.fill": "13.0",
-        "00.square.fill.ar": "17.2",
-        "00.square.fill.hi": "17.2",
-        "00.square.hi": "17.2",
-        "01.circle": "13.0",
-        "01.circle.ar": "17.2",
-        "01.circle.fill": "13.0",
-        "01.circle.fill.ar": "17.2",
-        "01.circle.fill.hi": "17.2",
-        "01.circle.hi": "17.2",
-        "01.square": "13.0",
-        "01.square.ar": "17.2",
-        "01.square.fill": "13.0",
-        "01.square.fill.ar": "17.2",
-        "01.square.fill.hi": "17.2",
-        "01.square.hi": "17.2",
-        "02.circle": "13.0",
-        "02.circle.ar": "17.2",
-        "02.circle.fill": "13.0",
-        "02.circle.fill.ar": "17.2",
-        "02.circle.fill.hi": "17.2",
-        "02.circle.hi": "17.2",
-        "02.square": "13.0",
-        "02.square.ar": "17.2",
-        "02.square.fill": "13.0",
-        "02.square.fill.ar": "17.2",
-        "02.square.fill.hi": "17.2",
-        "02.square.hi": "17.2",
-        "03.circle": "13.0",
-        "03.circle.ar": "17.2",
-        "03.circle.fill": "13.0",
-        "03.circle.fill.ar": "17.2",
-        "03.circle.fill.hi": "17.2",
-        "03.circle.hi": "17.2",
-        "03.square": "13.0",
-        "03.square.ar": "17.2",
-        "03.square.fill": "13.0",
-        "03.square.fill.ar": "17.2",
-        "03.square.fill.hi": "17.2",
-        "03.square.hi": "17.2",
-        "04.circle": "13.0",
-        "04.circle.ar": "17.2",
-        "04.circle.fill": "13.0",
-        "04.circle.fill.ar": "17.2",
-        "04.circle.fill.hi": "17.2",
-        "04.circle.hi": "17.2",
-        "04.square": "13.0",
-        "04.square.ar": "17.2",
-        "04.square.fill": "13.0",
-        "04.square.fill.ar": "17.2",
-        "04.square.fill.hi": "17.2",
-        "04.square.hi": "17.2",
-        "05.circle": "13.0",
-        "05.circle.ar": "17.2",
-        "05.circle.fill": "13.0",
-        "05.circle.fill.ar": "17.2",
-        "05.circle.fill.hi": "17.2",
-        "05.circle.hi": "17.2",
-        "05.square": "13.0",
-        "05.square.ar": "17.2",
-        "05.square.fill": "13.0",
-        "05.square.fill.ar": "17.2",
-        "05.square.fill.hi": "17.2",
-        "05.square.hi": "17.2",
-        "06.circle": "13.0",
-        "06.circle.ar": "17.2",
-        "06.circle.fill": "13.0",
-        "06.circle.fill.ar": "17.2",
-        "06.circle.fill.hi": "17.2",
-        "06.circle.hi": "17.2",
-        "06.square": "13.0",
-        "06.square.ar": "17.2",
-        "06.square.fill": "13.0",
-        "06.square.fill.ar": "17.2",
-        "06.square.fill.hi": "17.2",
-        "06.square.hi": "17.2",
-        "07.circle": "13.0",
-        "07.circle.ar": "17.2",
-        "07.circle.fill": "13.0",
-        "07.circle.fill.ar": "17.2",
-        "07.circle.fill.hi": "17.2",
-        "07.circle.hi": "17.2",
-        "07.square": "13.0",
-        "07.square.ar": "17.2",
-        "07.square.fill": "13.0",
-        "07.square.fill.ar": "17.2",
-        "07.square.fill.hi": "17.2",
-        "07.square.hi": "17.2",
-        "08.circle": "13.0",
-        "08.circle.ar": "17.2",
-        "08.circle.fill": "13.0",
-        "08.circle.fill.ar": "17.2",
-        "08.circle.fill.hi": "17.2",
-        "08.circle.hi": "17.2",
-        "08.square": "13.0",
-        "08.square.ar": "17.2",
-        "08.square.fill": "13.0",
-        "08.square.fill.ar": "17.2",
-        "08.square.fill.hi": "17.2",
-        "08.square.hi": "17.2",
-        "09.circle": "13.0",
-        "09.circle.ar": "17.2",
-        "09.circle.fill": "13.0",
-        "09.circle.fill.ar": "17.2",
-        "09.circle.fill.hi": "17.2",
-        "09.circle.hi": "17.2",
-        "09.square": "13.0",
-        "09.square.ar": "17.2",
-        "09.square.fill": "13.0",
-        "09.square.fill.ar": "17.2",
-        "09.square.fill.hi": "17.2",
-        "09.square.hi": "17.2",
-        "1.brakesignal": "16.1",
-        "1.calendar": "26.0",
-        "1.calendar.ar": "26.0",
-        "1.calendar.hi": "26.0",
-        "1.circle": "13.0",
-        "1.circle.ar": "16.1",
-        "1.circle.fill": "13.0",
-        "1.circle.fill.ar": "16.1",
-        "1.circle.fill.hi": "17.2",
-        "1.circle.hi": "17.2",
-        "1.lane": "16.1",
-        "1.lane.ar": "16.4",
-        "1.lane.hi": "16.4",
-        "1.magnifyingglass": "13.0",
-        "1.magnifyingglass.ar": "14.0",
-        "1.magnifyingglass.hi": "15.0",
-        "1.square": "13.0",
-        "1.square.ar": "16.1",
-        "1.square.fill": "13.0",
-        "1.square.fill.ar": "16.1",
-        "1.square.fill.hi": "17.2",
-        "1.square.hi": "17.2",
-        "10.arrow.trianglehead.clockwise": "18.0",
-        "10.arrow.trianglehead.clockwise.ar": "18.0",
-        "10.arrow.trianglehead.clockwise.hi": "18.0",
-        "10.arrow.trianglehead.counterclockwise": "18.0",
-        "10.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "10.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "10.calendar": "26.0",
-        "10.calendar.ar": "26.0",
-        "10.calendar.hi": "26.0",
-        "10.circle": "13.0",
-        "10.circle.ar": "17.2",
-        "10.circle.fill": "13.0",
-        "10.circle.fill.ar": "17.2",
-        "10.circle.fill.hi": "17.2",
-        "10.circle.hi": "17.2",
-        "10.lane": "16.1",
-        "10.lane.ar": "16.4",
-        "10.lane.hi": "16.4",
-        "10.square": "13.0",
-        "10.square.ar": "17.2",
-        "10.square.fill": "13.0",
-        "10.square.fill.ar": "17.2",
-        "10.square.fill.hi": "17.2",
-        "10.square.hi": "17.2",
-        "11.calendar": "26.0",
-        "11.calendar.ar": "26.0",
-        "11.calendar.hi": "26.0",
-        "11.circle": "13.0",
-        "11.circle.ar": "17.2",
-        "11.circle.fill": "13.0",
-        "11.circle.fill.ar": "17.2",
-        "11.circle.fill.hi": "17.2",
-        "11.circle.hi": "17.2",
-        "11.lane": "16.1",
-        "11.lane.ar": "16.4",
-        "11.lane.hi": "16.4",
-        "11.square": "13.0",
-        "11.square.ar": "17.2",
-        "11.square.fill": "13.0",
-        "11.square.fill.ar": "17.2",
-        "11.square.fill.hi": "17.2",
-        "11.square.hi": "17.2",
-        "12.calendar": "26.0",
-        "12.calendar.ar": "26.0",
-        "12.calendar.hi": "26.0",
-        "12.circle": "13.0",
-        "12.circle.ar": "17.2",
-        "12.circle.fill": "13.0",
-        "12.circle.fill.ar": "17.2",
-        "12.circle.fill.hi": "17.2",
-        "12.circle.hi": "17.2",
-        "12.lane": "16.1",
-        "12.lane.ar": "16.4",
-        "12.lane.hi": "16.4",
-        "12.square": "13.0",
-        "12.square.ar": "17.2",
-        "12.square.fill": "13.0",
-        "12.square.fill.ar": "17.2",
-        "12.square.fill.hi": "17.2",
-        "12.square.hi": "17.2",
-        "123.rectangle": "15.0",
-        "123.rectangle.ar": "15.0",
-        "123.rectangle.fill": "15.0",
-        "123.rectangle.fill.ar": "15.0",
-        "123.rectangle.fill.hi": "15.0",
-        "123.rectangle.hi": "15.0",
-        "13.calendar": "26.0",
-        "13.calendar.ar": "26.0",
-        "13.calendar.hi": "26.0",
-        "13.circle": "13.0",
-        "13.circle.ar": "17.2",
-        "13.circle.fill": "13.0",
-        "13.circle.fill.ar": "17.2",
-        "13.circle.fill.hi": "17.2",
-        "13.circle.hi": "17.2",
-        "13.square": "13.0",
-        "13.square.ar": "17.2",
-        "13.square.fill": "13.0",
-        "13.square.fill.ar": "17.2",
-        "13.square.fill.hi": "17.2",
-        "13.square.hi": "17.2",
-        "14.calendar": "26.0",
-        "14.calendar.ar": "26.0",
-        "14.calendar.hi": "26.0",
-        "14.circle": "13.0",
-        "14.circle.ar": "17.2",
-        "14.circle.fill": "13.0",
-        "14.circle.fill.ar": "17.2",
-        "14.circle.fill.hi": "17.2",
-        "14.circle.hi": "17.2",
-        "14.square": "13.0",
-        "14.square.ar": "17.2",
-        "14.square.fill": "13.0",
-        "14.square.fill.ar": "17.2",
-        "14.square.fill.hi": "17.2",
-        "14.square.hi": "17.2",
-        "15.arrow.trianglehead.clockwise": "18.0",
-        "15.arrow.trianglehead.clockwise.ar": "18.0",
-        "15.arrow.trianglehead.clockwise.hi": "18.0",
-        "15.arrow.trianglehead.counterclockwise": "18.0",
-        "15.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "15.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "15.calendar": "26.0",
-        "15.calendar.ar": "26.0",
-        "15.calendar.hi": "26.0",
-        "15.circle": "13.0",
-        "15.circle.ar": "17.2",
-        "15.circle.fill": "13.0",
-        "15.circle.fill.ar": "17.2",
-        "15.circle.fill.hi": "17.2",
-        "15.circle.hi": "17.2",
-        "15.square": "13.0",
-        "15.square.ar": "17.2",
-        "15.square.fill": "13.0",
-        "15.square.fill.ar": "17.2",
-        "15.square.fill.hi": "17.2",
-        "15.square.hi": "17.2",
-        "16.calendar": "26.0",
-        "16.calendar.ar": "26.0",
-        "16.calendar.hi": "26.0",
-        "16.circle": "13.0",
-        "16.circle.ar": "17.2",
-        "16.circle.fill": "13.0",
-        "16.circle.fill.ar": "17.2",
-        "16.circle.fill.hi": "17.2",
-        "16.circle.hi": "17.2",
-        "16.square": "13.0",
-        "16.square.ar": "17.2",
-        "16.square.fill": "13.0",
-        "16.square.fill.ar": "17.2",
-        "16.square.fill.hi": "17.2",
-        "16.square.hi": "17.2",
-        "17.calendar": "26.0",
-        "17.calendar.ar": "26.0",
-        "17.calendar.hi": "26.0",
-        "17.circle": "13.0",
-        "17.circle.ar": "17.2",
-        "17.circle.fill": "13.0",
-        "17.circle.fill.ar": "17.2",
-        "17.circle.fill.hi": "17.2",
-        "17.circle.hi": "17.2",
-        "17.square": "13.0",
-        "17.square.ar": "17.2",
-        "17.square.fill": "13.0",
-        "17.square.fill.ar": "17.2",
-        "17.square.fill.hi": "17.2",
-        "17.square.hi": "17.2",
-        "18.calendar": "26.0",
-        "18.calendar.ar": "26.0",
-        "18.calendar.hi": "26.0",
-        "18.circle": "13.0",
-        "18.circle.ar": "17.2",
-        "18.circle.fill": "13.0",
-        "18.circle.fill.ar": "17.2",
-        "18.circle.fill.hi": "17.2",
-        "18.circle.hi": "17.2",
-        "18.square": "13.0",
-        "18.square.ar": "17.2",
-        "18.square.fill": "13.0",
-        "18.square.fill.ar": "17.2",
-        "18.square.fill.hi": "17.2",
-        "18.square.hi": "17.2",
-        "19.calendar": "26.0",
-        "19.calendar.ar": "26.0",
-        "19.calendar.hi": "26.0",
-        "19.circle": "13.0",
-        "19.circle.ar": "17.2",
-        "19.circle.fill": "13.0",
-        "19.circle.fill.ar": "17.2",
-        "19.circle.fill.hi": "17.2",
-        "19.circle.hi": "17.2",
-        "19.square": "13.0",
-        "19.square.ar": "17.2",
-        "19.square.fill": "13.0",
-        "19.square.fill.ar": "17.2",
-        "19.square.fill.hi": "17.2",
-        "19.square.hi": "17.2",
-        "2.brakesignal": "16.1",
-        "2.calendar": "26.0",
-        "2.calendar.ar": "26.0",
-        "2.calendar.hi": "26.0",
-        "2.circle": "13.0",
-        "2.circle.ar": "16.1",
-        "2.circle.fill": "13.0",
-        "2.circle.fill.ar": "16.1",
-        "2.circle.fill.hi": "17.2",
-        "2.circle.hi": "17.2",
-        "2.lane": "16.1",
-        "2.lane.ar": "16.4",
-        "2.lane.hi": "16.4",
-        "2.square": "13.0",
-        "2.square.ar": "16.1",
-        "2.square.fill": "13.0",
-        "2.square.fill.ar": "16.1",
-        "2.square.fill.hi": "17.2",
-        "2.square.hi": "17.2",
-        "20.calendar": "26.0",
-        "20.calendar.ar": "26.0",
-        "20.calendar.hi": "26.0",
-        "20.circle": "13.0",
-        "20.circle.ar": "17.2",
-        "20.circle.fill": "13.0",
-        "20.circle.fill.ar": "17.2",
-        "20.circle.fill.hi": "17.2",
-        "20.circle.hi": "17.2",
-        "20.square": "13.0",
-        "20.square.ar": "17.2",
-        "20.square.fill": "13.0",
-        "20.square.fill.ar": "17.2",
-        "20.square.fill.hi": "17.2",
-        "20.square.hi": "17.2",
-        "21.calendar": "26.0",
-        "21.calendar.ar": "26.0",
-        "21.calendar.hi": "26.0",
-        "21.circle": "13.0",
-        "21.circle.ar": "17.2",
-        "21.circle.fill": "13.0",
-        "21.circle.fill.ar": "17.2",
-        "21.circle.fill.hi": "17.2",
-        "21.circle.hi": "17.2",
-        "21.square": "13.0",
-        "21.square.ar": "17.2",
-        "21.square.fill": "13.0",
-        "21.square.fill.ar": "17.2",
-        "21.square.fill.hi": "17.2",
-        "21.square.hi": "17.2",
-        "22.calendar": "26.0",
-        "22.calendar.ar": "26.0",
-        "22.calendar.hi": "26.0",
-        "22.circle": "13.0",
-        "22.circle.ar": "17.2",
-        "22.circle.fill": "13.0",
-        "22.circle.fill.ar": "17.2",
-        "22.circle.fill.hi": "17.2",
-        "22.circle.hi": "17.2",
-        "22.square": "13.0",
-        "22.square.ar": "17.2",
-        "22.square.fill": "13.0",
-        "22.square.fill.ar": "17.2",
-        "22.square.fill.hi": "17.2",
-        "22.square.hi": "17.2",
-        "23.calendar": "26.0",
-        "23.calendar.ar": "26.0",
-        "23.calendar.hi": "26.0",
-        "23.circle": "13.0",
-        "23.circle.ar": "17.2",
-        "23.circle.fill": "13.0",
-        "23.circle.fill.ar": "17.2",
-        "23.circle.fill.hi": "17.2",
-        "23.circle.hi": "17.2",
-        "23.square": "13.0",
-        "23.square.ar": "17.2",
-        "23.square.fill": "13.0",
-        "23.square.fill.ar": "17.2",
-        "23.square.fill.hi": "17.2",
-        "23.square.hi": "17.2",
-        "24.calendar": "26.0",
-        "24.calendar.ar": "26.0",
-        "24.calendar.hi": "26.0",
-        "24.circle": "13.0",
-        "24.circle.ar": "17.2",
-        "24.circle.fill": "13.0",
-        "24.circle.fill.ar": "17.2",
-        "24.circle.fill.hi": "17.2",
-        "24.circle.hi": "17.2",
-        "24.square": "13.0",
-        "24.square.ar": "17.2",
-        "24.square.fill": "13.0",
-        "24.square.fill.ar": "17.2",
-        "24.square.fill.hi": "17.2",
-        "24.square.hi": "17.2",
-        "25.calendar": "26.0",
-        "25.calendar.ar": "26.0",
-        "25.calendar.hi": "26.0",
-        "25.circle": "13.0",
-        "25.circle.ar": "17.2",
-        "25.circle.fill": "13.0",
-        "25.circle.fill.ar": "17.2",
-        "25.circle.fill.hi": "17.2",
-        "25.circle.hi": "17.2",
-        "25.square": "13.0",
-        "25.square.ar": "17.2",
-        "25.square.fill": "13.0",
-        "25.square.fill.ar": "17.2",
-        "25.square.fill.hi": "17.2",
-        "25.square.hi": "17.2",
-        "26.calendar": "26.0",
-        "26.calendar.ar": "26.0",
-        "26.calendar.hi": "26.0",
-        "26.circle": "13.0",
-        "26.circle.ar": "17.2",
-        "26.circle.fill": "13.0",
-        "26.circle.fill.ar": "17.2",
-        "26.circle.fill.hi": "17.2",
-        "26.circle.hi": "17.2",
-        "26.square": "13.0",
-        "26.square.ar": "17.2",
-        "26.square.fill": "13.0",
-        "26.square.fill.ar": "17.2",
-        "26.square.fill.hi": "17.2",
-        "26.square.hi": "17.2",
-        "27.calendar": "26.0",
-        "27.calendar.ar": "26.0",
-        "27.calendar.hi": "26.0",
-        "27.circle": "13.0",
-        "27.circle.ar": "17.2",
-        "27.circle.fill": "13.0",
-        "27.circle.fill.ar": "17.2",
-        "27.circle.fill.hi": "17.2",
-        "27.circle.hi": "17.2",
-        "27.square": "13.0",
-        "27.square.ar": "17.2",
-        "27.square.fill": "13.0",
-        "27.square.fill.ar": "17.2",
-        "27.square.fill.hi": "17.2",
-        "27.square.hi": "17.2",
-        "28.calendar": "26.0",
-        "28.calendar.ar": "26.0",
-        "28.calendar.hi": "26.0",
-        "28.circle": "13.0",
-        "28.circle.ar": "17.2",
-        "28.circle.fill": "13.0",
-        "28.circle.fill.ar": "17.2",
-        "28.circle.fill.hi": "17.2",
-        "28.circle.hi": "17.2",
-        "28.square": "13.0",
-        "28.square.ar": "17.2",
-        "28.square.fill": "13.0",
-        "28.square.fill.ar": "17.2",
-        "28.square.fill.hi": "17.2",
-        "28.square.hi": "17.2",
-        "29.calendar": "26.0",
-        "29.calendar.ar": "26.0",
-        "29.calendar.hi": "26.0",
-        "29.circle": "13.0",
-        "29.circle.ar": "17.2",
-        "29.circle.fill": "13.0",
-        "29.circle.fill.ar": "17.2",
-        "29.circle.fill.hi": "17.2",
-        "29.circle.hi": "17.2",
-        "29.square": "13.0",
-        "29.square.ar": "17.2",
-        "29.square.fill": "13.0",
-        "29.square.fill.ar": "17.2",
-        "29.square.fill.hi": "17.2",
-        "29.square.hi": "17.2",
-        "2h": "17.0",
-        "2h.circle": "17.0",
-        "2h.circle.fill": "17.0",
-        "3.calendar": "26.0",
-        "3.calendar.ar": "26.0",
-        "3.calendar.hi": "26.0",
-        "3.circle": "13.0",
-        "3.circle.ar": "16.1",
-        "3.circle.fill": "13.0",
-        "3.circle.fill.ar": "16.1",
-        "3.circle.fill.hi": "17.2",
-        "3.circle.hi": "17.2",
-        "3.lane": "16.1",
-        "3.lane.ar": "16.4",
-        "3.lane.hi": "16.4",
-        "3.square": "13.0",
-        "3.square.ar": "16.1",
-        "3.square.fill": "13.0",
-        "3.square.fill.ar": "16.1",
-        "3.square.fill.hi": "17.2",
-        "3.square.hi": "17.2",
-        "30.arrow.trianglehead.clockwise": "18.0",
-        "30.arrow.trianglehead.clockwise.ar": "18.0",
-        "30.arrow.trianglehead.clockwise.hi": "18.0",
-        "30.arrow.trianglehead.counterclockwise": "18.0",
-        "30.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "30.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "30.calendar": "26.0",
-        "30.calendar.ar": "26.0",
-        "30.calendar.hi": "26.0",
-        "30.circle": "13.0",
-        "30.circle.ar": "17.2",
-        "30.circle.fill": "13.0",
-        "30.circle.fill.ar": "17.2",
-        "30.circle.fill.hi": "17.2",
-        "30.circle.hi": "17.2",
-        "30.square": "13.0",
-        "30.square.ar": "17.2",
-        "30.square.fill": "13.0",
-        "30.square.fill.ar": "17.2",
-        "30.square.fill.hi": "17.2",
-        "30.square.hi": "17.2",
-        "31.calendar": "26.0",
-        "31.calendar.ar": "26.0",
-        "31.calendar.hi": "26.0",
-        "31.circle": "13.0",
-        "31.circle.ar": "17.2",
-        "31.circle.fill": "13.0",
-        "31.circle.fill.ar": "17.2",
-        "31.circle.fill.hi": "17.2",
-        "31.circle.hi": "17.2",
-        "31.square": "13.0",
-        "31.square.ar": "17.2",
-        "31.square.fill": "13.0",
-        "31.square.fill.ar": "17.2",
-        "31.square.fill.hi": "17.2",
-        "31.square.hi": "17.2",
-        "32.circle": "13.0",
-        "32.circle.ar": "17.2",
-        "32.circle.fill": "13.0",
-        "32.circle.fill.ar": "17.2",
-        "32.circle.fill.hi": "17.2",
-        "32.circle.hi": "17.2",
-        "32.square": "13.0",
-        "32.square.ar": "17.2",
-        "32.square.fill": "13.0",
-        "32.square.fill.ar": "17.2",
-        "32.square.fill.hi": "17.2",
-        "32.square.hi": "17.2",
-        "33.circle": "13.0",
-        "33.circle.ar": "17.2",
-        "33.circle.fill": "13.0",
-        "33.circle.fill.ar": "17.2",
-        "33.circle.fill.hi": "17.2",
-        "33.circle.hi": "17.2",
-        "33.square": "13.0",
-        "33.square.ar": "17.2",
-        "33.square.fill": "13.0",
-        "33.square.fill.ar": "17.2",
-        "33.square.fill.hi": "17.2",
-        "33.square.hi": "17.2",
-        "34.circle": "13.0",
-        "34.circle.ar": "17.2",
-        "34.circle.fill": "13.0",
-        "34.circle.fill.ar": "17.2",
-        "34.circle.fill.hi": "17.2",
-        "34.circle.hi": "17.2",
-        "34.square": "13.0",
-        "34.square.ar": "17.2",
-        "34.square.fill": "13.0",
-        "34.square.fill.ar": "17.2",
-        "34.square.fill.hi": "17.2",
-        "34.square.hi": "17.2",
-        "35.circle": "13.0",
-        "35.circle.ar": "17.2",
-        "35.circle.fill": "13.0",
-        "35.circle.fill.ar": "17.2",
-        "35.circle.fill.hi": "17.2",
-        "35.circle.hi": "17.2",
-        "35.square": "13.0",
-        "35.square.ar": "17.2",
-        "35.square.fill": "13.0",
-        "35.square.fill.ar": "17.2",
-        "35.square.fill.hi": "17.2",
-        "35.square.hi": "17.2",
-        "36.circle": "13.0",
-        "36.circle.ar": "17.2",
-        "36.circle.fill": "13.0",
-        "36.circle.fill.ar": "17.2",
-        "36.circle.fill.hi": "17.2",
-        "36.circle.hi": "17.2",
-        "36.square": "13.0",
-        "36.square.ar": "17.2",
-        "36.square.fill": "13.0",
-        "36.square.fill.ar": "17.2",
-        "36.square.fill.hi": "17.2",
-        "36.square.hi": "17.2",
-        "37.circle": "13.0",
-        "37.circle.ar": "17.2",
-        "37.circle.fill": "13.0",
-        "37.circle.fill.ar": "17.2",
-        "37.circle.fill.hi": "17.2",
-        "37.circle.hi": "17.2",
-        "37.square": "13.0",
-        "37.square.ar": "17.2",
-        "37.square.fill": "13.0",
-        "37.square.fill.ar": "17.2",
-        "37.square.fill.hi": "17.2",
-        "37.square.hi": "17.2",
-        "38.circle": "13.0",
-        "38.circle.ar": "17.2",
-        "38.circle.fill": "13.0",
-        "38.circle.fill.ar": "17.2",
-        "38.circle.fill.hi": "17.2",
-        "38.circle.hi": "17.2",
-        "38.square": "13.0",
-        "38.square.ar": "17.2",
-        "38.square.fill": "13.0",
-        "38.square.fill.ar": "17.2",
-        "38.square.fill.hi": "17.2",
-        "38.square.hi": "17.2",
-        "39.circle": "13.0",
-        "39.circle.ar": "17.2",
-        "39.circle.fill": "13.0",
-        "39.circle.fill.ar": "17.2",
-        "39.circle.fill.hi": "17.2",
-        "39.circle.hi": "17.2",
-        "39.square": "13.0",
-        "39.square.ar": "17.2",
-        "39.square.fill": "13.0",
-        "39.square.fill.ar": "17.2",
-        "39.square.fill.hi": "17.2",
-        "39.square.hi": "17.2",
-        "4.alt.circle": "13.0",
-        "4.alt.circle.fill": "13.0",
-        "4.alt.square": "13.0",
-        "4.alt.square.fill": "13.0",
-        "4.calendar": "26.0",
-        "4.calendar.ar": "26.0",
-        "4.calendar.hi": "26.0",
-        "4.circle": "13.0",
-        "4.circle.ar": "16.1",
-        "4.circle.fill": "13.0",
-        "4.circle.fill.ar": "16.1",
-        "4.circle.fill.hi": "17.2",
-        "4.circle.hi": "17.2",
-        "4.lane": "16.1",
-        "4.lane.ar": "16.4",
-        "4.lane.hi": "16.4",
-        "4.square": "13.0",
-        "4.square.ar": "16.1",
-        "4.square.fill": "13.0",
-        "4.square.fill.ar": "16.1",
-        "4.square.fill.hi": "17.2",
-        "4.square.hi": "17.2",
-        "40.circle": "13.0",
-        "40.circle.ar": "17.2",
-        "40.circle.fill": "13.0",
-        "40.circle.fill.ar": "17.2",
-        "40.circle.fill.hi": "17.2",
-        "40.circle.hi": "17.2",
-        "40.square": "13.0",
-        "40.square.ar": "17.2",
-        "40.square.fill": "13.0",
-        "40.square.fill.ar": "17.2",
-        "40.square.fill.hi": "17.2",
-        "40.square.hi": "17.2",
-        "41.circle": "13.0",
-        "41.circle.ar": "17.2",
-        "41.circle.fill": "13.0",
-        "41.circle.fill.ar": "17.2",
-        "41.circle.fill.hi": "17.2",
-        "41.circle.hi": "17.2",
-        "41.square": "13.0",
-        "41.square.ar": "17.2",
-        "41.square.fill": "13.0",
-        "41.square.fill.ar": "17.2",
-        "41.square.fill.hi": "17.2",
-        "41.square.hi": "17.2",
-        "42.circle": "13.0",
-        "42.circle.ar": "17.2",
-        "42.circle.fill": "13.0",
-        "42.circle.fill.ar": "17.2",
-        "42.circle.fill.hi": "17.2",
-        "42.circle.hi": "17.2",
-        "42.square": "13.0",
-        "42.square.ar": "17.2",
-        "42.square.fill": "13.0",
-        "42.square.fill.ar": "17.2",
-        "42.square.fill.hi": "17.2",
-        "42.square.hi": "17.2",
-        "43.circle": "13.0",
-        "43.circle.ar": "17.2",
-        "43.circle.fill": "13.0",
-        "43.circle.fill.ar": "17.2",
-        "43.circle.fill.hi": "17.2",
-        "43.circle.hi": "17.2",
-        "43.square": "13.0",
-        "43.square.ar": "17.2",
-        "43.square.fill": "13.0",
-        "43.square.fill.ar": "17.2",
-        "43.square.fill.hi": "17.2",
-        "43.square.hi": "17.2",
-        "44.circle": "13.0",
-        "44.circle.ar": "17.2",
-        "44.circle.fill": "13.0",
-        "44.circle.fill.ar": "17.2",
-        "44.circle.fill.hi": "17.2",
-        "44.circle.hi": "17.2",
-        "44.square": "13.0",
-        "44.square.ar": "17.2",
-        "44.square.fill": "13.0",
-        "44.square.fill.ar": "17.2",
-        "44.square.fill.hi": "17.2",
-        "44.square.hi": "17.2",
-        "45.arrow.trianglehead.clockwise": "18.0",
-        "45.arrow.trianglehead.clockwise.ar": "18.0",
-        "45.arrow.trianglehead.clockwise.hi": "18.0",
-        "45.arrow.trianglehead.counterclockwise": "18.0",
-        "45.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "45.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "45.circle": "13.0",
-        "45.circle.ar": "17.2",
-        "45.circle.fill": "13.0",
-        "45.circle.fill.ar": "17.2",
-        "45.circle.fill.hi": "17.2",
-        "45.circle.hi": "17.2",
-        "45.square": "13.0",
-        "45.square.ar": "17.2",
-        "45.square.fill": "13.0",
-        "45.square.fill.ar": "17.2",
-        "45.square.fill.hi": "17.2",
-        "45.square.hi": "17.2",
-        "46.circle": "13.0",
-        "46.circle.ar": "17.2",
-        "46.circle.fill": "13.0",
-        "46.circle.fill.ar": "17.2",
-        "46.circle.fill.hi": "17.2",
-        "46.circle.hi": "17.2",
-        "46.square": "13.0",
-        "46.square.ar": "17.2",
-        "46.square.fill": "13.0",
-        "46.square.fill.ar": "17.2",
-        "46.square.fill.hi": "17.2",
-        "46.square.hi": "17.2",
-        "47.circle": "13.0",
-        "47.circle.ar": "17.2",
-        "47.circle.fill": "13.0",
-        "47.circle.fill.ar": "17.2",
-        "47.circle.fill.hi": "17.2",
-        "47.circle.hi": "17.2",
-        "47.square": "13.0",
-        "47.square.ar": "17.2",
-        "47.square.fill": "13.0",
-        "47.square.fill.ar": "17.2",
-        "47.square.fill.hi": "17.2",
-        "47.square.hi": "17.2",
-        "48.circle": "13.0",
-        "48.circle.ar": "17.2",
-        "48.circle.fill": "13.0",
-        "48.circle.fill.ar": "17.2",
-        "48.circle.fill.hi": "17.2",
-        "48.circle.hi": "17.2",
-        "48.square": "13.0",
-        "48.square.ar": "17.2",
-        "48.square.fill": "13.0",
-        "48.square.fill.ar": "17.2",
-        "48.square.fill.hi": "17.2",
-        "48.square.hi": "17.2",
-        "49.circle": "13.0",
-        "49.circle.ar": "17.2",
-        "49.circle.fill": "13.0",
-        "49.circle.fill.ar": "17.2",
-        "49.circle.fill.hi": "17.2",
-        "49.circle.hi": "17.2",
-        "49.square": "13.0",
-        "49.square.ar": "17.2",
-        "49.square.fill": "13.0",
-        "49.square.fill.ar": "17.2",
-        "49.square.fill.hi": "17.2",
-        "49.square.hi": "17.2",
-        "4a": "17.0",
-        "4a.circle": "17.0",
-        "4a.circle.fill": "17.0",
-        "4h": "17.0",
-        "4h.circle": "17.0",
-        "4h.circle.fill": "17.0",
-        "4k.tv": "14.0",
-        "4k.tv.fill": "14.0",
-        "4l": "17.0",
-        "4l.circle": "17.0",
-        "4l.circle.fill": "17.0",
-        "5.arrow.trianglehead.clockwise": "18.0",
-        "5.arrow.trianglehead.clockwise.ar": "18.0",
-        "5.arrow.trianglehead.clockwise.hi": "18.0",
-        "5.arrow.trianglehead.counterclockwise": "18.0",
-        "5.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "5.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "5.calendar": "26.0",
-        "5.calendar.ar": "26.0",
-        "5.calendar.hi": "26.0",
-        "5.circle": "13.0",
-        "5.circle.ar": "16.1",
-        "5.circle.fill": "13.0",
-        "5.circle.fill.ar": "16.1",
-        "5.circle.fill.hi": "17.2",
-        "5.circle.hi": "17.2",
-        "5.lane": "16.1",
-        "5.lane.ar": "16.4",
-        "5.lane.hi": "16.4",
-        "5.square": "13.0",
-        "5.square.ar": "16.1",
-        "5.square.fill": "13.0",
-        "5.square.fill.ar": "16.1",
-        "5.square.fill.hi": "17.2",
-        "5.square.hi": "17.2",
-        "50.circle": "13.0",
-        "50.circle.ar": "17.2",
-        "50.circle.fill": "13.0",
-        "50.circle.fill.ar": "17.2",
-        "50.circle.fill.hi": "17.2",
-        "50.circle.hi": "17.2",
-        "50.square": "13.0",
-        "50.square.ar": "17.2",
-        "50.square.fill": "13.0",
-        "50.square.fill.ar": "17.2",
-        "50.square.fill.hi": "17.2",
-        "50.square.hi": "17.2",
-        "6.alt.circle": "13.0",
-        "6.alt.circle.fill": "13.0",
-        "6.alt.square": "13.0",
-        "6.alt.square.fill": "13.0",
-        "6.calendar": "26.0",
-        "6.calendar.ar": "26.0",
-        "6.calendar.hi": "26.0",
-        "6.circle": "13.0",
-        "6.circle.ar": "16.1",
-        "6.circle.fill": "13.0",
-        "6.circle.fill.ar": "16.1",
-        "6.circle.fill.hi": "17.2",
-        "6.circle.hi": "17.2",
-        "6.lane": "16.1",
-        "6.lane.ar": "16.4",
-        "6.lane.hi": "16.4",
-        "6.square": "13.0",
-        "6.square.ar": "16.1",
-        "6.square.fill": "13.0",
-        "6.square.fill.ar": "16.1",
-        "6.square.fill.hi": "17.2",
-        "6.square.hi": "17.2",
-        "60.arrow.trianglehead.clockwise": "18.0",
-        "60.arrow.trianglehead.clockwise.ar": "18.0",
-        "60.arrow.trianglehead.clockwise.hi": "18.0",
-        "60.arrow.trianglehead.counterclockwise": "18.0",
-        "60.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "60.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "7.calendar": "26.0",
-        "7.calendar.ar": "26.0",
-        "7.calendar.hi": "26.0",
-        "7.circle": "13.0",
-        "7.circle.ar": "16.1",
-        "7.circle.fill": "13.0",
-        "7.circle.fill.ar": "16.1",
-        "7.circle.fill.hi": "17.2",
-        "7.circle.hi": "17.2",
-        "7.lane": "16.1",
-        "7.lane.ar": "16.4",
-        "7.lane.hi": "16.4",
-        "7.square": "13.0",
-        "7.square.ar": "16.1",
-        "7.square.fill": "13.0",
-        "7.square.fill.ar": "16.1",
-        "7.square.fill.hi": "17.2",
-        "7.square.hi": "17.2",
-        "75.arrow.trianglehead.clockwise": "18.0",
-        "75.arrow.trianglehead.clockwise.ar": "18.0",
-        "75.arrow.trianglehead.clockwise.hi": "18.0",
-        "75.arrow.trianglehead.counterclockwise": "18.0",
-        "75.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "75.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "8.calendar": "26.0",
-        "8.calendar.ar": "26.0",
-        "8.calendar.hi": "26.0",
-        "8.circle": "13.0",
-        "8.circle.ar": "16.1",
-        "8.circle.fill": "13.0",
-        "8.circle.fill.ar": "16.1",
-        "8.circle.fill.hi": "17.2",
-        "8.circle.hi": "17.2",
-        "8.lane": "16.1",
-        "8.lane.ar": "16.4",
-        "8.lane.hi": "16.4",
-        "8.square": "13.0",
-        "8.square.ar": "16.1",
-        "8.square.fill": "13.0",
-        "8.square.fill.ar": "16.1",
-        "8.square.fill.hi": "17.2",
-        "8.square.hi": "17.2",
-        "9.alt.circle": "13.0",
-        "9.alt.circle.fill": "13.0",
-        "9.alt.square": "13.0",
-        "9.alt.square.fill": "13.0",
-        "9.calendar": "26.0",
-        "9.calendar.ar": "26.0",
-        "9.calendar.hi": "26.0",
-        "9.circle": "13.0",
-        "9.circle.ar": "16.1",
-        "9.circle.fill": "13.0",
-        "9.circle.fill.ar": "16.1",
-        "9.circle.fill.hi": "17.2",
-        "9.circle.hi": "17.2",
-        "9.lane": "16.1",
-        "9.lane.ar": "16.4",
-        "9.lane.hi": "16.4",
-        "9.square": "13.0",
-        "9.square.ar": "16.1",
-        "9.square.fill": "13.0",
-        "9.square.fill.ar": "16.1",
-        "9.square.fill.hi": "17.2",
-        "9.square.hi": "17.2",
-        "90.arrow.trianglehead.clockwise": "18.0",
-        "90.arrow.trianglehead.clockwise.ar": "18.0",
-        "90.arrow.trianglehead.clockwise.hi": "18.0",
-        "90.arrow.trianglehead.counterclockwise": "18.0",
-        "90.arrow.trianglehead.counterclockwise.ar": "18.0",
-        "90.arrow.trianglehead.counterclockwise.hi": "18.0",
-        "a": "13.0",
-        "a.book.closed": "14.0",
-        "a.book.closed.ar": "14.0",
-        "a.book.closed.fill": "14.0",
-        "a.book.closed.fill.ar": "14.0",
-        "a.book.closed.fill.he": "14.0",
-        "a.book.closed.fill.hi": "14.0",
-        "a.book.closed.fill.ja": "14.0",
-        "a.book.closed.fill.ko": "14.0",
-        "a.book.closed.fill.th": "14.0",
-        "a.book.closed.fill.zh": "14.0",
-        "a.book.closed.he": "14.0",
-        "a.book.closed.hi": "14.0",
-        "a.book.closed.ja": "14.0",
-        "a.book.closed.ko": "14.0",
-        "a.book.closed.th": "14.0",
-        "a.book.closed.zh": "14.0",
-        "a.circle": "13.0",
-        "a.circle.fill": "13.0",
-        "a.magnify": "14.0",
-        "a.square": "13.0",
-        "a.square.fill": "13.0",
-        "abc": "14.0",
-        "abs": "16.1",
-        "abs.brakesignal": "16.0",
-        "abs.brakesignal.slash": "16.1",
-        "abs.circle": "16.1",
-        "abs.circle.fill": "16.1",
-        "ac": "26.0",
-        "ac.slash": "26.0",
-        "accessibility": "17.0",
-        "accessibility.badge.arrow.up.right": "17.0",
-        "accessibility.fill": "17.0",
-        "air.car.side": "18.0",
-        "air.car.side.fill": "18.0",
-        "air.conditioner": "26.1",
-        "air.conditioner.horizontal": "16.0",
-        "air.conditioner.horizontal.fill": "16.0",
-        "air.conditioner.slash": "26.1",
-        "air.conditioner.vertical": "16.0",
-        "air.conditioner.vertical.fill": "16.0",
-        "air.convertible.side": "18.0",
-        "air.convertible.side.fill": "18.0",
-        "air.pickup.side": "18.0",
-        "air.pickup.side.fill": "18.0",
-        "air.purifier": "16.0",
-        "air.purifier.fill": "16.0",
-        "air.suv.side": "18.0",
-        "air.suv.side.fill": "18.0",
-        "airplane": "13.0",
-        "airplane.arrival": "15.0",
-        "airplane.circle": "14.0",
-        "airplane.circle.fill": "14.0",
-        "airplane.cloud": "26.0",
-        "airplane.departure": "15.0",
-        "airplane.landed": "26.0",
-        "airplane.path.dotted": "26.0",
-        "airplane.ticket": "26.0",
-        "airplane.ticket.fill": "26.0",
-        "airplane.up.forward": "26.0",
-        "airplane.up.forward.app": "26.0",
-        "airplane.up.forward.app.fill": "26.0",
-        "airplane.up.right": "26.0",
-        "airplane.up.right.app": "26.0",
-        "airplane.up.right.app.fill": "26.0",
-        "airplaneseat": "26.0",
-        "airplay.audio": "18.0",
-        "airplay.audio.badge.exclamationmark": "18.0",
-        "airplay.audio.circle": "18.0",
-        "airplay.audio.circle.fill": "18.0",
-        "airplay.video": "18.0",
-        "airplay.video.badge.exclamationmark": "18.0",
-        "airplay.video.circle": "18.0",
-        "airplay.video.circle.fill": "18.0",
-        "airplayaudio": "13.0",
-        "airplayaudio.badge.exclamationmark": "15.0",
-        "airplayaudio.circle": "15.0",
-        "airplayaudio.circle.fill": "15.0",
-        "airplayvideo": "13.0",
-        "airplayvideo.badge.exclamationmark": "15.0",
-        "airplayvideo.circle": "15.0",
-        "airplayvideo.circle.fill": "15.0",
-        "airpod.gen3.left": "15.2",
-        "airpod.gen3.right": "15.2",
-        "airpod.left": "14.0",
-        "airpod.right": "14.0",
-        "airpodpro.left": "14.0",
-        "airpodpro.right": "14.0",
-        "airpods": "14.0",
-        "airpods.chargingcase": "15.0",
-        "airpods.chargingcase.fill": "15.0",
-        "airpods.chargingcase.wireless": "15.0",
-        "airpods.chargingcase.wireless.fill": "15.0",
-        "airpods.gen3": "15.2",
-        "airpods.gen3.chargingcase.wireless": "15.2",
-        "airpods.gen3.chargingcase.wireless.fill": "15.2",
-        "airpods.gen4": "18.2",
-        "airpods.gen4.chargingcase.wireless": "18.2",
-        "airpods.gen4.chargingcase.wireless.fill": "18.2",
-        "airpods.gen4.left": "18.2",
-        "airpods.gen4.right": "18.2",
-        "airpods.max": "18.0",
-        "airpods.pro": "18.0",
-        "airpods.pro.chargingcase.wireless": "18.0",
-        "airpods.pro.chargingcase.wireless.fill": "18.0",
-        "airpods.pro.chargingcase.wireless.radiowaves.left.and.right": "18.0",
-        "airpods.pro.chargingcase.wireless.radiowaves.left.and.right.fill": "18.0",
-        "airpods.pro.gen1": "27.0",
-        "airpods.pro.gen1.chargingcase.wireless": "27.0",
-        "airpods.pro.gen1.chargingcase.wireless.fill": "27.0",
-        "airpods.pro.gen1.chargingcase.wireless.radiowaves.left.and.right": "27.0",
-        "airpods.pro.gen1.chargingcase.wireless.radiowaves.left.and.right.fill": "27.0",
-        "airpods.pro.gen1.left": "27.0",
-        "airpods.pro.gen1.right": "27.0",
-        "airpods.pro.gen3": "27.0",
-        "airpods.pro.gen3.chargingcase.wireless": "27.0",
-        "airpods.pro.gen3.chargingcase.wireless.fill": "27.0",
-        "airpods.pro.gen3.chargingcase.wireless.radiowaves.left.and.right": "27.0",
-        "airpods.pro.gen3.chargingcase.wireless.radiowaves.left.and.right.fill": "27.0",
-        "airpods.pro.gen3.left": "27.0",
-        "airpods.pro.gen3.right": "27.0",
-        "airpods.pro.left": "18.0",
-        "airpods.pro.right": "18.0",
-        "airpodsmax": "14.5",
-        "airpodspro": "14.0",
-        "airpodspro.chargingcase.wireless": "15.0",
-        "airpodspro.chargingcase.wireless.fill": "15.0",
-        "airpodspro.chargingcase.wireless.radiowaves.left.and.right": "17.0",
-        "airpodspro.chargingcase.wireless.radiowaves.left.and.right.fill": "17.0",
-        "airport.express": "14.0",
-        "airport.extreme": "14.0",
-        "airport.extreme.tower": "14.0",
-        "airtag": "15.0",
-        "airtag.fill": "15.0",
-        "airtag.radiowaves.forward": "15.0",
-        "airtag.radiowaves.forward.fill": "15.0",
-        "airtag.radiowaves.forward.fill.rtl": "15.0",
-        "airtag.radiowaves.forward.rtl": "15.0",
-        "alarm": "13.0",
-        "alarm.badge.exclamationmark": "27.0",
-        "alarm.badge.exclamationmark.fill": "27.0",
-        "alarm.badge.minus": "27.0",
-        "alarm.badge.minus.fill": "27.0",
-        "alarm.badge.xmark": "27.0",
-        "alarm.badge.xmark.fill": "27.0",
-        "alarm.fill": "13.0",
-        "alarm.slash": "27.0",
-        "alarm.slash.fill": "27.0",
-        "alarm.waves.left.and.right": "16.0",
-        "alarm.waves.left.and.right.fill": "16.0",
-        "align.horizontal.center": "15.0",
-        "align.horizontal.center.fill": "15.0",
-        "align.horizontal.left": "15.0",
-        "align.horizontal.left.fill": "15.0",
-        "align.horizontal.right": "15.0",
-        "align.horizontal.right.fill": "15.0",
-        "align.vertical.bottom": "15.0",
-        "align.vertical.bottom.fill": "15.0",
-        "align.vertical.center": "15.0",
-        "align.vertical.center.fill": "15.0",
-        "align.vertical.top": "15.0",
-        "align.vertical.top.fill": "15.0",
-        "allergens": "15.0",
-        "allergens.fill": "16.0",
-        "alt": "13.0",
-        "alternatingcurrent": "15.0",
-        "american.football": "18.0",
-        "american.football.circle": "18.0",
-        "american.football.circle.fill": "18.0",
-        "american.football.fill": "18.0",
-        "american.football.professional": "18.0",
-        "american.football.professional.circle": "18.0",
-        "american.football.professional.circle.fill": "18.0",
-        "american.football.professional.fill": "18.0",
-        "amplifier": "14.0",
-        "angle": "16.0",
-        "ant": "13.0",
-        "ant.circle": "13.0",
-        "ant.circle.fill": "13.0",
-        "ant.fill": "13.0",
-        "antenna.radiowaves.left.and.right": "13.0",
-        "antenna.radiowaves.left.and.right.circle": "15.0",
-        "antenna.radiowaves.left.and.right.circle.fill": "15.0",
-        "antenna.radiowaves.left.and.right.slash": "15.0",
-        "antenna.radiowaves.left.and.right.slash.circle": "18.0",
-        "antenna.radiowaves.left.and.right.slash.circle.fill": "18.0",
-        "app": "13.0",
-        "app.background.dotted": "26.0",
-        "app.badge": "13.0",
-        "app.badge.checkmark": "15.0",
-        "app.badge.checkmark.fill": "15.0",
-        "app.badge.clock": "18.0",
-        "app.badge.clock.fill": "18.0",
-        "app.badge.fill": "13.0",
-        "app.connected.to.app.below.fill": "15.0",
-        "app.dashed": "15.0",
-        "app.fill": "13.0",
-        "app.gift": "13.0",
-        "app.gift.fill": "13.0",
-        "app.grid": "26.0",
-        "app.grid.2x2": "27.0",
-        "app.grid.2x2.and.person.fill": "27.0",
-        "app.grid.2x2.bottom.dashed": "27.0",
-        "app.grid.2x2.bottom.dashed.fill": "27.0",
-        "app.grid.2x2.fill": "27.0",
-        "app.grid.2x2.topleading.dashed": "27.0",
-        "app.grid.2x2.topleading.dashed.fill": "27.0",
-        "app.grid.2x2.topleading.filled": "27.0",
-        "app.grid.2x2.topleft.dashed": "27.0",
-        "app.grid.2x2.topleft.dashed.fill": "27.0",
-        "app.grid.2x2.topleft.filled": "27.0",
-        "app.shadow": "26.0",
-        "app.slash": "27.0",
-        "app.slash.fill": "27.0",
-        "app.specular": "26.0",
-        "app.translucent": "26.0",
-        "appclip": "14.0",
-        "append.page": "18.0",
-        "append.page.fill": "18.0",
-        "append.page.fill.rtl": "18.0",
-        "append.page.rtl": "18.0",
-        "apple.books.pages": "26.0",
-        "apple.books.pages.fill": "26.0",
-        "apple.classical.pages": "26.0",
-        "apple.classical.pages.fill": "26.0",
-        "apple.haptics.and.exclamationmark.triangle": "18.0",
-        "apple.haptics.and.music.note": "18.0",
-        "apple.haptics.and.music.note.slash": "18.0",
-        "apple.homekit": "26.0",
-        "apple.image.playground": "18.0",
-        "apple.image.playground.fill": "18.0",
-        "apple.intelligence": "18.0",
-        "apple.intelligence.badge.xmark": "18.5",
-        "apple.logo": "16.0",
-        "apple.meditate": "17.4",
-        "apple.meditate.circle": "18.0",
-        "apple.meditate.circle.fill": "18.0",
-        "apple.meditate.square.stack": "17.4",
-        "apple.meditate.square.stack.fill": "17.4",
-        "apple.podcasts.pages": "26.0",
-        "apple.podcasts.pages.fill": "26.0",
-        "apple.terminal": "17.0",
-        "apple.terminal.circle": "17.4",
-        "apple.terminal.circle.fill": "17.4",
-        "apple.terminal.fill": "17.0",
-        "apple.terminal.on.rectangle": "17.0",
-        "apple.terminal.on.rectangle.fill": "17.0",
-        "apple.writing.tools": "18.2",
-        "applelogo": "14.0",
-        "applepencil": "15.0",
-        "applepencil.adapter.usb.c": "17.0",
-        "applepencil.adapter.usb.c.fill": "17.0",
-        "applepencil.and.scribble": "17.0",
-        "applepencil.doubletap": "18.0",
-        "applepencil.gen1": "17.0",
-        "applepencil.gen2": "17.0",
-        "applepencil.hover": "18.0",
-        "applepencil.squeeze": "18.0",
-        "applepencil.tip": "17.0",
-        "applescript": "14.0",
-        "applescript.fill": "14.0",
-        "appletv": "14.0",
-        "appletv.badge.checkmark": "26.0",
-        "appletv.badge.checkmark.fill": "26.0",
-        "appletv.badge.exclamationmark": "26.0",
-        "appletv.badge.exclamationmark.fill": "26.0",
-        "appletv.fill": "14.0",
-        "appletvremote.gen1": "15.0",
-        "appletvremote.gen1.fill": "15.0",
-        "appletvremote.gen2": "15.0",
-        "appletvremote.gen2.fill": "15.0",
-        "appletvremote.gen3": "15.0",
-        "appletvremote.gen3.fill": "15.0",
-        "appletvremote.gen4": "15.0",
-        "appletvremote.gen4.fill": "15.0",
-        "applewatch": "14.0",
-        "applewatch.and.arrow.forward": "17.0",
-        "applewatch.and.arrow.forward.rtl": "17.0",
-        "applewatch.badge.checkmark": "26.0",
-        "applewatch.badge.exclamationmark": "26.0",
-        "applewatch.case.inset.filled": "15.0",
-        "applewatch.case.sizes": "18.0",
-        "applewatch.radiowaves.left.and.right": "14.0",
-        "applewatch.side.right": "14.5",
-        "applewatch.slash": "14.0",
-        "applewatch.watchface": "14.0",
-        "apps.ipad": "14.0",
-        "apps.ipad.badge.checkmark": "26.0",
-        "apps.ipad.badge.checkmark.rtl": "26.0",
-        "apps.ipad.badge.exclamationmark": "27.0",
-        "apps.ipad.badge.plus": "26.0",
-        "apps.ipad.landscape": "14.0",
-        "apps.ipad.on.rectangle.portrait.dashed": "26.0",
-        "apps.ipad.on.rectangle.portrait.dashed.rtl": "26.0",
-        "apps.iphone": "14.0",
-        "apps.iphone.badge.checkmark": "26.0",
-        "apps.iphone.badge.checkmark.rtl": "26.0",
-        "apps.iphone.badge.exclamationmark": "27.0",
-        "apps.iphone.badge.plus": "14.0",
-        "apps.iphone.landscape": "14.0",
-        "apps.iphone.landscape.rtl": "14.0",
-        "appwindow.swipe.rectangle": "17.0",
-        "aqi.high": "14.2",
-        "aqi.low": "14.2",
-        "aqi.medium": "14.2",
-        "aqi.medium.gauge.open": "26.0",
-        "arcade.stick": "17.0",
-        "arcade.stick.and.arrow.down": "17.0",
-        "arcade.stick.and.arrow.left": "17.0",
-        "arcade.stick.and.arrow.left.and.arrow.right": "17.0",
-        "arcade.stick.and.arrow.left.and.arrow.right.outward": "18.0",
-        "arcade.stick.and.arrow.right": "17.0",
-        "arcade.stick.and.arrow.up": "17.0",
-        "arcade.stick.and.arrow.up.and.arrow.down": "17.0",
-        "arcade.stick.console": "17.0",
-        "arcade.stick.console.fill": "17.0",
-        "archivebox": "13.0",
-        "archivebox.circle": "14.0",
-        "archivebox.circle.fill": "14.0",
-        "archivebox.fill": "13.0",
-        "arkit": "13.0",
-        "arkit.badge.xmark": "15.0",
-        "arrow.2.circlepath": "13.0",
-        "arrow.2.circlepath.circle": "13.0",
-        "arrow.2.circlepath.circle.fill": "13.0",
-        "arrow.2.squarepath": "13.0",
-        "arrow.3.trianglepath": "13.0",
-        "arrow.backward": "14.0",
-        "arrow.backward.circle": "14.0",
-        "arrow.backward.circle.dotted": "18.0",
-        "arrow.backward.circle.fill": "14.0",
-        "arrow.backward.square": "14.0",
-        "arrow.backward.square.fill": "14.0",
-        "arrow.backward.to.line": "15.0",
-        "arrow.backward.to.line.circle": "15.0",
-        "arrow.backward.to.line.circle.fill": "15.0",
-        "arrow.backward.to.line.compact": "18.4",
-        "arrow.backward.to.line.square": "17.0",
-        "arrow.backward.to.line.square.fill": "17.0",
-        "arrow.branch": "13.0",
-        "arrow.circlepath": "17.0",
-        "arrow.clockwise": "13.0",
-        "arrow.clockwise.circle": "13.0",
-        "arrow.clockwise.circle.fill": "13.0",
-        "arrow.clockwise.heart": "14.0",
-        "arrow.clockwise.heart.fill": "14.0",
-        "arrow.clockwise.icloud": "13.0",
-        "arrow.clockwise.icloud.fill": "13.0",
-        "arrow.clockwise.square": "17.0",
-        "arrow.clockwise.square.fill": "17.0",
-        "arrow.counterclockwise": "13.0",
-        "arrow.counterclockwise.circle": "13.0",
-        "arrow.counterclockwise.circle.fill": "13.0",
-        "arrow.counterclockwise.icloud": "13.0",
-        "arrow.counterclockwise.icloud.fill": "13.0",
-        "arrow.counterclockwise.square": "17.0",
-        "arrow.counterclockwise.square.fill": "17.0",
-        "arrow.down": "13.0",
-        "arrow.down.and.line.horizontal.and.arrow.up": "16.0",
-        "arrow.down.app": "14.0",
-        "arrow.down.app.dashed": "17.4",
-        "arrow.down.app.dashed.trianglebadge.exclamationmark": "17.4",
-        "arrow.down.app.fill": "14.0",
-        "arrow.down.applewatch": "17.0",
-        "arrow.down.backward": "14.0",
-        "arrow.down.backward.and.arrow.up.forward": "17.0",
-        "arrow.down.backward.and.arrow.up.forward.circle": "17.0",
-        "arrow.down.backward.and.arrow.up.forward.circle.fill": "17.0",
-        "arrow.down.backward.and.arrow.up.forward.rectangle": "18.0",
-        "arrow.down.backward.and.arrow.up.forward.rectangle.fill": "18.0",
-        "arrow.down.backward.and.arrow.up.forward.square": "17.0",
-        "arrow.down.backward.and.arrow.up.forward.square.fill": "17.0",
-        "arrow.down.backward.circle": "14.0",
-        "arrow.down.backward.circle.dotted": "18.0",
-        "arrow.down.backward.circle.fill": "14.0",
-        "arrow.down.backward.square": "14.0",
-        "arrow.down.backward.square.fill": "14.0",
-        "arrow.down.backward.toptrailing.rectangle": "17.0",
-        "arrow.down.backward.toptrailing.rectangle.fill": "17.0",
-        "arrow.down.circle": "13.0",
-        "arrow.down.circle.badge.pause": "26.0",
-        "arrow.down.circle.badge.pause.fill": "26.0",
-        "arrow.down.circle.badge.xmark": "26.0",
-        "arrow.down.circle.badge.xmark.fill": "26.0",
-        "arrow.down.circle.dotted": "17.0",
-        "arrow.down.circle.fill": "13.0",
-        "arrow.down.doc": "13.0",
-        "arrow.down.doc.fill": "13.0",
-        "arrow.down.document": "18.0",
-        "arrow.down.document.fill": "18.0",
-        "arrow.down.forward": "14.0",
-        "arrow.down.forward.and.arrow.up.backward": "14.0",
-        "arrow.down.forward.and.arrow.up.backward.circle": "14.0",
-        "arrow.down.forward.and.arrow.up.backward.circle.fill": "14.0",
-        "arrow.down.forward.and.arrow.up.backward.rectangle": "18.0",
-        "arrow.down.forward.and.arrow.up.backward.rectangle.fill": "18.0",
-        "arrow.down.forward.and.arrow.up.backward.square": "17.0",
-        "arrow.down.forward.and.arrow.up.backward.square.fill": "17.0",
-        "arrow.down.forward.circle": "14.0",
-        "arrow.down.forward.circle.dotted": "18.0",
-        "arrow.down.forward.circle.fill": "14.0",
-        "arrow.down.forward.square": "14.0",
-        "arrow.down.forward.square.fill": "14.0",
-        "arrow.down.forward.topleading.rectangle": "17.0",
-        "arrow.down.forward.topleading.rectangle.fill": "17.0",
-        "arrow.down.heart": "14.0",
-        "arrow.down.heart.fill": "14.0",
-        "arrow.down.left": "13.0",
-        "arrow.down.left.and.arrow.up.right": "17.0",
-        "arrow.down.left.and.arrow.up.right.circle": "17.0",
-        "arrow.down.left.and.arrow.up.right.circle.fill": "17.0",
-        "arrow.down.left.and.arrow.up.right.rectangle": "18.0",
-        "arrow.down.left.and.arrow.up.right.rectangle.fill": "18.0",
-        "arrow.down.left.and.arrow.up.right.square": "17.0",
-        "arrow.down.left.and.arrow.up.right.square.fill": "17.0",
-        "arrow.down.left.arrow.up.right": "17.0",
-        "arrow.down.left.arrow.up.right.circle": "17.0",
-        "arrow.down.left.arrow.up.right.circle.fill": "17.0",
-        "arrow.down.left.arrow.up.right.square": "17.0",
-        "arrow.down.left.arrow.up.right.square.fill": "17.0",
-        "arrow.down.left.circle": "13.0",
-        "arrow.down.left.circle.dotted": "18.0",
-        "arrow.down.left.circle.fill": "13.0",
-        "arrow.down.left.square": "13.0",
-        "arrow.down.left.square.fill": "13.0",
-        "arrow.down.left.topright.rectangle": "17.0",
-        "arrow.down.left.topright.rectangle.fill": "17.0",
-        "arrow.down.left.video": "13.0",
-        "arrow.down.left.video.fill": "13.0",
-        "arrow.down.message": "16.0",
-        "arrow.down.message.fill": "16.0",
-        "arrow.down.right": "13.0",
-        "arrow.down.right.and.arrow.up.left": "13.0",
-        "arrow.down.right.and.arrow.up.left.circle": "14.0",
-        "arrow.down.right.and.arrow.up.left.circle.fill": "14.0",
-        "arrow.down.right.and.arrow.up.left.rectangle": "18.0",
-        "arrow.down.right.and.arrow.up.left.rectangle.fill": "18.0",
-        "arrow.down.right.and.arrow.up.left.square": "17.0",
-        "arrow.down.right.and.arrow.up.left.square.fill": "17.0",
-        "arrow.down.right.circle": "13.0",
-        "arrow.down.right.circle.dotted": "18.0",
-        "arrow.down.right.circle.fill": "13.0",
-        "arrow.down.right.square": "13.0",
-        "arrow.down.right.square.fill": "13.0",
-        "arrow.down.right.topleft.rectangle": "17.0",
-        "arrow.down.right.topleft.rectangle.fill": "17.0",
-        "arrow.down.square": "13.0",
-        "arrow.down.square.fill": "13.0",
-        "arrow.down.to.line": "13.0",
-        "arrow.down.to.line.alt": "13.0",
-        "arrow.down.to.line.circle": "15.0",
-        "arrow.down.to.line.circle.fill": "15.0",
-        "arrow.down.to.line.compact": "15.0",
-        "arrow.down.to.line.square": "17.0",
-        "arrow.down.to.line.square.fill": "17.0",
-        "arrow.forward": "14.0",
-        "arrow.forward.circle": "14.0",
-        "arrow.forward.circle.dotted": "18.0",
-        "arrow.forward.circle.fill": "14.0",
-        "arrow.forward.folder": "26.0",
-        "arrow.forward.folder.fill": "26.0",
-        "arrow.forward.folder.fill.rtl": "26.0",
-        "arrow.forward.folder.rtl": "26.0",
-        "arrow.forward.square": "14.0",
-        "arrow.forward.square.fill": "14.0",
-        "arrow.forward.to.line": "15.0",
-        "arrow.forward.to.line.circle": "15.0",
-        "arrow.forward.to.line.circle.fill": "15.0",
-        "arrow.forward.to.line.compact": "18.4",
-        "arrow.forward.to.line.square": "17.0",
-        "arrow.forward.to.line.square.fill": "17.0",
-        "arrow.left": "13.0",
-        "arrow.left.and.line.vertical.and.arrow.right": "16.0",
-        "arrow.left.and.right": "13.0",
-        "arrow.left.and.right.circle": "13.0",
-        "arrow.left.and.right.circle.fill": "13.0",
-        "arrow.left.and.right.righttriangle.left.righttriangle.right": "14.0",
-        "arrow.left.and.right.righttriangle.left.righttriangle.right.fill": "14.0",
-        "arrow.left.and.right.square": "13.0",
-        "arrow.left.and.right.square.fill": "13.0",
-        "arrow.left.and.right.text.vertical": "16.0",
-        "arrow.left.arrow.right": "14.0",
-        "arrow.left.arrow.right.circle": "14.0",
-        "arrow.left.arrow.right.circle.fill": "14.0",
-        "arrow.left.arrow.right.square": "14.0",
-        "arrow.left.arrow.right.square.fill": "14.0",
-        "arrow.left.circle": "13.0",
-        "arrow.left.circle.dotted": "18.0",
-        "arrow.left.circle.fill": "13.0",
-        "arrow.left.square": "13.0",
-        "arrow.left.square.fill": "13.0",
-        "arrow.left.to.line": "13.0",
-        "arrow.left.to.line.alt": "13.0",
-        "arrow.left.to.line.circle": "15.0",
-        "arrow.left.to.line.circle.fill": "15.0",
-        "arrow.left.to.line.compact": "15.0",
-        "arrow.left.to.line.square": "17.0",
-        "arrow.left.to.line.square.fill": "17.0",
-        "arrow.merge": "13.0",
-        "arrow.rectanglepath": "14.0",
-        "arrow.right": "13.0",
-        "arrow.right.and.line.vertical.and.arrow.left": "16.0",
-        "arrow.right.arrow.left": "13.0",
-        "arrow.right.arrow.left.circle": "13.0",
-        "arrow.right.arrow.left.circle.fill": "13.0",
-        "arrow.right.arrow.left.square": "13.0",
-        "arrow.right.arrow.left.square.fill": "13.0",
-        "arrow.right.circle": "13.0",
-        "arrow.right.circle.dotted": "18.0",
-        "arrow.right.circle.fill": "13.0",
-        "arrow.right.doc.on.clipboard": "14.0",
-        "arrow.right.filled.filter.arrow.right": "18.0",
-        "arrow.right.page.on.clipboard": "18.0",
-        "arrow.right.square": "13.0",
-        "arrow.right.square.fill": "13.0",
-        "arrow.right.to.line": "13.0",
-        "arrow.right.to.line.alt": "13.0",
-        "arrow.right.to.line.circle": "15.0",
-        "arrow.right.to.line.circle.fill": "15.0",
-        "arrow.right.to.line.compact": "15.0",
-        "arrow.right.to.line.square": "17.0",
-        "arrow.right.to.line.square.fill": "17.0",
-        "arrow.swap": "13.0",
-        "arrow.triangle.2.circlepath": "14.0",
-        "arrow.triangle.2.circlepath.camera": "14.0",
-        "arrow.triangle.2.circlepath.camera.fill": "14.0",
-        "arrow.triangle.2.circlepath.circle": "14.0",
-        "arrow.triangle.2.circlepath.circle.fill": "14.0",
-        "arrow.triangle.2.circlepath.doc.on.clipboard": "14.0",
-        "arrow.triangle.2.circlepath.icloud": "17.0",
-        "arrow.triangle.2.circlepath.icloud.fill": "17.0",
-        "arrow.triangle.branch": "14.0",
-        "arrow.triangle.capsulepath": "14.0",
-        "arrow.triangle.merge": "14.0",
-        "arrow.triangle.pull": "14.0",
-        "arrow.triangle.swap": "14.0",
-        "arrow.triangle.turn.up.right.circle": "14.0",
-        "arrow.triangle.turn.up.right.circle.fill": "14.0",
-        "arrow.triangle.turn.up.right.diamond": "14.0",
-        "arrow.triangle.turn.up.right.diamond.fill": "14.0",
-        "arrow.trianglehead.2.clockwise": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.camera": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.camera.fill": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.circle": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.circle.fill": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.icloud": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill": "18.0",
-        "arrow.trianglehead.2.clockwise.rotate.90.page.on.clipboard": "18.0",
-        "arrow.trianglehead.2.counterclockwise": "18.0",
-        "arrow.trianglehead.2.counterclockwise.rotate.90": "18.0",
-        "arrow.trianglehead.bottomleft.capsulepath.clockwise": "18.0",
-        "arrow.trianglehead.branch": "18.0",
-        "arrow.trianglehead.clockwise": "18.0",
-        "arrow.trianglehead.clockwise.heart": "18.0",
-        "arrow.trianglehead.clockwise.heart.fill": "18.0",
-        "arrow.trianglehead.clockwise.icloud": "18.0",
-        "arrow.trianglehead.clockwise.icloud.fill": "18.0",
-        "arrow.trianglehead.clockwise.rotate.90": "18.0",
-        "arrow.trianglehead.counterclockwise": "18.0",
-        "arrow.trianglehead.counterclockwise.icloud": "18.0",
-        "arrow.trianglehead.counterclockwise.icloud.fill": "18.0",
-        "arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "arrow.trianglehead.left.and.right.righttriangle.left.righttriangle.right": "18.0",
-        "arrow.trianglehead.left.and.right.righttriangle.left.righttriangle.right.fill": "18.0",
-        "arrow.trianglehead.merge": "18.0",
-        "arrow.trianglehead.pull": "18.0",
-        "arrow.trianglehead.rectanglepath": "18.0",
-        "arrow.trianglehead.swap": "18.0",
-        "arrow.trianglehead.topright.capsulepath.clockwise": "18.0",
-        "arrow.trianglehead.turn.up.right": "26.0",
-        "arrow.trianglehead.turn.up.right.circle": "18.0",
-        "arrow.trianglehead.turn.up.right.circle.fill": "18.0",
-        "arrow.trianglehead.turn.up.right.diamond": "18.0",
-        "arrow.trianglehead.turn.up.right.diamond.fill": "18.0",
-        "arrow.trianglehead.up.and.down.righttriangle.up.righttriangle.down": "18.0",
-        "arrow.trianglehead.up.and.down.righttriangle.up.righttriangle.down.fill": "18.0",
-        "arrow.turn.down.left": "13.0",
-        "arrow.turn.down.right": "13.0",
-        "arrow.turn.left.down": "13.0",
-        "arrow.turn.left.up": "13.0",
-        "arrow.turn.right.down": "13.0",
-        "arrow.turn.right.up": "13.0",
-        "arrow.turn.up.forward.iphone": "14.0",
-        "arrow.turn.up.forward.iphone.fill": "14.0",
-        "arrow.turn.up.left": "13.0",
-        "arrow.turn.up.right": "13.0",
-        "arrow.up": "13.0",
-        "arrow.up.and.down": "13.0",
-        "arrow.up.and.down.and.arrow.left.and.right": "14.0",
-        "arrow.up.and.down.and.sparkles": "16.0",
-        "arrow.up.and.down.circle": "13.0",
-        "arrow.up.and.down.circle.fill": "13.0",
-        "arrow.up.and.down.righttriangle.up.fill.righttriangle.down.fill": "14.0",
-        "arrow.up.and.down.righttriangle.up.righttriangle.down": "14.0",
-        "arrow.up.and.down.righttriangle.up.righttriangle.down.fill": "15.0",
-        "arrow.up.and.down.square": "13.0",
-        "arrow.up.and.down.square.fill": "13.0",
-        "arrow.up.and.down.text.horizontal": "16.0",
-        "arrow.up.and.line.horizontal.and.arrow.down": "16.0",
-        "arrow.up.and.person.rectangle.portrait": "14.0",
-        "arrow.up.and.person.rectangle.turn.left": "14.0",
-        "arrow.up.and.person.rectangle.turn.right": "14.0",
-        "arrow.up.arrow.down": "13.0",
-        "arrow.up.arrow.down.circle": "13.0",
-        "arrow.up.arrow.down.circle.fill": "13.0",
-        "arrow.up.arrow.down.square": "13.0",
-        "arrow.up.arrow.down.square.fill": "13.0",
-        "arrow.up.backward": "14.0",
-        "arrow.up.backward.and.arrow.down.forward": "14.0",
-        "arrow.up.backward.and.arrow.down.forward.circle": "14.0",
-        "arrow.up.backward.and.arrow.down.forward.circle.fill": "14.0",
-        "arrow.up.backward.and.arrow.down.forward.rectangle": "18.0",
-        "arrow.up.backward.and.arrow.down.forward.rectangle.fill": "18.0",
-        "arrow.up.backward.and.arrow.down.forward.square": "17.0",
-        "arrow.up.backward.and.arrow.down.forward.square.fill": "17.0",
-        "arrow.up.backward.bottomtrailing.rectangle": "17.0",
-        "arrow.up.backward.bottomtrailing.rectangle.fill": "17.0",
-        "arrow.up.backward.circle": "14.0",
-        "arrow.up.backward.circle.dotted": "18.0",
-        "arrow.up.backward.circle.fill": "14.0",
-        "arrow.up.backward.square": "14.0",
-        "arrow.up.backward.square.fill": "14.0",
-        "arrow.up.bin": "13.0",
-        "arrow.up.bin.fill": "13.0",
-        "arrow.up.circle": "13.0",
-        "arrow.up.circle.badge.clock": "16.0",
-        "arrow.up.circle.dotted": "18.0",
-        "arrow.up.circle.fill": "13.0",
-        "arrow.up.doc": "13.0",
-        "arrow.up.doc.fill": "13.0",
-        "arrow.up.doc.on.clipboard": "14.0",
-        "arrow.up.document": "18.0",
-        "arrow.up.document.fill": "18.0",
-        "arrow.up.folder": "26.0",
-        "arrow.up.folder.fill": "26.0",
-        "arrow.up.forward": "14.0",
-        "arrow.up.forward.and.arrow.down.backward": "17.0",
-        "arrow.up.forward.and.arrow.down.backward.circle": "17.0",
-        "arrow.up.forward.and.arrow.down.backward.circle.fill": "17.0",
-        "arrow.up.forward.and.arrow.down.backward.rectangle": "18.0",
-        "arrow.up.forward.and.arrow.down.backward.rectangle.fill": "18.0",
-        "arrow.up.forward.and.arrow.down.backward.square": "17.0",
-        "arrow.up.forward.and.arrow.down.backward.square.fill": "17.0",
-        "arrow.up.forward.app": "14.0",
-        "arrow.up.forward.app.fill": "14.0",
-        "arrow.up.forward.bottomleading.rectangle": "17.0",
-        "arrow.up.forward.bottomleading.rectangle.fill": "17.0",
-        "arrow.up.forward.circle": "14.0",
-        "arrow.up.forward.circle.dotted": "18.0",
-        "arrow.up.forward.circle.fill": "14.0",
-        "arrow.up.forward.square": "14.0",
-        "arrow.up.forward.square.fill": "14.0",
-        "arrow.up.heart": "14.0",
-        "arrow.up.heart.fill": "14.0",
-        "arrow.up.left": "13.0",
-        "arrow.up.left.and.arrow.down.right": "13.0",
-        "arrow.up.left.and.arrow.down.right.circle": "14.0",
-        "arrow.up.left.and.arrow.down.right.circle.fill": "14.0",
-        "arrow.up.left.and.arrow.down.right.rectangle": "18.0",
-        "arrow.up.left.and.arrow.down.right.rectangle.fill": "18.0",
-        "arrow.up.left.and.arrow.down.right.square": "17.0",
-        "arrow.up.left.and.arrow.down.right.square.fill": "17.0",
-        "arrow.up.left.and.down.right.and.arrow.up.right.and.down.left": "14.0",
-        "arrow.up.left.and.down.right.magnifyingglass": "14.0",
-        "arrow.up.left.arrow.down.right": "17.0",
-        "arrow.up.left.arrow.down.right.circle": "17.0",
-        "arrow.up.left.arrow.down.right.circle.fill": "17.0",
-        "arrow.up.left.arrow.down.right.square": "17.0",
-        "arrow.up.left.arrow.down.right.square.fill": "17.0",
-        "arrow.up.left.bottomright.rectangle": "17.0",
-        "arrow.up.left.bottomright.rectangle.fill": "17.0",
-        "arrow.up.left.circle": "13.0",
-        "arrow.up.left.circle.dotted": "18.0",
-        "arrow.up.left.circle.fill": "13.0",
-        "arrow.up.left.square": "13.0",
-        "arrow.up.left.square.fill": "13.0",
-        "arrow.up.message": "14.0",
-        "arrow.up.message.fill": "14.0",
-        "arrow.up.page.on.clipboard": "18.0",
-        "arrow.up.right": "13.0",
-        "arrow.up.right.and.arrow.down.left": "17.0",
-        "arrow.up.right.and.arrow.down.left.circle": "17.0",
-        "arrow.up.right.and.arrow.down.left.circle.fill": "17.0",
-        "arrow.up.right.and.arrow.down.left.rectangle": "14.0",
-        "arrow.up.right.and.arrow.down.left.rectangle.fill": "14.0",
-        "arrow.up.right.and.arrow.down.left.square": "17.0",
-        "arrow.up.right.and.arrow.down.left.square.fill": "17.0",
-        "arrow.up.right.bottomleft.rectangle": "17.0",
-        "arrow.up.right.bottomleft.rectangle.fill": "17.0",
-        "arrow.up.right.circle": "13.0",
-        "arrow.up.right.circle.dotted": "18.0",
-        "arrow.up.right.circle.fill": "13.0",
-        "arrow.up.right.diamond": "13.0",
-        "arrow.up.right.diamond.fill": "13.0",
-        "arrow.up.right.square": "13.0",
-        "arrow.up.right.square.fill": "13.0",
-        "arrow.up.right.video": "13.0",
-        "arrow.up.right.video.fill": "13.0",
-        "arrow.up.square": "13.0",
-        "arrow.up.square.fill": "13.0",
-        "arrow.up.to.line": "13.0",
-        "arrow.up.to.line.alt": "13.0",
-        "arrow.up.to.line.circle": "15.0",
-        "arrow.up.to.line.circle.fill": "15.0",
-        "arrow.up.to.line.compact": "15.0",
-        "arrow.up.to.line.square": "17.0",
-        "arrow.up.to.line.square.fill": "17.0",
-        "arrow.up.trash": "17.0",
-        "arrow.up.trash.fill": "17.0",
-        "arrow.uturn.backward": "14.0",
-        "arrow.uturn.backward.circle": "14.0",
-        "arrow.uturn.backward.circle.badge.ellipsis": "14.0",
-        "arrow.uturn.backward.circle.fill": "14.0",
-        "arrow.uturn.backward.square": "14.0",
-        "arrow.uturn.backward.square.fill": "14.0",
-        "arrow.uturn.down": "13.0",
-        "arrow.uturn.down.circle": "13.0",
-        "arrow.uturn.down.circle.fill": "13.0",
-        "arrow.uturn.down.square": "13.0",
-        "arrow.uturn.down.square.fill": "13.0",
-        "arrow.uturn.forward": "14.0",
-        "arrow.uturn.forward.circle": "14.0",
-        "arrow.uturn.forward.circle.fill": "14.0",
-        "arrow.uturn.forward.square": "14.0",
-        "arrow.uturn.forward.square.fill": "14.0",
-        "arrow.uturn.left": "13.0",
-        "arrow.uturn.left.circle": "13.0",
-        "arrow.uturn.left.circle.badge.ellipsis": "13.1",
-        "arrow.uturn.left.circle.fill": "13.0",
-        "arrow.uturn.left.square": "13.0",
-        "arrow.uturn.left.square.fill": "13.0",
-        "arrow.uturn.right": "13.0",
-        "arrow.uturn.right.circle": "13.0",
-        "arrow.uturn.right.circle.fill": "13.0",
-        "arrow.uturn.right.square": "13.0",
-        "arrow.uturn.right.square.fill": "13.0",
-        "arrow.uturn.up": "13.0",
-        "arrow.uturn.up.circle": "13.0",
-        "arrow.uturn.up.circle.fill": "13.0",
-        "arrow.uturn.up.square": "13.0",
-        "arrow.uturn.up.square.fill": "13.0",
-        "arrowkeys": "17.0",
-        "arrowkeys.down.filled": "17.0",
-        "arrowkeys.fill": "17.0",
-        "arrowkeys.left.filled": "17.0",
-        "arrowkeys.right.filled": "17.0",
-        "arrowkeys.up.filled": "17.0",
-        "arrowshape.backward": "16.0",
-        "arrowshape.backward.circle": "17.0",
-        "arrowshape.backward.circle.fill": "17.0",
-        "arrowshape.backward.fill": "16.0",
-        "arrowshape.bounce.forward": "14.0",
-        "arrowshape.bounce.forward.fill": "14.0",
-        "arrowshape.bounce.right": "14.0",
-        "arrowshape.bounce.right.fill": "14.0",
-        "arrowshape.down": "17.0",
-        "arrowshape.down.circle": "17.0",
-        "arrowshape.down.circle.fill": "17.0",
-        "arrowshape.down.fill": "17.0",
-        "arrowshape.forward": "16.0",
-        "arrowshape.forward.circle": "17.0",
-        "arrowshape.forward.circle.fill": "17.0",
-        "arrowshape.forward.fill": "16.0",
-        "arrowshape.left": "16.0",
-        "arrowshape.left.arrowshape.right": "17.0",
-        "arrowshape.left.arrowshape.right.fill": "17.0",
-        "arrowshape.left.circle": "17.0",
-        "arrowshape.left.circle.fill": "17.0",
-        "arrowshape.left.fill": "16.0",
-        "arrowshape.right": "16.0",
-        "arrowshape.right.circle": "17.0",
-        "arrowshape.right.circle.fill": "17.0",
-        "arrowshape.right.fill": "16.0",
-        "arrowshape.turn.up.backward": "14.0",
-        "arrowshape.turn.up.backward.2": "14.0",
-        "arrowshape.turn.up.backward.2.circle": "14.0",
-        "arrowshape.turn.up.backward.2.circle.fill": "14.0",
-        "arrowshape.turn.up.backward.2.fill": "14.0",
-        "arrowshape.turn.up.backward.badge.clock": "16.0",
-        "arrowshape.turn.up.backward.badge.clock.fill": "16.0",
-        "arrowshape.turn.up.backward.badge.clock.fill.rtl": "16.0",
-        "arrowshape.turn.up.backward.badge.clock.rtl": "16.0",
-        "arrowshape.turn.up.backward.circle": "14.0",
-        "arrowshape.turn.up.backward.circle.fill": "14.0",
-        "arrowshape.turn.up.backward.fill": "14.0",
-        "arrowshape.turn.up.forward": "14.0",
-        "arrowshape.turn.up.forward.circle": "14.0",
-        "arrowshape.turn.up.forward.circle.fill": "14.0",
-        "arrowshape.turn.up.forward.fill": "14.0",
-        "arrowshape.turn.up.left": "13.0",
-        "arrowshape.turn.up.left.2": "13.0",
-        "arrowshape.turn.up.left.2.circle": "14.0",
-        "arrowshape.turn.up.left.2.circle.fill": "14.0",
-        "arrowshape.turn.up.left.2.fill": "13.0",
-        "arrowshape.turn.up.left.circle": "13.0",
-        "arrowshape.turn.up.left.circle.fill": "13.0",
-        "arrowshape.turn.up.left.fill": "13.0",
-        "arrowshape.turn.up.right": "13.0",
-        "arrowshape.turn.up.right.circle": "13.0",
-        "arrowshape.turn.up.right.circle.fill": "13.0",
-        "arrowshape.turn.up.right.fill": "13.0",
-        "arrowshape.up": "17.0",
-        "arrowshape.up.circle": "17.0",
-        "arrowshape.up.circle.fill": "17.0",
-        "arrowshape.up.fill": "17.0",
-        "arrowshape.zigzag.forward": "14.0",
-        "arrowshape.zigzag.forward.fill": "14.0",
-        "arrowshape.zigzag.right": "14.0",
-        "arrowshape.zigzag.right.fill": "14.0",
-        "arrowtriangle.backward": "14.0",
-        "arrowtriangle.backward.circle": "14.0",
-        "arrowtriangle.backward.circle.fill": "14.0",
-        "arrowtriangle.backward.fill": "14.0",
-        "arrowtriangle.backward.inset.filled.leadingthird.rectangle": "27.0",
-        "arrowtriangle.backward.inset.filled.trailingthird.rectangle": "26.1",
-        "arrowtriangle.backward.leadingside.rectangle": "27.0",
-        "arrowtriangle.backward.square": "14.0",
-        "arrowtriangle.backward.square.fill": "14.0",
-        "arrowtriangle.down": "13.0",
-        "arrowtriangle.down.2": "26.1",
-        "arrowtriangle.down.2.fill": "26.1",
-        "arrowtriangle.down.circle": "13.0",
-        "arrowtriangle.down.circle.fill": "13.0",
-        "arrowtriangle.down.fill": "13.0",
-        "arrowtriangle.down.square": "13.0",
-        "arrowtriangle.down.square.fill": "13.0",
-        "arrowtriangle.forward": "14.0",
-        "arrowtriangle.forward.circle": "14.0",
-        "arrowtriangle.forward.circle.fill": "14.0",
-        "arrowtriangle.forward.fill": "14.0",
-        "arrowtriangle.forward.inset.filled.trailingthird.rectangle": "26.1",
-        "arrowtriangle.forward.square": "14.0",
-        "arrowtriangle.forward.square.fill": "14.0",
-        "arrowtriangle.forward.trailingside.rectangle": "27.0",
-        "arrowtriangle.left": "13.0",
-        "arrowtriangle.left.and.line.vertical.and.arrowtriangle.right": "14.0",
-        "arrowtriangle.left.and.line.vertical.and.arrowtriangle.right.fill": "15.0",
-        "arrowtriangle.left.circle": "13.0",
-        "arrowtriangle.left.circle.fill": "13.0",
-        "arrowtriangle.left.fill": "13.0",
-        "arrowtriangle.left.fill.and.line.vertical.and.arrowtriangle.right.fill": "14.0",
-        "arrowtriangle.left.inset.filled.leftthird.rectangle": "27.0",
-        "arrowtriangle.left.leftside.rectangle": "27.0",
-        "arrowtriangle.left.square": "13.0",
-        "arrowtriangle.left.square.fill": "13.0",
-        "arrowtriangle.right": "13.0",
-        "arrowtriangle.right.and.line.vertical.and.arrowtriangle.left": "14.0",
-        "arrowtriangle.right.and.line.vertical.and.arrowtriangle.left.fill": "15.0",
-        "arrowtriangle.right.circle": "13.0",
-        "arrowtriangle.right.circle.fill": "13.0",
-        "arrowtriangle.right.fill": "13.0",
-        "arrowtriangle.right.fill.and.line.vertical.and.arrowtriangle.left.fill": "14.0",
-        "arrowtriangle.right.inset.filled.rightthird.rectangle": "27.0",
-        "arrowtriangle.right.rightside.rectangle": "27.0",
-        "arrowtriangle.right.square": "13.0",
-        "arrowtriangle.right.square.fill": "13.0",
-        "arrowtriangle.up": "13.0",
-        "arrowtriangle.up.2": "26.1",
-        "arrowtriangle.up.2.fill": "26.1",
-        "arrowtriangle.up.arrowtriangle.down.window.left": "17.0",
-        "arrowtriangle.up.arrowtriangle.down.window.right": "17.0",
-        "arrowtriangle.up.circle": "13.0",
-        "arrowtriangle.up.circle.fill": "13.0",
-        "arrowtriangle.up.fill": "13.0",
-        "arrowtriangle.up.square": "13.0",
-        "arrowtriangle.up.square.fill": "13.0",
-        "aspectratio": "13.1",
-        "aspectratio.fill": "13.1",
-        "asterisk": "15.0",
-        "asterisk.circle": "13.0",
-        "asterisk.circle.fill": "13.0",
-        "at": "13.0",
-        "at.badge.minus": "13.0",
-        "at.badge.plus": "13.0",
-        "at.circle": "14.0",
-        "at.circle.fill": "14.0",
-        "atom": "14.0",
-        "audio.jack.mono": "17.4",
-        "audio.jack.stereo": "17.4",
-        "australian.football": "18.0",
-        "australian.football.circle": "18.0",
-        "australian.football.circle.fill": "18.0",
-        "australian.football.fill": "18.0",
-        "australiandollarsign": "17.0",
-        "australiandollarsign.arrow.circlepath": "17.0",
-        "australiandollarsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "australiandollarsign.bank.building": "18.0",
-        "australiandollarsign.bank.building.fill": "18.0",
-        "australiandollarsign.building.classical": "27.0",
-        "australiandollarsign.building.classical.fill": "27.0",
-        "australiandollarsign.circle": "17.0",
-        "australiandollarsign.circle.fill": "17.0",
-        "australiandollarsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "australiandollarsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "australiandollarsign.ring": "18.0",
-        "australiandollarsign.ring.dashed": "18.0",
-        "australiandollarsign.square": "17.0",
-        "australiandollarsign.square.fill": "17.0",
-        "australsign": "16.0",
-        "australsign.arrow.circlepath": "17.0",
-        "australsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "australsign.bank.building": "18.0",
-        "australsign.bank.building.fill": "18.0",
-        "australsign.building.classical": "27.0",
-        "australsign.building.classical.fill": "27.0",
-        "australsign.circle": "13.0",
-        "australsign.circle.fill": "13.0",
-        "australsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "australsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "australsign.ring": "18.0",
-        "australsign.ring.dashed": "18.0",
-        "australsign.square": "13.0",
-        "australsign.square.fill": "13.0",
-        "auto.brakesignal": "16.1",
-        "auto.headlight.high.beam": "16.1",
-        "auto.headlight.high.beam.fill": "16.1",
-        "auto.headlight.low.beam": "16.1",
-        "auto.headlight.low.beam.fill": "16.1",
-        "automatic.brakesignal": "17.0",
-        "automatic.headlight.high.beam": "17.0",
-        "automatic.headlight.high.beam.fill": "17.0",
-        "automatic.headlight.low.beam": "17.0",
-        "automatic.headlight.low.beam.fill": "17.0",
-        "autostartstop": "16.1",
-        "autostartstop.slash": "16.1",
-        "autostartstop.trianglebadge.exclamationmark": "16.1",
-        "av.remote": "16.0",
-        "av.remote.fill": "16.0",
-        "axel.2": "16.1",
-        "axel.2.front.and.rear.engaged": "16.1",
-        "axel.2.front.engaged": "16.1",
-        "axel.2.rear.engaged": "16.1",
-        "axle.2": "16.4",
-        "axle.2.driveshaft.disengaged": "17.0",
-        "axle.2.front.and.rear.engaged": "16.4",
-        "axle.2.front.disengaged": "17.0",
-        "axle.2.front.engaged": "16.4",
-        "axle.2.rear.disengaged": "17.0",
-        "axle.2.rear.engaged": "16.4",
-        "axle.2.rear.lock": "17.0",
-        "b.circle": "13.0",
-        "b.circle.fill": "13.0",
-        "b.square": "13.0",
-        "b.square.fill": "13.0",
-        "backpack": "16.0",
-        "backpack.circle": "16.1",
-        "backpack.circle.fill": "16.1",
-        "backpack.fill": "16.0",
-        "backpack.sensor.tag.radiowaves.left.and.right": "26.0",
-        "backpack.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "backward": "13.0",
-        "backward.bubble": "27.0",
-        "backward.bubble.fill": "27.0",
-        "backward.bubble.fill.rtl": "27.0",
-        "backward.bubble.rtl": "27.0",
-        "backward.circle": "15.0",
-        "backward.circle.fill": "15.0",
-        "backward.end": "13.0",
-        "backward.end.alt": "13.0",
-        "backward.end.alt.fill": "13.0",
-        "backward.end.circle": "16.0",
-        "backward.end.circle.fill": "16.0",
-        "backward.end.fill": "13.0",
-        "backward.fill": "13.0",
-        "backward.frame": "14.0",
-        "backward.frame.fill": "14.0",
-        "badge.plus.radiowaves.forward": "14.0",
-        "badge.plus.radiowaves.right": "13.0",
-        "bag": "13.0",
-        "bag.badge.minus": "13.0",
-        "bag.badge.plus": "13.0",
-        "bag.badge.questionmark": "16.0",
-        "bag.badge.questionmark.ar": "16.0",
-        "bag.circle": "14.0",
-        "bag.circle.fill": "14.0",
-        "bag.fill": "13.0",
-        "bag.fill.badge.minus": "13.0",
-        "bag.fill.badge.plus": "13.0",
-        "bag.fill.badge.questionmark": "16.0",
-        "bag.fill.badge.questionmark.ar": "16.0",
-        "bahtsign": "16.0",
-        "bahtsign.arrow.circlepath": "17.0",
-        "bahtsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "bahtsign.bank.building": "18.0",
-        "bahtsign.bank.building.fill": "18.0",
-        "bahtsign.building.classical": "27.0",
-        "bahtsign.building.classical.fill": "27.0",
-        "bahtsign.circle": "13.0",
-        "bahtsign.circle.fill": "13.0",
-        "bahtsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "bahtsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "bahtsign.ring": "18.0",
-        "bahtsign.ring.dashed": "18.0",
-        "bahtsign.square": "13.0",
-        "bahtsign.square.fill": "13.0",
-        "balloon": "16.0",
-        "balloon.2": "16.0",
-        "balloon.2.fill": "16.0",
-        "balloon.fill": "16.0",
-        "bandage": "13.0",
-        "bandage.fill": "13.0",
-        "banknote": "14.0",
-        "banknote.fill": "14.0",
-        "barcode": "13.0",
-        "barcode.viewfinder": "13.0",
-        "barometer": "14.0",
-        "base.unit": "18.0",
-        "baseball": "16.0",
-        "baseball.circle": "16.0",
-        "baseball.circle.fill": "16.0",
-        "baseball.diamond.bases": "16.0",
-        "baseball.diamond.bases.outs.indicator": "18.0",
-        "baseball.fill": "16.0",
-        "basket": "16.0",
-        "basket.fill": "16.0",
-        "basketball": "16.0",
-        "basketball.circle": "16.0",
-        "basketball.circle.fill": "16.0",
-        "basketball.fill": "16.0",
-        "bathtub": "16.0",
-        "bathtub.fill": "16.0",
-        "battery.0": "13.0",
-        "battery.0percent": "17.0",
-        "battery.100": "13.0",
-        "battery.100.bolt": "14.0",
-        "battery.100.bolt.rtl": "14.0",
-        "battery.100.circle": "16.0",
-        "battery.100.circle.fill": "16.0",
-        "battery.100percent": "17.0",
-        "battery.100percent.bolt": "17.0",
-        "battery.100percent.bolt.rtl": "17.0",
-        "battery.100percent.circle": "17.0",
-        "battery.100percent.circle.fill": "17.0",
-        "battery.25": "13.0",
-        "battery.25percent": "17.0",
-        "battery.50": "15.0",
-        "battery.50percent": "17.0",
-        "battery.75": "15.0",
-        "battery.75percent": "17.0",
-        "batteryblock": "16.1",
-        "batteryblock.fill": "16.1",
-        "batteryblock.slash": "16.1",
-        "batteryblock.slash.fill": "16.1",
-        "batteryblock.stack": "18.0",
-        "batteryblock.stack.badge.snowflake": "18.0",
-        "batteryblock.stack.badge.snowflake.fill": "18.0",
-        "batteryblock.stack.fill": "18.0",
-        "batteryblock.stack.trianglebadge.exclamationmark": "18.0",
-        "batteryblock.stack.trianglebadge.exclamationmark.fill": "18.0",
-        "beach.umbrella": "16.0",
-        "beach.umbrella.fill": "16.0",
-        "beats.earphones": "15.0",
-        "beats.fit.pro": "15.2",
-        "beats.fit.pro.chargingcase": "15.2",
-        "beats.fit.pro.chargingcase.fill": "15.2",
-        "beats.fit.pro.left": "15.2",
-        "beats.fit.pro.right": "15.2",
-        "beats.fitpro": "17.0",
-        "beats.fitpro.chargingcase": "17.0",
-        "beats.fitpro.chargingcase.fill": "17.0",
-        "beats.fitpro.left": "17.0",
-        "beats.fitpro.right": "17.0",
-        "beats.headphones": "15.0",
-        "beats.pill": "17.6",
-        "beats.pill.fill": "17.6",
-        "beats.powerbeats": "15.0",
-        "beats.powerbeats.left": "16.4",
-        "beats.powerbeats.pro": "18.0",
-        "beats.powerbeats.pro.2": "18.5",
-        "beats.powerbeats.pro.2.chargingcase": "18.5",
-        "beats.powerbeats.pro.2.chargingcase.fill": "18.5",
-        "beats.powerbeats.pro.2.left": "18.5",
-        "beats.powerbeats.pro.2.right": "18.5",
-        "beats.powerbeats.pro.chargingcase": "18.0",
-        "beats.powerbeats.pro.chargingcase.fill": "18.0",
-        "beats.powerbeats.pro.left": "18.0",
-        "beats.powerbeats.pro.right": "18.0",
-        "beats.powerbeats.right": "16.4",
-        "beats.powerbeats3": "15.0",
-        "beats.powerbeats3.left": "16.4",
-        "beats.powerbeats3.right": "16.4",
-        "beats.powerbeatspro": "15.0",
-        "beats.powerbeatspro.chargingcase": "15.0",
-        "beats.powerbeatspro.chargingcase.fill": "15.0",
-        "beats.powerbeatspro.left": "15.0",
-        "beats.powerbeatspro.right": "15.0",
-        "beats.solobuds": "17.6",
-        "beats.solobuds.chargingcase": "17.6",
-        "beats.solobuds.chargingcase.fill": "17.6",
-        "beats.solobuds.left": "17.6",
-        "beats.solobuds.right": "17.6",
-        "beats.studiobud.left": "15.0",
-        "beats.studiobud.right": "15.0",
-        "beats.studiobuds": "15.0",
-        "beats.studiobuds.chargingcase": "15.0",
-        "beats.studiobuds.chargingcase.fill": "15.0",
-        "beats.studiobuds.left": "18.0",
-        "beats.studiobuds.plus": "18.0",
-        "beats.studiobuds.plus.chargingcase": "18.0",
-        "beats.studiobuds.plus.chargingcase.fill": "18.0",
-        "beats.studiobuds.plus.left": "18.0",
-        "beats.studiobuds.plus.right": "18.0",
-        "beats.studiobuds.right": "18.0",
-        "beats.studiobudsplus": "17.0",
-        "beats.studiobudsplus.chargingcase": "17.0",
-        "beats.studiobudsplus.chargingcase.fill": "17.0",
-        "beats.studiobudsplus.left": "17.0",
-        "beats.studiobudsplus.right": "17.0",
-        "bed.double": "13.0",
-        "bed.double.badge.checkmark": "26.0",
-        "bed.double.badge.checkmark.fill": "26.0",
-        "bed.double.circle": "15.0",
-        "bed.double.circle.fill": "15.0",
-        "bed.double.fill": "13.0",
-        "bell": "13.0",
-        "bell.and.waveform": "15.0",
-        "bell.and.waveform.fill": "15.0",
-        "bell.and.waves.left.and.right": "16.0",
-        "bell.and.waves.left.and.right.fill": "16.0",
-        "bell.badge": "14.0",
-        "bell.badge.circle": "15.0",
-        "bell.badge.circle.fill": "15.0",
-        "bell.badge.fill": "14.0",
-        "bell.badge.slash": "17.0",
-        "bell.badge.slash.fill": "17.0",
-        "bell.badge.slash.fill.rtl": "17.0",
-        "bell.badge.slash.rtl": "17.0",
-        "bell.badge.waveform": "17.0",
-        "bell.badge.waveform.fill": "17.0",
-        "bell.badge.waveform.slash": "26.0",
-        "bell.badge.waveform.slash.fill": "26.0",
-        "bell.circle": "13.0",
-        "bell.circle.fill": "13.0",
-        "bell.fill": "13.0",
-        "bell.slash": "13.0",
-        "bell.slash.circle": "14.0",
-        "bell.slash.circle.fill": "14.0",
-        "bell.slash.fill": "13.0",
-        "bell.square": "15.0",
-        "bell.square.fill": "15.0",
-        "beziercurve": "18.0",
-        "bicycle": "14.0",
-        "bicycle.circle": "14.0",
-        "bicycle.circle.fill": "14.0",
-        "bicycle.sensor.tag.radiowaves.left.and.right": "26.0",
-        "bicycle.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "bin.xmark": "13.0",
-        "bin.xmark.fill": "13.0",
-        "binoculars": "14.0",
-        "binoculars.circle": "17.0",
-        "binoculars.circle.fill": "17.0",
-        "binoculars.fill": "14.0",
-        "bird": "16.0",
-        "bird.circle": "17.0",
-        "bird.circle.fill": "17.0",
-        "bird.fill": "16.0",
-        "birthday.cake": "16.0",
-        "birthday.cake.fill": "16.0",
-        "bitcoinsign": "16.0",
-        "bitcoinsign.arrow.circlepath": "17.0",
-        "bitcoinsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "bitcoinsign.bank.building": "18.0",
-        "bitcoinsign.bank.building.fill": "18.0",
-        "bitcoinsign.building.classical": "27.0",
-        "bitcoinsign.building.classical.fill": "27.0",
-        "bitcoinsign.circle": "13.0",
-        "bitcoinsign.circle.fill": "13.0",
-        "bitcoinsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "bitcoinsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "bitcoinsign.ring": "18.0",
-        "bitcoinsign.ring.dashed": "18.0",
-        "bitcoinsign.square": "13.0",
-        "bitcoinsign.square.fill": "13.0",
-        "blinds.horizontal.closed": "16.0",
-        "blinds.horizontal.open": "16.0",
-        "blinds.vertical.closed": "16.0",
-        "blinds.vertical.open": "16.0",
-        "blood.pressure.cuff": "26.0",
-        "blood.pressure.cuff.badge.gauge.with.needle": "26.0",
-        "blood.pressure.cuff.badge.gauge.with.needle.fill": "26.0",
-        "blood.pressure.cuff.fill": "26.0",
-        "bold": "13.0",
-        "bold.italic.underline": "13.0",
-        "bold.underline": "13.0",
-        "bolt": "13.0",
-        "bolt.badge.a": "13.0",
-        "bolt.badge.a.fill": "13.0",
-        "bolt.badge.automatic": "17.0",
-        "bolt.badge.automatic.fill": "17.0",
-        "bolt.badge.checkmark": "17.0",
-        "bolt.badge.checkmark.fill": "17.0",
-        "bolt.badge.clock": "16.0",
-        "bolt.badge.clock.fill": "16.0",
-        "bolt.badge.xmark": "17.0",
-        "bolt.badge.xmark.fill": "17.0",
-        "bolt.batteryblock": "15.0",
-        "bolt.batteryblock.fill": "15.0",
-        "bolt.brakesignal": "16.0",
-        "bolt.car": "14.0",
-        "bolt.car.circle": "15.0",
-        "bolt.car.circle.fill": "15.0",
-        "bolt.car.fill": "14.0",
-        "bolt.circle": "13.0",
-        "bolt.circle.fill": "13.0",
-        "bolt.fill": "13.0",
-        "bolt.fill.batteryblock": "14.0",
-        "bolt.fill.batteryblock.fill": "14.0",
-        "bolt.heart": "14.0",
-        "bolt.heart.fill": "14.0",
-        "bolt.horizontal": "13.0",
-        "bolt.horizontal.circle": "13.0",
-        "bolt.horizontal.circle.fill": "13.0",
-        "bolt.horizontal.fill": "13.0",
-        "bolt.horizontal.icloud": "13.0",
-        "bolt.horizontal.icloud.fill": "13.0",
-        "bolt.house": "18.1",
-        "bolt.house.fill": "18.1",
-        "bolt.ring.closed": "15.1",
-        "bolt.shield": "15.0",
-        "bolt.shield.fill": "15.0",
-        "bolt.slash": "13.0",
-        "bolt.slash.circle": "14.0",
-        "bolt.slash.circle.fill": "14.0",
-        "bolt.slash.fill": "13.0",
-        "bolt.square": "15.0",
-        "bolt.square.fill": "15.0",
-        "bolt.trianglebadge.exclamationmark": "16.1",
-        "bolt.trianglebadge.exclamationmark.fill": "16.1",
-        "bonjour": "14.0",
-        "book": "13.0",
-        "book.and.wrench": "17.0",
-        "book.and.wrench.fill": "17.0",
-        "book.badge.plus": "26.0",
-        "book.badge.plus.fill": "26.0",
-        "book.circle": "13.0",
-        "book.circle.fill": "13.0",
-        "book.closed": "14.0",
-        "book.closed.circle": "15.0",
-        "book.closed.circle.fill": "15.0",
-        "book.closed.fill": "14.0",
-        "book.fill": "13.0",
-        "book.pages": "17.0",
-        "book.pages.fill": "17.0",
-        "bookmark": "13.0",
-        "bookmark.circle": "14.0",
-        "bookmark.circle.fill": "14.0",
-        "bookmark.fill": "13.0",
-        "bookmark.slash": "14.0",
-        "bookmark.slash.fill": "14.0",
-        "bookmark.square": "15.0",
-        "bookmark.square.fill": "15.0",
-        "books.vertical": "14.0",
-        "books.vertical.circle": "15.0",
-        "books.vertical.circle.fill": "15.0",
-        "books.vertical.fill": "14.0",
-        "box.truck": "16.0",
-        "box.truck.badge.clock": "16.0",
-        "box.truck.badge.clock.fill": "16.0",
-        "box.truck.badge.clock.fill.rtl": "16.0",
-        "box.truck.badge.clock.rtl": "16.0",
-        "box.truck.fill": "16.0",
-        "brain": "15.0",
-        "brain.fill": "17.0",
-        "brain.filled.head.profile": "17.0",
-        "brain.head.profile": "15.0",
-        "brain.head.profile.fill": "17.0",
-        "brakesignal": "16.0",
-        "brakesignal.dashed": "16.0",
-        "brazilianrealsign": "16.0",
-        "brazilianrealsign.arrow.circlepath": "17.0",
-        "brazilianrealsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "brazilianrealsign.bank.building": "18.0",
-        "brazilianrealsign.bank.building.fill": "18.0",
-        "brazilianrealsign.building.classical": "27.0",
-        "brazilianrealsign.building.classical.fill": "27.0",
-        "brazilianrealsign.circle": "14.2",
-        "brazilianrealsign.circle.fill": "14.2",
-        "brazilianrealsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "brazilianrealsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "brazilianrealsign.ring": "18.0",
-        "brazilianrealsign.ring.dashed": "18.0",
-        "brazilianrealsign.square": "14.2",
-        "brazilianrealsign.square.fill": "14.2",
-        "briefcase": "13.0",
-        "briefcase.circle": "15.0",
-        "briefcase.circle.fill": "15.0",
-        "briefcase.fill": "13.0",
-        "briefcase.sensor.tag.radiowaves.left.and.right": "26.0",
-        "briefcase.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "bubble": "17.0",
-        "bubble.and.pencil": "18.0",
-        "bubble.and.pencil.rtl": "18.0",
-        "bubble.circle": "17.0",
-        "bubble.circle.fill": "17.0",
-        "bubble.fill": "17.0",
-        "bubble.left": "13.0",
-        "bubble.left.and.bubble.right": "13.0",
-        "bubble.left.and.bubble.right.fill": "13.0",
-        "bubble.left.and.exclamationmark.bubble.right": "15.0",
-        "bubble.left.and.exclamationmark.bubble.right.fill": "15.0",
-        "bubble.left.and.heart.bubble.right": "27.0",
-        "bubble.left.and.heart.bubble.right.fill": "27.0",
-        "bubble.left.and.text.bubble.right": "17.0",
-        "bubble.left.and.text.bubble.right.fill": "17.0",
-        "bubble.left.and.text.bubble.right.fill.rtl": "17.0",
-        "bubble.left.and.text.bubble.right.rtl": "17.0",
-        "bubble.left.circle": "15.0",
-        "bubble.left.circle.fill": "15.0",
-        "bubble.left.fill": "13.0",
-        "bubble.middle.bottom": "13.0",
-        "bubble.middle.bottom.fill": "13.0",
-        "bubble.middle.top": "13.0",
-        "bubble.middle.top.fill": "13.0",
-        "bubble.right": "13.0",
-        "bubble.right.circle": "15.0",
-        "bubble.right.circle.fill": "15.0",
-        "bubble.right.fill": "13.0",
-        "bubbles.and.sparkles": "16.0",
-        "bubbles.and.sparkles.fill": "16.0",
-        "building": "14.0",
-        "building.2": "14.0",
-        "building.2.crop.circle": "14.0",
-        "building.2.crop.circle.fill": "14.0",
-        "building.2.fill": "14.0",
-        "building.classical.columns": "27.0",
-        "building.classical.columns.circle": "27.0",
-        "building.classical.columns.fill": "27.0",
-        "building.columns": "14.0",
-        "building.columns.circle": "15.0",
-        "building.columns.circle.fill": "15.0",
-        "building.columns.fill": "14.0",
-        "building.fill": "14.0",
-        "burn": "13.0",
-        "burst": "13.0",
-        "burst.fill": "13.0",
-        "bus": "14.0",
-        "bus.doubledecker": "14.0",
-        "bus.doubledecker.fill": "14.0",
-        "bus.fill": "14.0",
-        "button.angledbottom.horizontal.left": "17.0",
-        "button.angledbottom.horizontal.left.fill": "17.0",
-        "button.angledbottom.horizontal.right": "17.0",
-        "button.angledbottom.horizontal.right.fill": "17.0",
-        "button.angledtop.vertical.left": "17.0",
-        "button.angledtop.vertical.left.fill": "17.0",
-        "button.angledtop.vertical.right": "17.0",
-        "button.angledtop.vertical.right.fill": "17.0",
-        "button.horizontal": "17.0",
-        "button.horizontal.fill": "17.0",
-        "button.horizontal.top": "26.1",
-        "button.horizontal.top.fill": "26.1",
-        "button.horizontal.top.press": "17.0",
-        "button.horizontal.top.press.fill": "17.0",
-        "button.programmable": "16.0",
-        "button.programmable.square": "16.0",
-        "button.programmable.square.fill": "16.0",
-        "button.roundedbottom.horizontal": "17.0",
-        "button.roundedbottom.horizontal.fill": "17.0",
-        "button.roundedtop.horizontal": "17.0",
-        "button.roundedtop.horizontal.fill": "17.0",
-        "button.vertical.left": "26.1",
-        "button.vertical.left.fill": "26.1",
-        "button.vertical.left.press": "17.0",
-        "button.vertical.left.press.fill": "17.0",
-        "button.vertical.right": "26.1",
-        "button.vertical.right.fill": "26.1",
-        "button.vertical.right.press": "17.0",
-        "button.vertical.right.press.fill": "17.0",
-        "c.circle": "13.0",
-        "c.circle.fill": "13.0",
-        "c.square": "13.0",
-        "c.square.fill": "13.0",
-        "cabinet": "16.0",
-        "cabinet.fill": "16.0",
-        "cable.coaxial": "17.0",
-        "cable.connector": "15.0",
-        "cable.connector.horizontal": "15.0",
-        "cable.connector.slash": "17.0",
-        "cable.connector.video": "18.1",
-        "cablecar": "15.0",
-        "cablecar.fill": "15.0",
-        "calendar": "13.0",
-        "calendar.and.person": "18.0",
-        "calendar.badge": "26.0",
-        "calendar.badge.checkmark": "17.0",
-        "calendar.badge.checkmark.rtl": "17.0",
-        "calendar.badge.clock": "14.0",
-        "calendar.badge.clock.rtl": "14.0",
-        "calendar.badge.exclamationmark": "14.0",
-        "calendar.badge.lock": "26.0",
-        "calendar.badge.minus": "13.0",
-        "calendar.badge.plus": "13.0",
-        "calendar.circle": "13.0",
-        "calendar.circle.fill": "13.0",
-        "calendar.day": "27.0",
-        "calendar.day.timeline.leading": "15.0",
-        "calendar.day.timeline.leading.circle": "26.0",
-        "calendar.day.timeline.leading.circle.fill": "26.0",
-        "calendar.day.timeline.left": "15.0",
-        "calendar.day.timeline.left.circle": "26.0",
-        "calendar.day.timeline.left.circle.fill": "26.0",
-        "calendar.day.timeline.right": "15.0",
-        "calendar.day.timeline.right.circle": "26.0",
-        "calendar.day.timeline.right.circle.fill": "26.0",
-        "calendar.day.timeline.trailing": "15.0",
-        "calendar.day.timeline.trailing.circle": "26.0",
-        "calendar.day.timeline.trailing.circle.fill": "26.0",
-        "camera": "13.0",
-        "camera.aperture": "14.0",
-        "camera.badge.clock": "17.0",
-        "camera.badge.clock.fill": "17.0",
-        "camera.badge.ellipsis": "14.0",
-        "camera.badge.ellipsis.fill": "17.0",
-        "camera.circle": "13.0",
-        "camera.circle.fill": "13.0",
-        "camera.fill": "13.0",
-        "camera.fill.badge.ellipsis": "14.0",
-        "camera.filters": "14.0",
-        "camera.macro": "15.4",
-        "camera.macro.circle": "15.4",
-        "camera.macro.circle.fill": "15.4",
-        "camera.macro.slash": "18.0",
-        "camera.macro.slash.circle": "18.0",
-        "camera.macro.slash.circle.fill": "18.0",
-        "camera.metering.center.weighted": "14.0",
-        "camera.metering.center.weighted.average": "14.0",
-        "camera.metering.matrix": "14.0",
-        "camera.metering.multispot": "14.0",
-        "camera.metering.none": "14.0",
-        "camera.metering.partial": "14.0",
-        "camera.metering.spot": "14.0",
-        "camera.metering.unknown": "14.0",
-        "camera.metering.unknown.ar": "14.0",
-        "camera.on.rectangle": "13.0",
-        "camera.on.rectangle.fill": "13.0",
-        "camera.rotate": "13.0",
-        "camera.rotate.fill": "13.0",
-        "camera.sensor.tag.radiowaves.left.and.right": "26.0",
-        "camera.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "camera.shutter.button": "15.0",
-        "camera.shutter.button.fill": "15.0",
-        "camera.viewfinder": "13.0",
-        "camera.viewfinder.badge.automatic": "26.1",
-        "candybarphone": "14.0",
-        "capslock": "13.0",
-        "capslock.fill": "13.0",
-        "capsule": "13.0",
-        "capsule.bottomhalf.filled": "15.0",
-        "capsule.fill": "13.0",
-        "capsule.inset.filled": "15.0",
-        "capsule.lefthalf.filled": "15.0",
-        "capsule.on.capsule": "18.0",
-        "capsule.on.capsule.fill": "18.0",
-        "capsule.on.rectangle": "18.0",
-        "capsule.on.rectangle.fill": "18.0",
-        "capsule.on.rectangle.liquid.glass": "27.0",
-        "capsule.on.rectangle.liquid.glass.fill": "27.0",
-        "capsule.portrait": "14.0",
-        "capsule.portrait.bottomhalf.filled": "15.0",
-        "capsule.portrait.fill": "14.0",
-        "capsule.portrait.inset.filled": "15.0",
-        "capsule.portrait.lefthalf.filled": "15.0",
-        "capsule.portrait.righthalf.filled": "15.0",
-        "capsule.portrait.tophalf.filled": "15.0",
-        "capsule.righthalf.filled": "15.0",
-        "capsule.tophalf.filled": "15.0",
-        "captions.bubble": "13.0",
-        "captions.bubble.fill": "13.0",
-        "car": "13.1",
-        "car.2": "14.0",
-        "car.2.fill": "14.0",
-        "car.badge.gearshape": "18.0",
-        "car.badge.gearshape.fill": "18.0",
-        "car.card": "27.0",
-        "car.card.fill": "27.0",
-        "car.circle": "14.0",
-        "car.circle.fill": "14.0",
-        "car.ferry": "15.0",
-        "car.ferry.fill": "15.0",
-        "car.fill": "13.0",
-        "car.front.waves.down": "17.0",
-        "car.front.waves.down.fill": "17.0",
-        "car.front.waves.left.and.right.and.up": "18.0",
-        "car.front.waves.left.and.right.and.up.fill": "18.0",
-        "car.front.waves.up": "16.1",
-        "car.front.waves.up.fill": "16.1",
-        "car.rear": "16.1",
-        "car.rear.and.collision.road.lane": "17.0",
-        "car.rear.and.collision.road.lane.slash": "17.0",
-        "car.rear.and.tire.marks": "16.1",
-        "car.rear.and.tire.marks.off": "18.0",
-        "car.rear.and.tire.marks.slash": "16.1",
-        "car.rear.fill": "16.1",
-        "car.rear.hazardsign": "18.0",
-        "car.rear.hazardsign.fill": "18.0",
-        "car.rear.road.lane": "16.1",
-        "car.rear.road.lane.dashed": "16.1",
-        "car.rear.road.lane.dashed.arrowtriangle.2.outward": "26.0",
-        "car.rear.road.lane.distance.1": "18.0",
-        "car.rear.road.lane.distance.1.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle": "18.0",
-        "car.rear.road.lane.distance.2": "18.0",
-        "car.rear.road.lane.distance.2.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle": "18.0",
-        "car.rear.road.lane.distance.3": "18.0",
-        "car.rear.road.lane.distance.3.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle": "18.0",
-        "car.rear.road.lane.distance.4": "18.0",
-        "car.rear.road.lane.distance.4.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle": "18.0",
-        "car.rear.road.lane.distance.5": "18.0",
-        "car.rear.road.lane.distance.5.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle": "18.0",
-        "car.rear.road.lane.off": "18.0",
-        "car.rear.road.lane.wave.up": "18.0",
-        "car.rear.tilt.road.lanes.curved.right": "18.0",
-        "car.rear.waves.up": "16.1",
-        "car.rear.waves.up.fill": "16.1",
-        "car.side": "16.1",
-        "car.side.air.circulate": "16.1",
-        "car.side.air.circulate.fill": "16.1",
-        "car.side.air.fresh": "16.1",
-        "car.side.air.fresh.fill": "16.1",
-        "car.side.and.exclamationmark": "16.1",
-        "car.side.and.exclamationmark.fill": "16.1",
-        "car.side.arrow.left.and.right": "18.4",
-        "car.side.arrow.left.and.right.fill": "18.4",
-        "car.side.arrowtriangle.down": "16.1",
-        "car.side.arrowtriangle.down.fill": "16.1",
-        "car.side.arrowtriangle.up": "16.1",
-        "car.side.arrowtriangle.up.arrowtriangle.down": "16.1",
-        "car.side.arrowtriangle.up.arrowtriangle.down.fill": "16.1",
-        "car.side.arrowtriangle.up.fill": "16.1",
-        "car.side.fill": "16.1",
-        "car.side.front.open": "16.1",
-        "car.side.front.open.crop": "18.0",
-        "car.side.front.open.crop.fill": "18.0",
-        "car.side.front.open.fill": "16.1",
-        "car.side.hill.descent.control": "18.0",
-        "car.side.hill.descent.control.fill": "18.0",
-        "car.side.hill.down": "17.0",
-        "car.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle": "18.4",
-        "car.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill": "18.4",
-        "car.side.hill.down.fill": "17.0",
-        "car.side.hill.up": "17.0",
-        "car.side.hill.up.fill": "17.0",
-        "car.side.lock": "17.0",
-        "car.side.lock.fill": "17.0",
-        "car.side.lock.open": "17.0",
-        "car.side.lock.open.fill": "17.0",
-        "car.side.rear.and.collision.and.car.side.front": "17.0",
-        "car.side.rear.and.collision.and.car.side.front.and.arrow.forward": "18.4",
-        "car.side.rear.and.collision.and.car.side.front.and.steeringwheel": "18.4",
-        "car.side.rear.and.collision.and.car.side.front.slash": "17.0",
-        "car.side.rear.and.exclamationmark.and.car.side.front": "17.0",
-        "car.side.rear.and.exclamationmark.and.car.side.front.off": "18.0",
-        "car.side.rear.and.wave.3.and.car.side.front": "17.0",
-        "car.side.rear.crop.trunk.partition": "18.0",
-        "car.side.rear.crop.trunk.partition.fill": "18.0",
-        "car.side.rear.open": "16.1",
-        "car.side.rear.open.crop": "18.0",
-        "car.side.rear.open.crop.fill": "18.0",
-        "car.side.rear.open.fill": "16.1",
-        "car.side.rear.tow.hitch": "18.0",
-        "car.side.rear.tow.hitch.fill": "18.0",
-        "car.side.roof.cargo.carrier": "18.0",
-        "car.side.roof.cargo.carrier.fill": "18.0",
-        "car.side.roof.cargo.carrier.slash": "18.0",
-        "car.side.roof.cargo.carrier.slash.fill": "18.0",
-        "car.top.arrowtriangle.front.left": "18.0",
-        "car.top.arrowtriangle.front.left.fill": "18.0",
-        "car.top.arrowtriangle.front.right": "18.0",
-        "car.top.arrowtriangle.front.right.fill": "18.0",
-        "car.top.arrowtriangle.rear.left": "18.0",
-        "car.top.arrowtriangle.rear.left.fill": "18.0",
-        "car.top.arrowtriangle.rear.right": "18.0",
-        "car.top.arrowtriangle.rear.right.fill": "18.0",
-        "car.top.door.front.left.and.front.right.and.rear.left.and.rear.right.open": "16.1",
-        "car.top.door.front.left.and.front.right.and.rear.left.and.rear.right.open.fill": "16.1",
-        "car.top.door.front.left.and.front.right.and.rear.left.open": "16.1",
-        "car.top.door.front.left.and.front.right.and.rear.left.open.fill": "16.1",
-        "car.top.door.front.left.and.front.right.and.rear.right.open": "16.1",
-        "car.top.door.front.left.and.front.right.and.rear.right.open.fill": "16.1",
-        "car.top.door.front.left.and.front.right.open": "16.1",
-        "car.top.door.front.left.and.front.right.open.fill": "16.1",
-        "car.top.door.front.left.and.rear.left.and.rear.right.open": "16.1",
-        "car.top.door.front.left.and.rear.left.and.rear.right.open.fill": "16.1",
-        "car.top.door.front.left.and.rear.left.open": "16.1",
-        "car.top.door.front.left.and.rear.left.open.fill": "16.1",
-        "car.top.door.front.left.and.rear.right.open": "16.1",
-        "car.top.door.front.left.and.rear.right.open.fill": "16.1",
-        "car.top.door.front.left.open": "16.1",
-        "car.top.door.front.left.open.fill": "16.1",
-        "car.top.door.front.right.and.rear.left.and.rear.right.open": "16.1",
-        "car.top.door.front.right.and.rear.left.and.rear.right.open.fill": "16.1",
-        "car.top.door.front.right.and.rear.left.open": "16.1",
-        "car.top.door.front.right.and.rear.left.open.fill": "16.1",
-        "car.top.door.front.right.and.rear.right.open": "16.1",
-        "car.top.door.front.right.and.rear.right.open.fill": "16.1",
-        "car.top.door.front.right.open": "16.1",
-        "car.top.door.front.right.open.fill": "16.1",
-        "car.top.door.rear.left.and.rear.right.open": "16.1",
-        "car.top.door.rear.left.and.rear.right.open.fill": "16.1",
-        "car.top.door.rear.left.open": "16.1",
-        "car.top.door.rear.left.open.fill": "16.1",
-        "car.top.door.rear.right.open": "16.1",
-        "car.top.door.rear.right.open.fill": "16.1",
-        "car.top.door.sliding.left.open": "17.0",
-        "car.top.door.sliding.left.open.fill": "17.0",
-        "car.top.door.sliding.right.open": "17.0",
-        "car.top.door.sliding.right.open.fill": "17.0",
-        "car.top.front.radiowaves.front.left.and.front.and.front.right": "18.0",
-        "car.top.front.radiowaves.front.left.and.front.and.front.right.fill": "18.0",
-        "car.top.frontleft.arrowtriangle": "17.0",
-        "car.top.frontleft.arrowtriangle.fill": "17.0",
-        "car.top.frontright.arrowtriangle": "17.0",
-        "car.top.frontright.arrowtriangle.fill": "17.0",
-        "car.top.lane.dashed.arrowtriangle.inward": "16.1",
-        "car.top.lane.dashed.arrowtriangle.inward.fill": "16.1",
-        "car.top.lane.dashed.badge.steeringwheel": "16.1",
-        "car.top.lane.dashed.badge.steeringwheel.fill": "16.1",
-        "car.top.lane.dashed.departure.left": "16.1",
-        "car.top.lane.dashed.departure.left.fill": "16.1",
-        "car.top.lane.dashed.departure.left.slash": "18.4",
-        "car.top.lane.dashed.departure.left.slash.fill": "18.4",
-        "car.top.lane.dashed.departure.right": "16.1",
-        "car.top.lane.dashed.departure.right.fill": "16.1",
-        "car.top.lane.dashed.departure.right.slash": "18.4",
-        "car.top.lane.dashed.departure.right.slash.fill": "18.4",
-        "car.top.radiowaves.2.front.left.front.front.right": "18.1",
-        "car.top.radiowaves.2.front.left.front.front.right.fill": "18.1",
-        "car.top.radiowaves.2.rear.left.rear.rear.right": "18.1",
-        "car.top.radiowaves.2.rear.left.rear.rear.right.fill": "18.1",
-        "car.top.radiowaves.front": "16.1",
-        "car.top.radiowaves.front.fill": "16.1",
-        "car.top.radiowaves.rear": "16.1",
-        "car.top.radiowaves.rear.fill": "16.1",
-        "car.top.radiowaves.rear.left": "16.1",
-        "car.top.radiowaves.rear.left.and.rear.right": "16.1",
-        "car.top.radiowaves.rear.left.and.rear.right.fill": "16.1",
-        "car.top.radiowaves.rear.left.car.top.front": "18.0",
-        "car.top.radiowaves.rear.left.car.top.front.fill": "18.0",
-        "car.top.radiowaves.rear.left.fill": "16.1",
-        "car.top.radiowaves.rear.right": "16.1",
-        "car.top.radiowaves.rear.right.badge.exclamationmark": "17.0",
-        "car.top.radiowaves.rear.right.badge.exclamationmark.fill": "17.0",
-        "car.top.radiowaves.rear.right.badge.xmark": "17.0",
-        "car.top.radiowaves.rear.right.badge.xmark.fill": "17.0",
-        "car.top.radiowaves.rear.right.car.top.front": "18.0",
-        "car.top.radiowaves.rear.right.car.top.front.fill": "18.0",
-        "car.top.radiowaves.rear.right.fill": "16.1",
-        "car.top.rear.radiowaves.rear.left.and.rear.and.rear.right": "18.0",
-        "car.top.rear.radiowaves.rear.left.and.rear.and.rear.right.fill": "18.0",
-        "car.top.rearleft.arrowtriangle": "17.0",
-        "car.top.rearleft.arrowtriangle.fill": "17.0",
-        "car.top.rearright.arrowtriangle": "17.0",
-        "car.top.rearright.arrowtriangle.fill": "17.0",
-        "car.top.video.rear.left": "18.0",
-        "car.top.video.rear.left.fill": "18.0",
-        "car.top.video.rear.right": "18.0",
-        "car.top.video.rear.right.fill": "18.0",
-        "car.window.left": "17.0",
-        "car.window.left.badge.exclamationmark": "17.0",
-        "car.window.left.badge.lock": "26.0",
-        "car.window.left.badge.xmark": "17.0",
-        "car.window.left.exclamationmark": "17.0",
-        "car.window.left.xmark": "17.0",
-        "car.window.right": "17.0",
-        "car.window.right.badge.exclamationmark": "17.0",
-        "car.window.right.badge.lock": "26.0",
-        "car.window.right.badge.xmark": "17.0",
-        "car.window.right.exclamationmark": "17.0",
-        "car.window.right.xmark": "17.0",
-        "carbon.dioxide.cloud": "16.0",
-        "carbon.dioxide.cloud.fill": "16.0",
-        "carbon.monoxide.cloud": "16.0",
-        "carbon.monoxide.cloud.fill": "16.0",
-        "carrot": "16.0",
-        "carrot.fill": "16.0",
-        "carseat.left": "17.0",
-        "carseat.left.1": "17.0",
-        "carseat.left.1.fill": "17.0",
-        "carseat.left.2": "17.0",
-        "carseat.left.2.fill": "17.0",
-        "carseat.left.3": "17.0",
-        "carseat.left.3.fill": "17.0",
-        "carseat.left.and.heat.waves": "17.0",
-        "carseat.left.and.heat.waves.fill": "17.0",
-        "carseat.left.backrest.up.and.down": "17.0",
-        "carseat.left.backrest.up.and.down.fill": "17.0",
-        "carseat.left.fan": "17.0",
-        "carseat.left.fan.fill": "17.0",
-        "carseat.left.fill": "17.0",
-        "carseat.left.forward.and.backward": "17.0",
-        "carseat.left.forward.and.backward.fill": "17.0",
-        "carseat.left.massage": "17.0",
-        "carseat.left.massage.fill": "17.0",
-        "carseat.left.up.and.down": "17.0",
-        "carseat.left.up.and.down.fill": "17.0",
-        "carseat.right": "17.0",
-        "carseat.right.1": "17.0",
-        "carseat.right.1.fill": "17.0",
-        "carseat.right.2": "17.0",
-        "carseat.right.2.fill": "17.0",
-        "carseat.right.3": "17.0",
-        "carseat.right.3.fill": "17.0",
-        "carseat.right.and.heat.waves": "17.0",
-        "carseat.right.and.heat.waves.fill": "17.0",
-        "carseat.right.backrest.up.and.down": "17.0",
-        "carseat.right.backrest.up.and.down.fill": "17.0",
-        "carseat.right.fan": "17.0",
-        "carseat.right.fan.fill": "17.0",
-        "carseat.right.fill": "17.0",
-        "carseat.right.forward.and.backward": "17.0",
-        "carseat.right.forward.and.backward.fill": "17.0",
-        "carseat.right.massage": "17.0",
-        "carseat.right.massage.fill": "17.0",
-        "carseat.right.up.and.down": "17.0",
-        "carseat.right.up.and.down.fill": "17.0",
-        "cart": "13.0",
-        "cart.badge.clock": "18.0",
-        "cart.badge.clock.fill": "18.0",
-        "cart.badge.clock.fill.rtl": "18.0",
-        "cart.badge.clock.rtl": "18.0",
-        "cart.badge.minus": "13.0",
-        "cart.badge.plus": "13.0",
-        "cart.badge.questionmark": "16.0",
-        "cart.badge.questionmark.ar": "16.0",
-        "cart.badge.questionmark.rtl": "16.0",
-        "cart.circle": "14.2",
-        "cart.circle.fill": "14.2",
-        "cart.fill": "13.0",
-        "cart.fill.badge.minus": "13.0",
-        "cart.fill.badge.plus": "13.0",
-        "cart.fill.badge.questionmark": "16.0",
-        "cart.fill.badge.questionmark.ar": "16.0",
-        "cart.fill.badge.questionmark.rtl": "16.0",
-        "case": "14.0",
-        "case.fill": "14.0",
-        "cat": "17.0",
-        "cat.circle": "17.0",
-        "cat.circle.fill": "17.0",
-        "cat.fill": "17.0",
-        "cedisign": "16.0",
-        "cedisign.arrow.circlepath": "17.0",
-        "cedisign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "cedisign.bank.building": "18.0",
-        "cedisign.bank.building.fill": "18.0",
-        "cedisign.building.classical": "27.0",
-        "cedisign.building.classical.fill": "27.0",
-        "cedisign.circle": "13.0",
-        "cedisign.circle.fill": "13.0",
-        "cedisign.gauge.chart.lefthalf.righthalf": "18.0",
-        "cedisign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "cedisign.ring": "18.0",
-        "cedisign.ring.dashed": "18.0",
-        "cedisign.square": "13.0",
-        "cedisign.square.fill": "13.0",
-        "cellularbars": "16.0",
-        "cellularbars.circle": "26.0",
-        "cellularbars.circle.fill": "26.0",
-        "cellularbars.short.cellularbars": "27.0",
-        "centsign": "16.0",
-        "centsign.arrow.circlepath": "17.0",
-        "centsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "centsign.bank.building": "18.0",
-        "centsign.bank.building.fill": "18.0",
-        "centsign.building.classical": "27.0",
-        "centsign.building.classical.fill": "27.0",
-        "centsign.circle": "13.0",
-        "centsign.circle.fill": "13.0",
-        "centsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "centsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "centsign.ring": "18.0",
-        "centsign.ring.dashed": "18.0",
-        "centsign.square": "13.0",
-        "centsign.square.fill": "13.0",
-        "chair": "16.0",
-        "chair.fill": "16.0",
-        "chair.lounge": "16.0",
-        "chair.lounge.fill": "16.0",
-        "chandelier": "16.0",
-        "chandelier.fill": "16.0",
-        "character": "14.2",
-        "character.ar": "14.2",
-        "character.bn": "18.0",
-        "character.book.closed": "14.2",
-        "character.book.closed.ar": "14.2",
-        "character.book.closed.bn": "26.0",
-        "character.book.closed.fill": "14.2",
-        "character.book.closed.fill.ar": "14.2",
-        "character.book.closed.fill.bn": "26.0",
-        "character.book.closed.fill.gu": "26.0",
-        "character.book.closed.fill.he": "14.2",
-        "character.book.closed.fill.hi": "14.2",
-        "character.book.closed.fill.ja": "14.2",
-        "character.book.closed.fill.kn": "26.0",
-        "character.book.closed.fill.ko": "14.2",
-        "character.book.closed.fill.ml": "26.0",
-        "character.book.closed.fill.mni": "26.0",
-        "character.book.closed.fill.mr": "26.0",
-        "character.book.closed.fill.or": "26.0",
-        "character.book.closed.fill.pa": "26.0",
-        "character.book.closed.fill.sat": "26.0",
-        "character.book.closed.fill.si": "26.0",
-        "character.book.closed.fill.ta": "26.0",
-        "character.book.closed.fill.te": "26.0",
-        "character.book.closed.fill.th": "14.2",
-        "character.book.closed.fill.zh": "14.2",
-        "character.book.closed.gu": "26.0",
-        "character.book.closed.he": "14.2",
-        "character.book.closed.hi": "14.2",
-        "character.book.closed.ja": "14.2",
-        "character.book.closed.kn": "26.0",
-        "character.book.closed.ko": "14.2",
-        "character.book.closed.ml": "26.0",
-        "character.book.closed.mni": "26.0",
-        "character.book.closed.mr": "26.0",
-        "character.book.closed.or": "26.0",
-        "character.book.closed.pa": "26.0",
-        "character.book.closed.sat": "26.0",
-        "character.book.closed.si": "26.0",
-        "character.book.closed.ta": "26.0",
-        "character.book.closed.te": "26.0",
-        "character.book.closed.th": "14.2",
-        "character.book.closed.zh": "14.2",
-        "character.bubble": "14.5",
-        "character.bubble.ar": "14.5",
-        "character.bubble.bn": "26.0",
-        "character.bubble.fill": "14.5",
-        "character.bubble.fill.ar": "14.5",
-        "character.bubble.fill.bn": "26.0",
-        "character.bubble.fill.gu": "26.0",
-        "character.bubble.fill.he": "14.5",
-        "character.bubble.fill.hi": "15.0",
-        "character.bubble.fill.ja": "15.0",
-        "character.bubble.fill.kn": "26.0",
-        "character.bubble.fill.ko": "15.0",
-        "character.bubble.fill.ml": "26.0",
-        "character.bubble.fill.mni": "26.0",
-        "character.bubble.fill.mr": "26.0",
-        "character.bubble.fill.or": "26.0",
-        "character.bubble.fill.pa": "26.0",
-        "character.bubble.fill.sat": "26.0",
-        "character.bubble.fill.si": "26.0",
-        "character.bubble.fill.ta": "26.0",
-        "character.bubble.fill.te": "26.0",
-        "character.bubble.fill.th": "15.0",
-        "character.bubble.fill.zh": "15.0",
-        "character.bubble.gu": "26.0",
-        "character.bubble.he": "14.5",
-        "character.bubble.hi": "15.0",
-        "character.bubble.ja": "15.0",
-        "character.bubble.kn": "26.0",
-        "character.bubble.ko": "15.0",
-        "character.bubble.ml": "26.0",
-        "character.bubble.mni": "26.0",
-        "character.bubble.mr": "26.0",
-        "character.bubble.or": "26.0",
-        "character.bubble.pa": "26.0",
-        "character.bubble.sat": "26.0",
-        "character.bubble.si": "26.0",
-        "character.bubble.ta": "26.0",
-        "character.bubble.te": "26.0",
-        "character.bubble.th": "15.0",
-        "character.bubble.zh": "15.0",
-        "character.circle": "18.0",
-        "character.circle.ar": "18.0",
-        "character.circle.bn": "18.1",
-        "character.circle.fill": "18.0",
-        "character.circle.fill.ar": "18.0",
-        "character.circle.fill.bn": "18.1",
-        "character.circle.fill.gu": "18.1",
-        "character.circle.fill.he": "18.0",
-        "character.circle.fill.hi": "18.0",
-        "character.circle.fill.ja": "18.0",
-        "character.circle.fill.kn": "18.1",
-        "character.circle.fill.ko": "18.0",
-        "character.circle.fill.ml": "18.1",
-        "character.circle.fill.mni": "18.1",
-        "character.circle.fill.mr": "18.1",
-        "character.circle.fill.or": "18.1",
-        "character.circle.fill.pa": "18.1",
-        "character.circle.fill.sat": "18.1",
-        "character.circle.fill.si": "18.1",
-        "character.circle.fill.ta": "18.1",
-        "character.circle.fill.te": "18.1",
-        "character.circle.fill.th": "18.0",
-        "character.circle.fill.zh": "18.0",
-        "character.circle.gu": "18.1",
-        "character.circle.he": "18.0",
-        "character.circle.hi": "18.0",
-        "character.circle.ja": "18.0",
-        "character.circle.kn": "18.1",
-        "character.circle.ko": "18.0",
-        "character.circle.ml": "18.1",
-        "character.circle.mni": "18.1",
-        "character.circle.mr": "18.1",
-        "character.circle.or": "18.1",
-        "character.circle.pa": "18.1",
-        "character.circle.sat": "18.1",
-        "character.circle.si": "18.1",
-        "character.circle.ta": "18.1",
-        "character.circle.te": "18.1",
-        "character.circle.th": "18.0",
-        "character.circle.zh": "18.0",
-        "character.cursor.ibeam": "14.5",
-        "character.cursor.ibeam.ar": "14.5",
-        "character.cursor.ibeam.bn": "18.4",
-        "character.cursor.ibeam.gu": "18.4",
-        "character.cursor.ibeam.he": "14.5",
-        "character.cursor.ibeam.hi": "14.5",
-        "character.cursor.ibeam.ja": "14.5",
-        "character.cursor.ibeam.kn": "18.4",
-        "character.cursor.ibeam.ko": "14.5",
-        "character.cursor.ibeam.ml": "18.4",
-        "character.cursor.ibeam.mni": "18.4",
-        "character.cursor.ibeam.mr": "18.4",
-        "character.cursor.ibeam.or": "18.4",
-        "character.cursor.ibeam.pa": "18.4",
-        "character.cursor.ibeam.sat": "18.4",
-        "character.cursor.ibeam.si": "18.4",
-        "character.cursor.ibeam.ta": "18.4",
-        "character.cursor.ibeam.te": "18.4",
-        "character.cursor.ibeam.th": "14.5",
-        "character.cursor.ibeam.zh": "14.5",
-        "character.duployan": "16.0",
-        "character.gu": "18.0",
-        "character.he": "14.2",
-        "character.hi": "14.2",
-        "character.ja": "14.2",
-        "character.kn": "18.0",
-        "character.ko": "14.2",
-        "character.magnify": "17.0",
-        "character.magnify.ar": "17.0",
-        "character.magnify.bn": "18.4",
-        "character.magnify.gu": "18.4",
-        "character.magnify.he": "17.0",
-        "character.magnify.hi": "17.0",
-        "character.magnify.ja": "17.0",
-        "character.magnify.kn": "18.4",
-        "character.magnify.ko": "17.0",
-        "character.magnify.ml": "18.4",
-        "character.magnify.mni": "18.4",
-        "character.magnify.mr": "18.4",
-        "character.magnify.or": "18.4",
-        "character.magnify.pa": "18.4",
-        "character.magnify.sat": "18.4",
-        "character.magnify.si": "18.4",
-        "character.magnify.ta": "18.4",
-        "character.magnify.te": "18.4",
-        "character.magnify.th": "17.0",
-        "character.magnify.zh": "17.0",
-        "character.ml": "18.0",
-        "character.mni": "18.0",
-        "character.mr": "18.0",
-        "character.or": "18.0",
-        "character.pa": "18.0",
-        "character.phonetic": "16.0",
-        "character.sat": "18.0",
-        "character.si": "18.0",
-        "character.square": "18.0",
-        "character.square.ar": "18.0",
-        "character.square.bn": "18.1",
-        "character.square.fill": "18.0",
-        "character.square.fill.ar": "18.0",
-        "character.square.fill.bn": "18.1",
-        "character.square.fill.gu": "18.1",
-        "character.square.fill.he": "18.0",
-        "character.square.fill.hi": "18.0",
-        "character.square.fill.ja": "18.0",
-        "character.square.fill.kn": "18.1",
-        "character.square.fill.ko": "18.0",
-        "character.square.fill.ml": "18.1",
-        "character.square.fill.mni": "18.1",
-        "character.square.fill.mr": "18.1",
-        "character.square.fill.or": "18.1",
-        "character.square.fill.pa": "18.1",
-        "character.square.fill.sat": "18.1",
-        "character.square.fill.si": "18.1",
-        "character.square.fill.ta": "18.1",
-        "character.square.fill.te": "18.1",
-        "character.square.fill.th": "18.0",
-        "character.square.fill.zh": "18.0",
-        "character.square.gu": "18.1",
-        "character.square.he": "18.0",
-        "character.square.hi": "18.0",
-        "character.square.ja": "18.0",
-        "character.square.kn": "18.1",
-        "character.square.ko": "18.0",
-        "character.square.ml": "18.1",
-        "character.square.mni": "18.1",
-        "character.square.mr": "18.1",
-        "character.square.or": "18.1",
-        "character.square.pa": "18.1",
-        "character.square.sat": "18.1",
-        "character.square.si": "18.1",
-        "character.square.ta": "18.1",
-        "character.square.te": "18.1",
-        "character.square.th": "18.0",
-        "character.square.zh": "18.0",
-        "character.sutton": "16.0",
-        "character.ta": "18.0",
-        "character.te": "18.0",
-        "character.text.justify": "26.0",
-        "character.text.justify.ar": "26.0",
-        "character.text.justify.bn": "26.0",
-        "character.text.justify.gu": "26.0",
-        "character.text.justify.he": "26.0",
-        "character.text.justify.hi": "26.0",
-        "character.text.justify.ja": "26.0",
-        "character.text.justify.kn": "26.0",
-        "character.text.justify.ko": "26.0",
-        "character.text.justify.ml": "26.0",
-        "character.text.justify.mni": "26.0",
-        "character.text.justify.mr": "26.0",
-        "character.text.justify.or": "26.0",
-        "character.text.justify.pa": "26.0",
-        "character.text.justify.sat": "26.0",
-        "character.text.justify.si": "26.0",
-        "character.text.justify.ta": "26.0",
-        "character.text.justify.te": "26.0",
-        "character.text.justify.th": "26.0",
-        "character.text.justify.zh": "26.0",
-        "character.textbox": "14.5",
-        "character.textbox.ar": "14.5",
-        "character.textbox.badge.sparkles": "18.4",
-        "character.textbox.badge.sparkles.ar": "18.4",
-        "character.textbox.badge.sparkles.bn": "18.4",
-        "character.textbox.badge.sparkles.gu": "18.4",
-        "character.textbox.badge.sparkles.he": "18.4",
-        "character.textbox.badge.sparkles.hi": "18.4",
-        "character.textbox.badge.sparkles.ja": "18.4",
-        "character.textbox.badge.sparkles.kn": "18.4",
-        "character.textbox.badge.sparkles.ko": "18.4",
-        "character.textbox.badge.sparkles.ml": "18.4",
-        "character.textbox.badge.sparkles.mni": "18.4",
-        "character.textbox.badge.sparkles.mr": "18.4",
-        "character.textbox.badge.sparkles.or": "18.4",
-        "character.textbox.badge.sparkles.pa": "18.4",
-        "character.textbox.badge.sparkles.sat": "18.4",
-        "character.textbox.badge.sparkles.si": "18.4",
-        "character.textbox.badge.sparkles.ta": "18.4",
-        "character.textbox.badge.sparkles.te": "18.4",
-        "character.textbox.badge.sparkles.th": "18.4",
-        "character.textbox.badge.sparkles.zh": "18.4",
-        "character.textbox.bn": "18.4",
-        "character.textbox.gu": "18.4",
-        "character.textbox.he": "14.5",
-        "character.textbox.hi": "14.5",
-        "character.textbox.ja": "14.5",
-        "character.textbox.kn": "18.4",
-        "character.textbox.ko": "14.5",
-        "character.textbox.ml": "18.4",
-        "character.textbox.mni": "18.4",
-        "character.textbox.mr": "18.4",
-        "character.textbox.or": "18.4",
-        "character.textbox.pa": "18.4",
-        "character.textbox.sat": "18.4",
-        "character.textbox.si": "18.4",
-        "character.textbox.ta": "18.4",
-        "character.textbox.te": "18.4",
-        "character.textbox.th": "14.5",
-        "character.textbox.zh": "14.5",
-        "character.th": "14.2",
-        "character.zh": "14.2",
-        "characters.lowercase": "18.0",
-        "characters.lowercase.el": "18.0",
-        "characters.lowercase.ru": "18.0",
-        "characters.uppercase": "18.0",
-        "characters.uppercase.el": "18.0",
-        "characters.uppercase.ru": "18.0",
-        "chart.bar": "13.0",
-        "chart.bar.doc.horizontal": "14.0",
-        "chart.bar.doc.horizontal.fill": "14.0",
-        "chart.bar.fill": "13.0",
-        "chart.bar.horizontal.page": "18.0",
-        "chart.bar.horizontal.page.fill": "18.0",
-        "chart.bar.xaxis": "14.0",
-        "chart.bar.xaxis.ascending": "17.0",
-        "chart.bar.xaxis.ascending.badge.clock": "17.0",
-        "chart.bar.xaxis.ascending.badge.clock.rtl": "17.0",
-        "chart.bar.xaxis.descending": "26.0",
-        "chart.bar.yaxis": "18.0",
-        "chart.dots.scatter": "16.1",
-        "chart.line.downtrend.xyaxis": "16.0",
-        "chart.line.downtrend.xyaxis.circle": "16.0",
-        "chart.line.downtrend.xyaxis.circle.fill": "16.0",
-        "chart.line.flattrend.xyaxis": "16.0",
-        "chart.line.flattrend.xyaxis.circle": "16.0",
-        "chart.line.flattrend.xyaxis.circle.fill": "16.0",
-        "chart.line.text.clipboard": "18.0",
-        "chart.line.text.clipboard.fill": "18.0",
-        "chart.line.uptrend.xyaxis": "15.0",
-        "chart.line.uptrend.xyaxis.circle": "15.0",
-        "chart.line.uptrend.xyaxis.circle.fill": "15.0",
-        "chart.pie": "13.0",
-        "chart.pie.fill": "13.0",
-        "chart.xyaxis.line": "15.0",
-        "checkerboard.rectangle": "14.0",
-        "checkerboard.shield": "15.0",
-        "checklist": "15.0",
-        "checklist.checked": "16.0",
-        "checklist.checked.rtl": "16.0",
-        "checklist.rtl": "15.0",
-        "checklist.unchecked": "16.0",
-        "checkmark": "13.0",
-        "checkmark.app": "26.0",
-        "checkmark.app.fill": "26.0",
-        "checkmark.applewatch": "17.0",
-        "checkmark.arrow.trianglehead.clockwise": "26.0",
-        "checkmark.arrow.trianglehead.counterclockwise": "18.0",
-        "checkmark.bubble": "15.0",
-        "checkmark.bubble.fill": "15.0",
-        "checkmark.bubble.fill.rtl": "17.0",
-        "checkmark.bubble.rtl": "17.0",
-        "checkmark.circle": "13.0",
-        "checkmark.circle.badge.airplane": "26.0",
-        "checkmark.circle.badge.airplane.fill": "26.0",
-        "checkmark.circle.badge.plus": "26.0",
-        "checkmark.circle.badge.plus.fill": "26.0",
-        "checkmark.circle.badge.questionmark": "16.0",
-        "checkmark.circle.badge.questionmark.ar": "16.0",
-        "checkmark.circle.badge.questionmark.fill": "16.0",
-        "checkmark.circle.badge.questionmark.fill.ar": "16.0",
-        "checkmark.circle.badge.xmark": "16.0",
-        "checkmark.circle.badge.xmark.fill": "16.0",
-        "checkmark.circle.dotted": "26.0",
-        "checkmark.circle.fill": "13.0",
-        "checkmark.circle.trianglebadge.exclamationmark": "15.0",
-        "checkmark.circle.trianglebadge.exclamationmark.fill": "26.0",
-        "checkmark.diamond": "15.0",
-        "checkmark.diamond.fill": "15.0",
-        "checkmark.gobackward": "17.0",
-        "checkmark.icloud": "14.0",
-        "checkmark.icloud.fill": "14.0",
-        "checkmark.message": "16.0",
-        "checkmark.message.fill": "16.0",
-        "checkmark.rectangle": "13.0",
-        "checkmark.rectangle.fill": "13.0",
-        "checkmark.rectangle.portrait": "14.0",
-        "checkmark.rectangle.portrait.fill": "14.0",
-        "checkmark.rectangle.stack": "17.0",
-        "checkmark.rectangle.stack.fill": "17.0",
-        "checkmark.seal": "13.0",
-        "checkmark.seal.fill": "13.0",
-        "checkmark.seal.text.page": "18.0",
-        "checkmark.seal.text.page.fill": "18.0",
-        "checkmark.seal.text.page.fill.rtl": "18.0",
-        "checkmark.seal.text.page.rtl": "18.0",
-        "checkmark.shield": "13.0",
-        "checkmark.shield.fill": "13.0",
-        "checkmark.square": "13.0",
-        "checkmark.square.fill": "13.0",
-        "chevron.backward": "14.0",
-        "chevron.backward.2": "14.0",
-        "chevron.backward.chevron.backward.dotted": "18.0",
-        "chevron.backward.circle": "14.0",
-        "chevron.backward.circle.fill": "14.0",
-        "chevron.backward.square": "14.0",
-        "chevron.backward.square.fill": "14.0",
-        "chevron.backward.to.line": "16.0",
-        "chevron.compact.backward": "17.1",
-        "chevron.compact.down": "13.0",
-        "chevron.compact.forward": "17.1",
-        "chevron.compact.left": "13.0",
-        "chevron.compact.left.chevron.compact.right": "18.0",
-        "chevron.compact.right": "13.0",
-        "chevron.compact.up": "13.0",
-        "chevron.compact.up.chevron.compact.down": "18.0",
-        "chevron.compact.up.chevron.compact.right.chevron.compact.down.chevron.compact.left": "18.0",
-        "chevron.down": "13.0",
-        "chevron.down.2": "18.0",
-        "chevron.down.circle": "13.0",
-        "chevron.down.circle.fill": "13.0",
-        "chevron.down.dotted.2": "18.0",
-        "chevron.down.forward.2": "18.0",
-        "chevron.down.forward.dotted.2": "18.0",
-        "chevron.down.right.2": "18.0",
-        "chevron.down.right.dotted.2": "18.0",
-        "chevron.down.square": "13.0",
-        "chevron.down.square.fill": "13.0",
-        "chevron.forward": "14.0",
-        "chevron.forward.2": "14.0",
-        "chevron.forward.circle": "14.0",
-        "chevron.forward.circle.fill": "14.0",
-        "chevron.forward.dotted.chevron.forward": "18.0",
-        "chevron.forward.square": "14.0",
-        "chevron.forward.square.fill": "14.0",
-        "chevron.forward.to.line": "16.0",
-        "chevron.left": "13.0",
-        "chevron.left.2": "13.0",
-        "chevron.left.chevron.left.dotted": "18.0",
-        "chevron.left.chevron.right": "18.0",
-        "chevron.left.circle": "13.0",
-        "chevron.left.circle.fill": "13.0",
-        "chevron.left.forwardslash.chevron.right": "15.0",
-        "chevron.left.slash.chevron.right": "13.0",
-        "chevron.left.square": "13.0",
-        "chevron.left.square.fill": "13.0",
-        "chevron.left.to.line": "16.0",
-        "chevron.right": "13.0",
-        "chevron.right.2": "13.0",
-        "chevron.right.circle": "13.0",
-        "chevron.right.circle.fill": "13.0",
-        "chevron.right.dotted.chevron.right": "18.0",
-        "chevron.right.square": "13.0",
-        "chevron.right.square.fill": "13.0",
-        "chevron.right.to.line": "16.0",
-        "chevron.up": "13.0",
-        "chevron.up.2": "18.0",
-        "chevron.up.chevron.down": "13.0",
-        "chevron.up.chevron.down.square": "18.0",
-        "chevron.up.chevron.down.square.fill": "18.0",
-        "chevron.up.chevron.right.chevron.down.chevron.left": "18.0",
-        "chevron.up.circle": "13.0",
-        "chevron.up.circle.fill": "13.0",
-        "chevron.up.dotted.2": "18.0",
-        "chevron.up.forward.2": "18.0",
-        "chevron.up.forward.dotted.2": "18.0",
-        "chevron.up.right.2": "18.0",
-        "chevron.up.right.dotted.2": "18.0",
-        "chevron.up.square": "13.0",
-        "chevron.up.square.fill": "13.0",
-        "chineseyuanrenminbisign": "17.0",
-        "chineseyuanrenminbisign.arrow.circlepath": "17.0",
-        "chineseyuanrenminbisign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "chineseyuanrenminbisign.bank.building": "18.0",
-        "chineseyuanrenminbisign.bank.building.fill": "18.0",
-        "chineseyuanrenminbisign.building.classical": "27.0",
-        "chineseyuanrenminbisign.building.classical.fill": "27.0",
-        "chineseyuanrenminbisign.circle": "17.0",
-        "chineseyuanrenminbisign.circle.fill": "17.0",
-        "chineseyuanrenminbisign.gauge.chart.lefthalf.righthalf": "18.0",
-        "chineseyuanrenminbisign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "chineseyuanrenminbisign.ring": "18.0",
-        "chineseyuanrenminbisign.ring.dashed": "18.0",
-        "chineseyuanrenminbisign.square": "17.0",
-        "chineseyuanrenminbisign.square.fill": "17.0",
-        "circle": "13.0",
-        "circle.and.line.horizontal": "15.0",
-        "circle.and.line.horizontal.fill": "15.0",
-        "circle.badge.checkmark": "17.0",
-        "circle.badge.checkmark.fill": "17.0",
-        "circle.badge.exclamationmark": "17.0",
-        "circle.badge.exclamationmark.fill": "17.0",
-        "circle.badge.minus": "17.0",
-        "circle.badge.minus.fill": "17.0",
-        "circle.badge.plus": "17.0",
-        "circle.badge.plus.fill": "17.0",
-        "circle.badge.questionmark": "17.0",
-        "circle.badge.questionmark.ar": "17.0",
-        "circle.badge.questionmark.fill": "17.0",
-        "circle.badge.questionmark.fill.ar": "17.0",
-        "circle.badge.xmark": "17.0",
-        "circle.badge.xmark.fill": "17.0",
-        "circle.bottomhalf.fill": "14.0",
-        "circle.bottomhalf.filled": "15.0",
-        "circle.bottomhalf.filled.inverse": "17.0",
-        "circle.bottomrighthalf.checkered": "17.0",
-        "circle.bottomrighthalf.pattern.checkered": "18.0",
-        "circle.bottomthird.split": "13.0",
-        "circle.circle": "14.0",
-        "circle.circle.fill": "14.0",
-        "circle.dashed": "14.0",
-        "circle.dashed.inset.fill": "14.0",
-        "circle.dashed.inset.filled": "15.0",
-        "circle.dashed.rectangle": "16.0",
-        "circle.dotted": "15.0",
-        "circle.dotted.and.circle": "17.0",
-        "circle.dotted.circle": "17.0",
-        "circle.dotted.circle.fill": "17.0",
-        "circle.fill": "13.0",
-        "circle.fill.square.fill": "14.0",
-        "circle.filled.ipad": "17.0",
-        "circle.filled.ipad.fill": "17.0",
-        "circle.filled.ipad.landscape": "17.0",
-        "circle.filled.ipad.landscape.fill": "17.0",
-        "circle.filled.iphone": "17.0",
-        "circle.filled.iphone.fill": "17.0",
-        "circle.filled.pattern.diagonalline.rectangle": "16.0",
-        "circle.grid.2x1": "15.0",
-        "circle.grid.2x1.fill": "15.0",
-        "circle.grid.2x1.left.filled": "15.0",
-        "circle.grid.2x1.right.filled": "15.0",
-        "circle.grid.2x2": "13.1",
-        "circle.grid.2x2.fill": "13.1",
-        "circle.grid.2x2.topleft.checkmark.filled": "26.0",
-        "circle.grid.3x3": "13.0",
-        "circle.grid.3x3.circle": "15.0",
-        "circle.grid.3x3.circle.fill": "15.0",
-        "circle.grid.3x3.fill": "13.0",
-        "circle.grid.cross": "14.0",
-        "circle.grid.cross.down.fill": "14.0",
-        "circle.grid.cross.down.filled": "15.0",
-        "circle.grid.cross.fill": "14.0",
-        "circle.grid.cross.left.fill": "14.0",
-        "circle.grid.cross.left.filled": "15.0",
-        "circle.grid.cross.right.fill": "14.0",
-        "circle.grid.cross.right.filled": "15.0",
-        "circle.grid.cross.up.fill": "14.0",
-        "circle.grid.cross.up.filled": "15.0",
-        "circle.grid.hex": "13.0",
-        "circle.grid.hex.fill": "13.0",
-        "circle.hexagongrid": "15.0",
-        "circle.hexagongrid.circle": "15.0",
-        "circle.hexagongrid.circle.fill": "15.0",
-        "circle.hexagongrid.fill": "15.0",
-        "circle.hexagonpath": "15.0",
-        "circle.hexagonpath.fill": "15.0",
-        "circle.inset.filled": "15.0",
-        "circle.lefthalf.fill": "13.0",
-        "circle.lefthalf.filled": "15.0",
-        "circle.lefthalf.filled.inverse": "17.0",
-        "circle.lefthalf.filled.righthalf.striped.horizontal": "17.0",
-        "circle.lefthalf.filled.righthalf.striped.horizontal.inverse": "17.0",
-        "circle.lefthalf.striped.horizontal": "17.0",
-        "circle.lefthalf.striped.horizontal.inverse": "17.0",
-        "circle.on.app.liquid.glass": "27.0",
-        "circle.on.app.liquid.glass.fill": "27.0",
-        "circle.on.square": "26.0",
-        "circle.on.square.intersection.dotted": "26.0",
-        "circle.on.square.merge": "26.0",
-        "circle.rectangle.dashed": "16.0",
-        "circle.rectangle.filled.pattern.diagonalline": "16.0",
-        "circle.righthalf.fill": "13.0",
-        "circle.righthalf.filled": "15.0",
-        "circle.righthalf.filled.inverse": "17.0",
-        "circle.slash": "15.0",
-        "circle.slash.fill": "15.0",
-        "circle.square": "14.0",
-        "circle.square.fill": "15.0",
-        "circle.tophalf.fill": "14.0",
-        "circle.tophalf.filled": "15.0",
-        "circle.tophalf.filled.inverse": "17.0",
-        "circlebadge": "14.0",
-        "circlebadge.2": "14.0",
-        "circlebadge.2.fill": "14.0",
-        "circlebadge.fill": "14.0",
-        "circles.hexagongrid": "14.0",
-        "circles.hexagongrid.fill": "14.0",
-        "circles.hexagonpath": "14.0",
-        "circles.hexagonpath.fill": "14.0",
-        "clear": "13.0",
-        "clear.fill": "13.0",
-        "clipboard": "16.0",
-        "clipboard.fill": "16.0",
-        "clock": "13.0",
-        "clock.arrow.2.circlepath": "14.2",
-        "clock.arrow.circlepath": "14.0",
-        "clock.arrow.trianglehead.2.counterclockwise.rotate.90": "18.0",
-        "clock.arrow.trianglehead.clockwise.rotate.90.path.dotted": "26.0",
-        "clock.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "clock.badge": "16.0",
-        "clock.badge.airplane": "26.0",
-        "clock.badge.airplane.fill": "26.0",
-        "clock.badge.checkmark": "15.0",
-        "clock.badge.checkmark.fill": "15.0",
-        "clock.badge.exclamationmark": "15.0",
-        "clock.badge.exclamationmark.fill": "15.0",
-        "clock.badge.fill": "16.0",
-        "clock.badge.questionmark": "16.0",
-        "clock.badge.questionmark.ar": "16.0",
-        "clock.badge.questionmark.fill": "16.0",
-        "clock.badge.questionmark.fill.ar": "16.0",
-        "clock.badge.xmark": "16.0",
-        "clock.badge.xmark.fill": "16.0",
-        "clock.circle": "15.0",
-        "clock.circle.fill": "15.0",
-        "clock.fill": "13.0",
-        "cloud": "13.0",
-        "cloud.bolt": "13.0",
-        "cloud.bolt.circle": "16.0",
-        "cloud.bolt.circle.fill": "16.0",
-        "cloud.bolt.fill": "13.0",
-        "cloud.bolt.rain": "13.0",
-        "cloud.bolt.rain.circle": "16.0",
-        "cloud.bolt.rain.circle.fill": "16.0",
-        "cloud.bolt.rain.fill": "13.0",
-        "cloud.circle": "16.0",
-        "cloud.circle.fill": "16.0",
-        "cloud.drizzle": "13.0",
-        "cloud.drizzle.circle": "16.0",
-        "cloud.drizzle.circle.fill": "16.0",
-        "cloud.drizzle.fill": "13.0",
-        "cloud.fill": "13.0",
-        "cloud.fog": "13.0",
-        "cloud.fog.circle": "16.0",
-        "cloud.fog.circle.fill": "16.0",
-        "cloud.fog.fill": "13.0",
-        "cloud.hail": "13.0",
-        "cloud.hail.circle": "16.0",
-        "cloud.hail.circle.fill": "16.0",
-        "cloud.hail.fill": "13.0",
-        "cloud.heavyrain": "13.0",
-        "cloud.heavyrain.circle": "16.0",
-        "cloud.heavyrain.circle.fill": "16.0",
-        "cloud.heavyrain.fill": "13.0",
-        "cloud.moon": "13.0",
-        "cloud.moon.bolt": "13.0",
-        "cloud.moon.bolt.circle": "16.0",
-        "cloud.moon.bolt.circle.fill": "16.0",
-        "cloud.moon.bolt.fill": "13.0",
-        "cloud.moon.circle": "16.0",
-        "cloud.moon.circle.fill": "16.0",
-        "cloud.moon.fill": "13.0",
-        "cloud.moon.rain": "13.0",
-        "cloud.moon.rain.circle": "16.0",
-        "cloud.moon.rain.circle.fill": "16.0",
-        "cloud.moon.rain.fill": "13.0",
-        "cloud.rain": "13.0",
-        "cloud.rain.circle": "16.0",
-        "cloud.rain.circle.fill": "16.0",
-        "cloud.rain.fill": "13.0",
-        "cloud.rainbow.crop": "18.0",
-        "cloud.rainbow.crop.fill": "18.0",
-        "cloud.rainbow.half": "17.0",
-        "cloud.rainbow.half.fill": "17.0",
-        "cloud.sleet": "13.0",
-        "cloud.sleet.circle": "16.0",
-        "cloud.sleet.circle.fill": "16.0",
-        "cloud.sleet.fill": "13.0",
-        "cloud.snow": "13.0",
-        "cloud.snow.circle": "16.0",
-        "cloud.snow.circle.fill": "16.0",
-        "cloud.snow.fill": "13.0",
-        "cloud.sun": "13.0",
-        "cloud.sun.bolt": "13.0",
-        "cloud.sun.bolt.circle": "16.0",
-        "cloud.sun.bolt.circle.fill": "16.0",
-        "cloud.sun.bolt.fill": "13.0",
-        "cloud.sun.circle": "16.0",
-        "cloud.sun.circle.fill": "16.0",
-        "cloud.sun.fill": "13.0",
-        "cloud.sun.rain": "13.0",
-        "cloud.sun.rain.circle": "16.0",
-        "cloud.sun.rain.circle.fill": "16.0",
-        "cloud.sun.rain.fill": "13.0",
-        "coat": "18.0",
-        "coat.circle": "26.0",
-        "coat.circle.fill": "26.0",
-        "coat.fill": "18.0",
-        "coloncurrencysign": "16.0",
-        "coloncurrencysign.arrow.circlepath": "17.0",
-        "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "coloncurrencysign.bank.building": "18.0",
-        "coloncurrencysign.bank.building.fill": "18.0",
-        "coloncurrencysign.building.classical": "27.0",
-        "coloncurrencysign.building.classical.fill": "27.0",
-        "coloncurrencysign.circle": "13.0",
-        "coloncurrencysign.circle.fill": "13.0",
-        "coloncurrencysign.gauge.chart.lefthalf.righthalf": "18.0",
-        "coloncurrencysign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "coloncurrencysign.ring": "18.0",
-        "coloncurrencysign.ring.dashed": "18.0",
-        "coloncurrencysign.square": "13.0",
-        "coloncurrencysign.square.fill": "13.0",
-        "comb": "14.0",
-        "comb.fill": "14.0",
-        "command": "13.0",
-        "command.circle": "14.0",
-        "command.circle.fill": "14.0",
-        "command.square": "14.0",
-        "command.square.fill": "14.0",
-        "compass.drawing": "16.0",
-        "computermouse": "15.0",
-        "computermouse.fill": "15.0",
-        "cone": "14.0",
-        "cone.fill": "14.0",
-        "contact.sensor": "16.0",
-        "contact.sensor.fill": "16.0",
-        "contextualmenu.and.cursorarrow": "14.0",
-        "contextualmenu.and.pointer.arrow": "26.0",
-        "control": "13.0",
-        "convertible.side": "18.0",
-        "convertible.side.air.circulate": "18.0",
-        "convertible.side.air.circulate.fill": "18.0",
-        "convertible.side.air.fresh": "18.0",
-        "convertible.side.air.fresh.fill": "18.0",
-        "convertible.side.and.exclamationmark": "18.0",
-        "convertible.side.and.exclamationmark.fill": "18.0",
-        "convertible.side.arrow.left.and.right": "18.4",
-        "convertible.side.arrow.left.and.right.fill": "18.4",
-        "convertible.side.arrow.trianglehead.backward": "18.0",
-        "convertible.side.arrow.trianglehead.backward.fill": "18.0",
-        "convertible.side.arrow.trianglehead.forward": "18.0",
-        "convertible.side.arrow.trianglehead.forward.and.backward": "18.0",
-        "convertible.side.arrow.trianglehead.forward.and.backward.fill": "18.0",
-        "convertible.side.arrow.trianglehead.forward.fill": "18.0",
-        "convertible.side.arrowtriangle.down": "18.0",
-        "convertible.side.arrowtriangle.down.fill": "18.0",
-        "convertible.side.arrowtriangle.up": "18.0",
-        "convertible.side.arrowtriangle.up.arrowtriangle.down": "18.0",
-        "convertible.side.arrowtriangle.up.arrowtriangle.down.fill": "18.0",
-        "convertible.side.arrowtriangle.up.fill": "18.0",
-        "convertible.side.fill": "18.0",
-        "convertible.side.front.open": "18.0",
-        "convertible.side.front.open.crop": "18.0",
-        "convertible.side.front.open.crop.fill": "18.0",
-        "convertible.side.front.open.fill": "18.0",
-        "convertible.side.hill.descent.control": "18.0",
-        "convertible.side.hill.descent.control.fill": "18.0",
-        "convertible.side.hill.down": "18.0",
-        "convertible.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle": "18.4",
-        "convertible.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill": "18.4",
-        "convertible.side.hill.down.fill": "18.0",
-        "convertible.side.hill.up": "18.0",
-        "convertible.side.hill.up.fill": "18.0",
-        "convertible.side.lock": "18.0",
-        "convertible.side.lock.fill": "18.0",
-        "convertible.side.lock.open": "18.0",
-        "convertible.side.lock.open.fill": "18.0",
-        "cooktop": "16.0",
-        "cooktop.fill": "16.0",
-        "cpu": "14.0",
-        "cpu.fill": "15.0",
-        "creditcard": "13.0",
-        "creditcard.and.123": "15.0",
-        "creditcard.and.numbers": "26.0",
-        "creditcard.arrow.trianglehead.2.clockwise.rotate.90": "26.0",
-        "creditcard.badge.plus": "27.0",
-        "creditcard.badge.plus.fill": "27.0",
-        "creditcard.circle": "14.0",
-        "creditcard.circle.fill": "14.0",
-        "creditcard.fill": "13.0",
-        "creditcard.rewards": "26.0",
-        "creditcard.rewards.fill": "26.0",
-        "creditcard.trianglebadge.exclamationmark": "15.0",
-        "creditcard.trianglebadge.exclamationmark.fill": "17.0",
-        "creditcard.viewfinder": "16.0",
-        "cricket.ball": "16.0",
-        "cricket.ball.circle": "16.0",
-        "cricket.ball.circle.fill": "16.0",
-        "cricket.ball.fill": "16.0",
-        "crop": "13.0",
-        "crop.rotate": "13.0",
-        "cross": "14.0",
-        "cross.case": "14.0",
-        "cross.case.circle": "16.1",
-        "cross.case.circle.fill": "16.1",
-        "cross.case.fill": "14.0",
-        "cross.circle": "14.0",
-        "cross.circle.fill": "14.0",
-        "cross.fill": "14.0",
-        "cross.vial": "15.0",
-        "cross.vial.fill": "15.0",
-        "crown": "14.0",
-        "crown.fill": "14.0",
-        "cruzeirosign": "16.0",
-        "cruzeirosign.arrow.circlepath": "17.0",
-        "cruzeirosign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "cruzeirosign.bank.building": "18.0",
-        "cruzeirosign.bank.building.fill": "18.0",
-        "cruzeirosign.building.classical": "27.0",
-        "cruzeirosign.building.classical.fill": "27.0",
-        "cruzeirosign.circle": "13.0",
-        "cruzeirosign.circle.fill": "13.0",
-        "cruzeirosign.gauge.chart.lefthalf.righthalf": "18.0",
-        "cruzeirosign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "cruzeirosign.ring": "18.0",
-        "cruzeirosign.ring.dashed": "18.0",
-        "cruzeirosign.square": "13.0",
-        "cruzeirosign.square.fill": "13.0",
-        "cube": "13.0",
-        "cube.badge.paintbrush": "27.0",
-        "cube.badge.paintbrush.fill": "27.0",
-        "cube.box": "13.0",
-        "cube.box.fill": "13.0",
-        "cube.circle": "26.0",
-        "cube.circle.fill": "26.0",
-        "cube.fill": "13.0",
-        "cube.plane.bottom.right.detached": "27.0",
-        "cube.plane.bottom.right.detached.fill": "27.0",
-        "cube.transparent": "14.0",
-        "cube.transparent.fill": "14.0",
-        "cup.and.heat.waves": "18.0",
-        "cup.and.heat.waves.fill": "18.0",
-        "cup.and.saucer": "15.0",
-        "cup.and.saucer.fill": "15.0",
-        "curlybraces": "14.0",
-        "curlybraces.square": "14.0",
-        "curlybraces.square.fill": "14.0",
-        "cursor.rays": "13.0",
-        "cursorarrow": "14.0",
-        "cursorarrow.and.square.on.square.dashed": "14.0",
-        "cursorarrow.click": "14.0",
-        "cursorarrow.click.2": "14.0",
-        "cursorarrow.click.badge.clock": "14.0",
-        "cursorarrow.motionlines": "14.0",
-        "cursorarrow.motionlines.click": "14.0",
-        "cursorarrow.rays": "14.0",
-        "cursorarrow.resize.north.east.south.east": "18.4",
-        "cursorarrow.slash": "17.0",
-        "cursorarrow.slash.square": "17.0",
-        "cursorarrow.slash.square.fill": "17.0",
-        "cursorarrow.square": "14.0",
-        "cursorarrow.square.fill": "16.0",
-        "curtains.closed": "16.0",
-        "curtains.open": "16.0",
-        "cylinder": "14.0",
-        "cylinder.fill": "14.0",
-        "cylinder.split.1x2": "14.0",
-        "cylinder.split.1x2.fill": "14.0",
-        "d.circle": "13.0",
-        "d.circle.fill": "13.0",
-        "d.square": "13.0",
-        "d.square.fill": "13.0",
-        "danishkronesign": "17.0",
-        "danishkronesign.arrow.circlepath": "17.0",
-        "danishkronesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "danishkronesign.bank.building": "18.0",
-        "danishkronesign.bank.building.fill": "18.0",
-        "danishkronesign.building.classical": "27.0",
-        "danishkronesign.building.classical.fill": "27.0",
-        "danishkronesign.circle": "17.0",
-        "danishkronesign.circle.fill": "17.0",
-        "danishkronesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "danishkronesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "danishkronesign.ring": "18.0",
-        "danishkronesign.ring.dashed": "18.0",
-        "danishkronesign.square": "17.0",
-        "danishkronesign.square.fill": "17.0",
-        "decrease.indent": "13.0",
-        "decrease.quotelevel": "13.0",
-        "degreesign.celsius": "18.0",
-        "degreesign.fahrenheit": "18.0",
-        "dehumidifier": "16.0",
-        "dehumidifier.fill": "16.0",
-        "delete.backward": "15.0",
-        "delete.backward.fill": "15.0",
-        "delete.forward": "15.0",
-        "delete.forward.fill": "15.0",
-        "delete.left": "13.0",
-        "delete.left.fill": "13.0",
-        "delete.right": "13.0",
-        "delete.right.fill": "13.0",
-        "deskclock": "14.0",
-        "deskclock.fill": "14.0",
-        "desktopcomputer": "13.0",
-        "desktopcomputer.and.arrow.down": "15.0",
-        "desktopcomputer.and.macbook": "18.0",
-        "desktopcomputer.badge.checkmark": "26.0",
-        "desktopcomputer.badge.shield.checkmark": "26.0",
-        "desktopcomputer.trianglebadge.exclamationmark": "15.0",
-        "deskview": "16.0",
-        "deskview.fill": "16.0",
-        "dial": "13.0",
-        "dial.fill": "13.0",
-        "dial.high": "16.0",
-        "dial.high.fill": "16.0",
-        "dial.low": "16.0",
-        "dial.low.fill": "16.0",
-        "dial.max": "14.0",
-        "dial.max.fill": "14.0",
-        "dial.medium": "16.0",
-        "dial.medium.fill": "16.0",
-        "dial.min": "14.0",
-        "dial.min.fill": "14.0",
-        "diamond": "14.0",
-        "diamond.bottomhalf.filled": "15.0",
-        "diamond.circle": "15.0",
-        "diamond.circle.fill": "15.0",
-        "diamond.fill": "14.0",
-        "diamond.inset.filled": "15.0",
-        "diamond.lefthalf.filled": "15.0",
-        "diamond.righthalf.filled": "15.0",
-        "diamond.tophalf.filled": "15.0",
-        "dice": "15.0",
-        "dice.fill": "15.0",
-        "die.face.1": "14.0",
-        "die.face.1.fill": "14.0",
-        "die.face.2": "14.0",
-        "die.face.2.fill": "14.0",
-        "die.face.3": "14.0",
-        "die.face.3.fill": "14.0",
-        "die.face.4": "14.0",
-        "die.face.4.fill": "14.0",
-        "die.face.5": "14.0",
-        "die.face.5.fill": "14.0",
-        "die.face.6": "14.0",
-        "die.face.6.fill": "14.0",
-        "digitalcrown": "26.1",
-        "digitalcrown.arrow.clockwise": "15.0",
-        "digitalcrown.arrow.clockwise.fill": "15.0",
-        "digitalcrown.arrow.counterclockwise": "15.0",
-        "digitalcrown.arrow.counterclockwise.fill": "15.0",
-        "digitalcrown.fill": "26.1",
-        "digitalcrown.horizontal": "26.1",
-        "digitalcrown.horizontal.arrow.clockwise": "15.0",
-        "digitalcrown.horizontal.arrow.clockwise.fill": "15.0",
-        "digitalcrown.horizontal.arrow.counterclockwise": "15.0",
-        "digitalcrown.horizontal.arrow.counterclockwise.fill": "15.0",
-        "digitalcrown.horizontal.fill": "26.1",
-        "digitalcrown.horizontal.press": "15.0",
-        "digitalcrown.horizontal.press.fill": "15.0",
-        "digitalcrown.press": "15.0",
-        "digitalcrown.press.fill": "15.0",
-        "directcurrent": "14.2",
-        "dishwasher": "16.0",
-        "dishwasher.circle": "17.0",
-        "dishwasher.circle.fill": "17.0",
-        "dishwasher.fill": "16.0",
-        "display": "14.0",
-        "display.2": "14.0",
-        "display.and.arrow.down": "15.0",
-        "display.and.screwdriver": "26.0",
-        "display.trianglebadge.exclamationmark": "14.0",
-        "distribute.horizontal": "18.0",
-        "distribute.horizontal.center": "16.0",
-        "distribute.horizontal.center.fill": "16.0",
-        "distribute.horizontal.fill": "18.0",
-        "distribute.horizontal.left": "16.0",
-        "distribute.horizontal.left.fill": "16.0",
-        "distribute.horizontal.right": "16.0",
-        "distribute.horizontal.right.fill": "16.0",
-        "distribute.vertical": "18.0",
-        "distribute.vertical.bottom": "16.0",
-        "distribute.vertical.bottom.fill": "16.0",
-        "distribute.vertical.center": "16.0",
-        "distribute.vertical.center.fill": "16.0",
-        "distribute.vertical.fill": "18.0",
-        "distribute.vertical.top": "16.0",
-        "distribute.vertical.top.fill": "16.0",
-        "divide": "13.0",
-        "divide.circle": "13.0",
-        "divide.circle.fill": "13.0",
-        "divide.square": "13.0",
-        "divide.square.fill": "13.0",
-        "doc": "13.0",
-        "doc.append": "13.0",
-        "doc.append.fill": "14.0",
-        "doc.append.fill.rtl": "14.0",
-        "doc.append.rtl": "14.0",
-        "doc.badge.arrow.up": "16.0",
-        "doc.badge.arrow.up.fill": "16.0",
-        "doc.badge.clock": "17.0",
-        "doc.badge.clock.fill": "17.0",
-        "doc.badge.ellipsis": "14.0",
-        "doc.badge.gearshape": "14.0",
-        "doc.badge.gearshape.fill": "14.0",
-        "doc.badge.plus": "14.0",
-        "doc.circle": "13.0",
-        "doc.circle.fill": "13.0",
-        "doc.fill": "13.0",
-        "doc.fill.badge.ellipsis": "14.0",
-        "doc.fill.badge.plus": "14.0",
-        "doc.on.clipboard": "13.0",
-        "doc.on.clipboard.fill": "13.0",
-        "doc.on.doc": "13.0",
-        "doc.on.doc.fill": "13.0",
-        "doc.plaintext": "13.0",
-        "doc.plaintext.fill": "14.0",
-        "doc.questionmark": "17.0",
-        "doc.questionmark.ar": "17.0",
-        "doc.questionmark.fill": "17.0",
-        "doc.questionmark.fill.ar": "17.0",
-        "doc.questionmark.fill.rtl": "17.0",
-        "doc.questionmark.rtl": "17.0",
-        "doc.richtext": "13.0",
-        "doc.richtext.ar": "14.0",
-        "doc.richtext.fill": "14.0",
-        "doc.richtext.fill.ar": "14.0",
-        "doc.richtext.fill.he": "14.0",
-        "doc.richtext.fill.hi": "15.0",
-        "doc.richtext.fill.ja": "15.0",
-        "doc.richtext.fill.ko": "15.0",
-        "doc.richtext.fill.th": "15.0",
-        "doc.richtext.fill.zh": "15.0",
-        "doc.richtext.he": "14.0",
-        "doc.richtext.hi": "15.0",
-        "doc.richtext.ja": "15.0",
-        "doc.richtext.ko": "15.0",
-        "doc.richtext.th": "15.0",
-        "doc.richtext.zh": "15.0",
-        "doc.text": "13.0",
-        "doc.text.below.ecg": "14.0",
-        "doc.text.below.ecg.fill": "14.0",
-        "doc.text.below.ecg.fill.rtl": "14.2",
-        "doc.text.below.ecg.rtl": "14.2",
-        "doc.text.fill": "13.0",
-        "doc.text.fill.viewfinder": "14.0",
-        "doc.text.image": "15.0",
-        "doc.text.image.fill": "15.0",
-        "doc.text.magnifyingglass": "13.0",
-        "doc.text.viewfinder": "13.0",
-        "doc.viewfinder": "15.0",
-        "doc.viewfinder.fill": "15.0",
-        "doc.zipper": "14.0",
-        "dock.arrow.down.rectangle": "14.0",
-        "dock.arrow.up.rectangle": "14.0",
-        "dock.rectangle": "14.0",
-        "document": "18.0",
-        "document.badge.arrow.up": "18.0",
-        "document.badge.arrow.up.fill": "18.0",
-        "document.badge.clock": "18.0",
-        "document.badge.clock.fill": "18.0",
-        "document.badge.ellipsis": "18.0",
-        "document.badge.ellipsis.fill": "18.0",
-        "document.badge.gearshape": "18.0",
-        "document.badge.gearshape.fill": "18.0",
-        "document.badge.plus": "18.0",
-        "document.badge.plus.fill": "18.0",
-        "document.circle": "18.0",
-        "document.circle.fill": "18.0",
-        "document.fill": "18.0",
-        "document.on.clipboard": "18.0",
-        "document.on.clipboard.fill": "18.0",
-        "document.on.document": "18.0",
-        "document.on.document.fill": "18.0",
-        "document.on.trash": "26.0",
-        "document.on.trash.fill": "26.0",
-        "document.viewfinder": "18.0",
-        "document.viewfinder.fill": "18.0",
-        "dog": "17.0",
-        "dog.circle": "17.0",
-        "dog.circle.fill": "17.0",
-        "dog.fill": "17.0",
-        "dollarsign": "16.0",
-        "dollarsign.arrow.circlepath": "16.0",
-        "dollarsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "dollarsign.bank.building": "18.0",
-        "dollarsign.bank.building.fill": "18.0",
-        "dollarsign.building.classical": "27.0",
-        "dollarsign.building.classical.fill": "27.0",
-        "dollarsign.circle": "13.0",
-        "dollarsign.circle.fill": "13.0",
-        "dollarsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "dollarsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "dollarsign.ring": "18.0",
-        "dollarsign.ring.dashed": "18.0",
-        "dollarsign.square": "13.0",
-        "dollarsign.square.fill": "13.0",
-        "dongsign": "16.0",
-        "dongsign.arrow.circlepath": "17.0",
-        "dongsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "dongsign.bank.building": "18.0",
-        "dongsign.bank.building.fill": "18.0",
-        "dongsign.building.classical": "27.0",
-        "dongsign.building.classical.fill": "27.0",
-        "dongsign.circle": "13.0",
-        "dongsign.circle.fill": "13.0",
-        "dongsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "dongsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "dongsign.ring": "18.0",
-        "dongsign.ring.dashed": "18.0",
-        "dongsign.square": "13.0",
-        "dongsign.square.fill": "13.0",
-        "door.french.closed": "16.0",
-        "door.french.open": "16.0",
-        "door.garage.closed": "16.0",
-        "door.garage.closed.trianglebadge.exclamationmark": "16.0",
-        "door.garage.double.bay.closed": "16.0",
-        "door.garage.double.bay.closed.trianglebadge.exclamationmark": "16.0",
-        "door.garage.double.bay.open": "16.0",
-        "door.garage.double.bay.open.trianglebadge.exclamationmark": "16.0",
-        "door.garage.open": "16.0",
-        "door.garage.open.trianglebadge.exclamationmark": "16.0",
-        "door.left.hand.closed": "16.0",
-        "door.left.hand.open": "16.0",
-        "door.right.hand.closed": "16.0",
-        "door.right.hand.open": "16.0",
-        "door.sliding.left.hand.closed": "16.0",
-        "door.sliding.left.hand.open": "16.0",
-        "door.sliding.right.hand.closed": "16.0",
-        "door.sliding.right.hand.open": "16.0",
-        "dot.arrowtriangles.up.right.down.left.circle": "14.0",
-        "dot.car.top.radiowaves.2.rear.left.rear.rear.right": "18.1",
-        "dot.car.top.radiowaves.2.rear.left.rear.rear.right.fill": "18.1",
-        "dot.circle.and.cursorarrow": "14.0",
-        "dot.circle.and.hand.point.up.left.fill": "15.0",
-        "dot.circle.and.pointer.arrow": "26.0",
-        "dot.circle.viewfinder": "15.0",
-        "dot.crosshair": "26.0",
-        "dot.radiowaves.forward": "14.0",
-        "dot.radiowaves.left.and.right": "13.0",
-        "dot.radiowaves.right": "13.0",
-        "dot.radiowaves.up.forward": "15.0",
-        "dot.scope": "17.0",
-        "dot.scope.display": "17.0",
-        "dot.scope.laptopcomputer": "17.0",
-        "dot.square": "13.0",
-        "dot.square.fill": "13.0",
-        "dot.squareshape": "14.0",
-        "dot.squareshape.fill": "14.0",
-        "dot.squareshape.split.2x2": "14.0",
-        "dot.viewfinder": "15.0",
-        "dots.and.line.vertical.and.cursorarrow.rectangle": "15.4",
-        "dots.and.line.vertical.and.pointer.arrow.rectangle": "26.0",
-        "dpad": "14.0",
-        "dpad.down.fill": "14.0",
-        "dpad.down.filled": "15.0",
-        "dpad.fill": "14.0",
-        "dpad.left.fill": "14.0",
-        "dpad.left.filled": "15.0",
-        "dpad.right.fill": "14.0",
-        "dpad.right.filled": "15.0",
-        "dpad.up.fill": "14.0",
-        "dpad.up.filled": "15.0",
-        "drone": "18.0",
-        "drone.fill": "18.0",
-        "drop": "14.0",
-        "drop.circle": "15.0",
-        "drop.circle.fill": "15.0",
-        "drop.degreesign": "16.0",
-        "drop.degreesign.fill": "16.0",
-        "drop.degreesign.slash": "16.0",
-        "drop.degreesign.slash.fill": "16.0",
-        "drop.degreesign.slash.fill.rtl": "16.0",
-        "drop.degreesign.slash.rtl": "16.0",
-        "drop.fill": "14.0",
-        "drop.halffull": "17.0",
-        "drop.keypad.rectangle": "16.0",
-        "drop.keypad.rectangle.fill": "16.0",
-        "drop.transmission": "17.0",
-        "drop.triangle": "13.0",
-        "drop.triangle.fill": "13.0",
-        "dryer": "16.0",
-        "dryer.circle": "17.0",
-        "dryer.circle.fill": "17.0",
-        "dryer.fill": "16.0",
-        "duffle.bag": "18.0",
-        "duffle.bag.fill": "18.0",
-        "dumbbell": "16.0",
-        "dumbbell.fill": "16.0",
-        "e.circle": "13.0",
-        "e.circle.fill": "13.0",
-        "e.square": "13.0",
-        "e.square.fill": "13.0",
-        "ear": "13.0",
-        "ear.and.waveform": "15.0",
-        "ear.badge.checkmark": "14.0",
-        "ear.badge.waveform": "17.0",
-        "ear.fill": "14.0",
-        "ear.trianglebadge.exclamationmark": "14.0",
-        "earbud.left": "26.0",
-        "earbud.right": "26.0",
-        "earbuds": "15.0",
-        "earbuds.bone.conduction": "26.0",
-        "earbuds.bone.conduction.left": "26.0",
-        "earbuds.bone.conduction.right": "26.0",
-        "earbuds.case": "15.0",
-        "earbuds.case.fill": "15.0",
-        "earbuds.in.ear": "26.0",
-        "earbuds.in.ear.left": "26.0",
-        "earbuds.in.ear.right": "26.0",
-        "earbuds.stemless": "26.0",
-        "earbuds.stemless.left": "26.0",
-        "earbuds.stemless.right": "26.0",
-        "earpods": "14.0",
-        "ecg.text.page": "18.0",
-        "ecg.text.page.fill": "18.0",
-        "ecg.text.page.fill.rtl": "18.0",
-        "ecg.text.page.rtl": "18.0",
-        "eject": "13.0",
-        "eject.circle": "14.0",
-        "eject.circle.fill": "14.0",
-        "eject.fill": "13.0",
-        "electronic.toll.collection": "18.4",
-        "electronic.toll.collection.rectangle": "18.4",
-        "electronic.toll.collection.rectangle.fill": "18.4",
-        "electronic.toll.collection.rectangle.slash": "18.4",
-        "electronic.toll.collection.rectangle.slash.fill": "18.4",
-        "electronic.toll.collection.rectangle.trianglebadge.exclamationmark": "18.4",
-        "electronic.toll.collection.rectangle.trianglebadge.exclamationmark.fill": "18.4",
-        "ellipses.bubble": "13.0",
-        "ellipses.bubble.fill": "13.0",
-        "ellipsis": "13.0",
-        "ellipsis.bubble": "14.0",
-        "ellipsis.bubble.fill": "14.0",
-        "ellipsis.calendar": "26.0",
-        "ellipsis.circle": "13.0",
-        "ellipsis.circle.badge": "26.0",
-        "ellipsis.circle.badge.fill": "26.0",
-        "ellipsis.circle.fill": "13.0",
-        "ellipsis.curlybraces": "15.0",
-        "ellipsis.message": "16.0",
-        "ellipsis.message.fill": "16.0",
-        "ellipsis.rectangle": "14.0",
-        "ellipsis.rectangle.fill": "14.0",
-        "ellipsis.vertical.bubble": "15.0",
-        "ellipsis.vertical.bubble.fill": "15.0",
-        "ellipsis.viewfinder": "16.1",
-        "engine.combustion": "16.1",
-        "engine.combustion.badge.exclamationmark": "17.0",
-        "engine.combustion.badge.exclamationmark.fill": "17.0",
-        "engine.combustion.fill": "16.1",
-        "engine.emission.and.drop.2.water.wave.below": "18.4",
-        "engine.emission.and.exclamationmark": "18.0",
-        "engine.emission.and.filter": "18.0",
-        "entry.lever.keypad": "16.0",
-        "entry.lever.keypad.fill": "16.0",
-        "entry.lever.keypad.trianglebadge.exclamationmark": "16.0",
-        "entry.lever.keypad.trianglebadge.exclamationmark.fill": "16.0",
-        "envelope": "13.0",
-        "envelope.and.arrow.3.down": "18.4",
-        "envelope.and.arrow.3.down.fill": "18.4",
-        "envelope.and.arrow.trianglehead.branch": "18.0",
-        "envelope.and.arrow.trianglehead.branch.fill": "18.0",
-        "envelope.and.hand.raised": "26.0",
-        "envelope.and.hand.raised.fill": "26.0",
-        "envelope.arrow.triangle.branch": "14.0",
-        "envelope.arrow.triangle.branch.fill": "14.0",
-        "envelope.badge": "13.0",
-        "envelope.badge.fill": "13.0",
-        "envelope.badge.minus": "26.0",
-        "envelope.badge.minus.fill": "26.0",
-        "envelope.badge.person.crop": "17.0",
-        "envelope.badge.person.crop.fill": "17.0",
-        "envelope.badge.plus": "26.0",
-        "envelope.badge.plus.fill": "26.0",
-        "envelope.badge.shield.half.filled": "15.0",
-        "envelope.badge.shield.half.filled.fill": "15.0",
-        "envelope.badge.shield.leadinghalf.fill": "14.0",
-        "envelope.circle": "13.0",
-        "envelope.circle.fill": "13.0",
-        "envelope.fill": "13.0",
-        "envelope.fill.badge.shield.trailinghalf.fill": "14.0",
-        "envelope.front": "18.0",
-        "envelope.front.fill": "18.0",
-        "envelope.front.fill.rtl": "18.0",
-        "envelope.front.rtl": "18.0",
-        "envelope.open": "13.0",
-        "envelope.open.badge.clock": "16.0",
-        "envelope.open.badge.clock.fill": "26.0",
-        "envelope.open.fill": "13.0",
-        "envelope.stack": "18.1",
-        "envelope.stack.fill": "18.1",
-        "environments": "26.0",
-        "environments.circle": "26.0",
-        "environments.circle.fill": "26.0",
-        "environments.fill": "26.0",
-        "environments.slash": "26.0",
-        "environments.slash.circle": "26.0",
-        "environments.slash.circle.fill": "26.0",
-        "environments.slash.fill": "26.0",
-        "equal": "13.0",
-        "equal.circle": "13.0",
-        "equal.circle.fill": "13.0",
-        "equal.square": "13.0",
-        "equal.square.fill": "13.0",
-        "eraser": "16.0",
-        "eraser.badge.xmark": "26.0",
-        "eraser.badge.xmark.fill": "26.0",
-        "eraser.fill": "16.0",
-        "eraser.line.dashed": "16.0",
-        "eraser.line.dashed.fill": "16.0",
-        "eraser.slash": "26.0",
-        "eraser.slash.fill": "26.0",
-        "eraser.trianglebadge.exclamationmark": "26.0",
-        "eraser.trianglebadge.exclamationmark.fill": "26.0",
-        "escape": "13.0",
-        "esim": "14.0",
-        "esim.fill": "14.0",
-        "eurosign": "16.0",
-        "eurosign.arrow.circlepath": "17.0",
-        "eurosign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "eurosign.bank.building": "18.0",
-        "eurosign.bank.building.fill": "18.0",
-        "eurosign.building.classical": "27.0",
-        "eurosign.building.classical.fill": "27.0",
-        "eurosign.circle": "13.0",
-        "eurosign.circle.fill": "13.0",
-        "eurosign.gauge.chart.lefthalf.righthalf": "18.0",
-        "eurosign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "eurosign.ring": "18.0",
-        "eurosign.ring.dashed": "18.0",
-        "eurosign.square": "13.0",
-        "eurosign.square.fill": "13.0",
-        "eurozonesign": "17.0",
-        "eurozonesign.arrow.circlepath": "17.0",
-        "eurozonesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "eurozonesign.bank.building": "18.0",
-        "eurozonesign.bank.building.fill": "18.0",
-        "eurozonesign.building.classical": "27.0",
-        "eurozonesign.building.classical.fill": "27.0",
-        "eurozonesign.circle": "17.0",
-        "eurozonesign.circle.fill": "17.0",
-        "eurozonesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "eurozonesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "eurozonesign.ring": "18.0",
-        "eurozonesign.ring.dashed": "18.0",
-        "eurozonesign.square": "17.0",
-        "eurozonesign.square.fill": "17.0",
-        "ev.charger": "17.0",
-        "ev.charger.arrowtriangle.left": "17.0",
-        "ev.charger.arrowtriangle.left.fill": "17.0",
-        "ev.charger.arrowtriangle.right": "17.0",
-        "ev.charger.arrowtriangle.right.fill": "17.0",
-        "ev.charger.exclamationmark": "17.0",
-        "ev.charger.exclamationmark.fill": "17.0",
-        "ev.charger.fill": "17.0",
-        "ev.charger.slash": "17.0",
-        "ev.charger.slash.fill": "17.0",
-        "ev.plug.ac.gb.t": "17.0",
-        "ev.plug.ac.gb.t.fill": "17.0",
-        "ev.plug.ac.type.1": "17.0",
-        "ev.plug.ac.type.1.fill": "17.0",
-        "ev.plug.ac.type.2": "17.0",
-        "ev.plug.ac.type.2.fill": "17.0",
-        "ev.plug.dc.ccs1": "17.0",
-        "ev.plug.dc.ccs1.fill": "17.0",
-        "ev.plug.dc.ccs2": "17.0",
-        "ev.plug.dc.ccs2.fill": "17.0",
-        "ev.plug.dc.chademo": "17.0",
-        "ev.plug.dc.chademo.fill": "17.0",
-        "ev.plug.dc.gb.t": "17.0",
-        "ev.plug.dc.gb.t.fill": "17.0",
-        "ev.plug.dc.nacs": "17.0",
-        "ev.plug.dc.nacs.fill": "17.0",
-        "exclamationmark": "13.0",
-        "exclamationmark.2": "14.0",
-        "exclamationmark.3": "14.0",
-        "exclamationmark.applewatch": "14.2",
-        "exclamationmark.arrow.circlepath": "14.0",
-        "exclamationmark.arrow.triangle.2.circlepath": "14.0",
-        "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90": "18.0",
-        "exclamationmark.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "exclamationmark.brakesignal": "16.0",
-        "exclamationmark.bubble": "13.0",
-        "exclamationmark.bubble.circle": "15.0",
-        "exclamationmark.bubble.circle.fill": "15.0",
-        "exclamationmark.bubble.fill": "13.0",
-        "exclamationmark.circle": "13.0",
-        "exclamationmark.circle.fill": "13.0",
-        "exclamationmark.icloud": "13.0",
-        "exclamationmark.icloud.fill": "13.0",
-        "exclamationmark.lock": "16.0",
-        "exclamationmark.lock.fill": "16.0",
-        "exclamationmark.magnifyingglass": "17.0",
-        "exclamationmark.message": "18.1",
-        "exclamationmark.message.fill": "18.1",
-        "exclamationmark.octagon": "13.0",
-        "exclamationmark.octagon.fill": "13.0",
-        "exclamationmark.questionmark": "16.0",
-        "exclamationmark.questionmark.ar": "16.0",
-        "exclamationmark.shield": "13.0",
-        "exclamationmark.shield.fill": "13.0",
-        "exclamationmark.square": "13.0",
-        "exclamationmark.square.fill": "13.0",
-        "exclamationmark.tirepressure": "17.0",
-        "exclamationmark.transmission": "16.1",
-        "exclamationmark.triangle": "13.0",
-        "exclamationmark.triangle.fill": "13.0",
-        "exclamationmark.triangle.text.page": "18.2",
-        "exclamationmark.triangle.text.page.fill": "18.2",
-        "exclamationmark.triangle.text.page.fill.rtl": "18.2",
-        "exclamationmark.triangle.text.page.rtl": "18.2",
-        "exclamationmark.viewfinder": "27.0",
-        "exclamationmark.warninglight": "17.0",
-        "exclamationmark.warninglight.fill": "17.0",
-        "externaldrive": "14.0",
-        "externaldrive.badge.checkmark": "14.0",
-        "externaldrive.badge.exclamationmark": "16.0",
-        "externaldrive.badge.icloud": "14.0",
-        "externaldrive.badge.minus": "14.0",
-        "externaldrive.badge.person.crop": "14.0",
-        "externaldrive.badge.plus": "14.0",
-        "externaldrive.badge.questionmark": "16.0",
-        "externaldrive.badge.questionmark.ar": "16.0",
-        "externaldrive.badge.timemachine": "14.0",
-        "externaldrive.badge.wifi": "14.0",
-        "externaldrive.badge.xmark": "14.0",
-        "externaldrive.connected.to.line.below": "14.0",
-        "externaldrive.connected.to.line.below.fill": "14.0",
-        "externaldrive.fill": "14.0",
-        "externaldrive.fill.badge.checkmark": "14.0",
-        "externaldrive.fill.badge.exclamationmark": "16.0",
-        "externaldrive.fill.badge.icloud": "14.0",
-        "externaldrive.fill.badge.minus": "14.0",
-        "externaldrive.fill.badge.person.crop": "14.0",
-        "externaldrive.fill.badge.plus": "14.0",
-        "externaldrive.fill.badge.questionmark": "16.0",
-        "externaldrive.fill.badge.questionmark.ar": "16.0",
-        "externaldrive.fill.badge.timemachine": "14.0",
-        "externaldrive.fill.badge.wifi": "14.0",
-        "externaldrive.fill.badge.xmark": "14.0",
-        "externaldrive.fill.trianglebadge.exclamationmark": "16.0",
-        "externaldrive.trianglebadge.exclamationmark": "16.0",
-        "eye": "13.0",
-        "eye.circle": "14.0",
-        "eye.circle.fill": "14.0",
-        "eye.fill": "13.0",
-        "eye.half.closed": "26.0",
-        "eye.half.closed.fill": "26.0",
-        "eye.slash": "13.0",
-        "eye.slash.circle": "15.0",
-        "eye.slash.circle.fill": "15.0",
-        "eye.slash.fill": "13.0",
-        "eye.square": "15.0",
-        "eye.square.fill": "15.0",
-        "eye.trianglebadge.exclamationmark": "15.0",
-        "eye.trianglebadge.exclamationmark.fill": "15.0",
-        "eyebrow": "14.0",
-        "eyedropper": "13.0",
-        "eyedropper.and.sparkles": "27.0",
-        "eyedropper.full": "13.0",
-        "eyedropper.halffull": "13.0",
-        "eyeglasses": "13.0",
-        "eyeglasses.slash": "17.0",
-        "eyes": "14.0",
-        "eyes.inverse": "14.0",
-        "f.circle": "13.0",
-        "f.circle.fill": "13.0",
-        "f.cursive": "13.0",
-        "f.cursive.circle": "13.0",
-        "f.cursive.circle.fill": "13.0",
-        "f.cursive.slash": "26.0",
-        "f.square": "13.0",
-        "f.square.fill": "13.0",
-        "face.dashed": "14.0",
-        "face.dashed.fill": "14.0",
-        "face.smiling": "14.0",
-        "face.smiling.fill": "14.0",
-        "face.smiling.inverse": "16.0",
-        "faceid": "13.0",
-        "facemask": "15.0",
-        "facemask.fill": "15.0",
-        "fan": "17.0",
-        "fan.and.light.ceiling": "16.0",
-        "fan.and.light.ceiling.fill": "16.0",
-        "fan.badge.arrow.up.and.down.and.arrow.left.and.right": "26.0",
-        "fan.badge.arrow.up.and.down.and.arrow.left.and.right.fill": "26.0",
-        "fan.badge.automatic": "17.0",
-        "fan.badge.automatic.fill": "17.0",
-        "fan.ceiling": "16.0",
-        "fan.ceiling.fill": "16.0",
-        "fan.circle": "26.0",
-        "fan.circle.fill": "26.0",
-        "fan.desk": "16.0",
-        "fan.desk.fill": "16.0",
-        "fan.fill": "17.0",
-        "fan.floor": "16.0",
-        "fan.floor.fill": "16.0",
-        "fan.gauge.open": "26.0",
-        "fan.oscillation": "16.0",
-        "fan.oscillation.fill": "16.0",
-        "fan.slash": "17.0",
-        "fan.slash.fill": "17.0",
-        "fanblades": "15.0",
-        "fanblades.fill": "15.0",
-        "fanblades.slash": "16.0",
-        "fanblades.slash.fill": "16.0",
-        "faxmachine": "14.0",
-        "faxmachine.fill": "16.0",
-        "ferry": "15.0",
-        "ferry.fill": "15.0",
-        "fiberchannel": "14.0",
-        "fibrechannel": "15.0",
-        "field.of.view.ultrawide": "17.0",
-        "field.of.view.ultrawide.fill": "17.0",
-        "field.of.view.wide": "17.0",
-        "field.of.view.wide.fill": "17.0",
-        "figure": "17.0",
-        "figure.2": "17.0",
-        "figure.2.and.child.holdinghands": "16.0",
-        "figure.2.arms.open": "16.0",
-        "figure.2.ascending": "27.0",
-        "figure.2.circle": "17.0",
-        "figure.2.circle.fill": "17.0",
-        "figure.2.descending": "27.0",
-        "figure.2.left.holdinghands": "18.0",
-        "figure.2.right.holdinghands": "18.0",
-        "figure.american.football": "16.0",
-        "figure.american.football.circle": "18.0",
-        "figure.american.football.circle.fill": "18.0",
-        "figure.and.child.holdinghands": "16.0",
-        "figure.archery": "16.0",
-        "figure.archery.circle": "18.0",
-        "figure.archery.circle.fill": "18.0",
-        "figure.arms.open": "16.0",
-        "figure.australian.football": "16.0",
-        "figure.australian.football.circle": "18.0",
-        "figure.australian.football.circle.fill": "18.0",
-        "figure.badminton": "16.0",
-        "figure.badminton.circle": "18.0",
-        "figure.badminton.circle.fill": "18.0",
-        "figure.barre": "16.0",
-        "figure.barre.circle": "18.0",
-        "figure.barre.circle.fill": "18.0",
-        "figure.baseball": "16.0",
-        "figure.baseball.circle": "18.0",
-        "figure.baseball.circle.fill": "18.0",
-        "figure.basketball": "16.0",
-        "figure.basketball.circle": "18.0",
-        "figure.basketball.circle.fill": "18.0",
-        "figure.bowling": "16.0",
-        "figure.bowling.circle": "18.0",
-        "figure.bowling.circle.fill": "18.0",
-        "figure.boxing": "16.0",
-        "figure.boxing.circle": "18.0",
-        "figure.boxing.circle.fill": "18.0",
-        "figure.child": "17.0",
-        "figure.child.and.lock": "17.0",
-        "figure.child.and.lock.fill": "17.0",
-        "figure.child.and.lock.open": "17.0",
-        "figure.child.and.lock.open.fill": "17.0",
-        "figure.child.circle": "17.0",
-        "figure.child.circle.fill": "17.0",
-        "figure.child.shield": "27.0",
-        "figure.child.shield.fill": "27.0",
-        "figure.climbing": "16.0",
-        "figure.climbing.circle": "18.0",
-        "figure.climbing.circle.fill": "18.0",
-        "figure.cooldown": "16.0",
-        "figure.cooldown.circle": "18.0",
-        "figure.cooldown.circle.fill": "18.0",
-        "figure.core.training": "16.0",
-        "figure.core.training.circle": "18.0",
-        "figure.core.training.circle.fill": "18.0",
-        "figure.cricket": "16.0",
-        "figure.cricket.circle": "18.0",
-        "figure.cricket.circle.fill": "18.0",
-        "figure.cross.training": "16.0",
-        "figure.cross.training.circle": "18.0",
-        "figure.cross.training.circle.fill": "18.0",
-        "figure.curling": "16.0",
-        "figure.curling.circle": "18.0",
-        "figure.curling.circle.fill": "18.0",
-        "figure.dance": "16.0",
-        "figure.dance.circle": "18.0",
-        "figure.dance.circle.fill": "18.0",
-        "figure.disc.sports": "16.0",
-        "figure.disc.sports.circle": "18.0",
-        "figure.disc.sports.circle.fill": "18.0",
-        "figure.dress.line.vertical.figure": "16.0",
-        "figure.elliptical": "16.0",
-        "figure.elliptical.circle": "18.0",
-        "figure.elliptical.circle.fill": "18.0",
-        "figure.equestrian.sports": "16.0",
-        "figure.equestrian.sports.circle": "18.0",
-        "figure.equestrian.sports.circle.fill": "18.0",
-        "figure.fall": "16.0",
-        "figure.fall.circle": "16.0",
-        "figure.fall.circle.fill": "16.0",
-        "figure.fencing": "16.0",
-        "figure.fencing.circle": "18.0",
-        "figure.fencing.circle.fill": "18.0",
-        "figure.field.hockey": "18.0",
-        "figure.field.hockey.circle": "18.0",
-        "figure.field.hockey.circle.fill": "18.0",
-        "figure.fishing": "16.0",
-        "figure.fishing.circle": "18.0",
-        "figure.fishing.circle.fill": "18.0",
-        "figure.flexibility": "16.0",
-        "figure.flexibility.circle": "18.0",
-        "figure.flexibility.circle.fill": "18.0",
-        "figure.golf": "16.0",
-        "figure.golf.circle": "18.0",
-        "figure.golf.circle.fill": "18.0",
-        "figure.gymnastics": "16.0",
-        "figure.gymnastics.circle": "18.0",
-        "figure.gymnastics.circle.fill": "18.0",
-        "figure.hand.cycling": "16.0",
-        "figure.hand.cycling.circle": "18.0",
-        "figure.hand.cycling.circle.fill": "18.0",
-        "figure.handball": "16.0",
-        "figure.handball.circle": "18.0",
-        "figure.handball.circle.fill": "18.0",
-        "figure.highintensity.intervaltraining": "16.0",
-        "figure.highintensity.intervaltraining.circle": "18.0",
-        "figure.highintensity.intervaltraining.circle.fill": "18.0",
-        "figure.hiking": "16.0",
-        "figure.hiking.circle": "18.0",
-        "figure.hiking.circle.fill": "18.0",
-        "figure.hockey": "16.0",
-        "figure.hockey.circle": "18.0",
-        "figure.hockey.circle.fill": "18.0",
-        "figure.hunting": "16.0",
-        "figure.hunting.circle": "18.0",
-        "figure.hunting.circle.fill": "18.0",
-        "figure.ice.hockey": "18.0",
-        "figure.ice.hockey.circle": "18.0",
-        "figure.ice.hockey.circle.fill": "18.0",
-        "figure.ice.skating": "18.0",
-        "figure.ice.skating.circle": "18.0",
-        "figure.ice.skating.circle.fill": "18.0",
-        "figure.indoor.cycle": "16.0",
-        "figure.indoor.cycle.circle": "18.0",
-        "figure.indoor.cycle.circle.fill": "18.0",
-        "figure.indoor.rowing": "18.0",
-        "figure.indoor.rowing.circle": "18.0",
-        "figure.indoor.rowing.circle.fill": "18.0",
-        "figure.indoor.soccer": "18.0",
-        "figure.indoor.soccer.circle": "18.0",
-        "figure.indoor.soccer.circle.fill": "18.0",
-        "figure.jumprope": "16.0",
-        "figure.jumprope.circle": "18.0",
-        "figure.jumprope.circle.fill": "18.0",
-        "figure.kickboxing": "16.0",
-        "figure.kickboxing.circle": "18.0",
-        "figure.kickboxing.circle.fill": "18.0",
-        "figure.lacrosse": "16.0",
-        "figure.lacrosse.circle": "18.0",
-        "figure.lacrosse.circle.fill": "18.0",
-        "figure.martial.arts": "16.0",
-        "figure.martial.arts.circle": "18.0",
-        "figure.martial.arts.circle.fill": "18.0",
-        "figure.mind.and.body": "16.0",
-        "figure.mind.and.body.circle": "18.0",
-        "figure.mind.and.body.circle.fill": "18.0",
-        "figure.mixed.cardio": "16.0",
-        "figure.mixed.cardio.circle": "18.0",
-        "figure.mixed.cardio.circle.fill": "18.0",
-        "figure.open.water.swim": "16.0",
-        "figure.open.water.swim.circle": "18.0",
-        "figure.open.water.swim.circle.fill": "18.0",
-        "figure.outdoor.cycle": "16.0",
-        "figure.outdoor.cycle.circle": "18.0",
-        "figure.outdoor.cycle.circle.fill": "18.0",
-        "figure.outdoor.rowing": "18.0",
-        "figure.outdoor.rowing.circle": "18.0",
-        "figure.outdoor.rowing.circle.fill": "18.0",
-        "figure.outdoor.soccer": "18.0",
-        "figure.outdoor.soccer.circle": "18.0",
-        "figure.outdoor.soccer.circle.fill": "18.0",
-        "figure.pickleball": "16.0",
-        "figure.pickleball.circle": "18.0",
-        "figure.pickleball.circle.fill": "18.0",
-        "figure.pilates": "16.0",
-        "figure.pilates.circle": "18.0",
-        "figure.pilates.circle.fill": "18.0",
-        "figure.play": "16.0",
-        "figure.play.circle": "18.0",
-        "figure.play.circle.fill": "18.0",
-        "figure.pool.swim": "16.0",
-        "figure.pool.swim.circle": "18.0",
-        "figure.pool.swim.circle.fill": "18.0",
-        "figure.racquetball": "16.0",
-        "figure.racquetball.circle": "18.0",
-        "figure.racquetball.circle.fill": "18.0",
-        "figure.roll": "15.0",
-        "figure.roll.circle": "18.0",
-        "figure.roll.circle.fill": "18.0",
-        "figure.roll.runningpace": "16.0",
-        "figure.roll.runningpace.circle": "18.0",
-        "figure.roll.runningpace.circle.fill": "18.0",
-        "figure.rolling": "16.0",
-        "figure.rolling.circle": "18.0",
-        "figure.rolling.circle.fill": "18.0",
-        "figure.rower": "16.0",
-        "figure.rugby": "16.0",
-        "figure.rugby.circle": "18.0",
-        "figure.rugby.circle.fill": "18.0",
-        "figure.run": "16.0",
-        "figure.run.circle": "16.0",
-        "figure.run.circle.fill": "16.0",
-        "figure.run.square.stack": "16.1",
-        "figure.run.square.stack.fill": "16.1",
-        "figure.run.treadmill": "18.0",
-        "figure.run.treadmill.circle": "18.0",
-        "figure.run.treadmill.circle.fill": "18.0",
-        "figure.sailing": "16.0",
-        "figure.sailing.circle": "18.0",
-        "figure.sailing.circle.fill": "18.0",
-        "figure.seated.seatbelt": "16.1",
-        "figure.seated.seatbelt.and.airbag.off": "16.1",
-        "figure.seated.seatbelt.and.airbag.on": "16.1",
-        "figure.seated.seatbelt.left.drive.seats.1": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.1.1": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.1.1.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.1.2": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.1.2.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.1.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.2": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.2.2": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.2.2.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.2.3": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.2.3.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.2.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.3": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.3.2": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.3.2.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.3.3": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.3.3.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.3.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.2.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.3": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.3.3": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.3.3.3": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.3.3.3.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.3.3.fill": "18.0",
-        "figure.seated.seatbelt.left.drive.seats.3.fill": "18.0",
-        "figure.seated.side": "17.0",
-        "figure.seated.side.air.distribution.lower": "17.0",
-        "figure.seated.side.air.distribution.middle": "17.0",
-        "figure.seated.side.air.distribution.middle.and.lower": "17.0",
-        "figure.seated.side.air.distribution.middle.and.lower.angled": "17.0",
-        "figure.seated.side.air.distribution.upper": "17.0",
-        "figure.seated.side.air.distribution.upper.angled.and.lower.angled": "17.0",
-        "figure.seated.side.air.distribution.upper.angled.and.middle": "17.0",
-        "figure.seated.side.air.distribution.upper.angled.and.middle.and.lower.angled": "17.0",
-        "figure.seated.side.air.lower": "16.1",
-        "figure.seated.side.air.upper": "16.1",
-        "figure.seated.side.air.upper.and.lower": "16.1",
-        "figure.seated.side.air.windshield": "16.1",
-        "figure.seated.side.airbag.off": "16.1",
-        "figure.seated.side.airbag.off.2": "16.1",
-        "figure.seated.side.airbag.on": "16.1",
-        "figure.seated.side.airbag.on.2": "16.1",
-        "figure.seated.side.automatic": "17.0",
-        "figure.seated.side.left": "18.0",
-        "figure.seated.side.left.air.distribution.indirect": "26.0",
-        "figure.seated.side.left.air.distribution.lower": "18.0",
-        "figure.seated.side.left.air.distribution.lower.angled.and.upper.angled": "26.0",
-        "figure.seated.side.left.air.distribution.middle": "18.0",
-        "figure.seated.side.left.air.distribution.middle.and.lower": "18.0",
-        "figure.seated.side.left.air.distribution.middle.and.lower.angled": "18.0",
-        "figure.seated.side.left.air.distribution.upper": "18.0",
-        "figure.seated.side.left.air.distribution.upper.and.middle.and.lower": "18.2",
-        "figure.seated.side.left.air.distribution.upper.angled.and.dottedline.and.lower.angled": "26.0",
-        "figure.seated.side.left.air.distribution.upper.angled.and.lower.angled": "18.0",
-        "figure.seated.side.left.air.distribution.upper.angled.and.middle": "18.0",
-        "figure.seated.side.left.air.distribution.upper.angled.and.middle.and.lower.angled": "18.0",
-        "figure.seated.side.left.airbag.off": "18.0",
-        "figure.seated.side.left.airbag.off.2": "18.0",
-        "figure.seated.side.left.airbag.on": "18.0",
-        "figure.seated.side.left.airbag.on.2": "18.0",
-        "figure.seated.side.left.automatic": "18.0",
-        "figure.seated.side.left.fan": "18.0",
-        "figure.seated.side.left.steeringwheel": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.lower": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.middle": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.middle.and.lower": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper.and.lower": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper.and.middle": "18.0",
-        "figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper.and.middle.and.lower": "18.0",
-        "figure.seated.side.right": "18.0",
-        "figure.seated.side.right.air.distribution.indirect": "26.0",
-        "figure.seated.side.right.air.distribution.lower": "18.0",
-        "figure.seated.side.right.air.distribution.lower.angled.and.upper.angled": "26.0",
-        "figure.seated.side.right.air.distribution.middle": "18.0",
-        "figure.seated.side.right.air.distribution.middle.and.lower": "18.0",
-        "figure.seated.side.right.air.distribution.middle.and.lower.angled": "18.0",
-        "figure.seated.side.right.air.distribution.upper": "18.0",
-        "figure.seated.side.right.air.distribution.upper.and.middle.and.lower": "18.2",
-        "figure.seated.side.right.air.distribution.upper.angled.and.dottedline.and.lower.angled": "26.0",
-        "figure.seated.side.right.air.distribution.upper.angled.and.lower.angled": "18.0",
-        "figure.seated.side.right.air.distribution.upper.angled.and.middle": "18.0",
-        "figure.seated.side.right.air.distribution.upper.angled.and.middle.and.lower.angled": "18.0",
-        "figure.seated.side.right.airbag.off": "18.0",
-        "figure.seated.side.right.airbag.off.2": "18.0",
-        "figure.seated.side.right.airbag.on": "18.0",
-        "figure.seated.side.right.airbag.on.2": "18.0",
-        "figure.seated.side.right.automatic": "18.0",
-        "figure.seated.side.right.child.lap": "26.0",
-        "figure.seated.side.right.fan": "18.0",
-        "figure.seated.side.right.steeringwheel": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.lower": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.middle": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.middle.and.lower": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper.and.lower": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper.and.middle": "18.0",
-        "figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper.and.middle.and.lower": "18.0",
-        "figure.seated.side.windshield.front.and.heat.waves": "16.1",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.lower": "17.0",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.middle": "17.0",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.middle.and.lower": "17.0",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper": "17.0",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper.and.lower": "17.0",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper.and.middle": "17.0",
-        "figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper.and.middle.and.lower": "17.0",
-        "figure.skateboarding": "18.0",
-        "figure.skateboarding.circle": "18.0",
-        "figure.skateboarding.circle.fill": "18.0",
-        "figure.skating": "16.0",
-        "figure.skiing.crosscountry": "16.0",
-        "figure.skiing.crosscountry.circle": "18.0",
-        "figure.skiing.crosscountry.circle.fill": "18.0",
-        "figure.skiing.downhill": "16.0",
-        "figure.skiing.downhill.circle": "18.0",
-        "figure.skiing.downhill.circle.fill": "18.0",
-        "figure.snowboarding": "16.0",
-        "figure.snowboarding.circle": "18.0",
-        "figure.snowboarding.circle.fill": "18.0",
-        "figure.soccer": "16.0",
-        "figure.socialdance": "16.0",
-        "figure.socialdance.circle": "18.0",
-        "figure.socialdance.circle.fill": "18.0",
-        "figure.softball": "16.0",
-        "figure.softball.circle": "18.0",
-        "figure.softball.circle.fill": "18.0",
-        "figure.squash": "16.0",
-        "figure.squash.circle": "18.0",
-        "figure.squash.circle.fill": "18.0",
-        "figure.stair.stepper": "16.0",
-        "figure.stair.stepper.circle": "18.0",
-        "figure.stair.stepper.circle.fill": "18.0",
-        "figure.stairs": "16.0",
-        "figure.stairs.circle": "18.0",
-        "figure.stairs.circle.fill": "18.0",
-        "figure.stand": "14.0",
-        "figure.stand.and.figure.teen": "27.0",
-        "figure.stand.dress": "18.0",
-        "figure.stand.dress.line.vertical.figure": "18.0",
-        "figure.stand.line.dotted.figure.stand": "14.0",
-        "figure.step.training": "16.0",
-        "figure.step.training.circle": "18.0",
-        "figure.step.training.circle.fill": "18.0",
-        "figure.strengthtraining.functional": "16.0",
-        "figure.strengthtraining.functional.circle": "18.0",
-        "figure.strengthtraining.functional.circle.fill": "18.0",
-        "figure.strengthtraining.traditional": "16.0",
-        "figure.strengthtraining.traditional.circle": "18.0",
-        "figure.strengthtraining.traditional.circle.fill": "18.0",
-        "figure.surfing": "16.0",
-        "figure.surfing.circle": "18.0",
-        "figure.surfing.circle.fill": "18.0",
-        "figure.table.tennis": "16.0",
-        "figure.table.tennis.circle": "18.0",
-        "figure.table.tennis.circle.fill": "18.0",
-        "figure.taichi": "16.0",
-        "figure.taichi.circle": "18.0",
-        "figure.taichi.circle.fill": "18.0",
-        "figure.teen": "27.0",
-        "figure.teen.and.lock": "27.0",
-        "figure.teen.and.lock.fill": "27.0",
-        "figure.teen.and.lock.open": "27.0",
-        "figure.teen.and.lock.open.fill": "27.0",
-        "figure.teen.shield": "27.0",
-        "figure.teen.shield.fill": "27.0",
-        "figure.tennis": "16.0",
-        "figure.tennis.circle": "18.0",
-        "figure.tennis.circle.fill": "18.0",
-        "figure.track.and.field": "16.0",
-        "figure.track.and.field.circle": "18.0",
-        "figure.track.and.field.circle.fill": "18.0",
-        "figure.volleyball": "16.0",
-        "figure.volleyball.circle": "18.0",
-        "figure.volleyball.circle.fill": "18.0",
-        "figure.walk": "14.0",
-        "figure.walk.arrival": "16.0",
-        "figure.walk.circle": "14.0",
-        "figure.walk.circle.fill": "14.0",
-        "figure.walk.departure": "16.0",
-        "figure.walk.diamond": "14.0",
-        "figure.walk.diamond.fill": "14.0",
-        "figure.walk.motion": "16.0",
-        "figure.walk.motion.trianglebadge.exclamationmark": "17.0",
-        "figure.walk.suitcase.rolling": "26.0",
-        "figure.walk.suitcase.rolling.circle": "26.0",
-        "figure.walk.suitcase.rolling.circle.fill": "26.0",
-        "figure.walk.treadmill": "18.0",
-        "figure.walk.treadmill.circle": "18.0",
-        "figure.walk.treadmill.circle.fill": "18.0",
-        "figure.walk.triangle": "18.0",
-        "figure.walk.triangle.fill": "18.0",
-        "figure.water.fitness": "16.0",
-        "figure.water.fitness.circle": "18.0",
-        "figure.water.fitness.circle.fill": "18.0",
-        "figure.waterpolo": "16.0",
-        "figure.waterpolo.circle": "18.0",
-        "figure.waterpolo.circle.fill": "18.0",
-        "figure.wave": "14.0",
-        "figure.wave.circle": "14.0",
-        "figure.wave.circle.fill": "14.0",
-        "figure.wrestling": "16.0",
-        "figure.wrestling.circle": "18.0",
-        "figure.wrestling.circle.fill": "18.0",
-        "figure.yoga": "16.0",
-        "figure.yoga.circle": "18.0",
-        "figure.yoga.circle.fill": "18.0",
-        "filemenu.and.cursorarrow": "14.0",
-        "filemenu.and.cursorarrow.rtl": "14.0",
-        "filemenu.and.pointer.arrow": "26.0",
-        "filemenu.and.pointer.arrow.rtl": "26.0",
-        "filemenu.and.selection": "14.0",
-        "film": "13.0",
-        "film.circle": "15.0",
-        "film.circle.fill": "15.0",
-        "film.fill": "13.0",
-        "film.stack": "16.0",
-        "film.stack.fill": "16.0",
-        "finder": "26.0",
-        "fire.extinguisher": "18.0",
-        "fire.extinguisher.fill": "18.0",
-        "fireplace": "16.0",
-        "fireplace.fill": "16.0",
-        "firewall": "16.0",
-        "firewall.fill": "16.0",
-        "fireworks": "17.0",
-        "fish": "16.0",
-        "fish.circle": "16.1",
-        "fish.circle.fill": "16.1",
-        "fish.fill": "16.0",
-        "flag": "13.0",
-        "flag.2.crossed": "15.0",
-        "flag.2.crossed.circle": "16.0",
-        "flag.2.crossed.circle.fill": "16.0",
-        "flag.2.crossed.fill": "15.0",
-        "flag.and.flag.filled.crossed": "15.0",
-        "flag.badge.ellipsis": "14.0",
-        "flag.badge.ellipsis.fill": "14.0",
-        "flag.checkered": "16.0",
-        "flag.checkered.2.crossed": "16.0",
-        "flag.checkered.circle": "16.1",
-        "flag.checkered.circle.fill": "16.1",
-        "flag.circle": "13.0",
-        "flag.circle.fill": "13.0",
-        "flag.fill": "13.0",
-        "flag.filled.and.flag.crossed": "15.0",
-        "flag.pattern.checkered": "18.0",
-        "flag.pattern.checkered.2.crossed": "18.0",
-        "flag.pattern.checkered.circle": "18.0",
-        "flag.pattern.checkered.circle.fill": "18.0",
-        "flag.pattern.checkered.lc": "18.4",
-        "flag.slash": "13.0",
-        "flag.slash.circle": "14.0",
-        "flag.slash.circle.fill": "14.0",
-        "flag.slash.fill": "13.0",
-        "flag.square": "15.0",
-        "flag.square.fill": "15.0",
-        "flame": "13.0",
-        "flame.circle": "15.0",
-        "flame.circle.fill": "15.0",
-        "flame.fill": "13.0",
-        "flame.gauge.open": "26.0",
-        "flashlight.off.circle": "17.0",
-        "flashlight.off.circle.fill": "17.0",
-        "flashlight.off.fill": "13.1",
-        "flashlight.on.circle": "17.0",
-        "flashlight.on.circle.fill": "17.0",
-        "flashlight.on.fill": "13.1",
-        "flashlight.slash": "17.0",
-        "flashlight.slash.circle": "17.0",
-        "flashlight.slash.circle.fill": "17.0",
-        "flask": "17.0",
-        "flask.fill": "17.0",
-        "fleuron": "16.0",
-        "fleuron.fill": "16.0",
-        "flip.horizontal": "13.1",
-        "flip.horizontal.fill": "13.1",
-        "flipphone": "14.0",
-        "florinsign": "16.0",
-        "florinsign.arrow.circlepath": "17.0",
-        "florinsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "florinsign.bank.building": "18.0",
-        "florinsign.bank.building.fill": "18.0",
-        "florinsign.building.classical": "27.0",
-        "florinsign.building.classical.fill": "27.0",
-        "florinsign.circle": "13.0",
-        "florinsign.circle.fill": "13.0",
-        "florinsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "florinsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "florinsign.ring": "18.0",
-        "florinsign.ring.dashed": "18.0",
-        "florinsign.square": "13.0",
-        "florinsign.square.fill": "13.0",
-        "flowchart": "13.0",
-        "flowchart.fill": "13.0",
-        "fluid.batteryblock": "18.0",
-        "fluid.brakesignal": "16.0",
-        "fluid.coolant": "18.0",
-        "fluid.transmission": "16.1",
-        "fn": "14.0",
-        "folder": "13.0",
-        "folder.and.person": "27.0",
-        "folder.and.person.fill": "27.0",
-        "folder.badge.gear": "14.0",
-        "folder.badge.gearshape": "15.0",
-        "folder.badge.minus": "13.0",
-        "folder.badge.person.crop": "13.0",
-        "folder.badge.plus": "13.0",
-        "folder.badge.questionmark": "14.0",
-        "folder.badge.questionmark.ar": "14.0",
-        "folder.circle": "13.0",
-        "folder.circle.fill": "13.0",
-        "folder.fill": "13.0",
-        "folder.fill.badge.gear": "14.0",
-        "folder.fill.badge.gearshape": "15.0",
-        "folder.fill.badge.minus": "13.0",
-        "folder.fill.badge.person.crop": "13.0",
-        "folder.fill.badge.plus": "13.0",
-        "folder.fill.badge.questionmark": "14.0",
-        "folder.fill.badge.questionmark.ar": "14.0",
-        "football": "16.0",
-        "football.circle": "16.0",
-        "football.circle.fill": "16.0",
-        "football.fill": "16.0",
-        "fork.knife": "15.0",
-        "fork.knife.circle": "15.0",
-        "fork.knife.circle.fill": "15.0",
-        "formfitting.gamecontroller": "18.0",
-        "formfitting.gamecontroller.fill": "18.0",
-        "forward": "13.0",
-        "forward.circle": "15.0",
-        "forward.circle.fill": "15.0",
-        "forward.end": "13.0",
-        "forward.end.alt": "13.0",
-        "forward.end.alt.fill": "13.0",
-        "forward.end.circle": "16.0",
-        "forward.end.circle.fill": "16.0",
-        "forward.end.fill": "13.0",
-        "forward.fill": "13.0",
-        "forward.frame": "14.0",
-        "forward.frame.fill": "14.0",
-        "fossil.shell": "16.0",
-        "fossil.shell.fill": "16.0",
-        "francsign": "16.0",
-        "francsign.arrow.circlepath": "17.0",
-        "francsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "francsign.bank.building": "18.0",
-        "francsign.bank.building.fill": "18.0",
-        "francsign.building.classical": "27.0",
-        "francsign.building.classical.fill": "27.0",
-        "francsign.circle": "13.0",
-        "francsign.circle.fill": "13.0",
-        "francsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "francsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "francsign.ring": "18.0",
-        "francsign.ring.dashed": "18.0",
-        "francsign.square": "13.0",
-        "francsign.square.fill": "13.0",
-        "frying.pan": "16.0",
-        "frying.pan.fill": "16.0",
-        "fuel.filter.water": "18.4",
-        "fuelpump": "15.0",
-        "fuelpump.and.filter": "18.0",
-        "fuelpump.arrowtriangle.left": "17.0",
-        "fuelpump.arrowtriangle.left.fill": "17.0",
-        "fuelpump.arrowtriangle.right": "17.0",
-        "fuelpump.arrowtriangle.right.fill": "17.0",
-        "fuelpump.circle": "15.0",
-        "fuelpump.circle.fill": "15.0",
-        "fuelpump.exclamationmark": "17.0",
-        "fuelpump.exclamationmark.fill": "17.0",
-        "fuelpump.fill": "15.0",
-        "fuelpump.nozzle.and.drop": "27.0",
-        "fuelpump.slash": "17.0",
-        "fuelpump.slash.fill": "17.0",
-        "fuelpump.thermometer": "26.0",
-        "fuelpump.thermometer.fill": "26.0",
-        "function": "13.0",
-        "function.ar": "18.4",
-        "fx": "13.0",
-        "g.circle": "13.0",
-        "g.circle.fill": "13.0",
-        "g.square": "13.0",
-        "g.square.fill": "13.0",
-        "gamecontroller": "13.0",
-        "gamecontroller.circle": "18.0",
-        "gamecontroller.circle.fill": "18.0",
-        "gamecontroller.fill": "13.0",
-        "gauge": "13.0",
-        "gauge.badge.minus": "13.0",
-        "gauge.badge.plus": "13.0",
-        "gauge.chart.lefthalf.righthalf": "26.0",
-        "gauge.chart.leftthird.topthird.rightthird": "26.0",
-        "gauge.high": "16.0",
-        "gauge.low": "16.0",
-        "gauge.medium": "16.0",
-        "gauge.medium.badge.minus": "16.0",
-        "gauge.medium.badge.plus": "16.0",
-        "gauge.open": "26.0",
-        "gauge.open.righthalf.dotted.with.needle.and.arrow.trianglehead.backward": "26.0",
-        "gauge.open.with.lines.needle.33percent": "17.0",
-        "gauge.open.with.lines.needle.33percent.and.arrow.trianglehead.from.0percent.to.50percent": "18.0",
-        "gauge.open.with.lines.needle.33percent.and.arrowtriangle": "17.0",
-        "gauge.open.with.lines.needle.33percent.and.arrowtriangle.from.0percent.to.50percent": "17.0",
-        "gauge.open.with.lines.needle.67percent.and.arrowtriangle": "17.0",
-        "gauge.open.with.lines.needle.67percent.and.arrowtriangle.and.car": "17.0",
-        "gauge.open.with.lines.needle.84percent.exclamation": "17.0",
-        "gauge.range.33to100.dotted.with.needle": "27.0",
-        "gauge.with.dots.needle.0percent": "17.0",
-        "gauge.with.dots.needle.100percent": "17.0",
-        "gauge.with.dots.needle.33percent": "17.0",
-        "gauge.with.dots.needle.50percent": "17.0",
-        "gauge.with.dots.needle.67percent": "17.0",
-        "gauge.with.dots.needle.bottom.0percent": "17.0",
-        "gauge.with.dots.needle.bottom.100percent": "17.0",
-        "gauge.with.dots.needle.bottom.50percent": "17.0",
-        "gauge.with.dots.needle.bottom.50percent.badge.minus": "17.0",
-        "gauge.with.dots.needle.bottom.50percent.badge.plus": "17.0",
-        "gauge.with.needle": "17.0",
-        "gauge.with.needle.fill": "17.0",
-        "gear": "13.0",
-        "gear.badge": "16.0",
-        "gear.badge.checkmark": "15.0",
-        "gear.badge.questionmark": "15.0",
-        "gear.badge.rtl": "16.0",
-        "gear.badge.xmark": "15.0",
-        "gear.circle": "15.0",
-        "gear.circle.fill": "15.0",
-        "gearshape": "14.0",
-        "gearshape.2": "14.0",
-        "gearshape.2.fill": "14.0",
-        "gearshape.arrow.triangle.2.circlepath": "16.0",
-        "gearshape.arrow.trianglehead.2.clockwise.rotate.90": "18.0",
-        "gearshape.circle": "15.0",
-        "gearshape.circle.fill": "15.0",
-        "gearshape.fill": "14.0",
-        "gearshift.layout.sixspeed": "17.0",
-        "gift": "13.0",
-        "gift.circle": "14.0",
-        "gift.circle.fill": "14.0",
-        "gift.fill": "13.0",
-        "giftcard": "14.0",
-        "giftcard.fill": "14.0",
-        "globe": "13.0",
-        "globe.americas": "15.0",
-        "globe.americas.fill": "15.0",
-        "globe.and.person": "27.0",
-        "globe.asia.australia": "15.0",
-        "globe.asia.australia.fill": "15.0",
-        "globe.badge.chevron.backward": "15.0",
-        "globe.badge.clock": "26.0",
-        "globe.badge.clock.fill": "26.0",
-        "globe.central.south.asia": "16.0",
-        "globe.central.south.asia.fill": "16.0",
-        "globe.desk": "16.0",
-        "globe.desk.fill": "16.0",
-        "globe.europe.africa": "15.0",
-        "globe.europe.africa.fill": "15.0",
-        "globe.fill": "26.0",
-        "glowplug": "16.1",
-        "gobackward": "13.0",
-        "gobackward.10": "13.0",
-        "gobackward.10.ar": "13.0",
-        "gobackward.10.hi": "13.0",
-        "gobackward.15": "13.0",
-        "gobackward.15.ar": "13.0",
-        "gobackward.15.hi": "13.0",
-        "gobackward.30": "13.0",
-        "gobackward.30.ar": "13.0",
-        "gobackward.30.hi": "13.0",
-        "gobackward.45": "13.0",
-        "gobackward.45.ar": "13.0",
-        "gobackward.45.hi": "13.0",
-        "gobackward.5": "15.0",
-        "gobackward.5.ar": "15.0",
-        "gobackward.5.hi": "15.0",
-        "gobackward.60": "13.0",
-        "gobackward.60.ar": "13.0",
-        "gobackward.60.hi": "13.0",
-        "gobackward.75": "13.0",
-        "gobackward.75.ar": "13.0",
-        "gobackward.75.hi": "13.0",
-        "gobackward.90": "13.0",
-        "gobackward.90.ar": "13.0",
-        "gobackward.90.hi": "13.0",
-        "gobackward.minus": "13.0",
-        "goforward": "13.0",
-        "goforward.10": "13.0",
-        "goforward.10.ar": "13.0",
-        "goforward.10.hi": "13.0",
-        "goforward.15": "13.0",
-        "goforward.15.ar": "13.0",
-        "goforward.15.hi": "13.0",
-        "goforward.30": "13.0",
-        "goforward.30.ar": "13.0",
-        "goforward.30.hi": "13.0",
-        "goforward.45": "13.0",
-        "goforward.45.ar": "13.0",
-        "goforward.45.hi": "13.0",
-        "goforward.5": "15.0",
-        "goforward.5.ar": "15.0",
-        "goforward.5.hi": "15.0",
-        "goforward.60": "13.0",
-        "goforward.60.ar": "13.0",
-        "goforward.60.hi": "13.0",
-        "goforward.75": "13.0",
-        "goforward.75.ar": "13.0",
-        "goforward.75.hi": "13.0",
-        "goforward.90": "13.0",
-        "goforward.90.ar": "13.0",
-        "goforward.90.hi": "13.0",
-        "goforward.plus": "13.0",
-        "graduationcap": "14.0",
-        "graduationcap.circle": "15.0",
-        "graduationcap.circle.fill": "15.0",
-        "graduationcap.fill": "14.0",
-        "graph.2d": "26.0",
-        "graph.3d": "26.0",
-        "greaterthan": "13.0",
-        "greaterthan.circle": "13.0",
-        "greaterthan.circle.fill": "13.0",
-        "greaterthan.square": "13.0",
-        "greaterthan.square.fill": "13.0",
-        "greaterthanorequalto": "18.0",
-        "greaterthanorequalto.circle": "18.0",
-        "greaterthanorequalto.circle.fill": "18.0",
-        "greaterthanorequalto.square": "18.0",
-        "greaterthanorequalto.square.fill": "18.0",
-        "greetingcard": "14.0",
-        "greetingcard.fill": "14.0",
-        "grid": "13.0",
-        "grid.circle": "13.0",
-        "grid.circle.fill": "13.0",
-        "guaranisign": "16.0",
-        "guaranisign.arrow.circlepath": "17.0",
-        "guaranisign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "guaranisign.bank.building": "18.0",
-        "guaranisign.bank.building.fill": "18.0",
-        "guaranisign.building.classical": "27.0",
-        "guaranisign.building.classical.fill": "27.0",
-        "guaranisign.circle": "13.0",
-        "guaranisign.circle.fill": "13.0",
-        "guaranisign.gauge.chart.lefthalf.righthalf": "18.0",
-        "guaranisign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "guaranisign.ring": "18.0",
-        "guaranisign.ring.dashed": "18.0",
-        "guaranisign.square": "13.0",
-        "guaranisign.square.fill": "13.0",
-        "guidepoint.horizontal": "26.0",
-        "guidepoint.vertical": "26.0",
-        "guidepoint.vertical.arrowtriangle.forward": "26.0",
-        "guidepoint.vertical.numbers": "26.0",
-        "guitars": "13.0",
-        "guitars.fill": "14.0",
-        "gym.bag": "17.0",
-        "gym.bag.fill": "17.0",
-        "gyroscope": "14.0",
-        "h.circle": "13.0",
-        "h.circle.fill": "13.0",
-        "h.square": "13.0",
-        "h.square.fill": "13.0",
-        "h.square.fill.on.square.fill": "14.0",
-        "h.square.on.square": "14.0",
-        "h.square.on.square.fill": "15.0",
-        "hammer": "13.0",
-        "hammer.circle": "15.0",
-        "hammer.circle.fill": "15.0",
-        "hammer.fill": "13.0",
-        "hammer.slash": "27.0",
-        "hammer.slash.fill": "27.0",
-        "hand.app": "16.0",
-        "hand.app.fill": "16.0",
-        "hand.draw": "13.0",
-        "hand.draw.badge.ellipsis": "18.0",
-        "hand.draw.badge.ellipsis.fill": "18.0",
-        "hand.draw.fill": "13.0",
-        "hand.palm.facing": "18.0",
-        "hand.palm.facing.fill": "18.0",
-        "hand.pinch": "18.0",
-        "hand.pinch.fill": "18.0",
-        "hand.point.down": "14.0",
-        "hand.point.down.fill": "14.0",
-        "hand.point.left": "13.0",
-        "hand.point.left.fill": "13.0",
-        "hand.point.right": "13.0",
-        "hand.point.right.fill": "13.0",
-        "hand.point.up": "14.0",
-        "hand.point.up.braille": "14.0",
-        "hand.point.up.braille.badge.ellipsis": "18.0",
-        "hand.point.up.braille.badge.ellipsis.fill": "18.0",
-        "hand.point.up.braille.fill": "14.0",
-        "hand.point.up.fill": "14.0",
-        "hand.point.up.left": "14.0",
-        "hand.point.up.left.and.text": "17.0",
-        "hand.point.up.left.and.text.fill": "17.0",
-        "hand.point.up.left.fill": "14.0",
-        "hand.raised": "13.0",
-        "hand.raised.app": "16.1",
-        "hand.raised.app.fill": "16.1",
-        "hand.raised.brakesignal": "16.1",
-        "hand.raised.brakesignal.slash": "16.1",
-        "hand.raised.circle": "15.0",
-        "hand.raised.circle.fill": "15.0",
-        "hand.raised.fill": "13.0",
-        "hand.raised.fingers.spread": "16.0",
-        "hand.raised.fingers.spread.fill": "16.0",
-        "hand.raised.palm.facing": "18.0",
-        "hand.raised.palm.facing.fill": "18.0",
-        "hand.raised.slash": "13.0",
-        "hand.raised.slash.fill": "13.0",
-        "hand.raised.square": "15.0",
-        "hand.raised.square.fill": "15.0",
-        "hand.raised.square.on.square": "15.0",
-        "hand.raised.square.on.square.fill": "15.0",
-        "hand.rays": "18.0",
-        "hand.rays.fill": "18.0",
-        "hand.tap": "14.0",
-        "hand.tap.fill": "14.0",
-        "hand.thumbsdown": "13.0",
-        "hand.thumbsdown.circle": "15.0",
-        "hand.thumbsdown.circle.fill": "15.0",
-        "hand.thumbsdown.fill": "13.0",
-        "hand.thumbsdown.filled.hand.thumbsup": "26.0",
-        "hand.thumbsdown.hand.thumbsup": "26.0",
-        "hand.thumbsdown.hand.thumbsup.fill": "26.0",
-        "hand.thumbsdown.hand.thumbsup.filled": "26.0",
-        "hand.thumbsdown.slash": "18.1",
-        "hand.thumbsdown.slash.fill": "18.1",
-        "hand.thumbsup": "13.0",
-        "hand.thumbsup.circle": "15.0",
-        "hand.thumbsup.circle.fill": "15.0",
-        "hand.thumbsup.fill": "13.0",
-        "hand.thumbsup.slash": "18.1",
-        "hand.thumbsup.slash.fill": "18.1",
-        "hand.wave": "14.0",
-        "hand.wave.fill": "14.0",
-        "handbag": "16.1",
-        "handbag.circle": "17.0",
-        "handbag.circle.fill": "17.0",
-        "handbag.fill": "16.1",
-        "handbag.sensor.tag.radiowaves.left.and.right": "26.0",
-        "handbag.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "hands.and.sparkles": "17.0",
-        "hands.and.sparkles.fill": "17.0",
-        "hands.clap": "14.0",
-        "hands.clap.fill": "14.0",
-        "hands.sparkles": "14.0",
-        "hands.sparkles.fill": "14.0",
-        "hanger": "17.0",
-        "hare": "13.0",
-        "hare.circle": "17.0",
-        "hare.circle.fill": "17.0",
-        "hare.fill": "13.0",
-        "hat.cap": "18.0",
-        "hat.cap.fill": "18.0",
-        "hat.widebrim": "18.0",
-        "hat.widebrim.fill": "18.0",
-        "hazardsign": "16.1",
-        "hazardsign.fill": "16.1",
-        "head.profile.arrow.forward.and.vision.pro": "18.0",
-        "head.profile.arrow.forward.and.visionpro": "17.0",
-        "head.profile.vision.pro.remove": "26.1",
-        "headlight.daytime": "16.1",
-        "headlight.daytime.fill": "16.1",
-        "headlight.fog": "16.1",
-        "headlight.fog.fill": "16.1",
-        "headlight.high.beam": "16.0",
-        "headlight.high.beam.fill": "16.0",
-        "headlight.low.beam": "16.0",
-        "headlight.low.beam.fill": "16.0",
-        "headphones": "13.0",
-        "headphones.circle": "14.0",
-        "headphones.circle.fill": "14.0",
-        "headphones.dots": "18.2",
-        "headphones.over.ear": "26.0",
-        "headphones.sensor.tag.radiowaves.left.and.right": "26.0",
-        "headphones.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "headphones.slash": "18.0",
-        "headset": "18.0",
-        "headset.circle": "18.0",
-        "headset.circle.fill": "18.0",
-        "hearingaid.ear": "14.0",
-        "hearingdevice.and.signal.meter": "16.0",
-        "hearingdevice.and.signal.meter.fill": "16.0",
-        "hearingdevice.ear": "15.0",
-        "hearingdevice.ear.fill": "16.0",
-        "heart": "13.0",
-        "heart.badge.bolt": "26.0",
-        "heart.badge.bolt.fill": "26.0",
-        "heart.badge.bolt.slash": "26.0",
-        "heart.badge.bolt.slash.fill": "26.0",
-        "heart.circle": "13.0",
-        "heart.circle.fill": "13.0",
-        "heart.fill": "13.0",
-        "heart.gauge.open": "26.0",
-        "heart.rectangle": "15.0",
-        "heart.rectangle.fill": "15.0",
-        "heart.slash": "13.0",
-        "heart.slash.circle": "13.0",
-        "heart.slash.circle.fill": "13.0",
-        "heart.slash.fill": "13.0",
-        "heart.square": "15.0",
-        "heart.square.fill": "15.0",
-        "heart.text.clipboard": "18.0",
-        "heart.text.clipboard.fill": "18.0",
-        "heart.text.square": "14.0",
-        "heart.text.square.fill": "14.0",
-        "heat.element.windshield": "16.1",
-        "heat.waves": "17.0",
-        "heat.waves.and.fan": "18.0",
-        "heat.waves.circle": "26.0",
-        "heat.waves.circle.fill": "26.0",
-        "heat.waves.gauge.open": "26.0",
-        "heater.vertical": "16.0",
-        "heater.vertical.fill": "16.0",
-        "helm": "13.0",
-        "helmet": "18.0",
-        "helmet.fill": "18.0",
-        "hexagon": "13.0",
-        "hexagon.bottomhalf.filled": "15.0",
-        "hexagon.fill": "13.0",
-        "hexagon.lefthalf.filled": "15.0",
-        "hexagon.righthalf.filled": "15.0",
-        "hexagon.tophalf.filled": "15.0",
-        "hifireceiver": "16.0",
-        "hifireceiver.fill": "16.0",
-        "hifispeaker": "13.0",
-        "hifispeaker.2": "14.0",
-        "hifispeaker.2.badge.checkmark": "27.0",
-        "hifispeaker.2.badge.checkmark.fill": "27.0",
-        "hifispeaker.2.badge.checkmark.fill.rtl": "27.0",
-        "hifispeaker.2.badge.checkmark.rtl": "27.0",
-        "hifispeaker.2.badge.exclamationmark": "27.0",
-        "hifispeaker.2.badge.exclamationmark.fill": "27.0",
-        "hifispeaker.2.badge.minus": "18.0",
-        "hifispeaker.2.badge.minus.fill": "18.0",
-        "hifispeaker.2.badge.plus": "18.0",
-        "hifispeaker.2.badge.plus.fill": "18.0",
-        "hifispeaker.2.fill": "14.0",
-        "hifispeaker.and.appletv": "15.0",
-        "hifispeaker.and.appletv.fill": "15.0",
-        "hifispeaker.and.appletv.fill.rtl": "16.0",
-        "hifispeaker.and.appletv.rtl": "16.0",
-        "hifispeaker.and.homepod": "14.0",
-        "hifispeaker.and.homepod.badge.checkmark": "27.0",
-        "hifispeaker.and.homepod.badge.checkmark.fill": "27.0",
-        "hifispeaker.and.homepod.badge.checkmark.fill.rtl": "27.0",
-        "hifispeaker.and.homepod.badge.checkmark.rtl": "27.0",
-        "hifispeaker.and.homepod.badge.exclamationmark": "27.0",
-        "hifispeaker.and.homepod.badge.exclamationmark.fill": "27.0",
-        "hifispeaker.and.homepod.badge.minus": "18.0",
-        "hifispeaker.and.homepod.badge.minus.fill": "18.0",
-        "hifispeaker.and.homepod.badge.plus": "18.0",
-        "hifispeaker.and.homepod.badge.plus.fill": "18.0",
-        "hifispeaker.and.homepod.fill": "14.0",
-        "hifispeaker.and.homepod.mini": "18.0",
-        "hifispeaker.and.homepod.mini.badge.checkmark": "27.0",
-        "hifispeaker.and.homepod.mini.badge.checkmark.fill": "27.0",
-        "hifispeaker.and.homepod.mini.badge.checkmark.fill.rtl": "27.0",
-        "hifispeaker.and.homepod.mini.badge.checkmark.rtl": "27.0",
-        "hifispeaker.and.homepod.mini.badge.exclamationmark": "27.0",
-        "hifispeaker.and.homepod.mini.badge.exclamationmark.fill": "27.0",
-        "hifispeaker.and.homepod.mini.badge.minus": "18.0",
-        "hifispeaker.and.homepod.mini.badge.minus.fill": "18.0",
-        "hifispeaker.and.homepod.mini.badge.plus": "18.0",
-        "hifispeaker.and.homepod.mini.badge.plus.fill": "18.0",
-        "hifispeaker.and.homepod.mini.fill": "18.0",
-        "hifispeaker.and.homepodmini": "14.5",
-        "hifispeaker.and.homepodmini.fill": "14.5",
-        "hifispeaker.arrow.forward": "18.0",
-        "hifispeaker.arrow.forward.fill": "18.0",
-        "hifispeaker.badge.checkmark": "27.0",
-        "hifispeaker.badge.checkmark.fill": "27.0",
-        "hifispeaker.badge.checkmark.fill.rtl": "27.0",
-        "hifispeaker.badge.checkmark.rtl": "27.0",
-        "hifispeaker.badge.exclamationmark": "27.0",
-        "hifispeaker.badge.exclamationmark.fill": "27.0",
-        "hifispeaker.badge.minus": "18.0",
-        "hifispeaker.badge.minus.fill": "18.0",
-        "hifispeaker.badge.plus": "18.0",
-        "hifispeaker.badge.plus.fill": "18.0",
-        "hifispeaker.fill": "13.0",
-        "highlighter": "14.0",
-        "highlighter.badge.ellipsis": "26.0",
-        "hockey.puck": "16.0",
-        "hockey.puck.circle": "16.0",
-        "hockey.puck.circle.fill": "16.0",
-        "hockey.puck.fill": "16.0",
-        "hold.brakesignal": "16.0",
-        "homekit": "14.0",
-        "homepod": "14.0",
-        "homepod.2": "14.0",
-        "homepod.2.badge.checkmark": "27.0",
-        "homepod.2.badge.checkmark.fill": "27.0",
-        "homepod.2.badge.checkmark.fill.rtl": "27.0",
-        "homepod.2.badge.checkmark.rtl": "27.0",
-        "homepod.2.badge.exclamationmark": "27.0",
-        "homepod.2.badge.exclamationmark.fill": "27.0",
-        "homepod.2.badge.minus": "18.0",
-        "homepod.2.badge.minus.fill": "18.0",
-        "homepod.2.badge.plus": "18.0",
-        "homepod.2.badge.plus.fill": "18.0",
-        "homepod.2.fill": "14.0",
-        "homepod.and.appletv": "15.0",
-        "homepod.and.appletv.fill": "15.0",
-        "homepod.and.appletv.fill.rtl": "16.0",
-        "homepod.and.appletv.rtl": "16.0",
-        "homepod.and.homepod.mini": "18.0",
-        "homepod.and.homepod.mini.badge.checkmark": "27.0",
-        "homepod.and.homepod.mini.badge.checkmark.fill": "27.0",
-        "homepod.and.homepod.mini.badge.checkmark.fill.rtl": "27.0",
-        "homepod.and.homepod.mini.badge.checkmark.rtl": "27.0",
-        "homepod.and.homepod.mini.badge.exclamationmark": "27.0",
-        "homepod.and.homepod.mini.badge.exclamationmark.fill": "27.0",
-        "homepod.and.homepod.mini.badge.minus": "18.0",
-        "homepod.and.homepod.mini.badge.minus.fill": "18.0",
-        "homepod.and.homepod.mini.badge.plus": "18.0",
-        "homepod.and.homepod.mini.badge.plus.fill": "18.0",
-        "homepod.and.homepod.mini.fill": "18.0",
-        "homepod.and.homepodmini": "14.5",
-        "homepod.and.homepodmini.fill": "14.5",
-        "homepod.arrow.forward": "18.0",
-        "homepod.arrow.forward.fill": "18.0",
-        "homepod.badge.checkmark": "26.0",
-        "homepod.badge.checkmark.fill": "26.0",
-        "homepod.badge.checkmark.fill.rtl": "26.0",
-        "homepod.badge.checkmark.rtl": "26.0",
-        "homepod.badge.exclamationmark": "27.0",
-        "homepod.badge.exclamationmark.fill": "27.0",
-        "homepod.badge.minus": "18.0",
-        "homepod.badge.minus.fill": "18.0",
-        "homepod.badge.plus": "18.0",
-        "homepod.badge.plus.fill": "18.0",
-        "homepod.fill": "14.0",
-        "homepod.mini": "18.0",
-        "homepod.mini.2": "18.0",
-        "homepod.mini.2.badge.checkmark": "27.0",
-        "homepod.mini.2.badge.checkmark.fill": "27.0",
-        "homepod.mini.2.badge.checkmark.fill.rtl": "27.0",
-        "homepod.mini.2.badge.checkmark.rtl": "27.0",
-        "homepod.mini.2.badge.exclamationmark": "27.0",
-        "homepod.mini.2.badge.exclamationmark.fill": "27.0",
-        "homepod.mini.2.badge.minus": "18.0",
-        "homepod.mini.2.badge.minus.fill": "18.0",
-        "homepod.mini.2.badge.plus": "18.0",
-        "homepod.mini.2.badge.plus.fill": "18.0",
-        "homepod.mini.2.fill": "18.0",
-        "homepod.mini.and.appletv": "26.0",
-        "homepod.mini.and.appletv.fill": "26.0",
-        "homepod.mini.and.appletv.fill.rtl": "26.0",
-        "homepod.mini.and.appletv.rtl": "26.0",
-        "homepod.mini.arrow.forward": "18.0",
-        "homepod.mini.arrow.forward.fill": "18.0",
-        "homepod.mini.badge.checkmark": "26.0",
-        "homepod.mini.badge.checkmark.fill": "26.0",
-        "homepod.mini.badge.checkmark.fill.rtl": "26.0",
-        "homepod.mini.badge.checkmark.rtl": "26.0",
-        "homepod.mini.badge.exclamationmark": "27.0",
-        "homepod.mini.badge.exclamationmark.fill": "27.0",
-        "homepod.mini.badge.minus": "18.0",
-        "homepod.mini.badge.minus.fill": "18.0",
-        "homepod.mini.badge.plus": "18.0",
-        "homepod.mini.badge.plus.fill": "18.0",
-        "homepod.mini.fill": "18.0",
-        "homepodmini": "14.5",
-        "homepodmini.2": "14.5",
-        "homepodmini.2.fill": "14.5",
-        "homepodmini.and.appletv": "15.0",
-        "homepodmini.and.appletv.fill": "15.0",
-        "homepodmini.and.appletv.fill.rtl": "16.0",
-        "homepodmini.and.appletv.rtl": "16.0",
-        "homepodmini.fill": "14.5",
-        "horn": "17.0",
-        "horn.blast": "17.0",
-        "horn.blast.fill": "17.0",
-        "horn.fill": "17.0",
-        "hourglass": "13.0",
-        "hourglass.and.lock": "17.0",
-        "hourglass.badge.eye": "18.0",
-        "hourglass.badge.lock": "26.0",
-        "hourglass.badge.plus": "14.0",
-        "hourglass.bottomhalf.fill": "13.0",
-        "hourglass.bottomhalf.filled": "15.0",
-        "hourglass.circle": "15.0",
-        "hourglass.circle.fill": "15.0",
-        "hourglass.tophalf.fill": "13.0",
-        "hourglass.tophalf.filled": "15.0",
-        "house": "13.0",
-        "house.and.flag": "16.1",
-        "house.and.flag.circle": "16.1",
-        "house.and.flag.circle.fill": "16.1",
-        "house.and.flag.fill": "16.1",
-        "house.badge.exclamationmark": "18.0",
-        "house.badge.exclamationmark.fill": "18.0",
-        "house.badge.wifi": "18.0",
-        "house.badge.wifi.fill": "18.0",
-        "house.circle": "14.0",
-        "house.circle.fill": "14.0",
-        "house.fill": "13.0",
-        "house.lodge": "16.1",
-        "house.lodge.circle": "16.1",
-        "house.lodge.circle.fill": "16.1",
-        "house.lodge.fill": "16.1",
-        "house.slash": "18.0",
-        "house.slash.fill": "18.0",
-        "hryvniasign": "16.0",
-        "hryvniasign.arrow.circlepath": "17.0",
-        "hryvniasign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "hryvniasign.bank.building": "18.0",
-        "hryvniasign.bank.building.fill": "18.0",
-        "hryvniasign.building.classical": "27.0",
-        "hryvniasign.building.classical.fill": "27.0",
-        "hryvniasign.circle": "13.0",
-        "hryvniasign.circle.fill": "13.0",
-        "hryvniasign.gauge.chart.lefthalf.righthalf": "18.0",
-        "hryvniasign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "hryvniasign.ring": "18.0",
-        "hryvniasign.ring.dashed": "18.0",
-        "hryvniasign.square": "13.0",
-        "hryvniasign.square.fill": "13.0",
-        "humidifier": "16.0",
-        "humidifier.and.droplets": "16.0",
-        "humidifier.and.droplets.fill": "16.0",
-        "humidifier.and.ellipsis": "26.0",
-        "humidifier.and.ellipsis.fill": "26.0",
-        "humidifier.fill": "16.0",
-        "humidity": "15.0",
-        "humidity.fill": "15.0",
-        "hurricane": "13.0",
-        "hurricane.circle": "16.0",
-        "hurricane.circle.fill": "16.0",
-        "hydrogen": "18.4",
-        "hydrogen.circle": "18.4",
-        "hydrogen.circle.fill": "18.4",
-        "hydrogen.square": "18.4",
-        "hydrogen.square.fill": "18.4",
-        "i.circle": "13.0",
-        "i.circle.fill": "13.0",
-        "i.square": "13.0",
-        "i.square.fill": "13.0",
-        "icloud": "13.0",
-        "icloud.and.arrow.down": "13.0",
-        "icloud.and.arrow.down.fill": "13.0",
-        "icloud.and.arrow.up": "13.0",
-        "icloud.and.arrow.up.fill": "13.0",
-        "icloud.circle": "13.0",
-        "icloud.circle.fill": "13.0",
-        "icloud.dashed": "26.0",
-        "icloud.fill": "13.0",
-        "icloud.slash": "13.0",
-        "icloud.slash.fill": "13.0",
-        "icloud.square": "15.0",
-        "icloud.square.fill": "15.0",
-        "increase.indent": "13.0",
-        "increase.quotelevel": "13.0",
-        "indianrupeesign": "16.0",
-        "indianrupeesign.arrow.circlepath": "17.0",
-        "indianrupeesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "indianrupeesign.bank.building": "18.0",
-        "indianrupeesign.bank.building.fill": "18.0",
-        "indianrupeesign.building.classical": "27.0",
-        "indianrupeesign.building.classical.fill": "27.0",
-        "indianrupeesign.circle": "13.0",
-        "indianrupeesign.circle.fill": "13.0",
-        "indianrupeesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "indianrupeesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "indianrupeesign.ring": "18.0",
-        "indianrupeesign.ring.dashed": "18.0",
-        "indianrupeesign.square": "13.0",
-        "indianrupeesign.square.fill": "13.0",
-        "infinity": "14.0",
-        "infinity.circle": "14.2",
-        "infinity.circle.fill": "14.2",
-        "info": "13.0",
-        "info.app": "27.0",
-        "info.app.fill": "27.0",
-        "info.bubble": "16.0",
-        "info.bubble.fill": "16.0",
-        "info.bubble.fill.rtl": "17.0",
-        "info.bubble.rtl": "17.0",
-        "info.circle": "13.0",
-        "info.circle.badge": "27.0",
-        "info.circle.badge.fill": "27.0",
-        "info.circle.fill": "13.0",
-        "info.circle.text.page": "18.4",
-        "info.circle.text.page.fill": "18.4",
-        "info.circle.text.page.fill.rtl": "18.4",
-        "info.circle.text.page.rtl": "18.4",
-        "info.square": "16.0",
-        "info.square.fill": "16.0",
-        "info.triangle": "18.2",
-        "info.triangle.fill": "18.2",
-        "info.windshield": "16.1",
-        "inhaler": "18.0",
-        "inhaler.fill": "18.0",
-        "inset.filled.applewatch.case": "18.0",
-        "inset.filled.bottomhalf.rectangle": "18.0",
-        "inset.filled.bottomhalf.rectangle.portrait": "18.0",
-        "inset.filled.bottomhalf.tophalf.rectangle": "18.0",
-        "inset.filled.bottomleading.bottomtrailing.rectangle": "26.0",
-        "inset.filled.bottomleading.rectangle": "18.0",
-        "inset.filled.bottomleading.rectangle.portrait": "18.0",
-        "inset.filled.bottomleft.bottomright.rectangle": "26.0",
-        "inset.filled.bottomleft.rectangle": "18.0",
-        "inset.filled.bottomleft.rectangle.portrait": "18.0",
-        "inset.filled.bottomright.rectangle": "18.0",
-        "inset.filled.bottomright.rectangle.portrait": "18.0",
-        "inset.filled.bottomthird.rectangle": "18.0",
-        "inset.filled.bottomthird.rectangle.portrait": "18.0",
-        "inset.filled.bottomthird.square": "18.0",
-        "inset.filled.bottomtrailing.rectangle": "18.0",
-        "inset.filled.bottomtrailing.rectangle.portrait": "18.0",
-        "inset.filled.bubble": "27.0",
-        "inset.filled.capsule": "18.0",
-        "inset.filled.capsule.portrait": "18.0",
-        "inset.filled.center.rectangle": "18.0",
-        "inset.filled.center.rectangle.badge.plus": "18.0",
-        "inset.filled.center.rectangle.portrait": "18.0",
-        "inset.filled.circle": "18.0",
-        "inset.filled.circle.dashed": "18.0",
-        "inset.filled.circle.slash": "26.0",
-        "inset.filled.diamond": "18.0",
-        "inset.filled.leadinghalf.arrow.leading.rectangle": "18.0",
-        "inset.filled.leadinghalf.arrowtriangle.backward.rectangle": "27.0",
-        "inset.filled.leadinghalf.rectangle": "18.0",
-        "inset.filled.leadinghalf.rectangle.portrait": "18.0",
-        "inset.filled.leadinghalf.toptrailing.bottomtrailing.rectangle": "18.0",
-        "inset.filled.leadinghalf.trailinghalf.rectangle": "18.0",
-        "inset.filled.leadingthird.rectangle": "18.0",
-        "inset.filled.leadingthird.rectangle.badge.xmark": "27.0",
-        "inset.filled.leadingthird.rectangle.portrait": "18.0",
-        "inset.filled.leadingthird.square": "18.0",
-        "inset.filled.lefthalf.arrow.left.rectangle": "18.0",
-        "inset.filled.lefthalf.arrowtriangle.left.rectangle": "27.0",
-        "inset.filled.lefthalf.rectangle": "18.0",
-        "inset.filled.lefthalf.rectangle.portrait": "18.0",
-        "inset.filled.lefthalf.righthalf.rectangle": "18.0",
-        "inset.filled.lefthalf.topright.bottomright.rectangle": "18.0",
-        "inset.filled.leftthird.middlethird.rightthird.rectangle": "26.0",
-        "inset.filled.leftthird.rectangle": "18.0",
-        "inset.filled.leftthird.rectangle.badge.xmark": "27.0",
-        "inset.filled.leftthird.rectangle.portrait": "18.0",
-        "inset.filled.leftthird.square": "18.0",
-        "inset.filled.oval": "18.0",
-        "inset.filled.oval.portrait": "18.0",
-        "inset.filled.pano": "26.0",
-        "inset.filled.rectangle": "18.0",
-        "inset.filled.rectangle.and.cursorarrow": "18.0",
-        "inset.filled.rectangle.and.person": "27.0",
-        "inset.filled.rectangle.and.person.filled": "18.0",
-        "inset.filled.rectangle.and.person.filled.circle": "18.2",
-        "inset.filled.rectangle.and.person.filled.circle.fill": "18.2",
-        "inset.filled.rectangle.and.person.filled.slash": "26.1",
-        "inset.filled.rectangle.and.person.filled.slash.rtl": "26.1",
-        "inset.filled.rectangle.and.person.slash": "27.0",
-        "inset.filled.rectangle.and.person.slash.rtl": "27.0",
-        "inset.filled.rectangle.and.pointer.arrow": "26.0",
-        "inset.filled.rectangle.badge.record": "18.0",
-        "inset.filled.rectangle.on.rectangle": "18.0",
-        "inset.filled.rectangle.portrait": "18.0",
-        "inset.filled.righthalf.arrow.right.rectangle": "18.0",
-        "inset.filled.righthalf.arrowtriangle.right.rectangle": "27.0",
-        "inset.filled.righthalf.lefthalf.rectangle": "18.0",
-        "inset.filled.righthalf.rectangle": "18.0",
-        "inset.filled.righthalf.rectangle.portrait": "18.0",
-        "inset.filled.rightthird.rectangle": "18.0",
-        "inset.filled.rightthird.rectangle.badge.xmark": "27.0",
-        "inset.filled.rightthird.rectangle.portrait": "18.0",
-        "inset.filled.rightthird.square": "18.0",
-        "inset.filled.square": "18.0",
-        "inset.filled.square.dashed": "18.0",
-        "inset.filled.square.dashed.micro": "27.0",
-        "inset.filled.tophalf.bottomhalf.rectangle": "18.0",
-        "inset.filled.tophalf.bottomleft.bottomright.rectangle": "18.0",
-        "inset.filled.tophalf.rectangle": "18.0",
-        "inset.filled.tophalf.rectangle.portrait": "18.0",
-        "inset.filled.topleading.bottomleading.trailinghalf.rectangle": "18.0",
-        "inset.filled.topleading.rectangle": "18.0",
-        "inset.filled.topleading.rectangle.portrait": "18.0",
-        "inset.filled.topleft.bottomleft.righthalf.rectangle": "18.0",
-        "inset.filled.topleft.rectangle": "18.0",
-        "inset.filled.topleft.rectangle.portrait": "18.0",
-        "inset.filled.topleft.topright.bottomhalf.rectangle": "18.0",
-        "inset.filled.topleft.topright.bottomleft.bottomright.rectangle": "18.0",
-        "inset.filled.topright.rectangle": "18.0",
-        "inset.filled.topright.rectangle.portrait": "18.0",
-        "inset.filled.topthird.middlethird.bottomthird.rectangle": "26.0",
-        "inset.filled.topthird.rectangle": "18.0",
-        "inset.filled.topthird.rectangle.portrait": "18.0",
-        "inset.filled.topthird.square": "18.0",
-        "inset.filled.toptrailing.rectangle": "18.0",
-        "inset.filled.toptrailing.rectangle.portrait": "18.0",
-        "inset.filled.trailinghalf.arrow.trailing.rectangle": "18.0",
-        "inset.filled.trailinghalf.arrowtriangle.forward.rectangle": "27.0",
-        "inset.filled.trailinghalf.leadinghalf.rectangle": "18.0",
-        "inset.filled.trailinghalf.rectangle": "18.0",
-        "inset.filled.trailinghalf.rectangle.portrait": "18.0",
-        "inset.filled.trailingthird.rectangle": "18.0",
-        "inset.filled.trailingthird.rectangle.badge.xmark": "27.0",
-        "inset.filled.trailingthird.rectangle.portrait": "18.0",
-        "inset.filled.trailingthird.square": "18.0",
-        "inset.filled.triangle": "18.0",
-        "inset.filled.tv": "18.0",
-        "inset.left.half.filled.square.dashed.micro": "27.0",
-        "inset.left.half.square.dashed.micro": "27.0",
-        "inset.square.dashed.micro": "27.0",
-        "interface.window": "27.0",
-        "interface.window.and.pointer.arrow": "27.0",
-        "interface.window.and.pointer.arrow.rtl": "27.0",
-        "interface.window.badge.plus": "27.0",
-        "interface.window.dashed": "27.0",
-        "interface.window.on.rectangle": "27.0",
-        "interface.window.on.rectangle.dashed": "27.0",
-        "interface.window.on.rectangle.dashed.rtl": "27.0",
-        "interface.window.on.rectangle.rtl": "27.0",
-        "interface.window.stack": "27.0",
-        "internaldrive": "14.0",
-        "internaldrive.fill": "14.0",
-        "ipad": "14.0",
-        "ipad.and.arrow.forward": "15.0",
-        "ipad.and.iphone": "15.0",
-        "ipad.and.iphone.slash": "16.1",
-        "ipad.badge.checkmark": "26.0",
-        "ipad.badge.exclamationmark": "17.4",
-        "ipad.badge.location": "18.0",
-        "ipad.badge.play": "14.2",
-        "ipad.case": "17.0",
-        "ipad.case.and.iphone.case": "17.0",
-        "ipad.gen1": "16.1",
-        "ipad.gen1.badge.exclamationmark": "17.4",
-        "ipad.gen1.badge.location": "18.0",
-        "ipad.gen1.badge.play": "16.1",
-        "ipad.gen1.crop.homebutton.circle": "26.0",
-        "ipad.gen1.landscape": "16.1",
-        "ipad.gen1.landscape.badge.exclamationmark": "17.4",
-        "ipad.gen1.landscape.badge.location": "18.0",
-        "ipad.gen1.landscape.badge.play": "16.1",
-        "ipad.gen1.landscape.slash": "18.0",
-        "ipad.gen1.sizes": "26.0",
-        "ipad.gen1.slash": "18.0",
-        "ipad.gen2": "16.1",
-        "ipad.gen2.badge.exclamationmark": "17.4",
-        "ipad.gen2.badge.location": "18.0",
-        "ipad.gen2.badge.play": "16.1",
-        "ipad.gen2.landscape": "16.1",
-        "ipad.gen2.landscape.badge.exclamationmark": "17.4",
-        "ipad.gen2.landscape.badge.location": "18.0",
-        "ipad.gen2.landscape.badge.play": "16.1",
-        "ipad.gen2.landscape.slash": "18.0",
-        "ipad.gen2.sizes": "26.0",
-        "ipad.gen2.slash": "18.0",
-        "ipad.homebutton": "14.0",
-        "ipad.homebutton.badge.play": "14.2",
-        "ipad.homebutton.landscape": "14.0",
-        "ipad.homebutton.landscape.badge.play": "14.2",
-        "ipad.landscape": "14.0",
-        "ipad.landscape.and.applewatch": "26.0",
-        "ipad.landscape.and.iphone": "18.0",
-        "ipad.landscape.and.iphone.slash": "18.0",
-        "ipad.landscape.and.ipod": "26.0",
-        "ipad.landscape.badge.exclamationmark": "17.4",
-        "ipad.landscape.badge.location": "18.0",
-        "ipad.landscape.badge.play": "14.2",
-        "ipad.rear.camera": "15.0",
-        "ipad.sizes": "17.0",
-        "iphone": "14.0",
-        "iphone.and.arrow.forward": "15.0",
-        "iphone.and.arrow.forward.inward": "18.0",
-        "iphone.and.arrow.forward.outward": "18.0",
-        "iphone.and.arrow.left.and.arrow.right": "17.0",
-        "iphone.and.arrow.left.and.arrow.right.inward": "18.0",
-        "iphone.and.arrow.right.inward": "18.0",
-        "iphone.and.arrow.right.outward": "18.0",
-        "iphone.and.ipod": "26.0",
-        "iphone.and.vision.pro": "26.0",
-        "iphone.app.switcher": "18.0",
-        "iphone.badge.checkmark": "26.0",
-        "iphone.badge.exclamationmark": "17.4",
-        "iphone.badge.location": "18.0",
-        "iphone.badge.play": "14.2",
-        "iphone.case": "17.0",
-        "iphone.circle": "15.0",
-        "iphone.circle.fill": "15.0",
-        "iphone.crop.circle": "18.0",
-        "iphone.dock.motorized.viewfinder": "18.0",
-        "iphone.gen1": "16.1",
-        "iphone.gen1.and.arrow.left": "18.0",
-        "iphone.gen1.badge.exclamationmark": "17.4",
-        "iphone.gen1.badge.location": "18.0",
-        "iphone.gen1.badge.play": "16.1",
-        "iphone.gen1.circle": "16.1",
-        "iphone.gen1.circle.fill": "16.1",
-        "iphone.gen1.crop.circle": "18.0",
-        "iphone.gen1.crop.homebutton.circle": "26.0",
-        "iphone.gen1.landscape": "16.1",
-        "iphone.gen1.landscape.slash": "18.0",
-        "iphone.gen1.motion": "18.0",
-        "iphone.gen1.radiowaves.left.and.right": "16.1",
-        "iphone.gen1.radiowaves.left.and.right.circle": "16.1",
-        "iphone.gen1.radiowaves.left.and.right.circle.fill": "16.1",
-        "iphone.gen1.sizes": "26.0",
-        "iphone.gen1.slash": "16.1",
-        "iphone.gen1.slash.circle": "16.1",
-        "iphone.gen1.slash.circle.fill": "16.1",
-        "iphone.gen2": "16.1",
-        "iphone.gen2.and.arrow.left.and.arrow.right.inward": "18.0",
-        "iphone.gen2.badge.exclamationmark": "17.4",
-        "iphone.gen2.badge.location": "18.0",
-        "iphone.gen2.badge.play": "16.1",
-        "iphone.gen2.circle": "16.1",
-        "iphone.gen2.circle.fill": "16.1",
-        "iphone.gen2.crop.circle": "18.0",
-        "iphone.gen2.landscape": "16.1",
-        "iphone.gen2.landscape.slash": "18.0",
-        "iphone.gen2.motion": "18.0",
-        "iphone.gen2.radiowaves.left.and.right": "16.1",
-        "iphone.gen2.radiowaves.left.and.right.circle": "16.1",
-        "iphone.gen2.radiowaves.left.and.right.circle.fill": "16.1",
-        "iphone.gen2.sizes": "26.0",
-        "iphone.gen2.slash": "16.1",
-        "iphone.gen2.slash.circle": "16.1",
-        "iphone.gen2.slash.circle.fill": "16.1",
-        "iphone.gen3": "16.1",
-        "iphone.gen3.and.arrow.left.and.arrow.right.inward": "18.0",
-        "iphone.gen3.badge.exclamationmark": "17.4",
-        "iphone.gen3.badge.location": "18.0",
-        "iphone.gen3.badge.play": "16.1",
-        "iphone.gen3.circle": "16.1",
-        "iphone.gen3.circle.fill": "16.1",
-        "iphone.gen3.crop.circle": "18.0",
-        "iphone.gen3.landscape": "16.1",
-        "iphone.gen3.landscape.slash": "18.0",
-        "iphone.gen3.motion": "18.0",
-        "iphone.gen3.radiowaves.left.and.right": "16.1",
-        "iphone.gen3.radiowaves.left.and.right.circle": "16.1",
-        "iphone.gen3.radiowaves.left.and.right.circle.fill": "16.1",
-        "iphone.gen3.sizes": "26.0",
-        "iphone.gen3.slash": "16.1",
-        "iphone.gen3.slash.circle": "16.1",
-        "iphone.gen3.slash.circle.fill": "16.1",
-        "iphone.homebutton": "14.0",
-        "iphone.homebutton.badge.play": "14.2",
-        "iphone.homebutton.circle": "15.0",
-        "iphone.homebutton.circle.fill": "15.0",
-        "iphone.homebutton.landscape": "14.2",
-        "iphone.homebutton.radiowaves.left.and.right": "14.0",
-        "iphone.homebutton.radiowaves.left.and.right.circle": "15.0",
-        "iphone.homebutton.radiowaves.left.and.right.circle.fill": "15.0",
-        "iphone.homebutton.slash": "14.0",
-        "iphone.homebutton.slash.circle": "15.0",
-        "iphone.homebutton.slash.circle.fill": "15.0",
-        "iphone.landscape": "14.2",
-        "iphone.motion": "18.0",
-        "iphone.pattern.diagonalline": "26.0",
-        "iphone.pattern.diagonalline.on.rectangle.portrait.dashed": "26.0",
-        "iphone.radiowaves.left.and.right": "14.0",
-        "iphone.radiowaves.left.and.right.circle": "15.0",
-        "iphone.radiowaves.left.and.right.circle.fill": "15.0",
-        "iphone.rear.camera": "15.0",
-        "iphone.sizes": "17.0",
-        "iphone.slash": "14.0",
-        "iphone.slash.circle": "15.0",
-        "iphone.slash.circle.fill": "15.0",
-        "iphone.smartbatterycase.gen1": "15.0",
-        "iphone.smartbatterycase.gen2": "15.0",
-        "ipod": "14.0",
-        "ipod.and.applewatch": "26.0",
-        "ipod.and.vision.pro": "26.0",
-        "ipod.shuffle.gen1": "18.0",
-        "ipod.shuffle.gen2": "18.0",
-        "ipod.shuffle.gen3": "18.0",
-        "ipod.shuffle.gen4": "18.0",
-        "ipod.touch": "18.0",
-        "ipod.touch.landscape": "18.0",
-        "ipod.touch.slash": "18.0",
-        "ipodshuffle.gen1": "14.0",
-        "ipodshuffle.gen2": "14.0",
-        "ipodshuffle.gen3": "14.0",
-        "ipodshuffle.gen4": "14.0",
-        "ipodtouch": "14.0",
-        "ipodtouch.landscape": "14.2",
-        "ipodtouch.slash": "15.0",
-        "italic": "13.0",
-        "ivfluid.bag": "15.0",
-        "ivfluid.bag.fill": "15.0",
-        "j.circle": "13.0",
-        "j.circle.fill": "13.0",
-        "j.square": "13.0",
-        "j.square.fill": "13.0",
-        "j.square.fill.on.square.fill": "14.0",
-        "j.square.on.square": "14.0",
-        "j.square.on.square.fill": "15.0",
-        "jacket": "18.0",
-        "jacket.circle": "26.0",
-        "jacket.circle.fill": "26.0",
-        "jacket.fill": "18.0",
-        "jacket.sensor.tag.radiowaves.left.and.right": "26.0",
-        "jacket.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "k": "14.0",
-        "k.circle": "13.0",
-        "k.circle.fill": "13.0",
-        "k.square": "13.0",
-        "k.square.fill": "13.0",
-        "kashida.arabic": "17.0",
-        "key": "14.0",
-        "key.2.on.ring": "18.0",
-        "key.2.on.ring.fill": "18.0",
-        "key.car.radiowaves.forward": "18.0",
-        "key.car.radiowaves.forward.fill": "18.0",
-        "key.car.radiowaves.forward.fill.rtl": "18.0",
-        "key.car.radiowaves.forward.rtl": "18.0",
-        "key.car.side": "18.4",
-        "key.car.side.fill": "18.4",
-        "key.card": "18.0",
-        "key.card.fill": "18.0",
-        "key.circle": "26.0",
-        "key.circle.fill": "26.0",
-        "key.convertible.side": "18.4",
-        "key.convertible.side.fill": "18.4",
-        "key.fill": "14.0",
-        "key.horizontal": "16.1",
-        "key.horizontal.fill": "16.1",
-        "key.icloud": "14.0",
-        "key.icloud.fill": "14.0",
-        "key.radiowaves.forward": "16.1",
-        "key.radiowaves.forward.fill": "16.1",
-        "key.radiowaves.forward.slash": "17.0",
-        "key.radiowaves.forward.slash.fill": "17.0",
-        "key.sensor.tag.radiowaves.left.and.right": "26.0",
-        "key.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "key.shield": "26.0",
-        "key.shield.fill": "26.0",
-        "key.slash": "17.0",
-        "key.slash.fill": "17.0",
-        "key.suv.side": "18.4",
-        "key.suv.side.fill": "18.4",
-        "key.truck.pickup.side": "18.4",
-        "key.truck.pickup.side.fill": "18.4",
-        "key.viewfinder": "15.4",
-        "keyboard": "13.0",
-        "keyboard.badge.ellipsis": "14.0",
-        "keyboard.badge.ellipsis.fill": "16.0",
-        "keyboard.badge.eye": "16.0",
-        "keyboard.badge.eye.fill": "16.0",
-        "keyboard.chevron.compact.down": "13.0",
-        "keyboard.chevron.compact.down.fill": "16.0",
-        "keyboard.chevron.compact.left": "14.0",
-        "keyboard.chevron.compact.left.fill": "16.0",
-        "keyboard.fill": "15.0",
-        "keyboard.interface.window": "27.0",
-        "keyboard.macwindow": "14.0",
-        "keyboard.onehanded.left": "14.0",
-        "keyboard.onehanded.left.fill": "16.0",
-        "keyboard.onehanded.right": "14.0",
-        "keyboard.onehanded.right.fill": "16.0",
-        "kipsign": "16.0",
-        "kipsign.arrow.circlepath": "17.0",
-        "kipsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "kipsign.bank.building": "18.0",
-        "kipsign.bank.building.fill": "18.0",
-        "kipsign.building.classical": "27.0",
-        "kipsign.building.classical.fill": "27.0",
-        "kipsign.circle": "13.0",
-        "kipsign.circle.fill": "13.0",
-        "kipsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "kipsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "kipsign.ring": "18.0",
-        "kipsign.ring.dashed": "18.0",
-        "kipsign.square": "13.0",
-        "kipsign.square.fill": "13.0",
-        "kph": "16.1",
-        "kph.circle": "16.1",
-        "kph.circle.fill": "16.1",
-        "l.button.roundedbottom.horizontal": "17.0",
-        "l.button.roundedbottom.horizontal.fill": "17.0",
-        "l.circle": "13.0",
-        "l.circle.fill": "13.0",
-        "l.joystick": "14.0",
-        "l.joystick.down": "14.0",
-        "l.joystick.down.fill": "14.0",
-        "l.joystick.fill": "14.0",
-        "l.joystick.press.down": "15.0",
-        "l.joystick.press.down.fill": "15.0",
-        "l.joystick.tilt.down": "15.0",
-        "l.joystick.tilt.down.fill": "15.0",
-        "l.joystick.tilt.left": "15.0",
-        "l.joystick.tilt.left.fill": "15.0",
-        "l.joystick.tilt.right": "15.0",
-        "l.joystick.tilt.right.fill": "15.0",
-        "l.joystick.tilt.up": "15.0",
-        "l.joystick.tilt.up.fill": "15.0",
-        "l.rectangle.roundedbottom": "14.0",
-        "l.rectangle.roundedbottom.fill": "14.0",
-        "l.square": "13.0",
-        "l.square.fill": "13.0",
-        "l1.button.roundedbottom.horizontal": "17.0",
-        "l1.button.roundedbottom.horizontal.fill": "17.0",
-        "l1.circle": "17.0",
-        "l1.circle.fill": "17.0",
-        "l1.rectangle.roundedbottom": "14.0",
-        "l1.rectangle.roundedbottom.fill": "14.0",
-        "l2.button.angledtop.vertical.left": "17.0",
-        "l2.button.angledtop.vertical.left.fill": "17.0",
-        "l2.button.roundedtop.horizontal": "17.0",
-        "l2.button.roundedtop.horizontal.fill": "17.0",
-        "l2.circle": "17.0",
-        "l2.circle.fill": "17.0",
-        "l2.rectangle.roundedtop": "14.0",
-        "l2.rectangle.roundedtop.fill": "14.0",
-        "l3.button.angledbottom.horizontal.left": "17.0",
-        "l3.button.angledbottom.horizontal.left.fill": "17.0",
-        "l4.button.horizontal": "17.0",
-        "l4.button.horizontal.fill": "17.0",
-        "ladybug": "14.0",
-        "ladybug.circle": "17.0",
-        "ladybug.circle.fill": "17.0",
-        "ladybug.fill": "14.0",
-        "ladybug.slash": "18.0",
-        "ladybug.slash.circle": "18.0",
-        "ladybug.slash.circle.fill": "18.0",
-        "ladybug.slash.fill": "18.0",
-        "lamp.ceiling": "16.0",
-        "lamp.ceiling.fill": "16.0",
-        "lamp.ceiling.inverse": "16.0",
-        "lamp.desk": "16.0",
-        "lamp.desk.fill": "16.0",
-        "lamp.floor": "16.0",
-        "lamp.floor.fill": "16.0",
-        "lamp.table": "16.0",
-        "lamp.table.fill": "16.0",
-        "lane": "16.1",
-        "lanyardcard": "15.0",
-        "lanyardcard.fill": "15.0",
-        "laptopcomputer": "14.0",
-        "laptopcomputer.and.arrow.down": "15.0",
-        "laptopcomputer.and.ipad": "16.0",
-        "laptopcomputer.and.iphone": "14.0",
-        "laptopcomputer.badge.checkmark": "26.0",
-        "laptopcomputer.display.clean": "27.0",
-        "laptopcomputer.slash": "16.1",
-        "laptopcomputer.trianglebadge.exclamationmark": "15.0",
-        "largecircle.fill.circle": "13.0",
-        "larisign": "16.0",
-        "larisign.arrow.circlepath": "17.0",
-        "larisign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "larisign.bank.building": "18.0",
-        "larisign.bank.building.fill": "18.0",
-        "larisign.building.classical": "27.0",
-        "larisign.building.classical.fill": "27.0",
-        "larisign.circle": "13.0",
-        "larisign.circle.fill": "13.0",
-        "larisign.gauge.chart.lefthalf.righthalf": "18.0",
-        "larisign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "larisign.ring": "18.0",
-        "larisign.ring.dashed": "18.0",
-        "larisign.square": "13.0",
-        "larisign.square.fill": "13.0",
-        "laser.burst": "17.0",
-        "lasso": "13.0",
-        "lasso.and.sparkles": "15.0",
-        "lasso.badge.sparkles": "17.0",
-        "lasso.sparkles": "14.0",
-        "latch.2.case": "14.0",
-        "latch.2.case.fill": "14.0",
-        "laurel.leading": "16.0",
-        "laurel.leading.laurel.trailing": "18.1",
-        "laurel.trailing": "16.0",
-        "lb.button.roundedbottom.horizontal": "17.0",
-        "lb.button.roundedbottom.horizontal.fill": "17.0",
-        "lb.circle": "17.0",
-        "lb.circle.fill": "17.0",
-        "lb.rectangle.roundedbottom": "14.0",
-        "lb.rectangle.roundedbottom.fill": "14.0",
-        "leaf": "14.0",
-        "leaf.arrow.circlepath": "13.0",
-        "leaf.arrow.triangle.circlepath": "14.0",
-        "leaf.arrow.trianglehead.clockwise": "18.0",
-        "leaf.circle": "15.0",
-        "leaf.circle.fill": "15.0",
-        "leaf.fill": "14.0",
-        "left": "17.0",
-        "left.circle": "17.0",
-        "left.circle.fill": "17.0",
-        "lessthan": "13.0",
-        "lessthan.circle": "13.0",
-        "lessthan.circle.fill": "13.0",
-        "lessthan.square": "13.0",
-        "lessthan.square.fill": "13.0",
-        "lessthanorequalto": "18.0",
-        "lessthanorequalto.circle": "18.0",
-        "lessthanorequalto.circle.fill": "18.0",
-        "lessthanorequalto.square": "18.0",
-        "lessthanorequalto.square.fill": "18.0",
-        "level": "14.0",
-        "level.fill": "14.0",
-        "licenseplate": "17.0",
-        "licenseplate.fill": "17.0",
-        "lifepreserver": "14.0",
-        "lifepreserver.fill": "14.0",
-        "light.beacon.max": "16.0",
-        "light.beacon.max.fill": "16.0",
-        "light.beacon.min": "16.0",
-        "light.beacon.min.fill": "16.0",
-        "light.cylindrical.ceiling": "16.0",
-        "light.cylindrical.ceiling.fill": "16.0",
-        "light.cylindrical.ceiling.inverse": "16.0",
-        "light.max": "13.0",
-        "light.min": "13.0",
-        "light.overhead.left": "16.1",
-        "light.overhead.left.fill": "16.1",
-        "light.overhead.right": "16.1",
-        "light.overhead.right.fill": "16.1",
-        "light.panel": "16.0",
-        "light.panel.fill": "16.0",
-        "light.recessed": "16.0",
-        "light.recessed.3": "16.0",
-        "light.recessed.3.fill": "16.0",
-        "light.recessed.3.inverse": "16.0",
-        "light.recessed.fill": "16.0",
-        "light.recessed.inverse": "16.0",
-        "light.ribbon": "16.0",
-        "light.ribbon.fill": "16.0",
-        "light.strip.2": "16.0",
-        "light.strip.2.fill": "16.0",
-        "light.tube.rays": "27.0",
-        "lightbulb": "13.0",
-        "lightbulb.2": "16.0",
-        "lightbulb.2.fill": "16.0",
-        "lightbulb.circle": "15.0",
-        "lightbulb.circle.fill": "15.0",
-        "lightbulb.fill": "13.0",
-        "lightbulb.led": "16.0",
-        "lightbulb.led.fill": "16.0",
-        "lightbulb.led.wide": "16.0",
-        "lightbulb.led.wide.fill": "16.0",
-        "lightbulb.max": "17.0",
-        "lightbulb.max.fill": "17.0",
-        "lightbulb.min": "17.0",
-        "lightbulb.min.badge.exclamationmark": "17.0",
-        "lightbulb.min.badge.exclamationmark.fill": "17.0",
-        "lightbulb.min.fill": "17.0",
-        "lightbulb.slash": "13.0",
-        "lightbulb.slash.fill": "13.0",
-        "lightrail": "17.0",
-        "lightrail.fill": "17.0",
-        "lightspectrum.horizontal": "17.0",
-        "lightswitch.off": "16.0",
-        "lightswitch.off.fill": "16.0",
-        "lightswitch.off.square": "16.0",
-        "lightswitch.off.square.fill": "16.0",
-        "lightswitch.on": "16.0",
-        "lightswitch.on.fill": "16.0",
-        "lightswitch.on.square": "16.0",
-        "lightswitch.on.square.fill": "16.0",
-        "line.2.horizontal.decrease.circle": "15.0",
-        "line.2.horizontal.decrease.circle.fill": "15.0",
-        "line.3.crossed.swirl.circle": "14.0",
-        "line.3.crossed.swirl.circle.fill": "14.0",
-        "line.3.horizontal": "15.0",
-        "line.3.horizontal.button.angledtop.vertical.right": "17.0",
-        "line.3.horizontal.button.angledtop.vertical.right.fill": "17.0",
-        "line.3.horizontal.circle": "15.0",
-        "line.3.horizontal.circle.fill": "15.0",
-        "line.3.horizontal.decrease": "15.0",
-        "line.3.horizontal.decrease.circle": "15.0",
-        "line.3.horizontal.decrease.circle.fill": "15.0",
-        "line.diagonal": "14.0",
-        "line.diagonal.arrow": "14.0",
-        "line.diagonal.trianglehead.up.right": "26.0",
-        "line.diagonal.trianglehead.up.right.left.down": "26.0",
-        "line.horizontal.2.decrease.circle": "14.0",
-        "line.horizontal.2.decrease.circle.fill": "14.0",
-        "line.horizontal.3": "13.0",
-        "line.horizontal.3.circle": "14.0",
-        "line.horizontal.3.circle.fill": "14.0",
-        "line.horizontal.3.decrease": "13.0",
-        "line.horizontal.3.decrease.circle": "13.0",
-        "line.horizontal.3.decrease.circle.fill": "13.0",
-        "line.horizontal.star.fill.line.horizontal": "14.0",
-        "lines.measurement.horizontal": "15.0",
-        "lines.measurement.horizontal.aligned.bottom": "26.0",
-        "lines.measurement.vertical": "17.0",
-        "lineweight": "14.0",
-        "link": "13.0",
-        "link.badge.plus": "14.0",
-        "link.circle": "13.0",
-        "link.circle.fill": "13.0",
-        "link.icloud": "13.0",
-        "link.icloud.fill": "13.0",
-        "lirasign": "16.0",
-        "lirasign.arrow.circlepath": "17.0",
-        "lirasign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "lirasign.bank.building": "18.0",
-        "lirasign.bank.building.fill": "18.0",
-        "lirasign.building.classical": "27.0",
-        "lirasign.building.classical.fill": "27.0",
-        "lirasign.circle": "13.0",
-        "lirasign.circle.fill": "13.0",
-        "lirasign.gauge.chart.lefthalf.righthalf": "18.0",
-        "lirasign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "lirasign.ring": "18.0",
-        "lirasign.ring.dashed": "18.0",
-        "lirasign.square": "13.0",
-        "lirasign.square.fill": "13.0",
-        "list.and.film": "14.0",
-        "list.bullet": "13.0",
-        "list.bullet.badge.ellipsis": "26.0",
-        "list.bullet.below.rectangle": "13.0",
-        "list.bullet.circle": "15.0",
-        "list.bullet.circle.fill": "15.0",
-        "list.bullet.clipboard": "16.0",
-        "list.bullet.clipboard.fill": "16.0",
-        "list.bullet.indent": "13.0",
-        "list.bullet.rectangle": "14.0",
-        "list.bullet.rectangle.fill": "15.0",
-        "list.bullet.rectangle.portrait": "15.0",
-        "list.bullet.rectangle.portrait.fill": "15.0",
-        "list.clipboard": "16.0",
-        "list.clipboard.fill": "16.0",
-        "list.dash": "13.0",
-        "list.dash.badge.ellipsis": "26.0",
-        "list.dash.header.rectangle": "15.0",
-        "list.dash.header.rectangle.fill": "26.0",
-        "list.number": "13.0",
-        "list.number.ar": "14.0",
-        "list.number.badge.ellipsis": "26.0",
-        "list.number.badge.ellipsis.hi": "26.0",
-        "list.number.badge.ellipsis.rtl": "26.0",
-        "list.number.hi": "15.0",
-        "list.number.rtl": "13.0",
-        "list.star": "14.0",
-        "list.triangle": "14.0",
-        "livephoto": "13.0",
-        "livephoto.badge.a": "14.0",
-        "livephoto.badge.automatic": "17.0",
-        "livephoto.play": "13.0",
-        "livephoto.slash": "13.0",
-        "lizard": "16.0",
-        "lizard.circle": "17.0",
-        "lizard.circle.fill": "17.0",
-        "lizard.fill": "16.0",
-        "lm.button.horizontal": "17.0",
-        "lm.button.horizontal.fill": "17.0",
-        "location": "13.0",
-        "location.app": "18.0",
-        "location.app.fill": "18.0",
-        "location.circle": "13.0",
-        "location.circle.fill": "13.0",
-        "location.fill": "13.0",
-        "location.fill.viewfinder": "14.0",
-        "location.magnifyingglass": "15.0",
-        "location.north": "13.0",
-        "location.north.circle": "15.0",
-        "location.north.circle.fill": "15.0",
-        "location.north.fill": "13.0",
-        "location.north.line": "13.0",
-        "location.north.line.fill": "13.0",
-        "location.slash": "13.0",
-        "location.slash.circle": "16.0",
-        "location.slash.circle.fill": "16.0",
-        "location.slash.fill": "13.0",
-        "location.square": "15.0",
-        "location.square.fill": "15.0",
-        "location.viewfinder": "14.0",
-        "lock": "13.0",
-        "lock.app.dashed": "17.0",
-        "lock.applewatch": "14.2",
-        "lock.badge.checkmark": "26.0",
-        "lock.badge.checkmark.fill": "26.0",
-        "lock.badge.clock": "17.0",
-        "lock.badge.clock.fill": "17.0",
-        "lock.badge.xmark": "26.0",
-        "lock.badge.xmark.fill": "26.0",
-        "lock.circle": "13.0",
-        "lock.circle.dotted": "17.0",
-        "lock.circle.fill": "13.0",
-        "lock.desktopcomputer": "15.0",
-        "lock.display": "15.0",
-        "lock.doc": "14.0",
-        "lock.doc.fill": "14.0",
-        "lock.document": "18.0",
-        "lock.document.fill": "18.0",
-        "lock.fill": "13.0",
-        "lock.heart": "26.0",
-        "lock.heart.fill": "26.0",
-        "lock.icloud": "13.0",
-        "lock.icloud.fill": "13.0",
-        "lock.ipad": "15.0",
-        "lock.iphone": "15.0",
-        "lock.laptopcomputer": "15.0",
-        "lock.open": "13.0",
-        "lock.open.applewatch": "15.0",
-        "lock.open.desktopcomputer": "15.0",
-        "lock.open.display": "15.0",
-        "lock.open.fill": "13.0",
-        "lock.open.ipad": "15.0",
-        "lock.open.iphone": "15.0",
-        "lock.open.laptopcomputer": "15.0",
-        "lock.open.rotation": "16.1",
-        "lock.open.trianglebadge.exclamationmark": "16.0",
-        "lock.open.trianglebadge.exclamationmark.fill": "16.0",
-        "lock.rectangle": "14.0",
-        "lock.rectangle.dashed": "26.0",
-        "lock.rectangle.fill": "14.0",
-        "lock.rectangle.on.rectangle": "14.0",
-        "lock.rectangle.on.rectangle.dashed": "18.0",
-        "lock.rectangle.on.rectangle.fill": "14.0",
-        "lock.rectangle.stack": "14.0",
-        "lock.rectangle.stack.fill": "14.0",
-        "lock.rotation": "13.0",
-        "lock.rotation.open": "13.0",
-        "lock.shield": "13.0",
-        "lock.shield.fill": "13.0",
-        "lock.slash": "13.0",
-        "lock.slash.fill": "13.0",
-        "lock.square": "14.0",
-        "lock.square.dashed": "26.0",
-        "lock.square.fill": "14.0",
-        "lock.square.stack": "14.0",
-        "lock.square.stack.fill": "14.0",
-        "lock.trianglebadge.exclamationmark": "16.0",
-        "lock.trianglebadge.exclamationmark.fill": "16.0",
-        "logo.playstation": "15.0",
-        "logo.xbox": "15.0",
-        "long.text.page.and.pencil": "18.4",
-        "long.text.page.and.pencil.fill": "18.4",
-        "loupe": "14.0",
-        "lsb.button.angledbottom.horizontal.left": "17.0",
-        "lsb.button.angledbottom.horizontal.left.fill": "17.0",
-        "lt.button.roundedtop.horizontal": "17.0",
-        "lt.button.roundedtop.horizontal.fill": "17.0",
-        "lt.circle": "17.0",
-        "lt.circle.fill": "17.0",
-        "lt.rectangle.roundedtop": "14.0",
-        "lt.rectangle.roundedtop.fill": "14.0",
-        "lungs": "14.0",
-        "lungs.fill": "14.0",
-        "m.circle": "13.0",
-        "m.circle.fill": "13.0",
-        "m.square": "13.0",
-        "m.square.fill": "13.0",
-        "m1.button.horizontal": "17.0",
-        "m1.button.horizontal.fill": "17.0",
-        "m2.button.horizontal": "17.0",
-        "m2.button.horizontal.fill": "17.0",
-        "m3.button.horizontal": "17.0",
-        "m3.button.horizontal.fill": "17.0",
-        "m4.button.horizontal": "17.0",
-        "m4.button.horizontal.fill": "17.0",
-        "macbook": "17.0",
-        "macbook.and.applewatch": "18.0",
-        "macbook.and.ipad": "16.1",
-        "macbook.and.iphone": "16.1",
-        "macbook.and.ipod": "26.0",
-        "macbook.and.vision.pro": "18.0",
-        "macbook.and.visionpro": "17.0",
-        "macbook.badge.checkmark": "26.0",
-        "macbook.badge.exclamationmark": "26.0",
-        "macbook.badge.shield.checkmark": "26.0",
-        "macbook.gen1": "17.0",
-        "macbook.gen1.sizes": "26.0",
-        "macbook.gen2": "17.0",
-        "macbook.gen2.sizes": "26.0",
-        "macbook.sizes": "26.0",
-        "macbook.slash": "18.0",
-        "macbook.trianglebadge.exclamationmark": "26.0",
-        "macmini": "14.0",
-        "macmini.badge.checkmark": "26.0",
-        "macmini.badge.checkmark.fill": "26.0",
-        "macmini.fill": "14.0",
-        "macmini.gen2": "18.4",
-        "macmini.gen2.fill": "18.4",
-        "macmini.gen3": "18.4",
-        "macmini.gen3.fill": "18.4",
-        "macpro.gen1": "14.0",
-        "macpro.gen1.fill": "15.0",
-        "macpro.gen2": "14.0",
-        "macpro.gen2.fill": "14.0",
-        "macpro.gen3": "14.0",
-        "macpro.gen3.badge.checkmark": "27.0",
-        "macpro.gen3.badge.checkmark.fill": "27.0",
-        "macpro.gen3.badge.ckeckmark": "26.0",
-        "macpro.gen3.badge.ckeckmark.fill": "26.0",
-        "macpro.gen3.fill": "15.0",
-        "macpro.gen3.server": "14.0",
-        "macstudio": "16.0",
-        "macstudio.badge.checkmark": "26.0",
-        "macstudio.badge.checkmark.fill": "26.0",
-        "macstudio.fill": "16.0",
-        "macwindow": "13.0",
-        "macwindow.and.cursorarrow": "17.0",
-        "macwindow.and.cursorarrow.rtl": "17.0",
-        "macwindow.and.pointer.arrow": "26.0",
-        "macwindow.and.pointer.arrow.rtl": "26.0",
-        "macwindow.badge.plus": "14.0",
-        "macwindow.on.rectangle": "14.0",
-        "macwindow.on.rectangle.rtl": "14.0",
-        "macwindow.stack": "26.0",
-        "magazine": "15.0",
-        "magazine.fill": "15.0",
-        "magicmouse": "15.0",
-        "magicmouse.fill": "15.0",
-        "magnifyingglass": "13.0",
-        "magnifyingglass.circle": "13.0",
-        "magnifyingglass.circle.fill": "13.0",
-        "magsafe.batterypack": "15.0",
-        "magsafe.batterypack.fill": "15.0",
-        "mail": "14.0",
-        "mail.and.text.magnifyingglass": "14.0",
-        "mail.and.text.magnifyingglass.rtl": "14.0",
-        "mail.fill": "14.0",
-        "mail.stack": "14.0",
-        "mail.stack.fill": "14.0",
-        "malaysianringgitsign": "18.0",
-        "malaysianringgitsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "malaysianringgitsign.bank.building": "18.0",
-        "malaysianringgitsign.bank.building.fill": "18.0",
-        "malaysianringgitsign.building.classical": "27.0",
-        "malaysianringgitsign.building.classical.fill": "27.0",
-        "malaysianringgitsign.circle": "18.0",
-        "malaysianringgitsign.circle.fill": "18.0",
-        "malaysianringgitsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "malaysianringgitsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "malaysianringgitsign.ring": "18.0",
-        "malaysianringgitsign.ring.dashed": "18.0",
-        "malaysianringgitsign.square": "18.0",
-        "malaysianringgitsign.square.fill": "18.0",
-        "manatsign": "16.0",
-        "manatsign.arrow.circlepath": "17.0",
-        "manatsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "manatsign.bank.building": "18.0",
-        "manatsign.bank.building.fill": "18.0",
-        "manatsign.building.classical": "27.0",
-        "manatsign.building.classical.fill": "27.0",
-        "manatsign.circle": "13.0",
-        "manatsign.circle.fill": "13.0",
-        "manatsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "manatsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "manatsign.ring": "18.0",
-        "manatsign.ring.dashed": "18.0",
-        "manatsign.square": "13.0",
-        "manatsign.square.fill": "13.0",
-        "map": "13.0",
-        "map.circle": "15.0",
-        "map.circle.fill": "15.0",
-        "map.fill": "13.0",
-        "mappin": "13.0",
-        "mappin.and.ellipse": "13.0",
-        "mappin.and.ellipse.circle": "17.0",
-        "mappin.and.ellipse.circle.fill": "17.0",
-        "mappin.circle": "13.1",
-        "mappin.circle.fill": "13.1",
-        "mappin.slash": "13.0",
-        "mappin.slash.circle": "15.0",
-        "mappin.slash.circle.fill": "15.0",
-        "mappin.square": "15.0",
-        "mappin.square.fill": "15.0",
-        "matter.logo": "18.0",
-        "mecca": "18.0",
-        "medal": "16.0",
-        "medal.fill": "16.0",
-        "medal.star": "17.4",
-        "medal.star.fill": "17.4",
-        "mediastick": "15.0",
-        "medical.thermometer": "16.0",
-        "medical.thermometer.fill": "16.0",
-        "megaphone": "14.0",
-        "megaphone.fill": "14.0",
-        "memories": "13.0",
-        "memories.badge.checkmark": "18.1",
-        "memories.badge.minus": "13.0",
-        "memories.badge.plus": "13.0",
-        "memories.badge.xmark": "18.1",
-        "memories.slash": "18.4",
-        "memorychip": "14.0",
-        "memorychip.fill": "15.0",
-        "menubar.arrow.down.rectangle": "14.0",
-        "menubar.arrow.up.rectangle": "14.0",
-        "menubar.dock.rectangle": "14.0",
-        "menubar.dock.rectangle.badge.record": "14.0",
-        "menubar.rectangle": "14.0",
-        "menucard": "15.0",
-        "menucard.fill": "15.0",
-        "message": "13.0",
-        "message.and.waveform": "15.0",
-        "message.and.waveform.fill": "15.0",
-        "message.badge": "16.0",
-        "message.badge.circle": "16.0",
-        "message.badge.circle.fill": "16.0",
-        "message.badge.circle.fill.rtl": "16.0",
-        "message.badge.circle.rtl": "16.0",
-        "message.badge.fill": "16.0",
-        "message.badge.fill.rtl": "16.0",
-        "message.badge.filled.fill": "16.0",
-        "message.badge.filled.fill.rtl": "16.0",
-        "message.badge.rtl": "16.0",
-        "message.badge.waveform": "17.0",
-        "message.badge.waveform.fill": "17.0",
-        "message.circle": "13.0",
-        "message.circle.fill": "13.0",
-        "message.fill": "13.0",
-        "metronome": "13.0",
-        "metronome.fill": "14.0",
-        "mic": "13.0",
-        "mic.and.signal.meter": "16.0",
-        "mic.and.signal.meter.fill": "16.0",
-        "mic.badge.plus": "15.0",
-        "mic.badge.xmark": "16.0",
-        "mic.circle": "13.0",
-        "mic.circle.fill": "13.0",
-        "mic.fill": "13.0",
-        "mic.fill.badge.plus": "15.0",
-        "mic.fill.badge.xmark": "16.0",
-        "mic.slash": "13.0",
-        "mic.slash.circle": "15.0",
-        "mic.slash.circle.fill": "15.0",
-        "mic.slash.fill": "13.0",
-        "mic.square": "15.0",
-        "mic.square.fill": "15.0",
-        "microbe": "16.0",
-        "microbe.circle": "16.0",
-        "microbe.circle.fill": "16.0",
-        "microbe.fill": "16.0",
-        "microphone": "18.0",
-        "microphone.and.signal.meter": "18.0",
-        "microphone.and.signal.meter.fill": "18.0",
-        "microphone.badge.ellipsis": "18.0",
-        "microphone.badge.ellipsis.fill": "18.0",
-        "microphone.badge.plus": "18.0",
-        "microphone.badge.plus.fill": "18.0",
-        "microphone.badge.xmark": "18.0",
-        "microphone.badge.xmark.fill": "18.0",
-        "microphone.circle": "18.0",
-        "microphone.circle.fill": "18.0",
-        "microphone.dynamic.on.stand": "27.0",
-        "microphone.dynamic.on.stand.circle": "27.0",
-        "microphone.dynamic.on.stand.circle.fill": "27.0",
-        "microphone.fill": "18.0",
-        "microphone.slash": "18.0",
-        "microphone.slash.circle": "18.0",
-        "microphone.slash.circle.fill": "18.0",
-        "microphone.slash.fill": "18.0",
-        "microphone.square": "18.0",
-        "microphone.square.fill": "18.0",
-        "microwave": "16.0",
-        "microwave.fill": "16.0",
-        "millsign": "16.0",
-        "millsign.arrow.circlepath": "17.0",
-        "millsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "millsign.bank.building": "18.0",
-        "millsign.bank.building.fill": "18.0",
-        "millsign.building.classical": "27.0",
-        "millsign.building.classical.fill": "27.0",
-        "millsign.circle": "13.0",
-        "millsign.circle.fill": "13.0",
-        "millsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "millsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "millsign.ring": "18.0",
-        "millsign.ring.dashed": "18.0",
-        "millsign.square": "13.0",
-        "millsign.square.fill": "13.0",
-        "minus": "13.0",
-        "minus.arrow.trianglehead.clockwise": "26.0",
-        "minus.arrow.trianglehead.counterclockwise": "18.0",
-        "minus.circle": "13.0",
-        "minus.circle.fill": "13.0",
-        "minus.diamond": "14.0",
-        "minus.diamond.fill": "14.0",
-        "minus.forwardslash.plus": "15.0",
-        "minus.magnifyingglass": "13.0",
-        "minus.plus.and.fluid.batteryblock": "16.1",
-        "minus.plus.batteryblock": "14.0",
-        "minus.plus.batteryblock.exclamationmark": "16.1",
-        "minus.plus.batteryblock.exclamationmark.fill": "16.1",
-        "minus.plus.batteryblock.fill": "14.0",
-        "minus.plus.batteryblock.slash": "16.1",
-        "minus.plus.batteryblock.slash.fill": "16.1",
-        "minus.plus.batteryblock.stack": "16.1",
-        "minus.plus.batteryblock.stack.arrowtriangle.left": "18.4",
-        "minus.plus.batteryblock.stack.arrowtriangle.left.fill": "18.4",
-        "minus.plus.batteryblock.stack.arrowtriangle.right": "18.4",
-        "minus.plus.batteryblock.stack.arrowtriangle.right.and.arrowtriangle.left": "18.4",
-        "minus.plus.batteryblock.stack.arrowtriangle.right.and.arrowtriangle.left.fill": "18.4",
-        "minus.plus.batteryblock.stack.arrowtriangle.right.fill": "18.4",
-        "minus.plus.batteryblock.stack.exclamationmark": "16.1",
-        "minus.plus.batteryblock.stack.exclamationmark.fill": "16.1",
-        "minus.plus.batteryblock.stack.fill": "16.1",
-        "minus.plus.lines.measurement.horizontal.aligned.bottom": "26.0",
-        "minus.rectangle": "13.0",
-        "minus.rectangle.fill": "13.0",
-        "minus.rectangle.portrait": "14.0",
-        "minus.rectangle.portrait.fill": "14.0",
-        "minus.slash.plus": "13.0",
-        "minus.square": "13.0",
-        "minus.square.fill": "13.0",
-        "mirror.side.left": "16.0",
-        "mirror.side.left.and.arrow.turn.down.right": "16.1",
-        "mirror.side.left.and.heat.waves": "16.1",
-        "mirror.side.right": "16.0",
-        "mirror.side.right.and.arrow.turn.down.left": "16.1",
-        "mirror.side.right.and.heat.waves": "16.1",
-        "moon": "13.0",
-        "moon.circle": "13.0",
-        "moon.circle.fill": "13.0",
-        "moon.dust": "17.0",
-        "moon.dust.circle": "17.0",
-        "moon.dust.circle.fill": "17.0",
-        "moon.dust.fill": "17.0",
-        "moon.fill": "13.0",
-        "moon.haze": "16.0",
-        "moon.haze.circle": "16.0",
-        "moon.haze.circle.fill": "16.0",
-        "moon.haze.fill": "16.0",
-        "moon.road.lanes": "18.0",
-        "moon.stars": "13.0",
-        "moon.stars.circle": "16.0",
-        "moon.stars.circle.fill": "16.0",
-        "moon.stars.fill": "13.0",
-        "moon.zzz": "13.0",
-        "moon.zzz.fill": "13.0",
-        "moonphase.first.quarter": "16.0",
-        "moonphase.first.quarter.inverse": "16.0",
-        "moonphase.full.moon": "16.0",
-        "moonphase.full.moon.inverse": "16.0",
-        "moonphase.last.quarter": "16.0",
-        "moonphase.last.quarter.inverse": "16.0",
-        "moonphase.new.moon": "16.0",
-        "moonphase.new.moon.inverse": "16.0",
-        "moonphase.waning.crescent": "16.0",
-        "moonphase.waning.crescent.inverse": "16.0",
-        "moonphase.waning.gibbous": "16.0",
-        "moonphase.waning.gibbous.inverse": "16.0",
-        "moonphase.waxing.crescent": "16.0",
-        "moonphase.waxing.crescent.inverse": "16.0",
-        "moonphase.waxing.gibbous": "16.0",
-        "moonphase.waxing.gibbous.inverse": "16.0",
-        "moonrise": "17.0",
-        "moonrise.circle": "17.0",
-        "moonrise.circle.fill": "17.0",
-        "moonrise.fill": "17.0",
-        "moonset": "17.0",
-        "moonset.circle": "17.0",
-        "moonset.circle.fill": "17.0",
-        "moonset.fill": "17.0",
-        "moped": "18.0",
-        "moped.fill": "18.0",
-        "mosaic": "14.0",
-        "mosaic.fill": "14.0",
-        "motor.electric.vehicle": "27.0",
-        "motorcycle": "18.0",
-        "motorcycle.fill": "18.0",
-        "mount": "14.0",
-        "mount.fill": "14.0",
-        "mountain.2": "16.1",
-        "mountain.2.circle": "16.1",
-        "mountain.2.circle.fill": "16.1",
-        "mountain.2.fill": "16.1",
-        "mouth": "14.0",
-        "mouth.fill": "14.0",
-        "move.3d": "14.0",
-        "movieclapper": "17.0",
-        "movieclapper.fill": "17.0",
-        "mph": "16.1",
-        "mph.circle": "16.1",
-        "mph.circle.fill": "16.1",
-        "mug": "16.1",
-        "mug.fill": "16.1",
-        "multiply": "13.0",
-        "multiply.circle": "13.0",
-        "multiply.circle.fill": "13.0",
-        "multiply.square": "13.0",
-        "multiply.square.fill": "13.0",
-        "music.house": "13.0",
-        "music.house.fill": "13.0",
-        "music.mic": "13.0",
-        "music.mic.circle": "15.0",
-        "music.mic.circle.fill": "15.0",
-        "music.microphone": "18.0",
-        "music.microphone.circle": "18.0",
-        "music.microphone.circle.fill": "18.0",
-        "music.note": "13.0",
-        "music.note.arrow.trianglehead.clockwise": "26.0",
-        "music.note.house": "14.0",
-        "music.note.house.fill": "14.0",
-        "music.note.list": "13.0",
-        "music.note.slash": "26.0",
-        "music.note.square.stack": "26.0",
-        "music.note.square.stack.fill": "26.0",
-        "music.note.tv": "15.0",
-        "music.note.tv.fill": "15.0",
-        "music.pages": "26.0",
-        "music.pages.fill": "26.0",
-        "music.quarternote.3": "14.0",
-        "mustache": "14.0",
-        "mustache.fill": "14.0",
-        "n.circle": "13.0",
-        "n.circle.fill": "13.0",
-        "n.square": "13.0",
-        "n.square.fill": "13.0",
-        "nairasign": "16.0",
-        "nairasign.arrow.circlepath": "17.0",
-        "nairasign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "nairasign.bank.building": "18.0",
-        "nairasign.bank.building.fill": "18.0",
-        "nairasign.building.classical": "27.0",
-        "nairasign.building.classical.fill": "27.0",
-        "nairasign.circle": "13.0",
-        "nairasign.circle.fill": "13.0",
-        "nairasign.gauge.chart.lefthalf.righthalf": "18.0",
-        "nairasign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "nairasign.ring": "18.0",
-        "nairasign.ring.dashed": "18.0",
-        "nairasign.square": "13.0",
-        "nairasign.square.fill": "13.0",
-        "network": "14.0",
-        "network.badge.shield.half.filled": "15.0",
-        "network.slash": "17.0",
-        "newspaper": "14.0",
-        "newspaper.circle": "15.0",
-        "newspaper.circle.fill": "15.0",
-        "newspaper.fill": "14.0",
-        "norwegiankronesign": "17.0",
-        "norwegiankronesign.arrow.circlepath": "17.0",
-        "norwegiankronesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "norwegiankronesign.bank.building": "18.0",
-        "norwegiankronesign.bank.building.fill": "18.0",
-        "norwegiankronesign.building.classical": "27.0",
-        "norwegiankronesign.building.classical.fill": "27.0",
-        "norwegiankronesign.circle": "17.0",
-        "norwegiankronesign.circle.fill": "17.0",
-        "norwegiankronesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "norwegiankronesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "norwegiankronesign.ring": "18.0",
-        "norwegiankronesign.ring.dashed": "18.0",
-        "norwegiankronesign.square": "17.0",
-        "norwegiankronesign.square.fill": "17.0",
-        "nose": "14.0",
-        "nose.fill": "14.0",
-        "nosign": "13.0",
-        "nosign.app": "16.0",
-        "nosign.app.fill": "16.0",
-        "nosign.badge.clock": "18.4",
-        "note": "14.0",
-        "note.text": "14.0",
-        "note.text.badge.plus": "14.0",
-        "notequal": "18.0",
-        "notequal.circle": "18.0",
-        "notequal.circle.fill": "18.0",
-        "notequal.square": "18.0",
-        "notequal.square.fill": "18.0",
-        "number": "13.0",
-        "number.circle": "13.0",
-        "number.circle.fill": "13.0",
-        "number.sign": "27.0",
-        "number.sign.circle": "27.0",
-        "number.sign.circle.fill": "27.0",
-        "number.sign.square": "27.0",
-        "number.sign.square.fill": "27.0",
-        "number.square": "13.0",
-        "number.square.fill": "13.0",
-        "numbers": "18.0",
-        "numbers.ar": "18.0",
-        "numbers.bn": "26.0",
-        "numbers.gu": "26.0",
-        "numbers.hi": "18.0",
-        "numbers.km": "26.0",
-        "numbers.kn": "26.0",
-        "numbers.ml": "26.0",
-        "numbers.mni": "26.0",
-        "numbers.mr": "26.0",
-        "numbers.my": "26.0",
-        "numbers.or": "26.0",
-        "numbers.pa": "26.0",
-        "numbers.rectangle": "18.0",
-        "numbers.rectangle.ar": "18.0",
-        "numbers.rectangle.fill": "18.0",
-        "numbers.rectangle.fill.ar": "18.0",
-        "numbers.rectangle.fill.hi": "18.0",
-        "numbers.rectangle.hi": "18.0",
-        "numbers.sat": "26.0",
-        "numbers.te": "26.0",
-        "numbersign": "16.0",
-        "numero.sign": "27.0",
-        "o.circle": "13.0",
-        "o.circle.fill": "13.0",
-        "o.square": "13.0",
-        "o.square.fill": "13.0",
-        "oar.2.crossed": "16.0",
-        "oar.2.crossed.circle": "18.0",
-        "oar.2.crossed.circle.fill": "18.0",
-        "octagon": "14.0",
-        "octagon.bottomhalf.filled": "15.0",
-        "octagon.fill": "14.0",
-        "octagon.lefthalf.filled": "15.0",
-        "octagon.righthalf.filled": "15.0",
-        "octagon.tophalf.filled": "15.0",
-        "oilcan": "16.1",
-        "oilcan.and.thermometer": "18.0",
-        "oilcan.and.thermometer.fill": "18.0",
-        "oilcan.fill": "16.1",
-        "opticaldisc": "14.0",
-        "opticaldisc.fill": "16.0",
-        "opticaldiscdrive": "14.0",
-        "opticaldiscdrive.fill": "14.0",
-        "opticid": "17.0",
-        "opticid.fill": "17.0",
-        "option": "13.0",
-        "oval": "14.0",
-        "oval.bottomhalf.filled": "15.0",
-        "oval.fill": "14.0",
-        "oval.inset.filled": "15.0",
-        "oval.lefthalf.filled": "15.0",
-        "oval.portrait": "14.0",
-        "oval.portrait.bottomhalf.filled": "15.0",
-        "oval.portrait.fill": "14.0",
-        "oval.portrait.inset.filled": "15.0",
-        "oval.portrait.lefthalf.filled": "15.0",
-        "oval.portrait.righthalf.filled": "15.0",
-        "oval.portrait.tophalf.filled": "15.0",
-        "oval.righthalf.filled": "15.0",
-        "oval.tophalf.filled": "15.0",
-        "oven": "16.0",
-        "oven.fill": "16.0",
-        "p.circle": "13.0",
-        "p.circle.fill": "13.0",
-        "p.square": "13.0",
-        "p.square.fill": "13.0",
-        "p1.button.horizontal": "17.0",
-        "p1.button.horizontal.fill": "17.0",
-        "p2.button.horizontal": "17.0",
-        "p2.button.horizontal.fill": "17.0",
-        "p3.button.horizontal": "17.0",
-        "p3.button.horizontal.fill": "17.0",
-        "p4.button.horizontal": "17.0",
-        "p4.button.horizontal.fill": "17.0",
-        "pad.header": "26.0",
-        "paddleshifter.left": "17.0",
-        "paddleshifter.left.fill": "17.0",
-        "paddleshifter.right": "17.0",
-        "paddleshifter.right.fill": "17.0",
-        "paint.bucket.classic": "26.0",
-        "paintbrush": "13.0",
-        "paintbrush.fill": "13.0",
-        "paintbrush.pointed": "14.0",
-        "paintbrush.pointed.fill": "14.0",
-        "paintbrush.slash": "27.0",
-        "paintbrush.slash.fill": "27.0",
-        "paintpalette": "14.0",
-        "paintpalette.fill": "14.0",
-        "pano": "13.0",
-        "pano.badge.play": "17.0",
-        "pano.badge.play.fill": "17.0",
-        "pano.fill": "13.0",
-        "paperclip": "13.0",
-        "paperclip.badge.ellipsis": "14.0",
-        "paperclip.circle": "13.1",
-        "paperclip.circle.fill": "13.1",
-        "paperplane": "13.0",
-        "paperplane.circle": "14.0",
-        "paperplane.circle.fill": "14.0",
-        "paperplane.fill": "13.0",
-        "paragraph": "13.0",
-        "paragraphsign": "14.0",
-        "parentheses": "15.0",
-        "parkinglight": "16.0",
-        "parkinglight.fill": "16.0",
-        "parkingsign": "15.0",
-        "parkingsign.brakesignal": "16.0",
-        "parkingsign.brakesignal.slash": "16.0",
-        "parkingsign.circle": "15.0",
-        "parkingsign.circle.fill": "15.0",
-        "parkingsign.radiowaves.down.right.off": "18.0",
-        "parkingsign.radiowaves.left.and.right": "17.0",
-        "parkingsign.radiowaves.left.and.right.slash": "18.0",
-        "parkingsign.radiowaves.right.and.safetycone": "17.0",
-        "parkingsign.square": "18.0",
-        "parkingsign.square.fill": "18.0",
-        "parkingsign.steeringwheel": "17.0",
-        "party.popper": "16.0",
-        "party.popper.fill": "16.0",
-        "pause": "13.0",
-        "pause.circle": "13.0",
-        "pause.circle.fill": "13.0",
-        "pause.fill": "13.0",
-        "pause.rectangle": "13.0",
-        "pause.rectangle.fill": "13.0",
-        "pawprint": "15.0",
-        "pawprint.circle": "15.0",
-        "pawprint.circle.fill": "15.0",
-        "pawprint.fill": "15.0",
-        "pc": "14.0",
-        "peacesign": "15.0",
-        "pedal.accelerator": "17.0",
-        "pedal.accelerator.fill": "17.0",
-        "pedal.brake": "17.0",
-        "pedal.brake.fill": "17.0",
-        "pedal.clutch": "17.0",
-        "pedal.clutch.fill": "17.0",
-        "pedestrian.gate.closed": "16.0",
-        "pedestrian.gate.closed.trianglebadge.exclamationmark": "26.0",
-        "pedestrian.gate.open": "16.0",
-        "pedestrian.gate.open.trianglebadge.exclamationmark": "26.0",
-        "pencil": "13.0",
-        "pencil.and.ellipsis.rectangle": "13.0",
-        "pencil.and.list.clipboard": "17.0",
-        "pencil.and.list.clipboard.rtl": "17.0",
-        "pencil.and.outline": "13.0",
-        "pencil.and.ruler": "16.0",
-        "pencil.and.ruler.fill": "16.0",
-        "pencil.and.scribble": "17.0",
-        "pencil.circle": "13.0",
-        "pencil.circle.fill": "13.0",
-        "pencil.line": "16.0",
-        "pencil.slash": "13.0",
-        "pencil.tip": "13.0",
-        "pencil.tip.crop.circle": "13.0",
-        "pencil.tip.crop.circle.badge.arrow.forward": "14.0",
-        "pencil.tip.crop.circle.badge.arrow.forward.fill": "17.0",
-        "pencil.tip.crop.circle.badge.minus": "13.0",
-        "pencil.tip.crop.circle.badge.minus.fill": "17.0",
-        "pencil.tip.crop.circle.badge.plus": "13.0",
-        "pencil.tip.crop.circle.badge.plus.fill": "17.0",
-        "pencil.tip.crop.circle.fill": "17.0",
-        "pentagon": "15.0",
-        "pentagon.bottomhalf.filled": "15.0",
-        "pentagon.fill": "15.0",
-        "pentagon.lefthalf.filled": "15.0",
-        "pentagon.righthalf.filled": "15.0",
-        "pentagon.tophalf.filled": "15.0",
-        "percent": "13.0",
-        "percent.ar": "14.0",
-        "person": "13.0",
-        "person.2": "13.0",
-        "person.2.arrow.trianglehead.counterclockwise": "18.0",
-        "person.2.badge": "26.0",
-        "person.2.badge.fill": "26.0",
-        "person.2.badge.gearshape": "16.0",
-        "person.2.badge.gearshape.fill": "16.0",
-        "person.2.badge.key": "17.0",
-        "person.2.badge.key.fill": "17.0",
-        "person.2.badge.minus": "18.0",
-        "person.2.badge.minus.fill": "18.0",
-        "person.2.badge.plus": "18.0",
-        "person.2.badge.plus.fill": "18.0",
-        "person.2.circle": "14.0",
-        "person.2.circle.fill": "14.0",
-        "person.2.crop.square.stack": "15.0",
-        "person.2.crop.square.stack.fill": "15.0",
-        "person.2.fill": "13.0",
-        "person.2.gobackward": "16.0",
-        "person.2.shield": "26.0",
-        "person.2.shield.fill": "26.0",
-        "person.2.slash": "16.0",
-        "person.2.slash.fill": "16.0",
-        "person.2.square.stack": "13.0",
-        "person.2.square.stack.fill": "13.0",
-        "person.2.wave.2": "15.0",
-        "person.2.wave.2.fill": "15.0",
-        "person.3": "13.0",
-        "person.3.fill": "13.0",
-        "person.3.sequence": "15.0",
-        "person.3.sequence.fill": "15.0",
-        "person.and.arrow.left.and.arrow.right": "14.0",
-        "person.and.arrow.left.and.arrow.right.outward": "18.0",
-        "person.and.background.dotted": "16.0",
-        "person.and.background.striped.horizontal": "17.0",
-        "person.badge.checkmark": "27.0",
-        "person.badge.checkmark.fill": "27.0",
-        "person.badge.checkmark.seal": "27.0",
-        "person.badge.checkmark.seal.fill": "27.0",
-        "person.badge.clock": "15.0",
-        "person.badge.clock.fill": "15.0",
-        "person.badge.creditcard": "27.0",
-        "person.badge.creditcard.fill": "27.0",
-        "person.badge.gearshape": "27.0",
-        "person.badge.gearshape.fill": "27.0",
-        "person.badge.key": "15.4",
-        "person.badge.key.fill": "15.4",
-        "person.badge.location": "27.0",
-        "person.badge.location.fill": "27.0",
-        "person.badge.minus": "13.0",
-        "person.badge.minus.fill": "13.0",
-        "person.badge.plus": "13.0",
-        "person.badge.plus.fill": "13.0",
-        "person.badge.shield.checkmark": "16.0",
-        "person.badge.shield.checkmark.fill": "16.0",
-        "person.badge.shield.exclamationmark": "18.0",
-        "person.badge.shield.exclamationmark.fill": "18.0",
-        "person.bubble": "17.0",
-        "person.bubble.fill": "17.0",
-        "person.building.classical": "27.0",
-        "person.building.classical.fill": "27.0",
-        "person.bust": "16.0",
-        "person.bust.circle": "17.0",
-        "person.bust.circle.fill": "17.0",
-        "person.bust.fill": "16.0",
-        "person.checkmark.and.xmark": "18.4",
-        "person.checkmark.and.xmark.rtl": "18.4",
-        "person.circle": "13.0",
-        "person.circle.fill": "13.0",
-        "person.crop.artframe": "15.0",
-        "person.crop.badge.magnifyingglass": "18.0",
-        "person.crop.badge.magnifyingglass.fill": "18.0",
-        "person.crop.circle": "13.0",
-        "person.crop.circle.badge": "15.0",
-        "person.crop.circle.badge.checkmark": "13.0",
-        "person.crop.circle.badge.clock": "15.0",
-        "person.crop.circle.badge.clock.fill": "15.0",
-        "person.crop.circle.badge.ellipsis": "26.0",
-        "person.crop.circle.badge.ellipsis.fill": "26.0",
-        "person.crop.circle.badge.exclam": "13.0",
-        "person.crop.circle.badge.exclamationmark": "14.0",
-        "person.crop.circle.badge.exclamationmark.fill": "15.0",
-        "person.crop.circle.badge.fill": "15.0",
-        "person.crop.circle.badge.magnifyingglass": "27.0",
-        "person.crop.circle.badge.magnifyingglass.fill": "27.0",
-        "person.crop.circle.badge.minus": "13.0",
-        "person.crop.circle.badge.moon": "15.0",
-        "person.crop.circle.badge.moon.fill": "15.0",
-        "person.crop.circle.badge.plus": "13.0",
-        "person.crop.circle.badge.questionmark": "14.0",
-        "person.crop.circle.badge.questionmark.ar": "14.0",
-        "person.crop.circle.badge.questionmark.fill": "15.0",
-        "person.crop.circle.badge.questionmark.fill.ar": "15.0",
-        "person.crop.circle.badge.xmark": "13.0",
-        "person.crop.circle.dashed": "16.1",
-        "person.crop.circle.dashed.circle": "17.0",
-        "person.crop.circle.dashed.circle.fill": "17.0",
-        "person.crop.circle.fill": "13.0",
-        "person.crop.circle.fill.badge.checkmark": "13.0",
-        "person.crop.circle.fill.badge.exclam": "13.0",
-        "person.crop.circle.fill.badge.exclamationmark": "14.0",
-        "person.crop.circle.fill.badge.minus": "13.0",
-        "person.crop.circle.fill.badge.plus": "13.0",
-        "person.crop.circle.fill.badge.questionmark": "14.0",
-        "person.crop.circle.fill.badge.questionmark.ar": "14.0",
-        "person.crop.circle.fill.badge.xmark": "13.0",
-        "person.crop.rectangle": "13.0",
-        "person.crop.rectangle.badge.plus": "16.0",
-        "person.crop.rectangle.badge.plus.fill": "16.0",
-        "person.crop.rectangle.fill": "13.0",
-        "person.crop.rectangle.stack": "15.0",
-        "person.crop.rectangle.stack.fill": "15.0",
-        "person.crop.square": "13.0",
-        "person.crop.square.badge.camera": "17.1",
-        "person.crop.square.badge.camera.fill": "17.1",
-        "person.crop.square.badge.video": "17.1",
-        "person.crop.square.badge.video.fill": "17.1",
-        "person.crop.square.fill": "13.0",
-        "person.crop.square.fill.and.at.rectangle": "14.0",
-        "person.crop.square.filled.and.at.rectangle": "15.0",
-        "person.crop.square.filled.and.at.rectangle.fill": "15.0",
-        "person.crop.square.on.square.angled": "18.0",
-        "person.crop.square.on.square.angled.fill": "18.0",
-        "person.fill": "13.0",
-        "person.fill.and.arrow.left.and.arrow.right": "14.0",
-        "person.fill.and.arrow.left.and.arrow.right.outward": "18.0",
-        "person.fill.badge.minus": "14.0",
-        "person.fill.badge.plus": "14.0",
-        "person.fill.checkmark": "14.0",
-        "person.fill.checkmark.and.xmark": "18.4",
-        "person.fill.checkmark.and.xmark.rtl": "18.4",
-        "person.fill.checkmark.rtl": "14.0",
-        "person.fill.questionmark": "14.0",
-        "person.fill.questionmark.ar": "14.0",
-        "person.fill.questionmark.rtl": "14.0",
-        "person.fill.turn.down": "14.0",
-        "person.fill.turn.left": "14.0",
-        "person.fill.turn.right": "14.0",
-        "person.fill.viewfinder": "14.0",
-        "person.fill.xmark": "14.0",
-        "person.fill.xmark.rtl": "14.0",
-        "person.icloud": "13.0",
-        "person.icloud.fill": "13.0",
-        "person.line.dotted.person": "16.0",
-        "person.line.dotted.person.fill": "16.0",
-        "person.number.sign.rectangle": "27.0",
-        "person.number.sign.rectangle.fill": "27.0",
-        "person.slash": "17.0",
-        "person.slash.fill": "17.0",
-        "person.spatialaudio.3d.fill": "26.0",
-        "person.spatialaudio.fill": "26.0",
-        "person.spatialaudio.stereo.3d.fill": "26.0",
-        "person.spatialaudio.stereo.fill": "26.0",
-        "person.text.rectangle": "15.0",
-        "person.text.rectangle.badge.clock": "27.0",
-        "person.text.rectangle.badge.clock.fill": "27.0",
-        "person.text.rectangle.fill": "15.0",
-        "person.text.rectangle.trianglebadge.exclamationmark": "26.0",
-        "person.text.rectangle.trianglebadge.exclamationmark.fill": "26.0",
-        "person.wave.2": "15.0",
-        "person.wave.2.fill": "15.0",
-        "person.wave.2.inward": "27.0",
-        "person.wave.2.inward.fill": "27.0",
-        "personalhotspot": "13.0",
-        "personalhotspot.circle": "15.0",
-        "personalhotspot.circle.fill": "15.0",
-        "personalhotspot.slash": "18.0",
-        "perspective": "13.0",
-        "peruviansolessign": "18.0",
-        "peruviansolessign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "peruviansolessign.bank.building": "18.0",
-        "peruviansolessign.bank.building.fill": "18.0",
-        "peruviansolessign.building.classical": "27.0",
-        "peruviansolessign.building.classical.fill": "27.0",
-        "peruviansolessign.circle": "18.0",
-        "peruviansolessign.circle.fill": "18.0",
-        "peruviansolessign.gauge.chart.lefthalf.righthalf": "18.0",
-        "peruviansolessign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "peruviansolessign.ring": "18.0",
-        "peruviansolessign.ring.dashed": "18.0",
-        "peruviansolessign.square": "18.0",
-        "peruviansolessign.square.fill": "18.0",
-        "pesetasign": "16.0",
-        "pesetasign.arrow.circlepath": "17.0",
-        "pesetasign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "pesetasign.bank.building": "18.0",
-        "pesetasign.bank.building.fill": "18.0",
-        "pesetasign.building.classical": "27.0",
-        "pesetasign.building.classical.fill": "27.0",
-        "pesetasign.circle": "13.0",
-        "pesetasign.circle.fill": "13.0",
-        "pesetasign.gauge.chart.lefthalf.righthalf": "18.0",
-        "pesetasign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "pesetasign.ring": "18.0",
-        "pesetasign.ring.dashed": "18.0",
-        "pesetasign.square": "13.0",
-        "pesetasign.square.fill": "13.0",
-        "pesosign": "16.0",
-        "pesosign.arrow.circlepath": "17.0",
-        "pesosign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "pesosign.bank.building": "18.0",
-        "pesosign.bank.building.fill": "18.0",
-        "pesosign.building.classical": "27.0",
-        "pesosign.building.classical.fill": "27.0",
-        "pesosign.circle": "13.0",
-        "pesosign.circle.fill": "13.0",
-        "pesosign.gauge.chart.lefthalf.righthalf": "18.0",
-        "pesosign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "pesosign.ring": "18.0",
-        "pesosign.ring.dashed": "18.0",
-        "pesosign.square": "13.0",
-        "pesosign.square.fill": "13.0",
-        "pet.carrier": "26.0",
-        "pet.carrier.circle": "26.0",
-        "pet.carrier.circle.fill": "26.0",
-        "pet.carrier.fill": "26.0",
-        "phone": "13.0",
-        "phone.and.waveform": "15.0",
-        "phone.and.waveform.fill": "15.0",
-        "phone.arrow.down.left": "13.0",
-        "phone.arrow.down.left.fill": "16.0",
-        "phone.arrow.right": "13.0",
-        "phone.arrow.right.fill": "16.0",
-        "phone.arrow.up.right": "13.0",
-        "phone.arrow.up.right.circle": "16.0",
-        "phone.arrow.up.right.circle.fill": "16.0",
-        "phone.arrow.up.right.fill": "16.0",
-        "phone.badge.checkmark": "16.0",
-        "phone.badge.clock": "18.0",
-        "phone.badge.clock.fill": "18.0",
-        "phone.badge.plus": "13.0",
-        "phone.badge.waveform": "17.0",
-        "phone.badge.waveform.fill": "17.0",
-        "phone.bubble": "17.0",
-        "phone.bubble.fill": "17.0",
-        "phone.bubble.fill.rtl": "17.0",
-        "phone.bubble.left": "14.0",
-        "phone.bubble.left.fill": "14.0",
-        "phone.bubble.rtl": "17.0",
-        "phone.circle": "13.0",
-        "phone.circle.fill": "13.0",
-        "phone.connection": "14.0",
-        "phone.connection.fill": "16.0",
-        "phone.down": "13.0",
-        "phone.down.circle": "13.0",
-        "phone.down.circle.fill": "13.0",
-        "phone.down.fill": "13.0",
-        "phone.down.waves.left.and.right": "16.0",
-        "phone.fill": "13.0",
-        "phone.fill.arrow.down.left": "13.0",
-        "phone.fill.arrow.right": "13.0",
-        "phone.fill.arrow.up.right": "13.0",
-        "phone.fill.badge.checkmark": "16.0",
-        "phone.fill.badge.plus": "13.0",
-        "phone.fill.connection": "14.0",
-        "phone.pause": "26.0",
-        "phone.pause.circle": "26.0",
-        "phone.pause.circle.fill": "26.0",
-        "phone.pause.fill": "26.0",
-        "photo": "13.0",
-        "photo.artframe": "15.0",
-        "photo.artframe.circle": "17.0",
-        "photo.artframe.circle.fill": "17.0",
-        "photo.badge.arrow.down": "17.0",
-        "photo.badge.arrow.down.fill": "17.0",
-        "photo.badge.checkmark": "17.0",
-        "photo.badge.checkmark.fill": "17.0",
-        "photo.badge.exclamationmark": "18.0",
-        "photo.badge.exclamationmark.fill": "18.0",
-        "photo.badge.magnifyingglass": "18.1",
-        "photo.badge.magnifyingglass.fill": "18.1",
-        "photo.badge.plus": "17.0",
-        "photo.badge.plus.fill": "17.0",
-        "photo.badge.questionmark": "27.0",
-        "photo.badge.questionmark.fill": "27.0",
-        "photo.badge.shield.exclamationmark": "18.4",
-        "photo.badge.shield.exclamationmark.fill": "18.4",
-        "photo.circle": "15.0",
-        "photo.circle.fill": "15.0",
-        "photo.fill": "13.0",
-        "photo.fill.on.rectangle.fill": "13.0",
-        "photo.on.rectangle": "13.0",
-        "photo.on.rectangle.angled": "14.0",
-        "photo.on.rectangle.angled.fill": "18.0",
-        "photo.slash": "27.0",
-        "photo.slash.fill": "27.0",
-        "photo.stack": "16.0",
-        "photo.stack.fill": "16.0",
-        "photo.trianglebadge.exclamationmark": "18.4",
-        "photo.trianglebadge.exclamationmark.fill": "18.4",
-        "photo.tv": "14.2",
-        "pi": "18.4",
-        "pi.circle": "18.4",
-        "pi.circle.fill": "18.4",
-        "pi.square": "18.4",
-        "pi.square.fill": "18.4",
-        "pianokeys": "14.0",
-        "pianokeys.inverse": "14.0",
-        "pill": "16.0",
-        "pill.circle": "16.0",
-        "pill.circle.fill": "16.0",
-        "pill.fill": "16.0",
-        "pills": "14.0",
-        "pills.circle": "15.0",
-        "pills.circle.fill": "15.0",
-        "pills.fill": "14.0",
-        "pin": "13.0",
-        "pin.circle": "13.1",
-        "pin.circle.fill": "13.1",
-        "pin.fill": "13.0",
-        "pin.slash": "13.0",
-        "pin.slash.fill": "13.0",
-        "pin.square": "15.0",
-        "pin.square.fill": "15.0",
-        "pip": "14.0",
-        "pip.enter": "14.0",
-        "pip.exit": "14.0",
-        "pip.fill": "14.0",
-        "pip.remove": "14.0",
-        "pip.swap": "14.0",
-        "pipe.and.drop": "16.0",
-        "pipe.and.drop.fill": "16.0",
-        "pizza.slice": "27.0",
-        "pizza.slice.fill": "27.0",
-        "pl.button.horizontal": "27.0",
-        "pl.button.horizontal.fill": "27.0",
-        "placeholdertext.fill": "14.0",
-        "platter.2.filled.ipad": "15.0",
-        "platter.2.filled.ipad.landscape": "15.0",
-        "platter.2.filled.iphone": "15.0",
-        "platter.2.filled.iphone.landscape": "15.0",
-        "platter.bottom.applewatch.case": "15.0",
-        "platter.filled.bottom.and.arrow.down.iphone": "15.1",
-        "platter.filled.bottom.applewatch.case": "15.0",
-        "platter.filled.bottom.iphone": "15.1",
-        "platter.filled.top.and.arrow.up.iphone": "15.1",
-        "platter.filled.top.applewatch.case": "15.0",
-        "platter.filled.top.iphone": "15.1",
-        "platter.top.applewatch.case": "15.0",
-        "play": "13.0",
-        "play.bubble": "27.0",
-        "play.bubble.fill": "27.0",
-        "play.bubble.fill.rtl": "27.0",
-        "play.bubble.rtl": "27.0",
-        "play.circle": "13.0",
-        "play.circle.fill": "13.0",
-        "play.desktopcomputer": "16.0",
-        "play.diamond": "26.0",
-        "play.diamond.fill": "26.0",
-        "play.display": "16.0",
-        "play.fill": "13.0",
-        "play.house": "17.0",
-        "play.house.fill": "17.0",
-        "play.laptopcomputer": "16.0",
-        "play.rectangle": "13.0",
-        "play.rectangle.fill": "13.0",
-        "play.rectangle.on.rectangle": "15.0",
-        "play.rectangle.on.rectangle.circle": "15.0",
-        "play.rectangle.on.rectangle.circle.fill": "15.0",
-        "play.rectangle.on.rectangle.fill": "15.0",
-        "play.slash": "14.0",
-        "play.slash.fill": "14.0",
-        "play.square": "15.0",
-        "play.square.fill": "15.0",
-        "play.square.stack": "16.1",
-        "play.square.stack.fill": "16.1",
-        "play.tv": "14.2",
-        "play.tv.fill": "14.2",
-        "playpause": "13.0",
-        "playpause.circle": "16.0",
-        "playpause.circle.fill": "16.0",
-        "playpause.fill": "13.0",
-        "playstation.logo": "16.0",
-        "plus": "13.0",
-        "plus.app": "13.0",
-        "plus.app.fill": "13.0",
-        "plus.arrow.trianglehead.clockwise": "18.0",
-        "plus.arrow.trianglehead.counterclockwise": "26.0",
-        "plus.bubble": "13.0",
-        "plus.bubble.fill": "13.0",
-        "plus.capsule": "26.0",
-        "plus.capsule.fill": "26.0",
-        "plus.circle": "13.0",
-        "plus.circle.dashed": "17.4",
-        "plus.circle.fill": "13.0",
-        "plus.diamond": "14.0",
-        "plus.diamond.fill": "14.0",
-        "plus.forwardslash.minus": "15.0",
-        "plus.magnifyingglass": "13.0",
-        "plus.message": "14.0",
-        "plus.message.fill": "14.0",
-        "plus.minus.capsule": "18.4",
-        "plus.minus.capsule.fill": "18.4",
-        "plus.rectangle": "13.0",
-        "plus.rectangle.fill": "13.0",
-        "plus.rectangle.fill.on.folder.fill": "14.0",
-        "plus.rectangle.fill.on.rectangle.fill": "13.0",
-        "plus.rectangle.on.folder": "14.0",
-        "plus.rectangle.on.folder.fill": "15.0",
-        "plus.rectangle.on.rectangle": "13.0",
-        "plus.rectangle.portrait": "14.0",
-        "plus.rectangle.portrait.fill": "14.0",
-        "plus.slash.minus": "13.0",
-        "plus.square": "13.0",
-        "plus.square.dashed": "15.0",
-        "plus.square.fill": "13.0",
-        "plus.square.fill.on.square.fill": "13.0",
-        "plus.square.on.square": "13.0",
-        "plus.viewfinder": "14.0",
-        "plusminus": "13.0",
-        "plusminus.circle": "13.0",
-        "plusminus.circle.fill": "13.0",
-        "point.3.connected.trianglepath.dotted": "15.0",
-        "point.3.filled.connected.trianglepath.dotted": "15.0",
-        "point.bottomleft.filled.forward.to.point.topright.scurvepath": "17.0",
-        "point.bottomleft.forward.to.arrow.triangle.scurvepath": "18.0",
-        "point.bottomleft.forward.to.arrow.triangle.scurvepath.fill": "18.0",
-        "point.bottomleft.forward.to.arrow.triangle.uturn.scurvepath": "18.0",
-        "point.bottomleft.forward.to.arrow.triangle.uturn.scurvepath.fill": "18.0",
-        "point.bottomleft.forward.to.arrowtriangle.uturn.scurvepath": "17.0",
-        "point.bottomleft.forward.to.arrowtriangle.uturn.scurvepath.fill": "17.0",
-        "point.bottomleft.forward.to.point.topright.filled.scurvepath": "17.0",
-        "point.bottomleft.forward.to.point.topright.scurvepath": "17.0",
-        "point.bottomleft.forward.to.point.topright.scurvepath.fill": "17.0",
-        "point.fill.topleft.down.curvedto.point.fill.bottomright.up": "14.0",
-        "point.filled.topleft.down.curvedto.point.bottomright.up": "15.0",
-        "point.forward.to.point.capsulepath": "17.0",
-        "point.forward.to.point.capsulepath.fill": "17.0",
-        "point.topleft.down.curvedto.point.bottomright.up": "14.0",
-        "point.topleft.down.curvedto.point.bottomright.up.fill": "15.0",
-        "point.topleft.down.curvedto.point.filled.bottomright.up": "15.0",
-        "point.topleft.down.to.point.bottomright.curvepath": "17.0",
-        "point.topleft.down.to.point.bottomright.curvepath.fill": "17.0",
-        "point.topleft.down.to.point.bottomright.filled.curvepath": "17.0",
-        "point.topleft.filled.down.to.point.bottomright.curvepath": "17.0",
-        "point.topright.arrow.triangle.backward.to.point.bottomleft.filled.scurvepath": "18.0",
-        "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath": "18.0",
-        "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill": "18.0",
-        "point.topright.filled.arrow.triangle.backward.to.point.bottomleft.scurvepath": "18.0",
-        "pointer.arrow": "26.0",
-        "pointer.arrow.and.square.on.square.dashed": "26.0",
-        "pointer.arrow.click": "26.0",
-        "pointer.arrow.click.2": "26.0",
-        "pointer.arrow.click.badge.clock": "26.0",
-        "pointer.arrow.ipad": "26.0",
-        "pointer.arrow.ipad.and.square.on.square.dashed": "26.0",
-        "pointer.arrow.ipad.rays": "26.0",
-        "pointer.arrow.ipad.slash": "26.0",
-        "pointer.arrow.ipad.slash.square": "26.0",
-        "pointer.arrow.ipad.slash.square.fill": "26.0",
-        "pointer.arrow.ipad.square": "26.0",
-        "pointer.arrow.ipad.square.fill": "26.0",
-        "pointer.arrow.motionlines": "26.0",
-        "pointer.arrow.motionlines.click": "26.0",
-        "pointer.arrow.rays": "26.0",
-        "pointer.arrow.slash": "26.0",
-        "pointer.arrow.slash.square": "26.0",
-        "pointer.arrow.slash.square.fill": "26.0",
-        "pointer.arrow.square": "26.0",
-        "pointer.arrow.square.fill": "26.0",
-        "polishzlotysign": "17.0",
-        "polishzlotysign.arrow.circlepath": "17.0",
-        "polishzlotysign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "polishzlotysign.bank.building": "18.0",
-        "polishzlotysign.bank.building.fill": "18.0",
-        "polishzlotysign.building.classical": "27.0",
-        "polishzlotysign.building.classical.fill": "27.0",
-        "polishzlotysign.circle": "17.0",
-        "polishzlotysign.circle.fill": "17.0",
-        "polishzlotysign.gauge.chart.lefthalf.righthalf": "18.0",
-        "polishzlotysign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "polishzlotysign.ring": "18.0",
-        "polishzlotysign.ring.dashed": "18.0",
-        "polishzlotysign.square": "17.0",
-        "polishzlotysign.square.fill": "17.0",
-        "popcorn": "16.0",
-        "popcorn.circle": "16.0",
-        "popcorn.circle.fill": "16.0",
-        "popcorn.fill": "16.0",
-        "power": "13.0",
-        "power.circle": "15.0",
-        "power.circle.fill": "15.0",
-        "power.dotted": "15.0",
-        "powercord": "17.0",
-        "powercord.fill": "17.0",
-        "powermeter": "18.0",
-        "poweroff": "14.0",
-        "poweron": "14.0",
-        "poweroutlet.strip": "16.0",
-        "poweroutlet.strip.fill": "16.0",
-        "poweroutlet.type.a": "16.0",
-        "poweroutlet.type.a.fill": "16.0",
-        "poweroutlet.type.a.square": "16.0",
-        "poweroutlet.type.a.square.fill": "16.0",
-        "poweroutlet.type.b": "16.0",
-        "poweroutlet.type.b.fill": "16.0",
-        "poweroutlet.type.b.square": "16.0",
-        "poweroutlet.type.b.square.fill": "16.0",
-        "poweroutlet.type.c": "16.0",
-        "poweroutlet.type.c.fill": "16.0",
-        "poweroutlet.type.c.square": "16.0",
-        "poweroutlet.type.c.square.fill": "16.0",
-        "poweroutlet.type.d": "16.0",
-        "poweroutlet.type.d.fill": "16.0",
-        "poweroutlet.type.d.square": "16.0",
-        "poweroutlet.type.d.square.fill": "16.0",
-        "poweroutlet.type.e": "16.0",
-        "poweroutlet.type.e.fill": "16.0",
-        "poweroutlet.type.e.square": "16.0",
-        "poweroutlet.type.e.square.fill": "16.0",
-        "poweroutlet.type.f": "16.0",
-        "poweroutlet.type.f.fill": "16.0",
-        "poweroutlet.type.f.square": "16.0",
-        "poweroutlet.type.f.square.fill": "16.0",
-        "poweroutlet.type.g": "16.0",
-        "poweroutlet.type.g.fill": "16.0",
-        "poweroutlet.type.g.square": "16.0",
-        "poweroutlet.type.g.square.fill": "16.0",
-        "poweroutlet.type.h": "16.0",
-        "poweroutlet.type.h.fill": "16.0",
-        "poweroutlet.type.h.square": "16.0",
-        "poweroutlet.type.h.square.fill": "16.0",
-        "poweroutlet.type.i": "16.0",
-        "poweroutlet.type.i.fill": "16.0",
-        "poweroutlet.type.i.square": "16.0",
-        "poweroutlet.type.i.square.fill": "16.0",
-        "poweroutlet.type.j": "16.0",
-        "poweroutlet.type.j.fill": "16.0",
-        "poweroutlet.type.j.square": "16.0",
-        "poweroutlet.type.j.square.fill": "16.0",
-        "poweroutlet.type.k": "16.0",
-        "poweroutlet.type.k.fill": "16.0",
-        "poweroutlet.type.k.square": "16.0",
-        "poweroutlet.type.k.square.fill": "16.0",
-        "poweroutlet.type.l": "16.0",
-        "poweroutlet.type.l.fill": "16.0",
-        "poweroutlet.type.l.square": "16.0",
-        "poweroutlet.type.l.square.fill": "16.0",
-        "poweroutlet.type.m": "16.0",
-        "poweroutlet.type.m.fill": "16.0",
-        "poweroutlet.type.m.square": "16.0",
-        "poweroutlet.type.m.square.fill": "16.0",
-        "poweroutlet.type.n": "16.0",
-        "poweroutlet.type.n.fill": "16.0",
-        "poweroutlet.type.n.square": "16.0",
-        "poweroutlet.type.n.square.fill": "16.0",
-        "poweroutlet.type.o": "16.0",
-        "poweroutlet.type.o.fill": "16.0",
-        "poweroutlet.type.o.square": "16.0",
-        "poweroutlet.type.o.square.fill": "16.0",
-        "powerplug": "15.0",
-        "powerplug.fill": "15.0",
-        "powerplug.portrait": "18.0",
-        "powerplug.portrait.fill": "18.0",
-        "powersleep": "14.0",
-        "pr.button.horizontal": "27.0",
-        "pr.button.horizontal.fill": "27.0",
-        "printer": "13.0",
-        "printer.dotmatrix": "14.0",
-        "printer.dotmatrix.fill": "14.0",
-        "printer.dotmatrix.fill.and.paper.fill": "14.0",
-        "printer.dotmatrix.filled.and.paper": "15.0",
-        "printer.dotmatrix.filled.and.paper.inverse": "18.0",
-        "printer.dotmatrix.inverse": "18.0",
-        "printer.fill": "13.0",
-        "printer.fill.and.paper.fill": "14.0",
-        "printer.filled.and.paper": "15.0",
-        "printer.filled.and.paper.inverse": "18.0",
-        "printer.inverse": "18.0",
-        "progress.indicator": "18.0",
-        "projective": "13.0",
-        "purchased": "13.0",
-        "purchased.circle": "13.0",
-        "purchased.circle.fill": "13.0",
-        "puzzlepiece": "14.0",
-        "puzzlepiece.extension": "15.0",
-        "puzzlepiece.extension.fill": "15.0",
-        "puzzlepiece.fill": "14.0",
-        "pyramid": "14.0",
-        "pyramid.fill": "14.0",
-        "q.circle": "13.0",
-        "q.circle.fill": "13.0",
-        "q.square": "13.0",
-        "q.square.fill": "13.0",
-        "qrcode": "13.0",
-        "qrcode.viewfinder": "13.0",
-        "questionmark": "13.0",
-        "questionmark.app": "15.0",
-        "questionmark.app.ar": "15.0",
-        "questionmark.app.dashed": "15.0",
-        "questionmark.app.dashed.ar": "15.0",
-        "questionmark.app.fill": "15.0",
-        "questionmark.app.fill.ar": "15.0",
-        "questionmark.ar": "14.0",
-        "questionmark.bubble": "16.0",
-        "questionmark.bubble.ar": "16.0",
-        "questionmark.bubble.fill": "16.0",
-        "questionmark.bubble.fill.ar": "16.0",
-        "questionmark.circle": "13.0",
-        "questionmark.circle.ar": "14.0",
-        "questionmark.circle.dashed": "18.0",
-        "questionmark.circle.dashed.ar": "18.0",
-        "questionmark.circle.fill": "13.0",
-        "questionmark.circle.fill.ar": "14.0",
-        "questionmark.diamond": "13.0",
-        "questionmark.diamond.ar": "14.0",
-        "questionmark.diamond.fill": "13.0",
-        "questionmark.diamond.fill.ar": "14.0",
-        "questionmark.folder": "14.0",
-        "questionmark.folder.ar": "14.0",
-        "questionmark.folder.fill": "14.0",
-        "questionmark.folder.fill.ar": "14.0",
-        "questionmark.key.filled": "16.1",
-        "questionmark.message": "18.1",
-        "questionmark.message.ar": "18.2",
-        "questionmark.message.fill": "18.1",
-        "questionmark.message.fill.ar": "18.2",
-        "questionmark.square": "13.0",
-        "questionmark.square.ar": "14.0",
-        "questionmark.square.dashed": "14.0",
-        "questionmark.square.dashed.ar": "14.0",
-        "questionmark.square.fill": "13.0",
-        "questionmark.square.fill.ar": "14.0",
-        "questionmark.text.page": "18.0",
-        "questionmark.text.page.ar": "18.0",
-        "questionmark.text.page.fill": "18.0",
-        "questionmark.text.page.fill.ar": "18.0",
-        "questionmark.text.page.fill.rtl": "18.0",
-        "questionmark.text.page.rtl": "18.0",
-        "questionmark.video": "13.0",
-        "questionmark.video.ar": "14.0",
-        "questionmark.video.fill": "13.0",
-        "questionmark.video.fill.ar": "14.0",
-        "questionmark.video.fill.rtl": "13.0",
-        "questionmark.video.rtl": "13.0",
-        "quote.bubble": "13.0",
-        "quote.bubble.fill": "13.0",
-        "quote.bubble.fill.rtl": "14.0",
-        "quote.bubble.rtl": "14.0",
-        "quote.closing": "15.0",
-        "quote.opening": "15.0",
-        "quotelevel": "16.0",
-        "r.button.roundedbottom.horizontal": "17.0",
-        "r.button.roundedbottom.horizontal.fill": "17.0",
-        "r.circle": "13.0",
-        "r.circle.fill": "13.0",
-        "r.joystick": "14.0",
-        "r.joystick.down": "14.0",
-        "r.joystick.down.fill": "14.0",
-        "r.joystick.fill": "14.0",
-        "r.joystick.press.down": "15.0",
-        "r.joystick.press.down.fill": "15.0",
-        "r.joystick.tilt.down": "15.0",
-        "r.joystick.tilt.down.fill": "15.0",
-        "r.joystick.tilt.left": "15.0",
-        "r.joystick.tilt.left.fill": "15.0",
-        "r.joystick.tilt.right": "15.0",
-        "r.joystick.tilt.right.fill": "15.0",
-        "r.joystick.tilt.up": "15.0",
-        "r.joystick.tilt.up.fill": "15.0",
-        "r.rectangle.roundedbottom": "14.0",
-        "r.rectangle.roundedbottom.fill": "14.0",
-        "r.square": "13.0",
-        "r.square.fill": "13.0",
-        "r.square.fill.on.square.fill": "14.0",
-        "r.square.on.square": "14.0",
-        "r.square.on.square.fill": "15.0",
-        "r1.button.roundedbottom.horizontal": "17.0",
-        "r1.button.roundedbottom.horizontal.fill": "17.0",
-        "r1.circle": "17.0",
-        "r1.circle.fill": "17.0",
-        "r1.rectangle.roundedbottom": "14.0",
-        "r1.rectangle.roundedbottom.fill": "14.0",
-        "r2.button.angledtop.vertical.right": "17.0",
-        "r2.button.angledtop.vertical.right.fill": "17.0",
-        "r2.button.roundedtop.horizontal": "17.0",
-        "r2.button.roundedtop.horizontal.fill": "17.0",
-        "r2.circle": "17.0",
-        "r2.circle.fill": "17.0",
-        "r2.rectangle.roundedtop": "14.0",
-        "r2.rectangle.roundedtop.fill": "14.0",
-        "r3.button.angledbottom.horizontal.right": "17.0",
-        "r3.button.angledbottom.horizontal.right.fill": "17.0",
-        "r4.button.horizontal": "17.0",
-        "r4.button.horizontal.fill": "17.0",
-        "radicand.squareroot": "26.1",
-        "radicand.squareroot.ar": "26.1",
-        "radio": "14.0",
-        "radio.fill": "14.0",
-        "radiowaves.left": "13.0",
-        "radiowaves.right": "13.0",
-        "rainbow": "17.0",
-        "rays": "13.0",
-        "rb.button.roundedbottom.horizontal": "17.0",
-        "rb.button.roundedbottom.horizontal.fill": "17.0",
-        "rb.circle": "17.0",
-        "rb.circle.fill": "17.0",
-        "rb.rectangle.roundedbottom": "14.0",
-        "rb.rectangle.roundedbottom.fill": "14.0",
-        "receipt": "18.2",
-        "receipt.fill": "18.2",
-        "record.circle": "14.0",
-        "record.circle.fill": "14.0",
-        "recordingtape": "13.0",
-        "recordingtape.badge": "27.0",
-        "recordingtape.circle": "16.0",
-        "recordingtape.circle.fill": "16.0",
-        "rectangle": "13.0",
-        "rectangle.2.swap": "15.0",
-        "rectangle.3.group": "15.0",
-        "rectangle.3.group.bubble": "17.0",
-        "rectangle.3.group.bubble.fill": "17.0",
-        "rectangle.3.group.bubble.left": "15.0",
-        "rectangle.3.group.bubble.left.fill": "15.0",
-        "rectangle.3.group.dashed": "26.0",
-        "rectangle.3.group.fill": "15.0",
-        "rectangle.3.offgrid": "13.0",
-        "rectangle.3.offgrid.bubble.left": "14.0",
-        "rectangle.3.offgrid.bubble.left.fill": "14.0",
-        "rectangle.3.offgrid.fill": "13.0",
-        "rectangle.3.portrait.pano": "27.0",
-        "rectangle.3.portrait.pano.fill": "27.0",
-        "rectangle.and.arrow.up.right.and.arrow.down.left": "13.0",
-        "rectangle.and.arrow.up.right.and.arrow.down.left.slash": "13.0",
-        "rectangle.and.hand.point.up.left": "15.0",
-        "rectangle.and.hand.point.up.left.fill": "15.0",
-        "rectangle.and.hand.point.up.left.filled": "15.0",
-        "rectangle.and.paperclip": "13.0",
-        "rectangle.and.pencil.and.ellipsis": "14.0",
-        "rectangle.and.pencil.and.ellipsis.rtl": "14.0",
-        "rectangle.and.text.magnifyingglass": "14.0",
-        "rectangle.and.text.magnifyingglass.rtl": "14.0",
-        "rectangle.arrowtriangle.2.inward": "14.0",
-        "rectangle.arrowtriangle.2.outward": "14.0",
-        "rectangle.badge.checkmark": "13.0",
-        "rectangle.badge.minus": "14.0",
-        "rectangle.badge.person.crop": "14.2",
-        "rectangle.badge.plus": "14.0",
-        "rectangle.badge.sparkles": "26.1",
-        "rectangle.badge.sparkles.fill": "26.1",
-        "rectangle.badge.xmark": "13.0",
-        "rectangle.bottomhalf.filled": "15.0",
-        "rectangle.bottomhalf.inset.filled": "15.0",
-        "rectangle.bottomthird.inset.fill": "14.0",
-        "rectangle.bottomthird.inset.filled": "15.0",
-        "rectangle.center.inset.fill": "14.0",
-        "rectangle.center.inset.filled": "15.0",
-        "rectangle.center.inset.filled.badge.plus": "15.0",
-        "rectangle.checkered": "17.0",
-        "rectangle.compress.vertical": "13.0",
-        "rectangle.connected.to.line.below": "14.0",
-        "rectangle.dashed": "14.0",
-        "rectangle.dashed.and.paperclip": "14.0",
-        "rectangle.dashed.badge.record": "14.0",
-        "rectangle.dock": "13.0",
-        "rectangle.expand.diagonal": "18.0",
-        "rectangle.expand.vertical": "13.0",
-        "rectangle.fill": "13.0",
-        "rectangle.fill.badge.checkmark": "13.0",
-        "rectangle.fill.badge.minus": "14.0",
-        "rectangle.fill.badge.person.crop": "14.2",
-        "rectangle.fill.badge.plus": "14.0",
-        "rectangle.fill.badge.xmark": "13.0",
-        "rectangle.fill.on.rectangle.angled.fill": "13.0",
-        "rectangle.fill.on.rectangle.fill": "13.0",
-        "rectangle.fill.on.rectangle.fill.circle": "14.0",
-        "rectangle.fill.on.rectangle.fill.circle.fill": "14.0",
-        "rectangle.fill.on.rectangle.fill.slash.fill": "14.0",
-        "rectangle.filled.and.hand.point.up.left": "15.0",
-        "rectangle.grid.1x2": "13.0",
-        "rectangle.grid.1x2.fill": "13.0",
-        "rectangle.grid.1x3": "26.0",
-        "rectangle.grid.1x3.fill": "26.0",
-        "rectangle.grid.2x2": "13.0",
-        "rectangle.grid.2x2.fill": "13.0",
-        "rectangle.grid.3x1": "18.1",
-        "rectangle.grid.3x1.fill": "18.1",
-        "rectangle.grid.3x2": "13.0",
-        "rectangle.grid.3x2.fill": "13.0",
-        "rectangle.grid.3x3": "18.0",
-        "rectangle.grid.3x3.fill": "18.0",
-        "rectangle.inset.bottomleading.filled": "15.0",
-        "rectangle.inset.bottomleft.fill": "14.0",
-        "rectangle.inset.bottomleft.filled": "15.0",
-        "rectangle.inset.bottomright.fill": "14.0",
-        "rectangle.inset.bottomright.filled": "15.0",
-        "rectangle.inset.bottomtrailing.filled": "15.0",
-        "rectangle.inset.fill": "14.0",
-        "rectangle.inset.filled": "15.0",
-        "rectangle.inset.filled.and.cursorarrow": "17.0",
-        "rectangle.inset.filled.and.person.filled": "15.0",
-        "rectangle.inset.filled.badge.record": "17.0",
-        "rectangle.inset.filled.on.rectangle": "15.0",
-        "rectangle.inset.topleading.filled": "15.0",
-        "rectangle.inset.topleft.fill": "14.0",
-        "rectangle.inset.topleft.filled": "15.0",
-        "rectangle.inset.topright.fill": "14.0",
-        "rectangle.inset.topright.filled": "15.0",
-        "rectangle.inset.toptrailing.filled": "15.0",
-        "rectangle.landscape.rotate": "17.0",
-        "rectangle.landscape.rotate.slash": "26.0",
-        "rectangle.leadinghalf.filled": "15.2",
-        "rectangle.leadinghalf.inset.filled": "15.0",
-        "rectangle.leadinghalf.inset.filled.arrow.leading": "15.0",
-        "rectangle.leadingthird.inset.filled": "15.0",
-        "rectangle.lefthalf.fill": "14.0",
-        "rectangle.lefthalf.filled": "15.0",
-        "rectangle.lefthalf.inset.fill": "14.0",
-        "rectangle.lefthalf.inset.fill.arrow.left": "14.0",
-        "rectangle.lefthalf.inset.filled": "15.0",
-        "rectangle.lefthalf.inset.filled.arrow.left": "15.0",
-        "rectangle.leftthird.inset.fill": "14.0",
-        "rectangle.leftthird.inset.filled": "15.0",
-        "rectangle.on.rectangle": "13.0",
-        "rectangle.on.rectangle.angled": "13.0",
-        "rectangle.on.rectangle.badge.gearshape": "17.0",
-        "rectangle.on.rectangle.button.angledtop.vertical.left": "17.0",
-        "rectangle.on.rectangle.button.angledtop.vertical.left.fill": "17.0",
-        "rectangle.on.rectangle.circle": "15.0",
-        "rectangle.on.rectangle.circle.fill": "15.0",
-        "rectangle.on.rectangle.dashed": "18.0",
-        "rectangle.on.rectangle.slash": "14.0",
-        "rectangle.on.rectangle.slash.circle": "15.0",
-        "rectangle.on.rectangle.slash.circle.fill": "15.0",
-        "rectangle.on.rectangle.slash.fill": "15.0",
-        "rectangle.on.rectangle.square": "15.0",
-        "rectangle.on.rectangle.square.fill": "15.0",
-        "rectangle.pattern.checkered": "18.0",
-        "rectangle.portrait": "14.0",
-        "rectangle.portrait.and.arrow.forward": "16.0",
-        "rectangle.portrait.and.arrow.forward.fill": "16.0",
-        "rectangle.portrait.and.arrow.right": "15.0",
-        "rectangle.portrait.and.arrow.right.fill": "15.0",
-        "rectangle.portrait.arrowtriangle.2.inward": "14.0",
-        "rectangle.portrait.arrowtriangle.2.outward": "14.0",
-        "rectangle.portrait.badge.plus": "17.0",
-        "rectangle.portrait.badge.plus.fill": "17.0",
-        "rectangle.portrait.bottomhalf.filled": "15.0",
-        "rectangle.portrait.bottomhalf.inset.filled": "15.0",
-        "rectangle.portrait.bottomleading.inset.filled": "15.0",
-        "rectangle.portrait.bottomleft.inset.filled": "15.0",
-        "rectangle.portrait.bottomright.inset.filled": "15.0",
-        "rectangle.portrait.bottomthird.inset.filled": "15.0",
-        "rectangle.portrait.bottomtrailing.inset.filled": "15.0",
-        "rectangle.portrait.center.inset.filled": "15.0",
-        "rectangle.portrait.fill": "14.0",
-        "rectangle.portrait.inset.filled": "15.0",
-        "rectangle.portrait.leadinghalf.inset.filled": "15.0",
-        "rectangle.portrait.leadingthird.inset.filled": "15.0",
-        "rectangle.portrait.lefthalf.filled": "15.0",
-        "rectangle.portrait.lefthalf.inset.filled": "15.0",
-        "rectangle.portrait.leftthird.inset.filled": "15.0",
-        "rectangle.portrait.on.rectangle.portrait": "15.0",
-        "rectangle.portrait.on.rectangle.portrait.angled": "16.0",
-        "rectangle.portrait.on.rectangle.portrait.angled.fill": "16.0",
-        "rectangle.portrait.on.rectangle.portrait.fill": "15.0",
-        "rectangle.portrait.on.rectangle.portrait.slash": "15.0",
-        "rectangle.portrait.on.rectangle.portrait.slash.fill": "15.0",
-        "rectangle.portrait.righthalf.filled": "15.0",
-        "rectangle.portrait.righthalf.inset.filled": "15.0",
-        "rectangle.portrait.rightthird.inset.filled": "15.0",
-        "rectangle.portrait.rotate": "17.0",
-        "rectangle.portrait.rotate.slash": "26.0",
-        "rectangle.portrait.slash": "15.0",
-        "rectangle.portrait.slash.fill": "15.0",
-        "rectangle.portrait.split.2x1": "15.0",
-        "rectangle.portrait.split.2x1.fill": "15.0",
-        "rectangle.portrait.split.2x1.slash": "15.0",
-        "rectangle.portrait.split.2x1.slash.fill": "15.0",
-        "rectangle.portrait.tophalf.filled": "15.0",
-        "rectangle.portrait.tophalf.inset.filled": "15.0",
-        "rectangle.portrait.topleading.inset.filled": "15.0",
-        "rectangle.portrait.topleft.inset.filled": "15.0",
-        "rectangle.portrait.topright.inset.filled": "15.0",
-        "rectangle.portrait.topthird.inset.filled": "15.0",
-        "rectangle.portrait.toptrailing.inset.filled": "15.0",
-        "rectangle.portrait.trailinghalf.inset.filled": "15.0",
-        "rectangle.portrait.trailingthird.inset.filled": "15.0",
-        "rectangle.ratio.16.to.9": "17.0",
-        "rectangle.ratio.16.to.9.fill": "17.0",
-        "rectangle.ratio.3.to.4": "17.0",
-        "rectangle.ratio.3.to.4.fill": "17.0",
-        "rectangle.ratio.4.to.3": "17.0",
-        "rectangle.ratio.4.to.3.fill": "17.0",
-        "rectangle.ratio.9.to.16": "17.0",
-        "rectangle.ratio.9.to.16.fill": "17.0",
-        "rectangle.righthalf.fill": "14.0",
-        "rectangle.righthalf.filled": "15.0",
-        "rectangle.righthalf.inset.fill": "14.0",
-        "rectangle.righthalf.inset.fill.arrow.right": "14.0",
-        "rectangle.righthalf.inset.filled": "15.0",
-        "rectangle.righthalf.inset.filled.arrow.right": "15.0",
-        "rectangle.rightthird.inset.fill": "14.0",
-        "rectangle.rightthird.inset.filled": "15.0",
-        "rectangle.roundedbottom": "14.0",
-        "rectangle.roundedbottom.fill": "14.0",
-        "rectangle.roundedtop": "14.0",
-        "rectangle.roundedtop.fill": "14.0",
-        "rectangle.slash": "14.0",
-        "rectangle.slash.fill": "14.0",
-        "rectangle.split.1x2": "14.0",
-        "rectangle.split.1x2.fill": "14.0",
-        "rectangle.split.2x1": "14.0",
-        "rectangle.split.2x1.fill": "14.0",
-        "rectangle.split.2x1.slash": "15.0",
-        "rectangle.split.2x1.slash.fill": "15.0",
-        "rectangle.split.2x2": "14.0",
-        "rectangle.split.2x2.fill": "14.0",
-        "rectangle.split.3x1": "13.0",
-        "rectangle.split.3x1.fill": "13.0",
-        "rectangle.split.3x3": "13.0",
-        "rectangle.split.3x3.fill": "13.0",
-        "rectangle.stack": "13.0",
-        "rectangle.stack.and.person": "27.0",
-        "rectangle.stack.and.person.fill": "27.0",
-        "rectangle.stack.badge.minus": "13.0",
-        "rectangle.stack.badge.person.crop": "13.0",
-        "rectangle.stack.badge.person.crop.fill": "15.0",
-        "rectangle.stack.badge.play": "15.0",
-        "rectangle.stack.badge.play.fill": "15.0",
-        "rectangle.stack.badge.plus": "13.0",
-        "rectangle.stack.fill": "13.0",
-        "rectangle.stack.fill.badge.minus": "13.0",
-        "rectangle.stack.fill.badge.person.crop": "13.0",
-        "rectangle.stack.fill.badge.plus": "13.0",
-        "rectangle.stack.person.crop": "13.0",
-        "rectangle.stack.person.crop.fill": "13.0",
-        "rectangle.stack.slash": "26.0",
-        "rectangle.stack.slash.fill": "26.0",
-        "rectangle.tophalf.filled": "15.0",
-        "rectangle.tophalf.inset.filled": "15.0",
-        "rectangle.topthird.inset": "14.2",
-        "rectangle.topthird.inset.fill": "14.5",
-        "rectangle.topthird.inset.filled": "15.0",
-        "rectangle.trailinghalf.filled": "15.2",
-        "rectangle.trailinghalf.inset.filled": "15.0",
-        "rectangle.trailinghalf.inset.filled.arrow.trailing": "15.0",
-        "rectangle.trailingthird.inset.filled": "15.0",
-        "refrigerator": "16.0",
-        "refrigerator.fill": "16.0",
-        "repeat": "13.0",
-        "repeat.1": "13.0",
-        "repeat.1.ar": "15.0",
-        "repeat.1.circle": "14.2",
-        "repeat.1.circle.ar": "15.0",
-        "repeat.1.circle.fill": "14.2",
-        "repeat.1.circle.fill.ar": "15.0",
-        "repeat.1.circle.fill.hi": "15.0",
-        "repeat.1.circle.hi": "15.0",
-        "repeat.1.hi": "15.0",
-        "repeat.badge.xmark": "26.0",
-        "repeat.badge.xmark.circle.fill": "18.4",
-        "repeat.circle": "14.2",
-        "repeat.circle.fill": "14.2",
-        "restart": "14.0",
-        "restart.circle": "14.0",
-        "restart.circle.fill": "15.0",
-        "retarder.brakesignal": "16.1",
-        "retarder.brakesignal.and.exclamationmark": "17.0",
-        "retarder.brakesignal.slash": "17.0",
-        "return": "13.0",
-        "return.left": "15.0",
-        "return.right": "15.0",
-        "rhombus": "13.0",
-        "rhombus.fill": "13.0",
-        "richtext.page": "18.0",
-        "richtext.page.ar": "18.0",
-        "richtext.page.fill": "18.0",
-        "richtext.page.fill.ar": "18.0",
-        "richtext.page.fill.he": "18.0",
-        "richtext.page.fill.hi": "18.0",
-        "richtext.page.fill.ja": "18.0",
-        "richtext.page.fill.ko": "18.0",
-        "richtext.page.fill.th": "18.0",
-        "richtext.page.fill.zh": "18.0",
-        "richtext.page.he": "18.0",
-        "richtext.page.hi": "18.0",
-        "richtext.page.ja": "18.0",
-        "richtext.page.ko": "18.0",
-        "richtext.page.th": "18.0",
-        "richtext.page.zh": "18.0",
-        "right": "17.0",
-        "right.circle": "17.0",
-        "right.circle.fill": "17.0",
-        "righttriangle": "17.0",
-        "righttriangle.fill": "17.0",
-        "righttriangle.split.diagonal": "17.0",
-        "righttriangle.split.diagonal.fill": "17.0",
-        "ring": "26.0",
-        "ring.dashed": "26.0",
-        "ring.light": "27.0",
-        "rm.button.horizontal": "17.0",
-        "rm.button.horizontal.fill": "17.0",
-        "road.lane.arrowtriangle.2.inward": "16.1",
-        "road.lane.arrowtriangle.2.outward": "18.4",
-        "road.lanes": "16.0",
-        "road.lanes.curved.left": "16.0",
-        "road.lanes.curved.right": "16.0",
-        "robotic.vacuum": "18.0",
-        "robotic.vacuum.and.arrowtriangle.up": "18.4",
-        "robotic.vacuum.and.arrowtriangle.up.fill": "18.4",
-        "robotic.vacuum.and.ellipsis": "18.4",
-        "robotic.vacuum.and.ellipsis.fill": "18.4",
-        "robotic.vacuum.fill": "18.0",
-        "roller.shade.closed": "16.0",
-        "roller.shade.open": "16.0",
-        "roman.shade.closed": "16.0",
-        "roman.shade.open": "16.0",
-        "rosette": "13.0",
-        "rotate.3d": "14.0",
-        "rotate.3d.circle": "17.0",
-        "rotate.3d.circle.fill": "17.0",
-        "rotate.3d.fill": "17.0",
-        "rotate.left": "13.0",
-        "rotate.left.fill": "13.0",
-        "rotate.right": "13.0",
-        "rotate.right.fill": "13.0",
-        "rsb.button.angledbottom.horizontal.right": "17.0",
-        "rsb.button.angledbottom.horizontal.right.fill": "17.0",
-        "rt.button.roundedtop.horizontal": "17.0",
-        "rt.button.roundedtop.horizontal.fill": "17.0",
-        "rt.circle": "17.0",
-        "rt.circle.fill": "17.0",
-        "rt.rectangle.roundedtop": "14.0",
-        "rt.rectangle.roundedtop.fill": "14.0",
-        "rublesign": "16.0",
-        "rublesign.arrow.circlepath": "17.0",
-        "rublesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "rublesign.bank.building": "18.0",
-        "rublesign.bank.building.fill": "18.0",
-        "rublesign.building.classical": "27.0",
-        "rublesign.building.classical.fill": "27.0",
-        "rublesign.circle": "13.0",
-        "rublesign.circle.fill": "13.0",
-        "rublesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "rublesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "rublesign.ring": "18.0",
-        "rublesign.ring.dashed": "18.0",
-        "rublesign.square": "13.0",
-        "rublesign.square.fill": "13.0",
-        "rugbyball": "18.0",
-        "rugbyball.circle": "18.0",
-        "rugbyball.circle.fill": "18.0",
-        "rugbyball.fill": "18.0",
-        "ruler": "14.0",
-        "ruler.fill": "14.0",
-        "rupeesign": "16.0",
-        "rupeesign.arrow.circlepath": "17.0",
-        "rupeesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "rupeesign.bank.building": "18.0",
-        "rupeesign.bank.building.fill": "18.0",
-        "rupeesign.building.classical": "27.0",
-        "rupeesign.building.classical.fill": "27.0",
-        "rupeesign.circle": "13.0",
-        "rupeesign.circle.fill": "13.0",
-        "rupeesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "rupeesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "rupeesign.ring": "18.0",
-        "rupeesign.ring.dashed": "18.0",
-        "rupeesign.square": "13.0",
-        "rupeesign.square.fill": "13.0",
-        "s.circle": "13.0",
-        "s.circle.fill": "13.0",
-        "s.square": "13.0",
-        "s.square.fill": "13.0",
-        "safari": "13.0",
-        "safari.fill": "13.0",
-        "sailboat": "16.0",
-        "sailboat.circle": "16.1",
-        "sailboat.circle.fill": "16.1",
-        "sailboat.fill": "16.0",
-        "scale.3d": "14.0",
-        "scalemass": "14.0",
-        "scalemass.fill": "14.0",
-        "scanner": "14.0",
-        "scanner.fill": "14.0",
-        "scissors": "13.0",
-        "scissors.badge.ellipsis": "13.1",
-        "scissors.circle": "15.0",
-        "scissors.circle.fill": "15.0",
-        "scooter": "15.0",
-        "scope": "13.0",
-        "scope.continuous": "27.0",
-        "screwdriver": "15.0",
-        "screwdriver.fill": "15.0",
-        "scribble": "13.0",
-        "scribble.variable": "14.0",
-        "scroll": "14.0",
-        "scroll.fill": "14.0",
-        "sdcard": "14.0",
-        "sdcard.fill": "14.0",
-        "seal": "14.0",
-        "seal.fill": "14.0",
-        "selection.pin.in.out": "13.0",
-        "sensor": "16.0",
-        "sensor.fill": "16.0",
-        "sensor.radiowaves.left.and.right": "26.0",
-        "sensor.radiowaves.left.and.right.fill": "26.0",
-        "sensor.tag.radiowaves.forward": "15.0",
-        "sensor.tag.radiowaves.forward.fill": "15.0",
-        "server.rack": "14.0",
-        "service.dog": "26.0",
-        "service.dog.fill": "26.0",
-        "shadow": "14.0",
-        "shared.with.you": "16.0",
-        "shared.with.you.circle": "17.0",
-        "shared.with.you.circle.fill": "17.0",
-        "shared.with.you.slash": "16.0",
-        "sharedwithyou": "18.0",
-        "sharedwithyou.circle": "18.0",
-        "sharedwithyou.circle.fill": "18.0",
-        "sharedwithyou.slash": "18.0",
-        "shareplay": "15.0",
-        "shareplay.slash": "15.0",
-        "shazam.logo": "16.0",
-        "shazam.logo.fill": "16.0",
-        "shekelsign": "16.0",
-        "shekelsign.arrow.circlepath": "17.0",
-        "shekelsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "shekelsign.bank.building": "18.0",
-        "shekelsign.bank.building.fill": "18.0",
-        "shekelsign.building.classical": "27.0",
-        "shekelsign.building.classical.fill": "27.0",
-        "shekelsign.circle": "14.0",
-        "shekelsign.circle.fill": "14.0",
-        "shekelsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "shekelsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "shekelsign.ring": "18.0",
-        "shekelsign.ring.dashed": "18.0",
-        "shekelsign.square": "14.0",
-        "shekelsign.square.fill": "14.0",
-        "sheqelsign.circle": "13.0",
-        "sheqelsign.circle.fill": "13.0",
-        "sheqelsign.square": "13.0",
-        "sheqelsign.square.fill": "13.0",
-        "shield": "13.0",
-        "shield.checkerboard": "14.2",
-        "shield.checkered": "17.0",
-        "shield.fill": "13.0",
-        "shield.lefthalf.fill": "13.0",
-        "shield.lefthalf.fill.slash": "14.0",
-        "shield.lefthalf.filled": "15.0",
-        "shield.lefthalf.filled.badge.checkmark": "17.0",
-        "shield.lefthalf.filled.slash": "15.0",
-        "shield.lefthalf.filled.trianglebadge.exclamationmark": "17.0",
-        "shield.pattern.checkered": "18.0",
-        "shield.righthalf.filled": "15.0",
-        "shield.slash": "13.0",
-        "shield.slash.fill": "13.0",
-        "shift": "13.0",
-        "shift.fill": "13.0",
-        "shippingbox": "14.0",
-        "shippingbox.and.arrow.backward": "16.0",
-        "shippingbox.and.arrow.backward.fill": "16.0",
-        "shippingbox.circle": "15.0",
-        "shippingbox.circle.fill": "15.0",
-        "shippingbox.fill": "14.0",
-        "shoe": "17.0",
-        "shoe.2": "17.0",
-        "shoe.2.fill": "17.0",
-        "shoe.arrow.trianglehead.up.and.down": "26.0",
-        "shoe.arrow.trianglehead.up.and.down.fill": "26.0",
-        "shoe.arrow.trianglehead.up.right": "26.0",
-        "shoe.arrow.trianglehead.up.right.circle": "26.0",
-        "shoe.arrow.trianglehead.up.right.circle.fill": "26.0",
-        "shoe.arrow.trianglehead.up.right.fill": "26.0",
-        "shoe.circle": "17.0",
-        "shoe.circle.fill": "17.0",
-        "shoe.fill": "17.0",
-        "shoe.running.and.shadow.fill": "27.0",
-        "shoeprints.fill": "16.0",
-        "shower": "16.0",
-        "shower.fill": "16.0",
-        "shower.handheld": "16.0",
-        "shower.handheld.fill": "16.0",
-        "shower.sidejet": "16.0",
-        "shower.sidejet.fill": "16.0",
-        "shuffle": "13.0",
-        "shuffle.circle": "14.2",
-        "shuffle.circle.fill": "14.2",
-        "sidebar.leading": "14.0",
-        "sidebar.left": "13.0",
-        "sidebar.right": "13.0",
-        "sidebar.squares.leading": "14.0",
-        "sidebar.squares.left": "14.0",
-        "sidebar.squares.right": "14.0",
-        "sidebar.squares.trailing": "14.0",
-        "sidebar.trailing": "14.0",
-        "signature": "13.0",
-        "signature.ar": "14.0",
-        "signature.he": "14.0",
-        "signature.ja": "15.0",
-        "signature.th": "15.0",
-        "signature.zh": "15.0",
-        "signpost.and.arrowtriangle.up": "16.1",
-        "signpost.and.arrowtriangle.up.circle": "16.1",
-        "signpost.and.arrowtriangle.up.circle.fill": "16.1",
-        "signpost.and.arrowtriangle.up.fill": "16.1",
-        "signpost.left": "14.0",
-        "signpost.left.circle": "16.1",
-        "signpost.left.circle.fill": "16.1",
-        "signpost.left.fill": "14.0",
-        "signpost.right": "14.0",
-        "signpost.right.and.left": "16.1",
-        "signpost.right.and.left.circle": "16.1",
-        "signpost.right.and.left.circle.fill": "16.1",
-        "signpost.right.and.left.fill": "16.1",
-        "signpost.right.circle": "16.1",
-        "signpost.right.circle.fill": "16.1",
-        "signpost.right.fill": "14.0",
-        "simcard": "14.0",
-        "simcard.2": "14.0",
-        "simcard.2.fill": "14.0",
-        "simcard.fill": "14.0",
-        "singaporedollarsign": "18.0",
-        "singaporedollarsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "singaporedollarsign.bank.building": "18.0",
-        "singaporedollarsign.bank.building.fill": "18.0",
-        "singaporedollarsign.building.classical": "27.0",
-        "singaporedollarsign.building.classical.fill": "27.0",
-        "singaporedollarsign.circle": "18.0",
-        "singaporedollarsign.circle.fill": "18.0",
-        "singaporedollarsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "singaporedollarsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "singaporedollarsign.ring": "18.0",
-        "singaporedollarsign.ring.dashed": "18.0",
-        "singaporedollarsign.square": "18.0",
-        "singaporedollarsign.square.fill": "18.0",
-        "sink": "16.0",
-        "sink.fill": "16.0",
-        "siri": "26.0",
-        "siri.gen1": "27.0",
-        "siri.gen2": "27.0",
-        "skateboard": "17.0",
-        "skateboard.fill": "17.0",
-        "skew": "13.0",
-        "skis": "17.0",
-        "skis.fill": "17.0",
-        "slash.circle": "13.0",
-        "slash.circle.fill": "13.0",
-        "sleep": "14.0",
-        "sleep.circle": "15.0",
-        "sleep.circle.fill": "15.0",
-        "slider.horizontal.2.arrow.trianglehead.counterclockwise": "18.0",
-        "slider.horizontal.2.gobackward": "16.0",
-        "slider.horizontal.2.rectangle.and.arrow.triangle.2.circlepath": "15.0",
-        "slider.horizontal.2.rectangle.and.arrow.trianglehead.2.clockwise.rotate.90": "18.0",
-        "slider.horizontal.2.square": "17.0",
-        "slider.horizontal.2.square.badge.arrow.down": "16.0",
-        "slider.horizontal.2.square.on.square": "16.0",
-        "slider.horizontal.3": "13.0",
-        "slider.horizontal.below.circle.lefthalf.filled": "26.0",
-        "slider.horizontal.below.circle.lefthalf.filled.inverse": "26.0",
-        "slider.horizontal.below.circle.righthalf.filled": "26.0",
-        "slider.horizontal.below.circle.righthalf.filled.inverse": "26.0",
-        "slider.horizontal.below.rectangle": "13.0",
-        "slider.horizontal.below.square.and.square.filled": "16.0",
-        "slider.horizontal.below.square.fill.and.square": "14.0",
-        "slider.horizontal.below.square.filled.and.square": "15.0",
-        "slider.horizontal.below.sun.max": "17.0",
-        "slider.horizontal.below.sun.min": "26.1",
-        "slider.vertical.3": "14.0",
-        "slowmo": "13.0",
-        "smallcircle.circle": "13.0",
-        "smallcircle.circle.fill": "13.0",
-        "smallcircle.fill.circle": "13.0",
-        "smallcircle.fill.circle.fill": "13.0",
-        "smallcircle.filled.circle": "15.0",
-        "smallcircle.filled.circle.fill": "15.0",
-        "smartphone": "17.0",
-        "smiley": "13.0",
-        "smiley.fill": "13.0",
-        "smoke": "13.0",
-        "smoke.circle": "16.0",
-        "smoke.circle.fill": "16.0",
-        "smoke.fill": "13.0",
-        "snow": "13.0",
-        "snowboard": "17.0",
-        "snowboard.fill": "17.0",
-        "snowflake": "15.0",
-        "snowflake.circle": "15.0",
-        "snowflake.circle.fill": "15.0",
-        "snowflake.road.lane": "16.1",
-        "snowflake.road.lane.dashed": "16.1",
-        "snowflake.slash": "16.1",
-        "soccerball": "16.0",
-        "soccerball.circle": "16.0",
-        "soccerball.circle.fill": "16.0",
-        "soccerball.circle.fill.inverse": "16.0",
-        "soccerball.circle.inverse": "16.0",
-        "soccerball.inverse": "16.0",
-        "sofa": "16.0",
-        "sofa.fill": "16.0",
-        "sos": "16.1",
-        "sos.circle": "16.1",
-        "sos.circle.fill": "16.1",
-        "space": "16.0",
-        "sparkle": "14.0",
-        "sparkle.magnifyingglass": "15.0",
-        "sparkle.text.clipboard": "26.0",
-        "sparkle.text.clipboard.fill": "26.0",
-        "sparkles": "13.0",
-        "sparkles.2": "26.0",
-        "sparkles.rectangle.stack": "14.0",
-        "sparkles.rectangle.stack.fill": "14.0",
-        "sparkles.square.fill.on.square": "14.0",
-        "sparkles.square.filled.on.square": "15.0",
-        "sparkles.tv": "15.0",
-        "sparkles.tv.fill": "15.0",
-        "spatial.capture": "26.0",
-        "spatial.capture.fill": "26.0",
-        "spatial.capture.on.hexagon": "26.0",
-        "spatial.capture.on.hexagon.fill": "26.0",
-        "spatial.capture.slash": "26.0",
-        "spatial.capture.slash.fill": "26.0",
-        "speaker": "13.0",
-        "speaker.1": "13.0",
-        "speaker.1.fill": "13.0",
-        "speaker.2": "13.0",
-        "speaker.2.fill": "13.0",
-        "speaker.3": "13.0",
-        "speaker.3.fill": "13.0",
-        "speaker.badge.exclamationmark": "15.0",
-        "speaker.badge.exclamationmark.fill": "15.0",
-        "speaker.circle": "15.0",
-        "speaker.circle.fill": "15.0",
-        "speaker.fill": "13.0",
-        "speaker.minus": "16.0",
-        "speaker.minus.fill": "16.0",
-        "speaker.plus": "16.0",
-        "speaker.plus.fill": "16.0",
-        "speaker.slash": "13.0",
-        "speaker.slash.circle": "14.0",
-        "speaker.slash.circle.fill": "14.0",
-        "speaker.slash.circle.fill.rtl": "14.0",
-        "speaker.slash.circle.rtl": "14.0",
-        "speaker.slash.fill": "13.0",
-        "speaker.slash.fill.rtl": "13.0",
-        "speaker.slash.rtl": "13.0",
-        "speaker.square": "16.0",
-        "speaker.square.fill": "16.0",
-        "speaker.trianglebadge.exclamationmark": "26.0",
-        "speaker.trianglebadge.exclamationmark.fill": "26.0",
-        "speaker.wave.1": "14.0",
-        "speaker.wave.1.arrowtriangles.up.right.down.left": "18.0",
-        "speaker.wave.1.fill": "14.0",
-        "speaker.wave.2": "14.0",
-        "speaker.wave.2.bubble": "17.0",
-        "speaker.wave.2.bubble.fill": "17.0",
-        "speaker.wave.2.bubble.fill.rtl": "17.0",
-        "speaker.wave.2.bubble.left": "16.0",
-        "speaker.wave.2.bubble.left.fill": "16.0",
-        "speaker.wave.2.bubble.left.fill.rtl": "16.0",
-        "speaker.wave.2.bubble.left.rtl": "16.0",
-        "speaker.wave.2.bubble.rtl": "17.0",
-        "speaker.wave.2.circle": "14.0",
-        "speaker.wave.2.circle.fill": "14.0",
-        "speaker.wave.2.fill": "14.0",
-        "speaker.wave.3": "14.0",
-        "speaker.wave.3.fill": "14.0",
-        "speaker.zzz": "13.0",
-        "speaker.zzz.fill": "13.0",
-        "speaker.zzz.fill.rtl": "13.0",
-        "speaker.zzz.rtl": "13.0",
-        "speedometer": "13.0",
-        "spigot": "16.0",
-        "spigot.fill": "16.0",
-        "spoon.serving": "18.4",
-        "sportscourt": "13.0",
-        "sportscourt.circle": "16.0",
-        "sportscourt.circle.fill": "16.0",
-        "sportscourt.fill": "13.0",
-        "sprinkler": "16.0",
-        "sprinkler.and.droplets": "16.0",
-        "sprinkler.and.droplets.fill": "16.0",
-        "sprinkler.fill": "16.0",
-        "square": "13.0",
-        "square.2.layers.3d": "16.0",
-        "square.2.layers.3d.bottom.filled": "16.0",
-        "square.2.layers.3d.fill": "17.0",
-        "square.2.layers.3d.top.filled": "16.0",
-        "square.2.stack.3d": "14.0",
-        "square.2.stack.3d.bottom.fill": "14.0",
-        "square.2.stack.3d.bottom.filled": "15.0",
-        "square.2.stack.3d.top.fill": "14.0",
-        "square.2.stack.3d.top.filled": "15.0",
-        "square.3.layers.3d": "16.0",
-        "square.3.layers.3d.bottom.filled": "16.0",
-        "square.3.layers.3d.down.backward": "15.1",
-        "square.3.layers.3d.down.backward.slash.rtl": "16.0",
-        "square.3.layers.3d.down.forward": "15.1",
-        "square.3.layers.3d.down.forward.slash.rtl": "16.0",
-        "square.3.layers.3d.down.left": "15.1",
-        "square.3.layers.3d.down.left.slash": "15.2",
-        "square.3.layers.3d.down.right": "15.1",
-        "square.3.layers.3d.down.right.slash": "15.2",
-        "square.3.layers.3d.middle.filled": "16.0",
-        "square.3.layers.3d.slash": "16.0",
-        "square.3.layers.3d.top.filled": "16.0",
-        "square.3.stack.3d": "14.0",
-        "square.3.stack.3d.bottom.fill": "14.0",
-        "square.3.stack.3d.bottom.filled": "15.0",
-        "square.3.stack.3d.middle.fill": "14.0",
-        "square.3.stack.3d.middle.filled": "15.0",
-        "square.3.stack.3d.slash": "15.2",
-        "square.3.stack.3d.top.fill": "14.0",
-        "square.3.stack.3d.top.filled": "15.0",
-        "square.and.arrow.down": "13.0",
-        "square.and.arrow.down.badge.checkmark": "18.1",
-        "square.and.arrow.down.badge.checkmark.fill": "18.1",
-        "square.and.arrow.down.badge.clock": "18.0",
-        "square.and.arrow.down.badge.clock.fill": "18.0",
-        "square.and.arrow.down.badge.xmark": "18.1",
-        "square.and.arrow.down.badge.xmark.fill": "18.1",
-        "square.and.arrow.down.fill": "13.0",
-        "square.and.arrow.down.on.square": "13.0",
-        "square.and.arrow.down.on.square.fill": "13.0",
-        "square.and.arrow.up": "13.0",
-        "square.and.arrow.up.badge.checkmark": "18.4",
-        "square.and.arrow.up.badge.checkmark.fill": "18.4",
-        "square.and.arrow.up.badge.clock": "17.2",
-        "square.and.arrow.up.badge.clock.fill": "17.2",
-        "square.and.arrow.up.circle": "15.0",
-        "square.and.arrow.up.circle.fill": "15.0",
-        "square.and.arrow.up.fill": "13.0",
-        "square.and.arrow.up.on.square": "13.0",
-        "square.and.arrow.up.on.square.fill": "13.0",
-        "square.and.arrow.up.trianglebadge.exclamationmark": "15.0",
-        "square.and.arrow.up.trianglebadge.exclamationmark.fill": "18.0",
-        "square.and.at.rectangle": "14.0",
-        "square.and.at.rectangle.fill": "15.0",
-        "square.and.line.vertical.and.square": "13.0",
-        "square.and.line.vertical.and.square.fill": "13.0",
-        "square.and.line.vertical.and.square.filled": "15.0",
-        "square.and.pencil": "13.0",
-        "square.and.pencil.circle": "16.0",
-        "square.and.pencil.circle.fill": "16.0",
-        "square.arrowtriangle.4.outward": "17.0",
-        "square.badge.plus": "17.0",
-        "square.badge.plus.fill": "17.0",
-        "square.bottomhalf.fill": "14.0",
-        "square.bottomhalf.filled": "15.0",
-        "square.bottomthird.inset.filled": "16.0",
-        "square.circle": "14.0",
-        "square.circle.fill": "14.0",
-        "square.dashed": "14.0",
-        "square.dashed.inset.fill": "14.0",
-        "square.dashed.inset.filled": "15.0",
-        "square.dashed.micro": "27.0",
-        "square.dotted": "16.0",
-        "square.fill": "13.0",
-        "square.fill.and.line.vertical.and.square": "13.0",
-        "square.fill.and.line.vertical.and.square.fill": "15.0",
-        "square.fill.and.line.vertical.square.fill": "13.0",
-        "square.fill.on.circle.fill": "13.0",
-        "square.fill.on.square": "14.0",
-        "square.fill.on.square.fill": "13.0",
-        "square.fill.text.grid.1x2": "14.0",
-        "square.filled.and.line.vertical.and.square": "15.0",
-        "square.filled.on.square": "15.0",
-        "square.grid.2x2": "13.0",
-        "square.grid.2x2.fill": "13.0",
-        "square.grid.3x1.below.line.grid.1x2": "14.0",
-        "square.grid.3x1.below.line.grid.1x2.fill": "15.0",
-        "square.grid.3x1.fill.below.line.grid.1x2": "14.0",
-        "square.grid.3x1.folder.badge.plus": "14.0",
-        "square.grid.3x1.folder.fill.badge.plus": "14.0",
-        "square.grid.3x2": "13.0",
-        "square.grid.3x2.fill": "13.0",
-        "square.grid.3x3": "14.0",
-        "square.grid.3x3.bottomleft.fill": "14.0",
-        "square.grid.3x3.bottomleft.filled": "15.0",
-        "square.grid.3x3.bottommiddle.fill": "14.0",
-        "square.grid.3x3.bottommiddle.filled": "15.0",
-        "square.grid.3x3.bottomright.fill": "14.0",
-        "square.grid.3x3.bottomright.filled": "15.0",
-        "square.grid.3x3.fill": "14.0",
-        "square.grid.3x3.fill.square": "14.0",
-        "square.grid.3x3.middle.fill": "14.0",
-        "square.grid.3x3.middle.filled": "15.0",
-        "square.grid.3x3.middleleft.fill": "14.0",
-        "square.grid.3x3.middleleft.filled": "15.0",
-        "square.grid.3x3.middleright.fill": "14.0",
-        "square.grid.3x3.middleright.filled": "15.0",
-        "square.grid.3x3.square": "15.0",
-        "square.grid.3x3.square.badge.ellipsis": "18.0",
-        "square.grid.3x3.topleft.fill": "14.0",
-        "square.grid.3x3.topleft.filled": "15.0",
-        "square.grid.3x3.topmiddle.fill": "14.0",
-        "square.grid.3x3.topmiddle.filled": "15.0",
-        "square.grid.3x3.topright.fill": "14.0",
-        "square.grid.3x3.topright.filled": "15.0",
-        "square.grid.4x3.fill": "13.0",
-        "square.grid.month": "27.0",
-        "square.inset.filled": "15.0",
-        "square.leadingthird.inset.filled": "16.0",
-        "square.lefthalf.fill": "13.0",
-        "square.lefthalf.filled": "15.0",
-        "square.leftthird.inset.filled": "16.0",
-        "square.on.circle": "13.0",
-        "square.on.square": "13.0",
-        "square.on.square.badge.person.crop": "16.0",
-        "square.on.square.badge.person.crop.fill": "16.0",
-        "square.on.square.dashed": "14.0",
-        "square.on.square.intersection.dashed": "16.0",
-        "square.on.square.squareshape.controlhandles": "14.0",
-        "square.resize": "17.0",
-        "square.resize.down": "17.0",
-        "square.resize.up": "17.0",
-        "square.righthalf.fill": "13.0",
-        "square.righthalf.filled": "15.0",
-        "square.rightthird.inset.filled": "16.0",
-        "square.slash": "14.0",
-        "square.slash.fill": "14.0",
-        "square.split.1x2": "13.0",
-        "square.split.1x2.fill": "13.0",
-        "square.split.2x1": "13.0",
-        "square.split.2x1.fill": "13.0",
-        "square.split.2x2": "13.0",
-        "square.split.2x2.fill": "13.0",
-        "square.split.bottomrightquarter": "14.0",
-        "square.split.bottomrightquarter.fill": "14.0",
-        "square.split.diagonal": "14.0",
-        "square.split.diagonal.2x2": "14.0",
-        "square.split.diagonal.2x2.fill": "14.0",
-        "square.split.diagonal.fill": "14.0",
-        "square.stack": "13.0",
-        "square.stack.3d.down.dottedline": "13.0",
-        "square.stack.3d.down.forward": "14.0",
-        "square.stack.3d.down.forward.fill": "14.0",
-        "square.stack.3d.down.right": "13.0",
-        "square.stack.3d.down.right.fill": "13.0",
-        "square.stack.3d.forward.dottedline": "14.0",
-        "square.stack.3d.forward.dottedline.fill": "14.0",
-        "square.stack.3d.up": "13.0",
-        "square.stack.3d.up.badge.a": "14.0",
-        "square.stack.3d.up.badge.a.fill": "14.0",
-        "square.stack.3d.up.badge.automatic": "17.0",
-        "square.stack.3d.up.badge.automatic.fill": "17.0",
-        "square.stack.3d.up.fill": "13.0",
-        "square.stack.3d.up.slash": "13.0",
-        "square.stack.3d.up.slash.fill": "13.0",
-        "square.stack.3d.up.trianglebadge.exclamationmark": "17.0",
-        "square.stack.3d.up.trianglebadge.exclamationmark.fill": "17.0",
-        "square.stack.fill": "13.0",
-        "square.text.square": "15.0",
-        "square.text.square.fill": "15.0",
-        "square.tophalf.fill": "14.0",
-        "square.tophalf.filled": "15.0",
-        "square.topthird.inset.filled": "16.0",
-        "square.trailingthird.inset.filled": "16.0",
-        "squareroot": "18.0",
-        "squares.below.rectangle": "13.0",
-        "squares.leading.rectangle": "16.0",
-        "squares.leading.rectangle.fill": "17.0",
-        "squareshape": "14.0",
-        "squareshape.controlhandles.on.squareshape.controlhandles": "14.0",
-        "squareshape.dashed.squareshape": "14.0",
-        "squareshape.dotted.split.2x2": "16.0",
-        "squareshape.dotted.squareshape": "17.0",
-        "squareshape.fill": "14.0",
-        "squareshape.on.pattern.diagonalline": "27.0",
-        "squareshape.split.2x2": "14.0",
-        "squareshape.split.2x2.dotted": "14.0",
-        "squareshape.split.2x2.dotted.inside": "18.4",
-        "squareshape.split.2x2.dotted.inside.and.outside": "18.4",
-        "squareshape.split.2x2.dotted.outside": "18.4",
-        "squareshape.split.3x3": "14.0",
-        "squareshape.squareshape.dashed": "14.0",
-        "squareshape.squareshape.dotted": "17.0",
-        "stairs": "16.0",
-        "star": "13.0",
-        "star.bubble": "15.0",
-        "star.bubble.fill": "15.0",
-        "star.calendar": "27.0",
-        "star.circle": "13.0",
-        "star.circle.fill": "13.0",
-        "star.fill": "13.0",
-        "star.hexagon": "18.4",
-        "star.hexagon.fill": "18.4",
-        "star.leadinghalf.fill": "14.0",
-        "star.leadinghalf.filled": "15.0",
-        "star.lefthalf.fill": "13.0",
-        "star.rectangle": "26.1",
-        "star.rectangle.fill": "26.1",
-        "star.slash": "13.0",
-        "star.slash.fill": "13.0",
-        "star.square": "14.0",
-        "star.square.fill": "14.0",
-        "star.square.on.square": "16.0",
-        "star.square.on.square.fill": "16.0",
-        "staroflife": "13.0",
-        "staroflife.circle": "14.0",
-        "staroflife.circle.fill": "14.0",
-        "staroflife.fill": "13.0",
-        "staroflife.shield": "17.0",
-        "staroflife.shield.fill": "17.0",
-        "steeringwheel": "16.1",
-        "steeringwheel.and.hands": "18.0",
-        "steeringwheel.and.heat.waves": "16.1",
-        "steeringwheel.and.key": "16.1",
-        "steeringwheel.and.liquid.wave": "17.0",
-        "steeringwheel.and.lock": "16.1",
-        "steeringwheel.arrow.trianglehead.counterclockwise.and.clockwise": "18.0",
-        "steeringwheel.arrowtriangle.left": "17.0",
-        "steeringwheel.arrowtriangle.right": "17.0",
-        "steeringwheel.badge.exclamationmark": "17.0",
-        "steeringwheel.badge.lock": "26.0",
-        "steeringwheel.circle": "17.0",
-        "steeringwheel.circle.fill": "17.0",
-        "steeringwheel.exclamationmark": "16.1",
-        "steeringwheel.road.lane": "16.1",
-        "steeringwheel.road.lane.dashed": "16.1",
-        "steeringwheel.slash": "16.1",
-        "sterlingsign": "16.0",
-        "sterlingsign.arrow.circlepath": "17.0",
-        "sterlingsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "sterlingsign.bank.building": "18.0",
-        "sterlingsign.bank.building.fill": "18.0",
-        "sterlingsign.building.classical": "27.0",
-        "sterlingsign.building.classical.fill": "27.0",
-        "sterlingsign.circle": "13.0",
-        "sterlingsign.circle.fill": "13.0",
-        "sterlingsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "sterlingsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "sterlingsign.ring": "18.0",
-        "sterlingsign.ring.dashed": "18.0",
-        "sterlingsign.square": "13.0",
-        "sterlingsign.square.fill": "13.0",
-        "stethoscope": "14.0",
-        "stethoscope.circle": "15.0",
-        "stethoscope.circle.fill": "15.0",
-        "stop": "13.0",
-        "stop.circle": "13.0",
-        "stop.circle.fill": "13.0",
-        "stop.fill": "13.0",
-        "stopwatch": "13.0",
-        "stopwatch.fill": "13.0",
-        "storefront": "17.0",
-        "storefront.circle": "17.0",
-        "storefront.circle.fill": "17.0",
-        "storefront.fill": "17.0",
-        "stove": "16.0",
-        "stove.fill": "16.0",
-        "strikethrough": "13.0",
-        "strikethrough.double": "26.0",
-        "stroke.line.diagonal": "26.0",
-        "stroke.line.diagonal.slash": "26.0",
-        "stroller": "16.1",
-        "stroller.fill": "16.1",
-        "studentdesk": "13.1",
-        "suit.club": "13.0",
-        "suit.club.fill": "13.0",
-        "suit.diamond": "13.0",
-        "suit.diamond.fill": "13.0",
-        "suit.heart": "13.0",
-        "suit.heart.fill": "13.0",
-        "suit.spade": "13.0",
-        "suit.spade.fill": "13.0",
-        "suitcase": "15.0",
-        "suitcase.cart": "15.0",
-        "suitcase.cart.fill": "15.0",
-        "suitcase.circle": "26.0",
-        "suitcase.circle.fill": "26.0",
-        "suitcase.fill": "15.0",
-        "suitcase.rolling": "16.1",
-        "suitcase.rolling.and.film": "26.0",
-        "suitcase.rolling.and.film.circle": "26.0",
-        "suitcase.rolling.and.film.circle.fill": "26.0",
-        "suitcase.rolling.and.film.fill": "26.0",
-        "suitcase.rolling.and.suitcase": "26.0",
-        "suitcase.rolling.and.suitcase.circle": "26.0",
-        "suitcase.rolling.and.suitcase.circle.fill": "26.0",
-        "suitcase.rolling.and.suitcase.fill": "26.0",
-        "suitcase.rolling.circle": "26.0",
-        "suitcase.rolling.circle.fill": "26.0",
-        "suitcase.rolling.fill": "16.1",
-        "sum": "13.0",
-        "sum.ar": "14.0",
-        "sun.and.horizon": "15.0",
-        "sun.and.horizon.circle": "16.0",
-        "sun.and.horizon.circle.fill": "16.0",
-        "sun.and.horizon.fill": "15.0",
-        "sun.dust": "13.0",
-        "sun.dust.circle": "16.0",
-        "sun.dust.circle.fill": "16.0",
-        "sun.dust.fill": "13.0",
-        "sun.haze": "13.0",
-        "sun.haze.circle": "16.0",
-        "sun.haze.circle.fill": "16.0",
-        "sun.haze.fill": "13.0",
-        "sun.horizon": "17.0",
-        "sun.horizon.circle": "17.0",
-        "sun.horizon.circle.fill": "17.0",
-        "sun.horizon.fill": "17.0",
-        "sun.lefthalf.filled": "18.0",
-        "sun.max": "13.0",
-        "sun.max.circle": "15.0",
-        "sun.max.circle.fill": "15.0",
-        "sun.max.fill": "13.0",
-        "sun.max.trianglebadge.exclamationmark": "16.0",
-        "sun.max.trianglebadge.exclamationmark.fill": "16.0",
-        "sun.min": "13.0",
-        "sun.min.fill": "13.0",
-        "sun.rain": "17.0",
-        "sun.rain.circle": "17.0",
-        "sun.rain.circle.fill": "17.0",
-        "sun.rain.fill": "17.0",
-        "sun.righthalf.filled": "18.0",
-        "sun.snow": "17.0",
-        "sun.snow.circle": "17.0",
-        "sun.snow.circle.fill": "17.0",
-        "sun.snow.fill": "17.0",
-        "sunglasses": "17.0",
-        "sunglasses.fill": "17.0",
-        "sunrise": "13.0",
-        "sunrise.circle": "16.0",
-        "sunrise.circle.fill": "16.0",
-        "sunrise.fill": "13.0",
-        "sunset": "13.0",
-        "sunset.circle": "16.0",
-        "sunset.circle.fill": "16.0",
-        "sunset.fill": "13.0",
-        "surfboard": "17.0",
-        "surfboard.fill": "17.0",
-        "suspension.shock": "18.0",
-        "suv.side": "16.1",
-        "suv.side.air.circulate": "16.1",
-        "suv.side.air.circulate.fill": "16.1",
-        "suv.side.air.fresh": "16.1",
-        "suv.side.air.fresh.fill": "16.1",
-        "suv.side.and.exclamationmark": "16.1",
-        "suv.side.and.exclamationmark.fill": "16.1",
-        "suv.side.arrow.left.and.right": "18.4",
-        "suv.side.arrow.left.and.right.fill": "18.4",
-        "suv.side.arrowtriangle.down": "16.1",
-        "suv.side.arrowtriangle.down.fill": "16.1",
-        "suv.side.arrowtriangle.up": "16.1",
-        "suv.side.arrowtriangle.up.arrowtriangle.down": "16.1",
-        "suv.side.arrowtriangle.up.arrowtriangle.down.fill": "16.1",
-        "suv.side.arrowtriangle.up.fill": "16.1",
-        "suv.side.fill": "16.1",
-        "suv.side.front.open": "16.1",
-        "suv.side.front.open.crop": "18.0",
-        "suv.side.front.open.crop.fill": "18.0",
-        "suv.side.front.open.fill": "16.1",
-        "suv.side.hill.descent.control": "18.0",
-        "suv.side.hill.descent.control.fill": "18.0",
-        "suv.side.hill.down": "17.0",
-        "suv.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle": "18.4",
-        "suv.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill": "18.4",
-        "suv.side.hill.down.fill": "17.0",
-        "suv.side.hill.up": "17.0",
-        "suv.side.hill.up.fill": "17.0",
-        "suv.side.lock": "17.0",
-        "suv.side.lock.fill": "17.0",
-        "suv.side.lock.open": "17.0",
-        "suv.side.lock.open.fill": "17.0",
-        "suv.side.rear.open": "16.1",
-        "suv.side.rear.open.crop": "18.0",
-        "suv.side.rear.open.crop.fill": "18.0",
-        "suv.side.rear.open.fill": "16.1",
-        "suv.side.roof.cargo.carrier": "18.0",
-        "suv.side.roof.cargo.carrier.fill": "18.0",
-        "suv.side.roof.cargo.carrier.slash": "18.0",
-        "suv.side.roof.cargo.carrier.slash.fill": "18.0",
-        "swatchpalette": "16.0",
-        "swatchpalette.fill": "16.0",
-        "swedishkronasign": "17.0",
-        "swedishkronasign.arrow.circlepath": "17.0",
-        "swedishkronasign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "swedishkronasign.bank.building": "18.0",
-        "swedishkronasign.bank.building.fill": "18.0",
-        "swedishkronasign.building.classical": "27.0",
-        "swedishkronasign.building.classical.fill": "27.0",
-        "swedishkronasign.circle": "17.0",
-        "swedishkronasign.circle.fill": "17.0",
-        "swedishkronasign.gauge.chart.lefthalf.righthalf": "18.0",
-        "swedishkronasign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "swedishkronasign.ring": "18.0",
-        "swedishkronasign.ring.dashed": "18.0",
-        "swedishkronasign.square": "17.0",
-        "swedishkronasign.square.fill": "17.0",
-        "swift": "14.0",
-        "swiftdata": "17.0",
-        "swirl.circle.righthalf.filled": "17.0",
-        "swirl.circle.righthalf.filled.inverse": "17.0",
-        "switch.2": "14.0",
-        "switch.programmable": "16.0",
-        "switch.programmable.fill": "16.0",
-        "switch.programmable.square": "16.0",
-        "switch.programmable.square.fill": "16.0",
-        "syringe": "16.0",
-        "syringe.fill": "16.0",
-        "t.bubble": "13.0",
-        "t.bubble.ar": "14.0",
-        "t.bubble.fill": "13.0",
-        "t.bubble.fill.ar": "14.0",
-        "t.bubble.fill.he": "14.0",
-        "t.bubble.he": "14.0",
-        "t.circle": "13.0",
-        "t.circle.fill": "13.0",
-        "t.square": "13.0",
-        "t.square.fill": "13.0",
-        "table": "13.0",
-        "table.badge.more": "13.0",
-        "table.badge.more.fill": "13.0",
-        "table.fill": "13.0",
-        "table.furniture": "16.0",
-        "table.furniture.fill": "16.0",
-        "tablecells": "14.0",
-        "tablecells.badge.ellipsis": "14.0",
-        "tablecells.badge.ellipsis.fill": "14.0",
-        "tablecells.fill": "14.0",
-        "tablecells.fill.badge.ellipsis": "15.0",
-        "tachometer": "18.0",
-        "tag": "13.0",
-        "tag.circle": "13.0",
-        "tag.circle.fill": "13.0",
-        "tag.fill": "13.0",
-        "tag.slash": "14.0",
-        "tag.slash.fill": "14.0",
-        "tag.square": "15.0",
-        "tag.square.fill": "15.0",
-        "taillight.fog": "16.1",
-        "taillight.fog.fill": "16.1",
-        "takeoutbag.and.cup.and.straw": "15.0",
-        "takeoutbag.and.cup.and.straw.fill": "15.0",
-        "target": "14.0",
-        "teddybear": "16.0",
-        "teddybear.fill": "16.0",
-        "teletype": "13.0",
-        "teletype.answer": "13.0",
-        "teletype.answer.circle": "15.0",
-        "teletype.answer.circle.fill": "15.0",
-        "teletype.circle": "14.0",
-        "teletype.circle.fill": "14.0",
-        "tengesign": "16.0",
-        "tengesign.arrow.circlepath": "17.0",
-        "tengesign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "tengesign.bank.building": "18.0",
-        "tengesign.bank.building.fill": "18.0",
-        "tengesign.building.classical": "27.0",
-        "tengesign.building.classical.fill": "27.0",
-        "tengesign.circle": "13.0",
-        "tengesign.circle.fill": "13.0",
-        "tengesign.gauge.chart.lefthalf.righthalf": "18.0",
-        "tengesign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "tengesign.ring": "18.0",
-        "tengesign.ring.dashed": "18.0",
-        "tengesign.square": "13.0",
-        "tengesign.square.fill": "13.0",
-        "tennis.racket": "16.0",
-        "tennis.racket.circle": "16.0",
-        "tennis.racket.circle.fill": "16.0",
-        "tennisball": "16.0",
-        "tennisball.circle": "16.0",
-        "tennisball.circle.fill": "16.0",
-        "tennisball.fill": "16.0",
-        "tent": "16.0",
-        "tent.2": "16.1",
-        "tent.2.circle": "16.1",
-        "tent.2.circle.fill": "16.1",
-        "tent.2.fill": "16.1",
-        "tent.circle": "16.1",
-        "tent.circle.fill": "16.1",
-        "tent.fill": "16.0",
-        "terminal": "14.0",
-        "terminal.fill": "14.0",
-        "testtube.2": "15.0",
-        "text.aligncenter": "13.0",
-        "text.alignleft": "13.0",
-        "text.alignright": "13.0",
-        "text.and.command.interface.window": "27.0",
-        "text.and.command.macwindow": "14.0",
-        "text.append": "13.0",
-        "text.badge.checkmark": "13.0",
-        "text.badge.checkmark.rtl": "14.0",
-        "text.badge.minus": "13.0",
-        "text.badge.plus": "13.0",
-        "text.badge.star": "13.0",
-        "text.badge.xmark": "13.0",
-        "text.below.folder": "26.0",
-        "text.below.folder.fill": "26.0",
-        "text.below.photo": "14.0",
-        "text.below.photo.fill": "14.0",
-        "text.below.photo.fill.rtl": "14.2",
-        "text.below.photo.rtl": "14.2",
-        "text.book.closed": "14.0",
-        "text.book.closed.fill": "14.0",
-        "text.bubble": "13.0",
-        "text.bubble.badge.clock": "18.0",
-        "text.bubble.badge.clock.fill": "18.0",
-        "text.bubble.badge.clock.fill.rtl": "18.0",
-        "text.bubble.badge.clock.rtl": "18.0",
-        "text.bubble.badge.sparkles": "27.0",
-        "text.bubble.badge.sparkles.fill": "27.0",
-        "text.bubble.badge.sparkles.fill.rtl": "27.0",
-        "text.bubble.badge.sparkles.rtl": "27.0",
-        "text.bubble.fill": "13.0",
-        "text.bubble.fill.rtl": "14.0",
-        "text.bubble.rtl": "14.0",
-        "text.cursor": "13.0",
-        "text.cursor.ar": "14.0",
-        "text.cursor.he": "14.0",
-        "text.cursor.hi": "14.0",
-        "text.cursor.ja": "14.0",
-        "text.cursor.ko": "14.0",
-        "text.cursor.th": "14.0",
-        "text.cursor.zh": "14.0",
-        "text.document": "18.0",
-        "text.document.fill": "18.0",
-        "text.insert": "13.0",
-        "text.justify": "13.0",
-        "text.justify.leading": "15.1",
-        "text.justify.left": "15.1",
-        "text.justify.right": "15.1",
-        "text.justify.trailing": "15.1",
-        "text.justifyleft": "13.0",
-        "text.justifyright": "13.0",
-        "text.line.2.summary": "26.0",
-        "text.line.2.summary.badge.xmark": "26.0",
-        "text.line.3.summary": "26.0",
-        "text.line.first.and.arrowtriangle.forward": "16.0",
-        "text.line.last.and.arrowtriangle.forward": "16.0",
-        "text.line.magnify": "18.0",
-        "text.magnifyingglass": "14.0",
-        "text.magnifyingglass.rtl": "14.0",
-        "text.menu": "27.0",
-        "text.pad.header": "26.0",
-        "text.pad.header.badge.clock": "26.0",
-        "text.pad.header.badge.clock.rtl": "26.0",
-        "text.pad.header.badge.plus": "26.0",
-        "text.page": "18.0",
-        "text.page.and.line.vertical.and.text.page": "27.0",
-        "text.page.and.line.vertical.and.text.page.rtl": "27.0",
-        "text.page.badge.magnifyingglass": "18.0",
-        "text.page.fill": "18.0",
-        "text.page.slash": "18.0",
-        "text.page.slash.fill": "18.0",
-        "text.page.slash.fill.rtl": "18.0",
-        "text.page.slash.rtl": "18.0",
-        "text.quote": "13.0",
-        "text.quote.rtl": "14.0",
-        "text.rectangle": "26.0",
-        "text.rectangle.fill": "26.0",
-        "text.rectangle.page": "18.0",
-        "text.rectangle.page.fill": "18.0",
-        "text.redaction": "14.0",
-        "text.square.filled": "26.0",
-        "text.viewfinder": "15.0",
-        "text.word.spacing": "16.0",
-        "textbox": "13.0",
-        "textbox.ar": "14.0",
-        "textbox.he": "14.0",
-        "textbox.hi": "14.0",
-        "textbox.ja": "14.0",
-        "textbox.ko": "14.0",
-        "textbox.th": "14.0",
-        "textbox.zh": "14.0",
-        "textformat": "13.0",
-        "textformat.12": "16.0",
-        "textformat.12.ar": "16.0",
-        "textformat.12.hi": "16.0",
-        "textformat.12.km": "17.0",
-        "textformat.12.my": "17.0",
-        "textformat.123": "13.0",
-        "textformat.123.ar": "14.0",
-        "textformat.123.hi": "15.0",
-        "textformat.abc": "13.0",
-        "textformat.abc.dottedunderline": "13.0",
-        "textformat.alt": "13.0",
-        "textformat.alt.ar": "18.0",
-        "textformat.alt.bn": "18.4",
-        "textformat.alt.el": "18.0",
-        "textformat.alt.gu": "18.4",
-        "textformat.alt.he": "18.0",
-        "textformat.alt.hi": "18.0",
-        "textformat.alt.ja": "18.0",
-        "textformat.alt.kn": "18.4",
-        "textformat.alt.ko": "18.0",
-        "textformat.alt.ml": "18.4",
-        "textformat.alt.mni": "18.4",
-        "textformat.alt.mr": "18.4",
-        "textformat.alt.or": "18.4",
-        "textformat.alt.pa": "18.4",
-        "textformat.alt.sat": "18.4",
-        "textformat.alt.si": "18.4",
-        "textformat.alt.ta": "18.4",
-        "textformat.alt.te": "18.4",
-        "textformat.alt.th": "18.0",
-        "textformat.alt.zh": "18.0",
-        "textformat.ar": "18.0",
-        "textformat.bn": "18.4",
-        "textformat.characters": "18.0",
-        "textformat.characters.ar": "18.0",
-        "textformat.characters.arrow.left.and.right": "18.0",
-        "textformat.characters.arrow.left.and.right.ar": "18.0",
-        "textformat.characters.arrow.left.and.right.bn": "18.4",
-        "textformat.characters.arrow.left.and.right.el": "18.0",
-        "textformat.characters.arrow.left.and.right.gu": "18.4",
-        "textformat.characters.arrow.left.and.right.he": "18.0",
-        "textformat.characters.arrow.left.and.right.hi": "18.0",
-        "textformat.characters.arrow.left.and.right.ja": "18.0",
-        "textformat.characters.arrow.left.and.right.kn": "18.4",
-        "textformat.characters.arrow.left.and.right.ko": "18.0",
-        "textformat.characters.arrow.left.and.right.ml": "18.4",
-        "textformat.characters.arrow.left.and.right.mni": "18.4",
-        "textformat.characters.arrow.left.and.right.mr": "18.4",
-        "textformat.characters.arrow.left.and.right.or": "18.4",
-        "textformat.characters.arrow.left.and.right.pa": "18.4",
-        "textformat.characters.arrow.left.and.right.ru": "18.0",
-        "textformat.characters.arrow.left.and.right.sat": "18.4",
-        "textformat.characters.arrow.left.and.right.si": "18.4",
-        "textformat.characters.arrow.left.and.right.ta": "18.4",
-        "textformat.characters.arrow.left.and.right.te": "18.4",
-        "textformat.characters.arrow.left.and.right.th": "18.0",
-        "textformat.characters.arrow.left.and.right.zh": "18.0",
-        "textformat.characters.bn": "18.4",
-        "textformat.characters.dottedunderline": "18.0",
-        "textformat.characters.dottedunderline.ar": "18.0",
-        "textformat.characters.dottedunderline.bn": "18.4",
-        "textformat.characters.dottedunderline.el": "18.0",
-        "textformat.characters.dottedunderline.gu": "18.4",
-        "textformat.characters.dottedunderline.he": "18.0",
-        "textformat.characters.dottedunderline.hi": "18.0",
-        "textformat.characters.dottedunderline.ja": "18.0",
-        "textformat.characters.dottedunderline.kn": "18.4",
-        "textformat.characters.dottedunderline.ko": "18.0",
-        "textformat.characters.dottedunderline.ml": "18.4",
-        "textformat.characters.dottedunderline.mni": "18.4",
-        "textformat.characters.dottedunderline.mr": "18.4",
-        "textformat.characters.dottedunderline.or": "18.4",
-        "textformat.characters.dottedunderline.pa": "18.4",
-        "textformat.characters.dottedunderline.ru": "18.0",
-        "textformat.characters.dottedunderline.sat": "18.4",
-        "textformat.characters.dottedunderline.si": "18.4",
-        "textformat.characters.dottedunderline.ta": "18.4",
-        "textformat.characters.dottedunderline.te": "18.4",
-        "textformat.characters.dottedunderline.th": "18.0",
-        "textformat.characters.dottedunderline.zh": "18.0",
-        "textformat.characters.el": "18.0",
-        "textformat.characters.gu": "18.4",
-        "textformat.characters.he": "18.0",
-        "textformat.characters.hi": "18.0",
-        "textformat.characters.ja": "18.0",
-        "textformat.characters.kn": "18.4",
-        "textformat.characters.ko": "18.0",
-        "textformat.characters.ml": "18.4",
-        "textformat.characters.mni": "18.4",
-        "textformat.characters.mr": "18.4",
-        "textformat.characters.or": "18.4",
-        "textformat.characters.pa": "18.4",
-        "textformat.characters.ru": "18.0",
-        "textformat.characters.sat": "18.4",
-        "textformat.characters.si": "18.4",
-        "textformat.characters.ta": "18.4",
-        "textformat.characters.te": "18.4",
-        "textformat.characters.th": "18.0",
-        "textformat.characters.zh": "18.0",
-        "textformat.el": "18.0",
-        "textformat.gu": "18.4",
-        "textformat.he": "18.0",
-        "textformat.hi": "18.0",
-        "textformat.ja": "18.0",
-        "textformat.kn": "18.4",
-        "textformat.ko": "18.0",
-        "textformat.ml": "18.4",
-        "textformat.mni": "18.4",
-        "textformat.mr": "18.4",
-        "textformat.numbers": "18.0",
-        "textformat.numbers.ar": "18.0",
-        "textformat.numbers.bn": "18.0",
-        "textformat.numbers.gu": "18.0",
-        "textformat.numbers.hi": "18.0",
-        "textformat.numbers.km": "18.0",
-        "textformat.numbers.kn": "18.0",
-        "textformat.numbers.ml": "18.0",
-        "textformat.numbers.mni": "18.0",
-        "textformat.numbers.mr": "26.0",
-        "textformat.numbers.my": "18.0",
-        "textformat.numbers.or": "18.0",
-        "textformat.numbers.pa": "18.0",
-        "textformat.numbers.sat": "18.0",
-        "textformat.numbers.te": "18.0",
-        "textformat.or": "18.4",
-        "textformat.pa": "18.4",
-        "textformat.sat": "18.4",
-        "textformat.si": "18.4",
-        "textformat.size": "13.0",
-        "textformat.size.ar": "14.2",
-        "textformat.size.bn": "18.0",
-        "textformat.size.gu": "18.0",
-        "textformat.size.he": "14.2",
-        "textformat.size.hi": "14.2",
-        "textformat.size.ja": "14.2",
-        "textformat.size.kn": "18.0",
-        "textformat.size.ko": "14.2",
-        "textformat.size.larger": "14.2",
-        "textformat.size.larger.ar": "14.2",
-        "textformat.size.larger.bn": "18.0",
-        "textformat.size.larger.gu": "18.0",
-        "textformat.size.larger.he": "14.2",
-        "textformat.size.larger.hi": "14.2",
-        "textformat.size.larger.ja": "14.2",
-        "textformat.size.larger.kn": "18.0",
-        "textformat.size.larger.ko": "14.2",
-        "textformat.size.larger.ml": "18.0",
-        "textformat.size.larger.mni": "18.0",
-        "textformat.size.larger.mr": "18.0",
-        "textformat.size.larger.or": "18.0",
-        "textformat.size.larger.pa": "18.0",
-        "textformat.size.larger.sat": "18.0",
-        "textformat.size.larger.si": "18.0",
-        "textformat.size.larger.ta": "18.0",
-        "textformat.size.larger.te": "18.0",
-        "textformat.size.larger.th": "14.2",
-        "textformat.size.larger.zh": "14.2",
-        "textformat.size.ml": "18.0",
-        "textformat.size.mni": "18.0",
-        "textformat.size.mr": "18.0",
-        "textformat.size.or": "18.0",
-        "textformat.size.pa": "18.0",
-        "textformat.size.sat": "18.0",
-        "textformat.size.si": "18.0",
-        "textformat.size.smaller": "14.2",
-        "textformat.size.smaller.ar": "14.2",
-        "textformat.size.smaller.bn": "18.0",
-        "textformat.size.smaller.gu": "18.0",
-        "textformat.size.smaller.he": "14.2",
-        "textformat.size.smaller.hi": "14.2",
-        "textformat.size.smaller.ja": "14.2",
-        "textformat.size.smaller.kn": "18.0",
-        "textformat.size.smaller.ko": "14.2",
-        "textformat.size.smaller.ml": "18.0",
-        "textformat.size.smaller.mni": "18.0",
-        "textformat.size.smaller.mr": "18.0",
-        "textformat.size.smaller.or": "18.0",
-        "textformat.size.smaller.pa": "18.0",
-        "textformat.size.smaller.sat": "18.0",
-        "textformat.size.smaller.si": "18.0",
-        "textformat.size.smaller.ta": "18.0",
-        "textformat.size.smaller.te": "18.0",
-        "textformat.size.smaller.th": "14.2",
-        "textformat.size.smaller.zh": "14.2",
-        "textformat.size.ta": "18.0",
-        "textformat.size.te": "18.0",
-        "textformat.size.th": "14.2",
-        "textformat.size.zh": "14.2",
-        "textformat.subscript": "13.0",
-        "textformat.subscript.ar": "14.2",
-        "textformat.subscript.bn": "18.4",
-        "textformat.subscript.gu": "18.4",
-        "textformat.subscript.he": "14.2",
-        "textformat.subscript.hi": "14.2",
-        "textformat.subscript.ja": "14.2",
-        "textformat.subscript.kn": "18.4",
-        "textformat.subscript.ko": "14.2",
-        "textformat.subscript.ml": "18.4",
-        "textformat.subscript.mni": "18.4",
-        "textformat.subscript.mr": "18.4",
-        "textformat.subscript.or": "18.4",
-        "textformat.subscript.pa": "18.4",
-        "textformat.subscript.sat": "18.4",
-        "textformat.subscript.si": "18.4",
-        "textformat.subscript.ta": "18.4",
-        "textformat.subscript.te": "18.4",
-        "textformat.subscript.th": "14.2",
-        "textformat.subscript.zh": "14.2",
-        "textformat.superscript": "13.0",
-        "textformat.superscript.ar": "14.2",
-        "textformat.superscript.bn": "18.4",
-        "textformat.superscript.gu": "18.4",
-        "textformat.superscript.he": "14.2",
-        "textformat.superscript.hi": "14.2",
-        "textformat.superscript.ja": "14.2",
-        "textformat.superscript.kn": "18.4",
-        "textformat.superscript.ko": "14.2",
-        "textformat.superscript.ml": "18.4",
-        "textformat.superscript.mni": "18.4",
-        "textformat.superscript.mr": "18.4",
-        "textformat.superscript.or": "18.4",
-        "textformat.superscript.pa": "18.4",
-        "textformat.superscript.sat": "18.4",
-        "textformat.superscript.si": "18.4",
-        "textformat.superscript.ta": "18.4",
-        "textformat.superscript.te": "18.4",
-        "textformat.superscript.th": "14.2",
-        "textformat.superscript.zh": "14.2",
-        "textformat.ta": "18.4",
-        "textformat.te": "18.4",
-        "textformat.th": "18.0",
-        "textformat.zh": "18.0",
-        "theatermask.and.paintbrush": "16.0",
-        "theatermask.and.paintbrush.fill": "16.0",
-        "theatermasks": "15.0",
-        "theatermasks.circle": "15.0",
-        "theatermasks.circle.fill": "15.0",
-        "theatermasks.fill": "15.0",
-        "thermometer": "13.0",
-        "thermometer.and.ellipsis": "26.0",
-        "thermometer.and.liquid.waves": "16.1",
-        "thermometer.and.liquid.waves.snowflake": "18.0",
-        "thermometer.and.liquid.waves.trianglebadge.exclamationmark": "18.0",
-        "thermometer.brakesignal": "16.0",
-        "thermometer.gauge.open": "26.0",
-        "thermometer.high": "16.0",
-        "thermometer.low": "16.0",
-        "thermometer.medium": "16.0",
-        "thermometer.medium.slash": "16.0",
-        "thermometer.snowflake": "13.0",
-        "thermometer.snowflake.circle": "16.0",
-        "thermometer.snowflake.circle.fill": "16.0",
-        "thermometer.sun": "13.0",
-        "thermometer.sun.circle": "16.0",
-        "thermometer.sun.circle.fill": "16.0",
-        "thermometer.sun.fill": "14.0",
-        "thermometer.tirepressure": "26.0",
-        "thermometer.transmission": "16.1",
-        "thermometer.variable": "18.0",
-        "thermometer.variable.and.figure": "17.0",
-        "thermometer.variable.and.figure.circle": "17.0",
-        "thermometer.variable.and.figure.circle.fill": "17.0",
-        "thermometer.variable.badge.clock": "26.0",
-        "thermometer.variable.badge.play": "26.0",
-        "ticket": "14.0",
-        "ticket.circle": "26.0",
-        "ticket.circle.fill": "26.0",
-        "ticket.fill": "14.0",
-        "timelapse": "13.0",
-        "timeline.selection": "14.0",
-        "timer": "13.0",
-        "timer.circle": "16.0",
-        "timer.circle.fill": "16.0",
-        "timer.square": "14.0",
-        "tire": "18.0",
-        "tire.badge.snowflake": "18.0",
-        "tirepressure": "17.0",
-        "togglepower": "14.0",
-        "toilet": "16.0",
-        "toilet.circle": "16.1",
-        "toilet.circle.fill": "16.1",
-        "toilet.fill": "16.0",
-        "tornado": "13.0",
-        "tornado.circle": "16.0",
-        "tornado.circle.fill": "16.0",
-        "tortoise": "13.0",
-        "tortoise.circle": "17.0",
-        "tortoise.circle.fill": "17.0",
-        "tortoise.fill": "13.0",
-        "torus": "14.2",
-        "touchid": "14.0",
-        "tow.hitch": "18.0",
-        "tow.hitch.exclamationmark": "18.0",
-        "tow.hitch.exclamationmark.fill": "18.0",
-        "tow.hitch.fill": "18.0",
-        "traction.control.tirepressure": "17.0",
-        "traction.control.tirepressure.exclamationmark": "17.0",
-        "traction.control.tirepressure.slash": "17.0",
-        "train.side.front.car": "15.0",
-        "train.side.middle.car": "15.0",
-        "train.side.rear.car": "15.0",
-        "tram": "14.0",
-        "tram.card": "26.0",
-        "tram.card.fill": "26.0",
-        "tram.circle": "14.0",
-        "tram.circle.fill": "14.0",
-        "tram.fill": "13.0",
-        "tram.fill.tunnel": "15.0",
-        "tram.tunnel.fill": "14.0",
-        "translate": "17.4",
-        "transmission": "16.1",
-        "trapezoid.and.line.horizontal": "15.0",
-        "trapezoid.and.line.horizontal.fill": "15.0",
-        "trapezoid.and.line.vertical": "15.0",
-        "trapezoid.and.line.vertical.fill": "15.0",
-        "trash": "13.0",
-        "trash.circle": "13.0",
-        "trash.circle.fill": "13.0",
-        "trash.fill": "13.0",
-        "trash.slash": "13.0",
-        "trash.slash.circle": "15.0",
-        "trash.slash.circle.fill": "15.0",
-        "trash.slash.fill": "13.0",
-        "trash.slash.square": "15.0",
-        "trash.slash.square.fill": "15.0",
-        "trash.square": "15.0",
-        "trash.square.fill": "15.0",
-        "tray": "13.0",
-        "tray.2": "13.0",
-        "tray.2.fill": "13.0",
-        "tray.and.arrow.down": "13.0",
-        "tray.and.arrow.down.fill": "13.0",
-        "tray.and.arrow.up": "13.0",
-        "tray.and.arrow.up.fill": "13.0",
-        "tray.badge": "26.0",
-        "tray.badge.fill": "26.0",
-        "tray.circle": "14.0",
-        "tray.circle.fill": "14.0",
-        "tray.fill": "13.0",
-        "tray.full": "13.0",
-        "tray.full.fill": "13.0",
-        "tree": "16.1",
-        "tree.circle": "16.1",
-        "tree.circle.fill": "16.1",
-        "tree.fill": "16.1",
-        "triangle": "13.0",
-        "triangle.bottomhalf.filled": "15.0",
-        "triangle.circle": "14.0",
-        "triangle.circle.fill": "14.0",
-        "triangle.fill": "13.0",
-        "triangle.inset.filled": "15.0",
-        "triangle.lefthalf.fill": "13.0",
-        "triangle.lefthalf.filled": "15.0",
-        "triangle.righthalf.fill": "13.0",
-        "triangle.righthalf.filled": "15.0",
-        "triangle.tophalf.filled": "15.0",
-        "triangleshape": "17.0",
-        "triangleshape.fill": "17.0",
-        "trophy": "16.0",
-        "trophy.circle": "16.0",
-        "trophy.circle.fill": "16.0",
-        "trophy.fill": "16.0",
-        "tropicalstorm": "13.0",
-        "tropicalstorm.circle": "16.0",
-        "tropicalstorm.circle.fill": "16.0",
-        "truck.box": "17.0",
-        "truck.box.badge.clock": "17.0",
-        "truck.box.badge.clock.fill": "17.0",
-        "truck.box.badge.clock.fill.rtl": "17.0",
-        "truck.box.badge.clock.rtl": "17.0",
-        "truck.box.fill": "17.0",
-        "truck.pickup.side": "17.0",
-        "truck.pickup.side.air.circulate": "17.0",
-        "truck.pickup.side.air.circulate.fill": "17.0",
-        "truck.pickup.side.air.fresh": "17.0",
-        "truck.pickup.side.air.fresh.fill": "17.0",
-        "truck.pickup.side.and.exclamationmark": "17.0",
-        "truck.pickup.side.and.exclamationmark.fill": "17.0",
-        "truck.pickup.side.arrow.left.and.right": "18.4",
-        "truck.pickup.side.arrow.left.and.right.fill": "18.4",
-        "truck.pickup.side.arrowtriangle.down": "17.0",
-        "truck.pickup.side.arrowtriangle.down.fill": "17.0",
-        "truck.pickup.side.arrowtriangle.up": "17.0",
-        "truck.pickup.side.arrowtriangle.up.arrowtriangle.down": "17.0",
-        "truck.pickup.side.arrowtriangle.up.arrowtriangle.down.fill": "17.0",
-        "truck.pickup.side.arrowtriangle.up.fill": "17.0",
-        "truck.pickup.side.fill": "17.0",
-        "truck.pickup.side.front.open": "17.0",
-        "truck.pickup.side.front.open.crop": "18.0",
-        "truck.pickup.side.front.open.crop.fill": "18.0",
-        "truck.pickup.side.front.open.fill": "17.0",
-        "truck.pickup.side.hill.down": "17.0",
-        "truck.pickup.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle": "18.4",
-        "truck.pickup.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill": "18.4",
-        "truck.pickup.side.hill.down.fill": "17.0",
-        "truck.pickup.side.hill.up": "17.0",
-        "truck.pickup.side.hill.up.fill": "17.0",
-        "truck.pickup.side.lock": "17.0",
-        "truck.pickup.side.lock.fill": "17.0",
-        "truck.pickup.side.lock.open": "17.0",
-        "truck.pickup.side.lock.open.fill": "17.0",
-        "truck.side.hill.descent.control": "18.0",
-        "truck.side.hill.descent.control.fill": "18.0",
-        "truck.side.roof.cargo.carrier": "18.0",
-        "truck.side.roof.cargo.carrier.fill": "18.0",
-        "truck.side.roof.cargo.carrier.slash": "18.0",
-        "truck.side.roof.cargo.carrier.slash.fill": "18.0",
-        "tsa": "18.0",
-        "tsa.circle": "18.0",
-        "tsa.circle.fill": "18.0",
-        "tsa.slash": "18.0",
-        "tshirt": "15.0",
-        "tshirt.circle": "17.0",
-        "tshirt.circle.fill": "17.0",
-        "tshirt.fill": "15.0",
-        "tugriksign": "16.0",
-        "tugriksign.arrow.circlepath": "17.0",
-        "tugriksign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "tugriksign.bank.building": "18.0",
-        "tugriksign.bank.building.fill": "18.0",
-        "tugriksign.building.classical": "27.0",
-        "tugriksign.building.classical.fill": "27.0",
-        "tugriksign.circle": "13.0",
-        "tugriksign.circle.fill": "13.0",
-        "tugriksign.gauge.chart.lefthalf.righthalf": "18.0",
-        "tugriksign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "tugriksign.ring": "18.0",
-        "tugriksign.ring.dashed": "18.0",
-        "tugriksign.square": "13.0",
-        "tugriksign.square.fill": "13.0",
-        "tuningfork": "13.0",
-        "turkishlirasign": "16.0",
-        "turkishlirasign.arrow.circlepath": "17.0",
-        "turkishlirasign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "turkishlirasign.bank.building": "18.0",
-        "turkishlirasign.bank.building.fill": "18.0",
-        "turkishlirasign.building.classical": "27.0",
-        "turkishlirasign.building.classical.fill": "27.0",
-        "turkishlirasign.circle": "13.0",
-        "turkishlirasign.circle.fill": "13.0",
-        "turkishlirasign.gauge.chart.lefthalf.righthalf": "18.0",
-        "turkishlirasign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "turkishlirasign.ring": "18.0",
-        "turkishlirasign.ring.dashed": "18.0",
-        "turkishlirasign.square": "13.0",
-        "turkishlirasign.square.fill": "13.0",
-        "tv": "13.0",
-        "tv.and.hifispeaker.fill": "14.0",
-        "tv.and.mediabox": "14.2",
-        "tv.and.mediabox.fill": "16.0",
-        "tv.badge.wifi": "17.0",
-        "tv.badge.wifi.fill": "17.0",
-        "tv.circle": "13.0",
-        "tv.circle.fill": "13.0",
-        "tv.fill": "13.0",
-        "tv.inset.filled": "15.0",
-        "tv.music.note": "13.0",
-        "tv.music.note.fill": "13.0",
-        "tv.slash": "17.0",
-        "tv.slash.fill": "17.0",
-        "u.circle": "13.0",
-        "u.circle.fill": "13.0",
-        "u.square": "13.0",
-        "u.square.fill": "13.0",
-        "uiwindow.split.2x1": "13.0",
-        "umbrella": "13.0",
-        "umbrella.circle": "26.0",
-        "umbrella.circle.fill": "26.0",
-        "umbrella.fill": "13.0",
-        "umbrella.gauge.open": "26.0",
-        "umbrella.percent": "16.0",
-        "umbrella.percent.ar": "16.0",
-        "umbrella.percent.fill": "16.0",
-        "umbrella.percent.fill.ar": "16.0",
-        "umbrella.sensor.tag.radiowaves.left.and.right": "26.0",
-        "umbrella.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "underline": "13.0",
-        "underline.double": "26.0",
-        "v.circle": "13.0",
-        "v.circle.fill": "13.0",
-        "v.square": "13.0",
-        "v.square.fill": "13.0",
-        "vent.airflow.diffused": "27.0",
-        "vent.airflow.focused": "27.0",
-        "vent.airflow.manual": "27.0",
-        "vent.airflow.oscillating": "27.0",
-        "vent.heat.waves.upward": "26.0",
-        "vial.viewfinder": "16.0",
-        "video": "13.0",
-        "video.and.waveform": "15.0",
-        "video.and.waveform.fill": "15.0",
-        "video.badge.checkmark": "14.0",
-        "video.badge.ellipsis": "15.0",
-        "video.badge.plus": "13.0",
-        "video.badge.plus.fill": "13.0",
-        "video.badge.questionmark": "27.0",
-        "video.badge.questionmark.ar": "27.0",
-        "video.badge.questionmark.fill": "27.0",
-        "video.badge.questionmark.fill.ar": "27.0",
-        "video.badge.shield.exclamationmark": "27.0",
-        "video.badge.shield.exclamationmark.fill": "27.0",
-        "video.badge.waveform": "17.0",
-        "video.badge.waveform.fill": "17.0",
-        "video.bubble": "17.0",
-        "video.bubble.fill": "17.0",
-        "video.bubble.fill.rtl": "17.0",
-        "video.bubble.left": "14.0",
-        "video.bubble.left.fill": "14.0",
-        "video.bubble.rtl": "17.0",
-        "video.circle": "13.0",
-        "video.circle.fill": "13.0",
-        "video.doorbell": "16.0",
-        "video.doorbell.fill": "16.0",
-        "video.fill": "13.0",
-        "video.fill.badge.checkmark": "14.0",
-        "video.fill.badge.ellipsis": "15.0",
-        "video.fill.badge.plus": "14.0",
-        "video.slash": "13.0",
-        "video.slash.circle": "17.0",
-        "video.slash.circle.fill": "17.0",
-        "video.slash.fill": "13.0",
-        "video.square": "15.0",
-        "video.square.fill": "15.0",
-        "videoprojector": "16.0",
-        "videoprojector.fill": "16.0",
-        "view.2d": "13.0",
-        "view.3d": "13.0",
-        "viewfinder": "13.0",
-        "viewfinder.and.person": "27.0",
-        "viewfinder.circle": "13.0",
-        "viewfinder.circle.fill": "13.0",
-        "viewfinder.rectangular": "17.0",
-        "viewfinder.trianglebadge.exclamationmark": "17.0",
-        "vision.pro": "18.0",
-        "vision.pro.and.arrow.forward": "18.0",
-        "vision.pro.and.arrow.forward.fill": "18.0",
-        "vision.pro.badge.checkmark": "26.0",
-        "vision.pro.badge.checkmark.fill": "26.0",
-        "vision.pro.badge.exclamationmark": "18.0",
-        "vision.pro.badge.exclamationmark.fill": "18.0",
-        "vision.pro.badge.play": "18.0",
-        "vision.pro.badge.play.fill": "18.0",
-        "vision.pro.circle": "18.0",
-        "vision.pro.circle.fill": "18.0",
-        "vision.pro.fill": "18.0",
-        "vision.pro.slash": "18.0",
-        "vision.pro.slash.circle": "18.0",
-        "vision.pro.slash.circle.fill": "18.0",
-        "vision.pro.slash.fill": "18.0",
-        "vision.pro.trianglebadge.exclamationmark": "18.0",
-        "vision.pro.trianglebadge.exclamationmark.fill": "18.0",
-        "visionpro": "17.0",
-        "visionpro.and.arrow.forward": "17.0",
-        "visionpro.and.arrow.forward.fill": "17.0",
-        "visionpro.badge.exclamationmark": "17.0",
-        "visionpro.badge.exclamationmark.fill": "17.0",
-        "visionpro.badge.play": "17.0",
-        "visionpro.badge.play.fill": "17.0",
-        "visionpro.circle": "17.0",
-        "visionpro.circle.fill": "17.0",
-        "visionpro.fill": "17.0",
-        "visionpro.slash": "17.0",
-        "visionpro.slash.circle": "17.0",
-        "visionpro.slash.circle.fill": "17.0",
-        "visionpro.slash.fill": "17.0",
-        "voiceover": "17.0",
-        "volleyball": "16.0",
-        "volleyball.circle": "16.0",
-        "volleyball.circle.fill": "16.0",
-        "volleyball.fill": "16.0",
-        "w.circle": "13.0",
-        "w.circle.fill": "13.0",
-        "w.square": "13.0",
-        "w.square.fill": "13.0",
-        "wake": "14.0",
-        "wake.circle": "15.0",
-        "wake.circle.fill": "15.0",
-        "wallet.bifold": "18.0",
-        "wallet.bifold.fill": "18.0",
-        "wallet.pass": "14.0",
-        "wallet.pass.fill": "14.0",
-        "wallet.sensor.tag.radiowaves.left.and.right": "26.0",
-        "wallet.sensor.tag.radiowaves.left.and.right.fill": "26.0",
-        "wand.and.outline": "18.2",
-        "wand.and.outline.inverse": "18.2",
-        "wand.and.rays": "13.0",
-        "wand.and.rays.inverse": "13.0",
-        "wand.and.sparkles": "18.0",
-        "wand.and.sparkles.inverse": "18.0",
-        "wand.and.stars": "13.0",
-        "wand.and.stars.inverse": "13.0",
-        "warninglight": "17.0",
-        "warninglight.fill": "17.0",
-        "washer": "16.0",
-        "washer.circle": "17.0",
-        "washer.circle.fill": "17.0",
-        "washer.fill": "16.0",
-        "watch.analog": "17.0",
-        "watchface.applewatch.case": "15.0",
-        "water.waves": "16.0",
-        "water.waves.and.arrow.down": "16.0",
-        "water.waves.and.arrow.down.trianglebadge.exclamationmark": "16.0",
-        "water.waves.and.arrow.trianglehead.down": "18.0",
-        "water.waves.and.arrow.trianglehead.down.trianglebadge.exclamationmark": "18.0",
-        "water.waves.and.arrow.trianglehead.up": "18.0",
-        "water.waves.and.arrow.up": "16.0",
-        "water.waves.slash": "16.0",
-        "waterbottle": "17.0",
-        "waterbottle.fill": "17.0",
-        "wave.3.backward": "14.0",
-        "wave.3.backward.circle": "14.0",
-        "wave.3.backward.circle.fill": "14.0",
-        "wave.3.down": "18.0",
-        "wave.3.down.car.side": "18.0",
-        "wave.3.down.car.side.fill": "18.0",
-        "wave.3.down.circle": "18.0",
-        "wave.3.down.circle.fill": "18.0",
-        "wave.3.down.convertible.side": "18.0",
-        "wave.3.down.convertible.side.fill": "18.0",
-        "wave.3.down.pickup.side": "18.0",
-        "wave.3.down.pickup.side.fill": "18.0",
-        "wave.3.down.suv.side": "18.0",
-        "wave.3.down.suv.side.fill": "18.0",
-        "wave.3.forward": "14.0",
-        "wave.3.forward.circle": "14.0",
-        "wave.3.forward.circle.fill": "14.0",
-        "wave.3.left": "14.0",
-        "wave.3.left.circle": "14.0",
-        "wave.3.left.circle.fill": "14.0",
-        "wave.3.right": "14.0",
-        "wave.3.right.circle": "14.0",
-        "wave.3.right.circle.fill": "14.0",
-        "wave.3.up": "18.0",
-        "wave.3.up.circle": "18.0",
-        "wave.3.up.circle.fill": "18.0",
-        "waveform": "13.0",
-        "waveform.and.magnifyingglass": "15.0",
-        "waveform.and.mic": "15.0",
-        "waveform.and.person": "27.0",
-        "waveform.and.person.filled": "17.0",
-        "waveform.badge.checkmark": "18.1",
-        "waveform.badge.exclamationmark": "15.0",
-        "waveform.badge.magnifyingglass": "17.0",
-        "waveform.badge.mic": "17.0",
-        "waveform.badge.microphone": "18.0",
-        "waveform.badge.minus": "15.0",
-        "waveform.badge.plus": "15.0",
-        "waveform.badge.xmark": "18.1",
-        "waveform.circle": "13.0",
-        "waveform.circle.fill": "13.0",
-        "waveform.low": "26.0",
-        "waveform.mid": "26.0",
-        "waveform.path": "13.0",
-        "waveform.path.badge.minus": "13.0",
-        "waveform.path.badge.plus": "13.0",
-        "waveform.path.ecg": "13.0",
-        "waveform.path.ecg.magnifyingglass": "18.1",
-        "waveform.path.ecg.rectangle": "14.0",
-        "waveform.path.ecg.rectangle.fill": "14.0",
-        "waveform.path.ecg.text": "18.1",
-        "waveform.path.ecg.text.clipboard": "18.1",
-        "waveform.path.ecg.text.clipboard.fill": "18.1",
-        "waveform.path.ecg.text.clipboard.fill.rtl": "18.1",
-        "waveform.path.ecg.text.clipboard.rtl": "18.1",
-        "waveform.path.ecg.text.page": "18.1",
-        "waveform.path.ecg.text.page.fill": "18.1",
-        "waveform.path.ecg.text.page.fill.rtl": "18.1",
-        "waveform.path.ecg.text.page.rtl": "18.1",
-        "waveform.path.ecg.text.rtl": "18.1",
-        "waveform.slash": "16.0",
-        "web.camera": "16.0",
-        "web.camera.fill": "16.0",
-        "wheelchair": "18.0",
-        "widget.extralarge": "18.0",
-        "widget.extralarge.badge.plus": "18.0",
-        "widget.grid.2x1.rectangle": "27.0",
-        "widget.grid.2x1.rectangle.fill": "27.0",
-        "widget.large": "18.0",
-        "widget.large.badge.plus": "18.0",
-        "widget.medium": "18.0",
-        "widget.medium.badge.plus": "18.0",
-        "widget.small": "18.0",
-        "widget.small.badge.exclamationmark": "27.0",
-        "widget.small.badge.plus": "18.0",
-        "wifi": "13.0",
-        "wifi.badge.lock": "26.0",
-        "wifi.circle": "15.0",
-        "wifi.circle.fill": "15.0",
-        "wifi.exclamationmark": "13.0",
-        "wifi.exclamationmark.circle": "17.0",
-        "wifi.exclamationmark.circle.fill": "17.0",
-        "wifi.router": "16.0",
-        "wifi.router.fill": "16.0",
-        "wifi.slash": "13.0",
-        "wifi.square": "15.0",
-        "wifi.square.fill": "15.0",
-        "wind": "13.0",
-        "wind.circle": "16.0",
-        "wind.circle.fill": "16.0",
-        "wind.snow": "13.0",
-        "wind.snow.circle": "16.0",
-        "wind.snow.circle.fill": "16.0",
-        "window.awning": "16.0",
-        "window.awning.closed": "16.0",
-        "window.casement": "16.0",
-        "window.casement.closed": "16.0",
-        "window.ceiling": "16.0",
-        "window.ceiling.closed": "16.0",
-        "window.horizontal": "16.0",
-        "window.horizontal.closed": "16.0",
-        "window.shade.closed": "16.0",
-        "window.shade.open": "16.0",
-        "window.vertical.closed": "16.0",
-        "window.vertical.open": "16.0",
-        "windshield.front.and.fluid": "16.0",
-        "windshield.front.and.fluid.and.spray": "16.1",
-        "windshield.front.and.heat.waves": "16.1",
-        "windshield.front.and.spray": "16.1",
-        "windshield.front.and.wiper": "16.0",
-        "windshield.front.and.wiper.and.drop": "16.0",
-        "windshield.front.and.wiper.and.spray": "16.1",
-        "windshield.front.and.wiper.exclamationmark": "16.1",
-        "windshield.front.and.wiper.intermittent": "16.1",
-        "windshield.rear.and.fluid": "16.0",
-        "windshield.rear.and.fluid.and.spray": "16.1",
-        "windshield.rear.and.heat.waves": "16.1",
-        "windshield.rear.and.spray": "16.1",
-        "windshield.rear.and.wiper": "16.0",
-        "windshield.rear.and.wiper.and.drop": "16.1",
-        "windshield.rear.and.wiper.and.spray": "16.1",
-        "windshield.rear.and.wiper.exclamationmark": "16.1",
-        "windshield.rear.and.wiper.intermittent": "16.1",
-        "wineglass": "16.0",
-        "wineglass.fill": "16.0",
-        "wonsign": "16.0",
-        "wonsign.arrow.circlepath": "17.0",
-        "wonsign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "wonsign.bank.building": "18.0",
-        "wonsign.bank.building.fill": "18.0",
-        "wonsign.building.classical": "27.0",
-        "wonsign.building.classical.fill": "27.0",
-        "wonsign.circle": "13.0",
-        "wonsign.circle.fill": "13.0",
-        "wonsign.gauge.chart.lefthalf.righthalf": "18.0",
-        "wonsign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "wonsign.ring": "18.0",
-        "wonsign.ring.dashed": "18.0",
-        "wonsign.square": "13.0",
-        "wonsign.square.fill": "13.0",
-        "wrench": "13.0",
-        "wrench.adjustable": "16.0",
-        "wrench.adjustable.fill": "16.0",
-        "wrench.and.screwdriver": "14.0",
-        "wrench.and.screwdriver.fill": "14.0",
-        "wrench.fill": "13.0",
-        "wrongwaysign": "16.1",
-        "wrongwaysign.fill": "16.1",
-        "x.circle": "13.0",
-        "x.circle.fill": "13.0",
-        "x.square": "13.0",
-        "x.square.fill": "13.0",
-        "x.squareroot": "13.0",
-        "xbox.logo": "16.0",
-        "xmark": "13.0",
-        "xmark.app": "15.0",
-        "xmark.app.fill": "15.0",
-        "xmark.bin": "14.0",
-        "xmark.bin.circle": "14.0",
-        "xmark.bin.circle.fill": "14.0",
-        "xmark.bin.fill": "14.0",
-        "xmark.circle": "13.0",
-        "xmark.circle.badge.airplane": "26.0",
-        "xmark.circle.badge.airplane.fill": "26.0",
-        "xmark.circle.fill": "13.0",
-        "xmark.diamond": "14.0",
-        "xmark.diamond.fill": "14.0",
-        "xmark.icloud": "13.0",
-        "xmark.icloud.fill": "13.0",
-        "xmark.interface.window": "27.0",
-        "xmark.octagon": "13.0",
-        "xmark.octagon.fill": "13.0",
-        "xmark.rectangle": "13.0",
-        "xmark.rectangle.fill": "13.0",
-        "xmark.rectangle.portrait": "14.0",
-        "xmark.rectangle.portrait.fill": "14.0",
-        "xmark.seal": "13.0",
-        "xmark.seal.fill": "13.0",
-        "xmark.shield": "13.0",
-        "xmark.shield.fill": "13.0",
-        "xmark.square": "13.0",
-        "xmark.square.fill": "13.0",
-        "xmark.triangle.circle.square": "18.0",
-        "xmark.triangle.circle.square.fill": "18.0",
-        "xmark.viewfinder": "27.0",
-        "xserve": "14.0",
-        "xserve.raid": "17.0",
-        "y.circle": "13.0",
-        "y.circle.fill": "13.0",
-        "y.square": "13.0",
-        "y.square.fill": "13.0",
-        "yensign": "16.0",
-        "yensign.arrow.circlepath": "17.0",
-        "yensign.arrow.trianglehead.counterclockwise.rotate.90": "18.0",
-        "yensign.bank.building": "18.0",
-        "yensign.bank.building.fill": "18.0",
-        "yensign.building.classical": "27.0",
-        "yensign.building.classical.fill": "27.0",
-        "yensign.circle": "13.0",
-        "yensign.circle.fill": "13.0",
-        "yensign.gauge.chart.lefthalf.righthalf": "18.0",
-        "yensign.gauge.chart.leftthird.topthird.rightthird": "18.0",
-        "yensign.ring": "18.0",
-        "yensign.ring.dashed": "18.0",
-        "yensign.square": "13.0",
-        "yensign.square.fill": "13.0",
-        "yieldsign": "17.0",
-        "yieldsign.fill": "17.0",
-        "z.circle": "13.0",
-        "z.circle.fill": "13.0",
-        "z.square": "13.0",
-        "z.square.fill": "13.0",
-        "zipper.page": "18.0",
-        "zl.button.roundedtop.horizontal": "17.0",
-        "zl.button.roundedtop.horizontal.fill": "17.0",
-        "zl.rectangle.roundedtop": "14.0",
-        "zl.rectangle.roundedtop.fill": "14.0",
-        "zr.button.roundedtop.horizontal": "17.0",
-        "zr.button.roundedtop.horizontal.fill": "17.0",
-        "zr.rectangle.roundedtop": "14.0",
-        "zr.rectangle.roundedtop.fill": "14.0",
-        "zzz": "13.0",
-    ]
+    static let introduced: [String: String] = {
+        // Store names as text grouped by version to keep Swift from compiling
+        // a dictionary literal with thousands of separate expressions.
+        let groups: [(String, String)] = [
+            ("13.0", """
+            0.circle
+            0.circle.fill
+            0.square
+            0.square.fill
+            00.circle
+            00.circle.fill
+            00.square
+            00.square.fill
+            01.circle
+            01.circle.fill
+            01.square
+            01.square.fill
+            02.circle
+            02.circle.fill
+            02.square
+            02.square.fill
+            03.circle
+            03.circle.fill
+            03.square
+            03.square.fill
+            04.circle
+            04.circle.fill
+            04.square
+            04.square.fill
+            05.circle
+            05.circle.fill
+            05.square
+            05.square.fill
+            06.circle
+            06.circle.fill
+            06.square
+            06.square.fill
+            07.circle
+            07.circle.fill
+            07.square
+            07.square.fill
+            08.circle
+            08.circle.fill
+            08.square
+            08.square.fill
+            09.circle
+            09.circle.fill
+            09.square
+            09.square.fill
+            1.circle
+            1.circle.fill
+            1.magnifyingglass
+            1.square
+            1.square.fill
+            10.circle
+            10.circle.fill
+            10.square
+            10.square.fill
+            11.circle
+            11.circle.fill
+            11.square
+            11.square.fill
+            12.circle
+            12.circle.fill
+            12.square
+            12.square.fill
+            13.circle
+            13.circle.fill
+            13.square
+            13.square.fill
+            14.circle
+            14.circle.fill
+            14.square
+            14.square.fill
+            15.circle
+            15.circle.fill
+            15.square
+            15.square.fill
+            16.circle
+            16.circle.fill
+            16.square
+            16.square.fill
+            17.circle
+            17.circle.fill
+            17.square
+            17.square.fill
+            18.circle
+            18.circle.fill
+            18.square
+            18.square.fill
+            19.circle
+            19.circle.fill
+            19.square
+            19.square.fill
+            2.circle
+            2.circle.fill
+            2.square
+            2.square.fill
+            20.circle
+            20.circle.fill
+            20.square
+            20.square.fill
+            21.circle
+            21.circle.fill
+            21.square
+            21.square.fill
+            22.circle
+            22.circle.fill
+            22.square
+            22.square.fill
+            23.circle
+            23.circle.fill
+            23.square
+            23.square.fill
+            24.circle
+            24.circle.fill
+            24.square
+            24.square.fill
+            25.circle
+            25.circle.fill
+            25.square
+            25.square.fill
+            26.circle
+            26.circle.fill
+            26.square
+            26.square.fill
+            27.circle
+            27.circle.fill
+            27.square
+            27.square.fill
+            28.circle
+            28.circle.fill
+            28.square
+            28.square.fill
+            29.circle
+            29.circle.fill
+            29.square
+            29.square.fill
+            3.circle
+            3.circle.fill
+            3.square
+            3.square.fill
+            30.circle
+            30.circle.fill
+            30.square
+            30.square.fill
+            31.circle
+            31.circle.fill
+            31.square
+            31.square.fill
+            32.circle
+            32.circle.fill
+            32.square
+            32.square.fill
+            33.circle
+            33.circle.fill
+            33.square
+            33.square.fill
+            34.circle
+            34.circle.fill
+            34.square
+            34.square.fill
+            35.circle
+            35.circle.fill
+            35.square
+            35.square.fill
+            36.circle
+            36.circle.fill
+            36.square
+            36.square.fill
+            37.circle
+            37.circle.fill
+            37.square
+            37.square.fill
+            38.circle
+            38.circle.fill
+            38.square
+            38.square.fill
+            39.circle
+            39.circle.fill
+            39.square
+            39.square.fill
+            4.alt.circle
+            4.alt.circle.fill
+            4.alt.square
+            4.alt.square.fill
+            4.circle
+            4.circle.fill
+            4.square
+            4.square.fill
+            40.circle
+            40.circle.fill
+            40.square
+            40.square.fill
+            41.circle
+            41.circle.fill
+            41.square
+            41.square.fill
+            42.circle
+            42.circle.fill
+            42.square
+            42.square.fill
+            43.circle
+            43.circle.fill
+            43.square
+            43.square.fill
+            44.circle
+            44.circle.fill
+            44.square
+            44.square.fill
+            45.circle
+            45.circle.fill
+            45.square
+            45.square.fill
+            46.circle
+            46.circle.fill
+            46.square
+            46.square.fill
+            47.circle
+            47.circle.fill
+            47.square
+            47.square.fill
+            48.circle
+            48.circle.fill
+            48.square
+            48.square.fill
+            49.circle
+            49.circle.fill
+            49.square
+            49.square.fill
+            5.circle
+            5.circle.fill
+            5.square
+            5.square.fill
+            50.circle
+            50.circle.fill
+            50.square
+            50.square.fill
+            6.alt.circle
+            6.alt.circle.fill
+            6.alt.square
+            6.alt.square.fill
+            6.circle
+            6.circle.fill
+            6.square
+            6.square.fill
+            7.circle
+            7.circle.fill
+            7.square
+            7.square.fill
+            8.circle
+            8.circle.fill
+            8.square
+            8.square.fill
+            9.alt.circle
+            9.alt.circle.fill
+            9.alt.square
+            9.alt.square.fill
+            9.circle
+            9.circle.fill
+            9.square
+            9.square.fill
+            a
+            a.circle
+            a.circle.fill
+            a.square
+            a.square.fill
+            airplane
+            airplayaudio
+            airplayvideo
+            alarm
+            alarm.fill
+            alt
+            ant
+            ant.circle
+            ant.circle.fill
+            ant.fill
+            antenna.radiowaves.left.and.right
+            app
+            app.badge
+            app.badge.fill
+            app.fill
+            app.gift
+            app.gift.fill
+            archivebox
+            archivebox.fill
+            arkit
+            arrow.2.circlepath
+            arrow.2.circlepath.circle
+            arrow.2.circlepath.circle.fill
+            arrow.2.squarepath
+            arrow.3.trianglepath
+            arrow.branch
+            arrow.clockwise
+            arrow.clockwise.circle
+            arrow.clockwise.circle.fill
+            arrow.clockwise.icloud
+            arrow.clockwise.icloud.fill
+            arrow.counterclockwise
+            arrow.counterclockwise.circle
+            arrow.counterclockwise.circle.fill
+            arrow.counterclockwise.icloud
+            arrow.counterclockwise.icloud.fill
+            arrow.down
+            arrow.down.circle
+            arrow.down.circle.fill
+            arrow.down.doc
+            arrow.down.doc.fill
+            arrow.down.left
+            arrow.down.left.circle
+            arrow.down.left.circle.fill
+            arrow.down.left.square
+            arrow.down.left.square.fill
+            arrow.down.left.video
+            arrow.down.left.video.fill
+            arrow.down.right
+            arrow.down.right.and.arrow.up.left
+            arrow.down.right.circle
+            arrow.down.right.circle.fill
+            arrow.down.right.square
+            arrow.down.right.square.fill
+            arrow.down.square
+            arrow.down.square.fill
+            arrow.down.to.line
+            arrow.down.to.line.alt
+            arrow.left
+            arrow.left.and.right
+            arrow.left.and.right.circle
+            arrow.left.and.right.circle.fill
+            arrow.left.and.right.square
+            arrow.left.and.right.square.fill
+            arrow.left.circle
+            arrow.left.circle.fill
+            arrow.left.square
+            arrow.left.square.fill
+            arrow.left.to.line
+            arrow.left.to.line.alt
+            arrow.merge
+            arrow.right
+            arrow.right.arrow.left
+            arrow.right.arrow.left.circle
+            arrow.right.arrow.left.circle.fill
+            arrow.right.arrow.left.square
+            arrow.right.arrow.left.square.fill
+            arrow.right.circle
+            arrow.right.circle.fill
+            arrow.right.square
+            arrow.right.square.fill
+            arrow.right.to.line
+            arrow.right.to.line.alt
+            arrow.swap
+            arrow.turn.down.left
+            arrow.turn.down.right
+            arrow.turn.left.down
+            arrow.turn.left.up
+            arrow.turn.right.down
+            arrow.turn.right.up
+            arrow.turn.up.left
+            arrow.turn.up.right
+            arrow.up
+            arrow.up.and.down
+            arrow.up.and.down.circle
+            arrow.up.and.down.circle.fill
+            arrow.up.and.down.square
+            arrow.up.and.down.square.fill
+            arrow.up.arrow.down
+            arrow.up.arrow.down.circle
+            arrow.up.arrow.down.circle.fill
+            arrow.up.arrow.down.square
+            arrow.up.arrow.down.square.fill
+            arrow.up.bin
+            arrow.up.bin.fill
+            arrow.up.circle
+            arrow.up.circle.fill
+            arrow.up.doc
+            arrow.up.doc.fill
+            arrow.up.left
+            arrow.up.left.and.arrow.down.right
+            arrow.up.left.circle
+            arrow.up.left.circle.fill
+            arrow.up.left.square
+            arrow.up.left.square.fill
+            arrow.up.right
+            arrow.up.right.circle
+            arrow.up.right.circle.fill
+            arrow.up.right.diamond
+            arrow.up.right.diamond.fill
+            arrow.up.right.square
+            arrow.up.right.square.fill
+            arrow.up.right.video
+            arrow.up.right.video.fill
+            arrow.up.square
+            arrow.up.square.fill
+            arrow.up.to.line
+            arrow.up.to.line.alt
+            arrow.uturn.down
+            arrow.uturn.down.circle
+            arrow.uturn.down.circle.fill
+            arrow.uturn.down.square
+            arrow.uturn.down.square.fill
+            arrow.uturn.left
+            arrow.uturn.left.circle
+            arrow.uturn.left.circle.fill
+            arrow.uturn.left.square
+            arrow.uturn.left.square.fill
+            arrow.uturn.right
+            arrow.uturn.right.circle
+            arrow.uturn.right.circle.fill
+            arrow.uturn.right.square
+            arrow.uturn.right.square.fill
+            arrow.uturn.up
+            arrow.uturn.up.circle
+            arrow.uturn.up.circle.fill
+            arrow.uturn.up.square
+            arrow.uturn.up.square.fill
+            arrowshape.turn.up.left
+            arrowshape.turn.up.left.2
+            arrowshape.turn.up.left.2.fill
+            arrowshape.turn.up.left.circle
+            arrowshape.turn.up.left.circle.fill
+            arrowshape.turn.up.left.fill
+            arrowshape.turn.up.right
+            arrowshape.turn.up.right.circle
+            arrowshape.turn.up.right.circle.fill
+            arrowshape.turn.up.right.fill
+            arrowtriangle.down
+            arrowtriangle.down.circle
+            arrowtriangle.down.circle.fill
+            arrowtriangle.down.fill
+            arrowtriangle.down.square
+            arrowtriangle.down.square.fill
+            arrowtriangle.left
+            arrowtriangle.left.circle
+            arrowtriangle.left.circle.fill
+            arrowtriangle.left.fill
+            arrowtriangle.left.square
+            arrowtriangle.left.square.fill
+            arrowtriangle.right
+            arrowtriangle.right.circle
+            arrowtriangle.right.circle.fill
+            arrowtriangle.right.fill
+            arrowtriangle.right.square
+            arrowtriangle.right.square.fill
+            arrowtriangle.up
+            arrowtriangle.up.circle
+            arrowtriangle.up.circle.fill
+            arrowtriangle.up.fill
+            arrowtriangle.up.square
+            arrowtriangle.up.square.fill
+            asterisk.circle
+            asterisk.circle.fill
+            at
+            at.badge.minus
+            at.badge.plus
+            australsign.circle
+            australsign.circle.fill
+            australsign.square
+            australsign.square.fill
+            b.circle
+            b.circle.fill
+            b.square
+            b.square.fill
+            backward
+            backward.end
+            backward.end.alt
+            backward.end.alt.fill
+            backward.end.fill
+            backward.fill
+            badge.plus.radiowaves.right
+            bag
+            bag.badge.minus
+            bag.badge.plus
+            bag.fill
+            bag.fill.badge.minus
+            bag.fill.badge.plus
+            bahtsign.circle
+            bahtsign.circle.fill
+            bahtsign.square
+            bahtsign.square.fill
+            bandage
+            bandage.fill
+            barcode
+            barcode.viewfinder
+            battery.0
+            battery.100
+            battery.25
+            bed.double
+            bed.double.fill
+            bell
+            bell.circle
+            bell.circle.fill
+            bell.fill
+            bell.slash
+            bell.slash.fill
+            bin.xmark
+            bin.xmark.fill
+            bitcoinsign.circle
+            bitcoinsign.circle.fill
+            bitcoinsign.square
+            bitcoinsign.square.fill
+            bold
+            bold.italic.underline
+            bold.underline
+            bolt
+            bolt.badge.a
+            bolt.badge.a.fill
+            bolt.circle
+            bolt.circle.fill
+            bolt.fill
+            bolt.horizontal
+            bolt.horizontal.circle
+            bolt.horizontal.circle.fill
+            bolt.horizontal.fill
+            bolt.horizontal.icloud
+            bolt.horizontal.icloud.fill
+            bolt.slash
+            bolt.slash.fill
+            book
+            book.circle
+            book.circle.fill
+            book.fill
+            bookmark
+            bookmark.fill
+            briefcase
+            briefcase.fill
+            bubble.left
+            bubble.left.and.bubble.right
+            bubble.left.and.bubble.right.fill
+            bubble.left.fill
+            bubble.middle.bottom
+            bubble.middle.bottom.fill
+            bubble.middle.top
+            bubble.middle.top.fill
+            bubble.right
+            bubble.right.fill
+            burn
+            burst
+            burst.fill
+            c.circle
+            c.circle.fill
+            c.square
+            c.square.fill
+            calendar
+            calendar.badge.minus
+            calendar.badge.plus
+            calendar.circle
+            calendar.circle.fill
+            camera
+            camera.circle
+            camera.circle.fill
+            camera.fill
+            camera.on.rectangle
+            camera.on.rectangle.fill
+            camera.rotate
+            camera.rotate.fill
+            camera.viewfinder
+            capslock
+            capslock.fill
+            capsule
+            capsule.fill
+            captions.bubble
+            captions.bubble.fill
+            car.fill
+            cart
+            cart.badge.minus
+            cart.badge.plus
+            cart.fill
+            cart.fill.badge.minus
+            cart.fill.badge.plus
+            cedisign.circle
+            cedisign.circle.fill
+            cedisign.square
+            cedisign.square.fill
+            centsign.circle
+            centsign.circle.fill
+            centsign.square
+            centsign.square.fill
+            chart.bar
+            chart.bar.fill
+            chart.pie
+            chart.pie.fill
+            checkmark
+            checkmark.circle
+            checkmark.circle.fill
+            checkmark.rectangle
+            checkmark.rectangle.fill
+            checkmark.seal
+            checkmark.seal.fill
+            checkmark.shield
+            checkmark.shield.fill
+            checkmark.square
+            checkmark.square.fill
+            chevron.compact.down
+            chevron.compact.left
+            chevron.compact.right
+            chevron.compact.up
+            chevron.down
+            chevron.down.circle
+            chevron.down.circle.fill
+            chevron.down.square
+            chevron.down.square.fill
+            chevron.left
+            chevron.left.2
+            chevron.left.circle
+            chevron.left.circle.fill
+            chevron.left.slash.chevron.right
+            chevron.left.square
+            chevron.left.square.fill
+            chevron.right
+            chevron.right.2
+            chevron.right.circle
+            chevron.right.circle.fill
+            chevron.right.square
+            chevron.right.square.fill
+            chevron.up
+            chevron.up.chevron.down
+            chevron.up.circle
+            chevron.up.circle.fill
+            chevron.up.square
+            chevron.up.square.fill
+            circle
+            circle.bottomthird.split
+            circle.fill
+            circle.grid.3x3
+            circle.grid.3x3.fill
+            circle.grid.hex
+            circle.grid.hex.fill
+            circle.lefthalf.fill
+            circle.righthalf.fill
+            clear
+            clear.fill
+            clock
+            clock.fill
+            cloud
+            cloud.bolt
+            cloud.bolt.fill
+            cloud.bolt.rain
+            cloud.bolt.rain.fill
+            cloud.drizzle
+            cloud.drizzle.fill
+            cloud.fill
+            cloud.fog
+            cloud.fog.fill
+            cloud.hail
+            cloud.hail.fill
+            cloud.heavyrain
+            cloud.heavyrain.fill
+            cloud.moon
+            cloud.moon.bolt
+            cloud.moon.bolt.fill
+            cloud.moon.fill
+            cloud.moon.rain
+            cloud.moon.rain.fill
+            cloud.rain
+            cloud.rain.fill
+            cloud.sleet
+            cloud.sleet.fill
+            cloud.snow
+            cloud.snow.fill
+            cloud.sun
+            cloud.sun.bolt
+            cloud.sun.bolt.fill
+            cloud.sun.fill
+            cloud.sun.rain
+            cloud.sun.rain.fill
+            coloncurrencysign.circle
+            coloncurrencysign.circle.fill
+            coloncurrencysign.square
+            coloncurrencysign.square.fill
+            command
+            control
+            creditcard
+            creditcard.fill
+            crop
+            crop.rotate
+            cruzeirosign.circle
+            cruzeirosign.circle.fill
+            cruzeirosign.square
+            cruzeirosign.square.fill
+            cube
+            cube.box
+            cube.box.fill
+            cube.fill
+            cursor.rays
+            d.circle
+            d.circle.fill
+            d.square
+            d.square.fill
+            decrease.indent
+            decrease.quotelevel
+            delete.left
+            delete.left.fill
+            delete.right
+            delete.right.fill
+            desktopcomputer
+            dial
+            dial.fill
+            divide
+            divide.circle
+            divide.circle.fill
+            divide.square
+            divide.square.fill
+            doc
+            doc.append
+            doc.circle
+            doc.circle.fill
+            doc.fill
+            doc.on.clipboard
+            doc.on.clipboard.fill
+            doc.on.doc
+            doc.on.doc.fill
+            doc.plaintext
+            doc.richtext
+            doc.text
+            doc.text.fill
+            doc.text.magnifyingglass
+            doc.text.viewfinder
+            dollarsign.circle
+            dollarsign.circle.fill
+            dollarsign.square
+            dollarsign.square.fill
+            dongsign.circle
+            dongsign.circle.fill
+            dongsign.square
+            dongsign.square.fill
+            dot.radiowaves.left.and.right
+            dot.radiowaves.right
+            dot.square
+            dot.square.fill
+            drop.triangle
+            drop.triangle.fill
+            e.circle
+            e.circle.fill
+            e.square
+            e.square.fill
+            ear
+            eject
+            eject.fill
+            ellipses.bubble
+            ellipses.bubble.fill
+            ellipsis
+            ellipsis.circle
+            ellipsis.circle.fill
+            envelope
+            envelope.badge
+            envelope.badge.fill
+            envelope.circle
+            envelope.circle.fill
+            envelope.fill
+            envelope.open
+            envelope.open.fill
+            equal
+            equal.circle
+            equal.circle.fill
+            equal.square
+            equal.square.fill
+            escape
+            eurosign.circle
+            eurosign.circle.fill
+            eurosign.square
+            eurosign.square.fill
+            exclamationmark
+            exclamationmark.bubble
+            exclamationmark.bubble.fill
+            exclamationmark.circle
+            exclamationmark.circle.fill
+            exclamationmark.icloud
+            exclamationmark.icloud.fill
+            exclamationmark.octagon
+            exclamationmark.octagon.fill
+            exclamationmark.shield
+            exclamationmark.shield.fill
+            exclamationmark.square
+            exclamationmark.square.fill
+            exclamationmark.triangle
+            exclamationmark.triangle.fill
+            eye
+            eye.fill
+            eye.slash
+            eye.slash.fill
+            eyedropper
+            eyedropper.full
+            eyedropper.halffull
+            eyeglasses
+            f.circle
+            f.circle.fill
+            f.cursive
+            f.cursive.circle
+            f.cursive.circle.fill
+            f.square
+            f.square.fill
+            faceid
+            film
+            film.fill
+            flag
+            flag.circle
+            flag.circle.fill
+            flag.fill
+            flag.slash
+            flag.slash.fill
+            flame
+            flame.fill
+            florinsign.circle
+            florinsign.circle.fill
+            florinsign.square
+            florinsign.square.fill
+            flowchart
+            flowchart.fill
+            folder
+            folder.badge.minus
+            folder.badge.person.crop
+            folder.badge.plus
+            folder.circle
+            folder.circle.fill
+            folder.fill
+            folder.fill.badge.minus
+            folder.fill.badge.person.crop
+            folder.fill.badge.plus
+            forward
+            forward.end
+            forward.end.alt
+            forward.end.alt.fill
+            forward.end.fill
+            forward.fill
+            francsign.circle
+            francsign.circle.fill
+            francsign.square
+            francsign.square.fill
+            function
+            fx
+            g.circle
+            g.circle.fill
+            g.square
+            g.square.fill
+            gamecontroller
+            gamecontroller.fill
+            gauge
+            gauge.badge.minus
+            gauge.badge.plus
+            gear
+            gift
+            gift.fill
+            globe
+            gobackward
+            gobackward.10
+            gobackward.10.ar
+            gobackward.10.hi
+            gobackward.15
+            gobackward.15.ar
+            gobackward.15.hi
+            gobackward.30
+            gobackward.30.ar
+            gobackward.30.hi
+            gobackward.45
+            gobackward.45.ar
+            gobackward.45.hi
+            gobackward.60
+            gobackward.60.ar
+            gobackward.60.hi
+            gobackward.75
+            gobackward.75.ar
+            gobackward.75.hi
+            gobackward.90
+            gobackward.90.ar
+            gobackward.90.hi
+            gobackward.minus
+            goforward
+            goforward.10
+            goforward.10.ar
+            goforward.10.hi
+            goforward.15
+            goforward.15.ar
+            goforward.15.hi
+            goforward.30
+            goforward.30.ar
+            goforward.30.hi
+            goforward.45
+            goforward.45.ar
+            goforward.45.hi
+            goforward.60
+            goforward.60.ar
+            goforward.60.hi
+            goforward.75
+            goforward.75.ar
+            goforward.75.hi
+            goforward.90
+            goforward.90.ar
+            goforward.90.hi
+            goforward.plus
+            greaterthan
+            greaterthan.circle
+            greaterthan.circle.fill
+            greaterthan.square
+            greaterthan.square.fill
+            grid
+            grid.circle
+            grid.circle.fill
+            guaranisign.circle
+            guaranisign.circle.fill
+            guaranisign.square
+            guaranisign.square.fill
+            guitars
+            h.circle
+            h.circle.fill
+            h.square
+            h.square.fill
+            hammer
+            hammer.fill
+            hand.draw
+            hand.draw.fill
+            hand.point.left
+            hand.point.left.fill
+            hand.point.right
+            hand.point.right.fill
+            hand.raised
+            hand.raised.fill
+            hand.raised.slash
+            hand.raised.slash.fill
+            hand.thumbsdown
+            hand.thumbsdown.fill
+            hand.thumbsup
+            hand.thumbsup.fill
+            hare
+            hare.fill
+            headphones
+            heart
+            heart.circle
+            heart.circle.fill
+            heart.fill
+            heart.slash
+            heart.slash.circle
+            heart.slash.circle.fill
+            heart.slash.fill
+            helm
+            hexagon
+            hexagon.fill
+            hifispeaker
+            hifispeaker.fill
+            hourglass
+            hourglass.bottomhalf.fill
+            hourglass.tophalf.fill
+            house
+            house.fill
+            hryvniasign.circle
+            hryvniasign.circle.fill
+            hryvniasign.square
+            hryvniasign.square.fill
+            hurricane
+            i.circle
+            i.circle.fill
+            i.square
+            i.square.fill
+            icloud
+            icloud.and.arrow.down
+            icloud.and.arrow.down.fill
+            icloud.and.arrow.up
+            icloud.and.arrow.up.fill
+            icloud.circle
+            icloud.circle.fill
+            icloud.fill
+            icloud.slash
+            icloud.slash.fill
+            increase.indent
+            increase.quotelevel
+            indianrupeesign.circle
+            indianrupeesign.circle.fill
+            indianrupeesign.square
+            indianrupeesign.square.fill
+            info
+            info.circle
+            info.circle.fill
+            italic
+            j.circle
+            j.circle.fill
+            j.square
+            j.square.fill
+            k.circle
+            k.circle.fill
+            k.square
+            k.square.fill
+            keyboard
+            keyboard.chevron.compact.down
+            kipsign.circle
+            kipsign.circle.fill
+            kipsign.square
+            kipsign.square.fill
+            l.circle
+            l.circle.fill
+            l.square
+            l.square.fill
+            largecircle.fill.circle
+            larisign.circle
+            larisign.circle.fill
+            larisign.square
+            larisign.square.fill
+            lasso
+            leaf.arrow.circlepath
+            lessthan
+            lessthan.circle
+            lessthan.circle.fill
+            lessthan.square
+            lessthan.square.fill
+            light.max
+            light.min
+            lightbulb
+            lightbulb.fill
+            lightbulb.slash
+            lightbulb.slash.fill
+            line.horizontal.3
+            line.horizontal.3.decrease
+            line.horizontal.3.decrease.circle
+            line.horizontal.3.decrease.circle.fill
+            link
+            link.circle
+            link.circle.fill
+            link.icloud
+            link.icloud.fill
+            lirasign.circle
+            lirasign.circle.fill
+            lirasign.square
+            lirasign.square.fill
+            list.bullet
+            list.bullet.below.rectangle
+            list.bullet.indent
+            list.dash
+            list.number
+            list.number.rtl
+            livephoto
+            livephoto.play
+            livephoto.slash
+            location
+            location.circle
+            location.circle.fill
+            location.fill
+            location.north
+            location.north.fill
+            location.north.line
+            location.north.line.fill
+            location.slash
+            location.slash.fill
+            lock
+            lock.circle
+            lock.circle.fill
+            lock.fill
+            lock.icloud
+            lock.icloud.fill
+            lock.open
+            lock.open.fill
+            lock.rotation
+            lock.rotation.open
+            lock.shield
+            lock.shield.fill
+            lock.slash
+            lock.slash.fill
+            m.circle
+            m.circle.fill
+            m.square
+            m.square.fill
+            macwindow
+            magnifyingglass
+            magnifyingglass.circle
+            magnifyingglass.circle.fill
+            manatsign.circle
+            manatsign.circle.fill
+            manatsign.square
+            manatsign.square.fill
+            map
+            map.fill
+            mappin
+            mappin.and.ellipse
+            mappin.slash
+            memories
+            memories.badge.minus
+            memories.badge.plus
+            message
+            message.circle
+            message.circle.fill
+            message.fill
+            metronome
+            mic
+            mic.circle
+            mic.circle.fill
+            mic.fill
+            mic.slash
+            mic.slash.fill
+            millsign.circle
+            millsign.circle.fill
+            millsign.square
+            millsign.square.fill
+            minus
+            minus.circle
+            minus.circle.fill
+            minus.magnifyingglass
+            minus.rectangle
+            minus.rectangle.fill
+            minus.slash.plus
+            minus.square
+            minus.square.fill
+            moon
+            moon.circle
+            moon.circle.fill
+            moon.fill
+            moon.stars
+            moon.stars.fill
+            moon.zzz
+            moon.zzz.fill
+            multiply
+            multiply.circle
+            multiply.circle.fill
+            multiply.square
+            multiply.square.fill
+            music.house
+            music.house.fill
+            music.mic
+            music.note
+            music.note.list
+            n.circle
+            n.circle.fill
+            n.square
+            n.square.fill
+            nairasign.circle
+            nairasign.circle.fill
+            nairasign.square
+            nairasign.square.fill
+            nosign
+            number
+            number.circle
+            number.circle.fill
+            number.square
+            number.square.fill
+            o.circle
+            o.circle.fill
+            o.square
+            o.square.fill
+            option
+            p.circle
+            p.circle.fill
+            p.square
+            p.square.fill
+            paintbrush
+            paintbrush.fill
+            pano
+            pano.fill
+            paperclip
+            paperplane
+            paperplane.fill
+            paragraph
+            pause
+            pause.circle
+            pause.circle.fill
+            pause.fill
+            pause.rectangle
+            pause.rectangle.fill
+            pencil
+            pencil.and.ellipsis.rectangle
+            pencil.and.outline
+            pencil.circle
+            pencil.circle.fill
+            pencil.slash
+            pencil.tip
+            pencil.tip.crop.circle
+            pencil.tip.crop.circle.badge.minus
+            pencil.tip.crop.circle.badge.plus
+            percent
+            person
+            person.2
+            person.2.fill
+            person.2.square.stack
+            person.2.square.stack.fill
+            person.3
+            person.3.fill
+            person.badge.minus
+            person.badge.minus.fill
+            person.badge.plus
+            person.badge.plus.fill
+            person.circle
+            person.circle.fill
+            person.crop.circle
+            person.crop.circle.badge.checkmark
+            person.crop.circle.badge.exclam
+            person.crop.circle.badge.minus
+            person.crop.circle.badge.plus
+            person.crop.circle.badge.xmark
+            person.crop.circle.fill
+            person.crop.circle.fill.badge.checkmark
+            person.crop.circle.fill.badge.exclam
+            person.crop.circle.fill.badge.minus
+            person.crop.circle.fill.badge.plus
+            person.crop.circle.fill.badge.xmark
+            person.crop.rectangle
+            person.crop.rectangle.fill
+            person.crop.square
+            person.crop.square.fill
+            person.fill
+            person.icloud
+            person.icloud.fill
+            personalhotspot
+            perspective
+            pesetasign.circle
+            pesetasign.circle.fill
+            pesetasign.square
+            pesetasign.square.fill
+            pesosign.circle
+            pesosign.circle.fill
+            pesosign.square
+            pesosign.square.fill
+            phone
+            phone.arrow.down.left
+            phone.arrow.right
+            phone.arrow.up.right
+            phone.badge.plus
+            phone.circle
+            phone.circle.fill
+            phone.down
+            phone.down.circle
+            phone.down.circle.fill
+            phone.down.fill
+            phone.fill
+            phone.fill.arrow.down.left
+            phone.fill.arrow.right
+            phone.fill.arrow.up.right
+            phone.fill.badge.plus
+            photo
+            photo.fill
+            photo.fill.on.rectangle.fill
+            photo.on.rectangle
+            pin
+            pin.fill
+            pin.slash
+            pin.slash.fill
+            play
+            play.circle
+            play.circle.fill
+            play.fill
+            play.rectangle
+            play.rectangle.fill
+            playpause
+            playpause.fill
+            plus
+            plus.app
+            plus.app.fill
+            plus.bubble
+            plus.bubble.fill
+            plus.circle
+            plus.circle.fill
+            plus.magnifyingglass
+            plus.rectangle
+            plus.rectangle.fill
+            plus.rectangle.fill.on.rectangle.fill
+            plus.rectangle.on.rectangle
+            plus.slash.minus
+            plus.square
+            plus.square.fill
+            plus.square.fill.on.square.fill
+            plus.square.on.square
+            plusminus
+            plusminus.circle
+            plusminus.circle.fill
+            power
+            printer
+            printer.fill
+            projective
+            purchased
+            purchased.circle
+            purchased.circle.fill
+            q.circle
+            q.circle.fill
+            q.square
+            q.square.fill
+            qrcode
+            qrcode.viewfinder
+            questionmark
+            questionmark.circle
+            questionmark.circle.fill
+            questionmark.diamond
+            questionmark.diamond.fill
+            questionmark.square
+            questionmark.square.fill
+            questionmark.video
+            questionmark.video.fill
+            questionmark.video.fill.rtl
+            questionmark.video.rtl
+            quote.bubble
+            quote.bubble.fill
+            r.circle
+            r.circle.fill
+            r.square
+            r.square.fill
+            radiowaves.left
+            radiowaves.right
+            rays
+            recordingtape
+            rectangle
+            rectangle.3.offgrid
+            rectangle.3.offgrid.fill
+            rectangle.and.arrow.up.right.and.arrow.down.left
+            rectangle.and.arrow.up.right.and.arrow.down.left.slash
+            rectangle.and.paperclip
+            rectangle.badge.checkmark
+            rectangle.badge.xmark
+            rectangle.compress.vertical
+            rectangle.dock
+            rectangle.expand.vertical
+            rectangle.fill
+            rectangle.fill.badge.checkmark
+            rectangle.fill.badge.xmark
+            rectangle.fill.on.rectangle.angled.fill
+            rectangle.fill.on.rectangle.fill
+            rectangle.grid.1x2
+            rectangle.grid.1x2.fill
+            rectangle.grid.2x2
+            rectangle.grid.2x2.fill
+            rectangle.grid.3x2
+            rectangle.grid.3x2.fill
+            rectangle.on.rectangle
+            rectangle.on.rectangle.angled
+            rectangle.split.3x1
+            rectangle.split.3x1.fill
+            rectangle.split.3x3
+            rectangle.split.3x3.fill
+            rectangle.stack
+            rectangle.stack.badge.minus
+            rectangle.stack.badge.person.crop
+            rectangle.stack.badge.plus
+            rectangle.stack.fill
+            rectangle.stack.fill.badge.minus
+            rectangle.stack.fill.badge.person.crop
+            rectangle.stack.fill.badge.plus
+            rectangle.stack.person.crop
+            rectangle.stack.person.crop.fill
+            repeat
+            repeat.1
+            return
+            rhombus
+            rhombus.fill
+            rosette
+            rotate.left
+            rotate.left.fill
+            rotate.right
+            rotate.right.fill
+            rublesign.circle
+            rublesign.circle.fill
+            rublesign.square
+            rublesign.square.fill
+            rupeesign.circle
+            rupeesign.circle.fill
+            rupeesign.square
+            rupeesign.square.fill
+            s.circle
+            s.circle.fill
+            s.square
+            s.square.fill
+            safari
+            safari.fill
+            scissors
+            scope
+            scribble
+            selection.pin.in.out
+            sheqelsign.circle
+            sheqelsign.circle.fill
+            sheqelsign.square
+            sheqelsign.square.fill
+            shield
+            shield.fill
+            shield.lefthalf.fill
+            shield.slash
+            shield.slash.fill
+            shift
+            shift.fill
+            shuffle
+            sidebar.left
+            sidebar.right
+            signature
+            skew
+            slash.circle
+            slash.circle.fill
+            slider.horizontal.3
+            slider.horizontal.below.rectangle
+            slowmo
+            smallcircle.circle
+            smallcircle.circle.fill
+            smallcircle.fill.circle
+            smallcircle.fill.circle.fill
+            smiley
+            smiley.fill
+            smoke
+            smoke.fill
+            snow
+            sparkles
+            speaker
+            speaker.1
+            speaker.1.fill
+            speaker.2
+            speaker.2.fill
+            speaker.3
+            speaker.3.fill
+            speaker.fill
+            speaker.slash
+            speaker.slash.fill
+            speaker.slash.fill.rtl
+            speaker.slash.rtl
+            speaker.zzz
+            speaker.zzz.fill
+            speaker.zzz.fill.rtl
+            speaker.zzz.rtl
+            speedometer
+            sportscourt
+            sportscourt.fill
+            square
+            square.and.arrow.down
+            square.and.arrow.down.fill
+            square.and.arrow.down.on.square
+            square.and.arrow.down.on.square.fill
+            square.and.arrow.up
+            square.and.arrow.up.fill
+            square.and.arrow.up.on.square
+            square.and.arrow.up.on.square.fill
+            square.and.line.vertical.and.square
+            square.and.line.vertical.and.square.fill
+            square.and.pencil
+            square.fill
+            square.fill.and.line.vertical.and.square
+            square.fill.and.line.vertical.square.fill
+            square.fill.on.circle.fill
+            square.fill.on.square.fill
+            square.grid.2x2
+            square.grid.2x2.fill
+            square.grid.3x2
+            square.grid.3x2.fill
+            square.grid.4x3.fill
+            square.lefthalf.fill
+            square.on.circle
+            square.on.square
+            square.righthalf.fill
+            square.split.1x2
+            square.split.1x2.fill
+            square.split.2x1
+            square.split.2x1.fill
+            square.split.2x2
+            square.split.2x2.fill
+            square.stack
+            square.stack.3d.down.dottedline
+            square.stack.3d.down.right
+            square.stack.3d.down.right.fill
+            square.stack.3d.up
+            square.stack.3d.up.fill
+            square.stack.3d.up.slash
+            square.stack.3d.up.slash.fill
+            square.stack.fill
+            squares.below.rectangle
+            star
+            star.circle
+            star.circle.fill
+            star.fill
+            star.lefthalf.fill
+            star.slash
+            star.slash.fill
+            staroflife
+            staroflife.fill
+            sterlingsign.circle
+            sterlingsign.circle.fill
+            sterlingsign.square
+            sterlingsign.square.fill
+            stop
+            stop.circle
+            stop.circle.fill
+            stop.fill
+            stopwatch
+            stopwatch.fill
+            strikethrough
+            suit.club
+            suit.club.fill
+            suit.diamond
+            suit.diamond.fill
+            suit.heart
+            suit.heart.fill
+            suit.spade
+            suit.spade.fill
+            sum
+            sun.dust
+            sun.dust.fill
+            sun.haze
+            sun.haze.fill
+            sun.max
+            sun.max.fill
+            sun.min
+            sun.min.fill
+            sunrise
+            sunrise.fill
+            sunset
+            sunset.fill
+            t.bubble
+            t.bubble.fill
+            t.circle
+            t.circle.fill
+            t.square
+            t.square.fill
+            table
+            table.badge.more
+            table.badge.more.fill
+            table.fill
+            tag
+            tag.circle
+            tag.circle.fill
+            tag.fill
+            teletype
+            teletype.answer
+            tengesign.circle
+            tengesign.circle.fill
+            tengesign.square
+            tengesign.square.fill
+            text.aligncenter
+            text.alignleft
+            text.alignright
+            text.append
+            text.badge.checkmark
+            text.badge.minus
+            text.badge.plus
+            text.badge.star
+            text.badge.xmark
+            text.bubble
+            text.bubble.fill
+            text.cursor
+            text.insert
+            text.justify
+            text.justifyleft
+            text.justifyright
+            text.quote
+            textbox
+            textformat
+            textformat.123
+            textformat.abc
+            textformat.abc.dottedunderline
+            textformat.alt
+            textformat.size
+            textformat.subscript
+            textformat.superscript
+            thermometer
+            thermometer.snowflake
+            thermometer.sun
+            timelapse
+            timer
+            tornado
+            tortoise
+            tortoise.fill
+            tram.fill
+            trash
+            trash.circle
+            trash.circle.fill
+            trash.fill
+            trash.slash
+            trash.slash.fill
+            tray
+            tray.2
+            tray.2.fill
+            tray.and.arrow.down
+            tray.and.arrow.down.fill
+            tray.and.arrow.up
+            tray.and.arrow.up.fill
+            tray.fill
+            tray.full
+            tray.full.fill
+            triangle
+            triangle.fill
+            triangle.lefthalf.fill
+            triangle.righthalf.fill
+            tropicalstorm
+            tugriksign.circle
+            tugriksign.circle.fill
+            tugriksign.square
+            tugriksign.square.fill
+            tuningfork
+            turkishlirasign.circle
+            turkishlirasign.circle.fill
+            turkishlirasign.square
+            turkishlirasign.square.fill
+            tv
+            tv.circle
+            tv.circle.fill
+            tv.fill
+            tv.music.note
+            tv.music.note.fill
+            u.circle
+            u.circle.fill
+            u.square
+            u.square.fill
+            uiwindow.split.2x1
+            umbrella
+            umbrella.fill
+            underline
+            v.circle
+            v.circle.fill
+            v.square
+            v.square.fill
+            video
+            video.badge.plus
+            video.badge.plus.fill
+            video.circle
+            video.circle.fill
+            video.fill
+            video.slash
+            video.slash.fill
+            view.2d
+            view.3d
+            viewfinder
+            viewfinder.circle
+            viewfinder.circle.fill
+            w.circle
+            w.circle.fill
+            w.square
+            w.square.fill
+            wand.and.rays
+            wand.and.rays.inverse
+            wand.and.stars
+            wand.and.stars.inverse
+            waveform
+            waveform.circle
+            waveform.circle.fill
+            waveform.path
+            waveform.path.badge.minus
+            waveform.path.badge.plus
+            waveform.path.ecg
+            wifi
+            wifi.exclamationmark
+            wifi.slash
+            wind
+            wind.snow
+            wonsign.circle
+            wonsign.circle.fill
+            wonsign.square
+            wonsign.square.fill
+            wrench
+            wrench.fill
+            x.circle
+            x.circle.fill
+            x.square
+            x.square.fill
+            x.squareroot
+            xmark
+            xmark.circle
+            xmark.circle.fill
+            xmark.icloud
+            xmark.icloud.fill
+            xmark.octagon
+            xmark.octagon.fill
+            xmark.rectangle
+            xmark.rectangle.fill
+            xmark.seal
+            xmark.seal.fill
+            xmark.shield
+            xmark.shield.fill
+            xmark.square
+            xmark.square.fill
+            y.circle
+            y.circle.fill
+            y.square
+            y.square.fill
+            yensign.circle
+            yensign.circle.fill
+            yensign.square
+            yensign.square.fill
+            z.circle
+            z.circle.fill
+            z.square
+            z.square.fill
+            zzz
+            """),
+            ("16.1", """
+            0.circle.ar
+            0.circle.fill.ar
+            0.square.ar
+            0.square.fill.ar
+            1.brakesignal
+            1.circle.ar
+            1.circle.fill.ar
+            1.lane
+            1.square.ar
+            1.square.fill.ar
+            10.lane
+            11.lane
+            12.lane
+            2.brakesignal
+            2.circle.ar
+            2.circle.fill.ar
+            2.lane
+            2.square.ar
+            2.square.fill.ar
+            3.circle.ar
+            3.circle.fill.ar
+            3.lane
+            3.square.ar
+            3.square.fill.ar
+            4.circle.ar
+            4.circle.fill.ar
+            4.lane
+            4.square.ar
+            4.square.fill.ar
+            5.circle.ar
+            5.circle.fill.ar
+            5.lane
+            5.square.ar
+            5.square.fill.ar
+            6.circle.ar
+            6.circle.fill.ar
+            6.lane
+            6.square.ar
+            6.square.fill.ar
+            7.circle.ar
+            7.circle.fill.ar
+            7.lane
+            7.square.ar
+            7.square.fill.ar
+            8.circle.ar
+            8.circle.fill.ar
+            8.lane
+            8.square.ar
+            8.square.fill.ar
+            9.circle.ar
+            9.circle.fill.ar
+            9.lane
+            9.square.ar
+            9.square.fill.ar
+            abs
+            abs.brakesignal.slash
+            abs.circle
+            abs.circle.fill
+            auto.brakesignal
+            auto.headlight.high.beam
+            auto.headlight.high.beam.fill
+            auto.headlight.low.beam
+            auto.headlight.low.beam.fill
+            autostartstop
+            autostartstop.slash
+            autostartstop.trianglebadge.exclamationmark
+            axel.2
+            axel.2.front.and.rear.engaged
+            axel.2.front.engaged
+            axel.2.rear.engaged
+            backpack.circle
+            backpack.circle.fill
+            batteryblock
+            batteryblock.fill
+            batteryblock.slash
+            batteryblock.slash.fill
+            bolt.trianglebadge.exclamationmark
+            bolt.trianglebadge.exclamationmark.fill
+            car.front.waves.up
+            car.front.waves.up.fill
+            car.rear
+            car.rear.and.tire.marks
+            car.rear.and.tire.marks.slash
+            car.rear.fill
+            car.rear.road.lane
+            car.rear.road.lane.dashed
+            car.rear.waves.up
+            car.rear.waves.up.fill
+            car.side
+            car.side.air.circulate
+            car.side.air.circulate.fill
+            car.side.air.fresh
+            car.side.air.fresh.fill
+            car.side.and.exclamationmark
+            car.side.and.exclamationmark.fill
+            car.side.arrowtriangle.down
+            car.side.arrowtriangle.down.fill
+            car.side.arrowtriangle.up
+            car.side.arrowtriangle.up.arrowtriangle.down
+            car.side.arrowtriangle.up.arrowtriangle.down.fill
+            car.side.arrowtriangle.up.fill
+            car.side.fill
+            car.side.front.open
+            car.side.front.open.fill
+            car.side.rear.open
+            car.side.rear.open.fill
+            car.top.door.front.left.and.front.right.and.rear.left.and.rear.right.open
+            car.top.door.front.left.and.front.right.and.rear.left.and.rear.right.open.fill
+            car.top.door.front.left.and.front.right.and.rear.left.open
+            car.top.door.front.left.and.front.right.and.rear.left.open.fill
+            car.top.door.front.left.and.front.right.and.rear.right.open
+            car.top.door.front.left.and.front.right.and.rear.right.open.fill
+            car.top.door.front.left.and.front.right.open
+            car.top.door.front.left.and.front.right.open.fill
+            car.top.door.front.left.and.rear.left.and.rear.right.open
+            car.top.door.front.left.and.rear.left.and.rear.right.open.fill
+            car.top.door.front.left.and.rear.left.open
+            car.top.door.front.left.and.rear.left.open.fill
+            car.top.door.front.left.and.rear.right.open
+            car.top.door.front.left.and.rear.right.open.fill
+            car.top.door.front.left.open
+            car.top.door.front.left.open.fill
+            car.top.door.front.right.and.rear.left.and.rear.right.open
+            car.top.door.front.right.and.rear.left.and.rear.right.open.fill
+            car.top.door.front.right.and.rear.left.open
+            car.top.door.front.right.and.rear.left.open.fill
+            car.top.door.front.right.and.rear.right.open
+            car.top.door.front.right.and.rear.right.open.fill
+            car.top.door.front.right.open
+            car.top.door.front.right.open.fill
+            car.top.door.rear.left.and.rear.right.open
+            car.top.door.rear.left.and.rear.right.open.fill
+            car.top.door.rear.left.open
+            car.top.door.rear.left.open.fill
+            car.top.door.rear.right.open
+            car.top.door.rear.right.open.fill
+            car.top.lane.dashed.arrowtriangle.inward
+            car.top.lane.dashed.arrowtriangle.inward.fill
+            car.top.lane.dashed.badge.steeringwheel
+            car.top.lane.dashed.badge.steeringwheel.fill
+            car.top.lane.dashed.departure.left
+            car.top.lane.dashed.departure.left.fill
+            car.top.lane.dashed.departure.right
+            car.top.lane.dashed.departure.right.fill
+            car.top.radiowaves.front
+            car.top.radiowaves.front.fill
+            car.top.radiowaves.rear
+            car.top.radiowaves.rear.fill
+            car.top.radiowaves.rear.left
+            car.top.radiowaves.rear.left.and.rear.right
+            car.top.radiowaves.rear.left.and.rear.right.fill
+            car.top.radiowaves.rear.left.fill
+            car.top.radiowaves.rear.right
+            car.top.radiowaves.rear.right.fill
+            chart.dots.scatter
+            cross.case.circle
+            cross.case.circle.fill
+            ellipsis.viewfinder
+            engine.combustion
+            engine.combustion.fill
+            exclamationmark.transmission
+            figure.run.square.stack
+            figure.run.square.stack.fill
+            figure.seated.seatbelt
+            figure.seated.seatbelt.and.airbag.off
+            figure.seated.seatbelt.and.airbag.on
+            figure.seated.side.air.lower
+            figure.seated.side.air.upper
+            figure.seated.side.air.upper.and.lower
+            figure.seated.side.air.windshield
+            figure.seated.side.airbag.off
+            figure.seated.side.airbag.off.2
+            figure.seated.side.airbag.on
+            figure.seated.side.airbag.on.2
+            figure.seated.side.windshield.front.and.heat.waves
+            fish.circle
+            fish.circle.fill
+            flag.checkered.circle
+            flag.checkered.circle.fill
+            fluid.transmission
+            glowplug
+            hand.raised.app
+            hand.raised.app.fill
+            hand.raised.brakesignal
+            hand.raised.brakesignal.slash
+            handbag
+            handbag.fill
+            hazardsign
+            hazardsign.fill
+            headlight.daytime
+            headlight.daytime.fill
+            headlight.fog
+            headlight.fog.fill
+            heat.element.windshield
+            house.and.flag
+            house.and.flag.circle
+            house.and.flag.circle.fill
+            house.and.flag.fill
+            house.lodge
+            house.lodge.circle
+            house.lodge.circle.fill
+            house.lodge.fill
+            info.windshield
+            ipad.and.iphone.slash
+            ipad.gen1
+            ipad.gen1.badge.play
+            ipad.gen1.landscape
+            ipad.gen1.landscape.badge.play
+            ipad.gen2
+            ipad.gen2.badge.play
+            ipad.gen2.landscape
+            ipad.gen2.landscape.badge.play
+            iphone.gen1
+            iphone.gen1.badge.play
+            iphone.gen1.circle
+            iphone.gen1.circle.fill
+            iphone.gen1.landscape
+            iphone.gen1.radiowaves.left.and.right
+            iphone.gen1.radiowaves.left.and.right.circle
+            iphone.gen1.radiowaves.left.and.right.circle.fill
+            iphone.gen1.slash
+            iphone.gen1.slash.circle
+            iphone.gen1.slash.circle.fill
+            iphone.gen2
+            iphone.gen2.badge.play
+            iphone.gen2.circle
+            iphone.gen2.circle.fill
+            iphone.gen2.landscape
+            iphone.gen2.radiowaves.left.and.right
+            iphone.gen2.radiowaves.left.and.right.circle
+            iphone.gen2.radiowaves.left.and.right.circle.fill
+            iphone.gen2.slash
+            iphone.gen2.slash.circle
+            iphone.gen2.slash.circle.fill
+            iphone.gen3
+            iphone.gen3.badge.play
+            iphone.gen3.circle
+            iphone.gen3.circle.fill
+            iphone.gen3.landscape
+            iphone.gen3.radiowaves.left.and.right
+            iphone.gen3.radiowaves.left.and.right.circle
+            iphone.gen3.radiowaves.left.and.right.circle.fill
+            iphone.gen3.slash
+            iphone.gen3.slash.circle
+            iphone.gen3.slash.circle.fill
+            key.horizontal
+            key.horizontal.fill
+            key.radiowaves.forward
+            key.radiowaves.forward.fill
+            kph
+            kph.circle
+            kph.circle.fill
+            lane
+            laptopcomputer.slash
+            light.overhead.left
+            light.overhead.left.fill
+            light.overhead.right
+            light.overhead.right.fill
+            lock.open.rotation
+            macbook.and.ipad
+            macbook.and.iphone
+            minus.plus.and.fluid.batteryblock
+            minus.plus.batteryblock.exclamationmark
+            minus.plus.batteryblock.exclamationmark.fill
+            minus.plus.batteryblock.slash
+            minus.plus.batteryblock.slash.fill
+            minus.plus.batteryblock.stack
+            minus.plus.batteryblock.stack.exclamationmark
+            minus.plus.batteryblock.stack.exclamationmark.fill
+            minus.plus.batteryblock.stack.fill
+            mirror.side.left.and.arrow.turn.down.right
+            mirror.side.left.and.heat.waves
+            mirror.side.right.and.arrow.turn.down.left
+            mirror.side.right.and.heat.waves
+            mountain.2
+            mountain.2.circle
+            mountain.2.circle.fill
+            mountain.2.fill
+            mph
+            mph.circle
+            mph.circle.fill
+            mug
+            mug.fill
+            oilcan
+            oilcan.fill
+            person.crop.circle.dashed
+            play.square.stack
+            play.square.stack.fill
+            questionmark.key.filled
+            retarder.brakesignal
+            road.lane.arrowtriangle.2.inward
+            sailboat.circle
+            sailboat.circle.fill
+            signpost.and.arrowtriangle.up
+            signpost.and.arrowtriangle.up.circle
+            signpost.and.arrowtriangle.up.circle.fill
+            signpost.and.arrowtriangle.up.fill
+            signpost.left.circle
+            signpost.left.circle.fill
+            signpost.right.and.left
+            signpost.right.and.left.circle
+            signpost.right.and.left.circle.fill
+            signpost.right.and.left.fill
+            signpost.right.circle
+            signpost.right.circle.fill
+            snowflake.road.lane
+            snowflake.road.lane.dashed
+            snowflake.slash
+            sos
+            sos.circle
+            sos.circle.fill
+            steeringwheel
+            steeringwheel.and.heat.waves
+            steeringwheel.and.key
+            steeringwheel.and.lock
+            steeringwheel.exclamationmark
+            steeringwheel.road.lane
+            steeringwheel.road.lane.dashed
+            steeringwheel.slash
+            stroller
+            stroller.fill
+            suitcase.rolling
+            suitcase.rolling.fill
+            suv.side
+            suv.side.air.circulate
+            suv.side.air.circulate.fill
+            suv.side.air.fresh
+            suv.side.air.fresh.fill
+            suv.side.and.exclamationmark
+            suv.side.and.exclamationmark.fill
+            suv.side.arrowtriangle.down
+            suv.side.arrowtriangle.down.fill
+            suv.side.arrowtriangle.up
+            suv.side.arrowtriangle.up.arrowtriangle.down
+            suv.side.arrowtriangle.up.arrowtriangle.down.fill
+            suv.side.arrowtriangle.up.fill
+            suv.side.fill
+            suv.side.front.open
+            suv.side.front.open.fill
+            suv.side.rear.open
+            suv.side.rear.open.fill
+            taillight.fog
+            taillight.fog.fill
+            tent.2
+            tent.2.circle
+            tent.2.circle.fill
+            tent.2.fill
+            tent.circle
+            tent.circle.fill
+            thermometer.and.liquid.waves
+            thermometer.transmission
+            toilet.circle
+            toilet.circle.fill
+            transmission
+            tree
+            tree.circle
+            tree.circle.fill
+            tree.fill
+            windshield.front.and.fluid.and.spray
+            windshield.front.and.heat.waves
+            windshield.front.and.spray
+            windshield.front.and.wiper.and.spray
+            windshield.front.and.wiper.exclamationmark
+            windshield.front.and.wiper.intermittent
+            windshield.rear.and.fluid.and.spray
+            windshield.rear.and.heat.waves
+            windshield.rear.and.spray
+            windshield.rear.and.wiper.and.drop
+            windshield.rear.and.wiper.and.spray
+            windshield.rear.and.wiper.exclamationmark
+            windshield.rear.and.wiper.intermittent
+            wrongwaysign
+            wrongwaysign.fill
+            """),
+            ("17.2", """
+            0.circle.fill.hi
+            0.circle.hi
+            0.square.fill.hi
+            0.square.hi
+            00.circle.ar
+            00.circle.fill.ar
+            00.circle.fill.hi
+            00.circle.hi
+            00.square.ar
+            00.square.fill.ar
+            00.square.fill.hi
+            00.square.hi
+            01.circle.ar
+            01.circle.fill.ar
+            01.circle.fill.hi
+            01.circle.hi
+            01.square.ar
+            01.square.fill.ar
+            01.square.fill.hi
+            01.square.hi
+            02.circle.ar
+            02.circle.fill.ar
+            02.circle.fill.hi
+            02.circle.hi
+            02.square.ar
+            02.square.fill.ar
+            02.square.fill.hi
+            02.square.hi
+            03.circle.ar
+            03.circle.fill.ar
+            03.circle.fill.hi
+            03.circle.hi
+            03.square.ar
+            03.square.fill.ar
+            03.square.fill.hi
+            03.square.hi
+            04.circle.ar
+            04.circle.fill.ar
+            04.circle.fill.hi
+            04.circle.hi
+            04.square.ar
+            04.square.fill.ar
+            04.square.fill.hi
+            04.square.hi
+            05.circle.ar
+            05.circle.fill.ar
+            05.circle.fill.hi
+            05.circle.hi
+            05.square.ar
+            05.square.fill.ar
+            05.square.fill.hi
+            05.square.hi
+            06.circle.ar
+            06.circle.fill.ar
+            06.circle.fill.hi
+            06.circle.hi
+            06.square.ar
+            06.square.fill.ar
+            06.square.fill.hi
+            06.square.hi
+            07.circle.ar
+            07.circle.fill.ar
+            07.circle.fill.hi
+            07.circle.hi
+            07.square.ar
+            07.square.fill.ar
+            07.square.fill.hi
+            07.square.hi
+            08.circle.ar
+            08.circle.fill.ar
+            08.circle.fill.hi
+            08.circle.hi
+            08.square.ar
+            08.square.fill.ar
+            08.square.fill.hi
+            08.square.hi
+            09.circle.ar
+            09.circle.fill.ar
+            09.circle.fill.hi
+            09.circle.hi
+            09.square.ar
+            09.square.fill.ar
+            09.square.fill.hi
+            09.square.hi
+            1.circle.fill.hi
+            1.circle.hi
+            1.square.fill.hi
+            1.square.hi
+            10.circle.ar
+            10.circle.fill.ar
+            10.circle.fill.hi
+            10.circle.hi
+            10.square.ar
+            10.square.fill.ar
+            10.square.fill.hi
+            10.square.hi
+            11.circle.ar
+            11.circle.fill.ar
+            11.circle.fill.hi
+            11.circle.hi
+            11.square.ar
+            11.square.fill.ar
+            11.square.fill.hi
+            11.square.hi
+            12.circle.ar
+            12.circle.fill.ar
+            12.circle.fill.hi
+            12.circle.hi
+            12.square.ar
+            12.square.fill.ar
+            12.square.fill.hi
+            12.square.hi
+            13.circle.ar
+            13.circle.fill.ar
+            13.circle.fill.hi
+            13.circle.hi
+            13.square.ar
+            13.square.fill.ar
+            13.square.fill.hi
+            13.square.hi
+            14.circle.ar
+            14.circle.fill.ar
+            14.circle.fill.hi
+            14.circle.hi
+            14.square.ar
+            14.square.fill.ar
+            14.square.fill.hi
+            14.square.hi
+            15.circle.ar
+            15.circle.fill.ar
+            15.circle.fill.hi
+            15.circle.hi
+            15.square.ar
+            15.square.fill.ar
+            15.square.fill.hi
+            15.square.hi
+            16.circle.ar
+            16.circle.fill.ar
+            16.circle.fill.hi
+            16.circle.hi
+            16.square.ar
+            16.square.fill.ar
+            16.square.fill.hi
+            16.square.hi
+            17.circle.ar
+            17.circle.fill.ar
+            17.circle.fill.hi
+            17.circle.hi
+            17.square.ar
+            17.square.fill.ar
+            17.square.fill.hi
+            17.square.hi
+            18.circle.ar
+            18.circle.fill.ar
+            18.circle.fill.hi
+            18.circle.hi
+            18.square.ar
+            18.square.fill.ar
+            18.square.fill.hi
+            18.square.hi
+            19.circle.ar
+            19.circle.fill.ar
+            19.circle.fill.hi
+            19.circle.hi
+            19.square.ar
+            19.square.fill.ar
+            19.square.fill.hi
+            19.square.hi
+            2.circle.fill.hi
+            2.circle.hi
+            2.square.fill.hi
+            2.square.hi
+            20.circle.ar
+            20.circle.fill.ar
+            20.circle.fill.hi
+            20.circle.hi
+            20.square.ar
+            20.square.fill.ar
+            20.square.fill.hi
+            20.square.hi
+            21.circle.ar
+            21.circle.fill.ar
+            21.circle.fill.hi
+            21.circle.hi
+            21.square.ar
+            21.square.fill.ar
+            21.square.fill.hi
+            21.square.hi
+            22.circle.ar
+            22.circle.fill.ar
+            22.circle.fill.hi
+            22.circle.hi
+            22.square.ar
+            22.square.fill.ar
+            22.square.fill.hi
+            22.square.hi
+            23.circle.ar
+            23.circle.fill.ar
+            23.circle.fill.hi
+            23.circle.hi
+            23.square.ar
+            23.square.fill.ar
+            23.square.fill.hi
+            23.square.hi
+            24.circle.ar
+            24.circle.fill.ar
+            24.circle.fill.hi
+            24.circle.hi
+            24.square.ar
+            24.square.fill.ar
+            24.square.fill.hi
+            24.square.hi
+            25.circle.ar
+            25.circle.fill.ar
+            25.circle.fill.hi
+            25.circle.hi
+            25.square.ar
+            25.square.fill.ar
+            25.square.fill.hi
+            25.square.hi
+            26.circle.ar
+            26.circle.fill.ar
+            26.circle.fill.hi
+            26.circle.hi
+            26.square.ar
+            26.square.fill.ar
+            26.square.fill.hi
+            26.square.hi
+            27.circle.ar
+            27.circle.fill.ar
+            27.circle.fill.hi
+            27.circle.hi
+            27.square.ar
+            27.square.fill.ar
+            27.square.fill.hi
+            27.square.hi
+            28.circle.ar
+            28.circle.fill.ar
+            28.circle.fill.hi
+            28.circle.hi
+            28.square.ar
+            28.square.fill.ar
+            28.square.fill.hi
+            28.square.hi
+            29.circle.ar
+            29.circle.fill.ar
+            29.circle.fill.hi
+            29.circle.hi
+            29.square.ar
+            29.square.fill.ar
+            29.square.fill.hi
+            29.square.hi
+            3.circle.fill.hi
+            3.circle.hi
+            3.square.fill.hi
+            3.square.hi
+            30.circle.ar
+            30.circle.fill.ar
+            30.circle.fill.hi
+            30.circle.hi
+            30.square.ar
+            30.square.fill.ar
+            30.square.fill.hi
+            30.square.hi
+            31.circle.ar
+            31.circle.fill.ar
+            31.circle.fill.hi
+            31.circle.hi
+            31.square.ar
+            31.square.fill.ar
+            31.square.fill.hi
+            31.square.hi
+            32.circle.ar
+            32.circle.fill.ar
+            32.circle.fill.hi
+            32.circle.hi
+            32.square.ar
+            32.square.fill.ar
+            32.square.fill.hi
+            32.square.hi
+            33.circle.ar
+            33.circle.fill.ar
+            33.circle.fill.hi
+            33.circle.hi
+            33.square.ar
+            33.square.fill.ar
+            33.square.fill.hi
+            33.square.hi
+            34.circle.ar
+            34.circle.fill.ar
+            34.circle.fill.hi
+            34.circle.hi
+            34.square.ar
+            34.square.fill.ar
+            34.square.fill.hi
+            34.square.hi
+            35.circle.ar
+            35.circle.fill.ar
+            35.circle.fill.hi
+            35.circle.hi
+            35.square.ar
+            35.square.fill.ar
+            35.square.fill.hi
+            35.square.hi
+            36.circle.ar
+            36.circle.fill.ar
+            36.circle.fill.hi
+            36.circle.hi
+            36.square.ar
+            36.square.fill.ar
+            36.square.fill.hi
+            36.square.hi
+            37.circle.ar
+            37.circle.fill.ar
+            37.circle.fill.hi
+            37.circle.hi
+            37.square.ar
+            37.square.fill.ar
+            37.square.fill.hi
+            37.square.hi
+            38.circle.ar
+            38.circle.fill.ar
+            38.circle.fill.hi
+            38.circle.hi
+            38.square.ar
+            38.square.fill.ar
+            38.square.fill.hi
+            38.square.hi
+            39.circle.ar
+            39.circle.fill.ar
+            39.circle.fill.hi
+            39.circle.hi
+            39.square.ar
+            39.square.fill.ar
+            39.square.fill.hi
+            39.square.hi
+            4.circle.fill.hi
+            4.circle.hi
+            4.square.fill.hi
+            4.square.hi
+            40.circle.ar
+            40.circle.fill.ar
+            40.circle.fill.hi
+            40.circle.hi
+            40.square.ar
+            40.square.fill.ar
+            40.square.fill.hi
+            40.square.hi
+            41.circle.ar
+            41.circle.fill.ar
+            41.circle.fill.hi
+            41.circle.hi
+            41.square.ar
+            41.square.fill.ar
+            41.square.fill.hi
+            41.square.hi
+            42.circle.ar
+            42.circle.fill.ar
+            42.circle.fill.hi
+            42.circle.hi
+            42.square.ar
+            42.square.fill.ar
+            42.square.fill.hi
+            42.square.hi
+            43.circle.ar
+            43.circle.fill.ar
+            43.circle.fill.hi
+            43.circle.hi
+            43.square.ar
+            43.square.fill.ar
+            43.square.fill.hi
+            43.square.hi
+            44.circle.ar
+            44.circle.fill.ar
+            44.circle.fill.hi
+            44.circle.hi
+            44.square.ar
+            44.square.fill.ar
+            44.square.fill.hi
+            44.square.hi
+            45.circle.ar
+            45.circle.fill.ar
+            45.circle.fill.hi
+            45.circle.hi
+            45.square.ar
+            45.square.fill.ar
+            45.square.fill.hi
+            45.square.hi
+            46.circle.ar
+            46.circle.fill.ar
+            46.circle.fill.hi
+            46.circle.hi
+            46.square.ar
+            46.square.fill.ar
+            46.square.fill.hi
+            46.square.hi
+            47.circle.ar
+            47.circle.fill.ar
+            47.circle.fill.hi
+            47.circle.hi
+            47.square.ar
+            47.square.fill.ar
+            47.square.fill.hi
+            47.square.hi
+            48.circle.ar
+            48.circle.fill.ar
+            48.circle.fill.hi
+            48.circle.hi
+            48.square.ar
+            48.square.fill.ar
+            48.square.fill.hi
+            48.square.hi
+            49.circle.ar
+            49.circle.fill.ar
+            49.circle.fill.hi
+            49.circle.hi
+            49.square.ar
+            49.square.fill.ar
+            49.square.fill.hi
+            49.square.hi
+            5.circle.fill.hi
+            5.circle.hi
+            5.square.fill.hi
+            5.square.hi
+            50.circle.ar
+            50.circle.fill.ar
+            50.circle.fill.hi
+            50.circle.hi
+            50.square.ar
+            50.square.fill.ar
+            50.square.fill.hi
+            50.square.hi
+            6.circle.fill.hi
+            6.circle.hi
+            6.square.fill.hi
+            6.square.hi
+            7.circle.fill.hi
+            7.circle.hi
+            7.square.fill.hi
+            7.square.hi
+            8.circle.fill.hi
+            8.circle.hi
+            8.square.fill.hi
+            8.square.hi
+            9.circle.fill.hi
+            9.circle.hi
+            9.square.fill.hi
+            9.square.hi
+            square.and.arrow.up.badge.clock
+            square.and.arrow.up.badge.clock.fill
+            """),
+            ("26.0", """
+            1.calendar
+            1.calendar.ar
+            1.calendar.hi
+            10.calendar
+            10.calendar.ar
+            10.calendar.hi
+            11.calendar
+            11.calendar.ar
+            11.calendar.hi
+            12.calendar
+            12.calendar.ar
+            12.calendar.hi
+            13.calendar
+            13.calendar.ar
+            13.calendar.hi
+            14.calendar
+            14.calendar.ar
+            14.calendar.hi
+            15.calendar
+            15.calendar.ar
+            15.calendar.hi
+            16.calendar
+            16.calendar.ar
+            16.calendar.hi
+            17.calendar
+            17.calendar.ar
+            17.calendar.hi
+            18.calendar
+            18.calendar.ar
+            18.calendar.hi
+            19.calendar
+            19.calendar.ar
+            19.calendar.hi
+            2.calendar
+            2.calendar.ar
+            2.calendar.hi
+            20.calendar
+            20.calendar.ar
+            20.calendar.hi
+            21.calendar
+            21.calendar.ar
+            21.calendar.hi
+            22.calendar
+            22.calendar.ar
+            22.calendar.hi
+            23.calendar
+            23.calendar.ar
+            23.calendar.hi
+            24.calendar
+            24.calendar.ar
+            24.calendar.hi
+            25.calendar
+            25.calendar.ar
+            25.calendar.hi
+            26.calendar
+            26.calendar.ar
+            26.calendar.hi
+            27.calendar
+            27.calendar.ar
+            27.calendar.hi
+            28.calendar
+            28.calendar.ar
+            28.calendar.hi
+            29.calendar
+            29.calendar.ar
+            29.calendar.hi
+            3.calendar
+            3.calendar.ar
+            3.calendar.hi
+            30.calendar
+            30.calendar.ar
+            30.calendar.hi
+            31.calendar
+            31.calendar.ar
+            31.calendar.hi
+            4.calendar
+            4.calendar.ar
+            4.calendar.hi
+            5.calendar
+            5.calendar.ar
+            5.calendar.hi
+            6.calendar
+            6.calendar.ar
+            6.calendar.hi
+            7.calendar
+            7.calendar.ar
+            7.calendar.hi
+            8.calendar
+            8.calendar.ar
+            8.calendar.hi
+            9.calendar
+            9.calendar.ar
+            9.calendar.hi
+            ac
+            ac.slash
+            airplane.cloud
+            airplane.landed
+            airplane.path.dotted
+            airplane.ticket
+            airplane.ticket.fill
+            airplane.up.forward
+            airplane.up.forward.app
+            airplane.up.forward.app.fill
+            airplane.up.right
+            airplane.up.right.app
+            airplane.up.right.app.fill
+            airplaneseat
+            app.background.dotted
+            app.grid
+            app.shadow
+            app.specular
+            app.translucent
+            apple.books.pages
+            apple.books.pages.fill
+            apple.classical.pages
+            apple.classical.pages.fill
+            apple.homekit
+            apple.podcasts.pages
+            apple.podcasts.pages.fill
+            appletv.badge.checkmark
+            appletv.badge.checkmark.fill
+            appletv.badge.exclamationmark
+            appletv.badge.exclamationmark.fill
+            applewatch.badge.checkmark
+            applewatch.badge.exclamationmark
+            apps.ipad.badge.checkmark
+            apps.ipad.badge.checkmark.rtl
+            apps.ipad.badge.plus
+            apps.ipad.on.rectangle.portrait.dashed
+            apps.ipad.on.rectangle.portrait.dashed.rtl
+            apps.iphone.badge.checkmark
+            apps.iphone.badge.checkmark.rtl
+            aqi.medium.gauge.open
+            arrow.down.circle.badge.pause
+            arrow.down.circle.badge.pause.fill
+            arrow.down.circle.badge.xmark
+            arrow.down.circle.badge.xmark.fill
+            arrow.forward.folder
+            arrow.forward.folder.fill
+            arrow.forward.folder.fill.rtl
+            arrow.forward.folder.rtl
+            arrow.trianglehead.turn.up.right
+            arrow.up.folder
+            arrow.up.folder.fill
+            backpack.sensor.tag.radiowaves.left.and.right
+            backpack.sensor.tag.radiowaves.left.and.right.fill
+            bed.double.badge.checkmark
+            bed.double.badge.checkmark.fill
+            bell.badge.waveform.slash
+            bell.badge.waveform.slash.fill
+            bicycle.sensor.tag.radiowaves.left.and.right
+            bicycle.sensor.tag.radiowaves.left.and.right.fill
+            blood.pressure.cuff
+            blood.pressure.cuff.badge.gauge.with.needle
+            blood.pressure.cuff.badge.gauge.with.needle.fill
+            blood.pressure.cuff.fill
+            book.badge.plus
+            book.badge.plus.fill
+            briefcase.sensor.tag.radiowaves.left.and.right
+            briefcase.sensor.tag.radiowaves.left.and.right.fill
+            calendar.badge
+            calendar.badge.lock
+            calendar.day.timeline.leading.circle
+            calendar.day.timeline.leading.circle.fill
+            calendar.day.timeline.left.circle
+            calendar.day.timeline.left.circle.fill
+            calendar.day.timeline.right.circle
+            calendar.day.timeline.right.circle.fill
+            calendar.day.timeline.trailing.circle
+            calendar.day.timeline.trailing.circle.fill
+            camera.sensor.tag.radiowaves.left.and.right
+            camera.sensor.tag.radiowaves.left.and.right.fill
+            car.rear.road.lane.dashed.arrowtriangle.2.outward
+            car.window.left.badge.lock
+            car.window.right.badge.lock
+            cellularbars.circle
+            cellularbars.circle.fill
+            character.book.closed.bn
+            character.book.closed.fill.bn
+            character.book.closed.fill.gu
+            character.book.closed.fill.kn
+            character.book.closed.fill.ml
+            character.book.closed.fill.mni
+            character.book.closed.fill.mr
+            character.book.closed.fill.or
+            character.book.closed.fill.pa
+            character.book.closed.fill.sat
+            character.book.closed.fill.si
+            character.book.closed.fill.ta
+            character.book.closed.fill.te
+            character.book.closed.gu
+            character.book.closed.kn
+            character.book.closed.ml
+            character.book.closed.mni
+            character.book.closed.mr
+            character.book.closed.or
+            character.book.closed.pa
+            character.book.closed.sat
+            character.book.closed.si
+            character.book.closed.ta
+            character.book.closed.te
+            character.bubble.bn
+            character.bubble.fill.bn
+            character.bubble.fill.gu
+            character.bubble.fill.kn
+            character.bubble.fill.ml
+            character.bubble.fill.mni
+            character.bubble.fill.mr
+            character.bubble.fill.or
+            character.bubble.fill.pa
+            character.bubble.fill.sat
+            character.bubble.fill.si
+            character.bubble.fill.ta
+            character.bubble.fill.te
+            character.bubble.gu
+            character.bubble.kn
+            character.bubble.ml
+            character.bubble.mni
+            character.bubble.mr
+            character.bubble.or
+            character.bubble.pa
+            character.bubble.sat
+            character.bubble.si
+            character.bubble.ta
+            character.bubble.te
+            character.text.justify
+            character.text.justify.ar
+            character.text.justify.bn
+            character.text.justify.gu
+            character.text.justify.he
+            character.text.justify.hi
+            character.text.justify.ja
+            character.text.justify.kn
+            character.text.justify.ko
+            character.text.justify.ml
+            character.text.justify.mni
+            character.text.justify.mr
+            character.text.justify.or
+            character.text.justify.pa
+            character.text.justify.sat
+            character.text.justify.si
+            character.text.justify.ta
+            character.text.justify.te
+            character.text.justify.th
+            character.text.justify.zh
+            chart.bar.xaxis.descending
+            checkmark.app
+            checkmark.app.fill
+            checkmark.arrow.trianglehead.clockwise
+            checkmark.circle.badge.airplane
+            checkmark.circle.badge.airplane.fill
+            checkmark.circle.badge.plus
+            checkmark.circle.badge.plus.fill
+            checkmark.circle.dotted
+            checkmark.circle.trianglebadge.exclamationmark.fill
+            circle.grid.2x2.topleft.checkmark.filled
+            circle.on.square
+            circle.on.square.intersection.dotted
+            circle.on.square.merge
+            clock.arrow.trianglehead.clockwise.rotate.90.path.dotted
+            clock.badge.airplane
+            clock.badge.airplane.fill
+            coat.circle
+            coat.circle.fill
+            contextualmenu.and.pointer.arrow
+            creditcard.and.numbers
+            creditcard.arrow.trianglehead.2.clockwise.rotate.90
+            creditcard.rewards
+            creditcard.rewards.fill
+            cube.circle
+            cube.circle.fill
+            desktopcomputer.badge.checkmark
+            desktopcomputer.badge.shield.checkmark
+            display.and.screwdriver
+            document.on.trash
+            document.on.trash.fill
+            dot.circle.and.pointer.arrow
+            dot.crosshair
+            dots.and.line.vertical.and.pointer.arrow.rectangle
+            earbud.left
+            earbud.right
+            earbuds.bone.conduction
+            earbuds.bone.conduction.left
+            earbuds.bone.conduction.right
+            earbuds.in.ear
+            earbuds.in.ear.left
+            earbuds.in.ear.right
+            earbuds.stemless
+            earbuds.stemless.left
+            earbuds.stemless.right
+            ellipsis.calendar
+            ellipsis.circle.badge
+            ellipsis.circle.badge.fill
+            envelope.and.hand.raised
+            envelope.and.hand.raised.fill
+            envelope.badge.minus
+            envelope.badge.minus.fill
+            envelope.badge.plus
+            envelope.badge.plus.fill
+            envelope.open.badge.clock.fill
+            environments
+            environments.circle
+            environments.circle.fill
+            environments.fill
+            environments.slash
+            environments.slash.circle
+            environments.slash.circle.fill
+            environments.slash.fill
+            eraser.badge.xmark
+            eraser.badge.xmark.fill
+            eraser.slash
+            eraser.slash.fill
+            eraser.trianglebadge.exclamationmark
+            eraser.trianglebadge.exclamationmark.fill
+            eye.half.closed
+            eye.half.closed.fill
+            f.cursive.slash
+            fan.badge.arrow.up.and.down.and.arrow.left.and.right
+            fan.badge.arrow.up.and.down.and.arrow.left.and.right.fill
+            fan.circle
+            fan.circle.fill
+            fan.gauge.open
+            figure.seated.side.left.air.distribution.indirect
+            figure.seated.side.left.air.distribution.lower.angled.and.upper.angled
+            figure.seated.side.left.air.distribution.upper.angled.and.dottedline.and.lower.angled
+            figure.seated.side.right.air.distribution.indirect
+            figure.seated.side.right.air.distribution.lower.angled.and.upper.angled
+            figure.seated.side.right.air.distribution.upper.angled.and.dottedline.and.lower.angled
+            figure.seated.side.right.child.lap
+            figure.walk.suitcase.rolling
+            figure.walk.suitcase.rolling.circle
+            figure.walk.suitcase.rolling.circle.fill
+            filemenu.and.pointer.arrow
+            filemenu.and.pointer.arrow.rtl
+            finder
+            flame.gauge.open
+            fuelpump.thermometer
+            fuelpump.thermometer.fill
+            gauge.chart.lefthalf.righthalf
+            gauge.chart.leftthird.topthird.rightthird
+            gauge.open
+            gauge.open.righthalf.dotted.with.needle.and.arrow.trianglehead.backward
+            globe.badge.clock
+            globe.badge.clock.fill
+            globe.fill
+            graph.2d
+            graph.3d
+            guidepoint.horizontal
+            guidepoint.vertical
+            guidepoint.vertical.arrowtriangle.forward
+            guidepoint.vertical.numbers
+            hand.thumbsdown.filled.hand.thumbsup
+            hand.thumbsdown.hand.thumbsup
+            hand.thumbsdown.hand.thumbsup.fill
+            hand.thumbsdown.hand.thumbsup.filled
+            handbag.sensor.tag.radiowaves.left.and.right
+            handbag.sensor.tag.radiowaves.left.and.right.fill
+            headphones.over.ear
+            headphones.sensor.tag.radiowaves.left.and.right
+            headphones.sensor.tag.radiowaves.left.and.right.fill
+            heart.badge.bolt
+            heart.badge.bolt.fill
+            heart.badge.bolt.slash
+            heart.badge.bolt.slash.fill
+            heart.gauge.open
+            heat.waves.circle
+            heat.waves.circle.fill
+            heat.waves.gauge.open
+            highlighter.badge.ellipsis
+            homepod.badge.checkmark
+            homepod.badge.checkmark.fill
+            homepod.badge.checkmark.fill.rtl
+            homepod.badge.checkmark.rtl
+            homepod.mini.and.appletv
+            homepod.mini.and.appletv.fill
+            homepod.mini.and.appletv.fill.rtl
+            homepod.mini.and.appletv.rtl
+            homepod.mini.badge.checkmark
+            homepod.mini.badge.checkmark.fill
+            homepod.mini.badge.checkmark.fill.rtl
+            homepod.mini.badge.checkmark.rtl
+            hourglass.badge.lock
+            humidifier.and.ellipsis
+            humidifier.and.ellipsis.fill
+            icloud.dashed
+            inset.filled.bottomleading.bottomtrailing.rectangle
+            inset.filled.bottomleft.bottomright.rectangle
+            inset.filled.circle.slash
+            inset.filled.leftthird.middlethird.rightthird.rectangle
+            inset.filled.pano
+            inset.filled.rectangle.and.pointer.arrow
+            inset.filled.topthird.middlethird.bottomthird.rectangle
+            ipad.badge.checkmark
+            ipad.gen1.crop.homebutton.circle
+            ipad.gen1.sizes
+            ipad.gen2.sizes
+            ipad.landscape.and.applewatch
+            ipad.landscape.and.ipod
+            iphone.and.ipod
+            iphone.and.vision.pro
+            iphone.badge.checkmark
+            iphone.gen1.crop.homebutton.circle
+            iphone.gen1.sizes
+            iphone.gen2.sizes
+            iphone.gen3.sizes
+            iphone.pattern.diagonalline
+            iphone.pattern.diagonalline.on.rectangle.portrait.dashed
+            ipod.and.applewatch
+            ipod.and.vision.pro
+            jacket.circle
+            jacket.circle.fill
+            jacket.sensor.tag.radiowaves.left.and.right
+            jacket.sensor.tag.radiowaves.left.and.right.fill
+            key.circle
+            key.circle.fill
+            key.sensor.tag.radiowaves.left.and.right
+            key.sensor.tag.radiowaves.left.and.right.fill
+            key.shield
+            key.shield.fill
+            laptopcomputer.badge.checkmark
+            line.diagonal.trianglehead.up.right
+            line.diagonal.trianglehead.up.right.left.down
+            lines.measurement.horizontal.aligned.bottom
+            list.bullet.badge.ellipsis
+            list.dash.badge.ellipsis
+            list.dash.header.rectangle.fill
+            list.number.badge.ellipsis
+            list.number.badge.ellipsis.hi
+            list.number.badge.ellipsis.rtl
+            lock.badge.checkmark
+            lock.badge.checkmark.fill
+            lock.badge.xmark
+            lock.badge.xmark.fill
+            lock.heart
+            lock.heart.fill
+            lock.rectangle.dashed
+            lock.square.dashed
+            macbook.and.ipod
+            macbook.badge.checkmark
+            macbook.badge.exclamationmark
+            macbook.badge.shield.checkmark
+            macbook.gen1.sizes
+            macbook.gen2.sizes
+            macbook.sizes
+            macbook.trianglebadge.exclamationmark
+            macmini.badge.checkmark
+            macmini.badge.checkmark.fill
+            macpro.gen3.badge.ckeckmark
+            macpro.gen3.badge.ckeckmark.fill
+            macstudio.badge.checkmark
+            macstudio.badge.checkmark.fill
+            macwindow.and.pointer.arrow
+            macwindow.and.pointer.arrow.rtl
+            macwindow.stack
+            minus.arrow.trianglehead.clockwise
+            minus.plus.lines.measurement.horizontal.aligned.bottom
+            music.note.arrow.trianglehead.clockwise
+            music.note.slash
+            music.note.square.stack
+            music.note.square.stack.fill
+            music.pages
+            music.pages.fill
+            numbers.bn
+            numbers.gu
+            numbers.km
+            numbers.kn
+            numbers.ml
+            numbers.mni
+            numbers.mr
+            numbers.my
+            numbers.or
+            numbers.pa
+            numbers.sat
+            numbers.te
+            pad.header
+            paint.bucket.classic
+            pedestrian.gate.closed.trianglebadge.exclamationmark
+            pedestrian.gate.open.trianglebadge.exclamationmark
+            person.2.badge
+            person.2.badge.fill
+            person.2.shield
+            person.2.shield.fill
+            person.crop.circle.badge.ellipsis
+            person.crop.circle.badge.ellipsis.fill
+            person.spatialaudio.3d.fill
+            person.spatialaudio.fill
+            person.spatialaudio.stereo.3d.fill
+            person.spatialaudio.stereo.fill
+            person.text.rectangle.trianglebadge.exclamationmark
+            person.text.rectangle.trianglebadge.exclamationmark.fill
+            pet.carrier
+            pet.carrier.circle
+            pet.carrier.circle.fill
+            pet.carrier.fill
+            phone.pause
+            phone.pause.circle
+            phone.pause.circle.fill
+            phone.pause.fill
+            play.diamond
+            play.diamond.fill
+            plus.arrow.trianglehead.counterclockwise
+            plus.capsule
+            plus.capsule.fill
+            pointer.arrow
+            pointer.arrow.and.square.on.square.dashed
+            pointer.arrow.click
+            pointer.arrow.click.2
+            pointer.arrow.click.badge.clock
+            pointer.arrow.ipad
+            pointer.arrow.ipad.and.square.on.square.dashed
+            pointer.arrow.ipad.rays
+            pointer.arrow.ipad.slash
+            pointer.arrow.ipad.slash.square
+            pointer.arrow.ipad.slash.square.fill
+            pointer.arrow.ipad.square
+            pointer.arrow.ipad.square.fill
+            pointer.arrow.motionlines
+            pointer.arrow.motionlines.click
+            pointer.arrow.rays
+            pointer.arrow.slash
+            pointer.arrow.slash.square
+            pointer.arrow.slash.square.fill
+            pointer.arrow.square
+            pointer.arrow.square.fill
+            rectangle.3.group.dashed
+            rectangle.grid.1x3
+            rectangle.grid.1x3.fill
+            rectangle.landscape.rotate.slash
+            rectangle.portrait.rotate.slash
+            rectangle.stack.slash
+            rectangle.stack.slash.fill
+            repeat.badge.xmark
+            ring
+            ring.dashed
+            sensor.radiowaves.left.and.right
+            sensor.radiowaves.left.and.right.fill
+            service.dog
+            service.dog.fill
+            shoe.arrow.trianglehead.up.and.down
+            shoe.arrow.trianglehead.up.and.down.fill
+            shoe.arrow.trianglehead.up.right
+            shoe.arrow.trianglehead.up.right.circle
+            shoe.arrow.trianglehead.up.right.circle.fill
+            shoe.arrow.trianglehead.up.right.fill
+            siri
+            slider.horizontal.below.circle.lefthalf.filled
+            slider.horizontal.below.circle.lefthalf.filled.inverse
+            slider.horizontal.below.circle.righthalf.filled
+            slider.horizontal.below.circle.righthalf.filled.inverse
+            sparkle.text.clipboard
+            sparkle.text.clipboard.fill
+            sparkles.2
+            spatial.capture
+            spatial.capture.fill
+            spatial.capture.on.hexagon
+            spatial.capture.on.hexagon.fill
+            spatial.capture.slash
+            spatial.capture.slash.fill
+            speaker.trianglebadge.exclamationmark
+            speaker.trianglebadge.exclamationmark.fill
+            steeringwheel.badge.lock
+            strikethrough.double
+            stroke.line.diagonal
+            stroke.line.diagonal.slash
+            suitcase.circle
+            suitcase.circle.fill
+            suitcase.rolling.and.film
+            suitcase.rolling.and.film.circle
+            suitcase.rolling.and.film.circle.fill
+            suitcase.rolling.and.film.fill
+            suitcase.rolling.and.suitcase
+            suitcase.rolling.and.suitcase.circle
+            suitcase.rolling.and.suitcase.circle.fill
+            suitcase.rolling.and.suitcase.fill
+            suitcase.rolling.circle
+            suitcase.rolling.circle.fill
+            text.below.folder
+            text.below.folder.fill
+            text.line.2.summary
+            text.line.2.summary.badge.xmark
+            text.line.3.summary
+            text.pad.header
+            text.pad.header.badge.clock
+            text.pad.header.badge.clock.rtl
+            text.pad.header.badge.plus
+            text.rectangle
+            text.rectangle.fill
+            text.square.filled
+            textformat.numbers.mr
+            thermometer.and.ellipsis
+            thermometer.gauge.open
+            thermometer.tirepressure
+            thermometer.variable.badge.clock
+            thermometer.variable.badge.play
+            ticket.circle
+            ticket.circle.fill
+            tram.card
+            tram.card.fill
+            tray.badge
+            tray.badge.fill
+            umbrella.circle
+            umbrella.circle.fill
+            umbrella.gauge.open
+            umbrella.sensor.tag.radiowaves.left.and.right
+            umbrella.sensor.tag.radiowaves.left.and.right.fill
+            underline.double
+            vent.heat.waves.upward
+            vision.pro.badge.checkmark
+            vision.pro.badge.checkmark.fill
+            wallet.sensor.tag.radiowaves.left.and.right
+            wallet.sensor.tag.radiowaves.left.and.right.fill
+            waveform.low
+            waveform.mid
+            wifi.badge.lock
+            xmark.circle.badge.airplane
+            xmark.circle.badge.airplane.fill
+            """),
+            ("16.4", """
+            1.lane.ar
+            1.lane.hi
+            10.lane.ar
+            10.lane.hi
+            11.lane.ar
+            11.lane.hi
+            12.lane.ar
+            12.lane.hi
+            2.lane.ar
+            2.lane.hi
+            3.lane.ar
+            3.lane.hi
+            4.lane.ar
+            4.lane.hi
+            5.lane.ar
+            5.lane.hi
+            6.lane.ar
+            6.lane.hi
+            7.lane.ar
+            7.lane.hi
+            8.lane.ar
+            8.lane.hi
+            9.lane.ar
+            9.lane.hi
+            axle.2
+            axle.2.front.and.rear.engaged
+            axle.2.front.engaged
+            axle.2.rear.engaged
+            beats.powerbeats.left
+            beats.powerbeats.right
+            beats.powerbeats3.left
+            beats.powerbeats3.right
+            """),
+            ("14.0", """
+            1.magnifyingglass.ar
+            4k.tv
+            4k.tv.fill
+            a.book.closed
+            a.book.closed.ar
+            a.book.closed.fill
+            a.book.closed.fill.ar
+            a.book.closed.fill.he
+            a.book.closed.fill.hi
+            a.book.closed.fill.ja
+            a.book.closed.fill.ko
+            a.book.closed.fill.th
+            a.book.closed.fill.zh
+            a.book.closed.he
+            a.book.closed.hi
+            a.book.closed.ja
+            a.book.closed.ko
+            a.book.closed.th
+            a.book.closed.zh
+            a.magnify
+            abc
+            airplane.circle
+            airplane.circle.fill
+            airpod.left
+            airpod.right
+            airpodpro.left
+            airpodpro.right
+            airpods
+            airpodspro
+            airport.express
+            airport.extreme
+            airport.extreme.tower
+            amplifier
+            appclip
+            applelogo
+            applescript
+            applescript.fill
+            appletv
+            appletv.fill
+            applewatch
+            applewatch.radiowaves.left.and.right
+            applewatch.slash
+            applewatch.watchface
+            apps.ipad
+            apps.ipad.landscape
+            apps.iphone
+            apps.iphone.badge.plus
+            apps.iphone.landscape
+            apps.iphone.landscape.rtl
+            archivebox.circle
+            archivebox.circle.fill
+            arrow.backward
+            arrow.backward.circle
+            arrow.backward.circle.fill
+            arrow.backward.square
+            arrow.backward.square.fill
+            arrow.clockwise.heart
+            arrow.clockwise.heart.fill
+            arrow.down.app
+            arrow.down.app.fill
+            arrow.down.backward
+            arrow.down.backward.circle
+            arrow.down.backward.circle.fill
+            arrow.down.backward.square
+            arrow.down.backward.square.fill
+            arrow.down.forward
+            arrow.down.forward.and.arrow.up.backward
+            arrow.down.forward.and.arrow.up.backward.circle
+            arrow.down.forward.and.arrow.up.backward.circle.fill
+            arrow.down.forward.circle
+            arrow.down.forward.circle.fill
+            arrow.down.forward.square
+            arrow.down.forward.square.fill
+            arrow.down.heart
+            arrow.down.heart.fill
+            arrow.down.right.and.arrow.up.left.circle
+            arrow.down.right.and.arrow.up.left.circle.fill
+            arrow.forward
+            arrow.forward.circle
+            arrow.forward.circle.fill
+            arrow.forward.square
+            arrow.forward.square.fill
+            arrow.left.and.right.righttriangle.left.righttriangle.right
+            arrow.left.and.right.righttriangle.left.righttriangle.right.fill
+            arrow.left.arrow.right
+            arrow.left.arrow.right.circle
+            arrow.left.arrow.right.circle.fill
+            arrow.left.arrow.right.square
+            arrow.left.arrow.right.square.fill
+            arrow.rectanglepath
+            arrow.right.doc.on.clipboard
+            arrow.triangle.2.circlepath
+            arrow.triangle.2.circlepath.camera
+            arrow.triangle.2.circlepath.camera.fill
+            arrow.triangle.2.circlepath.circle
+            arrow.triangle.2.circlepath.circle.fill
+            arrow.triangle.2.circlepath.doc.on.clipboard
+            arrow.triangle.branch
+            arrow.triangle.capsulepath
+            arrow.triangle.merge
+            arrow.triangle.pull
+            arrow.triangle.swap
+            arrow.triangle.turn.up.right.circle
+            arrow.triangle.turn.up.right.circle.fill
+            arrow.triangle.turn.up.right.diamond
+            arrow.triangle.turn.up.right.diamond.fill
+            arrow.turn.up.forward.iphone
+            arrow.turn.up.forward.iphone.fill
+            arrow.up.and.down.and.arrow.left.and.right
+            arrow.up.and.down.righttriangle.up.fill.righttriangle.down.fill
+            arrow.up.and.down.righttriangle.up.righttriangle.down
+            arrow.up.and.person.rectangle.portrait
+            arrow.up.and.person.rectangle.turn.left
+            arrow.up.and.person.rectangle.turn.right
+            arrow.up.backward
+            arrow.up.backward.and.arrow.down.forward
+            arrow.up.backward.and.arrow.down.forward.circle
+            arrow.up.backward.and.arrow.down.forward.circle.fill
+            arrow.up.backward.circle
+            arrow.up.backward.circle.fill
+            arrow.up.backward.square
+            arrow.up.backward.square.fill
+            arrow.up.doc.on.clipboard
+            arrow.up.forward
+            arrow.up.forward.app
+            arrow.up.forward.app.fill
+            arrow.up.forward.circle
+            arrow.up.forward.circle.fill
+            arrow.up.forward.square
+            arrow.up.forward.square.fill
+            arrow.up.heart
+            arrow.up.heart.fill
+            arrow.up.left.and.arrow.down.right.circle
+            arrow.up.left.and.arrow.down.right.circle.fill
+            arrow.up.left.and.down.right.and.arrow.up.right.and.down.left
+            arrow.up.left.and.down.right.magnifyingglass
+            arrow.up.message
+            arrow.up.message.fill
+            arrow.up.right.and.arrow.down.left.rectangle
+            arrow.up.right.and.arrow.down.left.rectangle.fill
+            arrow.uturn.backward
+            arrow.uturn.backward.circle
+            arrow.uturn.backward.circle.badge.ellipsis
+            arrow.uturn.backward.circle.fill
+            arrow.uturn.backward.square
+            arrow.uturn.backward.square.fill
+            arrow.uturn.forward
+            arrow.uturn.forward.circle
+            arrow.uturn.forward.circle.fill
+            arrow.uturn.forward.square
+            arrow.uturn.forward.square.fill
+            arrowshape.bounce.forward
+            arrowshape.bounce.forward.fill
+            arrowshape.bounce.right
+            arrowshape.bounce.right.fill
+            arrowshape.turn.up.backward
+            arrowshape.turn.up.backward.2
+            arrowshape.turn.up.backward.2.circle
+            arrowshape.turn.up.backward.2.circle.fill
+            arrowshape.turn.up.backward.2.fill
+            arrowshape.turn.up.backward.circle
+            arrowshape.turn.up.backward.circle.fill
+            arrowshape.turn.up.backward.fill
+            arrowshape.turn.up.forward
+            arrowshape.turn.up.forward.circle
+            arrowshape.turn.up.forward.circle.fill
+            arrowshape.turn.up.forward.fill
+            arrowshape.turn.up.left.2.circle
+            arrowshape.turn.up.left.2.circle.fill
+            arrowshape.zigzag.forward
+            arrowshape.zigzag.forward.fill
+            arrowshape.zigzag.right
+            arrowshape.zigzag.right.fill
+            arrowtriangle.backward
+            arrowtriangle.backward.circle
+            arrowtriangle.backward.circle.fill
+            arrowtriangle.backward.fill
+            arrowtriangle.backward.square
+            arrowtriangle.backward.square.fill
+            arrowtriangle.forward
+            arrowtriangle.forward.circle
+            arrowtriangle.forward.circle.fill
+            arrowtriangle.forward.fill
+            arrowtriangle.forward.square
+            arrowtriangle.forward.square.fill
+            arrowtriangle.left.and.line.vertical.and.arrowtriangle.right
+            arrowtriangle.left.fill.and.line.vertical.and.arrowtriangle.right.fill
+            arrowtriangle.right.and.line.vertical.and.arrowtriangle.left
+            arrowtriangle.right.fill.and.line.vertical.and.arrowtriangle.left.fill
+            at.circle
+            at.circle.fill
+            atom
+            backward.frame
+            backward.frame.fill
+            badge.plus.radiowaves.forward
+            bag.circle
+            bag.circle.fill
+            banknote
+            banknote.fill
+            barometer
+            battery.100.bolt
+            battery.100.bolt.rtl
+            bell.badge
+            bell.badge.fill
+            bell.slash.circle
+            bell.slash.circle.fill
+            bicycle
+            bicycle.circle
+            bicycle.circle.fill
+            binoculars
+            binoculars.fill
+            bolt.car
+            bolt.car.fill
+            bolt.fill.batteryblock
+            bolt.fill.batteryblock.fill
+            bolt.heart
+            bolt.heart.fill
+            bolt.slash.circle
+            bolt.slash.circle.fill
+            bonjour
+            book.closed
+            book.closed.fill
+            bookmark.circle
+            bookmark.circle.fill
+            bookmark.slash
+            bookmark.slash.fill
+            books.vertical
+            books.vertical.fill
+            building
+            building.2
+            building.2.crop.circle
+            building.2.crop.circle.fill
+            building.2.fill
+            building.columns
+            building.columns.fill
+            building.fill
+            bus
+            bus.doubledecker
+            bus.doubledecker.fill
+            bus.fill
+            calendar.badge.clock
+            calendar.badge.clock.rtl
+            calendar.badge.exclamationmark
+            camera.aperture
+            camera.badge.ellipsis
+            camera.fill.badge.ellipsis
+            camera.filters
+            camera.metering.center.weighted
+            camera.metering.center.weighted.average
+            camera.metering.matrix
+            camera.metering.multispot
+            camera.metering.none
+            camera.metering.partial
+            camera.metering.spot
+            camera.metering.unknown
+            camera.metering.unknown.ar
+            candybarphone
+            capsule.portrait
+            capsule.portrait.fill
+            car.2
+            car.2.fill
+            car.circle
+            car.circle.fill
+            case
+            case.fill
+            chart.bar.doc.horizontal
+            chart.bar.doc.horizontal.fill
+            chart.bar.xaxis
+            checkerboard.rectangle
+            checkmark.icloud
+            checkmark.icloud.fill
+            checkmark.rectangle.portrait
+            checkmark.rectangle.portrait.fill
+            chevron.backward
+            chevron.backward.2
+            chevron.backward.circle
+            chevron.backward.circle.fill
+            chevron.backward.square
+            chevron.backward.square.fill
+            chevron.forward
+            chevron.forward.2
+            chevron.forward.circle
+            chevron.forward.circle.fill
+            chevron.forward.square
+            chevron.forward.square.fill
+            circle.bottomhalf.fill
+            circle.circle
+            circle.circle.fill
+            circle.dashed
+            circle.dashed.inset.fill
+            circle.fill.square.fill
+            circle.grid.cross
+            circle.grid.cross.down.fill
+            circle.grid.cross.fill
+            circle.grid.cross.left.fill
+            circle.grid.cross.right.fill
+            circle.grid.cross.up.fill
+            circle.square
+            circle.tophalf.fill
+            circlebadge
+            circlebadge.2
+            circlebadge.2.fill
+            circlebadge.fill
+            circles.hexagongrid
+            circles.hexagongrid.fill
+            circles.hexagonpath
+            circles.hexagonpath.fill
+            clock.arrow.circlepath
+            comb
+            comb.fill
+            command.circle
+            command.circle.fill
+            command.square
+            command.square.fill
+            cone
+            cone.fill
+            contextualmenu.and.cursorarrow
+            cpu
+            creditcard.circle
+            creditcard.circle.fill
+            cross
+            cross.case
+            cross.case.fill
+            cross.circle
+            cross.circle.fill
+            cross.fill
+            crown
+            crown.fill
+            cube.transparent
+            cube.transparent.fill
+            curlybraces
+            curlybraces.square
+            curlybraces.square.fill
+            cursorarrow
+            cursorarrow.and.square.on.square.dashed
+            cursorarrow.click
+            cursorarrow.click.2
+            cursorarrow.click.badge.clock
+            cursorarrow.motionlines
+            cursorarrow.motionlines.click
+            cursorarrow.rays
+            cursorarrow.square
+            cylinder
+            cylinder.fill
+            cylinder.split.1x2
+            cylinder.split.1x2.fill
+            deskclock
+            deskclock.fill
+            dial.max
+            dial.max.fill
+            dial.min
+            dial.min.fill
+            diamond
+            diamond.fill
+            die.face.1
+            die.face.1.fill
+            die.face.2
+            die.face.2.fill
+            die.face.3
+            die.face.3.fill
+            die.face.4
+            die.face.4.fill
+            die.face.5
+            die.face.5.fill
+            die.face.6
+            die.face.6.fill
+            display
+            display.2
+            display.trianglebadge.exclamationmark
+            doc.append.fill
+            doc.append.fill.rtl
+            doc.append.rtl
+            doc.badge.ellipsis
+            doc.badge.gearshape
+            doc.badge.gearshape.fill
+            doc.badge.plus
+            doc.fill.badge.ellipsis
+            doc.fill.badge.plus
+            doc.plaintext.fill
+            doc.richtext.ar
+            doc.richtext.fill
+            doc.richtext.fill.ar
+            doc.richtext.fill.he
+            doc.richtext.he
+            doc.text.below.ecg
+            doc.text.below.ecg.fill
+            doc.text.fill.viewfinder
+            doc.zipper
+            dock.arrow.down.rectangle
+            dock.arrow.up.rectangle
+            dock.rectangle
+            dot.arrowtriangles.up.right.down.left.circle
+            dot.circle.and.cursorarrow
+            dot.radiowaves.forward
+            dot.squareshape
+            dot.squareshape.fill
+            dot.squareshape.split.2x2
+            dpad
+            dpad.down.fill
+            dpad.fill
+            dpad.left.fill
+            dpad.right.fill
+            dpad.up.fill
+            drop
+            drop.fill
+            ear.badge.checkmark
+            ear.fill
+            ear.trianglebadge.exclamationmark
+            earpods
+            eject.circle
+            eject.circle.fill
+            ellipsis.bubble
+            ellipsis.bubble.fill
+            ellipsis.rectangle
+            ellipsis.rectangle.fill
+            envelope.arrow.triangle.branch
+            envelope.arrow.triangle.branch.fill
+            envelope.badge.shield.leadinghalf.fill
+            envelope.fill.badge.shield.trailinghalf.fill
+            esim
+            esim.fill
+            exclamationmark.2
+            exclamationmark.3
+            exclamationmark.arrow.circlepath
+            exclamationmark.arrow.triangle.2.circlepath
+            externaldrive
+            externaldrive.badge.checkmark
+            externaldrive.badge.icloud
+            externaldrive.badge.minus
+            externaldrive.badge.person.crop
+            externaldrive.badge.plus
+            externaldrive.badge.timemachine
+            externaldrive.badge.wifi
+            externaldrive.badge.xmark
+            externaldrive.connected.to.line.below
+            externaldrive.connected.to.line.below.fill
+            externaldrive.fill
+            externaldrive.fill.badge.checkmark
+            externaldrive.fill.badge.icloud
+            externaldrive.fill.badge.minus
+            externaldrive.fill.badge.person.crop
+            externaldrive.fill.badge.plus
+            externaldrive.fill.badge.timemachine
+            externaldrive.fill.badge.wifi
+            externaldrive.fill.badge.xmark
+            eye.circle
+            eye.circle.fill
+            eyebrow
+            eyes
+            eyes.inverse
+            face.dashed
+            face.dashed.fill
+            face.smiling
+            face.smiling.fill
+            faxmachine
+            fiberchannel
+            figure.stand
+            figure.stand.line.dotted.figure.stand
+            figure.walk
+            figure.walk.circle
+            figure.walk.circle.fill
+            figure.walk.diamond
+            figure.walk.diamond.fill
+            figure.wave
+            figure.wave.circle
+            figure.wave.circle.fill
+            filemenu.and.cursorarrow
+            filemenu.and.cursorarrow.rtl
+            filemenu.and.selection
+            flag.badge.ellipsis
+            flag.badge.ellipsis.fill
+            flag.slash.circle
+            flag.slash.circle.fill
+            flipphone
+            fn
+            folder.badge.gear
+            folder.badge.questionmark
+            folder.badge.questionmark.ar
+            folder.fill.badge.gear
+            folder.fill.badge.questionmark
+            folder.fill.badge.questionmark.ar
+            forward.frame
+            forward.frame.fill
+            gearshape
+            gearshape.2
+            gearshape.2.fill
+            gearshape.fill
+            gift.circle
+            gift.circle.fill
+            giftcard
+            giftcard.fill
+            graduationcap
+            graduationcap.fill
+            greetingcard
+            greetingcard.fill
+            guitars.fill
+            gyroscope
+            h.square.fill.on.square.fill
+            h.square.on.square
+            hand.point.down
+            hand.point.down.fill
+            hand.point.up
+            hand.point.up.braille
+            hand.point.up.braille.fill
+            hand.point.up.fill
+            hand.point.up.left
+            hand.point.up.left.fill
+            hand.tap
+            hand.tap.fill
+            hand.wave
+            hand.wave.fill
+            hands.clap
+            hands.clap.fill
+            hands.sparkles
+            hands.sparkles.fill
+            headphones.circle
+            headphones.circle.fill
+            hearingaid.ear
+            heart.text.square
+            heart.text.square.fill
+            hifispeaker.2
+            hifispeaker.2.fill
+            hifispeaker.and.homepod
+            hifispeaker.and.homepod.fill
+            highlighter
+            homekit
+            homepod
+            homepod.2
+            homepod.2.fill
+            homepod.fill
+            hourglass.badge.plus
+            house.circle
+            house.circle.fill
+            infinity
+            internaldrive
+            internaldrive.fill
+            ipad
+            ipad.homebutton
+            ipad.homebutton.landscape
+            ipad.landscape
+            iphone
+            iphone.homebutton
+            iphone.homebutton.radiowaves.left.and.right
+            iphone.homebutton.slash
+            iphone.radiowaves.left.and.right
+            iphone.slash
+            ipod
+            ipodshuffle.gen1
+            ipodshuffle.gen2
+            ipodshuffle.gen3
+            ipodshuffle.gen4
+            ipodtouch
+            j.square.fill.on.square.fill
+            j.square.on.square
+            k
+            key
+            key.fill
+            key.icloud
+            key.icloud.fill
+            keyboard.badge.ellipsis
+            keyboard.chevron.compact.left
+            keyboard.macwindow
+            keyboard.onehanded.left
+            keyboard.onehanded.right
+            l.joystick
+            l.joystick.down
+            l.joystick.down.fill
+            l.joystick.fill
+            l.rectangle.roundedbottom
+            l.rectangle.roundedbottom.fill
+            l1.rectangle.roundedbottom
+            l1.rectangle.roundedbottom.fill
+            l2.rectangle.roundedtop
+            l2.rectangle.roundedtop.fill
+            ladybug
+            ladybug.fill
+            laptopcomputer
+            laptopcomputer.and.iphone
+            lasso.sparkles
+            latch.2.case
+            latch.2.case.fill
+            lb.rectangle.roundedbottom
+            lb.rectangle.roundedbottom.fill
+            leaf
+            leaf.arrow.triangle.circlepath
+            leaf.fill
+            level
+            level.fill
+            lifepreserver
+            lifepreserver.fill
+            line.3.crossed.swirl.circle
+            line.3.crossed.swirl.circle.fill
+            line.diagonal
+            line.diagonal.arrow
+            line.horizontal.2.decrease.circle
+            line.horizontal.2.decrease.circle.fill
+            line.horizontal.3.circle
+            line.horizontal.3.circle.fill
+            line.horizontal.star.fill.line.horizontal
+            lineweight
+            link.badge.plus
+            list.and.film
+            list.bullet.rectangle
+            list.number.ar
+            list.star
+            list.triangle
+            livephoto.badge.a
+            location.fill.viewfinder
+            location.viewfinder
+            lock.doc
+            lock.doc.fill
+            lock.rectangle
+            lock.rectangle.fill
+            lock.rectangle.on.rectangle
+            lock.rectangle.on.rectangle.fill
+            lock.rectangle.stack
+            lock.rectangle.stack.fill
+            lock.square
+            lock.square.fill
+            lock.square.stack
+            lock.square.stack.fill
+            loupe
+            lt.rectangle.roundedtop
+            lt.rectangle.roundedtop.fill
+            lungs
+            lungs.fill
+            macmini
+            macmini.fill
+            macpro.gen1
+            macpro.gen2
+            macpro.gen2.fill
+            macpro.gen3
+            macpro.gen3.server
+            macwindow.badge.plus
+            macwindow.on.rectangle
+            macwindow.on.rectangle.rtl
+            mail
+            mail.and.text.magnifyingglass
+            mail.and.text.magnifyingglass.rtl
+            mail.fill
+            mail.stack
+            mail.stack.fill
+            megaphone
+            megaphone.fill
+            memorychip
+            menubar.arrow.down.rectangle
+            menubar.arrow.up.rectangle
+            menubar.dock.rectangle
+            menubar.dock.rectangle.badge.record
+            menubar.rectangle
+            metronome.fill
+            minus.diamond
+            minus.diamond.fill
+            minus.plus.batteryblock
+            minus.plus.batteryblock.fill
+            minus.rectangle.portrait
+            minus.rectangle.portrait.fill
+            mosaic
+            mosaic.fill
+            mount
+            mount.fill
+            mouth
+            mouth.fill
+            move.3d
+            music.note.house
+            music.note.house.fill
+            music.quarternote.3
+            mustache
+            mustache.fill
+            network
+            newspaper
+            newspaper.fill
+            nose
+            nose.fill
+            note
+            note.text
+            note.text.badge.plus
+            octagon
+            octagon.fill
+            opticaldisc
+            opticaldiscdrive
+            opticaldiscdrive.fill
+            oval
+            oval.fill
+            oval.portrait
+            oval.portrait.fill
+            paintbrush.pointed
+            paintbrush.pointed.fill
+            paintpalette
+            paintpalette.fill
+            paperclip.badge.ellipsis
+            paperplane.circle
+            paperplane.circle.fill
+            paragraphsign
+            pc
+            pencil.tip.crop.circle.badge.arrow.forward
+            percent.ar
+            person.2.circle
+            person.2.circle.fill
+            person.and.arrow.left.and.arrow.right
+            person.crop.circle.badge.exclamationmark
+            person.crop.circle.badge.questionmark
+            person.crop.circle.badge.questionmark.ar
+            person.crop.circle.fill.badge.exclamationmark
+            person.crop.circle.fill.badge.questionmark
+            person.crop.circle.fill.badge.questionmark.ar
+            person.crop.square.fill.and.at.rectangle
+            person.fill.and.arrow.left.and.arrow.right
+            person.fill.badge.minus
+            person.fill.badge.plus
+            person.fill.checkmark
+            person.fill.checkmark.rtl
+            person.fill.questionmark
+            person.fill.questionmark.ar
+            person.fill.questionmark.rtl
+            person.fill.turn.down
+            person.fill.turn.left
+            person.fill.turn.right
+            person.fill.viewfinder
+            person.fill.xmark
+            person.fill.xmark.rtl
+            phone.bubble.left
+            phone.bubble.left.fill
+            phone.connection
+            phone.fill.connection
+            photo.on.rectangle.angled
+            pianokeys
+            pianokeys.inverse
+            pills
+            pills.fill
+            pip
+            pip.enter
+            pip.exit
+            pip.fill
+            pip.remove
+            pip.swap
+            placeholdertext.fill
+            play.slash
+            play.slash.fill
+            plus.diamond
+            plus.diamond.fill
+            plus.message
+            plus.message.fill
+            plus.rectangle.fill.on.folder.fill
+            plus.rectangle.on.folder
+            plus.rectangle.portrait
+            plus.rectangle.portrait.fill
+            plus.viewfinder
+            point.fill.topleft.down.curvedto.point.fill.bottomright.up
+            point.topleft.down.curvedto.point.bottomright.up
+            poweroff
+            poweron
+            powersleep
+            printer.dotmatrix
+            printer.dotmatrix.fill
+            printer.dotmatrix.fill.and.paper.fill
+            printer.fill.and.paper.fill
+            puzzlepiece
+            puzzlepiece.fill
+            pyramid
+            pyramid.fill
+            questionmark.ar
+            questionmark.circle.ar
+            questionmark.circle.fill.ar
+            questionmark.diamond.ar
+            questionmark.diamond.fill.ar
+            questionmark.folder
+            questionmark.folder.ar
+            questionmark.folder.fill
+            questionmark.folder.fill.ar
+            questionmark.square.ar
+            questionmark.square.dashed
+            questionmark.square.dashed.ar
+            questionmark.square.fill.ar
+            questionmark.video.ar
+            questionmark.video.fill.ar
+            quote.bubble.fill.rtl
+            quote.bubble.rtl
+            r.joystick
+            r.joystick.down
+            r.joystick.down.fill
+            r.joystick.fill
+            r.rectangle.roundedbottom
+            r.rectangle.roundedbottom.fill
+            r.square.fill.on.square.fill
+            r.square.on.square
+            r1.rectangle.roundedbottom
+            r1.rectangle.roundedbottom.fill
+            r2.rectangle.roundedtop
+            r2.rectangle.roundedtop.fill
+            radio
+            radio.fill
+            rb.rectangle.roundedbottom
+            rb.rectangle.roundedbottom.fill
+            record.circle
+            record.circle.fill
+            rectangle.3.offgrid.bubble.left
+            rectangle.3.offgrid.bubble.left.fill
+            rectangle.and.pencil.and.ellipsis
+            rectangle.and.pencil.and.ellipsis.rtl
+            rectangle.and.text.magnifyingglass
+            rectangle.and.text.magnifyingglass.rtl
+            rectangle.arrowtriangle.2.inward
+            rectangle.arrowtriangle.2.outward
+            rectangle.badge.minus
+            rectangle.badge.plus
+            rectangle.bottomthird.inset.fill
+            rectangle.center.inset.fill
+            rectangle.connected.to.line.below
+            rectangle.dashed
+            rectangle.dashed.and.paperclip
+            rectangle.dashed.badge.record
+            rectangle.fill.badge.minus
+            rectangle.fill.badge.plus
+            rectangle.fill.on.rectangle.fill.circle
+            rectangle.fill.on.rectangle.fill.circle.fill
+            rectangle.fill.on.rectangle.fill.slash.fill
+            rectangle.inset.bottomleft.fill
+            rectangle.inset.bottomright.fill
+            rectangle.inset.fill
+            rectangle.inset.topleft.fill
+            rectangle.inset.topright.fill
+            rectangle.lefthalf.fill
+            rectangle.lefthalf.inset.fill
+            rectangle.lefthalf.inset.fill.arrow.left
+            rectangle.leftthird.inset.fill
+            rectangle.on.rectangle.slash
+            rectangle.portrait
+            rectangle.portrait.arrowtriangle.2.inward
+            rectangle.portrait.arrowtriangle.2.outward
+            rectangle.portrait.fill
+            rectangle.righthalf.fill
+            rectangle.righthalf.inset.fill
+            rectangle.righthalf.inset.fill.arrow.right
+            rectangle.rightthird.inset.fill
+            rectangle.roundedbottom
+            rectangle.roundedbottom.fill
+            rectangle.roundedtop
+            rectangle.roundedtop.fill
+            rectangle.slash
+            rectangle.slash.fill
+            rectangle.split.1x2
+            rectangle.split.1x2.fill
+            rectangle.split.2x1
+            rectangle.split.2x1.fill
+            rectangle.split.2x2
+            rectangle.split.2x2.fill
+            restart
+            restart.circle
+            rotate.3d
+            rt.rectangle.roundedtop
+            rt.rectangle.roundedtop.fill
+            ruler
+            ruler.fill
+            scale.3d
+            scalemass
+            scalemass.fill
+            scanner
+            scanner.fill
+            scribble.variable
+            scroll
+            scroll.fill
+            sdcard
+            sdcard.fill
+            seal
+            seal.fill
+            server.rack
+            shadow
+            shekelsign.circle
+            shekelsign.circle.fill
+            shekelsign.square
+            shekelsign.square.fill
+            shield.lefthalf.fill.slash
+            shippingbox
+            shippingbox.fill
+            sidebar.leading
+            sidebar.squares.leading
+            sidebar.squares.left
+            sidebar.squares.right
+            sidebar.squares.trailing
+            sidebar.trailing
+            signature.ar
+            signature.he
+            signpost.left
+            signpost.left.fill
+            signpost.right
+            signpost.right.fill
+            simcard
+            simcard.2
+            simcard.2.fill
+            simcard.fill
+            sleep
+            slider.horizontal.below.square.fill.and.square
+            slider.vertical.3
+            sparkle
+            sparkles.rectangle.stack
+            sparkles.rectangle.stack.fill
+            sparkles.square.fill.on.square
+            speaker.slash.circle
+            speaker.slash.circle.fill
+            speaker.slash.circle.fill.rtl
+            speaker.slash.circle.rtl
+            speaker.wave.1
+            speaker.wave.1.fill
+            speaker.wave.2
+            speaker.wave.2.circle
+            speaker.wave.2.circle.fill
+            speaker.wave.2.fill
+            speaker.wave.3
+            speaker.wave.3.fill
+            square.2.stack.3d
+            square.2.stack.3d.bottom.fill
+            square.2.stack.3d.top.fill
+            square.3.stack.3d
+            square.3.stack.3d.bottom.fill
+            square.3.stack.3d.middle.fill
+            square.3.stack.3d.top.fill
+            square.and.at.rectangle
+            square.bottomhalf.fill
+            square.circle
+            square.circle.fill
+            square.dashed
+            square.dashed.inset.fill
+            square.fill.on.square
+            square.fill.text.grid.1x2
+            square.grid.3x1.below.line.grid.1x2
+            square.grid.3x1.fill.below.line.grid.1x2
+            square.grid.3x1.folder.badge.plus
+            square.grid.3x1.folder.fill.badge.plus
+            square.grid.3x3
+            square.grid.3x3.bottomleft.fill
+            square.grid.3x3.bottommiddle.fill
+            square.grid.3x3.bottomright.fill
+            square.grid.3x3.fill
+            square.grid.3x3.fill.square
+            square.grid.3x3.middle.fill
+            square.grid.3x3.middleleft.fill
+            square.grid.3x3.middleright.fill
+            square.grid.3x3.topleft.fill
+            square.grid.3x3.topmiddle.fill
+            square.grid.3x3.topright.fill
+            square.on.square.dashed
+            square.on.square.squareshape.controlhandles
+            square.slash
+            square.slash.fill
+            square.split.bottomrightquarter
+            square.split.bottomrightquarter.fill
+            square.split.diagonal
+            square.split.diagonal.2x2
+            square.split.diagonal.2x2.fill
+            square.split.diagonal.fill
+            square.stack.3d.down.forward
+            square.stack.3d.down.forward.fill
+            square.stack.3d.forward.dottedline
+            square.stack.3d.forward.dottedline.fill
+            square.stack.3d.up.badge.a
+            square.stack.3d.up.badge.a.fill
+            square.tophalf.fill
+            squareshape
+            squareshape.controlhandles.on.squareshape.controlhandles
+            squareshape.dashed.squareshape
+            squareshape.fill
+            squareshape.split.2x2
+            squareshape.split.2x2.dotted
+            squareshape.split.3x3
+            squareshape.squareshape.dashed
+            star.leadinghalf.fill
+            star.square
+            star.square.fill
+            staroflife.circle
+            staroflife.circle.fill
+            stethoscope
+            sum.ar
+            swift
+            switch.2
+            t.bubble.ar
+            t.bubble.fill.ar
+            t.bubble.fill.he
+            t.bubble.he
+            tablecells
+            tablecells.badge.ellipsis
+            tablecells.badge.ellipsis.fill
+            tablecells.fill
+            tag.slash
+            tag.slash.fill
+            target
+            teletype.circle
+            teletype.circle.fill
+            terminal
+            terminal.fill
+            text.and.command.macwindow
+            text.badge.checkmark.rtl
+            text.below.photo
+            text.below.photo.fill
+            text.book.closed
+            text.book.closed.fill
+            text.bubble.fill.rtl
+            text.bubble.rtl
+            text.cursor.ar
+            text.cursor.he
+            text.cursor.hi
+            text.cursor.ja
+            text.cursor.ko
+            text.cursor.th
+            text.cursor.zh
+            text.magnifyingglass
+            text.magnifyingglass.rtl
+            text.quote.rtl
+            text.redaction
+            textbox.ar
+            textbox.he
+            textbox.hi
+            textbox.ja
+            textbox.ko
+            textbox.th
+            textbox.zh
+            textformat.123.ar
+            thermometer.sun.fill
+            ticket
+            ticket.fill
+            timeline.selection
+            timer.square
+            togglepower
+            touchid
+            tram
+            tram.circle
+            tram.circle.fill
+            tram.tunnel.fill
+            tray.circle
+            tray.circle.fill
+            triangle.circle
+            triangle.circle.fill
+            tv.and.hifispeaker.fill
+            video.badge.checkmark
+            video.bubble.left
+            video.bubble.left.fill
+            video.fill.badge.checkmark
+            video.fill.badge.plus
+            wake
+            wallet.pass
+            wallet.pass.fill
+            wave.3.backward
+            wave.3.backward.circle
+            wave.3.backward.circle.fill
+            wave.3.forward
+            wave.3.forward.circle
+            wave.3.forward.circle.fill
+            wave.3.left
+            wave.3.left.circle
+            wave.3.left.circle.fill
+            wave.3.right
+            wave.3.right.circle
+            wave.3.right.circle.fill
+            waveform.path.ecg.rectangle
+            waveform.path.ecg.rectangle.fill
+            wrench.and.screwdriver
+            wrench.and.screwdriver.fill
+            xmark.bin
+            xmark.bin.circle
+            xmark.bin.circle.fill
+            xmark.bin.fill
+            xmark.diamond
+            xmark.diamond.fill
+            xmark.rectangle.portrait
+            xmark.rectangle.portrait.fill
+            xserve
+            zl.rectangle.roundedtop
+            zl.rectangle.roundedtop.fill
+            zr.rectangle.roundedtop
+            zr.rectangle.roundedtop.fill
+            """),
+            ("15.0", """
+            1.magnifyingglass.hi
+            123.rectangle
+            123.rectangle.ar
+            123.rectangle.fill
+            123.rectangle.fill.ar
+            123.rectangle.fill.hi
+            123.rectangle.hi
+            airplane.arrival
+            airplane.departure
+            airplayaudio.badge.exclamationmark
+            airplayaudio.circle
+            airplayaudio.circle.fill
+            airplayvideo.badge.exclamationmark
+            airplayvideo.circle
+            airplayvideo.circle.fill
+            airpods.chargingcase
+            airpods.chargingcase.fill
+            airpods.chargingcase.wireless
+            airpods.chargingcase.wireless.fill
+            airpodspro.chargingcase.wireless
+            airpodspro.chargingcase.wireless.fill
+            airtag
+            airtag.fill
+            airtag.radiowaves.forward
+            airtag.radiowaves.forward.fill
+            airtag.radiowaves.forward.fill.rtl
+            airtag.radiowaves.forward.rtl
+            align.horizontal.center
+            align.horizontal.center.fill
+            align.horizontal.left
+            align.horizontal.left.fill
+            align.horizontal.right
+            align.horizontal.right.fill
+            align.vertical.bottom
+            align.vertical.bottom.fill
+            align.vertical.center
+            align.vertical.center.fill
+            align.vertical.top
+            align.vertical.top.fill
+            allergens
+            alternatingcurrent
+            antenna.radiowaves.left.and.right.circle
+            antenna.radiowaves.left.and.right.circle.fill
+            antenna.radiowaves.left.and.right.slash
+            app.badge.checkmark
+            app.badge.checkmark.fill
+            app.connected.to.app.below.fill
+            app.dashed
+            applepencil
+            appletvremote.gen1
+            appletvremote.gen1.fill
+            appletvremote.gen2
+            appletvremote.gen2.fill
+            appletvremote.gen3
+            appletvremote.gen3.fill
+            appletvremote.gen4
+            appletvremote.gen4.fill
+            applewatch.case.inset.filled
+            arkit.badge.xmark
+            arrow.backward.to.line
+            arrow.backward.to.line.circle
+            arrow.backward.to.line.circle.fill
+            arrow.down.to.line.circle
+            arrow.down.to.line.circle.fill
+            arrow.down.to.line.compact
+            arrow.forward.to.line
+            arrow.forward.to.line.circle
+            arrow.forward.to.line.circle.fill
+            arrow.left.to.line.circle
+            arrow.left.to.line.circle.fill
+            arrow.left.to.line.compact
+            arrow.right.to.line.circle
+            arrow.right.to.line.circle.fill
+            arrow.right.to.line.compact
+            arrow.up.and.down.righttriangle.up.righttriangle.down.fill
+            arrow.up.to.line.circle
+            arrow.up.to.line.circle.fill
+            arrow.up.to.line.compact
+            arrowtriangle.left.and.line.vertical.and.arrowtriangle.right.fill
+            arrowtriangle.right.and.line.vertical.and.arrowtriangle.left.fill
+            asterisk
+            backward.circle
+            backward.circle.fill
+            battery.50
+            battery.75
+            beats.earphones
+            beats.headphones
+            beats.powerbeats
+            beats.powerbeats3
+            beats.powerbeatspro
+            beats.powerbeatspro.chargingcase
+            beats.powerbeatspro.chargingcase.fill
+            beats.powerbeatspro.left
+            beats.powerbeatspro.right
+            beats.studiobud.left
+            beats.studiobud.right
+            beats.studiobuds
+            beats.studiobuds.chargingcase
+            beats.studiobuds.chargingcase.fill
+            bed.double.circle
+            bed.double.circle.fill
+            bell.and.waveform
+            bell.and.waveform.fill
+            bell.badge.circle
+            bell.badge.circle.fill
+            bell.square
+            bell.square.fill
+            bolt.batteryblock
+            bolt.batteryblock.fill
+            bolt.car.circle
+            bolt.car.circle.fill
+            bolt.shield
+            bolt.shield.fill
+            bolt.square
+            bolt.square.fill
+            book.closed.circle
+            book.closed.circle.fill
+            bookmark.square
+            bookmark.square.fill
+            books.vertical.circle
+            books.vertical.circle.fill
+            brain
+            brain.head.profile
+            briefcase.circle
+            briefcase.circle.fill
+            bubble.left.and.exclamationmark.bubble.right
+            bubble.left.and.exclamationmark.bubble.right.fill
+            bubble.left.circle
+            bubble.left.circle.fill
+            bubble.right.circle
+            bubble.right.circle.fill
+            building.columns.circle
+            building.columns.circle.fill
+            cable.connector
+            cable.connector.horizontal
+            cablecar
+            cablecar.fill
+            calendar.day.timeline.leading
+            calendar.day.timeline.left
+            calendar.day.timeline.right
+            calendar.day.timeline.trailing
+            camera.shutter.button
+            camera.shutter.button.fill
+            capsule.bottomhalf.filled
+            capsule.inset.filled
+            capsule.lefthalf.filled
+            capsule.portrait.bottomhalf.filled
+            capsule.portrait.inset.filled
+            capsule.portrait.lefthalf.filled
+            capsule.portrait.righthalf.filled
+            capsule.portrait.tophalf.filled
+            capsule.righthalf.filled
+            capsule.tophalf.filled
+            car.ferry
+            car.ferry.fill
+            character.bubble.fill.hi
+            character.bubble.fill.ja
+            character.bubble.fill.ko
+            character.bubble.fill.th
+            character.bubble.fill.zh
+            character.bubble.hi
+            character.bubble.ja
+            character.bubble.ko
+            character.bubble.th
+            character.bubble.zh
+            chart.line.uptrend.xyaxis
+            chart.line.uptrend.xyaxis.circle
+            chart.line.uptrend.xyaxis.circle.fill
+            chart.xyaxis.line
+            checkerboard.shield
+            checklist
+            checklist.rtl
+            checkmark.bubble
+            checkmark.bubble.fill
+            checkmark.circle.trianglebadge.exclamationmark
+            checkmark.diamond
+            checkmark.diamond.fill
+            chevron.left.forwardslash.chevron.right
+            circle.and.line.horizontal
+            circle.and.line.horizontal.fill
+            circle.bottomhalf.filled
+            circle.dashed.inset.filled
+            circle.dotted
+            circle.grid.2x1
+            circle.grid.2x1.fill
+            circle.grid.2x1.left.filled
+            circle.grid.2x1.right.filled
+            circle.grid.3x3.circle
+            circle.grid.3x3.circle.fill
+            circle.grid.cross.down.filled
+            circle.grid.cross.left.filled
+            circle.grid.cross.right.filled
+            circle.grid.cross.up.filled
+            circle.hexagongrid
+            circle.hexagongrid.circle
+            circle.hexagongrid.circle.fill
+            circle.hexagongrid.fill
+            circle.hexagonpath
+            circle.hexagonpath.fill
+            circle.inset.filled
+            circle.lefthalf.filled
+            circle.righthalf.filled
+            circle.slash
+            circle.slash.fill
+            circle.square.fill
+            circle.tophalf.filled
+            clock.badge.checkmark
+            clock.badge.checkmark.fill
+            clock.badge.exclamationmark
+            clock.badge.exclamationmark.fill
+            clock.circle
+            clock.circle.fill
+            computermouse
+            computermouse.fill
+            cpu.fill
+            creditcard.and.123
+            creditcard.trianglebadge.exclamationmark
+            cross.vial
+            cross.vial.fill
+            cup.and.saucer
+            cup.and.saucer.fill
+            delete.backward
+            delete.backward.fill
+            delete.forward
+            delete.forward.fill
+            desktopcomputer.and.arrow.down
+            desktopcomputer.trianglebadge.exclamationmark
+            diamond.bottomhalf.filled
+            diamond.circle
+            diamond.circle.fill
+            diamond.inset.filled
+            diamond.lefthalf.filled
+            diamond.righthalf.filled
+            diamond.tophalf.filled
+            dice
+            dice.fill
+            digitalcrown.arrow.clockwise
+            digitalcrown.arrow.clockwise.fill
+            digitalcrown.arrow.counterclockwise
+            digitalcrown.arrow.counterclockwise.fill
+            digitalcrown.horizontal.arrow.clockwise
+            digitalcrown.horizontal.arrow.clockwise.fill
+            digitalcrown.horizontal.arrow.counterclockwise
+            digitalcrown.horizontal.arrow.counterclockwise.fill
+            digitalcrown.horizontal.press
+            digitalcrown.horizontal.press.fill
+            digitalcrown.press
+            digitalcrown.press.fill
+            display.and.arrow.down
+            doc.richtext.fill.hi
+            doc.richtext.fill.ja
+            doc.richtext.fill.ko
+            doc.richtext.fill.th
+            doc.richtext.fill.zh
+            doc.richtext.hi
+            doc.richtext.ja
+            doc.richtext.ko
+            doc.richtext.th
+            doc.richtext.zh
+            doc.text.image
+            doc.text.image.fill
+            doc.viewfinder
+            doc.viewfinder.fill
+            dot.circle.and.hand.point.up.left.fill
+            dot.circle.viewfinder
+            dot.radiowaves.up.forward
+            dot.viewfinder
+            dpad.down.filled
+            dpad.left.filled
+            dpad.right.filled
+            dpad.up.filled
+            drop.circle
+            drop.circle.fill
+            ear.and.waveform
+            earbuds
+            earbuds.case
+            earbuds.case.fill
+            ellipsis.curlybraces
+            ellipsis.vertical.bubble
+            ellipsis.vertical.bubble.fill
+            envelope.badge.shield.half.filled
+            envelope.badge.shield.half.filled.fill
+            exclamationmark.bubble.circle
+            exclamationmark.bubble.circle.fill
+            eye.slash.circle
+            eye.slash.circle.fill
+            eye.square
+            eye.square.fill
+            eye.trianglebadge.exclamationmark
+            eye.trianglebadge.exclamationmark.fill
+            facemask
+            facemask.fill
+            fanblades
+            fanblades.fill
+            ferry
+            ferry.fill
+            fibrechannel
+            figure.roll
+            film.circle
+            film.circle.fill
+            flag.2.crossed
+            flag.2.crossed.fill
+            flag.and.flag.filled.crossed
+            flag.filled.and.flag.crossed
+            flag.square
+            flag.square.fill
+            flame.circle
+            flame.circle.fill
+            folder.badge.gearshape
+            folder.fill.badge.gearshape
+            fork.knife
+            fork.knife.circle
+            fork.knife.circle.fill
+            forward.circle
+            forward.circle.fill
+            fuelpump
+            fuelpump.circle
+            fuelpump.circle.fill
+            fuelpump.fill
+            gear.badge.checkmark
+            gear.badge.questionmark
+            gear.badge.xmark
+            gear.circle
+            gear.circle.fill
+            gearshape.circle
+            gearshape.circle.fill
+            globe.americas
+            globe.americas.fill
+            globe.asia.australia
+            globe.asia.australia.fill
+            globe.badge.chevron.backward
+            globe.europe.africa
+            globe.europe.africa.fill
+            gobackward.5
+            gobackward.5.ar
+            gobackward.5.hi
+            goforward.5
+            goforward.5.ar
+            goforward.5.hi
+            graduationcap.circle
+            graduationcap.circle.fill
+            h.square.on.square.fill
+            hammer.circle
+            hammer.circle.fill
+            hand.raised.circle
+            hand.raised.circle.fill
+            hand.raised.square
+            hand.raised.square.fill
+            hand.raised.square.on.square
+            hand.raised.square.on.square.fill
+            hand.thumbsdown.circle
+            hand.thumbsdown.circle.fill
+            hand.thumbsup.circle
+            hand.thumbsup.circle.fill
+            hearingdevice.ear
+            heart.rectangle
+            heart.rectangle.fill
+            heart.square
+            heart.square.fill
+            hexagon.bottomhalf.filled
+            hexagon.lefthalf.filled
+            hexagon.righthalf.filled
+            hexagon.tophalf.filled
+            hifispeaker.and.appletv
+            hifispeaker.and.appletv.fill
+            homepod.and.appletv
+            homepod.and.appletv.fill
+            homepodmini.and.appletv
+            homepodmini.and.appletv.fill
+            hourglass.bottomhalf.filled
+            hourglass.circle
+            hourglass.circle.fill
+            hourglass.tophalf.filled
+            humidity
+            humidity.fill
+            icloud.square
+            icloud.square.fill
+            ipad.and.arrow.forward
+            ipad.and.iphone
+            ipad.rear.camera
+            iphone.and.arrow.forward
+            iphone.circle
+            iphone.circle.fill
+            iphone.homebutton.circle
+            iphone.homebutton.circle.fill
+            iphone.homebutton.radiowaves.left.and.right.circle
+            iphone.homebutton.radiowaves.left.and.right.circle.fill
+            iphone.homebutton.slash.circle
+            iphone.homebutton.slash.circle.fill
+            iphone.radiowaves.left.and.right.circle
+            iphone.radiowaves.left.and.right.circle.fill
+            iphone.rear.camera
+            iphone.slash.circle
+            iphone.slash.circle.fill
+            iphone.smartbatterycase.gen1
+            iphone.smartbatterycase.gen2
+            ipodtouch.slash
+            ivfluid.bag
+            ivfluid.bag.fill
+            j.square.on.square.fill
+            keyboard.fill
+            l.joystick.press.down
+            l.joystick.press.down.fill
+            l.joystick.tilt.down
+            l.joystick.tilt.down.fill
+            l.joystick.tilt.left
+            l.joystick.tilt.left.fill
+            l.joystick.tilt.right
+            l.joystick.tilt.right.fill
+            l.joystick.tilt.up
+            l.joystick.tilt.up.fill
+            lanyardcard
+            lanyardcard.fill
+            laptopcomputer.and.arrow.down
+            laptopcomputer.trianglebadge.exclamationmark
+            lasso.and.sparkles
+            leaf.circle
+            leaf.circle.fill
+            lightbulb.circle
+            lightbulb.circle.fill
+            line.2.horizontal.decrease.circle
+            line.2.horizontal.decrease.circle.fill
+            line.3.horizontal
+            line.3.horizontal.circle
+            line.3.horizontal.circle.fill
+            line.3.horizontal.decrease
+            line.3.horizontal.decrease.circle
+            line.3.horizontal.decrease.circle.fill
+            lines.measurement.horizontal
+            list.bullet.circle
+            list.bullet.circle.fill
+            list.bullet.rectangle.fill
+            list.bullet.rectangle.portrait
+            list.bullet.rectangle.portrait.fill
+            list.dash.header.rectangle
+            list.number.hi
+            location.magnifyingglass
+            location.north.circle
+            location.north.circle.fill
+            location.square
+            location.square.fill
+            lock.desktopcomputer
+            lock.display
+            lock.ipad
+            lock.iphone
+            lock.laptopcomputer
+            lock.open.applewatch
+            lock.open.desktopcomputer
+            lock.open.display
+            lock.open.ipad
+            lock.open.iphone
+            lock.open.laptopcomputer
+            logo.playstation
+            logo.xbox
+            macpro.gen1.fill
+            macpro.gen3.fill
+            magazine
+            magazine.fill
+            magicmouse
+            magicmouse.fill
+            magsafe.batterypack
+            magsafe.batterypack.fill
+            map.circle
+            map.circle.fill
+            mappin.slash.circle
+            mappin.slash.circle.fill
+            mappin.square
+            mappin.square.fill
+            mediastick
+            memorychip.fill
+            menucard
+            menucard.fill
+            message.and.waveform
+            message.and.waveform.fill
+            mic.badge.plus
+            mic.fill.badge.plus
+            mic.slash.circle
+            mic.slash.circle.fill
+            mic.square
+            mic.square.fill
+            minus.forwardslash.plus
+            music.mic.circle
+            music.mic.circle.fill
+            music.note.tv
+            music.note.tv.fill
+            network.badge.shield.half.filled
+            newspaper.circle
+            newspaper.circle.fill
+            octagon.bottomhalf.filled
+            octagon.lefthalf.filled
+            octagon.righthalf.filled
+            octagon.tophalf.filled
+            oval.bottomhalf.filled
+            oval.inset.filled
+            oval.lefthalf.filled
+            oval.portrait.bottomhalf.filled
+            oval.portrait.inset.filled
+            oval.portrait.lefthalf.filled
+            oval.portrait.righthalf.filled
+            oval.portrait.tophalf.filled
+            oval.righthalf.filled
+            oval.tophalf.filled
+            parentheses
+            parkingsign
+            parkingsign.circle
+            parkingsign.circle.fill
+            pawprint
+            pawprint.circle
+            pawprint.circle.fill
+            pawprint.fill
+            peacesign
+            pentagon
+            pentagon.bottomhalf.filled
+            pentagon.fill
+            pentagon.lefthalf.filled
+            pentagon.righthalf.filled
+            pentagon.tophalf.filled
+            person.2.crop.square.stack
+            person.2.crop.square.stack.fill
+            person.2.wave.2
+            person.2.wave.2.fill
+            person.3.sequence
+            person.3.sequence.fill
+            person.badge.clock
+            person.badge.clock.fill
+            person.crop.artframe
+            person.crop.circle.badge
+            person.crop.circle.badge.clock
+            person.crop.circle.badge.clock.fill
+            person.crop.circle.badge.exclamationmark.fill
+            person.crop.circle.badge.fill
+            person.crop.circle.badge.moon
+            person.crop.circle.badge.moon.fill
+            person.crop.circle.badge.questionmark.fill
+            person.crop.circle.badge.questionmark.fill.ar
+            person.crop.rectangle.stack
+            person.crop.rectangle.stack.fill
+            person.crop.square.filled.and.at.rectangle
+            person.crop.square.filled.and.at.rectangle.fill
+            person.text.rectangle
+            person.text.rectangle.fill
+            person.wave.2
+            person.wave.2.fill
+            personalhotspot.circle
+            personalhotspot.circle.fill
+            phone.and.waveform
+            phone.and.waveform.fill
+            photo.artframe
+            photo.circle
+            photo.circle.fill
+            pills.circle
+            pills.circle.fill
+            pin.square
+            pin.square.fill
+            platter.2.filled.ipad
+            platter.2.filled.ipad.landscape
+            platter.2.filled.iphone
+            platter.2.filled.iphone.landscape
+            platter.bottom.applewatch.case
+            platter.filled.bottom.applewatch.case
+            platter.filled.top.applewatch.case
+            platter.top.applewatch.case
+            play.rectangle.on.rectangle
+            play.rectangle.on.rectangle.circle
+            play.rectangle.on.rectangle.circle.fill
+            play.rectangle.on.rectangle.fill
+            play.square
+            play.square.fill
+            plus.forwardslash.minus
+            plus.rectangle.on.folder.fill
+            plus.square.dashed
+            point.3.connected.trianglepath.dotted
+            point.3.filled.connected.trianglepath.dotted
+            point.filled.topleft.down.curvedto.point.bottomright.up
+            point.topleft.down.curvedto.point.bottomright.up.fill
+            point.topleft.down.curvedto.point.filled.bottomright.up
+            power.circle
+            power.circle.fill
+            power.dotted
+            powerplug
+            powerplug.fill
+            printer.dotmatrix.filled.and.paper
+            printer.filled.and.paper
+            puzzlepiece.extension
+            puzzlepiece.extension.fill
+            questionmark.app
+            questionmark.app.ar
+            questionmark.app.dashed
+            questionmark.app.dashed.ar
+            questionmark.app.fill
+            questionmark.app.fill.ar
+            quote.closing
+            quote.opening
+            r.joystick.press.down
+            r.joystick.press.down.fill
+            r.joystick.tilt.down
+            r.joystick.tilt.down.fill
+            r.joystick.tilt.left
+            r.joystick.tilt.left.fill
+            r.joystick.tilt.right
+            r.joystick.tilt.right.fill
+            r.joystick.tilt.up
+            r.joystick.tilt.up.fill
+            r.square.on.square.fill
+            rectangle.2.swap
+            rectangle.3.group
+            rectangle.3.group.bubble.left
+            rectangle.3.group.bubble.left.fill
+            rectangle.3.group.fill
+            rectangle.and.hand.point.up.left
+            rectangle.and.hand.point.up.left.fill
+            rectangle.and.hand.point.up.left.filled
+            rectangle.bottomhalf.filled
+            rectangle.bottomhalf.inset.filled
+            rectangle.bottomthird.inset.filled
+            rectangle.center.inset.filled
+            rectangle.center.inset.filled.badge.plus
+            rectangle.filled.and.hand.point.up.left
+            rectangle.inset.bottomleading.filled
+            rectangle.inset.bottomleft.filled
+            rectangle.inset.bottomright.filled
+            rectangle.inset.bottomtrailing.filled
+            rectangle.inset.filled
+            rectangle.inset.filled.and.person.filled
+            rectangle.inset.filled.on.rectangle
+            rectangle.inset.topleading.filled
+            rectangle.inset.topleft.filled
+            rectangle.inset.topright.filled
+            rectangle.inset.toptrailing.filled
+            rectangle.leadinghalf.inset.filled
+            rectangle.leadinghalf.inset.filled.arrow.leading
+            rectangle.leadingthird.inset.filled
+            rectangle.lefthalf.filled
+            rectangle.lefthalf.inset.filled
+            rectangle.lefthalf.inset.filled.arrow.left
+            rectangle.leftthird.inset.filled
+            rectangle.on.rectangle.circle
+            rectangle.on.rectangle.circle.fill
+            rectangle.on.rectangle.slash.circle
+            rectangle.on.rectangle.slash.circle.fill
+            rectangle.on.rectangle.slash.fill
+            rectangle.on.rectangle.square
+            rectangle.on.rectangle.square.fill
+            rectangle.portrait.and.arrow.right
+            rectangle.portrait.and.arrow.right.fill
+            rectangle.portrait.bottomhalf.filled
+            rectangle.portrait.bottomhalf.inset.filled
+            rectangle.portrait.bottomleading.inset.filled
+            rectangle.portrait.bottomleft.inset.filled
+            rectangle.portrait.bottomright.inset.filled
+            rectangle.portrait.bottomthird.inset.filled
+            rectangle.portrait.bottomtrailing.inset.filled
+            rectangle.portrait.center.inset.filled
+            rectangle.portrait.inset.filled
+            rectangle.portrait.leadinghalf.inset.filled
+            rectangle.portrait.leadingthird.inset.filled
+            rectangle.portrait.lefthalf.filled
+            rectangle.portrait.lefthalf.inset.filled
+            rectangle.portrait.leftthird.inset.filled
+            rectangle.portrait.on.rectangle.portrait
+            rectangle.portrait.on.rectangle.portrait.fill
+            rectangle.portrait.on.rectangle.portrait.slash
+            rectangle.portrait.on.rectangle.portrait.slash.fill
+            rectangle.portrait.righthalf.filled
+            rectangle.portrait.righthalf.inset.filled
+            rectangle.portrait.rightthird.inset.filled
+            rectangle.portrait.slash
+            rectangle.portrait.slash.fill
+            rectangle.portrait.split.2x1
+            rectangle.portrait.split.2x1.fill
+            rectangle.portrait.split.2x1.slash
+            rectangle.portrait.split.2x1.slash.fill
+            rectangle.portrait.tophalf.filled
+            rectangle.portrait.tophalf.inset.filled
+            rectangle.portrait.topleading.inset.filled
+            rectangle.portrait.topleft.inset.filled
+            rectangle.portrait.topright.inset.filled
+            rectangle.portrait.topthird.inset.filled
+            rectangle.portrait.toptrailing.inset.filled
+            rectangle.portrait.trailinghalf.inset.filled
+            rectangle.portrait.trailingthird.inset.filled
+            rectangle.righthalf.filled
+            rectangle.righthalf.inset.filled
+            rectangle.righthalf.inset.filled.arrow.right
+            rectangle.rightthird.inset.filled
+            rectangle.split.2x1.slash
+            rectangle.split.2x1.slash.fill
+            rectangle.stack.badge.person.crop.fill
+            rectangle.stack.badge.play
+            rectangle.stack.badge.play.fill
+            rectangle.tophalf.filled
+            rectangle.tophalf.inset.filled
+            rectangle.topthird.inset.filled
+            rectangle.trailinghalf.inset.filled
+            rectangle.trailinghalf.inset.filled.arrow.trailing
+            rectangle.trailingthird.inset.filled
+            repeat.1.ar
+            repeat.1.circle.ar
+            repeat.1.circle.fill.ar
+            repeat.1.circle.fill.hi
+            repeat.1.circle.hi
+            repeat.1.hi
+            restart.circle.fill
+            return.left
+            return.right
+            scissors.circle
+            scissors.circle.fill
+            scooter
+            screwdriver
+            screwdriver.fill
+            sensor.tag.radiowaves.forward
+            sensor.tag.radiowaves.forward.fill
+            shareplay
+            shareplay.slash
+            shield.lefthalf.filled
+            shield.lefthalf.filled.slash
+            shield.righthalf.filled
+            shippingbox.circle
+            shippingbox.circle.fill
+            signature.ja
+            signature.th
+            signature.zh
+            sleep.circle
+            sleep.circle.fill
+            slider.horizontal.2.rectangle.and.arrow.triangle.2.circlepath
+            slider.horizontal.below.square.filled.and.square
+            smallcircle.filled.circle
+            smallcircle.filled.circle.fill
+            snowflake
+            snowflake.circle
+            snowflake.circle.fill
+            sparkle.magnifyingglass
+            sparkles.square.filled.on.square
+            sparkles.tv
+            sparkles.tv.fill
+            speaker.badge.exclamationmark
+            speaker.badge.exclamationmark.fill
+            speaker.circle
+            speaker.circle.fill
+            square.2.stack.3d.bottom.filled
+            square.2.stack.3d.top.filled
+            square.3.stack.3d.bottom.filled
+            square.3.stack.3d.middle.filled
+            square.3.stack.3d.top.filled
+            square.and.arrow.up.circle
+            square.and.arrow.up.circle.fill
+            square.and.arrow.up.trianglebadge.exclamationmark
+            square.and.at.rectangle.fill
+            square.and.line.vertical.and.square.filled
+            square.bottomhalf.filled
+            square.dashed.inset.filled
+            square.fill.and.line.vertical.and.square.fill
+            square.filled.and.line.vertical.and.square
+            square.filled.on.square
+            square.grid.3x1.below.line.grid.1x2.fill
+            square.grid.3x3.bottomleft.filled
+            square.grid.3x3.bottommiddle.filled
+            square.grid.3x3.bottomright.filled
+            square.grid.3x3.middle.filled
+            square.grid.3x3.middleleft.filled
+            square.grid.3x3.middleright.filled
+            square.grid.3x3.square
+            square.grid.3x3.topleft.filled
+            square.grid.3x3.topmiddle.filled
+            square.grid.3x3.topright.filled
+            square.inset.filled
+            square.lefthalf.filled
+            square.righthalf.filled
+            square.text.square
+            square.text.square.fill
+            square.tophalf.filled
+            star.bubble
+            star.bubble.fill
+            star.leadinghalf.filled
+            stethoscope.circle
+            stethoscope.circle.fill
+            suitcase
+            suitcase.cart
+            suitcase.cart.fill
+            suitcase.fill
+            sun.and.horizon
+            sun.and.horizon.fill
+            sun.max.circle
+            sun.max.circle.fill
+            tablecells.fill.badge.ellipsis
+            tag.square
+            tag.square.fill
+            takeoutbag.and.cup.and.straw
+            takeoutbag.and.cup.and.straw.fill
+            teletype.answer.circle
+            teletype.answer.circle.fill
+            testtube.2
+            text.viewfinder
+            textformat.123.hi
+            theatermasks
+            theatermasks.circle
+            theatermasks.circle.fill
+            theatermasks.fill
+            train.side.front.car
+            train.side.middle.car
+            train.side.rear.car
+            tram.fill.tunnel
+            trapezoid.and.line.horizontal
+            trapezoid.and.line.horizontal.fill
+            trapezoid.and.line.vertical
+            trapezoid.and.line.vertical.fill
+            trash.slash.circle
+            trash.slash.circle.fill
+            trash.slash.square
+            trash.slash.square.fill
+            trash.square
+            trash.square.fill
+            triangle.bottomhalf.filled
+            triangle.inset.filled
+            triangle.lefthalf.filled
+            triangle.righthalf.filled
+            triangle.tophalf.filled
+            tshirt
+            tshirt.fill
+            tv.inset.filled
+            video.and.waveform
+            video.and.waveform.fill
+            video.badge.ellipsis
+            video.fill.badge.ellipsis
+            video.square
+            video.square.fill
+            wake.circle
+            wake.circle.fill
+            watchface.applewatch.case
+            waveform.and.magnifyingglass
+            waveform.and.mic
+            waveform.badge.exclamationmark
+            waveform.badge.minus
+            waveform.badge.plus
+            wifi.circle
+            wifi.circle.fill
+            wifi.square
+            wifi.square.fill
+            xmark.app
+            xmark.app.fill
+            """),
+            ("18.0", """
+            10.arrow.trianglehead.clockwise
+            10.arrow.trianglehead.clockwise.ar
+            10.arrow.trianglehead.clockwise.hi
+            10.arrow.trianglehead.counterclockwise
+            10.arrow.trianglehead.counterclockwise.ar
+            10.arrow.trianglehead.counterclockwise.hi
+            15.arrow.trianglehead.clockwise
+            15.arrow.trianglehead.clockwise.ar
+            15.arrow.trianglehead.clockwise.hi
+            15.arrow.trianglehead.counterclockwise
+            15.arrow.trianglehead.counterclockwise.ar
+            15.arrow.trianglehead.counterclockwise.hi
+            30.arrow.trianglehead.clockwise
+            30.arrow.trianglehead.clockwise.ar
+            30.arrow.trianglehead.clockwise.hi
+            30.arrow.trianglehead.counterclockwise
+            30.arrow.trianglehead.counterclockwise.ar
+            30.arrow.trianglehead.counterclockwise.hi
+            45.arrow.trianglehead.clockwise
+            45.arrow.trianglehead.clockwise.ar
+            45.arrow.trianglehead.clockwise.hi
+            45.arrow.trianglehead.counterclockwise
+            45.arrow.trianglehead.counterclockwise.ar
+            45.arrow.trianglehead.counterclockwise.hi
+            5.arrow.trianglehead.clockwise
+            5.arrow.trianglehead.clockwise.ar
+            5.arrow.trianglehead.clockwise.hi
+            5.arrow.trianglehead.counterclockwise
+            5.arrow.trianglehead.counterclockwise.ar
+            5.arrow.trianglehead.counterclockwise.hi
+            60.arrow.trianglehead.clockwise
+            60.arrow.trianglehead.clockwise.ar
+            60.arrow.trianglehead.clockwise.hi
+            60.arrow.trianglehead.counterclockwise
+            60.arrow.trianglehead.counterclockwise.ar
+            60.arrow.trianglehead.counterclockwise.hi
+            75.arrow.trianglehead.clockwise
+            75.arrow.trianglehead.clockwise.ar
+            75.arrow.trianglehead.clockwise.hi
+            75.arrow.trianglehead.counterclockwise
+            75.arrow.trianglehead.counterclockwise.ar
+            75.arrow.trianglehead.counterclockwise.hi
+            90.arrow.trianglehead.clockwise
+            90.arrow.trianglehead.clockwise.ar
+            90.arrow.trianglehead.clockwise.hi
+            90.arrow.trianglehead.counterclockwise
+            90.arrow.trianglehead.counterclockwise.ar
+            90.arrow.trianglehead.counterclockwise.hi
+            air.car.side
+            air.car.side.fill
+            air.convertible.side
+            air.convertible.side.fill
+            air.pickup.side
+            air.pickup.side.fill
+            air.suv.side
+            air.suv.side.fill
+            airplay.audio
+            airplay.audio.badge.exclamationmark
+            airplay.audio.circle
+            airplay.audio.circle.fill
+            airplay.video
+            airplay.video.badge.exclamationmark
+            airplay.video.circle
+            airplay.video.circle.fill
+            airpods.max
+            airpods.pro
+            airpods.pro.chargingcase.wireless
+            airpods.pro.chargingcase.wireless.fill
+            airpods.pro.chargingcase.wireless.radiowaves.left.and.right
+            airpods.pro.chargingcase.wireless.radiowaves.left.and.right.fill
+            airpods.pro.left
+            airpods.pro.right
+            american.football
+            american.football.circle
+            american.football.circle.fill
+            american.football.fill
+            american.football.professional
+            american.football.professional.circle
+            american.football.professional.circle.fill
+            american.football.professional.fill
+            antenna.radiowaves.left.and.right.slash.circle
+            antenna.radiowaves.left.and.right.slash.circle.fill
+            app.badge.clock
+            app.badge.clock.fill
+            append.page
+            append.page.fill
+            append.page.fill.rtl
+            append.page.rtl
+            apple.haptics.and.exclamationmark.triangle
+            apple.haptics.and.music.note
+            apple.haptics.and.music.note.slash
+            apple.image.playground
+            apple.image.playground.fill
+            apple.intelligence
+            apple.meditate.circle
+            apple.meditate.circle.fill
+            applepencil.doubletap
+            applepencil.hover
+            applepencil.squeeze
+            applewatch.case.sizes
+            arcade.stick.and.arrow.left.and.arrow.right.outward
+            arrow.backward.circle.dotted
+            arrow.down.backward.and.arrow.up.forward.rectangle
+            arrow.down.backward.and.arrow.up.forward.rectangle.fill
+            arrow.down.backward.circle.dotted
+            arrow.down.document
+            arrow.down.document.fill
+            arrow.down.forward.and.arrow.up.backward.rectangle
+            arrow.down.forward.and.arrow.up.backward.rectangle.fill
+            arrow.down.forward.circle.dotted
+            arrow.down.left.and.arrow.up.right.rectangle
+            arrow.down.left.and.arrow.up.right.rectangle.fill
+            arrow.down.left.circle.dotted
+            arrow.down.right.and.arrow.up.left.rectangle
+            arrow.down.right.and.arrow.up.left.rectangle.fill
+            arrow.down.right.circle.dotted
+            arrow.forward.circle.dotted
+            arrow.left.circle.dotted
+            arrow.right.circle.dotted
+            arrow.right.filled.filter.arrow.right
+            arrow.right.page.on.clipboard
+            arrow.trianglehead.2.clockwise
+            arrow.trianglehead.2.clockwise.rotate.90
+            arrow.trianglehead.2.clockwise.rotate.90.camera
+            arrow.trianglehead.2.clockwise.rotate.90.camera.fill
+            arrow.trianglehead.2.clockwise.rotate.90.circle
+            arrow.trianglehead.2.clockwise.rotate.90.circle.fill
+            arrow.trianglehead.2.clockwise.rotate.90.icloud
+            arrow.trianglehead.2.clockwise.rotate.90.icloud.fill
+            arrow.trianglehead.2.clockwise.rotate.90.page.on.clipboard
+            arrow.trianglehead.2.counterclockwise
+            arrow.trianglehead.2.counterclockwise.rotate.90
+            arrow.trianglehead.bottomleft.capsulepath.clockwise
+            arrow.trianglehead.branch
+            arrow.trianglehead.clockwise
+            arrow.trianglehead.clockwise.heart
+            arrow.trianglehead.clockwise.heart.fill
+            arrow.trianglehead.clockwise.icloud
+            arrow.trianglehead.clockwise.icloud.fill
+            arrow.trianglehead.clockwise.rotate.90
+            arrow.trianglehead.counterclockwise
+            arrow.trianglehead.counterclockwise.icloud
+            arrow.trianglehead.counterclockwise.icloud.fill
+            arrow.trianglehead.counterclockwise.rotate.90
+            arrow.trianglehead.left.and.right.righttriangle.left.righttriangle.right
+            arrow.trianglehead.left.and.right.righttriangle.left.righttriangle.right.fill
+            arrow.trianglehead.merge
+            arrow.trianglehead.pull
+            arrow.trianglehead.rectanglepath
+            arrow.trianglehead.swap
+            arrow.trianglehead.topright.capsulepath.clockwise
+            arrow.trianglehead.turn.up.right.circle
+            arrow.trianglehead.turn.up.right.circle.fill
+            arrow.trianglehead.turn.up.right.diamond
+            arrow.trianglehead.turn.up.right.diamond.fill
+            arrow.trianglehead.up.and.down.righttriangle.up.righttriangle.down
+            arrow.trianglehead.up.and.down.righttriangle.up.righttriangle.down.fill
+            arrow.up.backward.and.arrow.down.forward.rectangle
+            arrow.up.backward.and.arrow.down.forward.rectangle.fill
+            arrow.up.backward.circle.dotted
+            arrow.up.circle.dotted
+            arrow.up.document
+            arrow.up.document.fill
+            arrow.up.forward.and.arrow.down.backward.rectangle
+            arrow.up.forward.and.arrow.down.backward.rectangle.fill
+            arrow.up.forward.circle.dotted
+            arrow.up.left.and.arrow.down.right.rectangle
+            arrow.up.left.and.arrow.down.right.rectangle.fill
+            arrow.up.left.circle.dotted
+            arrow.up.page.on.clipboard
+            arrow.up.right.circle.dotted
+            australian.football
+            australian.football.circle
+            australian.football.circle.fill
+            australian.football.fill
+            australiandollarsign.arrow.trianglehead.counterclockwise.rotate.90
+            australiandollarsign.bank.building
+            australiandollarsign.bank.building.fill
+            australiandollarsign.gauge.chart.lefthalf.righthalf
+            australiandollarsign.gauge.chart.leftthird.topthird.rightthird
+            australiandollarsign.ring
+            australiandollarsign.ring.dashed
+            australsign.arrow.trianglehead.counterclockwise.rotate.90
+            australsign.bank.building
+            australsign.bank.building.fill
+            australsign.gauge.chart.lefthalf.righthalf
+            australsign.gauge.chart.leftthird.topthird.rightthird
+            australsign.ring
+            australsign.ring.dashed
+            bahtsign.arrow.trianglehead.counterclockwise.rotate.90
+            bahtsign.bank.building
+            bahtsign.bank.building.fill
+            bahtsign.gauge.chart.lefthalf.righthalf
+            bahtsign.gauge.chart.leftthird.topthird.rightthird
+            bahtsign.ring
+            bahtsign.ring.dashed
+            base.unit
+            baseball.diamond.bases.outs.indicator
+            batteryblock.stack
+            batteryblock.stack.badge.snowflake
+            batteryblock.stack.badge.snowflake.fill
+            batteryblock.stack.fill
+            batteryblock.stack.trianglebadge.exclamationmark
+            batteryblock.stack.trianglebadge.exclamationmark.fill
+            beats.powerbeats.pro
+            beats.powerbeats.pro.chargingcase
+            beats.powerbeats.pro.chargingcase.fill
+            beats.powerbeats.pro.left
+            beats.powerbeats.pro.right
+            beats.studiobuds.left
+            beats.studiobuds.plus
+            beats.studiobuds.plus.chargingcase
+            beats.studiobuds.plus.chargingcase.fill
+            beats.studiobuds.plus.left
+            beats.studiobuds.plus.right
+            beats.studiobuds.right
+            beziercurve
+            bitcoinsign.arrow.trianglehead.counterclockwise.rotate.90
+            bitcoinsign.bank.building
+            bitcoinsign.bank.building.fill
+            bitcoinsign.gauge.chart.lefthalf.righthalf
+            bitcoinsign.gauge.chart.leftthird.topthird.rightthird
+            bitcoinsign.ring
+            bitcoinsign.ring.dashed
+            brazilianrealsign.arrow.trianglehead.counterclockwise.rotate.90
+            brazilianrealsign.bank.building
+            brazilianrealsign.bank.building.fill
+            brazilianrealsign.gauge.chart.lefthalf.righthalf
+            brazilianrealsign.gauge.chart.leftthird.topthird.rightthird
+            brazilianrealsign.ring
+            brazilianrealsign.ring.dashed
+            bubble.and.pencil
+            bubble.and.pencil.rtl
+            calendar.and.person
+            camera.macro.slash
+            camera.macro.slash.circle
+            camera.macro.slash.circle.fill
+            capsule.on.capsule
+            capsule.on.capsule.fill
+            capsule.on.rectangle
+            capsule.on.rectangle.fill
+            car.badge.gearshape
+            car.badge.gearshape.fill
+            car.front.waves.left.and.right.and.up
+            car.front.waves.left.and.right.and.up.fill
+            car.rear.and.tire.marks.off
+            car.rear.hazardsign
+            car.rear.hazardsign.fill
+            car.rear.road.lane.distance.1
+            car.rear.road.lane.distance.1.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle
+            car.rear.road.lane.distance.2
+            car.rear.road.lane.distance.2.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle
+            car.rear.road.lane.distance.3
+            car.rear.road.lane.distance.3.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle
+            car.rear.road.lane.distance.4
+            car.rear.road.lane.distance.4.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle
+            car.rear.road.lane.distance.5
+            car.rear.road.lane.distance.5.and.gauge.open.with.lines.needle.67percent.and.arrowtriangle
+            car.rear.road.lane.off
+            car.rear.road.lane.wave.up
+            car.rear.tilt.road.lanes.curved.right
+            car.side.front.open.crop
+            car.side.front.open.crop.fill
+            car.side.hill.descent.control
+            car.side.hill.descent.control.fill
+            car.side.rear.and.exclamationmark.and.car.side.front.off
+            car.side.rear.crop.trunk.partition
+            car.side.rear.crop.trunk.partition.fill
+            car.side.rear.open.crop
+            car.side.rear.open.crop.fill
+            car.side.rear.tow.hitch
+            car.side.rear.tow.hitch.fill
+            car.side.roof.cargo.carrier
+            car.side.roof.cargo.carrier.fill
+            car.side.roof.cargo.carrier.slash
+            car.side.roof.cargo.carrier.slash.fill
+            car.top.arrowtriangle.front.left
+            car.top.arrowtriangle.front.left.fill
+            car.top.arrowtriangle.front.right
+            car.top.arrowtriangle.front.right.fill
+            car.top.arrowtriangle.rear.left
+            car.top.arrowtriangle.rear.left.fill
+            car.top.arrowtriangle.rear.right
+            car.top.arrowtriangle.rear.right.fill
+            car.top.front.radiowaves.front.left.and.front.and.front.right
+            car.top.front.radiowaves.front.left.and.front.and.front.right.fill
+            car.top.radiowaves.rear.left.car.top.front
+            car.top.radiowaves.rear.left.car.top.front.fill
+            car.top.radiowaves.rear.right.car.top.front
+            car.top.radiowaves.rear.right.car.top.front.fill
+            car.top.rear.radiowaves.rear.left.and.rear.and.rear.right
+            car.top.rear.radiowaves.rear.left.and.rear.and.rear.right.fill
+            car.top.video.rear.left
+            car.top.video.rear.left.fill
+            car.top.video.rear.right
+            car.top.video.rear.right.fill
+            cart.badge.clock
+            cart.badge.clock.fill
+            cart.badge.clock.fill.rtl
+            cart.badge.clock.rtl
+            cedisign.arrow.trianglehead.counterclockwise.rotate.90
+            cedisign.bank.building
+            cedisign.bank.building.fill
+            cedisign.gauge.chart.lefthalf.righthalf
+            cedisign.gauge.chart.leftthird.topthird.rightthird
+            cedisign.ring
+            cedisign.ring.dashed
+            centsign.arrow.trianglehead.counterclockwise.rotate.90
+            centsign.bank.building
+            centsign.bank.building.fill
+            centsign.gauge.chart.lefthalf.righthalf
+            centsign.gauge.chart.leftthird.topthird.rightthird
+            centsign.ring
+            centsign.ring.dashed
+            character.bn
+            character.circle
+            character.circle.ar
+            character.circle.fill
+            character.circle.fill.ar
+            character.circle.fill.he
+            character.circle.fill.hi
+            character.circle.fill.ja
+            character.circle.fill.ko
+            character.circle.fill.th
+            character.circle.fill.zh
+            character.circle.he
+            character.circle.hi
+            character.circle.ja
+            character.circle.ko
+            character.circle.th
+            character.circle.zh
+            character.gu
+            character.kn
+            character.ml
+            character.mni
+            character.mr
+            character.or
+            character.pa
+            character.sat
+            character.si
+            character.square
+            character.square.ar
+            character.square.fill
+            character.square.fill.ar
+            character.square.fill.he
+            character.square.fill.hi
+            character.square.fill.ja
+            character.square.fill.ko
+            character.square.fill.th
+            character.square.fill.zh
+            character.square.he
+            character.square.hi
+            character.square.ja
+            character.square.ko
+            character.square.th
+            character.square.zh
+            character.ta
+            character.te
+            characters.lowercase
+            characters.lowercase.el
+            characters.lowercase.ru
+            characters.uppercase
+            characters.uppercase.el
+            characters.uppercase.ru
+            chart.bar.horizontal.page
+            chart.bar.horizontal.page.fill
+            chart.bar.yaxis
+            chart.line.text.clipboard
+            chart.line.text.clipboard.fill
+            checkmark.arrow.trianglehead.counterclockwise
+            checkmark.seal.text.page
+            checkmark.seal.text.page.fill
+            checkmark.seal.text.page.fill.rtl
+            checkmark.seal.text.page.rtl
+            chevron.backward.chevron.backward.dotted
+            chevron.compact.left.chevron.compact.right
+            chevron.compact.up.chevron.compact.down
+            chevron.compact.up.chevron.compact.right.chevron.compact.down.chevron.compact.left
+            chevron.down.2
+            chevron.down.dotted.2
+            chevron.down.forward.2
+            chevron.down.forward.dotted.2
+            chevron.down.right.2
+            chevron.down.right.dotted.2
+            chevron.forward.dotted.chevron.forward
+            chevron.left.chevron.left.dotted
+            chevron.left.chevron.right
+            chevron.right.dotted.chevron.right
+            chevron.up.2
+            chevron.up.chevron.down.square
+            chevron.up.chevron.down.square.fill
+            chevron.up.chevron.right.chevron.down.chevron.left
+            chevron.up.dotted.2
+            chevron.up.forward.2
+            chevron.up.forward.dotted.2
+            chevron.up.right.2
+            chevron.up.right.dotted.2
+            chineseyuanrenminbisign.arrow.trianglehead.counterclockwise.rotate.90
+            chineseyuanrenminbisign.bank.building
+            chineseyuanrenminbisign.bank.building.fill
+            chineseyuanrenminbisign.gauge.chart.lefthalf.righthalf
+            chineseyuanrenminbisign.gauge.chart.leftthird.topthird.rightthird
+            chineseyuanrenminbisign.ring
+            chineseyuanrenminbisign.ring.dashed
+            circle.bottomrighthalf.pattern.checkered
+            clock.arrow.trianglehead.2.counterclockwise.rotate.90
+            clock.arrow.trianglehead.counterclockwise.rotate.90
+            cloud.rainbow.crop
+            cloud.rainbow.crop.fill
+            coat
+            coat.fill
+            coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90
+            coloncurrencysign.bank.building
+            coloncurrencysign.bank.building.fill
+            coloncurrencysign.gauge.chart.lefthalf.righthalf
+            coloncurrencysign.gauge.chart.leftthird.topthird.rightthird
+            coloncurrencysign.ring
+            coloncurrencysign.ring.dashed
+            convertible.side
+            convertible.side.air.circulate
+            convertible.side.air.circulate.fill
+            convertible.side.air.fresh
+            convertible.side.air.fresh.fill
+            convertible.side.and.exclamationmark
+            convertible.side.and.exclamationmark.fill
+            convertible.side.arrow.trianglehead.backward
+            convertible.side.arrow.trianglehead.backward.fill
+            convertible.side.arrow.trianglehead.forward
+            convertible.side.arrow.trianglehead.forward.and.backward
+            convertible.side.arrow.trianglehead.forward.and.backward.fill
+            convertible.side.arrow.trianglehead.forward.fill
+            convertible.side.arrowtriangle.down
+            convertible.side.arrowtriangle.down.fill
+            convertible.side.arrowtriangle.up
+            convertible.side.arrowtriangle.up.arrowtriangle.down
+            convertible.side.arrowtriangle.up.arrowtriangle.down.fill
+            convertible.side.arrowtriangle.up.fill
+            convertible.side.fill
+            convertible.side.front.open
+            convertible.side.front.open.crop
+            convertible.side.front.open.crop.fill
+            convertible.side.front.open.fill
+            convertible.side.hill.descent.control
+            convertible.side.hill.descent.control.fill
+            convertible.side.hill.down
+            convertible.side.hill.down.fill
+            convertible.side.hill.up
+            convertible.side.hill.up.fill
+            convertible.side.lock
+            convertible.side.lock.fill
+            convertible.side.lock.open
+            convertible.side.lock.open.fill
+            cruzeirosign.arrow.trianglehead.counterclockwise.rotate.90
+            cruzeirosign.bank.building
+            cruzeirosign.bank.building.fill
+            cruzeirosign.gauge.chart.lefthalf.righthalf
+            cruzeirosign.gauge.chart.leftthird.topthird.rightthird
+            cruzeirosign.ring
+            cruzeirosign.ring.dashed
+            cup.and.heat.waves
+            cup.and.heat.waves.fill
+            danishkronesign.arrow.trianglehead.counterclockwise.rotate.90
+            danishkronesign.bank.building
+            danishkronesign.bank.building.fill
+            danishkronesign.gauge.chart.lefthalf.righthalf
+            danishkronesign.gauge.chart.leftthird.topthird.rightthird
+            danishkronesign.ring
+            danishkronesign.ring.dashed
+            degreesign.celsius
+            degreesign.fahrenheit
+            desktopcomputer.and.macbook
+            distribute.horizontal
+            distribute.horizontal.fill
+            distribute.vertical
+            distribute.vertical.fill
+            document
+            document.badge.arrow.up
+            document.badge.arrow.up.fill
+            document.badge.clock
+            document.badge.clock.fill
+            document.badge.ellipsis
+            document.badge.ellipsis.fill
+            document.badge.gearshape
+            document.badge.gearshape.fill
+            document.badge.plus
+            document.badge.plus.fill
+            document.circle
+            document.circle.fill
+            document.fill
+            document.on.clipboard
+            document.on.clipboard.fill
+            document.on.document
+            document.on.document.fill
+            document.viewfinder
+            document.viewfinder.fill
+            dollarsign.arrow.trianglehead.counterclockwise.rotate.90
+            dollarsign.bank.building
+            dollarsign.bank.building.fill
+            dollarsign.gauge.chart.lefthalf.righthalf
+            dollarsign.gauge.chart.leftthird.topthird.rightthird
+            dollarsign.ring
+            dollarsign.ring.dashed
+            dongsign.arrow.trianglehead.counterclockwise.rotate.90
+            dongsign.bank.building
+            dongsign.bank.building.fill
+            dongsign.gauge.chart.lefthalf.righthalf
+            dongsign.gauge.chart.leftthird.topthird.rightthird
+            dongsign.ring
+            dongsign.ring.dashed
+            drone
+            drone.fill
+            duffle.bag
+            duffle.bag.fill
+            ecg.text.page
+            ecg.text.page.fill
+            ecg.text.page.fill.rtl
+            ecg.text.page.rtl
+            engine.emission.and.exclamationmark
+            engine.emission.and.filter
+            envelope.and.arrow.trianglehead.branch
+            envelope.and.arrow.trianglehead.branch.fill
+            envelope.front
+            envelope.front.fill
+            envelope.front.fill.rtl
+            envelope.front.rtl
+            eurosign.arrow.trianglehead.counterclockwise.rotate.90
+            eurosign.bank.building
+            eurosign.bank.building.fill
+            eurosign.gauge.chart.lefthalf.righthalf
+            eurosign.gauge.chart.leftthird.topthird.rightthird
+            eurosign.ring
+            eurosign.ring.dashed
+            eurozonesign.arrow.trianglehead.counterclockwise.rotate.90
+            eurozonesign.bank.building
+            eurozonesign.bank.building.fill
+            eurozonesign.gauge.chart.lefthalf.righthalf
+            eurozonesign.gauge.chart.leftthird.topthird.rightthird
+            eurozonesign.ring
+            eurozonesign.ring.dashed
+            exclamationmark.arrow.trianglehead.2.clockwise.rotate.90
+            exclamationmark.arrow.trianglehead.counterclockwise.rotate.90
+            figure.2.left.holdinghands
+            figure.2.right.holdinghands
+            figure.american.football.circle
+            figure.american.football.circle.fill
+            figure.archery.circle
+            figure.archery.circle.fill
+            figure.australian.football.circle
+            figure.australian.football.circle.fill
+            figure.badminton.circle
+            figure.badminton.circle.fill
+            figure.barre.circle
+            figure.barre.circle.fill
+            figure.baseball.circle
+            figure.baseball.circle.fill
+            figure.basketball.circle
+            figure.basketball.circle.fill
+            figure.bowling.circle
+            figure.bowling.circle.fill
+            figure.boxing.circle
+            figure.boxing.circle.fill
+            figure.climbing.circle
+            figure.climbing.circle.fill
+            figure.cooldown.circle
+            figure.cooldown.circle.fill
+            figure.core.training.circle
+            figure.core.training.circle.fill
+            figure.cricket.circle
+            figure.cricket.circle.fill
+            figure.cross.training.circle
+            figure.cross.training.circle.fill
+            figure.curling.circle
+            figure.curling.circle.fill
+            figure.dance.circle
+            figure.dance.circle.fill
+            figure.disc.sports.circle
+            figure.disc.sports.circle.fill
+            figure.elliptical.circle
+            figure.elliptical.circle.fill
+            figure.equestrian.sports.circle
+            figure.equestrian.sports.circle.fill
+            figure.fencing.circle
+            figure.fencing.circle.fill
+            figure.field.hockey
+            figure.field.hockey.circle
+            figure.field.hockey.circle.fill
+            figure.fishing.circle
+            figure.fishing.circle.fill
+            figure.flexibility.circle
+            figure.flexibility.circle.fill
+            figure.golf.circle
+            figure.golf.circle.fill
+            figure.gymnastics.circle
+            figure.gymnastics.circle.fill
+            figure.hand.cycling.circle
+            figure.hand.cycling.circle.fill
+            figure.handball.circle
+            figure.handball.circle.fill
+            figure.highintensity.intervaltraining.circle
+            figure.highintensity.intervaltraining.circle.fill
+            figure.hiking.circle
+            figure.hiking.circle.fill
+            figure.hockey.circle
+            figure.hockey.circle.fill
+            figure.hunting.circle
+            figure.hunting.circle.fill
+            figure.ice.hockey
+            figure.ice.hockey.circle
+            figure.ice.hockey.circle.fill
+            figure.ice.skating
+            figure.ice.skating.circle
+            figure.ice.skating.circle.fill
+            figure.indoor.cycle.circle
+            figure.indoor.cycle.circle.fill
+            figure.indoor.rowing
+            figure.indoor.rowing.circle
+            figure.indoor.rowing.circle.fill
+            figure.indoor.soccer
+            figure.indoor.soccer.circle
+            figure.indoor.soccer.circle.fill
+            figure.jumprope.circle
+            figure.jumprope.circle.fill
+            figure.kickboxing.circle
+            figure.kickboxing.circle.fill
+            figure.lacrosse.circle
+            figure.lacrosse.circle.fill
+            figure.martial.arts.circle
+            figure.martial.arts.circle.fill
+            figure.mind.and.body.circle
+            figure.mind.and.body.circle.fill
+            figure.mixed.cardio.circle
+            figure.mixed.cardio.circle.fill
+            figure.open.water.swim.circle
+            figure.open.water.swim.circle.fill
+            figure.outdoor.cycle.circle
+            figure.outdoor.cycle.circle.fill
+            figure.outdoor.rowing
+            figure.outdoor.rowing.circle
+            figure.outdoor.rowing.circle.fill
+            figure.outdoor.soccer
+            figure.outdoor.soccer.circle
+            figure.outdoor.soccer.circle.fill
+            figure.pickleball.circle
+            figure.pickleball.circle.fill
+            figure.pilates.circle
+            figure.pilates.circle.fill
+            figure.play.circle
+            figure.play.circle.fill
+            figure.pool.swim.circle
+            figure.pool.swim.circle.fill
+            figure.racquetball.circle
+            figure.racquetball.circle.fill
+            figure.roll.circle
+            figure.roll.circle.fill
+            figure.roll.runningpace.circle
+            figure.roll.runningpace.circle.fill
+            figure.rolling.circle
+            figure.rolling.circle.fill
+            figure.rugby.circle
+            figure.rugby.circle.fill
+            figure.run.treadmill
+            figure.run.treadmill.circle
+            figure.run.treadmill.circle.fill
+            figure.sailing.circle
+            figure.sailing.circle.fill
+            figure.seated.seatbelt.left.drive.seats.1
+            figure.seated.seatbelt.left.drive.seats.1.1
+            figure.seated.seatbelt.left.drive.seats.1.1.fill
+            figure.seated.seatbelt.left.drive.seats.1.2
+            figure.seated.seatbelt.left.drive.seats.1.2.fill
+            figure.seated.seatbelt.left.drive.seats.1.fill
+            figure.seated.seatbelt.left.drive.seats.2
+            figure.seated.seatbelt.left.drive.seats.2.2
+            figure.seated.seatbelt.left.drive.seats.2.2.2
+            figure.seated.seatbelt.left.drive.seats.2.2.2.fill
+            figure.seated.seatbelt.left.drive.seats.2.2.3
+            figure.seated.seatbelt.left.drive.seats.2.2.3.fill
+            figure.seated.seatbelt.left.drive.seats.2.2.fill
+            figure.seated.seatbelt.left.drive.seats.2.3
+            figure.seated.seatbelt.left.drive.seats.2.3.2
+            figure.seated.seatbelt.left.drive.seats.2.3.2.fill
+            figure.seated.seatbelt.left.drive.seats.2.3.3
+            figure.seated.seatbelt.left.drive.seats.2.3.3.fill
+            figure.seated.seatbelt.left.drive.seats.2.3.fill
+            figure.seated.seatbelt.left.drive.seats.2.fill
+            figure.seated.seatbelt.left.drive.seats.3
+            figure.seated.seatbelt.left.drive.seats.3.3
+            figure.seated.seatbelt.left.drive.seats.3.3.3
+            figure.seated.seatbelt.left.drive.seats.3.3.3.fill
+            figure.seated.seatbelt.left.drive.seats.3.3.fill
+            figure.seated.seatbelt.left.drive.seats.3.fill
+            figure.seated.side.left
+            figure.seated.side.left.air.distribution.lower
+            figure.seated.side.left.air.distribution.middle
+            figure.seated.side.left.air.distribution.middle.and.lower
+            figure.seated.side.left.air.distribution.middle.and.lower.angled
+            figure.seated.side.left.air.distribution.upper
+            figure.seated.side.left.air.distribution.upper.angled.and.lower.angled
+            figure.seated.side.left.air.distribution.upper.angled.and.middle
+            figure.seated.side.left.air.distribution.upper.angled.and.middle.and.lower.angled
+            figure.seated.side.left.airbag.off
+            figure.seated.side.left.airbag.off.2
+            figure.seated.side.left.airbag.on
+            figure.seated.side.left.airbag.on.2
+            figure.seated.side.left.automatic
+            figure.seated.side.left.fan
+            figure.seated.side.left.steeringwheel
+            figure.seated.side.left.windshield.front.and.heat.waves
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.lower
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.middle
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.middle.and.lower
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper.and.lower
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper.and.middle
+            figure.seated.side.left.windshield.front.and.heat.waves.air.distribution.upper.and.middle.and.lower
+            figure.seated.side.right
+            figure.seated.side.right.air.distribution.lower
+            figure.seated.side.right.air.distribution.middle
+            figure.seated.side.right.air.distribution.middle.and.lower
+            figure.seated.side.right.air.distribution.middle.and.lower.angled
+            figure.seated.side.right.air.distribution.upper
+            figure.seated.side.right.air.distribution.upper.angled.and.lower.angled
+            figure.seated.side.right.air.distribution.upper.angled.and.middle
+            figure.seated.side.right.air.distribution.upper.angled.and.middle.and.lower.angled
+            figure.seated.side.right.airbag.off
+            figure.seated.side.right.airbag.off.2
+            figure.seated.side.right.airbag.on
+            figure.seated.side.right.airbag.on.2
+            figure.seated.side.right.automatic
+            figure.seated.side.right.fan
+            figure.seated.side.right.steeringwheel
+            figure.seated.side.right.windshield.front.and.heat.waves
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.lower
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.middle
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.middle.and.lower
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper.and.lower
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper.and.middle
+            figure.seated.side.right.windshield.front.and.heat.waves.air.distribution.upper.and.middle.and.lower
+            figure.skateboarding
+            figure.skateboarding.circle
+            figure.skateboarding.circle.fill
+            figure.skiing.crosscountry.circle
+            figure.skiing.crosscountry.circle.fill
+            figure.skiing.downhill.circle
+            figure.skiing.downhill.circle.fill
+            figure.snowboarding.circle
+            figure.snowboarding.circle.fill
+            figure.socialdance.circle
+            figure.socialdance.circle.fill
+            figure.softball.circle
+            figure.softball.circle.fill
+            figure.squash.circle
+            figure.squash.circle.fill
+            figure.stair.stepper.circle
+            figure.stair.stepper.circle.fill
+            figure.stairs.circle
+            figure.stairs.circle.fill
+            figure.stand.dress
+            figure.stand.dress.line.vertical.figure
+            figure.step.training.circle
+            figure.step.training.circle.fill
+            figure.strengthtraining.functional.circle
+            figure.strengthtraining.functional.circle.fill
+            figure.strengthtraining.traditional.circle
+            figure.strengthtraining.traditional.circle.fill
+            figure.surfing.circle
+            figure.surfing.circle.fill
+            figure.table.tennis.circle
+            figure.table.tennis.circle.fill
+            figure.taichi.circle
+            figure.taichi.circle.fill
+            figure.tennis.circle
+            figure.tennis.circle.fill
+            figure.track.and.field.circle
+            figure.track.and.field.circle.fill
+            figure.volleyball.circle
+            figure.volleyball.circle.fill
+            figure.walk.treadmill
+            figure.walk.treadmill.circle
+            figure.walk.treadmill.circle.fill
+            figure.walk.triangle
+            figure.walk.triangle.fill
+            figure.water.fitness.circle
+            figure.water.fitness.circle.fill
+            figure.waterpolo.circle
+            figure.waterpolo.circle.fill
+            figure.wrestling.circle
+            figure.wrestling.circle.fill
+            figure.yoga.circle
+            figure.yoga.circle.fill
+            fire.extinguisher
+            fire.extinguisher.fill
+            flag.pattern.checkered
+            flag.pattern.checkered.2.crossed
+            flag.pattern.checkered.circle
+            flag.pattern.checkered.circle.fill
+            florinsign.arrow.trianglehead.counterclockwise.rotate.90
+            florinsign.bank.building
+            florinsign.bank.building.fill
+            florinsign.gauge.chart.lefthalf.righthalf
+            florinsign.gauge.chart.leftthird.topthird.rightthird
+            florinsign.ring
+            florinsign.ring.dashed
+            fluid.batteryblock
+            fluid.coolant
+            formfitting.gamecontroller
+            formfitting.gamecontroller.fill
+            francsign.arrow.trianglehead.counterclockwise.rotate.90
+            francsign.bank.building
+            francsign.bank.building.fill
+            francsign.gauge.chart.lefthalf.righthalf
+            francsign.gauge.chart.leftthird.topthird.rightthird
+            francsign.ring
+            francsign.ring.dashed
+            fuelpump.and.filter
+            gamecontroller.circle
+            gamecontroller.circle.fill
+            gauge.open.with.lines.needle.33percent.and.arrow.trianglehead.from.0percent.to.50percent
+            gearshape.arrow.trianglehead.2.clockwise.rotate.90
+            greaterthanorequalto
+            greaterthanorequalto.circle
+            greaterthanorequalto.circle.fill
+            greaterthanorequalto.square
+            greaterthanorequalto.square.fill
+            guaranisign.arrow.trianglehead.counterclockwise.rotate.90
+            guaranisign.bank.building
+            guaranisign.bank.building.fill
+            guaranisign.gauge.chart.lefthalf.righthalf
+            guaranisign.gauge.chart.leftthird.topthird.rightthird
+            guaranisign.ring
+            guaranisign.ring.dashed
+            hand.draw.badge.ellipsis
+            hand.draw.badge.ellipsis.fill
+            hand.palm.facing
+            hand.palm.facing.fill
+            hand.pinch
+            hand.pinch.fill
+            hand.point.up.braille.badge.ellipsis
+            hand.point.up.braille.badge.ellipsis.fill
+            hand.raised.palm.facing
+            hand.raised.palm.facing.fill
+            hand.rays
+            hand.rays.fill
+            hat.cap
+            hat.cap.fill
+            hat.widebrim
+            hat.widebrim.fill
+            head.profile.arrow.forward.and.vision.pro
+            headphones.slash
+            headset
+            headset.circle
+            headset.circle.fill
+            heart.text.clipboard
+            heart.text.clipboard.fill
+            heat.waves.and.fan
+            helmet
+            helmet.fill
+            hifispeaker.2.badge.minus
+            hifispeaker.2.badge.minus.fill
+            hifispeaker.2.badge.plus
+            hifispeaker.2.badge.plus.fill
+            hifispeaker.and.homepod.badge.minus
+            hifispeaker.and.homepod.badge.minus.fill
+            hifispeaker.and.homepod.badge.plus
+            hifispeaker.and.homepod.badge.plus.fill
+            hifispeaker.and.homepod.mini
+            hifispeaker.and.homepod.mini.badge.minus
+            hifispeaker.and.homepod.mini.badge.minus.fill
+            hifispeaker.and.homepod.mini.badge.plus
+            hifispeaker.and.homepod.mini.badge.plus.fill
+            hifispeaker.and.homepod.mini.fill
+            hifispeaker.arrow.forward
+            hifispeaker.arrow.forward.fill
+            hifispeaker.badge.minus
+            hifispeaker.badge.minus.fill
+            hifispeaker.badge.plus
+            hifispeaker.badge.plus.fill
+            homepod.2.badge.minus
+            homepod.2.badge.minus.fill
+            homepod.2.badge.plus
+            homepod.2.badge.plus.fill
+            homepod.and.homepod.mini
+            homepod.and.homepod.mini.badge.minus
+            homepod.and.homepod.mini.badge.minus.fill
+            homepod.and.homepod.mini.badge.plus
+            homepod.and.homepod.mini.badge.plus.fill
+            homepod.and.homepod.mini.fill
+            homepod.arrow.forward
+            homepod.arrow.forward.fill
+            homepod.badge.minus
+            homepod.badge.minus.fill
+            homepod.badge.plus
+            homepod.badge.plus.fill
+            homepod.mini
+            homepod.mini.2
+            homepod.mini.2.badge.minus
+            homepod.mini.2.badge.minus.fill
+            homepod.mini.2.badge.plus
+            homepod.mini.2.badge.plus.fill
+            homepod.mini.2.fill
+            homepod.mini.arrow.forward
+            homepod.mini.arrow.forward.fill
+            homepod.mini.badge.minus
+            homepod.mini.badge.minus.fill
+            homepod.mini.badge.plus
+            homepod.mini.badge.plus.fill
+            homepod.mini.fill
+            hourglass.badge.eye
+            house.badge.exclamationmark
+            house.badge.exclamationmark.fill
+            house.badge.wifi
+            house.badge.wifi.fill
+            house.slash
+            house.slash.fill
+            hryvniasign.arrow.trianglehead.counterclockwise.rotate.90
+            hryvniasign.bank.building
+            hryvniasign.bank.building.fill
+            hryvniasign.gauge.chart.lefthalf.righthalf
+            hryvniasign.gauge.chart.leftthird.topthird.rightthird
+            hryvniasign.ring
+            hryvniasign.ring.dashed
+            indianrupeesign.arrow.trianglehead.counterclockwise.rotate.90
+            indianrupeesign.bank.building
+            indianrupeesign.bank.building.fill
+            indianrupeesign.gauge.chart.lefthalf.righthalf
+            indianrupeesign.gauge.chart.leftthird.topthird.rightthird
+            indianrupeesign.ring
+            indianrupeesign.ring.dashed
+            inhaler
+            inhaler.fill
+            inset.filled.applewatch.case
+            inset.filled.bottomhalf.rectangle
+            inset.filled.bottomhalf.rectangle.portrait
+            inset.filled.bottomhalf.tophalf.rectangle
+            inset.filled.bottomleading.rectangle
+            inset.filled.bottomleading.rectangle.portrait
+            inset.filled.bottomleft.rectangle
+            inset.filled.bottomleft.rectangle.portrait
+            inset.filled.bottomright.rectangle
+            inset.filled.bottomright.rectangle.portrait
+            inset.filled.bottomthird.rectangle
+            inset.filled.bottomthird.rectangle.portrait
+            inset.filled.bottomthird.square
+            inset.filled.bottomtrailing.rectangle
+            inset.filled.bottomtrailing.rectangle.portrait
+            inset.filled.capsule
+            inset.filled.capsule.portrait
+            inset.filled.center.rectangle
+            inset.filled.center.rectangle.badge.plus
+            inset.filled.center.rectangle.portrait
+            inset.filled.circle
+            inset.filled.circle.dashed
+            inset.filled.diamond
+            inset.filled.leadinghalf.arrow.leading.rectangle
+            inset.filled.leadinghalf.rectangle
+            inset.filled.leadinghalf.rectangle.portrait
+            inset.filled.leadinghalf.toptrailing.bottomtrailing.rectangle
+            inset.filled.leadinghalf.trailinghalf.rectangle
+            inset.filled.leadingthird.rectangle
+            inset.filled.leadingthird.rectangle.portrait
+            inset.filled.leadingthird.square
+            inset.filled.lefthalf.arrow.left.rectangle
+            inset.filled.lefthalf.rectangle
+            inset.filled.lefthalf.rectangle.portrait
+            inset.filled.lefthalf.righthalf.rectangle
+            inset.filled.lefthalf.topright.bottomright.rectangle
+            inset.filled.leftthird.rectangle
+            inset.filled.leftthird.rectangle.portrait
+            inset.filled.leftthird.square
+            inset.filled.oval
+            inset.filled.oval.portrait
+            inset.filled.rectangle
+            inset.filled.rectangle.and.cursorarrow
+            inset.filled.rectangle.and.person.filled
+            inset.filled.rectangle.badge.record
+            inset.filled.rectangle.on.rectangle
+            inset.filled.rectangle.portrait
+            inset.filled.righthalf.arrow.right.rectangle
+            inset.filled.righthalf.lefthalf.rectangle
+            inset.filled.righthalf.rectangle
+            inset.filled.righthalf.rectangle.portrait
+            inset.filled.rightthird.rectangle
+            inset.filled.rightthird.rectangle.portrait
+            inset.filled.rightthird.square
+            inset.filled.square
+            inset.filled.square.dashed
+            inset.filled.tophalf.bottomhalf.rectangle
+            inset.filled.tophalf.bottomleft.bottomright.rectangle
+            inset.filled.tophalf.rectangle
+            inset.filled.tophalf.rectangle.portrait
+            inset.filled.topleading.bottomleading.trailinghalf.rectangle
+            inset.filled.topleading.rectangle
+            inset.filled.topleading.rectangle.portrait
+            inset.filled.topleft.bottomleft.righthalf.rectangle
+            inset.filled.topleft.rectangle
+            inset.filled.topleft.rectangle.portrait
+            inset.filled.topleft.topright.bottomhalf.rectangle
+            inset.filled.topleft.topright.bottomleft.bottomright.rectangle
+            inset.filled.topright.rectangle
+            inset.filled.topright.rectangle.portrait
+            inset.filled.topthird.rectangle
+            inset.filled.topthird.rectangle.portrait
+            inset.filled.topthird.square
+            inset.filled.toptrailing.rectangle
+            inset.filled.toptrailing.rectangle.portrait
+            inset.filled.trailinghalf.arrow.trailing.rectangle
+            inset.filled.trailinghalf.leadinghalf.rectangle
+            inset.filled.trailinghalf.rectangle
+            inset.filled.trailinghalf.rectangle.portrait
+            inset.filled.trailingthird.rectangle
+            inset.filled.trailingthird.rectangle.portrait
+            inset.filled.trailingthird.square
+            inset.filled.triangle
+            inset.filled.tv
+            ipad.badge.location
+            ipad.gen1.badge.location
+            ipad.gen1.landscape.badge.location
+            ipad.gen1.landscape.slash
+            ipad.gen1.slash
+            ipad.gen2.badge.location
+            ipad.gen2.landscape.badge.location
+            ipad.gen2.landscape.slash
+            ipad.gen2.slash
+            ipad.landscape.and.iphone
+            ipad.landscape.and.iphone.slash
+            ipad.landscape.badge.location
+            iphone.and.arrow.forward.inward
+            iphone.and.arrow.forward.outward
+            iphone.and.arrow.left.and.arrow.right.inward
+            iphone.and.arrow.right.inward
+            iphone.and.arrow.right.outward
+            iphone.app.switcher
+            iphone.badge.location
+            iphone.crop.circle
+            iphone.dock.motorized.viewfinder
+            iphone.gen1.and.arrow.left
+            iphone.gen1.badge.location
+            iphone.gen1.crop.circle
+            iphone.gen1.landscape.slash
+            iphone.gen1.motion
+            iphone.gen2.and.arrow.left.and.arrow.right.inward
+            iphone.gen2.badge.location
+            iphone.gen2.crop.circle
+            iphone.gen2.landscape.slash
+            iphone.gen2.motion
+            iphone.gen3.and.arrow.left.and.arrow.right.inward
+            iphone.gen3.badge.location
+            iphone.gen3.crop.circle
+            iphone.gen3.landscape.slash
+            iphone.gen3.motion
+            iphone.motion
+            ipod.shuffle.gen1
+            ipod.shuffle.gen2
+            ipod.shuffle.gen3
+            ipod.shuffle.gen4
+            ipod.touch
+            ipod.touch.landscape
+            ipod.touch.slash
+            jacket
+            jacket.fill
+            key.2.on.ring
+            key.2.on.ring.fill
+            key.car.radiowaves.forward
+            key.car.radiowaves.forward.fill
+            key.car.radiowaves.forward.fill.rtl
+            key.car.radiowaves.forward.rtl
+            key.card
+            key.card.fill
+            kipsign.arrow.trianglehead.counterclockwise.rotate.90
+            kipsign.bank.building
+            kipsign.bank.building.fill
+            kipsign.gauge.chart.lefthalf.righthalf
+            kipsign.gauge.chart.leftthird.topthird.rightthird
+            kipsign.ring
+            kipsign.ring.dashed
+            ladybug.slash
+            ladybug.slash.circle
+            ladybug.slash.circle.fill
+            ladybug.slash.fill
+            larisign.arrow.trianglehead.counterclockwise.rotate.90
+            larisign.bank.building
+            larisign.bank.building.fill
+            larisign.gauge.chart.lefthalf.righthalf
+            larisign.gauge.chart.leftthird.topthird.rightthird
+            larisign.ring
+            larisign.ring.dashed
+            leaf.arrow.trianglehead.clockwise
+            lessthanorequalto
+            lessthanorequalto.circle
+            lessthanorequalto.circle.fill
+            lessthanorequalto.square
+            lessthanorequalto.square.fill
+            lirasign.arrow.trianglehead.counterclockwise.rotate.90
+            lirasign.bank.building
+            lirasign.bank.building.fill
+            lirasign.gauge.chart.lefthalf.righthalf
+            lirasign.gauge.chart.leftthird.topthird.rightthird
+            lirasign.ring
+            lirasign.ring.dashed
+            location.app
+            location.app.fill
+            lock.document
+            lock.document.fill
+            lock.rectangle.on.rectangle.dashed
+            macbook.and.applewatch
+            macbook.and.vision.pro
+            macbook.slash
+            malaysianringgitsign
+            malaysianringgitsign.arrow.trianglehead.counterclockwise.rotate.90
+            malaysianringgitsign.bank.building
+            malaysianringgitsign.bank.building.fill
+            malaysianringgitsign.circle
+            malaysianringgitsign.circle.fill
+            malaysianringgitsign.gauge.chart.lefthalf.righthalf
+            malaysianringgitsign.gauge.chart.leftthird.topthird.rightthird
+            malaysianringgitsign.ring
+            malaysianringgitsign.ring.dashed
+            malaysianringgitsign.square
+            malaysianringgitsign.square.fill
+            manatsign.arrow.trianglehead.counterclockwise.rotate.90
+            manatsign.bank.building
+            manatsign.bank.building.fill
+            manatsign.gauge.chart.lefthalf.righthalf
+            manatsign.gauge.chart.leftthird.topthird.rightthird
+            manatsign.ring
+            manatsign.ring.dashed
+            matter.logo
+            mecca
+            microphone
+            microphone.and.signal.meter
+            microphone.and.signal.meter.fill
+            microphone.badge.ellipsis
+            microphone.badge.ellipsis.fill
+            microphone.badge.plus
+            microphone.badge.plus.fill
+            microphone.badge.xmark
+            microphone.badge.xmark.fill
+            microphone.circle
+            microphone.circle.fill
+            microphone.fill
+            microphone.slash
+            microphone.slash.circle
+            microphone.slash.circle.fill
+            microphone.slash.fill
+            microphone.square
+            microphone.square.fill
+            millsign.arrow.trianglehead.counterclockwise.rotate.90
+            millsign.bank.building
+            millsign.bank.building.fill
+            millsign.gauge.chart.lefthalf.righthalf
+            millsign.gauge.chart.leftthird.topthird.rightthird
+            millsign.ring
+            millsign.ring.dashed
+            minus.arrow.trianglehead.counterclockwise
+            moon.road.lanes
+            moped
+            moped.fill
+            motorcycle
+            motorcycle.fill
+            music.microphone
+            music.microphone.circle
+            music.microphone.circle.fill
+            nairasign.arrow.trianglehead.counterclockwise.rotate.90
+            nairasign.bank.building
+            nairasign.bank.building.fill
+            nairasign.gauge.chart.lefthalf.righthalf
+            nairasign.gauge.chart.leftthird.topthird.rightthird
+            nairasign.ring
+            nairasign.ring.dashed
+            norwegiankronesign.arrow.trianglehead.counterclockwise.rotate.90
+            norwegiankronesign.bank.building
+            norwegiankronesign.bank.building.fill
+            norwegiankronesign.gauge.chart.lefthalf.righthalf
+            norwegiankronesign.gauge.chart.leftthird.topthird.rightthird
+            norwegiankronesign.ring
+            norwegiankronesign.ring.dashed
+            notequal
+            notequal.circle
+            notequal.circle.fill
+            notequal.square
+            notequal.square.fill
+            numbers
+            numbers.ar
+            numbers.hi
+            numbers.rectangle
+            numbers.rectangle.ar
+            numbers.rectangle.fill
+            numbers.rectangle.fill.ar
+            numbers.rectangle.fill.hi
+            numbers.rectangle.hi
+            oar.2.crossed.circle
+            oar.2.crossed.circle.fill
+            oilcan.and.thermometer
+            oilcan.and.thermometer.fill
+            parkingsign.radiowaves.down.right.off
+            parkingsign.radiowaves.left.and.right.slash
+            parkingsign.square
+            parkingsign.square.fill
+            person.2.arrow.trianglehead.counterclockwise
+            person.2.badge.minus
+            person.2.badge.minus.fill
+            person.2.badge.plus
+            person.2.badge.plus.fill
+            person.and.arrow.left.and.arrow.right.outward
+            person.badge.shield.exclamationmark
+            person.badge.shield.exclamationmark.fill
+            person.crop.badge.magnifyingglass
+            person.crop.badge.magnifyingglass.fill
+            person.crop.square.on.square.angled
+            person.crop.square.on.square.angled.fill
+            person.fill.and.arrow.left.and.arrow.right.outward
+            personalhotspot.slash
+            peruviansolessign
+            peruviansolessign.arrow.trianglehead.counterclockwise.rotate.90
+            peruviansolessign.bank.building
+            peruviansolessign.bank.building.fill
+            peruviansolessign.circle
+            peruviansolessign.circle.fill
+            peruviansolessign.gauge.chart.lefthalf.righthalf
+            peruviansolessign.gauge.chart.leftthird.topthird.rightthird
+            peruviansolessign.ring
+            peruviansolessign.ring.dashed
+            peruviansolessign.square
+            peruviansolessign.square.fill
+            pesetasign.arrow.trianglehead.counterclockwise.rotate.90
+            pesetasign.bank.building
+            pesetasign.bank.building.fill
+            pesetasign.gauge.chart.lefthalf.righthalf
+            pesetasign.gauge.chart.leftthird.topthird.rightthird
+            pesetasign.ring
+            pesetasign.ring.dashed
+            pesosign.arrow.trianglehead.counterclockwise.rotate.90
+            pesosign.bank.building
+            pesosign.bank.building.fill
+            pesosign.gauge.chart.lefthalf.righthalf
+            pesosign.gauge.chart.leftthird.topthird.rightthird
+            pesosign.ring
+            pesosign.ring.dashed
+            phone.badge.clock
+            phone.badge.clock.fill
+            photo.badge.exclamationmark
+            photo.badge.exclamationmark.fill
+            photo.on.rectangle.angled.fill
+            plus.arrow.trianglehead.clockwise
+            point.bottomleft.forward.to.arrow.triangle.scurvepath
+            point.bottomleft.forward.to.arrow.triangle.scurvepath.fill
+            point.bottomleft.forward.to.arrow.triangle.uturn.scurvepath
+            point.bottomleft.forward.to.arrow.triangle.uturn.scurvepath.fill
+            point.topright.arrow.triangle.backward.to.point.bottomleft.filled.scurvepath
+            point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath
+            point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill
+            point.topright.filled.arrow.triangle.backward.to.point.bottomleft.scurvepath
+            polishzlotysign.arrow.trianglehead.counterclockwise.rotate.90
+            polishzlotysign.bank.building
+            polishzlotysign.bank.building.fill
+            polishzlotysign.gauge.chart.lefthalf.righthalf
+            polishzlotysign.gauge.chart.leftthird.topthird.rightthird
+            polishzlotysign.ring
+            polishzlotysign.ring.dashed
+            powermeter
+            powerplug.portrait
+            powerplug.portrait.fill
+            printer.dotmatrix.filled.and.paper.inverse
+            printer.dotmatrix.inverse
+            printer.filled.and.paper.inverse
+            printer.inverse
+            progress.indicator
+            questionmark.circle.dashed
+            questionmark.circle.dashed.ar
+            questionmark.text.page
+            questionmark.text.page.ar
+            questionmark.text.page.fill
+            questionmark.text.page.fill.ar
+            questionmark.text.page.fill.rtl
+            questionmark.text.page.rtl
+            rectangle.expand.diagonal
+            rectangle.grid.3x3
+            rectangle.grid.3x3.fill
+            rectangle.on.rectangle.dashed
+            rectangle.pattern.checkered
+            richtext.page
+            richtext.page.ar
+            richtext.page.fill
+            richtext.page.fill.ar
+            richtext.page.fill.he
+            richtext.page.fill.hi
+            richtext.page.fill.ja
+            richtext.page.fill.ko
+            richtext.page.fill.th
+            richtext.page.fill.zh
+            richtext.page.he
+            richtext.page.hi
+            richtext.page.ja
+            richtext.page.ko
+            richtext.page.th
+            richtext.page.zh
+            robotic.vacuum
+            robotic.vacuum.fill
+            rublesign.arrow.trianglehead.counterclockwise.rotate.90
+            rublesign.bank.building
+            rublesign.bank.building.fill
+            rublesign.gauge.chart.lefthalf.righthalf
+            rublesign.gauge.chart.leftthird.topthird.rightthird
+            rublesign.ring
+            rublesign.ring.dashed
+            rugbyball
+            rugbyball.circle
+            rugbyball.circle.fill
+            rugbyball.fill
+            rupeesign.arrow.trianglehead.counterclockwise.rotate.90
+            rupeesign.bank.building
+            rupeesign.bank.building.fill
+            rupeesign.gauge.chart.lefthalf.righthalf
+            rupeesign.gauge.chart.leftthird.topthird.rightthird
+            rupeesign.ring
+            rupeesign.ring.dashed
+            sharedwithyou
+            sharedwithyou.circle
+            sharedwithyou.circle.fill
+            sharedwithyou.slash
+            shekelsign.arrow.trianglehead.counterclockwise.rotate.90
+            shekelsign.bank.building
+            shekelsign.bank.building.fill
+            shekelsign.gauge.chart.lefthalf.righthalf
+            shekelsign.gauge.chart.leftthird.topthird.rightthird
+            shekelsign.ring
+            shekelsign.ring.dashed
+            shield.pattern.checkered
+            singaporedollarsign
+            singaporedollarsign.arrow.trianglehead.counterclockwise.rotate.90
+            singaporedollarsign.bank.building
+            singaporedollarsign.bank.building.fill
+            singaporedollarsign.circle
+            singaporedollarsign.circle.fill
+            singaporedollarsign.gauge.chart.lefthalf.righthalf
+            singaporedollarsign.gauge.chart.leftthird.topthird.rightthird
+            singaporedollarsign.ring
+            singaporedollarsign.ring.dashed
+            singaporedollarsign.square
+            singaporedollarsign.square.fill
+            slider.horizontal.2.arrow.trianglehead.counterclockwise
+            slider.horizontal.2.rectangle.and.arrow.trianglehead.2.clockwise.rotate.90
+            speaker.wave.1.arrowtriangles.up.right.down.left
+            square.and.arrow.down.badge.clock
+            square.and.arrow.down.badge.clock.fill
+            square.and.arrow.up.trianglebadge.exclamationmark.fill
+            square.grid.3x3.square.badge.ellipsis
+            squareroot
+            steeringwheel.and.hands
+            steeringwheel.arrow.trianglehead.counterclockwise.and.clockwise
+            sterlingsign.arrow.trianglehead.counterclockwise.rotate.90
+            sterlingsign.bank.building
+            sterlingsign.bank.building.fill
+            sterlingsign.gauge.chart.lefthalf.righthalf
+            sterlingsign.gauge.chart.leftthird.topthird.rightthird
+            sterlingsign.ring
+            sterlingsign.ring.dashed
+            sun.lefthalf.filled
+            sun.righthalf.filled
+            suspension.shock
+            suv.side.front.open.crop
+            suv.side.front.open.crop.fill
+            suv.side.hill.descent.control
+            suv.side.hill.descent.control.fill
+            suv.side.rear.open.crop
+            suv.side.rear.open.crop.fill
+            suv.side.roof.cargo.carrier
+            suv.side.roof.cargo.carrier.fill
+            suv.side.roof.cargo.carrier.slash
+            suv.side.roof.cargo.carrier.slash.fill
+            swedishkronasign.arrow.trianglehead.counterclockwise.rotate.90
+            swedishkronasign.bank.building
+            swedishkronasign.bank.building.fill
+            swedishkronasign.gauge.chart.lefthalf.righthalf
+            swedishkronasign.gauge.chart.leftthird.topthird.rightthird
+            swedishkronasign.ring
+            swedishkronasign.ring.dashed
+            tachometer
+            tengesign.arrow.trianglehead.counterclockwise.rotate.90
+            tengesign.bank.building
+            tengesign.bank.building.fill
+            tengesign.gauge.chart.lefthalf.righthalf
+            tengesign.gauge.chart.leftthird.topthird.rightthird
+            tengesign.ring
+            tengesign.ring.dashed
+            text.bubble.badge.clock
+            text.bubble.badge.clock.fill
+            text.bubble.badge.clock.fill.rtl
+            text.bubble.badge.clock.rtl
+            text.document
+            text.document.fill
+            text.line.magnify
+            text.page
+            text.page.badge.magnifyingglass
+            text.page.fill
+            text.page.slash
+            text.page.slash.fill
+            text.page.slash.fill.rtl
+            text.page.slash.rtl
+            text.rectangle.page
+            text.rectangle.page.fill
+            textformat.alt.ar
+            textformat.alt.el
+            textformat.alt.he
+            textformat.alt.hi
+            textformat.alt.ja
+            textformat.alt.ko
+            textformat.alt.th
+            textformat.alt.zh
+            textformat.ar
+            textformat.characters
+            textformat.characters.ar
+            textformat.characters.arrow.left.and.right
+            textformat.characters.arrow.left.and.right.ar
+            textformat.characters.arrow.left.and.right.el
+            textformat.characters.arrow.left.and.right.he
+            textformat.characters.arrow.left.and.right.hi
+            textformat.characters.arrow.left.and.right.ja
+            textformat.characters.arrow.left.and.right.ko
+            textformat.characters.arrow.left.and.right.ru
+            textformat.characters.arrow.left.and.right.th
+            textformat.characters.arrow.left.and.right.zh
+            textformat.characters.dottedunderline
+            textformat.characters.dottedunderline.ar
+            textformat.characters.dottedunderline.el
+            textformat.characters.dottedunderline.he
+            textformat.characters.dottedunderline.hi
+            textformat.characters.dottedunderline.ja
+            textformat.characters.dottedunderline.ko
+            textformat.characters.dottedunderline.ru
+            textformat.characters.dottedunderline.th
+            textformat.characters.dottedunderline.zh
+            textformat.characters.el
+            textformat.characters.he
+            textformat.characters.hi
+            textformat.characters.ja
+            textformat.characters.ko
+            textformat.characters.ru
+            textformat.characters.th
+            textformat.characters.zh
+            textformat.el
+            textformat.he
+            textformat.hi
+            textformat.ja
+            textformat.ko
+            textformat.numbers
+            textformat.numbers.ar
+            textformat.numbers.bn
+            textformat.numbers.gu
+            textformat.numbers.hi
+            textformat.numbers.km
+            textformat.numbers.kn
+            textformat.numbers.ml
+            textformat.numbers.mni
+            textformat.numbers.my
+            textformat.numbers.or
+            textformat.numbers.pa
+            textformat.numbers.sat
+            textformat.numbers.te
+            textformat.size.bn
+            textformat.size.gu
+            textformat.size.kn
+            textformat.size.larger.bn
+            textformat.size.larger.gu
+            textformat.size.larger.kn
+            textformat.size.larger.ml
+            textformat.size.larger.mni
+            textformat.size.larger.mr
+            textformat.size.larger.or
+            textformat.size.larger.pa
+            textformat.size.larger.sat
+            textformat.size.larger.si
+            textformat.size.larger.ta
+            textformat.size.larger.te
+            textformat.size.ml
+            textformat.size.mni
+            textformat.size.mr
+            textformat.size.or
+            textformat.size.pa
+            textformat.size.sat
+            textformat.size.si
+            textformat.size.smaller.bn
+            textformat.size.smaller.gu
+            textformat.size.smaller.kn
+            textformat.size.smaller.ml
+            textformat.size.smaller.mni
+            textformat.size.smaller.mr
+            textformat.size.smaller.or
+            textformat.size.smaller.pa
+            textformat.size.smaller.sat
+            textformat.size.smaller.si
+            textformat.size.smaller.ta
+            textformat.size.smaller.te
+            textformat.size.ta
+            textformat.size.te
+            textformat.th
+            textformat.zh
+            thermometer.and.liquid.waves.snowflake
+            thermometer.and.liquid.waves.trianglebadge.exclamationmark
+            thermometer.variable
+            tire
+            tire.badge.snowflake
+            tow.hitch
+            tow.hitch.exclamationmark
+            tow.hitch.exclamationmark.fill
+            tow.hitch.fill
+            truck.pickup.side.front.open.crop
+            truck.pickup.side.front.open.crop.fill
+            truck.side.hill.descent.control
+            truck.side.hill.descent.control.fill
+            truck.side.roof.cargo.carrier
+            truck.side.roof.cargo.carrier.fill
+            truck.side.roof.cargo.carrier.slash
+            truck.side.roof.cargo.carrier.slash.fill
+            tsa
+            tsa.circle
+            tsa.circle.fill
+            tsa.slash
+            tugriksign.arrow.trianglehead.counterclockwise.rotate.90
+            tugriksign.bank.building
+            tugriksign.bank.building.fill
+            tugriksign.gauge.chart.lefthalf.righthalf
+            tugriksign.gauge.chart.leftthird.topthird.rightthird
+            tugriksign.ring
+            tugriksign.ring.dashed
+            turkishlirasign.arrow.trianglehead.counterclockwise.rotate.90
+            turkishlirasign.bank.building
+            turkishlirasign.bank.building.fill
+            turkishlirasign.gauge.chart.lefthalf.righthalf
+            turkishlirasign.gauge.chart.leftthird.topthird.rightthird
+            turkishlirasign.ring
+            turkishlirasign.ring.dashed
+            vision.pro
+            vision.pro.and.arrow.forward
+            vision.pro.and.arrow.forward.fill
+            vision.pro.badge.exclamationmark
+            vision.pro.badge.exclamationmark.fill
+            vision.pro.badge.play
+            vision.pro.badge.play.fill
+            vision.pro.circle
+            vision.pro.circle.fill
+            vision.pro.fill
+            vision.pro.slash
+            vision.pro.slash.circle
+            vision.pro.slash.circle.fill
+            vision.pro.slash.fill
+            vision.pro.trianglebadge.exclamationmark
+            vision.pro.trianglebadge.exclamationmark.fill
+            wallet.bifold
+            wallet.bifold.fill
+            wand.and.sparkles
+            wand.and.sparkles.inverse
+            water.waves.and.arrow.trianglehead.down
+            water.waves.and.arrow.trianglehead.down.trianglebadge.exclamationmark
+            water.waves.and.arrow.trianglehead.up
+            wave.3.down
+            wave.3.down.car.side
+            wave.3.down.car.side.fill
+            wave.3.down.circle
+            wave.3.down.circle.fill
+            wave.3.down.convertible.side
+            wave.3.down.convertible.side.fill
+            wave.3.down.pickup.side
+            wave.3.down.pickup.side.fill
+            wave.3.down.suv.side
+            wave.3.down.suv.side.fill
+            wave.3.up
+            wave.3.up.circle
+            wave.3.up.circle.fill
+            waveform.badge.microphone
+            wheelchair
+            widget.extralarge
+            widget.extralarge.badge.plus
+            widget.large
+            widget.large.badge.plus
+            widget.medium
+            widget.medium.badge.plus
+            widget.small
+            widget.small.badge.plus
+            wonsign.arrow.trianglehead.counterclockwise.rotate.90
+            wonsign.bank.building
+            wonsign.bank.building.fill
+            wonsign.gauge.chart.lefthalf.righthalf
+            wonsign.gauge.chart.leftthird.topthird.rightthird
+            wonsign.ring
+            wonsign.ring.dashed
+            xmark.triangle.circle.square
+            xmark.triangle.circle.square.fill
+            yensign.arrow.trianglehead.counterclockwise.rotate.90
+            yensign.bank.building
+            yensign.bank.building.fill
+            yensign.gauge.chart.lefthalf.righthalf
+            yensign.gauge.chart.leftthird.topthird.rightthird
+            yensign.ring
+            yensign.ring.dashed
+            zipper.page
+            """),
+            ("17.0", """
+            2h
+            2h.circle
+            2h.circle.fill
+            4a
+            4a.circle
+            4a.circle.fill
+            4h
+            4h.circle
+            4h.circle.fill
+            4l
+            4l.circle
+            4l.circle.fill
+            accessibility
+            accessibility.badge.arrow.up.right
+            accessibility.fill
+            airpodspro.chargingcase.wireless.radiowaves.left.and.right
+            airpodspro.chargingcase.wireless.radiowaves.left.and.right.fill
+            apple.terminal
+            apple.terminal.fill
+            apple.terminal.on.rectangle
+            apple.terminal.on.rectangle.fill
+            applepencil.adapter.usb.c
+            applepencil.adapter.usb.c.fill
+            applepencil.and.scribble
+            applepencil.gen1
+            applepencil.gen2
+            applepencil.tip
+            applewatch.and.arrow.forward
+            applewatch.and.arrow.forward.rtl
+            appwindow.swipe.rectangle
+            arcade.stick
+            arcade.stick.and.arrow.down
+            arcade.stick.and.arrow.left
+            arcade.stick.and.arrow.left.and.arrow.right
+            arcade.stick.and.arrow.right
+            arcade.stick.and.arrow.up
+            arcade.stick.and.arrow.up.and.arrow.down
+            arcade.stick.console
+            arcade.stick.console.fill
+            arrow.backward.to.line.square
+            arrow.backward.to.line.square.fill
+            arrow.circlepath
+            arrow.clockwise.square
+            arrow.clockwise.square.fill
+            arrow.counterclockwise.square
+            arrow.counterclockwise.square.fill
+            arrow.down.applewatch
+            arrow.down.backward.and.arrow.up.forward
+            arrow.down.backward.and.arrow.up.forward.circle
+            arrow.down.backward.and.arrow.up.forward.circle.fill
+            arrow.down.backward.and.arrow.up.forward.square
+            arrow.down.backward.and.arrow.up.forward.square.fill
+            arrow.down.backward.toptrailing.rectangle
+            arrow.down.backward.toptrailing.rectangle.fill
+            arrow.down.circle.dotted
+            arrow.down.forward.and.arrow.up.backward.square
+            arrow.down.forward.and.arrow.up.backward.square.fill
+            arrow.down.forward.topleading.rectangle
+            arrow.down.forward.topleading.rectangle.fill
+            arrow.down.left.and.arrow.up.right
+            arrow.down.left.and.arrow.up.right.circle
+            arrow.down.left.and.arrow.up.right.circle.fill
+            arrow.down.left.and.arrow.up.right.square
+            arrow.down.left.and.arrow.up.right.square.fill
+            arrow.down.left.arrow.up.right
+            arrow.down.left.arrow.up.right.circle
+            arrow.down.left.arrow.up.right.circle.fill
+            arrow.down.left.arrow.up.right.square
+            arrow.down.left.arrow.up.right.square.fill
+            arrow.down.left.topright.rectangle
+            arrow.down.left.topright.rectangle.fill
+            arrow.down.right.and.arrow.up.left.square
+            arrow.down.right.and.arrow.up.left.square.fill
+            arrow.down.right.topleft.rectangle
+            arrow.down.right.topleft.rectangle.fill
+            arrow.down.to.line.square
+            arrow.down.to.line.square.fill
+            arrow.forward.to.line.square
+            arrow.forward.to.line.square.fill
+            arrow.left.to.line.square
+            arrow.left.to.line.square.fill
+            arrow.right.to.line.square
+            arrow.right.to.line.square.fill
+            arrow.triangle.2.circlepath.icloud
+            arrow.triangle.2.circlepath.icloud.fill
+            arrow.up.backward.and.arrow.down.forward.square
+            arrow.up.backward.and.arrow.down.forward.square.fill
+            arrow.up.backward.bottomtrailing.rectangle
+            arrow.up.backward.bottomtrailing.rectangle.fill
+            arrow.up.forward.and.arrow.down.backward
+            arrow.up.forward.and.arrow.down.backward.circle
+            arrow.up.forward.and.arrow.down.backward.circle.fill
+            arrow.up.forward.and.arrow.down.backward.square
+            arrow.up.forward.and.arrow.down.backward.square.fill
+            arrow.up.forward.bottomleading.rectangle
+            arrow.up.forward.bottomleading.rectangle.fill
+            arrow.up.left.and.arrow.down.right.square
+            arrow.up.left.and.arrow.down.right.square.fill
+            arrow.up.left.arrow.down.right
+            arrow.up.left.arrow.down.right.circle
+            arrow.up.left.arrow.down.right.circle.fill
+            arrow.up.left.arrow.down.right.square
+            arrow.up.left.arrow.down.right.square.fill
+            arrow.up.left.bottomright.rectangle
+            arrow.up.left.bottomright.rectangle.fill
+            arrow.up.right.and.arrow.down.left
+            arrow.up.right.and.arrow.down.left.circle
+            arrow.up.right.and.arrow.down.left.circle.fill
+            arrow.up.right.and.arrow.down.left.square
+            arrow.up.right.and.arrow.down.left.square.fill
+            arrow.up.right.bottomleft.rectangle
+            arrow.up.right.bottomleft.rectangle.fill
+            arrow.up.to.line.square
+            arrow.up.to.line.square.fill
+            arrow.up.trash
+            arrow.up.trash.fill
+            arrowkeys
+            arrowkeys.down.filled
+            arrowkeys.fill
+            arrowkeys.left.filled
+            arrowkeys.right.filled
+            arrowkeys.up.filled
+            arrowshape.backward.circle
+            arrowshape.backward.circle.fill
+            arrowshape.down
+            arrowshape.down.circle
+            arrowshape.down.circle.fill
+            arrowshape.down.fill
+            arrowshape.forward.circle
+            arrowshape.forward.circle.fill
+            arrowshape.left.arrowshape.right
+            arrowshape.left.arrowshape.right.fill
+            arrowshape.left.circle
+            arrowshape.left.circle.fill
+            arrowshape.right.circle
+            arrowshape.right.circle.fill
+            arrowshape.up
+            arrowshape.up.circle
+            arrowshape.up.circle.fill
+            arrowshape.up.fill
+            arrowtriangle.up.arrowtriangle.down.window.left
+            arrowtriangle.up.arrowtriangle.down.window.right
+            australiandollarsign
+            australiandollarsign.arrow.circlepath
+            australiandollarsign.circle
+            australiandollarsign.circle.fill
+            australiandollarsign.square
+            australiandollarsign.square.fill
+            australsign.arrow.circlepath
+            automatic.brakesignal
+            automatic.headlight.high.beam
+            automatic.headlight.high.beam.fill
+            automatic.headlight.low.beam
+            automatic.headlight.low.beam.fill
+            axle.2.driveshaft.disengaged
+            axle.2.front.disengaged
+            axle.2.rear.disengaged
+            axle.2.rear.lock
+            bahtsign.arrow.circlepath
+            battery.0percent
+            battery.100percent
+            battery.100percent.bolt
+            battery.100percent.bolt.rtl
+            battery.100percent.circle
+            battery.100percent.circle.fill
+            battery.25percent
+            battery.50percent
+            battery.75percent
+            beats.fitpro
+            beats.fitpro.chargingcase
+            beats.fitpro.chargingcase.fill
+            beats.fitpro.left
+            beats.fitpro.right
+            beats.studiobudsplus
+            beats.studiobudsplus.chargingcase
+            beats.studiobudsplus.chargingcase.fill
+            beats.studiobudsplus.left
+            beats.studiobudsplus.right
+            bell.badge.slash
+            bell.badge.slash.fill
+            bell.badge.slash.fill.rtl
+            bell.badge.slash.rtl
+            bell.badge.waveform
+            bell.badge.waveform.fill
+            binoculars.circle
+            binoculars.circle.fill
+            bird.circle
+            bird.circle.fill
+            bitcoinsign.arrow.circlepath
+            bolt.badge.automatic
+            bolt.badge.automatic.fill
+            bolt.badge.checkmark
+            bolt.badge.checkmark.fill
+            bolt.badge.xmark
+            bolt.badge.xmark.fill
+            book.and.wrench
+            book.and.wrench.fill
+            book.pages
+            book.pages.fill
+            brain.fill
+            brain.filled.head.profile
+            brain.head.profile.fill
+            brazilianrealsign.arrow.circlepath
+            bubble
+            bubble.circle
+            bubble.circle.fill
+            bubble.fill
+            bubble.left.and.text.bubble.right
+            bubble.left.and.text.bubble.right.fill
+            bubble.left.and.text.bubble.right.fill.rtl
+            bubble.left.and.text.bubble.right.rtl
+            button.angledbottom.horizontal.left
+            button.angledbottom.horizontal.left.fill
+            button.angledbottom.horizontal.right
+            button.angledbottom.horizontal.right.fill
+            button.angledtop.vertical.left
+            button.angledtop.vertical.left.fill
+            button.angledtop.vertical.right
+            button.angledtop.vertical.right.fill
+            button.horizontal
+            button.horizontal.fill
+            button.horizontal.top.press
+            button.horizontal.top.press.fill
+            button.roundedbottom.horizontal
+            button.roundedbottom.horizontal.fill
+            button.roundedtop.horizontal
+            button.roundedtop.horizontal.fill
+            button.vertical.left.press
+            button.vertical.left.press.fill
+            button.vertical.right.press
+            button.vertical.right.press.fill
+            cable.coaxial
+            cable.connector.slash
+            calendar.badge.checkmark
+            calendar.badge.checkmark.rtl
+            camera.badge.clock
+            camera.badge.clock.fill
+            camera.badge.ellipsis.fill
+            car.front.waves.down
+            car.front.waves.down.fill
+            car.rear.and.collision.road.lane
+            car.rear.and.collision.road.lane.slash
+            car.side.hill.down
+            car.side.hill.down.fill
+            car.side.hill.up
+            car.side.hill.up.fill
+            car.side.lock
+            car.side.lock.fill
+            car.side.lock.open
+            car.side.lock.open.fill
+            car.side.rear.and.collision.and.car.side.front
+            car.side.rear.and.collision.and.car.side.front.slash
+            car.side.rear.and.exclamationmark.and.car.side.front
+            car.side.rear.and.wave.3.and.car.side.front
+            car.top.door.sliding.left.open
+            car.top.door.sliding.left.open.fill
+            car.top.door.sliding.right.open
+            car.top.door.sliding.right.open.fill
+            car.top.frontleft.arrowtriangle
+            car.top.frontleft.arrowtriangle.fill
+            car.top.frontright.arrowtriangle
+            car.top.frontright.arrowtriangle.fill
+            car.top.radiowaves.rear.right.badge.exclamationmark
+            car.top.radiowaves.rear.right.badge.exclamationmark.fill
+            car.top.radiowaves.rear.right.badge.xmark
+            car.top.radiowaves.rear.right.badge.xmark.fill
+            car.top.rearleft.arrowtriangle
+            car.top.rearleft.arrowtriangle.fill
+            car.top.rearright.arrowtriangle
+            car.top.rearright.arrowtriangle.fill
+            car.window.left
+            car.window.left.badge.exclamationmark
+            car.window.left.badge.xmark
+            car.window.left.exclamationmark
+            car.window.left.xmark
+            car.window.right
+            car.window.right.badge.exclamationmark
+            car.window.right.badge.xmark
+            car.window.right.exclamationmark
+            car.window.right.xmark
+            carseat.left
+            carseat.left.1
+            carseat.left.1.fill
+            carseat.left.2
+            carseat.left.2.fill
+            carseat.left.3
+            carseat.left.3.fill
+            carseat.left.and.heat.waves
+            carseat.left.and.heat.waves.fill
+            carseat.left.backrest.up.and.down
+            carseat.left.backrest.up.and.down.fill
+            carseat.left.fan
+            carseat.left.fan.fill
+            carseat.left.fill
+            carseat.left.forward.and.backward
+            carseat.left.forward.and.backward.fill
+            carseat.left.massage
+            carseat.left.massage.fill
+            carseat.left.up.and.down
+            carseat.left.up.and.down.fill
+            carseat.right
+            carseat.right.1
+            carseat.right.1.fill
+            carseat.right.2
+            carseat.right.2.fill
+            carseat.right.3
+            carseat.right.3.fill
+            carseat.right.and.heat.waves
+            carseat.right.and.heat.waves.fill
+            carseat.right.backrest.up.and.down
+            carseat.right.backrest.up.and.down.fill
+            carseat.right.fan
+            carseat.right.fan.fill
+            carseat.right.fill
+            carseat.right.forward.and.backward
+            carseat.right.forward.and.backward.fill
+            carseat.right.massage
+            carseat.right.massage.fill
+            carseat.right.up.and.down
+            carseat.right.up.and.down.fill
+            cat
+            cat.circle
+            cat.circle.fill
+            cat.fill
+            cedisign.arrow.circlepath
+            centsign.arrow.circlepath
+            character.magnify
+            character.magnify.ar
+            character.magnify.he
+            character.magnify.hi
+            character.magnify.ja
+            character.magnify.ko
+            character.magnify.th
+            character.magnify.zh
+            chart.bar.xaxis.ascending
+            chart.bar.xaxis.ascending.badge.clock
+            chart.bar.xaxis.ascending.badge.clock.rtl
+            checkmark.applewatch
+            checkmark.bubble.fill.rtl
+            checkmark.bubble.rtl
+            checkmark.gobackward
+            checkmark.rectangle.stack
+            checkmark.rectangle.stack.fill
+            chineseyuanrenminbisign
+            chineseyuanrenminbisign.arrow.circlepath
+            chineseyuanrenminbisign.circle
+            chineseyuanrenminbisign.circle.fill
+            chineseyuanrenminbisign.square
+            chineseyuanrenminbisign.square.fill
+            circle.badge.checkmark
+            circle.badge.checkmark.fill
+            circle.badge.exclamationmark
+            circle.badge.exclamationmark.fill
+            circle.badge.minus
+            circle.badge.minus.fill
+            circle.badge.plus
+            circle.badge.plus.fill
+            circle.badge.questionmark
+            circle.badge.questionmark.ar
+            circle.badge.questionmark.fill
+            circle.badge.questionmark.fill.ar
+            circle.badge.xmark
+            circle.badge.xmark.fill
+            circle.bottomhalf.filled.inverse
+            circle.bottomrighthalf.checkered
+            circle.dotted.and.circle
+            circle.dotted.circle
+            circle.dotted.circle.fill
+            circle.filled.ipad
+            circle.filled.ipad.fill
+            circle.filled.ipad.landscape
+            circle.filled.ipad.landscape.fill
+            circle.filled.iphone
+            circle.filled.iphone.fill
+            circle.lefthalf.filled.inverse
+            circle.lefthalf.filled.righthalf.striped.horizontal
+            circle.lefthalf.filled.righthalf.striped.horizontal.inverse
+            circle.lefthalf.striped.horizontal
+            circle.lefthalf.striped.horizontal.inverse
+            circle.righthalf.filled.inverse
+            circle.tophalf.filled.inverse
+            cloud.rainbow.half
+            cloud.rainbow.half.fill
+            coloncurrencysign.arrow.circlepath
+            creditcard.trianglebadge.exclamationmark.fill
+            cruzeirosign.arrow.circlepath
+            cursorarrow.slash
+            cursorarrow.slash.square
+            cursorarrow.slash.square.fill
+            danishkronesign
+            danishkronesign.arrow.circlepath
+            danishkronesign.circle
+            danishkronesign.circle.fill
+            danishkronesign.square
+            danishkronesign.square.fill
+            dishwasher.circle
+            dishwasher.circle.fill
+            doc.badge.clock
+            doc.badge.clock.fill
+            doc.questionmark
+            doc.questionmark.ar
+            doc.questionmark.fill
+            doc.questionmark.fill.ar
+            doc.questionmark.fill.rtl
+            doc.questionmark.rtl
+            dog
+            dog.circle
+            dog.circle.fill
+            dog.fill
+            dongsign.arrow.circlepath
+            dot.scope
+            dot.scope.display
+            dot.scope.laptopcomputer
+            drop.halffull
+            drop.transmission
+            dryer.circle
+            dryer.circle.fill
+            ear.badge.waveform
+            engine.combustion.badge.exclamationmark
+            engine.combustion.badge.exclamationmark.fill
+            envelope.badge.person.crop
+            envelope.badge.person.crop.fill
+            eurosign.arrow.circlepath
+            eurozonesign
+            eurozonesign.arrow.circlepath
+            eurozonesign.circle
+            eurozonesign.circle.fill
+            eurozonesign.square
+            eurozonesign.square.fill
+            ev.charger
+            ev.charger.arrowtriangle.left
+            ev.charger.arrowtriangle.left.fill
+            ev.charger.arrowtriangle.right
+            ev.charger.arrowtriangle.right.fill
+            ev.charger.exclamationmark
+            ev.charger.exclamationmark.fill
+            ev.charger.fill
+            ev.charger.slash
+            ev.charger.slash.fill
+            ev.plug.ac.gb.t
+            ev.plug.ac.gb.t.fill
+            ev.plug.ac.type.1
+            ev.plug.ac.type.1.fill
+            ev.plug.ac.type.2
+            ev.plug.ac.type.2.fill
+            ev.plug.dc.ccs1
+            ev.plug.dc.ccs1.fill
+            ev.plug.dc.ccs2
+            ev.plug.dc.ccs2.fill
+            ev.plug.dc.chademo
+            ev.plug.dc.chademo.fill
+            ev.plug.dc.gb.t
+            ev.plug.dc.gb.t.fill
+            ev.plug.dc.nacs
+            ev.plug.dc.nacs.fill
+            exclamationmark.magnifyingglass
+            exclamationmark.tirepressure
+            exclamationmark.warninglight
+            exclamationmark.warninglight.fill
+            eyeglasses.slash
+            fan
+            fan.badge.automatic
+            fan.badge.automatic.fill
+            fan.fill
+            fan.slash
+            fan.slash.fill
+            field.of.view.ultrawide
+            field.of.view.ultrawide.fill
+            field.of.view.wide
+            field.of.view.wide.fill
+            figure
+            figure.2
+            figure.2.circle
+            figure.2.circle.fill
+            figure.child
+            figure.child.and.lock
+            figure.child.and.lock.fill
+            figure.child.and.lock.open
+            figure.child.and.lock.open.fill
+            figure.child.circle
+            figure.child.circle.fill
+            figure.seated.side
+            figure.seated.side.air.distribution.lower
+            figure.seated.side.air.distribution.middle
+            figure.seated.side.air.distribution.middle.and.lower
+            figure.seated.side.air.distribution.middle.and.lower.angled
+            figure.seated.side.air.distribution.upper
+            figure.seated.side.air.distribution.upper.angled.and.lower.angled
+            figure.seated.side.air.distribution.upper.angled.and.middle
+            figure.seated.side.air.distribution.upper.angled.and.middle.and.lower.angled
+            figure.seated.side.automatic
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.lower
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.middle
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.middle.and.lower
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper.and.lower
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper.and.middle
+            figure.seated.side.windshield.front.and.heat.waves.air.distribution.upper.and.middle.and.lower
+            figure.walk.motion.trianglebadge.exclamationmark
+            fireworks
+            flashlight.off.circle
+            flashlight.off.circle.fill
+            flashlight.on.circle
+            flashlight.on.circle.fill
+            flashlight.slash
+            flashlight.slash.circle
+            flashlight.slash.circle.fill
+            flask
+            flask.fill
+            florinsign.arrow.circlepath
+            francsign.arrow.circlepath
+            fuelpump.arrowtriangle.left
+            fuelpump.arrowtriangle.left.fill
+            fuelpump.arrowtriangle.right
+            fuelpump.arrowtriangle.right.fill
+            fuelpump.exclamationmark
+            fuelpump.exclamationmark.fill
+            fuelpump.slash
+            fuelpump.slash.fill
+            gauge.open.with.lines.needle.33percent
+            gauge.open.with.lines.needle.33percent.and.arrowtriangle
+            gauge.open.with.lines.needle.33percent.and.arrowtriangle.from.0percent.to.50percent
+            gauge.open.with.lines.needle.67percent.and.arrowtriangle
+            gauge.open.with.lines.needle.67percent.and.arrowtriangle.and.car
+            gauge.open.with.lines.needle.84percent.exclamation
+            gauge.with.dots.needle.0percent
+            gauge.with.dots.needle.100percent
+            gauge.with.dots.needle.33percent
+            gauge.with.dots.needle.50percent
+            gauge.with.dots.needle.67percent
+            gauge.with.dots.needle.bottom.0percent
+            gauge.with.dots.needle.bottom.100percent
+            gauge.with.dots.needle.bottom.50percent
+            gauge.with.dots.needle.bottom.50percent.badge.minus
+            gauge.with.dots.needle.bottom.50percent.badge.plus
+            gauge.with.needle
+            gauge.with.needle.fill
+            gearshift.layout.sixspeed
+            guaranisign.arrow.circlepath
+            gym.bag
+            gym.bag.fill
+            hand.point.up.left.and.text
+            hand.point.up.left.and.text.fill
+            handbag.circle
+            handbag.circle.fill
+            hands.and.sparkles
+            hands.and.sparkles.fill
+            hanger
+            hare.circle
+            hare.circle.fill
+            head.profile.arrow.forward.and.visionpro
+            heat.waves
+            horn
+            horn.blast
+            horn.blast.fill
+            horn.fill
+            hourglass.and.lock
+            hryvniasign.arrow.circlepath
+            indianrupeesign.arrow.circlepath
+            info.bubble.fill.rtl
+            info.bubble.rtl
+            ipad.case
+            ipad.case.and.iphone.case
+            ipad.sizes
+            iphone.and.arrow.left.and.arrow.right
+            iphone.case
+            iphone.sizes
+            kashida.arabic
+            key.radiowaves.forward.slash
+            key.radiowaves.forward.slash.fill
+            key.slash
+            key.slash.fill
+            kipsign.arrow.circlepath
+            l.button.roundedbottom.horizontal
+            l.button.roundedbottom.horizontal.fill
+            l1.button.roundedbottom.horizontal
+            l1.button.roundedbottom.horizontal.fill
+            l1.circle
+            l1.circle.fill
+            l2.button.angledtop.vertical.left
+            l2.button.angledtop.vertical.left.fill
+            l2.button.roundedtop.horizontal
+            l2.button.roundedtop.horizontal.fill
+            l2.circle
+            l2.circle.fill
+            l3.button.angledbottom.horizontal.left
+            l3.button.angledbottom.horizontal.left.fill
+            l4.button.horizontal
+            l4.button.horizontal.fill
+            ladybug.circle
+            ladybug.circle.fill
+            larisign.arrow.circlepath
+            laser.burst
+            lasso.badge.sparkles
+            lb.button.roundedbottom.horizontal
+            lb.button.roundedbottom.horizontal.fill
+            lb.circle
+            lb.circle.fill
+            left
+            left.circle
+            left.circle.fill
+            licenseplate
+            licenseplate.fill
+            lightbulb.max
+            lightbulb.max.fill
+            lightbulb.min
+            lightbulb.min.badge.exclamationmark
+            lightbulb.min.badge.exclamationmark.fill
+            lightbulb.min.fill
+            lightrail
+            lightrail.fill
+            lightspectrum.horizontal
+            line.3.horizontal.button.angledtop.vertical.right
+            line.3.horizontal.button.angledtop.vertical.right.fill
+            lines.measurement.vertical
+            lirasign.arrow.circlepath
+            livephoto.badge.automatic
+            lizard.circle
+            lizard.circle.fill
+            lm.button.horizontal
+            lm.button.horizontal.fill
+            lock.app.dashed
+            lock.badge.clock
+            lock.badge.clock.fill
+            lock.circle.dotted
+            lsb.button.angledbottom.horizontal.left
+            lsb.button.angledbottom.horizontal.left.fill
+            lt.button.roundedtop.horizontal
+            lt.button.roundedtop.horizontal.fill
+            lt.circle
+            lt.circle.fill
+            m1.button.horizontal
+            m1.button.horizontal.fill
+            m2.button.horizontal
+            m2.button.horizontal.fill
+            m3.button.horizontal
+            m3.button.horizontal.fill
+            m4.button.horizontal
+            m4.button.horizontal.fill
+            macbook
+            macbook.and.visionpro
+            macbook.gen1
+            macbook.gen2
+            macwindow.and.cursorarrow
+            macwindow.and.cursorarrow.rtl
+            manatsign.arrow.circlepath
+            mappin.and.ellipse.circle
+            mappin.and.ellipse.circle.fill
+            message.badge.waveform
+            message.badge.waveform.fill
+            millsign.arrow.circlepath
+            moon.dust
+            moon.dust.circle
+            moon.dust.circle.fill
+            moon.dust.fill
+            moonrise
+            moonrise.circle
+            moonrise.circle.fill
+            moonrise.fill
+            moonset
+            moonset.circle
+            moonset.circle.fill
+            moonset.fill
+            movieclapper
+            movieclapper.fill
+            nairasign.arrow.circlepath
+            network.slash
+            norwegiankronesign
+            norwegiankronesign.arrow.circlepath
+            norwegiankronesign.circle
+            norwegiankronesign.circle.fill
+            norwegiankronesign.square
+            norwegiankronesign.square.fill
+            opticid
+            opticid.fill
+            p1.button.horizontal
+            p1.button.horizontal.fill
+            p2.button.horizontal
+            p2.button.horizontal.fill
+            p3.button.horizontal
+            p3.button.horizontal.fill
+            p4.button.horizontal
+            p4.button.horizontal.fill
+            paddleshifter.left
+            paddleshifter.left.fill
+            paddleshifter.right
+            paddleshifter.right.fill
+            pano.badge.play
+            pano.badge.play.fill
+            parkingsign.radiowaves.left.and.right
+            parkingsign.radiowaves.right.and.safetycone
+            parkingsign.steeringwheel
+            pedal.accelerator
+            pedal.accelerator.fill
+            pedal.brake
+            pedal.brake.fill
+            pedal.clutch
+            pedal.clutch.fill
+            pencil.and.list.clipboard
+            pencil.and.list.clipboard.rtl
+            pencil.and.scribble
+            pencil.tip.crop.circle.badge.arrow.forward.fill
+            pencil.tip.crop.circle.badge.minus.fill
+            pencil.tip.crop.circle.badge.plus.fill
+            pencil.tip.crop.circle.fill
+            person.2.badge.key
+            person.2.badge.key.fill
+            person.and.background.striped.horizontal
+            person.bubble
+            person.bubble.fill
+            person.bust.circle
+            person.bust.circle.fill
+            person.crop.circle.dashed.circle
+            person.crop.circle.dashed.circle.fill
+            person.slash
+            person.slash.fill
+            pesetasign.arrow.circlepath
+            pesosign.arrow.circlepath
+            phone.badge.waveform
+            phone.badge.waveform.fill
+            phone.bubble
+            phone.bubble.fill
+            phone.bubble.fill.rtl
+            phone.bubble.rtl
+            photo.artframe.circle
+            photo.artframe.circle.fill
+            photo.badge.arrow.down
+            photo.badge.arrow.down.fill
+            photo.badge.checkmark
+            photo.badge.checkmark.fill
+            photo.badge.plus
+            photo.badge.plus.fill
+            play.house
+            play.house.fill
+            point.bottomleft.filled.forward.to.point.topright.scurvepath
+            point.bottomleft.forward.to.arrowtriangle.uturn.scurvepath
+            point.bottomleft.forward.to.arrowtriangle.uturn.scurvepath.fill
+            point.bottomleft.forward.to.point.topright.filled.scurvepath
+            point.bottomleft.forward.to.point.topright.scurvepath
+            point.bottomleft.forward.to.point.topright.scurvepath.fill
+            point.forward.to.point.capsulepath
+            point.forward.to.point.capsulepath.fill
+            point.topleft.down.to.point.bottomright.curvepath
+            point.topleft.down.to.point.bottomright.curvepath.fill
+            point.topleft.down.to.point.bottomright.filled.curvepath
+            point.topleft.filled.down.to.point.bottomright.curvepath
+            polishzlotysign
+            polishzlotysign.arrow.circlepath
+            polishzlotysign.circle
+            polishzlotysign.circle.fill
+            polishzlotysign.square
+            polishzlotysign.square.fill
+            powercord
+            powercord.fill
+            r.button.roundedbottom.horizontal
+            r.button.roundedbottom.horizontal.fill
+            r1.button.roundedbottom.horizontal
+            r1.button.roundedbottom.horizontal.fill
+            r1.circle
+            r1.circle.fill
+            r2.button.angledtop.vertical.right
+            r2.button.angledtop.vertical.right.fill
+            r2.button.roundedtop.horizontal
+            r2.button.roundedtop.horizontal.fill
+            r2.circle
+            r2.circle.fill
+            r3.button.angledbottom.horizontal.right
+            r3.button.angledbottom.horizontal.right.fill
+            r4.button.horizontal
+            r4.button.horizontal.fill
+            rainbow
+            rb.button.roundedbottom.horizontal
+            rb.button.roundedbottom.horizontal.fill
+            rb.circle
+            rb.circle.fill
+            rectangle.3.group.bubble
+            rectangle.3.group.bubble.fill
+            rectangle.checkered
+            rectangle.inset.filled.and.cursorarrow
+            rectangle.inset.filled.badge.record
+            rectangle.landscape.rotate
+            rectangle.on.rectangle.badge.gearshape
+            rectangle.on.rectangle.button.angledtop.vertical.left
+            rectangle.on.rectangle.button.angledtop.vertical.left.fill
+            rectangle.portrait.badge.plus
+            rectangle.portrait.badge.plus.fill
+            rectangle.portrait.rotate
+            rectangle.ratio.16.to.9
+            rectangle.ratio.16.to.9.fill
+            rectangle.ratio.3.to.4
+            rectangle.ratio.3.to.4.fill
+            rectangle.ratio.4.to.3
+            rectangle.ratio.4.to.3.fill
+            rectangle.ratio.9.to.16
+            rectangle.ratio.9.to.16.fill
+            retarder.brakesignal.and.exclamationmark
+            retarder.brakesignal.slash
+            right
+            right.circle
+            right.circle.fill
+            righttriangle
+            righttriangle.fill
+            righttriangle.split.diagonal
+            righttriangle.split.diagonal.fill
+            rm.button.horizontal
+            rm.button.horizontal.fill
+            rotate.3d.circle
+            rotate.3d.circle.fill
+            rotate.3d.fill
+            rsb.button.angledbottom.horizontal.right
+            rsb.button.angledbottom.horizontal.right.fill
+            rt.button.roundedtop.horizontal
+            rt.button.roundedtop.horizontal.fill
+            rt.circle
+            rt.circle.fill
+            rublesign.arrow.circlepath
+            rupeesign.arrow.circlepath
+            shared.with.you.circle
+            shared.with.you.circle.fill
+            shekelsign.arrow.circlepath
+            shield.checkered
+            shield.lefthalf.filled.badge.checkmark
+            shield.lefthalf.filled.trianglebadge.exclamationmark
+            shoe
+            shoe.2
+            shoe.2.fill
+            shoe.circle
+            shoe.circle.fill
+            shoe.fill
+            skateboard
+            skateboard.fill
+            skis
+            skis.fill
+            slider.horizontal.2.square
+            slider.horizontal.below.sun.max
+            smartphone
+            snowboard
+            snowboard.fill
+            speaker.wave.2.bubble
+            speaker.wave.2.bubble.fill
+            speaker.wave.2.bubble.fill.rtl
+            speaker.wave.2.bubble.rtl
+            square.2.layers.3d.fill
+            square.arrowtriangle.4.outward
+            square.badge.plus
+            square.badge.plus.fill
+            square.resize
+            square.resize.down
+            square.resize.up
+            square.stack.3d.up.badge.automatic
+            square.stack.3d.up.badge.automatic.fill
+            square.stack.3d.up.trianglebadge.exclamationmark
+            square.stack.3d.up.trianglebadge.exclamationmark.fill
+            squares.leading.rectangle.fill
+            squareshape.dotted.squareshape
+            squareshape.squareshape.dotted
+            staroflife.shield
+            staroflife.shield.fill
+            steeringwheel.and.liquid.wave
+            steeringwheel.arrowtriangle.left
+            steeringwheel.arrowtriangle.right
+            steeringwheel.badge.exclamationmark
+            steeringwheel.circle
+            steeringwheel.circle.fill
+            sterlingsign.arrow.circlepath
+            storefront
+            storefront.circle
+            storefront.circle.fill
+            storefront.fill
+            sun.horizon
+            sun.horizon.circle
+            sun.horizon.circle.fill
+            sun.horizon.fill
+            sun.rain
+            sun.rain.circle
+            sun.rain.circle.fill
+            sun.rain.fill
+            sun.snow
+            sun.snow.circle
+            sun.snow.circle.fill
+            sun.snow.fill
+            sunglasses
+            sunglasses.fill
+            surfboard
+            surfboard.fill
+            suv.side.hill.down
+            suv.side.hill.down.fill
+            suv.side.hill.up
+            suv.side.hill.up.fill
+            suv.side.lock
+            suv.side.lock.fill
+            suv.side.lock.open
+            suv.side.lock.open.fill
+            swedishkronasign
+            swedishkronasign.arrow.circlepath
+            swedishkronasign.circle
+            swedishkronasign.circle.fill
+            swedishkronasign.square
+            swedishkronasign.square.fill
+            swiftdata
+            swirl.circle.righthalf.filled
+            swirl.circle.righthalf.filled.inverse
+            tengesign.arrow.circlepath
+            textformat.12.km
+            textformat.12.my
+            thermometer.variable.and.figure
+            thermometer.variable.and.figure.circle
+            thermometer.variable.and.figure.circle.fill
+            tirepressure
+            tortoise.circle
+            tortoise.circle.fill
+            traction.control.tirepressure
+            traction.control.tirepressure.exclamationmark
+            traction.control.tirepressure.slash
+            triangleshape
+            triangleshape.fill
+            truck.box
+            truck.box.badge.clock
+            truck.box.badge.clock.fill
+            truck.box.badge.clock.fill.rtl
+            truck.box.badge.clock.rtl
+            truck.box.fill
+            truck.pickup.side
+            truck.pickup.side.air.circulate
+            truck.pickup.side.air.circulate.fill
+            truck.pickup.side.air.fresh
+            truck.pickup.side.air.fresh.fill
+            truck.pickup.side.and.exclamationmark
+            truck.pickup.side.and.exclamationmark.fill
+            truck.pickup.side.arrowtriangle.down
+            truck.pickup.side.arrowtriangle.down.fill
+            truck.pickup.side.arrowtriangle.up
+            truck.pickup.side.arrowtriangle.up.arrowtriangle.down
+            truck.pickup.side.arrowtriangle.up.arrowtriangle.down.fill
+            truck.pickup.side.arrowtriangle.up.fill
+            truck.pickup.side.fill
+            truck.pickup.side.front.open
+            truck.pickup.side.front.open.fill
+            truck.pickup.side.hill.down
+            truck.pickup.side.hill.down.fill
+            truck.pickup.side.hill.up
+            truck.pickup.side.hill.up.fill
+            truck.pickup.side.lock
+            truck.pickup.side.lock.fill
+            truck.pickup.side.lock.open
+            truck.pickup.side.lock.open.fill
+            tshirt.circle
+            tshirt.circle.fill
+            tugriksign.arrow.circlepath
+            turkishlirasign.arrow.circlepath
+            tv.badge.wifi
+            tv.badge.wifi.fill
+            tv.slash
+            tv.slash.fill
+            video.badge.waveform
+            video.badge.waveform.fill
+            video.bubble
+            video.bubble.fill
+            video.bubble.fill.rtl
+            video.bubble.rtl
+            video.slash.circle
+            video.slash.circle.fill
+            viewfinder.rectangular
+            viewfinder.trianglebadge.exclamationmark
+            visionpro
+            visionpro.and.arrow.forward
+            visionpro.and.arrow.forward.fill
+            visionpro.badge.exclamationmark
+            visionpro.badge.exclamationmark.fill
+            visionpro.badge.play
+            visionpro.badge.play.fill
+            visionpro.circle
+            visionpro.circle.fill
+            visionpro.fill
+            visionpro.slash
+            visionpro.slash.circle
+            visionpro.slash.circle.fill
+            visionpro.slash.fill
+            voiceover
+            warninglight
+            warninglight.fill
+            washer.circle
+            washer.circle.fill
+            watch.analog
+            waterbottle
+            waterbottle.fill
+            waveform.and.person.filled
+            waveform.badge.magnifyingglass
+            waveform.badge.mic
+            wifi.exclamationmark.circle
+            wifi.exclamationmark.circle.fill
+            wonsign.arrow.circlepath
+            xserve.raid
+            yensign.arrow.circlepath
+            yieldsign
+            yieldsign.fill
+            zl.button.roundedtop.horizontal
+            zl.button.roundedtop.horizontal.fill
+            zr.button.roundedtop.horizontal
+            zr.button.roundedtop.horizontal.fill
+            """),
+            ("16.0", """
+            abs.brakesignal
+            air.conditioner.horizontal
+            air.conditioner.horizontal.fill
+            air.conditioner.vertical
+            air.conditioner.vertical.fill
+            air.purifier
+            air.purifier.fill
+            alarm.waves.left.and.right
+            alarm.waves.left.and.right.fill
+            allergens.fill
+            angle
+            apple.logo
+            arrow.down.and.line.horizontal.and.arrow.up
+            arrow.down.message
+            arrow.down.message.fill
+            arrow.left.and.line.vertical.and.arrow.right
+            arrow.left.and.right.text.vertical
+            arrow.right.and.line.vertical.and.arrow.left
+            arrow.up.and.down.and.sparkles
+            arrow.up.and.down.text.horizontal
+            arrow.up.and.line.horizontal.and.arrow.down
+            arrow.up.circle.badge.clock
+            arrowshape.backward
+            arrowshape.backward.fill
+            arrowshape.forward
+            arrowshape.forward.fill
+            arrowshape.left
+            arrowshape.left.fill
+            arrowshape.right
+            arrowshape.right.fill
+            arrowshape.turn.up.backward.badge.clock
+            arrowshape.turn.up.backward.badge.clock.fill
+            arrowshape.turn.up.backward.badge.clock.fill.rtl
+            arrowshape.turn.up.backward.badge.clock.rtl
+            australsign
+            av.remote
+            av.remote.fill
+            backpack
+            backpack.fill
+            backward.end.circle
+            backward.end.circle.fill
+            bag.badge.questionmark
+            bag.badge.questionmark.ar
+            bag.fill.badge.questionmark
+            bag.fill.badge.questionmark.ar
+            bahtsign
+            balloon
+            balloon.2
+            balloon.2.fill
+            balloon.fill
+            baseball
+            baseball.circle
+            baseball.circle.fill
+            baseball.diamond.bases
+            baseball.fill
+            basket
+            basket.fill
+            basketball
+            basketball.circle
+            basketball.circle.fill
+            basketball.fill
+            bathtub
+            bathtub.fill
+            battery.100.circle
+            battery.100.circle.fill
+            beach.umbrella
+            beach.umbrella.fill
+            bell.and.waves.left.and.right
+            bell.and.waves.left.and.right.fill
+            bird
+            bird.fill
+            birthday.cake
+            birthday.cake.fill
+            bitcoinsign
+            blinds.horizontal.closed
+            blinds.horizontal.open
+            blinds.vertical.closed
+            blinds.vertical.open
+            bolt.badge.clock
+            bolt.badge.clock.fill
+            bolt.brakesignal
+            box.truck
+            box.truck.badge.clock
+            box.truck.badge.clock.fill
+            box.truck.badge.clock.fill.rtl
+            box.truck.badge.clock.rtl
+            box.truck.fill
+            brakesignal
+            brakesignal.dashed
+            brazilianrealsign
+            bubbles.and.sparkles
+            bubbles.and.sparkles.fill
+            button.programmable
+            button.programmable.square
+            button.programmable.square.fill
+            cabinet
+            cabinet.fill
+            carbon.dioxide.cloud
+            carbon.dioxide.cloud.fill
+            carbon.monoxide.cloud
+            carbon.monoxide.cloud.fill
+            carrot
+            carrot.fill
+            cart.badge.questionmark
+            cart.badge.questionmark.ar
+            cart.badge.questionmark.rtl
+            cart.fill.badge.questionmark
+            cart.fill.badge.questionmark.ar
+            cart.fill.badge.questionmark.rtl
+            cedisign
+            cellularbars
+            centsign
+            chair
+            chair.fill
+            chair.lounge
+            chair.lounge.fill
+            chandelier
+            chandelier.fill
+            character.duployan
+            character.phonetic
+            character.sutton
+            chart.line.downtrend.xyaxis
+            chart.line.downtrend.xyaxis.circle
+            chart.line.downtrend.xyaxis.circle.fill
+            chart.line.flattrend.xyaxis
+            chart.line.flattrend.xyaxis.circle
+            chart.line.flattrend.xyaxis.circle.fill
+            checklist.checked
+            checklist.checked.rtl
+            checklist.unchecked
+            checkmark.circle.badge.questionmark
+            checkmark.circle.badge.questionmark.ar
+            checkmark.circle.badge.questionmark.fill
+            checkmark.circle.badge.questionmark.fill.ar
+            checkmark.circle.badge.xmark
+            checkmark.circle.badge.xmark.fill
+            checkmark.message
+            checkmark.message.fill
+            chevron.backward.to.line
+            chevron.forward.to.line
+            chevron.left.to.line
+            chevron.right.to.line
+            circle.dashed.rectangle
+            circle.filled.pattern.diagonalline.rectangle
+            circle.rectangle.dashed
+            circle.rectangle.filled.pattern.diagonalline
+            clipboard
+            clipboard.fill
+            clock.badge
+            clock.badge.fill
+            clock.badge.questionmark
+            clock.badge.questionmark.ar
+            clock.badge.questionmark.fill
+            clock.badge.questionmark.fill.ar
+            clock.badge.xmark
+            clock.badge.xmark.fill
+            cloud.bolt.circle
+            cloud.bolt.circle.fill
+            cloud.bolt.rain.circle
+            cloud.bolt.rain.circle.fill
+            cloud.circle
+            cloud.circle.fill
+            cloud.drizzle.circle
+            cloud.drizzle.circle.fill
+            cloud.fog.circle
+            cloud.fog.circle.fill
+            cloud.hail.circle
+            cloud.hail.circle.fill
+            cloud.heavyrain.circle
+            cloud.heavyrain.circle.fill
+            cloud.moon.bolt.circle
+            cloud.moon.bolt.circle.fill
+            cloud.moon.circle
+            cloud.moon.circle.fill
+            cloud.moon.rain.circle
+            cloud.moon.rain.circle.fill
+            cloud.rain.circle
+            cloud.rain.circle.fill
+            cloud.sleet.circle
+            cloud.sleet.circle.fill
+            cloud.snow.circle
+            cloud.snow.circle.fill
+            cloud.sun.bolt.circle
+            cloud.sun.bolt.circle.fill
+            cloud.sun.circle
+            cloud.sun.circle.fill
+            cloud.sun.rain.circle
+            cloud.sun.rain.circle.fill
+            coloncurrencysign
+            compass.drawing
+            contact.sensor
+            contact.sensor.fill
+            cooktop
+            cooktop.fill
+            creditcard.viewfinder
+            cricket.ball
+            cricket.ball.circle
+            cricket.ball.circle.fill
+            cricket.ball.fill
+            cruzeirosign
+            cursorarrow.square.fill
+            curtains.closed
+            curtains.open
+            dehumidifier
+            dehumidifier.fill
+            deskview
+            deskview.fill
+            dial.high
+            dial.high.fill
+            dial.low
+            dial.low.fill
+            dial.medium
+            dial.medium.fill
+            dishwasher
+            dishwasher.fill
+            distribute.horizontal.center
+            distribute.horizontal.center.fill
+            distribute.horizontal.left
+            distribute.horizontal.left.fill
+            distribute.horizontal.right
+            distribute.horizontal.right.fill
+            distribute.vertical.bottom
+            distribute.vertical.bottom.fill
+            distribute.vertical.center
+            distribute.vertical.center.fill
+            distribute.vertical.top
+            distribute.vertical.top.fill
+            doc.badge.arrow.up
+            doc.badge.arrow.up.fill
+            dollarsign
+            dollarsign.arrow.circlepath
+            dongsign
+            door.french.closed
+            door.french.open
+            door.garage.closed
+            door.garage.closed.trianglebadge.exclamationmark
+            door.garage.double.bay.closed
+            door.garage.double.bay.closed.trianglebadge.exclamationmark
+            door.garage.double.bay.open
+            door.garage.double.bay.open.trianglebadge.exclamationmark
+            door.garage.open
+            door.garage.open.trianglebadge.exclamationmark
+            door.left.hand.closed
+            door.left.hand.open
+            door.right.hand.closed
+            door.right.hand.open
+            door.sliding.left.hand.closed
+            door.sliding.left.hand.open
+            door.sliding.right.hand.closed
+            door.sliding.right.hand.open
+            drop.degreesign
+            drop.degreesign.fill
+            drop.degreesign.slash
+            drop.degreesign.slash.fill
+            drop.degreesign.slash.fill.rtl
+            drop.degreesign.slash.rtl
+            drop.keypad.rectangle
+            drop.keypad.rectangle.fill
+            dryer
+            dryer.fill
+            dumbbell
+            dumbbell.fill
+            ellipsis.message
+            ellipsis.message.fill
+            entry.lever.keypad
+            entry.lever.keypad.fill
+            entry.lever.keypad.trianglebadge.exclamationmark
+            entry.lever.keypad.trianglebadge.exclamationmark.fill
+            envelope.open.badge.clock
+            eraser
+            eraser.fill
+            eraser.line.dashed
+            eraser.line.dashed.fill
+            eurosign
+            exclamationmark.brakesignal
+            exclamationmark.lock
+            exclamationmark.lock.fill
+            exclamationmark.questionmark
+            exclamationmark.questionmark.ar
+            externaldrive.badge.exclamationmark
+            externaldrive.badge.questionmark
+            externaldrive.badge.questionmark.ar
+            externaldrive.fill.badge.exclamationmark
+            externaldrive.fill.badge.questionmark
+            externaldrive.fill.badge.questionmark.ar
+            externaldrive.fill.trianglebadge.exclamationmark
+            externaldrive.trianglebadge.exclamationmark
+            face.smiling.inverse
+            fan.and.light.ceiling
+            fan.and.light.ceiling.fill
+            fan.ceiling
+            fan.ceiling.fill
+            fan.desk
+            fan.desk.fill
+            fan.floor
+            fan.floor.fill
+            fan.oscillation
+            fan.oscillation.fill
+            fanblades.slash
+            fanblades.slash.fill
+            faxmachine.fill
+            figure.2.and.child.holdinghands
+            figure.2.arms.open
+            figure.american.football
+            figure.and.child.holdinghands
+            figure.archery
+            figure.arms.open
+            figure.australian.football
+            figure.badminton
+            figure.barre
+            figure.baseball
+            figure.basketball
+            figure.bowling
+            figure.boxing
+            figure.climbing
+            figure.cooldown
+            figure.core.training
+            figure.cricket
+            figure.cross.training
+            figure.curling
+            figure.dance
+            figure.disc.sports
+            figure.dress.line.vertical.figure
+            figure.elliptical
+            figure.equestrian.sports
+            figure.fall
+            figure.fall.circle
+            figure.fall.circle.fill
+            figure.fencing
+            figure.fishing
+            figure.flexibility
+            figure.golf
+            figure.gymnastics
+            figure.hand.cycling
+            figure.handball
+            figure.highintensity.intervaltraining
+            figure.hiking
+            figure.hockey
+            figure.hunting
+            figure.indoor.cycle
+            figure.jumprope
+            figure.kickboxing
+            figure.lacrosse
+            figure.martial.arts
+            figure.mind.and.body
+            figure.mixed.cardio
+            figure.open.water.swim
+            figure.outdoor.cycle
+            figure.pickleball
+            figure.pilates
+            figure.play
+            figure.pool.swim
+            figure.racquetball
+            figure.roll.runningpace
+            figure.rolling
+            figure.rower
+            figure.rugby
+            figure.run
+            figure.run.circle
+            figure.run.circle.fill
+            figure.sailing
+            figure.skating
+            figure.skiing.crosscountry
+            figure.skiing.downhill
+            figure.snowboarding
+            figure.soccer
+            figure.socialdance
+            figure.softball
+            figure.squash
+            figure.stair.stepper
+            figure.stairs
+            figure.step.training
+            figure.strengthtraining.functional
+            figure.strengthtraining.traditional
+            figure.surfing
+            figure.table.tennis
+            figure.taichi
+            figure.tennis
+            figure.track.and.field
+            figure.volleyball
+            figure.walk.arrival
+            figure.walk.departure
+            figure.walk.motion
+            figure.water.fitness
+            figure.waterpolo
+            figure.wrestling
+            figure.yoga
+            film.stack
+            film.stack.fill
+            fireplace
+            fireplace.fill
+            firewall
+            firewall.fill
+            fish
+            fish.fill
+            flag.2.crossed.circle
+            flag.2.crossed.circle.fill
+            flag.checkered
+            flag.checkered.2.crossed
+            fleuron
+            fleuron.fill
+            florinsign
+            fluid.brakesignal
+            football
+            football.circle
+            football.circle.fill
+            football.fill
+            forward.end.circle
+            forward.end.circle.fill
+            fossil.shell
+            fossil.shell.fill
+            francsign
+            frying.pan
+            frying.pan.fill
+            gauge.high
+            gauge.low
+            gauge.medium
+            gauge.medium.badge.minus
+            gauge.medium.badge.plus
+            gear.badge
+            gear.badge.rtl
+            gearshape.arrow.triangle.2.circlepath
+            globe.central.south.asia
+            globe.central.south.asia.fill
+            globe.desk
+            globe.desk.fill
+            guaranisign
+            hand.app
+            hand.app.fill
+            hand.raised.fingers.spread
+            hand.raised.fingers.spread.fill
+            headlight.high.beam
+            headlight.high.beam.fill
+            headlight.low.beam
+            headlight.low.beam.fill
+            hearingdevice.and.signal.meter
+            hearingdevice.and.signal.meter.fill
+            hearingdevice.ear.fill
+            heater.vertical
+            heater.vertical.fill
+            hifireceiver
+            hifireceiver.fill
+            hifispeaker.and.appletv.fill.rtl
+            hifispeaker.and.appletv.rtl
+            hockey.puck
+            hockey.puck.circle
+            hockey.puck.circle.fill
+            hockey.puck.fill
+            hold.brakesignal
+            homepod.and.appletv.fill.rtl
+            homepod.and.appletv.rtl
+            homepodmini.and.appletv.fill.rtl
+            homepodmini.and.appletv.rtl
+            hryvniasign
+            humidifier
+            humidifier.and.droplets
+            humidifier.and.droplets.fill
+            humidifier.fill
+            hurricane.circle
+            hurricane.circle.fill
+            indianrupeesign
+            info.bubble
+            info.bubble.fill
+            info.square
+            info.square.fill
+            keyboard.badge.ellipsis.fill
+            keyboard.badge.eye
+            keyboard.badge.eye.fill
+            keyboard.chevron.compact.down.fill
+            keyboard.chevron.compact.left.fill
+            keyboard.onehanded.left.fill
+            keyboard.onehanded.right.fill
+            kipsign
+            lamp.ceiling
+            lamp.ceiling.fill
+            lamp.ceiling.inverse
+            lamp.desk
+            lamp.desk.fill
+            lamp.floor
+            lamp.floor.fill
+            lamp.table
+            lamp.table.fill
+            laptopcomputer.and.ipad
+            larisign
+            laurel.leading
+            laurel.trailing
+            light.beacon.max
+            light.beacon.max.fill
+            light.beacon.min
+            light.beacon.min.fill
+            light.cylindrical.ceiling
+            light.cylindrical.ceiling.fill
+            light.cylindrical.ceiling.inverse
+            light.panel
+            light.panel.fill
+            light.recessed
+            light.recessed.3
+            light.recessed.3.fill
+            light.recessed.3.inverse
+            light.recessed.fill
+            light.recessed.inverse
+            light.ribbon
+            light.ribbon.fill
+            light.strip.2
+            light.strip.2.fill
+            lightbulb.2
+            lightbulb.2.fill
+            lightbulb.led
+            lightbulb.led.fill
+            lightbulb.led.wide
+            lightbulb.led.wide.fill
+            lightswitch.off
+            lightswitch.off.fill
+            lightswitch.off.square
+            lightswitch.off.square.fill
+            lightswitch.on
+            lightswitch.on.fill
+            lightswitch.on.square
+            lightswitch.on.square.fill
+            lirasign
+            list.bullet.clipboard
+            list.bullet.clipboard.fill
+            list.clipboard
+            list.clipboard.fill
+            lizard
+            lizard.fill
+            location.slash.circle
+            location.slash.circle.fill
+            lock.open.trianglebadge.exclamationmark
+            lock.open.trianglebadge.exclamationmark.fill
+            lock.trianglebadge.exclamationmark
+            lock.trianglebadge.exclamationmark.fill
+            macstudio
+            macstudio.fill
+            manatsign
+            medal
+            medal.fill
+            medical.thermometer
+            medical.thermometer.fill
+            message.badge
+            message.badge.circle
+            message.badge.circle.fill
+            message.badge.circle.fill.rtl
+            message.badge.circle.rtl
+            message.badge.fill
+            message.badge.fill.rtl
+            message.badge.filled.fill
+            message.badge.filled.fill.rtl
+            message.badge.rtl
+            mic.and.signal.meter
+            mic.and.signal.meter.fill
+            mic.badge.xmark
+            mic.fill.badge.xmark
+            microbe
+            microbe.circle
+            microbe.circle.fill
+            microbe.fill
+            microwave
+            microwave.fill
+            millsign
+            mirror.side.left
+            mirror.side.right
+            moon.haze
+            moon.haze.circle
+            moon.haze.circle.fill
+            moon.haze.fill
+            moon.stars.circle
+            moon.stars.circle.fill
+            moonphase.first.quarter
+            moonphase.first.quarter.inverse
+            moonphase.full.moon
+            moonphase.full.moon.inverse
+            moonphase.last.quarter
+            moonphase.last.quarter.inverse
+            moonphase.new.moon
+            moonphase.new.moon.inverse
+            moonphase.waning.crescent
+            moonphase.waning.crescent.inverse
+            moonphase.waning.gibbous
+            moonphase.waning.gibbous.inverse
+            moonphase.waxing.crescent
+            moonphase.waxing.crescent.inverse
+            moonphase.waxing.gibbous
+            moonphase.waxing.gibbous.inverse
+            nairasign
+            nosign.app
+            nosign.app.fill
+            numbersign
+            oar.2.crossed
+            opticaldisc.fill
+            oven
+            oven.fill
+            parkinglight
+            parkinglight.fill
+            parkingsign.brakesignal
+            parkingsign.brakesignal.slash
+            party.popper
+            party.popper.fill
+            pedestrian.gate.closed
+            pedestrian.gate.open
+            pencil.and.ruler
+            pencil.and.ruler.fill
+            pencil.line
+            person.2.badge.gearshape
+            person.2.badge.gearshape.fill
+            person.2.gobackward
+            person.2.slash
+            person.2.slash.fill
+            person.and.background.dotted
+            person.badge.shield.checkmark
+            person.badge.shield.checkmark.fill
+            person.bust
+            person.bust.fill
+            person.crop.rectangle.badge.plus
+            person.crop.rectangle.badge.plus.fill
+            person.line.dotted.person
+            person.line.dotted.person.fill
+            pesetasign
+            pesosign
+            phone.arrow.down.left.fill
+            phone.arrow.right.fill
+            phone.arrow.up.right.circle
+            phone.arrow.up.right.circle.fill
+            phone.arrow.up.right.fill
+            phone.badge.checkmark
+            phone.connection.fill
+            phone.down.waves.left.and.right
+            phone.fill.badge.checkmark
+            photo.stack
+            photo.stack.fill
+            pill
+            pill.circle
+            pill.circle.fill
+            pill.fill
+            pipe.and.drop
+            pipe.and.drop.fill
+            play.desktopcomputer
+            play.display
+            play.laptopcomputer
+            playpause.circle
+            playpause.circle.fill
+            playstation.logo
+            popcorn
+            popcorn.circle
+            popcorn.circle.fill
+            popcorn.fill
+            poweroutlet.strip
+            poweroutlet.strip.fill
+            poweroutlet.type.a
+            poweroutlet.type.a.fill
+            poweroutlet.type.a.square
+            poweroutlet.type.a.square.fill
+            poweroutlet.type.b
+            poweroutlet.type.b.fill
+            poweroutlet.type.b.square
+            poweroutlet.type.b.square.fill
+            poweroutlet.type.c
+            poweroutlet.type.c.fill
+            poweroutlet.type.c.square
+            poweroutlet.type.c.square.fill
+            poweroutlet.type.d
+            poweroutlet.type.d.fill
+            poweroutlet.type.d.square
+            poweroutlet.type.d.square.fill
+            poweroutlet.type.e
+            poweroutlet.type.e.fill
+            poweroutlet.type.e.square
+            poweroutlet.type.e.square.fill
+            poweroutlet.type.f
+            poweroutlet.type.f.fill
+            poweroutlet.type.f.square
+            poweroutlet.type.f.square.fill
+            poweroutlet.type.g
+            poweroutlet.type.g.fill
+            poweroutlet.type.g.square
+            poweroutlet.type.g.square.fill
+            poweroutlet.type.h
+            poweroutlet.type.h.fill
+            poweroutlet.type.h.square
+            poweroutlet.type.h.square.fill
+            poweroutlet.type.i
+            poweroutlet.type.i.fill
+            poweroutlet.type.i.square
+            poweroutlet.type.i.square.fill
+            poweroutlet.type.j
+            poweroutlet.type.j.fill
+            poweroutlet.type.j.square
+            poweroutlet.type.j.square.fill
+            poweroutlet.type.k
+            poweroutlet.type.k.fill
+            poweroutlet.type.k.square
+            poweroutlet.type.k.square.fill
+            poweroutlet.type.l
+            poweroutlet.type.l.fill
+            poweroutlet.type.l.square
+            poweroutlet.type.l.square.fill
+            poweroutlet.type.m
+            poweroutlet.type.m.fill
+            poweroutlet.type.m.square
+            poweroutlet.type.m.square.fill
+            poweroutlet.type.n
+            poweroutlet.type.n.fill
+            poweroutlet.type.n.square
+            poweroutlet.type.n.square.fill
+            poweroutlet.type.o
+            poweroutlet.type.o.fill
+            poweroutlet.type.o.square
+            poweroutlet.type.o.square.fill
+            questionmark.bubble
+            questionmark.bubble.ar
+            questionmark.bubble.fill
+            questionmark.bubble.fill.ar
+            quotelevel
+            recordingtape.circle
+            recordingtape.circle.fill
+            rectangle.portrait.and.arrow.forward
+            rectangle.portrait.and.arrow.forward.fill
+            rectangle.portrait.on.rectangle.portrait.angled
+            rectangle.portrait.on.rectangle.portrait.angled.fill
+            refrigerator
+            refrigerator.fill
+            road.lanes
+            road.lanes.curved.left
+            road.lanes.curved.right
+            roller.shade.closed
+            roller.shade.open
+            roman.shade.closed
+            roman.shade.open
+            rublesign
+            rupeesign
+            sailboat
+            sailboat.fill
+            sensor
+            sensor.fill
+            shared.with.you
+            shared.with.you.slash
+            shazam.logo
+            shazam.logo.fill
+            shekelsign
+            shippingbox.and.arrow.backward
+            shippingbox.and.arrow.backward.fill
+            shoeprints.fill
+            shower
+            shower.fill
+            shower.handheld
+            shower.handheld.fill
+            shower.sidejet
+            shower.sidejet.fill
+            sink
+            sink.fill
+            slider.horizontal.2.gobackward
+            slider.horizontal.2.square.badge.arrow.down
+            slider.horizontal.2.square.on.square
+            slider.horizontal.below.square.and.square.filled
+            smoke.circle
+            smoke.circle.fill
+            soccerball
+            soccerball.circle
+            soccerball.circle.fill
+            soccerball.circle.fill.inverse
+            soccerball.circle.inverse
+            soccerball.inverse
+            sofa
+            sofa.fill
+            space
+            speaker.minus
+            speaker.minus.fill
+            speaker.plus
+            speaker.plus.fill
+            speaker.square
+            speaker.square.fill
+            speaker.wave.2.bubble.left
+            speaker.wave.2.bubble.left.fill
+            speaker.wave.2.bubble.left.fill.rtl
+            speaker.wave.2.bubble.left.rtl
+            spigot
+            spigot.fill
+            sportscourt.circle
+            sportscourt.circle.fill
+            sprinkler
+            sprinkler.and.droplets
+            sprinkler.and.droplets.fill
+            sprinkler.fill
+            square.2.layers.3d
+            square.2.layers.3d.bottom.filled
+            square.2.layers.3d.top.filled
+            square.3.layers.3d
+            square.3.layers.3d.bottom.filled
+            square.3.layers.3d.down.backward.slash.rtl
+            square.3.layers.3d.down.forward.slash.rtl
+            square.3.layers.3d.middle.filled
+            square.3.layers.3d.slash
+            square.3.layers.3d.top.filled
+            square.and.pencil.circle
+            square.and.pencil.circle.fill
+            square.bottomthird.inset.filled
+            square.dotted
+            square.leadingthird.inset.filled
+            square.leftthird.inset.filled
+            square.on.square.badge.person.crop
+            square.on.square.badge.person.crop.fill
+            square.on.square.intersection.dashed
+            square.rightthird.inset.filled
+            square.topthird.inset.filled
+            square.trailingthird.inset.filled
+            squares.leading.rectangle
+            squareshape.dotted.split.2x2
+            stairs
+            star.square.on.square
+            star.square.on.square.fill
+            sterlingsign
+            stove
+            stove.fill
+            sun.and.horizon.circle
+            sun.and.horizon.circle.fill
+            sun.dust.circle
+            sun.dust.circle.fill
+            sun.haze.circle
+            sun.haze.circle.fill
+            sun.max.trianglebadge.exclamationmark
+            sun.max.trianglebadge.exclamationmark.fill
+            sunrise.circle
+            sunrise.circle.fill
+            sunset.circle
+            sunset.circle.fill
+            swatchpalette
+            swatchpalette.fill
+            switch.programmable
+            switch.programmable.fill
+            switch.programmable.square
+            switch.programmable.square.fill
+            syringe
+            syringe.fill
+            table.furniture
+            table.furniture.fill
+            teddybear
+            teddybear.fill
+            tengesign
+            tennis.racket
+            tennis.racket.circle
+            tennis.racket.circle.fill
+            tennisball
+            tennisball.circle
+            tennisball.circle.fill
+            tennisball.fill
+            tent
+            tent.fill
+            text.line.first.and.arrowtriangle.forward
+            text.line.last.and.arrowtriangle.forward
+            text.word.spacing
+            textformat.12
+            textformat.12.ar
+            textformat.12.hi
+            theatermask.and.paintbrush
+            theatermask.and.paintbrush.fill
+            thermometer.brakesignal
+            thermometer.high
+            thermometer.low
+            thermometer.medium
+            thermometer.medium.slash
+            thermometer.snowflake.circle
+            thermometer.snowflake.circle.fill
+            thermometer.sun.circle
+            thermometer.sun.circle.fill
+            timer.circle
+            timer.circle.fill
+            toilet
+            toilet.fill
+            tornado.circle
+            tornado.circle.fill
+            trophy
+            trophy.circle
+            trophy.circle.fill
+            trophy.fill
+            tropicalstorm.circle
+            tropicalstorm.circle.fill
+            tugriksign
+            turkishlirasign
+            tv.and.mediabox.fill
+            umbrella.percent
+            umbrella.percent.ar
+            umbrella.percent.fill
+            umbrella.percent.fill.ar
+            vial.viewfinder
+            video.doorbell
+            video.doorbell.fill
+            videoprojector
+            videoprojector.fill
+            volleyball
+            volleyball.circle
+            volleyball.circle.fill
+            volleyball.fill
+            washer
+            washer.fill
+            water.waves
+            water.waves.and.arrow.down
+            water.waves.and.arrow.down.trianglebadge.exclamationmark
+            water.waves.and.arrow.up
+            water.waves.slash
+            waveform.slash
+            web.camera
+            web.camera.fill
+            wifi.router
+            wifi.router.fill
+            wind.circle
+            wind.circle.fill
+            wind.snow.circle
+            wind.snow.circle.fill
+            window.awning
+            window.awning.closed
+            window.casement
+            window.casement.closed
+            window.ceiling
+            window.ceiling.closed
+            window.horizontal
+            window.horizontal.closed
+            window.shade.closed
+            window.shade.open
+            window.vertical.closed
+            window.vertical.open
+            windshield.front.and.fluid
+            windshield.front.and.wiper
+            windshield.front.and.wiper.and.drop
+            windshield.rear.and.fluid
+            windshield.rear.and.wiper
+            wineglass
+            wineglass.fill
+            wonsign
+            wrench.adjustable
+            wrench.adjustable.fill
+            xbox.logo
+            yensign
+            """),
+            ("26.1", """
+            air.conditioner
+            air.conditioner.slash
+            arrowtriangle.backward.inset.filled.trailingthird.rectangle
+            arrowtriangle.down.2
+            arrowtriangle.down.2.fill
+            arrowtriangle.forward.inset.filled.trailingthird.rectangle
+            arrowtriangle.up.2
+            arrowtriangle.up.2.fill
+            button.horizontal.top
+            button.horizontal.top.fill
+            button.vertical.left
+            button.vertical.left.fill
+            button.vertical.right
+            button.vertical.right.fill
+            camera.viewfinder.badge.automatic
+            digitalcrown
+            digitalcrown.fill
+            digitalcrown.horizontal
+            digitalcrown.horizontal.fill
+            head.profile.vision.pro.remove
+            inset.filled.rectangle.and.person.filled.slash
+            inset.filled.rectangle.and.person.filled.slash.rtl
+            radicand.squareroot
+            radicand.squareroot.ar
+            rectangle.badge.sparkles
+            rectangle.badge.sparkles.fill
+            slider.horizontal.below.sun.min
+            star.rectangle
+            star.rectangle.fill
+            """),
+            ("15.2", """
+            airpod.gen3.left
+            airpod.gen3.right
+            airpods.gen3
+            airpods.gen3.chargingcase.wireless
+            airpods.gen3.chargingcase.wireless.fill
+            beats.fit.pro
+            beats.fit.pro.chargingcase
+            beats.fit.pro.chargingcase.fill
+            beats.fit.pro.left
+            beats.fit.pro.right
+            rectangle.leadinghalf.filled
+            rectangle.trailinghalf.filled
+            square.3.layers.3d.down.left.slash
+            square.3.layers.3d.down.right.slash
+            square.3.stack.3d.slash
+            """),
+            ("18.2", """
+            airpods.gen4
+            airpods.gen4.chargingcase.wireless
+            airpods.gen4.chargingcase.wireless.fill
+            airpods.gen4.left
+            airpods.gen4.right
+            apple.writing.tools
+            exclamationmark.triangle.text.page
+            exclamationmark.triangle.text.page.fill
+            exclamationmark.triangle.text.page.fill.rtl
+            exclamationmark.triangle.text.page.rtl
+            figure.seated.side.left.air.distribution.upper.and.middle.and.lower
+            figure.seated.side.right.air.distribution.upper.and.middle.and.lower
+            headphones.dots
+            info.triangle
+            info.triangle.fill
+            inset.filled.rectangle.and.person.filled.circle
+            inset.filled.rectangle.and.person.filled.circle.fill
+            questionmark.message.ar
+            questionmark.message.fill.ar
+            receipt
+            receipt.fill
+            wand.and.outline
+            wand.and.outline.inverse
+            """),
+            ("27.0", """
+            airpods.pro.gen1
+            airpods.pro.gen1.chargingcase.wireless
+            airpods.pro.gen1.chargingcase.wireless.fill
+            airpods.pro.gen1.chargingcase.wireless.radiowaves.left.and.right
+            airpods.pro.gen1.chargingcase.wireless.radiowaves.left.and.right.fill
+            airpods.pro.gen1.left
+            airpods.pro.gen1.right
+            airpods.pro.gen3
+            airpods.pro.gen3.chargingcase.wireless
+            airpods.pro.gen3.chargingcase.wireless.fill
+            airpods.pro.gen3.chargingcase.wireless.radiowaves.left.and.right
+            airpods.pro.gen3.chargingcase.wireless.radiowaves.left.and.right.fill
+            airpods.pro.gen3.left
+            airpods.pro.gen3.right
+            alarm.badge.exclamationmark
+            alarm.badge.exclamationmark.fill
+            alarm.badge.minus
+            alarm.badge.minus.fill
+            alarm.badge.xmark
+            alarm.badge.xmark.fill
+            alarm.slash
+            alarm.slash.fill
+            app.grid.2x2
+            app.grid.2x2.and.person.fill
+            app.grid.2x2.bottom.dashed
+            app.grid.2x2.bottom.dashed.fill
+            app.grid.2x2.fill
+            app.grid.2x2.topleading.dashed
+            app.grid.2x2.topleading.dashed.fill
+            app.grid.2x2.topleading.filled
+            app.grid.2x2.topleft.dashed
+            app.grid.2x2.topleft.dashed.fill
+            app.grid.2x2.topleft.filled
+            app.slash
+            app.slash.fill
+            apps.ipad.badge.exclamationmark
+            apps.iphone.badge.exclamationmark
+            arrowtriangle.backward.inset.filled.leadingthird.rectangle
+            arrowtriangle.backward.leadingside.rectangle
+            arrowtriangle.forward.trailingside.rectangle
+            arrowtriangle.left.inset.filled.leftthird.rectangle
+            arrowtriangle.left.leftside.rectangle
+            arrowtriangle.right.inset.filled.rightthird.rectangle
+            arrowtriangle.right.rightside.rectangle
+            australiandollarsign.building.classical
+            australiandollarsign.building.classical.fill
+            australsign.building.classical
+            australsign.building.classical.fill
+            backward.bubble
+            backward.bubble.fill
+            backward.bubble.fill.rtl
+            backward.bubble.rtl
+            bahtsign.building.classical
+            bahtsign.building.classical.fill
+            bitcoinsign.building.classical
+            bitcoinsign.building.classical.fill
+            brazilianrealsign.building.classical
+            brazilianrealsign.building.classical.fill
+            bubble.left.and.heart.bubble.right
+            bubble.left.and.heart.bubble.right.fill
+            building.classical.columns
+            building.classical.columns.circle
+            building.classical.columns.fill
+            calendar.day
+            capsule.on.rectangle.liquid.glass
+            capsule.on.rectangle.liquid.glass.fill
+            car.card
+            car.card.fill
+            cedisign.building.classical
+            cedisign.building.classical.fill
+            cellularbars.short.cellularbars
+            centsign.building.classical
+            centsign.building.classical.fill
+            chineseyuanrenminbisign.building.classical
+            chineseyuanrenminbisign.building.classical.fill
+            circle.on.app.liquid.glass
+            circle.on.app.liquid.glass.fill
+            coloncurrencysign.building.classical
+            coloncurrencysign.building.classical.fill
+            creditcard.badge.plus
+            creditcard.badge.plus.fill
+            cruzeirosign.building.classical
+            cruzeirosign.building.classical.fill
+            cube.badge.paintbrush
+            cube.badge.paintbrush.fill
+            cube.plane.bottom.right.detached
+            cube.plane.bottom.right.detached.fill
+            danishkronesign.building.classical
+            danishkronesign.building.classical.fill
+            dollarsign.building.classical
+            dollarsign.building.classical.fill
+            dongsign.building.classical
+            dongsign.building.classical.fill
+            eurosign.building.classical
+            eurosign.building.classical.fill
+            eurozonesign.building.classical
+            eurozonesign.building.classical.fill
+            exclamationmark.viewfinder
+            eyedropper.and.sparkles
+            figure.2.ascending
+            figure.2.descending
+            figure.child.shield
+            figure.child.shield.fill
+            figure.stand.and.figure.teen
+            figure.teen
+            figure.teen.and.lock
+            figure.teen.and.lock.fill
+            figure.teen.and.lock.open
+            figure.teen.and.lock.open.fill
+            figure.teen.shield
+            figure.teen.shield.fill
+            florinsign.building.classical
+            florinsign.building.classical.fill
+            folder.and.person
+            folder.and.person.fill
+            francsign.building.classical
+            francsign.building.classical.fill
+            fuelpump.nozzle.and.drop
+            gauge.range.33to100.dotted.with.needle
+            globe.and.person
+            guaranisign.building.classical
+            guaranisign.building.classical.fill
+            hammer.slash
+            hammer.slash.fill
+            hifispeaker.2.badge.checkmark
+            hifispeaker.2.badge.checkmark.fill
+            hifispeaker.2.badge.checkmark.fill.rtl
+            hifispeaker.2.badge.checkmark.rtl
+            hifispeaker.2.badge.exclamationmark
+            hifispeaker.2.badge.exclamationmark.fill
+            hifispeaker.and.homepod.badge.checkmark
+            hifispeaker.and.homepod.badge.checkmark.fill
+            hifispeaker.and.homepod.badge.checkmark.fill.rtl
+            hifispeaker.and.homepod.badge.checkmark.rtl
+            hifispeaker.and.homepod.badge.exclamationmark
+            hifispeaker.and.homepod.badge.exclamationmark.fill
+            hifispeaker.and.homepod.mini.badge.checkmark
+            hifispeaker.and.homepod.mini.badge.checkmark.fill
+            hifispeaker.and.homepod.mini.badge.checkmark.fill.rtl
+            hifispeaker.and.homepod.mini.badge.checkmark.rtl
+            hifispeaker.and.homepod.mini.badge.exclamationmark
+            hifispeaker.and.homepod.mini.badge.exclamationmark.fill
+            hifispeaker.badge.checkmark
+            hifispeaker.badge.checkmark.fill
+            hifispeaker.badge.checkmark.fill.rtl
+            hifispeaker.badge.checkmark.rtl
+            hifispeaker.badge.exclamationmark
+            hifispeaker.badge.exclamationmark.fill
+            homepod.2.badge.checkmark
+            homepod.2.badge.checkmark.fill
+            homepod.2.badge.checkmark.fill.rtl
+            homepod.2.badge.checkmark.rtl
+            homepod.2.badge.exclamationmark
+            homepod.2.badge.exclamationmark.fill
+            homepod.and.homepod.mini.badge.checkmark
+            homepod.and.homepod.mini.badge.checkmark.fill
+            homepod.and.homepod.mini.badge.checkmark.fill.rtl
+            homepod.and.homepod.mini.badge.checkmark.rtl
+            homepod.and.homepod.mini.badge.exclamationmark
+            homepod.and.homepod.mini.badge.exclamationmark.fill
+            homepod.badge.exclamationmark
+            homepod.badge.exclamationmark.fill
+            homepod.mini.2.badge.checkmark
+            homepod.mini.2.badge.checkmark.fill
+            homepod.mini.2.badge.checkmark.fill.rtl
+            homepod.mini.2.badge.checkmark.rtl
+            homepod.mini.2.badge.exclamationmark
+            homepod.mini.2.badge.exclamationmark.fill
+            homepod.mini.badge.exclamationmark
+            homepod.mini.badge.exclamationmark.fill
+            hryvniasign.building.classical
+            hryvniasign.building.classical.fill
+            indianrupeesign.building.classical
+            indianrupeesign.building.classical.fill
+            info.app
+            info.app.fill
+            info.circle.badge
+            info.circle.badge.fill
+            inset.filled.bubble
+            inset.filled.leadinghalf.arrowtriangle.backward.rectangle
+            inset.filled.leadingthird.rectangle.badge.xmark
+            inset.filled.lefthalf.arrowtriangle.left.rectangle
+            inset.filled.leftthird.rectangle.badge.xmark
+            inset.filled.rectangle.and.person
+            inset.filled.rectangle.and.person.slash
+            inset.filled.rectangle.and.person.slash.rtl
+            inset.filled.righthalf.arrowtriangle.right.rectangle
+            inset.filled.rightthird.rectangle.badge.xmark
+            inset.filled.square.dashed.micro
+            inset.filled.trailinghalf.arrowtriangle.forward.rectangle
+            inset.filled.trailingthird.rectangle.badge.xmark
+            inset.left.half.filled.square.dashed.micro
+            inset.left.half.square.dashed.micro
+            inset.square.dashed.micro
+            interface.window
+            interface.window.and.pointer.arrow
+            interface.window.and.pointer.arrow.rtl
+            interface.window.badge.plus
+            interface.window.dashed
+            interface.window.on.rectangle
+            interface.window.on.rectangle.dashed
+            interface.window.on.rectangle.dashed.rtl
+            interface.window.on.rectangle.rtl
+            interface.window.stack
+            keyboard.interface.window
+            kipsign.building.classical
+            kipsign.building.classical.fill
+            laptopcomputer.display.clean
+            larisign.building.classical
+            larisign.building.classical.fill
+            light.tube.rays
+            lirasign.building.classical
+            lirasign.building.classical.fill
+            macpro.gen3.badge.checkmark
+            macpro.gen3.badge.checkmark.fill
+            malaysianringgitsign.building.classical
+            malaysianringgitsign.building.classical.fill
+            manatsign.building.classical
+            manatsign.building.classical.fill
+            microphone.dynamic.on.stand
+            microphone.dynamic.on.stand.circle
+            microphone.dynamic.on.stand.circle.fill
+            millsign.building.classical
+            millsign.building.classical.fill
+            motor.electric.vehicle
+            nairasign.building.classical
+            nairasign.building.classical.fill
+            norwegiankronesign.building.classical
+            norwegiankronesign.building.classical.fill
+            number.sign
+            number.sign.circle
+            number.sign.circle.fill
+            number.sign.square
+            number.sign.square.fill
+            numero.sign
+            paintbrush.slash
+            paintbrush.slash.fill
+            person.badge.checkmark
+            person.badge.checkmark.fill
+            person.badge.checkmark.seal
+            person.badge.checkmark.seal.fill
+            person.badge.creditcard
+            person.badge.creditcard.fill
+            person.badge.gearshape
+            person.badge.gearshape.fill
+            person.badge.location
+            person.badge.location.fill
+            person.building.classical
+            person.building.classical.fill
+            person.crop.circle.badge.magnifyingglass
+            person.crop.circle.badge.magnifyingglass.fill
+            person.number.sign.rectangle
+            person.number.sign.rectangle.fill
+            person.text.rectangle.badge.clock
+            person.text.rectangle.badge.clock.fill
+            person.wave.2.inward
+            person.wave.2.inward.fill
+            peruviansolessign.building.classical
+            peruviansolessign.building.classical.fill
+            pesetasign.building.classical
+            pesetasign.building.classical.fill
+            pesosign.building.classical
+            pesosign.building.classical.fill
+            photo.badge.questionmark
+            photo.badge.questionmark.fill
+            photo.slash
+            photo.slash.fill
+            pizza.slice
+            pizza.slice.fill
+            pl.button.horizontal
+            pl.button.horizontal.fill
+            play.bubble
+            play.bubble.fill
+            play.bubble.fill.rtl
+            play.bubble.rtl
+            polishzlotysign.building.classical
+            polishzlotysign.building.classical.fill
+            pr.button.horizontal
+            pr.button.horizontal.fill
+            recordingtape.badge
+            rectangle.3.portrait.pano
+            rectangle.3.portrait.pano.fill
+            rectangle.stack.and.person
+            rectangle.stack.and.person.fill
+            ring.light
+            rublesign.building.classical
+            rublesign.building.classical.fill
+            rupeesign.building.classical
+            rupeesign.building.classical.fill
+            scope.continuous
+            shekelsign.building.classical
+            shekelsign.building.classical.fill
+            shoe.running.and.shadow.fill
+            singaporedollarsign.building.classical
+            singaporedollarsign.building.classical.fill
+            siri.gen1
+            siri.gen2
+            square.dashed.micro
+            square.grid.month
+            squareshape.on.pattern.diagonalline
+            star.calendar
+            sterlingsign.building.classical
+            sterlingsign.building.classical.fill
+            swedishkronasign.building.classical
+            swedishkronasign.building.classical.fill
+            tengesign.building.classical
+            tengesign.building.classical.fill
+            text.and.command.interface.window
+            text.bubble.badge.sparkles
+            text.bubble.badge.sparkles.fill
+            text.bubble.badge.sparkles.fill.rtl
+            text.bubble.badge.sparkles.rtl
+            text.menu
+            text.page.and.line.vertical.and.text.page
+            text.page.and.line.vertical.and.text.page.rtl
+            tugriksign.building.classical
+            tugriksign.building.classical.fill
+            turkishlirasign.building.classical
+            turkishlirasign.building.classical.fill
+            vent.airflow.diffused
+            vent.airflow.focused
+            vent.airflow.manual
+            vent.airflow.oscillating
+            video.badge.questionmark
+            video.badge.questionmark.ar
+            video.badge.questionmark.fill
+            video.badge.questionmark.fill.ar
+            video.badge.shield.exclamationmark
+            video.badge.shield.exclamationmark.fill
+            viewfinder.and.person
+            waveform.and.person
+            widget.grid.2x1.rectangle
+            widget.grid.2x1.rectangle.fill
+            widget.small.badge.exclamationmark
+            wonsign.building.classical
+            wonsign.building.classical.fill
+            xmark.interface.window
+            xmark.viewfinder
+            yensign.building.classical
+            yensign.building.classical.fill
+            """),
+            ("14.5", """
+            airpodsmax
+            applewatch.side.right
+            character.bubble
+            character.bubble.ar
+            character.bubble.fill
+            character.bubble.fill.ar
+            character.bubble.fill.he
+            character.bubble.he
+            character.cursor.ibeam
+            character.cursor.ibeam.ar
+            character.cursor.ibeam.he
+            character.cursor.ibeam.hi
+            character.cursor.ibeam.ja
+            character.cursor.ibeam.ko
+            character.cursor.ibeam.th
+            character.cursor.ibeam.zh
+            character.textbox
+            character.textbox.ar
+            character.textbox.he
+            character.textbox.hi
+            character.textbox.ja
+            character.textbox.ko
+            character.textbox.th
+            character.textbox.zh
+            hifispeaker.and.homepodmini
+            hifispeaker.and.homepodmini.fill
+            homepod.and.homepodmini
+            homepod.and.homepodmini.fill
+            homepodmini
+            homepodmini.2
+            homepodmini.2.fill
+            homepodmini.fill
+            rectangle.topthird.inset.fill
+            """),
+            ("18.5", """
+            apple.intelligence.badge.xmark
+            beats.powerbeats.pro.2
+            beats.powerbeats.pro.2.chargingcase
+            beats.powerbeats.pro.2.chargingcase.fill
+            beats.powerbeats.pro.2.left
+            beats.powerbeats.pro.2.right
+            """),
+            ("17.4", """
+            apple.meditate
+            apple.meditate.square.stack
+            apple.meditate.square.stack.fill
+            apple.terminal.circle
+            apple.terminal.circle.fill
+            arrow.down.app.dashed
+            arrow.down.app.dashed.trianglebadge.exclamationmark
+            audio.jack.mono
+            audio.jack.stereo
+            ipad.badge.exclamationmark
+            ipad.gen1.badge.exclamationmark
+            ipad.gen1.landscape.badge.exclamationmark
+            ipad.gen2.badge.exclamationmark
+            ipad.gen2.landscape.badge.exclamationmark
+            ipad.landscape.badge.exclamationmark
+            iphone.badge.exclamationmark
+            iphone.gen1.badge.exclamationmark
+            iphone.gen2.badge.exclamationmark
+            iphone.gen3.badge.exclamationmark
+            medal.star
+            medal.star.fill
+            plus.circle.dashed
+            translate
+            """),
+            ("14.2", """
+            aqi.high
+            aqi.low
+            aqi.medium
+            brazilianrealsign.circle
+            brazilianrealsign.circle.fill
+            brazilianrealsign.square
+            brazilianrealsign.square.fill
+            cart.circle
+            cart.circle.fill
+            character
+            character.ar
+            character.book.closed
+            character.book.closed.ar
+            character.book.closed.fill
+            character.book.closed.fill.ar
+            character.book.closed.fill.he
+            character.book.closed.fill.hi
+            character.book.closed.fill.ja
+            character.book.closed.fill.ko
+            character.book.closed.fill.th
+            character.book.closed.fill.zh
+            character.book.closed.he
+            character.book.closed.hi
+            character.book.closed.ja
+            character.book.closed.ko
+            character.book.closed.th
+            character.book.closed.zh
+            character.he
+            character.hi
+            character.ja
+            character.ko
+            character.th
+            character.zh
+            clock.arrow.2.circlepath
+            directcurrent
+            doc.text.below.ecg.fill.rtl
+            doc.text.below.ecg.rtl
+            exclamationmark.applewatch
+            infinity.circle
+            infinity.circle.fill
+            ipad.badge.play
+            ipad.homebutton.badge.play
+            ipad.homebutton.landscape.badge.play
+            ipad.landscape.badge.play
+            iphone.badge.play
+            iphone.homebutton.badge.play
+            iphone.homebutton.landscape
+            iphone.landscape
+            ipodtouch.landscape
+            lock.applewatch
+            photo.tv
+            play.tv
+            play.tv.fill
+            rectangle.badge.person.crop
+            rectangle.fill.badge.person.crop
+            rectangle.topthird.inset
+            repeat.1.circle
+            repeat.1.circle.fill
+            repeat.circle
+            repeat.circle.fill
+            shield.checkerboard
+            shuffle.circle
+            shuffle.circle.fill
+            text.below.photo.fill.rtl
+            text.below.photo.rtl
+            textformat.size.ar
+            textformat.size.he
+            textformat.size.hi
+            textformat.size.ja
+            textformat.size.ko
+            textformat.size.larger
+            textformat.size.larger.ar
+            textformat.size.larger.he
+            textformat.size.larger.hi
+            textformat.size.larger.ja
+            textformat.size.larger.ko
+            textformat.size.larger.th
+            textformat.size.larger.zh
+            textformat.size.smaller
+            textformat.size.smaller.ar
+            textformat.size.smaller.he
+            textformat.size.smaller.hi
+            textformat.size.smaller.ja
+            textformat.size.smaller.ko
+            textformat.size.smaller.th
+            textformat.size.smaller.zh
+            textformat.size.th
+            textformat.size.zh
+            textformat.subscript.ar
+            textformat.subscript.he
+            textformat.subscript.hi
+            textformat.subscript.ja
+            textformat.subscript.ko
+            textformat.subscript.th
+            textformat.subscript.zh
+            textformat.superscript.ar
+            textformat.superscript.he
+            textformat.superscript.hi
+            textformat.superscript.ja
+            textformat.superscript.ko
+            textformat.superscript.th
+            textformat.superscript.zh
+            torus
+            tv.and.mediabox
+            """),
+            ("18.4", """
+            arrow.backward.to.line.compact
+            arrow.forward.to.line.compact
+            car.side.arrow.left.and.right
+            car.side.arrow.left.and.right.fill
+            car.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle
+            car.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill
+            car.side.rear.and.collision.and.car.side.front.and.arrow.forward
+            car.side.rear.and.collision.and.car.side.front.and.steeringwheel
+            car.top.lane.dashed.departure.left.slash
+            car.top.lane.dashed.departure.left.slash.fill
+            car.top.lane.dashed.departure.right.slash
+            car.top.lane.dashed.departure.right.slash.fill
+            character.cursor.ibeam.bn
+            character.cursor.ibeam.gu
+            character.cursor.ibeam.kn
+            character.cursor.ibeam.ml
+            character.cursor.ibeam.mni
+            character.cursor.ibeam.mr
+            character.cursor.ibeam.or
+            character.cursor.ibeam.pa
+            character.cursor.ibeam.sat
+            character.cursor.ibeam.si
+            character.cursor.ibeam.ta
+            character.cursor.ibeam.te
+            character.magnify.bn
+            character.magnify.gu
+            character.magnify.kn
+            character.magnify.ml
+            character.magnify.mni
+            character.magnify.mr
+            character.magnify.or
+            character.magnify.pa
+            character.magnify.sat
+            character.magnify.si
+            character.magnify.ta
+            character.magnify.te
+            character.textbox.badge.sparkles
+            character.textbox.badge.sparkles.ar
+            character.textbox.badge.sparkles.bn
+            character.textbox.badge.sparkles.gu
+            character.textbox.badge.sparkles.he
+            character.textbox.badge.sparkles.hi
+            character.textbox.badge.sparkles.ja
+            character.textbox.badge.sparkles.kn
+            character.textbox.badge.sparkles.ko
+            character.textbox.badge.sparkles.ml
+            character.textbox.badge.sparkles.mni
+            character.textbox.badge.sparkles.mr
+            character.textbox.badge.sparkles.or
+            character.textbox.badge.sparkles.pa
+            character.textbox.badge.sparkles.sat
+            character.textbox.badge.sparkles.si
+            character.textbox.badge.sparkles.ta
+            character.textbox.badge.sparkles.te
+            character.textbox.badge.sparkles.th
+            character.textbox.badge.sparkles.zh
+            character.textbox.bn
+            character.textbox.gu
+            character.textbox.kn
+            character.textbox.ml
+            character.textbox.mni
+            character.textbox.mr
+            character.textbox.or
+            character.textbox.pa
+            character.textbox.sat
+            character.textbox.si
+            character.textbox.ta
+            character.textbox.te
+            convertible.side.arrow.left.and.right
+            convertible.side.arrow.left.and.right.fill
+            convertible.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle
+            convertible.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill
+            cursorarrow.resize.north.east.south.east
+            electronic.toll.collection
+            electronic.toll.collection.rectangle
+            electronic.toll.collection.rectangle.fill
+            electronic.toll.collection.rectangle.slash
+            electronic.toll.collection.rectangle.slash.fill
+            electronic.toll.collection.rectangle.trianglebadge.exclamationmark
+            electronic.toll.collection.rectangle.trianglebadge.exclamationmark.fill
+            engine.emission.and.drop.2.water.wave.below
+            envelope.and.arrow.3.down
+            envelope.and.arrow.3.down.fill
+            flag.pattern.checkered.lc
+            fuel.filter.water
+            function.ar
+            hydrogen
+            hydrogen.circle
+            hydrogen.circle.fill
+            hydrogen.square
+            hydrogen.square.fill
+            info.circle.text.page
+            info.circle.text.page.fill
+            info.circle.text.page.fill.rtl
+            info.circle.text.page.rtl
+            key.car.side
+            key.car.side.fill
+            key.convertible.side
+            key.convertible.side.fill
+            key.suv.side
+            key.suv.side.fill
+            key.truck.pickup.side
+            key.truck.pickup.side.fill
+            long.text.page.and.pencil
+            long.text.page.and.pencil.fill
+            macmini.gen2
+            macmini.gen2.fill
+            macmini.gen3
+            macmini.gen3.fill
+            memories.slash
+            minus.plus.batteryblock.stack.arrowtriangle.left
+            minus.plus.batteryblock.stack.arrowtriangle.left.fill
+            minus.plus.batteryblock.stack.arrowtriangle.right
+            minus.plus.batteryblock.stack.arrowtriangle.right.and.arrowtriangle.left
+            minus.plus.batteryblock.stack.arrowtriangle.right.and.arrowtriangle.left.fill
+            minus.plus.batteryblock.stack.arrowtriangle.right.fill
+            nosign.badge.clock
+            person.checkmark.and.xmark
+            person.checkmark.and.xmark.rtl
+            person.fill.checkmark.and.xmark
+            person.fill.checkmark.and.xmark.rtl
+            photo.badge.shield.exclamationmark
+            photo.badge.shield.exclamationmark.fill
+            photo.trianglebadge.exclamationmark
+            photo.trianglebadge.exclamationmark.fill
+            pi
+            pi.circle
+            pi.circle.fill
+            pi.square
+            pi.square.fill
+            plus.minus.capsule
+            plus.minus.capsule.fill
+            repeat.badge.xmark.circle.fill
+            road.lane.arrowtriangle.2.outward
+            robotic.vacuum.and.arrowtriangle.up
+            robotic.vacuum.and.arrowtriangle.up.fill
+            robotic.vacuum.and.ellipsis
+            robotic.vacuum.and.ellipsis.fill
+            spoon.serving
+            square.and.arrow.up.badge.checkmark
+            square.and.arrow.up.badge.checkmark.fill
+            squareshape.split.2x2.dotted.inside
+            squareshape.split.2x2.dotted.inside.and.outside
+            squareshape.split.2x2.dotted.outside
+            star.hexagon
+            star.hexagon.fill
+            suv.side.arrow.left.and.right
+            suv.side.arrow.left.and.right.fill
+            suv.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle
+            suv.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill
+            textformat.alt.bn
+            textformat.alt.gu
+            textformat.alt.kn
+            textformat.alt.ml
+            textformat.alt.mni
+            textformat.alt.mr
+            textformat.alt.or
+            textformat.alt.pa
+            textformat.alt.sat
+            textformat.alt.si
+            textformat.alt.ta
+            textformat.alt.te
+            textformat.bn
+            textformat.characters.arrow.left.and.right.bn
+            textformat.characters.arrow.left.and.right.gu
+            textformat.characters.arrow.left.and.right.kn
+            textformat.characters.arrow.left.and.right.ml
+            textformat.characters.arrow.left.and.right.mni
+            textformat.characters.arrow.left.and.right.mr
+            textformat.characters.arrow.left.and.right.or
+            textformat.characters.arrow.left.and.right.pa
+            textformat.characters.arrow.left.and.right.sat
+            textformat.characters.arrow.left.and.right.si
+            textformat.characters.arrow.left.and.right.ta
+            textformat.characters.arrow.left.and.right.te
+            textformat.characters.bn
+            textformat.characters.dottedunderline.bn
+            textformat.characters.dottedunderline.gu
+            textformat.characters.dottedunderline.kn
+            textformat.characters.dottedunderline.ml
+            textformat.characters.dottedunderline.mni
+            textformat.characters.dottedunderline.mr
+            textformat.characters.dottedunderline.or
+            textformat.characters.dottedunderline.pa
+            textformat.characters.dottedunderline.sat
+            textformat.characters.dottedunderline.si
+            textformat.characters.dottedunderline.ta
+            textformat.characters.dottedunderline.te
+            textformat.characters.gu
+            textformat.characters.kn
+            textformat.characters.ml
+            textformat.characters.mni
+            textformat.characters.mr
+            textformat.characters.or
+            textformat.characters.pa
+            textformat.characters.sat
+            textformat.characters.si
+            textformat.characters.ta
+            textformat.characters.te
+            textformat.gu
+            textformat.kn
+            textformat.ml
+            textformat.mni
+            textformat.mr
+            textformat.or
+            textformat.pa
+            textformat.sat
+            textformat.si
+            textformat.subscript.bn
+            textformat.subscript.gu
+            textformat.subscript.kn
+            textformat.subscript.ml
+            textformat.subscript.mni
+            textformat.subscript.mr
+            textformat.subscript.or
+            textformat.subscript.pa
+            textformat.subscript.sat
+            textformat.subscript.si
+            textformat.subscript.ta
+            textformat.subscript.te
+            textformat.superscript.bn
+            textformat.superscript.gu
+            textformat.superscript.kn
+            textformat.superscript.ml
+            textformat.superscript.mni
+            textformat.superscript.mr
+            textformat.superscript.or
+            textformat.superscript.pa
+            textformat.superscript.sat
+            textformat.superscript.si
+            textformat.superscript.ta
+            textformat.superscript.te
+            textformat.ta
+            textformat.te
+            truck.pickup.side.arrow.left.and.right
+            truck.pickup.side.arrow.left.and.right.fill
+            truck.pickup.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle
+            truck.pickup.side.hill.down.and.gauge.open.with.lines.needle.25percent.and.arrowtriangle.fill
+            """),
+            ("13.1", """
+            arrow.uturn.left.circle.badge.ellipsis
+            aspectratio
+            aspectratio.fill
+            car
+            circle.grid.2x2
+            circle.grid.2x2.fill
+            flashlight.off.fill
+            flashlight.on.fill
+            flip.horizontal
+            flip.horizontal.fill
+            mappin.circle
+            mappin.circle.fill
+            paperclip.circle
+            paperclip.circle.fill
+            pin.circle
+            pin.circle.fill
+            scissors.badge.ellipsis
+            studentdesk
+            """),
+            ("17.6", """
+            beats.pill
+            beats.pill.fill
+            beats.solobuds
+            beats.solobuds.chargingcase
+            beats.solobuds.chargingcase.fill
+            beats.solobuds.left
+            beats.solobuds.right
+            """),
+            ("18.1", """
+            bolt.house
+            bolt.house.fill
+            cable.connector.video
+            car.top.radiowaves.2.front.left.front.front.right
+            car.top.radiowaves.2.front.left.front.front.right.fill
+            car.top.radiowaves.2.rear.left.rear.rear.right
+            car.top.radiowaves.2.rear.left.rear.rear.right.fill
+            character.circle.bn
+            character.circle.fill.bn
+            character.circle.fill.gu
+            character.circle.fill.kn
+            character.circle.fill.ml
+            character.circle.fill.mni
+            character.circle.fill.mr
+            character.circle.fill.or
+            character.circle.fill.pa
+            character.circle.fill.sat
+            character.circle.fill.si
+            character.circle.fill.ta
+            character.circle.fill.te
+            character.circle.gu
+            character.circle.kn
+            character.circle.ml
+            character.circle.mni
+            character.circle.mr
+            character.circle.or
+            character.circle.pa
+            character.circle.sat
+            character.circle.si
+            character.circle.ta
+            character.circle.te
+            character.square.bn
+            character.square.fill.bn
+            character.square.fill.gu
+            character.square.fill.kn
+            character.square.fill.ml
+            character.square.fill.mni
+            character.square.fill.mr
+            character.square.fill.or
+            character.square.fill.pa
+            character.square.fill.sat
+            character.square.fill.si
+            character.square.fill.ta
+            character.square.fill.te
+            character.square.gu
+            character.square.kn
+            character.square.ml
+            character.square.mni
+            character.square.mr
+            character.square.or
+            character.square.pa
+            character.square.sat
+            character.square.si
+            character.square.ta
+            character.square.te
+            dot.car.top.radiowaves.2.rear.left.rear.rear.right
+            dot.car.top.radiowaves.2.rear.left.rear.rear.right.fill
+            envelope.stack
+            envelope.stack.fill
+            exclamationmark.message
+            exclamationmark.message.fill
+            hand.thumbsdown.slash
+            hand.thumbsdown.slash.fill
+            hand.thumbsup.slash
+            hand.thumbsup.slash.fill
+            laurel.leading.laurel.trailing
+            memories.badge.checkmark
+            memories.badge.xmark
+            photo.badge.magnifyingglass
+            photo.badge.magnifyingglass.fill
+            questionmark.message
+            questionmark.message.fill
+            rectangle.grid.3x1
+            rectangle.grid.3x1.fill
+            square.and.arrow.down.badge.checkmark
+            square.and.arrow.down.badge.checkmark.fill
+            square.and.arrow.down.badge.xmark
+            square.and.arrow.down.badge.xmark.fill
+            waveform.badge.checkmark
+            waveform.badge.xmark
+            waveform.path.ecg.magnifyingglass
+            waveform.path.ecg.text
+            waveform.path.ecg.text.clipboard
+            waveform.path.ecg.text.clipboard.fill
+            waveform.path.ecg.text.clipboard.fill.rtl
+            waveform.path.ecg.text.clipboard.rtl
+            waveform.path.ecg.text.page
+            waveform.path.ecg.text.page.fill
+            waveform.path.ecg.text.page.fill.rtl
+            waveform.path.ecg.text.page.rtl
+            waveform.path.ecg.text.rtl
+            """),
+            ("15.1", """
+            bolt.ring.closed
+            platter.filled.bottom.and.arrow.down.iphone
+            platter.filled.bottom.iphone
+            platter.filled.top.and.arrow.up.iphone
+            platter.filled.top.iphone
+            square.3.layers.3d.down.backward
+            square.3.layers.3d.down.forward
+            square.3.layers.3d.down.left
+            square.3.layers.3d.down.right
+            text.justify.leading
+            text.justify.left
+            text.justify.right
+            text.justify.trailing
+            """),
+            ("15.4", """
+            camera.macro
+            camera.macro.circle
+            camera.macro.circle.fill
+            dots.and.line.vertical.and.cursorarrow.rectangle
+            key.viewfinder
+            person.badge.key
+            person.badge.key.fill
+            """),
+            ("17.1", """
+            chevron.compact.backward
+            chevron.compact.forward
+            person.crop.square.badge.camera
+            person.crop.square.badge.camera.fill
+            person.crop.square.badge.video
+            person.crop.square.badge.video.fill
+            """),
+        ]
+
+        var versions: [String: String] = [:]
+        versions.reserveCapacity(9524)
+        for (version, names) in groups {
+            for name in names.utf8.split(separator: UInt8(ascii: "\n")) {
+                versions[String(decoding: name, as: UTF8.self)] = version
+            }
+        }
+        return versions
+    }()
 }

@@ -336,7 +336,7 @@ class _IconProfiles extends StatelessWidget {
         ),
 
         IconButton.outlined(
-          ios: const IOSIconButtonStyle(controlSize: .large),
+          ios: const IOSButtonStyle(controlSize: .large),
           key: const ValueKey('outlined'),
           icon: const Icon.adaptive(
             sfSymbol: SFSymbols.squareAndArrowDown,

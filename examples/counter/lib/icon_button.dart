@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, stdout;
 
 import 'package:counter/form_page.dart';
 import 'package:natively/natively.dart';
@@ -76,11 +76,11 @@ class _HomePageState extends State<HomePage> {
 
       appBar: AppBar(
         title: const Text('Chats'),
-        // subtitle: const Text('3 unread chats'),
-        // centerTitle: false,
+        subtitle: const Text('3 unread chats'),
+        centerTitle: false,
         titleSize: .large,
 
-        actions: [
+        /* actions: [
           IconButton(
             ios: const IOSBarItemStyle.prominent(),
             icon: const Icon.adaptive(
@@ -89,7 +89,7 @@ class _HomePageState extends State<HomePage> {
             ),
             onPressed: () {},
           ),
-        ],
+        ], */
 
         /*  search: AppBarSearch(
           resultsBuilder: (context, query) => SearchResults(query),
@@ -98,10 +98,10 @@ class _HomePageState extends State<HomePage> {
           controller: searchController,
           retainResultsOnClose: true,
         ), */
-        /* leading: MenuAnchor(
+        leading: MenuAnchor(
           menuChildren: [
             MenuItemButton(
-              onPressed: () => print('Select chats pressed'),
+              onPressed: () => stdout.writeln('Select chats pressed'),
               child: const Text('Select chats'),
               leadingIcon: const Icon.adaptive(
                 sfSymbol: SFSymbols.checkmarkCircle,
@@ -110,7 +110,7 @@ class _HomePageState extends State<HomePage> {
             ),
 
             MenuItemButton(
-              onPressed: () => print('Read all pressed'),
+              onPressed: () => stdout.writeln('Read all pressed'),
               child: const Text('Read all'),
               leadingIcon: const Icon.adaptive(
                 sfSymbol: SFSymbols.checkmarkBubble,
@@ -122,7 +122,7 @@ class _HomePageState extends State<HomePage> {
             return IconButton.filledTonal(
               onPressed: () {
                 controller.open();
-                print(controller.isOpen ? 'Menu Open' : 'Menu Close');
+                stdout.writeln(controller.isOpen ? 'Menu Open' : 'Menu Close');
               },
               tooltip: 'Task options',
 
@@ -136,7 +136,7 @@ class _HomePageState extends State<HomePage> {
 
         actions: [
           IconButton.filledTonal(
-            onPressed: () => Navigator.pushPath(context, '/new'),
+            onPressed: () => Navigator.pushPath(context, '/buttons'),
             ios: const IOSBarItemStyle.standalone(),
 
             icon: const Icon.adaptive(
@@ -154,7 +154,7 @@ class _HomePageState extends State<HomePage> {
               material: Icons.add,
             ),
           ),
-        ], */
+        ],
       ),
 
       body: Scrollbar(
@@ -393,262 +393,375 @@ class ButtonsPage extends StatelessWidget {
         ],
       ),
 
-      body: SafeArea(
-        child: Padding(
-          padding: const .all(20),
+      body: SingleChildScrollView(
+        padding: const .all(20),
 
-          child: Column(
-            crossAxisAlignment: .start,
-            spacing: 20,
+        child: Column(
+          crossAxisAlignment: .start,
+          spacing: 20,
 
-            children: [
-              const Text(
-                'Text Buttons',
-                style: const TextStyle(fontSize: 20, fontWeight: .w600),
-              ),
-              Row(
-                spacing: Platform.isIOS ? 20 : 10,
-                mainAxisAlignment: .center,
+          children: [
+            const Text(
+              'Text Buttons',
+              style: const TextStyle(fontSize: 20, fontWeight: .w600),
+            ),
+            Row(
+              spacing: Platform.isIOS ? 20 : 10,
+              mainAxisAlignment: .center,
 
-                children: [
-                  TextButton(
-                    onPressed: () {},
+              children: [
+                TextButton(
+                  onPressed: () {},
 
-                    ios: const IOSButtonStyle(
-                      controlSize: .large,
-                      appearance: .glass,
-                    ),
-
-                    child: const Text('Text Button'),
+                  ios: const IOSButtonStyle(
+                    controlSize: .large,
+                    appearance: .glass,
                   ),
 
-                  TextButton.icon(
-                    onPressed: () {},
+                  child: const Text('Text Button'),
+                ),
 
-                    ios: const IOSButtonStyle(
-                      controlSize: .large,
-                      appearance: .glass,
-                    ),
+                TextButton.icon(
+                  onPressed: () {},
 
-                    label: const Text('Text Button with Icon'),
-
-                    icon: const Icon.adaptive(
-                      sfSymbol: SFSymbols.plus,
-                      material: Icons.add,
-                    ),
-                  ),
-                ],
-              ),
-
-              const Text(
-                'Icon Buttons',
-                style: const TextStyle(fontSize: 20, fontWeight: .w600),
-              ),
-
-              Row(
-                spacing: Platform.isIOS ? 20 : 10,
-                mainAxisAlignment: .center,
-
-                children: [
-                  IconButton.filled(
-                    onPressed: () {},
-                    tooltip: 'Filled Button',
-
-                    ios: const IOSButtonStyle(controlSize: .large),
-
-                    icon: const Icon.adaptive(
-                      sfSymbol: SFSymbols.line3Horizontal,
-                      material: Icons.menu,
-                    ),
+                  ios: const IOSButtonStyle(
+                    controlSize: .large,
+                    appearance: .glass,
                   ),
 
-                  IconButton(
-                    onPressed: () {},
-                    tooltip: 'Normal Button',
+                  label: const Text('Text Button with Icon'),
 
-                    ios: const IOSButtonStyle(controlSize: .large),
-
-                    icon: const Icon.adaptive(
-                      sfSymbol: SFSymbols.line3Horizontal,
-                      material: Icons.menu,
-                    ),
-                  ),
-
-                  IconButton.filledTonal(
-                    onPressed: () {},
-                    tooltip: 'Filled Tonal Button',
-
-                    ios: const IOSButtonStyle(
-                      cornerStyle: .capsule,
-                      controlSize: .large,
-                      appearance: .tinted,
-                    ),
-
-                    icon: const Icon.adaptive(
-                      sfSymbol: SFSymbols.line3Horizontal,
-                      material: Icons.menu,
-                    ),
-                  ),
-
-                  IconButton.outlined(
-                    onPressed: () {},
-                    tooltip: 'Outlined Button',
-
-                    ios: const IOSButtonStyle(
-                      appearance: .bordered,
-                      cornerStyle: .capsule,
-                      controlSize: .large,
-                    ),
-
-                    icon: const Icon.adaptive(
-                      sfSymbol: SFSymbols.line3Horizontal,
-                      material: Icons.menu,
-                    ),
-                  ),
-
-                  IconButton(
-                    onPressed: () {},
-                    tooltip: 'Plain Button',
-
-                    ios: const IOSButtonStyle(
-                      cornerStyle: .capsule,
-                      controlSize: .large,
-                      appearance: .plain,
-                    ),
-
-                    icon: const Icon.adaptive(
-                      sfSymbol: SFSymbols.line3Horizontal,
-                      material: Icons.menu,
-                    ),
-                  ),
-                ],
-              ),
-
-              const Text(
-                'Menus',
-                style: const TextStyle(fontSize: 20, fontWeight: .w600),
-              ),
-
-              Row(
-                spacing: Platform.isIOS ? 20 : 10,
-                mainAxisAlignment: .center,
-
-                children: [
-                  MenuAnchor(
-                    menuChildren: [
-                      MenuItemButton(
-                        onPressed: () {},
-                        child: const Text('Select chats'),
-                        leadingIcon: const Icon.adaptive(
-                          sfSymbol: SFSymbols.checkmarkCircle,
-                          material: Icons.check_circle_outline,
-                        ),
-                      ),
-
-                      MenuItemButton(
-                        onPressed: () {},
-                        child: const Text('Read all'),
-                        leadingIcon: const Icon.adaptive(
-                          sfSymbol: SFSymbols.checkmarkBubble,
-                          material: Icons.message_outlined,
-                        ),
-                      ),
-                    ],
-                    builder: (context, controller, child) {
-                      return IconButton(
-                        tooltip: 'Menu',
-                        onPressed: () {
-                          controller.open();
-                          print(
-                            !controller.isOpen
-                                ? 'Menu Open'
-                                : 'Menu Close ${controller.isOpen}',
-                          );
-                        },
-
-                        ios: const IOSButtonStyle(controlSize: .large),
-
-                        icon: const Icon.adaptive(
-                          material: Icons.more_horiz,
-                          sfSymbol: SFSymbols.ellipsis,
-                        ),
-                      );
-                    },
-                  ),
-
-                  MenuAnchor(
-                    menuChildren: [
-                      MenuItemButton(
-                        onPressed: () {},
-                        child: const Text('Select chats'),
-                        leadingIcon: const Icon.adaptive(
-                          sfSymbol: SFSymbols.checkmarkCircle,
-                          material: Icons.check_circle_outline,
-                        ),
-                      ),
-
-                      MenuItemButton(
-                        onPressed: () {},
-                        child: const Text('Read all'),
-                        leadingIcon: const Icon.adaptive(
-                          sfSymbol: SFSymbols.checkmarkBubble,
-                          material: Icons.message_outlined,
-                        ),
-                      ),
-
-                      SubmenuButton(
-                        menuChildren: [
-                          MenuItemButton(
-                            onPressed: () {},
-                            child: const Text('Select chats'),
-                            leadingIcon: const Icon.adaptive(
-                              sfSymbol: SFSymbols.checkmarkCircle,
-                              material: Icons.check_circle_outline,
-                            ),
-                          ),
-
-                          MenuItemButton(
-                            onPressed: () {},
-                            child: const Text('Read all'),
-                            leadingIcon: const Icon.adaptive(
-                              sfSymbol: SFSymbols.checkmarkBubble,
-                              material: Icons.message_outlined,
-                            ),
-                          ),
-                        ],
-
-                        leadingIcon: const Icon.adaptive(
-                          material: Icons.more_horiz,
-                          sfSymbol: SFSymbols.ellipsis,
-                        ),
-
-                        child: const Text('Submenu'),
-                      ),
-                    ],
-                    builder: (context, controller, child) {
-                      return TextButton(
-                        onPressed: () => controller.open(),
-                        ios: const IOSButtonStyle(
-                          controlSize: .large,
-                          appearance: .glass,
-                        ),
-                        child: const Text('Menu'),
-                      );
-                    },
-                  ),
-                ],
-              ),
-
-              Container(
-                decoration: const BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage('assets/sitting 1.png'),
-                    fit: .cover,
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.plus,
+                    material: Icons.add,
                   ),
                 ),
+              ],
+            ),
+
+            const Text(
+              'Icon Buttons',
+              style: const TextStyle(fontSize: 20, fontWeight: .w600),
+            ),
+
+            Row(
+              spacing: Platform.isIOS ? 20 : 10,
+              mainAxisAlignment: .center,
+
+              children: [
+                IconButton.filled(
+                  onPressed: () {},
+                  tooltip: 'Filled Button',
+
+                  ios: const IOSButtonStyle(controlSize: .large),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.line3Horizontal,
+                    material: Icons.menu,
+                  ),
+                ),
+
+                IconButton(
+                  onPressed: () {},
+                  tooltip: 'Normal Button',
+
+                  ios: const IOSButtonStyle(controlSize: .large),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.line3Horizontal,
+                    material: Icons.menu,
+                  ),
+                ),
+
+                IconButton.filledTonal(
+                  onPressed: () {},
+                  tooltip: 'Filled Tonal Button',
+
+                  ios: const IOSButtonStyle(
+                    cornerStyle: .capsule,
+                    controlSize: .large,
+                    appearance: .tinted,
+                  ),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.line3Horizontal,
+                    material: Icons.menu,
+                  ),
+                ),
+
+                IconButton.outlined(
+                  onPressed: () {},
+                  tooltip: 'Outlined Button',
+
+                  ios: const IOSButtonStyle(
+                    appearance: .bordered,
+                    cornerStyle: .capsule,
+                    controlSize: .large,
+                  ),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.line3Horizontal,
+                    material: Icons.menu,
+                  ),
+                ),
+
+                IconButton(
+                  onPressed: () {},
+                  tooltip: 'Plain Button',
+
+                  ios: const IOSButtonStyle(
+                    cornerStyle: .capsule,
+                    controlSize: .large,
+                    appearance: .plain,
+                  ),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.line3Horizontal,
+                    material: Icons.menu,
+                  ),
+                ),
+              ],
+            ),
+
+            const Text(
+              'Menus',
+              style: const TextStyle(fontSize: 20, fontWeight: .w600),
+            ),
+
+            Row(
+              spacing: Platform.isIOS ? 20 : 10,
+              mainAxisAlignment: .center,
+
+              children: [
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Select chats'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkCircle,
+                        material: Icons.check_circle_outline,
+                      ),
+                    ),
+
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Read all'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkBubble,
+                        material: Icons.message_outlined,
+                      ),
+                    ),
+                  ],
+                  builder: (context, controller, child) {
+                    return IconButton(
+                      tooltip: 'Menu',
+                      onPressed: () {
+                        controller.open();
+                        stdout.writeln(
+                          !controller.isOpen
+                              ? 'Menu Open'
+                              : 'Menu Close ${controller.isOpen}',
+                        );
+                      },
+
+                      ios: const IOSButtonStyle(controlSize: .large),
+
+                      icon: const Icon.adaptive(
+                        material: Icons.more_horiz,
+                        sfSymbol: SFSymbols.ellipsis,
+                      ),
+                    );
+                  },
+                ),
+
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Select chats'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkCircle,
+                        material: Icons.check_circle_outline,
+                      ),
+                    ),
+
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Read all'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkBubble,
+                        material: Icons.message_outlined,
+                      ),
+                    ),
+
+                    SubmenuButton(
+                      menuChildren: [
+                        MenuItemButton(
+                          onPressed: () {},
+                          child: const Text('Select chats'),
+                          leadingIcon: const Icon.adaptive(
+                            sfSymbol: SFSymbols.checkmarkCircle,
+                            material: Icons.check_circle_outline,
+                          ),
+                        ),
+
+                        MenuItemButton(
+                          onPressed: () {},
+                          child: const Text('Read all'),
+                          leadingIcon: const Icon.adaptive(
+                            sfSymbol: SFSymbols.checkmarkBubble,
+                            material: Icons.message_outlined,
+                          ),
+                        ),
+                      ],
+
+                      leadingIcon: const Icon.adaptive(
+                        material: Icons.more_horiz,
+                        sfSymbol: SFSymbols.ellipsis,
+                      ),
+
+                      child: const Text('Submenu'),
+                    ),
+                  ],
+                  builder: (context, controller, child) {
+                    return TextButton(
+                      onPressed: () => controller.open(),
+                      ios: const IOSButtonStyle(
+                        controlSize: .large,
+                        appearance: .glass,
+                      ),
+                      child: const Text('Menu'),
+                    );
+                  },
+                ),
+              ],
+            ),
+
+            const Text(
+              'Menus',
+              style: const TextStyle(fontSize: 20, fontWeight: .w600),
+            ),
+
+            Row(
+              spacing: Platform.isIOS ? 20 : 10,
+              mainAxisAlignment: .center,
+
+              children: [
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Select chats'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkCircle,
+                        material: Icons.check_circle_outline,
+                      ),
+                    ),
+
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Read all'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkBubble,
+                        material: Icons.message_outlined,
+                      ),
+                    ),
+                  ],
+                  builder: (context, controller, child) {
+                    return IconButton(
+                      tooltip: 'Menu',
+                      onPressed: () {
+                        controller.open();
+                        stdout.writeln(
+                          !controller.isOpen
+                              ? 'Menu Open'
+                              : 'Menu Close ${controller.isOpen}',
+                        );
+                      },
+
+                      ios: const IOSButtonStyle(controlSize: .large),
+
+                      icon: const Icon.adaptive(
+                        material: Icons.more_horiz,
+                        sfSymbol: SFSymbols.ellipsis,
+                      ),
+                    );
+                  },
+                ),
+
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Select chats'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkCircle,
+                        material: Icons.check_circle_outline,
+                      ),
+                    ),
+
+                    MenuItemButton(
+                      onPressed: () {},
+                      child: const Text('Read all'),
+                      leadingIcon: const Icon.adaptive(
+                        sfSymbol: SFSymbols.checkmarkBubble,
+                        material: Icons.message_outlined,
+                      ),
+                    ),
+
+                    SubmenuButton(
+                      menuChildren: [
+                        MenuItemButton(
+                          onPressed: () {},
+                          child: const Text('Select chats'),
+                          leadingIcon: const Icon.adaptive(
+                            sfSymbol: SFSymbols.checkmarkCircle,
+                            material: Icons.check_circle_outline,
+                          ),
+                        ),
+
+                        MenuItemButton(
+                          onPressed: () {},
+                          child: const Text('Read all'),
+                          leadingIcon: const Icon.adaptive(
+                            sfSymbol: SFSymbols.checkmarkBubble,
+                            material: Icons.message_outlined,
+                          ),
+                        ),
+                      ],
+
+                      leadingIcon: const Icon.adaptive(
+                        material: Icons.more_horiz,
+                        sfSymbol: SFSymbols.ellipsis,
+                      ),
+
+                      child: const Text('Submenu'),
+                    ),
+                  ],
+                  builder: (context, controller, child) {
+                    return TextButton(
+                      onPressed: () => controller.open(),
+                      ios: const IOSButtonStyle(
+                        controlSize: .large,
+                        appearance: .glass,
+                      ),
+                      child: const Text('Menu'),
+                    );
+                  },
+                ),
+              ],
+            ),
+
+            Container(
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage('assets/sitting 1.png'),
+                  fit: .cover,
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

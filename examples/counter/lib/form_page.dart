@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively/natively.dart';
 
@@ -79,7 +81,7 @@ class FormPage extends StatelessWidget {
 
               TextButton(
                 child: const Text('Submit'),
-                onPressed: () => print('Pressed'),
+                onPressed: () => stdout.writeln('Pressed'),
               ),
             ],
           ),

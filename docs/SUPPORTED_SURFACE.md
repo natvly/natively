@@ -685,6 +685,15 @@ evidence. Phase 14 completion was approved on 2026-10-08; the admitted subset
 does not claim complete Flutter Navigator or Router API compatibility.
 
 
+## Application NavigationBar theme
+
+`ThemeData.navigationBarTheme` is experimental for standalone and paired
+NavigationBar. Explicit bar fields precede the nearest local component
+theme. A local theme, including an empty value, supersedes the application
+component value. Without either declaration the native component defaults
+remain in effect. Existing Android capability and UIKit appearance policies
+apply. [Application theme decision](adr/0060-navigation-bar-application-theme.md)
+
 ## Phase 15A: Stage 1 theme foundation
 
 Stage 1's approved minimum subset is complete and experimental. The complete

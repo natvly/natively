@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:natively_foundation/natively_foundation.dart'
-    show Color, TextDirection;
+    show Brightness, Color, TextDirection, ValueKey;
 import 'package:natively_framework/natively_framework.dart'
     show BuildContext, StatelessWidget, Widget;
 import 'package:natively_framework/src/scheduler.dart';
@@ -20,7 +20,63 @@ class _BarMeasurement extends FakeIntrinsicMeasurementService {
   }) => 56;
 }
 
+class _ApplicationThemedBar extends StatelessWidget {
+  const _ApplicationThemedBar({required this.paired});
+
+  final bool paired;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!paired) return const _ApplicationBarScaffold();
+
+    return NavigationShell.builder(
+      branches: const [
+        NavigationBranch(key: ValueKey(0), body: SizedBox()),
+
+        NavigationBranch(key: ValueKey(1), body: SizedBox()),
+      ],
+
+      builder: (context, shell) => _ApplicationBarScaffold(shell: shell),
+    );
+  }
+}
+
+class _ApplicationBarScaffold extends StatelessWidget {
+  const _ApplicationBarScaffold({this.shell});
+
+  final NavigationShell? shell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: shell ?? const SizedBox.expand(),
+
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell?.currentIndex ?? 0,
+        onDestinationSelected: shell?.goBranch,
+        elevation: 3,
+
+        destinations: const [
+          NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.home,
+              sfSymbol: SFSymbols.house,
+            ),
+            label: 'Home',
+          ),
+
+          NavigationDestination(
+            icon: Icon.adaptive(material: Icons.star, sfSymbol: SFSymbols.star),
+            label: 'Other',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ScopedBar extends StatelessWidget {
+
   const _ScopedBar({required this.explicit, required this.maintainInset});
 
   final bool explicit;
@@ -125,6 +181,150 @@ class _StandaloneScrollScaffold extends StatelessWidget {
 }
 
 void main() {
+  test(
+    'application bar theme is part of ThemeData value and copy semantics',
+    () {
+      const empty = ThemeData(brightness: Brightness.light);
+      const barTheme = NavigationBarThemeData(
+        backgroundColor: Color(0xff195445),
+      );
+      final styled = empty.copyWith(navigationBarTheme: barTheme);
+
+      expect(empty.navigationBarTheme, const NavigationBarThemeData());
+      expect(styled, isNot(empty));
+      expect(styled.navigationBarTheme, barTheme);
+      expect(styled.copyWith().hashCode, styled.hashCode);
+      expect(
+        styled.copyWith(navigationBarTheme: const NavigationBarThemeData()),
+        empty,
+      );
+    },
+  );
+
+  for (final (paired, capability) in [
+    (false, 3),
+    (true, 3),
+    (false, 1),
+    (true, 1),
+  ]) {
+    test(
+      'application bar theme precedence and reset, paired: $paired, host: $capability',
+      () {
+        final scheduler = DeterministicScheduler();
+        final measurement = _BarMeasurement();
+        final bar = _ApplicationThemedBar(paired: paired);
+        const first = Color(0xff215544);
+        const second = Color(0xff334477);
+        const local = Color(0xff633105);
+
+        NativeControlRoot configuration(
+          Color? color, {
+          NavigationBarThemeData? scope,
+        }) {
+          return NativeControlRoot(
+            measurementService: measurement,
+
+            child: Theme(
+              data: ThemeData(
+                brightness: Brightness.light,
+                navigationBarTheme: NavigationBarThemeData(
+                  backgroundColor: color,
+                  elevation: 8,
+                  android: color == null
+                      ? null
+                      : const AndroidNavigationBarAppearance(labelMaxLines: 2),
+                ),
+              ),
+
+              child: scope == null
+                  ? bar
+                  : NavigationBarTheme(data: scope, child: bar),
+            ),
+          );
+        }
+
+        final root = configuration(first).createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            ConfiguredButtonMeasurementContext(
+              platform: 2,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+              navigationBarOptionsVersion: capability,
+            ),
+          )
+          ..mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        ({NativeNodeId id, Map<String, Object?> options}) materialize() {
+          scheduler.flush();
+          root.layoutNode.layout(
+            const BoxConstraints.tightFor(width: 360, height: 640),
+          );
+          owner.flushLayout();
+          final kind = paired ? 'NavigationShell' : 'NavigationBar';
+          final key = paired ? 'navigationShell' : 'navigationBar';
+          final node = root
+              .materialise(root)
+              .nodes
+              .values
+              .singleWhere((node) => node.viewType.value == kind);
+          final payload = jsonDecode(
+            (node.properties[key]! as NativeStringValue).value,
+          ) as List;
+          return (
+            id: node.id,
+            options: (payload.last as Map).cast<String, Object?>(),
+          );
+        }
+
+        try {
+          final initial = materialize();
+          expect(initial.options['backgroundColor'], first.value);
+          expect(initial.options['elevation'], 3);
+          expect(
+            initial.options['androidAppearance'],
+            capability == 3 ? {'labelMaxLines': 2} : isNull,
+          );
+
+          root.update(configuration(second));
+          final updated = materialize();
+          expect(updated.id, initial.id);
+          expect(updated.options['backgroundColor'], second.value);
+
+          root.update(
+            configuration(
+              second,
+              scope: const NavigationBarThemeData(backgroundColor: local),
+            ),
+          );
+          expect(materialize().options['backgroundColor'], local.value);
+          expect(materialize().options['androidAppearance'], isNull);
+
+          root.update(
+            configuration(second, scope: const NavigationBarThemeData()),
+          );
+          expect(materialize().options['backgroundColor'], isNull);
+          expect(materialize().options['elevation'], 3);
+
+          root.update(configuration(second));
+          expect(materialize().options['backgroundColor'], second.value);
+
+          root.update(configuration(null));
+          expect(materialize().options['backgroundColor'], isNull);
+          expect(materialize().options['androidAppearance'], isNull);
+        } finally {
+          root.deactivate();
+          root.unmount();
+        }
+      },
+    );
+  }
+
   const ordinary = Icon.adaptive(
     material: Icons.home,
     sfSymbol: SFSymbols.house,

@@ -77,6 +77,8 @@ If a decision needs to change:
 
 - ADR-0045: [Reusable native subtree hosting for AppBar composition](0045-native-subtree-hosting-for-appbar-composition.md) (Accepted by scoped owner approval 2026-11-03: independent hosting protocol, passive leading/compact title and passive content in native buttons, with explicit foreground-feedback limitation. Experimental implementation; runtime and acceptance limits remain recorded separately. Phase 15 remains open.)
 
+- ADR-0060: [Application NavigationBar theme](0060-navigation-bar-application-theme.md) (approved 2026-11-26)
+
 ## Proposed decisions awaiting review
 
 - ADR-0040: [iOS sheet navigation containment and recovery](0040-sheet-navigation-containment-and-recovery.md) (Accepted, owner 2026-10-23: per-sheet UIKit containment mapping; recovery liveness gate closed under option 2 for the tested iOS 27.0 scope, with recovery liveness on iOS 16–26 recorded as an unverified, accepted exception.)

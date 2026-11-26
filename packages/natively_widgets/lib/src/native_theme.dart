@@ -8,6 +8,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'color_scheme.dart';
 import 'icon_button_theme.dart';
+import 'navigation/navigation_bar_theme_data.dart';
 import 'text_button_theme.dart';
 import 'text_style.dart';
 
@@ -30,6 +31,7 @@ enum _ThemeAspect {
   textStyle,
   textButtonTheme,
   iconButtonTheme,
+  navigationBarTheme,
   colorScheme,
 }
 
@@ -43,6 +45,7 @@ final class ThemeData {
     this.textStyle,
     this.textButtonTheme = const TextButtonThemeData(),
     this.iconButtonTheme = const IconButtonThemeData(),
+    this.navigationBarTheme = const NavigationBarThemeData(),
     this.colorScheme,
   });
 
@@ -64,6 +67,9 @@ final class ThemeData {
   /// Application fallback for icon-button component themes; defaults to empty style data.
   final IconButtonThemeData iconButtonTheme;
 
+  /// Application defaults for standalone and paired navigation bars.
+  final NavigationBarThemeData navigationBarTheme;
+
   /// Optional semantic palette. Only documented native consumers use its roles; null removes it.
   final ColorScheme? colorScheme;
 
@@ -75,6 +81,7 @@ final class ThemeData {
     TextStyle? textStyle,
     TextButtonThemeData? textButtonTheme,
     IconButtonThemeData? iconButtonTheme,
+    NavigationBarThemeData? navigationBarTheme,
     ColorScheme? colorScheme,
   }) => ThemeData(
     brightness: brightness ?? this.brightness,
@@ -83,6 +90,7 @@ final class ThemeData {
     textStyle: textStyle ?? this.textStyle,
     textButtonTheme: textButtonTheme ?? this.textButtonTheme,
     iconButtonTheme: iconButtonTheme ?? this.iconButtonTheme,
+    navigationBarTheme: navigationBarTheme ?? this.navigationBarTheme,
     colorScheme: colorScheme ?? this.colorScheme,
   );
 
@@ -96,6 +104,7 @@ final class ThemeData {
           other.textStyle == textStyle &&
           other.textButtonTheme == textButtonTheme &&
           other.iconButtonTheme == iconButtonTheme &&
+          other.navigationBarTheme == navigationBarTheme &&
           other.colorScheme == colorScheme;
 
   @override
@@ -106,6 +115,7 @@ final class ThemeData {
     textStyle,
     textButtonTheme,
     iconButtonTheme,
+    navigationBarTheme,
     colorScheme,
   );
 }
@@ -189,11 +199,21 @@ final class Theme extends InheritedModel<Object> {
             data.textButtonTheme != oldWidget.data.textButtonTheme,
           _ThemeAspect.iconButtonTheme =>
             data.iconButtonTheme != oldWidget.data.iconButtonTheme,
+          _ThemeAspect.navigationBarTheme =>
+            data.navigationBarTheme != oldWidget.data.navigationBarTheme,
           _ThemeAspect.colorScheme =>
             data.colorScheme != oldWidget.data.colorScheme,
           _ => false,
         },
       );
+}
+
+NavigationBarThemeData navigationBarThemeOf(BuildContext context) {
+  final application = InheritedModel.inheritFrom<Theme>(
+    context,
+    aspect: _ThemeAspect.navigationBarTheme,
+  );
+  return application?.data.navigationBarTheme ?? const NavigationBarThemeData();
 }
 
 /// Internal canonical projection; intentionally absent from the public barrel.

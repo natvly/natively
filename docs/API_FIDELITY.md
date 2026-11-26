@@ -1,5 +1,26 @@
 # API Fidelity
 
+## Application NavigationBar theme
+
+ADR-0060 admits `ThemeData.navigationBarTheme`, its empty default and
+`copyWith` replacement for the existing native component. Flutter's nearest
+`NavigationBarTheme` wins as a complete value, followed by the application
+theme. Explicit NavigationBar fields resolve before component defaults. This
+admission covers the NavigationBar component field only.
+
+| Flutter 3.47.2 surface | Natively classification |
+| --- | --- |
+| `ThemeData.navigationBarTheme` constructor, property and copy | Admitted. Empty application and local themes preserve native defaults. The existing Natively ThemeData value resolves this component field. |
+| `NavigationBarTheme` key, data, child, of, wrap and dependent notification | Admitted. A missing scope also works outside an application Theme and yields an empty component value. |
+| `NavigationBarThemeData.height` | Admitted for standalone Android, which uses native measurement and current inset policy. |
+| `backgroundColor`, `elevation`, `indicatorColor`, `labelBehavior` | Admitted as native Material component defaults on Android. UIKit follows its existing appearance. |
+| `shadowColor`, `indicatorShape`, `labelTextStyle`, `iconTheme`, `overlayColor` | The Flutter top-level declarations are outside admission. The explicit `.android` value offers bounded native counterparts for these categories. |
+| `surfaceTintColor`, `labelPadding` | The Flutter paint overlay and arbitrary label padding are outside admission. The native item has its own Material surface and padding policies. |
+| Data copyWith, equality, hashCode | Admitted for the existing native fields. |
+| Data lerp and diagnostics | Deferred to theme interpolation and diagnostics respectively. |
+
+[Application theme decision](adr/0060-navigation-bar-application-theme.md)
+
 ## Purpose
 
 Natively aims for Flutter-like and, where explicitly claimed, Flutter-compatible Dart APIs.

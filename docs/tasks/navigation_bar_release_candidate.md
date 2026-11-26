@@ -39,6 +39,19 @@ earlier bounds. A cold compact bar used MDC's icon-top layout. Its
 matching stock. In both public compositions a build advertising the old
 tier 3 kept the default native settings through all expanded width modes.
 
+## Android active indicator and label controls
+
+Both API 37 public compositions changed indicator visibility while
+selection and badge remained usable. At a system font scale of 1.35,
+the same selected tab label measured 39 px with scaling and 29 px
+without it. At density 2.4375, the 27.25 logical vertical value became
+66 px and the 38.25 logical horizontal value became 93 px. The cold
+compact icon-top path applied the top margin, while the wide icon-start
+path used its separate horizontal margin. Individual clears restored
+the 10 px native values, and the indicator and application content
+retained their identities. A matched build advertising capability 4
+retained default values throughout the same controls in both modes.
+
 ## Detached Search accessory motion
 
 Compare cold launches on the same iOS 27 iPhone 17e simulator in Dark

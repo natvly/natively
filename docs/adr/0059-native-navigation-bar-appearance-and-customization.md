@@ -387,3 +387,29 @@ Android options capability 4 admits only the three additional expanded
 values in the existing nested appearance object. Earlier hosts receive
 the projections they already support. Icon-top appearance and selection
 continue through their current MDC owners.
+
+## Material indicator visibility, font scale and label spacing
+
+Coordinating review approves a scoped capability 5 amendment.
+`AndroidNavigationBarAppearance` adds four optional values:
+`activeIndicatorEnabled`, `labelFontScalingEnabled`,
+`activeIndicatorLabelPadding` and `iconLabelHorizontalSpacing`.
+The first two map independently to Material's active indicator and label
+font scaling controls. The lengths are finite nonnegative logical Android
+dimensions. The indicator label padding uses Material's indicator-to-label
+spacing. Horizontal icon-label spacing applies in Material's icon-start
+layout. Native label visibility rules, icon gravity, selection and item
+identity continue to determine where and how the bar presents its labels.
+
+Both compositions use the existing native appearance owner and its fresh
+themed `BottomNavigationView` as the source of reset values. Each value
+clears independently through a matching public MDC getter and setter. Omitted
+fields preserve the native defaults. Older hosts project the supported
+earlier appearance keys, and other platforms ignore this Android appearance.
+Expanded indicator insets remain pending because the pinned native bar's
+lateral reset falls back to a non-public dimension with no public getter.
+
+The existing versioned JSON `androidAppearance` object carries these values.
+Version 5 requires at least one of the four new keys and accepts valid earlier
+fields. It preserves the existing wire format and version for earlier
+appearance without the new values. See the FFI reference for validation.

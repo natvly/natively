@@ -60,6 +60,10 @@ final class AndroidNavigationBarAppearance {
     this.expandedIndicatorWidth,
     this.expandedIndicatorHeight,
     this.expandedIndicatorHorizontalMargin,
+    this.activeIndicatorEnabled,
+    this.labelFontScalingEnabled,
+    this.activeIndicatorLabelPadding,
+    this.iconLabelHorizontalSpacing,
   });
 
   /// A fill-only [StadiumBorder] or [RoundedRectangleBorder] with circular corners.
@@ -107,6 +111,18 @@ final class AndroidNavigationBarAppearance {
   final double? expandedIndicatorHeight;
   final double? expandedIndicatorHorizontalMargin;
 
+  /// Whether Material draws the selected item’s active indicator.
+  final bool? activeIndicatorEnabled;
+
+  /// Whether item labels follow the system font scale.
+  final bool? labelFontScalingEnabled;
+
+  /// Logical separation between the active indicator and the vertical label.
+  final double? activeIndicatorLabelPadding;
+
+  /// Logical separation between the icon and label in the icon-start layout.
+  final double? iconLabelHorizontalSpacing;
+
   @override
   bool operator ==(Object other) =>
       other is AndroidNavigationBarAppearance &&
@@ -128,10 +144,14 @@ final class AndroidNavigationBarAppearance {
       other.expandedIndicatorWidth == expandedIndicatorWidth &&
       other.expandedIndicatorHeight == expandedIndicatorHeight &&
       other.expandedIndicatorHorizontalMargin ==
-          expandedIndicatorHorizontalMargin;
+          expandedIndicatorHorizontalMargin &&
+      other.activeIndicatorEnabled == activeIndicatorEnabled &&
+      other.labelFontScalingEnabled == labelFontScalingEnabled &&
+      other.activeIndicatorLabelPadding == activeIndicatorLabelPadding &&
+      other.iconLabelHorizontalSpacing == iconLabelHorizontalSpacing;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     indicatorShape,
     mirrorIndicatorShapeInRtl,
     rippleColor,
@@ -150,5 +170,9 @@ final class AndroidNavigationBarAppearance {
     expandedIndicatorWidth,
     expandedIndicatorHeight,
     expandedIndicatorHorizontalMargin,
-  );
+    activeIndicatorEnabled,
+    labelFontScalingEnabled,
+    activeIndicatorLabelPadding,
+    iconLabelHorizontalSpacing,
+  ]);
 }

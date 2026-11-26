@@ -687,6 +687,7 @@ void main() {
   });
 
   for (final (platform, capability) in [
+    (2, 5),
     (2, 4),
     (2, 3),
     (2, 2),
@@ -737,6 +738,10 @@ void main() {
                         AndroidNavigationBarExpandedIndicatorWidth.matchAvailable(),
                     expandedIndicatorHeight: 36.5,
                     expandedIndicatorHorizontalMargin: 8.25,
+                    activeIndicatorEnabled: false,
+                    labelFontScalingEnabled: false,
+                    activeIndicatorLabelPadding: 0,
+                    iconLabelHorizontalSpacing: 14.25,
                   ),
                 ),
 
@@ -805,6 +810,12 @@ void main() {
                 'expandedIndicatorWidth': 'matchAvailable',
                 'expandedIndicatorHeight': 36.5,
                 'expandedIndicatorHorizontalMargin': 8.25,
+              },
+              if (capability >= 5) ...{
+                'activeIndicatorEnabled': false,
+                'labelFontScalingEnabled': false,
+                'activeIndicatorLabelPadding': 0.0,
+                'iconLabelHorizontalSpacing': 14.25,
               },
             },
         });

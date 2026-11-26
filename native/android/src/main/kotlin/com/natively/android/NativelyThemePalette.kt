@@ -239,9 +239,6 @@ internal data class NativelyThemePalette(
             if (!sameCorners && currentShape !== indicatorShape) {
                 bar.itemActiveIndicatorShapeAppearance = indicatorShape
             }
-            val iconSize = appearance.iconSize ?: defaults.itemIconSize
-            if (bar.itemIconSize != iconSize) bar.itemIconSize = iconSize
-
             val indicatorWidth = appearance.indicatorWidth ?: defaults.itemActiveIndicatorWidth
             val indicatorHeight = appearance.indicatorHeight ?: defaults.itemActiveIndicatorHeight
             val indicatorMargin = appearance.indicatorHorizontalMargin ?: defaults.itemActiveIndicatorMarginHorizontal
@@ -264,6 +261,25 @@ internal data class NativelyThemePalette(
             if (bar.itemActiveIndicatorExpandedMarginHorizontal != expandedMargin) {
                 bar.itemActiveIndicatorExpandedMarginHorizontal = expandedMargin
             }
+
+            val indicatorEnabled = appearance.activeIndicatorEnabled ?: defaults.isItemActiveIndicatorEnabled
+            if (bar.isItemActiveIndicatorEnabled != indicatorEnabled) {
+                bar.isItemActiveIndicatorEnabled = indicatorEnabled
+            }
+            val labelScaling = appearance.labelFontScalingEnabled ?: defaults.scaleLabelTextWithFont
+            if (bar.scaleLabelTextWithFont != labelScaling) bar.setLabelFontScalingEnabled(labelScaling)
+            val indicatorLabelPadding = appearance.activeIndicatorLabelPadding ?: defaults.activeIndicatorLabelPadding
+            val updatesIndicatorLabelPadding = bar.activeIndicatorLabelPadding != indicatorLabelPadding
+            if (updatesIndicatorLabelPadding) bar.activeIndicatorLabelPadding = indicatorLabelPadding
+
+            val iconLabelSpacing = appearance.iconLabelHorizontalSpacing ?: defaults.iconLabelHorizontalSpacing
+            if (bar.iconLabelHorizontalSpacing != iconLabelSpacing) {
+                bar.iconLabelHorizontalSpacing = iconLabelSpacing
+            }
+            val iconSize = appearance.iconSize ?: defaults.itemIconSize
+            // MDC's vertical spacing setter also writes the expanded label margin.
+            // Reapplying the resolved icon size recomputes that margin from horizontal spacing.
+            if (bar.itemIconSize != iconSize || updatesIndicatorLabelPadding) bar.itemIconSize = iconSize
 
             val paddingTop = appearance.itemPaddingTop ?: defaults.itemPaddingTop
             val paddingBottom = appearance.itemPaddingBottom ?: defaults.itemPaddingBottom

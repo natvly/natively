@@ -53,6 +53,16 @@ Stock Material can render the same width for match and wrap when
 the measured content occupies the available width.
 [Android expanded indicator decision](adr/0059-native-navigation-bar-appearance-and-customization.md#approved-android-expanded-indicator-geometry)
 
+Android capability 5 adds four independent options in both compositions.
+`activeIndicatorEnabled` controls whether the selected item draws its
+indicator. `labelFontScalingEnabled` controls whether item text follows
+the system font scale. `activeIndicatorLabelPadding` sets logical space
+between the indicator and the label in Material's icon-top layout.
+`iconLabelHorizontalSpacing` sets logical space between the icon and label
+in the icon-start layout. Clearing a value restores its current Material
+default. Older Android hosts keep their prior appearance options and use
+the native defaults for these four fields. UIKit ignores them.
+
 UIKit continues to own system bar appearance. In a presented
 `UITabBarItem` strip, `IOSNavigationBarOptions.badgeAppearance` opts into
 foreground and background colors independently. Omitted colors use their

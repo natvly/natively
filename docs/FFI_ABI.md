@@ -2205,3 +2205,19 @@ corresponding stock getter value. All old versions keep their schemas.
 When the declaration has no expanded values or the host lacks capability
 4, encode only the applicable existing style fields at their existing
 versions.
+
+### Android NavigationBar appearance capability 5
+
+Both standalone and paired version 5 metadata add four keys to the existing
+JSON `androidAppearance` object. `activeIndicatorEnabled` and
+`labelFontScalingEnabled` require JSON booleans. `activeIndicatorLabelPadding`
+and `iconLabelHorizontalSpacing` require finite nonnegative numeric logical
+lengths. The native decoder rounds these lengths to pixels using the current
+density and rejects results above `0x00ffffff`. Explicit false and zero remain
+distinct from absent. Null, wrong types, unknown keys and version 5 packets
+without at least one new key reject before mutation. Version 5 may carry
+earlier known appearance keys. Versions 1–4 retain their existing admission
+rules and reject version 5 keys. Dart omits version 5 fields on earlier hosts
+and emits the version selected by the remaining fields, exactly as before.
+The native retained bar resolves missing values through the stock Material
+style, independently for each field.

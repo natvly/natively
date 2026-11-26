@@ -813,6 +813,14 @@ painted widths in the stock and public fixtures. The cold icon-top path
 and the older-host projection preserved their native metrics.
 [Public configuration](NAVIGATION_BAR.md)
 
+Android navigation capability 5 adds experimental active indicator
+visibility, label font scaling, icon-top indicator-to-label padding and
+icon-start icon-to-label spacing to the same Android appearance in both
+compositions. Omission and clearing restore the independent native
+values. API 37 verified retained control identity, system font scaling,
+and the two native layouts, including an older capability advertisement.
+[Public configuration](NAVIGATION_BAR.md)
+
 `NavigationBarTheme`, `NavigationBarThemeData` and
 `NavigationDestinationLabelBehavior` are **experimental**. Both Android bar
 modes support Material label modes, destination tooltips, background color,

@@ -2341,17 +2341,24 @@ Map<String, Object?>? _navigationBarOptions(
       ? _androidNavigationExpandedLayout(androidStyle)
       : const <String, Object>{};
   final sendsAndroidExpanded = capability >= 4 && expanded.isNotEmpty;
+  final labelControls = androidStyle != null
+      ? _androidNavigationLabelControls(androidStyle)
+      : const <String, Object>{};
+  final sendsAndroidLabelControls = capability >= 5 && labelControls.isNotEmpty;
   final androidAppearance = androidStyle != null
       ? {
           ..._androidNavigationAppearance(androidStyle, direction),
           if (sendsAndroidLayout) ...layout,
           if (sendsAndroidExpanded) ...expanded,
+          if (sendsAndroidLabelControls) ...labelControls,
         }
       : null;
   final sendsAndroidAppearance =
       capability >= 2 && androidAppearance?.isNotEmpty == true;
   if (sendsAndroidAppearance) {
-    version = sendsAndroidExpanded ? 4 : (sendsAndroidLayout ? 3 : 2);
+    version = sendsAndroidLabelControls
+        ? 5
+        : (sendsAndroidExpanded ? 4 : (sendsAndroidLayout ? 3 : 2));
   }
   if (prominence != null) version = 5;
   if (persistentSearch) version = 7;
@@ -2497,6 +2504,22 @@ Map<String, Object> _androidNavigationExpandedLayout(
       'expandedIndicatorWidth': width.matchesAvailableWidth
           ? 'matchAvailable'
           : 'wrapContent',
+  };
+}
+
+Map<String, Object> _androidNavigationLabelControls(
+  AndroidNavigationBarAppearance appearance,
+) {
+  final lengths = {
+    'activeIndicatorLabelPadding': appearance.activeIndicatorLabelPadding,
+    'iconLabelHorizontalSpacing': appearance.iconLabelHorizontalSpacing,
+  };
+  _validateAndroidNavigationLengths(lengths);
+
+  return {
+    'activeIndicatorEnabled': ?appearance.activeIndicatorEnabled,
+    'labelFontScalingEnabled': ?appearance.labelFontScalingEnabled,
+    for (final MapEntry(:key, :value) in lengths.entries) key: ?value,
   };
 }
 

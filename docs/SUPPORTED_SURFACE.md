@@ -845,9 +845,16 @@ The experimental paired `IOSNavigationBarOptions.automaticallyActivatesSearch`
 defaults to true. With false, iOS 26+ and host capability 7 open the
 authored browse branch, with explicit editor activation and dismissal
 that returns to the same branch. Earlier iOS and Android use the
-ordinary browse destination and app-provided entry. Standalone UIKit
-keeps its existing detached Search contract.
-[Persistent Search](NAVIGATION_BAR.md#persistent-search-in-a-paired-shell)
+ordinary browse destination and app-provided entry.
+[Paired persistent Search](NAVIGATION_BAR.md#persistent-search-in-a-paired-shell)
+
+Explicit false also admits experimental persistent Search on a direct
+standalone Scaffold on iOS 26+ with standalone capability 1. The final
+authored index selects the app browse body. The existing native editor
+and results attach for explicit opening. Dismissal restores that browse
+selection. An older standalone host keeps the ordinary authored tab and
+its app-provided entry. Omission/true keeps the detached launcher.
+[Standalone persistent Search](NAVIGATION_BAR.md#persistent-search-in-a-standalone-scaffold)
 
 The experimental `IOSNavigationBarOptions.bottomAccessory` uses one
 retained subtree in both bar modes. On iOS 26+, UIKit supplies regular or

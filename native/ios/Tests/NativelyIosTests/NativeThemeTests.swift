@@ -21,6 +21,33 @@ import UIKit
 
 final class NativeSelectedIconTests: XCTestCase {
     @MainActor
+    func testStandalonePersistentSearchMetadataComposesAndRejectsWrongVersions() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Requires iOS 26 UIKit Search") }
+        let items = #"[1,true,false,[["Home","house",null,true],["Search","magnifyingglass",null,true]],"#
+        let declaration = items + #"{"version":18,"iosAutomaticallyActivatesSearch":false,"iosMinimizeBehavior":"onScrollDown","iosPrimaryScroll":7,"iosBottomAccessoryRoot":9,"iosBadgeAppearance":{"foregroundColor":1}}]"#
+        let settings = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(declaration))
+        XCTAssertEqual(natively_ios_standalone_persistent_search_version(), 1)
+        XCTAssertTrue(settings.persistentSearch)
+        XCTAssertEqual(settings.primaryScroll, 7)
+        XCTAssertEqual(settings.accessoryRoot, 9)
+        XCTAssertEqual(settings.badgeAppearance?.foregroundColor, 1)
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(declaration, osMajorVersion: 25))
+
+        let ordinary = items + #"{"version":3,"iosMinimizeBehavior":"onScrollDown"}]"#
+        XCTAssertEqual(NativelyNavigationBarView.Configuration.decode(ordinary)?.persistentSearch, false)
+        for invalid in [
+            #"{"version":7,"iosAutomaticallyActivatesSearch":false}]"#,
+            #"{"version":18,"iosAutomaticallyActivatesSearch":true}]"#,
+            #"{"version":18,"iosAutomaticallyActivatesSearch":0}]"#,
+            #"{"version":18,"iosAutomaticallyActivatesSearch":null}]"#,
+            #"{"version":18,"iosMinimizeBehavior":"onScrollDown"}]"#,
+        ] {
+            XCTAssertNil(NativelyNavigationBarView.Configuration.decode(items + invalid), invalid)
+        }
+    }
+
+
+    @MainActor
     func testBarPaintMetadataComposesWithTheLegacyAccessoryAndBadge() throws {
         let standalone = #"[0,true,false,[["Home","house",null,true],["Saved","bookmark",null,true]],"#
         let paired = #"[0,[[1,"Home","house",null],[2,"Saved","bookmark",null]],"#

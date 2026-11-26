@@ -2492,6 +2492,14 @@ public func natively_ios_navigation_bar_options_version() -> UInt32 {
 @_cdecl("natively_ios_detached_search_version")
 public func natively_ios_detached_search_version() -> UInt32 { 1 }
 
+@_cdecl("natively_ios_standalone_persistent_search_version")
+public func natively_ios_standalone_persistent_search_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 26.0, *) { return 1 }
+    #endif
+    return 0
+}
+
 @_cdecl("natively_ios_navigation_bar_appearance_version")
 public func natively_ios_navigation_bar_appearance_version() -> UInt32 {
     #if canImport(UIKit)

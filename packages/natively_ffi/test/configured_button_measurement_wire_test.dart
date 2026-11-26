@@ -97,6 +97,25 @@ void main() {
     },
   );
 
+  test('standalone persistent Search capability leaves other tiers intact', () {
+    for (final version in [null, 0, 1, 2]) {
+      final bindings = _Bindings(
+        3,
+        navigationTier: 12,
+        badgeVersion: 1,
+        persistentSearchVersion: version,
+      );
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+
+      expect(context.navigationBarOptionsVersion, 12);
+      expect(context.iosNavigationBarBadgeAppearanceVersion, 1);
+      expect(context.iosStandalonePersistentSearchVersion, version ?? 0);
+      expect(bindings.observedRequests.single, _hex(_contextRequest));
+    }
+  });
+
   test('image capability is independent and absent means zero', () {
     for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(3, imageVersion: version);
@@ -890,6 +909,10 @@ class _Bindings implements NativelyFfiBindings {
       badgeVersion == null ? null : () => badgeVersion!;
 
   @override
+  int Function()? get iosStandalonePersistentSearchVersion =>
+      persistentSearchVersion == null ? null : () => persistentSearchVersion!;
+
+  @override
   int Function()? get detachedSearchVersion => null;
 
   @override
@@ -928,6 +951,7 @@ class _Bindings implements NativelyFfiBindings {
     this.navigationTier,
     this.badgeVersion,
     this.barAppearanceVersion,
+    this.persistentSearchVersion,
     this.platform = 1,
   });
 
@@ -952,6 +976,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? navigationTier;
   final int? badgeVersion;
   final int? barAppearanceVersion;
+  final int? persistentSearchVersion;
   final int platform;
   final observedVersions = <int>[];
   final observedRequests = <Uint8List>[];

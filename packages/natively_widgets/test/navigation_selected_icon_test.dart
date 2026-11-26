@@ -417,6 +417,125 @@ void main() {
     });
   }
 
+  test(
+    'standalone persistent Search uses its independent option and authored index',
+    () {
+      for (final (platform, os, detached, persistent, expectsEditor) in [
+        (1, 26, 1, 1, true),
+        (1, 27, 1, 0, false),
+        (1, 27, 1, 2, false),
+        (1, 27, 0, 1, false),
+        (1, 18, 1, 1, false),
+        (2, 37, 0, 0, false),
+      ]) {
+        final controller = AppBarSearchController();
+        final layout = LayoutOwner();
+        final requests = <int>[];
+        final root =
+            NativeControlRoot(
+                measurementService: _BarMeasurement(),
+
+                child: Scaffold(
+                  body: const SizedBox.expand(),
+
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: 1,
+                    onDestinationSelected: requests.add,
+                    ios: const IOSNavigationBarOptions(
+                      automaticallyActivatesSearch: false,
+                      minimizeBehavior: .onScrollDown,
+                      badgeAppearance: IOSNavigationBarBadgeAppearance(
+                        foregroundColor: Color(0xff437ba7),
+                      ),
+                    ),
+
+                    destinations: [
+                      const NavigationDestination(
+                        icon: ordinary,
+                        label: 'Home',
+                      ),
+
+                      NavigationDestination.search(
+                        icon: selected,
+                        label: 'Search',
+                        search: AppBarSearch(
+                          controller: controller,
+                          results: const SizedBox(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ).createElement()
+              ..assignScheduler(DeterministicScheduler())
+              ..updateMeasurementContext(
+                ConfiguredButtonMeasurementContext(
+                  platform: platform,
+                  osMajorVersion: os,
+                  osMinorVersion: 0,
+                  osPatchVersion: 0,
+                  detachedSearchVersion: detached,
+                  iosStandalonePersistentSearchVersion: persistent,
+                  iosNavigationBarBadgeAppearanceVersion: 1,
+                  navigationBarOptionsVersion: platform == 1 ? 12 : 5,
+                  mappingVersion: 9,
+                  metricContextSerial: 1,
+                  density: 1,
+                  locale: 'en',
+                  resourceIdentity: 'test',
+                ),
+              )
+              ..mount(null, null);
+
+        root.layoutNode.attach(layout);
+        root.layoutNode.layout(
+          const BoxConstraints.tightFor(width: 300, height: 650),
+        );
+
+        final snapshot = root.materialise(root);
+        final bar = snapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationBar',
+        );
+        final wire =
+            jsonDecode(
+                  (bar.properties['navigationBar']! as NativeStringValue).value,
+                )
+                as List;
+        expect(wire.first, 1);
+        expect(controller.isAttached, expectsEditor);
+        expect(bar.children, hasLength(expectsEditor ? 1 : 0));
+        if (platform == 1) {
+          final options = wire.last as Map;
+          expect(options['version'], expectsEditor ? 18 : 15);
+          expect(
+            options['iosAutomaticallyActivatesSearch'],
+            expectsEditor ? false : null,
+          );
+          expect(
+            options['iosMinimizeBehavior'],
+            os >= 26 ? 'onScrollDown' : null,
+          );
+          expect(options['iosBadgeAppearance'], {
+            'foregroundColor': 0xff437ba7,
+          });
+        } else {
+          expect(wire, hasLength(4));
+        }
+
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: bar.id, eventType: 'tabIntent'),
+          Uint8List.fromList([1]),
+        );
+        expect(requests, [1]);
+
+        root.update(const NativeControlRoot(child: SizedBox()));
+        controller.dispose();
+        root.deactivate();
+        root.unmount();
+      }
+    },
+  );
+
   test('detached Search keeps compact ordinary scroll underlap', () {
     final controller = AppBarSearchController();
     final scheduler = DeterministicScheduler();

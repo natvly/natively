@@ -119,6 +119,24 @@ without opening the editor. Open it explicitly from that route. Dismissing
 the editor returns to the browse branch. Earlier iOS and Android use the
 ordinary authored Search destination. Keep a functional search entry there.
 
+### Persistent Search in a standalone Scaffold
+
+In a direct Scaffold footer on iOS 26 or later with standalone persistent
+Search capability 1, use the same `automaticallyActivatesSearch: false`.
+The final Search destination is an authored index in your body, for example
+in an `IndexedStack`. The selection callback commits that index as it does
+for other destinations. Selecting it shows the browse body. Call its
+`AppBarSearchController.open()` while that index is selected to present the
+editor. Native Close restores the browse body and its state without a new
+selection. A branch change during editing closes the editor and selects
+the committed destination.
+
+An older standalone host, earlier iOS and Android use the ordinary
+destination. Provide a functional authored search entry for that path.
+Omission and true keep the detached launcher where supported. When changing
+back to launcher policy, commit an ordinary selected index.
+[Standalone Search decision](adr/0053-scaffold-navigation-shell.md#approved-standalone-persistent-search)
+
 ### Paired bottom accessory
 
 On iOS 26 and later, paired host capability 8 uses the controller's

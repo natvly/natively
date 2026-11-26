@@ -2221,3 +2221,24 @@ rules and reject version 5 keys. Dart omits version 5 fields on earlier hosts
 and emits the version selected by the remaining fields, exactly as before.
 The native retained bar resolves missing values through the stock Material
 style, independently for each field.
+
+### Standalone iOS persistent Search capability
+
+The optional `natively_ios_standalone_persistent_search_version` export
+returns 1 on supported iOS 26 and later hosts. Missing, zero, or unknown
+results preserve the earlier projection. Dart also requires the standalone
+detached Search capability and a final authored Search destination.
+The value is independent of the navigation options tier, accessory,
+customization and badge capabilities.
+
+A standalone navigation options object with the eligible explicit false
+uses version 18 and the key `iosAutomaticallyActivatesSearch`, whose value
+must be the JSON boolean false. Other constituent keys retain their
+existing platform gates. Version 18 without the key, the key in any
+earlier standalone version, true, numbers and unsupported runtime versions
+reject. The measurement form can precede Search child publication. An
+editor can open only through the current associated Search child in the
+selected browse tab. Other standalone packets and paired packets retain
+their existing versions and byte layouts. For explicit false on an older
+host the standalone destination is an ordinary app tab, with no detached
+Search child or version-18 entry.

@@ -167,6 +167,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
         var customization: NativelyTabCustomization? = nil
         var badgeAppearance: NativelyTabBadgeAppearance? = nil
         var barAppearance: NativelyTabBarAppearance? = nil
+        var persistentSearch = false
 
         private static func flag(_ value: Any) -> Bool? {
             guard let raw = value as? NSNumber, CFGetTypeID(raw) == CFBooleanGetTypeID() else {
@@ -196,12 +197,13 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
             var customization: NativelyTabCustomization?
             var badgeAppearance: NativelyTabBadgeAppearance?
             var barAppearance: NativelyTabBarAppearance?
+            var persistentSearch = false
             if array.count == 5 {
                 guard let options = array[4] as? [String: Any], options.count > 1,
                       Set(options.keys).isSubset(of: ["version", "badges", "iosMinimizeBehavior",
                                                       "iosPrimaryScroll", "iosMode", "iosProminentDestinationIndex",
                                                       "iosBottomAccessoryRoot", "iosHostedPrimaryScroll",
-                                                      "iosCustomization", "iosBadgeAppearance", "iosBarAppearance"])
+                                                      "iosCustomization", "iosBadgeAppearance", "iosBarAppearance", "iosAutomaticallyActivatesSearch"])
                 else { return nil }
                 if let raw = options["iosBarAppearance"] {
                     guard osMajorVersion == 18,
@@ -273,7 +275,12 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                     customization = value
                     version = value.requiresExtendedOptions ? 16 : 14
                 }
-                let envelope = barAppearance != nil ? 17 : (badgeAppearance != nil && version < 16 ? 15 : version)
+                if let raw = options["iosAutomaticallyActivatesSearch"] {
+                    guard #available(iOS 26.0, *), osMajorVersion >= 26, flag(raw) == false else { return nil }
+                    persistentSearch = true
+                }
+                let envelope = persistentSearch ? 18 :
+                    (barAppearance != nil ? 17 : (badgeAppearance != nil && version < 16 ? 15 : version))
                 guard validNavigationOptionsVersion(options["version"], expected: envelope)
                 else { return nil }
                 if let value = options["badges"] {
@@ -302,7 +309,8 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                                  prominentDestinationIndex: prominentDestinationIndex, accessoryRoot: accessoryRoot,
                                  hostsPrimaryScroll: hostsPrimaryScroll,
                                  overlapsLegacyAccessory: overlapsLegacyAccessory,
-                                 customization: customization, badgeAppearance: badgeAppearance, barAppearance: barAppearance)
+                                 customization: customization, badgeAppearance: badgeAppearance,
+                                 barAppearance: barAppearance, persistentSearch: persistentSearch)
         }
     }
 
@@ -615,6 +623,13 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
             self.restorePadOrigin(index)
         }
     })
+    private var persistentSearch: Bool { bar?.configuration?.persistentSearch == true }
+    private var searchOwnsChrome: Bool {
+        guard #available(iOS 26.0, *), tabs.selectedTab is UISearchTab else { return false }
+        return !persistentSearch || search?.awaitsTabEditorDismissal == true ||
+            search?.controller.isActive == true
+    }
+
     private var declaredIndex: Int?
     private var destinations: [NativelyNavigationBarView.Configuration.Destination] = []
     private var reportedTop: CGFloat?
@@ -713,9 +728,9 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
             restoreHostedPrimaryScroll()
             return
         }
-        if tabs.selectedTab is UISearchTab, hostedPrimaryScroll?.scroll === primaryScroll,
+        if !persistentSearch, tabs.selectedTab is UISearchTab, hostedPrimaryScroll?.scroll === primaryScroll,
            hostedPrimaryScroll?.id == id { return }
-        guard let pane, let scroll, let index = declaredIndex,
+        guard !(tabs.selectedTab is UISearchTab), let pane, let scroll, let index = declaredIndex,
               authoredTabs.indices.contains(index), tabs.selectedTab === authoredTabs[index],
               scroll.contentInsetAdjustmentBehavior == .automatic else {
             restoreHostedPrimaryScroll()
@@ -818,7 +833,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
 
     @available(iOS 26.0, *)
     func associatePrimaryScroll() {
-        let pane = tabs.parent == nil || tabs.selectedTab is UISearchTab
+        let pane = tabs.parent == nil || searchOwnsChrome
             ? nil : tabs.selectedViewController
         let scroll: NativelyScrollView?
         if let route = tabs.parent, let primaryScroll,
@@ -883,7 +898,8 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
             if search != nil {
                 let navigation = searchNavigation
                 let searchTab = UISearchTab { _ in navigation }
-                searchTab.automaticallyActivatesSearch = true
+                searchTab.automaticallyActivatesSearch = !persistentSearch
+                if persistentSearch { configureSearchBrowseAppearance() }
                 tabObjects = items + [searchTab]
             } else {
                 tabObjects = items
@@ -899,6 +915,13 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
                 // first presentation does not animate from that default.
                 applySelection(value.selected, nativeSelection: nativeSelection, ordinaryCount: ordinaryCount)
             }
+        }
+        if let searchTab = authoredTabs.last as? UISearchTab,
+           searchTab.automaticallyActivatesSearch == persistentSearch {
+            search?.setActive(false)
+            searchTab.automaticallyActivatesSearch = !persistentSearch
+            configureSearchBrowseAppearance()
+            declaredIndex = nil
         }
         if tabs.tabBarMinimizeBehavior != (value.minimize?.native ?? .never) {
             tabs.tabBarMinimizeBehavior = value.minimize?.native ?? .never
@@ -919,7 +942,8 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         tabs.view.semanticContentAttribute = hasMode ? direction : .unspecified
         for (index, item) in destinations.enumerated() {
             let tab = authoredTabs[index]
-            tab.isEnabled = item.enabled && ((search != nil && index == ordinaryCount) || value.acceptsIntents)
+            let launcher = !persistentSearch && search != nil && index == ordinaryCount
+            tab.isEnabled = item.enabled && (launcher || value.acceptsIntents)
             if tab.badgeValue != item.badgeValue { tab.badgeValue = item.badgeValue }
             if index < ordinaryCount {
                 if tab.title != item.title { tab.title = item.title }
@@ -949,12 +973,50 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
 
     @available(iOS 26.0, *)
     private func applySelection(_ index: Int, nativeSelection: Int?, ordinaryCount: Int) {
-        guard index < ordinaryCount, declaredIndex != index else { return }
+        let count = persistentSearch ? authoredTabs.count : ordinaryCount
+        guard index < count, declaredIndex != index else { return }
         let selected = declaredIndex == nil
-            ? nativeSelection.flatMap { (0..<ordinaryCount).contains($0) ? $0 : nil } ?? index
+            ? nativeSelection.flatMap { (0..<count).contains($0) ? $0 : nil } ?? index
             : index
         declaredIndex = index
-        tabs.selectedTab = authoredTabs[selected]
+        let tab = authoredTabs[selected]
+        if persistentSearch, tabs.selectedTab is UISearchTab, !(tab is UISearchTab),
+           let search, search.awaitsTabEditorDismissal {
+            // UIKit owns the active editor. On iPad changing the tab before
+            // dismissal completes can strand the native tab bar hidden.
+            if search.controller.isActive { search.setActive(false) }
+            return
+        }
+        tabs.selectedTab = tab
+        if persistentSearch { refreshPersistentSearchChrome() }
+    }
+
+    @available(iOS 26.0, *)
+    private func configureSearchBrowseAppearance() {
+        searchPage.view.backgroundColor = persistentSearch ? .clear : .systemBackground
+        searchNavigation.view.backgroundColor = persistentSearch ? .clear : nil
+        searchNavigation.setNavigationBarHidden(persistentSearch && !searchOwnsChrome, animated: false)
+    }
+
+    @available(iOS 26.0, *)
+    private func refreshPersistentSearchChrome() {
+        guard persistentSearch else { return }
+        let ownsChrome = searchOwnsChrome
+        searchNavigation.setNavigationBarHidden(!ownsChrome, animated: false)
+        if let route = tabs.parent { bar?.onSearchChrome?(route, ownsChrome) }
+        associatePrimaryScroll()
+        scheduleChromeUpdate()
+    }
+
+    @available(iOS 26.0, *)
+    private func persistentSearchDidDismiss() {
+        guard persistentSearch, tabs.parent != nil else { return }
+        if tabs.selectedTab is UISearchTab, let index = declaredIndex,
+           authoredTabs.indices.contains(index) {
+            let tab = authoredTabs[index]
+            if tabs.selectedTab !== tab { tabs.selectedTab = tab }
+        }
+        refreshPersistentSearchChrome()
     }
 
     func applyTheme(tint: UIColor?, unselected: UIColor?, style: UIUserInterfaceStyle) {
@@ -1046,7 +1108,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         guard #available(iOS 26.0, *), window != nil, tabs.parent != nil, bounds.height > 0 else { return }
         let regular = usesRegularChrome
         updateSearchCloseItem(onPad: tabs.traitCollection.userInterfaceIdiom == .pad)
-        let searchSelected = tabs.selectedTab is UISearchTab
+        let searchSelected = searchOwnsChrome
         accessibilityViewIsModal = searchSelected
         publishAccessoryViewport(searchSelected: searchSelected)
         guard !searchSelected else { return }
@@ -1117,15 +1179,29 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
 
     @available(iOS 26.0, *)
     func open() {
-        guard tabs.parent != nil, let tab = authoredTabs.last else { return }
+        guard tabs.parent != nil, let tab = authoredTabs.last, let search else { return }
+        if persistentSearch {
+            guard tabs.selectedTab === tab, !search.awaitsTabEditorDismissal,
+                  !search.needsOwnerRemovalDismissal else { return }
+            search.prepareTabEditorActivation { [weak self] in self?.persistentSearchDidDismiss() }
+            refreshPersistentSearchChrome()
+            search.controller.isActive = true
+            search.controller.searchBar.becomeFirstResponder()
+            return
+        }
         if tabs.selectedTab !== tab { tabs.selectedTab = tab }
-        if tabs.selectedTab === tab { search?.controller.isActive = true }
+        if tabs.selectedTab === tab { search.controller.isActive = true }
     }
 
     @available(iOS 18.0, *)
     func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
         guard #available(iOS 26.0, *), tab.isEnabled,
               let index = authoredTabs.firstIndex(where: { $0 === tab }) else { return false }
+        if persistentSearch {
+            guard tabs.selectedTab !== tab else { return true }
+            bar?.onIntent?(UInt8(index))
+            return false
+        }
         if !(tab is UISearchTab),
            !(tabs.selectedTab is UISearchTab) || index != declaredIndex {
             bar?.onIntent?(UInt8(index))
@@ -1136,8 +1212,13 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
     @available(iOS 18.0, *)
     func tabBarController(_ tabBarController: UITabBarController, didSelectTab tab: UITab, previousTab: UITab?) {
         guard #available(iOS 26.0, *) else { return }
-        if !(tab is UISearchTab), let index = authoredTabs.firstIndex(where: { $0 === tab }) {
+        if persistentSearch || !(tab is UISearchTab), let index = authoredTabs.firstIndex(where: { $0 === tab }) {
             bar?.rememberNativeSelection(index)
+        }
+        if persistentSearch {
+            if previousTab is UISearchTab, !(tab is UISearchTab) { search?.setActive(false) }
+            refreshPersistentSearchChrome()
+            return
         }
         associatePrimaryScroll()
         if search != nil, let route = tabs.parent {
@@ -1166,7 +1247,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
            hit.isDescendant(of: content) {
             // Search can keep the accessory visible after the keyboard closes.
             if hit !== content.root, hit.isDescendant(of: content.root) { return hit }
-            return tabs.selectedTab is UISearchTab ? hit : nil
+            return searchOwnsChrome ? hit : nil
         }
         if hit.isDescendant(of: tabs.tabBar) {
             return hit
@@ -1174,7 +1255,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         if let scroll = hostedPrimaryScroll?.scroll, hit.isDescendant(of: scroll) {
             return hit
         }
-        if #available(iOS 26.0, *), tabs.selectedTab is UISearchTab {
+        if searchOwnsChrome {
             return hit
         }
         // On regular iPad, UIKit can place its chrome outside the pane's

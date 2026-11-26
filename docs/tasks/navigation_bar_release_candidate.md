@@ -52,6 +52,28 @@ the 10 px native values, and the indicator and application content
 retained their identities. A matched build advertising capability 4
 retained default values throughout the same controls in both modes.
 
+## Standalone persistent Search
+
+The final public fixture passed on iPhone 17e simulators running iOS
+26.4 and 27, and a regular iPadOS 27 iPad Pro 11-inch (M5) simulator. A native tap selected the app-owned
+browse body without opening a keyboard. Its AppBar, browse counter,
+and retained bottom accessory were interactive. Explicit opening
+focused native Search, rendered query results, and native Close returned
+to the same browse state without an extra selection callback. While
+editing a second query, programmatically committing Home dismissed
+the editor, restored the tab strip and enabled a later Search tab tap.
+Both browse and accessory counts survived.
+
+The first regular iPad run found the native tab strip hidden after
+selecting a different native tab during dismissal. A repeat verified
+the strip after applying the latest authored index from completed
+UIKit dismissal. The older-capability build on iOS 26.4 kept the
+authored ordinary destination. Its local TextField accepted a query
+and displayed the result. Swift validation covered composite metadata
+and strict version/key values. All 346 Swift cases reported zero
+failures with four environment-specific skips. The Dart suites passed
+280 application, 1,473 widget, 188 FFI and 333 layout tests.
+
 ## Detached Search accessory motion
 
 Compare cold launches on the same iOS 27 iPhone 17e simulator in Dark

@@ -600,13 +600,40 @@ A compatible update applies the policy on the existing tab without
 initiating selection or synthesizing a search interaction.
 
 Older iOS and Android keep the authored ordinary destination. The app
-provides a usable search entry on that browse route. On iOS 26 and later
-the standalone footer continues to support its detached launcher;
-`false` reports an unsupported presentation. Earlier iOS and Android
-keep the ordinary standalone destination. The standalone body/IndexStack
-and detached editor ownership require a separate decision before a
-persistent standalone pane. Applicable paired requests require host
-capability version 7.
+provides a usable search entry on that browse route. Applicable paired
+requests require host capability version 7.
+
+### Approved standalone persistent Search
+
+The coordinating review approves the same explicit `false` for the final
+Search destination of a direct standalone Scaffold footer. The final index
+is an authored selection and uses the existing standalone app intent and
+`selectedIndex` contract. The app's body, branch state and enclosing
+Navigator remain owned by the route. Passive Search browse allows hits to
+the same app body and AppBar. This mode uses the same route-local UIKit
+controller and editor/results owner as detached Search.
+
+The attached AppBarSearchController opens the editor when the Search
+destination is selected. A caller at another destination first selects
+the authored browse index. Only editor presentation takes over top chrome
+and input. Native dismissal restores the same browse index, app AppBar
+and input without a selection callback. When the app commits a different
+branch during editing, the host waits for UIKit's completed dismissal
+before selecting the latest authored index in the tab controller. Dart
+still owns that index and its browse state. Existing route retirement
+owns editor and results teardown. There is no separate browse Navigator or
+copy of the app body. The UIKit accessory keeps its existing allocation
+and content owner. The bounded hosted-scroll placement applies to
+ordinary panes only. Passive Search browse retains its app scroll.
+
+The standalone persistent Search capability is independent of both the
+main navigation options tier and the paired Search capability. Explicit
+false on older hosts, earlier iOS and Android projects Search as an
+ordinary authored tab. Apps provide a usable authored search entry on
+that path. Omission and true keep the detached launcher contract. When
+changing back to launcher policy, the app commits an ordinary index.
+Paired selection, ownership and wire behavior stay under the paired
+decision above.
 
 ### Approved paired bottom accessory
 

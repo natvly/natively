@@ -132,6 +132,8 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       navigationBarOptionsVersion: context.navigationBarOptionsVersion,
       iosNavigationBarBadgeAppearanceVersion:
           context.iosNavigationBarBadgeAppearanceVersion,
+      iosStandalonePersistentSearchVersion:
+          context.iosStandalonePersistentSearchVersion,
       iosNavigationBarAppearanceVersion:
           context.iosNavigationBarAppearanceVersion,
       detachedSearchVersion: context.detachedSearchVersion,

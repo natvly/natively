@@ -360,8 +360,19 @@ class NavigationBar extends StatelessWidget {
       host?.platform == 1 &&
       (host?.osMajorVersion ?? 0) >= 26 &&
       host?.detachedSearchVersion == 1 &&
+      (ios?.automaticallyActivatesSearch != false ||
+          _usesStandalonePersistentSearch(host)) &&
       destinations.lastOrNull is NavigationDestination &&
       (destinations.last as NavigationDestination)._search != null;
+
+  bool _usesStandalonePersistentSearch(
+    ConfiguredButtonMeasurementContext? host,
+  ) =>
+      ios?.automaticallyActivatesSearch == false &&
+      host?.platform == 1 &&
+      (host?.osMajorVersion ?? 0) >= 26 &&
+      host?.detachedSearchVersion == 1 &&
+      host?.iosStandalonePersistentSearchVersion == 1;
 }
 
 bool usesStandaloneNavigationController(BuildContext context, Widget? footer) {
@@ -526,11 +537,10 @@ class _StandaloneNavigationBarProjectionState
     final accessory = legacyAccessory || modernAccessory
         ? declaration.ios?.bottomAccessory
         : null;
-    if (host?.platform == 1 &&
-        (host?.osMajorVersion ?? 0) >= 26 &&
-        declaration.ios?.automaticallyActivatesSearch == false) {
-      throw UnsupportedError(
-        'Persistent native Search requires a paired NavigationShell.',
+    final persistentSearch = declaration._usesStandalonePersistentSearch(host);
+    if (persistentSearch && destinations.last._search == null) {
+      throw ArgumentError(
+        'Persistent native Search requires a final NavigationDestination.search.',
       );
     }
     final prominence = _standaloneProminence(host, declaration);
@@ -575,6 +585,7 @@ class _StandaloneNavigationBarProjectionState
       );
     }
     if (search != null &&
+        !persistentSearch &&
         declaration.selectedIndex == destinations.length - 1) {
       throw ArgumentError(
         'Standalone native Search preserves an ordinary selectedIndex. '
@@ -604,6 +615,7 @@ class _StandaloneNavigationBarProjectionState
       customization: customization,
       badgeAppearance: declaration.ios?.badgeAppearance,
       standardAppearance: declaration.ios?.standardAppearance,
+      persistentSearch: search != null && persistentSearch,
       destinations: destinations,
       selectedIndex: declaration.selectedIndex,
       onDestinationSelected: declaration.onDestinationSelected,
@@ -717,6 +729,7 @@ class _StandaloneNavigationBar extends NativeControl {
     required this.customization,
     required this.badgeAppearance,
     required this.standardAppearance,
+    required this.persistentSearch,
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
@@ -743,6 +756,7 @@ class _StandaloneNavigationBar extends NativeControl {
   final List<NavigationDestination> destinations;
   final IOSNavigationBarCustomization? customization;
   final IOSNavigationBarAppearance? standardAppearance;
+  final bool persistentSearch;
   final IOSNavigationBarBadgeAppearance? badgeAppearance;
   final int selectedIndex;
   final ValueChanged<int>? onDestinationSelected;
@@ -972,7 +986,8 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
     if (minimize != null ||
         mode != null ||
         prominence != null ||
-        accessory != null) {
+        accessory != null ||
+        bar.persistentSearch) {
       final scroll = includeNativeAssociations && minimize != null
           ? bar.primaryScroll?.call()
           : null;
@@ -991,12 +1006,15 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       if (customization != null) version = extendedCustomization ? 16 : 14;
       options = {
         ...?options,
-        'version': options?.containsKey('iosBarAppearance') == true
+        'version': bar.persistentSearch
+            ? 18
+            : options?.containsKey('iosBarAppearance') == true
             ? 17
             : (version < 16 &&
                       options?.containsKey('iosBadgeAppearance') == true
                   ? 15
                   : version),
+        if (bar.persistentSearch) 'iosAutomaticallyActivatesSearch': false,
         if (mode != null) 'iosMode': mode.name,
         if (minimize != null) 'iosMinimizeBehavior': minimize.name,
         'iosProminentDestinationIndex': ?prominence,
@@ -1190,12 +1208,14 @@ final class IOSNavigationBarOptions {
   /// version 5 for a paired [NavigationShell], or version 6 for standalone use.
   final int? prominentDestinationIndex;
 
-  /// Whether the final paired [NavigationDestination.search] opens its editor
-  /// when selected on iOS 26 and later. Defaults to true.
+  /// Whether the final [NavigationDestination.search] opens its editor when
+  /// selected on iOS 26 and later. Defaults to true.
   ///
-  /// False opens the ordinary Search branch content. The user or its attached
-  /// [AppBarSearchController] can open the editor from there. Dismissal stays
-  /// in the Search branch. Earlier iOS and Android use the ordinary destination.
+  /// False selects the authored Search browse content in a direct Scaffold.
+  /// Its attached [AppBarSearchController] can open the editor while the
+  /// browse destination is selected. Dismissal stays on that destination.
+  /// Earlier iOS and Android use the ordinary destination. A standalone
+  /// footer with an earlier host also uses its authored Search entry.
   final bool? automaticallyActivatesSearch;
 
   /// Content of one retained bottom accessory in a direct Scaffold footer.

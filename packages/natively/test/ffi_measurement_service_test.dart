@@ -73,6 +73,8 @@ class _NoopBindings implements NativelyFfiBindings {
   @override
   int Function()? get iosNavigationBarAppearanceVersion => null;
   @override
+  int Function()? get iosStandalonePersistentSearchVersion => null;
+  @override
   int Function()? get iosNavigationBarBadgeAppearanceVersion => null;
 
   @override

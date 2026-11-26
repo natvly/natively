@@ -534,3 +534,42 @@ selection is fixed for the mounted host and independent of metric revisions.
 Callers may choose an ordinary projected icon to keep the same native action
 on an older host. Menu availability and allowable composition are independent.
 See the [host matrix and compatibility evidence](../tasks/chat_example_2026-11-07/COMPOSED_ICON_INHERITANCE_PROPOSAL.md#older-host-compatibility).
+
+## Paired UIKit bottom accessory
+
+The coordinating Navigation API review approved a single interactive
+bottom accessory on the paired UIKit tab controller. The direct
+`NavigationBar.ios.bottomAccessory` declaration supplies one builder and
+receives `IOSTabAccessoryPlacement.regular` or `.inline`. This extends
+retained native-slot hosting for this placement. It uses an existing
+detached `NativePresentationRoot` with no new general-purpose host,
+navigation session or rendering path.
+
+UIKit supplies the `UITabAccessory` allocation, trait, animation,
+clipping, hit testing and native accessibility/focus. This placement
+reports actual bounds. It does not request app-controlled fitting of
+the surrounding chrome. Dart owns the ordinary layout under those bounds
+and the app's interaction callbacks and state. The builder receives the
+current placement and retains compatible children across its changes.
+The app's route MediaQuery, directionality and styling remain inherited.
+The hosted slot admits ordinary layout and passive leaves with existing
+native buttons. Independent scrolling, text entry and nested navigation
+belong in the app's ordinary content. A hidden or unallocated accessory
+keeps its last valid mounted subtree. Explicit removal retires it normally.
+
+The `UITabAccessory` path requires iOS 26 and later and navigation bar
+options capability 8. The coordinating review approved extending
+this slot to a direct standalone Scaffold footer with capability 10.
+The existing route-local tab controller owns UIKit presentation, including
+when the standalone footer also declares detached Search. The same
+detached root owns content across UIKit placement and Search visibility.
+The overlay admits a hit in the accessory content subtree while ordinary
+body hit routing remains with the Scaffold route. The availability of a
+UIKit slot does not guarantee that it is currently visible, so the app
+must keep its essential controls accessible in its ordinary routes.
+See [ADR-0053](0053-scaffold-navigation-shell.md).
+
+[ADR-0058](0058-legacy-ios-bottom-accessory.md) extends this retained root
+to a regular strip above a visible stock bottom bar on legacy iOS with
+host capability 12. Android and earlier hosts keep the ordinary route with
+the app's functional in-route controls.

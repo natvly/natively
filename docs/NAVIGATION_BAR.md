@@ -53,26 +53,45 @@ Android retains its existing app palette roles for badge paint.
 Set iOS policies on `NavigationBar.ios`. UIKit chooses compact and regular
 geometry, controls the system editor, and manages minimization. On iOS 26
 and later the existing host capabilities admit native Search and native
-bottom accessories. On iOS 27 the supported controllers can project a
-prominent destination.
+bottom accessories.
+
+### Prominent destination
+
+`prominentDestinationIndex` projects the authored ordinary tab in supported
+iOS 27 presentations, with host capability 5 paired or 6 standalone.
+Clearing restores UIKit's default, and earlier hosts use the ordinary tab.
 
 Place `NavigationDestination.search` last and give it an `AppBarSearch`
 controller and results source. A standalone Search launch preserves the
-ordinary app-owned body. In the paired shell,
+ordinary app-owned body.
+
+### Persistent Search in a paired shell
+
+In the paired shell,
 `automaticallyActivatesSearch: false` selects the authored browse route
 without opening the editor. Open it explicitly from that route. Dismissing
 the editor returns to the browse branch. Earlier iOS and Android use the
 ordinary authored Search destination. Keep a functional search entry there.
 
-A `bottomAccessory` builder returns one compatible interactive subtree.
+### Paired bottom accessory
+
+On iOS 26 and later, paired host capability 8 uses the controller's
+`UITabAccessory`. The older-allocation rules below also apply.
+
+### Standalone bottom accessory
+
+On iOS 26 and later, standalone host capability 10 uses a route-local
+controller with one accessory. A `bottomAccessory` builder returns one
+compatible interactive subtree.
 Use the supplied regular or inline placement, and keep essential actions
 reachable in the body. On eligible iOS 26+ presentations UIKit owns the
-accessory. Earlier iOS with an appropriate host and visible bottom strip
-uses the regular retained accessory above the native bar. On eligible iOS 18
-the primary list can underlap and settles with the final row above the
-accessory. On Android, an older host without the feature, or a presentation
-without the required bottom allocation, applications use the authored body
-action.
+accessory. Earlier iOS with a visible bottom strip and capability 12
+uses a 52-point regular retained accessory above the native bar. On iOS 18,
+capability 13 makes the regular allocation 64 points. An eligible primary
+list can underlap and settles with the final row above the accessory.
+On Android, an older host without the feature, or a presentation without
+the required bottom allocation, applications use the authored body action.
+[Legacy accessory decision](adr/0058-legacy-ios-bottom-accessory.md)
 
 On compact iPhone iOS 27, an eligible committed regular standalone
 accessory can respond to an actual width offer during detached Search.
@@ -80,7 +99,7 @@ UIKit owns placement and transitions. Natively measures and lays out the
 complete supported subtree for that offer. Ineligible or older hosts use
 ordinary allocation. [Coherent accessory decision](adr/0057-coherent-standalone-accessory-geometry.md)
 
-## iPad customization
+## UIKit sidebar customization
 
 With explicit `.tabSidebar`, iPadOS 27 and host capability 14 support
 native customization for standalone and paired bars. Supply a stable
@@ -91,10 +110,12 @@ indices. Capability 16 adds trailing `.pinned` and `.sidebarOnly`
 placements. Compact windows keep both ordinary destinations reachable.
 Capability 14 maps the new placement values to `.automatic`.
 
-One paired route-first group can expose its app routes as native sidebar
+### One grouped sidebar branch
+
+With iPadOS 27 and host capability 9, one paired route-first group can expose its app routes as native sidebar
 sections. On capability 16 a nonlanding section can opt into native hiding
 under the group's customization namespace. Hiding a row preserves its route
 and existing Back behavior. Keep the landing section visible and keep app
 links to essential sections for compact and fallback presentations.
 
-[Application theme decision](adr/0060-navigation-bar-application-theme.md)
+[Support matrix](SUPPORTED_SURFACE.md#paired-scaffold-navigation-shell) · [Acceptance checks](tasks/navigation_bar_release_candidate.md) · [Application theme decision](adr/0060-navigation-bar-application-theme.md)

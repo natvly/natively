@@ -685,6 +685,208 @@ evidence. Phase 14 completion was approved on 2026-10-08; the admitted subset
 does not claim complete Flutter Navigator or Router API compatibility.
 
 
+### Paired Scaffold navigation shell
+
+`NavigationShell.builder`, `NavigationBranch`, `NavigationBar` and
+`NavigationDestination` are **experimental** under
+[ADR-0053](adr/0053-scaffold-navigation-shell.md). A Scaffold pairs the direct
+shell body with its direct bar. Configure two to five distinct branches in a
+fixed order. With `NavigationBranch(routes: [...])`, the first concrete page
+path is the default location and supplies identity unless a key is given.
+The existing keyed-body declaration is also available. Branch path and name
+operations use the local Router. Root Navigator operations and app links use
+the app Router. The bar accepts matching `NavigationDestination` entries
+with a label and a default-styled `Icon.adaptive`. The shell starts at index
+zero and exposes `currentIndex` and `goBranch`. Paired destinations use the
+shared availability, badge, label and appearance policies below.
+
+Native taps and reselections signal the callback once. The app commits a
+selection with `goBranch`. Declining an intent preserves the visible branch.
+Programmatic activation leaves the callback for actual user intents. A paired
+shell inside an ordinary route uses Phase 14 branch and enclosing Navigator
+stacks. Each platform uses its own chrome, viewport and native Back lifecycle.
+
+`NavigationBar.ios` is the sole declaration for the experimental
+`IOSNavigationBarOptions` in both compositions. The paired bar supports
+UIKit mode from iOS 18 and scroll minimization from iOS 26. On Android both
+compositions retain Material behavior.
+An explicit standalone minimization policy maps to the route-local
+controller on iOS 26+ with host capability 3. It uses the existing
+expanded standalone bar before iOS 26. On compact iPhone with iOS 27 and
+host capability 11, `.onScrollDown` can host the direct Scaffold's one
+automatic-inset primary scroll in the published ordinary pane. This lets
+UIKit minimize on the first eligible drag after that list mounts. Earlier
+hosts and other placements keep the existing sibling observation.
+Standalone mode uses capability 4
+on iOS 26+. Before iOS 26, standalone `.automatic` follows omission
+for the flat destination model, `.tabBar` uses the ordinary expanded
+flat selector and `.tabSidebar` falls back to it.
+Omitting or clearing either policy uses
+UIKit's default. Earlier systems retain their ordinary flat or expanded
+presentation. The [release checks](tasks/navigation_bar_release_candidate.md)
+record the flat mode, rotation, scrolling, legacy standalone footer and
+narrow iPad checks.
+
+The compact iOS 26.4 and Android API 37 cases are recorded in the
+[implementation and acceptance record](tasks/navigation_bar_release_candidate.md#application-theme-and-native-options).
+Pre-iOS 26 uses the selected UIKit child's actual bounds and overlapping native
+tab bar for geometry. Android API 24 and API 37 exercised the routed shell,
+including local and root Back. The iPad Pro 11-inch on iOS 26.4 exercised the
+regular-width controller, retained navigation and both Back scopes. The
+iPhone 17e also exercised rapid selection, decline and recovery during a delayed
+first preparation. The earlier physical iOS 18 accessory checks are recorded in ADR-0058.
+Fresh earlier-runtime and spoken acceptance remain open for the candidate.
+The first-mount recovery exercised on iOS used a direct imperative branch
+Navigator with a previously committed tab. Route-first branches reuse its
+exact failed staged single-page recovery path. Android automatic page
+rollback covers a failed incoming page over one committed page.
+
+Mounted branch insertion, removal, authored reorder and router-driven
+switching across branch shells are deferred. Native sidebar customization
+is experimental with explicit `.tabSidebar` on regular iPadOS 27 and
+iOS host capability 14. Both modes preserve authored selection indices
+and app-owned pages while UIKit manages editing and persistence. Older
+hosts and other platforms retain the existing destination declarations.
+The [NavigationBar guide](NAVIGATION_BAR.md#uikit-sidebar-customization)
+describes stable identifiers and the fixed landing destination.
+Compact destinations preserve authored indices and reachability under the placement policy described below.
+[Apple and Material inventory](adr/0059-native-navigation-bar-appearance-and-customization.md).
+Arbitrary destination widgets and Scaffold
+AppBar/FAB or body extension in the paired Scaffold are outside this admission.
+The [Flutter 3.47.2 audit](tasks/navigation_bar_flutter_api_audit.md)
+classifies the remaining appearance properties.
+
+### Standalone NavigationBar
+
+`NavigationBar` is an experimental ordinary Scaffold footer. The app owns
+the body, including ordinary widgets and a retained `IndexedStack`. Each
+enabled tap or reselect emits one intent. Changing `selectedIndex` applies
+selection without an intent. `NavigationDestination.enabled` defaults to
+true. A disabled destination or null callback prevents user activation.
+
+Android Material 3 Expressive BottomNavigationView follows the app's
+committed index. The Android bar surface includes the effective local bottom
+safe area and its destination controls remain above it. Standalone iOS UITabBar commits enabled taps immediately
+and preserves that native selection across compatible rebuilds at the same
+declared index.
+
+On iOS 26 and later, the floating bottom UIKit bar used directly as a
+Scaffold footer overlays an eligible vertical primary scroll along the
+active ordinary body path, including beside a detached Search launcher.
+The measured rest clearance preserves the bottom safe-area contribution
+once. Non-scroll bodies, generic footers, Android and earlier iOS retain
+their slot allocation. [UIKit viewport contract](adr/0053-scaffold-navigation-shell.md#standalone-floating-bar-scroll-viewport).
+
+On iOS 26 and later, a host with detached Search version 1 supports a
+final `NavigationDestination.search` in a direct Scaffold footer. It
+keeps the app's ordinary body mounted and uses the existing
+`AppBarSearch` editor, callbacks and results lifecycle. The native origin
+AppBar is hidden while Search owns the presentation and is restored with
+the ordinary tab. Earlier iOS, Android and hosts without the capability
+use the declared icon and label as an ordinary destination.
+
+### NavigationBar options
+
+`NavigationBarThemeData.android` is experimental for standalone and
+paired Android bars on a host with navigation options capability 2.
+`AndroidNavigationBarAppearance` configures the retained MDC indicator
+shape, stateful ripple, named active and inactive label resources,
+stateful icon and label colors, a shared icon size, and outline shadow
+color. Shadow color applies on API 28 and later. Omission and clearing
+restore the native and app semantic defaults. Older hosts and UIKit
+keep their existing appearance. [Public configuration](NAVIGATION_BAR.md)
+
+Android navigation options capability 3 admits icon-top active indicator
+width, height and horizontal margin, item top and bottom padding, and
+the native maximum label line count in both compositions. Geometry is
+measured by MDC. Null and older hosts keep the stock metrics. Runtime
+tests on API 24 and 37 verified live value changes and numeric
+reset on retained items. The native truncation caveat and the separate
+expanded indicator are described in the [public reference](NAVIGATION_BAR.md).
+
+`NavigationBarTheme`, `NavigationBarThemeData` and
+`NavigationDestinationLabelBehavior` are **experimental**. Both Android bar
+modes support Material label modes, destination tooltips, background color,
+elevation and indicator color. Explicit bar values win over the scoped bar
+theme. UIKit uses system labels, accessibility names, geometry and appearance.
+The application palette can supply semantic tab tint on iOS. Additional
+per-bar iOS appearance controls remain outside this admission.
+Standalone Android also accepts `height` as a preferred content height above
+the local bottom inset and `maintainBottomViewPadding` for keyboard insets.
+Paired viewports keep their native keyboard and sizing policy.
+
+The experimental `IOSNavigationBarOptions.prominentDestinationIndex`
+addresses an ordinary destination in either direct Scaffold composition.
+iOS 27 and later map the request to UIKit's native prominence where the
+current presentation supports it. Clearing restores the UIKit default.
+The option leaves the selected content and callback unchanged. Earlier
+iOS and Android keep the ordinary destination. The applicable iOS host
+capability is 5 for a paired shell and 6 for standalone.
+[Public guide](NAVIGATION_BAR.md#prominent-destination)
+
+The experimental paired `IOSNavigationBarOptions.automaticallyActivatesSearch`
+defaults to true. With false, iOS 26+ and host capability 7 open the
+authored browse branch, with explicit editor activation and dismissal
+that returns to the same branch. Earlier iOS and Android use the
+ordinary browse destination and app-provided entry. Standalone UIKit
+keeps its existing detached Search contract.
+[Persistent Search](NAVIGATION_BAR.md#persistent-search-in-a-paired-shell)
+
+The experimental `IOSNavigationBarOptions.bottomAccessory` uses one
+retained subtree in both bar modes. On iOS 26+, UIKit supplies regular or
+inline placement with host capability 8 for paired shells and 10 for a
+direct standalone Scaffold footer. On iOS 18, capability 13 supplies a
+transparent 64-point regular placement above the visible stock bottom
+tab bar. A qualifying vertical primary scroll may draw behind the
+accessory with one resting clearance. Other bodies reserve the space.
+iOS 15–17 and iOS 18 with capability 12 use a reserved 52-point strip.
+Android, legacy hosts below capability 12 and
+non-bottom legacy presentations omit the slot. Ordinary display widgets
+and native buttons use the supplied bounds. Keep essential controls in
+the app body. The app retains its existing route and selection ownership.
+[Paired bottom accessory](NAVIGATION_BAR.md#paired-bottom-accessory) ·
+[Standalone bottom accessory](NAVIGATION_BAR.md#standalone-bottom-accessory)
+
+The experimental paired `IOSNavigationBarOptions.sidebarGroup` can
+project one route-first branch as a native sidebar group on iPadOS 27
+with host capability 9. The existing branch Navigator owns its sections
+and Back. Compact iPad, iPhone, Android, older hosts, earlier iPadOS and
+standalone bars retain ordinary destinations and the app's in-body
+section links. External domain delivery, keyboard and spoken
+accessibility have separate acceptance requirements.
+[Grouped sidebar branch](NAVIGATION_BAR.md#one-grouped-sidebar-branch)
+
+Both bar modes support destination `enabled` and `badge`. Disabling a
+destination prevents user activation and preserves programmatic selection.
+Badge strings use each native item. Empty requests a dot and null clears it.
+Older iOS ordinary Search destinations use the same item behavior as their
+peers. Genuine UIKit Search uses its native badge slot and native compact
+clipping. Spoken accessibility and compatibility across all runtime
+floors remain open. [Public guide](NAVIGATION_BAR.md).
+
+Android's experimental scoped badge paint uses the existing
+`ColorScheme.error` and `onError` roles. A missing or cleared scheme
+preserves Material defaults. The native badge value and accessibility
+tree remain intact through palette changes.
+
+`IOSNavigationBarOptions.badgeAppearance` is experimental on a host with
+the independent iOS badge capability. Each explicit color styles the
+presented `UITabBarItem` and clears back to its own native default.
+Public fixtures verified the standalone independent strip on iOS 26.4
+and 27 and the ordinary paired strip on iOS 26.4. Modern `UITab` backing
+keeps native paint, including the paired iOS 27 fixture. Older hosts
+keep native paint. Spoken badge accessibility and live verification on
+earlier runtimes remain open. [Public guide](NAVIGATION_BAR.md)
+
+On iPadOS 27 with iOS navigation capability 16, `pinned` and
+`sidebarOnly` are experimental placements in either bar composition.
+The paired route-first group also supports editing section visibility.
+UIKit owns the user's preferences and Reset. Public fixtures exercised
+regular selection veto, the compact strip, state retention through
+window resize, hidden section routes, and native Back. Earlier host
+fallbacks preserve ordinary destinations and section links.
+[Public configuration](NAVIGATION_BAR.md)
+
 ## Application NavigationBar theme
 
 `ThemeData.navigationBarTheme` is experimental for standalone and paired

@@ -575,6 +575,25 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 9. `NativeCallable.isolateLocal` discards an exception that escapes the Dart callback. Framework work that fails during a native-requested frame is reported by the owning runtime boundary. If dispatch itself throws, `FfiEventBridge` reports the original exception and stack with the event and node context before returning across FFI. The optional `setFrameworkErrorObserver` callback receives the original exception and stack. Managed failures bypass Dart's uncaught-error handler. See [Framework error reporting](RUNTIME_LIFECYCLE.md#framework-error-reporting) for migration.
 10. `__natively_diagnostic__` carries a UTF-8 developer message without application text. Both hosts emit it for navigation preparation and reconciliation faults, naming the navigator, transaction, revision, stage and readiness generations; Dart prints it. Dart's `NavigationFailure` then states whether the operation was cancelled by the platform or rolled back, with the native error code and the restored revision.
 
+### Paired navigation shell
+
+The `NavigationShell` view uses a single `navigationShell` string property
+with JSON shape `[selectedIndex, [[rootId, label, symbol, glyph], ...]]`.
+It names two to five distinct, detached `UIView` pane roots in canonical
+branch order. The same live shell retains those roots across updates. On
+iOS the glyph field is null and the symbol names an SF Symbol. On Android
+the symbol field is null and the glyph uses the existing bundled font glyph
+descriptor. Native validates pane ownership before applying the batch.
+
+The host emits `tabIntent` with a one-byte zero-based index for a native
+tap or reselect. A committed index update does not emit an intent.
+`tabViewport` ordinarily carries a one-byte index followed by the 192-byte
+root environment payload. The negotiated iOS 18 underlap adds the extension
+described in [Native navigation bar option metadata](#native-navigation-bar-option-metadata).
+This event proves that the selected native pane is attached
+and offers its locally measured viewport. This event uses the existing
+callback, environment decoder and Dart event deferral.
+
 ## Packing and fixed-width C parameters
 
 Records are packed consecutively without padding, record-length prefixes, or alignment requirements. The opcode determines each record's shape; strings supply their own byte length. The Swift decoder copies integer bytes into aligned local storage before interpreting them. A record may begin at any byte offset.
@@ -1800,3 +1819,353 @@ or transport shape changes. The existing menu ABI-version export carries6.
 signed-32-bit integer or null) and existing NATM text maxLines field (-1 unlimited).
 It adds no measurement or mutation wire shape. Matched packages are required;
 older labels do not imply support. See ADR-0012 and the native text line-limit task.
+
+## Native navigation bar option metadata
+
+### Independent navigation bar — ADR-0053
+
+The ordinary standalone `NavigationBar` is a leaf with a Dart frame and a native
+Material BottomNavigationView or UIKit UITabBar. Its `navigationBar` string property is a
+JSON array of selected index, callback-enabled boolean, RTL boolean, and
+two to five destination records. Each destination record is a label,
+SF symbol or null, bundled glyph descriptor or null, and an enabled boolean.
+iOS requires the SF symbol. Android requires its bundled glyph. The host
+validates the entire configuration before applying it.
+The existing `tabIntent` event carries one unsigned index byte. Only
+the paired `NavigationShell` uses `tabViewport` or registers pane roots.
+
+The optional navigation-bar intrinsic query measures the same
+validated configuration at a finite logical width. Its result is native bar
+height before system insets. Use the application measurement context so
+theme, density, font scale and window size qualifiers match the mounted
+component. A host without the versioned query rejects the standalone
+declaration before projecting a native bar.
+
+NATM v27 contains exactly one record. Its payload is the finite width and
+maximum height as little-endian float64 values, followed by the UTF-8
+`navigationBar` configuration. Maximum height -1 denotes an unbounded offer.
+NATR v27 returns one float64 height. The existing NATM and NATR headers
+carry the request and response byte lengths.
+
+The iOS 26+ paired Search projection appends an optional search-marker node
+ID to the existing `navigationShell` JSON array. It identifies the shell's
+single `AppBarSearch` native item. The root of its existing detached results
+subtree keeps the ordinary search results lifecycle. The controller-managed
+Search destination occupies the final branch index. The controller's
+return request uses the existing one-byte `tabIntent` event and app veto.
+
+The optional `natively_ios_detached_search_version` symbol returns 1 for
+the standalone association. On iOS 26 or later, a native standalone bar
+may own one `AppBarSearch` item with its existing results root and event
+contract. The same bar configuration identifies its final item as Search
+when this child is present. `tabIntent` remains the ordinary selection event.
+The opt-in `tabChrome` event carries one little-endian float64, measured in
+logical points. A nonnegative value is the top boundary of the content
+guide for the regular iPad strip. The value -1 reports compact bottom
+placement. The host measures the chrome after UIKit layout; Dart Scaffold
+reserves it in its existing measured slots.
+The existing `contentScrollView` designation may identify one outer
+vertical scroll in the associated detached results root. The iOS results
+controller owns that scroll's chrome inset adjustment.
+
+The optional `natively_ios_navigation_bar_options_version` and
+`natively_android_navigation_bar_options_version` symbols advertise the
+metadata understood by the host. Version 1 appends a JSON object to the
+existing configuration after the optional paired Search ID. Standalone
+Android uses the same object in its existing NATM v27 configuration.
+Skippable values preserve the legacy shape on older hosts.
+
+The object has integer `version: 1` and at least one supported option.
+Paired `enabled` is an exact-length array of JSON booleans. Paired `rtl`
+is a JSON boolean. Android `labels` is `alwaysShow`, `alwaysHide` or
+`onlyShowSelected`. Android `tooltips` is an exact-length array of strings
+or null. Android `backgroundColor` and `indicatorColor` are unsigned
+32-bit ARGB integers. Android `elevation` is a nonnegative finite logical
+number. Readers reject extra fields, unknown versions, unsupported
+platform/mode combinations and incorrect value types. Omitting the object
+or a field restores its corresponding native default.
+
+`badges` is an exact-length array of JSON strings or null. Empty strings
+project native dots. The optional UIKit Search marker remains separate from
+this per-item array.
+
+iOS paired metadata version 2 accepts the version 1 fields and requires at
+least one of `iosMode` or `iosMinimizeBehavior`. `iosMode` is one of
+`automatic`, `tabBar` or `tabSidebar`. `iosMinimizeBehavior` is one
+of `automatic`, `never`, `onScrollDown` or `onScrollUp`. Project
+these strings only where the matching UIKit API is available. Omitted
+settings use the controller default. Applications without an applicable
+iOS option retain the version 1 schema. The iOS host accepts both schemas
+for paired tabs. The independent UIKit bar retains version 1 here.
+
+Android capability 2 admits Android metadata version 2 for either bar
+mode. Version 2 requires one nonempty `androidAppearance` object and
+accepts the existing Android version 1 fields. Its only keys are
+`indicatorShape`, `ripple`, `activeLabel`, `inactiveLabel`,
+`labelTint`, `iconTint`, `iconSize`, and `shadowColor`.
+`indicatorShape` is the string `stadium` or four finite nonnegative
+logical radii in physical top-left, top-right, bottom-right, bottom-left
+order. Dart resolves optional RTL mirroring before encoding. `ripple` has eight
+nullable ARGB integers in selected pressed, focused, hovered, idle
+order followed by the same four ordinary values. `labelTint` and
+`iconTint` have three nullable ARGB integers in disabled, selected,
+ordinary order. Each state tuple requires at least one color. Null slots
+inherit the corresponding native state color. Pressed takes precedence
+over focused, then hovered. The label roles are `small`, `medium`
+and `large`, using the pinned MDC Material3 LabelSmall, LabelMedium
+or LabelLarge text appearance resources. `iconSize` is positive and
+finite and must round to a pixel size in 1 through the Android MeasureSpec
+size limit.
+`shadowColor` is an unsigned 32-bit ARGB integer. API levels below 28
+retain the native elevation shadow color. Reject explicit JSON nulls
+outside state tuples, unsupported fields, wrong types, and radii that
+overflow a native float after scaling before applying any change.
+Omission clears overrides on the retained control. An Android host
+advertising capability 1 receives its existing version 1 options only.
+
+Android capability 3 adds metadata version 3 in both bar modes.
+It uses the version 2 shape with at least one additional
+`androidAppearance` key from `indicatorWidth`, `indicatorHeight`,
+`indicatorHorizontalMargin`, `itemPaddingTop`, `itemPaddingBottom`
+and `labelMaxLines`. The first five are nonnegative finite logical
+lengths. The host rounds once using display density and rejects any
+result outside the Android measured-size mask (0 to 0x00ffffff pixels).
+`labelMaxLines` is a positive signed 32-bit integer. Explicit null,
+a fractional line count, a negative length and expanded-indicator
+sentinels are invalid. The same validation applies to a temporary
+native measurement control and the retained display. Omission resets
+each property to the matching stock theme value. Metadata versions 1
+and 2 keep their exact previous fields. Version 2 is used when the
+geometry fields are omitted and for otherwise applicable styling on a
+capability 2 host. Capability 1 keeps its previous version 1 payload.
+
+The optional UIKit export `natively_ios_navigation_bar_badge_appearance_version`
+at 1 admits an explicit, independently negotiated badge style in both
+bar modes. There is no change to NATM/NATR or the existing runtime-
+and idiom-specific iOS navigation tier export. When at least one
+explicit badge color is present, metadata version 15 adds a nonempty
+`iosBadgeAppearance` object. Its only keys are `backgroundColor` and
+`foregroundColor`, each an unsigned 32-bit ARGB integer. Reject JSON
+null, booleans, non-integral values, overflow, extra keys, an empty
+object, version 15 without the object, and the object in earlier
+metadata versions.
+
+The v15 envelope accepts the same constituent policies from older
+metadata versions after the existing individual checks for each.
+For an accessory-bearing v15 envelope on an applicable iOS 18 host,
+retain the existing v13 underlap. The badge opt-in does not raise any
+other capability tier, including v14 iPad customization. Missing
+export, absence and both colors null retain the exact previous
+outgoing metadata. Native code uses the explicit values only on the
+presented `UITabBarItem` backing and restores each independent
+default on clearing. Semantics and paint from `UITab` are unchanged.
+
+On iPadOS 27 and later, iOS capability 14 admits version 14 for a
+standalone or paired tab with explicit `iosMode: "tabSidebar"`.
+Version 14 requires `iosCustomization`, with `id` (a nonblank
+app-scoped string), `destinations` (one tuple per ordinary authored
+destination), and optional `reorderGroup` (true for the existing paired
+group). Each tuple contains nonblank unique ID, placement name, hide
+permission and hidden default. Placements are `automatic`, `fixed`,
+`movable` and `optional`. IDs cannot be the system Search identifier.
+An enabled fixed item is required. Fixed items cannot be hidden, and
+a hidden default requires hide permission. Count excludes the real
+Search association. Reject unknown fields, wrong values, or a change
+in the customization declaration on an already configured node.
+Version 14 retains the valid existing options for its bar mode and
+runtime. Existing option payloads and metrics keep their bytes.
+
+On iPadOS 27 and later, iOS navigation options capability 16 admits
+two additional ordinary tab placements, `pinned` and `sidebarOnly`,
+in the existing `iosCustomization.destinations` tuples. Pinned and
+fixed entries cannot hide. On a paired group, optional
+`iosCustomization.sectionVisibility` contains one
+`[allowsHiding, hiddenByDefault]` Boolean tuple per existing
+`iosSidebarGroup.sections` entry in authored order. The first tuple
+is `[false,false]`, a hidden default requires hide permission, and
+at least one tuple requests hide permission. The policy is part of
+the mounted immutable customization declaration. Reject it on a
+standalone bar, on an ordinary paired bar, on an ineligible runtime
+or idiom, or if any tuple or count is invalid.
+
+Metadata version 16 requires at least one new placement or nondefault
+section policy. It also accepts `iosBadgeAppearance` when independently
+negotiated. The reader validates each additional policy, including
+badge shape and existing tab/sidebar eligibility, before configuring
+the controller. Without a version 16 policy, version 14 and the
+independently negotiated version 15 retain their exact previous bytes.
+On a tier 14 host, encode the two new placements as `automatic` and
+omit section visibility. Other idioms and earlier runtimes keep their
+ordinary fallback. The runtime export reports 16 only for the eligible
+iPad idiom. This does not set or imply the independent badge capability.
+
+With iOS navigation bar options capability version 3, standalone
+`navigationBar` accepts metadata version 3 on iOS 26+. It requires
+`iosMinimizeBehavior` using the same four values as the paired policy
+and optionally accepts `iosPrimaryScroll` as a positive canonical
+scroll node ID. Optional version 1 `badges` keeps its existing meaning.
+The host requires that a referenced outer scroll belongs to the same
+route as the footer. The reference supplies an observation only.
+Measurement may omit the scroll ID. Paired metadata stays at version 2.
+Standalone bars without an applicable policy keep the version 1 shape.
+
+With capability version 4, iOS 26+ standalone metadata version 4
+requires `iosMode`, accepts the version 3 minimization, scroll and
+badge fields, and registers `tabObstruction` on the bar. An observation
+ID requires a minimization policy. `tabObstruction` replaces that bar's
+`tabChrome` event. Its 36-byte payload is uint8 version 1, uint8
+presentation (0 compact reset, 1 regular), uint16 reserved zero, and
+four little-endian float64 distances (physical left, top, right, bottom).
+Units are route-local logical UIKit points with no display scaling.
+The host converts the Scaffold's native scope and content guide into
+the same route coordinate space and intersects them before subtraction.
+All distances are finite and nonnegative. Reset has four zero distances.
+Validate viewport-dependent sums against the current geometry as it is
+laid out. Transient unavailable or incompatible geometry cannot lock
+the last regular obstruction in place. Existing consumers and older
+hosts retain their existing event and payload.
+
+With iOS navigation bar options capability version 5, paired metadata
+version 5 accepts the version 2 fields and requires
+`iosProminentDestinationIndex`, a zero-based integer index into the
+existing destination rows. Reject booleans, negative or out-of-range
+values, and the final row when the Search node marker is present. Version
+5 is valid only on iOS 27 and later. The field maps to the selected
+destination's native tab identifier for presentation. Earlier iOS and
+Android omit the field. Clearing the declaration omits the field and
+returns to the version 1 or 2 shape, or omits the options object when
+empty. The host restores UIKit's default prominence on the existing
+controller.
+
+With capability version 6, standalone metadata version 6 on iOS 27
+and later requires `iosProminentDestinationIndex` with the same integer
+and range rules. It accepts the optional `badges`, `iosMode`,
+`iosMinimizeBehavior` and `iosPrimaryScroll` fields. A scroll reference
+requires a minimization policy. Validate Search exclusion against the
+final mutation graph because the Search editor is a separate child of
+the standalone bar. Measurement validates the numeric declaration and
+does not have a Search child. With mode present, register `tabObstruction`
+exactly as in version 4. Without mode, use the existing `tabChrome`
+event for the route-local controller. Clearing prominence restores
+the version 3 or 4 shape if their policies still apply, or the existing
+legacy shape. Detached Search retains its own controller contract.
+
+With capability version 7, paired metadata version 7 on iOS 26 and
+later requires the JSON boolean `iosAutomaticallyActivatesSearch: false`
+and the separate paired Search node marker. It accepts the version 2
+fields and, on iOS 27 and later, the version 5 prominence field. Reject
+other value types, `true` in this version, and declarations without the
+Search attachment. Dart omits the field for default/true and on earlier
+iOS and Android. The host restores automatic Search activation when the
+field is absent. Version 7 does not change the standalone schema.
+
+With capability version 8, paired metadata version 8 on iOS 26 and
+later requires `iosBottomAccessoryRoot`, a positive canonical UIView
+root ID. It accepts the version 2, 5 and 7 fields with their existing
+limits. The accessory root must be detached in the mutation tree and
+owned by this shell alone, distinct from branch and route roots. Clearing
+the declaration removes the accessory association and restores the
+previous metadata shape. Version 8 is specific to iOS 26 and later.
+
+The paired shell registers `tabAccessoryViewport` while declared.
+Its payload starts with uint8 placement (1 regular, 2 inline), then a
+little-endian uint64 accessory root ID, then the existing Root native
+environment encoding for the allocated content bounds. The ID must
+match the currently associated root. Width and height must be positive
+and finite. No measured payload is emitted for a hidden or unallocated
+host. Native clips the mounted root to the allocated content rectangle.
+Layout and event processing use the existing native registry and
+canonical mutation path.
+
+With capability 10, a standalone `navigationBar` native property may
+include `iosBottomAccessoryRoot` and metadata version 10 on iOS 26 or
+later. The canonical root obeys the same detached registry and exclusive
+ownership rules as the paired root. It is distinct from detached Search
+results. Intrinsic requests omit this association and measure base tab
+chrome only. Hosts below capability 10 receive the existing ordinary
+payload.
+
+Standalone reuses `tabAccessoryViewport`. Set the high bit of the
+placement byte for this form. After the existing little-endian root ID,
+insert a finite non-negative little-endian float64 for resting bottom
+clearance before the native environment bytes. Inline reports zero for
+this field. The standalone projection keeps the last regular clearance
+through inline or hidden placement. Search allocations use the same
+event. A regular Search allocation carries the last ordinary resting
+clearance and includes the current native accessory environment.
+Paired payloads retain their shape.
+
+With capability 11 on iOS 27 and later, standalone `navigationBar` metadata
+version 11 can add `iosHostedPrimaryScroll: true` to `.onScrollDown` with the
+existing positive `iosPrimaryScroll` node ID and default controller mode.
+The same ID identifies the observation and the only possible hosted scroll.
+Intrinsic measurement omits both associations. Older hosts and earlier
+runtimes keep the existing sibling observation payload.
+
+The standalone bar registers `tabHostedScroll`. Its entire payload is one
+little-endian uint64. A positive ID reports physical placement of the canonical
+scroll in the published ordinary pane. Zero reports release. The main-thread
+callback samples the current placement when delivered and invokes Dart through
+the isolate-local FFI event bridge synchronously. If release and replacement
+both occur before delivery, the callback reports the replacement. A retired or
+staged bar cannot emit. Dart withdraws the extra sibling padding only for the
+current matching scroll ID.
+
+With capability version 9, paired metadata version 9 on iOS 27 and later
+requires `iosSidebarGroup` and `iosMode: "tabSidebar"`. Its exact keys are
+`destinationIndex`, `sections` and `selectedSection`. The destination is
+an ordinary index in the existing branch array. The ordered section
+array contains 2 to 256 records of three strings, in path ID, title and
+SF Symbol order. IDs are distinct absolute paths. The nullable committed
+section is an in-range index when supplied. The first record identifies
+the branch landing page. A mounted shell retains the destination and
+section identities and order. The native host validates the metadata
+before applying it. Prior fields can coexist under their existing rules.
+
+Only a paired shell registers `tabSectionIntent`. Its payload is exactly
+two uint8 values in destination-index and section-index order. The
+ordinary `tabIntent` remains unchanged. Native sends section intent only
+for its current iPad group, including after a window trait change. Dart
+dispatches to the existing branch Router and returns the committed
+section through the configuration. No group metadata is sent to Android,
+earlier iOS or hosts without capability 9. An iPhone with capability 9
+accepts the metadata and keeps the flat tab controller.
+
+With capability 12, on iOS 15–18, the paired or standalone bottom-bar
+association uses metadata version 12 and the existing
+`iosBottomAccessoryRoot` field and detached root validation. The
+standalone bar has a dedicated UIView parent with the bar as its sole
+logical child. Both forms report regular allocation in the existing
+`tabAccessoryViewport` payload. For legacy standalone, the clearance
+field is the extra accessory height above the base tab bar. Dart adds it
+once through the footer container. The paired legacy root viewport ends
+at the measured accessory top when visible. Clearing the association
+releases the native wrapper before the registered content root.
+The legacy form is rejected on modern iOS or Android. The v8/v10/v11
+modern metadata, measurement requests and event packets are unchanged.
+
+On iOS 18.x, capability 13 admits metadata version 13 on standalone and
+paired bottom-bar associations. The root field and standalone allocation
+event use the version-12 encoding. The `LegacyAccessoryFooter` native
+container has the bar as its sole logical child. Its own empty bounds
+do not claim hits. The bar's 64-point accessory host accepts hits on
+content descendants, paints without a carrier background or clip and
+reports 64 incremental points in the existing clearance field. Direct
+Scaffold admits overlap for one eligible primary scroll and uses that
+incremental value once. A declaration serialized as version 12 keeps
+its 52-point mapping even on the new host. No intrinsic query includes
+the association.
+
+On paired version 13, `tabViewport` has exactly 209 bytes. It starts
+with the selected uint8 index with bit 7 set, the current accessory
+root as little-endian uint64, and the finite, nonnegative incremental
+clearance as little-endian float64. The last 192 bytes remain the
+ordinary NENV root environment. A zero clearance reports that this
+association has no visible bottom slot. It is valid only for the current
+root and selected index of a negotiated paired version-13 association.
+Validate those conditions before acknowledging presentation attachment
+or arming the existing geometry-committed readiness callback. The host
+samples the current selected pane and accessory when its scheduled
+callback runs, and discards detached, retired and superseded associations.
+Older hosts, modern iOS, version 12 and omitted associations retain the
+193-byte index and NENV packet exactly.

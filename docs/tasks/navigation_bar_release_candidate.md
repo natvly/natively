@@ -8,12 +8,19 @@ NavigationBar status and composition boundaries still apply.
 
 | Runtime and source | Verified behavior |
 | --- | --- |
-| Dart, final candidate | 280 application, 1,470 widget, 186 FFI, 113 engine and 333 layout tests passed. Public theme tests cover both bar modes, the old host, explicit overrides, empty local theme shielding, scope removal and live reset with retained IDs. |
+| Pinned Dart 3.13.2, final candidate | 280 application, 1,470 widget, 186 FFI, 113 engine and 333 layout tests passed. Public theme tests cover both bar modes, the old host, explicit overrides, empty local theme shielding, scope removal and live reset with retained IDs. |
 | Android API 37 and API 24, clean-derived public fixture | Standalone and paired bars used the application's theme. A long label changed to two lines, selection moved away and back with retained state, one line returned and clearing restored the baseline numeric layout. The tab accessibility label retained its badge value. API 37 measured heights were 186, 235, 206 and 186 px. API 24 stock truncation can leave the ellipsis absent after multiline → one line. Release APK built separately. |
 | iOS 27 phone simulator, final candidate UIKit suite | 343 total, 339 passed, zero failed. The iPad-only customization validation and three tests requiring a foreground app scene skipped on this test host. |
 | iOS 26.4 phone simulator, candidate public fixture | Both bar modes updated and cleared explicit badge foreground and background, including dot and numeric values, and preserved selection. The modern tab projection used native paint and the independent strip reapplied the opt-in. |
-| iPadOS 27, earlier public v16 foundation fixture | Native Edit/Done and persisted section visibility, authored route indices, pinned and sidebar-only roles, compact reachability, native Back, and regular restoration. A separate mixed Search/accessory run and a tier-14 host fixture passed. The tier-14 fixture used a host with the older capability response and no new packet. |
+| iPadOS 27, clean candidate-derived public fixtures | Both bar modes retained a tappable accessory across Search and Close at 375 pt width. Paired persistent Search retained its browse counter, then returned to Home with the footer count intact. The window returned to regular width and restored the sidebar. A separate run verified section veto, native Edit/Done, hiding the selected section, Back, persisted hiding after relaunch, and native Reset. |
+| iPadOS 27, candidate fixture with capability 14 response | Both bar modes retained reachable ordinary destinations and the authored Library section links. Existing capability-14 customization received the portable declaration. The candidate also passed its separate iPad-only packet validation. |
 | iOS device Release, unsigned | Candidate-derived fixture built for arm64. Runtime interaction checks were simulator Debug runs. |
+
+Earlier public fixtures covered regular/compact Vault reachability, pinned
+placement, hidden Grid routing, and native Back in the same v16 source
+family. The current iPad fixture exercised a real window resize. XCTest
+reported repeated 60-second animation-idle waits after Search, while the
+recorded view changes and final assertions completed.
 
 ## Detached Search accessory motion
 
@@ -66,14 +73,43 @@ tests cover reentrant refusal, inactive or stale roots, frame-batch
 validation, reversal and ordinary recovery. The iOS 26 and paired paths
 retain their existing asynchronous allocation.
 
+## Physical iOS 18
+
+The signed Profile fixture ran on the iPhone XS with iOS 18.7.12
+(build 22H390). The direct standalone IndexedStack with two scrolling
+branches and no top AppBar reproduced a 64-point endpoint drop at
+`f25809a0`: the last row went from y613–665 to y677–729 after switching
+away and back. The native viewport stayed 729 points, and UIKit clamped
+1,201 to 1,137 when the inactive scroll's content lost the resting
+padding. A matched disposable run with the scoped ADR-0058 correction
+restored y613–665 immediately in both bar modes and opened the detail on
+the first tap. Back returned to the same interactive accessory state.
+Both modes cleared and re-added the accessory. The exact production
+correction also kept a mid-list row at y83.67. A static branch reserved
+its body to y665, expanded to y729 on removal, and returned to y665
+on re-add. The keyboard run measured the active viewport edge at y521,
+matching the reported native keyboard key-region boundary. Tapping
+the visible native Done key closed the keyboard and restored the
+hittable accessory. The same signed fixture rendered the opt-in blue numeric badge on the iOS 18 item-backed strip
+in both modes.
+
+The separate stock UIKit Debug probe verified a feasible native
+appearance mapping on iOS 18.7.12. Controller-backed legacy and UITab
+presentations rendered independent standard and scroll-edge background
+and shadow when the native scroll reached its edge. For an unmanaged
+UITabBar the standard paint persisted at both positions. Updating and
+clearing restored the expected paint in all three stock configurations.
+The iOS 26.4 floating tests did not render the separate override. A
+public Natively appearance proposal remains under coordinating review.
+
 ## Open acceptance
 
-- The iPhone XS on iOS 18.7.12 was disconnected during this candidate pass.
-  Earlier physical legacy accessory results remain valid for their tested
-  builds. Fresh signed candidate runtime and separate standard/scroll-edge
-  appearance behavior on that device still need direct verification. The
-  iOS 26.4 stock appearance probe showed no independent visible mapping.
-  The candidate exposes no new standard/scroll-edge API.
+- The iOS 15–17 fallback has source and capability evidence. Physical
+  runtime acceptance on those versions remains open. The iOS 18 stock
+  appearance result remains feasibility for a separate public contract.
 - Accessibility tree labels, values, selection and hittability were
-  inspected across the native fixtures. VoiceOver and TalkBack spoken
-  announcements and external keyboard traversal remain unverified.
+  inspected across the native fixtures. The physical XS Settings switch
+  confirmed VoiceOver Off → On → Off. XCTest's touches activated the app
+  tab while VoiceOver was on. The owner heard Feed. Spoken Saved, badge
+  and accessory acceptance, TalkBack speech and external keyboard
+  traversal are paused.

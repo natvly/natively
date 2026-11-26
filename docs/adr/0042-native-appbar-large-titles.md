@@ -1295,3 +1295,51 @@ Acceptance includes plain/live title, updates/clearing, RTL, narrow/larger text,
 ordinary bars, search/subtitle/expanded titles and actual navigation transitions.
 The independent visible-count/history-title requirement is not resolved or approved
 as complete by this amendment. The previous route's actual title is unchanged.
+
+## Accepted amendment — resolve a wrapped Android AppBar in the Scaffold top slot
+
+**Status: approved in coordinating review, 2026-11-26.**
+
+An IndexedStack branch can declare a large Android AppBar through a
+stateful or stateless wrapper in its Scaffold top slot. Today Scaffold
+looks at the immediate declaration, so a wrapper takes the static
+toolbar path even when its mounted child is the same large AppBar that
+would collapse if authored directly. The Android recording and the
+native two-branch fixture show moving list rows with fixed title and
+Search bounds.
+
+Resolve the top slot's single terminal AppBar through ordinary
+component reconciliation. A transparent wrapper contributes identity
+and configuration. The terminal AppBar supplies the title intent.
+Scaffold owns the decision to enable its existing Android envelope
+and body slot. Limit the new path to a single AppBar reached through
+component-only wrappers in a branch Scaffold and apply the same large
+title, body, footer, action and sheet eligibility as the direct form.
+Other top widgets keep their measured slot. Search retains its existing
+active AppBar association.
+
+Resolve the mode within the normal build queue before native
+publication. During Scaffold's own build, one additional slot
+reconciliation can settle its configuration with the newly mounted
+terminal. A later independent wrapper rebuild uses ordinary dirty
+work. Both reuse the retained top slot, AppBarEnvelope, body boundary
+and keyboard-inset calculation. Compatible wrapper and terminal
+Elements retain their identity. When the resolved mode changes,
+update the AppBar's layout attachment and the existing envelope's
+native membership before publishing. The native toolbar keeps its
+mode-specific MDC projection and owns collapse. The app's wrapper is
+reconciled normally, once per authored configuration change. The
+mapping uses the current transport and host.
+
+A structural wrapper around the AppBar retains the existing static
+projection. Hosts without pinned-row measurement capability 2 also
+keep the wrapped bar's static fitting. Search still requires its existing
+measurement capability. Clearing or replacing the component terminal
+restores the appropriate measured slot and retires the unused envelope. The earlier
+dismissal, results and active-branch rules in
+[ADR-0014](0014-stack-layout-and-parent-data.md) continue to govern Search.
+
+Validate initial selection, a branch initially hidden, compatible title
+and action updates, replacement or clearing of the terminal and size
+transitions. Compare the direct and wrapped paths through a loaded Chat
+list, forward and reverse drags, Search, tab return, keyboard and Back.

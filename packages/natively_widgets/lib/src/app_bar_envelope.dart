@@ -1,7 +1,7 @@
 // ADR-0042 stage 2, amendment C: Android collapsing medium/large AppBar.
 //
-// Package-internal; not exported. Scaffold emits it on Android when its appBar
-// is an AppBar with a medium/large title.
+// Package-internal. Scaffold enables it for an admitted Android collapsing
+// AppBar in the top slot.
 
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
@@ -9,6 +9,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
+import 'text_button.dart' show AppBar, AppBarTitleSize;
 
 /// Stable Scaffold containment. Only Android collapsing mode projects an MDC
 /// envelope; changing that containment does not replace the body Element path.
@@ -17,11 +18,13 @@ class AppBarEnvelope extends MultiChildLayoutWidget {
     required this.enabled,
     required this.child,
     this.topInset = 0,
+    this.resolvesWrappedAppBar = false,
   });
 
   final bool enabled;
   final Widget child;
   final double topInset;
+  final bool resolvesWrappedAppBar;
 
   @override
   LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.expand);
@@ -62,6 +65,9 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
 
   @override
   bool get isNativeContainer => (widget as AppBarEnvelope).enabled;
+
+  bool get resolvesWrappedAppBar =>
+      (widget as AppBarEnvelope).resolvesWrappedAppBar;
 
   @override
   bool get isPresentationRoot => false;
@@ -111,5 +117,70 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
       _nativeId = null;
     }
     super.unmount();
+  }
+}
+
+/// Observes the existing mounted top slot through component-only wrappers.
+class WrappedAppBarSlot extends StatelessWidget {
+  const WrappedAppBarSlot({
+    required this.collapsing,
+    required this.onResolve,
+    required this.child,
+  });
+
+  final bool collapsing;
+  final void Function(Widget child, bool collapsing) onResolve;
+  final Widget child;
+
+  static bool isComponent(Widget widget) =>
+      widget is StatelessWidget ||
+      widget is StatefulWidget ||
+      widget is InheritedWidget;
+
+  static bool owns(Element bar) {
+    for (var parent = bar.parent; parent != null; parent = parent.parent) {
+      if (parent is _WrappedAppBarSlotElement) return true;
+      if (parent is! ComponentElement || !isComponent(parent.widget)) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => child;
+
+  @override
+  StatelessElement createElement() => _WrappedAppBarSlotElement(this);
+}
+
+class _WrappedAppBarSlotElement extends StatelessElement {
+  _WrappedAppBarSlotElement(WrappedAppBarSlot super.widget);
+
+  Element? get _terminalBar {
+    var element = child;
+    while (element is ComponentElement &&
+        WrappedAppBarSlot.isComponent(element.widget)) {
+      element = element.child;
+    }
+    return element != null && element.isActive && element.widget is AppBar
+        ? element
+        : null;
+  }
+
+  @override
+  void scopedChildReconciled() {
+    final slot = widget as WrappedAppBarSlot;
+    final terminal = _terminalBar?.widget as AppBar?;
+    slot.onResolve(slot.child, terminal?.titleSize == AppBarTitleSize.large);
+  }
+
+  @override
+  void update(covariant WrappedAppBarSlot newWidget) {
+    final previous = widget as WrappedAppBarSlot;
+    super.update(newWidget);
+    if (previous.collapsing != newWidget.collapsing) {
+      _terminalBar?.markNeedsBuild();
+    }
   }
 }

@@ -1280,8 +1280,11 @@ Scaffold area (below the top safe area, above the keyboard) minus the native-mea
 pinned action row. The host reports loudly if MDC ever allocates a different body
 height. These compositions throw on Android until verified: `bottomNavigationBar`,
 `floatingActionButton`, `extendBodyBehindAppBar`, and presentation in a sheet. An
-AppBar outside a Scaffold, or wrapped in another widget, uses static, non-collapsing
-content-only intrinsic fitting through ADR-0012. Standard AppBars also use this
+AppBar outside a Scaffold uses static, non-collapsing content-only intrinsic
+fitting through ADR-0012. In an IndexedStack branch Scaffold, a large AppBar
+in the top slot also collapses when reached through component-only wrappers.
+Structural wrappers and hosts without pinned-row measurement capability 2 keep
+static fitting for wrapped bars. Standard AppBars also use this
 path unless an explicit standard toolbarHeight is supplied. Android AppBar
 capability 2 / NATM-NATR v12 supplies all three defaults and the collapsing
 pinned-row reservation; legacy capability 1 supplies only static medium/large. Dart applies the parent constraints and allocates the body;

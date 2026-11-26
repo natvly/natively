@@ -265,8 +265,13 @@ returning to Feed restored the previous list position. Reverse
 scrolling expanded Feed and exposed the retained counter.
 
 The matching fixture with a widget resolving to the AppBar used the
-existing static large-toolbar projection. Its title bounds stayed
+then-existing static large-toolbar projection. Its title bounds stayed
 fixed while the list scrolled. It preserved branch Search and toolbar
-ownership through the same interactions. This amendment leaves
-envelope selection for wrapper-built AppBars to the existing Scaffold
-contract and keeps the medium-title boundary in place.
+ownership through the same interactions.
+
+The accepted [ADR-0042 mounted top slot amendment](0042-native-appbar-large-titles.md#accepted-amendment--resolve-a-wrapped-android-appbar-in-the-scaffold-top-slot)
+also admits a single large AppBar reached through component-only
+wrappers in the branch Scaffold's top slot. Scaffold settles the
+mounted terminal's envelope eligibility before publication. The same
+Search owner and active branch rules apply. Other wrapped compositions
+retain their measured toolbar and the direct medium-title guard remains.

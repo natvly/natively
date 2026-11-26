@@ -352,6 +352,31 @@ class NativeControlElement extends NativeHostElement {
     _reconcileChild();
   }
 
+  /// Updates the layout attachment when a retained native owner changes role.
+  void synchronizeNativeGeometryOwnership() {
+    final ownsGeometry = hasNativeOwnedGeometry;
+    if ((_layoutNode == null) == ownsGeometry) return;
+
+    if (ownsGeometry) {
+      _detachLayoutNode();
+      _layoutNode = null;
+    } else {
+      _layoutNode = control.createLayoutNode(root);
+      attachToLayoutHost();
+    }
+
+    root.markNativeStructureChanged();
+  }
+
+  void _detachLayoutNode() {
+  final parentNode = _layoutNode?.parent;
+  if (parentNode is SingleChildLayoutNode) {
+    parentNode.child = null;
+  } else if (parentNode is MultiChildLayoutNode) {
+    parentNode.removeChild(_layoutNode!);
+  }
+  }
+
   void _reconcileChild() {
     if (control.child != null || _child != null) {
       final oldChild = _child;
@@ -376,12 +401,7 @@ class NativeControlElement extends NativeHostElement {
   @override
   void unmount() {
     _root.unregisterControl(nativeId);
-    final parentNode = _layoutNode?.parent;
-    if (parentNode is SingleChildLayoutNode) {
-      parentNode.child = null;
-    } else if (parentNode is MultiChildLayoutNode) {
-      parentNode.removeChild(_layoutNode!);
-    }
+    _detachLayoutNode();
     super.unmount();
     _layoutNode = null;
   }

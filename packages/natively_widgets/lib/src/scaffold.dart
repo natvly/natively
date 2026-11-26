@@ -9,6 +9,7 @@ import 'align.dart';
 import 'app_bar_envelope.dart';
 import 'decorated_box.dart';
 import 'decoration.dart';
+import 'indexed_stack.dart';
 import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
@@ -62,6 +63,9 @@ class Scaffold extends StatelessWidget {
   final bool extendBody;
 
   @override
+  StatelessElement createElement() => _ScaffoldElement(this);
+
+  @override
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
     final resize = resizeToAvoidBottomInset ?? true;
@@ -72,10 +76,22 @@ class Scaffold extends StatelessWidget {
             : Theme.backgroundColorOf(context));
 
     final bar = appBar;
-    final collapsing =
-        bar is AppBar &&
-        bar.titleSize != AppBarTitleSize.standard &&
-        _measurementPlatform(context) == 2;
+    final host = _measurementContext(context);
+    final android = host?.platform == 2;
+    final wrappedOwner =
+        android &&
+            (host?.staticAppBarMeasurementVersion ?? 0) >= 2 &&
+            bar != null &&
+            WrappedAppBarSlot.isComponent(bar) &&
+            context is _ScaffoldElement &&
+            isInsideIndexedStack(context)
+        ? context
+        : null;
+    final collapsing = switch (bar) {
+      AppBar() => android && bar.titleSize != AppBarTitleSize.standard,
+      Widget() => wrappedOwner?.wrappedBarCollapses(bar) ?? false,
+      null => false,
+    };
     if (collapsing) {
       final unsupported = <String>[
         if (bottomNavigationBar != null) 'bottomNavigationBar',
@@ -95,12 +111,15 @@ class Scaffold extends StatelessWidget {
     Widget column = AppBarEnvelope(
       enabled: collapsing,
       topInset: media?.padding.top ?? 0,
+      resolvesWrappedAppBar: wrappedOwner != null,
+
       child: _ScaffoldSlots(
         collapsing: collapsing,
         media: media,
         resize: resize,
         body: body,
         appBar: appBar,
+        wrappedOwner: wrappedOwner,
         bottomNavigationBar: bottomNavigationBar,
         floatingActionButton: floatingActionButton,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
@@ -124,12 +143,65 @@ class Scaffold extends StatelessWidget {
     );
   }
 
-  static int? _measurementPlatform(BuildContext context) {
+  static ConfiguredButtonMeasurementContext? _measurementContext(
+    BuildContext context,
+  ) {
     Element? element = context as Element;
     while (element != null && element is! NativeControlRootElement) {
       element = element.parent;
     }
-    return (element as NativeControlRootElement?)?.measurementContext?.platform;
+    return (element as NativeControlRootElement?)?.measurementContext;
+  }
+}
+
+class _ScaffoldElement extends StatelessElement {
+  _ScaffoldElement(Scaffold super.widget);
+
+  Widget? _reportedBar;
+  bool _wrappedCollapsing = false;
+  bool _buildingSlots = false;
+  bool _modeChanged = false;
+
+  bool wrappedBarCollapses(Widget bar) {
+    final previous = _reportedBar;
+    return _wrappedCollapsing &&
+        previous != null &&
+        Widget.canUpdate(previous, bar);
+  }
+
+  @override
+  void performRebuild() {
+    _buildingSlots = true;
+    _modeChanged = false;
+    try {
+      super.performRebuild();
+      if (_modeChanged) {
+        // The slot now has a mounted terminal. Update the envelope in the
+        // same build before it can publish either role to the native tree.
+        _modeChanged = false;
+        super.performRebuild();
+        if (_modeChanged) {
+          throw StateError('Scaffold AppBar ownership did not settle.');
+        }
+      }
+    } finally {
+      _buildingSlots = false;
+    }
+  }
+
+  void resolveWrappedBar(Widget bar, bool collapsing) {
+    if (!identical((widget as Scaffold).appBar, bar)) return;
+
+    final previousMode = wrappedBarCollapses(bar);
+    _reportedBar = bar;
+    _wrappedCollapsing = collapsing;
+    if (previousMode == collapsing) return;
+
+    if (_buildingSlots) {
+      _modeChanged = true;
+    } else {
+      markNeedsBuild();
+    }
   }
 }
 
@@ -142,6 +214,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
     required this.resize,
     required this.body,
     required this.appBar,
+    this.wrappedOwner,
     required this.bottomNavigationBar,
     required this.floatingActionButton,
     required this.extendBodyBehindAppBar,
@@ -153,6 +226,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   final bool resize;
   final Widget? body;
   final Widget? appBar;
+  final _ScaffoldElement? wrappedOwner;
   final Widget? bottomNavigationBar;
   final Widget? floatingActionButton;
   final bool extendBodyBehindAppBar;
@@ -179,6 +253,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
       _ScaffoldBodyBoundary(collapsing: configuration.collapsing),
       _ScaffoldBar(
         content: configuration.appBar,
+        wrappedOwner: configuration.wrappedOwner,
         top: true,
         collapsing: configuration.collapsing,
         topInset: configuration.media?.padding.top ?? 0,
@@ -521,6 +596,7 @@ class _ScaffoldBar extends StatelessWidget {
     this.preserveBottomViewPadding = false,
     this.collapsing = false,
     this.topInset = 0,
+    this.wrappedOwner,
   });
 
   final Widget? content;
@@ -529,11 +605,21 @@ class _ScaffoldBar extends StatelessWidget {
   final bool preserveBottomViewPadding;
   final bool collapsing;
   final double topInset;
+  final _ScaffoldElement? wrappedOwner;
 
   @override
   Widget build(BuildContext context) {
-    final child = content ?? const SizedBox.shrink();
-    if (!hasMedia && !collapsing) return child;
+    final owner = wrappedOwner;
+    final content = this.content;
+    final child = owner != null && content != null
+        ? WrappedAppBarSlot(
+            collapsing: collapsing,
+            onResolve: owner.resolveWrappedBar,
+
+            child: content,
+          )
+        : content ?? const SizedBox.shrink();
+    if (!hasMedia && !collapsing && owner == null) return child;
 
     if (!top) {
       var media = MediaQuery.of(context).removePadding(removeTop: true);
@@ -550,7 +636,7 @@ class _ScaffoldBar extends StatelessWidget {
       ancestor = ancestor.parent;
     }
     return _ScaffoldTopChrome(
-      key: ValueKey(collapsing),
+      key: owner == null ? ValueKey(collapsing) : null,
       collapsingTopInset: collapsing ? topInset : null,
       hasMedia: hasMedia,
       present: content != null,

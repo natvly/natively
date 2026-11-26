@@ -276,6 +276,14 @@ class _AppBarElement extends NativeControlElement {
   }
 
   @override
+  void performRebuild() {
+    if (WrappedAppBarSlot.owns(this)) {
+      synchronizeNativeGeometryOwnership();
+    }
+    super.performRebuild();
+  }
+
+  @override
   void deactivate() {
     super.deactivate();
     invalidateNativelyPrimaryScrolls(_selectionBoundary ?? this);
@@ -329,7 +337,10 @@ class _AppBarElement extends NativeControlElement {
       ancestor != null;
       ancestor = ancestor.parent
     ) {
-      if (ancestor is AppBarEnvelopeElement) return ancestor.isNativeContainer;
+      if (ancestor is AppBarEnvelopeElement) {
+        return ancestor.isNativeContainer &&
+            (!ancestor.resolvesWrappedAppBar || WrappedAppBarSlot.owns(this));
+      }
     }
     return false;
   }
@@ -385,8 +396,11 @@ class _AppBarElement extends NativeControlElement {
   @override
   void completeChildConfiguration() {
     final bar = widget as AppBar;
+    // A resolved slot may be dropping its existing envelope during this
+    // rebuild. Scaffold settles the new terminal before publishing it.
     if (_androidCollapsing &&
         isInsideIndexedStack(this) &&
+        !WrappedAppBarSlot.owns(this) &&
         bar.titleSize != AppBarTitleSize.large) {
       throw UnsupportedError(
         'An Android collapsing AppBar in an IndexedStack branch requires '

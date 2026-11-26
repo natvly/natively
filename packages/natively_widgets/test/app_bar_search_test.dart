@@ -51,16 +51,19 @@ class _Transport implements MutationConsumer {
 
 class _Fixture {
   _Fixture(
-    AppBarSearch search, {
+    AppBarSearch? search, {
     int capability = 1,
     int lifecycleCapability = 1,
     int releaseCapability = 1,
     int platform = 2,
     int placementCapability = 1,
     int entryCapability = 1,
+    int appBarMeasurementCapability = 3,
     this.headings = true,
     this.branchIndex,
     this.titleSize = AppBarTitleSize.standard,
+    this.wrapTitle = false,
+    this.onWrappedState,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: transport);
     root = _widget(search).createElement()
@@ -69,7 +72,7 @@ class _Fixture {
         ConfiguredButtonMeasurementContext(
           platform: platform,
           mappingVersion: 3,
-          staticAppBarMeasurementVersion: 3,
+          staticAppBarMeasurementVersion: appBarMeasurementCapability,
           nativeButtonTypographyVersion: 1,
           nativeButtonIconMetricsVersion: 1,
           appBarSearchVersion: capability,
@@ -102,7 +105,9 @@ class _Fixture {
 
   late bool headings;
   int? branchIndex;
-  final AppBarTitleSize titleSize;
+  AppBarTitleSize titleSize;
+  final bool wrapTitle;
+  final void Function(_RetainedAppBarState)? onWrappedState;
   Key? barKey;
   TextDirection direction = TextDirection.ltr;
   Text? title;
@@ -112,14 +117,15 @@ class _Fixture {
   late final NativelyEngine engine;
   late final NativeControlRootElement root;
 
-  NativeControlRoot _widget(AppBarSearch search) {
+  NativeControlRoot _widget(AppBarSearch? search) {
+    final bar = AppBar(
+      key: barKey,
+      title: headings ? title ?? const Text('Documents') : null,
+      titleSize: titleSize,
+      search: search,
+    );
     final page = Scaffold(
-      appBar: AppBar(
-        key: barKey,
-        title: headings ? title ?? const Text('Documents') : null,
-        titleSize: titleSize,
-        search: search,
-      ),
+      appBar: wrapTitle ? _RetainedAppBar(bar, onWrappedState) : bar,
 
       body: const Text('Application body'),
     );
@@ -175,6 +181,37 @@ class _Fixture {
     engine.flush();
     root.deactivate();
     root.unmount();
+  }
+}
+
+class _RetainedAppBar extends StatefulWidget {
+  const _RetainedAppBar(this.bar, [this.onState]);
+
+  final AppBar bar;
+  final void Function(_RetainedAppBarState)? onState;
+
+  @override
+  State<_RetainedAppBar> createState() => _RetainedAppBarState();
+}
+
+class _RetainedAppBarState extends State<_RetainedAppBar> {
+  Widget? _override;
+  int buildCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onState?.call(this);
+  }
+
+  void replaceTerminal(Widget? terminal) {
+    setState(() => _override = terminal);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    buildCount++;
+    return _override ?? widget.bar;
   }
 }
 
@@ -293,6 +330,172 @@ void verifyContentValidationWithoutAssertions() {
 }
 
 void main() {
+  test('older Android measurement hosts keep the wrapped AppBar static', () {
+    final fixture = _Fixture(
+      null,
+      branchIndex: 0,
+      titleSize: .large,
+      wrapTitle: true,
+      appBarMeasurementCapability: 1,
+    );
+    addTearDown(fixture.dispose);
+
+    final nodes = fixture.engine.committedSnapshot.nodes.values;
+    expect(
+      nodes.where((node) => node.viewType.value == 'AppBarEnvelope'),
+      isEmpty,
+    );
+    expect(
+      nodes
+          .singleWhere((node) => node.viewType.value == 'AppBar')
+          .hasNativeOwnedGeometry,
+      isFalse,
+    );
+  });
+
+  test('mounted wrapper can clear or reclaim only its own collapsing slot', () {
+    final controller = AppBarSearchController();
+    final search = AppBarSearch(
+      controller: controller,
+      entry: .field,
+      results: const Text('Results'),
+    );
+    late _RetainedAppBarState state;
+    final fixture = _Fixture(
+      search,
+      branchIndex: 0,
+      titleSize: .large,
+      wrapTitle: true,
+      onWrappedState: (next) => state = next,
+    );
+    addTearDown(controller.dispose);
+    addTearDown(fixture.dispose);
+
+    Iterable<NativeNode> nodes(String type) => fixture
+        .engine
+        .committedSnapshot
+        .nodes
+        .values
+        .where((node) => node.viewType.value == type);
+    final originalBarId = nodes('AppBar').single.id;
+    expect(state.buildCount, 1);
+
+    state.replaceTerminal(
+      const AppBar(title: Text('Standard replacement configuration')),
+    );
+    fixture.engine.flush();
+    expect(state.buildCount, 2);
+    expect(nodes('AppBarEnvelope'), isEmpty);
+    expect(nodes('AppBar').single.id, originalBarId);
+    expect(nodes('AppBar').single.hasNativeOwnedGeometry, isFalse);
+
+    state.replaceTerminal(const Text('Generic header'));
+    fixture.engine.flush();
+    expect(nodes('AppBarEnvelope'), isEmpty);
+    expect(nodes('AppBar'), isEmpty);
+
+    state.replaceTerminal(
+      const Padding(
+        padding: EdgeInsets.zero,
+
+        child: AppBar(title: Text('Padded header'), titleSize: .large),
+      ),
+    );
+    fixture.engine.flush();
+    expect(nodes('AppBarEnvelope'), isEmpty);
+    expect(nodes('AppBar').single.hasNativeOwnedGeometry, isFalse);
+
+    state.replaceTerminal(null);
+    fixture.engine.flush();
+    expect(state.buildCount, 5);
+    expect(nodes('AppBarEnvelope'), hasLength(1));
+    expect(nodes('AppBar').single.hasNativeOwnedGeometry, isTrue);
+    expect(nodes('AppBar').single.id, isNot(originalBarId));
+
+      state.replaceTerminal(
+        const Padding(
+          padding: EdgeInsets.zero,
+
+          child: AppBar(title: Text('Padded replacement'), titleSize: .large),
+        ),
+      );
+      fixture.engine.flush();
+      expect(nodes('AppBarEnvelope'), isEmpty);
+      expect(nodes('AppBar').single.hasNativeOwnedGeometry, isFalse);
+  });
+
+  test(
+    'wrapped header changes native geometry role while retaining Search',
+    () {
+      final controller = AppBarSearchController();
+      final search = AppBarSearch(
+        controller: controller,
+        entry: .field,
+        results: const Text('Results'),
+      );
+      final fixture = _Fixture(
+        search,
+        branchIndex: 0,
+        titleSize: .standard,
+        wrapTitle: true,
+      );
+      addTearDown(controller.dispose);
+      addTearDown(fixture.dispose);
+
+      NativeNode appBar() => fixture.engine.committedSnapshot.nodes.values
+          .singleWhere((node) => node.viewType.value == 'AppBar');
+      final barId = appBar().id;
+      final searchId = fixture.search.id;
+      final resultsRoot = fixture.search.properties['resultsRoot'];
+      expect(appBar().hasNativeOwnedGeometry, isFalse);
+
+      for (final mode in [AppBarTitleSize.large, AppBarTitleSize.standard]) {
+        fixture.titleSize = mode;
+        fixture.update(search);
+        expect(appBar().id, barId);
+        expect(appBar().hasNativeOwnedGeometry, mode == AppBarTitleSize.large);
+        expect(fixture.search.id, searchId);
+        expect(fixture.search.properties['resultsRoot'], resultsRoot);
+      }
+    },
+  );
+
+  test('a wrapped Android large branch AppBar owns a collapsing envelope', () {
+    final controller = AppBarSearchController();
+    final search = AppBarSearch(
+      controller: controller,
+      entry: .field,
+      results: const Text('Results'),
+    );
+    final fixture = _Fixture(
+      search,
+      branchIndex: 1,
+      titleSize: .large,
+      wrapTitle: true,
+    );
+    addTearDown(controller.dispose);
+    addTearDown(fixture.dispose);
+
+    final initial = fixture.engine.committedSnapshot;
+    final envelope = initial.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'AppBarEnvelope',
+    );
+    final bar = initial.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'AppBar',
+    );
+    expect(bar.parentId, envelope.id);
+    expect(bar.hasNativeOwnedGeometry, isTrue);
+    final searchId = fixture.search.id;
+    final resultsRoot = fixture.search.properties['resultsRoot'];
+
+    fixture.branchIndex = 0;
+    fixture.update(search);
+    expect(fixture.engine.committedSnapshot[envelope.id], isNotNull);
+    expect(fixture.engine.committedSnapshot[bar.id], isNotNull);
+    expect(fixture.search.id, searchId);
+    expect(fixture.search.properties['resultsRoot'], resultsRoot);
+  });
+
   test('IndexedStack still rejects a general detached presentation root', () {
     final root = NativeControlRoot(
       measurementService: _Measurement(),

@@ -3557,6 +3557,71 @@ void main() {
     ]);
   });
 
+  test('Android branch large AppBars retain two independent envelopes', () {
+    Widget screen(int index) {
+      return Scaffold(
+        body: IndexedStack(
+          index: index,
+          sizing: StackFit.expand,
+          textDirection: TextDirection.ltr,
+
+          children: const [
+            Scaffold(
+              appBar: AppBar(title: Text('Feed'), titleSize: .large),
+
+              body: SingleChildScrollView(child: SizedBox(height: 900)),
+            ),
+
+            Scaffold(
+              appBar: AppBar(title: Text('Saved'), titleSize: .large),
+
+              body: SingleChildScrollView(child: SizedBox(height: 1000)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final fixture = _Fixture(
+      screen(0),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+      context: const ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        metricContextSerial: 1,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'branch-appbars',
+      ),
+    );
+    addTearDown(fixture.dispose);
+
+    List<NativeNode> envelopes() => fixture.engine.committedSnapshot.nodes.values
+        .where((node) => node.viewType.value == 'AppBarEnvelope')
+        .toList();
+
+    bool hidden(NativeNode node) {
+      final snapshot = fixture.engine.committedSnapshot;
+      for (NativeNode? current = node; current != null;) {
+        if (current.properties['hidden'] == const NativeValue.bool(true)) {
+          return true;
+        }
+        final parent = current.parentId;
+        current = parent == null ? null : snapshot[parent];
+      }
+      return false;
+    }
+
+    final original = envelopes();
+    expect(original, hasLength(2));
+    expect(original.map(hidden), [false, true]);
+    fixture.update(screen(1));
+    final switched = envelopes();
+    expect(switched.map((node) => node.id), original.map((node) => node.id));
+    expect(switched.map(hidden), [true, false]);
+  });
+
   test('lazy range shifts leave retained primary layout nodes clean', () {
     final controller = ScrollController();
     var rootWalks = 0;

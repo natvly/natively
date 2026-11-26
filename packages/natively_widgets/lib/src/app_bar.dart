@@ -385,9 +385,12 @@ class _AppBarElement extends NativeControlElement {
   @override
   void completeChildConfiguration() {
     final bar = widget as AppBar;
-    if (_androidCollapsing && isInsideIndexedStack(this)) {
+    if (_androidCollapsing &&
+        isInsideIndexedStack(this) &&
+        (bar.titleSize != AppBarTitleSize.large || bar.search != null)) {
       throw UnsupportedError(
-        'An Android collapsing AppBar cannot be hosted inside an IndexedStack branch.',
+        'An Android collapsing AppBar in an IndexedStack branch requires '
+        'a large title without AppBarSearch.',
       );
     }
     _validateSearchEntry(bar);

@@ -218,3 +218,30 @@ Verify initially active and inactive declarations, both branch indices,
 query and results identity, native Close or Back, switching during an
 editor presentation, and inactive input. Use the existing ordinary-title
 and route-presentation guards as independent regression controls.
+
+## Approved for implementation — Android large AppBar in an IndexedStack branch
+
+Admit a direct branch Scaffold with a large Android AppBar and the
+existing collapsing envelope. The Scaffold continues to project one
+envelope with one bar and one body. Its ordinary direct AppBar, body,
+scroll, and actions retain their existing native identities across
+branch selection. Apply the branch's existing native ancestry visibility
+to the whole envelope. Leave the outer Scaffold and its footer under
+the app's existing layout and selection.
+
+Dart owns the branch index and static body constraints. MDC owns each
+envelope's scrolling child association, collapse position, and expansion.
+The branch change must retain the outgoing envelope, its offset, and its
+body offset. Only the selected envelope can receive input. The existing
+layout restrictions on large AppBars still apply. Limit this first slice
+to large titles without branch AppBarSearch. Combining the two native
+projections and medium-title acceptance require their own checks.
+
+The published API needs no extra parameter, native node type, or wire
+field. The isolated API 37.2 proof omitted the collapsing-branch mount
+guard in a copy of the framework. It moved the Feed header height from
+443 to 292 pixels during a real list drag. Saved opened at 443 pixels
+with its own action. On return, Feed retained its 292-pixel header and
+visible rows. Reverse scrolling restored 443 pixels and Feed's counter.
+The admission keeps the existing guard for medium titles and for a
+collapsing branch AppBar with Search.

@@ -245,3 +245,28 @@ with its own action. On return, Feed retained its 292-pixel header and
 visible rows. Reverse scrolling restored 443 pixels and Feed's counter.
 The admission keeps the existing guard for medium titles and for a
 collapsing branch AppBar with Search.
+
+## Approved for implementation — Android large branch AppBar with Search
+
+Admit the two approved projections together for a direct Android large
+AppBar with `AppBarSearch`. The existing MDC envelope retains the
+toolbar, search entry, nested-scroll association and collapse position.
+The branch's Search still uses its existing route-local Material
+SearchView. The same active branch rules cover its editor, results,
+keyboard and Back. Collapsing the toolbar changes the entry's existing
+native geometry without transferring any ownership to the results.
+
+The disposable API 37.2 fixture combined the direct large AppBar
+with an explicit Search field and a real list in each branch. Its
+collapsed Feed header and visible rows survived query entry, Close
+and switching from the results to Saved. Saved used its own expanded
+header, action and query. Android Back dismissed its editor and
+returning to Feed restored the previous list position. Reverse
+scrolling expanded Feed and exposed the retained counter.
+
+The matching fixture with a widget resolving to the AppBar used the
+existing static large-toolbar projection. Its title bounds stayed
+fixed while the list scrolled. It preserved branch Search and toolbar
+ownership through the same interactions. This amendment leaves
+envelope selection for wrapper-built AppBars to the existing Scaffold
+contract and keeps the medium-title boundary in place.

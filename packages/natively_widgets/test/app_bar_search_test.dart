@@ -315,6 +315,7 @@ void main() {
   for (final (platform, titleSize) in [
     (1, AppBarTitleSize.standard),
     (2, AppBarTitleSize.standard),
+    (2, AppBarTitleSize.large),
   ]) {
     test(
       'branch Search mounts detached results on $platform with ${titleSize.name}',

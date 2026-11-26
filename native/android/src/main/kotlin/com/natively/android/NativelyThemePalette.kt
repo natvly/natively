@@ -250,6 +250,21 @@ internal data class NativelyThemePalette(
             if (bar.itemActiveIndicatorMarginHorizontal != indicatorMargin) {
                 bar.itemActiveIndicatorMarginHorizontal = indicatorMargin
             }
+
+            val expandedWidth = appearance.expandedIndicatorWidth ?: defaults.itemActiveIndicatorExpandedWidth
+            val expandedHeight = appearance.expandedIndicatorHeight ?: defaults.itemActiveIndicatorExpandedHeight
+            val expandedMargin = appearance.expandedIndicatorHorizontalMargin
+                ?: defaults.itemActiveIndicatorExpandedMarginHorizontal
+            if (bar.itemActiveIndicatorExpandedWidth != expandedWidth) {
+                bar.itemActiveIndicatorExpandedWidth = expandedWidth
+            }
+            if (bar.itemActiveIndicatorExpandedHeight != expandedHeight) {
+                bar.itemActiveIndicatorExpandedHeight = expandedHeight
+            }
+            if (bar.itemActiveIndicatorExpandedMarginHorizontal != expandedMargin) {
+                bar.itemActiveIndicatorExpandedMarginHorizontal = expandedMargin
+            }
+
             val paddingTop = appearance.itemPaddingTop ?: defaults.itemPaddingTop
             val paddingBottom = appearance.itemPaddingBottom ?: defaults.itemPaddingBottom
             if (bar.itemPaddingTop != paddingTop) bar.itemPaddingTop = paddingTop

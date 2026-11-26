@@ -804,6 +804,15 @@ tests on API 24 and 37 verified live value changes and numeric
 reset on retained items. The native truncation caveat and the separate
 expanded indicator are described in the [public reference](NAVIGATION_BAR.md).
 
+Android navigation capability 4 adds experimental expanded indicator width,
+minimum height and horizontal margin to the same Android appearance in both
+bar modes. The width supports fixed, match-available and wrap-content.
+MDC applies them in its icon-start layout and supplies defaults at reset.
+On API 37, the two native width modes had separate settings with matching
+painted widths in the stock and public fixtures. The cold icon-top path
+and the older-host projection preserved their native metrics.
+[Public configuration](NAVIGATION_BAR.md)
+
 `NavigationBarTheme`, `NavigationBarThemeData` and
 `NavigationDestinationLabelBehavior` are **experimental**. Both Android bar
 modes support Material label modes, destination tooltips, background color,

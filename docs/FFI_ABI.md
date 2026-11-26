@@ -2188,3 +2188,20 @@ Retain the existing iOS 18 validation for other constituents, including
 the independently negotiated `iosBadgeAppearance` and the version-13
 legacy accessory association. No other capability tier advances.
 Measurement parses the same configuration and owns no paint.
+
+### Android expanded indicator
+
+Android options capability and metadata version 4 admit three keys inside
+the existing `androidAppearance` object. Version 4 requires one or more
+of these keys. `expandedIndicatorWidth` accepts a finite nonnegative
+logical number, `matchAvailable` or `wrapContent`.
+`expandedIndicatorHeight` and `expandedIndicatorHorizontalMargin` accept
+finite nonnegative logical numbers. Convert each numeric length once
+using view density and the existing maximum converted size of 0x00ffffff.
+Reject wrong JSON types including Booleans, negative values and unknown
+width mode strings before application. Map the two strings to MDC -1 and
+-2 only on its expanded width setter. Missing keys restore the
+corresponding stock getter value. All old versions keep their schemas.
+When the declaration has no expanded values or the host lacks capability
+4, encode only the applicable existing style fields at their existing
+versions.

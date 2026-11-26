@@ -22,6 +22,23 @@ family. The current iPad fixture exercised a real window resize. XCTest
 reported repeated 60-second animation-idle waits after Search, while the
 recorded view changes and final assertions completed.
 
+## Android icon-start indicator
+
+The API 37 Fold fixture used a 2.4375 density and width 2,076 px in both
+public modes. The short third item rendered at 269 × 118 px for a fixed
+110.25 logical width with a 48.5 minimum height. Match-available and
+wrap-content both rendered at 419 × 118 px in this layout, with distinct
+native settings -1 and -2. The same retained stock MDC control and its cold
+mounts gave those results. Clearing restored width setting -2, height 98 px
+and margin 9 px, and the selected item and application counter survived.
+
+An existing bar resized to a 980 px window retained its icon-start
+layout and adapted its measured indicator. Returning wide restored the
+earlier bounds. A cold compact bar used MDC's icon-top layout. Its
+137 × 78 px indicator stayed the same when expanded values changed,
+matching stock. In both public compositions a build advertising the old
+tier 3 kept the default native settings through all expanded width modes.
+
 ## Detached Search accessory motion
 
 Compare cold launches on the same iOS 27 iPhone 17e simulator in Dark

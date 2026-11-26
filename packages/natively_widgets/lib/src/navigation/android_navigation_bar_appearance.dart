@@ -6,6 +6,36 @@ import '../widget_state.dart';
 /// Material label resources applied by Android's native navigation bar.
 enum AndroidNavigationBarLabelStyle { small, medium, large }
 
+/// The width requested from the native icon-start active indicator.
+final class AndroidNavigationBarExpandedIndicatorWidth {
+  const AndroidNavigationBarExpandedIndicatorWidth.fixed(double logicalWidth)
+    : logicalWidth = logicalWidth,
+      matchesAvailableWidth = false;
+
+  const AndroidNavigationBarExpandedIndicatorWidth.matchAvailable()
+    : logicalWidth = null,
+      matchesAvailableWidth = true;
+
+  const AndroidNavigationBarExpandedIndicatorWidth.wrapContent()
+    : logicalWidth = null,
+      matchesAvailableWidth = false;
+
+  /// The desired logical width for a fixed-width indicator.
+  final double? logicalWidth;
+
+  /// Whether the indicator fills the available width after native margins.
+  final bool matchesAvailableWidth;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AndroidNavigationBarExpandedIndicatorWidth &&
+      other.logicalWidth == logicalWidth &&
+      other.matchesAvailableWidth == matchesAvailableWidth;
+
+  @override
+  int get hashCode => Object.hash(logicalWidth, matchesAvailableWidth);
+}
+
 /// Optional appearance for the retained Android Material navigation bar.
 ///
 /// Use it in `NavigationBarThemeData.android`. Null fields use the corresponding
@@ -27,6 +57,9 @@ final class AndroidNavigationBarAppearance {
     this.itemPaddingTop,
     this.itemPaddingBottom,
     this.labelMaxLines,
+    this.expandedIndicatorWidth,
+    this.expandedIndicatorHeight,
+    this.expandedIndicatorHorizontalMargin,
   });
 
   /// A fill-only [StadiumBorder] or [RoundedRectangleBorder] with circular corners.
@@ -67,6 +100,13 @@ final class AndroidNavigationBarAppearance {
   /// A positive limit on the number of lines in a visible native item label.
   final int? labelMaxLines;
 
+  /// Width policy for the native icon-start layout. Null uses MDC's default.
+  final AndroidNavigationBarExpandedIndicatorWidth? expandedIndicatorWidth;
+
+  /// Minimum indicator height and horizontal edge margin in logical units.
+  final double? expandedIndicatorHeight;
+  final double? expandedIndicatorHorizontalMargin;
+
   @override
   bool operator ==(Object other) =>
       other is AndroidNavigationBarAppearance &&
@@ -84,7 +124,11 @@ final class AndroidNavigationBarAppearance {
       other.indicatorHorizontalMargin == indicatorHorizontalMargin &&
       other.itemPaddingTop == itemPaddingTop &&
       other.itemPaddingBottom == itemPaddingBottom &&
-      other.labelMaxLines == labelMaxLines;
+      other.labelMaxLines == labelMaxLines &&
+      other.expandedIndicatorWidth == expandedIndicatorWidth &&
+      other.expandedIndicatorHeight == expandedIndicatorHeight &&
+      other.expandedIndicatorHorizontalMargin ==
+          expandedIndicatorHorizontalMargin;
 
   @override
   int get hashCode => Object.hash(
@@ -103,5 +147,8 @@ final class AndroidNavigationBarAppearance {
     itemPaddingTop,
     itemPaddingBottom,
     labelMaxLines,
+    expandedIndicatorWidth,
+    expandedIndicatorHeight,
+    expandedIndicatorHorizontalMargin,
   );
 }

@@ -362,3 +362,28 @@ version 17 only when an applicable appearance declaration is present.
 The existing iOS 18 option tier remains 13, including on a badge-bearing
 association. Omission and a missing or unknown independent capability
 retain existing bytes. See the FFI reference for strict packet validation.
+
+## Approved Android expanded indicator geometry
+
+Extend the existing `AndroidNavigationBarAppearance` with
+`expandedIndicatorWidth`, `expandedIndicatorHeight` and
+`expandedIndicatorHorizontalMargin`. The width is a const
+`AndroidNavigationBarExpandedIndicatorWidth` with constructors
+`.fixed(double)`, `.matchAvailable()` and `.wrapContent()`. Null restores
+the native value. Height is a minimum logical length, and the horizontal
+margin is a logical length on either side. All lengths are finite and
+nonnegative and use the existing native pixel conversion and bounds.
+
+MDC applies expanded geometry only to its icon-start items. It calculates
+match from available width minus both margins. Fixed width is bounded by
+that space. Wrap uses the measured content. Item height may exceed the
+requested minimum when its content requires it. Native label-visibility
+or indicator-resize rules can further influence the final shape. The
+three modes set their actual MDC values. Verify live mutation and reset
+against stock retained items, since equivalent painted widths can occur
+during a mode switch even when the native width getters differ.
+
+Android options capability 4 admits only the three additional expanded
+values in the existing nested appearance object. Earlier hosts receive
+the projections they already support. Icon-top appearance and selection
+continue through their current MDC owners.

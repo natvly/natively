@@ -41,6 +41,18 @@ expanded indicator. Clearing restores the native numeric defaults. On API 24,
 stock Material can leave the ellipsis absent after returning a multiline
 label to one line.
 
+Android capability 4 adds expanded indicator geometry when MDC uses its
+icon-start layout. Declare `expandedIndicatorWidth` as
+`AndroidNavigationBarExpandedIndicatorWidth.fixed(110.25)`,
+`.matchAvailable()`, or `.wrapContent()`. The optional
+`expandedIndicatorHeight` sets a minimum height and
+`expandedIndicatorHorizontalMargin` sets each horizontal margin. All
+three numeric lengths use logical units. Clearing restores the current
+Material defaults. The original icon-top fields remain independent.
+Stock Material can render the same width for match and wrap when
+the measured content occupies the available width.
+[Android expanded indicator decision](adr/0059-native-navigation-bar-appearance-and-customization.md#approved-android-expanded-indicator-geometry)
+
 UIKit continues to own system bar appearance. In a presented
 `UITabBarItem` strip, `IOSNavigationBarOptions.badgeAppearance` opts into
 foreground and background colors independently. Omitted colors use their

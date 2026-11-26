@@ -34,6 +34,9 @@ internal data class NavigationBarAppearance(
     val itemPaddingTop: Int? = null,
     val itemPaddingBottom: Int? = null,
     val labelMaxLines: Int? = null,
+    val expandedIndicatorWidth: Int? = null,
+    val expandedIndicatorHeight: Int? = null,
+    val expandedIndicatorHorizontalMargin: Int? = null,
 ) {
     fun applyTo(bar: BottomNavigationView, theme: NativelyThemePalette?, defaultElevation: Float) {
         NativelyThemePalette.applyNavigationBar(bar, theme, this)
@@ -56,14 +59,16 @@ private data class NavigationBarOptions(
         private const val MAX_ITEM_PIXELS = 0x00ffffff
         private val geometryFields = setOf("indicatorWidth", "indicatorHeight",
             "indicatorHorizontalMargin", "itemPaddingTop", "itemPaddingBottom", "labelMaxLines")
+        private val expandedFields = setOf(
+            "expandedIndicatorWidth", "expandedIndicatorHeight", "expandedIndicatorHorizontalMargin")
 
         fun decode(value: Any, count: Int, paired: Boolean, density: Float): NavigationBarOptions {
             val input = value as? JSONObject ?: throw JSONException("Invalid navigation bar options")
             val fields = setOf("version", "labels", "tooltips", "backgroundColor", "indicatorColor", "elevation", "badges")
             val version = input.opt("version") as? Int
             val allowed = fields + (if (paired) setOf("enabled", "rtl") else emptySet()) +
-                (if (version == 2 || version == 3) setOf("androidAppearance") else emptySet())
-            if (version == null || version !in 1..3 || input.length() < 2 ||
+                (if ((version ?: 0) >= 2) setOf("androidAppearance") else emptySet())
+            if (version == null || version !in 1..4 || input.length() < 2 ||
                 input.keys().asSequence().any { it !in allowed }) {
                 throw JSONException("Invalid navigation bar options")
             }
@@ -115,14 +120,16 @@ private data class NavigationBarOptions(
                 elevation = elevation,
                 indicatorColor = if (input.has("indicatorColor")) color(input.get("indicatorColor")) else null,
             )
-            val resolvedAppearance = if (version == 2 || version == 3) {
+            val resolvedAppearance = if (version >= 2) {
                 val style = input.getJSONObject("androidAppearance")
                 val shape = style.opt("indicatorShape")
                 val styleFields = setOf("indicatorShape", "ripple", "activeLabel", "inactiveLabel",
                     "labelTint", "iconTint", "iconSize", "shadowColor") +
-                    (if (version == 3) geometryFields else emptySet())
+                    (if (version >= 3) geometryFields else emptySet()) +
+                    (if (version == 4) expandedFields else emptySet())
                 if (style.length() == 0 || style.keys().asSequence().any { it !in styleFields } ||
-                    (version == 3 && geometryFields.none(style::has))) {
+                    (version == 3 && geometryFields.none(style::has)) ||
+                    (version == 4 && expandedFields.none(style::has))) {
                     throw JSONException("Invalid Android navigation appearance")
                 }
                 fun colors(key: String, length: Int): List<Int?>? {
@@ -174,6 +181,11 @@ private data class NavigationBarOptions(
                     if (size > MAX_ITEM_PIXELS) throw JSONException("Invalid Android navigation $key")
                     return size.toInt()
                 }
+                val expandedWidth = when (style.opt("expandedIndicatorWidth")) {
+                    "matchAvailable" -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_MATCH_PARENT
+                    "wrapContent" -> NavigationBarView.ACTIVE_INDICATOR_WIDTH_WRAP_CONTENT
+                    else -> itemPixels("expandedIndicatorWidth")
+                }
                 val labelMaxLines = if (style.has("labelMaxLines")) {
                     val value = style.get("labelMaxLines") as? Int
                     if (value == null || value < 1) throw JSONException("Invalid Android navigation label max lines")
@@ -194,6 +206,9 @@ private data class NavigationBarOptions(
                     itemPaddingTop = itemPixels("itemPaddingTop"),
                     itemPaddingBottom = itemPixels("itemPaddingBottom"),
                     labelMaxLines = labelMaxLines,
+                    expandedIndicatorWidth = expandedWidth,
+                    expandedIndicatorHeight = itemPixels("expandedIndicatorHeight"),
+                    expandedIndicatorHorizontalMargin = itemPixels("expandedIndicatorHorizontalMargin"),
                 )
             } else appearance
             return NavigationBarOptions(labels, strings("tooltips"), enabled,

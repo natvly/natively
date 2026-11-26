@@ -991,10 +991,6 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       if (customization != null) version = extendedCustomization ? 16 : 14;
       options = {
         ...?options,
-        'version':
-            version < 16 && options?.containsKey('iosBadgeAppearance') == true
-            ? 15
-            : version,
         'version': options?.containsKey('iosBarAppearance') == true
             ? 17
             : (version < 16 &&
@@ -2341,15 +2337,22 @@ Map<String, Object?>? _navigationBarOptions(
       ? _androidNavigationLayout(androidStyle)
       : const <String, Object>{};
   final sendsAndroidLayout = capability >= 3 && layout.isNotEmpty;
+  final expanded = androidStyle != null
+      ? _androidNavigationExpandedLayout(androidStyle)
+      : const <String, Object>{};
+  final sendsAndroidExpanded = capability >= 4 && expanded.isNotEmpty;
   final androidAppearance = androidStyle != null
       ? {
           ..._androidNavigationAppearance(androidStyle, direction),
           if (sendsAndroidLayout) ...layout,
+          if (sendsAndroidExpanded) ...expanded,
         }
       : null;
   final sendsAndroidAppearance =
       capability >= 2 && androidAppearance?.isNotEmpty == true;
-  if (sendsAndroidAppearance) version = sendsAndroidLayout ? 3 : 2;
+  if (sendsAndroidAppearance) {
+    version = sendsAndroidExpanded ? 4 : (sendsAndroidLayout ? 3 : 2);
+  }
   if (prominence != null) version = 5;
   if (persistentSearch) version = 7;
   if (accessoryRootId != null) {
@@ -2443,7 +2446,6 @@ Map<String, Object?>? _navigationBarOptions(
     );
   }
   return {
-    'version': sendsBadgeAppearance && version < 16 ? 15 : version,
     'version': sendsBarAppearance
         ? 17
         : (sendsBadgeAppearance && version < 16 ? 15 : version),
@@ -2461,15 +2463,7 @@ Map<String, Object> _androidNavigationLayout(
     'itemPaddingTop': appearance.itemPaddingTop,
     'itemPaddingBottom': appearance.itemPaddingBottom,
   };
-  for (final MapEntry(key: name, value: length) in lengths.entries) {
-    if (length != null && (!length.isFinite || length < 0)) {
-      throw ArgumentError.value(
-        length,
-        name,
-        'Must be finite and nonnegative.',
-      );
-    }
-  }
+  _validateAndroidNavigationLengths(lengths);
 
   final lines = appearance.labelMaxLines;
   if (lines != null && (lines < 1 || lines > 0x7fffffff)) {
@@ -2483,6 +2477,39 @@ Map<String, Object> _androidNavigationLayout(
     for (final MapEntry(:key, :value) in lengths.entries) key: ?value,
     'labelMaxLines': ?lines,
   };
+}
+
+Map<String, Object> _androidNavigationExpandedLayout(
+  AndroidNavigationBarAppearance appearance,
+) {
+  final width = appearance.expandedIndicatorWidth;
+  final lengths = {
+    'expandedIndicatorWidth': width?.logicalWidth,
+    'expandedIndicatorHeight': appearance.expandedIndicatorHeight,
+    'expandedIndicatorHorizontalMargin':
+        appearance.expandedIndicatorHorizontalMargin,
+  };
+  _validateAndroidNavigationLengths(lengths);
+
+  return {
+    for (final MapEntry(:key, :value) in lengths.entries) key: ?value,
+    if (width != null && width.logicalWidth == null)
+      'expandedIndicatorWidth': width.matchesAvailableWidth
+          ? 'matchAvailable'
+          : 'wrapContent',
+  };
+}
+
+void _validateAndroidNavigationLengths(Map<String, double?> lengths) {
+  for (final MapEntry(key: name, value: length) in lengths.entries) {
+    if (length != null && (!length.isFinite || length < 0)) {
+      throw ArgumentError.value(
+        length,
+        name,
+        'Must be finite and nonnegative.',
+      );
+    }
+  }
 }
 
 Map<String, Object?> _androidNavigationAppearance(

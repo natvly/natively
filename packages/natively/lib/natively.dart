@@ -224,6 +224,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         NavigationBarThemeData,
         AndroidNavigationBarAppearance,
         AndroidNavigationBarLabelStyle,
+        AndroidNavigationBarExpandedIndicatorWidth,
         NavigationBranch,
         NavigationDestination,
         NavigationDestinationLabelBehavior,

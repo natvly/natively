@@ -686,7 +686,14 @@ void main() {
     root.unmount();
   });
 
-  for (final (platform, capability) in [(2, 3), (2, 2), (2, 1), (1, 0), (2, 0)]) {
+  for (final (platform, capability) in [
+    (2, 4),
+    (2, 3),
+    (2, 2),
+    (2, 1),
+    (1, 0),
+    (2, 0),
+  ]) {
     test('NavigationBar options on platform $platform, host $capability', () {
       final service = _BarMeasurement();
       final selected = <int>[];
@@ -726,6 +733,10 @@ void main() {
                     itemPaddingTop: 13.25,
                     itemPaddingBottom: 11.75,
                     labelMaxLines: 2,
+                    expandedIndicatorWidth:
+                        AndroidNavigationBarExpandedIndicatorWidth.matchAvailable(),
+                    expandedIndicatorHeight: 36.5,
+                    expandedIndicatorHorizontalMargin: 8.25,
                   ),
                 ),
 
@@ -789,6 +800,11 @@ void main() {
                 'itemPaddingTop': 13.25,
                 'itemPaddingBottom': 11.75,
                 'labelMaxLines': 2,
+              },
+              if (capability >= 4) ...{
+                'expandedIndicatorWidth': 'matchAvailable',
+                'expandedIndicatorHeight': 36.5,
+                'expandedIndicatorHorizontalMargin': 8.25,
               },
             },
         });

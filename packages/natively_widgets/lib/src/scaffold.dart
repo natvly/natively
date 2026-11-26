@@ -612,6 +612,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
                 ? 0.0
                 : configuration.media?.viewPadding.bottom ?? 0.0,
             hostedScroll: _hostedScroll,
+            retainsInactiveClearance: legacyStandalone,
           )
         : null;
     var residual = configuration.media?.removePadding(

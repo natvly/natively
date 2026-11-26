@@ -15,6 +15,7 @@ typedef StandaloneTabOverlap = ({
   double height,
   double systemBottom,
   NativeNodeId? hostedScroll,
+  bool retainsInactiveClearance,
 });
 
 bool supportsLegacyTabAccessoryOverlap(
@@ -424,10 +425,11 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   void _configure() {
     final next = widget as NativelyPrimaryScroll;
     final automatic = _isAutomatic();
+    final visible = isIndexedStackBranchVisible(this);
     final overlap =
         !_nested &&
-            isVerticalPrimaryScrollCandidate(this) &&
-            isIndexedStackBranchVisible(this)
+            (visible || _standaloneBottomPadding > 0) &&
+            isVerticalPrimaryScrollCandidate(this)
         ? StandaloneTabOverlapScope.of(this)?.overlap
         : null;
     final hostedScroll = overlap?.hostedScroll;
@@ -435,12 +437,18 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         automatic &&
         hostedScroll != null &&
         hostedScroll == standalonePrimaryScrollId(this);
-    final padding = overlap == null || hosted
-        ? 0.0
-        : (overlap.height - (automatic ? overlap.systemBottom : 0.0)).clamp(
-            0.0,
-            overlap.height,
-          );
+    var padding = 0.0;
+    if (overlap != null && !hosted) {
+      if (visible) {
+        padding = (overlap.height - (automatic ? overlap.systemBottom : 0.0))
+            .clamp(0.0, overlap.height);
+      } else if (overlap.retainsInactiveClearance &&
+          _standaloneBottomPadding == overlap.height) {
+        // Both branches still share the extended viewport. Removing the
+        // resting padding here would clamp the hidden scroll's endpoint.
+        padding = _standaloneBottomPadding;
+      }
+    }
 
     if (_automatic == automatic && _standaloneBottomPadding == padding) return;
 

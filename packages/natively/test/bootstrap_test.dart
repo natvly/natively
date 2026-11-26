@@ -4963,12 +4963,13 @@ void main() {
           void show({
             bool withAccessory = true,
             bool withScroll = true,
+            bool withOtherScroll = false,
             String? label,
           }) {
             runApp(
               Scaffold(
                 body: IndexedStack(
-                  index: withScroll ? 0 : 1,
+                  index: withOtherScroll ? 2 : (withScroll ? 0 : 1),
                   sizing: .expand,
                   children: [
                     if (wireVersion == 13)
@@ -4989,6 +4990,14 @@ void main() {
                     const DecoratedBox(
                       decoration: BoxDecoration(color: Color(0xFF124578)),
                     ),
+
+                    if (wireVersion == 13)
+                      ListView.builder(
+                        itemCount: 25,
+                        itemExtent: 50,
+                        padding: EdgeInsets.zero,
+                        itemBuilder: (_, _) => const SizedBox(height: 50),
+                      ),
                   ],
                 ),
 
@@ -5017,7 +5026,7 @@ void main() {
             (node) => node.viewType.value == 'NavigationBar',
           );
           NativeNode scroll() => engine.committedSnapshot.nodes.values
-              .singleWhere((node) => node.viewType.value == 'UIScrollView');
+              .firstWhere((node) => node.viewType.value == 'UIScrollView');
           final encoded =
               bar().properties['navigationBar'] as NativeStringValue;
           final metadata = (jsonDecode(encoded.value) as List).last;
@@ -5096,7 +5105,51 @@ void main() {
             );
             adapter.drain();
             bindings.batches.clear();
+            final otherScrollId = engine.committedSnapshot.nodes.values
+                .singleWhere(
+                  (node) =>
+                      node.viewType.value == 'UIScrollView' &&
+                      node.id != selectedScrollId,
+                )
+                .id;
+
+            NativeValue? extent(NativeNodeId id) =>
+                engine.committedSnapshot[id]!.properties['contentHeight'];
+
+            expect(extent(otherScrollId), const NativeValue.double(1250));
+            show(withOtherScroll: true);
+            expect(scroll().frame.height, initialScroll.height);
+            expect(extent(selectedScrollId), const NativeValue.double(1264));
+            expect(extent(otherScrollId), const NativeValue.double(1314));
+
+            show();
+            expect(extent(selectedScrollId), const NativeValue.double(1264));
+            expect(extent(otherScrollId), const NativeValue.double(1314));
+
+            bindings.dispatchNativeEvent(
+              0,
+              '__natively_environment__',
+              NativeEnvironmentCodec.encodeRoot(
+                _accessoryAllocation(393, height: 852, keyboardOverlap: 320),
+              ),
+            );
+            adapter.drain();
+            expect(extent(selectedScrollId), const NativeValue.double(1200));
+            expect(extent(otherScrollId), const NativeValue.double(1250));
+            bindings.dispatchNativeEvent(
+              0,
+              '__natively_environment__',
+              NativeEnvironmentCodec.encodeRoot(bindings.queryEnvironment()!),
+            );
+            adapter.drain();
+            expect(extent(selectedScrollId), const NativeValue.double(1264));
+            expect(extent(otherScrollId), const NativeValue.double(1250));
+            show(withOtherScroll: true);
+            show();
+
             show(withScroll: false);
+            expect(extent(selectedScrollId), const NativeValue.double(1200));
+            expect(extent(otherScrollId), const NativeValue.double(1250));
             final staticBody = engine.committedSnapshot.nodes.values
                 .singleWhere(
                   (node) =>
@@ -5165,7 +5218,21 @@ void main() {
 
           final barId = bar().id;
           final scrollId = scroll().id;
+          if (underlap) {
+            show(withOtherScroll: true);
+            show();
+          }
           show(withAccessory: false);
+          if (underlap) {
+            final other = engine.committedSnapshot.nodes.values.singleWhere(
+              (node) =>
+                  node.viewType.value == 'UIScrollView' && node.id != scrollId,
+            );
+            expect(
+              other.properties['contentHeight'],
+              const NativeValue.double(1250),
+            );
+          }
           expect(engine.committedSnapshot[root], isNull);
           expect(bar().eventTypes, isNot(contains('tabAccessoryViewport')));
           expect(

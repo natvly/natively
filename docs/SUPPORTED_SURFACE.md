@@ -706,6 +706,12 @@ Programmatic activation leaves the callback for actual user intents. A paired
 shell inside an ordinary route uses Phase 14 branch and enclosing Navigator
 stacks. Each platform uses its own chrome, viewport and native Back lifecycle.
 
+NavigationBar release verification distinguishes Android TalkBack audio,
+Android virtual hardware-keyboard events, physical keyboard acceptance,
+and native runtime coverage of earlier iOS fallback. The current evidence
+and open checks apply to both direct Scaffold compositions.
+[NavigationBar release verification](tasks/navigation_bar_release_candidate.md#open-acceptance)
+
 `NavigationBar.ios` is the sole declaration for the experimental
 `IOSNavigationBarOptions` in both compositions. The paired bar supports
 UIKit mode from iOS 18 and scroll minimization from iOS 26. On Android both

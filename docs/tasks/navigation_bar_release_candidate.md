@@ -161,15 +161,41 @@ standard and edge backgrounds and their native separator. The test also
 selected a retained destination and exercised the legacy accessory. This
 is iPhone XS runtime evidence.
 
+## Android TalkBack spoken verification
+
+TalkBack 17.0 ran on the API 37 Fold emulator with the public app
+at `e1bfbcfe`. Audio came from the guest's actual PCM stream and was
+transcribed locally. Both standalone and paired bars announced Feed
+with its numeric badge 7 and selected state, Saved and Profile with tab
+positions, and Unavailable as disabled. A separate TalkBack gesture run
+activated Saved in both compositions. The spoken run targeted actual
+native accessibility focus with TalkBack still bound. The gesture run
+confirmed the resulting authored Saved content. Accessibility labels,
+audio recordings and activation each verified a different part of the
+same exposed control.
+
+## Android keyboard verification
+
+The API 37 Fold emulator ran the release-derived app at `e1bfbcfe`.
+Both standalone and paired bars received Tab, Shift+Tab and Enter through
+the guest's virtual hardware keyboard. Android logged `qwerty2`, input
+device 0 and real keyboard scan codes. Focus traversed Feed, Saved and
+Profile in both directions and skipped disabled Unavailable. Enter
+activated Saved and Profile, and returning to Feed preserved its body
+counter. These events were generated through the emulator keyboard
+transport. No physical keyboard was connected to an Android device.
+
 ## Open acceptance
 
-- The iOS 15–17 fallback has source and capability evidence. Physical
-  runtime acceptance on those versions remains open. Regular iPad top
-  and sidebar painting remains native. The physical appearance test used
-  the iPhone XS.
-- Accessibility tree labels, values, selection and hittability were
-  inspected across the native fixtures. The physical XS Settings switch
-  confirmed VoiceOver Off → On → Off. XCTest's touches activated the app
-  tab while VoiceOver was on. The owner heard Feed. Spoken Saved, badge
-  and accessory acceptance, TalkBack speech and external keyboard
-  traversal are paused.
+- The older iOS fallback has source and capability evidence. A clean
+  phase-15 checkout passed 27 targeted legacy and standalone policy
+  tests. The available simulators started at iOS 26.4 and no available
+  authorized device ran iOS 15–17. Native runtime acceptance needs an
+  existing iOS 15–17 target. Earlier physical iPhone XS evidence covers
+  iOS 18.7.12.
+- Physical external-keyboard traversal and activation needs an authorized
+  device and connected keyboard. The API 37 run covers the Android virtual
+  hardware input path.
+- VoiceOver remains paused. The prior physical owner heard Feed. Spoken
+  Saved, badge and accessory acceptance remains open. No VoiceOver
+  setting was changed in this run.

@@ -242,6 +242,21 @@ internal data class NativelyThemePalette(
             val iconSize = appearance.iconSize ?: defaults.itemIconSize
             if (bar.itemIconSize != iconSize) bar.itemIconSize = iconSize
 
+            val indicatorWidth = appearance.indicatorWidth ?: defaults.itemActiveIndicatorWidth
+            val indicatorHeight = appearance.indicatorHeight ?: defaults.itemActiveIndicatorHeight
+            val indicatorMargin = appearance.indicatorHorizontalMargin ?: defaults.itemActiveIndicatorMarginHorizontal
+            if (bar.itemActiveIndicatorWidth != indicatorWidth) bar.itemActiveIndicatorWidth = indicatorWidth
+            if (bar.itemActiveIndicatorHeight != indicatorHeight) bar.itemActiveIndicatorHeight = indicatorHeight
+            if (bar.itemActiveIndicatorMarginHorizontal != indicatorMargin) {
+                bar.itemActiveIndicatorMarginHorizontal = indicatorMargin
+            }
+            val paddingTop = appearance.itemPaddingTop ?: defaults.itemPaddingTop
+            val paddingBottom = appearance.itemPaddingBottom ?: defaults.itemPaddingBottom
+            if (bar.itemPaddingTop != paddingTop) bar.itemPaddingTop = paddingTop
+            if (bar.itemPaddingBottom != paddingBottom) bar.itemPaddingBottom = paddingBottom
+            val maxLines = appearance.labelMaxLines ?: defaults.getLabelMaxLines(0)
+            if (bar.getLabelMaxLines(0) != maxLines) bar.setLabelMaxLines(maxLines)
+
             val active = appearance.activeLabel ?: defaults.itemTextAppearanceActive
             val inactive = appearance.inactiveLabel ?: defaults.itemTextAppearanceInactive
             val horizontalActive = appearance.activeLabel ?: defaults.horizontalItemTextAppearanceActive

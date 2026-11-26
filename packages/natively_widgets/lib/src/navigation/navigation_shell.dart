@@ -2240,12 +2240,19 @@ Map<String, Object?>? _navigationBarOptions(
   }
   var version = mode != null || minimizeBehavior != null ? 2 : 1;
   final androidStyle = android ? style.android : null;
+  final layout = androidStyle != null
+      ? _androidNavigationLayout(androidStyle)
+      : const <String, Object>{};
+  final sendsAndroidLayout = capability >= 3 && layout.isNotEmpty;
   final androidAppearance = androidStyle != null
-      ? _androidNavigationAppearance(androidStyle, direction)
+      ? {
+          ..._androidNavigationAppearance(androidStyle, direction),
+          if (sendsAndroidLayout) ...layout,
+        }
       : null;
   final sendsAndroidAppearance =
       capability >= 2 && androidAppearance?.isNotEmpty == true;
-  if (sendsAndroidAppearance) version = 2;
+  if (sendsAndroidAppearance) version = sendsAndroidLayout ? 3 : 2;
   if (prominence != null) version = 5;
   if (persistentSearch) version = 7;
   if (accessoryRootId != null) {
@@ -2306,6 +2313,40 @@ Map<String, Object?>? _navigationBarOptions(
   return {
     'version': version,
     ...options,
+  };
+}
+
+Map<String, Object> _androidNavigationLayout(
+  AndroidNavigationBarAppearance appearance,
+) {
+  final lengths = {
+    'indicatorWidth': appearance.indicatorWidth,
+    'indicatorHeight': appearance.indicatorHeight,
+    'indicatorHorizontalMargin': appearance.indicatorHorizontalMargin,
+    'itemPaddingTop': appearance.itemPaddingTop,
+    'itemPaddingBottom': appearance.itemPaddingBottom,
+  };
+  for (final MapEntry(key: name, value: length) in lengths.entries) {
+    if (length != null && (!length.isFinite || length < 0)) {
+      throw ArgumentError.value(
+        length,
+        name,
+        'Must be finite and nonnegative.',
+      );
+    }
+  }
+
+  final lines = appearance.labelMaxLines;
+  if (lines != null && (lines < 1 || lines > 0x7fffffff)) {
+    throw ArgumentError.value(
+      lines,
+      'labelMaxLines',
+      'Must be a positive int32.',
+    );
+  }
+  return {
+    for (final MapEntry(:key, :value) in lengths.entries) key: ?value,
+    'labelMaxLines': ?lines,
   };
 }
 

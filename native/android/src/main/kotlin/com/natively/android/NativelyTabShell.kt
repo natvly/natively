@@ -28,6 +28,12 @@ internal data class NavigationBarAppearance(
     val iconTint: List<Int?>? = null,
     val iconSize: Int? = null,
     val shadowColor: Int? = null,
+    val indicatorWidth: Int? = null,
+    val indicatorHeight: Int? = null,
+    val indicatorHorizontalMargin: Int? = null,
+    val itemPaddingTop: Int? = null,
+    val itemPaddingBottom: Int? = null,
+    val labelMaxLines: Int? = null,
 ) {
     fun applyTo(bar: BottomNavigationView, theme: NativelyThemePalette?, defaultElevation: Float) {
         NativelyThemePalette.applyNavigationBar(bar, theme, this)
@@ -47,13 +53,17 @@ private data class NavigationBarOptions(
     val badges: List<String?>? = null,
 ) {
     companion object {
+        private const val MAX_ITEM_PIXELS = 0x00ffffff
+        private val geometryFields = setOf("indicatorWidth", "indicatorHeight",
+            "indicatorHorizontalMargin", "itemPaddingTop", "itemPaddingBottom", "labelMaxLines")
+
         fun decode(value: Any, count: Int, paired: Boolean, density: Float): NavigationBarOptions {
             val input = value as? JSONObject ?: throw JSONException("Invalid navigation bar options")
             val fields = setOf("version", "labels", "tooltips", "backgroundColor", "indicatorColor", "elevation", "badges")
             val version = input.opt("version") as? Int
             val allowed = fields + (if (paired) setOf("enabled", "rtl") else emptySet()) +
-                (if (version == 2) setOf("androidAppearance") else emptySet())
-            if (version == null || version !in 1..2 || input.length() < 2 ||
+                (if (version == 2 || version == 3) setOf("androidAppearance") else emptySet())
+            if (version == null || version !in 1..3 || input.length() < 2 ||
                 input.keys().asSequence().any { it !in allowed }) {
                 throw JSONException("Invalid navigation bar options")
             }
@@ -105,12 +115,14 @@ private data class NavigationBarOptions(
                 elevation = elevation,
                 indicatorColor = if (input.has("indicatorColor")) color(input.get("indicatorColor")) else null,
             )
-            val resolvedAppearance = if (version == 2) {
+            val resolvedAppearance = if (version == 2 || version == 3) {
                 val style = input.getJSONObject("androidAppearance")
                 val shape = style.opt("indicatorShape")
                 val styleFields = setOf("indicatorShape", "ripple", "activeLabel", "inactiveLabel",
-                    "labelTint", "iconTint", "iconSize", "shadowColor")
-                if (style.length() == 0 || style.keys().asSequence().any { it !in styleFields }) {
+                    "labelTint", "iconTint", "iconSize", "shadowColor") +
+                    (if (version == 3) geometryFields else emptySet())
+                if (style.length() == 0 || style.keys().asSequence().any { it !in styleFields } ||
+                    (version == 3 && geometryFields.none(style::has))) {
                     throw JSONException("Invalid Android navigation appearance")
                 }
                 fun colors(key: String, length: Int): List<Int?>? {
@@ -156,6 +168,17 @@ private data class NavigationBarOptions(
                     }
                     size.toInt()
                 } else null
+                fun itemPixels(key: String): Int? {
+                    if (!style.has(key)) return null
+                    val size = kotlin.math.floor(pixels(style.get(key)) + 0.5)
+                    if (size > MAX_ITEM_PIXELS) throw JSONException("Invalid Android navigation $key")
+                    return size.toInt()
+                }
+                val labelMaxLines = if (style.has("labelMaxLines")) {
+                    val value = style.get("labelMaxLines") as? Int
+                    if (value == null || value < 1) throw JSONException("Invalid Android navigation label max lines")
+                    value
+                } else null
                 appearance.copy(
                     indicatorCorners = corners,
                     ripple = colors("ripple", 8),
@@ -165,6 +188,12 @@ private data class NavigationBarOptions(
                     iconTint = colors("iconTint", 3),
                     iconSize = iconSize,
                     shadowColor = if (style.has("shadowColor")) color(style.get("shadowColor")) else null,
+                    indicatorWidth = itemPixels("indicatorWidth"),
+                    indicatorHeight = itemPixels("indicatorHeight"),
+                    indicatorHorizontalMargin = itemPixels("indicatorHorizontalMargin"),
+                    itemPaddingTop = itemPixels("itemPaddingTop"),
+                    itemPaddingBottom = itemPixels("itemPaddingBottom"),
+                    labelMaxLines = labelMaxLines,
                 )
             } else appearance
             return NavigationBarOptions(labels, strings("tooltips"), enabled,

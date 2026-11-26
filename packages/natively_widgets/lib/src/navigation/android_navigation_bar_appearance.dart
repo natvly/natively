@@ -21,6 +21,12 @@ final class AndroidNavigationBarAppearance {
     this.iconColor,
     this.iconSize,
     this.shadowColor,
+    this.indicatorWidth,
+    this.indicatorHeight,
+    this.indicatorHorizontalMargin,
+    this.itemPaddingTop,
+    this.itemPaddingBottom,
+    this.labelMaxLines,
   });
 
   /// A fill-only [StadiumBorder] or [RoundedRectangleBorder] with circular corners.
@@ -46,6 +52,21 @@ final class AndroidNavigationBarAppearance {
   /// Native outline shadow on Android API 28 and later.
   final Color? shadowColor;
 
+  /// Desired width and height of the indicator in the native icon-top layout.
+  /// The values are logical lengths. Material constrains the width to fit.
+  final double? indicatorWidth;
+  final double? indicatorHeight;
+
+  /// Logical minimum separation from the item edges in the icon-top layout.
+  final double? indicatorHorizontalMargin;
+
+  /// Logical item spacing above the icon and below the label.
+  final double? itemPaddingTop;
+  final double? itemPaddingBottom;
+
+  /// A positive limit on the number of lines in a visible native item label.
+  final int? labelMaxLines;
+
   @override
   bool operator ==(Object other) =>
       other is AndroidNavigationBarAppearance &&
@@ -57,7 +78,13 @@ final class AndroidNavigationBarAppearance {
       other.labelColor == labelColor &&
       other.iconColor == iconColor &&
       other.iconSize == iconSize &&
-      other.shadowColor == shadowColor;
+      other.shadowColor == shadowColor &&
+      other.indicatorWidth == indicatorWidth &&
+      other.indicatorHeight == indicatorHeight &&
+      other.indicatorHorizontalMargin == indicatorHorizontalMargin &&
+      other.itemPaddingTop == itemPaddingTop &&
+      other.itemPaddingBottom == itemPaddingBottom &&
+      other.labelMaxLines == labelMaxLines;
 
   @override
   int get hashCode => Object.hash(
@@ -70,5 +97,11 @@ final class AndroidNavigationBarAppearance {
     iconColor,
     iconSize,
     shadowColor,
+    indicatorWidth,
+    indicatorHeight,
+    indicatorHorizontalMargin,
+    itemPaddingTop,
+    itemPaddingBottom,
+    labelMaxLines,
   );
 }

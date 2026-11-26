@@ -295,12 +295,9 @@ class NativeControlElement extends NativeHostElement {
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
     _root.markNativeStructureChanged();
-    if ((isPresentationRoot ||
-            (hasNativeOwnedGeometry && viewType.value == 'AppBar')) &&
-        isInsideIndexedStack(this)) {
+    if (isPresentationRoot && isInsideIndexedStack(this)) {
       throw UnsupportedError(
-        'Native presentations and controller-managed AppBars cannot be '
-        'hosted inside an IndexedStack branch.',
+        'Native presentations cannot be hosted inside an IndexedStack branch.',
       );
     }
     if (!hasNativeOwnedGeometry) attachToLayoutHost();

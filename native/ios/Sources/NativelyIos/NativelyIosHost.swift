@@ -61,7 +61,7 @@ public final class NativelyIosHost: NSObject {
         case view(UIView)
         #if canImport(UIKit)
         case item(UIBarButtonItem)
-        case appBar(UINavigationItem)
+        case appBar(UINavigationItem, active: Bool)
         #endif
     }
 
@@ -86,8 +86,13 @@ public final class NativelyIosHost: NSObject {
         return nil
     }
     public func nativeAppBar(_ id: UInt64) -> UINavigationItem? {
-        if case .appBar(let item)? = platformNodes[id] { return item }
+        if case .appBar(let item, true)? = platformNodes[id] { return item }
         return nil
+    }
+
+    private func isAppBarNode(_ id: UInt64) -> Bool {
+        if case .appBar? = platformNodes[id] { return true }
+        return false
     }
     #endif
 
@@ -3470,6 +3475,7 @@ public final class NativelyIosHost: NSObject {
             if view is UITextField { return "UITextField" }
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
+            if view is NativelyIndexedStackView { return "IndexedStack" }
             return "UIView"
         }
         #if canImport(UIKit)
@@ -3494,6 +3500,7 @@ public final class NativelyIosHost: NSObject {
             }
         }
         #if canImport(UIKit)
+        var hiddenViews = Set(registry.compactMap { id, view in view.isHidden ? id : nil })
         var shadowPreferred = subtreePreferred
         var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
             if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
@@ -3857,7 +3864,13 @@ public final class NativelyIosHost: NSObject {
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
                 }
-                if name == "hidden" { continue }
+                if name == "hidden" {
+                    #if canImport(UIKit)
+                    if value == .boolValue(true) { hiddenViews.insert(id) }
+                    else { hiddenViews.remove(id) }
+                    #endif
+                    continue
+                }
                 if name == "interactiveSelectionEnabled", types[id] == "UITextView" {
                     if value == .boolValue(false) { shadowPassiveText.insert(id) }
                     else { shadowPassiveText.remove(id) }
@@ -4017,13 +4030,17 @@ public final class NativelyIosHost: NSObject {
         // Validate every final association before touching UIKit. Resolve the
         // nearest owned presentation root; never borrow an ancestor's bar for
         // a bare modal or a nested Navigator's route.
-        var appBarOwners: [UInt64: (NativelyPageNavigation, UInt64, UINavigationItem)] = [:]
+        typealias AppBarOwner = (NativelyPageNavigation, UInt64, UINavigationItem)
+        var appBarOwners: [UInt64: AppBarOwner] = [:]
+        var inactiveAppBars: [UInt64: AppBarOwner] = [:]
         var occupiedAppBarRoots = Set<UInt64>()
         var releasedAppBars = Set<UInt64>()
         appBarScan: for id in nodes where types[id] == "AppBar" {
             var ancestor = parents[id]
             var seen = Set<UInt64>()
-            var association: (NativelyPageNavigation, UInt64, UINavigationItem)?
+            var association: AppBarOwner?
+            var hiddenBranch = false
+            var insideStack = false
             while let current = ancestor {
                 guard seen.insert(current).inserted else { return .invalidParent }
                 // Inside a released page awaiting Dart's deletion: no bar to configure.
@@ -4038,12 +4055,19 @@ public final class NativelyIosHost: NSObject {
                     association = (owner, current, item)
                     break
                 }
+                if types[current] == "IndexedStack" { insideStack = true }
+                hiddenBranch = hiddenBranch || hiddenViews.contains(current)
                 ancestor = parents[current]
             }
-            guard let association,
-                  occupiedAppBarRoots.insert(association.1).inserted else { return .invalidNavigation }
-            if let existing = nativeAppBar(id), existing !== association.2 { return .invalidNavigation }
-            appBarOwners[id] = association
+            guard let association else { return .invalidNavigation }
+            if case .appBar(let existing, _)? = platformNodes[id],
+               existing !== association.2 { return .invalidNavigation }
+            if insideStack && hiddenBranch {
+                inactiveAppBars[id] = association
+            } else {
+                guard occupiedAppBarRoots.insert(association.1).inserted else { return .invalidNavigation }
+                appBarOwners[id] = association
+            }
         }
 
         // Resolve the designated scroll through the same validated route roots
@@ -4104,6 +4128,7 @@ public final class NativelyIosHost: NSObject {
             if let retained = nativeView(id) as? NativelyAppBarSearch,
                retained.properties["searchEntry"] != nextEntry { return .invalidPropertyType }
             guard let parent = parents[id], types[parent] == "AppBar",
+                  inactiveAppBars[parent] == nil,
                   let p = searchProperties[id], NativelyAppBarSearch.validEditing(p),
                   case .intValue(let root)? = p["resultsRoot"], root > 0,
                   (children[id] ?? []).isEmpty, parents[UInt64(root)] == nil, types[UInt64(root)] == "UIView",
@@ -4309,10 +4334,10 @@ public final class NativelyIosHost: NSObject {
         // changes. Lazy-row batches must not replace UIKit's toolbar groups or
         // overflow menus. Event-only changes still refresh menu availability.
         let changedEventNodes = Set(shadowEvents.symmetricDifference(registeredEvents).map(\.nodeId))
-        let changedAppBars = Set(nodes.filter { id in
-            guard types[id] == "AppBar" else { return false }
+        let newlyActiveAppBars = Set(appBarOwners.keys.filter { nativeAppBar($0) == nil })
+        let changedAppBars = Set(appBarOwners.keys.filter { id in
             let members = children[id] ?? []
-            return nativeAppBar(id) == nil ||
+            return newlyActiveAppBars.contains(id) ||
                 configuredButtonProperties[id] != shadowButtonProperties[id] ||
                 childrenMap[id] != children[id] ||
                 members.contains { child in
@@ -4417,8 +4442,8 @@ public final class NativelyIosHost: NSObject {
             case .createNode(let id, let type):
                 #if canImport(UIKit)
                 if type == "AppBar" {
-                    guard let association = appBarOwners[id] else { return .invalidNavigation }
-                    platformNodes[id] = .appBar(association.2)
+                    guard let association = appBarOwners[id] ?? inactiveAppBars[id] else { return .invalidNavigation }
+                    platformNodes[id] = .appBar(association.2, active: false)
                     childrenMap[id] = []
                     continue
                 }
@@ -4538,7 +4563,7 @@ public final class NativelyIosHost: NSObject {
 
             case .insertChild(let parentId, let childId, let index):
                 #if canImport(UIKit)
-                if nativeItem(childId) != nil || nativeAppBar(childId) != nil || nativeView(childId) is NativelyAppBarSearch {
+                if nativeItem(childId) != nil || isAppBarNode(childId) || nativeView(childId) is NativelyAppBarSearch {
                     nodeParents[childId] = parentId
                     childrenMap[parentId, default: []].insert(childId, at: index)
                     continue
@@ -4593,7 +4618,7 @@ public final class NativelyIosHost: NSObject {
 
             case .moveChild(let parentId, let childId, let newIndex):
                 #if canImport(UIKit)
-                if nativeItem(childId) != nil || nativeAppBar(childId) != nil || nativeView(childId) is NativelyAppBarSearch {
+                if nativeItem(childId) != nil || isAppBarNode(childId) || nativeView(childId) is NativelyAppBarSearch {
                     childrenMap[parentId]?.removeAll { $0 == childId }
                     childrenMap[parentId]?.insert(childId, at: newIndex)
                     continue
@@ -4757,6 +4782,23 @@ public final class NativelyIosHost: NSObject {
         }
 
         #if canImport(UIKit)
+        for (id, (_, _, item)) in inactiveAppBars where nativeAppBar(id) != nil {
+            for buttonId in children[id] ?? [] {
+                if let button = nativeItem(buttonId) { dismissApplicationMenu(button) }
+            }
+            // The next branch must not inherit UIKit groups or custom views
+            // from the outgoing branch's projection on the same route item.
+            if #available(iOS 16.0, *) {
+                item.leadingItemGroups = []
+                item.trailingItemGroups = []
+            }
+            item.leftBarButtonItems = nil
+            item.rightBarButtonItems = nil
+            platformNodes[id] = .appBar(item, active: false)
+        }
+        for (id, (_, _, item)) in appBarOwners {
+            platformNodes[id] = .appBar(item, active: true)
+        }
         for (id, properties) in shadowProgress { (nativeView(id) as? NativelyCircularProgress)?.configure(properties) }
         for (id, input) in preparedItems {
             guard let item = nativeItem(id) else { return .invalidPropertyType }
@@ -4901,7 +4943,7 @@ public final class NativelyIosHost: NSObject {
             slot.attach(nativeView(rootId)!, decorative: false)
             slot.setNeedsLayout()
         }
-        for id in nodes where types[id] == "AppBar" {
+        for id in appBarOwners.keys {
             nativeAppBar(id)?.titleView = subtreeSlots[id]
         }
         subtreePreferred = shadowPreferred.filter { nodes.contains($0.key) }
@@ -5013,7 +5055,7 @@ public final class NativelyIosHost: NSObject {
                     }, animated: false)
                 }
             }
-            if changedButtons.contains(id) {
+            if changedButtons.contains(id) || newlyActiveAppBars.contains(id) {
                 let properties = shadowButtonProperties[id] ?? [:]
                 let attributes = applyAppBarTitle(item, properties: properties)
                 Self.applyAppBarSubtitle(item, properties: properties)

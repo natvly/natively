@@ -159,3 +159,20 @@ retain the existing contracts. This amendment does not change collapsing
 AppBar slot admission, controller containment, or the scope of native
 navigation. The [preimplementation probe](../tasks/phase_15_navigation_bar_indexed_stack_preimplementation.md)
 records the API audit and platform evidence behind the decision.
+
+## Accepted amendment — branch Scaffold AppBar, 2026-11-19
+
+An ordinary Scaffold AppBar inside an IndexedStack branch supplies chrome
+while every enclosing stack selects that branch. The app owns the index.
+Android retains the toolbar in the existing branch view hierarchy. On iOS,
+the existing nearest route owns the UINavigationItem. The host applies the
+selected branch's AppBar to that item and clears it when the route has no
+active AppBar. More than one active iOS AppBar on a route is invalid. An
+AppBar outside the stack remains active across branch switches.
+
+Branch elements, scroll views, and action identities stay mounted. UIKit
+continues to own navigation bar visibility, top safe-area geometry, and
+button presentation. Native activity and existing Dart activity checks
+limit actions to the selected branch. The existing hidden property carries
+branch visibility. AppBarSearch, Android collapsing AppBar envelopes, and
+separately attached native route presentations remain outside this slice.

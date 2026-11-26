@@ -1,17 +1,51 @@
 part of 'text_button.dart';
 
 /// Native title presentation. Medium and large share UIKit's large title.
-enum AppBarTitleSize { standard, medium, large }
+enum AppBarTitleSize {
+  /// Compact title. The default and the only size that accepts an explicit
+  /// [AppBar.toolbarHeight].
+  standard,
+
+  /// UIKit large title or Android medium expanded title. With an admitted
+  /// scrolling body, the native host owns collapse.
+  medium,
+
+  /// The same large-title appearance as [medium] on UIKit. Android uses its
+  /// larger expanded presentation.
+  large,
+}
 
 /// Explicit route intent; predecessor-dependent automatic mode is not admitted.
-enum IOSLargeTitleDisplayMode { always }
+enum IOSLargeTitleDisplayMode {
+  /// Enables UIKit large-title display for an expanded route. UIKit can
+  /// still collapse the title during scrolling.
+  always,
+}
 
 /// MDC presentation size. Static slots stay expanded; Scaffold envelopes collapse.
-enum AndroidCollapsingSize { medium, large }
+enum AndroidCollapsingSize {
+  /// Confirms [AppBarTitleSize.medium] for the Android AppBar.
+  medium,
+
+  /// Confirms [AppBarTitleSize.large] for the Android AppBar.
+  large,
+}
 
 /// Android-native title placement. Omission restores the themed native default.
-enum AndroidAppBarTitleAlignment { start, center }
+enum AndroidAppBarTitleAlignment {
+  /// Aligns the title to the logical leading edge.
+  start,
 
+  /// Centers the title subject to the native toolbar's fitting rules.
+  center,
+}
+
+/// Android-native AppBar size and title-placement overrides.
+///
+/// Null alignment values preserve the themed native placement; clearing an
+/// override restores that default. Compact and expanded placement are separate.
+/// The alignment fields intentionally have no effect on iOS. Native title
+/// wrapping and truncation remain platform-owned.
 class AndroidAppBarStyle {
   const AndroidAppBarStyle({
     this.collapsingSize,
@@ -19,8 +53,16 @@ class AndroidAppBarStyle {
     this.expandedTitleAlignment,
   });
 
+  /// Optional confirmation of medium/large titleSize; it must match the AppBar.
+  /// Static placement does not become collapsible merely by setting this field.
   final AndroidCollapsingSize? collapsingSize;
+
+  /// Compact Android placement, overriding AppBar.centerTitle when supplied.
+  /// Null restores native placement; intentionally has no effect on iOS.
   final AndroidAppBarTitleAlignment? titleAlignment;
+
+  /// Expanded Android title placement, independent of compact alignment.
+  /// Null restores native placement; intentionally has no effect on iOS.
   final AndroidAppBarTitleAlignment? expandedTitleAlignment;
 
   @override
@@ -39,6 +81,7 @@ class AndroidAppBarStyle {
 class IOSBarActionGroup {
   const IOSBarActionGroup(this.keys);
 
+  /// Ordered top-level trailing-action keys in this group; leading is not grouped.
   final List<Key> keys;
 
   @override
@@ -60,8 +103,12 @@ class IOSAppBarStyle {
     this.backIndicatorText,
   });
 
+  /// Expanded UIKit title intent; requires medium/large AppBar.titleSize.
+  /// Supplying it for standard titleSize is invalid, including on Android.
   final IOSLargeTitleDisplayMode? largeTitleDisplayMode;
 
+  /// Native trailing-action grouping on iOS 26+. Null retains native grouping.
+  /// Android retains its ordinary action presentation.
   final List<IOSBarActionGroup>? actionGroups;
 
   /// Keep UIKit's native back control beside the supplied leading content.
@@ -119,6 +166,8 @@ class AppBar extends NativeControl {
     this.titleSize = AppBarTitleSize.standard,
   });
 
+  /// Optional title content in the admitted native title/composition subset.
+  /// Native fitting owns available space and may truncate around other bar items.
   final Widget? title;
 
   /// Secondary plain Text. Supported iOS versions earlier than 26 display neither
@@ -151,14 +200,45 @@ class AppBar extends NativeControl {
   /// capability 3; older hosts retain their existing true/null behavior.
   final bool? centerTitle;
 
+  /// Optional native search editor/results declaration. Null removes its owner;
+  /// the application retains and disposes the external search controller.
   final AppBarSearch? search;
+
+  /// One admitted Button/TextButton/IconButton, optionally through component wrappers.
+  /// Its callback owns the action; custom leading does not implicitly pop a route.
+  /// UIKit custom/hidden back can disable native back swipes; no synthetic gesture
+  /// fallback is installed.
   final Widget? leading;
+
+  /// Supplies native back/up when no explicit leading exists and the nearest stack
+  /// has a predecessor. Defaults true; roots do not infer an outer stack's back.
+  /// False hides implied back. Drawer/close-button inference is not admitted.
   final bool automaticallyImplyLeading;
+
+  /// Must remain null: explicit leading width is not admitted and throws.
+  /// Native bars own leading geometry, insets and RTL placement.
   final double? leadingWidth;
+
+  /// Ordered admitted trailing native actions; null is an empty action list.
+  /// Keep semantic keys stable to retain compatible action identity.
   final List<Widget>? actions;
+
+  /// Optional finite nonnegative standard-toolbar height request. Must be omitted
+  /// for medium/large titleSize; native iOS chrome retains its geometry ownership.
   final double? toolbarHeight;
+
+  /// UIKit-specific grouping/leading/title policy; valid foreign-platform tuning
+  /// has no effect on Android, but invalid combinations still fail validation.
   final IOSAppBarStyle? ios;
+
+  /// Android-native sizing/alignment policy; valid foreign-platform tuning has
+  /// no effect on iOS, but contradictory title-size declarations still fail.
   final AndroidAppBarStyle? android;
+
+  /// Native title mode, initially standard. Medium and large share UIKit's large
+  /// title. Android collapses only in the admitted direct Scaffold composition;
+  /// static/wrapped bars use content fitting. Explicit toolbarHeight is forbidden
+  /// with an expanded mode.
   final AppBarTitleSize titleSize;
 
   @override
@@ -579,6 +659,7 @@ class _AppBarElement extends NativeControlElement {
     final pageBack = NavigationActivity.canImplyPageBack(this);
     final previousTitleSize = _configuration?['appBarTitleSize'];
     _configuration = Map.unmodifiable({
+      ...nativeThemeProperties(this, root.measurementContext),
       if (contents?.search case final _AppBarSearchElement element)
         'searchNode': NativeValue.int(element.nativeId.value),
       if (bar.titleSize != AppBarTitleSize.standard)

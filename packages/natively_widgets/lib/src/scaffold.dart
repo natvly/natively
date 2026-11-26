@@ -10,11 +10,13 @@ import 'app_bar_envelope.dart';
 import 'decorated_box.dart';
 import 'decoration.dart';
 import 'indexed_stack.dart';
+import 'layout_element.dart';
 import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 import 'native_theme.dart';
 import 'navigation/activity.dart';
+import 'navigation/navigation_shell.dart';
 import 'padding.dart';
 import 'primary_scroll.dart';
 import 'safe_area.dart';
@@ -40,8 +42,18 @@ class Scaffold extends StatelessWidget {
     this.extendBody = false,
   });
 
+  /// Main content. Null leaves the body empty; residual safe-area information
+  /// remains available to this subtree rather than becoming implicit padding.
   final Widget? body;
+
+  /// Top content, measured as an ordinary widget or hosted as a native [AppBar].
+  /// Null reserves no bar. Android medium/large AppBars use native collapse and
+  /// reject bottom bars, floating actions, behind-bar extension and sheet hosting.
   final Widget? appBar;
+
+  /// Bottom content. Null reserves no bottom bar; a standalone [NavigationBar]
+  /// does not own or switch [body]. Pair it with NavigationShell only when the
+  /// shell should retain each branch's navigation stack.
   final Widget? bottomNavigationBar;
 
   /// Generic content placed at the body's trailing-bottom edge, with 16 logical
@@ -49,7 +61,13 @@ class Scaffold extends StatelessWidget {
   /// or add an implicit animation. A null value creates no native action view.
   final Widget? floatingActionButton;
 
+  /// Explicit surface color, otherwise the nearest Theme background or scheme
+  /// surface. Without a token the native default remains in effect.
   final Color? backgroundColor;
+
+  /// Whether the body and floating-action pocket avoid keyboard obstruction.
+  /// Null means true. The bottom bar remains at the local bottom and can be
+  /// covered by the keyboard. A paired native shell owns its keyboard geometry.
   final bool? resizeToAvoidBottomInset;
 
   /// Extends the body beneath a present generic appBar. Body media top padding
@@ -68,12 +86,24 @@ class Scaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
-    final resize = resizeToAvoidBottomInset ?? true;
+    final pairedShell = pairNavigationShell(context, body, bottomNavigationBar);
+    if (pairedShell != null &&
+        (appBar != null ||
+            floatingActionButton != null ||
+            extendBodyBehindAppBar ||
+            extendBody)) {
+      throw UnsupportedError(
+        'The paired navigation shell requires a body-only Scaffold with its NavigationBar.',
+      );
+    }
+    final resize =
+        (resizeToAvoidBottomInset ?? true) && pairedShell?.ownsKeyboard != true;
     final color =
         backgroundColor ??
         (context.getInheritedWidgetOfExactType<Theme>() == null
             ? null
-            : Theme.backgroundColorOf(context));
+            : Theme.backgroundColorOf(context) ??
+                  Theme.colorSchemeOf(context)?.surface);
 
     final bar = appBar;
     final host = _measurementContext(context);
@@ -117,10 +147,10 @@ class Scaffold extends StatelessWidget {
         collapsing: collapsing,
         media: media,
         resize: resize,
-        body: body,
+        body: pairedShell?.body ?? body,
         appBar: appBar,
         wrappedOwner: wrappedOwner,
-        bottomNavigationBar: bottomNavigationBar,
+        bottomNavigationBar: pairedShell == null ? bottomNavigationBar : null,
         floatingActionButton: floatingActionButton,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
         extendBody: extendBody,
@@ -205,6 +235,34 @@ class _ScaffoldElement extends StatelessElement {
   }
 }
 
+/// Applies the paired pane's independent clearance at its existing body outlet.
+class PairedLegacyAccessoryBody extends StatelessWidget {
+  const PairedLegacyAccessoryBody({
+    required this.clearance,
+    required this.child,
+  });
+
+  final double clearance;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ScaffoldSlots(
+      media: MediaQuery.maybeOf(context),
+      collapsing: false,
+      resize: false,
+      extendBodyBehindAppBar: false,
+      extendBody: false,
+      pairedAccessoryClearance: clearance,
+
+      body: child,
+      appBar: null,
+      bottomNavigationBar: null,
+      floatingActionButton: null,
+    );
+  }
+}
+
 // Stable logical slots are body, top, bottom. Native projection paints bar
 // leaves after body/action leaves; only real bar bounds intercept interaction.
 class _ScaffoldSlots extends MultiChildLayoutWidget {
@@ -219,6 +277,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
     required this.floatingActionButton,
     required this.extendBodyBehindAppBar,
     required this.extendBody,
+    this.pairedAccessoryClearance = 0,
   });
 
   final MediaQueryData? media;
@@ -231,6 +290,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   final Widget? floatingActionButton;
   final bool extendBodyBehindAppBar;
   final bool extendBody;
+  final double pairedAccessoryClearance;
 
   @override
   MultiChildLayoutElement createElement() => _ScaffoldSlotsElement(this);
@@ -246,11 +306,142 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
 class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   _ScaffoldSlotsElement(_ScaffoldSlots super.widget);
 
+  double? _nativeTabTop;
+  EdgeInsets? _nativeTabObstruction;
+  Size? _obstructionViewport;
+  EdgeInsets _appliedTabObstruction = EdgeInsets.zero;
+  NativeNodeId? _scrollObservedByBar;
+  NativeNodeId? _hostableScroll;
+  NativeNodeId? _hostedScroll;
+  double _legacyAccessoryClearance = 0;
+  bool _observesStandaloneScroll = false;
+  bool _allowsStandaloneOverlap = false;
+  bool _overlapsStandaloneBar = false;
+
+  void _invalidateStandaloneOverlap() => layoutNode.markNeedsLayout();
+
+  bool _checkBodyAfterLayout() {
+    final body = children.first;
+    // A nested Scaffold may mount the visible scroll during its first layout.
+    final scroll = _observesStandaloneScroll
+        ? standalonePrimaryScrollId(body)
+        : null;
+    final hasBodyScroll = _allowsStandaloneOverlap && _hasBodyScroll(body);
+    final configuration = widget as _ScaffoldSlots;
+    final footer = configuration.bottomNavigationBar;
+    final hostable =
+        scroll != null &&
+            hasBodyScroll &&
+            configuration.floatingActionButton == null &&
+            footer is NavigationBar &&
+            footer.ios?.mode == null &&
+            footer.ios?.minimizeBehavior ==
+                IOSTabBarMinimizeBehavior.onScrollDown &&
+            standalonePrimaryScrollId(body, requireAutomaticInsets: true) ==
+                scroll
+        ? scroll
+        : null;
+    final retired = _hostedScroll != null && _hostedScroll != hostable;
+    if (retired) _hostedScroll = null;
+    if (scroll != _scrollObservedByBar || hostable != _hostableScroll) {
+      _scrollObservedByBar = scroll;
+      _hostableScroll = hostable;
+      invalidateStandaloneNavigationScroll(children.last);
+    }
+    return retired || _overlapsStandaloneBar != hasBodyScroll;
+  }
+
+  void _hostedScrollChanged(NativeNodeId? scroll) {
+    if ((scroll != null && scroll != _hostableScroll) ||
+        _hostedScroll == scroll) {
+      return;
+    }
+    _hostedScroll = scroll;
+    layoutNode.markNeedsLayout();
+    markNativeGeometryChanged();
+  }
+
+  bool _hasBodyScroll(Element element) {
+    if (!element.isActive || !isActiveIndexedStackChild(element)) return false;
+    if (element.widget is NativelyPrimaryScroll) {
+      return isVerticalPrimaryScrollCandidate(element);
+    }
+    if (element is _ScaffoldSlotsElement) {
+      final configuration = element.widget as _ScaffoldSlots;
+      return configuration.bottomNavigationBar == null &&
+          configuration.floatingActionButton == null &&
+          _hasBodyScroll(element.children.first);
+    }
+    final widget = element.widget;
+    final scaffoldBodyStack = element.parent?.widget is _ScaffoldBody;
+    if (element is LayoutElement &&
+        widget is! DecoratedBox &&
+        widget is! AppBarEnvelope &&
+        widget is! IndexedStack &&
+        widget is! _ScaffoldBodyBoundary &&
+        !(widget is Padding && widget.padding == EdgeInsets.zero) &&
+        !scaffoldBodyStack) {
+      return false;
+    }
+    if (element is NativeControlElement && widget is! DecoratedBox) {
+      return false;
+    }
+
+    final children = <Element>[];
+    element.visitChildren((child) {
+      if (isActiveIndexedStackChild(child) &&
+          (!scaffoldBodyStack || child.widget is _ScaffoldBodyContent)) {
+        children.add(child);
+      }
+    });
+    return children.length == 1 && _hasBodyScroll(children.single);
+  }
+
+  void _tabChromeChanged(double? top) {
+    if (_nativeTabTop == top) return;
+    _nativeTabTop = top;
+    layoutNode.markNeedsLayout();
+    markNativeGeometryChanged();
+  }
+
+  void _legacyAccessoryClearanceChanged(double clearance) {
+    if (_legacyAccessoryClearance == clearance) return;
+    _legacyAccessoryClearance = clearance;
+    layoutNode.markNeedsLayout();
+    markNativeGeometryChanged();
+  }
+
+  void _tabObstructionChanged(EdgeInsets? edges) {
+    final viewport = (widget as _ScaffoldSlots).media?.size;
+    if (_nativeTabObstruction == edges && _obstructionViewport == viewport) {
+      return;
+    }
+    _nativeTabObstruction = edges;
+    _obstructionViewport = viewport;
+    layoutNode.markNeedsLayout();
+    markNativeGeometryChanged();
+  }
+
+  EdgeInsets _resolveTabObstruction(Size viewport) {
+    final edges = _nativeTabObstruction;
+    final current = (widget as _ScaffoldSlots).media?.size;
+    _appliedTabObstruction =
+        edges != null &&
+            _obstructionViewport == current &&
+            edges.left + edges.right < viewport.width &&
+            edges.top + edges.bottom < viewport.height
+        ? edges
+        : EdgeInsets.zero;
+    return _appliedTabObstruction;
+  }
+
   @override
   List<Widget> get childConfigurations {
     final configuration = widget as _ScaffoldSlots;
+    final footer = configuration.bottomNavigationBar;
     return [
       _ScaffoldBodyBoundary(collapsing: configuration.collapsing),
+
       _ScaffoldBar(
         content: configuration.appBar,
         wrappedOwner: configuration.wrappedOwner,
@@ -259,8 +450,20 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         topInset: configuration.media?.padding.top ?? 0,
         hasMedia: configuration.media != null,
       ),
+
       _ScaffoldBar(
-        content: configuration.bottomNavigationBar,
+        content: footer is NavigationBar
+            ? StandaloneNavigationBarProjection(
+                key: footer.key,
+                bar: footer,
+                onNativeTop: _tabChromeChanged,
+                onNativeObstruction: _tabObstructionChanged,
+                primaryScroll: _standalonePrimaryScroll,
+                hostableScroll: _standaloneHostableScroll,
+                onHostedScroll: _hostedScrollChanged,
+                onLegacyAccessoryClearance: _legacyAccessoryClearanceChanged,
+              )
+            : footer,
         top: false,
         hasMedia: configuration.media != null,
         preserveBottomViewPadding: !configuration.resize,
@@ -271,19 +474,51 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   @override
   MultiChildLayoutNode createLayoutNode() => MultiChildLayoutNode.measuredSlots(
     configureBody: _configureBody,
+    bodyOverlapChanged: _checkBodyAfterLayout,
+    topObstruction: () => _nativeTabTop ?? 0,
     bottomObstruction: _bottomObstruction,
+    tabObstruction: _resolveTabObstruction,
   );
 
   double _bottomObstruction() {
     final configuration = widget as _ScaffoldSlots;
-    return configuration.resize && !configuration.collapsing
+    final keyboard = configuration.resize && !configuration.collapsing
         ? configuration.media?.viewInsets.bottom ?? 0
-        : 0;
+        : 0.0;
+    return math.max(keyboard, _pairedAccessoryReservation(configuration));
+  }
+
+  double _pairedAccessoryReservation(_ScaffoldSlots configuration) {
+    // The route owns keyboard avoidance. Reserve only the part of the
+    // accessory that the keyboard does not already cover.
+    final keyboard = configuration.media?.viewInsets.bottom ?? 0.0;
+    return math.max(0.0, configuration.pairedAccessoryClearance - keyboard);
   }
 
   @override
   void update(covariant _ScaffoldSlots newWidget) {
     final previous = widget as _ScaffoldSlots;
+    if (_nativeTabObstruction != null &&
+        (newWidget.bottomNavigationBar is! NavigationBar ||
+            (newWidget.bottomNavigationBar as NavigationBar).ios?.mode ==
+                null)) {
+      _tabObstructionChanged(null);
+    }
+    if (_nativeTabTop != null &&
+        !usesStandaloneNavigationController(
+          this,
+          newWidget.bottomNavigationBar,
+        )) {
+      _tabChromeChanged(null);
+    }
+    if (_legacyAccessoryClearance > 0 &&
+        !usesLegacyStandaloneAccessoryUnderlap(
+          this,
+          newWidget.bottomNavigationBar,
+        )) {
+      _legacyAccessoryClearanceChanged(0);
+    }
+
     if (previous.media != newWidget.media ||
         previous.collapsing != newWidget.collapsing ||
         previous.resize != newWidget.resize ||
@@ -294,6 +529,8 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         ) ||
         previous.extendBodyBehindAppBar != newWidget.extendBodyBehindAppBar ||
         previous.extendBody != newWidget.extendBody ||
+        previous.pairedAccessoryClearance !=
+            newWidget.pairedAccessoryClearance ||
         (previous.appBar == null) != (newWidget.appBar == null) ||
         (previous.bottomNavigationBar == null) !=
             (newWidget.bottomNavigationBar == null)) {
@@ -302,7 +539,10 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     super.update(newWidget);
   }
 
-  (bool, bool) _configureBody(
+  NativeNodeId? _standalonePrimaryScroll() => _scrollObservedByBar;
+  NativeNodeId? _standaloneHostableScroll() => _hostableScroll;
+
+  (bool, double) _configureBody(
     double topHeight,
     double bottomHeight,
     double height,
@@ -323,18 +563,77 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         hostsManagedAppBar(children.elementAt(1));
     final extended =
         !managedAppBar &&
+        _nativeTabTop == null &&
+        _appliedTabObstruction == EdgeInsets.zero &&
         configuration.extendBodyBehindAppBar &&
         configuration.appBar != null;
-    final bottomExtended =
+    final explicitBottomExtension =
         configuration.extendBody &&
         configuration.bottomNavigationBar != null &&
         obstruction <= bottomHeight;
+    final footer = configuration.bottomNavigationBar;
+    final legacyStandalone =
+        _legacyAccessoryClearance > 0 &&
+        usesLegacyStandaloneAccessoryUnderlap(this, footer);
+    final legacyPaired = configuration.pairedAccessoryClearance > 0;
+    final legacyUnderlap = legacyStandalone || legacyPaired;
+    final accessoryHeight = legacyPaired
+        ? configuration.pairedAccessoryClearance
+        : _legacyAccessoryClearance;
+    final standaloneBar =
+        !configuration.extendBody &&
+        _nativeTabTop == null &&
+        _appliedTabObstruction == EdgeInsets.zero &&
+        (legacyUnderlap || usesStandaloneFloatingNavigationBar(this, footer));
+    _observesStandaloneScroll =
+        footer is NavigationBar &&
+        footer.ios?.minimizeBehavior != null &&
+        usesStandaloneNavigationController(this, footer);
+    _allowsStandaloneOverlap =
+        standaloneBar &&
+        (legacyPaired
+            ? (configuration.media?.viewInsets.bottom ?? 0) == 0
+            : bottomHeight > 0 &&
+                  obstruction <=
+                      (legacyStandalone
+                          ? bottomHeight - accessoryHeight
+                          : bottomHeight));
+    _overlapsStandaloneBar =
+        _allowsStandaloneOverlap && _hasBodyScroll(children.first);
+    final bottomExtension = _overlapsStandaloneBar && legacyUnderlap
+        ? math.min(accessoryHeight, height - contentBottom)
+        : (explicitBottomExtension || _overlapsStandaloneBar
+              ? height - contentBottom
+              : 0.0);
+    final overlap = _overlapsStandaloneBar
+        ? (
+            height: legacyUnderlap ? bottomExtension : bottomHeight,
+            systemBottom: legacyUnderlap
+                ? 0.0
+                : configuration.media?.viewPadding.bottom ?? 0.0,
+            hostedScroll: _hostedScroll,
+          )
+        : null;
     var residual = configuration.media?.removePadding(
-      removeTop: configuration.appBar != null && !managedAppBar,
+      removeTop:
+          _nativeTabTop != null ||
+          (configuration.appBar != null && !managedAppBar),
       removeBottom: configuration.bottomNavigationBar != null,
     );
     if (configuration.resize) {
       residual = residual?.removeViewInsets(removeBottom: true);
+    }
+    final tab = _appliedTabObstruction;
+    if (residual != null && tab != EdgeInsets.zero) {
+      EdgeInsets remaining(EdgeInsets insets) => insets.copyWith(
+        left: math.max(0.0, insets.left - tab.left),
+        top: math.max(0.0, insets.top - tab.top),
+        right: math.max(0.0, insets.right - tab.right),
+      );
+      residual = residual.copyWith(
+        padding: remaining(residual.padding),
+        viewPadding: remaining(residual.viewPadding),
+      );
     }
     if (extended && residual != null) {
       residual = residual.copyWith(
@@ -350,16 +649,13 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         padding: residual.padding.copyWith(
           bottom: math.max(
             residual.padding.bottom,
-            bottomExtended ? bottomHeight : 0,
+            explicitBottomExtension ? bottomHeight : 0,
           ),
         ),
       );
     }
     final bodyTop = extended ? 0.0 : topHeight;
-    final bodyHeight = math.max(
-      0.0,
-      (bottomExtended ? height : contentBottom) - bodyTop,
-    );
+    final bodyHeight = math.max(0.0, contentBottom + bottomExtension - bodyTop);
     final actionHeight = math.max(0.0, contentBottom - bodyTop);
 
     final boundary = children.first as _ScaffoldBodyBoundaryElement;
@@ -374,9 +670,13 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         bodyHeight - actionHeight,
         configuration.body,
         configuration.floatingActionButton,
+        overlap,
+        standaloneBar || _observesStandaloneScroll
+            ? _invalidateStandaloneOverlap
+            : null,
       );
     });
-    return (extended, bottomExtended);
+    return (extended, bottomExtension);
   }
 }
 
@@ -468,6 +768,8 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
   double? _actionBottom;
   Widget? _body;
   Widget? _action;
+  StandaloneTabOverlap? _overlap;
+  VoidCallback? _invalidateOverlap;
 
   @override
   List<Widget> get childConfigurations => [
@@ -480,11 +782,15 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     double actionBottom,
     Widget? body,
     Widget? action,
+    StandaloneTabOverlap? overlap,
+    VoidCallback? invalidateOverlap,
   ) {
     if (_configuration != null &&
         _media == media &&
         _actionMedia == actionMedia &&
         _actionBottom == actionBottom &&
+        _overlap == overlap &&
+        _invalidateOverlap == invalidateOverlap &&
         identical(_body, body) &&
         identical(_action, action)) {
       return;
@@ -495,6 +801,8 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
       floatingActionButton: action,
       actionMedia: actionMedia,
       actionBottom: actionBottom,
+      overlap: overlap,
+      invalidateOverlap: invalidateOverlap,
     );
     final next = media == null
         ? content
@@ -508,6 +816,8 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     _actionBottom = actionBottom;
     _body = body;
     _action = action;
+    _overlap = overlap;
+    _invalidateOverlap = invalidateOverlap;
   }
 }
 
@@ -517,12 +827,16 @@ class _ScaffoldBody extends StatelessWidget {
     required this.floatingActionButton,
     required this.actionMedia,
     required this.actionBottom,
+    required this.overlap,
+    required this.invalidateOverlap,
   });
 
   final Widget? body;
   final Widget? floatingActionButton;
   final MediaQueryData? actionMedia;
   final double actionBottom;
+  final StandaloneTabOverlap? overlap;
+  final VoidCallback? invalidateOverlap;
 
   @override
   Widget build(BuildContext context) {
@@ -532,7 +846,13 @@ class _ScaffoldBody extends StatelessWidget {
       alignment: Alignment.topLeft,
       fit: StackFit.expand,
       children: [
-        _ScaffoldBodyContent(child: body),
+        _ScaffoldBodyContent(
+          overlap: overlap,
+          invalidateOverlap: invalidateOverlap,
+
+          child: body,
+        ),
+
         Positioned(
           left: 0,
           top: 0,
@@ -552,12 +872,26 @@ class _ScaffoldBody extends StatelessWidget {
 // application body is then reconciled as one replacement, not an independent
 // list removal that accidentally opens a no-slot publication hold.
 class _ScaffoldBodyContent extends StatelessWidget {
-  const _ScaffoldBodyContent({required this.child});
+  const _ScaffoldBodyContent({
+    required this.overlap,
+    required this.invalidateOverlap,
+    required this.child,
+  });
 
+  final StandaloneTabOverlap? overlap;
+  final VoidCallback? invalidateOverlap;
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => child ?? const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    final ancestor = StandaloneTabOverlapScope.of(context);
+    return StandaloneTabOverlapScope(
+      overlap: invalidateOverlap == null ? ancestor?.overlap : overlap,
+      invalidate: invalidateOverlap ?? ancestor?.invalidate,
+
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
 }
 
 class _ScaffoldFloatingAction extends StatelessWidget {

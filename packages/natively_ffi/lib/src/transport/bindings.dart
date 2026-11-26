@@ -301,6 +301,24 @@ class NativelyFfiBindings {
               '${prefix}_styled_button_measurement_abi_version',
             )
           : null,
+      navigationBarOptionsVersion =
+          library.providesSymbol('${prefix}_navigation_bar_options_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_navigation_bar_options_version',
+            )
+          : null,
+      detachedSearchVersion =
+          library.providesSymbol('${prefix}_detached_search_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_detached_search_version',
+            )
+          : null,
+      nativeThemeAbiVersion =
+          library.providesSymbol('${prefix}_native_theme_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_native_theme_abi_version',
+            )
+          : null,
       nativeButtonIconMetricsAbiVersion =
           library.providesSymbol(
             '${prefix}_native_button_icon_metrics_abi_version',
@@ -508,13 +526,13 @@ class NativelyFfiBindings {
   /// Required before admitting configuration-only navigation transactions.
   final NativeAbiVersionFn? supportsZeroEditNavigation;
 
-  /// Test inspection: retrieves a native view pointer for [nodeId].
+  /// Test inspection: retrieves a native view pointer for the supplied node ID.
   final NativeGetViewFn getView;
 
   /// Test inspection: returns the count of active registered views.
   final NativeViewCountFn viewCount;
 
-  /// Test injection: programmatically fires an event on [nodeId].
+  /// Test injection: programmatically fires an event on the supplied node ID.
   final NativeTriggerEventFn triggerEvent;
 
   /// Startup readiness inspection: queries whether the host is ready for mutations.
@@ -553,6 +571,9 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? searchResultsReleasePublication;
   final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;
   final NativeAbiVersionFn? nativeButtonIconMetricsAbiVersion;
+  final NativeAbiVersionFn? nativeThemeAbiVersion;
+  final NativeAbiVersionFn? navigationBarOptionsVersion;
+  final NativeAbiVersionFn? detachedSearchVersion;
 
   /// Queries the current native environment snapshot synchronously.
   final NativeGetEnvironmentFn? getEnvironment;

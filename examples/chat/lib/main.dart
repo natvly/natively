@@ -20,7 +20,7 @@ final router = Router(
 
     NativeRoute(
       path: '/new-chat',
-      presentation: .sheet,
+      presentation: .sheet(),
       builder: (context, state) => const NewChatSheet(),
     ),
 

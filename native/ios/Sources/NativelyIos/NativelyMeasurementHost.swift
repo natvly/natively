@@ -155,6 +155,12 @@ public enum NativelyMeasurementHost {
         var alignment: UInt8 = 0
         var brightness: UInt8 = 1
         var foreground: UIColor? = nil
+        var nativeTheme: NativelyThemePalette? = nil
+
+        var ambientTint: UIColor? {
+            (nativeTheme?.accent ?? nativeTheme?.roles?["primary"]).map(NativelyTextStyleResolver.resolveColor)
+        }
+
         var semanticsLabel: String? = nil
         var padding: UIEdgeInsets? = nil
         var resolvedForeground: Bool = false
@@ -224,6 +230,7 @@ public enum NativelyMeasurementHost {
     }
 
     static func configureButton(_ button: UIButton, input: ButtonConfiguration) {
+        button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint
         (button as? NativelyConfiguredButton)?.composedGlyphAppearance = input
         defer {
             if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
@@ -291,7 +298,7 @@ public enum NativelyMeasurementHost {
         }
         button.contentEdgeInsets = insets
         button.backgroundColor = buttonBackground(input.background, overlay: input.overlay)
-        button.tintColor = input.iconColor ?? input.foreground
+        button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint
         button.layer.borderWidth = CGFloat(input.borderWidth)
         button.layer.borderColor = input.borderColor?.cgColor
         button.layer.cornerRadius = CGFloat(input.cornerRadius)
@@ -418,7 +425,7 @@ public enum NativelyMeasurementHost {
                 ? input.iconImage?.withTintColor(input.iconColor ?? input.foreground ?? .white, renderingMode: .alwaysOriginal)
                 : input.iconImage
             button.setImage(image, for: .normal)
-            button.tintColor = input.iconColor ?? input.foreground ?? .label
+            button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint ?? .label
             return
         }
         let base = iconConfiguration(input)
@@ -547,6 +554,7 @@ public enum NativelyMeasurementHost {
             button.setImage(nil, for: .normal)
             if button.isEnabled != template.isEnabled { button.isEnabled = template.isEnabled }
             if button.isSelected != input.selected { button.isSelected = input.selected }
+            button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint
             installStateColors(button, input: input)
             if button.contentHorizontalAlignment != template.contentHorizontalAlignment {
                 button.contentHorizontalAlignment = template.contentHorizontalAlignment
@@ -600,7 +608,7 @@ public enum NativelyMeasurementHost {
         }
         if iconChanged {
             button.setImage(template.image(for: .normal), for: .normal)
-            button.tintColor = input.iconColor ?? input.foreground
+            button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint
         }
         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
@@ -688,6 +696,10 @@ public enum NativelyMeasurementHost {
         var input = ButtonConfiguration(title: title, fontSize: size, textScale: scale,
             fontWeight: UInt16(weight), fontStyle: UInt8(style), direction: UInt8(direction),
             alignment: UInt8(alignment), brightness: UInt8(brightness))
+        if case .stringValue(let encoded)? = properties["nativeTheme"] {
+            guard let theme = NativelyThemePalette.decode(encoded) else { throw ButtonFittingError.configuration }
+            input.nativeTheme = theme
+        }
         input.family = UInt16(family)
         input.profile = UInt16(profile)
         if case .boolValue(let selected)? = properties["buttonSelected"] { input.selected = selected }
@@ -912,7 +924,7 @@ public enum NativelyMeasurementHost {
             // inherited the navigation bar's foreground. Explicit colours and
             // appearances keep their own configuration and state resolution.
             if !input.resolvedForeground && properties["buttonIOSBarProminent"] != .boolValue(true) {
-                input.foreground = input.iosAppearance == 1 ? .label : nil
+                input.foreground = input.iosAppearance == 1 && input.ambientTint == nil ? .label : nil
             }
         }
         return input
@@ -922,7 +934,7 @@ public enum NativelyMeasurementHost {
         "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
         "buttonIconSymbol", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
         "buttonSelected", "semanticsLabel", "textDirection", "buttonIOSBarSharesBackground",
-        "buttonIOSBarProminent"
+        "buttonIOSBarProminent", "nativeTheme"
     ]
 
     static func barItemConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
@@ -946,6 +958,10 @@ public enum NativelyMeasurementHost {
             throw ButtonFittingError.configuration
         }
         var input = ButtonConfiguration(title: "", direction: UInt8(direction))
+        if case .stringValue(let encoded)? = properties["nativeTheme"] {
+            guard let theme = NativelyThemePalette.decode(encoded) else { throw ButtonFittingError.configuration }
+            input.nativeTheme = theme
+        }
         input.iconSymbol = symbol
         input.iconSymbolWeight = tag >= 3 ? UInt16(weight) : 0
         input.iconTag = UInt8(tag)
@@ -962,6 +978,11 @@ public enum NativelyMeasurementHost {
     }
 
     static func validButtonProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        if name == "nativeTheme" {
+            if value == .nullValue { return true }
+            guard case .stringValue(let encoded) = value else { return false }
+            return NativelyThemePalette.decode(encoded) != nil
+        }
         if ["Foreground", "Background"].contains(where: { group in
             ["Disabled", "Highlighted", "Selected", "Focused"].contains { name == "buttonIOS\(group)\($0)" }
         }) {
@@ -1751,6 +1772,28 @@ public enum NativelyMeasurementHost {
             return -3 // NATIVELY_ERROR_INVALID_MAGIC
         }
         #if canImport(UIKit)
+        if version == 27 {
+            guard count == 1, payloadLen > 16, UInt64(payloadLen) <= 16 * 1024 * 1024 - 16,
+                  requestLen == 16 + UInt64(payloadLen), responseCapacity >= 24 else { return -2 }
+            guard let width = readDoubleLE(reqBuffer, at: &inOffset), width.isFinite, width > 0,
+                  let heightLimit = readDoubleLE(reqBuffer, at: &inOffset),
+                  heightLimit == -1 || (heightLimit.isFinite && heightLimit >= 0),
+                  let config = String(bytes: reqBuffer[inOffset...], encoding: .utf8),
+                  let model = NativelyNavigationBarView.Configuration.decode(config) else { return -15 }
+            let bar = NativelyNavigationBarView(frame: .zero)
+            bar.configure(model)
+            let height = Double(bar.sizeThatFits(CGSize(width: width, height: heightLimit == -1 ? .greatestFiniteMagnitude : heightLimit)).height)
+            guard height.isFinite, height >= 0 else { return -106 }
+            let response = UnsafeMutableRawBufferPointer(start: responseBytes, count: 24)
+            var offset = 0
+            writeUInt32LE(0x5254414e, to: response, at: &offset)
+            writeUInt32LE(version, to: response, at: &offset)
+            writeUInt32LE(1, to: response, at: &offset)
+            writeUInt32LE(8, to: response, at: &offset)
+            writeDoubleLE(height, to: response, at: &offset)
+            outResponseLen.pointee = 24
+            return 0
+        }
         if version == 20 || version == 22 {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
             return measureProgress(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
@@ -2411,6 +2454,9 @@ public func natively_ios_app_bar_button_abi_version() -> UInt32 {
     return 0
 }
 
+@_cdecl("natively_ios_native_theme_abi_version")
+public func natively_ios_native_theme_abi_version() -> UInt32 { 1 }
+
 // Protocol compatibility is available even where the OS subtitle is a no-op.
 @_cdecl("natively_ios_app_bar_content_abi_version")
 public func natively_ios_app_bar_content_abi_version() -> UInt32 {
@@ -2420,6 +2466,19 @@ public func natively_ios_app_bar_content_abi_version() -> UInt32 {
 
 @_cdecl("natively_ios_app_bar_search_entry_version")
 public func natively_ios_app_bar_search_entry_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_navigation_bar_options_version")
+public func natively_ios_navigation_bar_options_version() -> UInt32 {
+    #if canImport(UIKit)
+    let majorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+    if majorVersion >= 27, UIDevice.current.userInterfaceIdiom == .pad { return 14 }
+    if supportsLegacyStandaloneAccessoryUnderlap(majorVersion: majorVersion) { return 13 }
+    #endif
+    return 12
+}
+
+@_cdecl("natively_ios_detached_search_version")
+public func natively_ios_detached_search_version() -> UInt32 { 1 }
 
 @_cdecl("natively_ios_app_bar_search_placement_version")
 public func natively_ios_app_bar_search_placement_version() -> UInt32 { 1 }

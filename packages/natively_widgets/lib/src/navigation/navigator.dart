@@ -4,6 +4,7 @@ import 'package:natively_foundation/natively_foundation.dart'
     show Listenable, VoidCallback, reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 
+import 'activity.dart';
 import 'mounted_host.dart';
 import 'transaction.dart';
 
@@ -104,7 +105,10 @@ typedef _PendingRedirectAdmission = ({
 class RouteSettings {
   const RouteSettings({this.name, this.arguments});
 
+  /// Optional route metadata name; null does not supply a routed location.
   final String? name;
+
+  /// Application-owned route metadata; no copying or serialization is performed.
   final Object? arguments;
 }
 
@@ -113,20 +117,29 @@ class RouteSettings {
 abstract class Route<T> {
   Route({RouteSettings? settings})
     : settings = settings ?? const RouteSettings();
+
+  /// Metadata for this one-use route lifetime; omitted settings become empty RouteSettings.
   final RouteSettings settings;
   NavigatorState? _navigator;
+
+  /// Owning Navigator while associated; null before attachment and after disposal.
   NavigatorState? get navigator => _navigator;
   final _result = Completer<T?>();
+
+  /// Completes with the typed result after removal settles, or errors if insertion fails.
+  /// This is a route-result channel, not a signal that initial presentation completed.
   Future<T?> get popped => _result.future;
 
   void _completeResultError(Object error, StackTrace stack) {
     _result.completeNavigationError(error, stack);
   }
 
+  NavigationPresentation get _presentation => NavigationPresentation.page;
+
   late final _ownedSpec = NavigationRouteSpec<T>(
     key: ValueKey(this),
     compatibility: runtimeType,
-    presentation: NavigationPresentation.page,
+    presentation: _presentation,
   );
   NavigationRouteSpec<T> get _spec => _ownedSpec;
   bool _used = false;
@@ -139,11 +152,18 @@ abstract class Route<T> {
     return null;
   }
 
+  /// Whether this route belongs to the committed stack; retirement is not active membership.
   bool get isActive => _entry != null;
+
+  /// Whether this is the top route of the committed stack.
   bool get isCurrent =>
       isActive && _navigator!._navigation!.committed.last == _entry;
+
+  /// Whether this is the first route of the committed stack.
   bool get isFirst =>
       isActive && _navigator!._navigation!.committed.first == _entry;
+
+  /// Whether committed membership includes another route below this one.
   bool get hasActiveRouteBelow => isActive && !isFirst;
 
   /// Observes committed coverage or a changed next route, including insertion.
@@ -167,8 +187,26 @@ abstract class Route<T> {
 /// A retained page presented by UIKit/FragmentManager, with native transitions.
 /// This does not implement Flutter's Material/Overlay transition contracts.
 class NativePageRoute<T extends Object?> extends Route<T> {
-  NativePageRoute({required this.builder, super.settings});
+  /// Creates a one-use native route whose future completes after settlement.
+  ///
+  /// [presentation] defaults to a page. Use `const .sheet()` for native sheet
+  /// defaults or `.sheet(ios: ..., android: ...)` for initial configuration.
+  /// Native user dismissal returns null; `Navigator.pop<T>(value)` returns
+  /// that typed value. Invalid topology or failed admission reports an error.
+  NativePageRoute({
+    required this.builder,
+    super.settings,
+    this.presentation = NavigationPresentation.page,
+  });
+
+  /// Native presentation and initial sheet options for this route lifetime.
+  final NavigationPresentation presentation;
+
+  /// Builds this route's content as the Navigator prepares it for presentation.
   final Widget Function(BuildContext context) builder;
+
+  @override
+  NavigationPresentation get _presentation => presentation;
 }
 
 class _PageRoute<T extends Object?> extends Route<T> {
@@ -193,15 +231,26 @@ class Navigator extends StatefulWidget {
     required this.onGenerateInitialRoutes,
     this.router,
   });
+
+  /// Fallback initial location spelling, `/`.
   static const String defaultRouteName = '/';
+
+  /// Initial location passed to the initial-route factory; null uses the default route name.
   final String? initialRoute;
+
+  /// Supplies the initial imperative stack when the Navigator attaches.
+  /// With a router, an empty list allows resolution of its initial location.
   final List<Route<dynamic>> Function(
     NavigatorState navigator,
     String initialRoute,
   )
   onGenerateInitialRoutes;
+
+  /// Optional location resolver. The Navigator retains ownership of committed route lifetimes.
   final RouterDriver? router;
 
+  /// Finds the nearest Navigator, or the root when rootNavigator is true.
+  /// Returns null when absent or retiring; does not subscribe to stack changes.
   static NavigatorState? maybeOf(
     BuildContext context, {
     bool rootNavigator = false,
@@ -216,6 +265,8 @@ class Navigator extends StatefulWidget {
     return found?._navigation?.isRetiring == true ? null : found;
   }
 
+  /// Finds the selected Navigator scope; throws StateError when absent.
+  /// rootNavigator defaults false and selects the nearest scope.
   static NavigatorState of(
     BuildContext context, {
     bool rootNavigator = false,
@@ -225,23 +276,30 @@ class Navigator extends StatefulWidget {
         'Navigator.of() called with a context that has no Navigator ancestor.',
       ));
 
+  /// Pushes a one-use route on the nearest scope; see NavigatorState.push for result timing.
   static Future<T?> push<T extends Object?>(
     BuildContext context,
     Route<T> route,
   ) => of(context).push(route);
 
+  /// Requests a pop on the nearest scope; see NavigatorState.pop for result validation.
   static void pop<T extends Object?>(BuildContext context, [T? result]) =>
       of(context).pop(result);
 
+  /// Queries the nearest scope; returns false without a Navigator. See NavigatorState.canPop.
   static bool canPop(BuildContext context) =>
       maybeOf(context)?.canPop() ?? false;
 
+  /// Pushes a routed path on the selected scope; see NavigatorState.pushPath.
+  /// rootNavigator defaults false.
   static Future<T?> pushPath<T extends Object?>(
     BuildContext context,
     String path, {
     bool rootNavigator = false,
   }) => of(context, rootNavigator: rootNavigator).pushPath<T>(path);
 
+  /// Pushes a named destination on the selected scope; see NavigatorState.pushNamed.
+  /// rootNavigator defaults false; parameter maps default empty.
   static Future<T?> pushNamed<T extends Object?>(
     BuildContext context,
     String name, {
@@ -254,12 +312,14 @@ class Navigator extends StatefulWidget {
     queryParameters: queryParameters,
   );
 
+  /// Reconciles the selected scope to a routed path; see NavigatorState.goPath.
   static Future<void> goPath(
     BuildContext context,
     String path, {
     bool rootNavigator = false,
   }) => of(context, rootNavigator: rootNavigator).goPath(path);
 
+  /// Reconciles the selected scope to a named location; see NavigatorState.goNamed.
   static Future<void> goNamed(
     BuildContext context,
     String name, {
@@ -272,12 +332,14 @@ class Navigator extends StatefulWidget {
     queryParameters: queryParameters,
   );
 
+  /// Replaces the selected scope destination; see NavigatorState.replacePath.
   static Future<T?> replacePath<T extends Object?>(
     BuildContext context,
     String path, {
     bool rootNavigator = false,
   }) => of(context, rootNavigator: rootNavigator).replacePath<T>(path);
 
+  /// Replaces using a route name and decoded parameters; see NavigatorState.replaceNamed.
   static Future<T?> replaceNamed<T extends Object?>(
     BuildContext context,
     String name, {
@@ -294,6 +356,13 @@ class Navigator extends StatefulWidget {
   NavigatorState createState() => NavigatorState();
 }
 
+/// Owns the committed route stack and route-result lifetimes for a [Navigator].
+///
+/// Obtain the nearest scope with [Navigator.of]. Application operations express
+/// intent; UIKit or Android owns native presentation and accepted interactive
+/// transitions. A [RouterDriver] supplies desired page configuration rather than
+/// maintaining a second mutable stack. Use a route's result Future for its
+/// eventual result, not as evidence that an initial presentation just finished.
 class NavigatorState extends State<Navigator> {
   NavigationTransactions? _navigation;
   Future<bool> Function(List<Future<bool>>)? _retireMountedHost;
@@ -339,6 +408,7 @@ class NavigatorState extends State<Navigator> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _root = Navigator.maybeOf(context, rootNavigator: true) ?? this;
+    _debugConfigureRouter();
   }
 
   @override
@@ -349,7 +419,28 @@ class NavigatorState extends State<Navigator> {
       _redirectedIntent?.resultRequest?.abandon();
       _redirectedIntent = null;
     }
+    _debugConfigureRouter();
     _syncRefreshSubscription();
+  }
+
+  void _debugConfigureRouter() {
+    assert(() {
+      final driver = widget.router;
+      if (driver is! Router) return true;
+      final parentNavigator = context
+          .getInheritedWidgetOfExactType<_NavigatorScope>()
+          ?.state;
+      final parent = parentNavigator?.widget.router;
+      final marker = (context as Element).parent?.widget;
+      driver._debugAttachDiagnostics(
+        parent is Router ? parent : null,
+        nested: parentNavigator != null,
+        shellBranch:
+            marker is NavigationBranchActivity &&
+            marker.navigatorKey == widget.key,
+      );
+      return true;
+    }());
   }
 
   void _syncRefreshSubscription() {
@@ -568,6 +659,9 @@ class NavigatorState extends State<Navigator> {
     );
   }
 
+  /// The top committed route's location, or null when the stack is empty or
+  /// its top is an unaddressed imperative route.
+  /// Pending resolution and presentation do not change this value.
   Uri? get committedLocation => _snapshot.committedLocation;
 
   /// Re-runs policy for a pending redirected intent or the current location.
@@ -1061,9 +1155,14 @@ class NavigatorState extends State<Navigator> {
       ? ValueKey(Object())
       : base;
 
+  /// Resolves and pushes a location through the attached RouterDriver.
+  /// Returns the intended route result, including deferred admission after a guard
+  /// redirect; handle errors on the Future. Pre-policy invalid input can throw.
   Future<T?> pushPath<T extends Object?>(String path) =>
       _pushLocation<T>(_parseLocation(path));
 
+  /// Builds a location from a route name and decoded parameter maps, then pushes it.
+  /// Repeated query values use lists; both maps default empty. Returns the route result.
   Future<T?> pushNamed<T extends Object?>(
     String name, {
     Map<String, String> pathParameters = const <String, String>{},
@@ -1279,8 +1378,11 @@ class NavigatorState extends State<Navigator> {
     return result;
   }
 
+  /// Resolves and reconciles to the desired location hierarchy. The Future reports
+  /// the navigation operation, not a future page result. Policy failures error it.
   Future<void> goPath(String path) => _goLocation(_parseLocation(path));
 
+  /// Resolves a named location with decoded path/query parameters, then applies goPath semantics.
   Future<void> goNamed(
     String name, {
     Map<String, String> pathParameters = const <String, String>{},
@@ -1389,9 +1491,12 @@ class NavigatorState extends State<Navigator> {
     return operation;
   }
 
+  /// Resolves a location for replacement and returns the new route result.
+  /// This is not a synchronous native-view replacement.
   Future<T?> replacePath<T extends Object?>(String path) =>
       _replaceLocation<T>(_parseLocation(path));
 
+  /// Resolves a named replacement with decoded parameter maps; returns the new route result.
   Future<T?> replaceNamed<T extends Object?>(
     String name, {
     Map<String, String> pathParameters = const <String, String>{},
@@ -1563,6 +1668,9 @@ class NavigatorState extends State<Navigator> {
     );
   }
 
+  /// Admits a one-use native route and returns its eventual typed result.
+  /// Do not reuse a Route instance. Compatible duplicate pending requests may share
+  /// a result and presentation; native transitions retain their ownership.
   Future<T?> push<T extends Object?>(Route<T> route) =>
       _pushRoute(route, coalesce: true);
 
@@ -1642,9 +1750,14 @@ class NavigatorState extends State<Navigator> {
     }
   }
 
+  /// Whether the current scope permits a pop; false while absent or retiring.
+  /// This is a snapshot query, not a guarantee a later gesture or command succeeds.
   bool canPop() =>
       !(_navigation?.isRetiring ?? true) && (_navigation?.canPop ?? false);
 
+  /// Requests native removal of the current route, delivering result when settled.
+  /// An incompatible result type throws ArgumentError; an unmounted/retiring owner
+  /// throws StateError. Calling pop does not synchronously dispose the route.
   void pop<T extends Object?>([T? result]) {
     final navigation = _navigation;
 
@@ -1785,6 +1898,27 @@ class NavigatorState extends State<Navigator> {
     if (widget.router case final driver?) {
       driver.didCommit(_snapshot);
     }
+    final parent = (context as Element).parent?.widget;
+    if (parent case NavigationBranchActivity(
+      :final navigatorKey,
+      onPageCommitted: final publish?,
+    ) when navigatorKey == widget.key) {
+      final page = after.reversed
+          .map((entry) => entry.spec)
+          .where((spec) => spec.presentation == NavigationPresentation.page)
+          .firstOrNull;
+      Uri? sectionLocation;
+      final router = widget.router;
+      if (page is _RoutedSpec<dynamic> && router is Router) {
+        try {
+          final hierarchy = router._match(page.page.location).hierarchy;
+          sectionLocation = hierarchy[hierarchy.length == 1 ? 0 : 1].location;
+        } on ArgumentError {
+          // A compatible Router update may have removed a retained page's path.
+        }
+      }
+      publish(goPath, sectionLocation);
+    }
   }
 
   @override
@@ -1837,41 +1971,50 @@ class NavigatorState extends State<Navigator> {
   }
 
   @override
-  Widget build(BuildContext context) => _NavigatorScope(
-    state: this,
-    root: _root ?? this,
-    child: NavigationMountedHost(
-      onRetirementReady: (retire) => _retireMountedHost = retire,
-      onMounted: _mounted,
-      onCommitted: _committed,
+  Widget build(BuildContext context) {
+    final parent = (context as Element).parent?.widget;
+    final branch =
+        parent is NavigationBranchActivity && parent.navigatorKey == widget.key
+        ? parent
+        : null;
 
-      onReleased: (entry) {
-        _boundPageResults.remove(entry.spec.key);
-        final route = _routes.remove(entry.spec.key);
-        route?.dispose();
-      },
-      onSessionReset: () {
-        _removeRefreshSubscription();
-        _redirectedIntent?.resultRequest?.abandon();
-        _redirectedIntent = null;
-        _pendingRedirectAdmission = null;
-        for (final route in _routes.values.toList()) {
-          route.dispose();
-        }
-        _routes.clear();
-        _boundPageResults.clear();
-      },
+    return _NavigatorScope(
+      state: this,
+      root: _root ?? this,
+      child: NavigationMountedHost(
+        onRetirementReady: (retire) => _retireMountedHost = retire,
+        onMounted: _mounted,
+        onCommitted: _committed,
+        initialBranch: branch,
 
-      diagnostic: (message) => reportFrameworkError(
-        'navigation protocol',
-        StateError(message),
-        StackTrace.current,
+        onReleased: (entry) {
+          _boundPageResults.remove(entry.spec.key);
+          final route = _routes.remove(entry.spec.key);
+          route?.dispose();
+        },
+        onSessionReset: () {
+          _removeRefreshSubscription();
+          _redirectedIntent?.resultRequest?.abandon();
+          _redirectedIntent = null;
+          _pendingRedirectAdmission = null;
+          for (final route in _routes.values.toList()) {
+            route.dispose();
+          }
+          _routes.clear();
+          _boundPageResults.clear();
+        },
+
+        diagnostic: (message) => reportFrameworkError(
+          'navigation protocol',
+          StateError(message),
+          StackTrace.current,
+        ),
+
+        content: (entry) => _RouteContent(route: _routes[entry.spec.key]!),
+        routeName: (entry) => _routes[entry.spec.key]?.settings.name,
       ),
-
-      content: (entry) => _RouteContent(route: _routes[entry.spec.key]!),
-      routeName: (entry) => _routes[entry.spec.key]?.settings.name,
-    ),
-  );
+    );
+  }
 }
 
 extension _NavigationResultCompletion<T> on Completer<T> {

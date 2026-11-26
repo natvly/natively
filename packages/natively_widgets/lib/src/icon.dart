@@ -8,6 +8,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'directionality.dart';
 import 'media_query.dart';
 import 'native_control.dart';
+import 'native_theme.dart';
 
 part 'icons.g.dart';
 part 'sf_symbols.g.dart';
@@ -21,9 +22,17 @@ class IconData {
     this.matchTextDirection = false,
   });
 
+  /// Unicode scalar in the bundled font; invalid scalar values fail at resolution.
   final int codePoint;
+
+  /// Bundled static font family. A missing/empty family cannot resolve a glyph.
   final String? fontFamily;
+
+  /// Package owning the font asset, or null for an application font.
   final String? fontPackage;
+
+  /// Whether Android mirrors the glyph for RTL; defaults false. UIKit uses the
+  /// explicit SF Symbol mapping supplied to Icon.adaptive instead.
   final bool matchTextDirection;
 
   String selector(FontWeight? weight) {
@@ -95,6 +104,8 @@ final class SFSymbol {
   /// An existing curated pair selected by Dart for per-icon direction.
   /// Both null means UIKit owns adaptation; the symbol may still be directional.
   final String? leftToRight;
+
+  /// RTL half of the curated pair, or null when UIKit owns symbol adaptation.
   final String? rightToLeft;
 
   /// Whether Dart selects an explicit fixed pair, not whether UIKit can adapt it.
@@ -124,6 +135,8 @@ typedef IconResource = ({IconData? glyph, String? symbol});
 
 /// A native glyph leaf, or a logical image role when projected into TextButton.icon.
 class Icon extends NativeControl {
+  /// Creates an Android font-glyph icon. Use [Icon.adaptive] to pair a glyph
+  /// with an SF Symbol for iOS. Null supplies an empty icon.
   const Icon(
     this.icon, {
     super.key,
@@ -154,11 +167,27 @@ class Icon extends NativeControl {
 
   /// The iOS selection of [Icon.adaptive]; null for a plain [Icon].
   final SFSymbol? sfSymbol;
+
+  /// Preferred square glyph size; null uses enclosing button defaults or 24.
+  /// Must resolve to a finite value between 0 and 4096 logical units.
   final double? size;
+
+  /// Explicit glyph tint; null retains applicable component/theme/native color.
   final Color? color;
+
+  /// Accessibility label for a standalone icon. A containing native button owns
+  /// activation and its single accessible control rather than a second icon stop.
   final String? semanticLabel;
+
+  /// Direction override, otherwise ambient Directionality. This selects admitted
+  /// mirrored font/curated symbol variants, not universal SF Symbol mirroring.
   final TextDirection? textDirection;
+
+  /// Applies ambient text scaling only when true; null and false keep scale 1.
   final bool? applyTextScaling;
+
+  /// Native symbol/font weight request. MaterialIcons has only its bundled
+  /// regular face; a non-normal weight fails rather than synthesizing bold.
   final FontWeight? fontWeight;
 
   static ComposedIconHost? _composedHost(BuildContext? context) {
@@ -285,7 +314,14 @@ class Icon extends NativeControl {
     final defaults = host?.iconDefaults;
     final pointSize = size ?? defaults?.size;
     final nativeSize = defaults != null && pointSize == null;
-    final tint = color ?? defaults?.color;
+    final tint =
+        color ??
+        defaults?.color ??
+        (host == null &&
+                context is NativeControlElement &&
+                context.getInheritedWidgetOfExactType<Theme>() != null
+            ? Theme.colorSchemeOf(context)?.onSurface
+            : null);
     final nativeTint = defaults != null && tint == null;
     final weight = fontWeight ?? defaults?.weight ?? FontWeight.normal;
     final square = resolvedSize(context, buttonSize: defaults?.size);

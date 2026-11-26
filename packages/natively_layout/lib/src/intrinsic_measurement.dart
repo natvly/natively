@@ -234,6 +234,9 @@ class ConfiguredButtonMeasurementContext {
     this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
+    this.nativeThemeVersion = 0,
+    this.navigationBarOptionsVersion = 0,
+    this.detachedSearchVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
     this.osPatchVersion,
@@ -281,6 +284,11 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent Android native-default icon metrics capability.
   final int nativeButtonIconMetricsVersion;
+
+  /// Semantic native palette property and selected destination image contract.
+  final int nativeThemeVersion;
+  final int navigationBarOptionsVersion;
+  final int detachedSearchVersion;
 
   final int platform;
   final int mappingVersion;
@@ -350,6 +358,9 @@ class ConfiguredButtonMeasurementContext {
           other.searchResultsReleasePublication &&
       nativeButtonTypographyVersion == other.nativeButtonTypographyVersion &&
       nativeButtonIconMetricsVersion == other.nativeButtonIconMetricsVersion &&
+      nativeThemeVersion == other.nativeThemeVersion &&
+      navigationBarOptionsVersion == other.navigationBarOptionsVersion &&
+      detachedSearchVersion == other.detachedSearchVersion &&
       platform == other.platform &&
       mappingVersion == other.mappingVersion &&
       metricContextSerial == other.metricContextSerial &&
@@ -380,6 +391,8 @@ class ConfiguredButtonMeasurementContext {
     searchResultsReleasePublication,
     nativeButtonTypographyVersion,
     nativeButtonIconMetricsVersion,
+    nativeThemeVersion,
+    (navigationBarOptionsVersion, detachedSearchVersion),
     platform,
     mappingVersion,
     metricContextSerial,
@@ -1559,6 +1572,14 @@ abstract class IntrinsicMeasurementService {
       'Static AppBar intrinsic measurement is unavailable.',
     );
   }
+
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => throw UnsupportedError(
+    'NavigationBar intrinsic measurement is unavailable.',
+  );
 
   /// Legacy text-only services fail explicitly instead of fabricating button sizes.
   ConfiguredButtonMeasurementContext queryButtonContext() =>

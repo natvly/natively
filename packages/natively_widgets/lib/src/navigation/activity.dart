@@ -1,5 +1,29 @@
 import 'package:natively_framework/natively_framework.dart';
 
+/// Initial route signals for the direct Navigator of one measured tab pane.
+class NavigationBranchActivity extends InheritedWidget {
+  const NavigationBranchActivity({
+    required this.navigatorKey,
+    required this.onReady,
+    required this.onFailure,
+    this.onPageCommitted,
+    this.legacyAccessoryClearance,
+    required super.child,
+  });
+
+  final Key navigatorKey;
+  final void Function() onReady;
+  final bool Function() onFailure;
+  final void Function(Future<void> Function(String) goPath, Uri? location)?
+  onPageCommitted;
+  final double? legacyAccessoryClearance;
+
+  @override
+  bool updateShouldNotify(NavigationBranchActivity oldWidget) =>
+      oldWidget.navigatorKey != navigatorKey ||
+      oldWidget.legacyAccessoryClearance != legacyAccessoryClearance;
+}
+
 void associateNavigationContentFailure(
   Iterable<Widget> ancestry,
   Object exception,
@@ -26,6 +50,7 @@ class NavigationActivity extends InheritedWidget {
     this.nativeActionEligible,
     this.pageCanPop = false,
     this.isSheet = false,
+    this.isTabPage = false,
     this.onContentFailure,
     this.blocksFailedLayoutRetry,
     this.describeContentFailure,
@@ -39,6 +64,9 @@ class NavigationActivity extends InheritedWidget {
   /// Whether this route is presented as a sheet. Internal: Scaffold uses it to
   /// reject compositions not admitted inside sheets (ADR-0042 stage 2).
   final bool isSheet;
+
+  /// A page of the direct Navigator attached to a paired tab pane.
+  final bool isTabPage;
 
   /// Associates a failed projection with the route's active preparation.
   final void Function(Object exception, StackTrace stack)? onContentFailure;
@@ -81,5 +109,6 @@ class NavigationActivity extends InheritedWidget {
   bool updateShouldNotify(NavigationActivity oldWidget) =>
       active != oldWidget.active ||
       pageCanPop != oldWidget.pageCanPop ||
-      isSheet != oldWidget.isSheet;
+      isSheet != oldWidget.isSheet ||
+      isTabPage != oldWidget.isTabPage;
 }

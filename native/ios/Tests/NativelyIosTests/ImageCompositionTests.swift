@@ -250,7 +250,8 @@ final class ImageCompositionTests: XCTestCase {
             }
         }
         var header = Data()
-        for value in [UInt32(0x5654414e), UInt32(8), UInt32(commands.count), UInt32(payload.count)] {
+        for value in [UInt32(0x5654414e), NativelyWireDecoder.abiVersion,
+                      UInt32(commands.count), UInt32(payload.count)] {
             var word = value.littleEndian; withUnsafeBytes(of: &word) { header.append(contentsOf: $0) }
         }
         header.append(payload)

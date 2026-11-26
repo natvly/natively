@@ -3,7 +3,8 @@ import UIKit
 
 /// A registry marker. UIKit owns the editor and presentation; its retained
 /// results controller contains the ordinary Dart presentation root.
-final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBarDelegate, UITextFieldDelegate {
+final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBarDelegate, UITextFieldDelegate,
+                                UISearchResultsUpdating {
     let results = NativelySearchResultsController()
     lazy var controller: UISearchController = makeController()
 
@@ -21,6 +22,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     // Host registry/route/root validation remains authoritative after a direct
     // presentation has dismissed and UIKit's presenter relationship is nil.
     var associationIsCurrent: (() -> Bool)?
+    var openDetachedTab: (() -> Void)?
     private lazy var entryItem = UIBarButtonItem(systemItem: .search,
         primaryAction: UIAction { [weak self] _ in self?.setActive(true) })
     private lazy var entryGroup = UIBarButtonItemGroup(barButtonItems: [entryItem], representativeItem: nil)
@@ -97,6 +99,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 
     private var lastEnvironment: [UInt8]?
     private var removalCompletion: ((Bool) -> Void)?
+    private var onTabEditorDismissed: (() -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -162,6 +165,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     func attach(to owner: UIViewController) {
         if page === owner { return }
         finishOwnerRemoval(false)
+        onTabEditorDismissed = nil
         if !isBranchAppBarSearch {
             releaseAssociation = NSObject()
             resultsRelease?.consumed = true
@@ -178,6 +182,18 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
         // must never briefly enter navigation-item-managed presentation: UIKit
         // retains that setup even after searchController is cleared.
         applyPlacement()
+    }
+
+    func attachToSearchTab(_ owner: UIViewController) {
+        if page !== owner { controller.searchResultsUpdater = self }
+        attach(to: owner)
+    }
+
+    func updateSearchResults(for searchController: UISearchController) {
+        // UISearchTab may edit through a system field outside our search bar.
+        guard owns(searchController),
+              properties["text"] != .stringValue(searchController.searchBar.text ?? "") else { return }
+        edited()
     }
 
     private func removeEntry(from item: UINavigationItem?) {
@@ -316,6 +332,10 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 
     func setActive(_ active: Bool) {
         guard isAssociated, !active || !isDismissingBranch else { return }
+        if active, let openDetachedTab {
+            openDetachedTab()
+            return
+        }
         if active && usesDirectPresentation {
             guard !controller.isActive, controller.presentingViewController == nil,
                   let page, page.presentedViewController == nil else { return }
@@ -325,6 +345,12 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
             guard presenter.presentedViewController == nil else { return }
             presenter.present(controller, animated: true)
         } else { controller.isActive = active }
+    }
+
+    func applyDetachedTheme(tint: UIColor?, style: UIUserInterfaceStyle) {
+        controller.overrideUserInterfaceStyle = style
+        controller.searchBar.tintColor = tint
+        results.overrideUserInterfaceStyle = style
     }
 
     /// Only this route's managed search transition may precede its removal.
@@ -357,6 +383,12 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
         }
         if needsOwnerRemovalDismissal { dismissBeforeOwnerRemoval(completion: finish) }
         else { finish(true) }
+    }
+
+    var awaitsTabEditorDismissal: Bool { onTabEditorDismissed != nil }
+
+    func prepareTabEditorActivation(onDismissed: @escaping () -> Void) {
+        onTabEditorDismissed = onDismissed
     }
 
     func dismissBeforeOwnerRemoval(completion: @escaping (Bool) -> Void) {
@@ -419,6 +451,8 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
         resultsRelease = nil
         resultsRoot = nil
         finishOwnerRemoval(false)
+        onTabEditorDismissed = nil
+        openDetachedTab = nil
         emit = nil
         results.changed = nil
         results.appearing = nil
@@ -495,6 +529,9 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
         if case .stringValue(let text)? = properties["text"] { recorded = text } else { recorded = "" }
         if (controller.searchBar.searchTextField.text ?? "") != recorded { edited() }
         reportResultsRequired(false)
+        let onDismissed = onTabEditorDismissed
+        onTabEditorDismissed = nil
+        onDismissed?()
     }
 
     private func reportActivity() {
@@ -537,6 +574,9 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 }
 
 final class NativelySearchResultsController: UIViewController {
+    private var ownsDetachedScrollEdges = false
+    private weak var detachedScroll: UIScrollView?
+
     var changed: ((UIView) -> Void)?
     var appearing: (() -> Void)?
     var appeared: (() -> Void)?
@@ -556,8 +596,19 @@ final class NativelySearchResultsController: UIViewController {
     // returning nil (or UIKit's nil default) would disable that observation.
     var declaresNoContentScrollView = false
 
+    func configureDetachedScroll(_ next: UIScrollView?) {
+        ownsDetachedScrollEdges = true
+        guard detachedScroll !== next else { return }
+        detachedScroll?.contentInsetAdjustmentBehavior = .never
+        detachedScroll = next
+        next?.contentInsetAdjustmentBehavior = .automatic
+        setContentScrollView(next, for: .top)
+        setContentScrollView(next, for: .bottom)
+    }
+
     override func contentScrollView(for edge: NSDirectionalRectEdge) -> UIScrollView? {
         guard !declaresNoContentScrollView else { return nil }
+        if ownsDetachedScrollEdges { return detachedScroll }
         return super.contentScrollView(for: edge) ?? Self.firstScrollView(in: view)
     }
 

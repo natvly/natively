@@ -1096,6 +1096,7 @@ class NativelyAndroidHost(
         publishedRequests[requestKey] = publish
         publicationTerminals[requestKey] = PublicationTerminal(hold.open, publish.stageRevision, 4)
         publicationDependencies.remove(requestKey)
+        stagedIds.forEach { (registry[it] as? NativelyTabShell)?.publicationDidComplete() }
         refreshPrimaryNavigationOwner()
         emitPublicationPublished(publish)
         return NativelyWireError.OK
@@ -1303,15 +1304,45 @@ class NativelyAndroidHost(
         val activity = context as? androidx.fragment.app.FragmentActivity ?: return
         val manager = activity.supportFragmentManager
         if (manager.isStateSaved || manager.isDestroyed) return
+        val tabShells = registry.filterValues { it is NativelyTabShell }
+            .filterKeys { !isStagedPublicationNode(it) }
+        val paneOwners = tabShells.flatMap { (id, view) ->
+            (view as NativelyTabShell).paneRoots.map { it to id }
+        }.toMap()
+        val routeOwners = if (paneOwners.isEmpty()) emptyMap() else pageNavigators.values
+            .flatMap { navigator -> navigator.ownedRoots.map { it to navigator } }.toMap()
+
+        fun parent(node: Long): Long? =
+            nodeParents[node] ?: paneOwners[node] ?: routeOwners[node]?.navigatorNodeId
+
+        val shellAncestors = tabShells.keys.flatMap { shell ->
+            generateSequence(shell, ::parent).mapNotNull { routeOwners[it] }.toList()
+        }.toSet()
+        fun eligibleInShell(navigator: NativelyPageNavigation): Boolean {
+            val ancestry = generateSequence(navigator.navigatorNodeId, ::parent).toList()
+            if (ancestry.none { it in paneOwners }) return true
+            return ancestry.all { node ->
+                val shell = paneOwners[node]?.let { tabShells[it] as NativelyTabShell }
+                val owner = routeOwners[node]
+                (shell == null || shell.selectedPane == node) &&
+                    (owner == null || owner.visiblePageRoot == node)
+            }
+        }
+        fun backRoot(navigator: NativelyPageNavigation): Long? =
+            if (navigator in shellAncestors) navigator.fragmentBackRoot
+            else navigator.committedFragmentBackRoot
+
+        val eligible = pageNavigators.values.filter { eligibleInShell(it) }.toSet()
+        pageNavigators.values.forEach { it.updateBackGuardEligibility(it in eligible) }
         val candidates = pageNavigators.values.filter {
-            it.committedFragmentBackRoot != null && !isPublicationBlocked(it.navigatorNodeId) &&
+            it in eligible && backRoot(it) != null && !isPublicationBlocked(it.navigatorNodeId) &&
                 !isStagedPublicationNode(it.navigatorNodeId)
         }
         val selected = candidates.singleOrNull() ?: candidates.singleOrNull { candidate ->
             candidates.filter { it !== candidate }.all { other ->
-                val root = other.committedFragmentBackRoot ?: return@all false
+                val root = backRoot(other) ?: return@all false
                 var node: Long? = candidate.navigatorNodeId
-                while (node != null && node != root) node = nodeParents[node]
+                while (node != null && node != root) node = parent(node)
                 node == root
             }
         }
@@ -1774,12 +1805,19 @@ class NativelyAndroidHost(
             registry.forEach { (id, view) ->
                 val textView = when (view) {
                     is NativelyParagraph -> view.textView
-                    is Button, is NativelyEditText -> null
+                    is Button -> null
                     is TextView -> view
                     else -> null
                 }
                 if (textView != null && textStyles[id]?.colorOverridden != true) {
                     textView.setTextColor(currentTextColors(textView))
+                }
+                if (view is NativelyEditText) {
+                    // Explicit hint spans remain authoritative over this native
+                    // state list; updating appearance never replaces the Editable.
+                    view.setHintTextColor(currentTextColors(view, android.R.attr.textColorHint))
+                    getOrCreateDecorationState(id)
+                    applyDecoration(view, id)
                 }
                 if (view is NativelyAppBar) {
                     applyAppBarDefaults(id, view.toolbar)
@@ -1923,6 +1961,13 @@ class NativelyAndroidHost(
         validateOnly: Boolean = false
     ): NativelyWireError {
 
+        if (commands.filterIsInstance<NativelyCommand.Navigation>().any { navigation ->
+                navigation.command.edits.any { edit ->
+                    edit.incoming?.sheetOptions?.isRepresentableAtDensity(context?.resources?.displayMetrics?.density
+                        ?: return NativelyWireError.HOST_NOT_READY) == false
+                }
+            }) return NativelyWireError.INVALID_NAVIGATION
+
         val admission = validatePublicationAdmission(commands, stagingBoundary, publishingBoundary)
         if (admission != NativelyWireError.OK) return admission
 
@@ -1947,6 +1992,8 @@ class NativelyAndroidHost(
                 is NativelyAppBarSearch -> "AppBarSearch"
                 is NativelyScrollView -> "UIScrollView"
                 is NativelyAppBarEnvelope -> "AppBarEnvelope"
+                is NativelyTabShell -> "NavigationShell"
+                is NativelyNavigationBar -> "NavigationBar"
                 is NativelyViewGroup -> "UIView"
                 else -> "UIView"
             }
@@ -1967,6 +2014,9 @@ class NativelyAndroidHost(
             id to arrayOf(it.hostedPreferredWidth, it.hostedPreferredHeight)
         } }.toMap().toMutableMap()
         val shadowSearch = registry.mapNotNull { (id, view) -> (view as? NativelyAppBarSearch)?.let { id to HashMap(it.properties) } }.toMap().toMutableMap()
+        val shadowTabPanes = registry.mapNotNull { (id, view) ->
+            (view as? NativelyTabShell)?.paneRoots?.takeIf { it.isNotEmpty() }?.let { id to it }
+        }.toMap().toMutableMap()
         val changedButtons = LinkedHashSet<Long>()
         val buttonCreations = HashMap<Long, Int>()
         val deletedButtonCreations = HashMap<Int, Map<String, NativelyValue>>()
@@ -2023,7 +2073,7 @@ class NativelyAndroidHost(
                     val owner = pageNavigators[command.identity.navigator]
                     val navigator = command.identity.navigator
                     try {
-                        if (command.action in listOf(1, 3, 6) && !navigationTransitions.add(navigator))
+                        if (command.action in listOf(1, 3, 6, 7) && !navigationTransitions.add(navigator))
                             return NativelyWireError.INVALID_NAVIGATION
                         if (command.action == 4 &&
                             !navigationAcknowledgements.add(navigator to command.identity.transaction))
@@ -2130,6 +2180,7 @@ class NativelyAndroidHost(
                     }
                     shadowButtonProperties.remove(cmd.id)
                     shadowSearch.remove(cmd.id)
+                    shadowTabPanes.remove(cmd.id)
                     changedButtons.remove(cmd.id)
                 }
 
@@ -2239,6 +2290,24 @@ class NativelyAndroidHost(
                     val type = shadowTypes[cmd.id]
                     if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
+                    }
+                    if (cmd.name == "navigationBar") {
+                        val context = contextProvider() ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        if (NativelyNavigationBar.decode(context, (cmd.value as NativelyValue.StringValue).value) == null) {
+                            return NativelyWireError.INVALID_PROPERTY_TYPE
+                        }
+                    }
+                    if (cmd.name == "navigationShell") {
+                        val context = contextProvider() ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        val configuration = NativelyTabShell.decode(context, (cmd.value as NativelyValue.StringValue).value)
+                            ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        val roots = configuration.destinations.map { it.root }
+                        val own = shadowTabPanes[cmd.id]
+                        if ((own != null && own != roots) ||
+                            roots.any { shadowTypes[it] != "UIView" || shadowParents[it] != null }) {
+                            return NativelyWireError.INVALID_PARENT
+                        }
+                        shadowTabPanes[cmd.id] = roots
                     }
                     if (cmd.name == "hidden") continue
                     if (cmd.name == "interactiveSelectionEnabled" && type == "UITextView") {
@@ -2360,6 +2429,24 @@ class NativelyAndroidHost(
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
                 }
+            }
+        }
+
+        val tabPaneOwners = mutableMapOf<Long, Long>()
+        for ((shell, panes) in shadowTabPanes) {
+            for (pane in panes) {
+                if (shadowTypes[pane] != "UIView" || shadowParents[pane] != null ||
+                    pane in navigationRoots || tabPaneOwners.put(pane, shell) != null) {
+                    return NativelyWireError.INVALID_PARENT
+                }
+            }
+        }
+        for (shell in shadowTabPanes.keys) {
+            val ancestry = mutableSetOf<Long>()
+            var node: Long? = shell
+            while (node != null) {
+                if (!ancestry.add(node)) return NativelyWireError.INVALID_PARENT
+                node = shadowParents[node] ?: tabPaneOwners[node]
             }
         }
 
@@ -2538,7 +2625,8 @@ class NativelyAndroidHost(
         val commandResult = applyCommittedCommands(
             commands, context, currentDensity, stagingBoundary,
             preparedButtons, preparedDeletedCreations, liveConfiguredButtons,
-            changedButtons, shadowTypes, shadowSearch, scrollBatchNeedsRemap, editingStateNodes, recyclePool
+            changedButtons, shadowTypes, shadowSearch, tabPaneOwners.keys,
+            scrollBatchNeedsRemap, editingStateNodes, recyclePool
         )
         if (commandResult != NativelyWireError.OK) return commandResult
 
@@ -2650,17 +2738,20 @@ class NativelyAndroidHost(
 
                 NativelyMeasurementHost.applyConfiguredButton(
                     button, template,
-                    foregroundChanged = previous["textColor"] != properties["textColor"] ||
+                    foregroundChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
+                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || previous["textColor"] != properties["textColor"] ||
                         previous["buttonResolvedForeground"] != properties["buttonResolvedForeground"],
-                    backgroundChanged = previous["buttonBackground"] != properties["buttonBackground"],
-                    overlayChanged = previous["buttonOverlay"] != properties["buttonOverlay"],
+                    backgroundChanged = previous["nativeTheme"] != properties["nativeTheme"] || previous["buttonBackground"] != properties["buttonBackground"],
+                    overlayChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
+                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || previous["buttonOverlay"] != properties["buttonOverlay"],
                     resourceChanged = resourceChanged,
                     contentChanged = resourceChanged || listOf(
                         "buttonAttributedTitle", "title", "buttonFontSize", "buttonFontWeight",
                         "buttonFontStyle", "buttonFontFamily", "buttonTextScale"
                     ).any { previous[it] != properties[it] },
-                    iconChanged = resourceChanged || associations.containsKey(id) || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
-                    strokeChanged = listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
+                    iconChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
+                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || resourceChanged || associations.containsKey(id) || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
+                    strokeChanged = previous["nativeTheme"] != properties["nativeTheme"] || listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
                 )
             }
             if (button !== template && template !is MaterialButton) {
@@ -2694,8 +2785,10 @@ class NativelyAndroidHost(
         for ((id, node) in platformNodes) {
             val oldOwner = node.nativeMenu?.owner
             node.nativeMenu = preparedMenus[id]
+            if (bodyMenuOwner == id) bodyMenu?.updateTheme(node.nativeMenu?.theme)
             val bar = (node as? PlatformNode.NativeItem)?.parentId?.let { registry[it] as? NativelyAppBar }
             if (bodyMenuOwner == id && (node.nativeMenu?.canOpen != true || node.nativeMenu?.owner != oldOwner)) bodyMenu?.dismiss()
+            if (bar?.applicationMenuOwner == id) bar.updateApplicationMenuTheme(node.nativeMenu?.theme)
             if (bar?.applicationMenuOwner == id && (node.nativeMenu?.canOpen != true || node.nativeMenu?.owner != oldOwner)) bar.dismissApplicationMenu()
 
         }
@@ -2795,7 +2888,9 @@ class NativelyAndroidHost(
                     val menu = NativelyNativeMenu.parse(context, encoded.value,
                         minimumVersion = if (shadowTypes[id] == "AppBarIconButton") 2 else 3)
                     require(menu.owner > 0 && properties["enabled"] == NativelyValue.BoolValue(menu.enabled))
-                    preparedMenus[id] = menu
+                    preparedMenus[id] = menu.copy(theme = (properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
+                        requireNotNull(NativelyThemePalette.decode(it.value))
+                    })
                 }
             }
             for (id in changedButtons) {
@@ -2870,6 +2965,7 @@ class NativelyAndroidHost(
         changedButtons: Set<Long>,
         shadowTypes: Map<Long, String>,
         shadowSearch: Map<Long, Map<String, NativelyValue>>,
+        tabPaneRoots: Set<Long>,
         scrollBatchNeedsRemap: MutableMap<Long, Boolean>,
         editingStateNodes: MutableSet<Long>,
         recyclePool: MutableMap<String, ArrayDeque<View>>,
@@ -2907,6 +3003,7 @@ class NativelyAndroidHost(
                         4 -> owner.acknowledge(command)
                         5 -> owner.query(command)
                         6 -> owner.retire(command)
+                        7 -> owner.failPreparation(command)
                         else -> false
                     }
                     if (!accepted) return NativelyWireError.NAVIGATION_FAILED
@@ -2930,6 +3027,10 @@ class NativelyAndroidHost(
                     } else {
                         lastMutationBatchCreatedViewCount++
                         when (cmd.type) {
+                            "NavigationShell" -> NativelyTabShell(context, this, cmd.id)
+                            "NavigationBar" -> NativelyNavigationBar(context) { index ->
+                                dispatch(cmd.id, "tabIntent", byteArrayOf(index))
+                            }
                             "AppBarSearch" -> NativelyAppBarSearch(context).apply {
                                 emit = { event, payload ->
                                     if (event == "searchResultsRequired" && payload.firstOrNull() == 1.toByte()) {
@@ -3047,7 +3148,9 @@ class NativelyAndroidHost(
                     }
                     val parent = view.parent as? NativelyViewGroup
                     val envelope = view.parent as? NativelyAppBarEnvelope
-                    if (view.parent is NativelySubtreeSlot) {
+                    if (cmd.id in tabPaneRoots) {
+                        (view.parent as? ViewGroup)?.requestLayout()
+                    } else if (view.parent is NativelySubtreeSlot) {
                         (view.parent as ViewGroup).requestLayout()
                     } else if (shadowSearch.values.any {
                             (it["resultsRoot"] as? NativelyValue.IntValue)?.value == cmd.id
@@ -3080,12 +3183,37 @@ class NativelyAndroidHost(
                         if (hidden) {
                             // Losing view focus alone does not dismiss the editor's IME.
                             (view.findFocus() as? NativelyEditText)?.setNativeFocus(false)
+                            view.visibility = View.INVISIBLE
+                        } else {
+                            revealRetainedView(view)
                         }
-                        view.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
                         continue
                     }
                     if (cmd.name == "menuAnchor" || (shadowTypes[cmd.id] != "UIButton" && (cmd.id in liveConfiguredButtons || cmd.id in changedButtons)) || cmd.id in shadowSearch) continue
                     val view = registry[cmd.id] ?: continue
+                    if (cmd.name == "nativeTheme") {
+                        val theme = (cmd.value as? NativelyValue.StringValue)?.let { NativelyThemePalette.decode(it.value) }
+                        if (view is NativelyNavigationBar) { view.applyTheme(theme); continue }
+                        if (view is NativelyTabShell) { view.applyTheme(theme); continue }
+                    }
+                    if (view is NativelyNavigationBar && cmd.name == "navigationBar") {
+                        val configuration = NativelyNavigationBar.decode(context, (cmd.value as NativelyValue.StringValue).value)
+                            ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        view.configure(configuration)
+                        continue
+                    }
+                    if (view is NativelyNavigationBar && cmd.name == "navigationBarBottomInset") {
+                        val inset = (cmd.value as? NativelyValue.DoubleValue)?.value ?: 0.0
+                        view.setBottomInset(kotlin.math.round(inset * density).toInt())
+                        continue
+                    }
+                    if (view is NativelyTabShell && cmd.name == "navigationShell") {
+                        val configuration = NativelyTabShell.decode(context, (cmd.value as NativelyValue.StringValue).value)
+                            ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        view.configure(configuration)
+                        refreshPrimaryNavigationOwner()
+                        continue
+                    }
                     if (view is NativelyScrollView &&
                         (cmd.name == "scrollDirection" ||
                             cmd.name == "reverse" ||
@@ -3160,6 +3288,25 @@ class NativelyAndroidHost(
         }
 
         return NativelyWireError.OK
+    }
+
+    private fun revealRetainedView(view: View) {
+        val parent = view.parent as? NativelyViewGroup
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ||
+            view.visibility != View.INVISIBLE || !view.isInTouchMode || parent == null) {
+            view.visibility = View.VISIBLE
+            return
+        }
+
+        // Older Android can assign input focus while setVisibility announces
+        // a newly visible descendant. A touch-driven reveal requests no focus.
+        val focusability = parent.descendantFocusability
+        parent.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        try {
+            view.visibility = View.VISIBLE
+        } finally {
+            parent.descendantFocusability = focusability
+        }
     }
 
     // Rebind events only when the prepared representation requires a new control.
@@ -3294,6 +3441,9 @@ class NativelyAndroidHost(
                     appBarLabel(bar, properties, "appBarSubtitle."),
                     (properties["appBarTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
                     (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
+                nativeBar.applyTheme((properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
+                    NativelyThemePalette.decode(it.value)
+                })
             }
         }
     }
@@ -3514,8 +3664,14 @@ if (entry is PlatformNode.NativeView) {
         val bar = registry[entry.parentId] as? NativelyAppBar ?: return
         val owner = java.lang.ref.WeakReference<PlatformNode>(entry)
         val dark = bar.applicationMenuDarkTheme
-        val visible = subtreeSlots[id] ?: entry.control ?: bar.toolbar.findViewById<View>(entry.itemId)
-        val anchor = visible?.takeIf { it.isAttachedToWindow && it.isShown } ?: bar.toolbar
+        val leading = (configuredButtonProperties[entry.parentId]?.get("appBarLeadingId") as? NativelyValue.IntValue)?.value
+        val visible = subtreeSlots[id] ?: entry.control ?: if (leading == id) {
+            toolbarNavigationButton(bar.toolbar) ?: return
+        } else {
+            bar.toolbar.findViewById<View>(entry.itemId)
+        }
+        val anchor = visible?.takeIf { it.isAttachedToWindow && it.isShown }
+            ?: if (leading == id) return else bar.toolbar
         // As for body menus, the passive Compose host belongs to the existing
         // root. The visible control independently supplies window anchor bounds.
         bar.openApplicationMenu(rootView ?: return, id, anchor, menu, dark,
@@ -3574,6 +3730,9 @@ if (entry is PlatformNode.NativeView) {
         }
         val implied = leading == null && (properties[barId]?.get("appBarImpliedUp") as? NativelyValue.BoolValue)?.value == true
         val input = prepared?.first
+        val palette = (properties[barId]?.get("nativeTheme") as? NativelyValue.StringValue)?.let {
+            NativelyThemePalette.decode(it.value)
+        }
         val enabled = leading == null || (properties[leading]?.get("enabled") as? NativelyValue.BoolValue)?.value == true
         val image = if (implied) {
             val attributes = bar.context.obtainStyledAttributes(intArrayOf(androidx.appcompat.R.attr.homeAsUpIndicator))
@@ -3581,7 +3740,8 @@ if (entry is PlatformNode.NativeView) {
         } else prepared?.second
         bar.navigationIcon = image?.mutate()?.apply {
             androidx.core.graphics.drawable.DrawableCompat.setTint(this,
-                input?.iconColor ?: input?.foreground ?: appBarDefaults(bar.context).second)
+                input?.iconColor ?: input?.foreground ?: input?.nativeTheme?.accent ?: input?.nativeTheme?.roles?.get("primary") ?:
+                    palette?.accent ?: palette?.roles?.get("primary") ?: appBarDefaults(bar.context).second)
         }
         bar.navigationContentDescription = if (implied) bar.context.getString(androidx.appcompat.R.string.abc_action_bar_up_description)
             else input?.semanticsLabel
@@ -3592,13 +3752,19 @@ if (entry is PlatformNode.NativeView) {
         } else null)
         // Use public ViewGroup/ImageButton APIs, not Toolbar private fields.
         // This is Toolbar's existing native child, never a replacement view.
-        for (index in 0 until bar.childCount) {
-            val child = bar.getChildAt(index)
-            if (child is android.widget.ImageButton && child.drawable === bar.navigationIcon) {
-                child.isEnabled = enabled
-                child.isSelected = input?.selected == true
-            }
+        toolbarNavigationButton(bar)?.apply {
+            isEnabled = enabled
+            isSelected = input?.selected == true
         }
+    }
+
+    private fun toolbarNavigationButton(toolbar: Toolbar): android.widget.ImageButton? {
+        val icon = toolbar.navigationIcon ?: return null
+        for (index in 0 until toolbar.childCount) {
+            val child = toolbar.getChildAt(index) as? android.widget.ImageButton ?: continue
+            if (child.drawable === icon) return child
+        }
+        return null
     }
 
     private fun barItemImage(context: Context, input: NativelyMeasurementHost.ButtonConfiguration): Drawable? =
@@ -3626,13 +3792,17 @@ if (entry is PlatformNode.NativeView) {
     /** Re-resolves theme defaults after a brightness change; explicit colours win. */
     private fun applyAppBarDefaults(barId: Long, bar: Toolbar) {
         val (title, icon) = appBarDefaults(bar.context)
-        bar.setTitleTextColor(title)
+        val palette = (configuredButtonProperties[barId]?.get("nativeTheme") as? NativelyValue.StringValue)?.let {
+            NativelyThemePalette.decode(it.value)
+        }
+        val accent = palette?.accent ?: palette?.roles?.get("primary") ?: icon
+        bar.setTitleTextColor(palette?.roles?.get("onSurface") ?: title)
         val leading = (configuredButtonProperties[barId]?.get("appBarLeadingId") as? NativelyValue.IntValue)?.value
         val explicitTint = (leading?.let { platformNodes[it] } as? PlatformNode.NativeItem)?.tint
-        bar.navigationIcon?.let { androidx.core.graphics.drawable.DrawableCompat.setTint(it, explicitTint ?: icon) }
+        bar.navigationIcon?.let { androidx.core.graphics.drawable.DrawableCompat.setTint(it, explicitTint ?: accent) }
         platformNodes.values.forEach { node ->
             if (node is PlatformNode.NativeItem && node.parentId == barId && node.tint == null) {
-                node.item?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(icon)) }
+                node.item?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(accent)) }
             }
         }
     }
@@ -3642,7 +3812,7 @@ if (entry is PlatformNode.NativeView) {
         item: MenuItem, input: NativelyMeasurementHost.ButtonConfiguration,
         image: Drawable?, properties: Map<String, NativelyValue>, defaultTint: Int
     ): Int? {
-        val explicit = input.iconColor ?: input.foreground
+        val explicit = input.iconColor ?: input.foreground ?: input.nativeTheme?.accent ?: input.nativeTheme?.roles?.get("primary")
         item.icon = image
         MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(explicit ?: defaultTint))
         item.isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
@@ -3685,8 +3855,18 @@ if (entry is PlatformNode.NativeView) {
     // -------------------------------------------------------------------------
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        if (name == "nativeTheme" && viewType in setOf("NavigationBar", "NavigationShell", "AppBar")) return value is NativelyValue.NullValue ||
+            value is NativelyValue.StringValue && NativelyThemePalette.decode(value.value) != null
+        if (viewType == "NavigationShell") return name == "navigationShell" && value is NativelyValue.StringValue
         if (name == "hidden") return viewType !in setOf("AppBarIconButton", "AppBarSearch") &&
             (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+        if (viewType == "NavigationBar") return when (name) {
+            "navigationBar" -> value is NativelyValue.StringValue
+            "navigationBarBottomInset" -> value is NativelyValue.NullValue ||
+                (value is NativelyValue.DoubleValue && value.value.isFinite() &&
+                    value.value >= 0 && ceil(value.value * density) <= 0x3fffffff)
+            else -> false
+        }
         NativelyImageWire.valid(viewType, name, value)?.let { return it }
         if (viewType == "NativeCircularProgress") return NativelyCircularProgress.validProperty(name, value)
         if (viewType == "AppBarSearch") return NativelyAppBarSearch.valid(name, value)
@@ -4790,6 +4970,26 @@ if (entry is PlatformNode.NativeView) {
             }
         } else {
             view.background = drawable
+            if (view is NativelyEditText) {
+                // When a border is omitted, retain the native stateful drawable;
+                // an explicit fill is the existing decoration underneath it.
+                if (state.borderWidth == null && state.perSideBorders == null) {
+                    val reference = android.widget.EditText(currentTextContext(view))
+                    val nativeBackground = reference.background
+                    if (nativeBackground != null) {
+                        val layers = if (state.backgroundColor != null) arrayOf(drawable, nativeBackground)
+                            else arrayOf(nativeBackground)
+                        val layered = android.graphics.drawable.LayerDrawable(layers).apply {
+                            state.editorVisualHeight?.let { height ->
+                                setLayerHeight(layers.lastIndex, NativelyDensity.toDevicePixels(height, currentDensity))
+                                setLayerGravity(layers.lastIndex, Gravity.CENTER_VERTICAL or Gravity.FILL_HORIZONTAL)
+                            }
+                        }
+                        view.background = layered
+                        layered.state = view.drawableState
+                    } else view.background = null
+                }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 if (view.foreground === drawable) {
                     view.foreground = null
@@ -5356,20 +5556,40 @@ if (entry is PlatformNode.NativeView) {
         )
     }
 
-    /** Resolves the current native text colour defaults without flattening state lists. */
-    private fun currentTextColors(view: TextView): ColorStateList {
+    private fun currentTextContext(view: TextView): Context {
         val context = view.context
         val theme = context.resources.newTheme().apply {
             setTo(context.theme)
             androidx.core.content.res.ResourcesCompat.ThemeCompat.rebase(this)
         }
+        if (view is NativelyEditText) {
+            // DayNight's selected parent is fixed when a theme is constructed.
+            // Resolve that same resource anew after the host handles uiMode.
+            val resource = when (context) {
+                is android.app.Activity -> context.packageManager.getActivityInfo(context.componentName, 0).themeResource
+                is androidx.appcompat.view.ContextThemeWrapper -> context.themeResId
+                else -> context.applicationInfo.theme
+            }
+            if (resource != 0) {
+                return ContextThemeWrapper(context, resource).apply {
+                    applyOverrideConfiguration(context.resources.configuration)
+                }
+            }
+        }
+        return ContextThemeWrapper(context, theme)
+    }
+
+    /** Resolves the current native text colour defaults without flattening state lists. */
+    private fun currentTextColors(view: TextView, colorAttribute: Int = android.R.attr.textColor): ColorStateList {
+        val context = currentTextContext(view)
+        val theme = context.theme
         val style = when (view) {
             is Button -> android.R.attr.buttonStyle
             is NativelyEditText -> android.R.attr.editTextStyle
             else -> android.R.attr.textViewStyle
         }
         val attributes = theme.obtainStyledAttributes(null,
-            intArrayOf(android.R.attr.textAppearance, android.R.attr.textColor), style, 0)
+            intArrayOf(android.R.attr.textAppearance, colorAttribute), style, 0)
         val appearance: Int
         val direct: ColorStateList?
         try {
@@ -5378,12 +5598,14 @@ if (entry is PlatformNode.NativeView) {
         } finally { attributes.recycle() }
         if (direct != null) return direct
         if (appearance != 0) {
-            val colors = theme.obtainStyledAttributes(appearance, intArrayOf(android.R.attr.textColor))
+            val colors = theme.obtainStyledAttributes(appearance, intArrayOf(colorAttribute))
             try { colors.getColorStateList(0)?.let { return it } }
             finally { colors.recycle() }
         }
         // Delegate the platform's fallback without substituting a fixed ARGB.
-        return TextView(ContextThemeWrapper(context, theme)).textColors
+        val reference = if (view is NativelyEditText) android.widget.EditText(ContextThemeWrapper(context, theme))
+            else TextView(ContextThemeWrapper(context, theme))
+        return if (colorAttribute == android.R.attr.textColorHint) reference.hintTextColors else reference.textColors
     }
 
     /**
@@ -5520,6 +5742,7 @@ if (entry is PlatformNode.NativeView) {
 
     fun cleanupNodeResources(nodeId: Long) {
         (registry[nodeId] as? NativelyAppBarSearch)?.teardown()
+        (registry[nodeId] as? NativelyTabShell)?.detachPanes()
         (registry[nodeId] as? NativelyAppBar)?.disposeApplicationMenu()
         (platformNodes[nodeId] as? PlatformNode.NativeItem)?.let { entry ->
             entry.item?.setOnMenuItemClickListener(null)

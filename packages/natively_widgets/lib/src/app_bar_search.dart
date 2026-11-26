@@ -1,11 +1,30 @@
 part of 'text_button.dart';
 
 /// Native search-entry placement intent. Active presentation remains native-owned.
-enum AppBarSearchPlacement { automatic, appBar }
+enum AppBarSearchPlacement {
+  /// Keeps the native default placement, including a separate Android row.
+  automatic,
+
+  /// Requests primary-bar placement where admitted; see AppBarSearch.placement
+  /// for UIKit field fallbacks and heading-width limitations.
+  appBar,
+}
 
 /// The native idle affordance. Active editing and presentation remain native-owned.
 /// Construction-only: remount the search owner to select a different entry.
-enum AppBarSearchEntry { adaptive, icon, field, none }
+enum AppBarSearchEntry {
+  /// Lets the native host choose the existing adaptive affordance.
+  adaptive,
+
+  /// Supplies a native search action rather than an always-visible query field.
+  icon,
+
+  /// Requests a field; its location follows the platform placement contract.
+  field,
+
+  /// Supplies no built-in trigger; the application calls its controller to open.
+  none,
+}
 
 /// Application intent for an adaptive native search editor and its results.
 /// Results dispose after completed dismissal by default. Optional retention keeps
@@ -89,9 +108,21 @@ class AppBarSearch {
     }
   }
 
+  /// Native query prompt; null preserves the platform's default prompt.
   final String? hintText;
+
+  /// Admitted styling of the active query editor, not the idle entry or results.
+  /// Null preserves native text defaults; arbitrary TextStyle fields remain
+  /// subject to the search-specific style validation.
   final TextStyle? queryTextStyle;
+
+  /// Reports user query edits after the controller has received the edit.
+  /// Programmatic controller changes and selection-only edits do not synthesize
+  /// this callback. Null leaves query state available through [controller].
   final ValueChanged<String>? onChanged;
+
+  /// Reports the native submit action with the current query. It does not
+  /// automatically choose a result, close search or navigate the application.
   final ValueChanged<String>? onSubmitted;
 
   /// Reports changes to the completed native search activity state.
@@ -116,17 +147,32 @@ class AppBarSearch {
 /// Controls query intent; activity is the completed native presentation state,
 /// independently of whether the software keyboard is visible.
 class AppBarSearchController extends TextEditingController {
+  /// Starts with [text], or an empty query when omitted, and no explicit
+  /// selection. The controller starts detached.
   AppBarSearchController({super.text});
+
+  /// Seeds text, selection and composing state from [value]. Null starts
+  /// empty. The controller starts detached.
   AppBarSearchController.fromValue(super.value) : super.fromValue();
 
   _AppBarSearchElement? _owner;
   bool _active = false;
 
+  /// Whether a mounted search owner is attached. Check before [open] or [close].
+  /// Detach before disposing; one controller must not own multiple search editors.
   bool get isAttached => _owner != null;
+
+  /// Completed native presentation state, independent of keyboard visibility.
+  /// A request to open or close does not synchronously change this observation.
   bool get isActive => _active;
 
+  /// Requests native opening on the attached owner; throws StateError if detached.
   /// For a retained IndexedStack branch, only the selected branch can open.
+  /// Observe activity through [isActive] and AppBarSearch.onActiveChanged.
   void open() => _setActive(true);
+
+  /// Requests native dismissal; throws StateError if detached. Results remain
+  /// mounted until native completion, subject to AppBarSearch.retainResultsOnClose.
   void close() => _setActive(false);
 
   void _setActive(bool active) {
@@ -169,6 +215,24 @@ class _AppBarSearchControl extends NativeControl {
 
   @override
   NativeControlElement createElement() => _AppBarSearchElement(this);
+}
+
+/// Reuses the AppBar search projection for a UIKit Search tab.
+class PairedNavigationSearchControl extends _AppBarSearchControl {
+  PairedNavigationSearchControl(
+    super.search, {
+    this.avoidOccludedResults = false,
+  }) {
+    if (search.entry != AppBarSearchEntry.adaptive ||
+        search.placement != AppBarSearchPlacement.automatic) {
+      throw ArgumentError(
+        'NavigationBar Search uses the native tab entry and placement.',
+      );
+    }
+    search._validateContent();
+  }
+
+  final bool avoidOccludedResults;
 }
 
 class _AppBarSearchElement extends NativeControlElement {
@@ -329,23 +393,32 @@ class _AppBarSearchElement extends NativeControlElement {
     if (includeResults && _resultsRequired) {
       _deliveredQuery = search.controller.text;
     }
+    final control = widget as _AppBarSearchControl;
+    final detached =
+        control is PairedNavigationSearchControl &&
+        control.avoidOccludedResults;
+    Widget? content;
+    if (includeResults) {
+      content = _AppBarSearchResults(
+        results: search.results,
+        builder: search.resultsBuilder,
+        query: _deliveredQuery!,
+      );
+      if (detached) {
+        content = _DetachedSearchViewport(child: content);
+      }
+    }
     _results = updateChild(
       _results,
       NativePresentationRoot(
         key: empty.key!,
         environment: empty.environment,
+        ownsSearchScrollEdges: detached,
         textDirection: environment?.textDirection == 0
             ? TextDirection.rtl
             : TextDirection.ltr,
-        content: includeResults
-            ? DecoratedBox(
-                decoration: const BoxDecoration(),
-                child: _AppBarSearchResults(
-                  results: search.results,
-                  builder: search.resultsBuilder,
-                  query: _deliveredQuery!,
-                ),
-              )
+        content: content != null
+            ? DecoratedBox(decoration: const BoxDecoration(), child: content)
             : null,
       ),
       'results',
@@ -477,4 +550,29 @@ class _AppBarSearchResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => results ?? builder!(context, query);
+}
+
+class _DetachedSearchViewport extends StatelessWidget {
+  const _DetachedSearchViewport({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: media.viewInsets,
+
+      child: MediaQuery(
+        data: media.removeViewInsets(
+          removeLeft: true,
+          removeTop: true,
+          removeRight: true,
+          removeBottom: true,
+        ),
+
+        child: child,
+      ),
+    );
+  }
 }

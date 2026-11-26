@@ -35,6 +35,9 @@ class NativeConfiguredButtonContext {
     this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
+    this.nativeThemeVersion = 0,
+    this.navigationBarOptionsVersion = 0,
+    this.detachedSearchVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
     this.osPatchVersion,
@@ -76,6 +79,9 @@ class NativeConfiguredButtonContext {
 
   /// Independent Android native-default icon metrics capability.
   final int nativeButtonIconMetricsVersion;
+  final int nativeThemeVersion;
+  final int navigationBarOptionsVersion;
+  final int detachedSearchVersion;
 
   final int platform;
   final int mappingVersion;
@@ -344,6 +350,9 @@ class NativelyMeasurementDecoder {
     int searchResultsReleasePublication = 0,
     int nativeButtonTypographyVersion = 0,
     int nativeButtonIconMetricsVersion = 0,
+    int nativeThemeVersion = 0,
+    int navigationBarOptionsVersion = 0,
+    int detachedSearchVersion = 0,
     NativeMeasurementDiagnostic? diagnostic,
   }) {
     _buttonEnvelope(bytes, 1, version);
@@ -374,6 +383,9 @@ class NativelyMeasurementDecoder {
       searchResultsReleasePublication: searchResultsReleasePublication,
       nativeButtonTypographyVersion: nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
+      nativeThemeVersion: nativeThemeVersion,
+      navigationBarOptionsVersion: navigationBarOptionsVersion,
+      detachedSearchVersion: detachedSearchVersion,
       platform: record.u32(),
       mappingVersion: record.u32(),
       metricContextSerial: record.u64(),

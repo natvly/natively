@@ -26,6 +26,35 @@ const _context = ConfiguredButtonMeasurementContext(
       'UIKit/Version 27.0 (Build fixture)/TextButton/system-default',
 );
 
+class _IndexedHeader extends StatelessWidget {
+  const _IndexedHeader(this.title, this.activate);
+
+  final String title;
+  final void Function(String) activate;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(),
+
+      child: AppBar(
+        title: Text(title),
+
+        actions: [
+          IconButton(
+            onPressed: () => activate(title),
+
+            icon: const Icon.adaptive(
+              material: Icons.add,
+              sfSymbol: SFSymbols.plus,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Measurement extends IntrinsicMeasurementService {
   @override
   MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
@@ -700,6 +729,69 @@ class _BarVariant extends StatelessWidget {
 }
 
 void main() {
+  test(
+    'IndexedStack retains native AppBar actions and dispatches only the active branch',
+    () {
+      final activations = <String>[];
+      final first = _IndexedHeader('First', activations.add);
+      final second = _IndexedHeader('Second', activations.add);
+      final branches = [first, second, const Text('Headerless')];
+      final fixture = _Fixture(
+        IndexedStack(alignment: Alignment.topLeft, children: branches),
+      );
+
+      List<NativeNodeId> actions() => fixture
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .where((node) => node.viewType.value == 'AppBarIconButton')
+          .map((node) => node.id)
+          .toList();
+      final retained = actions();
+      expect(retained, hasLength(2));
+
+      void tapBoth() {
+        for (final id in retained) {
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+          );
+        }
+      }
+
+      tapBoth();
+      expect(activations, ['First']);
+
+      fixture.update(
+        IndexedStack(
+          alignment: Alignment.topLeft,
+          index: 1,
+          children: branches,
+        ),
+      );
+      expect(actions(), retained);
+      tapBoth();
+      expect(activations, ['First', 'Second']);
+
+      fixture.update(
+        IndexedStack(
+          alignment: Alignment.topLeft,
+          index: 2,
+          children: branches,
+        ),
+      );
+      expect(actions(), retained);
+      tapBoth();
+      expect(activations, ['First', 'Second']);
+
+      fixture.update(
+        IndexedStack(alignment: Alignment.topLeft, children: branches),
+      );
+      expect(actions(), retained);
+      tapBoth();
+      expect(activations, ['First', 'Second', 'First']);
+    },
+  );
   test('subtitle availability is distinct from projection protocol', () {
     for (final major in [25, 26, 27]) {
       final context = ConfiguredButtonMeasurementContext(
@@ -3739,6 +3831,61 @@ void main() {
       payload.buffer.asUint8List(),
     );
     expect(() => fixture.engine.flush(), throwsUnsupportedError);
+  });
+
+  test('iOS tab pages keep padding inside their full primary viewport', () {
+    const media = MediaQueryData(
+      size: Size(390, 844),
+      padding: EdgeInsets.only(top: 47, bottom: 83),
+      viewPadding: EdgeInsets.only(top: 47, bottom: 83),
+    );
+    for (final (major, padding, automatic, contentHeight) in const [
+      (26, EdgeInsets.all(20), true, 640.0),
+      (26, null, true, 600.0),
+      (18, null, false, 730.0),
+    ]) {
+      final fixture = _Fixture(
+        MediaQuery(
+          data: media,
+
+          child: NavigationActivity(
+            active: true,
+            isTabPage: true,
+
+            child: ListView(
+              padding: padding,
+
+              children: const [SizedBox(height: 600)],
+            ),
+          ),
+        ),
+        constraints: const BoxConstraints.tightFor(width: 390, height: 844),
+        context: ConfiguredButtonMeasurementContext(
+          platform: 1,
+          osMajorVersion: major,
+          osMinorVersion: 0,
+          osPatchVersion: 0,
+          mappingVersion: 9,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'UIKit tab geometry fixture',
+        ),
+      );
+      final scroll = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'UIScrollView',
+      );
+      expect(scroll.frame, const Rect.fromLTWH(0, 0, 390, 844));
+      expect(
+        scroll.properties['contentScrollView'],
+        automatic ? const NativeValue.bool(true) : isNull,
+      );
+      expect(
+        scroll.properties['contentHeight'],
+        NativeValue.double(contentHeight),
+      );
+      fixture.dispose();
+    }
   });
 
   test('primary selection follows candidate mount and removal', () {

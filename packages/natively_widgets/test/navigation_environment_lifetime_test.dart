@@ -244,7 +244,7 @@ void main() {
       final lifetime = nav.committed.last.lifetimeId;
       final reconcile = nav.reconcile([
         route('home'),
-        route('detail', NavigationPresentation.sheet),
+        route('detail', NavigationPresentation.sheet()),
       ]);
       await pump();
       final tx = nav.active!;

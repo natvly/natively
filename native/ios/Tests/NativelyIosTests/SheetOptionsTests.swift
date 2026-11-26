@@ -1,0 +1,107 @@
+import XCTest
+@testable import NativelyIos
+#if canImport(UIKit)
+import UIKit
+#endif
+
+final class SheetOptionsTests: XCTestCase {
+    let payload = Data([4, 0, 1, 3, 0, 1, 0])
+
+    func testIndependentPayloadAndEveryTruncatedPrefix() throws {
+        _ = try NativelySheetOptions.decode(payload, kind: 2)
+        for count in 0..<payload.count {
+            XCTAssertThrowsError(try NativelySheetOptions.decode(Data(payload.prefix(count)), kind: 2))
+        }
+        XCTAssertThrowsError(try NativelySheetOptions.decode(payload, kind: 0))
+        XCTAssertThrowsError(try NativelySheetOptions.decode(Data([0, 128, 0, 0]), kind: 2))
+        XCTAssertThrowsError(try NativelySheetOptions.decode(Data([4, 0, 2, 0, 0]), kind: 2))
+        XCTAssertThrowsError(try NativelySheetOptions.decode(Data([0, 0, 0, 12, 0, 1]), kind: 2))
+    }
+
+    func testSettlementPreservesConfiguredIdentity() throws {
+        let options = try NativelySheetOptions.decode(payload, kind: 2)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        var sheet = NativelyNavigationPresentation(lifetime: 2, presentation: 2, root: 20, presenter: 1, kind: 2)
+        sheet.sheetOptions = options
+        let event = try NativelyNavigationEvents.settled(.init(epoch: 1, navigator: 2, transaction: 3, revision: 0),
+            outcome: 0, revision: 1, error: 0, projection: [page, sheet])
+        XCTAssertEqual(event[0], 3)
+        XCTAssertEqual(event.count, 139)
+        XCTAssertEqual(event.suffix(7), payload)
+    }
+
+    #if canImport(UIKit)
+    @MainActor func testExplicitUIKitOptionsAndAdaptiveCustomResolution() throws {
+        var bytes = Data([0xff, 3, 2, 6, 0, 109, 101, 100, 105, 117, 109, 0,
+            5, 0, 108, 97, 114, 103, 101, 1,
+            5, 0, 108, 97, 114, 103, 101, 1, 0, 1, 1])
+        for value in [320.0, 0.0] {
+            var bits = value.bitPattern.littleEndian
+            withUnsafeBytes(of: &bits) { bytes.append(contentsOf: $0) }
+        }
+        bytes.append(contentsOf: [0, 0, 0, 0])
+        let controller = UINavigationController(rootViewController: UIViewController())
+        controller.modalPresentationStyle = .pageSheet
+        try NativelySheetOptions.decode(bytes, kind: 2).apply(to: controller)
+        let sheet = try XCTUnwrap(controller.sheetPresentationController)
+        XCTAssertEqual(sheet.detents.map(\.identifier), [.medium, .large])
+        XCTAssertEqual(sheet.selectedDetentIdentifier, .large)
+        XCTAssertTrue(sheet.prefersGrabberVisible)
+        XCTAssertFalse(sheet.prefersScrollingExpandsWhenScrolledToEdge)
+        XCTAssertTrue(sheet.prefersEdgeAttachedInCompactHeight)
+        XCTAssertTrue(sheet.widthFollowsPreferredContentSizeWhenEdgeAttached)
+        XCTAssertEqual(controller.preferredContentSize.width, 320)
+        XCTAssertEqual(sheet.preferredCornerRadius, 0)
+        XCTAssertTrue(controller.isModalInPresentation)
+        if #available(iOS 17.0, *) { XCTAssertFalse(sheet.prefersPageSizing) }
+
+        for (tag, value, expected) in [(UInt8(2), 250.0, [250.0, 150.0]), (UInt8(3), 0.4, [320.0, 60.0])] {
+            var custom = Data([1, 0, 1, 1, 0, 120, tag])
+            var bits = value.bitPattern.littleEndian
+            withUnsafeBytes(of: &bits) { custom.append(contentsOf: $0) }
+            custom.append(contentsOf: [0, 0])
+            try NativelySheetOptions.decode(custom, kind: 2).apply(to: controller)
+            let detent = try XCTUnwrap(sheet.detents.first)
+            XCTAssertEqual(Double(try XCTUnwrap(detent.resolvedValue(in: SheetResolutionContext(maximum: 800)))), expected[0], accuracy: 0.001)
+            XCTAssertEqual(Double(try XCTUnwrap(detent.resolvedValue(in: SheetResolutionContext(maximum: 150)))), expected[1], accuracy: 0.001)
+        }
+    }
+
+    @MainActor func testIOS15CustomFallbackDeduplicatesLargeAndResolvesInitialSelection() throws {
+        // Two detents: fraction("small", .35), large; selected "small".
+        let bytes = Data([3, 0, 2, 5, 0, 115, 109, 97, 108, 108, 3,
+            0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0xd6, 0x3f,
+            5, 0, 108, 97, 114, 103, 101, 1,
+            5, 0, 115, 109, 97, 108, 108, 0, 0])
+        let options = try NativelySheetOptions.decode(bytes, kind: 2)
+        let controller = UINavigationController(rootViewController: UIViewController())
+        controller.modalPresentationStyle = .pageSheet
+        options.nativeFallbackForIOS15().apply(to: controller)
+        XCTAssertEqual(controller.sheetPresentationController!.detents.map(\.identifier), [.large])
+        XCTAssertEqual(controller.sheetPresentationController!.selectedDetentIdentifier, .large)
+        XCTAssertFalse(controller.sheetPresentationController!.prefersGrabberVisible)
+    }
+
+    @MainActor func testOmissionLeavesUIKitDefaultsAndExplicitGrabberOnlyChangesGrabber() throws {
+        let stock = UINavigationController(rootViewController: UIViewController())
+        stock.modalPresentationStyle = .pageSheet
+        let omitted = UINavigationController(rootViewController: UIViewController())
+        omitted.modalPresentationStyle = .pageSheet
+        try NativelySheetOptions.decode(Data([0, 0, 0, 0]), kind: 2).apply(to: omitted)
+        XCTAssertEqual(omitted.sheetPresentationController!.detents.map(\.identifier), stock.sheetPresentationController!.detents.map(\.identifier))
+        XCTAssertEqual(omitted.sheetPresentationController!.selectedDetentIdentifier, stock.sheetPresentationController!.selectedDetentIdentifier)
+        XCTAssertEqual(omitted.sheetPresentationController!.prefersGrabberVisible, stock.sheetPresentationController!.prefersGrabberVisible)
+        try NativelySheetOptions.decode(payload, kind: 2).apply(to: omitted)
+        XCTAssertTrue(omitted.sheetPresentationController!.prefersGrabberVisible)
+        XCTAssertEqual(omitted.sheetPresentationController!.detents.map(\.identifier), [.large])
+    }
+    #endif
+}
+
+#if canImport(UIKit)
+private final class SheetResolutionContext: NSObject, UISheetPresentationControllerDetentResolutionContext {
+    init(maximum: CGFloat) { maximumDetentValue = maximum }
+    let maximumDetentValue: CGFloat
+    let containerTraitCollection = UITraitCollection(verticalSizeClass: .regular)
+}
+#endif

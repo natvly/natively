@@ -11,10 +11,22 @@ import 'native_theme.dart';
 import 'padding.dart';
 
 /// Android-only native appearance; has no effect on UIKit's activity style.
-enum AndroidCircularProgressVariant { flat, wavy }
+enum AndroidCircularProgressVariant {
+  /// Uses a smooth circular track without wave displacement.
+  flat,
+
+  /// Uses Material's native wavy track profile. The host owns its animation.
+  wavy,
+}
 
 /// UIKit-only native size style; has no effect on Android's circular variant.
-enum IOSActivityIndicatorStyle { medium, large }
+enum IOSActivityIndicatorStyle {
+  /// Uses UIKit's medium activity size and native fitting.
+  medium,
+
+  /// Uses UIKit's larger activity size and native fitting.
+  large,
+}
 
 /// Native circular progress on Android; native activity on iOS (experimental).
 ///
@@ -77,7 +89,7 @@ class CircularProgressIndicator extends StatelessWidget {
 
   /// Shared progress intent: null means activity. Must be finite when non-null;
   /// NaN/infinity throws ArgumentError before effects. Finite input is clamped
-  /// to [0, 1] for Android MDC determinate progress; null restores indeterminate
+  /// to the range 0–1 for Android MDC determinate progress; null restores indeterminate
   /// mode on the retained control. UIKit always displays native activity,
   /// including numeric input: the number has no visual or metric effect there.
   /// UIKit does not generate an accessible percentage from this value. Android
@@ -233,6 +245,13 @@ class _NativeCircularProgress extends NativeControl {
     final element = context as NativeControlElement;
     final r = request(element, element.root);
     final c = configuration;
+    final hasTheme = element.getInheritedWidgetOfExactType<Theme>() != null;
+    final scheme = hasTheme ? Theme.colorSchemeOf(element) : null;
+    final color =
+        c.color ??
+        (hasTheme ? Theme.accentColorOf(element) : null) ??
+        scheme?.primary;
+    final track = c.backgroundColor ?? scheme?.secondaryContainer;
     return {
       'progressMappingVersion': NativeValue.int(r.mappingVersion),
       'progressMetricContextSerial': NativeValue.int(
@@ -246,9 +265,9 @@ class _NativeCircularProgress extends NativeControl {
         'progressIOSStyle': NativeValue.string(c.iosStyle!.name),
       if (r.determinate)
         'progressValue': NativeValue.double(c.value!.clamp(0.0, 1.0)),
-      if (c.color != null) 'progressColor': NativeValue.color(c.color!.value),
-      if (r.context.platform == 2 && c.backgroundColor != null)
-        'progressTrackColor': NativeValue.color(c.backgroundColor!.value),
+      if (color != null) 'progressColor': NativeValue.color(color.value),
+      if (r.context.platform == 2 && track != null)
+        'progressTrackColor': NativeValue.color(track.value),
       if (r.strokeWidth != null)
         'progressStrokeWidth': NativeValue.double(c.strokeWidth!),
       if (r.trackGap != null)

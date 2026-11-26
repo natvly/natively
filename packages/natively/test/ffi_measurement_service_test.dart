@@ -65,6 +65,15 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get appBarSearchEntryVersion => null;
 
   @override
+  int Function()? get nativeThemeAbiVersion => null;
+
+  @override
+  int Function()? get navigationBarOptionsVersion => null;
+
+  @override
+  int Function()? get detachedSearchVersion => null;
+
+  @override
   int Function()? get scrollKeyboardDismissalVersion => null;
 
   @override

@@ -527,6 +527,22 @@ class NativelySession {
 
 /// Canonical Natively application entry point.
 ///
+/// Call from the platform UI thread in a generated iOS or Android application.
+/// Host admission failures throw synchronously. Application configuration,
+/// build, layout and native commit run in the managed frame after this call;
+/// returning does not mean the first screen has been attached.
+///
+/// Repeated calls reuse the active session and update its root. The latest
+/// unconsumed configuration wins. Compatible State and native identity survive
+/// updates and hot reload; hot restart resets the application and native host.
+/// Native Swift/Kotlin changes require a native rebuild.
+///
+/// Managed framework failures are reported through the default diagnostic and
+/// [setFrameworkErrorObserver], rather than the Dart uncaught-error channel.
+/// A failed application frame preserves the committed projection; corrected
+/// input can recover in the same session. This does not intercept independent
+/// application errors or errors thrown synchronously to the caller.
+///
 /// Owns or initialises everything necessary to execute a Natively application
 /// on iOS and Android:
 /// - Resolves the platform C ABI host bindings.
@@ -776,8 +792,8 @@ void _runApp(Widget app) {
     root.mount(null, null);
     layoutOwner.rootNode = root.layoutNode;
 
-    engine.stageFailedDestinationAcknowledgements = (previous) {
-      final commands = root.stageFailedDestinationAcknowledgements(previous);
+    engine.stageFailedDestinationControls = (previous) {
+      final commands = root.stageFailedDestinationControls(previous);
       if (commands.isEmpty) return null;
       return NativeMaterializationResult(
         snapshot: previous,
@@ -798,6 +814,18 @@ void _runApp(Widget app) {
       root.materialise,
       hasPendingNativeChanges: () => root.hasPendingNativeChanges,
       materialiseIncrementalCallback: (_, previous) {
+        final terminalControl = root.stagePublicationTerminalControl();
+        if (terminalControl != null) {
+          return NativeMaterializationResult(
+            snapshot: previous,
+            observedDiffBase: previous,
+            preCommitMutations: [terminalControl],
+            promoteSnapshotOnCommit: false,
+            onCommitSuccess: root.acknowledgePendingMutations,
+            onCommitFailure: root.rollbackPendingMutations,
+          );
+        }
+
         final observations = root.captureNativeObservations(previous);
         final desired = root.materialiseIncremental(previous);
         final publication = root.resolvePublicationBoundaries(
@@ -869,6 +897,7 @@ void _runApp(Widget app) {
               ).any((equal) => !equal);
 
           if (!root.hasPublicationStageFor(identity) ||
+              root.needsPublicationRestage(identity) ||
               stageDiff.isNotEmpty ||
               stageMutations.isNotEmpty ||
               requirementsChanged) {
@@ -931,6 +960,11 @@ void _runApp(Widget app) {
                 root.rejectPublicationPublishSubmission(identity, revision);
                 pendingPublished.remove(identity);
               },
+              onCommitRejected: (error) =>
+                  error is NativelyHostException &&
+                  error.errorCode ==
+                      NativeHostErrorCode.errorPublicationNotDrawable.code &&
+                  root.handleRejectedTabPublication(identity, revision),
             );
           }
         }

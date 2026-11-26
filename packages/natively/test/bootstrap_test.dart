@@ -93,7 +93,7 @@ class _MeasuredBootstrapElement extends MultiChildLayoutElement {
           throw StateError('injected measured layout failure');
         }
       });
-      return (true, false);
+      return (true, 0);
     },
   );
 }
@@ -345,6 +345,134 @@ class _FakeAdapter implements RuntimeAdapter {
   }
 }
 
+const _shellDestinations = [
+  NavigationDestination(
+    icon: Icon.adaptive(material: Icons.home, sfSymbol: SFSymbols.house),
+    label: 'Chats',
+  ),
+  NavigationDestination(
+    icon: Icon.adaptive(
+      material: Icons.settings,
+      sfSymbol: SFSymbols.gearshape,
+    ),
+    label: 'Settings',
+  ),
+];
+
+class _ShellCounter extends StatefulWidget {
+  const _ShellCounter(this.label, {this.onBuild});
+
+  final String label;
+  final void Function()? onBuild;
+
+  @override
+  State<_ShellCounter> createState() => _ShellCounterState();
+}
+
+class _ShellCounterState extends State<_ShellCounter> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    widget.onBuild?.call();
+    return Center(
+      child: TextButton(
+        onPressed: () => setState(() => count++),
+
+        child: Text('${widget.label} $count'),
+      ),
+    );
+  }
+}
+
+NativeEnvironmentSnapshot _accessoryAllocation(
+  double width, {
+  double height = 48,
+  double keyboardOverlap = 0,
+  double scale = 3,
+}) {
+  return NativeEnvironmentSnapshot(
+    logicalWidth: width,
+    logicalHeight: height,
+    devicePixelRatio: scale,
+    paddingLeft: 0,
+    paddingTop: 0,
+    paddingRight: 0,
+    paddingBottom: 0,
+    viewPaddingLeft: 0,
+    viewPaddingTop: 0,
+    viewPaddingRight: 0,
+    viewPaddingBottom: 0,
+    viewInsetsLeft: 0,
+    viewInsetsTop: 0,
+    viewInsetsRight: 0,
+    viewInsetsBottom: keyboardOverlap,
+    orientation: width > height ? 1 : 0,
+    textDirection: 1,
+  );
+}
+
+class _StandaloneBarFixture extends StatefulWidget {
+  const _StandaloneBarFixture({required this.withStack, required this.onState});
+
+  final bool withStack;
+  final void Function(_StandaloneBarFixtureState state) onState;
+
+  @override
+  State<_StandaloneBarFixture> createState() => _StandaloneBarFixtureState();
+}
+
+class _StandaloneBarFixtureState extends State<_StandaloneBarFixture> {
+  final intents = <int>[];
+  int selected = 0;
+  bool accepts = false;
+  bool active = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onState(this);
+  }
+
+  void select(int index) => setState(() => selected = index);
+
+  void disable() => setState(() => active = false);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: widget.withStack
+          ? IndexedStack(
+              index: selected,
+              children: const [_ShellCounter('First'), _ShellCounter('Second')],
+            )
+          : const _ShellCounter('First'),
+
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selected,
+        onDestinationSelected: active
+            ? (index) {
+                intents.add(index);
+                if (accepts) select(index);
+              }
+            : null,
+        destinations: [
+          _shellDestinations.first,
+
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.settings,
+              sfSymbol: SFSymbols.gearshape,
+            ),
+            label: 'Disabled item',
+            enabled: false,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _FakeIngressBridge {
   NativeIngressDelivery? initial;
   final List<NativeIngressDelivery> pending = [];
@@ -413,7 +541,8 @@ class _RecordingRouterDriver implements RouterDriver {
 
 class _MountedIngressFixture {
   _MountedIngressFixture(
-    RouterDriver router, {
+    RouterDriver? router, {
+    Widget? body,
     String? initialUri,
     _MockBindings? hostBindings,
     IntrinsicMeasurementService? measurementService,
@@ -437,14 +566,17 @@ class _MountedIngressFixture {
         '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
       ),
     );
-    runApp(NativeApp.router(router: router));
+    runApp(body ?? NativeApp.router(router: router!));
   }
 
   final _MockBindings bindings;
   final _FakeAdapter adapter;
   final _FakeIngressBridge ingress;
-  final List<NativeNavigationPresentation> presentations = [];
-  final Set<int> settledTransactions = {};
+  final _presentations = <int, List<NativeNavigationPresentation>>{};
+  final _settledTransactions = <NavigationTransactionIdentity>{};
+
+  List<NativeNavigationPresentation> get presentations =>
+      _presentations.values.firstOrNull ?? const [];
 
   List<NativeNavigationCommand> get commands => bindings.batches
       .expand((batch) => batch.mutations)
@@ -478,13 +610,28 @@ class _MountedIngressFixture {
   Future<NativeNavigationCommand> settleNext({
     NavigationOutcome outcome = NavigationOutcome.committed,
     int metricsGeneration = 1,
+    bool publishIOSCandidate = false,
   }) async {
     await pump();
-    final prepare = preparations.firstWhere(
-      (command) =>
-          !settledTransactions.contains(command.identity.transactionId),
+    Iterable<PublicationStageMutation> stages() => bindings.batches
+        .expand((batch) => batch.mutations)
+        .whereType<PublicationStageMutation>();
+    final prepare = [
+      ...preparations,
+      if (publishIOSCandidate)
+        ...stages()
+            .expand((stage) => stage.mutations)
+            .whereType<NavigationMutation>()
+            .map((mutation) => mutation.command)
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            ),
+    ].firstWhere((command) => !_settledTransactions.contains(command.identity));
+    final current = _presentations.putIfAbsent(
+      prepare.identity.navigatorId,
+      () => [],
     );
-    final next = List<NativeNavigationPresentation>.of(presentations);
+    final next = List<NativeNavigationPresentation>.of(current);
     final released = <int>[];
 
     for (final edit in prepare.edits) {
@@ -510,6 +657,31 @@ class _MountedIngressFixture {
     }
 
     await pump();
+    if (publishIOSCandidate) {
+      final incoming = prepare.edits
+          .map((edit) => edit.incoming?.presentationId)
+          .toSet();
+      final stage = stages()
+          .where(
+            (stage) => stage.requiredPresentations.any(
+              (required) =>
+                  required.navigatorNodeId.value ==
+                      prepare.identity.navigatorId &&
+                  incoming.contains(required.presentationId),
+            ),
+          )
+          .lastOrNull;
+      if (stage != null) {
+        for (final (tag, phase) in [(1, 2), (2, 4)]) {
+          bindings.dispatchNativeEvent(
+            stage.identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(stage.identity, stage.stageRevision, tag, phase),
+          );
+          await pump();
+        }
+      }
+    }
     expect(
       commands.any(
         (command) =>
@@ -526,7 +698,7 @@ class _MountedIngressFixture {
         outcome,
         prepare.identity.baseRevision + (committed ? 1 : 0),
         outcome == NavigationOutcome.rolledBack ? -1 : 0,
-        committed ? next : presentations,
+        committed ? next : current,
       ),
     );
     deliverEvent(
@@ -543,11 +715,11 @@ class _MountedIngressFixture {
     await pump();
 
     if (committed) {
-      presentations
+      current
         ..clear()
         ..addAll(next);
     }
-    settledTransactions.add(prepare.identity.transactionId);
+    _settledTransactions.add(prepare.identity);
     return prepare;
   }
 }
@@ -666,6 +838,15 @@ class _MockBindings implements NativelyFfiBindings {
   int Function()? get appBarSearchEntryVersion => null;
 
   @override
+  int Function()? get nativeThemeAbiVersion => null;
+
+  @override
+  int Function()? get navigationBarOptionsVersion => null;
+
+  @override
+  int Function()? get detachedSearchVersion => null;
+
+  @override
   int Function()? get scrollKeyboardDismissalVersion => null;
 
   @override
@@ -687,6 +868,7 @@ class _MockBindings implements NativelyFfiBindings {
   bool failReset = false;
   void Function()? onReset;
   void Function()? onApply;
+  int Function(MutationBatch)? nativeCommitStatus;
   bool dispatcherRegistered = false;
 
   final int abiVer;
@@ -744,11 +926,12 @@ class _MockBindings implements NativelyFfiBindings {
         if (failCommit) throw StateError("injected commit failure");
         onApply?.call();
         applyCount++;
-        batches.add(
-          const BinaryMutationBatchDecoder().decode(
-            Uint8List.fromList(bytes.asTypedList(length)),
-          ),
+        final batch = const BinaryMutationBatchDecoder().decode(
+          Uint8List.fromList(bytes.asTypedList(length)),
         );
+        final status = nativeCommitStatus?.call(batch) ?? 0;
+        if (status != 0) return status;
+        batches.add(batch);
         return 0;
       };
 
@@ -1391,14 +1574,27 @@ class _AsyncSearchResultsState extends State<_AsyncSearchResults> {
 
 class _ButtonContextMeasurement extends IntrinsicMeasurementService {
   int platform = 1;
+  int? osMajorVersion;
+  int iosMappingVersion = 1;
   int appBarButtonHostingVersion = 0;
+  int subtreeVersion = 0;
   int searchVersion = 0;
+  int detachedSearchVersion = 0;
+  int navigationOptions = 0;
   int serial = 1;
   int contextQueries = 0;
   int fits = 0;
   bool failContext = false;
   String locale = 'en';
   MeasurementResult Function(ParagraphMeasurementRequest)? paragraph;
+  double Function(String configuration)? navigationBarHeight;
+
+  @override
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => navigationBarHeight!(configuration);
 
   @override
   ConfiguredButtonMeasurementContext queryButtonContext() {
@@ -1408,15 +1604,21 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
       nativeButtonTypographyVersion: 1,
       nativeButtonIconMetricsVersion: 1,
       appBarButtonHostingVersion: appBarButtonHostingVersion,
+      appBarSubtreeVersion: subtreeVersion,
       appBarSearchVersion: searchVersion,
       appBarSearchResultsLifecycleVersion: searchVersion,
       searchResultsReleasePublication: searchVersion,
+      detachedSearchVersion: detachedSearchVersion,
+      navigationBarOptionsVersion: navigationOptions,
       platform: platform,
-      mappingVersion: platform == 2 ? 3 : 1,
+      mappingVersion: platform == 2 ? 3 : iosMappingVersion,
       metricContextSerial: serial,
       density: 2,
       locale: locale,
       resourceIdentity: 'native fixture',
+      osMajorVersion: osMajorVersion,
+      osMinorVersion: osMajorVersion == null ? null : 0,
+      osPatchVersion: osMajorVersion == null ? null : 0,
       staticAppBarMeasurementVersion: platform == 2
           ? (searchVersion == 0 ? 2 : 3)
           : 0,
@@ -3472,7 +3674,2706 @@ void main() {
     clearBootstrapTestOverrides();
   });
 
+  group('standalone navigation bar', () {
+    for (final withStack in [false, true]) {
+      test(
+        'controlled selection and independent Android body with stack=$withStack',
+        () {
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final adapter = _FakeAdapter();
+          late _StandaloneBarFixtureState state;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 2
+              ..navigationBarHeight = (configuration) =>
+                  (jsonDecode(configuration) as List<dynamic>).first == 0
+                  ? 64
+                  : 70,
+          );
+          runApp(
+            _StandaloneBarFixture(
+              withStack: withStack,
+              onState: (value) => state = value,
+            ),
+          );
+          adapter.drain();
+
+          final engine = activeSessionForTesting!.engine;
+          NativeNode bar() => engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationBar',
+          );
+          final id = bar().id;
+          List<dynamic> configuration() =>
+              jsonDecode(
+                    (bar().properties['navigationBar'] as NativeStringValue)
+                        .value,
+                  )
+                  as List<dynamic>;
+          NativeNode body(String title) =>
+              engine.committedSnapshot.nodes.values.singleWhere(
+                (node) => node.properties['title'] == NativeValue.string(title),
+              );
+
+          void intent(int index) {
+            bindings.dispatchNativeEvent(
+              id.value,
+              'tabIntent',
+              Uint8List.fromList([index]),
+            );
+            adapter.drain();
+          }
+
+          expect(bar().frame.height, 98);
+          expect(
+            bar().properties['navigationBarBottomInset'],
+            const NativeValue.double(34),
+          );
+          expect(configuration().take(3), [0, true, false]);
+          expect(bar().eventTypes, ['tabIntent']);
+          expect(engine.committedSnapshot.presentationRootIds, isEmpty);
+          final bodyId = body('First 0').id;
+          bindings.dispatchNativeEvent(bodyId.value, 'onPressed', null);
+          adapter.drain();
+          expect(body('First 1').id, bodyId);
+
+          intent(0);
+          intent(1);
+          expect(state.intents, [0]);
+          expect(configuration().first, 0);
+
+          state.select(1);
+          adapter.drain();
+          expect(configuration().first, 1);
+          expect(bar().frame.height, 104);
+          expect(bar().id, id);
+          expect(state.intents, [0]);
+          expect(body('First 1').id, bodyId);
+
+          state.accepts = true;
+          intent(0);
+          expect(state.intents, [0, 0]);
+          expect(configuration().first, 0);
+          expect(body('First 1').id, bodyId);
+
+          state.disable();
+          adapter.drain();
+          intent(0);
+          expect(state.intents, [0, 0]);
+          expect(configuration().take(3), [0, false, false]);
+        },
+      );
+    }
+  });
+
+  group('public paired navigation shell', () {
+    const branches = [
+      NavigationBranch(key: ValueKey('chats'), body: _ShellCounter('Chats')),
+      NavigationBranch(
+        key: ValueKey('settings'),
+        body: _ShellCounter('Settings'),
+      ),
+    ];
+
+    for (final bound in [false, true]) {
+      test('reports Feed/Saved selected index during switch, bound=$bound', () {
+        final adapter = _FakeAdapter();
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()..platform = 2,
+        );
+        late NavigationShell shell;
+        runApp(
+          NavigationShell.builder(
+            branches: const [
+              NavigationBranch(
+                key: ValueKey('feed'),
+                body: _ShellCounter('Feed'),
+              ),
+
+              NavigationBranch(
+                key: ValueKey('saved'),
+                body: _ShellCounter('Saved'),
+              ),
+            ],
+
+            builder: (_, current) {
+              shell = current;
+              return Scaffold(
+                body: current,
+
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: bound ? current.currentIndex : 0,
+                  onDestinationSelected: current.goBranch,
+
+                  destinations: const [
+                    NavigationDestination(
+                      label: 'Feed',
+                      icon: Icon.adaptive(
+                        material: Icons.home,
+                        sfSymbol: SFSymbols.house,
+                      ),
+                    ),
+
+                    NavigationDestination(
+                      label: 'Saved',
+                      icon: Icon.adaptive(
+                        material: Icons.bookmark,
+                        sfSymbol: SFSymbols.bookmark,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+        adapter.drain();
+        expect(reports, isEmpty);
+        final engine = activeSessionForTesting!.engine;
+        final host = engine.committedSnapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationShell',
+        );
+
+        bindings.dispatchNativeEvent(
+          host.id.value,
+          'tabIntent',
+          Uint8List.fromList([1]),
+        );
+        adapter.drain();
+        expect(shell.currentIndex, 1);
+        if (bound) {
+          expect(reports, isEmpty);
+          final wire =
+              engine.committedSnapshot[host.id]!.properties['navigationShell']!;
+          expect(
+            (jsonDecode((wire as NativeStringValue).value) as List).first,
+            1,
+          );
+        } else {
+          expect(
+            reports.single.exception,
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              allOf(
+                contains('NavigationBar.selectedIndex is 0'),
+                contains('NavigationShell.currentIndex is 1'),
+                contains('selectedIndex: shell.currentIndex'),
+              ),
+            ),
+          );
+        }
+      });
+    }
+
+    for (final rejectRefreshed in [false, true]) {
+      test(
+        'restages an initial iOS tab after rejection (repeat: $rejectRefreshed)',
+        () async {
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final adapter = _FakeAdapter();
+          final reports = <FrameworkErrorDetails>[];
+          final attempts = <PublicationPublishMutation>[];
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 1
+              ..iosMappingVersion = 4,
+          );
+          setFrameworkErrorObserver(reports.add);
+          bindings.nativeCommitStatus = (batch) {
+            final publish = batch.mutations
+                .whereType<PublicationPublishMutation>()
+                .singleOrNull;
+            if (publish == null) return 0;
+            attempts.add(publish);
+            return attempts.length == 1 || rejectRefreshed
+                ? NativeHostErrorCode.errorPublicationNotDrawable.code
+                : 0;
+          };
+
+          runApp(
+            NavigationShell.builder(
+              branches: [
+                NavigationBranch(
+                  routes: [
+                    NativeRoute<void>(
+                      path: '/browse',
+                      builder: (_, _) => const Text('Browse list'),
+                    ),
+                  ],
+                ),
+
+                branches.last,
+              ],
+
+              builder: (_, shell) => Scaffold(
+                body: shell,
+
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: shell.currentIndex,
+                  onDestinationSelected: shell.goBranch,
+                  destinations: _shellDestinations,
+                ),
+              ),
+            ),
+          );
+          adapter.drain();
+          final engine = activeSessionForTesting!.engine;
+          final shell = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationShell',
+          );
+          final environment = bindings.testEnvironment!;
+          bindings.dispatchNativeEvent(
+            shell.id.value,
+            'tabViewport',
+            Uint8List.fromList([
+              0,
+              ...NativeEnvironmentCodec.encodeRoot(environment),
+            ]),
+          );
+          adapter.drain();
+          await Future<void>.delayed(Duration.zero);
+          adapter.drain();
+
+          Iterable<PublicationStageMutation> stages() => bindings.batches
+              .expand((batch) => batch.mutations)
+              .whereType<PublicationStageMutation>();
+          final prepare = stages()
+              .expand((stage) => stage.mutations)
+              .whereType<NavigationMutation>()
+              .single
+              .command;
+          bindings.dispatchNativeEvent(
+            prepare.identity.navigatorId,
+            'navigation',
+            NativeNavigationCodec.encodeEvent(
+              NativeNavigationEvent.metrics(
+                prepare.identity,
+                prepare.edits.single.incoming!.presentationId,
+                2,
+                environment,
+              ),
+            ),
+          );
+          adapter.drain();
+          final prior = stages().last;
+          final baseline = engine.committedSnapshot;
+
+          void signal(int revision, int tag, int phase) {
+            bindings.dispatchNativeEvent(
+              prior.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(prior.identity, revision, tag, phase),
+            );
+            adapter.drain();
+          }
+
+          signal(prior.stageRevision, 1, 2);
+          final refreshed = stages().last;
+          expect(attempts, hasLength(1));
+          expect(reports, isEmpty);
+          expect(engine.committedSnapshot, same(baseline));
+          expect(refreshed.identity, prior.identity);
+          expect(refreshed.stageRevision, prior.stageRevision + 1);
+          expect(refreshed.requiredPresentations, prior.requiredPresentations);
+          expect(refreshed.mutations, isEmpty);
+
+          signal(prior.stageRevision, 1, 2);
+          expect(attempts, hasLength(1));
+          signal(refreshed.stageRevision, 1, 2);
+          expect(attempts, hasLength(2));
+          expect(attempts.last.stageRevision, refreshed.stageRevision);
+          expect(engine.committedSnapshot, same(baseline));
+
+          if (rejectRefreshed) {
+            expect(reports.single.exception, isA<NativelyHostException>());
+            signal(refreshed.stageRevision, 1, 2);
+            signal(refreshed.stageRevision, 2, 4);
+            expect(attempts, hasLength(2));
+            expect(stages().last, same(refreshed));
+            expect(engine.committedSnapshot, same(baseline));
+            expect(reports, hasLength(1));
+            return;
+          }
+
+          signal(prior.stageRevision, 2, 4);
+          expect(engine.committedSnapshot, same(baseline));
+          signal(refreshed.stageRevision, 2, 4);
+          expect(
+            engine.committedSnapshot[prior.identity.candidateRootId],
+            isNotNull,
+          );
+          expect(reports, isEmpty);
+        },
+      );
+    }
+
+    for (final (platform, os, admitsSearch, options, automatic) in [
+      (1, 26, true, 0, null),
+      (1, 18, false, 0, null),
+      (2, 37, false, 0, null),
+      (1, 26, true, 1, null),
+      (1, 18, false, 1, null),
+      (2, 37, false, 1, null),
+      (1, 26, true, 0, true),
+      (1, 26, true, 6, false),
+      (1, 26, true, 7, false),
+      (1, 27, true, 7, false),
+      (1, 18, false, 0, false),
+      (2, 37, false, 0, false),
+    ]) {
+      test('paired Search on platform $platform OS $os, host options $options, '
+          'automatic activation $automatic', () {
+        final search = AppBarSearchController();
+        final intents = <int>[];
+        late NavigationShell shell;
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final searchEnabled = options != 1;
+        final reports = <FrameworkErrorDetails>[];
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..iosMappingVersion = 4
+            ..osMajorVersion = os
+            ..navigationOptions = options,
+        );
+        setFrameworkErrorObserver(reports.add);
+        runApp(
+          NavigationShell.builder(
+            branches: branches,
+            builder: (_, current) {
+              shell = current;
+              return Scaffold(
+                body: current,
+
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: current.currentIndex,
+                  onDestinationSelected: intents.add,
+                  ios: IOSNavigationBarOptions(
+                    automaticallyActivatesSearch: automatic,
+                  ),
+                  destinations: [
+                    _shellDestinations.first,
+
+                    NavigationDestination.search(
+                      icon: _shellDestinations.last.icon,
+                      label: 'Search',
+                      enabled: searchEnabled,
+                      search: AppBarSearch(
+                        controller: search,
+                        results: const Text('Search results'),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+        adapter.drain();
+
+        if (automatic == false && admitsSearch && options < 7) {
+          expect(
+            reports.single.exception,
+            isA<UnsupportedError>().having(
+              (error) => error.message,
+              'message',
+              contains('host capability 7'),
+            ),
+          );
+          expect(bindings.mountCount, 0);
+          activeSessionForTesting?.close();
+          search.dispose();
+          return;
+        }
+
+        final snapshot = activeSessionForTesting!.engine.committedSnapshot;
+        final host = snapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationShell',
+        );
+        final configuration =
+            jsonDecode(
+                  (host.properties['navigationShell']! as NativeStringValue)
+                      .value,
+                )
+                as List<dynamic>;
+        expect(
+          configuration.length,
+          (admitsSearch ? 3 : 2) + (options == 0 ? 0 : 1),
+        );
+        if (options != 0) {
+          final metadata = configuration.last as Map<String, Object?>;
+          expect(metadata['version'], automatic == false ? 7 : 1);
+          expect(metadata['enabled'], searchEnabled ? null : [true, false]);
+          expect(
+            metadata['iosAutomaticallyActivatesSearch'],
+            automatic == false ? false : null,
+          );
+        }
+        expect(search.isAttached, admitsSearch);
+        expect(host.eventTypes, {'tabIntent', 'tabViewport'});
+
+        if (admitsSearch) {
+          expect(host.children.single.value, configuration[2]);
+          expect(
+            snapshot[host.children.single]!.viewType.value,
+            'AppBarSearch',
+          );
+          bindings.dispatchNativeEvent(
+            host.id.value,
+            'tabIntent',
+            Uint8List.fromList([1]),
+          );
+          expect(intents, [if (searchEnabled) 1]);
+          expect(shell.currentIndex, 0);
+
+          shell.goBranch(1);
+          adapter.drain();
+          bindings.dispatchNativeEvent(
+            host.id.value,
+            'tabIntent',
+            Uint8List.fromList([0]),
+          );
+          adapter.drain();
+          expect(shell.currentIndex, 1);
+          expect(intents, [if (searchEnabled) 1, 0]);
+
+          shell.goBranch(0);
+          adapter.drain();
+          expect(shell.currentIndex, 0);
+          expect(intents, [if (searchEnabled) 1, 0]);
+        }
+
+        activeSessionForTesting!.close();
+        search.dispose();
+      });
+    }
+
+    for (final (platform, os, expected) in [
+      (
+        1,
+        17,
+        <String, Object?>{
+          'version': 1,
+          'enabled': [true, false],
+        },
+      ),
+      (
+        1,
+        18,
+        <String, Object?>{
+          'version': 2,
+          'enabled': [true, false],
+          'iosMode': 'tabSidebar',
+        },
+      ),
+      (
+        1,
+        26,
+        <String, Object?>{
+          'version': 2,
+          'enabled': [true, false],
+          'iosMode': 'tabSidebar',
+          'iosMinimizeBehavior': 'onScrollUp',
+        },
+      ),
+      (
+        1,
+        27,
+        <String, Object?>{
+          'version': 5,
+          'enabled': [true, false],
+          'iosMode': 'tabSidebar',
+          'iosMinimizeBehavior': 'onScrollUp',
+          'iosProminentDestinationIndex': 0,
+        },
+      ),
+      (
+        2,
+        37,
+        <String, Object?>{
+          'version': 1,
+          'enabled': [true, false],
+        },
+      ),
+    ]) {
+      test('paired footer iOS policies project on $platform OS $os', () {
+        final adapter = _FakeAdapter();
+        final bindings = _MockBindings()..buttonAbi = 3;
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..iosMappingVersion = 4
+            ..osMajorVersion = os
+            ..navigationOptions = platform == 1 ? (os >= 27 ? 5 : 2) : 1,
+        );
+        runApp(
+          NavigationShell.builder(
+            branches: branches,
+            builder: (_, shell) {
+              return Scaffold(
+                body: shell,
+
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: shell.currentIndex,
+                  onDestinationSelected: shell.goBranch,
+                  ios: const .new(
+                    mode: .tabSidebar,
+                    minimizeBehavior: .onScrollUp,
+                    prominentDestinationIndex: 0,
+                  ),
+                  destinations: [
+                    _shellDestinations.first,
+
+                    NavigationDestination(
+                      label: 'Other',
+                      icon: _shellDestinations.last.icon,
+                      enabled: false,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final host = session.engine.committedSnapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationShell',
+        );
+        final declaration =
+            jsonDecode(
+                  (host.properties['navigationShell']! as NativeStringValue)
+                      .value,
+                )
+                as List<Object?>;
+        expect(declaration.last, {...expected, 'rtl': false});
+        session.close();
+      });
+    }
+
+    for (final (index, capability, error) in [
+      (-1, 5, isA<RangeError>()),
+      (2, 5, isA<RangeError>()),
+      (1, 5, isA<ArgumentError>()),
+      (
+        0,
+        4,
+        isA<UnsupportedError>().having(
+          (error) => error.message,
+          'message',
+          contains('host capability 5'),
+        ),
+      ),
+    ]) {
+      test(
+        'paired prominence validates index $index with host $capability',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final reports = <FrameworkErrorDetails>[];
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 1
+              ..osMajorVersion = 27
+              ..iosMappingVersion = 4
+              ..navigationOptions = capability,
+          );
+          setFrameworkErrorObserver(reports.add);
+          final search = AppBarSearchController();
+
+          runApp(
+            NavigationShell.builder(
+              branches: branches,
+              builder: (_, shell) {
+                return Scaffold(
+                  body: shell,
+
+                  bottomNavigationBar: NavigationBar(
+                    ios: IOSNavigationBarOptions(
+                      prominentDestinationIndex: index,
+                    ),
+
+                    destinations: [
+                      _shellDestinations.first,
+
+                      NavigationDestination.search(
+                        icon: _shellDestinations.last.icon,
+                        label: 'Search',
+                        search: AppBarSearch(
+                          controller: search,
+                          resultsBuilder: (_, _) => const Text('Results'),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+          adapter.drain();
+
+          expect(reports.single.exception, error);
+          expect(bindings.mountCount, 0);
+          activeSessionForTesting?.close();
+          search.dispose();
+        },
+      );
+    }
+
+    for (final (version, capability) in [(27, 11), (27, 10), (26, 11)]) {
+      test(
+        'standalone hosted scroll acknowledgement on iOS $version host $capability',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 1
+              ..osMajorVersion = version
+              ..iosMappingVersion = 4
+              ..navigationOptions = capability
+              ..navigationBarHeight = (configuration) {
+                expect(
+                  configuration,
+                  isNot(contains('iosHostedPrimaryScroll')),
+                );
+                return 83;
+              },
+          );
+
+          final bodies = {
+            for (final key in ['A', 'B'])
+              key: SingleChildScrollView(
+                key: ValueKey(key),
+
+                child: const SizedBox(height: 1200, child: Text('Messages')),
+              ),
+          };
+
+          void show(
+            String key, {
+            bool withBar = true,
+            bool withMinimization = true,
+          }) {
+            runApp(
+              Scaffold(
+                appBar: const AppBar(title: Text('Inbox')),
+
+                body: bodies[key]!,
+
+                bottomNavigationBar: withBar
+                    ? NavigationBar(
+                        destinations: _shellDestinations,
+                        ios: IOSNavigationBarOptions(
+                          minimizeBehavior: withMinimization
+                              ? IOSTabBarMinimizeBehavior.onScrollDown
+                              : null,
+                        ),
+                      )
+                    : null,
+              ),
+            );
+            adapter.drain();
+          }
+
+          show('A');
+          final engine = activeSessionForTesting!.engine;
+          NativeNode node(String type) => engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == type);
+          NativeNode scroll() => node('UIScrollView');
+          final bar = node('NavigationBar');
+          final first = scroll().id.value;
+          final padded = scroll().properties['contentHeight'];
+          expect(
+            scroll().properties['contentScrollView'],
+            const NativeValue.bool(true),
+          );
+          expect(padded, isNot(const NativeValue.double(1200)));
+
+          Map<String, Object?> options() {
+            final raw =
+                node('NavigationBar').properties['navigationBar']!
+                    as NativeStringValue;
+            return (jsonDecode(raw.value) as List).last as Map<String, Object?>;
+          }
+
+          void acknowledge(int scrollId) {
+            final data = ByteData(8)..setUint64(0, scrollId, Endian.little);
+            bindings.dispatchNativeEvent(
+              bar.id.value,
+              'tabHostedScroll',
+              data.buffer.asUint8List(),
+            );
+            adapter.drain();
+          }
+
+          expect(options()['iosPrimaryScroll'], first);
+          if (version < 27 || capability < 11) {
+            expect(options()['version'], 3);
+            expect(bar.eventTypes, isNot(contains('tabHostedScroll')));
+            return;
+          }
+          expect(options()['version'], 11);
+          expect(options()['iosHostedPrimaryScroll'], true);
+          expect(bar.eventTypes, contains('tabHostedScroll'));
+          acknowledge(first);
+          expect(
+            scroll().properties['contentHeight'],
+            const NativeValue.double(1200),
+          );
+
+          show('B');
+          final second = scroll().id.value;
+          expect(node('NavigationBar').id, bar.id);
+          expect(second, isNot(first));
+          expect(options()['iosPrimaryScroll'], second);
+          expect(options()['iosHostedPrimaryScroll'], true);
+          expect(
+            scroll().properties['contentScrollView'],
+            const NativeValue.bool(true),
+          );
+          expect(scroll().properties['contentHeight'], padded);
+          acknowledge(first);
+          expect(scroll().properties['contentHeight'], padded);
+          acknowledge(second);
+          expect(
+            scroll().properties['contentHeight'],
+            const NativeValue.double(1200),
+          );
+          acknowledge(0);
+          expect(scroll().properties['contentHeight'], padded);
+          acknowledge(second);
+          show('B', withMinimization: false);
+          expect(
+            node('NavigationBar').eventTypes,
+            isNot(contains('tabHostedScroll')),
+          );
+          expect(scroll().properties['contentHeight'], padded);
+          show('B');
+          expect(scroll().id.value, second);
+          expect(node('NavigationBar').eventTypes, contains('tabHostedScroll'));
+          expect(scroll().properties['contentHeight'], padded);
+          acknowledge(second);
+          expect(
+            scroll().properties['contentHeight'],
+            const NativeValue.double(1200),
+          );
+          show('B', withBar: false);
+          acknowledge(second);
+          expect(engine.committedSnapshot[bar.id], isNull);
+        },
+      );
+    }
+
+    test(
+      'paired legacy viewport accepts only the current accessory and pane',
+      () async {
+        final adapter = _FakeAdapter();
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = 1
+            ..osMajorVersion = 18
+            ..iosMappingVersion = 4
+            ..navigationOptions = 13,
+        );
+
+        void show({required bool accessory}) {
+          runApp(
+            NavigationShell.builder(
+              branches: const [
+                NavigationBranch(
+                  key: ValueKey('scroll'),
+
+                  body: SingleChildScrollView(
+                    child: SizedBox(
+                      height: 1200,
+                      child: Text('Primary scroll'),
+                    ),
+                  ),
+                ),
+
+                NavigationBranch(
+                  key: ValueKey('static'),
+
+                  body: SizedBox.expand(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: Color(0xFF124579)),
+                    ),
+                  ),
+                ),
+              ],
+              builder: (_, shell) {
+                return Scaffold(
+                  body: shell,
+
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: shell.currentIndex,
+                    onDestinationSelected: shell.goBranch,
+                    destinations: _shellDestinations,
+                    ios: IOSNavigationBarOptions(
+                      bottomAccessory: accessory
+                          ? (_, _) => const Text('Accessory')
+                          : null,
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+          adapter.drain();
+        }
+
+        show(accessory: true);
+        final engine = activeSessionForTesting!.engine;
+        final shell = engine.committedSnapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationShell',
+        );
+        final options =
+            (jsonDecode(
+                          (shell.properties['navigationShell']
+                                  as NativeStringValue)
+                              .value,
+                        )
+                        as List)
+                    .last
+                as Map;
+        expect(options['version'], 13);
+        final rootId = options['iosBottomAccessoryRoot'] as int;
+        final environment = NativeEnvironmentCodec.encodeRoot(
+          _accessoryAllocation(348, height: 620),
+        );
+
+        Future<void> viewport(
+          int index, {
+          int? owner,
+          double clearance = 64,
+          bool malformed = false,
+        }) async {
+          final attachment = ByteData(16)
+            ..setUint64(0, owner ?? 0, Endian.little)
+            ..setFloat64(8, clearance, Endian.little);
+          bindings.dispatchNativeEvent(
+            shell.id.value,
+            'tabViewport',
+            Uint8List.fromList([
+              index | (owner == null ? 0 : 0x80),
+              if (owner != null) ...attachment.buffer.asUint8List(),
+              ...environment,
+              if (malformed) 0,
+            ]),
+          );
+          adapter.drain();
+          await Future<void>.delayed(Duration.zero);
+          adapter.drain();
+        }
+
+        Iterable<NativeNode> scrolls() => engine.committedSnapshot.nodes.values
+            .where((node) => node.viewType.value == 'UIScrollView');
+        NativeNode staticBody() =>
+            engine.committedSnapshot.nodes.values.singleWhere(
+              (node) =>
+                  node.properties['backgroundColor'] ==
+                  const NativeColorValue(0xFF124579),
+            );
+
+        await viewport(0);
+        await viewport(0, owner: rootId + 1);
+        await viewport(1, owner: rootId);
+        await viewport(0, owner: rootId, clearance: double.infinity);
+        await viewport(0, owner: rootId, malformed: true);
+        expect(scrolls(), isEmpty);
+        expect(reports, hasLength(2));
+        expect(
+          reports.map((report) => report.exception),
+          everyElement(isA<ArgumentError>()),
+        );
+
+        await viewport(0, owner: rootId);
+        final scroll = scrolls().single;
+        expect(scroll.frame.height, 620);
+        expect(
+          scroll.properties['contentHeight'],
+          const NativeValue.double(1264),
+        );
+
+        bindings.dispatchNativeEvent(
+          shell.id.value,
+          'tabIntent',
+          Uint8List.fromList([1]),
+        );
+        adapter.drain();
+        await viewport(1, owner: rootId);
+        expect(staticBody().frame.height, 556);
+        await viewport(1, owner: rootId, clearance: 0);
+        expect(staticBody().frame.height, 620);
+        await viewport(1, owner: rootId);
+        expect(staticBody().frame.height, 556);
+
+        show(accessory: false);
+        await viewport(1);
+        await viewport(1, owner: rootId);
+        expect(staticBody().frame.height, 620);
+        expect(engine.committedSnapshot[scroll.id], isNotNull);
+      },
+    );
+
+    for (final (platform, version, capability, wireVersion) in [
+      (1, 26, 10, 10),
+      (1, 26, 12, 10),
+      (1, 26, 13, 10),
+      (1, 26, 9, null),
+      (1, 18, 11, null),
+      (1, 18, 12, 12),
+      (1, 18, 13, 13),
+      (1, 17, 13, 12),
+      (1, 15, 12, 12),
+      (1, 14, 12, null),
+      (2, 37, 1, null),
+    ]) {
+      test(
+        'standalone accessory for platform $platform OS $version host $capability',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final placements = <IOSTabAccessoryPlacement>[];
+          var accessoryBuilds = 0;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = platform
+              ..osMajorVersion = version
+              ..iosMappingVersion = 4
+              ..navigationOptions = capability
+              ..navigationBarHeight = (configuration) {
+                expect(
+                  configuration,
+                  isNot(contains('iosBottomAccessoryRoot')),
+                );
+                return 83;
+              },
+          );
+          void show({
+            bool withAccessory = true,
+            bool withScroll = true,
+            String? label,
+          }) {
+            runApp(
+              Scaffold(
+                body: IndexedStack(
+                  index: withScroll ? 0 : 1,
+                  sizing: .expand,
+                  children: [
+                    if (wireVersion == 13)
+                      ListView.builder(
+                        itemCount: 24,
+                        itemExtent: 50,
+                        padding: EdgeInsets.zero,
+                        itemBuilder: (_, _) => const SizedBox(height: 50),
+                      )
+                    else
+                      const SingleChildScrollView(
+                        child: SizedBox(
+                          height: 1200,
+                          child: Text('Ordinary body'),
+                        ),
+                      ),
+
+                    const DecoratedBox(
+                      decoration: BoxDecoration(color: Color(0xFF124578)),
+                    ),
+                  ],
+                ),
+
+                bottomNavigationBar: NavigationBar(
+                  destinations: _shellDestinations,
+                  ios: IOSNavigationBarOptions(
+                    bottomAccessory: withAccessory
+                        ? (_, placement) {
+                            placements.add(placement);
+                            return _ShellCounter(
+                              label ?? placement.name,
+                              onBuild: () => accessoryBuilds++,
+                            );
+                          }
+                        : null,
+                  ),
+                ),
+              ),
+            );
+            adapter.drain();
+          }
+
+          show();
+          final engine = activeSessionForTesting!.engine;
+          NativeNode bar() => engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationBar',
+          );
+          NativeNode scroll() => engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'UIScrollView');
+          final encoded =
+              bar().properties['navigationBar'] as NativeStringValue;
+          final metadata = (jsonDecode(encoded.value) as List).last;
+          expect(placements, isEmpty);
+          if (wireVersion == null) {
+            expect(encoded.value, isNot(contains('iosBottomAccessoryRoot')));
+            expect(bar().eventTypes, isNot(contains('tabAccessoryViewport')));
+            return;
+          }
+          final legacy = wireVersion == 12 || wireVersion == 13;
+          final underlap = wireVersion == 13;
+          final rootId = (metadata as Map)['iosBottomAccessoryRoot'] as int;
+          expect(metadata['version'], wireVersion);
+          expect(bar().children, isEmpty);
+          void allocate(
+            int placement,
+            double clearance, {
+            int? owner,
+            double width = 348,
+          }) {
+            final values = ByteData(16)
+              ..setUint64(0, owner ?? rootId, Endian.little)
+              ..setFloat64(8, clearance, Endian.little);
+            bindings.dispatchNativeEvent(
+              bar().id.value,
+              'tabAccessoryViewport',
+              Uint8List.fromList([
+                placement | 0x80,
+                ...values.buffer.asUint8List(),
+                ...NativeEnvironmentCodec.encodeRoot(
+                  _accessoryAllocation(
+                    width,
+                    height: underlap ? 64 : (legacy ? 52 : 48),
+                  ),
+                ),
+              ]),
+            );
+            adapter.drain();
+          }
+
+          final root = NativeNodeId(rootId);
+          final initialBar = bar().frame;
+          final initialScroll = scroll().frame;
+          expect(engine.committedSnapshot[root]!.children, isEmpty);
+          final clearance = underlap ? 64.0 : (legacy ? 52.0 : 139.0);
+          allocate(1, clearance, owner: rootId + 1);
+          expect(placements, isEmpty);
+          allocate(1, clearance);
+          expect(placements.last, IOSTabAccessoryPlacement.regular);
+          if (legacy) {
+            expect(bar().frame.height, initialBar.height);
+            expect(bar().frame.top, initialBar.top + clearance);
+            expect(
+              scroll().frame.height,
+              underlap ? initialScroll.height : initialScroll.height - 52,
+            );
+            expect(
+              scroll().properties['contentHeight'],
+              NativeValue.double(underlap ? 1264 : 1200),
+            );
+          } else {
+            expect(bar().frame.height, 139);
+            expect(
+              scroll().properties['contentHeight'],
+              const NativeValue.double(1339),
+            );
+          }
+          if (underlap) {
+            final selectedScrollId = scroll().id;
+            final endpoint = 1264 - scroll().frame.height;
+            final offset = ByteData(8)..setFloat64(0, endpoint, Endian.little);
+            bindings.dispatchNativeEvent(
+              selectedScrollId.value,
+              'scroll',
+              offset.buffer.asUint8List(),
+            );
+            adapter.drain();
+            bindings.batches.clear();
+            show(withScroll: false);
+            final staticBody = engine.committedSnapshot.nodes.values
+                .singleWhere(
+                  (node) =>
+                      node.properties['backgroundColor'] ==
+                      const NativeColorValue(0xFF124578),
+                );
+            expect(staticBody.frame.height, initialScroll.height - 64);
+            show();
+            expect(scroll().id, selectedScrollId);
+            expect(scroll().frame.height, initialScroll.height);
+            expect(
+              scroll().properties['contentHeight'],
+              const NativeValue.double(1264),
+            );
+            expect(
+              bindings.batches
+                  .expand((batch) => batch.mutations)
+                  .whereType<ScrollToMutation>()
+                  .where((mutation) => mutation.id == selectedScrollId),
+              isEmpty,
+            );
+          }
+          final button = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) =>
+                node.properties['title'] ==
+                const NativeValue.string('regular 0'),
+          );
+          final builderCount = placements.length;
+          final widgetCount = accessoryBuilds;
+          allocate(1, clearance, width: 312);
+          expect(engine.committedSnapshot[root]!.frame.width, 312);
+          if (!legacy) {
+            allocate(1, 142, width: 312);
+            expect(bar().frame.height, 142);
+          }
+          expect(placements, hasLength(builderCount));
+          expect(accessoryBuilds, widgetCount);
+          allocate(1, clearance);
+          bindings.dispatchNativeEvent(button.id.value, 'onPressed', null);
+          adapter.drain();
+          if (legacy) {
+            expect(
+              engine.committedSnapshot[button.id]!.properties['title'],
+              const NativeValue.string('regular 1'),
+            );
+          } else {
+            allocate(2, 0);
+            expect(placements.last, IOSTabAccessoryPlacement.inline);
+            expect(bar().frame.height, 139);
+            expect(
+              engine.committedSnapshot[button.id]!.properties['title'],
+              const NativeValue.string('inline 1'),
+            );
+            allocate(1, 148);
+            expect(bar().frame.height, 148);
+            expect(
+              scroll().properties['contentHeight'],
+              const NativeValue.double(1348),
+            );
+          }
+          show(label: 'Updated');
+          expect(
+            engine.committedSnapshot[button.id]!.properties['title'],
+            const NativeValue.string('Updated 1'),
+          );
+
+          final barId = bar().id;
+          final scrollId = scroll().id;
+          show(withAccessory: false);
+          expect(engine.committedSnapshot[root], isNull);
+          expect(bar().eventTypes, isNot(contains('tabAccessoryViewport')));
+          expect(
+            scroll().properties['contentHeight'],
+            NativeValue.double(legacy ? 1200 : 1283),
+          );
+          expect(scroll().frame, initialScroll);
+          expect(bar().frame, initialBar);
+          show();
+          expect(bar().id, barId);
+          expect(scroll().id, scrollId);
+          final readded =
+              (jsonDecode(
+                            (bar().properties['navigationBar']
+                                    as NativeStringValue)
+                                .value,
+                          )
+                          as List)
+                      .last
+                  as Map;
+          final replacement = readded['iosBottomAccessoryRoot'] as int;
+          expect(replacement, isNot(rootId));
+          allocate(1, clearance);
+          expect(
+            engine.committedSnapshot[NativeNodeId(replacement)]!.children,
+            isEmpty,
+          );
+          allocate(1, clearance, owner: replacement);
+          expect(
+            engine.committedSnapshot[NativeNodeId(replacement)]!.children,
+            isNotEmpty,
+          );
+        },
+      );
+    }
+
+    for (final (platform, version, capability, wireVersion) in [
+      (1, 26, 8, 8),
+      (1, 26, 12, 8),
+      (1, 26, 7, null),
+      (1, 18, 11, null),
+      (1, 18, 12, 12),
+      (1, 15, 12, 12),
+      (1, 14, 12, null),
+      (2, 37, 1, null),
+    ]) {
+      test(
+        'paired accessory projects for platform $platform OS $version host $capability',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final reports = <FrameworkErrorDetails>[];
+          final placements = <IOSTabAccessoryPlacement>[];
+          var accessoryBuilds = 0;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = platform
+              ..osMajorVersion = version
+              ..iosMappingVersion = 4
+              ..navigationOptions = capability,
+          );
+          setFrameworkErrorObserver(reports.add);
+
+          void show({required bool withAccessory, String? label}) {
+            runApp(
+              NavigationShell.builder(
+                branches: branches,
+                builder: (_, shell) {
+                  return Scaffold(
+                    body: shell,
+
+                    bottomNavigationBar: NavigationBar(
+                      selectedIndex: shell.currentIndex,
+                      onDestinationSelected: shell.goBranch,
+                      ios: IOSNavigationBarOptions(
+                        bottomAccessory: withAccessory
+                            ? (_, placement) {
+                                placements.add(placement);
+                                return _ShellCounter(
+                                  label ?? placement.name,
+                                  onBuild: () => accessoryBuilds++,
+                                );
+                              }
+                            : null,
+                      ),
+                      destinations: _shellDestinations,
+                    ),
+                  );
+                },
+              ),
+            );
+            adapter.drain();
+          }
+
+          show(withAccessory: true);
+          if (platform == 1 && version >= 26 && capability < 8) {
+            expect(reports.single.exception, isA<UnsupportedError>());
+            expect(bindings.mountCount, 0);
+            return;
+          }
+          final session = activeSessionForTesting!;
+          final engine = session.engine;
+          final shell = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationShell',
+          );
+          final wire = shell.properties['navigationShell'] as NativeStringValue;
+          final fields =
+              (jsonDecode(wire.value) as List<Object?>).last
+                  as Map<String, Object?>;
+          expect(placements, isEmpty);
+          if (wireVersion == null) {
+            expect(fields['iosBottomAccessoryRoot'], isNull);
+            expect(shell.eventTypes, isNot(contains('tabAccessoryViewport')));
+            session.close();
+            return;
+          }
+          final legacy = wireVersion == 12;
+          expect(fields['version'], wireVersion);
+          final rootId = fields['iosBottomAccessoryRoot'] as int;
+          final root = NativeNodeId(rootId);
+          expect(engine.committedSnapshot[root]!.children, isEmpty);
+          expect(shell.eventTypes, contains('tabAccessoryViewport'));
+          void allocation(int placement, int owner, {double width = 348}) {
+            final id = ByteData(8)..setUint64(0, owner, Endian.little);
+            bindings.dispatchNativeEvent(
+              shell.id.value,
+              'tabAccessoryViewport',
+              Uint8List.fromList([
+                placement,
+                ...id.buffer.asUint8List(),
+                ...NativeEnvironmentCodec.encodeRoot(
+                  _accessoryAllocation(width, height: legacy ? 52 : 48),
+                ),
+              ]),
+            );
+            adapter.drain();
+          }
+
+          NativeNode button(String label) {
+            return engine.committedSnapshot.nodes.values.singleWhere(
+              (node) => node.properties['title'] == NativeValue.string(label),
+            );
+          }
+
+          allocation(1, rootId + 1);
+          expect(placements, isEmpty);
+          allocation(1, rootId);
+          final regular = button('regular 0');
+          final builderCount = placements.length;
+          final widgetCount = accessoryBuilds;
+          allocation(1, rootId, width: 312);
+          expect(engine.committedSnapshot[root]!.frame.width, 312);
+          expect(placements, hasLength(builderCount));
+          expect(accessoryBuilds, widgetCount);
+          bindings.dispatchNativeEvent(regular.id.value, 'onPressed', null);
+          adapter.drain();
+          expect(button('regular 1').id, regular.id);
+          if (!legacy) {
+            allocation(2, rootId);
+            expect(button('inline 1').id, regular.id);
+            allocation(1, rootId);
+            expect(button('regular 1').id, regular.id);
+          }
+          show(withAccessory: true, label: 'Updated');
+          expect(button('Updated 1').id, regular.id);
+          show(withAccessory: false);
+          expect(engine.committedSnapshot[root], isNull);
+          expect(
+            engine.committedSnapshot[shell.id]!.eventTypes,
+            isNot(contains('tabAccessoryViewport')),
+          );
+          show(withAccessory: true);
+          final updated = engine.committedSnapshot[shell.id]!;
+          final updatedWire =
+              updated.properties['navigationShell'] as NativeStringValue;
+          final updatedFields =
+              (jsonDecode(updatedWire.value) as List).last as Map;
+          final replacement = updatedFields['iosBottomAccessoryRoot'] as int;
+          expect(replacement, isNot(rootId));
+          allocation(1, rootId);
+          expect(
+            engine.committedSnapshot[NativeNodeId(replacement)]!.children,
+            isEmpty,
+          );
+          allocation(1, replacement);
+          expect(
+            engine.committedSnapshot[NativeNodeId(replacement)]!.children,
+            isNotEmpty,
+          );
+          expect(reports, isEmpty);
+          session.close();
+        },
+      );
+    }
+
+    for (final paired in [false, true]) {
+      test(
+        'retained accessory observes route media and theme, paired=$paired',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 1
+              ..osMajorVersion = 26
+              ..iosMappingVersion = 4
+              ..navigationOptions = 10
+              ..navigationBarHeight = (_) => 83,
+          );
+          final reads = <(double, Brightness)>[];
+          final bar = NavigationBar(
+            destinations: _shellDestinations,
+            ios: IOSNavigationBarOptions(
+              bottomAccessory: (context, placement) {
+                reads.add((
+                  MediaQuery.sizeOf(context).width,
+                  Theme.of(context).brightness,
+                ));
+                return _ShellCounter(placement.name);
+              },
+            ),
+          );
+          final fixture = paired
+              ? NavigationShell.builder(
+                  branches: branches,
+                  builder: (_, shell) {
+                    return Scaffold(body: shell, bottomNavigationBar: bar);
+                  },
+                )
+              : Scaffold(
+                  body: const Text('Ordinary body'),
+
+                  bottomNavigationBar: bar,
+                );
+
+          void present(double width, Brightness brightness) {
+            runApp(
+              Theme(
+                data: ThemeData(brightness: brightness),
+
+                child: MediaQuery(
+                  data: MediaQueryData(size: Size(width, 800)),
+
+                  child: fixture,
+                ),
+              ),
+            );
+            adapter.drain();
+          }
+
+          present(390, Brightness.light);
+          final engine = activeSessionForTesting!.engine;
+          final type = paired ? 'NavigationShell' : 'NavigationBar';
+          final owner = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == type,
+          );
+          final raw =
+              owner.properties[paired ? 'navigationShell' : 'navigationBar']!
+                  as NativeStringValue;
+          final options = (jsonDecode(raw.value) as List).last as Map;
+          final root = options['iosBottomAccessoryRoot'] as int;
+
+          void allocate(double width) {
+            final payload = ByteData(paired ? 8 : 16)
+              ..setUint64(0, root, Endian.little);
+            if (!paired) payload.setFloat64(8, 139, Endian.little);
+            bindings.dispatchNativeEvent(
+              owner.id.value,
+              'tabAccessoryViewport',
+              Uint8List.fromList([
+                paired ? 1 : 0x81,
+                ...payload.buffer.asUint8List(),
+                ...NativeEnvironmentCodec.encodeRoot(
+                  _accessoryAllocation(width),
+                ),
+              ]),
+            );
+            adapter.drain();
+          }
+
+          allocate(348);
+          expect(reads.last, (390, Brightness.light));
+          final firstBuilds = reads.length;
+          allocate(320);
+          expect(reads, hasLength(firstBuilds));
+          expect(
+            engine.committedSnapshot[NativeNodeId(root)]!.frame.width,
+            320,
+          );
+
+          present(420, Brightness.light);
+          expect(reads.last, (420, Brightness.light));
+          present(420, Brightness.dark);
+          expect(reads.last, (420, Brightness.dark));
+          expect(
+            engine.committedSnapshot[NativeNodeId(root)]!.frame.width,
+            320,
+          );
+        },
+      );
+    }
+
+    const mode = IOSNavigationBarOptions(mode: .tabSidebar);
+    const minimize = IOSNavigationBarOptions(minimizeBehavior: .onScrollDown);
+    const prominence = IOSNavigationBarOptions(prominentDestinationIndex: 1);
+    const persistentSearch = IOSNavigationBarOptions(
+      automaticallyActivatesSearch: false,
+    );
+    const both = IOSNavigationBarOptions(
+      mode: .tabSidebar,
+      minimizeBehavior: .onScrollDown,
+    );
+
+    for (final (platform, os, options, requiredCapability) in [
+      (2, 37, both, null),
+      (1, 17, both, null),
+      (1, 18, minimize, null),
+      (1, 25, minimize, null),
+      (2, 37, prominence, null),
+      for (final os in [17, 18, 25, 26]) (1, os, prominence, null),
+      (2, 37, persistentSearch, null),
+      (1, 25, persistentSearch, null),
+      for (final mode in IOSTabPresentation.values)
+        for (final os in [18, 25])
+          for (final policy in [null, IOSTabBarMinimizeBehavior.onScrollDown])
+            (
+              1,
+              os,
+              IOSNavigationBarOptions(mode: mode, minimizeBehavior: policy),
+              null,
+            ),
+      (1, 26, minimize, 3),
+      (1, 26, mode, 4),
+    ]) {
+      test('standalone iOS policy on platform $platform OS $os '
+          '(mode: ${options.mode?.name}, minimize: ${options.minimizeBehavior?.name}, '
+          'prominence: ${options.prominentDestinationIndex}, '
+          'automatic Search: ${options.automaticallyActivatesSearch})', () {
+        final adapter = _FakeAdapter();
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final reports = <FrameworkErrorDetails>[];
+        final intents = <int>[];
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..osMajorVersion = os
+            ..iosMappingVersion = 4
+            ..navigationOptions = platform == 1 ? 2 : 1
+            ..navigationBarHeight = (_) => 64,
+        );
+        setFrameworkErrorObserver(reports.add);
+        void show(IOSNavigationBarOptions? ios, int selected) {
+          runApp(
+            Scaffold(
+              body: const Text('Ordinary standalone body'),
+
+              bottomNavigationBar: NavigationBar(
+                ios: ios,
+                selectedIndex: selected,
+                onDestinationSelected: intents.add,
+                destinations: _shellDestinations,
+              ),
+            ),
+          );
+          adapter.drain();
+        }
+
+        show(options, 0);
+        if (requiredCapability != null) {
+          expect(
+            reports.single.exception,
+            isA<UnsupportedError>().having(
+              (error) => error.message,
+              'message',
+              contains('host capability $requiredCapability'),
+            ),
+          );
+          expect(bindings.mountCount, 0);
+          return;
+        }
+
+        expect(reports, isEmpty);
+        final nodes =
+            activeSessionForTesting!.engine.committedSnapshot.nodes.values;
+        expect(
+          nodes.any(
+            (node) => node.properties.values.contains(
+              const NativeValue.string('Ordinary standalone body'),
+            ),
+          ),
+          isTrue,
+        );
+        final bar = nodes.singleWhere(
+          (node) => node.viewType.value == 'NavigationBar',
+        );
+        // The detached measurement returns content height. The mounted
+        // legacy/Material bars reserve the route's 34-point bottom inset.
+        expect(bar.frame.height, platform == 1 && os >= 26 ? 64 : 98);
+        expect(bar.frame.bottom, 852);
+        final wire = bar.properties['navigationBar']! as NativeStringValue;
+        expect(wire.value, isNot(contains('iosMode')));
+        expect(wire.value, isNot(contains('iosMinimizeBehavior')));
+        expect(wire.value, isNot(contains('iosProminentDestinationIndex')));
+        expect(wire.value, isNot(contains('iosAutomaticallyActivatesSearch')));
+        bindings.dispatchNativeEvent(
+          bar.id.value,
+          'tabIntent',
+          Uint8List.fromList([1]),
+        );
+        adapter.drain();
+        expect(intents, [1]);
+        final engine = activeSessionForTesting!.engine;
+        show(null, 0);
+        expect(
+          engine.committedSnapshot[bar.id]?.properties['navigationBar'],
+          wire,
+        );
+        show(null, 1);
+        expect(
+          (jsonDecode(
+                    (engine
+                                .committedSnapshot[bar.id]!
+                                .properties['navigationBar']!
+                            as NativeStringValue)
+                        .value,
+                  )
+                  as List<Object?>)
+              .first,
+          1,
+        );
+        show(options, 0);
+        final restored = engine.committedSnapshot[bar.id]!;
+        expect(restored.properties['navigationBar'], wire);
+        expect(intents, [1]);
+      });
+    }
+
+    for (final (capability, mode, minimize) in [
+      (5, null, null),
+      (6, null, null),
+      (
+        6,
+        IOSTabPresentation.tabSidebar,
+        IOSTabBarMinimizeBehavior.onScrollDown,
+      ),
+    ]) {
+      test(
+        'standalone prominence uses v6 with host $capability and mode $mode',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final reports = <FrameworkErrorDetails>[];
+          final intents = <int>[];
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 1
+              ..osMajorVersion = 27
+              ..iosMappingVersion = 4
+              ..navigationOptions = capability
+              ..navigationBarHeight = (_) => 64,
+          );
+          setFrameworkErrorObserver(reports.add);
+
+          void show(int? prominent) {
+            runApp(
+              Scaffold(
+                body: const Text('Standalone body'),
+
+                bottomNavigationBar: NavigationBar(
+                  ios: IOSNavigationBarOptions(
+                    mode: mode,
+                    minimizeBehavior: minimize,
+                    prominentDestinationIndex: prominent,
+                  ),
+                  onDestinationSelected: intents.add,
+                  destinations: _shellDestinations,
+                ),
+              ),
+            );
+            adapter.drain();
+          }
+
+          show(1);
+          if (capability < 6) {
+            expect(
+              reports.single.exception,
+              isA<UnsupportedError>().having(
+                (error) => error.message,
+                'message',
+                contains('host capability 6'),
+              ),
+            );
+            expect(bindings.mountCount, 0);
+            return;
+          }
+
+          final engine = activeSessionForTesting!.engine;
+          final bar = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationBar',
+          );
+          final expected = <String, Object?>{
+            if (mode != null) 'iosMode': mode.name,
+            if (minimize != null) 'iosMinimizeBehavior': minimize.name,
+          };
+          List<dynamic> configuration() =>
+              jsonDecode(
+                    (engine
+                                .committedSnapshot[bar.id]!
+                                .properties['navigationBar']!
+                            as NativeStringValue)
+                        .value,
+                  )
+                  as List<dynamic>;
+
+          expect(configuration().last, {
+            ...expected,
+            'version': 6,
+            'iosProminentDestinationIndex': 1,
+          });
+          expect(bar.eventTypes, {
+            'tabIntent',
+            mode == null ? 'tabChrome' : 'tabObstruction',
+          });
+          bindings.dispatchNativeEvent(
+            bar.id.value,
+            'tabIntent',
+            Uint8List.fromList([1]),
+          );
+          adapter.drain();
+          show(0);
+          expect(
+            (configuration().last as Map)['iosProminentDestinationIndex'],
+            0,
+          );
+          show(null);
+          if (mode == null) {
+            expect(configuration(), hasLength(4));
+            expect(engine.committedSnapshot[bar.id]!.eventTypes, {'tabIntent'});
+          } else {
+            expect(configuration().last, {...expected, 'version': 4});
+          }
+          expect(intents, [1]);
+          expect(reports, isEmpty);
+        },
+      );
+    }
+
+    for (final policy in IOSTabBarMinimizeBehavior.values) {
+      test(
+        'standalone minimization forwards ${policy.name} and the visible body scroll',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = 1
+              ..osMajorVersion = 26
+              ..iosMappingVersion = 4
+              ..navigationOptions = 3
+              ..navigationBarHeight = (_) => 64,
+          );
+
+          void show(int index) {
+            runApp(
+              Scaffold(
+                body: IndexedStack(
+                  index: index,
+                  children: const [
+                    SingleChildScrollView(
+                      child: SizedBox(
+                        height: 1200,
+                        child: Text('Retained scroll'),
+                      ),
+                    ),
+
+                    Text('Non-scrolling branch'),
+                  ],
+                ),
+
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: index,
+                  ios: IOSNavigationBarOptions(minimizeBehavior: policy),
+                  destinations: _shellDestinations,
+                ),
+              ),
+            );
+            adapter.drain();
+          }
+
+          show(0);
+          final engine = activeSessionForTesting!.engine;
+
+          NativeNode bar() => engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationBar',
+          );
+
+          Map<String, Object?> options() {
+            final value =
+                bar().properties['navigationBar']! as NativeStringValue;
+            return (jsonDecode(value.value) as List<dynamic>).last
+                as Map<String, Object?>;
+          }
+
+          final barId = bar().id;
+          final scroll = engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'UIScrollView')
+              .id;
+          expect(options(), {
+            'version': 3,
+            'iosMinimizeBehavior': policy.name,
+            'iosPrimaryScroll': scroll.value,
+          });
+          show(1);
+          expect(bar().id, barId);
+          expect(options().containsKey('iosPrimaryScroll'), isFalse);
+          expect(engine.committedSnapshot[scroll], isNotNull);
+          show(0);
+          expect(options()['iosPrimaryScroll'], scroll.value);
+        },
+      );
+    }
+
+    test(
+      'standalone sidebar consumes physical obstruction and compact reset',
+      () {
+        final adapter = _FakeAdapter();
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final reports = <FrameworkErrorDetails>[];
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = 1
+            ..osMajorVersion = 26
+            ..iosMappingVersion = 4
+            ..navigationOptions = 4
+            ..navigationBarHeight = (_) => 64,
+        );
+        setFrameworkErrorObserver(reports.add);
+        runApp(
+          Scaffold(
+            body: const SizedBox.expand(child: Text('Sidebar body')),
+
+            bottomNavigationBar: NavigationBar(
+              ios: const .new(mode: .tabSidebar),
+              destinations: _shellDestinations,
+            ),
+          ),
+        );
+        adapter.drain();
+        final engine = activeSessionForTesting!.engine;
+        final bar = engine.committedSnapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationBar',
+        );
+        expect(bar.eventTypes, {'tabIntent', 'tabObstruction'});
+        expect(
+          (bar.properties['navigationBar']! as NativeStringValue).value,
+          contains('"iosMode":"tabSidebar"'),
+        );
+
+        NativeNode body() => engine.committedSnapshot.nodes.values.singleWhere(
+          (node) => node.properties.values.contains(
+            const NativeValue.string('Sidebar body'),
+          ),
+        );
+
+        void report(
+          int presentation,
+          double left,
+          double top,
+          double right,
+          double bottom,
+        ) {
+          final payload = ByteData(36)
+            ..setUint8(0, 1)
+            ..setUint8(1, presentation)
+            ..setFloat64(4, left, Endian.little)
+            ..setFloat64(12, top, Endian.little)
+            ..setFloat64(20, right, Endian.little)
+            ..setFloat64(28, bottom, Endian.little);
+          bindings.dispatchNativeEvent(
+            bar.id.value,
+            'tabObstruction',
+            payload.buffer.asUint8List(),
+          );
+          adapter.drain();
+        }
+
+        final original = body().frame;
+        report(1, 120, 90, 10, 25);
+        expect(body().frame.left, original.left + 120);
+        expect(body().frame.width, original.width - 130);
+        report(0, 120, 0, 0, 0);
+        expect(reports.single.exception, isA<FormatException>());
+        expect(body().frame.left, original.left + 120);
+        report(1, original.width, 90, 10, 25);
+        expect(body().frame.left, original.left);
+        expect(body().frame.width, original.width);
+        report(1, 0, 90, 120, 25);
+        expect(body().frame.left, original.left);
+        expect(body().frame.width, original.width - 120);
+        report(0, 0, 0, 0, 0);
+        expect(body().frame, original);
+      },
+    );
+
+    for (final (platform, os, capability) in [
+      (1, 27, 14),
+      (1, 27, 9),
+      (1, 27, 8),
+      (1, 27, 0),
+      (1, 26, 9),
+      (2, 37, 1),
+    ]) {
+      test(
+        'paired sidebar group on platform $platform OS $os host $capability',
+        () async {
+          final reports = <FrameworkErrorDetails>[];
+          setFrameworkErrorObserver(reports.add);
+          final branchIntents = <int>[];
+          final sectionIntents = <String>[];
+          var allowSection = true;
+          var branchDisposition = 0;
+          var failAlbums = false;
+          late NavigationShell shell;
+          NavigatorState? library;
+          void Function()? deferredSelection;
+          final fixture = _MountedIngressFixture(
+            null,
+            body: NavigationShell.builder(
+              branches: [
+                NavigationBranch(
+                  routes: [
+                    NativeRoute(
+                      path: '/home',
+                      builder: (_, _) => const _ShellCounter('Home'),
+                    ),
+                  ],
+                ),
+
+                NavigationBranch(
+                  routes: [
+                    NativeRoute(
+                      path: '/library',
+                      builder: (context, _) {
+                        library = Navigator.of(context);
+                        return const _ShellCounter('Library');
+                      },
+                      routes: [
+                        NativeRoute(
+                          path: 'artists',
+                          builder: (_, _) => const _ShellCounter('Artists'),
+                          routes: [
+                            NativeRoute(
+                              path: ':slug',
+                              builder: (_, _) =>
+                                  const _ShellCounter('Artist detail'),
+                            ),
+                          ],
+                        ),
+
+                        NativeRoute(
+                          path: 'albums',
+                          guard: (_) => failAlbums ? '/missing' : null,
+                          builder: (_, _) => const _ShellCounter('Albums'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+
+              builder: (_, current) {
+                shell = current;
+                return Scaffold(
+                  body: current,
+
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: current.currentIndex,
+                    destinations: _shellDestinations,
+                    onDestinationSelected: (index) {
+                      branchIntents.add(index);
+                      if (branchDisposition == 1) current.goBranch(index);
+                      if (branchDisposition == 2) {
+                        deferredSelection = () => current.goBranch(index);
+                      }
+                    },
+                    ios: IOSNavigationBarOptions(
+                      mode: .tabSidebar,
+                      customization: IOSNavigationBarCustomization(
+                        id: 'test.paired.groups',
+                        destinations: const [
+                          IOSTabCustomization(id: 'home', placement: .fixed),
+
+                          IOSTabCustomization(id: 'library'),
+                        ],
+                      ),
+                      sidebarGroup: IOSNavigationSidebarGroup(
+                        destinationIndex: 1,
+                        sections: const [
+                          IOSNavigationSidebarSection(
+                            location: '/library',
+                            label: 'Overview',
+                            symbol: SFSymbols.book,
+                          ),
+                          IOSNavigationSidebarSection(
+                            location: '/library/artists',
+                            label: 'Artists',
+                            symbol: SFSymbols.person,
+                          ),
+                          IOSNavigationSidebarSection(
+                            location: '/library/albums',
+                            label: 'Albums',
+                            symbol: SFSymbols.recordCircle,
+                          ),
+                        ],
+                        shouldSelectSection: (section) {
+                          sectionIntents.add(section.location);
+                          return allowSection;
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            hostBindings: _MockBindings()..buttonAbi = 3,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = platform
+              ..osMajorVersion = os
+              ..iosMappingVersion = 4
+              ..navigationOptions = capability,
+          );
+          await fixture.pump();
+          final engine = activeSessionForTesting!.engine;
+          final host = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationShell',
+          );
+          Map<String, dynamic>? options() {
+            final value = engine
+                .committedSnapshot[host.id]!
+                .properties['navigationShell']!;
+            final encoded =
+                jsonDecode((value as NativeStringValue).value) as List<dynamic>;
+            final options = encoded.last;
+            return options is Map<String, dynamic> ? options : null;
+          }
+
+          Map<String, dynamic>? group() =>
+              options()?['iosSidebarGroup'] as Map<String, dynamic>?;
+
+          final scoped = platform == 1 && os == 27 && capability >= 9;
+          expect(host.eventTypes.contains('tabSectionIntent'), scoped);
+          if (!scoped) {
+            expect(group(), isNull);
+            shell.goBranch(1);
+            await fixture.pump();
+            fixture.bindings.dispatchNativeEvent(
+              host.id.value,
+              'tabViewport',
+              Uint8List.fromList([
+                1,
+                ...NativeEnvironmentCodec.encodeRoot(
+                  fixture.bindings.testEnvironment!,
+                ),
+              ]),
+            );
+            await fixture.settleNext(
+              publishIOSCandidate: platform == 1,
+              metricsGeneration: 2,
+            );
+            expect(library!.committedLocation?.path, '/library');
+            return;
+          }
+          expect(options()?['version'], capability);
+          expect(group()?['destinationIndex'], 1);
+          expect(group()?['sections'], [
+            ['/library', 'Overview', 'book'],
+            ['/library/artists', 'Artists', 'person'],
+            ['/library/albums', 'Albums', 'record.circle'],
+          ]);
+
+          Future<void> tap(List<int> bytes) async {
+            fixture.bindings.dispatchNativeEvent(
+              host.id.value,
+              'tabSectionIntent',
+              Uint8List.fromList(bytes),
+            );
+            await fixture.pump();
+          }
+
+          await tap([0, 1]);
+          expect(sectionIntents, isEmpty);
+          await tap([1, 40]);
+          expect(reports.removeLast().exception, isA<RangeError>());
+          await tap([1]);
+          expect(reports.removeLast().exception, isA<ArgumentError>());
+          allowSection = false;
+          await tap([1, 1]);
+          expect(branchIntents, isEmpty);
+          allowSection = true;
+          await tap([1, 1]);
+          expect(branchIntents, [1]);
+          expect(shell.currentIndex, 0);
+          branchDisposition = 2;
+          await tap([1, 2]);
+          expect(branchIntents, [1, 1]);
+          expect(shell.currentIndex, 0);
+          expect(group()?['selectedSection'], isNull);
+
+          branchDisposition = 1;
+          await tap([1, 1]);
+          expect(branchIntents, [1, 1, 1]);
+          expect(shell.currentIndex, 1);
+          final environment = NativeEnvironmentCodec.encodeRoot(
+            fixture.bindings.testEnvironment!,
+          );
+          fixture.bindings.dispatchNativeEvent(
+            host.id.value,
+            'tabViewport',
+            Uint8List.fromList([1, ...environment]),
+          );
+          final initial = await fixture.settleNext(
+            publishIOSCandidate: platform == 1,
+            metricsGeneration: 2,
+          );
+          final artist = await fixture.settleNext(
+            publishIOSCandidate: platform == 1,
+            metricsGeneration: 2,
+          );
+          expect(artist.identity.navigatorId, initial.identity.navigatorId);
+          expect(library!.committedLocation?.path, '/library/artists');
+          expect(group()?['selectedSection'], 1);
+          deferredSelection!();
+          expect(library!.committedLocation?.path, '/library/artists');
+
+          final detail = library!.goPath('/library/artists/sunset');
+          await fixture.settleNext(
+            publishIOSCandidate: platform == 1,
+            metricsGeneration: 2,
+          );
+          await detail;
+          expect(group()?['selectedSection'], 1);
+          expect(sectionIntents, [
+            '/library/artists',
+            '/library/artists',
+            '/library/albums',
+            '/library/artists',
+          ]);
+          library!.pop();
+          await fixture.settleNext(
+            publishIOSCandidate: platform == 1,
+            metricsGeneration: 2,
+          );
+          expect(group()?['selectedSection'], 1);
+          library!.pop();
+          await fixture.settleNext(
+            publishIOSCandidate: platform == 1,
+            metricsGeneration: 2,
+          );
+          expect(group()?['selectedSection'], 0);
+
+          failAlbums = true;
+          await tap([1, 2]);
+          expect(reports.single.exception, isA<RouterPolicyException>());
+          expect(library!.committedLocation?.path, '/library');
+          expect(group()?['selectedSection'], 0);
+          expect(branchIntents, [1, 1, 1]);
+        },
+      );
+    }
+
+    test('route declarations infer .new and scope paths and results', () async {
+      late NavigationShell shell;
+      late BuildContext chats;
+      late BuildContext settings;
+      late BuildContext localDetail;
+      late BuildContext rootDetail;
+      final fixture = _MountedIngressFixture(
+        Router(
+          defaultLocation: '/home',
+          routes: [
+            .new(
+              path: '/home',
+              builder: (_, _) {
+                return NavigationShell.builder(
+                  branches: [
+                    NavigationBranch(
+                      routes: [
+                        .new(
+                          path: '/chats',
+                          builder: (context, _) {
+                            chats = context;
+                            return const _ShellCounter('Chats');
+                          },
+                        ),
+                        NativeRoute<String>(
+                          path: '/detail',
+                          builder: (context, _) {
+                            localDetail = context;
+                            return const _ShellCounter('Local detail');
+                          },
+                        ),
+                      ],
+                    ),
+                    NavigationBranch(
+                      routes: [
+                        .new(
+                          path: '/settings',
+                          builder: (context, _) {
+                            settings = context;
+                            return const _ShellCounter('Settings');
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                  builder: (_, current) {
+                    shell = current;
+                    return Scaffold(
+                      body: current,
+
+                      bottomNavigationBar: NavigationBar(
+                        selectedIndex: current.currentIndex,
+                        destinations: _shellDestinations,
+                        onDestinationSelected: current.goBranch,
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+            .new(
+              path: '/detail',
+              builder: (context, _) {
+                rootDetail = context;
+                return const _ShellCounter('Root detail');
+              },
+            ),
+          ],
+        ),
+        hostBindings: _MockBindings()..buttonAbi = 3,
+        measurementService: _ButtonContextMeasurement()..platform = 2,
+      );
+      final root = await fixture.settleNext();
+      final host = activeSessionForTesting!
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .singleWhere((node) => node.viewType.value == 'NavigationShell');
+      final environment = NativeEnvironmentCodec.encodeRoot(
+        fixture.bindings.testEnvironment!,
+      );
+
+      Future<void> select(int index) async {
+        shell.goBranch(index);
+        await fixture.pump();
+        fixture.bindings.dispatchNativeEvent(
+          host.id.value,
+          'tabViewport',
+          Uint8List.fromList([index, ...environment]),
+        );
+        await fixture.pump();
+      }
+
+      await select(0);
+      final branch = await fixture.settleNext();
+      final chatsNavigator = Navigator.of(chats);
+      final rootNavigator = Navigator.of(chats, rootNavigator: true);
+      expect(branch.identity.navigatorId, isNot(root.identity.navigatorId));
+      expect(chatsNavigator.committedLocation, Uri.parse('/chats'));
+      expect(rootNavigator.committedLocation, Uri.parse('/home'));
+
+      final result = chatsNavigator.pushPath<String>('/detail');
+      final localPush = await fixture.settleNext();
+      expect(localPush.identity.navigatorId, branch.identity.navigatorId);
+      expect(Navigator.of(localDetail), same(chatsNavigator));
+
+      await select(1);
+      await fixture.settleNext();
+      expect(Navigator.of(settings).committedLocation, Uri.parse('/settings'));
+      expect(Navigator.of(settings, rootNavigator: true), same(rootNavigator));
+      await select(0);
+      expect(Navigator.of(localDetail), same(chatsNavigator));
+      expect(chatsNavigator.committedLocation, Uri.parse('/detail'));
+      Navigator.pop(localDetail, 'kept across tabs');
+      await fixture.settleNext();
+      expect(await result, 'kept across tabs');
+
+      final rootResult = rootNavigator.pushPath<void>('/detail');
+      final rootPush = await fixture.settleNext();
+      expect(rootPush.identity.navigatorId, root.identity.navigatorId);
+      expect(Navigator.of(rootDetail), same(rootNavigator));
+      expect(chatsNavigator.committedLocation, Uri.parse('/chats'));
+      Navigator.pop(rootDetail);
+      await fixture.settleNext();
+      await rootResult;
+      expect(rootNavigator.committedLocation, Uri.parse('/home'));
+      expect(Navigator.of(chats), same(chatsNavigator));
+    });
+
+    test('validates route declarations before mounting a shell', () {
+      final chats = NavigationBranch(
+        routes: [
+          .new(path: '/chats', builder: (_, _) => const _ShellCounter('Chats')),
+        ],
+      );
+
+      Widget buildWith(NavigationBranch branch) => NavigationShell.builder(
+        branches: [chats, branch],
+        builder: (_, _) => throw StateError('Builder must not run'),
+      );
+
+      expect(() => buildWith(chats), throwsArgumentError);
+      expect(
+        () => buildWith(const NavigationBranch(routes: [])),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildWith(
+          NavigationBranch(
+            routes: [
+              .new(path: '/users/:id', builder: (_, _) => const SizedBox()),
+            ],
+          ),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildWith(
+          NavigationBranch(
+            routes: [
+              .new(
+                path: '/sheet',
+                presentation: .sheet(),
+                builder: (_, _) => const SizedBox(),
+              ),
+            ],
+          ),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => buildWith(
+          NavigationBranch(key: const ValueKey('other'), routes: chats.routes),
+        ),
+        returnsNormally,
+      );
+    });
+
+    test(
+      'controls selection and retains visited branch state and identity',
+      () async {
+        final intents = <int>[];
+        var acceptsIntent = false;
+        late NavigationShell shell;
+        final fixture = _MountedIngressFixture(
+          Router(
+            defaultLocation: '/home',
+            routes: [
+              NativeRoute<void>(
+                path: '/home',
+                builder: (_, _) => NavigationShell.builder(
+                  branches: branches,
+                  builder: (_, current) {
+                    shell = current;
+                    return Scaffold(
+                      body: current,
+
+                      bottomNavigationBar: NavigationBar(
+                        selectedIndex: current.currentIndex,
+                        destinations: _shellDestinations,
+                        onDestinationSelected: (index) {
+                          intents.add(index);
+                          if (acceptsIntent) current.goBranch(index);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          hostBindings: _MockBindings()..buttonAbi = 3,
+          measurementService: _ButtonContextMeasurement()..platform = 2,
+        );
+        await fixture.settleNext();
+        final engine = activeSessionForTesting!.engine;
+        final host = engine.committedSnapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationShell',
+        );
+        final environment = NativeEnvironmentCodec.encodeRoot(
+          fixture.bindings.testEnvironment!,
+        );
+
+        List<dynamic> configuration() {
+          final value =
+              engine.committedSnapshot[host.id]!.properties['navigationShell'];
+          return jsonDecode((value as NativeStringValue).value)
+              as List<dynamic>;
+        }
+
+        Iterable<NativeNode> buttons(String title) =>
+            engine.committedSnapshot.nodes.values.where(
+              (node) => node.properties['title'] == NativeValue.string(title),
+            );
+
+        Future<void> viewport(int index) async {
+          fixture.bindings.dispatchNativeEvent(
+            host.id.value,
+            'tabViewport',
+            Uint8List.fromList([index, ...environment]),
+          );
+          await fixture.pump();
+        }
+
+        Future<void> tap(int index) async {
+          fixture.bindings.dispatchNativeEvent(
+            host.id.value,
+            'tabIntent',
+            Uint8List.fromList([index]),
+          );
+          await fixture.pump();
+        }
+
+        expect(host.eventTypes, containsAll(['tabIntent', 'tabViewport']));
+        final destinations = configuration()[1] as List<dynamic>;
+        expect(configuration()[0], 0);
+        expect(destinations.map((item) => (item as List<dynamic>)[1]), [
+          'Chats',
+          'Settings',
+        ]);
+        final panes = destinations
+            .map((item) => NativeNodeId((item as List<dynamic>)[0] as int))
+            .toSet();
+        expect(panes, hasLength(2));
+        expect(
+          engine.committedSnapshot.presentationRootIds,
+          containsAll(panes),
+        );
+        expect(buttons('Chats 0'), isEmpty);
+        await viewport(0);
+        final chats = buttons('Chats 0').single.id;
+        fixture.bindings.dispatchNativeEvent(chats.value, 'onPressed', null);
+        await fixture.pump();
+        expect(buttons('Chats 1').single.id, chats);
+
+        await tap(1);
+        expect(intents, [1]);
+        expect(shell.currentIndex, 0);
+        expect(configuration(), [0, destinations]);
+        await viewport(1);
+        expect(buttons('Settings 0'), isEmpty);
+
+        acceptsIntent = true;
+        await tap(1);
+        expect(intents, [1, 1]);
+        expect(shell.currentIndex, 1);
+        expect(configuration(), [1, destinations]);
+
+        await tap(0);
+        await viewport(1);
+        expect(configuration(), [0, destinations]);
+        expect(buttons('Settings 0'), isEmpty);
+        expect(buttons('Chats 1').single.id, chats);
+
+        await tap(1);
+        await viewport(1);
+        final settings = buttons('Settings 0').single.id;
+        fixture.bindings.dispatchNativeEvent(settings.value, 'onPressed', null);
+        await fixture.pump();
+
+        await tap(1);
+        expect(intents, [1, 1, 0, 1, 1]);
+        expect(configuration(), [1, destinations]);
+        expect(buttons('Settings 1').single.id, settings);
+
+        shell.goBranch(0);
+        await fixture.pump();
+        await viewport(0);
+        expect(intents, [1, 1, 0, 1, 1]);
+        expect(configuration(), [0, destinations]);
+        expect(buttons('Chats 1').single.id, chats);
+      },
+    );
+
+    test('requires a direct NavigationBar in the Scaffold bottom slot', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      final reports = <FrameworkErrorDetails>[];
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      setFrameworkErrorObserver(reports.add);
+
+      runApp(
+        NavigationShell.builder(
+          branches: branches,
+          builder: (_, shell) => Scaffold(
+            body: shell,
+
+            bottomNavigationBar: SizedBox(
+              child: NavigationBar(destinations: _shellDestinations),
+            ),
+          ),
+        ),
+      );
+      adapter.drain();
+      expect(reports.single.operation, 'build');
+      expect(
+        reports.single.exception,
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          contains('requires a NavigationBar'),
+        ),
+      );
+      expect(bindings.mountCount, 0);
+    });
+
+    test('rejects duplicate branch keys before invoking the shell builder', () {
+      expect(
+        () => NavigationShell.builder(
+          branches: [branches.first, branches.first],
+          builder: (_, _) => throw StateError('Builder must not run'),
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (error) => error.message,
+            'message',
+            contains('distinct branch keys'),
+          ),
+        ),
+      );
+    });
+  });
+
   group('Natively canonical bootstrap (runApp)', () {
+    test(
+      'staged page reserves a composed AppBar title before native allocation',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final reports = <FrameworkErrorDetails>[];
+        final scroll = ScrollController(initialScrollOffset: 40);
+        addTearDown(scroll.dispose);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()..subtreeVersion = 1,
+        );
+        setFrameworkErrorObserver(reports.add);
+        runApp(const _PublicationGroup(child: _PublicationLeaf()));
+        adapter.drain();
+
+        runApp(
+          _PublicationGroup(
+            child: Navigator(
+              onGenerateInitialRoutes: (_, _) => [
+                NativePageRoute<void>(
+                  builder: (_) => Scaffold(
+                    appBar: const AppBar(
+                      title: Row(
+                        mainAxisSize: MainAxisSize.min,
+
+                        children: [Text('Hosted title')],
+                      ),
+                    ),
+
+                    body: SingleChildScrollView(
+                      controller: scroll,
+
+                      child: const SizedBox(
+                        height: 1200,
+                        child: Text('Page body'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        adapter.drain();
+
+        Iterable<NativeMutation> stagedMutations() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .expand((stage) => stage.mutations);
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final prepare = stagedMutations()
+            .whereType<NavigationMutation>()
+            .single
+            .command;
+        bindings.dispatchNativeEvent(
+          prepare.identity.navigatorId,
+          'navigation',
+          NativeNavigationCodec.encodeEvent(
+            NativeNavigationEvent.metrics(
+              prepare.identity,
+              prepare.edits.single.incoming!.presentationId,
+              2,
+              bindings.testEnvironment!,
+            ),
+          ),
+        );
+        adapter.drain();
+
+        expect(reports, isEmpty);
+        expect(stagedMutations().whereType<ScrollToMutation>(), isEmpty);
+        Iterable<ScrollToMutation> ordinaryScrolls() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<ScrollToMutation>();
+        expect(ordinaryScrolls(), isEmpty);
+        final reservation = stagedMutations()
+            .whereType<RegisterEventMutation>()
+            .singleWhere((event) => event.eventType == 'hostedBounds');
+        expect(
+          stagedMutations().whereType<InsertChildMutation>().where(
+            (mutation) => mutation.parentId == reservation.id,
+          ),
+          isEmpty,
+        );
+        expect(
+          stagedMutations().whereType<SetPropertyMutation>().map(
+            (mutation) => mutation.value,
+          ),
+          contains(const NativeValue.string('Page body')),
+        );
+        final stage = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .last;
+        bindings.dispatchNativeEvent(
+          stage.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(stage.identity, stage.stageRevision, 1, 2),
+        );
+        adapter.drain();
+        final publish = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationPublishMutation>()
+            .single;
+        bindings.dispatchNativeEvent(
+          publish.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(publish.identity, publish.stageRevision, 2, 4),
+        );
+        adapter.drain();
+        final engine = activeSessionForTesting!.engine;
+        expect(engine.committedSnapshot[reservation.id]!.children, isEmpty);
+        final jump = ordinaryScrolls().single;
+        expect(jump.offset, 40);
+        expect(
+          engine.committedSnapshot[jump.id]!.viewType.value,
+          'UIScrollView',
+        );
+
+        final bounds = ByteData(48)
+          ..setUint32(0, 1, Endian.little)
+          ..setUint32(4, 1, Endian.little)
+          ..setUint64(8, 1, Endian.little)
+          ..setFloat64(16, 200, Endian.little)
+          ..setFloat64(24, 48, Endian.little)
+          ..setFloat64(32, 100, Endian.little)
+          ..setFloat64(40, 24, Endian.little);
+        bindings.dispatchNativeEvent(
+          reservation.id.value,
+          'hostedBounds',
+          bounds.buffer.asUint8List(),
+        );
+        adapter.drain();
+        final snapshot = engine.committedSnapshot;
+        final title = snapshot[snapshot[reservation.id]!.children.single]!;
+        expect(
+          title.properties['text'],
+          const NativeValue.string('Hosted title'),
+        );
+        expect(reports, isEmpty);
+      },
+    );
+
     test(
       'measured real bootstrap stages first root before materialisation',
       () {
@@ -5699,444 +8600,497 @@ void main() {
       (true, false, false, true),
       (true, true, false, true),
     ]) {
-      test(
-        '${staged ? 'staged UIKit' : 'Android'} ${abandon ? 'abandons failed preparation with ${staged && !resetBeforeSuccessor ? 'a successor' : 'a session reset'}' : 'recovers failed preparation on fresh metrics'}'
-        '${failInLayout ? ' after layout failure' : ''}',
-        () async {
-          final bindings = _MockBindings()..buttonAbi = 3;
-          final adapter = _FakeAdapter();
-          final primary = StateError('destination configuration unavailable');
-          final stack = StackTrace.current;
-          final successorFailure = StateError(
-            'successor configuration unavailable',
+      test('${staged ? 'staged UIKit' : 'Android'} ${abandon
+              ? 'abandons failed preparation with ${staged && !resetBeforeSuccessor ? 'a successor' : 'a session reset'}'
+              : staged
+              ? 'recovers failed preparation on fresh metrics'
+              : 'rolls back failed preparation and admits a new push'}'
+          '${failInLayout ? ' after layout failure' : ''}', () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final primary = StateError('destination configuration unavailable');
+        final stack = StackTrace.current;
+        final successorFailure = StateError(
+          'successor configuration unavailable',
+        );
+        final successorStack = StackTrace.current;
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = staged ? 1 : 2,
+        );
+        var invalid = true;
+        var successorInvalid = staged && abandon;
+        var attempts = 0;
+        var contextUnavailable = false;
+        var inspectionFailures = 0;
+        void rejectDestinationWhileInvalid() {
+          attempts++;
+          if (invalid) {
+            contextUnavailable = failInLayout;
+            Error.throwWithStackTrace(primary, stack);
+          }
+        }
+
+        late NavigatorState navigator;
+        final destination = _DisposalRoute<void>(
+          builder: (_) => failInLayout
+              ? _LayoutFailureControl(
+                  rejectDestinationWhileInvalid,
+                  inspectLayout: () {
+                    if (!contextUnavailable) return;
+                    contextUnavailable = false;
+                    inspectionFailures++;
+                    throw StateError('destination layout context unavailable');
+                  },
+                )
+              : _RecoverableDestination((context) {
+                  rejectDestinationWhileInvalid();
+                }),
+        );
+        final destinationFailures = <(Object, StackTrace)>[];
+        if (staged && abandon) {
+          unawaited(
+            destination.popped.then<void>(
+              (_) => fail('The explicitly abandoned page returned success.'),
+              onError: (Object error, StackTrace stack) {
+                destinationFailures.add((error, stack));
+              },
+            ),
           );
-          final successorStack = StackTrace.current;
-          final reports = <FrameworkErrorDetails>[];
-          setFrameworkErrorObserver(reports.add);
-          setBootstrapTestOverrides(
-            bindings: bindings,
-            adapter: adapter,
-            measurementService: _ButtonContextMeasurement()
-              ..platform = staged ? 1 : 2,
-          );
-          var invalid = true;
-          var successorInvalid = staged && abandon;
-          var attempts = 0;
-          var contextUnavailable = false;
-          var inspectionFailures = 0;
-          void rejectDestinationWhileInvalid() {
-            attempts++;
-            if (invalid) {
-              contextUnavailable = failInLayout;
-              Error.throwWithStackTrace(primary, stack);
+        }
+        final home = NativePageRoute<void>(builder: (_) => const SizedBox());
+        final app = Navigator(
+          key: const ValueKey('recoverable navigator'),
+          onGenerateInitialRoutes: (state, _) {
+            navigator = state;
+            return [staged ? destination : home];
+          },
+        );
+
+        Future<void> pump() async {
+          adapter.drain();
+          await Future<void>.delayed(Duration.zero);
+          adapter.drain();
+        }
+
+        final host = staged
+            ? const _PublicationGroup(child: _PublicationLeaf())
+            : app;
+        runApp(host);
+        await pump();
+        final session = activeSessionForTesting!;
+
+        Iterable<NativeMutation> mutations() =>
+            bindings.batches.expand((batch) => batch.mutations);
+        Iterable<NativeNavigationCommand> commands(
+          NativeNavigationAction action,
+        ) sync* {
+          for (final mutation in mutations()) {
+            final records = mutation is PublicationStageMutation
+                ? mutation.mutations
+                : [mutation];
+            for (final entry in records.whereType<NavigationMutation>()) {
+              if (entry.command.action == action) yield entry.command;
             }
           }
+        }
 
-          late NavigatorState navigator;
-          final destination = _DisposalRoute<void>(
-            builder: (_) => failInLayout
-                ? _LayoutFailureControl(
-                    rejectDestinationWhileInvalid,
-                    inspectLayout: () {
-                      if (!contextUnavailable) return;
-                      contextUnavailable = false;
-                      inspectionFailures++;
-                      throw StateError(
-                        'destination layout context unavailable',
-                      );
-                    },
-                  )
-                : _RecoverableDestination((context) {
-                    rejectDestinationWhileInvalid();
-                  }),
+        void dispatch(NativeNavigationEvent event) {
+          bindings.dispatchNativeEvent(
+            event.identity.navigatorId,
+            'navigation',
+            NativeNavigationCodec.encodeEvent(event),
           );
-          final destinationFailures = <(Object, StackTrace)>[];
-          if (staged && abandon) {
-            unawaited(
-              destination.popped.then<void>(
-                (_) => fail('The explicitly abandoned page returned success.'),
-                onError: (Object error, StackTrace stack) {
-                  destinationFailures.add((error, stack));
-                },
-              ),
-            );
-          }
-          final home = NativePageRoute<void>(builder: (_) => const SizedBox());
-          final app = Navigator(
-            key: const ValueKey('recoverable navigator'),
-            onGenerateInitialRoutes: (state, _) {
-              navigator = state;
-              return [staged ? destination : home];
-            },
-          );
+        }
 
-          Future<void> pump() async {
-            adapter.drain();
-            await Future<void>.delayed(Duration.zero);
-            adapter.drain();
-          }
-
-          final host = staged
-              ? const _PublicationGroup(child: _PublicationLeaf())
-              : app;
-          runApp(host);
-          await pump();
-          final session = activeSessionForTesting!;
-
-          Iterable<NativeMutation> mutations() =>
-              bindings.batches.expand((batch) => batch.mutations);
-          Iterable<NativeNavigationCommand> commands(
-            NativeNavigationAction action,
-          ) sync* {
-            for (final mutation in mutations()) {
-              final records = mutation is PublicationStageMutation
-                  ? mutation.mutations
-                  : [mutation];
-              for (final entry in records.whereType<NavigationMutation>()) {
-                if (entry.command.action == action) yield entry.command;
-              }
-            }
-          }
-
-          void dispatch(NativeNavigationEvent event) {
-            bindings.dispatchNativeEvent(
-              event.identity.navigatorId,
-              'navigation',
-              NativeNavigationCodec.encodeEvent(event),
-            );
-          }
-
-          void measure(NativeNavigationCommand prepare, int generation) {
-            final environment = generation == 1
-                ? bindings.testEnvironment!
-                : NativeEnvironmentSnapshot(
-                    logicalWidth: generation == 2 ? 360 : 350,
-                    logicalHeight: 780,
-                    devicePixelRatio: 3,
-                    paddingLeft: 0,
-                    paddingTop: 59,
-                    paddingRight: 0,
-                    paddingBottom: 34,
-                    viewPaddingLeft: 0,
-                    viewPaddingTop: 59,
-                    viewPaddingRight: 0,
-                    viewPaddingBottom: 34,
-                    viewInsetsLeft: 0,
-                    viewInsetsTop: 0,
-                    viewInsetsRight: 0,
-                    viewInsetsBottom: 0,
-                    orientation: 0,
-                    textDirection: 1,
-                  );
-            dispatch(
-              NativeNavigationEvent.metrics(
-                prepare.identity,
-                prepare.edits.single.incoming!.presentationId,
-                generation,
-                environment,
-              ),
-            );
-          }
-
-          void publication(
-            NativePublicationIdentity identity,
-            int revision,
-            int tag,
-            int phase,
-          ) {
-            bindings.dispatchNativeEvent(
-              identity.boundaryNodeId.value,
-              'publication',
-              _publicationEvent(identity, revision, tag, phase),
-            );
-          }
-
-          Future<void> settle(
-            NativeNavigationCommand prepare,
-            List<NativeNavigationPresentation> projection,
-          ) async {
-            dispatch(NativeNavigationEvent.began(prepare.identity));
-            dispatch(
-              NativeNavigationEvent.settled(
-                prepare.identity,
-                NavigationOutcome.committed,
-                prepare.identity.baseRevision + 1,
-                0,
-                projection,
-              ),
-            );
-            await pump();
-            expect(
-              commands(
-                NativeNavigationAction.acknowledgeSettlement,
-              ).last.identity,
+        void measure(NativeNavigationCommand prepare, int generation) {
+          final environment = generation == 1
+              ? bindings.testEnvironment!
+              : NativeEnvironmentSnapshot(
+                  logicalWidth: generation == 2 ? 360 : 350,
+                  logicalHeight: 780,
+                  devicePixelRatio: 3,
+                  paddingLeft: 0,
+                  paddingTop: 59,
+                  paddingRight: 0,
+                  paddingBottom: 34,
+                  viewPaddingLeft: 0,
+                  viewPaddingTop: 59,
+                  viewPaddingRight: 0,
+                  viewPaddingBottom: 34,
+                  viewInsetsLeft: 0,
+                  viewInsetsTop: 0,
+                  viewInsetsRight: 0,
+                  viewInsetsBottom: 0,
+                  orientation: 0,
+                  textDirection: 1,
+                );
+          dispatch(
+            NativeNavigationEvent.metrics(
               prepare.identity,
-            );
-            dispatch(NativeNavigationEvent.released(prepare.identity, []));
-            await pump();
-          }
-
-          NativeNavigationPresentation? retainedPage;
-          if (staged) {
-            runApp(_PublicationGroup(child: app));
-          } else {
-            final first = commands(NativeNavigationAction.prepare).single;
-            retainedPage = first.edits.single.incoming!;
-            measure(first, 1);
-            await pump();
-            await settle(first, [retainedPage]);
-            unawaited(navigator.push(destination));
-          }
-          await pump();
-
-          final prepared = commands(NativeNavigationAction.prepare).last;
-          final navigatorId = NativeNodeId(prepared.identity.navigatorId);
-          final retained = session.engine.committedSnapshot;
-          final publishedNodes = mutations()
-              .whereType<PublicationPublishMutation>();
-          Iterable<NativeNavigationCommand> forDestination(
-            NativeNavigationAction action,
-          ) => commands(
-            action,
-          ).where((command) => command.identity == prepared.identity);
-          expect(session.rootElement.isStagedNativeNode(navigatorId), staged);
-          expect(publishedNodes, isEmpty);
-
-          measure(prepared, 1);
-          if (failInLayout) {
-            // Inspect the first native frame. The next ordinary frame can
-            // retry layout once new input has corrected the destination.
-            bindings.dispatchNativeEvent(0, '__natively_runtime_frame__', null);
-          } else {
-            await pump();
-          }
-          expect(attempts, 1);
-          expect(reports.single.exception, same(primary));
-          expect(reports.single.stack, same(stack));
-          expect(reports.single.operation, failInLayout ? 'layout' : 'build');
-          expect(inspectionFailures, failInLayout ? 1 : 0);
-          expect(session.engine.committedSnapshot, same(retained));
-          expect(forDestination(NativeNavigationAction.contentReady), isEmpty);
-          expect(forDestination(NativeNavigationAction.begin), isEmpty);
-          expect(
-            session.rootElement.hasCommittedNativeNode(navigatorId),
-            !staged,
+              prepare.edits.single.incoming!.presentationId,
+              generation,
+              environment,
+            ),
           );
+        }
 
-          if (!failInLayout) {
-            // A duplicate generation and an ordinary frame supply no new input.
-            measure(prepared, 1);
+        void publication(
+          NativePublicationIdentity identity,
+          int revision,
+          int tag,
+          int phase,
+        ) {
+          bindings.dispatchNativeEvent(
+            identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(identity, revision, tag, phase),
+          );
+        }
+
+        Future<void> settle(
+          NativeNavigationCommand prepare,
+          List<NativeNavigationPresentation> projection,
+        ) async {
+          dispatch(NativeNavigationEvent.began(prepare.identity));
+          dispatch(
+            NativeNavigationEvent.settled(
+              prepare.identity,
+              NavigationOutcome.committed,
+              prepare.identity.baseRevision + 1,
+              0,
+              projection,
+            ),
+          );
+          await pump();
+          expect(
+            commands(
+              NativeNavigationAction.acknowledgeSettlement,
+            ).last.identity,
+            prepare.identity,
+          );
+          dispatch(NativeNavigationEvent.released(prepare.identity, []));
+          await pump();
+        }
+
+        NativeNavigationPresentation? retainedPage;
+        if (staged) {
+          runApp(_PublicationGroup(child: app));
+        } else {
+          final first = commands(NativeNavigationAction.prepare).single;
+          retainedPage = first.edits.single.incoming!;
+          measure(first, 1);
+          await pump();
+          await settle(first, [retainedPage]);
+          unawaited(navigator.push(destination));
+        }
+        await pump();
+
+        final prepared = commands(NativeNavigationAction.prepare).last;
+        final navigatorId = NativeNodeId(prepared.identity.navigatorId);
+        final retained = session.engine.committedSnapshot;
+        final publishedNodes = mutations()
+            .whereType<PublicationPublishMutation>();
+        Iterable<NativeNavigationCommand> forDestination(
+          NativeNavigationAction action,
+        ) => commands(
+          action,
+        ).where((command) => command.identity == prepared.identity);
+        expect(session.rootElement.isStagedNativeNode(navigatorId), staged);
+        expect(publishedNodes, isEmpty);
+
+        measure(prepared, 1);
+        if (failInLayout) {
+          // Inspect the first native frame. The next ordinary frame can
+          // retry layout once new input has corrected the destination.
+          bindings.dispatchNativeEvent(0, '__natively_runtime_frame__', null);
+        } else {
+          await pump();
+        }
+        expect(attempts, 1);
+        expect(reports.single.exception, same(primary));
+        expect(reports.single.stack, same(stack));
+        expect(reports.single.operation, failInLayout ? 'layout' : 'build');
+        expect(inspectionFailures, failInLayout ? 1 : 0);
+        expect(session.engine.committedSnapshot, same(retained));
+        expect(forDestination(NativeNavigationAction.contentReady), isEmpty);
+        expect(forDestination(NativeNavigationAction.begin), isEmpty);
+        expect(
+          session.rootElement.hasCommittedNativeNode(navigatorId),
+          !staged,
+        );
+
+        if (!failInLayout) {
+          // A duplicate generation and an ordinary frame supply no new input.
+          measure(prepared, 1);
+          session.runtimeSession.requestFlush();
+          await pump();
+          expect(attempts, 1);
+          expect(reports, hasLength(1));
+          expect(session.engine.committedSnapshot, same(retained));
+          expect(publishedNodes, isEmpty);
+        }
+
+        var recovering = prepared;
+        NativePageRoute<void> finalDestination = destination;
+        if (abandon) {
+          finalDestination = NativePageRoute<void>(
+            builder: (_) => _RecoverableDestination((context) {
+              if (successorInvalid) {
+                Error.throwWithStackTrace(successorFailure, successorStack);
+              }
+            }),
+          );
+          final successor = Navigator(
+            key: const ValueKey('successor navigator'),
+            onGenerateInitialRoutes: (_, _) => [finalDestination],
+          );
+          final oldEpoch = bindings.epoch;
+          if (staged) {
+            final failedStage = mutations()
+                .whereType<PublicationStageMutation>()
+                .last;
+            final opens = mutations().whereType<PublicationOpenMutation>();
+            final beforeReplacement = opens.length;
+            // Reject ABORT and verify result settlement and release are
+            // independent even while the host is unavailable.
+            bindings.failCommit = true;
+            final unrelated = SetPropertyMutation(
+              id: retained.rootId!,
+              name: 'hidden',
+              value: const NativeValue.bool(false),
+            );
+            session.rootElement.queueMutation(unrelated);
+            runApp(_PublicationGroup(child: successor));
+            await pump();
+            expect(destinationFailures.single.$1, isA<NavigationFailure>());
+            expect(destinationFailures.single.$2, same(stack));
+            expect(destination.disposalCount, 0);
+            expect(destination.navigator, same(navigator));
+            expect(opens, hasLength(beforeReplacement));
+            expect(
+              reports.where((report) => report.exception == primary),
+              hasLength(1),
+            );
+            bindings.failCommit = false;
             session.runtimeSession.requestFlush();
             await pump();
-            expect(attempts, 1);
-            expect(reports, hasLength(1));
+            expect(
+              mutations()
+                  .whereType<PublicationAbortMutation>()
+                  .lastOrNull
+                  ?.identity,
+              failedStage.identity,
+              reason:
+                  'Only the enclosing publication can release the staged Navigator.',
+            );
+            final abortBatch = bindings.batches.lastWhere(
+              (batch) => batch.mutations.any(
+                (mutation) => mutation is PublicationAbortMutation,
+              ),
+            );
+            expect(abortBatch.mutations, hasLength(1));
             expect(session.engine.committedSnapshot, same(retained));
-            expect(publishedNodes, isEmpty);
-          }
-
-          var recovering = prepared;
-          NativePageRoute<void> finalDestination = destination;
-          if (abandon) {
-            finalDestination = NativePageRoute<void>(
-              builder: (_) => _RecoverableDestination((context) {
-                if (successorInvalid) {
-                  Error.throwWithStackTrace(successorFailure, successorStack);
-                }
-              }),
+            publication(
+              failedStage.identity,
+              failedStage.stageRevision + 1,
+              3,
+              6,
             );
-            final successor = Navigator(
-              key: const ValueKey('successor navigator'),
-              onGenerateInitialRoutes: (_, _) => [finalDestination],
-            );
-            final oldEpoch = bindings.epoch;
-            if (staged) {
-              final failedStage = mutations()
-                  .whereType<PublicationStageMutation>()
-                  .last;
-              final opens = mutations().whereType<PublicationOpenMutation>();
-              final beforeReplacement = opens.length;
-              // Reject ABORT and verify result settlement and release are
-              // independent even while the host is unavailable.
-              bindings.failCommit = true;
-              runApp(_PublicationGroup(child: successor));
-              await pump();
-              expect(destinationFailures.single.$1, isA<NavigationFailure>());
-              expect(destinationFailures.single.$2, same(stack));
-              expect(destination.disposalCount, 0);
-              expect(destination.navigator, same(navigator));
-              expect(opens, hasLength(beforeReplacement));
-              expect(
-                reports.where((report) => report.exception == primary),
-                hasLength(1),
-              );
-              bindings.failCommit = false;
-              session.runtimeSession.requestFlush();
-              await pump();
-              expect(
-                mutations()
-                    .whereType<PublicationAbortMutation>()
-                    .lastOrNull
-                    ?.identity,
-                failedStage.identity,
-                reason:
-                    'Only the enclosing publication can release the staged Navigator.',
-              );
-              expect(session.engine.committedSnapshot, same(retained));
-              publication(
-                failedStage.identity,
-                failedStage.stageRevision + 1,
-                3,
-                6,
-              );
-              await pump();
-              expect(opens, hasLength(beforeReplacement));
-              expect(destination.disposalCount, 0);
+            await pump();
+            expect(opens, hasLength(beforeReplacement));
+            expect(destination.disposalCount, 0);
 
-              bindings.failCommit = true;
-              publication(
-                failedStage.identity,
-                failedStage.stageRevision,
-                3,
-                6,
-              );
-              await pump();
-              expect(opens, hasLength(beforeReplacement));
-              expect(destination.disposalCount, 0);
-              expect(destination.navigator, same(navigator));
-              expect(session.engine.committedSnapshot, same(retained));
-              if (resetBeforeSuccessor) {
-                bindings.failCommit = false;
-                adapter.restartHook!();
-                await pump();
-                expect(activeSessionForTesting, isNull);
-                expect(bindings.epoch, greaterThan(oldEpoch));
-                expect(destinationFailures, hasLength(1));
-                expect(destination.disposalCount, 1);
-                expect(destination.navigator, isNull);
-                return;
-              }
-
+            bindings.failCommit = true;
+            publication(failedStage.identity, failedStage.stageRevision, 3, 6);
+            await pump();
+            expect(opens, hasLength(beforeReplacement));
+            expect(destination.disposalCount, 0);
+            expect(destination.navigator, same(navigator));
+            expect(session.engine.committedSnapshot, same(retained));
+            if (resetBeforeSuccessor) {
               bindings.failCommit = false;
-              session.runtimeSession.requestFlush();
-              await pump();
-              expect(opens, hasLength(beforeReplacement + 1));
-              expect(
-                opens.last.identity.boundaryNodeId,
-                failedStage.identity.boundaryNodeId,
-              );
-              expect(
-                opens.last.identity.expectedPublishedGeneration,
-                failedStage.identity.expectedPublishedGeneration,
-              );
-              expect(destination.disposalCount, 1);
-              expect(destination.ownerAtDisposal, same(navigator));
-              expect(destination.navigator, isNull);
-              publication(
-                failedStage.identity,
-                failedStage.stageRevision,
-                3,
-                6,
-              );
-              await pump();
-              expect(destination.disposalCount, 1);
-              expect(destinationFailures, hasLength(1));
-            } else {
-              final queued = NativePageRoute<void>(
-                builder: (_) => const _PublicationLeaf(),
-              );
-              unawaited(navigator.push(queued));
-              await pump();
-              expect(commands(NativeNavigationAction.prepare).last, prepared);
-              expect(commands(NativeNavigationAction.retireNavigator), isEmpty);
-              expect(home.isCurrent, isTrue);
-              expect(destination.navigator, same(navigator));
               adapter.restartHook!();
               await pump();
               expect(activeSessionForTesting, isNull);
-              expect(destination.navigator, isNull);
               expect(bindings.epoch, greaterThan(oldEpoch));
-              retainedPage = null;
-              runApp(successor);
-              await pump();
+              expect(destinationFailures, hasLength(1));
+              expect(destination.disposalCount, 1);
+              expect(destination.navigator, isNull);
+              return;
             }
-            recovering = commands(NativeNavigationAction.prepare).last;
-            expect(recovering.identity, isNot(prepared.identity));
-          } else {
-            invalid = false;
-          }
 
-          Iterable<NativeNavigationCommand> forRecovered(
-            NativeNavigationAction action,
-          ) => commands(
-            action,
-          ).where((command) => command.identity == recovering.identity);
-          var recoveryGeneration = 2;
-          if (successorInvalid) {
-            measure(recovering, recoveryGeneration);
+            bindings.failCommit = false;
+            session.runtimeSession.requestFlush();
             await pump();
-            final report = reports.singleWhere(
-              (report) => identical(report.exception, successorFailure),
+            expect(opens, hasLength(beforeReplacement + 1));
+            expect(
+              opens.last.identity.boundaryNodeId,
+              failedStage.identity.boundaryNodeId,
             );
-            expect(report.stack, same(successorStack));
-            expect(forRecovered(NativeNavigationAction.contentReady), isEmpty);
-            expect(forRecovered(NativeNavigationAction.begin), isEmpty);
-            expect(publishedNodes, isEmpty);
-            expect(session.engine.committedSnapshot, same(retained));
+            expect(
+              opens.last.identity.expectedPublishedGeneration,
+              failedStage.identity.expectedPublishedGeneration,
+            );
             expect(destination.disposalCount, 1);
-            expect(finalDestination.navigator, isNotNull);
-            successorInvalid = false;
-            recoveryGeneration++;
+            expect(destination.ownerAtDisposal, same(navigator));
+            expect(destination.navigator, isNull);
+            publication(failedStage.identity, failedStage.stageRevision, 3, 6);
+            await pump();
+            expect(destination.disposalCount, 1);
+            expect(destinationFailures, hasLength(1));
+            // The survivor's ordinary update can run only after the
+            // isolated ABORT and must not replay with a duplicate terminal.
+            expect(
+              mutations().where((mutation) => mutation == unrelated),
+              hasLength(1),
+            );
+          } else {
+            final queued = NativePageRoute<void>(
+              builder: (_) => const _PublicationLeaf(),
+            );
+            unawaited(navigator.push(queued));
+            await pump();
+            expect(commands(NativeNavigationAction.prepare).last, prepared);
+            expect(commands(NativeNavigationAction.retireNavigator), isEmpty);
+            expect(home.isCurrent, isTrue);
+            expect(destination.navigator, same(navigator));
+            adapter.restartHook!();
+            await pump();
+            expect(activeSessionForTesting, isNull);
+            expect(destination.navigator, isNull);
+            expect(bindings.epoch, greaterThan(oldEpoch));
+            retainedPage = null;
+            runApp(successor);
+            await pump();
           }
+          recovering = commands(NativeNavigationAction.prepare).last;
+          expect(recovering.identity, isNot(prepared.identity));
+        } else if (!staged) {
+          await pump();
+          final failure = forDestination(
+            NativeNavigationAction.failPreparation,
+          ).single;
+          final incoming = prepared.edits.single.incoming!;
+          expect(failure.presentationId, incoming.presentationId);
+          expect(failure.generation, 1);
+
+          measure(prepared, 2);
+          await pump();
+          expect(attempts, 1);
+          expect(
+            forDestination(NativeNavigationAction.failPreparation),
+            hasLength(1),
+          );
+
+          dispatch(
+            NativeNavigationEvent.settled(
+              prepared.identity,
+              NavigationOutcome.rolledBack,
+              prepared.identity.baseRevision,
+              -22,
+              [retainedPage!],
+            ),
+          );
+          await pump();
+          expect(
+            forDestination(NativeNavigationAction.acknowledgeSettlement),
+            hasLength(1),
+          );
+          dispatch(
+            NativeNavigationEvent.released(prepared.identity, [
+              incoming.presentationId,
+            ]),
+          );
+          await pump();
+          expect(destination.disposalCount, 1);
+          expect(home.isCurrent, isTrue);
+
+          invalid = false;
+          finalDestination = NativePageRoute<void>(
+            builder: destination.builder,
+          );
+          unawaited(navigator.push(finalDestination));
+          await pump();
+          recovering = commands(NativeNavigationAction.prepare).last;
+          expect(recovering.identity, isNot(prepared.identity));
+        } else {
+          invalid = false;
+        }
+
+        Iterable<NativeNavigationCommand> forRecovered(
+          NativeNavigationAction action,
+        ) => commands(
+          action,
+        ).where((command) => command.identity == recovering.identity);
+        var recoveryGeneration = 2;
+        if (successorInvalid) {
           measure(recovering, recoveryGeneration);
           await pump();
-          expect(attempts, abandon ? 1 : 2);
-          expect(
-            reports.where((report) => report.exception == primary),
-            hasLength(1),
+          final report = reports.singleWhere(
+            (report) => identical(report.exception, successorFailure),
           );
+          expect(report.stack, same(successorStack));
+          expect(forRecovered(NativeNavigationAction.contentReady), isEmpty);
+          expect(forRecovered(NativeNavigationAction.begin), isEmpty);
+          expect(publishedNodes, isEmpty);
+          expect(session.engine.committedSnapshot.nodes, retained.nodes);
+          expect(destination.disposalCount, 1);
+          expect(finalDestination.navigator, isNotNull);
+          successorInvalid = false;
+          recoveryGeneration++;
+        }
+        measure(recovering, recoveryGeneration);
+        await pump();
+        expect(attempts, abandon ? 1 : 2);
+        expect(
+          reports.where((report) => report.exception == primary),
+          hasLength(1),
+        );
+        expect(
+          forRecovered(NativeNavigationAction.contentReady).single.generation,
+          recoveryGeneration,
+        );
+        if (staged) {
+          expect(session.engine.committedSnapshot.nodes, retained.nodes);
+          expect(publishedNodes, isEmpty);
+          expect(forRecovered(NativeNavigationAction.begin), isEmpty);
+          final stage = mutations().whereType<PublicationStageMutation>().last;
           expect(
-            forRecovered(NativeNavigationAction.contentReady).single.generation,
+            stage.requiredPresentations.single.metricsGeneration,
             recoveryGeneration,
           );
-          if (staged) {
-            expect(session.engine.committedSnapshot, same(retained));
-            expect(publishedNodes, isEmpty);
-            expect(forRecovered(NativeNavigationAction.begin), isEmpty);
-            final stage = mutations()
-                .whereType<PublicationStageMutation>()
-                .last;
-            expect(
-              stage.requiredPresentations.single.metricsGeneration,
-              recoveryGeneration,
-            );
-            publication(stage.identity, stage.stageRevision - 1, 1, 2);
-            await pump();
-            expect(publishedNodes, isEmpty);
-            publication(stage.identity, stage.stageRevision, 1, 2);
-            await pump();
-            expect(publishedNodes.single.identity, stage.identity);
-            expect(forRecovered(NativeNavigationAction.begin), isEmpty);
-            publication(stage.identity, stage.stageRevision, 2, 4);
-            await pump();
-            expect(
-              session.engine.committedSnapshot.contains(
-                NativeNodeId(recovering.identity.navigatorId),
-              ),
-              isTrue,
-            );
-          }
-          expect(forRecovered(NativeNavigationAction.begin), hasLength(1));
-          await settle(recovering, [
-            ?retainedPage,
-            recovering.edits.single.incoming!,
-          ]);
-          expect(finalDestination.isCurrent, isTrue);
+          publication(stage.identity, stage.stageRevision - 1, 1, 2);
+          await pump();
+          expect(publishedNodes, isEmpty);
+          publication(stage.identity, stage.stageRevision, 1, 2);
+          await pump();
+          expect(publishedNodes.single.identity, stage.identity);
+          expect(forRecovered(NativeNavigationAction.begin), isEmpty);
+          publication(stage.identity, stage.stageRevision, 2, 4);
+          await pump();
           expect(
-            reports.where((report) => report.exception == primary),
-            hasLength(1),
+            session.engine.committedSnapshot.contains(
+              NativeNodeId(recovering.identity.navigatorId),
+            ),
+            isTrue,
           );
-        },
-      );
+        }
+        expect(forRecovered(NativeNavigationAction.begin), hasLength(1));
+        await settle(recovering, [
+          ?retainedPage,
+          recovering.edits.single.incoming!,
+        ]);
+        expect(finalDestination.isCurrent, isTrue);
+        expect(
+          reports.where((report) => report.exception == primary),
+          hasLength(1),
+        );
+      });
     }
 
     for (final (canInspectRoute, failInLayout) in [

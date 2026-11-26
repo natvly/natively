@@ -1,11 +1,12 @@
-// Canonical wire protocol definitions for Natively ABI v5.
+// Canonical wire protocol definitions for Natively.
 //
 // Defines the binary representation of MutationBatch, opcodes, value tags,
 // and typed host error codes exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic ('NATV'), Version (5), MutationCount, PayloadLength.
+// - 16-byte fixed header: Magic ('NATV'), Version (nativelyWireAbiVersion),
+//   MutationCount, PayloadLength.
 // - enum.index is never part of the ABI. Every wire-facing enum has an explicit,
 //   permanent numeric code.
 
@@ -229,7 +230,7 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 8;
+const int nativelyWireAbiVersion = 9;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;

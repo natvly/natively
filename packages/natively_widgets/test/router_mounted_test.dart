@@ -390,7 +390,7 @@ void main() {
         routes: [
           NativeRoute<String>(
             path: '/top-sheet',
-            presentation: NavigationPresentation.sheet,
+            presentation: NavigationPresentation.sheet(),
             builder: (context, state) {
               expect(NavigationActivity.canImplyPageBack(context), isFalse);
               return const _Leaf();
@@ -424,7 +424,7 @@ void main() {
               ),
               NativeRoute<String>(
                 path: 'sheet',
-                presentation: NavigationPresentation.sheet,
+                presentation: NavigationPresentation.sheet(),
                 builder: (context, state) {
                   expect(NavigationActivity.canImplyPageBack(context), isFalse);
                   return const _Leaf();
@@ -562,7 +562,7 @@ void main() {
         (command) => command.action == NativeNavigationAction.prepare,
       );
       final topPresentation = topPrepare.edits.single.incoming!;
-      expect(topPresentation.kind, NavigationPresentation.sheet);
+      expect(topPresentation.kind, NavigationPresentation.sheet());
       expect(topPresentation.presenterId, firstPresentation.presentationId);
 
       root.dispatchEvent(
@@ -630,7 +630,7 @@ void main() {
       var revision = 4;
       for (final (path, kind) in [
         ('modal', NavigationPresentation.modal),
-        ('sheet', NavigationPresentation.sheet),
+        ('sheet', NavigationPresentation.sheet()),
       ]) {
         final result = navigator.pushPath<String>('/store/42/$path');
         await Future<void>.delayed(Duration.zero);

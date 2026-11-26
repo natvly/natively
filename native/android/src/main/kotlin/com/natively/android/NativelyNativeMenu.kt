@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.*
 import org.json.JSONObject
 
 /** Immutable projection prepared before live mutations; callbacks stay with the existing host. */
-internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>, val owner: Long) {
+internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>, val owner: Long, val theme: NativelyThemePalette? = null) {
     data class Row(val token: Long, val label: String, val enabled: Boolean,
         val checked: Boolean?, val icon: Drawable?, val tint: Int?, val children: List<Row>? = null,
         val style: Style? = null, val destructive: Boolean = false)
@@ -157,7 +157,8 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
         host.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         bar.addView(host, FrameLayout.LayoutParams(1, 1))
         host.setContent {
-            MaterialExpressiveTheme(colorScheme = if (dark) darkColorScheme() else expressiveLightColorScheme()) {
+            val nativeColors = if (dark) darkColorScheme() else expressiveLightColorScheme()
+            MaterialExpressiveTheme(colorScheme = snapshot?.theme?.composeColors(nativeColors) ?: nativeColors) {
                 val native = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below)
                 val adapter = remember(native) {
                     object : DropdownMenuPopupPositionProvider {
@@ -297,6 +298,10 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
             return IntRect(position[0] + visible.left, position[1] + visible.top,
                 position[0] + visible.right, position[1] + visible.bottom)
         }
+    }
+
+    fun updateTheme(theme: NativelyThemePalette?) {
+        snapshot = snapshot?.copy(theme = theme)
     }
 
     fun open(view: View, menu: NativelyNativeMenu, darkTheme: Boolean, onSelect: (Long) -> Unit, observe: (Boolean) -> Unit) {

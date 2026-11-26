@@ -33,7 +33,7 @@ class _IconAppState extends State<_IconApp> {
           ),
           NativeRoute(
             path: 'sheet',
-            presentation: NavigationPresentation.sheet,
+            presentation: NavigationPresentation.sheet(),
             builder: (_, _) => const _IconPage(sheet: true),
           ),
         ],

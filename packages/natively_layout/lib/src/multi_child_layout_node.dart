@@ -16,9 +16,10 @@ abstract class MultiChildLayoutNode extends LayoutNode {
   MultiChildLayoutNode();
 
   /// Internal measured-slot adapter: native order is body, top, bottom.
-  /// The callback configures current descendants and returns top/bottom overlap.
+  /// The callback configures descendants and returns top overlap and the
+  /// distance to extend the body past the resting bottom boundary.
   factory MultiChildLayoutNode.measuredSlots({
-    required (bool, bool) Function(
+    required (bool, double) Function(
       double topHeight,
       double bottomHeight,
       double height,
@@ -26,7 +27,10 @@ abstract class MultiChildLayoutNode extends LayoutNode {
       double contentBottom,
     )
     configureBody,
+    bool Function()? bodyOverlapChanged,
+    double Function()? topObstruction,
     double Function()? bottomObstruction,
+    EdgeInsets Function(Size viewport)? tabObstruction,
   }) = _MeasuredSlotLayoutNode;
 
   final List<LayoutNode> _children = [];
@@ -121,10 +125,13 @@ abstract class MultiChildLayoutNode extends LayoutNode {
 class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
   _MeasuredSlotLayoutNode({
     required this.configureBody,
+    this.bodyOverlapChanged,
+    this.topObstruction,
     this.bottomObstruction,
+    this.tabObstruction,
   });
 
-  final (bool, bool) Function(
+  final (bool, double) Function(
     double topHeight,
     double bottomHeight,
     double height,
@@ -132,7 +139,10 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     double contentBottom,
   )
   configureBody;
+  final bool Function()? bodyOverlapChanged;
+  final double Function()? topObstruction;
   final double Function()? bottomObstruction;
+  final EdgeInsets Function(Size viewport)? tabObstruction;
 
   String? _lastOverflowMessage;
 
@@ -146,12 +156,22 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
       throw StateError('Measured screen slots require body, top and bottom.');
     }
     size = incoming.biggest;
+    final tab = tabObstruction?.call(size) ?? EdgeInsets.zero;
     final barConstraints = BoxConstraints.tightFor(width: size.width);
     children[1].layout(barConstraints, parentUsesSize: true);
     children[2].layout(barConstraints, parentUsesSize: true);
-    final topHeight = children[1].size.height;
+    final topInset = topObstruction?.call() ?? 0.0;
+    if (!topInset.isFinite || topInset < 0) {
+      throw StateError(
+        'Measured top obstruction must be finite and nonnegative.',
+      );
+    }
+    final topHeight = math.max(
+      children[1].size.height,
+      math.min(math.max(topInset, tab.top), size.height),
+    );
     final bottomHeight = children[2].size.height;
-    final obstruction = bottomObstruction?.call() ?? 0.0;
+    final obstruction = math.max(bottomObstruction?.call() ?? 0.0, tab.bottom);
     if (!obstruction.isFinite || obstruction < 0) {
       throw StateError(
         'Measured screen obstruction must be finite and nonnegative.',
@@ -163,13 +183,38 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
       0.0,
       size.height - math.max(obstruction, bottomHeight),
     );
-    final (overlapTop, overlapBottom) = configureBody(
-      topHeight,
-      bottomHeight,
-      size.height,
-      obstruction,
-      contentBottom,
-    );
+    bool layoutBody() {
+      final (overlapTop, bottomExtension) = configureBody(
+        topHeight,
+        bottomHeight,
+        size.height,
+        obstruction,
+        contentBottom,
+      );
+      if (!bottomExtension.isFinite ||
+          bottomExtension < 0 ||
+          bottomExtension > size.height - contentBottom) {
+        throw StateError('Measured body extension is outside the viewport.');
+      }
+      // Configuration can replace the body node.
+      final body = children[0];
+      final bodyTop = overlapTop ? 0.0 : topHeight;
+      final bodyBottom = contentBottom + bottomExtension;
+      final bodyHeight = math.max(0.0, bodyBottom - bodyTop);
+      body.layout(
+        BoxConstraints.tight(
+          Size(size.width - tab.left - tab.right, bodyHeight),
+        ),
+        parentUsesSize: true,
+      );
+      (body.parentData as BoxParentData).offset = Offset(tab.left, bodyTop);
+      return overlapTop;
+    }
+
+    var overlapTop = layoutBody();
+    // A nested measured body may first mount its scroll when it receives its
+    // constraints. Resolve a changed overlap before publishing this layout.
+    if (bodyOverlapChanged?.call() == true) overlapTop = layoutBody();
     assert(() {
       final requiredHeight = (overlapTop ? 0.0 : topHeight) + bottomHeight;
       final overflow = requiredHeight - size.height;
@@ -188,18 +233,6 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
       return true;
     }());
 
-    // Reconciliation can replace the body node. Fetch it after configuration.
-    final body = children[0];
-    final bodyTop = overlapTop ? 0.0 : topHeight;
-    // The bar remains at the local bottom. Body exclusion accounts for the
-    // overlapping bar/keyboard regions once rather than adding their heights.
-    final bodyBottom = overlapBottom ? size.height : contentBottom;
-    final bodyHeight = math.max(0.0, bodyBottom - bodyTop);
-    body.layout(
-      BoxConstraints.tight(Size(size.width, bodyHeight)),
-      parentUsesSize: true,
-    );
-    (body.parentData as BoxParentData).offset = Offset(0, bodyTop);
     (children[1].parentData as BoxParentData).offset = Offset.zero;
     // Preserve ordinary non-flex overflow positioning when bars exceed height.
     (children[2].parentData as BoxParentData).offset = Offset(

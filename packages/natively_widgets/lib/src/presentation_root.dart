@@ -19,7 +19,20 @@ class NativePresentationRoot extends NativeControl {
     required MediaQueryData? environment,
     required TextDirection textDirection,
     required Widget? content,
+    ({double width, double height})? layoutOffer,
+    bool ownsSearchScrollEdges = false,
   }) {
+    if (layoutOffer case final offer?) {
+      if (environment == null ||
+          !offer.width.isFinite ||
+          offer.width <= 0 ||
+          !offer.height.isFinite ||
+          offer.height <= 0) {
+        throw ArgumentError(
+          'Sheet layout requires a positive finite native offer.',
+        );
+      }
+    }
     if (environment == null && content != null) {
       throw ArgumentError(
         'Presentation content requires measured environment.',
@@ -37,6 +50,8 @@ class NativePresentationRoot extends NativeControl {
       key: key,
       environment: environment,
       content: content,
+      layoutOffer: layoutOffer,
+      ownsSearchScrollEdges: ownsSearchScrollEdges,
       child: content == null
           ? null
           : MediaQuery(
@@ -53,11 +68,15 @@ class NativePresentationRoot extends NativeControl {
     required super.key,
     required this.environment,
     required this.content,
+    this.layoutOffer,
+    required this.ownsSearchScrollEdges,
     super.child,
   });
 
   final MediaQueryData? environment;
   final Widget? content;
+  final ({double width, double height})? layoutOffer;
+  final bool ownsSearchScrollEdges;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');
@@ -69,13 +88,18 @@ class NativePresentationRoot extends NativeControl {
       _PresentationLayoutNode(
         width: environment?.size.width ?? 0,
         height: environment?.size.height ?? 0,
+        offer: layoutOffer,
       );
 
   @override
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
-    final box = node as SizedBoxLayoutNode;
+    final box = node as _PresentationLayoutNode;
     box.width = environment?.size.width ?? 0;
     box.height = environment?.size.height ?? 0;
+    if (box.offer != layoutOffer) {
+      box.offer = layoutOffer;
+      box.markNeedsLayout();
+    }
   }
 
   @override
@@ -97,16 +121,34 @@ class _PresentationElement extends NativeControlElement {
   }
 }
 
-/// Uses ordinary SizedBox layout, rejecting a parent that would silently clamp
-/// authoritative native bounds (or expand an empty preparation reservation).
+/// Tight native bounds normally use SizedBox layout. A sheet's independent
+/// native offer instead lets the child return its ordinary constrained size.
 class _PresentationLayoutNode extends SizedBoxLayoutNode {
   _PresentationLayoutNode({
     required double super.width,
     required double super.height,
+    this.offer,
   });
+
+  ({double width, double height})? offer;
 
   @override
   void performLayout() {
+    if (offer case final bounds?) {
+      final offered = BoxConstraints(
+        minWidth: bounds.width,
+        maxWidth: bounds.width,
+        maxHeight: bounds.height,
+      );
+      child?.layout(offered, parentUsesSize: true);
+      size = child?.size ?? offered.smallest;
+      if (constraints!.constrain(size) != size) {
+        throw StateError(
+          'Presentation parent constraints conflict with native offer.',
+        );
+      }
+      return;
+    }
     final expected = Size(width!, height!);
     if (constraints!.constrain(expected) != expected) {
       throw StateError(

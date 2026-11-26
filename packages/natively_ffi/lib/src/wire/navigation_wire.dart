@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:natively_native_model/natively_native_model.dart';
@@ -12,16 +13,17 @@ const _actions = {
   NativeNavigationAction.acknowledgeSettlement: 4,
   NativeNavigationAction.queryStatus: 5,
   NativeNavigationAction.retireNavigator: 6,
+  NativeNavigationAction.failPreparation: 7,
 };
 const _edits = {
   NativeNavigationEditKind.remove: 0,
   NativeNavigationEditKind.insert: 1,
   NativeNavigationEditKind.replacePresentation: 2,
 };
-const _presentations = {
+final _presentations = {
   NavigationPresentation.page: 0,
   NavigationPresentation.modal: 1,
-  NavigationPresentation.sheet: 2,
+  const NavigationPresentation.sheet(): 2,
 };
 const _outcomes = {
   NavigationOutcome.committed: 0,
@@ -64,7 +66,10 @@ T _tag<T>(Map<T, int> tags, int value) {
 abstract final class NativeNavigationCodec {
   static Uint8List encodeCommand(NativeNavigationCommand command) {
     _validateCommand(command);
-    final w = _Writer()..identity(command.identity);
+    final configured = command.edits.any(
+      (e) => e.incoming?.kind.hasOptions ?? false,
+    );
+    final w = _Writer(configured: configured)..identity(command.identity);
     switch (command.action) {
       case NativeNavigationAction.prepare:
         w.number(command.edits.length, 2);
@@ -83,6 +88,7 @@ abstract final class NativeNavigationCodec {
           }
         }
       case NativeNavigationAction.contentReady:
+      case NativeNavigationAction.failPreparation:
         w.number(command.presentationId, 8);
         w.number(command.generation, 8);
       case NativeNavigationAction.begin:
@@ -95,7 +101,7 @@ abstract final class NativeNavigationCodec {
     }
     final body = w.bytes.takeBytes();
     final framed = _Writer()
-      ..number(_actions[command.action]!, 1)
+      ..number(configured ? 8 : _actions[command.action]!, 1)
       ..number(body.length, 4);
     framed.bytes.add(body);
     return framed.bytes.takeBytes();
@@ -104,7 +110,9 @@ abstract final class NativeNavigationCodec {
   /// [bytes] contains action/length/body, excluding the NATV opcode.
   static NativeNavigationCommand decodeCommand(Uint8List bytes) {
     final r = _Reader(bytes);
-    final action = _tag(_actions, r.number(1));
+    final actionTag = r.number(1);
+    r.configured = actionTag == 8;
+    final action = _tag(_actions, r.configured ? 1 : actionTag);
     final size = r.number(4);
     _check(size == r.remaining, 'Navigation body length mismatch');
     final id = r.identity();
@@ -142,6 +150,12 @@ abstract final class NativeNavigationCodec {
           r.number(8),
           r.number(8),
         );
+      case NativeNavigationAction.failPreparation:
+        command = NativeNavigationCommand.failPreparation(
+          id,
+          r.number(8),
+          r.number(8),
+        );
       case NativeNavigationAction.begin:
         command = NativeNavigationCommand.begin(id);
       case NativeNavigationAction.acknowledgeSettlement:
@@ -162,7 +176,8 @@ abstract final class NativeNavigationCodec {
 
   static Uint8List encodeEvent(NativeNavigationEvent event) {
     _validateEvent(event);
-    final w = _Writer()..identity(event.identity);
+    final configured = event.projection.any((p) => p.kind.hasOptions);
+    final w = _Writer(configured: configured)..identity(event.identity);
     switch (event.kind) {
       case NativeNavigationEventKind.interactionStart:
         w.number(event.lifetimeId, 8);
@@ -171,6 +186,10 @@ abstract final class NativeNavigationCodec {
         w.number(event.presentationId, 8);
         w.number(event.generation, 8);
         w.bytes.add(NativeEnvironmentCodec.encode(event.metrics!));
+        if (event.layoutOffer case final offer?) {
+          w.scalar(offer.width);
+          w.scalar(offer.height);
+        }
       case NativeNavigationEventKind.began:
         break;
       case NativeNavigationEventKind.settled:
@@ -194,7 +213,7 @@ abstract final class NativeNavigationCodec {
     }
     final body = w.bytes.takeBytes();
     final framed = _Writer()
-      ..number(1, 2)
+      ..number(configured ? 3 : (event.layoutOffer == null ? 1 : 2), 2)
       ..number(_events[event.kind]!, 1)
       ..number(body.length, 4);
     framed.bytes.add(body);
@@ -206,8 +225,19 @@ abstract final class NativeNavigationCodec {
     int? expectedNavigatorId,
   }) {
     final r = _Reader(bytes);
-    _check(r.number(2) == 1, 'Unsupported navigation event version');
+    final version = r.number(2);
+    _check(
+      version == 1 || version == 2 || version == 3,
+      'Unsupported navigation event version',
+    );
     final kind = _tag(_events, r.number(1));
+    _check(
+      version == 1 ||
+          (version == 2 && kind == NativeNavigationEventKind.metrics) ||
+          (version == 3 && kind == NativeNavigationEventKind.settled),
+      'Invalid navigation event version/kind',
+    );
+    r.configured = version == 3;
     final size = r.number(4);
     _check(size == r.remaining, 'Navigation event length mismatch');
     final id = r.identity();
@@ -229,6 +259,9 @@ abstract final class NativeNavigationCodec {
           presentation,
           generation,
           environment,
+          layoutOffer: version == 2
+              ? (width: r.scalar(), height: r.scalar())
+              : null,
         );
       case NativeNavigationEventKind.began:
         event = NativeNavigationEvent.began(id);
@@ -358,6 +391,13 @@ void _validateCommand(NativeNavigationCommand command) {
     case NativeNavigationAction.contentReady:
       _positive(command.presentationId);
       _positive(command.generation);
+    case NativeNavigationAction.failPreparation:
+      _check(
+        command.identity.transactionId.isOdd,
+        'Preparation failure requires a Dart-origin request identity',
+      );
+      _positive(command.presentationId);
+      _positive(command.generation);
     case NativeNavigationAction.acknowledgeSettlement:
       _revision(command.identity, command.outcome!, command.actualRevision);
     case NativeNavigationAction.begin:
@@ -384,6 +424,15 @@ void _validateEvent(NativeNavigationEvent event) {
     case NativeNavigationEventKind.metrics:
       _positive(event.presentationId);
       _positive(event.generation);
+      if (event.layoutOffer case final offer?) {
+        _check(
+          offer.width.isFinite &&
+              offer.width > 0 &&
+              offer.height.isFinite &&
+              offer.height > 0,
+          'Invalid sheet layout offer',
+        );
+      }
       final env = event.metrics!;
       // Reuse the existing environment validation, including direction/insets.
       NativeEnvironmentCodec.decode(NativeEnvironmentCodec.encode(env));
@@ -458,6 +507,9 @@ bool _strictlyAscending(List<int> values) {
 }
 
 class _Writer {
+  _Writer({this.configured = false});
+
+  final bool configured;
   final bytes = BytesBuilder(copy: false);
   void number(int value, int size) {
     _check(
@@ -476,6 +528,12 @@ class _Writer {
         data.setUint64(0, value, Endian.little);
     }
     bytes.add(data.buffer.asUint8List());
+  }
+
+  void scalar(double value) {
+    bytes.add(
+      (ByteData(8)..setFloat64(0, value, Endian.little)).buffer.asUint8List(),
+    );
   }
 
   void error(int error) {
@@ -508,13 +566,21 @@ class _Writer {
     ]) {
       number(value, 8);
     }
-    number(_presentations[p.kind]!, 1);
+    number(p.kind.kind.index, 1);
+    if (configured) {
+      final options = _Writer();
+      options.sheet(p.kind);
+      final payload = options.bytes.takeBytes();
+      number(payload.length, 4);
+      bytes.add(payload);
+    }
   }
 }
 
 class _Reader {
   _Reader(Uint8List bytes) : data = ByteData.sublistView(bytes);
   final ByteData data;
+  bool configured = false;
   int offset = 0;
   int get remaining => data.lengthInBytes - offset;
   void require(int size) {
@@ -536,6 +602,13 @@ class _Reader {
     return value;
   }
 
+  double scalar() {
+    require(8);
+    final value = data.getFloat64(offset, Endian.little);
+    offset += 8;
+    return value;
+  }
+
   int error() {
     require(4);
     final value = data.getInt32(offset, Endian.little);
@@ -554,11 +627,206 @@ class _Reader {
 
   NavigationTransactionIdentity identity() =>
       NavigationTransactionIdentity(number(8), number(8), number(8), number(8));
-  NativeNavigationPresentation presentation() => NativeNavigationPresentation(
-    lifetimeId: number(8),
-    presentationId: number(8),
-    rootNodeId: number(8),
-    presenterId: number(8),
-    kind: _tag(_presentations, number(1)),
-  );
+  NativeNavigationPresentation presentation() {
+    final lifetime = number(8),
+        presentation = number(8),
+        root = number(8),
+        presenter = number(8);
+    var kind = _tag(_presentations, number(1));
+    if (configured) {
+      final length = number(4);
+      _check(length <= 16384, 'Sheet options payload too large');
+      final options = _Reader(take(length));
+      kind = options.sheet(kind);
+      options.end();
+    }
+    return NativeNavigationPresentation(
+      lifetimeId: lifetime,
+      presentationId: presentation,
+      rootNodeId: root,
+      presenterId: presenter,
+      kind: kind,
+    );
+  }
+}
+
+extension on _Writer {
+  void string(String value) {
+    final encoded = utf8.encode(value);
+    number(encoded.length, 2);
+    bytes.add(encoded);
+  }
+
+  void sheet(NavigationPresentation value) {
+    final ios = value.ios, android = value.android;
+    final i = <Object?>[
+      ios?.detents,
+      ios?.initialDetent,
+      ios?.prefersGrabberVisible,
+      ios?.prefersScrollingExpandsWhenScrolledToEdge,
+      ios?.prefersEdgeAttachedInCompactHeight,
+      ios?.widthFollowsPreferredContentSizeWhenEdgeAttached,
+      ios?.preferredContentWidth,
+      ios?.preferredCornerRadius,
+      ios?.prefersPageSizing,
+      ios?.dismissible,
+    ];
+    final a = <Object?>[
+      android?.initialState,
+      android?.fitToContents,
+      android?.peekHeight,
+      android?.halfExpandedRatio,
+      android?.expandedOffset,
+      android?.maxWidth,
+      android?.maxHeight,
+      android?.draggable,
+      android?.draggableOnNestedScroll,
+      android?.skipCollapsed,
+      android?.dismissible,
+      android?.dismissOnTouchOutside,
+      android?.showDragHandle,
+      android?.accessibilityPaneTitle,
+    ];
+    number(_mask(i), 2);
+    for (var bit = 0; bit < i.length; bit++) {
+      final field = i[bit];
+      if (field == null) continue;
+      if (bit == 0) {
+        final detents = ios!.detents!;
+        number(detents.length, 1);
+        for (final d in detents) {
+          string(d.identifier);
+          number(d.kind, 1);
+          if (d.value != null) scalar(d.value!);
+        }
+      } else if (bit == 1) {
+        string(ios!.initialDetent!.identifier);
+      } else if (field is bool) {
+        number(field ? 1 : 0, 1);
+      } else {
+        scalar(field as double);
+      }
+    }
+    number(_mask(a), 2);
+    for (var bit = 0; bit < a.length; bit++) {
+      final field = a[bit];
+      if (field == null) continue;
+      if (field is AndroidSheetState) {
+        number(field.index, 1);
+      } else if (field is bool) {
+        number(field ? 1 : 0, 1);
+      } else if (field is String) {
+        string(field);
+      } else {
+        scalar(field as double);
+      }
+    }
+  }
+}
+
+int _mask(List<Object?> values) {
+  var result = 0;
+  for (var i = 0; i < values.length; i++) {
+    if (values[i] != null) result |= 1 << i;
+  }
+  return result;
+}
+
+extension on _Reader {
+  String string() => utf8.decode(take(number(2)));
+
+  bool boolean() {
+    final value = number(1);
+    _check(value <= 1, 'Invalid boolean sheet option');
+    return value == 1;
+  }
+
+  NavigationPresentation sheet(NavigationPresentation kind) {
+    final im = number(2);
+    _check(im < 1 << 10, 'Unknown iOS sheet options');
+    final i = List<Object?>.filled(10, null);
+    for (var bit = 0; bit < i.length; bit++) {
+      if (im & (1 << bit) == 0) continue;
+      if (bit == 0) {
+        i[bit] = List.generate(number(1), (_) {
+          final id = string(), tag = number(1);
+          return switch (tag) {
+            0 when id == 'medium' => IOSSheetDetent.medium,
+            1 when id == 'large' => IOSSheetDetent.large,
+            2 => IOSSheetDetent.height(id, scalar()),
+            3 => IOSSheetDetent.fraction(id, scalar()),
+            _ => _invalid('Invalid sheet detent'),
+          };
+        });
+      } else if (bit == 1) {
+        i[bit] = string();
+      } else if (bit == 6 || bit == 7) {
+        i[bit] = scalar();
+      } else {
+        i[bit] = boolean();
+      }
+    }
+    final am = number(2);
+    _check(am < 1 << 14, 'Unknown Android sheet options');
+    _check(kind.isSheet || (im == 0 && am == 0), 'Options require a sheet');
+    final a = List<Object?>.filled(14, null);
+    for (var bit = 0; bit < a.length; bit++) {
+      if (am & (1 << bit) == 0) continue;
+      a[bit] = bit == 0
+          ? _tag(const {
+              AndroidSheetState.collapsed: 0,
+              AndroidSheetState.expanded: 1,
+              AndroidSheetState.halfExpanded: 2,
+            }, number(1))
+          : bit == 13
+          ? string()
+          : bit >= 2 && bit <= 6
+          ? scalar()
+          : boolean();
+    }
+    if (!kind.isSheet) return kind;
+    final detents = i[0] as List<IOSSheetDetent>?;
+    IOSSheetDetent? selected;
+    if (i[1] != null) {
+      final matching = (detents ?? [IOSSheetDetent.large]).where(
+        (d) => d.identifier == i[1],
+      );
+      _check(matching.length == 1, 'Unresolved initial sheet detent');
+      selected = matching.single;
+    }
+    return NavigationPresentation.sheet(
+      ios: im == 0
+          ? null
+          : IOSSheetOptions(
+              detents: detents,
+              initialDetent: selected,
+              prefersGrabberVisible: i[2] as bool?,
+              prefersScrollingExpandsWhenScrolledToEdge: i[3] as bool?,
+              prefersEdgeAttachedInCompactHeight: i[4] as bool?,
+              widthFollowsPreferredContentSizeWhenEdgeAttached: i[5] as bool?,
+              preferredContentWidth: i[6] as double?,
+              preferredCornerRadius: i[7] as double?,
+              prefersPageSizing: i[8] as bool?,
+              dismissible: i[9] as bool?,
+            ),
+      android: am == 0
+          ? null
+          : AndroidSheetOptions(
+              initialState: a[0] as AndroidSheetState?,
+              fitToContents: a[1] as bool?,
+              peekHeight: a[2] as double?,
+              halfExpandedRatio: a[3] as double?,
+              expandedOffset: a[4] as double?,
+              maxWidth: a[5] as double?,
+              maxHeight: a[6] as double?,
+              draggable: a[7] as bool?,
+              draggableOnNestedScroll: a[8] as bool?,
+              skipCollapsed: a[9] as bool?,
+              dismissible: a[10] as bool?,
+              dismissOnTouchOutside: a[11] as bool?,
+              showDragHandle: a[12] as bool?,
+              accessibilityPaneTitle: a[13] as String?,
+            ),
+    );
+  }
 }

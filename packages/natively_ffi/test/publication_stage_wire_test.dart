@@ -52,10 +52,10 @@ void main() {
         ]),
       );
       final fixture =
-          File('test/fixtures/publication_stage_v8.hex').existsSync()
-          ? File('test/fixtures/publication_stage_v8.hex')
+          File('test/fixtures/publication_stage_v9.hex').existsSync()
+          ? File('test/fixtures/publication_stage_v9.hex')
           : File(
-              'packages/natively_ffi/test/fixtures/publication_stage_v8.hex',
+              'packages/natively_ffi/test/fixtures/publication_stage_v9.hex',
             );
       final literal = fixture
           .readAsStringSync()

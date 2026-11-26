@@ -19,6 +19,7 @@ class NativeMaterializationResult {
     this.promoteSnapshotOnCommit = true,
     this.onCommitSuccess,
     this.onCommitFailure,
+    this.onCommitRejected,
     this.afterCommit,
   });
 
@@ -65,6 +66,10 @@ class NativeMaterializationResult {
 
   /// Invoked when the transaction committing these mutations fails.
   final void Function()? onCommitFailure;
+
+  /// Recognizes an expected native consumer rejection after failure cleanup.
+  /// A handled rejection still leaves the committed snapshot unchanged.
+  final bool Function(Object error)? onCommitRejected;
 
   /// Applies a current, one-shot native effect after configuration is
   /// acknowledged, the engine is idle, and deferred observations are delivered.

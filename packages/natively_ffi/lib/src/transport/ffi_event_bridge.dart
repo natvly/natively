@@ -100,9 +100,58 @@ class FfiEventBridge {
         eventType: eventType,
       );
       _dispatchCount++;
-      final eventPayload = eventType == 'searchEnvironment' && payload != null
-          ? NativeEnvironmentCodec.decodeRoot(payload)
-          : payload;
+      final eventPayload = switch (eventType) {
+        'searchEnvironment' when payload != null =>
+          NativeEnvironmentCodec.decodeRoot(payload),
+        'tabViewport'
+            when payload != null &&
+                payload.length == 17 + NativeEnvironmentCodec.rootPacketSize &&
+                (payload.first & 0x80) != 0 =>
+          (
+            index: payload.first & 0x7f,
+            accessoryRootId: ByteData.sublistView(
+              payload,
+            ).getUint64(1, Endian.little),
+            restingClearance: ByteData.sublistView(
+              payload,
+            ).getFloat64(9, Endian.little),
+            environment: NativeEnvironmentCodec.decodeRoot(
+              Uint8List.sublistView(payload, 17),
+            ),
+          ),
+        'tabViewport'
+            when payload != null &&
+                payload.length == 1 + NativeEnvironmentCodec.rootPacketSize &&
+                (payload.first & 0x80) == 0 =>
+          (
+            index: payload.first,
+            environment: NativeEnvironmentCodec.decodeRoot(
+              Uint8List.sublistView(payload, 1),
+            ),
+          ),
+        'tabAccessoryViewport'
+            when payload != null &&
+                payload.length > 17 &&
+                (payload.first == 129 || payload.first == 130) =>
+          (
+            placement: payload.first & 0x7f,
+            rootId: ByteData.sublistView(payload).getUint64(1, Endian.little),
+            restingClearance: ByteData.sublistView(
+              payload,
+            ).getFloat64(9, Endian.little),
+            environment: NativeEnvironmentCodec.decodeRoot(
+              Uint8List.sublistView(payload, 17),
+            ),
+          ),
+        'tabAccessoryViewport' when payload != null && payload.length > 9 => (
+          placement: payload.first,
+          rootId: ByteData.sublistView(payload).getUint64(1, Endian.little),
+          environment: NativeEnvironmentCodec.decodeRoot(
+            Uint8List.sublistView(payload, 9),
+          ),
+        ),
+        _ => payload,
+      };
       _registrationZone.runBinary(onEvent, descriptor, eventPayload);
     } catch (error, stack) {
       // An exception escaping an isolate-local native callback is discarded.

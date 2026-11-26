@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:natively_foundation/natively_foundation.dart'
-    show reportFrameworkError;
+    show TextDirection, reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
-import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import '../multi_child_layout_widget.dart';
 import '../native_control.dart';
+import '../scaffold.dart';
 import 'activity.dart';
 import 'presentation_root.dart';
 import 'transaction.dart';
@@ -26,6 +26,7 @@ class NavigationMountedHost extends StatefulWidget {
     this.onReleased,
     this.onSessionReset,
     this.onCommitted,
+    this.initialBranch,
   });
 
   final void Function(NavigationTransactions) onMounted;
@@ -37,6 +38,7 @@ class NavigationMountedHost extends StatefulWidget {
   final void Function(NavigationEntry)? onReleased;
   final void Function()? onSessionReset;
   final void Function(NavigationTransaction)? onCommitted;
+  final NavigationBranchActivity? initialBranch;
 
   @override
   State<NavigationMountedHost> createState() => _MountedNavigationState();
@@ -257,6 +259,9 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     final changed = navigation.handleNativeEvent(payload, _rootId);
     if (navigation.revision != revision && before != null) {
       widget.onCommitted?.call(before);
+      if (before.before.isEmpty && navigation.committed.isNotEmpty) {
+        widget.initialBranch?.onReady();
+      }
     }
     if (changed ||
         navigation.revision != revision ||
@@ -271,22 +276,44 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     StackTrace stack,
   ) {
     final container = _container;
-    if (container == null || container.root.measurementContext?.platform != 1) {
+    final platform = container?.root.measurementContext?.platform;
+    if (container == null || (platform != 1 && platform != 2)) {
       return;
     }
 
-    _navigation?.recordContentFailure(
+    final navigation = _navigation;
+    if (navigation == null) return;
+    final staged = container.root.isStagedNativeNode(container.nativeId);
+    final command = navigation.recordContentFailure(
       presentationId,
-      stagedFailure: container.root.isStagedNativeNode(container.nativeId)
-          ? (exception: exception, stack: stack)
-          : null,
+      requestPageRollback: platform == 2,
+      stagedFailure: staged ? (exception: exception, stack: stack) : null,
     );
+    if (command != null) {
+      container.root.queueMutation(
+        NavigationMutation(command),
+        isCurrent: () =>
+            _navigation?.active?.identity == command.identity &&
+            _navigation!.active!.isPreparing,
+      );
+    }
+    final branch = widget.initialBranch;
+    if (platform == 1 &&
+        staged &&
+        branch != null &&
+        navigation.hasFailedStagedInitialPage(presentationId) &&
+        !branch.onFailure()) {
+      navigation.fault(
+        'No committed tab can resume after initial page failure.',
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final navigation = _navigation;
     final active = navigation?.active;
+    final legacyClearance = widget.initialBranch?.legacyAccessoryClearance;
     final entries = <int, NavigationEntry>{
       // Settled transactions keep their exits mounted until release proof.
       for (final tx in navigation?.releasing ?? <NavigationTransaction>[])
@@ -311,14 +338,15 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     }
     return _NavigationContainer(
       owner: this,
-      child: _PresentationChildren(
+      child: DetachedPresentationChildren(
         children: [
           for (final entry in entries.values)
             NavigationPresentationRoot(
               key: ValueKey(entry.presentationId),
-              environment: navigation!.measuredEnvironment(
+              layoutOffer: navigation!.measuredLayoutOffer(
                 entry.presentationId,
               ),
+              environment: navigation.measuredEnvironment(entry.presentationId),
               textDirection:
                   navigation.measuredTextDirection(entry.presentationId) ??
                   TextDirection.ltr,
@@ -332,13 +360,19 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                             exception,
                             stack,
                           ),
-                      blocksFailedLayoutRetry: () => navigation
-                          .blocksFailedLayoutRetry(entry.presentationId),
+                      blocksFailedLayoutRetry: () =>
+                          navigation.blocksFailedLayoutRetry(
+                            entry.presentationId,
+                          ) ||
+                          (widget.initialBranch != null &&
+                              navigation.hasFailedStagedInitialPage(
+                                entry.presentationId,
+                              )),
                       describeContentFailure: () {
                         final name = widget.routeName?.call(entry);
                         final route = name == null
-                            ? entry.spec.presentation.name
-                            : '${entry.spec.presentation.name} "$name"';
+                            ? entry.spec.presentation.kind.name
+                            : '${entry.spec.presentation.kind.name} "$name"';
                         final origin = navigation.presentationOrigin(
                           entry.presentationId,
                         );
@@ -349,9 +383,11 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                             '$transaction, presentation ${entry.presentationId})';
                       },
 
-                      isSheet:
+                      isSheet: entry.spec.presentation.isSheet,
+                      isTabPage:
+                          widget.initialBranch != null &&
                           entry.spec.presentation ==
-                          NavigationPresentation.sheet,
+                              NavigationPresentation.page,
                       pageCanPop:
                           entry.spec.presentation ==
                               NavigationPresentation.page &&
@@ -396,16 +432,25 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                                 entry.lifetimeId;
                       },
 
-                      child: _content.putIfAbsent(
-                        entry.presentationId,
-                        () => widget.content(entry),
-                      ),
+                      child:
+                          legacyClearance != null &&
+                              entry.spec.presentation ==
+                                  NavigationPresentation.page
+                          ? PairedLegacyAccessoryBody(
+                              clearance: legacyClearance,
+
+                              child: _retainedContent(entry),
+                            )
+                          : _retainedContent(entry),
                     ),
             ),
         ],
       ),
     );
   }
+
+  Widget _retainedContent(NavigationEntry entry) =>
+      _content.putIfAbsent(entry.presentationId, () => widget.content(entry));
 
   @override
   void dispose() {
@@ -451,31 +496,5 @@ class _NavigationContainerElement extends NativeControlElement {
   void update(covariant _NavigationContainer widget) {
     super.update(widget);
     owner._childrenMounted();
-  }
-}
-
-/// The Navigator occupies its application bounds; detached route roots receive
-/// independent measured sizes in the same layout traversal. A sheet or rotating
-/// page must not be clamped to an unrelated application's current viewport.
-class _PresentationChildren extends MultiChildLayoutWidget {
-  const _PresentationChildren({required super.children});
-  @override
-  LayoutNode createLayoutNode() => _PresentationChildrenLayout();
-  @override
-  void updateLayoutNode(BuildContext context, LayoutNode node) {}
-}
-
-class _PresentationChildrenLayout extends MultiChildLayoutNode {
-  @override
-  void performLayout() {
-    final bounds = constraints!;
-    if (!bounds.hasBoundedWidth || !bounds.hasBoundedHeight) {
-      throw StateError('Navigator requires bounded application constraints.');
-    }
-    size = bounds.biggest;
-    for (final child in children) {
-      child.layout(const BoxConstraints());
-      (child.parentData! as BoxParentData).offset = Offset.zero;
-    }
   }
 }

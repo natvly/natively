@@ -4,6 +4,7 @@ import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_geometry/natively_geometry.dart';
 
 import 'intrinsic_measurement.dart';
+import 'layout_node.dart';
 
 /// Configured native paragraph measurement through the existing intrinsic cache.
 /// Ordinary text uses bounded allocation with independent native glyph paint;

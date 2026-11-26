@@ -122,6 +122,131 @@ final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
     @MainActor
+    func testRootAppearancePublishesFromViewWithoutIncidentalLayout() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("View trait observation requires iOS 17") }
+        let host = NativelyIosHost()
+        let page = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        let root = try XCTUnwrap(page.view)
+        host.rootView = root
+        defer { host.reset(); window.isHidden = true }
+        XCTAssertEqual(host.lastEnvironmentSnapshot?.platformBrightness, 1)
+
+        for (style, expected) in [(UIUserInterfaceStyle.dark, UInt32(0)), (.light, 1)] {
+            root.overrideUserInterfaceStyle = style
+            root.updateTraitsIfNeeded()
+            XCTAssertEqual(root.traitCollection.userInterfaceStyle, style)
+            XCTAssertEqual(host.lastEnvironmentSnapshot?.platformBrightness, expected)
+        }
+        host.reset()
+        root.overrideUserInterfaceStyle = .dark
+        root.updateTraitsIfNeeded()
+        XCTAssertNil(host.lastEnvironmentSnapshot, "Reset must unregister the prior root observation")
+    }
+
+    @MainActor
+    func testAppBarSchemeAndAccentAppearanceApplyAndClear() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        defer { host.reset(); window.isHidden = true }
+
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView"),
+                              .createNode(id: 20, viewType: "UIView")]), .ok)
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: .init(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0)),
+                .init(kind: 1, index: 1, incoming: .init(lifetime: 2, presentation: 2,
+                    root: 20, presenter: 0, kind: 0))]))
+        XCTAssertEqual(apply([
+            .createNode(id: 11, viewType: "AppBar"),
+            .setProperty(id: 11, name: "appBarTitle.text", value: .stringValue("Home")),
+            .insertChild(parentId: 10, childId: 11, index: 0),
+            .createNode(id: 21, viewType: "AppBar"),
+            .insertChild(parentId: 20, childId: 21, index: 0)
+        ]), .ok)
+        let bar = owner.controller.navigationBar
+        let appearance = bar.standardAppearance
+        let item = try XCTUnwrap(host.nativeAppBar(11))
+        let route = try XCTUnwrap(owner.viewController(forRoot: 10))
+        let unthemed = try XCTUnwrap(owner.viewController(forRoot: 20))
+        // These prepared routes exercise appearance callbacks, not gestures or
+        // navigation publication. Actual push/cancel evidence is separate.
+        func show(_ page: UIViewController) {
+            owner.navigationController(owner.controller, willShow: page, animated: false)
+            if #available(iOS 17.0, *) { bar.updateTraitsIfNeeded() }
+        }
+        let names = """
+            primary onPrimary primaryContainer onPrimaryContainer primaryFixed primaryFixedDim onPrimaryFixed onPrimaryFixedVariant
+            secondary onSecondary secondaryContainer onSecondaryContainer secondaryFixed secondaryFixedDim onSecondaryFixed onSecondaryFixedVariant
+            tertiary onTertiary tertiaryContainer onTertiaryContainer tertiaryFixed tertiaryFixedDim onTertiaryFixed onTertiaryFixedVariant
+            error onError errorContainer onErrorContainer surface onSurface surfaceDim surfaceBright
+            surfaceContainerLowest surfaceContainerLow surfaceContainer surfaceContainerHigh surfaceContainerHighest onSurfaceVariant outline outlineVariant
+            shadow scrim inverseSurface onInverseSurface inversePrimary surfaceTint
+            """.split(whereSeparator: \.isWhitespace)
+        let roles = Dictionary(uniqueKeysWithValues: names.map { (String($0), UInt32(0xff123456)) })
+
+        for (brightness, style) in [(0, UIUserInterfaceStyle.dark), (1, .light)] {
+            window.overrideUserInterfaceStyle = style == .dark ? .light : .dark
+            window.layoutIfNeeded()
+            XCTAssertEqual(apply([.setProperty(id: 11, name: "nativeTheme",
+                value: .stringValue("[1,\(brightness),4278234970,null]"))]), .ok)
+            show(route)
+            XCTAssertEqual(bar.overrideUserInterfaceStyle, .unspecified)
+            XCTAssertNil(bar.titleTextAttributes?[.foregroundColor])
+            XCTAssertEqual(bar.tintColor, NativelyTextStyleResolver.resolveColor(4278234970))
+
+            let record: [Any] = [1, brightness, 4278234970, roles]
+            let encoded = String(decoding: try JSONSerialization.data(withJSONObject: record), as: UTF8.self)
+            let foreground: UInt32 = brightness == 0 ? 0xffeeeeee : 0xff111111
+            XCTAssertEqual(apply([
+                .setProperty(id: 11, name: "nativeTheme", value: .stringValue(encoded)),
+                .setProperty(id: 11, name: "appBarTitle.textColor", value: .colorValue(foreground))
+            ]), .ok)
+            show(route)
+            XCTAssertEqual(bar.overrideUserInterfaceStyle, style)
+            XCTAssertEqual(bar.titleTextAttributes?[.foregroundColor] as? UIColor,
+                           NativelyTextStyleResolver.resolveColor(foreground))
+            XCTAssertTrue(owner.controller.navigationBar === bar)
+            XCTAssertTrue(host.nativeAppBar(11) === item)
+            XCTAssertEqual(bar.standardAppearance, appearance)
+            XCTAssertEqual(owner.controller.overrideUserInterfaceStyle, .unspecified)
+            show(unthemed)
+            XCTAssertEqual(bar.overrideUserInterfaceStyle, .unspecified)
+            show(route)
+            XCTAssertEqual(bar.overrideUserInterfaceStyle, style)
+
+            XCTAssertEqual(apply([
+                .setProperty(id: 11, name: "nativeTheme", value: .nullValue),
+                .setProperty(id: 11, name: "appBarTitle.textColor", value: .nullValue)
+            ]), .ok)
+            show(route)
+            XCTAssertEqual(bar.overrideUserInterfaceStyle, .unspecified)
+            XCTAssertNil(bar.titleTextAttributes?[.foregroundColor])
+        }
+        XCTAssertEqual(apply([
+            .setProperty(id: 11, name: "nativeTheme", value: .stringValue("[1,0,4278234970,null]")),
+            .setProperty(id: 11, name: "appBarTitle.textColor", value: .colorValue(0xffabcdef))
+        ]), .ok)
+        show(route)
+        XCTAssertEqual(bar.titleTextAttributes?[.foregroundColor] as? UIColor,
+                       NativelyTextStyleResolver.resolveColor(0xffabcdef))
+    }
+
+    @MainActor
     func testRetainedSearchEntryChangeRejectsWholeBatchBeforeEffects() throws {
         let host = NativelyIosHost()
         defer { host.reset() }
@@ -601,7 +726,7 @@ final class NativelyIosTests: XCTestCase {
         let decoder = NativelyWireDecoder()
 
         // 1. empty_batch
-        let emptyHex = "4e415456080000000000000000000000"
+        let emptyHex = "4e415456090000000000000000000000"
         let emptyData = dataFromHex(emptyHex)
         try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -609,7 +734,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 2. create_single_view
-        let createHex = "4e415456080000000100000011000000012a000000000000000600554956696577"
+        let createHex = "4e415456090000000100000011000000012a000000000000000600554956696577"
         let createData = dataFromHex(createHex)
         try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -618,7 +743,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 3. set_frame_basic
-        let frameHex = "4e415456080000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+        let frameHex = "4e415456090000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
         let frameData = dataFromHex(frameHex)
         try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -627,7 +752,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 4. set_property_int_color
-        let propHex = "4e41545608000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+        let propHex = "4e41545609000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
         let propData = dataFromHex(propHex)
         try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -636,7 +761,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 5. insert_child_basic
-        let insertHex = "4e4154560800000001000000150000000301000000000000002a0000000000000000000000"
+        let insertHex = "4e4154560900000001000000150000000301000000000000002a0000000000000000000000"
         let insertData = dataFromHex(insertHex)
         try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -645,7 +770,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 6. register_event_tap
-        let regHex = "4e415456080000000100000010000000082a0000000000000005006f6e546170"
+        let regHex = "4e415456090000000100000010000000082a0000000000000005006f6e546170"
         let regData = dataFromHex(regHex)
         try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -726,7 +851,7 @@ final class NativelyIosTests: XCTestCase {
         let host = NativelyIosHost.shared
 
         // Create node 42
-        let createData = dataFromHex("4e415456080000000100000011000000012a000000000000000600554956696577")
+        let createData = dataFromHex("4e415456090000000100000011000000012a000000000000000600554956696577")
         createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -745,7 +870,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // Update frame on node 42
-        let frameData = dataFromHex("4e415456080000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
+        let frameData = dataFromHex("4e415456090000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
         frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -761,7 +886,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(view2.frame, CGRect(x: 10, y: 20, width: 100, height: 200))
 
         // Update backgroundColor property on node 42
-        let propData = dataFromHex("4e41545608000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
+        let propData = dataFromHex("4e41545609000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
         propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -775,7 +900,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Delete node 42
         // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
-        let deleteHex = "4e415456080000000100000009000000022a00000000000000"
+        let deleteHex = "4e415456090000000100000009000000022a00000000000000"
         let deleteData = dataFromHex(deleteHex)
         deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
@@ -973,7 +1098,7 @@ final class NativelyIosTests: XCTestCase {
     #endif
 
     func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
-        let bytes = dataFromHex("4e41545608000000ffffffff00000000")
+        let bytes = dataFromHex("4e41545609000000ffffffff00000000")
         try bytes.withUnsafeBytes { raw in
             XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)
@@ -4332,6 +4457,25 @@ final class NativelyIosTests: XCTestCase {
     }
 
     #if canImport(UIKit)
+    func testIdleBatchedViewportGrowthDoesNotAdoptAnIntermediateClamp() {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 375, height: 665))
+        scroll.updateContentSize(width: 375, height: 1856)
+        scroll.jumpTo(logicalOffset: 1191, animated: false)
+        XCTAssertEqual(scroll.contentOffset.y, 1191, accuracy: 0.001)
+
+        scroll.beginHostBatchUpdate()
+        scroll.frame.size.height = 729
+        XCTAssertEqual(scroll.currentLogical, 1191, accuracy: 0.001)
+        scroll.applyHostMapping {
+            scroll.updateContentSize(width: 375, height: 1832, applyOffset: false)
+            scroll.reportedInsets.top = 88
+        }
+        scroll.endHostBatchUpdate(applyOffset: true)
+
+        XCTAssertEqual(scroll.contentOffset.y, 1103, accuracy: 0.001)
+        XCTAssertEqual(scroll.currentLogical, 1191, accuracy: 0.001)
+    }
+
     func testReverseViewportOnlyResizePreservesHistoryAndReportsNewLogicalPosition() {
         for direction in [0, 1] {
             let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 869))
@@ -4775,6 +4919,39 @@ final class NativelyIosTests: XCTestCase {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    func testReversePrimaryScrollPreservesIdlePositionThroughUIKitTopInsetCompensation() {
+        let cases = [
+            (false, -54.0, 947.0, 200.0),
+            (true, -54.0, 893.0, 254.0),
+            (false, -80.0, 867.0, 280.0),
+        ]
+        for insetCallbackFirst in [false, true] {
+            for (tracking, displacement, expectedOffset, expectedLogical) in cases {
+                let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+                scroll.delegate = nil
+                scroll.isReverse = true
+                scroll.contentInsetAdjustmentBehavior = .automatic
+                scroll.reportedInsets = UIEdgeInsets(top: 47, left: 0, bottom: 34, right: 0)
+                scroll.adjustedContentInsetDidChange()
+                scroll.updateContentSize(width: 390, height: 1957)
+                scroll.layoutSubviews()
+                scroll.jumpTo(logicalOffset: 200, animated: false)
+                XCTAssertEqual(scroll.contentOffset.y, 947, accuracy: 0.001)
+                scroll.fixtureTracking = tracking
+
+                // UIKit already moved the offset when either callback arrives.
+                scroll.reportedInsets.top = 101
+                scroll.contentOffset.y += displacement
+                if insetCallbackFirst { scroll.adjustedContentInsetDidChange() }
+                scroll.scrollViewDidScroll(scroll)
+                if !insetCallbackFirst { scroll.adjustedContentInsetDidChange() }
+
+                XCTAssertEqual(Double(scroll.contentOffset.y), expectedOffset, accuracy: 0.001)
+                XCTAssertEqual(scroll.currentLogical, expectedLogical, accuracy: 0.001)
             }
         }
     }
@@ -5673,15 +5850,20 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(host.registry[601])
     }
 
-    func testClipboardCAbiFunctions() throws {
-        #if canImport(UIKit)
-        // UIKit restricts system-pasteboard reads to a foreground application.
-        // This package runner starts none; skip only when UIPasteboard itself
-        // cannot round-trip, so a real host defect still fails here.
-        UIPasteboard.general.string = "natively-probe"
-        try XCTSkipUnless(UIPasteboard.general.string == "natively-probe",
-            "System pasteboard reads are unavailable to this non-application test runner")
-        #endif
+    func testClipboardCAbiRejectsInvalidArguments() {
+        XCTAssertEqual(natively_ios_clipboard_get_text(nil, 0, nil), -1)
+        let invalidUTF8: [UInt8] = [0xff]
+        invalidUTF8.withUnsafeBufferPointer { bytes in
+            XCTAssertEqual(natively_ios_clipboard_set_text(bytes.baseAddress, UInt64(bytes.count)), -16)
+        }
+    }
+
+    // RunnerTests.testSelectableTextAndClipboardUseRealUIKit covers the
+    // system pasteboard in a foreground application. The package runner
+    // has no UIApplication lifecycle to service UIKit's pasteboard reads.
+    #if !canImport(UIKit)
+    func testClipboardCAbiFunctions() {
+        defer { _ = natively_ios_clipboard_set_text(nil, 0) }
         let testText = "Hello Natively Clipboard 🚀"
         let utf8Bytes = Array(testText.utf8)
 
@@ -5711,6 +5893,7 @@ final class NativelyIosTests: XCTestCase {
         let readString = String(bytes: buffer, encoding: .utf8)
         XCTAssertEqual(readString, testText)
     }
+    #endif
 
     func testAttributedTextPropertyOnLabelAndTextView() {
         NativelyIosHost.shared.reset()

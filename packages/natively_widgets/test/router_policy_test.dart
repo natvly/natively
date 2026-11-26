@@ -63,7 +63,7 @@ void main() {
   test(
     'policy admits page, modal and sheet under a valid page presenter',
     () async {
-      for (final presentation in NavigationPresentation.values) {
+      for (final presentation in [NavigationPresentation.page, NavigationPresentation.modal, const NavigationPresentation.sheet()]) {
         final visited = <String>[];
         final router = Router(
           defaultLocation: '/',
@@ -145,7 +145,7 @@ void main() {
             routes: [
               NativeRoute<void>(
                 path: '/buy',
-                presentation: NavigationPresentation.sheet,
+                presentation: NavigationPresentation.sheet(),
                 builder: (_, _) => const Text('Buy'),
               ),
             ],
@@ -167,7 +167,7 @@ void main() {
       ]);
       expect(configuration.hierarchy.map((page) => page.presentation), [
         NavigationPresentation.page,
-        NavigationPresentation.sheet,
+        NavigationPresentation.sheet(),
       ]);
     },
   );
@@ -185,7 +185,7 @@ void main() {
           routes: [
             NativeRoute<void>(
               path: '/buy',
-              presentation: NavigationPresentation.sheet,
+              presentation: NavigationPresentation.sheet(),
               builder: (_, _) => const Text('Buy'),
             ),
           ],

@@ -60,7 +60,7 @@ void main() {
             NativeRoute<void>(
               path: childPath,
               name: 'buy',
-              presentation: NavigationPresentation.sheet,
+              presentation: NavigationPresentation.sheet(),
               builder: (_, _) => const Text('Buy'),
             ),
           ],
@@ -134,7 +134,7 @@ void main() {
             ),
             NativeRoute<void>(
               path: 'sheet',
-              presentation: NavigationPresentation.sheet,
+              presentation: NavigationPresentation.sheet(),
               builder: (_, _) => const Text('Sheet'),
             ),
           ],
@@ -156,7 +156,7 @@ void main() {
     );
     expect(
       resolve(router, '/sheet').hierarchy.last.presentation,
-      NavigationPresentation.sheet,
+      NavigationPresentation.sheet(),
     );
     expect(
       resolve(router, '/sheet').hierarchy.first.presentation,

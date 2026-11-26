@@ -816,6 +816,7 @@ class LazyScrollViewElement extends NativeControlElement
   double _pixels = 0.0;
   double _confirmedPixels = 0.0;
   EdgeInsets _resolvedPadding = EdgeInsets.zero;
+  double _laidOutLegacyAccessoryPadding = 0.0;
   bool _initialJumpPending = false;
 
   // ADR-0049. The native host moves an at-end position to the new end; Dart
@@ -837,6 +838,7 @@ class LazyScrollViewElement extends NativeControlElement
 
   // Mounted child elements indexed by logical item index
   final Map<int, Element> _childElements = {};
+  Element? _reboundRow;
 
   int _retainedStart = 0;
   int _retainedEnd = -1;
@@ -1113,6 +1115,11 @@ class LazyScrollViewElement extends NativeControlElement
   bool get _isAnimating =>
       _activeAnimationCompleter != null || _pendingAnimationCompleter != null;
 
+  double get _legacyAccessoryPadding =>
+      supportsLegacyTabAccessoryOverlap(root.measurementContext)
+      ? NativelyPrimaryScrollScope.standaloneBottomPaddingOf(this)
+      : 0.0;
+
   @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
@@ -1145,6 +1152,7 @@ class LazyScrollViewElement extends NativeControlElement
     _lazyLayoutNode.onAfterChildrenLayout = _recordMeasuredExtentsAfterLayout;
 
     _lazyLayoutNode.onLayout = () {
+      _laidOutLegacyAccessoryPadding = _legacyAccessoryPadding;
       _keyedMeasurementAnchor = null;
       root.markNativeGeometryChanged(this);
       if (_initialJumpPending && _lazyLayoutNode.hasSize) {
@@ -1198,6 +1206,26 @@ class LazyScrollViewElement extends NativeControlElement
   ) {
     if (next.runtimeType != previous.runtimeType) return true;
     return next.shouldRebuild(previous);
+  }
+
+  @override
+  void Function(Element? replacement)? prepareIncompatibleChildReplacement(
+    Element? oldChild,
+    Widget? newWidget,
+  ) {
+    final rebound = _reboundRow;
+    if (rebound != null && newWidget == null) {
+      for (
+        var ancestor = oldChild?.parent;
+        ancestor != null && ancestor != this;
+        ancestor = ancestor.parent
+      ) {
+        // The exiting slot is already being replaced by the range update.
+        // Its descendants have no separate retained slot to publish.
+        if (identical(ancestor, rebound)) return null;
+      }
+    }
+    return super.prepareIncompatibleChildReplacement(oldChild, newWidget);
   }
 
   @override
@@ -1354,12 +1382,20 @@ class LazyScrollViewElement extends NativeControlElement
       root.markPropertyChanged(nativeId);
     }
 
-    _followEnd();
+    // Tab selection transfers clearance between padding and the viewport.
+    // The previous viewport can still be resolved during reconciliation,
+    // and UIKit may also be changing its automatic insets in this batch.
+    // Leave the position to the native geometry owner during that transfer.
+    final transfersAccessoryClearance =
+        _legacyAccessoryPadding != _laidOutLegacyAccessoryPadding;
+    if (!transfersAccessoryClearance) _followEnd();
 
     // Native keyboard reveal may make an offset beyond the base content extent
     // legal. An offset callback alone must not replay a Dart clamp over that
     // range; only a changed content model requires this geometry correction.
-    if (contentSizeChanged && _pixels > maxScrollExtent) {
+    if (!transfersAccessoryClearance &&
+        contentSizeChanged &&
+        _pixels > maxScrollExtent) {
       _geometryScrollCorrectionPending = false;
       _pendingScrollCorrection = 0.0;
       _completeAnimationWaiters();
@@ -1750,7 +1786,13 @@ class LazyScrollViewElement extends NativeControlElement
             }
           }
 
-          final childElement = updateChild(reused, childWidget, index);
+          final Element? childElement;
+          _reboundRow = reused;
+          try {
+            childElement = updateChild(reused, childWidget, index);
+          } finally {
+            _reboundRow = null;
+          }
           if (childElement != null) {
             next[index] = childElement;
             structuralChanged = true;

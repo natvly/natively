@@ -26,6 +26,12 @@ open class NativelyViewGroup @JvmOverloads constructor(
     internal var hostedPreferredWidth: Double? = null
     internal var hostedPreferredHeight: Double? = null
 
+    // Only sheet presentation wrappers return Dart content extent to Material.
+    // The offer is captured before measuring children and never from their size.
+    internal var measuresSheetContent = false
+    internal var sheetMeasureOffer: Pair<Int, Int>? = null
+        private set
+
     private val publicationBlockedChildren = mutableSetOf<View>()
     private var consumingBlockedTouch = false
     private var inputBlocked = false
@@ -142,6 +148,11 @@ open class NativelyViewGroup @JvmOverloads constructor(
      * Measures children with exact constraints determined by Dart layout.
      */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (measuresSheetContent) {
+            check(MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED &&
+                MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED)
+            sheetMeasureOffer = MeasureSpec.getSize(widthMeasureSpec) to MeasureSpec.getSize(heightMeasureSpec)
+        }
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             if (child.visibility == GONE) continue
@@ -160,7 +171,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
         }
 
         val width = getDefaultSize(suggestedMinimumWidth, widthMeasureSpec)
-        val height = getDefaultSize(suggestedMinimumHeight, heightMeasureSpec)
+        val height = if (measuresSheetContent && childCount > 0) {
+            resolveSize(getChildAt(0).measuredHeight, heightMeasureSpec)
+        } else getDefaultSize(suggestedMinimumHeight, heightMeasureSpec)
         setMeasuredDimension(width, height)
     }
 

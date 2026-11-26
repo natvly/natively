@@ -216,7 +216,7 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 8;
+    return 9;
 }
 
 __attribute__((visibility("default")))
@@ -323,6 +323,11 @@ uint32_t natively_android_app_bar_content_abi_version(void) {
 
 __attribute__((visibility("default")))
 uint32_t natively_android_app_bar_button_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_native_theme_abi_version(void) {
     return 1;
 }
 
@@ -777,6 +782,7 @@ int32_t natively_android_clipboard_has_text(void) {
 } // extern "C"
 
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_entry_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_bar_options_version() { return 2; }
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_placement_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_abi_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_results_lifecycle_version() { return 1; }

@@ -8,6 +8,9 @@
 extern "C" {
 #endif
 
+/** Optional semantic native palette and selected-destination image capability. */
+uint32_t natively_ios_native_theme_abi_version(void);
+
 /**
  * Function pointer callback type invoked by the native host when an interactive
  * event occurs on a registered native node.

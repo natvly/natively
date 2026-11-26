@@ -102,6 +102,17 @@ class CachedIntrinsicMeasurementService extends IntrinsicMeasurementService {
   final MeasurementCache cache;
 
   @override
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => delegate.measureNavigationBar(
+    width: width,
+    maxHeight: maxHeight,
+    configuration: configuration,
+  );
+
+  @override
   ConfiguredButtonMeasurementContext queryButtonContext() =>
       delegate.queryButtonContext();
 

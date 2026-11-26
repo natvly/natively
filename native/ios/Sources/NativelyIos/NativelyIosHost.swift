@@ -163,6 +163,7 @@ public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     private var keyboardFrameInScreen: CGRect?
     private var environmentObservers: [NSObjectProtocol] = []
+    private var environmentTraitCleanup: (() -> Void)?
     private var keyboardObservation: NativelyKeyboardObservation?
     #endif
 
@@ -186,7 +187,25 @@ public final class NativelyIosHost: NSObject {
     /// Samples a measured presentation container without changing the application
     /// root or its deduplication cache. Keyboard geometry is converted into this
     /// container's coordinates, including for a sheet smaller than the window.
-    func sampleEnvironment(in rootView: UIView) -> NativelyEnvironmentSnapshot {
+    #if canImport(UIKit)
+    /// The guide can be parked offscreen while UIKit still shows its keyboard
+    /// preview on the departing page of an interactive pop.
+    func dockedKeyboardGuideIsOutsideWindow(of viewport: UIView) -> Bool {
+        guard let root = keyboardObservation?.superview,
+              let window = viewport.window, root.window === window else {
+            return false
+        }
+        let guide = window.convert(root.keyboardLayoutGuide.layoutFrame, from: root)
+        let epsilon: CGFloat = 0.5
+        return guide.width > 0 && (
+            guide.minX >= window.bounds.maxX - epsilon ||
+            guide.maxX <= window.bounds.minX + epsilon
+        )
+    }
+    #endif
+
+    func sampleEnvironment(in rootView: UIView,
+                           includesKeyboard: () -> Bool = { true }) -> NativelyEnvironmentSnapshot {
         let bounds = rootView.bounds
         let width = Double(bounds.width)
         let height = Double(bounds.height)
@@ -210,7 +229,7 @@ public final class NativelyIosHost: NSObject {
         var textScaleFactor = 1.0
 
         #if canImport(UIKit)
-        if let keyboardFrameInScreen {
+        if let keyboardFrameInScreen, includesKeyboard() {
             let keyboardFrame = rootView.convert(keyboardFrameInScreen, from: nil)
             let bounds = rootView.bounds
             let intersection = bounds.intersection(keyboardFrame)
@@ -620,13 +639,32 @@ public final class NativelyIosHost: NSObject {
         } else {
             childOwner = boundary
         }
+        func isDescendant(_ node: UInt64, of ancestor: UInt64) -> Bool {
+            var current: UInt64? = node
+            while let id = current {
+                if id == ancestor { return true }
+                current = nodeParents[id]
+            }
+            return false
+        }
+        let heldBars: [NativelyNavigationBarView] = command.oldRootId == 0 ? [] :
+            registeredEvents.compactMap { event in
+                guard event.eventType == "tabHostedScroll",
+                      let bar = nativeView(event.nodeId) as? NativelyNavigationBarView,
+                      let scroll = bar.hostedPrimaryScroll,
+                      isDescendant(scroll, of: command.oldRootId) ||
+                        isDescendant(event.nodeId, of: command.oldRootId) else { return nil }
+                return bar
+            }
+
         let old = command.oldRootId == 0 ? nil : nativeView(command.oldRootId)
         let logicalIndex: Int
         if let old {
             guard nodeParents[command.oldRootId] == identity.boundaryNodeId,
-                  old.superview === childOwner,
                   let index = childrenMap[identity.boundaryNodeId]?.firstIndex(of: command.oldRootId),
-                  childOwner.subviews.firstIndex(of: old) == index else {
+                  childOwner.subviews.firstIndex(of: old) == index || heldBars.contains(where: {
+                      $0.hostsCanonicalScroll(command.oldRootId, in: childOwner, at: index)
+                  }) else {
                 return .publicationScopeMismatch
             }
             logicalIndex = index
@@ -653,14 +691,6 @@ public final class NativelyIosHost: NSObject {
 
         let exitRoots = Set(command.additionalExitRootIds)
         var exitIds = Set<UInt64>()
-        func isDescendant(_ node: UInt64, of ancestor: UInt64) -> Bool {
-            var current: UInt64? = node
-            while let id = current {
-                if id == ancestor { return true }
-                current = nodeParents[id]
-            }
-            return false
-        }
         if publicationHolds.values.contains(where: { other in
             other.command.identity.boundaryNodeId != identity.boundaryNodeId &&
                 ([other.command.oldRootId] + other.command.additionalExitRootIds).contains {
@@ -714,6 +744,10 @@ public final class NativelyIosHost: NSObject {
         }
 
         if validateOnly { return .ok }
+
+        // The existing hold shield covers the canonical projection. Place the
+        // scroll back under it before staging a replacement.
+        for bar in heldBars { bar.restoreHostedPrimaryScroll() }
 
         func holdExits(_ previous: [UInt64: PublicationExitHold] = [:]) -> [UInt64: PublicationExitHold] {
             var exits = previous
@@ -1529,6 +1563,8 @@ public final class NativelyIosHost: NSObject {
             open: hold.command, revision: command.stageRevision, phase: 4, error: 0, abort: nil
         )
         publicationDependencies.removeValue(forKey: publicationKey(identity))
+        for id in stagedIds { (nativeView(id) as? NativelyTabShellView)?.setNeedsLayout() }
+        reconcilePublishedStandaloneScrolls()
 
         emitPublicationPublished(command)
         return .ok
@@ -1866,9 +1902,26 @@ public final class NativelyIosHost: NSObject {
         return state
     }
 
+    #if canImport(UIKit)
+    func activeDetachedSearch(in route: UIViewController) -> NativelyAppBarSearch? {
+        for node in platformNodes.values {
+            if case .view(let bar as NativelyNavigationBarView) = node,
+               let search = bar.activeSearch(in: route) {
+                return search
+            }
+        }
+        return nil
+    }
+    #endif
+
     public func cleanupNodeResources(_ id: UInt64) {
         #if canImport(UIKit)
         (nativeView(id) as? NativelyAppBarSearch)?.teardown()
+        (nativeView(id) as? NativelyTabShellView)?.detach()
+        if let bar = nativeView(id) as? NativelyNavigationBarView {
+            bar.detachSearch()
+            bar.setLegacyAccessory(nil)
+        }
         if configuredButtonProperties[id] != nil {
             (nativeView(id) as? UIButton)?.configurationUpdateHandler = nil
         }
@@ -1999,9 +2052,9 @@ public final class NativelyIosHost: NSObject {
 
     private func createPlatformView(type: String) -> UIView {
         switch type {
-        case "IndexedStack":
+        case "IndexedStack", "LegacyAccessoryFooter":
             #if canImport(UIKit)
-            return NativelyIndexedStackView()
+            return NativelyHitChildrenView(role: type)
             #else
             return UIView()
             #endif
@@ -3241,6 +3294,20 @@ public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     private func ensureEnvironmentObservers() {
         guard let rootView, environmentObservers.isEmpty else { return }
+        if #available(iOS 17.0, *) {
+            // Controller trait callbacks can precede the root view's new traits.
+            // Observe the same view sampleEnvironment reads, without depending
+            // on an incidental geometry or keyboard update to publish brightness.
+            MainActor.assumeIsolated {
+                let registration = rootView.registerForTraitChanges([UITraitUserInterfaceStyle.self]) {
+                    [weak self] (_: UIView, _: UITraitCollection) in
+                    _ = self?.updateEnvironment()
+                }
+                environmentTraitCleanup = { [weak rootView] in
+                    MainActor.assumeIsolated { rootView?.unregisterForTraitChanges(registration) }
+                }
+            }
+        }
         keyboardObservation = NativelyKeyboardObservation(in: rootView) { [weak self] frame in
             guard let self, self.keyboardFrameInScreen != frame else { return }
             self.keyboardFrameInScreen = frame
@@ -3343,6 +3410,8 @@ public final class NativelyIosHost: NSObject {
     }
 
     private func disposeEnvironmentObservers() {
+        environmentTraitCleanup?()
+        environmentTraitCleanup = nil
         keyboardObservation?.changed = nil
         keyboardObservation?.removeFromSuperview()
         keyboardObservation = nil
@@ -3399,6 +3468,11 @@ public final class NativelyIosHost: NSObject {
 
     // MARK: - Mutation Application (Two-Phase Commit)
 
+    private func applyViewFrame(_ frame: CGRect, to view: UIView, nodeId: UInt64) {
+        view.frame = frame
+        applyDecorationLayers(view: view, nodeId: nodeId)
+    }
+
     /// Atomically validates and applies a binary mutation buffer.
     public func applyMutations(buffer: UnsafeRawBufferPointer) -> NativelyWireError {
         #if canImport(UIKit)
@@ -3436,12 +3510,127 @@ public final class NativelyIosHost: NSObject {
         return applyDecodedMutations(commands)
     }
 
+#if canImport(UIKit)
+    private func reconcilePublishedStandaloneScrolls() {
+        guard #available(iOS 27.0, *) else { return }
+        for event in registeredEvents where event.eventType == "tabHostedScroll" {
+            guard let bar = nativeView(event.nodeId) as? NativelyNavigationBarView,
+                  bar.configuration?.hostsPrimaryScroll == true else { continue }
+            bar.reconcileHostedPrimaryScroll()
+        }
+    }
+
+    private func retireAffectedHostedScrolls(_ commands: [NativelyCommand]) -> [UInt64: NativelyNavigationBarView] {
+        var editedParents = Set<UInt64>()
+        var relocated = Set<UInt64>()
+        for command in commands {
+            switch command {
+            case .insertChild(let parent, let child, _), .moveChild(let parent, let child, _),
+                 .removeChild(let parent, let child):
+                editedParents.insert(parent)
+                relocated.insert(child)
+            case .deleteNode(let node):
+                relocated.insert(node)
+            default:
+                break
+            }
+        }
+
+        func relocatesAncestor(of node: UInt64) -> Bool {
+            var ancestor: UInt64? = node
+            while let current = ancestor {
+                if relocated.contains(current) { return true }
+                ancestor = nodeParents[current]
+            }
+            return false
+        }
+
+        var remaining: [UInt64: NativelyNavigationBarView] = [:]
+        for event in registeredEvents where event.eventType == "tabHostedScroll" {
+            let id = event.nodeId
+            guard let bar = nativeView(id) as? NativelyNavigationBarView,
+                  let scroll = bar.hostedPrimaryScroll else { continue }
+            // Restore before a canonical sibling index is consumed or an
+            // ancestor is released. Changes inside the scroll retain its slot.
+            if nodeParents[scroll].map(editedParents.contains) == true ||
+                relocatesAncestor(of: scroll) || relocatesAncestor(of: id) {
+                bar.restoreHostedPrimaryScroll()
+            } else {
+                remaining[scroll] = bar
+            }
+        }
+        return remaining
+    }
+
+    private func standaloneTabScrolls(
+        commands: [NativelyCommand], nodes: Set<UInt64>, types: [UInt64: String],
+        parents: [UInt64: UInt64], children: [UInt64: [UInt64]]
+    ) -> [UInt64: UInt64]? {
+        var configurations: [UInt64: NativelyNavigationBarView.Configuration] = [:]
+        for id in nodes where types[id] == "NavigationBar" {
+            configurations[id] = (nativeView(id) as? NativelyNavigationBarView)?.configuration
+        }
+        for command in commands {
+            if case .setProperty(let id, "navigationBar", .stringValue(let encoded)) = command,
+               nodes.contains(id), types[id] == "NavigationBar" {
+                configurations[id] = NativelyNavigationBarView.Configuration.decode(encoded)
+            }
+        }
+        for (bar, configuration) in configurations {
+            // The final destination is Search only when its detached editor is attached.
+            let hasSearch = children[bar]?.isEmpty == false
+            if hasSearch && configuration.prominentDestinationIndex == configuration.destinations.count - 1 {
+                return nil
+            }
+            if let customization = configuration.customization,
+               customization.entries.count != configuration.destinations.count - (hasSearch ? 1 : 0) {
+                return nil
+            }
+        }
+        let observations = configurations.compactMapValues(\.primaryScroll)
+        if observations.isEmpty { return [:] }
+
+        func isScroll(_ node: UInt64) -> Bool {
+            types[node] == "UIScrollView" || types[node] == "ScrollView"
+        }
+
+        let referenced = Set(observations.values)
+        var horizontal = Set(referenced.filter { id in
+            (nativeView(id) as? NativelyScrollView)?.scrollDirection == 1
+        })
+        for command in commands {
+            if case .setProperty(let id, "scrollDirection", let value) = command,
+               referenced.contains(id) {
+                if value == .intValue(1) { horizontal.insert(id) }
+                else { horizontal.remove(id) }
+            }
+        }
+
+        let routeRoots = Set(pageNavigators.values.flatMap(\.ownedRoots))
+        for (bar, scroll) in observations {
+            guard nodes.contains(scroll), isScroll(scroll), !horizontal.contains(scroll),
+                  let scope = parents[bar] else {
+                return nil
+            }
+            var ancestor = parents[scroll]
+            while let current = ancestor, current != scope {
+                if isScroll(current) || routeRoots.contains(current) { return nil }
+                ancestor = parents[current]
+            }
+            guard ancestor == scope else { return nil }
+        }
+        return observations
+    }
+#endif
+
     private func applyDecodedMutations(
         _ commands: [NativelyCommand],
         stagingBoundary: UInt64? = nil,
         publishingBoundary: UInt64? = nil,
         validateOnly: Bool = false
     ) -> NativelyWireError {
+        #if canImport(UIKit)
+        #endif
 
         let openings = commands.compactMap { command -> NativelyPublicationOpen? in
             if case .publicationOpen(let open) = command { return open }
@@ -3468,14 +3657,18 @@ public final class NativelyIosHost: NSObject {
             #if canImport(UIKit)
             if view is NativelyImageView { return "UIImageView" }
             if view is NativelyParagraph { return "NativeParagraph" }
+            if view is NativelyNavigationBarView { return "NavigationBar" }
+            if view is NativelyTabShellView { return "NavigationShell" }
             #endif
             if view is NativelyTextView { return "NativelyTextView" }
             if view is UILabel { return "UILabel" }
             if view is UITextView { return "UITextView" }
             if view is UITextField { return "UITextField" }
+            #if canImport(UIKit)
+            if let container = view as? NativelyHitChildrenView { return container.role }
+            #endif
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
-            if view is NativelyIndexedStackView { return "IndexedStack" }
             return "UIView"
         }
         #if canImport(UIKit)
@@ -3500,8 +3693,32 @@ public final class NativelyIosHost: NSObject {
             }
         }
         #if canImport(UIKit)
-        var hiddenViews = Set(registry.compactMap { id, view in view.isHidden ? id : nil })
         var shadowPreferred = subtreePreferred
+        var hiddenViews = Set<UInt64>()
+        var shadowTabPanes: [UInt64: [UInt64]] = [:]
+        var shadowTabSearch: [UInt64: UInt64] = [:]
+        var shadowTabAccessories: [UInt64: (root: UInt64, overlapsLegacyBody: Bool)] = [:]
+        var shadowSidebarGroups: [UInt64: [String]] = [:]
+        var shadowTabCustomization: [UInt64: NativelyTabCustomization] = [:]
+        var configuredTabNodes = Set<UInt64>()
+        for (id, node) in platformNodes {
+            guard case .view(let view) = node else { continue }
+            if view.isHidden { hiddenViews.insert(id) }
+            if let shell = view as? NativelyTabShellView, !shell.paneRoots.isEmpty {
+                shadowTabPanes[id] = shell.paneRoots
+                shadowTabSearch[id] = shell.searchNode
+                shadowTabAccessories[id] = shell.accessoryRoot.map { ($0, false) }
+                shadowSidebarGroups[id] = shell.sidebarIdentity
+                shadowTabCustomization[id] = shell.customization
+                configuredTabNodes.insert(id)
+            }
+            if let bar = view as? NativelyNavigationBarView, let config = bar.configuration {
+                shadowTabAccessories[id] = config.accessoryRoot.map { ($0, config.overlapsLegacyAccessory) }
+                shadowTabCustomization[id] = config.customization
+                configuredTabNodes.insert(id)
+            }
+        }
+        let previousTabAccessories = shadowTabAccessories
         var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
             if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
             return nil
@@ -3720,7 +3937,7 @@ public final class NativelyIosHost: NSObject {
                 #if !canImport(UIKit)
                 if type == "NativeCircularProgress" { return .invalidPropertyType }
                 #endif
-                guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -3760,9 +3977,19 @@ public final class NativelyIosHost: NSObject {
                     return .activeEventRegistrations
                 }
                 let deletedType = types[id]
+                #if canImport(UIKit)
+                hiddenViews.remove(id)
+                #endif
                 shadowImages.removeValue(forKey: id)
                 nodes.remove(id)
                 types.removeValue(forKey: id)
+                #if canImport(UIKit)
+                shadowTabPanes.removeValue(forKey: id)
+                shadowTabSearch.removeValue(forKey: id)
+                shadowTabAccessories.removeValue(forKey: id)
+                shadowTabCustomization.removeValue(forKey: id)
+                configuredTabNodes.remove(id)
+                #endif
                 children.removeValue(forKey: id)
                 if let creation = buttonCreations.removeValue(forKey: id),
                    let properties = shadowButtonProperties[id] {
@@ -3785,7 +4012,9 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
-                guard !["UIImageView", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? "") else { return .invalidParent }
+                guard !["UIImageView", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? ""),
+                      !["NavigationBar", "NavigationShell"].contains(types[parentId] ?? "") || types[childId] == "AppBarSearch"
+                else { return .invalidParent }
                 // Canonical reparenting requires RemoveChild then InsertChild.
                 guard parents[childId] == nil else {
                     return .invalidParent
@@ -3864,6 +4093,34 @@ public final class NativelyIosHost: NSObject {
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
                 }
+                #if canImport(UIKit)
+                if name == "navigationShell", case .stringValue(let encoded) = value {
+                    guard let config = NativelyTabShellView.Configuration.decode(encoded) else {
+                        return .invalidPropertyType
+                    }
+                    let roots = config.destinations.map(\.root)
+                    guard shadowTabPanes[id].map({ $0 == roots }) ?? true,
+                          shadowTabPanes[id] == nil || shadowTabSearch[id] == config.search,
+                          shadowTabPanes[id] == nil || shadowSidebarGroups[id] == config.sidebarGroup?.identity,
+                          !configuredTabNodes.contains(id) || shadowTabCustomization[id] == config.customization,
+                          roots.allSatisfy({ types[$0] == "UIView" && parents[$0] == nil })
+                    else { return .invalidParent }
+                    shadowTabPanes[id] = roots
+                    shadowTabSearch[id] = config.search
+                    shadowTabAccessories[id] = config.accessoryRoot.map { ($0, false) }
+                    shadowSidebarGroups[id] = config.sidebarGroup?.identity
+                    shadowTabCustomization[id] = config.customization
+                    configuredTabNodes.insert(id)
+                }
+                if name == "navigationBar", case .stringValue(let encoded) = value,
+                   let config = NativelyNavigationBarView.Configuration.decode(encoded) {
+                    guard !configuredTabNodes.contains(id) || shadowTabCustomization[id] == config.customization
+                    else { return .invalidParent }
+                    shadowTabAccessories[id] = config.accessoryRoot.map { ($0, config.overlapsLegacyAccessory) }
+                    shadowTabCustomization[id] = config.customization
+                    configuredTabNodes.insert(id)
+                }
+                #endif
                 if name == "hidden" {
                     #if canImport(UIKit)
                     if value == .boolValue(true) { hiddenViews.insert(id) }
@@ -3913,7 +4170,9 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", types[id] != "UIImageView", (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                let isTabEvent = ["tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType)
+                guard validTabEvent(type: types[id], event: eventType) else { return .invalidPropertyType }
+                guard isTabEvent || (types[id] != "AppBar" && types[id] != "UIImageView"), (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || isTabEvent || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -3927,7 +4186,9 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", types[id] != "UIImageView", (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                let isTabEvent = ["tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType)
+                guard validTabEvent(type: types[id], event: eventType) else { return .invalidPropertyType }
+                guard isTabEvent || (types[id] != "AppBar" && types[id] != "UIImageView"), (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || isTabEvent || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -4007,6 +4268,61 @@ public final class NativelyIosHost: NSObject {
         }
 
         #if canImport(UIKit)
+        for id in nodes where types[id] == "NavigationBar" && !(children[id] ?? []).isEmpty {
+            guard #available(iOS 26.0, *), children[id]?.count == 1 else { return .invalidParent }
+        }
+        var tabPaneOwners: [UInt64: UInt64] = [:]
+        for (shell, panes) in shadowTabPanes {
+            if let search = shadowTabSearch[shell] {
+                guard children[shell] == [search], types[search] == "AppBarSearch" else { return .invalidParent }
+            } else if !(children[shell] ?? []).isEmpty {
+                return .invalidParent
+            }
+            for pane in panes {
+                guard types[pane] == "UIView", parents[pane] == nil,
+                      !navigationRoots.contains(pane),
+                      tabPaneOwners.updateValue(shell, forKey: pane) == nil
+                else { return .invalidParent }
+            }
+        }
+        var tabRootOwners = tabPaneOwners
+        let searchResultRoots = Set(searchProperties.values.compactMap { properties -> UInt64? in
+            guard case .intValue(let id)? = properties["resultsRoot"], id > 0 else { return nil }
+            return UInt64(id)
+        })
+        for (shell, accessory) in shadowTabAccessories {
+            let root = accessory.root
+            guard types[root] == "UIView", parents[root] == nil,
+                  !navigationRoots.contains(root),
+                  !searchResultRoots.contains(root),
+                  tabRootOwners.updateValue(shell, forKey: root) == nil
+            else { return .invalidParent }
+            if #unavailable(iOS 26.0), types[shell] == "NavigationBar" {
+                let footerType = accessory.overlapsLegacyBody ? "LegacyAccessoryFooter" : "UIView"
+                guard let footer = parents[shell], types[footer] == footerType,
+                      children[footer] == [shell] else { return .invalidParent }
+            }
+        }
+        for shell in Set(shadowTabPanes.keys).union(shadowTabAccessories.keys) {
+            var ancestry = Set<UInt64>()
+            var node: UInt64? = shell
+            while let current = node {
+                guard ancestry.insert(current).inserted else { return .invalidParent }
+                node = parents[current] ?? tabRootOwners[current]
+            }
+        }
+        let tabPageNavigators: Set<UInt64>
+        if #available(iOS 26.0, *), !tabPaneOwners.isEmpty {
+            tabPageNavigators = Set(pageNavigators.keys.filter { id in
+                if let pane = parents[id] { return tabPaneOwners[pane] != nil }
+                // Before publication the pane owns its exact staged Navigator
+                // without a canonical parent edge.
+                guard let pane = stagedNodeOwners[id], tabPaneOwners[pane] != nil else { return false }
+                return publicationHolds[pane]?.command.identity.candidateRootId == id
+            })
+        } else {
+            tabPageNavigators = []
+        }
         for (id, properties) in shadowDecoration where nodes.contains(id) {
             guard let value = properties["imageCenterSlice"] else { continue }
             guard let slice = decorationCenterSlice(value),
@@ -4072,6 +4388,12 @@ public final class NativelyIosHost: NSObject {
             }
         }
 
+#if canImport(UIKit)
+        guard let standaloneScrolls = standaloneTabScrolls(
+            commands: commands, nodes: nodes, types: types, parents: parents, children: children
+        ) else { return .invalidNavigation }
+#endif
+
         // Resolve the designated scroll through the same validated route roots
         // as AppBar. No visible-controller or global-scroll association is used.
         var contentScrollIds = Set(platformNodes.compactMap { id, node -> UInt64? in
@@ -4085,16 +4407,28 @@ public final class NativelyIosHost: NSObject {
             }
         }
         var contentScrollRoots: [UInt64: UInt64] = [:]
+        let detachedSearchResults = Set(searchProperties.compactMap { editor, properties -> UInt64? in
+            guard let owner = parents[editor], types[owner] == "NavigationBar",
+                  case .intValue(let id)? = properties["resultsRoot"], id > 0 else { return nil }
+            return UInt64(id)
+        })
         scrollScan: for id in contentScrollIds {
             var ancestor = parents[id]
             var root: UInt64?
+            var tabPage = false
             while let current = ancestor {
                 // Inside a released page awaiting Dart's deletion (see AppBar above).
                 if releasedNavigationRoots.contains(current) { continue scrollScan }
+                if detachedSearchResults.contains(current) {
+                    root = current
+                    tabPage = true
+                    break
+                }
                 // Acknowledgement releases routes in Phase B. Their retained
                 // children still belong to the current owner during validation.
-                if pageNavigators.values.contains(where: { $0.ownedRoots.contains(current) }) {
+                if let (navigatorId, owner) = pageNavigators.first(where: { $0.value.ownedRoots.contains(current) }) {
                     root = current
+                    tabPage = tabPageNavigators.contains(navigatorId) && owner.ownsPageRoot(current)
                     break
                 }
                 if types[current] == "ScrollView" || types[current] == "UIScrollView" {
@@ -4102,7 +4436,7 @@ public final class NativelyIosHost: NSObject {
                 }
                 ancestor = parents[current]
             }
-            guard let root, occupiedAppBarRoots.contains(root),
+            guard let root, occupiedAppBarRoots.contains(root) || tabPage,
                   contentScrollRoots[root] == nil else { return .invalidNavigation }
             contentScrollRoots[root] = id
         }
@@ -4129,12 +4463,18 @@ public final class NativelyIosHost: NSObject {
             let nextEntry = searchProperties[id]?["searchEntry"]
             if let retained = nativeView(id) as? NativelyAppBarSearch,
                retained.properties["searchEntry"] != nextEntry { return .invalidPropertyType }
-            guard let parent = parents[id], types[parent] == "AppBar",
+            guard let parent = parents[id],
                   let p = searchProperties[id], NativelyAppBarSearch.validEditing(p),
                   case .intValue(let root)? = p["resultsRoot"], root > 0,
-                  (children[id] ?? []).isEmpty, parents[UInt64(root)] == nil, types[UInt64(root)] == "UIView",
-                  shadowButtonProperties[parent]?["searchNode"] == .intValue(Int64(id))
+                  (children[id] ?? []).isEmpty, parents[UInt64(root)] == nil, types[UInt64(root)] == "UIView"
             else { return .invalidPropertyType }
+            if shadowTabSearch[parent] == id || types[parent] == "NavigationBar" {
+                guard nextEntry == nil, p["searchPlacement"] == nil else { return .invalidPropertyType }
+            } else {
+                guard types[parent] == "AppBar",
+                      shadowButtonProperties[parent]?["searchNode"] == .intValue(Int64(id))
+                else { return .invalidPropertyType }
+            }
         }
         for id in nodes where types[id] == "AppBar" {
             let searches = (children[id] ?? []).filter { types[$0] == "AppBarSearch" }
@@ -4352,9 +4692,22 @@ public final class NativelyIosHost: NSObject {
 
         if validateOnly { return .ok }
 
+        #if canImport(UIKit)
+        let hostedBars = retireAffectedHostedScrolls(commands)
+        #endif
+
         // ---------------------------------------------------------------------
         // Phase B: Apply mutations to live UIKit views (transaction committed).
         // ---------------------------------------------------------------------
+        #if canImport(UIKit)
+        if #unavailable(iOS 26.0) {
+            // Retire the old association before any of its views can be released or reused.
+            for (owner, accessory) in previousTabAccessories where shadowTabAccessories[owner]?.root != accessory.root {
+                (nativeView(owner) as? NativelyNavigationBarView)?.setLegacyAccessory(nil)
+                (nativeView(owner) as? NativelyTabShellView)?.setLegacyAccessory(nil)
+            }
+        }
+        #endif
         // Scroll mapping/content/frame properties are applied as one logical
         // transaction. Reconcile the logical -> physical offset only after all
         // commands have been applied so intermediate property ordering cannot
@@ -4456,6 +4809,74 @@ public final class NativelyIosHost: NSObject {
                 #endif
                 let view: UIView
                 #if canImport(UIKit)
+                if type == "NavigationBar" {
+                    let bar = NativelyNavigationBarView(frame: .zero)
+                    bar.publicationAllowsAttachment = { [weak self] in self?.isStagedPublicationNode(id) == false }
+                    bar.hostedScrollAllowsAttachment = { [weak self] scroll in
+                        guard let self else { return false }
+                        return self.registeredEvents.contains(EventKey(nodeId: id, eventType: "tabHostedScroll")) &&
+                            !self.isStagedPublicationNode(id) && !self.isPublicationHeldNode(id) &&
+                            !self.isStagedPublicationNode(scroll) && !self.isPublicationHeldNode(scroll)
+                    }
+                    bar.onSearchChrome = { [weak self, weak bar] page, ownsChrome in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        for owner in self.pageNavigators.values {
+                            owner.setDetachedSearchChrome(ownsChrome, on: page)
+                        }
+                    }
+                    bar.onIntent = { [weak self, weak bar] index in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.dispatch(nodeId: id, eventType: "tabIntent", payload: [index])
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.onChrome = { [weak self, weak bar] top in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        var value = top.bitPattern.littleEndian
+                        let bytes = withUnsafeBytes(of: &value) { Array($0) }
+                        self.dispatch(nodeId: id, eventType: "tabChrome", payload: bytes)
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.onObstruction = { [weak self, weak bar] payload in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.dispatch(nodeId: id, eventType: "tabObstruction", payload: payload)
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    bar.onAccessoryViewport = { [weak self, weak bar] payload in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.dispatch(nodeId: id, eventType: "tabAccessoryViewport", payload: payload)
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.onHostedScroll = { [weak self, weak bar] scroll in
+                        let event = "tabHostedScroll"
+                        guard let self, let bar, self.nativeView(id) === bar,
+                              self.eventDispatcher != nil,
+                              !self.isStagedPublicationNode(id), !self.isPublicationHeldNode(id),
+                              self.registeredEvents.contains(EventKey(nodeId: id, eventType: event)) else {
+                            return false
+                        }
+                        var value = scroll.littleEndian
+                        self.dispatch(nodeId: id, eventType: event, payload: withUnsafeBytes(of: &value) { Array($0) })
+                        self.scheduleRuntimeFrame()
+                        return true
+                    }
+                    platformNodes[id] = .view(bar)
+                    childrenMap[id] = []
+                    continue
+                }
+                if type == "NavigationShell" {
+                    let shell = NativelyTabShellView()
+                    shell.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    shell.publicationAllowsAttachment = { [weak self] in self?.isStagedPublicationNode(id) == false }
+                    shell.emit = { [weak self, weak shell] event, bytes in
+                        guard let self, let shell, self.nativeView(id) === shell else { return }
+                        self.dispatch(nodeId: id, eventType: event, payload: bytes)
+                        self.scheduleRuntimeFrame()
+                    }
+                    platformNodes[id] = .view(shell)
+                    childrenMap[id] = []
+                    continue
+                }
                 if type == "AppBarSearch" {
                     let search = NativelyAppBarSearch()
                     search.emit = { [weak self, weak search] event, bytes in
@@ -4662,10 +5083,21 @@ public final class NativelyIosHost: NSObject {
                     slot.setNeedsLayout()
                     continue
                 }
+                if let owner = tabPaneOwners[id] {
+                    nativeView(owner)?.setNeedsLayout()
+                    continue
+                }
+                if let owner = tabRootOwners[id], types[owner] == "NavigationBar" { continue }
                 #endif
                 let applyFrame = {
-                    view.frame = CGRect(x: x, y: y, width: w, height: h)
-                    self.applyDecorationLayers(view: view, nodeId: id)
+                    let frame = CGRect(x: x, y: y, width: w, height: h)
+                    #if canImport(UIKit)
+                    if hostedBars[id]?.setHostedScrollFrame(frame) == true {
+                        self.applyDecorationLayers(view: view, nodeId: id)
+                        return
+                    }
+                    #endif
+                    self.applyViewFrame(frame, to: view, nodeId: id)
                 }
                 if nonanimatedApplicationIds.contains(id) {
                     performInitialApplicationWithoutAnimation(view, applyFrame)
@@ -4674,6 +5106,30 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .setProperty(let id, let name, let value):
+                #if canImport(UIKit)
+                if name == "nativeTheme" {
+                    let theme: NativelyThemePalette?
+                    if case .stringValue(let encoded) = value { theme = NativelyThemePalette.decode(encoded) } else { theme = nil }
+                    if let bar = nativeView(id) as? NativelyNavigationBarView { bar.applyTheme(theme); continue }
+                    if let shell = nativeView(id) as? NativelyTabShellView { shell.applyTheme(theme); continue }
+                }
+                if name == "navigationBar", let bar = nativeView(id) as? NativelyNavigationBarView,
+                   case .stringValue(let encoded) = value,
+                   let configuration = NativelyNavigationBarView.Configuration.decode(encoded) {
+                    bar.configure(configuration)
+                    continue
+                }
+                if name == "navigationShell", let shell = nativeView(id) as? NativelyTabShellView,
+                   case .stringValue(let encoded) = value,
+                   let configuration = NativelyTabShellView.Configuration.decode(encoded) {
+                    shell.configure(
+                        configuration,
+                        roots: configuration.destinations.map { nativeView($0.root)! },
+                        accessory: configuration.accessoryRoot.flatMap { nativeView($0) }
+                    )
+                    continue
+                }
+                #endif
                 if name == "hidden" {
                     let view = nativeView(id)!
                     let hidden = value == .boolValue(true)
@@ -4825,8 +5281,8 @@ public final class NativelyIosHost: NSObject {
                shadowButtonProperties[id]?["buttonIOSBarProminent"] == .boolValue(true) {
                 if case .colorValue(let fill)? = shadowButtonProperties[id]?["buttonBackground"] {
                     itemTint = NativelyTextStyleResolver.resolveColor(fill)
-                } else { itemTint = nil }
-            } else { itemTint = input.iconColor }
+                } else { itemTint = input.ambientTint }
+            } else { itemTint = input.iconColor ?? input.ambientTint }
             if item.tintColor != itemTint { item.tintColor = itemTint }
             if case .boolValue(let enabled)? = shadowButtonProperties[id]?["enabled"], item.isEnabled != enabled {
                 item.isEnabled = enabled
@@ -4957,7 +5413,6 @@ public final class NativelyIosHost: NSObject {
             }
         }
         for id in changedAppBars {
-
             guard let item = nativeAppBar(id) else { return .invalidPropertyType }
             let titleSize: Int64
             if case .intValue(let value)? = shadowButtonProperties[id]?["appBarTitleSize"] {
@@ -5061,12 +5516,22 @@ public final class NativelyIosHost: NSObject {
                 let attributes = applyAppBarTitle(item, properties: properties)
                 Self.applyAppBarSubtitle(item, properties: properties)
                 if let (owner, root, _) = appBarOwners[id] {
-                    owner.configureAppBarTitle(attributes, forRoot: root)
+                    let palette: NativelyThemePalette?
+                    if case .stringValue(let encoded)? = properties["nativeTheme"] {
+                        palette = NativelyThemePalette.decode(encoded)
+                    } else { palette = nil }
+                    let tint = (palette?.accent ?? palette?.roles?["primary"]).map(NativelyTextStyleResolver.resolveColor)
+                    // An accent-only theme does not declare a page surface.
+                    // Its native chrome must keep the platform appearance.
+                    let style: UIUserInterfaceStyle
+                    if let palette, palette.roles != nil {
+                        style = palette.brightness == 0 ? .dark : .light
+                    } else { style = .unspecified }
+                    owner.configureAppBarTitle(attributes, forRoot: root, tint: tint, interfaceStyle: style)
                 }
-                configuredButtonProperties[id] = properties
             }
         }
-        for owner in pageNavigators.values {
+        for (navigatorId, owner) in pageNavigators {
             let owned = appBarOwners.filter { $0.value.0 === owner }
             let bars = Dictionary(uniqueKeysWithValues: owned.map { ($0.value.1, $0.key) })
             let directions = Dictionary(uniqueKeysWithValues: owned.compactMap { entry -> (UInt64, Int64)? in
@@ -5084,7 +5549,7 @@ public final class NativelyIosHost: NSObject {
             owner.configureAppBars(bars, directions: directions, backIndicatorTexts: indicatorTexts)
             owner.configureContentScrollViews(contentScrollRoots.compactMapValues {
                 nativeView($0) as? NativelyScrollView
-            })
+            }, ownsTabEdge: tabPageNavigators.contains(navigatorId))
         }
         for (barId, _) in inactiveAppBars {
             guard case .intValue(let rawId)? = shadowButtonProperties[barId]?["searchNode"],
@@ -5101,12 +5566,71 @@ public final class NativelyIosHost: NSObject {
             if let parent = parents[id], releasedAppBars.contains(parent) { continue }
             guard let search = nativeView(id) as? NativelyAppBarSearch,
                   let parent = parents[id] else { return .invalidNavigation }
+            let page: UIViewController
+            let matchesOwner: () -> Bool
             search.isBranchAppBarSearch = branchAppBars.contains(parent)
             search.apply(searchProperties[id] ?? [:])
             if inactiveAppBars[parent] != nil { continue }
-            guard let (owner, root, _) = appBarOwners[parent],
-                  let page = owner.viewController(forRoot: root) else { return .invalidNavigation }
-            attachAppBarSearch(search, id: id, bar: parent, page: page, owner: owner, root: root)
+            if #available(iOS 26.0, *), let bar = nativeView(parent) as? NativelyNavigationBarView {
+                page = bar.attachSearch(search)
+                search.attachToSearchTab(page)
+                matchesOwner = { [weak self, weak bar, weak page, weak search] in
+                    guard let self, let bar, let page, let search else { return false }
+                    return self.nativeView(parent) === bar && bar.ownsSearch(search, page: page)
+                }
+            } else if let shell = nativeView(parent) as? NativelyTabShellView, shell.searchNode == id,
+               let searchOwner = shell.searchOwner {
+                page = searchOwner
+                search.attachToSearchTab(page)
+                matchesOwner = { [weak self, weak shell, weak page] in
+                    guard let self, let shell, let page else { return false }
+                    return self.nativeView(parent) === shell && shell.searchNode == id && shell.searchOwner === page
+                }
+            } else {
+                guard let (owner, root, _) = appBarOwners[parent],
+                      let routePage = owner.viewController(forRoot: root) else { return .invalidNavigation }
+                attachAppBarSearch(search, id: id, bar: parent, page: routePage, owner: owner, root: root)
+                continue
+            }
+            if case .intValue(let result)? = searchProperties[id]?["resultsRoot"],
+               let view = nativeView(UInt64(result)) {
+                search.attachResults(view)
+                if types[parent] == "NavigationBar" {
+                    let scroll = contentScrollRoots[UInt64(result)].flatMap { nativeView($0) as? NativelyScrollView }
+                    search.results.configureDetachedScroll(scroll)
+                }
+                search.associationIsCurrent = { [weak self, weak search, weak view] in
+                    guard let self, let search, let view else { return false }
+                    return self.nativeView(id) === search && self.nodeParents[id] == parent &&
+                        matchesOwner() &&
+                        self.nativeView(UInt64(result)) === view && search.resultsRoot === view &&
+                        search.controller.searchResultsController === search.results
+                }
+            }
+        }
+        for id in nodes where types[id] == "NavigationBar" {
+            guard let bar = nativeView(id) as? NativelyNavigationBarView else { continue }
+            if #available(iOS 26.0, *) {
+                let scrollId = standaloneScrolls[id]
+                let scroll = scrollId.flatMap { nativeView($0) as? NativelyScrollView }
+                let accessory = bar.configuration?.accessoryRoot.flatMap { nativeView($0) }
+                let hostedRoot = scrollId.flatMap { scrollId -> UIView? in
+                    guard bar.configuration?.hostsPrimaryScroll == true else { return nil }
+                    var ancestor = parents[id]
+                    while let root = ancestor {
+                        if contentScrollRoots[root] == scrollId { return nativeView(root) }
+                        ancestor = parents[root]
+                    }
+                    return nil
+                }
+                bar.updateController(scroll: scroll, hasSearch: !(children[id] ?? []).isEmpty, accessory: accessory,
+                                     hostedScrollId: scrollId, hostedRouteRoot: hostedRoot)
+            } else {
+                bar.setLegacyAccessory(bar.configuration?.accessoryRoot.flatMap { nativeView($0) })
+            }
+        }
+        for id in shadowTabPanes.keys {
+            (nativeView(id) as? NativelyTabShellView)?.commitSelection()
         }
         for command in commands {
             if case .searchActive(let id, let active) = command {
@@ -5120,9 +5644,9 @@ public final class NativelyIosHost: NSObject {
                 let next = shadowButtonProperties[id] ?? [:]
                 NativelyMeasurementHost.applyConfiguredButton(
                     button, template: prepared.0, input: prepared.1,
-                    foregroundChanged: previous["textColor"] != next["textColor"] ||
+                    foregroundChanged: previous["nativeTheme"] != next["nativeTheme"] || previous["textColor"] != next["textColor"] ||
                         previous["buttonResolvedForeground"] != next["buttonResolvedForeground"],
-                    iconChanged: associations[id]?.1 == 1 || ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconFontWeight", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
+                    iconChanged: previous["nativeTheme"] != next["nativeTheme"] || associations[id]?.1 == 1 || ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconFontWeight", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
                         "buttonIconPlacement", "buttonIconMirror", "buttonIconColor", "textColor"].contains { previous[$0] != next[$0] }
                 )
             }
@@ -6627,7 +7151,7 @@ public final class NativelyIosHost: NSObject {
             return
         }
 
-        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange", "tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType) {
             return
         }
 
@@ -6679,6 +7203,10 @@ public final class NativelyIosHost: NSObject {
         let key = EventKey(nodeId: id, eventType: eventType)
         registeredEvents.remove(key)
         #if canImport(UIKit)
+        if eventType == "tabHostedScroll" {
+            (nativeView(id) as? NativelyNavigationBarView)?.retireHostedScrollReporting()
+            return
+        }
         if let item = nativeItem(id), item.customView == nil {
             item.target = nil
             item.action = nil
@@ -6696,7 +7224,7 @@ public final class NativelyIosHost: NSObject {
             return
         }
 
-        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange", "tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent"].contains(eventType) {
             return
         }
 
@@ -6940,6 +7468,9 @@ public final class NativelyIosHost: NSObject {
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
         #if canImport(UIKit)
+        for event in registeredEvents where event.eventType == "tabHostedScroll" {
+            (nativeView(event.nodeId) as? NativelyNavigationBarView)?.retireHostedScrollReporting()
+        }
         for id in platformNodes.keys {
             (eventView(id) as? UIButton)?.contextMenuInteraction?.dismissMenu()
             (eventView(id) as? UIButton)?.menu = nil
@@ -7225,7 +7756,16 @@ public func natively_ios_set_lazy_range_preparer(_ callback: NativelyLazyRangePr
 #if canImport(UIKit)
 import UIKit
 
-private final class NativelyIndexedStackView: UIView {
+private final class NativelyHitChildrenView: UIView {
+    let role: String
+
+    init(role: String) {
+        self.role = role
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
         return hit === self ? nil : hit

@@ -19,7 +19,12 @@ export 'package:natively_layout/natively_layout.dart'
         TextDirection,
         VerticalDirection;
 export 'package:natively_native_model/natively_native_model.dart'
-    show NavigationPresentation;
+    show
+        NavigationPresentation,
+        IOSSheetOptions,
+        IOSSheetDetent,
+        AndroidSheetOptions,
+        AndroidSheetState;
 
 export 'src/align.dart';
 export 'src/autofill.dart';
@@ -57,17 +62,37 @@ export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
-export 'src/native_theme.dart';
+export 'src/native_theme.dart' show Theme, ThemeData, ThemeMode;
+export 'src/color_scheme.dart';
+export 'src/navigation/android_navigation_bar_appearance.dart';
 export 'src/navigation/activity.dart'
     show associateNavigationContentFailure, describeNavigationContentFailure;
-export 'src/navigation/navigator.dart';
+export 'src/navigation/navigation_shell.dart'
+    show
+        IOSNavigationBarOptions,
+        IOSNavigationBarCustomization,
+        IOSTabCustomization,
+        IOSTabCustomizationPlacement,
+        IOSNavigationSidebarGroup,
+        IOSNavigationSidebarSection,
+        IOSTabAccessoryPlacement,
+        IOSTabBarMinimizeBehavior,
+        IOSTabPresentation,
+        NavigationBar,
+        NavigationBarTheme,
+        NavigationBarThemeData,
+        NavigationBranch,
+        NavigationDestination,
+        NavigationDestinationLabelBehavior,
+        NavigationShell;
+export 'src/navigation/navigator.dart' hide validatePairedSidebarLocations;
 export 'src/navigation/transaction.dart'
     show NavigationFailure, isReportedNavigationFailure;
 export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';
 export 'src/safe_area.dart';
-export 'src/scaffold.dart';
+export 'src/scaffold.dart' hide PairedLegacyAccessoryBody;
 export 'src/scroll_controller.dart';
 export 'src/scroll_view.dart';
 export 'src/scrollbar.dart';
@@ -90,7 +115,8 @@ export 'src/text_button.dart'
         IOSIconButtonConfiguration,
         IOSIconButtonStyle,
         IOSIconButtonAppearance,
-        measureCollapsedAppBarHeight;
+        measureCollapsedAppBarHeight,
+        PairedNavigationSearchControl;
 export 'src/text_button_theme.dart';
 export 'src/text_editing_controller.dart';
 export 'src/text_field.dart';

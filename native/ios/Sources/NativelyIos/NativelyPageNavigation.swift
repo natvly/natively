@@ -155,6 +155,20 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         return routes.values.first { $0.presentation.root == root }
     }
 
+    func ownsPageRoot(_ root: UInt64) -> Bool {
+        routes.values.contains { $0.presentation.root == root && $0.presentation.kind == 0 }
+    }
+
+    func setDetachedSearchChrome(_ ownsChrome: Bool, on page: UIViewController) {
+        guard let route = page as? NativelyRouteViewController,
+              routes[route.presentation.presentation] === route,
+              route.detachedSearchOwnsChrome != ownsChrome else { return }
+        route.detachedSearchOwnsChrome = ownsChrome
+        if route.navigationController?.topViewController === route {
+            applyChrome(for: route, animated: false)
+        }
+    }
+
     func configureAppBars(_ bars: [UInt64: UInt64], directions: [UInt64: Int64],
                           backIndicatorTexts: [UInt64: String] = [:]) {
         var visibilityChanges = Set<UInt64>()
@@ -169,8 +183,12 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             if route.backIndicatorText == nil { route.clearBackIndicator() }
             if id == nil {
                 route.appBarTitleAttributes = [:]
+                route.appBarTint = nil
+                route.appBarInterfaceStyle = .unspecified
                 route.navigationItem.largeTitleDisplayMode = .never
                 route.navigationItem.title = nil
+                route.navigationItem.titleView = nil
+                NativelyIosHost.applyAppBarSubtitle(route.navigationItem, properties: [:])
                 if #available(iOS 16.0, *) { route.navigationItem.style = .navigator }
                 route.navigationItem.rightBarButtonItems = nil
                 route.navigationItem.leftBarButtonItems = nil
@@ -193,20 +211,30 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
     }
 
-    func configureContentScrollViews(_ scrolls: [UInt64: NativelyScrollView]) {
+    func configureContentScrollViews(_ scrolls: [UInt64: NativelyScrollView], ownsTabEdge: Bool) {
         for route in routes.values {
-            let next = route.appBarNode == nil ? nil : scrolls[route.presentation.root]
+            let tabPage = ownsTabEdge && route.presentation.kind == 0
+            let next = (route.appBarNode != nil || tabPage) ? scrolls[route.presentation.root] : nil
             let previous = route.contentScrollView(for: .top)
-            guard previous !== next else { continue }
-
-            previous?.contentInsetAdjustmentBehavior = .never
-            next?.contentInsetAdjustmentBehavior = .automatic
-            route.setContentScrollView(next, for: .top)
+            if previous !== next {
+                previous?.contentInsetAdjustmentBehavior = .never
+                route.setContentScrollView(next, for: .top)
+            }
+            if let next, next.contentInsetAdjustmentBehavior != .automatic {
+                next.contentInsetAdjustmentBehavior = .automatic
+            }
+            if tabPage && route.contentScrollView(for: .bottom) !== next {
+                route.setContentScrollView(next, for: .bottom)
+            }
         }
     }
 
-    func configureAppBarTitle(_ attributes: [NSAttributedString.Key: Any], forRoot root: UInt64) {
-        routes.values.first(where: { $0.presentation.root == root })?.appBarTitleAttributes = attributes
+    func configureAppBarTitle(_ attributes: [NSAttributedString.Key: Any], forRoot root: UInt64,
+                              tint: UIColor? = nil, interfaceStyle: UIUserInterfaceStyle = .unspecified) {
+        let route = routes.values.first(where: { $0.presentation.root == root })
+        route?.appBarTitleAttributes = attributes
+        route?.appBarTint = tint
+        route?.appBarInterfaceStyle = interfaceStyle
     }
 
     private func applyChrome(for route: NativelyRouteViewController, animated: Bool,
@@ -214,6 +242,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         // Title-only styling must not replace UIKit's standard/scroll-edge
         // appearance, which also carries platform-owned background behaviour.
         let controller = sheetControllers[route.presentation.presentation] ?? self.controller
+        controller.navigationBar.tintColor = route.appBarTint
+        // Scope palette brightness to native chrome. UIKit still resolves its
+        // title, materials and controls; page and presentation traits are separate.
+        controller.navigationBar.overrideUserInterfaceStyle = route.appBarInterfaceStyle
         if route.navigationItem.largeTitleDisplayMode == .always {
             controller.navigationBar.prefersLargeTitles = true
         }
@@ -243,7 +275,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
         route.applyBackIndicator(in: controller)
 
-        let hidden = route.appBarNode == nil
+        let hidden = route.appBarNode == nil || route.detachedSearchOwnsChrome
         let delegate: UINavigationControllerDelegate = hidden ? noChromeDelegate : self
         if controller === self.controller && controller.delegate !== delegate {
             controller.delegate = delegate
@@ -292,10 +324,21 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               let page = tx.desired.first, page.kind == 0,
               stageIds.contains(page.root), ownedRoots.isSubset(of: stageIds),
               let content = host.nativeView(page.root), content.superview == nil,
-              edgeInteraction == nil, controller.transitionCoordinator == nil,
-              controller.presentedViewController == nil,
+              edgeInteraction == nil,
               controller.topViewController?.presentedViewController == nil else { return false }
-        return true
+        return (controller.transitionCoordinator == nil && controller.presentedViewController == nil) ||
+            hasAncestorSearchPresentation
+    }
+
+    private var hasAncestorSearchPresentation: Bool {
+        // UIKit also returns an ancestor's presentation and coordinator here.
+        guard let owner = controller.parent,
+              let editor = controller.presentedViewController as? UISearchController,
+              NativelyTabShellView.ownsSearchEditor(editor, in: owner) else { return false }
+        guard let transition = controller.transitionCoordinator else { return true }
+        let from = transition.viewController(forKey: .from)
+        let to = transition.viewController(forKey: .to)
+        return (from === owner && to === editor) || (from === editor && to === owner)
     }
 
     func alignStagedDirection(_ direction: UIUserInterfaceLayoutDirection) {
@@ -388,8 +431,13 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 if !isLeadingEdge && scroll.isScrollEnabled && scrollsHorizontally {
                     return false
                 }
-            } else if !(view.gestureRecognizers ?? []).isEmpty {
-                return false
+            } else if let recognizers = view.gestureRecognizers {
+                // A branch root's Back recognizers are disabled. The tab
+                // controller's container tap recognizers can coexist with a pan.
+                let tabContainer = view.next is UITabBarController
+                if recognizers.contains(where: {
+                    $0.isEnabled && !(tabContainer && $0 is UITapGestureRecognizer)
+                }) { return false }
             }
             touchedView = view.superview
         }
@@ -556,10 +604,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                                desired: [NativelyNavigationPresentation]) -> NativelyAppBarSearch? {
         guard !desired.isEmpty, desired.count < before.count,
               Array(before.prefix(desired.count)) == desired,
-              let departing = before.last, let route = routes[departing.presentation],
-              let search = route.navigationItem.searchController?.delegate as? NativelyAppBarSearch,
-              search.page === route else { return nil }
-        return search
+              let departing = before.last, let route = routes[departing.presentation] else { return nil }
+        if let search = route.navigationItem.searchController?.delegate as? NativelyAppBarSearch,
+           search.page === route { return search }
+        return host.activeDetachedSearch(in: route)
     }
 
     func prepare(_ command: NativelyNavigationCommand) throws {
@@ -609,7 +657,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 let sheet = UINavigationController(rootViewController: route)
                 sheet.setNavigationBarHidden(true, animated: false)
                 sheet.modalPresentationStyle = .pageSheet
-                sheet.sheetPresentationController?.detents = [.medium(), .large()]
+                presentation.sheetOptions?.apply(to: sheet)
                 sheetControllers[presentation.presentation] = sheet
             }
         }
@@ -1449,8 +1497,11 @@ private final class NativelyRouteViewController: UIViewController {
     private var readyGeneration: UInt64 = 0
     private var authoritativeGeometry = false
     var appBarNode: UInt64?
+    var detachedSearchOwnsChrome = false
     var appBarDirection: Int64?
     var appBarTitleAttributes: [NSAttributedString.Key: Any] = [:]
+    var appBarInterfaceStyle: UIUserInterfaceStyle = .unspecified
+    var appBarTint: UIColor?
     var backIndicatorText: String?
 
     private weak var indicatorPredecessor: UINavigationItem?
@@ -1605,7 +1656,7 @@ private final class NativelyRouteViewController: UIViewController {
 
         // Discover the real destination subtree before UIKit chooses its bar
         // transition. This viewport is provisional; no content attaches here.
-        publishMetrics(host.sampleEnvironment(in: viewport))
+        publishMetrics(sampleRouteEnvironment(in: viewport))
         "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
         return !closed && transaction.phase == 0 && generation == 1
     }
@@ -1665,6 +1716,13 @@ private final class NativelyRouteViewController: UIViewController {
         disappeared?()
     }
 
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        // A route-local AppBar switch can change the safe area without
+        // resizing the full-bleed route view.
+        refreshEnvironment()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         host.refreshHostedSubtreeGeometry()
@@ -1680,9 +1738,45 @@ private final class NativelyRouteViewController: UIViewController {
         }
     }
 
+    private var hasFocusedEditor: Bool {
+        func containsFocusedEditor(_ view: UIView) -> Bool {
+            if view.isFirstResponder && (view is UITextField || view is UITextView) {
+                return true
+            }
+            return view.subviews.contains(where: containsFocusedEditor)
+        }
+        return viewIfLoaded.map(containsFocusedEditor) ?? false
+    }
+
+    private func sampleRouteEnvironment(in viewport: UIView) -> NativelyEnvironmentSnapshot {
+        host.sampleEnvironment(in: viewport) {
+            // The detached editor has its own measured results viewport.
+            // Keep its keyboard out of the retained origin even while UIKit
+            // is handing the selected tab back during dismissal.
+            guard !detachedSearchOwnsChrome, host.activeDetachedSearch(in: self) == nil else {
+                return false
+            }
+            guard presentation.kind == 0 else { return true }
+
+            let transition = transitionCoordinator ?? navigationController?.transitionCoordinator
+            if let transition, transition.initiallyInteractive,
+               let departing = transition.viewController(forKey: .from) as? NativelyRouteViewController,
+               let revealed = transition.viewController(forKey: .to) as? NativelyRouteViewController {
+                // The preview follows the route with the active editor.
+                // UIKit can lay out both pages before moving its guide.
+                if departing === self { return !revealed.hasFocusedEditor }
+                if revealed === self {
+                    if departing.hasFocusedEditor { return false }
+                    if hasFocusedEditor { return true }
+                }
+            }
+            return !host.dockedKeyboardGuideIsOutsideWindow(of: viewport) || hasFocusedEditor
+        }
+    }
+
     private func publishMetrics(force: Bool = false) {
         guard !closed, view.bounds.width > 0, view.bounds.height > 0 else { return }
-        publishMetrics(host.sampleEnvironment(in: view), force: force)
+        publishMetrics(sampleRouteEnvironment(in: view), force: force)
     }
 
     private func publishMetrics(_ next: NativelyEnvironmentSnapshot, force: Bool = false) {
@@ -1717,7 +1811,7 @@ private final class NativelyRouteViewController: UIViewController {
         if generation <= 1 || generation != self.generation {
             return "readiness is for metrics generation \(generation), route expects \(self.generation)"
         }
-        let current = host.sampleEnvironment(in: view)
+        let current = sampleRouteEnvironment(in: view)
         if measured != current {
             func describe(_ e: NativelyEnvironmentSnapshot?) -> String {
                 guard let e else { return "none" }
@@ -1732,7 +1826,7 @@ private final class NativelyRouteViewController: UIViewController {
     }
     func isStagedContentDrawable(_ expectedGeneration: UInt64) -> Bool {
         !closed && authoritativeGeometry && transaction.phase == 0 && generation == expectedGeneration &&
-            readyGeneration == generation && measured == host.sampleEnvironment(in: view) &&
+            readyGeneration == generation && measured == sampleRouteEnvironment(in: view) &&
             view.bounds.width > 0 && view.bounds.height > 0
     }
     func canBegin(readyInBatch: Bool) -> Bool {
@@ -1750,7 +1844,7 @@ private final class NativelyRouteViewController: UIViewController {
         // Confirm its current UIKit layout when its navigation transaction is
         // admitted, rather than requiring a second appearance callback.
         view.layoutIfNeeded()
-        guard measured == host.sampleEnvironment(in: view) else { return false }
+        guard measured == sampleRouteEnvironment(in: view) else { return false }
         transaction.contentLaidOut(presentation.presentation, generation: generation)
         return true
     }

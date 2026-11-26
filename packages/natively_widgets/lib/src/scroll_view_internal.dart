@@ -49,6 +49,7 @@ class NativelyBoxScrollView extends StatelessWidget {
     }
 
     return NativelyPrimaryScroll(
+      vertical: view.scrollDirection == Axis.vertical,
       candidate:
           view.primary ??
           (!view.shrinkWrap &&
@@ -85,12 +86,16 @@ class _BoxScrollContents extends StatelessWidget {
         ? media.padding.copyWith(left: 0, right: 0)
         : media.padding.copyWith(top: 0, bottom: 0);
     final padding = view.padding ?? automaticPadding;
+    final standaloneBottomPadding =
+        NativelyPrimaryScrollScope.standaloneBottomPaddingOf(context);
     final viewport = LazyScrollView(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
       shrinkWrap: view.shrinkWrap,
       keepsEndVisible: view.keepsEndVisible,
-      padding: padding,
+      padding: standaloneBottomPadding == 0
+          ? padding
+          : padding + EdgeInsets.only(bottom: standaloneBottomPadding),
       controller: view.controller,
       cacheExtent: resolveNativelyCacheExtent(view),
       keyboardDismissBehavior:

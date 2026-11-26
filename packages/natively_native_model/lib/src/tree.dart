@@ -460,21 +460,22 @@ void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
 }
 
 void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
-  final isItemType =
-      node.viewType.value == 'AppBarIconButton' ||
-      node.viewType.value == 'AppBarSearch';
-  if (node.viewType.value != 'AppBar' &&
-      isItemType != node.hasNativeOwnedGeometry) {
+  final type = node.viewType.value;
+  final parentType = snapshot.nodes[node.parentId]?.viewType.value;
+  final isSearch = type == 'AppBarSearch';
+  final isItemType = type == 'AppBarIconButton' || isSearch;
+  final parentIsTabBar =
+      parentType == 'NavigationShell' || parentType == 'NavigationBar';
+  if (type != 'AppBar' && isItemType != node.hasNativeOwnedGeometry) {
     throw StateError(
       'Node ${node.id} type ${node.viewType} has incompatible geometry authority.',
     );
   }
   if (isItemType &&
-      (node.parentId == null ||
-          snapshot[node.parentId!]?.viewType.value != 'AppBar' ||
+      ((parentType != 'AppBar' && !(isSearch && parentIsTabBar)) ||
           node.children.isNotEmpty)) {
     throw StateError(
-      'Native item ${node.id} requires an AppBar parent and no children.',
+      'Native item ${node.id} requires a compatible parent and no children.',
     );
   }
   if (node.viewType.value == 'AppBar') {
@@ -493,6 +494,13 @@ void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
       throw StateError(
         'AppBar ${node.id} accepts at most one search association.',
       );
+    }
+  } else if (type == 'NavigationShell' || type == 'NavigationBar') {
+    if (node.children.length > 1 ||
+        node.children.any(
+          (id) => snapshot[id]?.viewType.value != 'AppBarSearch',
+        )) {
+      throw StateError('$type ${node.id} accepts one managed search item.');
     }
   } else {
     for (final childId in node.children) {

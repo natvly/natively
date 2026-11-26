@@ -119,6 +119,163 @@ void main() {
     await operation.committed;
   }
 
+  test(
+    'routed failure admits a rebuilt presenter with stable identities',
+    () async {
+      await seed();
+      final home = nav.committed.single;
+      final pending = nav.reconcile([
+        route<Object?>('home'),
+        route<void>('failed detail'),
+      ]);
+      final failure = expectLater(pending, throwsA(isA<NavigationFailure>()));
+      await pump();
+
+      final tx = nav.active!;
+      expect(tx.desired.first, isNot(same(home)));
+      expect(tx.desired.first.lifetimeId, home.lifetimeId);
+      expect(tx.desired.first.presentationId, home.presentationId);
+
+      nav.accepted(tx.identity);
+      final incoming = tx.desired.last.presentationId;
+      nav.measured(
+        tx.identity,
+        incoming,
+        3,
+        const MediaQueryData(size: Size(320, 480)),
+      );
+      final command = nav.recordContentFailure(
+        incoming,
+        requestPageRollback: true,
+      );
+
+      expect(
+        command,
+        NativeNavigationCommand.failPreparation(tx.identity, incoming, 3),
+      );
+      expect(
+        nav.recordContentFailure(incoming, requestPageRollback: true),
+        isNull,
+      );
+
+      nav.settle(
+        tx.identity,
+        NavigationOutcome.rolledBack,
+        actualRevision: nav.revision,
+        actualPresentations: [home.presentationId],
+        nativeError: -22,
+      );
+
+      await failure;
+      expect(acknowledgements.last.acknowledgesFailedDestination, isTrue);
+      nav.released(tx.identity, tx.releasePresentationIds);
+      expect(nav.committed.single, same(home));
+
+      final retry = nav.reconcile([
+        route<Object?>('home'),
+        route<void>('failed detail'),
+      ]);
+      await pump();
+
+      final retryTx = nav.active!;
+      nav.accepted(retryTx.identity);
+      expect(
+        nav.recordContentFailure(incoming, requestPageRollback: true),
+        isNull,
+      );
+
+      final retryPresentation = retryTx.desired.last.presentationId;
+      expect(
+        nav.recordContentFailure(retryPresentation, requestPageRollback: true),
+        isNull,
+      );
+      nav.measured(
+        retryTx.identity,
+        retryPresentation,
+        1,
+        const MediaQueryData(size: Size(320, 480)),
+      );
+      nav.contentCommitted(retryTx.identity, retryPresentation, 1);
+      nav.began(retryTx.identity);
+      commit();
+
+      await retry;
+      expect(nav.committed.first.lifetimeId, home.lifetimeId);
+      expect(nav.committed.first.presentationId, home.presentationId);
+    },
+  );
+
+  test('routed failure cannot roll back a different presenter', () async {
+    await seed();
+    final home = nav.committed.single;
+    final pending = nav.reconcile([
+      route<Object?>('other home'),
+      route<void>('detail'),
+    ]);
+    await pump();
+
+    final tx = nav.active!;
+    expect(tx.desired.first.lifetimeId, isNot(home.lifetimeId));
+    expect(tx.desired.first.presentationId, isNot(home.presentationId));
+    nav.accepted(tx.identity);
+
+    final incoming = tx.desired.last.presentationId;
+    nav.measured(
+      tx.identity,
+      incoming,
+      1,
+      const MediaQueryData(size: Size(320, 480)),
+    );
+
+    expect(
+      nav.recordContentFailure(incoming, requestPageRollback: true),
+      isNull,
+    );
+    acceptAndBegin();
+    commit();
+    await pending;
+  });
+
+  test(
+    'sheet rebuild retains identity and changed options reject before preparation',
+    () async {
+      await seed();
+      NavigationPresentation options(bool grabber) =>
+          NavigationPresentation.sheet(
+            ios: IOSSheetOptions(prefersGrabberVisible: grabber),
+          );
+      final operation = nav.push(route<int>('sheet', kind: options(true)));
+      await pump();
+      acceptAndBegin();
+      commit();
+      await operation.committed;
+      final original = nav.committed.last;
+      final count = preparations.length;
+      await nav.reconcile([
+        route<Object?>('home'),
+        route<int>('sheet', kind: options(true)),
+      ]);
+      expect(nav.committed.last.presentationId, original.presentationId);
+      expect(nav.committed.last.lifetimeId, original.lifetimeId);
+      expect(preparations.length, count);
+      await expectLater(
+        nav.reconcile([
+          route<Object?>('home'),
+          route<int>('sheet', kind: options(false)),
+        ]),
+        throwsA(isA<NavigationFailure>()),
+      );
+      expect(preparations.length, count);
+      expect(nav.committed.last.presentationId, original.presentationId);
+      final pop = nav.pop(42);
+      await pump();
+      acceptAndBegin();
+      commit();
+      await pop;
+      expect(await operation.result, 42);
+    },
+  );
+
   test('queued routed replacement revalidates the committed top', () async {
     await seed();
     final homeLifetime = nav.committed.single.lifetimeId;
@@ -503,7 +660,7 @@ void main() {
     'preparation delta inserts only the new sheet with its base presenter',
     () async {
       await seed();
-      nav.push(route<void>('sheet', kind: NavigationPresentation.sheet));
+      nav.push(route<void>('sheet', kind: NavigationPresentation.sheet()));
       await pump();
       final rootsRequested = <int>[];
       final command = nav.active!.preparationCommand((entry) {
@@ -523,7 +680,7 @@ void main() {
             presentationId: 2,
             rootNodeId: 102,
             presenterId: 1,
-            kind: NavigationPresentation.sheet,
+            kind: NavigationPresentation.sheet(),
           ),
         ),
       ]);
@@ -600,7 +757,7 @@ void main() {
       final priorPreparations = preparations.length;
       final update = nav.reconcile([
         route<Object?>('home'),
-        route<int>('details', kind: NavigationPresentation.sheet),
+        route<int>('details', kind: NavigationPresentation.sheet()),
       ]);
       await pump();
       expect(preparations.length, priorPreparations + 1);
@@ -647,12 +804,12 @@ void main() {
       final home = nav.committed.single;
 
       final sheet = nav.push(
-        route<int>('sheet', kind: NavigationPresentation.sheet),
+        route<int>('sheet', kind: NavigationPresentation.sheet()),
       );
       await pump();
       expect(
         nav.active!.desired.last.spec.presentation,
-        NavigationPresentation.sheet,
+        NavigationPresentation.sheet(),
       );
       expect(
         nav.active!
@@ -675,7 +832,7 @@ void main() {
       expect(await sheet.result, 1);
 
       final standalone = nav.reconcile([
-        route<int>('standalone', kind: NavigationPresentation.sheet),
+        route<int>('standalone', kind: NavigationPresentation.sheet()),
       ]);
       await expectLater(standalone, throwsA(isA<NavigationFailure>()));
       expect(nav.committed.single.lifetimeId, home.lifetimeId);
@@ -809,7 +966,7 @@ void main() {
                 rootNodeId: mismatch == 'root' ? 999 : 101,
                 presenterId: mismatch == 'presenter' ? 99 : 0,
                 kind: mismatch == 'kind'
-                    ? NavigationPresentation.sheet
+                    ? NavigationPresentation.sheet()
                     : NavigationPresentation.page,
               ),
             ],
@@ -1028,7 +1185,7 @@ void main() {
     'invalid topology is rejected before ID allocation/native work',
     () async {
       final op = nav.push(
-        route<int>('bad', kind: NavigationPresentation.sheet),
+        route<int>('bad', kind: NavigationPresentation.sheet()),
       );
       await Future.wait([
         expectLater(op.committed, throwsA(isA<NavigationFailure>())),
@@ -1327,7 +1484,7 @@ void main() {
       commit();
       final page = nav.committed.last;
       final sheet = nav.push(
-        route<int>('sheet', kind: NavigationPresentation.sheet),
+        route<int>('sheet', kind: NavigationPresentation.sheet()),
       );
       await pump();
       acceptAndBegin();
@@ -1422,7 +1579,7 @@ void main() {
     () async {
       await seed();
       final sheet = nav.push(
-        route<int>('sheet', kind: NavigationPresentation.sheet),
+        route<int>('sheet', kind: NavigationPresentation.sheet()),
       );
       await pump();
       final next = nav.push(route<int>('later'));

@@ -182,7 +182,7 @@ sealed class NativelyCommand {
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 8
+        const val ABI_VERSION = 9
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -752,11 +752,11 @@ class NativelyWireDecoder {
 /** Owned decoded values; no incoming direct ByteBuffer is retained. */
 /** Event payloads use the existing dispatcher; progress intentionally has no encoding. */
 object NativelyNavigationEvents {
-    private fun frame(identity: NativelyNavigationIdentity, tag: Int, size: Int,
+    private fun frame(identity: NativelyNavigationIdentity, tag: Int, size: Int, version: Int = 1,
                       write: (ByteBuffer) -> Unit): ByteArray {
         require(identity.epoch > 0 && identity.navigator > 0 && identity.transaction > 0 && identity.revision >= 0)
         val buffer = ByteBuffer.allocate(39 + size).order(ByteOrder.LITTLE_ENDIAN)
-        buffer.putShort(1).put(tag.toByte()).putInt(32 + size)
+        buffer.putShort(version.toShort()).put(tag.toByte()).putInt(32 + size)
         buffer.putLong(identity.epoch).putLong(identity.navigator)
             .putLong(identity.transaction).putLong(identity.revision)
         write(buffer)
@@ -800,7 +800,7 @@ object NativelyNavigationEvents {
     }
 
     fun metrics(id: NativelyNavigationIdentity, presentation: Long, generation: Long,
-                environment: NativelyEnvironmentSnapshot): ByteArray {
+                environment: NativelyEnvironmentSnapshot, layoutOffer: Pair<Double, Double>? = null): ByteArray {
         require(presentation > 0 && generation > 0)
         val bytes = environment.encode()
         val values = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
@@ -812,7 +812,11 @@ object NativelyNavigationEvents {
         require(environment.logicalWidth > 0 && environment.logicalHeight > 0 &&
             environment.devicePixelRatio > 0 && environment.textScaleFactor > 0)
         require(environment.orientation in 0..1 && environment.textDirection in 0..1)
-        return frame(id, 2, 192) { it.putLong(presentation).putLong(generation).put(bytes) }
+        layoutOffer?.let { require(it.first.isFinite() && it.first > 0 && it.second.isFinite() && it.second > 0) }
+        return frame(id, 2, 192 + if (layoutOffer == null) 0 else 16, if (layoutOffer == null) 1 else 2) {
+            it.putLong(presentation).putLong(generation).put(bytes)
+            layoutOffer?.let { offer -> it.putDouble(offer.first).putDouble(offer.second) }
+        }
     }
 
     fun settled(id: NativelyNavigationIdentity, outcome: Int, revision: Long,
@@ -829,18 +833,24 @@ object NativelyNavigationEvents {
             require(if (p.kind == 0) p.presenter == 0L else
                 index > 0 && index == projection.lastIndex && p.presenter == projection[index - 1].presentation)
         }
-        return frame(id, 4, 15 + projection.size * 33) { buffer ->
+        val configured = projection.any { it.sheetOptions != null }
+        val extra = if (configured) projection.sumOf { 4 + (it.sheetOptions?.bytes?.size ?: 4) } else 0
+        return frame(id, 4, 15 + projection.size * 33 + extra, if (configured) 3 else 1) { buffer ->
             buffer.put(outcome.toByte()).putLong(revision).putInt(error).putShort(projection.size.toShort())
             projection.forEach { p ->
                 buffer.putLong(p.lifetime).putLong(p.presentation).putLong(p.root)
                     .putLong(p.presenter).put(p.kind.toByte())
+                if (configured) {
+                    val bytes = p.sheetOptions?.bytes ?: byteArrayOf(0, 0, 0, 0)
+                    buffer.putInt(bytes.size).put(bytes)
+                }
             }
         }
     }
 }
 
 data class NativelyNavigationIdentity(val epoch: Long, val navigator: Long, val transaction: Long, val revision: Long)
-data class NativelyNavigationPresentation(val lifetime: Long, val presentation: Long, val root: Long, val presenter: Long, val kind: Int)
+data class NativelyNavigationPresentation(val lifetime: Long, val presentation: Long, val root: Long, val presenter: Long, val kind: Int, internal val sheetOptions: NativelySheetOptions? = null)
 data class NativelyNavigationEdit(val kind: Int, val index: Long, val lifetime: Long = 0, val oldPresentation: Long = 0, val incoming: NativelyNavigationPresentation? = null)
 data class NativelyNavigationCommand(
     val action: Int, val identity: NativelyNavigationIdentity,
@@ -909,14 +919,19 @@ private fun decodeNavigation(action: Int, body: ByteBuffer): NativelyNavigationC
     fun u32(): Long { need(4); return body.int.toLong() and 0xffffffffL }
     fun id(allowZero: Boolean = false): Long { need(8); val value = body.long; valid(if (allowZero) value >= 0 else value > 0); return value }
     fun presentation(): NativelyNavigationPresentation {
-        val p = NativelyNavigationPresentation(id(), id(), id(), id(true), u8())
+        var p = NativelyNavigationPresentation(id(), id(), id(), id(true), u8())
+        if (action == 8) {
+            val count = u32(); valid(count <= 16384); need(count.toInt())
+            val bytes = ByteArray(count.toInt()); body.get(bytes)
+            p = p.copy(sheetOptions = NativelySheetOptions.decode(bytes, p.kind).takeUnless { bytes.contentEquals(byteArrayOf(0, 0, 0, 0)) })
+        }
         valid(p.kind in 0..2 && if (p.kind == 0) p.presenter == 0L else p.presenter > 0 && p.presenter != p.presentation)
         return p
     }
-    valid(action in 1..6)
+    valid(action in 1..8)
     val identity = NativelyNavigationIdentity(id(), id(), id(), id(true))
     val result = when (action) {
-        1 -> {
+        1, 8 -> {
             valid(identity.transaction % 2L == 1L)
             val count = u16(); need(count * 21)
             val edits = ArrayList<NativelyNavigationEdit>()
@@ -938,9 +953,13 @@ private fun decodeNavigation(action: Int, body: ByteBuffer): NativelyNavigationC
                 }
             }
             valid(incoming.intersect(outgoing).isEmpty())
-            NativelyNavigationCommand(action, identity, edits.toList())
+            NativelyNavigationCommand(1, identity, edits.toList())
         }
         2 -> NativelyNavigationCommand(action, identity, presentation = id(), generation = id())
+        7 -> {
+            valid(identity.transaction % 2L == 1L)
+            NativelyNavigationCommand(action, identity, presentation = id(), generation = id())
+        }
         4 -> {
             val outcome = u8(); valid(outcome in 0..2); val revision = id(true)
             valid(outcome != 0 || identity.revision < Long.MAX_VALUE)

@@ -210,7 +210,7 @@ void main() {
       });
 
       test('rejects preceding, future and unknown ABI versions', () {
-        for (final version in [7, 9, 99]) {
+        for (final version in [8, 10, 99]) {
           final bytes = encoder.encode(MutationBatch.empty);
           ByteData.sublistView(bytes).setUint32(4, version, Endian.little);
           expect(
@@ -553,7 +553,7 @@ void main() {
         );
         final bytes = encoder.encode(MutationBatch([mutation]));
         final data = ByteData.sublistView(bytes);
-        expect(data.getUint32(4, Endian.little), 8);
+        expect(data.getUint32(4, Endian.little), 9);
         expect(data.getUint32(12, Endian.little), 17);
         expect(data.getUint8(16), 0x0E);
         expect(data.getUint64(17, Endian.little), 77);

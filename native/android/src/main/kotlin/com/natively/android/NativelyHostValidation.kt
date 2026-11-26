@@ -4,7 +4,9 @@ internal fun isScrollType(type: String): Boolean =
     type == "UIScrollView" || type == "ScrollView"
 
 internal fun isSupportedViewType(type: String): Boolean =
-    type == "NativeParagraph" || type == "UIImageView" || type == "NativeCircularProgress" || isTextType(type) || isSelectableTextType(type) || isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+    type == "NativeParagraph" || type == "UIImageView" || type == "NativeCircularProgress" ||
+        type in setOf("NavigationShell", "NavigationBar") || isTextType(type) || isSelectableTextType(type) ||
+        isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
 internal fun isEditableTextType(type: String): Boolean =
     type == "UITextField" || type == "NativelyTextView"
@@ -27,6 +29,8 @@ internal fun isContainerType(type: String): Boolean =
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
     if (type == "UIImageView" || type == "NativeCircularProgress") return false
+    if (type == "NavigationShell") return eventType in setOf("tabIntent", "tabViewport")
+    if (type == "NavigationBar") return eventType == "tabIntent"
     if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true
     if (eventType in setOf("nativeMenuSelect", "nativeMenuLifecycle") && type in setOf("AppBarIconButton", "IconButton", "TextButton", "UIButton")) return true
     if ((eventType == "hostedBounds" || eventType == "imageState") && type == "UIView") return true

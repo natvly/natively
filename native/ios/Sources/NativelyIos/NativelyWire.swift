@@ -263,7 +263,7 @@ enum NativelyPublicationEvents {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 8
+    public static let abiVersion: UInt32 = 9
     public static let headerLength = 16
 
     public init() {}
@@ -890,11 +890,11 @@ public enum NativelyNavigationEvents {
         var little = value.littleEndian
         withUnsafeBytes(of: &little) { data.append(contentsOf: $0) }
     }
-    private static func frame(_ id: NativelyNavigationIdentity, _ tag: UInt8, _ body: Data = Data()) throws -> Data {
+    private static func frame(_ id: NativelyNavigationIdentity, _ tag: UInt8, _ body: Data = Data(), version: UInt16 = 1) throws -> Data {
         try check(id.epoch > 0 && id.navigator > 0 && id.transaction > 0)
         try check([id.epoch, id.navigator, id.transaction, id.revision].allSatisfy { $0 <= UInt64(Int64.max) })
         var data = Data()
-        put(UInt16(1), into: &data); put(tag, into: &data); put(UInt32(32 + body.count), into: &data)
+        put(version, into: &data); put(tag, into: &data); put(UInt32(32 + body.count), into: &data)
         for value in [id.epoch, id.navigator, id.transaction, id.revision] { put(value, into: &data) }
         data.append(body)
         return data
@@ -935,6 +935,7 @@ public enum NativelyNavigationEvents {
         try check(revision == id.revision + (outcome == 0 ? 1 : 0))
         try check(outcome == 2 ? error < 0 : error == 0)
         try check(projection.count <= 65535 && (!projection.isEmpty || (outcome == 2 && id.revision == 0)))
+        let configured = projection.contains { $0.sheetOptions != nil }
         var lifetimes = Set<UInt64>(), presentations = Set<UInt64>(), roots = Set<UInt64>()
         var data = Data(); put(outcome, into: &data); put(revision, into: &data)
         put(error, into: &data); put(UInt16(projection.count), into: &data)
@@ -944,8 +945,13 @@ public enum NativelyNavigationEvents {
             try check(p.kind == 0 ? p.presenter == 0 : index > 0 && index == projection.count - 1 && p.presenter == projection[index - 1].presentation)
             for value in [p.lifetime, p.presentation, p.root, p.presenter] { put(value, into: &data) }
             put(p.kind, into: &data)
+            if configured {
+                let bytes = p.sheetOptions?.bytes ?? Data([0, 0, 0, 0])
+                put(UInt32(bytes.count), into: &data)
+                data.append(bytes)
+            }
         }
-        return try frame(id, 4, data)
+        return try frame(id, 4, data, version: configured ? 3 : 1)
     }
     public static func metrics(_ id: NativelyNavigationIdentity, presentation: UInt64, generation: UInt64,
                                environment: NativelyEnvironmentSnapshot) throws -> Data {
@@ -971,6 +977,7 @@ public struct NativelyNavigationIdentity: Equatable {
 public struct NativelyNavigationPresentation: Equatable {
     public let lifetime: UInt64, presentation: UInt64, root: UInt64, presenter: UInt64
     public let kind: UInt8
+    public var sheetOptions: NativelySheetOptions? = nil
 }
 public struct NativelyNavigationEdit: Equatable {
     public let kind: UInt8
@@ -1047,15 +1054,23 @@ private func decodeNavigation(action: UInt8, body: UnsafeRawBufferPointer) throw
         try valid(value <= UInt64(Int64.max) && (allowZero || value > 0)); return value
     }
     func presentation() throws -> NativelyNavigationPresentation {
-        let p = NativelyNavigationPresentation(lifetime: try id(), presentation: try id(), root: try id(), presenter: try id(true), kind: UInt8(try number(1)))
+        var p = NativelyNavigationPresentation(lifetime: try id(), presentation: try id(), root: try id(), presenter: try id(true), kind: UInt8(try number(1)))
+        if action == 8 {
+            let count = Int(try number(4))
+            try valid(count <= 16384 && count <= body.count - offset)
+            let bytes = Data(body[offset..<(offset + count)])
+            offset += count
+            let options = try NativelySheetOptions.decode(bytes, kind: p.kind)
+            if bytes != Data([0, 0, 0, 0]) { p.sheetOptions = options }
+        }
         try valid(p.kind <= 2 && (p.kind == 0 ? p.presenter == 0 : p.presenter > 0 && p.presenter != p.presentation))
         return p
     }
-    try valid((1...6).contains(action))
+    try valid((1...6).contains(action) || action == 8)
     let identity = NativelyNavigationIdentity(epoch: try id(), navigator: try id(), transaction: try id(), revision: try id(true))
-    var result = NativelyNavigationCommand(action: action, identity: identity)
+    var result = NativelyNavigationCommand(action: action == 8 ? 1 : action, identity: identity)
     switch action {
-    case 1:
+    case 1, 8:
         try valid(identity.transaction % 2 == 1)
         let count = Int(try number(2))
         guard count * 21 <= body.count - offset else { throw NativelyWireError.truncatedBuffer }

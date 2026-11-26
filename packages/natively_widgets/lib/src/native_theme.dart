@@ -1,11 +1,27 @@
+import 'dart:convert';
+
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+
+import 'color_scheme.dart';
+import 'icon_button_theme.dart';
 import 'text_button_theme.dart';
 import 'text_style.dart';
 
 /// Chooses an application palette; does not override native system appearance.
-enum ThemeMode { system, light, dark }
+enum ThemeMode {
+  /// Selects the palette using ambient platform brightness.
+  system,
+
+  /// Selects the light application palette without changing system appearance.
+  light,
+
+  /// Selects darkTheme, falling back to theme in NativeApp.
+  dark,
+}
 
 enum _ThemeAspect {
   brightness,
@@ -13,9 +29,11 @@ enum _ThemeAspect {
   accentColor,
   textStyle,
   textButtonTheme,
+  iconButtonTheme,
+  colorScheme,
 }
 
-/// Experimental native theme tokens, consumed through explicit widget properties.
+/// Experimental native theme values with per-control semantic color mapping.
 /// Null tokens preserve the existing native defaults and font metric contract.
 final class ThemeData {
   const ThemeData({
@@ -24,13 +42,30 @@ final class ThemeData {
     this.accentColor,
     this.textStyle,
     this.textButtonTheme = const TextButtonThemeData(),
+    this.iconButtonTheme = const IconButtonThemeData(),
+    this.colorScheme,
   });
 
+  /// Required palette brightness; must match colorScheme.brightness when a scheme is supplied.
   final Brightness brightness;
+
+  /// Optional surface override; null lets each consumer use its semantic or native default.
   final Color? backgroundColor;
+
+  /// Optional native accent override; null preserves the semantic scheme/native accent.
   final Color? accentColor;
+
+  /// Optional inherited text tokens; native controls retain their admitted metric/typography contract.
   final TextStyle? textStyle;
+
+  /// Application fallback for text-button component themes; defaults to empty style data.
   final TextButtonThemeData textButtonTheme;
+
+  /// Application fallback for icon-button component themes; defaults to empty style data.
+  final IconButtonThemeData iconButtonTheme;
+
+  /// Optional semantic palette. Only documented native consumers use its roles; null removes it.
+  final ColorScheme? colorScheme;
 
   /// Null arguments retain their tokens. Construct fresh data to remove tokens.
   ThemeData copyWith({
@@ -39,12 +74,16 @@ final class ThemeData {
     Color? accentColor,
     TextStyle? textStyle,
     TextButtonThemeData? textButtonTheme,
+    IconButtonThemeData? iconButtonTheme,
+    ColorScheme? colorScheme,
   }) => ThemeData(
     brightness: brightness ?? this.brightness,
     backgroundColor: backgroundColor ?? this.backgroundColor,
     accentColor: accentColor ?? this.accentColor,
     textStyle: textStyle ?? this.textStyle,
     textButtonTheme: textButtonTheme ?? this.textButtonTheme,
+    iconButtonTheme: iconButtonTheme ?? this.iconButtonTheme,
+    colorScheme: colorScheme ?? this.colorScheme,
   );
 
   @override
@@ -55,7 +94,9 @@ final class ThemeData {
           other.backgroundColor == backgroundColor &&
           other.accentColor == accentColor &&
           other.textStyle == textStyle &&
-          other.textButtonTheme == textButtonTheme;
+          other.textButtonTheme == textButtonTheme &&
+          other.iconButtonTheme == iconButtonTheme &&
+          other.colorScheme == colorScheme;
 
   @override
   int get hashCode => Object.hash(
@@ -64,33 +105,62 @@ final class ThemeData {
     accentColor,
     textStyle,
     textButtonTheme,
+    iconButtonTheme,
+    colorScheme,
   );
 }
 
 /// Virtual inherited scope. Local data replaces the nearest palette completely.
-/// This scope supplies tokens; it does not automatically style native controls.
+/// Explicit component values take precedence over semantic color defaults.
 final class Theme extends InheritedModel<Object> {
   const Theme({super.key, required this.data, required super.child});
 
+  /// Complete local palette; it replaces rather than merges the nearest ancestor data.
   final ThemeData data;
+
+  void _validate() {
+    if (data.colorScheme != null &&
+        data.colorScheme!.brightness != data.brightness) {
+      throw ArgumentError('ThemeData brightness must match its ColorScheme.');
+    }
+  }
+
+  @override
+  InheritedModelElement<Object> createElement() {
+    _validate();
+    return super.createElement();
+  }
 
   /// Subscribes to all tokens in the nearest theme.
   static ThemeData of(BuildContext context) => _lookup(context);
 
+  /// Reads brightness and subscribes only to that theme aspect. Requires a Theme ancestor.
   static Brightness brightnessOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.brightness).brightness;
 
+  /// Reads the optional background token with a granular dependency. Requires a Theme ancestor.
   static Color? backgroundColorOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.backgroundColor).backgroundColor;
 
+  /// Reads the optional accent token with a granular dependency. Requires a Theme ancestor.
   static Color? accentColorOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.accentColor).accentColor;
 
+  /// Reads inherited text tokens with a granular dependency. Requires a Theme ancestor.
   static TextStyle? textStyleOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.textStyle).textStyle;
 
+  /// Reads text-button theme data with a granular dependency. Requires a Theme ancestor.
   static TextButtonThemeData textButtonThemeOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.textButtonTheme).textButtonTheme;
+
+  /// Reads the optional scheme with a granular dependency. Requires a Theme ancestor.
+  static ColorScheme? colorSchemeOf(BuildContext context) =>
+      _lookup(context, _ThemeAspect.colorScheme).colorScheme;
+
+  /// Reads icon-button theme data with a granular dependency. Requires a Theme ancestor.
+  static IconButtonThemeData iconButtonThemeOf(BuildContext context) =>
+      _lookup(context, _ThemeAspect.iconButtonTheme).iconButtonTheme;
 
   static ThemeData _lookup(BuildContext context, [_ThemeAspect? aspect]) {
     final theme = InheritedModel.inheritFrom<Theme>(context, aspect: aspect);
@@ -99,7 +169,10 @@ final class Theme extends InheritedModel<Object> {
   }
 
   @override
-  bool updateShouldNotify(Theme oldWidget) => data != oldWidget.data;
+  bool updateShouldNotify(Theme oldWidget) {
+    _validate();
+    return data != oldWidget.data;
+  }
 
   @override
   bool updateShouldNotifyDependent(Theme oldWidget, Set<Object> dependencies) =>
@@ -114,7 +187,107 @@ final class Theme extends InheritedModel<Object> {
           _ThemeAspect.textStyle => data.textStyle != oldWidget.data.textStyle,
           _ThemeAspect.textButtonTheme =>
             data.textButtonTheme != oldWidget.data.textButtonTheme,
+          _ThemeAspect.iconButtonTheme =>
+            data.iconButtonTheme != oldWidget.data.iconButtonTheme,
+          _ThemeAspect.colorScheme =>
+            data.colorScheme != oldWidget.data.colorScheme,
           _ => false,
         },
       );
+}
+
+/// Internal canonical projection; intentionally absent from the public barrel.
+/// Colors are paint inputs and never part of an intrinsic measurement request.
+Map<String, NativeValue> nativeThemeProperties(
+  BuildContext context,
+  ConfiguredButtonMeasurementContext? host,
+) {
+  if (context.getInheritedWidgetOfExactType<Theme>() == null) return const {};
+  final scheme = Theme.colorSchemeOf(context);
+  final accent = Theme.accentColorOf(context);
+  if (scheme == null && accent == null) return const {};
+  requireNativeThemeCapability(host);
+  final surface = Theme.backgroundColorOf(context) ?? scheme?.surface;
+  final roles = scheme == null
+      ? null
+      : <String, int>{
+          'primary': scheme.primary.value,
+          'onPrimary': scheme.onPrimary.value,
+          'primaryContainer': scheme.primaryContainer.value,
+          'onPrimaryContainer': scheme.onPrimaryContainer.value,
+          'primaryFixed': scheme.primaryFixed.value,
+          'primaryFixedDim': scheme.primaryFixedDim.value,
+          'onPrimaryFixed': scheme.onPrimaryFixed.value,
+          'onPrimaryFixedVariant': scheme.onPrimaryFixedVariant.value,
+          'secondary': scheme.secondary.value,
+          'onSecondary': scheme.onSecondary.value,
+          'secondaryContainer': scheme.secondaryContainer.value,
+          'onSecondaryContainer': scheme.onSecondaryContainer.value,
+          'secondaryFixed': scheme.secondaryFixed.value,
+          'secondaryFixedDim': scheme.secondaryFixedDim.value,
+          'onSecondaryFixed': scheme.onSecondaryFixed.value,
+          'onSecondaryFixedVariant': scheme.onSecondaryFixedVariant.value,
+          'tertiary': scheme.tertiary.value,
+          'onTertiary': scheme.onTertiary.value,
+          'tertiaryContainer': scheme.tertiaryContainer.value,
+          'onTertiaryContainer': scheme.onTertiaryContainer.value,
+          'tertiaryFixed': scheme.tertiaryFixed.value,
+          'tertiaryFixedDim': scheme.tertiaryFixedDim.value,
+          'onTertiaryFixed': scheme.onTertiaryFixed.value,
+          'onTertiaryFixedVariant': scheme.onTertiaryFixedVariant.value,
+          'error': scheme.error.value,
+          'onError': scheme.onError.value,
+          'errorContainer': scheme.errorContainer.value,
+          'onErrorContainer': scheme.onErrorContainer.value,
+          'surface': scheme.surface.value,
+          'onSurface': scheme.onSurface.value,
+          'surfaceDim': scheme.surfaceDim.value,
+          'surfaceBright': scheme.surfaceBright.value,
+          'surfaceContainerLowest': scheme.surfaceContainerLowest.value,
+          'surfaceContainerLow': scheme.surfaceContainerLow.value,
+          'surfaceContainer': scheme.surfaceContainer.value,
+          'surfaceContainerHigh': scheme.surfaceContainerHigh.value,
+          'surfaceContainerHighest': scheme.surfaceContainerHighest.value,
+          'onSurfaceVariant': scheme.onSurfaceVariant.value,
+          'outline': scheme.outline.value,
+          'outlineVariant': scheme.outlineVariant.value,
+          'shadow': scheme.shadow.value,
+          'scrim': scheme.scrim.value,
+          'inverseSurface': scheme.inverseSurface.value,
+          'onInverseSurface': scheme.onInverseSurface.value,
+          'inversePrimary': scheme.inversePrimary.value,
+          'surfaceTint': scheme.surfaceTint.value,
+        };
+  for (final value in [
+    if (accent != null) accent.value,
+    if (surface != null) surface.value,
+    ...?roles?.values,
+  ]) {
+    if (value < 0 || value > 0xffffffff) {
+      throw ArgumentError.value(
+        value,
+        'color',
+        'Expected unsigned 32-bit ARGB.',
+      );
+    }
+  }
+  return {
+    'nativeTheme': NativeValue.string(
+      jsonEncode([
+        1,
+        Theme.brightnessOf(context) == Brightness.dark ? 0 : 1,
+        accent?.value,
+        roles,
+        if (surface != null) surface.value,
+      ]),
+    ),
+  };
+}
+
+void requireNativeThemeCapability(ConfiguredButtonMeasurementContext? host) {
+  if (host?.nativeThemeVersion != 1) {
+    throw UnsupportedError(
+      'Semantic themes and selected destination icons require native theme capability 1. Rebuild the native host.',
+    );
+  }
 }

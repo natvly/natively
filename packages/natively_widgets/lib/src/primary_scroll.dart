@@ -1,12 +1,91 @@
 // Internal route-local selection. No inherited controller is attached.
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
 
 import 'indexed_stack.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
+import 'navigation/activity.dart';
+import 'presentation_root.dart';
 import 'scroll_controller.dart';
 import 'text_button.dart' show AppBar, AppBarTitleSize;
+
+typedef StandaloneTabOverlap = ({
+  double height,
+  double systemBottom,
+  NativeNodeId? hostedScroll,
+});
+
+bool supportsLegacyTabAccessoryOverlap(
+  ConfiguredButtonMeasurementContext? host,
+) =>
+    host?.platform == 1 &&
+    host?.osMajorVersion == 18 &&
+    (host?.navigationBarOptionsVersion ?? 0) >= 13;
+
+/// The measured footer and its layout invalidation belong to the Scaffold.
+class StandaloneTabOverlapScope extends InheritedWidget {
+  const StandaloneTabOverlapScope({
+    required this.overlap,
+    required this.invalidate,
+    required super.child,
+  });
+
+  final StandaloneTabOverlap? overlap;
+  final VoidCallback? invalidate;
+
+  static StandaloneTabOverlapScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StandaloneTabOverlapScope>();
+
+  @override
+  bool updateShouldNotify(StandaloneTabOverlapScope oldWidget) =>
+      overlap != oldWidget.overlap || invalidate != oldWidget.invalidate;
+}
+
+bool isVerticalPrimaryScrollCandidate(Element element) {
+  final widget = element.widget;
+  return widget is NativelyPrimaryScroll && widget.vertical && widget.candidate;
+}
+
+NativeNodeId? standalonePrimaryScrollId(
+  Element body, {
+  bool requireAutomaticInsets = false,
+}) {
+  NativeNodeId? scrollIn(Element element) {
+    if (!element.isActive) return null;
+    if (element is NativeControlElement) {
+      if (element.isPresentationRoot) return null;
+      final type = element.viewType.value;
+      if (type == 'UIScrollView' || type == 'ScrollView') {
+        return element.nativeId;
+      }
+    }
+    NativeNodeId? result;
+    element.visitChildren((child) => result ??= scrollIn(child));
+    return result;
+  }
+
+  NativeNodeId? scan(Element element) {
+    if (!element.isActive || !isActiveIndexedStackChild(element)) return null;
+    if (element is NativeControlElement && element.isPresentationRoot) {
+      return null;
+    }
+    if (element is _PrimaryScrollElement) {
+      // A replacement can be nominated before its first local layout records
+      // the inset policy. Use the mounted route to check that policy.
+      return isVerticalPrimaryScrollCandidate(element) &&
+              (!requireAutomaticInsets || element._isAutomatic())
+          ? scrollIn(element)
+          : null;
+    }
+    NativeNodeId? result;
+    element.visitChildren((child) => result ??= scan(child));
+    return result;
+  }
+
+  return scan(body);
+}
 
 void validateNativelyPrimary(bool? primary, ScrollController? controller) {
   if (primary == true && controller != null) {
@@ -16,9 +95,14 @@ void validateNativelyPrimary(bool? primary, ScrollController? controller) {
 
 /// Internal composition boundary; not exported as application API.
 class NativelyPrimaryScroll extends MultiChildLayoutWidget {
-  const NativelyPrimaryScroll({required this.candidate, required this.content});
+  const NativelyPrimaryScroll({
+    required this.candidate,
+    required this.vertical,
+    required this.content,
+  });
 
   final bool candidate;
+  final bool vertical;
   final Widget content;
 
   @override
@@ -36,10 +120,12 @@ class NativelyPrimaryScroll extends MultiChildLayoutWidget {
 class NativelyPrimaryScrollScope extends InheritedWidget {
   const NativelyPrimaryScrollScope({
     required this.automatic,
+    required this.standaloneBottomPadding,
     required super.child,
   });
 
   final bool automatic;
+  final double standaloneBottomPadding;
 
   static bool automaticOf(BuildContext context) =>
       context
@@ -47,9 +133,16 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
           ?.automatic ??
       false;
 
+  static double standaloneBottomPaddingOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>()
+          ?.standaloneBottomPadding ??
+      0;
+
   @override
   bool updateShouldNotify(NativelyPrimaryScrollScope oldWidget) =>
-      automatic != oldWidget.automatic;
+      automatic != oldWidget.automatic ||
+      standaloneBottomPadding != oldWidget.standaloneBottomPadding;
 }
 
 /// Managed-chrome ownership is a property of the mounted element tree, not of a
@@ -99,6 +192,11 @@ void invalidateNativelyPrimaryScrolls(
 }) {
   final boundary = nativelyPrimaryScrollBoundary(source);
   if (boundary == null || !boundary.isActive) return;
+  if (source.isActive) {
+    final scope = source
+        .getElementForInheritedWidgetOfExactType<StandaloneTabOverlapScope>();
+    (scope?.widget as StandaloneTabOverlapScope?)?.invalidate?.call();
+  }
   Element? root = boundary;
   while (root != null && root is! NativeControlRootElement) {
     root = root.parent;
@@ -146,8 +244,16 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   Widget? _configuration;
   bool _automatic = false;
+  double _standaloneBottomPadding = 0;
   Element? _selectionBoundary;
   bool _nested = false;
+
+  VoidCallback? get _standaloneOverlapInvalidator {
+    if (!isActive || _nested) return null;
+    final scope =
+        getElementForInheritedWidgetOfExactType<StandaloneTabOverlapScope>();
+    return (scope?.widget as StandaloneTabOverlapScope?)?.invalidate;
+  }
 
   @override
   List<Widget> get childConfigurations {
@@ -157,6 +263,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         !identical(previous.child, content)) {
       _configuration = NativelyPrimaryScrollScope(
         automatic: _automatic,
+        standaloneBottomPadding: _standaloneBottomPadding,
         child: content,
       );
     }
@@ -171,6 +278,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   // still validates the large-title restriction, including lazy-mounted items.
   void _selectionChanged() {
     if (!_nested) {
+      _standaloneOverlapInvalidator?.call();
       invalidateNativelyPrimaryScrolls(_selectionBoundary ?? this);
     }
   }
@@ -194,15 +302,27 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   @override
   void deactivate() {
+    final invalidateOverlap = _standaloneOverlapInvalidator;
     super.deactivate();
+    invalidateOverlap?.call();
     _selectionChanged();
     _selectionBoundary = null;
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The footer can acquire a new native allocation while this viewport keeps
+    // the same constraints. Recompute its trailing padding in that layout.
+    layoutNode.markNeedsLayout();
+  }
+
+  @override
   void update(covariant NativelyPrimaryScroll newWidget) {
+    final previous = widget as NativelyPrimaryScroll;
     final candidateChanged =
-        (widget as NativelyPrimaryScroll).candidate != newWidget.candidate;
+        previous.candidate != newWidget.candidate ||
+        previous.vertical != newWidget.vertical;
     super.update(newWidget);
 
     // Candidacy changes selection, not native membership. An ordinary content
@@ -229,14 +349,28 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     while (root != null && root is! NativeControlRootElement) {
       root = root.parent;
     }
-    final platform = root is NativeControlRootElement
-        ? root.measurementContext?.platform
+    final measurement = root is NativeControlRootElement
+        ? root.measurementContext
         : null;
+    final platform = measurement?.platform;
     if (platform != 1 && platform != 2) {
       return false;
     }
 
+    final activity =
+        getElementForInheritedWidgetOfExactType<NavigationActivity>();
+    final searchResults =
+        platform == 1 &&
+        boundary.widget is NativePresentationRoot &&
+        (boundary.widget as NativePresentationRoot).ownsSearchScrollEdges;
+    final tabPage =
+        platform == 1 &&
+        (measurement?.osMajorVersion ?? 0) >= 26 &&
+        activity != null &&
+        activity.isActiveDescendantOf(boundary) &&
+        (activity.widget as NavigationActivity).isTabPage;
     _PrimaryScrollElement? first;
+    _PrimaryScrollElement? firstVertical;
     var managedBar = false;
     var largeTitle = false;
     var scrollDepth = 0;
@@ -250,10 +384,11 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         largeTitle = largeTitle || bar.titleSize != AppBarTitleSize.standard;
       }
       if (element is _PrimaryScrollElement) {
+        final scroll = element.widget as NativelyPrimaryScroll;
         scrolls.add(element);
-        if (scrollDepth == 0 &&
-            (element.widget as NativelyPrimaryScroll).candidate) {
+        if (scrollDepth == 0 && scroll.candidate) {
           first ??= element;
+          if (scroll.vertical) firstVertical ??= element;
         }
         scrollDepth++;
         element.visitChildren(visit);
@@ -282,13 +417,32 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     ) {
       if (ancestor is _PrimaryScrollElement) return false;
     }
-    return managedBar && identical(first, this);
+    if (managedBar) return identical(first, this);
+    return (tabPage || searchResults) && identical(firstVertical, this);
   }
 
   void _configure() {
     final next = widget as NativelyPrimaryScroll;
     final automatic = _isAutomatic();
-    if (_automatic == automatic) return;
+    final overlap =
+        !_nested &&
+            isVerticalPrimaryScrollCandidate(this) &&
+            isIndexedStackBranchVisible(this)
+        ? StandaloneTabOverlapScope.of(this)?.overlap
+        : null;
+    final hostedScroll = overlap?.hostedScroll;
+    final hosted =
+        automatic &&
+        hostedScroll != null &&
+        hostedScroll == standalonePrimaryScrollId(this);
+    final padding = overlap == null || hosted
+        ? 0.0
+        : (overlap.height - (automatic ? overlap.systemBottom : 0.0)).clamp(
+            0.0,
+            overlap.height,
+          );
+
+    if (_automatic == automatic && _standaloneBottomPadding == padding) return;
 
     final currentScheduler = scheduler;
     if (currentScheduler == null) {
@@ -299,11 +453,13 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     currentScheduler.runLayoutConfiguration(this, () {
       final configuration = NativelyPrimaryScrollScope(
         automatic: automatic,
+        standaloneBottomPadding: padding,
         child: next.content,
       );
       configureChild(0, configuration);
       _configuration = configuration;
       _automatic = automatic;
+      _standaloneBottomPadding = padding;
     });
   }
 }

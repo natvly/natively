@@ -6,6 +6,7 @@ import 'attributed_text.dart';
 import 'default_text_style.dart';
 import 'directionality.dart';
 import 'media_query.dart';
+import 'native_theme.dart';
 import 'text.dart';
 import 'text_overflow.dart';
 import 'text_scaler.dart';
@@ -19,9 +20,15 @@ class ResolvedText {
         ? null
         : DefaultTextStyle.maybeOf(context);
     final local = text.style;
+    final hasTheme = context?.getInheritedWidgetOfExactType<Theme>() != null;
+    final themeStyle = hasTheme ? Theme.textStyleOf(context!) : null;
+    final semanticColor = hasTheme
+        ? Theme.colorSchemeOf(context!)?.onSurface
+        : null;
+    final base = TextStyle(color: semanticColor).merge(themeStyle);
     final merged = local?.inherit == false
         ? local!
-        : (inherited?.style ?? const TextStyle()).merge(local);
+        : base.merge(inherited?.style).merge(local);
 
     if (text.textScaler != null && text.textScaleFactor != null) {
       throw ArgumentError('Specify textScaler or textScaleFactor, not both.');

@@ -9,6 +9,7 @@ import 'indexed_stack.dart';
 import 'layout_element.dart';
 import 'lazy_viewport.dart';
 import 'navigation/activity.dart';
+import 'navigation/navigation_shell.dart' show TabMountRecovery;
 import 'navigation/navigator.dart';
 import 'presentation_root.dart';
 import 'primary_scroll.dart';
@@ -76,6 +77,7 @@ class _PublicationAdmission {
   final Map<(int, int), int> metricsGenerations = {};
   List<PublicationRequiredPresentation> required = const [];
   int? drawableRevision;
+  ({int revision, bool canRestage})? drawableRejection;
   int? publishingRevision;
   int? terminalPhase;
   bool supersessionPending = false;
@@ -96,8 +98,18 @@ abstract class NativeControl extends Widget {
   /// The widget below this widget in the tree, or `null` if this is a leaf control.
   final Widget? child;
 
+  /// Framework-integration descriptor used to select the native host component.
+  /// Applications configure the widget rather than constructing native views.
   NativeViewType get viewType;
+
+  /// Framework-integration desired properties for context-free controls.
+  /// Context-dependent controls may reject direct access; the mounted pipeline
+  /// uses [computeProperties]. This map is not an application mutation API.
   Map<String, NativeValue> get properties;
+
+  /// Framework-integration event registrations; an empty map registers none.
+  /// Applications use the widget's typed callback parameters. Native event
+  /// delivery and callback replacement belong to the mounted pipeline.
   Map<String, Function> get callbacks => const {};
 
   /// Computes the properties for this native control in the given [context].
@@ -369,12 +381,12 @@ class NativeControlElement extends NativeHostElement {
   }
 
   void _detachLayoutNode() {
-  final parentNode = _layoutNode?.parent;
-  if (parentNode is SingleChildLayoutNode) {
-    parentNode.child = null;
-  } else if (parentNode is MultiChildLayoutNode) {
-    parentNode.removeChild(_layoutNode!);
-  }
+    final parentNode = _layoutNode?.parent;
+    if (parentNode is SingleChildLayoutNode) {
+      parentNode.child = null;
+    } else if (parentNode is MultiChildLayoutNode) {
+      parentNode.removeChild(_layoutNode!);
+    }
   }
 
   void _reconcileChild() {
@@ -417,6 +429,7 @@ class NativeControlElement extends NativeHostElement {
 class NativeLeafLayoutNode extends LayoutNode {
   NativeLeafLayoutNode(this.onLayout);
   final void Function() onLayout;
+
   @override
   void performLayout() {
     final c = constraints!;
@@ -633,9 +646,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     Element? oldChild,
     Widget? newWidget,
   ) {
+    final recovery = newWidget is TabMountRecovery ? newWidget : null;
     if (navigationSessionEpoch == null ||
         _committedNativeTree == null ||
-        (newWidget != null && newWidget is! Navigator)) {
+        (newWidget != null && newWidget is! Navigator && recovery == null)) {
       return null;
     }
     // Removing a Navigator presentation is owned by its route-retirement
@@ -689,10 +703,26 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ? null
         : _describeWidgetAncestry(_controls[oldRootId] ?? oldChild);
 
-    if (supersededAdmission != null &&
-        oldChild != null &&
-        newWidget is Navigator) {
-      _abandonFailedStagedInitialPage(supersededAdmission, oldChild, newWidget);
+    if (supersededAdmission != null && oldChild != null) {
+      if (newWidget is Navigator) {
+        _abandonFailedStagedInitialPage(
+          supersededAdmission,
+          oldChild,
+          replacementKey: newWidget.key,
+        );
+      } else if (recovery != null &&
+          recovery.failedNavigatorKey == oldChild.widget.key) {
+        _abandonFailedStagedInitialPage(
+          supersededAdmission,
+          oldChild,
+          replacementKey: recovery.key,
+          recoveringTab: true,
+        );
+      }
+    }
+    if (recovery != null &&
+        supersededAdmission?.releaseAbandonedRoute == null) {
+      throw StateError('The failed tab has no releasable staged Navigator.');
     }
 
     return (replacement) {
@@ -800,24 +830,30 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         _pendingPublications[boundaryId] = admission;
       }
       _refreshUnpublishedAncestry();
+      if (recovery != null) {
+        _publicationWaiters
+            .putIfAbsent(candidateRootId, () => {})
+            .add(recovery.onPublished);
+      }
       markNativeStructureChanged();
     };
   }
 
   void _abandonFailedStagedInitialPage(
     _PublicationAdmission admission,
-    Element oldChild,
-    Navigator replacement,
-  ) {
+    Element oldChild, {
+    required Key? replacementKey,
+    bool recoveringTab = false,
+  }) {
     final staged = admission.stagedSnapshot;
     final oldWidget = oldChild.widget;
     if (measurementContext?.platform != 1 ||
         !identical(oldChild, admission.candidateBranch) ||
         oldWidget is! Navigator ||
-        oldWidget.router != null ||
+        (oldWidget.router != null && !recoveringTab) ||
         oldWidget.key == null ||
-        replacement.key == null ||
-        oldWidget.key == replacement.key ||
+        replacementKey == null ||
+        oldWidget.key == replacementKey ||
         admission.unpublishedAncestor != null ||
         admission.terminalPhase != null ||
         admission.supersessionPending ||
@@ -916,7 +952,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (branch == null) return const {};
     final ids = <NativeNodeId>{};
     void visit(Element element) {
-      if (element is NativeHostElement && element.isNativeContainer) {
+      if (!element.mounted) return;
+      // A hosted slot reserves its root while waiting for a native allocation.
+      // Its mounted descendants are not yet part of the publishable projection.
+      if (element is NativeHostElement &&
+          element.isNativeContainer &&
+          _isNativePublished(element)) {
         ids.add(element.nativeId);
       }
       element.visitChildren(visit);
@@ -2345,6 +2386,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   bool hasPublicationStageFor(NativePublicationIdentity identity) =>
       _admissionFor(identity)?.stagedSnapshot != null;
 
+  bool needsPublicationRestage(NativePublicationIdentity identity) {
+    final admission = _admissionFor(identity);
+    final rejection = admission?.drawableRejection;
+    return admission != null &&
+        rejection != null &&
+        rejection.canRestage &&
+        rejection.revision == admission.stageRevision;
+  }
+
   NativePublicationIdentity? get openPublicationIdentity =>
       _singleOpenPublication?.open?.identity;
 
@@ -2467,6 +2517,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (admission?.open?.identity == identity &&
         admission?.terminalPhase == null &&
         admission!.stageRevision == revision &&
+        admission.drawableRejection?.revision != revision &&
         (admission.required.isNotEmpty || admission.incoming.isEmpty)) {
       admission.drawableRevision = revision;
       _scheduleWork();
@@ -2619,6 +2670,42 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
   }
 
+  /// The first paired iOS route can lose its drawability while UIKit settles
+  /// the pane's safe area. Admit one fresh proof for the same staged objects.
+  bool handleRejectedTabPublication(
+    NativePublicationIdentity identity,
+    int revision,
+  ) {
+    final admission = _admissionFor(identity);
+    final branch = admission?.candidateBranch;
+    if (measurementContext?.platform != 1 ||
+        admission == null ||
+        admission.unpublishedAncestor != null ||
+        admission.terminalPhase != null ||
+        admission.supersessionPending ||
+        admission.publishingRevision != null ||
+        admission.oldRootId.value != 0 ||
+        admission.stageRevision != revision ||
+        admission.drawableRevision != revision ||
+        branch == null ||
+        !branch.isActive) {
+      return false;
+    }
+    final activity = branch
+        .getInheritedWidgetOfExactType<NavigationBranchActivity>();
+    if (activity == null ||
+        branch.widget is! Navigator ||
+        branch.widget.key != activity.navigatorKey) {
+      return false;
+    }
+
+    final canRestage = admission.drawableRejection == null;
+    admission.drawableRevision = null;
+    admission.drawableRejection = (revision: revision, canRestage: canRestage);
+    if (canRestage) _scheduleWork();
+    return canRestage;
+  }
+
   bool confirmPublicationPublished(
     NativePublicationIdentity identity,
     int revision,
@@ -2767,7 +2854,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _committedNativeTree?[id] != null;
   bool _contentRootMounted = false;
   final Set<NativeNodeId> _attachedPresentationRoots = {};
-  final _mountWaiters = <NativeNodeId, Set<void Function()>>{};
+  final _mountWaiters = <NativeNodeId, Map<void Function(), bool Function()>>{};
 
   /// Waits for a committed node beneath the application root or a committed
   /// presentation root. The presentation root itself still requires its own
@@ -2775,8 +2862,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// The returned function cancels this one-shot registration.
   void Function() whenNativeNodeMounted(
     NativeNodeId id,
-    void Function() ready,
-  ) {
+    void Function() ready, {
+    bool Function(NativeNode)? committedGeometry,
+  }) {
     if (!mounted || (id != nativeId && !_controls.containsKey(id))) {
       throw StateError('Mount readiness requires a live node in this root.');
     }
@@ -2787,7 +2875,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       ready();
     }
 
-    _mountWaiters.putIfAbsent(id, () => {}).add(invoke);
+    _mountWaiters.putIfAbsent(id, () => {})[invoke] = () {
+      if (committedGeometry == null) return _hasMountedNativePath(id);
+      final node = _committedNativeTree?[id];
+      return _contentRootMounted &&
+          _attachedPresentationRoots.contains(id) &&
+          node != null &&
+          committedGeometry(node);
+    };
     _notifyNativeMounts();
     return () {
       pending = false;
@@ -2805,9 +2900,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _notifyNativeMounts();
   }
 
-  /// A successful route contentReady commit attaches this presentation root
-  /// to its native controller or Fragment. A registry commit alone does not
-  /// make descendants eligible to prepare a nested Navigator.
+  /// A route contentReady commit or a selected pane's native viewport proves
+  /// attachment. A registry commit alone cannot admit a nested Navigator.
   void didAttachNativePresentationRoot(NativeNodeId id) {
     if (!mounted || !_controls.containsKey(id)) return;
     _attachedPresentationRoots.add(id);
@@ -2845,12 +2939,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   void _notifyNativeMounts() {
     for (final id in _mountWaiters.keys.toList()) {
-      if (!_hasMountedNativePath(id)) continue;
-      final callbacks = _mountWaiters[id]?.toList() ?? const [];
+      final callbacks = _mountWaiters[id]?.keys.toList() ?? const [];
       for (final callback in callbacks) {
         // A previous callback may cancel another waiter or remove its node.
-        if (!_hasMountedNativePath(id)) break;
-        if (_mountWaiters[id]?.remove(callback) ?? false) callback();
+        if (_mountWaiters[id]?[callback]?.call() != true) continue;
+        _mountWaiters[id]?.remove(callback);
+        callback();
       }
       if (_mountWaiters[id]?.isEmpty ?? false) _mountWaiters.remove(id);
     }
@@ -2906,35 +3000,66 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     return List.unmodifiable(_stagedMutations.map((entry) => entry.mutation));
   }
 
+  /// ABORT and QUERY_STATUS each have a single-record native envelope.
+  NativeMutation? stagePublicationTerminalControl() {
+    if (_stagedMutations.isNotEmpty) {
+      throw StateError('A native batch is already staged.');
+    }
+    final remaining = <_QueuedMutation>[];
+    _QueuedMutation? control;
+    for (final entry in _pendingMutations) {
+      final mutation = entry.mutation;
+      if (mutation is PublicationAbortMutation ||
+          mutation is PublicationQueryStatusMutation) {
+        if (!(entry.isCurrent?.call() ?? true)) continue;
+        if (control == null) {
+          control = entry;
+          continue;
+        }
+      }
+      remaining.add(entry);
+    }
+    _pendingMutations
+      ..clear()
+      ..addAll(remaining);
+    if (control == null) return null;
+    _stagedMutations.add(control);
+    return control.mutation;
+  }
+
   /// Lets a leased Navigator acknowledge a native terminal outcome before a
   /// replacement publication can remove its still-owned native branch.
   List<NativeMutation> stageRetiredNavigationAcknowledgements() {
     final leasedNavigators = _nativeLeases.values
         .map((lease) => lease.navigatorId)
         .toSet();
-    return _stageNavigationAcknowledgements(
+    return _stageNavigationControls(
       (_, command) =>
+          command.action == NativeNavigationAction.acknowledgeSettlement &&
           leasedNavigators.contains(NativeNodeId(command.identity.navigatorId)),
     );
   }
 
   /// The sole ADR-0035 exception to the failed projection barrier.
-  List<NativeMutation> stageFailedDestinationAcknowledgements(
+  List<NativeMutation> stageFailedDestinationControls(
     NativeTreeSnapshot committed,
   ) {
     if (_stagedMutations.isNotEmpty || _pendingMutations.isEmpty) {
       return const [];
     }
 
-    return _stageNavigationAcknowledgements(
+    return _stageNavigationControls(
       (entry, command) =>
-          entry.acknowledgesFailedDestination &&
-          command.outcome == NavigationOutcome.rolledBack &&
-          committed[NativeNodeId(command.identity.navigatorId)] != null,
+          committed[NativeNodeId(command.identity.navigatorId)] != null &&
+          (command.action == NativeNavigationAction.failPreparation ||
+              (entry.acknowledgesFailedDestination &&
+                  command.action ==
+                      NativeNavigationAction.acknowledgeSettlement &&
+                  command.outcome == NavigationOutcome.rolledBack)),
     );
   }
 
-  List<NativeMutation> _stageNavigationAcknowledgements(
+  List<NativeMutation> _stageNavigationControls(
     bool Function(_QueuedMutation, NativeNavigationCommand) admit,
   ) {
     if (_stagedMutations.isNotEmpty) {
@@ -2945,10 +3070,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final remaining = <_QueuedMutation>[];
     for (final entry in _pendingMutations) {
       final mutation = entry.mutation;
-      if (mutation is NavigationMutation &&
-          mutation.command.action ==
-              NativeNavigationAction.acknowledgeSettlement &&
-          admit(entry, mutation.command)) {
+      if (mutation is NavigationMutation && admit(entry, mutation.command)) {
         if (entry.isCurrent?.call() ?? true) eligible.add(entry);
       } else {
         remaining.add(entry);
@@ -2989,8 +3111,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final remaining = <_QueuedMutation>[];
     for (final entry in _pendingMutations) {
       if (!(entry.isCurrent?.call() ?? true)) continue;
-      final target = _mutationTarget(entry.mutation);
-      if (target != null && candidateIds.contains(target)) {
+      final mutation = entry.mutation;
+      // STAGE accepts route preparation controls. Scroll and other ordinary
+      // effects wait for the candidate to become part of the published tree.
+      if (mutation is NavigationMutation &&
+          (mutation.command.action == NativeNavigationAction.prepare ||
+              mutation.command.action == NativeNavigationAction.contentReady) &&
+          candidateIds.contains(
+            NativeNodeId(mutation.command.identity.navigatorId),
+          )) {
         eligible.add(entry);
       } else {
         remaining.add(entry);
@@ -3149,6 +3278,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _attachedPresentationRoots.remove(id);
     _mountWaiters.remove(id);
     _observedProperties.remove(id);
+    _pendingMutations.removeWhere(
+      (entry) => switch (entry.mutation) {
+        ScrollToMutation(id: final target) ||
+        CorrectScrollOffsetMutation(id: final target) ||
+        EnsureVisibleMutation(id: final target) => target == id,
+        _ => false,
+      },
+    );
     markNativeStructureChanged();
   }
 
@@ -3331,6 +3468,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if ((descriptor.eventType == 'onPressed' ||
             descriptor.eventType == 'onTap' ||
             descriptor.eventType == 'onLongPress' ||
+            descriptor.eventType == 'tabIntent' ||
             descriptor.eventType == 'nativeMenuSelect') &&
         (!isIndexedStackBranchVisible(control) ||
             !NavigationActivity.acceptsNativeAction(control))) {

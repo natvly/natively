@@ -34,7 +34,7 @@ import 'text_style.dart';
 part 'text_field_decoration.dart';
 
 /// A Material Design text field backed by genuine platform native controls:
-/// - iOS: [UITextField] (or [UITextView] when multiline).
+/// - iOS: `UITextField` (or `UITextView` when multiline).
 /// - Android: `EditText`.
 class TextField extends StatefulWidget {
   /// Creates a native text field.
@@ -230,6 +230,23 @@ class TextField extends StatefulWidget {
       currentComposing,
       isFocused,
     );
+    final inputDecoration = decoration;
+    if (inputDecoration != null &&
+        inputDecoration.suffixIcon == null &&
+        context is _TextFieldElement &&
+        context.root.measurementContext?.platform == 2 &&
+        _specifiedInputBorder(
+              inputDecoration,
+              enabled: enabled ?? true,
+              focused: isFocused,
+            ) ==
+            null) {
+      // Absence preserves Android's genuine stateful editor background. A
+      // supplied border, including black or none, remains an explicit command.
+      map.remove('borders');
+      map.remove('borderRadius');
+      map.remove('borderRadiusCorners');
+    }
     if (autofillHints != null && context is _TextFieldElement) {
       final group = context.autofillGroup;
       if (group != null) {
@@ -533,12 +550,25 @@ class TextField extends StatefulWidget {
     required bool enabled,
     required bool focused,
   }) {
+    return _specifiedInputBorder(
+          decoration,
+          enabled: enabled,
+          focused: focused,
+        ) ??
+        const UnderlineInputBorder();
+  }
+
+  static InputBorder? _specifiedInputBorder(
+    InputDecoration decoration, {
+    required bool enabled,
+    required bool focused,
+  }) {
     final stateBorder = !enabled
         ? decoration.disabledBorder
         : focused
         ? decoration.focusedBorder
         : decoration.enabledBorder;
-    return stateBorder ?? decoration.border ?? const UnderlineInputBorder();
+    return stateBorder ?? decoration.border;
   }
 
   static void _encodeInputBorder(

@@ -1,25 +1,87 @@
 part of 'text_button.dart';
 
 /// UIKit control sizing; Android keeps its Material sizing.
-enum IOSControlSize { mini, small, medium, large }
+enum IOSControlSize {
+  /// UIKit's smallest button-size preset.
+  mini,
 
-/// UIKit appearance factories. Explicit glass styles require iOS 26 or later.
+  /// UIKit's small preset, above [mini].
+  small,
+
+  /// UIKit's medium preset, between [small] and [large].
+  medium,
+
+  /// UIKit's largest button-size preset.
+  large,
+}
+
+/// UIKit appearance factories.
+///
+/// Glass uses its native appearance on iOS 26+. On older iOS versions, [glass]
+/// and [clearGlass] use [plain], and the two prominent glass styles use [filled].
 enum IOSButtonAppearance {
+  /// Plain UIKit content with no requested tinted or filled background.
   plain,
+
+  /// UIKit's gray-background configuration.
   gray,
+
+  /// UIKit's tint-derived background configuration.
   tinted,
+
+  /// UIKit's filled configuration for stronger emphasis.
   filled,
+
+  /// Selects UIKit's separate borderless configuration.
   borderless,
+
+  /// Selects UIKit's standard bordered configuration.
   bordered,
+
+  /// Selects UIKit's tinted bordered configuration.
   borderedTinted,
+
+  /// Selects UIKit's prominent bordered configuration.
   borderedProminent,
+
+  /// Standard Liquid Glass on iOS 26 and later. Falls back to [plain].
+  /// Use a fill-capable appearance to specify a literal background color.
   glass,
+
+  /// Prominent Liquid Glass on iOS 26 and later. Falls back to [filled].
   prominentGlass,
+
+  /// Clear Liquid Glass on iOS 26 and later. Falls back to [plain].
+  /// Use a fill-capable appearance to specify a literal background color.
   clearGlass,
+
+  /// Prominent clear Liquid Glass on iOS 26 and later. Falls back to [filled].
   prominentClearGlass,
 }
 
-enum IOSButtonCornerStyle { fixed, dynamic, small, medium, large, capsule }
+/// UIKit corner policy for [IOSButtonStyle], independent of Android styling.
+///
+/// An explicit corner radius requires [fixed] or [dynamic]; other policies let
+/// UIKit choose the corresponding native corner shape.
+enum IOSButtonCornerStyle {
+  /// Preserves the configured corner radius as the control size changes.
+  fixed,
+
+  /// Lets UIKit adjust the configured radius for the control size.
+  dynamic,
+
+  /// Uses UIKit's small corner-radius preset.
+  small,
+
+  /// Uses UIKit's medium corner-radius preset.
+  medium,
+
+  /// Uses UIKit's large corner-radius preset.
+  large,
+
+  /// Uses UIKit's capsule shape, with the radius determined by the control.
+  capsule,
+}
 
 /// Native state overrides, in disabled/highlighted/selected/focused priority.
 /// The first matching supplied color wins; otherwise the base color applies.
@@ -32,9 +94,17 @@ class IOSButtonStateColors {
     this.focused,
   });
 
+  /// Override for a disabled control. Wins over other supplied matching states.
   final Color? disabled;
+
+  /// Override for UIKit's highlighted state during native interaction.
   final Color? highlighted;
+
+  /// Override for an already selected control. Setting a color does not
+  /// change selection.
   final Color? selected;
+
+  /// Override for UIKit focus. Setting a color does not request focus.
   final Color? focused;
 
   @override
@@ -79,6 +149,7 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
     this.borderWidth,
   });
 
+  /// Native control size. Null preserves the constructor's native sizing policy.
   final IOSControlSize? controlSize;
 
   /// SF Symbol point size, overriding Icon.size independently of control size.
@@ -87,18 +158,27 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
   /// SF Symbol weight, overriding Icon.fontWeight on iOS.
   final FontWeight? symbolWeight;
 
-  /// Null retains the constructor profile. Glass values require iOS 26+.
+  /// Null retains the constructor profile. See [IOSButtonAppearance] for the
+  /// fallback on older iOS versions.
   final IOSButtonAppearance? appearance;
 
   /// Whole-control foreground, including UIKit's native state transformations.
   /// Overrides both Icon.color and label/run colors; omit for separate colors.
   final Color? foregroundColor;
+
+  /// UIKit's base background color, with native state transformations.
   final Color? backgroundColor;
+
+  /// Optional native state overrides for foreground, ahead of the base color.
   final IOSButtonStateColors? foregroundStateColors;
+
+  /// Optional native state overrides for background, ahead of the base color.
   final IOSButtonStateColors? backgroundStateColors;
 
   /// Nonnegative finite insets. Null preserves the factory defaults.
   final EdgeInsetsGeometry? contentInsets;
+
+  /// Native corner policy. Null preserves the appearance factory's default.
   final IOSButtonCornerStyle? cornerStyle;
 
   /// Requires fixed or dynamic cornerStyle; measured in logical points.
@@ -106,6 +186,9 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
 
   /// Requires borderWidth. Null keeps the factory stroke color.
   final Color? borderColor;
+
+  /// Native stroke width in logical points. If supplied, it must be finite and
+  /// nonnegative. Null keeps the factory default.
   final double? borderWidth;
 
   bool get _requiresNativeStyle =>
@@ -158,8 +241,10 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
 /// Compatibility names for existing icon-button callers.
 typedef IOSIconButtonConfiguration = IOSButtonConfiguration;
 
+/// Compatibility alias for [IOSButtonStyle]; use the shared button name in new code.
 typedef IOSIconButtonStyle = IOSButtonStyle;
 
+/// Compatibility alias for [IOSButtonAppearance], with the same OS availability.
 typedef IOSIconButtonAppearance = IOSButtonAppearance;
 
 /// Styling for a hosted AppBar item, never a standalone button.
@@ -167,10 +252,16 @@ typedef IOSIconButtonAppearance = IOSButtonAppearance;
 /// UIKit supplies its toolbar background and interaction.
 /// iOS 26+ owns the shared background; Android menu actions are unchanged.
 final class IOSBarItemStyle extends IOSButtonConfiguration {
+  /// Keeps the item in UIKit's normal adjacency and background grouping.
   const IOSBarItemStyle.shared() : _kind = 0, fill = null;
 
+  /// Isolates a plain item on iOS 26 and later. On older iOS versions this
+  /// uses ordinary unstyled hosting.
   const IOSBarItemStyle.standalone() : _kind = 1, fill = null;
 
+  /// Isolates a prominent item on iOS 26 and later. On older iOS versions,
+  /// a system icon item uses [fill] as glyph tint when supplied. A hosted
+  /// text-bearing control keeps its own appearance.
   const IOSBarItemStyle.prominent({this.fill}) : _kind = 2;
 
   final int _kind;
@@ -203,6 +294,9 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
 /// inherited size and color. Older hosts require explicit values for both.
 /// Native feedback belongs to the enclosing button (ADR-0045).
 class IconButton extends NativeControl {
+  /// Requests the standard Material profile on Android. Standalone iOS
+  /// defaults to glass on iOS 26 and later and plain on older iOS.
+  /// An explicit [ios] style or AppBar hosting can change that appearance.
   const IconButton({
     super.key,
     this.iconSize,
@@ -230,6 +324,9 @@ class IconButton extends NativeControl {
     required this.icon,
   }) : _profile = 1;
 
+  /// Requests the filled Material profile on Android. Standalone iOS uses
+  /// prominent glass on iOS 26 and later and filled appearance on older iOS
+  /// by default. AppBar hosting and an explicit [ios] style can change that.
   const IconButton.filled({
     super.key,
     this.iconSize,
@@ -257,6 +354,9 @@ class IconButton extends NativeControl {
     required this.icon,
   }) : _profile = 2;
 
+  /// Requests the tonal Material profile on Android. Standalone iOS uses the
+  /// same default appearance as [IconButton.new]. Eligible AppBar items use an
+  /// isolated toolbar background on iOS 26 and later.
   const IconButton.filledTonal({
     super.key,
     this.iconSize,
@@ -284,6 +384,8 @@ class IconButton extends NativeControl {
     required this.icon,
   }) : _profile = 3;
 
+  /// Requests the outlined Material profile on Android. On iOS this uses the
+  /// standard standalone appearance unless an explicit style changes it.
   const IconButton.outlined({
     super.key,
     this.iconSize,
@@ -312,38 +414,91 @@ class IconButton extends NativeControl {
   }) : _profile = 4;
 
   final int _profile;
+
+  /// Preferred icon size; null uses the resolved style/theme/native profile.
   final double? iconSize;
 
+  /// Density adjustment to outer constraints; null retains the native profile.
   final VisualDensity? visualDensity;
+
+  /// Content insets, resolved against directionality; null uses style/theme defaults.
   final EdgeInsetsGeometry? padding;
+
+  /// Image placement in the allocated control; null retains style/theme defaults.
   final AlignmentGeometry? alignment;
+
+  /// Optional minimum/maximum outer bounds, still subject to parent constraints.
+  /// These are not a replacement for the native intrinsic measurement.
   final BoxConstraints? constraints;
 
+  /// Legacy enabled foreground override; explicit style fields take precedence.
   final Color? color;
+
+  /// Legacy disabled foreground override; null retains resolved native styling.
   final Color? disabledColor;
+
+  /// Legacy focus-state color input to the admitted native state mapping.
   final Color? focusColor;
+
+  /// Legacy hover-state color input; it does not synthesize pointer interaction.
   final Color? hoverColor;
+
+  /// Legacy pressed-state color input; native contact and feedback remain native-owned.
   final Color? highlightColor;
+
+  /// Optional native tooltip text; availability and presentation follow the host.
   final String? tooltip;
+
+  /// Optional native feedback policy; null retains the native control default.
   final bool? enableFeedback;
+
+  /// Application-controlled selection state. Null is an ordinary action; true uses
+  /// [selectedIcon] when supplied. Activation does not toggle this value for the app.
   final bool? isSelected;
+
+  /// Selected content when isSelected is true; null reuses icon.
   final Widget? selectedIcon;
+
+  /// Normal icon content; only the documented native icon/composition subset is admitted.
   final Widget icon;
 
+  /// Explicit UIKit configuration. IOSButtonStyle cannot be combined with top-level
+  /// visual overrides; use style for Android and ios for iOS. IOSBarItemStyle requires
+  /// an AppBar action context. Null uses the ordinary native variant.
   final IOSButtonConfiguration? ios;
+
+  /// Native activation callback. Null disables IconButton even when onLongPress is
+  /// supplied; unlike TextButton, long press alone does not enable this control.
   final VoidCallback? onPressed;
 
+  /// Native long-press callback for an enabled control; null adds no action.
   final VoidCallback? onLongPress;
+
+  /// Reports native pointer entry/exit; null leaves no application observer.
   final ValueChanged<bool>? onHover;
+
+  /// Application-owned focus node; retain across builds and dispose when no longer used.
   final FocusNode? focusNode;
+
+  /// Requests initial native focus when true; defaults false, not a repeated focus command.
   final bool autofocus;
+
+  /// Local style resolved ahead of legacy visual fields, component theme and native defaults.
   final ButtonStyle? style;
+
+  /// Optional application-owned style-state controller. Retain and dispose it with
+  /// its owner; setting focused describes style state and does not request focus.
   final WidgetStatesController? statesController;
 
   // These readable defaults were previously inherited from TextButton. They
   // remain public without adding new constructor parameters.
+  /// Readable compatibility default: always null; this constructor exposes no focus callback.
   ValueChanged<bool>? get onFocusChange => null;
+
+  /// Readable compatibility default: IconButton adds no clipping request.
   Clip? get clipBehavior => Clip.none;
+
+  /// Readable compatibility default: the native accessible control has a button role.
   bool? get isSemanticButton => true;
 
   /// Whether the nearest active native host supplies composed icon defaults.
@@ -393,6 +548,8 @@ class IconButton extends NativeControl {
   @override
   NativeControlElement createElement() => _ConfiguredButtonElement(this);
 
+  /// Whether the primary activation callback is present.
+  /// A long-press callback alone does not enable this control.
   bool get enabled => onPressed != null;
 
   @override
@@ -467,6 +624,8 @@ class IconButton extends NativeControl {
       (clipBehavior ?? Clip.none) != Clip.none ||
       isSemanticButton == false;
 
+  /// Builds a local style from ordinary values and optional state colors.
+  /// The native control still determines which fields and states it admits.
   static ButtonStyle styleFrom({
     Color? foregroundColor,
     Color? backgroundColor,

@@ -831,6 +831,15 @@ class _Bindings implements NativelyFfiBindings {
   int Function()? get appBarSearchEntryVersion => null;
 
   @override
+  int Function()? get nativeThemeAbiVersion => null;
+
+  @override
+  int Function()? get navigationBarOptionsVersion => null;
+
+  @override
+  int Function()? get detachedSearchVersion => null;
+
+  @override
   int Function()? get scrollKeyboardDismissalVersion =>
       scrollDismissalVersion == null ? null : () => scrollDismissalVersion!;
 

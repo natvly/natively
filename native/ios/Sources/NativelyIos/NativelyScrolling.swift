@@ -396,11 +396,19 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         diagnoseScroll(.sample)
     }
 
+    #endif
+
+    private var settledAdjustedInsets: UIEdgeInsets = .zero
+
     public override func adjustedContentInsetDidChange() {
         super.adjustedContentInsetDidChange()
+        // UIKit can notify either the inset or scroll delegate first.
+        _ = restoreReversePositionAfterTopInsetAdjustment()
+        settledAdjustedInsets = adjustedContentInset
+        #if NATIVELY_SCROLL_DIAGNOSTICS
         diagnoseScroll(.insetChange)
+        #endif
     }
-    #endif
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -511,7 +519,17 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             (batchGeometry.map { hasActiveResizeMapping($0, viewportHeight: size.height) } ?? true)
 
         guard preserveDrag else {
-            apply()
+            let idleBatchResize = hostBatchDepth > 0 && live.viewport != size &&
+                !isTracking && !isDragging && !isDecelerating &&
+                !statusBarScrollToTopActive && animator?.isRunning != true &&
+                !ensureVisibleAnimationActive && !keyboardRangeCleanupAnimationActive
+            if idleBatchResize {
+                // A size setter can clamp against the old content and insets.
+                // Commit all three before taking that clamp as the new position.
+                applyHostMapping(apply)
+            } else {
+                apply()
+            }
             return
         }
 
@@ -1387,6 +1405,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        // If UIKit reports scrolling first, the previous insets are still
+        // available here. A reverse scroll keeps its bottom-relative position.
+        if restoreReversePositionAfterTopInsetAdjustment() { return }
         #if NATIVELY_SCROLL_DIAGNOSTICS
         diagnoseScrollSample()
         #endif
@@ -1459,6 +1480,34 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         if !suppressEnsureVisibleScrollDispatch {
             dispatchScrollCoalesced(requested)
         }
+    }
+
+    private func restoreReversePositionAfterTopInsetAdjustment() -> Bool {
+        guard scrollDirection == 0, isReverse,
+              contentInsetAdjustmentBehavior == .automatic,
+              !applyingHostMapping, !applyingPreparedGate, hostBatchDepth == 0,
+              !isTracking, !isDragging, !isDecelerating, !statusBarScrollToTopActive,
+              animator?.isRunning != true, !ensureVisibleAnimationActive,
+              pendingPreparedLogicalOffset == nil, pendingCorrectionTarget == nil,
+              viewportGeometry == nil else { return false }
+
+        let insets = adjustedContentInset
+        let prior = settledAdjustedInsets
+        let topChange = insets.top - prior.top
+        guard topChange != 0, insets.bottom == prior.bottom,
+              insets.left == prior.left, insets.right == prior.right else { return false }
+
+        let target = physicalOffset(from: currentLogical)
+        // Only undo UIKit's observed top-inset compensation. Other native
+        // offset changes and boundary clamps still use the ordinary path.
+        guard abs(contentOffset.y + topChange - target.y) <= 0.5,
+              abs(contentOffset.y - target.y) > 0.5 else { return false }
+
+        let (lower, upper) = preparedBounds()
+        guard currentLogical >= lower, currentLogical <= upper else { return false }
+
+        applyHostMapping { contentOffset.y = target.y }
+        return true
     }
 }
 #endif

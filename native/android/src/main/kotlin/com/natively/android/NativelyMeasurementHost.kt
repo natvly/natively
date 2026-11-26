@@ -22,6 +22,7 @@ import java.nio.charset.CharacterCodingException
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** Observes MaterialButton's own pressed/focus/hover states without a touch interceptor. */
 internal class NativelyConfiguredButton(
@@ -131,7 +132,8 @@ object NativelyMeasurementHost {
         val preferredContent: Pair<Double, Double>? = null,
         val visualInsetX: Double = 0.0,
         val visualInsetY: Double = 0.0,
-        val hasVisualSizing: Boolean = false
+        val hasVisualSizing: Boolean = false,
+        val nativeTheme: NativelyThemePalette? = null
     )
 
     internal fun makeConfiguredButton(
@@ -179,6 +181,7 @@ object NativelyMeasurementHost {
         }
 
         return NativelyConfiguredButton(themed, attribute).apply {
+            input.nativeTheme?.applyToButton(this, input.family, input.profile, input.background)
             if (input.family == 2) {
                 isToggleCheckedStateOnClick = false
                 isCheckable = input.selectable
@@ -514,7 +517,10 @@ object NativelyMeasurementHost {
             visualInsetX = nonnegative("buttonVisualInsetX") ?: 0.0,
             visualInsetY = nonnegative("buttonVisualInsetY") ?: 0.0,
             hasVisualSizing = properties.containsKey("buttonVisualInsetX") ||
-                properties.containsKey("buttonVisualInsetY"))
+                properties.containsKey("buttonVisualInsetY"),
+            nativeTheme = (properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
+                requireNotNull(NativelyThemePalette.decode(it.value))
+            })
     }
 
     internal val hostedBoundsProperties = setOf(
@@ -574,7 +580,7 @@ object NativelyMeasurementHost {
         "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
         "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
         "buttonSelected", "semanticsLabel", "textDirection",
-        "buttonIconMetricsVersion", "buttonIconSizeScale", "buttonIconGap", "buttonBrightness"
+        "buttonIconMetricsVersion", "buttonIconSizeScale", "buttonIconGap", "buttonBrightness", "nativeTheme"
     )
 
     internal fun barItemConfiguration(properties: Map<String, NativelyValue>): ButtonConfiguration {
@@ -608,6 +614,9 @@ object NativelyMeasurementHost {
         } else require(selector.isEmpty() && scalar == 0L && weight == 0L && !mirror)
         boolean("enabled")
         return ButtonConfiguration("", direction = direction,
+            nativeTheme = (properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
+                NativelyThemePalette.decode(it.value) ?: error("Invalid native theme")
+            },
             foreground = (properties["textColor"] as? NativelyValue.ColorValue)?.argb?.toInt(),
             semanticsLabel = (properties["semanticsLabel"] as? NativelyValue.StringValue)?.value,
             iconTag = tag, iconSelector = selector, iconCodePoint = scalar.toInt(),
@@ -622,6 +631,8 @@ object NativelyMeasurementHost {
     }
 
     internal fun validButtonProperty(name: String, value: NativelyValue): Boolean {
+        if (name == "nativeTheme") return value is NativelyValue.NullValue ||
+            value is NativelyValue.StringValue && NativelyThemePalette.decode(value.value) != null
         val strings = setOf("title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale", "buttonIconSelector")
         val integers = setOf("buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext",
             "buttonIconMetricsVersion", "buttonTypographyVersion", "buttonFontWeight", "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest", "buttonIconTag", "buttonIconCodePoint", "buttonIconFontWeight", "buttonIconPlacement", "buttonShape")
@@ -1436,7 +1447,7 @@ object NativelyMeasurementHost {
 
         val version = requestBuffer.int
         if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 &&
-            version !in 12..26) {
+            version !in 12..27) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1445,6 +1456,34 @@ object NativelyMeasurementHost {
 
         if (count < 0 || count > 4096 || payloadLen < 0 || payloadLen > 16 * 1024 * 1024 - (if (version >= 12) 16 else 0) || requestBuffer.remaining() < payloadLen) {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
+        }
+
+        if (version == 27) {
+            if (Looper.myLooper() != Looper.getMainLooper()) return -14
+            if (context == null) return -19
+            if (count != 1 || payloadLen <= 16 || requestBuffer.remaining() != payloadLen ||
+                responseBuffer.remaining() < 24) return -2
+            val density = densityOverride ?: NativelyAndroidHost.shared.density
+            val width = requestBuffer.double * density
+            val heightLimit = requestBuffer.double
+            val height = heightLimit * density
+            if (!density.isFinite() || density <= 0 || !width.isFinite() ||
+                width < 1 || width > NativelyNavigationBar.MAX_MEASURE_SIZE ||
+                (heightLimit != -1.0 && (!height.isFinite() || height < 0 ||
+                    height > NativelyNavigationBar.MAX_MEASURE_SIZE))) return -15
+            val encoded = try {
+                Charsets.UTF_8.newDecoder().decode(requestBuffer).toString()
+            } catch (_: CharacterCodingException) { return -16 }
+            val configuration = NativelyNavigationBar.decode(context, encoded) ?: return -15
+            val measured = NativelyNavigationBar.measureHeight(
+                context,
+                configuration,
+                width.roundToInt(),
+                if (heightLimit == -1.0) null else height.roundToInt(),
+            )
+            responseBuffer.putInt(RESPONSE_MAGIC).putInt(version).putInt(1).putInt(8)
+            responseBuffer.putDouble(measured.toDouble() / density)
+            return 24
         }
 
         if (version == 20 || version == 22) {

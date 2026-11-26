@@ -19,6 +19,32 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     var applicationMenuOwner: Long? = null
         private set
 
+    private var palette: NativelyThemePalette? = null
+
+    fun applyTheme(value: NativelyThemePalette?) {
+        palette = value
+        val native = com.google.android.material.appbar.MaterialToolbar(assemblyContext())
+        val surface = value?.roles?.get("surface")
+        val onSurface = value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
+            native, com.google.android.material.R.attr.colorOnSurface)
+        val variant = value?.roles?.get("onSurfaceVariant") ?: com.google.android.material.color.MaterialColors.getColor(
+            native, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        toolbar.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf) ?: native.backgroundTintList
+        val retained = toolbar.background as? com.google.android.material.shape.MaterialShapeDrawable
+        val reference = native.background as? com.google.android.material.shape.MaterialShapeDrawable
+        if (retained != null && reference != null) {
+            retained.fillColor = reference.fillColor
+            retained.initializeElevationOverlay(native.context)
+        }
+        toolbar.setTitleTextColor(onSurface)
+        toolbar.setSubtitleTextColor(variant)
+        expanded?.setExpandedTitleColor(onSurface)
+        expanded?.setCollapsedTitleTextColor(android.content.res.ColorStateList.valueOf(onSurface))
+        for (host in listOfNotNull(collapsingHost, integratedHost)) {
+            host.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf)
+        }
+    }
+
     fun openApplicationMenu(container: ViewGroup, owner: Long, anchor: android.view.View, menu: NativelyNativeMenu,
         dark: Boolean, select: (Long) -> Unit, observe: (Boolean) -> Unit) {
         if (applicationMenuOwner != null) return
@@ -27,6 +53,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             if (!open && applicationMenuOwner == owner) applicationMenuOwner = null
             observe(open)
         }
+    }
+
+    fun updateApplicationMenuTheme(theme: NativelyThemePalette?) {
+        applicationMenu?.updateTheme(theme)
     }
 
     fun dismissApplicationMenu() {
@@ -518,10 +548,14 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             attributes.recycle()
         }
 
-        if (titleSize == 0) return
+        if (titleSize == 0) {
+            applyTheme(palette)
+            return
+        }
         val size = titleSize
         titleSize = -1
         configure(size, lastTitle, lastDirection, lastSubtitle, lastCompactAlignment, lastExpandedAlignment)
+        applyTheme(palette)
     }
 
     /** Returns the medium/large layout to this bar's own fixed slot. */

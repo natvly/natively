@@ -2,6 +2,7 @@
 //
 // Conforms to docs/FFI_ABI.md, docs/MODULE_BOUNDARIES.md, and ADR-0012.
 
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
@@ -50,6 +51,51 @@ class FfiMeasurementTransport {
   int get measuredLeafCount => _measuredLeafCount;
 
   int get contextQueryCount => _contextQueryCount;
+
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) {
+    if (!width.isFinite || width <= 0 || maxHeight.isNaN || maxHeight < 0) {
+      throw ArgumentError('Invalid NavigationBar measurement constraints.');
+    }
+    final config = utf8.encode(configuration);
+    if (config.length > 16 * 1024 * 1024 - 32) {
+      throw ArgumentError(
+        'NavigationBar configuration exceeds the wire limit.',
+      );
+    }
+    const version = 27;
+    final packet = ByteData(32 + config.length)
+      ..setUint32(0, 0x4d54414e, Endian.little)
+      ..setUint32(4, version, Endian.little)
+      ..setUint32(8, 1, Endian.little)
+      ..setUint32(12, 16 + config.length, Endian.little)
+      ..setFloat64(16, width, Endian.little)
+      ..setFloat64(24, maxHeight.isFinite ? maxHeight : -1, Endian.little);
+    final bytes = packet.buffer.asUint8List()..setAll(32, config);
+    final response = _exchange(
+      bytes,
+      24,
+      1,
+      operation: 'NavigationBar measurement',
+    ).bytes;
+    if (response.length != 24) {
+      throw const FormatException('Invalid NavigationBar measurement length.');
+    }
+    final result = ByteData.sublistView(response);
+    final height = result.getFloat64(16, Endian.little);
+    if (result.getUint32(0, Endian.little) != 0x5254414e ||
+        result.getUint32(4, Endian.little) != version ||
+        result.getUint32(8, Endian.little) != 1 ||
+        result.getUint32(12, Endian.little) != 8 ||
+        !height.isFinite ||
+        height < 0) {
+      throw const FormatException('Invalid NavigationBar measurement result.');
+    }
+    return height;
+  }
 
   List<NativeParagraphResult> measureParagraphBatch(
     List<NativeParagraphRequest> requests,
@@ -196,6 +242,10 @@ class FfiMeasurementTransport {
           bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0,
       nativeButtonTypographyVersion:
           bindings.nativeButtonTypographyAbiVersion?.call() ?? 0,
+      nativeThemeVersion: bindings.nativeThemeAbiVersion?.call() ?? 0,
+      navigationBarOptionsVersion:
+          bindings.navigationBarOptionsVersion?.call() ?? 0,
+      detachedSearchVersion: bindings.detachedSearchVersion?.call() ?? 0,
       nativeButtonIconMetricsVersion:
           bindings.nativeButtonIconMetricsAbiVersion?.call() ?? 0,
       appBarButtonHostingVersion:

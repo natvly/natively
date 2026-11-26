@@ -5,13 +5,13 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:test/test.dart';
 
 void main() {
-  // Independently specified ABI v8 header + 0x10, node 42, owner 7, true.
+  // Independently specified ABI v9 header + 0x10, node 42, owner 7, true.
   final golden = Uint8List.fromList([
     0x4e,
     0x41,
     0x54,
     0x56,
-    8,
+    9,
     0,
     0,
     0,

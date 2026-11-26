@@ -17,7 +17,7 @@ final router = Router(
 
         NativeRoute<String>(
           path: 'sheet',
-          presentation: .sheet,
+          presentation: .sheet(),
           builder: (context, state) => const _OverlayPage('Native sheet'),
         ),
       ],

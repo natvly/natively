@@ -31,7 +31,7 @@ final router = Router(
       routes: [
         NativeRoute(
           path: '/buy',
-          presentation: .sheet,
+          presentation: .sheet(),
           builder: (context, state) => Center(
             child: Column(
               mainAxisSize: .min,

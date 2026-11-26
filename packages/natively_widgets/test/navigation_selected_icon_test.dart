@@ -1,0 +1,869 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:natively_foundation/natively_foundation.dart'
+    show Color, TextDirection;
+import 'package:natively_framework/natively_framework.dart'
+    show BuildContext, StatelessWidget, Widget;
+import 'package:natively_framework/src/scheduler.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+class _BarMeasurement extends FakeIntrinsicMeasurementService {
+  @override
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => 56;
+}
+
+class _ScopedBar extends StatelessWidget {
+  const _ScopedBar({required this.explicit, required this.maintainInset});
+
+  final bool explicit;
+  final bool maintainInset;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery(
+      data: const MediaQueryData(
+        size: Size(300, 200),
+        viewPadding: EdgeInsets.only(bottom: 24),
+        viewInsets: EdgeInsets.only(bottom: 120),
+      ),
+
+      child: NavigationBarTheme(
+        data: const NavigationBarThemeData(
+          height: 76,
+          elevation: 8,
+          backgroundColor: Color(0xff123456),
+          indicatorColor: Color(0xff527abc),
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        ),
+
+        child: NavigationBar(
+          height: explicit ? 90 : null,
+          elevation: explicit ? 4 : null,
+          backgroundColor: explicit ? const Color(0xff946034) : null,
+          maintainBottomViewPadding: maintainInset,
+
+          destinations: const [
+            NavigationDestination(
+              icon: Icon.adaptive(
+                material: Icons.home,
+                sfSymbol: SFSymbols.house,
+              ),
+              label: 'Home',
+            ),
+
+            NavigationDestination(
+              icon: Icon.adaptive(
+                material: Icons.star,
+                sfSymbol: SFSymbols.star,
+              ),
+              label: 'Other',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StandaloneScrollScaffold extends StatelessWidget {
+  const _StandaloneScrollScaffold({
+    required this.index,
+    required this.keyboard,
+    required this.footer,
+  });
+
+  final int index;
+  final double keyboard;
+  final Widget footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery(
+      data: MediaQueryData(
+        size: const Size(300, 200),
+        viewPadding: const EdgeInsets.only(bottom: 24),
+        padding: EdgeInsets.only(bottom: keyboard == 0 ? 24 : 0),
+        viewInsets: EdgeInsets.only(bottom: keyboard),
+      ),
+
+      child: Scaffold(
+        body: IndexedStack(
+          index: index,
+          alignment: Alignment.topLeft,
+          children: [
+            Scaffold(
+              body: Scrollbar(
+                child: ListView.builder(
+                  itemCount: 20,
+                  itemExtent: 40,
+                  padding: const EdgeInsets.only(bottom: 10),
+                  itemBuilder: (context, index) => const SizedBox.expand(),
+                ),
+              ),
+            ),
+
+            const DecoratedBox(
+              decoration: BoxDecoration(color: Color(0xff143752)),
+
+              child: SizedBox.expand(),
+            ),
+          ],
+        ),
+
+        bottomNavigationBar: footer,
+      ),
+    );
+  }
+}
+
+void main() {
+  const ordinary = Icon.adaptive(
+    material: Icons.home,
+    sfSymbol: SFSymbols.house,
+  );
+  const selected = Icon.adaptive(
+    material: Icons.check,
+    sfSymbol: SFSymbols.checkmark,
+  );
+
+  for (final (platform, version, genericFooter, viewport, contentHeight) in [
+    (1, 26, false, 200.0, 866.0),
+    (1, 25, false, 120.0, 810.0),
+    (1, 26, true, 144.0, 810.0),
+    (2, 37, false, 120.0, 810.0),
+  ]) {
+    test('standalone scroll viewport on platform $platform OS $version '
+        'with generic footer=$genericFooter', () {
+      final service = _BarMeasurement();
+      final scheduler = DeterministicScheduler();
+      final owner = LayoutOwner();
+      const constraints = BoxConstraints.tightFor(width: 300, height: 200);
+      final nav = NavigationBar(
+        destinations: const [
+          NavigationDestination(icon: ordinary, label: 'Home'),
+
+          NavigationDestination(icon: selected, label: 'Profile'),
+        ],
+      );
+      NativeControlRoot configuration({int index = 0, double keyboard = 0}) {
+        return NativeControlRoot(
+          measurementService: service,
+
+          child: _StandaloneScrollScaffold(
+            index: index,
+            keyboard: keyboard,
+            footer: genericFooter ? const SizedBox(height: 56) : nav,
+          ),
+        );
+      }
+
+      final root = configuration().createElement()
+        ..assignScheduler(scheduler)
+        ..updateMeasurementContext(
+          ConfiguredButtonMeasurementContext(
+            platform: platform,
+            osMajorVersion: version,
+            osMinorVersion: 0,
+            osPatchVersion: 0,
+            mappingVersion: 9,
+            metricContextSerial: 1,
+            density: 1,
+            locale: 'en',
+            resourceIdentity: 'test',
+          ),
+        )
+        ..mount(null, null);
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(constraints);
+
+      final scroll = root
+          .materialise(root)
+          .nodes
+          .values
+          .singleWhere((node) => node.viewType.value == 'UIScrollView');
+      expect(scroll.frame.height, viewport);
+      expect(
+        scroll.properties['contentHeight'],
+        NativeValue.double(contentHeight),
+      );
+
+      if (viewport == 200) {
+        for (final (index, keyboard, scrollHeight, restingHeight) in [
+          (1, 0.0, 144.0, 810.0),
+          (0, 100.0, 100.0, 810.0),
+          (0, 0.0, 200.0, 866.0),
+        ]) {
+          root.update(configuration(index: index, keyboard: keyboard));
+          scheduler.flush();
+          owner.flushLayout();
+          final updated = root.materialise(root)[scroll.id]!;
+          expect(updated.frame.height, scrollHeight);
+          expect(
+            updated.properties['contentHeight'],
+            NativeValue.double(restingHeight),
+          );
+        }
+      }
+      root.deactivate();
+      root.unmount();
+    });
+  }
+
+  test('detached Search keeps compact ordinary scroll underlap', () {
+    final controller = AppBarSearchController();
+    final scheduler = DeterministicScheduler();
+    final owner = LayoutOwner();
+    final root =
+        NativeControlRoot(
+            measurementService: _BarMeasurement(),
+
+            child: _StandaloneScrollScaffold(
+              index: 0,
+              keyboard: 0,
+              footer: NavigationBar(
+                destinations: [
+                  const NavigationDestination(icon: ordinary, label: 'Home'),
+
+                  const NavigationDestination(icon: selected, label: 'Profile'),
+
+                  NavigationDestination.search(
+                    icon: ordinary,
+                    label: 'Search',
+                    search: AppBarSearch(
+                      controller: controller,
+                      results: const SizedBox(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ).createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 1,
+              osMajorVersion: 26,
+              osMinorVersion: 0,
+              osPatchVersion: 0,
+              detachedSearchVersion: 1,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+            ),
+          )
+          ..mount(null, null);
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(
+      const BoxConstraints.tightFor(width: 300, height: 200),
+    );
+
+    final snapshot = root.materialise(root);
+    final bar = snapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'NavigationBar',
+    );
+    final scroll = snapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'UIScrollView',
+    );
+    expect(controller.isAttached, isTrue);
+    final chrome = NativeEventDescriptor(
+      nodeId: bar.id,
+      eventType: 'tabChrome',
+    );
+    for (final (top, height, contentHeight) in [
+      (-1.0, 200.0, 866.0),
+      (70.0, 130.0, 810.0),
+      (-1.0, 200.0, 866.0),
+    ]) {
+      final bytes = ByteData(8)..setFloat64(0, top, Endian.little);
+      root.dispatchEvent(chrome, bytes.buffer.asUint8List());
+      scheduler.flush();
+      owner.flushLayout();
+      final updated = root.materialise(root);
+      final current = updated[scroll.id]!;
+      expect(updated[bar.id]!.frame.height, top < 0 ? 56.0 : 0.0);
+      expect(current.frame.height, height);
+      expect(
+        current.properties['contentHeight'],
+        NativeValue.double(contentHeight),
+      );
+      expect(controller.isAttached, isTrue);
+    }
+
+    root.update(const NativeControlRoot(child: SizedBox()));
+    expect(controller.isAttached, isFalse);
+    controller.dispose();
+    root.deactivate();
+    root.unmount();
+  });
+
+  test(
+    'standalone native Search projects the existing editor only on iOS 26',
+    () {
+      for (final (platform, version, capability) in [
+        (1, 26, 1),
+        (1, 26, 0),
+        (1, 25, 1),
+        (2, 37, 0),
+      ]) {
+        final controller = AppBarSearchController();
+        final scheduler = DeterministicScheduler();
+        final layout = LayoutOwner();
+        const bodyColor = Color(0xff143752);
+        final root =
+            NativeControlRoot(
+                measurementService: _BarMeasurement(),
+
+                child: Scaffold(
+                  body: const DecoratedBox(
+                    decoration: BoxDecoration(color: bodyColor),
+
+                    child: SizedBox.expand(),
+                  ),
+
+                  bottomNavigationBar: NavigationBar(
+                    destinations: [
+                      const NavigationDestination(
+                        icon: ordinary,
+                        label: 'Home',
+                      ),
+
+                      NavigationDestination.search(
+                        icon: selected,
+                        label: 'Find',
+                        search: AppBarSearch(
+                          controller: controller,
+                          results: const SizedBox(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ).createElement()
+              ..assignScheduler(scheduler)
+              ..updateMeasurementContext(
+                ConfiguredButtonMeasurementContext(
+                  platform: platform,
+                  osMajorVersion: version,
+                  osMinorVersion: 0,
+                  osPatchVersion: 0,
+                  detachedSearchVersion: capability,
+                  mappingVersion: 9,
+                  metricContextSerial: 1,
+                  density: 1,
+                  locale: 'en',
+                  resourceIdentity: 'test',
+                ),
+              )
+              ..mount(null, null);
+        root.layoutNode.attach(layout);
+        root.layoutNode.layout(
+          const BoxConstraints(maxWidth: 300, maxHeight: 200),
+        );
+
+        final snapshot = root.materialise(root);
+        final bar = snapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'NavigationBar',
+        );
+        if (platform == 1 && version == 26 && capability == 1) {
+          expect(snapshot[bar.children.single]?.viewType.value, 'AppBarSearch');
+          expect(controller.isAttached, isTrue);
+          final body = snapshot.nodes.values.singleWhere(
+            (node) =>
+                node.properties['backgroundColor'] ==
+                NativeValue.color(bodyColor.value),
+          );
+          const top = 74.0;
+          final chrome = NativeEventDescriptor(
+            nodeId: bar.id,
+            eventType: 'tabChrome',
+          );
+          for (final (value, y, footerHeight) in [
+            (top, top, 0.0),
+            (-1.0, 0.0, 56.0),
+          ]) {
+            final bytes = ByteData(8)..setFloat64(0, value, Endian.little);
+            root.dispatchEvent(chrome, bytes.buffer.asUint8List());
+            scheduler.flush();
+            layout.flushLayout();
+            final current = root.materialise(root);
+            expect(current[body.id]!.frame.top, y);
+            expect(current[bar.id]!.frame.height, footerHeight);
+          }
+        } else {
+          expect(bar.children, isEmpty);
+          expect(controller.isAttached, isFalse);
+        }
+
+        root.update(NativeControlRoot(child: const SizedBox()));
+        expect(controller.isAttached, isFalse);
+        controller.dispose();
+      }
+    },
+  );
+
+  test('strict precedence and retained Material sizing with the IME inset', () {
+    final service = _BarMeasurement();
+    final scheduler = DeterministicScheduler();
+    final root =
+        NativeControlRoot(
+            measurementService: service,
+
+            child: const _ScopedBar(explicit: true, maintainInset: true),
+          ).createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 2,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+              navigationBarOptionsVersion: 1,
+            ),
+          )
+          ..mount(null, null);
+    final owner = LayoutOwner();
+    const constraints = BoxConstraints(maxWidth: 300, maxHeight: 200);
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(constraints);
+    final node = root
+        .materialise(root)
+        .nodes
+        .values
+        .singleWhere((node) => node.viewType.value == 'NavigationBar');
+    Object? options(NativeNode node) =>
+        (jsonDecode(
+                  (node.properties['navigationBar']! as NativeStringValue)
+                      .value,
+                )
+                as List<Object?>)
+            .last;
+
+    expect(node.frame.height, 114);
+    expect(
+      node.properties['navigationBarBottomInset'],
+      const NativeValue.double(24),
+    );
+    expect(options(node), {
+      'version': 1,
+      'labels': 'alwaysShow',
+      'backgroundColor': 0xff946034,
+      'indicatorColor': 0xff527abc,
+      'elevation': 4,
+    });
+
+    root.update(
+      NativeControlRoot(
+        measurementService: service,
+
+        child: const _ScopedBar(explicit: false, maintainInset: false),
+      ),
+    );
+    scheduler.flush();
+    owner.flushLayout();
+    final next = root.materialise(root)[node.id]!;
+    expect(next.frame.height, 76);
+    expect(next.properties['navigationBarBottomInset'], isNull);
+    expect(options(next), {
+      'version': 1,
+      'labels': 'alwaysShow',
+      'backgroundColor': 0xff123456,
+      'indicatorColor': 0xff527abc,
+      'elevation': 8,
+    });
+    root.deactivate();
+    root.unmount();
+  });
+
+  for (final (platform, capability) in [(2, 2), (2, 1), (1, 0), (2, 0)]) {
+    test('NavigationBar options on platform $platform, host $capability', () {
+      final service = _BarMeasurement();
+      final selected = <int>[];
+      final bar = NavigationBar(
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+        onDestinationSelected: selected.add,
+        destinations: const [
+          NavigationDestination(icon: ordinary, label: 'Home', tooltip: ''),
+
+          NavigationDestination(icon: ordinary, label: 'Other', enabled: false),
+        ],
+      );
+      final root =
+          NativeControlRoot(
+            measurementService: service,
+
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+
+              child: NavigationBarTheme(
+                data: const NavigationBarThemeData(
+                  android: AndroidNavigationBarAppearance(
+                    indicatorShape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(2),
+                        topRight: Radius.circular(6),
+                      ),
+                    ),
+                    mirrorIndicatorShapeInRtl: true,
+                    rippleColor: WidgetStateProperty.fromMap({
+                      WidgetState.pressed: Color(0xff008844),
+                    }),
+                    activeLabelStyle: AndroidNavigationBarLabelStyle.large,
+                  ),
+                ),
+
+                child: bar,
+              ),
+            ),
+          ).createElement()..updateMeasurementContext(
+            ConfiguredButtonMeasurementContext(
+              platform: platform,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+              navigationBarOptionsVersion: capability,
+            ),
+          );
+      if (platform == 2 && capability == 0) {
+        expect(() => root.mount(null, null), throwsUnsupportedError);
+        return;
+      }
+
+      root.mount(null, null);
+      final owner = LayoutOwner();
+      const constraints = BoxConstraints(maxWidth: 300, maxHeight: 200);
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(constraints);
+      final node = root
+          .materialise(root)
+          .nodes
+          .values
+          .singleWhere((node) => node.viewType.value == 'NavigationBar');
+      final declaration =
+          jsonDecode(
+                (node.properties['navigationBar']! as NativeStringValue).value,
+              )
+              as List<Object?>;
+      if (platform == 2) {
+        expect(declaration.last, {
+          'version': capability,
+          'labels': 'alwaysHide',
+          'tooltips': ['', null],
+          if (capability >= 2)
+            'androidAppearance': {
+              'indicatorShape': [6.0, 2.0, 0.0, 0.0],
+              'ripple': [
+                0xff008844,
+                null,
+                null,
+                null,
+                0xff008844,
+                null,
+                null,
+                null,
+              ],
+              'activeLabel': 'large',
+            },
+        });
+      } else {
+        expect(declaration, hasLength(4));
+      }
+      final intent = NativeEventDescriptor(
+        nodeId: node.id,
+        eventType: 'tabIntent',
+      );
+      root.dispatchEvent(intent, Uint8List.fromList([1]));
+      root.dispatchEvent(intent, Uint8List.fromList([0]));
+      expect(selected, [0]);
+
+      root.update(
+        NativeControlRoot(
+          measurementService: service,
+
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+
+            child: NavigationBarTheme(
+              data: const NavigationBarThemeData(),
+
+              child: NavigationBar(
+                selectedIndex: 1,
+
+                destinations: const [
+                  NavigationDestination(icon: ordinary, label: 'Home'),
+
+                  NavigationDestination(icon: ordinary, label: 'Other'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      root.layoutNode.layout(constraints);
+      owner.flushLayout();
+      final after = root.materialise(root)[node.id]!;
+      final cleared =
+          jsonDecode(
+                (after.properties['navigationBar']! as NativeStringValue).value,
+              )
+              as List<Object?>;
+      expect(cleared, hasLength(4));
+      expect(cleared.first, 1);
+      expect(selected, [0]);
+      root.deactivate();
+      root.unmount();
+    });
+  }
+
+  for (final capability in [12, 14]) {
+    test('iOS customization keeps authored slots on host $capability', () {
+      final root =
+          NativeControlRoot(
+              measurementService: _BarMeasurement(),
+
+              child: Scaffold(
+                body: const SizedBox.expand(),
+
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: 1,
+                  onDestinationSelected: (_) {},
+                  ios: IOSNavigationBarOptions(
+                    mode: IOSTabPresentation.tabSidebar,
+                    customization: IOSNavigationBarCustomization(
+                      id: 'test.navigation.v1',
+                      destinations: const [
+                        IOSTabCustomization(
+                          id: 'home',
+                          placement: IOSTabCustomizationPlacement.fixed,
+                        ),
+                        IOSTabCustomization(id: 'saved', allowsHiding: true),
+                      ],
+                    ),
+                  ),
+
+                  destinations: const [
+                    NavigationDestination(icon: ordinary, label: 'Home'),
+
+                    NavigationDestination(icon: ordinary, label: 'Saved'),
+                  ],
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..updateMeasurementContext(
+              ConfiguredButtonMeasurementContext(
+                platform: 1,
+                osMajorVersion: 27,
+                osMinorVersion: 0,
+                osPatchVersion: 0,
+                mappingVersion: 9,
+                metricContextSerial: 1,
+                density: 1,
+                locale: 'en',
+                resourceIdentity: 'test',
+                navigationBarOptionsVersion: capability,
+              ),
+            )
+            ..mount(null, null);
+      root.layoutNode.attach(LayoutOwner());
+      root.layoutNode.layout(
+        const BoxConstraints(maxWidth: 300, maxHeight: 300),
+      );
+      final bar = root
+          .materialise(root)
+          .nodes
+          .values
+          .singleWhere((node) => node.viewType.value == 'NavigationBar');
+      final packet =
+          jsonDecode(
+                (bar.properties['navigationBar']! as NativeStringValue).value,
+              )
+              as List<Object?>;
+      expect(packet.first, 1);
+      expect(packet.last, {
+        'version': capability == 14 ? 14 : 4,
+        'iosMode': 'tabSidebar',
+        if (capability == 14)
+          'iosCustomization': {
+            'id': 'test.navigation.v1',
+            'destinations': [
+              ['home', 'fixed', false, false],
+              ['saved', 'automatic', true, false],
+            ],
+          },
+      });
+      root.deactivate();
+      root.unmount();
+    });
+  }
+
+  test('Android bar reserves and paints the effective bottom inset', () {
+    final service = _BarMeasurement();
+    final scheduler = DeterministicScheduler();
+    final bar = NavigationBar(
+      destinations: const [
+        NavigationDestination(icon: ordinary, label: 'Home'),
+
+        NavigationDestination(icon: ordinary, label: 'Other'),
+      ],
+    );
+    final root =
+        NativeControlRoot(
+            measurementService: service,
+
+            child: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(300, 200),
+                padding: EdgeInsets.only(bottom: 24),
+              ),
+
+              child: bar,
+            ),
+          ).createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 2,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+            ),
+          )
+          ..mount(null, null);
+    final owner = LayoutOwner();
+    const constraints = BoxConstraints(maxWidth: 300, maxHeight: 200);
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(constraints);
+
+    final snapshot = root.materialise(root);
+    final node = snapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'NavigationBar',
+    );
+    expect(node.frame.height, 80);
+    expect(
+      node.properties['navigationBarBottomInset'],
+      const NativeValue.double(24),
+    );
+
+    root.update(
+      NativeControlRoot(
+        measurementService: service,
+
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(300, 200)),
+
+          child: bar,
+        ),
+      ),
+    );
+    scheduler.flush();
+    root.layoutNode.layout(constraints);
+    owner.flushLayout();
+    final after = root.materialise(root)[node.id]!;
+    expect(after.frame.height, 56);
+    expect(after.properties['navigationBarBottomInset'], isNull);
+
+    root.deactivate();
+    root.unmount();
+  });
+
+  for (final platform in [1, 2]) {
+    test(
+      'selected asset and removal retain native destination on platform $platform',
+      () {
+        final service = _BarMeasurement();
+        final context = ConfiguredButtonMeasurementContext(
+          platform: platform,
+          mappingVersion: 9,
+          metricContextSerial: 1,
+          density: 1,
+          locale: 'en',
+          resourceIdentity: 'test',
+          nativeThemeVersion: 1,
+        );
+        final first = NavigationBar(
+          destinations: const [
+            NavigationDestination(
+              icon: ordinary,
+              selectedIcon: selected,
+              label: 'Home',
+            ),
+
+            NavigationDestination(icon: ordinary, label: 'Other'),
+          ],
+        );
+        final root =
+            NativeControlRoot(
+                measurementService: service,
+                child: first,
+              ).createElement()
+              ..updateMeasurementContext(context)
+              ..mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(
+          const BoxConstraints.tightFor(width: 300, height: 56),
+        );
+        final snapshot = root.materialise(root);
+        final node = snapshot.nodes.values.singleWhere(
+          (n) => n.viewType.value == 'NavigationBar',
+        );
+        final encoded =
+            (node.properties['navigationBar'] as NativeStringValue).value;
+        final values = jsonDecode(encoded) as List<Object?>;
+        final items = values[3] as List<Object?>;
+        final row = items.first as List<Object?>;
+        expect(row, hasLength(6));
+        expect(row[platform == 1 ? 4 : 5], isNotNull);
+        expect(row[platform == 1 ? 5 : 4], isNull);
+        expect(items[1] as List<Object?>, hasLength(4));
+
+        root.update(
+          NativeControlRoot(
+            measurementService: service,
+            child: NavigationBar(
+              destinations: const [
+                NavigationDestination(icon: ordinary, label: 'Home'),
+
+                NavigationDestination(icon: ordinary, label: 'Other'),
+              ],
+            ),
+          ),
+        );
+        root.layoutNode.layout(
+          const BoxConstraints.tightFor(width: 300, height: 56),
+        );
+        owner.flushLayout();
+        final updated = root.materialise(root);
+        final retained = updated.nodes[node.id]!;
+        final cleared =
+            jsonDecode(
+                  (retained.properties['navigationBar'] as NativeStringValue)
+                      .value,
+                )
+                as List<Object?>;
+        expect(
+          (cleared[3] as List<Object?>).first as List<Object?>,
+          hasLength(4),
+        );
+        root.deactivate();
+        root.unmount();
+      },
+    );
+  }
+}

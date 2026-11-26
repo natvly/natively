@@ -25,6 +25,7 @@ import 'native_control.dart';
 import 'native_theme.dart';
 import 'navigation/activity.dart';
 import 'navigation/navigator.dart';
+import 'padding.dart';
 import 'presentation_root.dart';
 import 'primary_scroll.dart';
 import 'text.dart';
@@ -181,6 +182,9 @@ class TextButton extends NativeControl {
     required Widget super.child,
   });
 
+  /// Creates a native label button with an optional leading or trailing icon.
+  /// A null [icon] uses [label] directly and leaves no icon slot. When an icon
+  /// is supplied, [iconAlignment] overrides style and theme icon alignment.
   factory TextButton.icon({
     Key? key,
     required VoidCallback? onPressed,
@@ -219,6 +223,8 @@ class TextButton extends NativeControl {
     );
   }
 
+  /// Builds a local style from ordinary values and optional disabled colors.
+  /// The native control still determines which fields and states it admits.
   static ButtonStyle styleFrom({
     Color? foregroundColor,
     Color? backgroundColor,
@@ -279,11 +285,22 @@ class TextButton extends NativeControl {
     );
   }
 
+  /// Native activation callback. The button is disabled only when this and
+  /// [onLongPress] are both null; neither callback is synthesized by rebuilding.
   final VoidCallback? onPressed;
 
+  /// Native long-press callback; null installs no application long-press action.
   final VoidCallback? onLongPress;
+
+  /// Reports native pointer entry/exit when available; null leaves no observer.
   final ValueChanged<bool>? onHover;
+
+  /// Reports native focus changes; observing focus does not request it.
   final ValueChanged<bool>? onFocusChange;
+
+  /// Local style overrides, resolved ahead of component theme and native defaults.
+  /// Null values fall through. Only the documented native ButtonStyle subset is
+  /// admitted; the [ios] declaration can change the applicable style sources.
   final ButtonStyle? style;
 
   /// IOSButtonStyle selects native appearance and geometry. Shared textStyle,
@@ -293,12 +310,27 @@ class TextButton extends NativeControl {
   /// its Material style sources; either platform rejects a wrong-context case.
   final IOSButtonConfiguration? ios;
 
+  /// Optional application-owned focus node. Retain it across builds and dispose
+  /// it when its owner is finished; null uses the button's managed focus owner.
   final FocusNode? focusNode;
+
+  /// Requests initial focus when true; defaults false. Native focus remains
+  /// authoritative during interaction and this is not a repeated focus command.
   final bool autofocus;
+
+  /// Optional application-owned style-state controller. Keep it stable and
+  /// dispose it when no longer used. Adding focused does not request native focus.
   final WidgetStatesController? statesController;
+
+  /// Optional clipping policy within the admitted native subset. This does not
+  /// enable custom paths or save-layer rendering.
   final Clip? clipBehavior;
+
+  /// Accessibility button-role intent; null preserves the native button role.
+  /// This does not create a separately focusable label child.
   final bool? isSemanticButton;
 
+  /// Whether either activation callback is supplied.
   bool get enabled => onPressed != null || onLongPress != null;
 
   @override
@@ -1209,6 +1241,7 @@ class _ConfiguredButtonElement extends NativeControlElement
               for (final entry in next.properties.entries)
                 if (!_hostedControl &&
                     {
+                      'nativeTheme',
                       'buttonIconTag',
                       'buttonIconSelector',
                       'buttonIconSymbol',
@@ -1819,6 +1852,7 @@ class _ButtonConfiguration {
     return _ButtonConfiguration(
       request,
       Map.unmodifiable({
+        ...nativeThemeProperties(element, context),
         'title': NativeValue.string(request.title),
         if (flattened != null)
           'buttonAttributedTitle': NativeValue.attributedText(

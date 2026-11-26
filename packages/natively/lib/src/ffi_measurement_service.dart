@@ -25,6 +25,17 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
   void resetMetrics() => transport.resetMetrics();
 
   @override
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => transport.measureNavigationBar(
+    width: width,
+    maxHeight: maxHeight,
+    configuration: configuration,
+  );
+
+  @override
   List<MeasurementResult> measureParagraphBatch(
     List<ParagraphMeasurementRequest> requests,
   ) {
@@ -117,6 +128,9 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       searchResultsReleasePublication: context.searchResultsReleasePublication,
       nativeButtonTypographyVersion: context.nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion: context.nativeButtonIconMetricsVersion,
+      nativeThemeVersion: context.nativeThemeVersion,
+      navigationBarOptionsVersion: context.navigationBarOptionsVersion,
+      detachedSearchVersion: context.detachedSearchVersion,
       platform: context.platform,
       mappingVersion: context.mappingVersion,
       metricContextSerial: context.metricContextSerial,
@@ -185,6 +199,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                   request.context.nativeButtonTypographyVersion,
               nativeButtonIconMetricsVersion:
                   request.context.nativeButtonIconMetricsVersion,
+              nativeThemeVersion: request.context.nativeThemeVersion,
               platform: request.context.platform,
               mappingVersion: request.context.mappingVersion,
               metricContextSerial: request.context.metricContextSerial,
@@ -236,6 +251,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
           request.context.nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion:
           request.context.nativeButtonIconMetricsVersion,
+      nativeThemeVersion: request.context.nativeThemeVersion,
       platform: request.context.platform,
       mappingVersion: request.context.mappingVersion,
       metricContextSerial: request.context.metricContextSerial,
@@ -315,6 +331,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                   r.context.nativeButtonTypographyVersion,
               nativeButtonIconMetricsVersion:
                   r.context.nativeButtonIconMetricsVersion,
+              nativeThemeVersion: r.context.nativeThemeVersion,
               platform: r.context.platform,
               mappingVersion: r.context.mappingVersion,
               metricContextSerial: r.context.metricContextSerial,

@@ -712,6 +712,57 @@ void main() {
       );
     });
 
+    test('reusing a row for an empty slot uses ordinary reconciliation', () {
+      final root = NativeControlRoot(
+        navigationSessionEpoch: 33,
+
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+
+          child: ListView.builder(
+            itemCount: 20,
+            itemExtent: 50,
+            cacheExtent: 0,
+            itemBuilder: (_, index) => SizedBox(
+              height: 50,
+
+              child: index == 0 ? null : Text('Item $index'),
+            ),
+          ),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 100)));
+      var snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      root.acknowledgePendingMutations(snapshot: snapshot);
+      final scroll = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType == const NativeViewType('UIScrollView'),
+      );
+
+      NativeTreeSnapshot scrollTo(double offset) {
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: scroll.id, eventType: 'scroll'),
+          offset,
+        );
+        owner.flushLayout();
+        return root.materialiseIncremental(snapshot);
+      }
+
+      snapshot = scrollTo(200);
+      root.acknowledgePendingMutations(snapshot: snapshot);
+      final leavingIds = snapshot[scroll.id]!.children.toSet();
+      final returned = scrollTo(0);
+
+      expect(root.resolvePublicationBoundaries(snapshot, returned), isNull);
+      final first = returned[scroll.id]!.children.first;
+      expect(first, _nodeWithText(returned, 'Item 1').id);
+      expect(leavingIds, contains(first));
+      expect(leavingIds.where((id) => !returned.contains(id)), isNotEmpty);
+    });
+
     test(
       'full subtree replacement unmounts retained children exactly once',
       () {

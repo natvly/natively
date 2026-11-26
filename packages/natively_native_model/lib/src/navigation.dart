@@ -1,4 +1,5 @@
 import 'environment.dart';
+import 'sheet_options.dart';
 
 abstract class _NavigationValue {
   const _NavigationValue();
@@ -35,7 +36,62 @@ final class NavigationTransactionIdentity extends _NavigationValue {
   ];
 }
 
-enum NavigationPresentation { page, modal, sheet }
+/// Stable platform presentation category; independent of creation options.
+enum NavigationPresentationKind {
+  /// A page in the native navigation stack.
+  page,
+
+  /// A native full-screen modal over a page presenter.
+  modal,
+
+  /// A native modal sheet over a page presenter.
+  sheet,
+}
+
+/// Immutable native presentation configuration.
+final class NavigationPresentation extends _NavigationValue {
+  const NavigationPresentation._(this.kind) : ios = null, android = null;
+
+  /// Creates a native modal sheet with optional initial platform configuration.
+  ///
+  /// Omitted or empty options leave actual native defaults untouched. Each
+  /// platform ignores the other platform's options after validating the value.
+  /// Configuration is immutable for a retained logical sheet route; equal
+  /// rebuilds preserve identity. See `docs/NATIVE_SHEETS.md` for examples,
+  /// dismissal results, availability and the iOS 15 custom-detent fallback.
+  const NavigationPresentation.sheet({this.ios, this.android})
+    : kind = NavigationPresentationKind.sheet;
+
+  /// Native page presentation; the default for all route entry points.
+  static const page = NavigationPresentation._(NavigationPresentationKind.page);
+
+  /// Native full-screen modal presentation. Requires a page presenter.
+  static const modal = NavigationPresentation._(
+    NavigationPresentationKind.modal,
+  );
+
+  /// Presentation category, independent of platform creation options.
+  final NavigationPresentationKind kind;
+
+  /// Initial UIKit options; null preserves all native defaults.
+  final IOSSheetOptions? ios;
+
+  /// Initial Material Views options; null preserves all native defaults.
+  final AndroidSheetOptions? android;
+
+  /// Whether this is a sheet, including configured sheets.
+  bool get isSheet => kind == NavigationPresentationKind.sheet;
+
+  /// Whether either platform has any explicitly supplied option.
+  bool get hasOptions => !(ios?.isEmpty ?? true) || !(android?.isEmpty ?? true);
+
+  @override
+  List<Object?> get _fields => [
+    kind,
+    ios?.isEmpty == true ? null : ios,
+    android?.isEmpty == true ? null : android,
+  ];
+}
 
 enum NavigationOutcome { committed, cancelled, rolledBack }
 
@@ -46,6 +102,7 @@ enum NativeNavigationAction {
   acknowledgeSettlement,
   queryStatus,
   retireNavigator,
+  failPreparation,
 }
 
 enum NativeNavigationEditKind { remove, insert, replacePresentation }
@@ -156,6 +213,16 @@ final class NativeNavigationCommand extends _NavigationValue {
     presentationId: presentationId,
     generation: generation,
   );
+  factory NativeNavigationCommand.failPreparation(
+    NavigationTransactionIdentity identity,
+    int presentationId,
+    int generation,
+  ) => NativeNavigationCommand._(
+    identity,
+    NativeNavigationAction.failPreparation,
+    presentationId: presentationId,
+    generation: generation,
+  );
   factory NativeNavigationCommand.begin(
     NavigationTransactionIdentity identity,
   ) => NativeNavigationCommand._(identity, NativeNavigationAction.begin);
@@ -205,6 +272,7 @@ final class NativeNavigationEvent extends _NavigationValue {
     this.presentationId = 0,
     this.generation = 0,
     this.metrics,
+    this.layoutOffer,
     this.outcome,
     this.actualRevision = 0,
     this.error = 0,
@@ -227,13 +295,15 @@ final class NativeNavigationEvent extends _NavigationValue {
     NavigationTransactionIdentity id,
     int presentation,
     int generation,
-    NativeEnvironmentSnapshot metrics,
-  ) => NativeNavigationEvent._(
+    NativeEnvironmentSnapshot metrics, {
+    ({double width, double height})? layoutOffer,
+  }) => NativeNavigationEvent._(
     id,
     NativeNavigationEventKind.metrics,
     presentationId: presentation,
     generation: generation,
     metrics: metrics,
+    layoutOffer: layoutOffer,
   );
   factory NativeNavigationEvent.began(NavigationTransactionIdentity id) =>
       NativeNavigationEvent._(id, NativeNavigationEventKind.began);
@@ -287,6 +357,7 @@ final class NativeNavigationEvent extends _NavigationValue {
   final NativeNavigationEventKind kind;
   final int lifetimeId, presentationId, generation, actualRevision, error;
   final NativeEnvironmentSnapshot? metrics;
+  final ({double width, double height})? layoutOffer;
   final NavigationOutcome? outcome;
   final List<NativeNavigationPresentation> projection;
   final List<int> released;
@@ -301,6 +372,7 @@ final class NativeNavigationEvent extends _NavigationValue {
     actualRevision,
     error,
     metrics,
+    layoutOffer,
     outcome,
     ...projection,
     ...released,

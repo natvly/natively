@@ -8,7 +8,7 @@ final _router = Router(
     NativeRoute(path: '/fresh', builder: (_, _) => const _FreshTitlePage()),
     NativeRoute(
       path: '/title-sheet',
-      presentation: NavigationPresentation.sheet,
+      presentation: NavigationPresentation.sheet(),
       builder: (_, _) => const _FreshTitlePage(sheet: true),
     ),
   ],

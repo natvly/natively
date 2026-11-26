@@ -6,7 +6,7 @@ final _router = Router(
     NativeRoute(path: '/', builder: (context, state) => const _HomePage()),
     NativeRoute(
       path: '/sheet',
-      presentation: .sheet,
+      presentation: .sheet(),
       builder: (context, state) => const _SheetPage(),
     ),
   ],

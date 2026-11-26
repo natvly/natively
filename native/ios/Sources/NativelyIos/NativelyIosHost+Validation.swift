@@ -69,12 +69,47 @@ extension NativelyIosHost {
         return remaining == 0 ? result : nil
     }
 
+    func validTabEvent(type: String?, event: String) -> Bool {
+        if type == "NavigationShell" {
+            return event == "tabIntent" || event == "tabViewport" || event == "tabAccessoryViewport" ||
+                event == "tabSectionIntent"
+        }
+        if type == "NavigationBar" {
+            return event == "tabIntent" || event == "tabChrome" || event == "tabObstruction" ||
+                event == "tabAccessoryViewport" || event == "tabHostedScroll"
+        }
+        return event != "tabIntent" && event != "tabViewport" && event != "tabChrome" &&
+            event != "tabObstruction" && event != "tabAccessoryViewport" && event != "tabSectionIntent" &&
+            event != "tabHostedScroll"
+    }
+
     func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
+        if name == "nativeTheme", ["NavigationBar", "NavigationShell", "AppBar"].contains(viewType ?? "") {
+            if value == .nullValue { return true }
+            guard case .stringValue(let encoded) = value else { return false }
+            return NativelyThemePalette.decode(encoded) != nil
+        }
+        if viewType == "NavigationShell" {
+            #if canImport(UIKit)
+            if name == "navigationShell", case .stringValue(let encoded) = value {
+                return NativelyTabShellView.Configuration.decode(encoded) != nil
+            }
+            #endif
+            return false
+        }
         if name == "hidden" {
             guard viewType != "AppBar", viewType != "AppBarIconButton",
                   viewType != "AppBarSearch" else { return false }
             if case .boolValue = value { return true }
             return value == .nullValue
+        }
+        if viewType == "NavigationBar" {
+            #if canImport(UIKit)
+            if name == "navigationBar", case .stringValue(let encoded) = value {
+                return NativelyNavigationBarView.Configuration.decode(encoded) != nil
+            }
+            #endif
+            return false
         }
         if let valid = NativelyImageWire.valid(viewType, name, value) { return valid }
         #if canImport(UIKit)

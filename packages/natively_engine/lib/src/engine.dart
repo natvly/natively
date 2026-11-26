@@ -85,9 +85,9 @@ class NativelyEngine {
   /// Applies pending application configuration in an ordinary frame.
   void Function()? configureRoot;
 
-  /// Stages only acknowledgements for verified failed-destination restoration.
+  /// Stages failure controls and acknowledgements without retrying failed layout.
   NativeMaterializationResult? Function(NativeTreeSnapshot)?
-  stageFailedDestinationAcknowledgements;
+  stageFailedDestinationControls;
 
   /// Lets a host adapter defer an unresolved layout retry until native release.
   bool Function(LayoutNode)? blocksFailedLayoutRetry;
@@ -407,21 +407,31 @@ class NativelyEngine {
     _state = EngineState.flushingFramework;
     try {
       if (scope == null) {
-        final recovery = stageFailedDestinationAcknowledgements?.call(
+        final recovery = stageFailedDestinationControls?.call(
           _committedSnapshot,
         );
         if (recovery != null) {
-          phase = 'native rollback acknowledgement';
           final commands = recovery.additionalMutations;
+          phase =
+              commands.whereType<NavigationMutation>().any(
+                (mutation) =>
+                    mutation.command.action ==
+                    NativeNavigationAction.failPreparation,
+              )
+              ? 'native preparation failure recovery'
+              : 'native rollback acknowledgement';
           if (commands.isEmpty ||
               !identical(recovery.snapshot, _committedSnapshot) ||
               recovery.promoteSnapshotOnCommit ||
               commands.any(
                 (mutation) =>
                     mutation is! NavigationMutation ||
-                    mutation.command.action !=
-                        NativeNavigationAction.acknowledgeSettlement ||
-                    mutation.command.outcome != NavigationOutcome.rolledBack ||
+                    (mutation.command.action !=
+                            NativeNavigationAction.failPreparation &&
+                        (mutation.command.action !=
+                                NativeNavigationAction.acknowledgeSettlement ||
+                            mutation.command.outcome !=
+                                NavigationOutcome.rolledBack)) ||
                     _committedSnapshot[NativeNodeId(
                           mutation.command.identity.navigatorId,
                         )] ==
@@ -602,7 +612,13 @@ class NativelyEngine {
       // Step 5: Commit to native consumer. A non-empty batch must never be
       // treated as committed when there is no consumer to receive it.
       phase = 'native commit';
-      _commitNativeBatch(finalBatch, matResult, recordCommitCleanupFailure);
+      if (!_commitNativeBatch(
+        finalBatch,
+        matResult,
+        recordCommitCleanupFailure,
+      )) {
+        return MutationBatch.empty;
+      }
       if (matResult.promoteSnapshotOnCommit) {
         afterCommit = matResult.afterCommit;
       }
@@ -663,13 +679,14 @@ class NativelyEngine {
     }
   }
 
-  void _commitNativeBatch(
+  bool _commitNativeBatch(
     MutationBatch batch,
     NativeMaterializationResult result,
     void Function(Object, StackTrace) recordCleanupFailure, {
     bool acknowledgementOnly = false,
   }) {
     _state = EngineState.committingNative;
+    var consumed = false;
     try {
       final activeConsumer = consumer;
       if (activeConsumer == null) {
@@ -679,6 +696,7 @@ class NativelyEngine {
         );
       }
       activeConsumer.consume(batch);
+      consumed = true;
       if (!acknowledgementOnly) {
         if (result.promoteSnapshotOnCommit) {
           _committedSnapshot = result.snapshot;
@@ -687,10 +705,18 @@ class NativelyEngine {
         _hasEstablishedNativeState = true;
       }
       result.onCommitSuccess?.call();
-    } catch (_) {
+      return true;
+    } catch (error) {
       _deferredCommitEvents.clear();
       if (!acknowledgementOnly) _hasPendingFailedCommit = true;
       _runCommitFailureHandler(result, recordCleanupFailure);
+      if (!consumed && !acknowledgementOnly) {
+        try {
+          if (result.onCommitRejected?.call(error) == true) return false;
+        } catch (handlerError, stack) {
+          recordCleanupFailure(handlerError, stack);
+        }
+      }
       rethrow;
     }
   }
@@ -717,7 +743,7 @@ class NativelyEngine {
       _rootElement = null;
       materializer = null;
       configureRoot = null;
-      stageFailedDestinationAcknowledgements = null;
+      stageFailedDestinationControls = null;
       blocksFailedLayoutRetry = null;
       _eventCallbacks.clear();
       _deferredCommitEvents.clear();

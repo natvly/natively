@@ -137,7 +137,9 @@ class SingleChildScrollView extends StatelessWidget {
   /// it uses UIKit's automatic content insets and fills the route under the
   /// bar; on Android, inside a Scaffold's medium or large collapsing AppBar,
   /// it takes part in the AppBar's nested scrolling. A selected view's
-  /// [child] sees the top and bottom [MediaQuery] padding removed. See
+  /// [child] sees the top and bottom [MediaQuery] padding removed. On iOS 26
+  /// or later, the same inset behavior applies to the first eligible vertical
+  /// scroll on a paired branch page without an AppBar. See
   /// `ScrollView.primary` for the full selection rules.
   ///
   /// This does not look up or attach an inherited controller.
@@ -159,6 +161,7 @@ class SingleChildScrollView extends StatelessWidget {
   Widget build(BuildContext context) {
     validateNativelyPrimary(primary, controller);
     return NativelyPrimaryScroll(
+      vertical: scrollDirection == Axis.vertical,
       candidate:
           primary ?? (controller == null && scrollDirection == Axis.vertical),
       content: _SingleChildScrollContents(view: this),
@@ -176,10 +179,15 @@ class _SingleChildScrollContents extends StatelessWidget {
     final automatic = NativelyPrimaryScrollScope.automaticOf(context);
     final media = MediaQuery.maybeOf(context);
     final child = view.child;
+    final standaloneBottomPadding =
+        NativelyPrimaryScrollScope.standaloneBottomPaddingOf(context);
     return _NativelySingleChildScrollView(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
-      padding: view.padding,
+      padding: standaloneBottomPadding == 0
+          ? view.padding
+          : (view.padding ?? EdgeInsets.zero) +
+                EdgeInsets.only(bottom: standaloneBottomPadding),
       controller: view.controller,
       keyboardDismissBehavior:
           view.keyboardDismissBehavior ??

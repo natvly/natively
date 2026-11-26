@@ -1,5 +1,8 @@
 package com.natively.android
 
+import android.animation.Animator
+import android.animation.AnimatorInflater
+import android.animation.ValueAnimator
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.ContextThemeWrapper
@@ -9,7 +12,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import androidx.fragment.R as FragmentResources
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentTransaction
 
 /** Native presentation container; route children retain their registry identity
  * and Dart-computed frames. The owning adapter binds this before installation.
@@ -26,14 +31,20 @@ internal class NativelyRouteFragment : Fragment() {
     private var night = Configuration.UI_MODE_NIGHT_UNDEFINED
     private var measured: NativelyEnvironmentSnapshot? = null
     private var measuredViewport: Rect? = null
+    private var measuredOffer: Pair<Int, Int>? = null
     private var generation = 0L
     private var readyGeneration = 0L
     private var released = false
+    internal val hasReleasedEntrance: Boolean get() = released
     private var beginRequested = false
     private var stagedInitialPage = false
     private var stagedReconciliation = false
     private var observer: ViewTreeObserver? = null
     private var sessionClosed = false
+
+    fun hasPreparationGeneration(expected: Long): Boolean =
+        generation == expected && measured != null && !released
+
     private val beforeDraw = ViewTreeObserver.OnPreDrawListener {
         if (sessionClosed) return@OnPreDrawListener true
         val metricsChanged = publishMetrics()
@@ -88,13 +99,15 @@ internal class NativelyRouteFragment : Fragment() {
         // the prepared Fragment transparent when the compartment is removed.
         if (!stagedInitialPage && !stagedReconciliation) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
+            viewport.measuresSheetContent = presentation.kind == 2
             container = viewport
             night = viewport.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             val background = viewport.context.obtainStyledAttributes(
                 intArrayOf(android.R.attr.colorBackground)
             )
             try {
-                viewport.background = background.getDrawable(0)
+                // A sheet's Material surface belongs to its presentation parent.
+                viewport.background = if (presentation.kind == 2) null else background.getDrawable(0)
             } finally {
                 background.recycle()
             }
@@ -125,6 +138,7 @@ internal class NativelyRouteFragment : Fragment() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val viewport = container ?: return
+        if (this::presentation.isInitialized && presentation.kind == 2) return
         val current = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
         if (current == night) return
         night = current
@@ -157,6 +171,23 @@ internal class NativelyRouteFragment : Fragment() {
         setCoveredByPresentation(covered)
     }
 
+    override fun onCreateAnimator(transit: Int, enter: Boolean, nextAnim: Int): Animator? {
+        if (nextAnim != 0) return super.onCreateAnimator(transit, enter, nextAnim)
+
+        // Fragment 1.9.1 owns hide/show and the foreground effect. Keep the real
+        // predecessor stationary for that effect, including its predictive inverse.
+        val foreground = when {
+            !enter && transit == FragmentTransaction.TRANSIT_FRAGMENT_OPEN ->
+                FragmentResources.animator.fragment_open_enter
+            enter && transit == FragmentTransaction.TRANSIT_FRAGMENT_CLOSE ->
+                FragmentResources.animator.fragment_close_exit
+            else -> return super.onCreateAnimator(transit, enter, nextAnim)
+        }
+        return ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = AnimatorInflater.loadAnimator(requireContext(), foreground).totalDuration
+        }
+    }
+
     override fun onViewCreated(view: View, state: Bundle?) {
         observer = view.viewTreeObserver.also { it.addOnPreDrawListener(beforeDraw) }
     }
@@ -184,15 +215,18 @@ internal class NativelyRouteFragment : Fragment() {
         val viewport = container ?: return false
         val visible = contentViewport(viewport) ?: return false
         val next = host.sampleEnvironment(viewport, visible)
-        if (next == measured && visible == measuredViewport) return false
+        val offer = viewport.sheetMeasureOffer
+        if (next == measured && visible == measuredViewport && offer == measuredOffer) return false
         measured = next
+        measuredOffer = offer
         measuredViewport = visible
-        viewport.presentationContentOrigin = Point(visible.left, visible.top)
+        viewport.presentationContentOrigin = if (offer == null) Point(visible.left, visible.top) else Point()
         generation++
         readyGeneration = 0
         if (transaction.phase == 0) transaction.measured(presentation.presentation, generation)
         host.eventDispatcher?.invoke(identity.navigator, "navigation",
-            NativelyNavigationEvents.metrics(identity, presentation.presentation, generation, next))
+            NativelyNavigationEvents.metrics(identity, presentation.presentation, generation, next,
+                offer?.let { it.first / next.devicePixelRatio to it.second / next.devicePixelRatio }))
         return true
     }
 
@@ -202,7 +236,8 @@ internal class NativelyRouteFragment : Fragment() {
         if (id != identity || transaction.phase != 0 || metricsGeneration != generation || measured == null || released) return false
         val viewport = container ?: return false
         val visible = contentViewport(viewport) ?: return false
-        return visible == measuredViewport && host.sampleEnvironment(viewport, visible) == measured
+        return visible == measuredViewport && viewport.sheetMeasureOffer == measuredOffer &&
+            host.sampleEnvironment(viewport, visible) == measured
     }
 
     /** Called only after the ordinary mutation batch has materialized the root. */
@@ -259,6 +294,7 @@ internal class NativelyRouteFragment : Fragment() {
         if (!beginRequested || transaction.phase == 0 || released || viewport.isLayoutRequested ||
             readyGeneration != generation) return
         released = true
+        host.refreshPrimaryNavigationOwner()
         startPostponedEnterTransition()
         onPresentationChanged?.invoke()
     }

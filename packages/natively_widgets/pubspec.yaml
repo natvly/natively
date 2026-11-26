@@ -10,6 +10,7 @@ resolution: workspace
 
 dependencies:
   characters: ^1.4.1
+  material_color_utilities: 0.13.0
   natively_foundation:
   natively_framework:
   natively_layout:

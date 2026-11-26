@@ -57,3 +57,4 @@ export 'src/property.dart'
         NativeValue;
 export 'src/publication.dart' show NativePublicationIdentity;
 export 'src/tree.dart' show NativeTreeSnapshot;
+export 'src/sheet_options.dart';

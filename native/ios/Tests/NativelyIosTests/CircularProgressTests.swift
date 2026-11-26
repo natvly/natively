@@ -171,7 +171,7 @@ import XCTest
       let serial = try NativelyMeasurementHost.currentButtonContext().serial
       let id: UInt64 = 984600
 
-      // Independent ABI-8 create/property/delete fixture, not the production encoder.
+      // Independent ABI-9 create/property/delete fixture, not the production encoder.
       func batch(_ create: Bool, _ properties: [String: NativelyValue]) -> Data {
         var payload = Data()
         func number<T: FixedWidthInteger>(_ value: T) {
@@ -207,7 +207,7 @@ import XCTest
         }
         var result = Data()
         for n: UInt32 in [
-          0x5654_414e, 8, UInt32(properties.count + (create ? 1 : 0)), UInt32(payload.count),
+          0x5654_414e, 9, UInt32(properties.count + (create ? 1 : 0)), UInt32(payload.count),
         ] {
           var little = n.littleEndian
           withUnsafeBytes(of: &little) { result.append(contentsOf: $0) }
@@ -222,7 +222,7 @@ import XCTest
       XCTAssertEqual(apply(batch(true, properties(serial))), .ok)
       let retained = try XCTUnwrap(host.nativeView(id) as? NativelyCircularProgress)
       defer {
-        var deletion: [UInt8] = [0x4e, 0x41, 0x54, 0x56, 8, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 2]
+        var deletion: [UInt8] = [0x4e, 0x41, 0x54, 0x56, 9, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 2]
         var little = id.littleEndian
         withUnsafeBytes(of: &little) { deletion.append(contentsOf: $0) }
         _ = deletion.withUnsafeBytes { host.applyMutations(buffer: $0) }

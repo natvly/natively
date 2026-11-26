@@ -6,7 +6,7 @@ import 'package:natively_widgets/src/navigation/transaction.dart';
 
 // Internal runtime fixture for Material's active sheet dismissal/retirement
 // ordering. It uses the production mounted host and one application root.
-void main() => runRetirementFixture(NavigationPresentation.sheet);
+void main() => runRetirementFixture(NavigationPresentation.sheet());
 
 void runRetirementFixture(
   NavigationPresentation presentation, {

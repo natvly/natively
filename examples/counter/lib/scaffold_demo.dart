@@ -21,7 +21,7 @@ class _ScaffoldDemoState extends State<ScaffoldDemo> {
         routes: [
           NativeRoute(
             path: 'sheet',
-            presentation: NavigationPresentation.sheet,
+            presentation: NavigationPresentation.sheet(),
             builder: (_, _) => _Screen(sheet: true, onTheme: _changeTheme),
           ),
         ],

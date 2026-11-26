@@ -132,10 +132,16 @@ class NavigationTransaction {
   bool _began = false;
   bool _contentFailed = false;
   bool _contentWasReady = false;
+  bool _abandonedStagedInitialPage = false;
   ({Object exception, StackTrace stack})? _stagedContentFailure;
   NavigationOutcome? _outcome;
   bool get needsPreparation => !native && !_accepted && _outcome == null;
-  bool get isPreparing => !native && _accepted && !_began && _outcome == null;
+  bool get isPreparing =>
+      !native &&
+      _accepted &&
+      !_began &&
+      _outcome == null &&
+      !_abandonedStagedInitialPage;
   NavigationOutcome? get outcome => _outcome;
   bool get acknowledgesFailedDestination =>
       _contentFailed && _outcome == NavigationOutcome.rolledBack;
@@ -153,6 +159,7 @@ class NavigationTransaction {
       _metrics[presentationId]?.ready ?? false;
   MediaQueryData? measuredEnvironment(int presentationId) =>
       _metrics[presentationId]?.environment;
+
   int? measuredGeneration(int presentationId) =>
       _metrics[presentationId]?.generation;
 
@@ -296,12 +303,19 @@ class NavigationTransactions {
   final _environments =
       <
         int,
-        ({int generation, MediaQueryData environment, TextDirection? direction})
+        ({
+          int generation,
+          MediaQueryData environment,
+          TextDirection? direction,
+          ({double width, double height})? offer,
+        })
       >{};
   bool _scheduled = false;
 
   MediaQueryData? measuredEnvironment(int presentationId) =>
       _environments[presentationId]?.environment;
+  ({double width, double height})? measuredLayoutOffer(int presentationId) =>
+      _environments[presentationId]?.offer;
   int? measuredGeneration(int presentationId) =>
       _environments[presentationId]?.generation;
   TextDirection? measuredTextDirection(int presentationId) =>
@@ -310,20 +324,45 @@ class NavigationTransactions {
   NavigationTransactionIdentity? presentationOrigin(int presentationId) =>
       _presentationOrigins[presentationId];
 
-  void recordContentFailure(
+  NativeNavigationCommand? recordContentFailure(
     int presentationId, {
     ({Object exception, StackTrace stack})? stagedFailure,
+    bool requestPageRollback = false,
   }) {
     final transaction = _active;
-    if (transaction != null &&
-        transaction.isPreparing &&
-        transaction.incomingPresentationIds.contains(presentationId)) {
-      if (stagedFailure == null) {
-        transaction._contentFailed = true;
-      } else if (!transaction._contentWasReady) {
-        transaction._stagedContentFailure ??= stagedFailure;
-      }
+    if (transaction == null ||
+        !transaction.isPreparing ||
+        !transaction.incomingPresentationIds.contains(presentationId)) {
+      return null;
     }
+    if (requestPageRollback) {
+      final before = transaction.before;
+      final desired = transaction.desired;
+      final generation = transaction.measuredGeneration(presentationId);
+      if (stagedFailure != null ||
+          transaction._contentFailed ||
+          generation == null ||
+          before.length != 1 ||
+          desired.length != 2 ||
+          before.single.lifetimeId != desired.first.lifetimeId ||
+          before.single.presentationId != desired.first.presentationId ||
+          before.single.spec.presentation != NavigationPresentation.page ||
+          desired.last.spec.presentation != NavigationPresentation.page) {
+        return null;
+      }
+      transaction._contentFailed = true;
+      return NativeNavigationCommand.failPreparation(
+        transaction.identity,
+        presentationId,
+        generation,
+      );
+    }
+    if (stagedFailure == null) {
+      transaction._contentFailed = true;
+    } else if (!transaction._contentWasReady) {
+      transaction._stagedContentFailure ??= stagedFailure;
+    }
+    return null;
   }
 
   bool blocksFailedLayoutRetry(int presentationId) {
@@ -359,6 +398,7 @@ class NavigationTransactions {
     }
 
     _retiring = true;
+    tx._abandonedStagedInitialPage = true;
     tx._stagedContentFailure = null;
     _fail(
       tx,
@@ -369,6 +409,17 @@ class NavigationTransactions {
       failure.stack,
     );
     return true;
+  }
+
+  bool hasFailedStagedInitialPage(int presentationId) {
+    final tx = _active;
+    return tx != null &&
+        tx.isPreparing &&
+        tx._stagedContentFailure != null &&
+        tx.before.isEmpty &&
+        tx.desired.length == 1 &&
+        tx.desired.single.presentationId == presentationId &&
+        tx.desired.single.spec.presentation == NavigationPresentation.page;
   }
 
   int newRouterIntent() => ++_routerGeneration;
@@ -503,6 +554,15 @@ class NavigationTransactions {
               old.spec.key == spec.key &&
               old.spec.compatibility == spec.compatibility &&
               old.spec.resultType == spec.resultType;
+          if (prefix &&
+              old.spec.presentation.isSheet &&
+              spec.presentation.isSheet &&
+              old.spec.presentation != spec.presentation) {
+            throw const NavigationFailure(
+              'Sheet options are immutable for a retained route. Remove the route '
+              'and create a new logical route to change its options.',
+            );
+          }
           if (prefix) {
             entries.add(
               NavigationEntry._(
@@ -831,6 +891,10 @@ class NavigationTransactions {
     NativeNavigationEvent event,
     int Function(NavigationEntry entry) rootNodeId,
   ) {
+    if (_active?.identity == event.identity &&
+        _active!._abandonedStagedInitialPage) {
+      return false;
+    }
     if (event.kind == NativeNavigationEventKind.navigatorReleased) {
       _navigatorReleased(event);
       return false;
@@ -859,6 +923,7 @@ class NavigationTransactions {
         event.presentationId,
         event.generation,
         snapshotToMediaQueryData(event.metrics!),
+        layoutOffer: event.layoutOffer,
         textDirection: event.metrics!.textDirection == 0
             ? TextDirection.rtl
             : TextDirection.ltr,
@@ -906,6 +971,7 @@ class NavigationTransactions {
     int generation,
     MediaQueryData environment, {
     TextDirection? textDirection,
+    ({double width, double height})? layoutOffer,
   }) {
     if (isFaulted || id.epoch != epoch || id.navigatorId != navigatorId) {
       return false;
@@ -962,6 +1028,7 @@ class NavigationTransactions {
       generation: generation,
       environment: environment,
       direction: textDirection ?? previous?.direction,
+      offer: layoutOffer,
     );
     final tx = _active;
     if (tx != null && tx.identity == id && tx.isPreparing) {
@@ -1196,7 +1263,7 @@ class NavigationTransactions {
     final involved = (incoming.isNotEmpty ? incoming : leaving)
         .map(
           (entry) =>
-              '${entry.spec.presentation.name} presentation ${entry.presentationId}',
+              '${entry.spec.presentation.kind.name} presentation ${entry.presentationId}',
         )
         .join(', ');
     final subject = involved.isEmpty ? operation : '$operation of $involved';

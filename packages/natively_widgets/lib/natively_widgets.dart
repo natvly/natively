@@ -84,6 +84,7 @@ export 'src/navigation/navigation_shell.dart'
         NavigationBarThemeData,
         NavigationBranch,
         NavigationDestination,
+        standaloneAccessoryLayoutRoot,
         NavigationDestinationLabelBehavior,
         NavigationShell;
 export 'src/navigation/navigator.dart' hide validatePairedSidebarLocations;

@@ -121,6 +121,10 @@ final class NativelyConfiguredButton: UIButton {
 ///
 /// Conforms to docs/FFI_ABI.md and ADR-0012.
 public enum NativelyMeasurementHost {
+    #if canImport(UIKit)
+    private static var measurementDepth = 0
+    static var isMeasuring: Bool { measurementDepth != 0 }
+    #endif
     fileprivate typealias RecordDiagnostic = (Int32, UInt32?, UInt16?, String) -> Void
 
     // Feature admission, not the framework deployment floor. Kept numeric so
@@ -1751,6 +1755,10 @@ public enum NativelyMeasurementHost {
         guard Thread.isMainThread else {
             return -14 // NATIVELY_ERROR_THREAD_VIOLATION
         }
+        let scoped = NativelyIosHost.shared.admitsStandaloneAccessoryMeasurement
+        if scoped != nil && isMeasuring { return -14 }
+        measurementDepth += 1
+        defer { measurementDepth -= 1 }
         #endif
 
         if requestLen < 16 {
@@ -1772,6 +1780,10 @@ public enum NativelyMeasurementHost {
             return -3 // NATIVELY_ERROR_INVALID_MAGIC
         }
         #if canImport(UIKit)
+        if let admitted = scoped,
+           !admitted || version != 25 || count != 1 {
+            return -4 // Only detached ordinary text fits the active scope.
+        }
         if version == 27 {
             guard count == 1, payloadLen > 16, UInt64(payloadLen) <= 16 * 1024 * 1024 - 16,
                   requestLen == 16 + UInt64(payloadLen), responseCapacity >= 24 else { return -2 }

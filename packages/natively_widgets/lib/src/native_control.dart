@@ -431,6 +431,10 @@ class NativeLeafLayoutNode extends LayoutNode {
   final void Function() onLayout;
 
   @override
+  LayoutNode? copyIsolatedLeaf() =>
+      runtimeType == NativeLeafLayoutNode ? NativeLeafLayoutNode(() {}) : null;
+
+  @override
   void performLayout() {
     final c = constraints!;
     if (!c.isTight || !c.maxWidth.isFinite || !c.maxHeight.isFinite) {
@@ -548,6 +552,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final List<_QueuedMutation> _pendingMutations = [];
   final List<_QueuedMutation> _stagedMutations = [];
   final Map<NativeNodeId, Map<String, NativeValue>> _observedProperties = {};
+  final _observedAccessoryFrames = <NativeNodeId, Map<NativeNodeId, Rect>>{};
   final Map<NativeNodeId, _PublicationAdmission> _pendingPublications = {};
   final Map<NativeNodeId, _PublicationAdmission> _openPublications = {};
   final Map<NativeNodeId, _PublicationAdmission> _successorPublications = {};
@@ -618,6 +623,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (_full || hasRangeBlockingPublication) return false;
     return {
       ..._observedProperties.keys,
+      for (final frames in _observedAccessoryFrames.values) ...frames.keys,
       ..._frames,
       ..._properties,
       ..._events,
@@ -628,6 +634,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   bool get hasPendingNativeChanges =>
       _full ||
       _observedProperties.isNotEmpty ||
+      _observedAccessoryFrames.isNotEmpty ||
       _frames.isNotEmpty ||
       _properties.isNotEmpty ||
       _events.isNotEmpty ||
@@ -2812,14 +2819,21 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final captured = Map<NativeNodeId, Map<String, NativeValue>>.unmodifiable(
       _observedProperties,
     );
-    final baseline = captured.isEmpty
+    final accessoryFrames = Map.of(_observedAccessoryFrames);
+    final frames = {
+      for (final observation in accessoryFrames.values) ...observation,
+    };
+    final baseline = captured.isEmpty && frames.isEmpty
         ? previous
         : previous.update(
             upsertNodes: [
-              for (final entry in captured.entries)
-                if (previous[entry.key] case final node?)
+              for (final id in {...captured.keys, ...frames.keys})
+                if (previous[id] case final node?)
                   node.copyWith(
-                    properties: {...node.properties, ...entry.value},
+                    frame: frames[id],
+                    properties: captured[id] == null
+                        ? null
+                        : {...node.properties, ...captured[id]!},
                   ),
             ],
           );
@@ -2831,7 +2845,76 @@ class NativeControlRootElement extends SingleChildLayoutElement {
             _observedProperties.remove(entry.key);
           }
         }
+        for (final entry in accessoryFrames.entries) {
+          if (identical(_observedAccessoryFrames[entry.key], entry.value)) {
+            _observedAccessoryFrames.remove(entry.key);
+          }
+        }
       },
+    );
+  }
+
+  /// Prepares a complete local frame projection from the currently committed
+  /// presentation. The observed map is published only on native success.
+  ({List<NativeMutation> frames, void Function() acknowledge})?
+  prepareStandaloneAccessoryFrames(
+    NativeControlElement presentation,
+    Size offered,
+  ) {
+    final committed = _committedNativeTree;
+    final id = presentation.nativeId;
+    final scope = presentation.layoutNode;
+    if (_full ||
+        hasRangeBlockingPublication ||
+        _tearingDown ||
+        !_attachedPresentationRoots.contains(id) ||
+        committed == null ||
+        !committed.presentationRootIds.contains(id) ||
+        scope is! SingleChildLayoutNode ||
+        !identical(_controls[id], presentation)) {
+      return null;
+    }
+
+    final copies = layoutIsolatedBoxChildren(
+      scope,
+      BoxConstraints.tight(offered),
+    );
+    if (copies == null) return null;
+    final frames = <NativeNodeId, Rect>{};
+
+    bool project(NativeNode node, LayoutNode host) {
+      for (final childId in node.children) {
+        final child = committed[childId];
+        final element = _controls[childId];
+        if (child == null ||
+            child.hasNativeOwnedGeometry ||
+            element == null ||
+            !element.isActive ||
+            !element.isActiveDescendantOf(presentation) ||
+            _properties.contains(childId) ||
+            _events.contains(childId) ||
+            _frames.contains(childId)) {
+          return false;
+        }
+        final projected = copies[element.layoutNode];
+        if (projected == null) return false;
+        final frame = _frame(projected, host);
+        if (!frame.isFinite || frame.width < 0 || frame.height < 0) {
+          return false;
+        }
+        frames[childId] = frame;
+        if (!project(child, projected)) return false;
+      }
+      return true;
+    }
+
+    if (!project(committed[id]!, copies[scope]!) || frames.isEmpty) return null;
+    return (
+      frames: [
+        for (final entry in frames.entries)
+          SetFrameMutation(id: entry.key, frame: entry.value),
+      ],
+      acknowledge: () => _observedAccessoryFrames[id] = frames,
     );
   }
 
@@ -3278,6 +3361,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _attachedPresentationRoots.remove(id);
     _mountWaiters.remove(id);
     _observedProperties.remove(id);
+    _observedAccessoryFrames.remove(id);
     _pendingMutations.removeWhere(
       (entry) => switch (entry.mutation) {
         ScrollToMutation(id: final target) ||
@@ -3902,7 +3986,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         }),
       );
       _lastChanges = NativeChangeSet(
-        frameChangedNodeIds: frameChangedNodeIds,
+        frameChangedNodeIds: {
+          ...frameChangedNodeIds,
+          for (final frames in _observedAccessoryFrames.values) ...frames.keys,
+        },
         propertyChangedNodeIds: propertyChangedNodeIds,
         eventChangedNodeIds: eventChangedNodeIds,
       );

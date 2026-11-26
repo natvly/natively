@@ -309,6 +309,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
     var onChrome: ((Double) -> Void)?
     var onObstruction: (([UInt8]) -> Void)?
     var onAccessoryViewport: (([UInt8]) -> Void)?
+    var onAccessoryAllocation: ((UInt64, UIView, [UInt8]) -> Void)?
     var onHostedScroll: ((UInt64) -> Bool)?
     var environment: ((UIView) -> [UInt8])?
     var onSearchChrome: ((UIViewController, Bool) -> Void)?
@@ -723,6 +724,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         if previous?.root === root { return }
         if let previous {
             previous.onAllocationChanged = nil
+            previous.onRegularWidthChanged = nil
             tabs.bottomAccessory = nil
             previous.root.removeFromSuperview()
         }
@@ -731,8 +733,35 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         guard let root else { return }
         let content = NativelyTabShellView.AccessoryContentView(root: root)
         content.onAllocationChanged = { [weak self] in self?.scheduleChromeUpdate() }
+        if #available(iOS 27.0, *) {
+            content.onRegularWidthChanged = { [weak self, weak content] in
+                guard let self, let content else { return }
+                self.prepareAccessoryAllocation(content)
+            }
+        }
         tabs.bottomAccessory = UITabAccessory(contentView: content)
         scheduleChromeUpdate()
+    }
+
+    @available(iOS 27.0, *)
+    private func prepareAccessoryAllocation(_ content: NativelyTabShellView.AccessoryContentView) {
+        guard let bar, let prepare = bar.onAccessoryAllocation,
+              let rootId = bar.configuration?.accessoryRoot,
+              search != nil, tabs.parent != nil,
+              tabs.traitCollection.userInterfaceIdiom == .phone,
+              tabs.traitCollection.horizontalSizeClass == .compact,
+              tabs.bottomAccessory?.contentView === content,
+              let window, content.window === window, bar.window === window,
+              window.windowScene?.activationState == .foregroundActive,
+              content.root.superview === content, content.placement == 1
+        else { return }
+        var ancestor: UIView? = content.root
+        while let view = ancestor {
+            if view.isHidden || view.alpha <= 0.01 { return }
+            ancestor = view.superview
+        }
+        guard let bytes = bar.environment?(content.root), !bytes.isEmpty else { return }
+        prepare(rootId, content.root, bytes)
     }
 
     @available(iOS 26.0, *)
@@ -1400,6 +1429,8 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
             overlapsLegacyBody ? overlappingLegacyAccessoryHeight : legacyAccessoryHeight
         }
         var onAllocationChanged: (() -> Void)?
+        var onRegularWidthChanged: (() -> Void)?
+        private var previousRegularSize: CGSize?
 
         var placement: UInt8? {
             if legacy { return 1 }
@@ -1452,7 +1483,15 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
 
         override func layoutSubviews() {
             super.layoutSubviews()
+            let prior = previousRegularSize
+            let size = bounds.size
+            previousRegularSize = !legacy && placement == 1 && size.width > 0 && size.height > 0
+                ? size : nil
             if root.frame != bounds { root.frame = bounds }
+            if let prior, previousRegularSize != nil,
+               prior.height == size.height, prior.width != size.width {
+                onRegularWidthChanged?()
+            }
             onAllocationChanged?()
         }
 

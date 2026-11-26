@@ -626,6 +626,12 @@ class _StandaloneNavigationBarProjectionState
           : null,
       onHostedScroll: widget.onHostedScroll,
       onAccessoryViewport: accessory == null ? null : _updateAccessoryViewport,
+      isolatedAccessoryEnvironment:
+          media != null &&
+              search != null &&
+              accessoryViewport?.placement == IOSTabAccessoryPlacement.regular
+          ? accessoryViewport?.environment
+          : null,
       accessoryClearance: modernAccessory ? _accessoryClearance : 0,
       legacyAccessory: legacyAccessory,
       legacyUnderlap: legacyUnderlap,
@@ -725,6 +731,7 @@ class _StandaloneNavigationBar extends NativeControl {
     required this.hostableScroll,
     required this.onHostedScroll,
     required this.onAccessoryViewport,
+    required this.isolatedAccessoryEnvironment,
     required this.accessoryClearance,
     required this.legacyAccessory,
     required this.legacyUnderlap,
@@ -754,6 +761,7 @@ class _StandaloneNavigationBar extends NativeControl {
     double,
   )?
   onAccessoryViewport;
+  final NativeEnvironmentSnapshot? isolatedAccessoryEnvironment;
   final double accessoryClearance;
   final bool legacyAccessory;
   final bool legacyUnderlap;
@@ -1006,6 +1014,42 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       ?options,
     ]);
   }
+}
+
+/// Resolves the retained direct footer association without rebuilding or
+/// re-reading application dependencies inside native layout.
+NativeControlElement? standaloneAccessoryLayoutRoot(
+  NativeHostElement? footer,
+  NativeNodeId rootId,
+  NativeEnvironmentSnapshot offered,
+) {
+  if (footer is! _StandaloneNavigationBarElement || !footer.isActive) {
+    return null;
+  }
+  final root = footer._accessory;
+  final configuration = footer.control as _StandaloneNavigationBar;
+  final prior = configuration.isolatedAccessoryEnvironment;
+  if (root == null ||
+      !root.isActive ||
+      root.nativeId != rootId ||
+      configuration.onAccessoryViewport == null ||
+      prior == null ||
+      prior.textDirection != offered.textDirection ||
+      prior.orientation != offered.orientation) {
+    return null;
+  }
+
+  final oldMedia = snapshotToMediaQueryData(prior);
+  final newMedia = snapshotToMediaQueryData(offered);
+  // This width-only path requires the route MediaQuery around the authored
+  // subtree. The private allocation's keyboard intersection can disappear
+  // during Close without changing any of that subtree's layout inputs.
+  if (oldMedia.size.height != newMedia.size.height ||
+      oldMedia.copyWith(size: newMedia.size, viewInsets: newMedia.viewInsets) !=
+          newMedia) {
+    return null;
+  }
+  return root;
 }
 
 class _StandaloneNavigationBarLayout extends SingleChildLayoutNode {

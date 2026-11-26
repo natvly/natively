@@ -32,6 +32,8 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:natively_widgets/src/native_control.dart';
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/mounted_host.dart';
+import 'package:natively_widgets/src/navigation/navigation_shell.dart'
+    show standaloneAccessoryLayoutRoot;
 import 'package:natively_widgets/src/navigation/navigator.dart'
     show NavigationIngressScope;
 import 'package:natively_widgets/src/navigation/transaction.dart';
@@ -4482,6 +4484,285 @@ void main() {
           show('B', withBar: false);
           acknowledge(second);
           expect(engine.committedSnapshot[bar.id], isNull);
+        },
+      );
+    }
+
+    for (final withControls in [false, true]) {
+      test(
+        'standalone accessory cold geometry and reversal, controls=$withControls',
+        () {
+          final adapter = _FakeAdapter();
+          final bindings = _MockBindings()..buttonAbi = 3;
+          final measuredWidths = <double>[];
+          const initialWidth = 348.0;
+          const searchWidth = 334.0;
+          final contentInsets = withControls ? 84 : 20;
+          final measurement = _ButtonContextMeasurement()
+            ..osMajorVersion = 27
+            ..iosMappingVersion = 4
+            ..navigationOptions = 11
+            ..searchVersion = 1
+            ..detachedSearchVersion = 1
+            ..navigationBarHeight = ((_) => 83)
+            ..paragraph = (request) {
+              if (request.text.content == 'Now Playing') {
+                measuredWidths.add(request.text.maxWidth);
+                expect(request.direction, TextDirection.rtl);
+                return MeasurementResult(
+                  size: Size(
+                    request.text.maxWidth,
+                    request.text.maxWidth == initialWidth - contentInsets
+                        ? 16
+                        : 32,
+                  ),
+                );
+              }
+              return const MeasurementResult(size: Size(32, 16));
+            };
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: measurement,
+          );
+          final search = AppBarSearchController();
+          var builderCalls = 0;
+          var taps = 0;
+          runApp(
+            Scaffold(
+              body: const SizedBox.expand(),
+
+              bottomNavigationBar: NavigationBar(
+                ios: IOSNavigationBarOptions(
+                  bottomAccessory: (_, _) {
+                    builderCalls++;
+                    return Directionality(
+                      textDirection: TextDirection.rtl,
+
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+
+                        child: Row(
+                          children: [
+                            const Expanded(child: Text('Now Playing')),
+
+                            if (withControls)
+                              SizedBox(
+                                width: 32,
+                                height: 32,
+
+                                child: TextButton(
+                                  onPressed: () => taps++,
+
+                                  child: const Text('Play'),
+                                ),
+                              ),
+
+                            if (withControls)
+                              SizedBox(
+                                width: 32,
+                                height: 32,
+
+                                child: TextButton(
+                                  onPressed: () => taps++,
+
+                                  child: const Text('Skip'),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                destinations: [
+                  _shellDestinations.first,
+
+                  NavigationDestination.search(
+                    icon: _shellDestinations.last.icon,
+                    label: 'Search',
+                    search: AppBarSearch(
+                      controller: search,
+                      resultsBuilder: (_, _) => const Text('Results'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          adapter.drain();
+
+          final session = activeSessionForTesting!;
+          final engine = session.engine;
+          final root = engine.rootElement! as NativeControlRootElement;
+          final footer = engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.viewType.value == 'NavigationBar',
+          );
+          final options =
+              jsonDecode(
+                    (footer.properties['navigationBar'] as NativeStringValue)
+                        .value,
+                  )
+                  as List;
+          final rootId = NativeNodeId(
+            (options.last as Map)['iosBottomAccessoryRoot'] as int,
+          );
+          final initialEnvironment = _accessoryAllocation(initialWidth);
+          final allocation = ByteData(16)
+            ..setUint64(0, rootId.value, Endian.little)
+            ..setFloat64(8, 139, Endian.little);
+          bindings.dispatchNativeEvent(
+            footer.id.value,
+            'tabAccessoryViewport',
+            Uint8List.fromList([
+              0x81,
+              ...allocation.buffer.asUint8List(),
+              ...NativeEnvironmentCodec.encodeRoot(initialEnvironment),
+            ]),
+          );
+          adapter.drain();
+          final snapshot = engine.committedSnapshot;
+          final title = snapshot.nodes.values.singleWhere(
+            (node) =>
+                node.properties['text'] ==
+                const NativeValue.string('Now Playing'),
+          );
+          final offered = NativeEnvironmentCodec.decodeRoot(
+            NativeEnvironmentCodec.encodeRoot(
+              _accessoryAllocation(searchWidth, keyboardOverlap: 48),
+            ),
+          );
+          final footerElement = root.nativeControl(footer.id);
+          final presentation = standaloneAccessoryLayoutRoot(
+            footerElement,
+            rootId,
+            offered,
+          )!;
+          final scaled = NativeEnvironmentCodec.decodeRoot(
+            NativeEnvironmentCodec.encodeRoot(
+              _accessoryAllocation(searchWidth, scale: 2),
+            ),
+          );
+          expect(
+            standaloneAccessoryLayoutRoot(footerElement, rootId, scaled),
+            isNull,
+          );
+          expect(
+            standaloneAccessoryLayoutRoot(
+              footerElement,
+              NativeNodeId(rootId.value + 999),
+              offered,
+            ),
+            isNull,
+          );
+          final coldWidth = searchWidth - contentInsets;
+          expect(measuredWidths, [initialWidth - contentInsets]);
+          final event = NativeEventDescriptor(
+            nodeId: title.id,
+            eventType: 'fixture',
+          );
+          final ingress = <int>[];
+          engine.registerEventCallback(
+            event,
+            (payload) => ingress.add(payload! as int),
+          );
+          expect(
+            engine.prepareStandaloneAccessoryLayout(
+              scope: presentation,
+              layoutScope: presentation.layoutNode,
+              prepareAndApply: () {
+                final prepared = root.prepareStandaloneAccessoryFrames(
+                  presentation,
+                  const Size(searchWidth, 48),
+                )!;
+                final frames = prepared.frames
+                    .whereType<SetFrameMutation>()
+                    .toList();
+                expect(frames, hasLength(withControls ? 3 : 1));
+                expect(
+                  frames.singleWhere((frame) => frame.id == title.id).frame,
+                  Rect.fromLTWH(withControls ? 74 : 10, 8, coldWidth, 32),
+                );
+                expect(engine.committedSnapshot, same(snapshot));
+                expect(
+                  presentation.layoutNode.size,
+                  const Size(initialWidth, 48),
+                );
+                expect(
+                  engine.prepareStandaloneAccessoryLayout(
+                    scope: presentation,
+                    layoutScope: presentation.layoutNode,
+                    prepareAndApply: () => fail('recursive layout ran'),
+                  ),
+                  1,
+                );
+                engine.dispatchEvent(event, 1);
+                prepared.acknowledge();
+                return 0;
+              },
+            ),
+            0,
+          );
+          engine.dispatchEvent(event, 2);
+          expect(ingress, isEmpty);
+          expect(measuredWidths.last, coldWidth);
+          expect(builderCalls, 1);
+
+          // No viewport change arrives when UIKit returns to its original
+          // width before publishing the first sample. The normal diff must
+          // still restore the physically applied frame.
+          bindings.batches.clear();
+          if (withControls) {
+            bindings.nativeCommitStatus = (_) => -13;
+            expect(engine.flush, throwsA(isA<NativelyHostException>()));
+            expect(engine.committedSnapshot, same(snapshot));
+            bindings.nativeCommitStatus = null;
+          }
+          final scope = engine.flush();
+          expect(ingress, [1, 2]);
+          expect(
+            scope.mutations,
+            contains(SetFrameMutation(id: title.id, frame: title.frame)),
+          );
+          expect(engine.committedSnapshot[title.id]!.frame, title.frame);
+          expect(engine.flush().mutations, isEmpty);
+
+          for (final width in [searchWidth, initialWidth]) {
+            expect(
+              engine.prepareStandaloneAccessoryLayout(
+                scope: presentation,
+                layoutScope: presentation.layoutNode,
+                prepareAndApply: () {
+                  root
+                      .prepareStandaloneAccessoryFrames(
+                        presentation,
+                        Size(width, 48),
+                      )!
+                      .acknowledge();
+                  return 0;
+                },
+              ),
+              0,
+            );
+          }
+          expect(engine.flush().mutations, isEmpty);
+
+          if (withControls) {
+            final play = snapshot.nodes.values.singleWhere(
+              (node) =>
+                  node.properties['title'] == const NativeValue.string('Play'),
+            );
+            bindings.dispatchNativeEvent(play.id.value, 'onPressed', null);
+            adapter.drain();
+            expect(taps, 1);
+          }
+          expect(builderCalls, 1);
+          session.close();
+          expect(
+            standaloneAccessoryLayoutRoot(footerElement, rootId, offered),
+            isNull,
+          );
+          search.dispose();
         },
       );
     }

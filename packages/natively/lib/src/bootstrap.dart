@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
+import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -767,6 +768,7 @@ void _runApp(Widget app) {
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
   FfiLazyRangeBridge? pendingRangeBridge;
+  FfiStandaloneAccessoryLayoutBridge? pendingAccessoryLayoutBridge;
   RuntimeSession? pendingRuntime;
   final pendingPublished =
       <
@@ -1080,14 +1082,27 @@ void _runApp(Widget app) {
         }
 
         if (descriptor.eventType == '__natively_environment__') {
-          if (payload is! Uint8List) {
-            throw const FormatException('Missing native environment snapshot.');
+          void applyEnvironment(Object? bytes) {
+            if (bytes is! Uint8List) {
+              throw const FormatException(
+                'Missing native environment snapshot.',
+              );
+            }
+            final snapshot = NativeEnvironmentCodec.decodeRoot(bytes);
+            sessionRef?.updateEnvironment(
+              snapshotToMediaQueryData(snapshot),
+              snapshot.textDirection == 0
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+            );
           }
-          final snapshot = NativeEnvironmentCodec.decodeRoot(payload);
-          sessionRef?.updateEnvironment(
-            snapshotToMediaQueryData(snapshot),
-            snapshot.textDirection == 0 ? TextDirection.rtl : TextDirection.ltr,
-          );
+
+          if (engine.defersAccessoryIngress) {
+            engine.registerEventCallback(descriptor, applyEnvironment);
+            engine.dispatchEvent(descriptor, payload);
+          } else {
+            applyEnvironment(payload);
+          }
           return;
         }
 
@@ -1393,6 +1408,11 @@ void _runApp(Widget app) {
           }
         }
         try {
+          pendingAccessoryLayoutBridge?.close();
+        } catch (error) {
+          failures.add(error);
+        }
+        try {
           pendingRangeBridge?.close();
         } catch (error) {
           failures.add(error);
@@ -1483,6 +1503,57 @@ void _runApp(Widget app) {
       );
     }
 
+    if (Platform.isIOS && _testBindingsOverride == null) {
+      pendingAccessoryLayoutBridge = FfiStandaloneAccessoryLayoutBridge(
+        library: DynamicLibrary.process(),
+        prepare: (footer, accessory, offer) {
+          final session = sessionRef;
+          if (session == null ||
+              session._isClosed ||
+              !identical(_activeSession, session)) {
+            return 2;
+          }
+          if (session._rootConfigurationPending) return 1;
+          final presentation = standaloneAccessoryLayoutRoot(
+            root.nativeControl(NativeNodeId(footer)),
+            NativeNodeId(accessory),
+            offer,
+          );
+          if (presentation == null) return 3;
+
+          try {
+            return engine.prepareStandaloneAccessoryLayout(
+              scope: presentation,
+              layoutScope: presentation.layoutNode,
+              prepareAndApply: () {
+                final prepared = root.prepareStandaloneAccessoryFrames(
+                  presentation,
+                  Size(offer.logicalWidth, offer.logicalHeight),
+                );
+                if (prepared == null) return 3;
+                runtimeSession.requestFlush();
+                if (!consumer.applyStandaloneAccessoryFrames(
+                  MutationBatch(prepared.frames),
+                  (bytes, length) => pendingAccessoryLayoutBridge!.apply(
+                    footer,
+                    accessory,
+                    bytes,
+                    length,
+                  ),
+                )) {
+                  return 4;
+                }
+                prepared.acknowledge();
+                return 0;
+              },
+            );
+          } finally {
+            if (engine.defersAccessoryIngress) runtimeSession.requestFlush();
+          }
+        },
+      );
+    }
+
     final session = sessionRef = NativelySession._(
       bindings: bindings,
       consumer: consumer,
@@ -1541,6 +1612,10 @@ void _runApp(Widget app) {
       } else {
         cleanup('app link ingress', () => ingress?.close());
         cleanup('visible range bridge', () => pendingRangeBridge?.close());
+        cleanup(
+          'accessory layout bridge',
+          () => pendingAccessoryLayoutBridge?.close(),
+        );
         cleanup('native event bridge', () => pendingBridge?.close());
         cleanup('native host reset and tree release', () {
           resetHost();

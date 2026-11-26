@@ -47,6 +47,21 @@ typedef int32_t (*NativelyLazyRangePreparer)(
 uint32_t natively_ios_lazy_range_preparation_abi_version(void);
 void natively_ios_set_lazy_range_preparer(NativelyLazyRangePreparer callback);
 
+/** Retained standalone accessory allocation (ADR-0057). Both borrowed buffers
+ * are valid only during the synchronous main/isolate-thread offer. */
+typedef int32_t (*NativelyStandaloneAccessoryLayoutPreparer)(
+    uint64_t footer_node_id, uint64_t accessory_root_node_id,
+    const uint8_t* environment_bytes, uint64_t environment_length
+);
+uint32_t natively_ios_standalone_accessory_layout_abi_version(void);
+void natively_ios_set_standalone_accessory_layout_preparer(
+    NativelyStandaloneAccessoryLayoutPreparer callback
+);
+int32_t natively_ios_apply_standalone_accessory_frames(
+    uint64_t footer_node_id, uint64_t accessory_root_node_id,
+    const uint8_t* batch_bytes, uint64_t batch_length
+);
+
 /**
  * Returns the supported binary wire protocol ABI version.
  * Callers must verify this matches their expected ABI version (currently 5)

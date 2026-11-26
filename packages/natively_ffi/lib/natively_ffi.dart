@@ -24,6 +24,8 @@ export 'src/transport/ffi_event_bridge.dart' show FfiEventBridge;
 export 'src/transport/ffi_ingress_bridge.dart'
     show FfiIngressBridge, NativeIngressDelivery;
 export 'src/transport/ffi_lazy_range_bridge.dart' show FfiLazyRangeBridge;
+export 'src/transport/ffi_standalone_accessory_layout_bridge.dart'
+    show FfiStandaloneAccessoryLayoutBridge;
 export 'src/transport/ffi_measurement_transport.dart'
     show FfiMeasurementTransport;
 export 'src/wire/decoder.dart' show BinaryMutationBatchDecoder;

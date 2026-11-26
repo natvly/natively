@@ -2060,6 +2060,13 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   double visualInsetX = 0;
   double visualInsetY = 0;
 
+  @override
+  LayoutNode? copyIsolatedLeaf() {
+    if (composedContent != null) return null;
+    if (_genericButton) return NativeLeafLayoutNode(() {});
+    return _configuration == null ? null : IsolatedResolvedLeaf(this);
+  }
+
   set genericButton(bool value) {
     if (_genericButton == value) return;
     _genericButton = value;

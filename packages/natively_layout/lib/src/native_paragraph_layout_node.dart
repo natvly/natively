@@ -52,6 +52,32 @@ class NativeParagraphLayoutNode extends IntrinsicLeafLayoutNode {
     return result == null ? super.alphabeticBaseline : result.baseline;
   }
 
+  @override
+  LayoutNode? copyIsolatedLeaf() {
+    if (runtimeType != NativeParagraphLayoutNode ||
+        _context?.platform != 1 ||
+        _paragraphSoftWrap == null) {
+      return null;
+    }
+    return NativeParagraphLayoutNode(
+      content: content,
+      measurementService: measurementService,
+      context: _context,
+      alignment: _alignment,
+      direction: _direction,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      fontStyle: fontStyle,
+      fontFamily: fontFamily,
+      textScaleFactor: textScaleFactor,
+      runs: runs,
+      maxLines: maxLines,
+      paragraphSoftWrap: _paragraphSoftWrap,
+      paragraphOverflow: _paragraphOverflow,
+      measureFinalLine: _measureFinalLine,
+    );
+  }
+
   void configure({
     required ConfiguredButtonMeasurementContext? context,
     required int alignment,

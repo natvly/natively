@@ -54,6 +54,15 @@ class LayoutOwner {
   bool get hasPendingLayout => _scheduled.isNotEmpty;
   int get pendingLayoutCount => _scheduled.length;
 
+  bool hasWorkAffecting(LayoutNode scope) =>
+      _stagedRootConstraints != null ||
+      _scheduled.keys.any(
+        (node) =>
+            identical(node.owner, this) &&
+            node.needsLayout &&
+            (_inside(node, scope) || _inside(scope, node)),
+      );
+
   /// Whether the ordinary layout drain can run without leaving [scope].
   bool workIsConfinedTo(LayoutNode scope) =>
       !_isFlushing &&

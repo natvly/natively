@@ -266,6 +266,35 @@ public final class NativelyWireDecoder {
     public static let abiVersion: UInt32 = 9
     public static let headerLength = 16
 
+    /// All-or-nothing wire admission for a live standalone accessory offer.
+    func decodeStandaloneAccessoryFrames(
+        buffer: UnsafeRawBufferPointer, expected: Set<UInt64>
+    ) throws -> [(UInt64, CGRect)] {
+        let recordLength = 1 + 8 + 4 * 8 // SET_FRAME opcode, ID and four doubles.
+        guard !expected.isEmpty, buffer.count >= Self.headerLength,
+              (buffer.count - Self.headerLength).quotientAndRemainder(dividingBy: recordLength) ==
+                (expected.count, 0)
+        else { throw NativelyWireError.invalidLength }
+
+        let commands = try decode(buffer: buffer)
+        guard commands.count == expected.count else { throw NativelyWireError.invalidLength }
+        var remaining = expected
+        return try commands.map { command in
+            guard case .setFrame(let id, let x, let y, let width, let height) = command else {
+                throw NativelyWireError.unknownOpcode
+            }
+            guard expected.contains(id) else { throw NativelyWireError.unknownNodeId }
+            guard remaining.remove(id) != nil else { throw NativelyWireError.duplicateNodeId }
+            // Core Animation consumes these coordinates as finite floats.
+            guard Float(x).isFinite, Float(y).isFinite,
+                  Float(x + width).isFinite, Float(y + height).isFinite,
+                  Float(width).isFinite, Float(height).isFinite
+            else { throw NativelyWireError.invalidGeometry }
+
+            return (id, CGRect(x: x, y: y, width: width, height: height))
+        }
+    }
+
     public init() {}
 
     /// Decodes the ABI-v5 recovery bodies used by external publication records.

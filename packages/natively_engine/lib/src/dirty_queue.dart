@@ -126,6 +126,16 @@ class ProductionDirtyQueue implements ElementScheduler {
         _scheduled.keys.every((element) => element.isActiveDescendantOf(scope));
   }
 
+  /// A pending build in the subtree or along its ancestry can change the
+  /// resolved layout inputs of a retained presentation.
+  bool hasWorkAffecting(Element scope) =>
+      hasLiveScheduledWork &&
+      _scheduled.keys.any(
+        (element) =>
+            element.isActiveDescendantOf(scope) ||
+            scope.isActiveDescendantOf(element),
+      );
+
   @override
   void runLayoutConfiguration(Element scopeRoot, void Function() configure) {
     if (!_layoutConfigurationAllowed || _isFlushing) {

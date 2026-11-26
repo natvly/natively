@@ -77,6 +77,8 @@ If a decision needs to change:
 
 - ADR-0045: [Reusable native subtree hosting for AppBar composition](0045-native-subtree-hosting-for-appbar-composition.md) (Accepted by scoped owner approval 2026-11-03: independent hosting protocol, passive leading/compact title and passive content in native buttons, with explicit foreground-feedback limitation. Experimental implementation; runtime and acceptance limits remain recorded separately. Phase 15 remains open.)
 
+- ADR-0057: [Coherent standalone accessory geometry during detached Search](0057-coherent-standalone-accessory-geometry.md) (scoped implementation approved, runtime acceptance tracked in the release checks)
+
 - ADR-0060: [Application NavigationBar theme](0060-navigation-bar-application-theme.md) (approved 2026-11-26)
 
 ## Proposed decisions awaiting review

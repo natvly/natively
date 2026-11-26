@@ -308,6 +308,9 @@ class _ProgressLayoutNode extends LayoutNode {
   final IntrinsicMeasurementService? service;
   ProgressIndicatorMeasurementRequest? _request;
 
+  @override
+  LayoutNode copyIsolatedLeaf() => IsolatedResolvedLeaf(this);
+
   void configure(ProgressIndicatorMeasurementRequest request) {
     if (_request == request) return;
     _request = request;

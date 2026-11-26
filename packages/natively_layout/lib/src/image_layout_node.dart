@@ -17,6 +17,16 @@ class ImageLayoutNode extends LayoutNode {
   double? _width;
   double? _height;
 
+  @override
+  LayoutNode? copyIsolatedLeaf() => runtimeType != ImageLayoutNode
+      ? null
+      : (ImageLayoutNode()..configure(
+          pixelSize: _pixelSize,
+          scale: _scale,
+          width: _width,
+          height: _height,
+        ));
+
   void configure({
     required Size? pixelSize,
     required double scale,

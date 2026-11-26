@@ -56,6 +56,8 @@ export 'src/intrinsic_measurement.dart'
         ParagraphMeasurementRequest,
         TextMetricsIdentity,
         TextRunMetrics;
+export 'src/isolated_box_layout.dart'
+    show IsolatedResolvedLeaf, layoutIsolatedBoxChildren;
 export 'src/layout_node.dart' show LayoutNode;
 export 'src/layout_owner.dart' show LayoutOwner;
 export 'src/lazy_scroll_layout_node.dart' show LazyScrollLayoutNode;

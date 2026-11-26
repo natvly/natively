@@ -1008,6 +1008,51 @@ are removed on teardown. ScrollController/application event delivery is deferred
 commit-generated events wait for the ordinary drain. No borrowed native pointers
 survive the call.
 
+## Optional iOS standalone accessory layout v1 (ADR-0057)
+
+[ADR-0057](adr/0057-coherent-standalone-accessory-geometry.md)
+defines the approved retained, direct standalone accessory scope. This is
+independent of the existing mutation, measurement and navigation versions.
+Only exact capability 1 and all three exports enable dispatch.
+
+```c
+uint32_t natively_ios_standalone_accessory_layout_abi_version(void);
+typedef int32_t (*NativelyStandaloneAccessoryLayoutPreparer)(
+    uint64_t footer_node_id, uint64_t accessory_root_node_id,
+    const uint8_t* environment_bytes, uint64_t environment_length);
+void natively_ios_set_standalone_accessory_layout_preparer(
+    NativelyStandaloneAccessoryLayoutPreparer callback);
+int32_t natively_ios_apply_standalone_accessory_frames(
+    uint64_t footer_node_id, uint64_t accessory_root_node_id,
+    const uint8_t* batch_bytes, uint64_t batch_length);
+```
+
+The native wrapper calls the isolate-local function synchronously on the
+platform/isolate thread with the existing NATE environment of the actual
+regular accessory allocation. The call borrows bytes only until it
+returns. Null unregisters before callable disposal and host reset. The
+callback returns 0 for applied and acknowledged, 1 for busy, 2 for stale
+or retired, 3 for ineligible, and 4 for preparation or application failure.
+The ordinary viewport event and allocation path remain available.
+
+The nested frame apply uses an existing encoded mutation batch restricted
+to one `SetFrame` per current frame-bearing descendant of the active
+retained root. It is callable once for the matching live footer and root
+within that wrapper call. Validate byte bounds, record count, identity,
+ancestry, unique IDs, completeness and numeric ranges before any view
+write. Use existing native error results. The UIKit-owned root frame is
+excluded. The scope excludes active transaction, recursive allocation or
+measurement entry, staged, held, replaced and retired presentations. The
+only native measurement admitted inside preparation is the existing
+detached ordinary paragraph measurement at the real computed width.
+
+Apply complete descendant frames before the UIKit callback returns.
+Dart acknowledges them as observed native geometry before returning 0.
+The next normal materialization diffs against those observations and
+acknowledges the captured set only on successful commit. Any events caused
+by application remain buffered in arrival order until the ordinary
+runtime-frame callback. A rejected update does not claim acknowledgement.
+
 ### Shared iOS button configuration measurement v11
 
 Content ABI v11 (mappingVersion 9) retains the v10 request/result record shape

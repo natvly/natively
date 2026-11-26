@@ -57,6 +57,11 @@ abstract class LayoutNode {
   /// This does not admit Flex baseline alignment.
   double? get alphabeticBaseline => null;
 
+  /// Supplies an ownerless leaf with resolved, read-only layout inputs.
+  ///
+  /// Internal to retained presentation layout. The default declines.
+  LayoutNode? copyIsolatedLeaf() => null;
+
   /// Assigns the resolved size. Validates that the size satisfies [constraints].
   set size(Size value) {
     assert(

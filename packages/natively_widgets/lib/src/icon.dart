@@ -450,6 +450,10 @@ class _IconLayoutNode extends LayoutNode {
   double _square = 24;
   _ComposedIconFit? _composedFit;
 
+  @override
+  LayoutNode? copyIsolatedLeaf() =>
+      _composedFit == null ? IsolatedResolvedLeaf(this) : null;
+
   void configure(
     SystemSymbolMeasurementRequest? request,
     double square, {

@@ -146,6 +146,11 @@ class NativelyEngine {
   _eventCallbacks = {};
 
   final List<(NativeEventDescriptor, Object?)> _deferredCommitEvents = [];
+  bool _preparingAccessory = false;
+  bool _deferUntilOrdinaryFrame = false;
+
+  bool get defersAccessoryIngress =>
+      _preparingAccessory || _deferUntilOrdinaryFrame;
 
   void Function(NativeEventDescriptor, Object, StackTrace)? onEventError;
 
@@ -177,7 +182,7 @@ class NativelyEngine {
   /// made inside the callback schedule work on [dirtyQueue], which is processed
   /// when the framework flush loop is subsequently invoked.
   void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
-    if (_state == EngineState.committingNative) {
+    if (_state == EngineState.committingNative || defersAccessoryIngress) {
       // Native hosts may synchronously report events caused by the mutation
       // currently being applied (for example scroll position/completion).
       // Never re-enter framework callbacks while the native transaction is
@@ -222,6 +227,34 @@ class NativelyEngine {
     }
   }
 
+  /// ADR-0057 reserves the engine while computing and acknowledging a native
+  /// allocation. The mounted pipeline and its desired snapshot stay idle.
+  int prepareStandaloneAccessoryLayout({
+    required Element scope,
+    required LayoutNode layoutScope,
+    required int Function() prepareAndApply,
+  }) {
+    if (_state != EngineState.idle || _preparingAccessory) return 1;
+    if (_rootElement == null || !scope.isActive) return 2;
+    if (_hasPendingFailedCommit ||
+        dirtyQueue.hasUnresolvedBuildFailure ||
+        layoutOwner?.failedNode != null ||
+        dirtyQueue.hasWorkAffecting(scope) ||
+        layoutOwner?.hasWorkAffecting(layoutScope) != false) {
+      return 1;
+    }
+
+    _preparingAccessory = true;
+    _state = EngineState.committingNative;
+    try {
+      return prepareAndApply();
+    } finally {
+      _state = EngineState.idle;
+      _preparingAccessory = false;
+      _deferUntilOrdinaryFrame = _deferredCommitEvents.isNotEmpty;
+    }
+  }
+
   /// Runs the ordinary pipeline within one already laid-out native viewport.
   /// No event dispatch, navigation publication or unrelated work is admitted.
   RangePreparationResult prepareVisibleRange({
@@ -235,7 +268,9 @@ class NativelyEngine {
     required void Function(Object, StackTrace) onError,
     void Function(FrameworkFlushFailure)? onFlushFailure,
   }) {
-    if (_state != EngineState.idle) return RangePreparationResult.busy;
+    if (_state != EngineState.idle || defersAccessoryIngress) {
+      return RangePreparationResult.busy;
+    }
     if (_rootElement == null || !scope.isActive) {
       return RangePreparationResult.closed;
     }
@@ -384,6 +419,10 @@ class NativelyEngine {
         'NativelyEngine.flush() called during event dispatch. '
         'Framework flushes must occur after event dispatch unwinds.',
       );
+    }
+    if (scope == null && _deferUntilOrdinaryFrame) {
+      _deferUntilOrdinaryFrame = false;
+      _drainDeferredCommitEvents();
     }
 
     void Function()? afterCommit;
@@ -747,6 +786,7 @@ class NativelyEngine {
       blocksFailedLayoutRetry = null;
       _eventCallbacks.clear();
       _deferredCommitEvents.clear();
+      _deferUntilOrdinaryFrame = false;
       _committedSnapshot = const NativeTreeSnapshot.empty();
       _hasPendingFailedCommit = false;
       _hasEstablishedNativeState = false;

@@ -380,6 +380,22 @@ public final class NativelyIosHost: NSObject {
     private let decoder = NativelyWireDecoder()
     private var childrenMap: [UInt64: [UInt64]] = [:]
     #if canImport(UIKit)
+    private struct StandaloneAccessoryOffer {
+        let footer: UInt64
+        let root: UInt64
+        let rootView: UIView
+        let bounds: CGRect
+        var used = false
+        var applied = false
+    }
+
+    private var standaloneAccessoryOffer: StandaloneAccessoryOffer?
+    private var mutationApplicationDepth = 0
+
+    var admitsStandaloneAccessoryMeasurement: Bool? {
+        standaloneAccessoryOffer.map { !$0.used }
+    }
+
     private var subtreeSlots: [UInt64: NativelySubtreeSlot] = [:]
     private var subtreePreferred: [UInt64: [String: NativelyValue]] = [:]
     #endif
@@ -3473,12 +3489,93 @@ public final class NativelyIosHost: NSObject {
         applyDecorationLayers(view: view, nodeId: nodeId)
     }
 
+    #if canImport(UIKit)
+    private func prepareStandaloneAccessoryFrames(
+        footer: UInt64, root: UInt64, view: UIView, environment: [UInt8]
+    ) {
+        guard Thread.isMainThread, mutationApplicationDepth == 0,
+              standaloneAccessoryOffer == nil,
+              !NativelyMeasurementHost.isMeasuring,
+              let callback = s_standaloneAccessoryLayoutPreparer,
+              let bar = nativeView(footer) as? NativelyNavigationBarView,
+              bar.configuration?.accessoryRoot == root, nativeView(root) === view,
+              registeredEvents.contains(EventKey(nodeId: footer, eventType: "tabAccessoryViewport")),
+              !isStagedPublicationNode(footer), !isPublicationHeldNode(footer),
+              !isStagedPublicationNode(root), !isPublicationHeldNode(root),
+              !(childrenMap[root] ?? []).isEmpty
+        else { return }
+
+        standaloneAccessoryOffer = StandaloneAccessoryOffer(
+            footer: footer, root: root, rootView: view, bounds: view.bounds
+        )
+        let status = environment.withUnsafeBufferPointer { bytes in
+            callback(footer, root, bytes.baseAddress, UInt64(bytes.count))
+        }
+        let applied = standaloneAccessoryOffer?.applied == true
+        standaloneAccessoryOffer = nil
+        if applied {
+            assert(status == 0, "Applied accessory frames must be acknowledged before returning.")
+            scheduleRuntimeFrame()
+        }
+    }
+
+    fileprivate func applyStandaloneAccessoryFrames(
+        footer: UInt64, root: UInt64, buffer: UnsafeRawBufferPointer
+    ) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        guard mutationApplicationDepth == 0, !NativelyMeasurementHost.isMeasuring,
+              let offer = standaloneAccessoryOffer, !offer.used,
+              offer.footer == footer, offer.root == root,
+              let bar = nativeView(footer) as? NativelyNavigationBarView,
+              bar.configuration?.accessoryRoot == root,
+              nativeView(root) === offer.rootView,
+              offer.rootView.window != nil, offer.rootView.bounds == offer.bounds,
+              !isPublicationHeldNode(footer), !isStagedPublicationNode(footer),
+              !isPublicationHeldNode(root), !isStagedPublicationNode(root)
+        else { return .invalidGeometry }
+        standaloneAccessoryOffer?.used = true
+
+        // Build the current frame-bearing set from the canonical hierarchy.
+        // UIKit-managed descendants and unrelated nodes may never be written.
+        var expected: [UInt64: UIView] = [:]
+        var parents = [(root, offer.rootView)]
+        while let (parentId, parent) = parents.popLast() {
+            for id in childrenMap[parentId] ?? [] {
+                guard id != root, id != footer, expected[id] == nil,
+                      nodeParents[id] == parentId,
+                      let child = nativeView(id), child.superview === parent,
+                      !isPublicationHeldNode(id), !isStagedPublicationNode(id)
+                else { return .invalidParent }
+                expected[id] = child
+                parents.append((id, child))
+            }
+        }
+
+        let frames: [(UInt64, CGRect)]
+        do {
+            frames = try decoder.decodeStandaloneAccessoryFrames(
+                buffer: buffer, expected: Set(expected.keys)
+            )
+        }
+        catch let error as NativelyWireError { return error }
+        catch { return .truncatedBuffer }
+
+        for (id, frame) in frames {
+            let view = expected[id]!
+            if view.frame != frame { applyViewFrame(frame, to: view, nodeId: id) }
+        }
+        standaloneAccessoryOffer?.applied = true
+        return .ok
+    }
+    #endif
+
     /// Atomically validates and applies a binary mutation buffer.
     public func applyMutations(buffer: UnsafeRawBufferPointer) -> NativelyWireError {
         #if canImport(UIKit)
         guard Thread.isMainThread else {
             return .threadViolation
         }
+        guard standaloneAccessoryOffer == nil else { return .invalidGeometry }
         #endif
 
         let commands: [NativelyCommand]
@@ -3630,6 +3727,8 @@ public final class NativelyIosHost: NSObject {
         validateOnly: Bool = false
     ) -> NativelyWireError {
         #if canImport(UIKit)
+        mutationApplicationDepth += 1
+        defer { mutationApplicationDepth -= 1 }
         #endif
 
         let openings = commands.compactMap { command -> NativelyPublicationOpen? in
@@ -4842,6 +4941,10 @@ public final class NativelyIosHost: NSObject {
                         self.scheduleRuntimeFrame()
                     }
                     bar.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    bar.onAccessoryAllocation = { [weak self, weak bar] root, view, bytes in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.prepareStandaloneAccessoryFrames(footer: id, root: root, view: view, environment: bytes)
+                    }
                     bar.onAccessoryViewport = { [weak self, weak bar] payload in
                         guard let self, let bar, self.nativeView(id) === bar else { return }
                         self.dispatch(nodeId: id, eventType: "tabAccessoryViewport", payload: payload)
@@ -7478,6 +7581,7 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
         s_lazyRangePreparer = nil
+        s_standaloneAccessoryLayoutPreparer = nil
         #if canImport(UIKit)
         disposeEnvironmentObservers()
         NativelyMeasurementHost.invalidateButtonContext()
@@ -7751,6 +7855,44 @@ public func natively_ios_lazy_range_preparation_abi_version() -> UInt32 { 1 }
 @_cdecl("natively_ios_set_lazy_range_preparer")
 public func natively_ios_set_lazy_range_preparer(_ callback: NativelyLazyRangePreparer?) {
     s_lazyRangePreparer = callback
+}
+
+public typealias NativelyStandaloneAccessoryLayoutPreparer = @convention(c) (
+    UInt64, UInt64, UnsafePointer<UInt8>?, UInt64
+) -> Int32
+private var s_standaloneAccessoryLayoutPreparer: NativelyStandaloneAccessoryLayoutPreparer?
+
+@_cdecl("natively_ios_standalone_accessory_layout_abi_version")
+public func natively_ios_standalone_accessory_layout_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 27.0, *) { return 1 }
+    #endif
+    return 0
+}
+
+@_cdecl("natively_ios_set_standalone_accessory_layout_preparer")
+public func natively_ios_set_standalone_accessory_layout_preparer(
+    _ callback: NativelyStandaloneAccessoryLayoutPreparer?
+) {
+    guard Thread.isMainThread else { return }
+    s_standaloneAccessoryLayoutPreparer = callback
+}
+
+@_cdecl("natively_ios_apply_standalone_accessory_frames")
+public func natively_ios_apply_standalone_accessory_frames(
+    _ footer: UInt64, _ root: UInt64, _ bytes: UnsafePointer<UInt8>?, _ length: UInt64
+) -> Int32 {
+    #if canImport(UIKit)
+    guard Thread.isMainThread else { return NativelyWireError.threadViolation.rawValue }
+    guard let bytes else { return NativelyWireError.nullBuffer.rawValue }
+    guard length <= UInt64(Int.max) else { return NativelyWireError.invalidLength.rawValue }
+    return NativelyIosHost.shared.applyStandaloneAccessoryFrames(
+        footer: footer, root: root,
+        buffer: UnsafeRawBufferPointer(start: bytes, count: Int(length))
+    ).rawValue
+    #else
+    return NativelyWireError.navigationUnavailable.rawValue
+    #endif
 }
 
 #if canImport(UIKit)

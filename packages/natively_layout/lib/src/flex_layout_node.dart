@@ -80,6 +80,18 @@ class FlexLayoutNode extends MultiChildLayoutNode {
 
   FlexOverflowDiagnostic? _overflowDiagnostic;
   String? _debugLastReportedMessage;
+  bool _reportsOverflow = true;
+
+  /// Reuses the structural algorithm without reporting tentative geometry.
+  FlexLayoutNode copyIsolatedFlex() => FlexLayoutNode(
+    direction: direction,
+    mainAxisAlignment: mainAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    crossAxisAlignment: crossAxisAlignment,
+    textDirection: textDirection,
+    verticalDirection: verticalDirection,
+    spacing: spacing,
+  ).._reportsOverflow = false;
 
   /// The most recent main-axis overflow, or `null` when the Flex fits.
   FlexOverflowDiagnostic? get overflowDiagnostic => _overflowDiagnostic;
@@ -383,7 +395,7 @@ class FlexLayoutNode extends MultiChildLayoutNode {
     } else {
       _overflowDiagnostic = null;
     }
-    _debugReportOverflow();
+    if (_reportsOverflow) _debugReportOverflow();
 
     // 7. Position children according to MainAxisAlignment and CrossAxisAlignment.
     final actualRemainingSpace = math.max(

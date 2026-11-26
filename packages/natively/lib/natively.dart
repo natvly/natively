@@ -208,6 +208,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         IOSSheetDetent,
         IOSNavigationBarOptions,
         IOSNavigationBarBadgeAppearance,
+        IOSNavigationBarAppearance,
         IOSNavigationBarCustomization,
         IOSTabCustomization,
         IOSTabCustomizationPlacement,

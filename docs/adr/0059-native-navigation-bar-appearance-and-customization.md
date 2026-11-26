@@ -328,3 +328,37 @@ regressions. Keep photos and logs as compact evidence outside the repo.
 · [Android navigation bar design](https://m3.material.io/components/navigation-bar/overview)
 · [Apple iPad customization](https://developer.apple.com/documentation/uikit/elevating-your-ipad-app-with-a-tab-bar-and-sidebar)
 · [UIKit tab bar appearance](https://developer.apple.com/documentation/uikit/uitabbarappearance)
+
+## Approved iOS standard and scroll-edge paint
+
+Add optional `standardAppearance` and `scrollEdgeAppearance` to
+`IOSNavigationBarOptions`. Each accepts a const `IOSNavigationBarAppearance`
+with optional `backgroundColor` and `separatorColor`. An empty value has the
+same meaning as omission. These are explicit per-bar colors. UIKit still owns
+item appearance, native materials, selection, and the transition between
+standard and scroll-edge presentations.
+
+On iOS 18, a visible independent bottom `UITabBar` admits standard appearance.
+A visible bottom bar contained by the paired `UITabBarController` also admits
+scroll-edge appearance when UIKit can observe the scroll edge in its existing
+pane. A top strip, sidebar, unmanaged scroll-edge declaration, iOS 15–17,
+iOS 26 and later, Android and older hosts retain existing paint. Physics,
+scroll association, placement and native customization keep their own
+contracts. The physical XS proof verifies iOS 18.7.12 phone behavior.
+The regular iPad top and sidebar path has its existing native default
+contract. No iPad device result is inferred from the XS.
+
+Copy each actual native bar's baseline appearance before overriding it.
+Restore the exact baseline, including a nil scroll-edge appearance. When
+UIKit's baseline edge is nil and only part of it is supplied, resolve its
+documented transparent form based on the effective standard appearance.
+Verify the separator-only case against actual stock clear pixels and
+preserve the native behavior of every omitted slot. The bar's own
+appearance state belongs to the retained view and clears when the bar
+becomes ineligible. UIKit chooses the active edge and animation.
+
+An independent optional capability, version 1, authorizes the new metadata
+version 17 only when an applicable appearance declaration is present.
+The existing iOS 18 option tier remains 13, including on a badge-bearing
+association. Omission and a missing or unknown independent capability
+retain existing bytes. See the FFI reference for strict packet validation.

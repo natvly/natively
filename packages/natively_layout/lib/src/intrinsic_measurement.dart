@@ -237,6 +237,7 @@ class ConfiguredButtonMeasurementContext {
     this.nativeThemeVersion = 0,
     this.navigationBarOptionsVersion = 0,
     this.iosNavigationBarBadgeAppearanceVersion = 0,
+    this.iosNavigationBarAppearanceVersion = 0,
     this.detachedSearchVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
@@ -290,6 +291,7 @@ class ConfiguredButtonMeasurementContext {
   final int nativeThemeVersion;
   final int navigationBarOptionsVersion;
   final int iosNavigationBarBadgeAppearanceVersion;
+  final int iosNavigationBarAppearanceVersion;
   final int detachedSearchVersion;
 
   final int platform;
@@ -364,6 +366,8 @@ class ConfiguredButtonMeasurementContext {
       navigationBarOptionsVersion == other.navigationBarOptionsVersion &&
       iosNavigationBarBadgeAppearanceVersion ==
           other.iosNavigationBarBadgeAppearanceVersion &&
+      iosNavigationBarAppearanceVersion ==
+          other.iosNavigationBarAppearanceVersion &&
       detachedSearchVersion == other.detachedSearchVersion &&
       platform == other.platform &&
       mappingVersion == other.mappingVersion &&
@@ -398,6 +402,7 @@ class ConfiguredButtonMeasurementContext {
     nativeThemeVersion,
     (navigationBarOptionsVersion, detachedSearchVersion),
     iosNavigationBarBadgeAppearanceVersion,
+    iosNavigationBarAppearanceVersion,
     platform,
     mappingVersion,
     metricContextSerial,

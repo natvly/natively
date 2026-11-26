@@ -53,20 +53,49 @@ NativeConfiguredButtonRequest _request(String title) =>
     );
 
 void main() {
-  test('UIKit badge capability leaves navigation tiers and measurement bytes intact', () {
-    for (final tier in [12, 13, 14, 16]) {
-      for (final badge in [null, 1]) {
-        final bindings = _Bindings(3, navigationTier: tier, badgeVersion: badge);
+  test(
+    'UIKit badge capability leaves navigation tiers and measurement bytes intact',
+    () {
+      for (final tier in [12, 13, 14, 16]) {
+        for (final badge in [null, 1]) {
+          final bindings = _Bindings(
+            3,
+            navigationTier: tier,
+            badgeVersion: badge,
+          );
+          final context = FfiMeasurementTransport(
+            bindings: bindings,
+          ).queryButtonContext();
+
+          expect(context.navigationBarOptionsVersion, tier);
+          expect(context.iosNavigationBarBadgeAppearanceVersion, badge ?? 0);
+          expect(bindings.observedRequests.single, _hex(_contextRequest));
+        }
+      }
+    },
+  );
+
+  test(
+    'UIKit bar paint negotiation leaves measurement and badge options intact',
+    () {
+      for (final capability in [null, 0, 1, 2]) {
+        final bindings = _Bindings(
+          3,
+          navigationTier: 13,
+          badgeVersion: 1,
+          barAppearanceVersion: capability,
+        );
         final context = FfiMeasurementTransport(
           bindings: bindings,
         ).queryButtonContext();
 
-        expect(context.navigationBarOptionsVersion, tier);
-        expect(context.iosNavigationBarBadgeAppearanceVersion, badge ?? 0);
+        expect(context.navigationBarOptionsVersion, 13);
+        expect(context.iosNavigationBarBadgeAppearanceVersion, 1);
+        expect(context.iosNavigationBarAppearanceVersion, capability ?? 0);
         expect(bindings.observedRequests.single, _hex(_contextRequest));
       }
-    }
-  });
+    },
+  );
 
   test('image capability is independent and absent means zero', () {
     for (final version in [null, 0, 1, 2]) {
@@ -853,6 +882,10 @@ class _Bindings implements NativelyFfiBindings {
       navigationTier == null ? null : () => navigationTier!;
 
   @override
+  int Function()? get iosNavigationBarAppearanceVersion =>
+      barAppearanceVersion == null ? null : () => barAppearanceVersion!;
+
+  @override
   int Function()? get iosNavigationBarBadgeAppearanceVersion =>
       badgeVersion == null ? null : () => badgeVersion!;
 
@@ -894,6 +927,7 @@ class _Bindings implements NativelyFfiBindings {
     this.imageVersion,
     this.navigationTier,
     this.badgeVersion,
+    this.barAppearanceVersion,
     this.platform = 1,
   });
 
@@ -917,6 +951,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? imageVersion;
   final int? navigationTier;
   final int? badgeVersion;
+  final int? barAppearanceVersion;
   final int platform;
   final observedVersions = <int>[];
   final observedRequests = <Uint8List>[];

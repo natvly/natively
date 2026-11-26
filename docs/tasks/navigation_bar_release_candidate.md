@@ -100,13 +100,21 @@ and shadow when the native scroll reached its edge. For an unmanaged
 UITabBar the standard paint persisted at both positions. Updating and
 clearing restored the expected paint in all three stock configurations.
 The iOS 26.4 floating tests did not render the separate override. A
-public Natively appearance proposal remains under coordinating review.
+public signed Profile fixture then verified the approved explicit colors.
+Standalone kept its standard surface in both positions. Paired rendered
+green to orange and pink to cyan at the native edge. A separator-only
+edge kept the default endpoint background exactly white at the sampled
+surface and changed the separator to blue. Clearing restored the measured
+standard and edge backgrounds and their native separator. The test also
+selected a retained destination and exercised the legacy accessory. This
+is iPhone XS runtime evidence.
 
 ## Open acceptance
 
 - The iOS 15–17 fallback has source and capability evidence. Physical
-  runtime acceptance on those versions remains open. The iOS 18 stock
-  appearance result remains feasibility for a separate public contract.
+  runtime acceptance on those versions remains open. Regular iPad top
+  and sidebar painting remains native. The physical appearance test used
+  the iPhone XS.
 - Accessibility tree labels, values, selection and hittability were
   inspected across the native fixtures. The physical XS Settings switch
   confirmed VoiceOver Off → On → Off. XCTest's touches activated the app

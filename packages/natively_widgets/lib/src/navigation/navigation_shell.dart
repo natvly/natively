@@ -603,6 +603,7 @@ class _StandaloneNavigationBarProjectionState
     final bar = _StandaloneNavigationBar(
       customization: customization,
       badgeAppearance: declaration.ios?.badgeAppearance,
+      standardAppearance: declaration.ios?.standardAppearance,
       destinations: destinations,
       selectedIndex: declaration.selectedIndex,
       onDestinationSelected: declaration.onDestinationSelected,
@@ -715,6 +716,7 @@ class _StandaloneNavigationBar extends NativeControl {
   const _StandaloneNavigationBar({
     required this.customization,
     required this.badgeAppearance,
+    required this.standardAppearance,
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
@@ -740,6 +742,7 @@ class _StandaloneNavigationBar extends NativeControl {
 
   final List<NavigationDestination> destinations;
   final IOSNavigationBarCustomization? customization;
+  final IOSNavigationBarAppearance? standardAppearance;
   final IOSNavigationBarBadgeAppearance? badgeAppearance;
   final int selectedIndex;
   final ValueChanged<int>? onDestinationSelected;
@@ -957,6 +960,7 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       root.measurementContext,
       direction: bar.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
       iosBadgeAppearance: bar.badgeAppearance,
+      iosStandardAppearance: bar.standardAppearance,
     );
     final minimize = bar.minimizeBehavior;
     final mode = bar.mode;
@@ -991,6 +995,12 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
             version < 16 && options?.containsKey('iosBadgeAppearance') == true
             ? 15
             : version,
+        'version': options?.containsKey('iosBarAppearance') == true
+            ? 17
+            : (version < 16 &&
+                      options?.containsKey('iosBadgeAppearance') == true
+                  ? 15
+                  : version),
         if (mode != null) 'iosMode': mode.name,
         if (minimize != null) 'iosMinimizeBehavior': minimize.name,
         'iosProminentDestinationIndex': ?prominence,
@@ -1157,6 +1167,8 @@ final class IOSNavigationBarOptions {
     this.sidebarGroup,
     this.customization,
     this.badgeAppearance,
+    this.standardAppearance,
+    this.scrollEdgeAppearance,
   });
 
   /// Preferred tab or sidebar presentation. Omit to keep the platform default.
@@ -1222,6 +1234,28 @@ final class IOSNavigationBarOptions {
   /// Explicit paint for a strip backed by presented UIKit tab bar items.
   /// The modern tab strip, Search and sidebar retain their native badge paint.
   final IOSNavigationBarBadgeAppearance? badgeAppearance;
+
+  /// Explicit paint for a visible bottom UIKit tab bar on iOS 18.
+  final IOSNavigationBarAppearance? standardAppearance;
+
+  /// Explicit scroll-edge paint for a controller-backed bottom bar on iOS 18.
+  final IOSNavigationBarAppearance? scrollEdgeAppearance;
+}
+
+/// Optional surface and separator colors for a native UIKit bar appearance.
+final class IOSNavigationBarAppearance {
+  const IOSNavigationBarAppearance({this.backgroundColor, this.separatorColor});
+
+  final Color? backgroundColor;
+  final Color? separatorColor;
+
+  Map<String, int>? get _wire {
+    final colors = {
+      'backgroundColor': ?backgroundColor?.value,
+      'separatorColor': ?separatorColor?.value,
+    };
+    return colors.isEmpty ? null : colors;
+  }
 }
 
 /// Optional colors for numeric or dot badges on a UIKit tab bar item.
@@ -2278,6 +2312,7 @@ Map<String, Object?>? _navigationBarOptions(
   TextDirection? direction,
   IOSNavigationBarOptions? ios,
   IOSNavigationBarBadgeAppearance? iosBadgeAppearance,
+  IOSNavigationBarAppearance? iosStandardAppearance,
   int? accessoryRootId,
   List<Uri>? sidebarLocations,
   int? selectedSection,
@@ -2346,6 +2381,17 @@ Map<String, Object?>? _navigationBarOptions(
       ? (ios?.badgeAppearance ?? iosBadgeAppearance)?._wire
       : null;
   final sendsBadgeAppearance = badgeAppearance?.isNotEmpty == true;
+  final barAppearance =
+      iosVersion == 18 &&
+          capability >= 13 &&
+          context?.iosNavigationBarAppearanceVersion == 1
+      ? {
+          'standard':
+              ?(ios?.standardAppearance ?? iosStandardAppearance)?._wire,
+          if (paired) 'scrollEdge': ?ios?.scrollEdgeAppearance?._wire,
+        }
+      : null;
+  final sendsBarAppearance = barAppearance?.isNotEmpty == true;
 
   final options = <String, Object?>{
     if (android && style.labelBehavior != null)
@@ -2365,6 +2411,7 @@ Map<String, Object?>? _navigationBarOptions(
       'rtl': direction == TextDirection.rtl,
     if (badges.any((badge) => badge != null)) 'badges': badges,
     if (sendsBadgeAppearance) 'iosBadgeAppearance': badgeAppearance,
+    if (sendsBarAppearance) 'iosBarAppearance': barAppearance,
     if (mode != null) 'iosMode': mode.name,
     if (minimizeBehavior != null) 'iosMinimizeBehavior': minimizeBehavior.name,
     'iosProminentDestinationIndex': ?prominence,
@@ -2397,6 +2444,9 @@ Map<String, Object?>? _navigationBarOptions(
   }
   return {
     'version': sendsBadgeAppearance && version < 16 ? 15 : version,
+    'version': sendsBarAppearance
+        ? 17
+        : (sendsBadgeAppearance && version < 16 ? 15 : version),
     ...options,
   };
 }

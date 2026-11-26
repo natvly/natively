@@ -21,6 +21,75 @@ import UIKit
 
 final class NativeSelectedIconTests: XCTestCase {
     @MainActor
+    func testBarPaintMetadataComposesWithTheLegacyAccessoryAndBadge() throws {
+        let standalone = #"[0,true,false,[["Home","house",null,true],["Saved","bookmark",null,true]],"#
+        let paired = #"[0,[[1,"Home","house",null],[2,"Saved","bookmark",null]],"#
+        let standard = #""standard":{"backgroundColor":4294901760}"#
+        let valid = #"{"version":17,"iosBottomAccessoryRoot":9,"iosBadgeAppearance":{"foregroundColor":1},"iosBarAppearance":{"# +
+            standard + "}}]"
+        let bar = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(standalone + valid, osMajorVersion: 18))
+        let shell = try XCTUnwrap(NativelyTabShellView.Configuration.decode(paired + valid, osMajorVersion: 18))
+        XCTAssertEqual(bar.barAppearance?.standard?.backgroundColor, 0xffff0000)
+        XCTAssertEqual(shell.barAppearance, bar.barAppearance)
+        XCTAssertEqual(bar.badgeAppearance?.foregroundColor, 1)
+        XCTAssertEqual(shell.badgeAppearance?.foregroundColor, 1)
+        XCTAssertTrue(bar.overlapsLegacyAccessory)
+        XCTAssertTrue(shell.overlapsLegacyAccessory)
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + valid, osMajorVersion: 17))
+        XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + valid, osMajorVersion: 26))
+
+        let edge = #"{"version":17,"iosBarAppearance":{"scrollEdge":{"separatorColor":255}}}]"#
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + edge, osMajorVersion: 18))
+        XCTAssertEqual(NativelyTabShellView.Configuration.decode(paired + edge, osMajorVersion: 18)?
+            .barAppearance?.scrollEdge?.separatorColor, 255)
+
+        for invalid in [
+            #"{"version":17,"iosBarAppearance":{}}]"#,
+            #"{"version":17,"iosBarAppearance":{"standard":{}}}]"#,
+            #"{"version":17,"iosBarAppearance":{"standard":{"backgroundColor":true}}}]"#,
+            #"{"version":17,"iosBarAppearance":{"standard":{"separatorColor":1.5}}}]"#,
+            #"{"version":17,"iosBarAppearance":{"standard":{"separatorColor":4294967296}}}]"#,
+            #"{"version":17,"iosBarAppearance":{"standard":{"separatorColor":null}}}]"#,
+            #"{"version":17,"iosBarAppearance":{"standard":{"foregroundColor":123}}}]"#,
+            #"{"version":15,"iosBarAppearance":{"standard":{"backgroundColor":1}}}]"#,
+            #"{"version":17,"badges":[null,null]}]"#,
+        ] {
+            XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + invalid, osMajorVersion: 18))
+            XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + invalid, osMajorVersion: 18))
+        }
+    }
+
+    @MainActor
+    func testBarPaintKeepsPartialDefaultsAndRestoresAnExactNilEdge() throws {
+        let bar = UITabBar()
+        let stock = UITabBarAppearance()
+        stock.backgroundColor = .yellow
+        stock.shadowColor = .gray
+        bar.standardAppearance = stock
+        bar.scrollEdgeAppearance = nil
+
+        let styling = NativelyTabBarStyling()
+        let blue = NativelyTabBarAppearance.Paint(backgroundColor: 0xff0000ff, separatorColor: nil)
+        let redLine = NativelyTabBarAppearance.Paint(backgroundColor: nil, separatorColor: 0xffff0000)
+        styling.apply(.init(standard: blue, scrollEdge: redLine), to: bar)
+
+        XCTAssertEqual(bar.standardAppearance.backgroundColor, UIColor.blue)
+        XCTAssertEqual(bar.standardAppearance.shadowColor, UIColor.gray)
+        XCTAssertEqual(bar.scrollEdgeAppearance?.backgroundColor?.cgColor.alpha ?? 0, 0)
+        XCTAssertEqual(bar.scrollEdgeAppearance?.shadowColor, UIColor.red)
+        XCTAssertNil(bar.scrollEdgeAppearance?.backgroundEffect)
+
+        styling.apply(.init(standard: nil, scrollEdge: redLine), to: bar)
+        XCTAssertEqual(bar.standardAppearance.backgroundColor, UIColor.yellow)
+        let newBar = UITabBar()
+        styling.apply(.init(standard: blue, scrollEdge: nil), to: newBar)
+        XCTAssertNil(bar.scrollEdgeAppearance)
+        XCTAssertEqual(bar.standardAppearance.shadowColor, UIColor.gray)
+        XCTAssertEqual(newBar.standardAppearance.backgroundColor, UIColor.blue)
+        styling.apply(nil, to: newBar)
+        XCTAssertNotEqual(newBar.standardAppearance.backgroundColor, UIColor.blue)
+    }
+
     func testBadgeMetadataPreservesExistingPolicyValidation() throws {
         let standalone = #"[0,true,false,[["Home","house",null,true],["Saved","bookmark",null,true]],"#
         let paired = #"[0,[[11,"Home","house",null],[12,"Saved","bookmark",null]],"#

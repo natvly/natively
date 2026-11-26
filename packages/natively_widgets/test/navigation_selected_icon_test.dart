@@ -848,6 +848,9 @@ void main() {
       required int tier,
       required int badgeCapability,
       IOSNavigationBarBadgeAppearance? paint,
+      IOSNavigationBarAppearance? standard,
+      IOSNavigationBarAppearance? edge,
+      int barCapability = 0,
       bool accessory = false,
       bool customize = false,
       bool sidebarOnly = false,
@@ -862,6 +865,8 @@ void main() {
                 bottomNavigationBar: NavigationBar(
                   ios: IOSNavigationBarOptions(
                     badgeAppearance: paint,
+                    standardAppearance: standard,
+                    scrollEdgeAppearance: edge,
                     bottomAccessory: accessory
                         ? (_, _) => const Text('Accessory')
                         : null,
@@ -912,6 +917,7 @@ void main() {
                 resourceIdentity: 'test',
                 navigationBarOptionsVersion: tier,
                 iosNavigationBarBadgeAppearanceVersion: badgeCapability,
+                iosNavigationBarAppearanceVersion: barCapability,
                 osMajorVersion: os,
                 osMinorVersion: 0,
                 osPatchVersion: 0,
@@ -976,6 +982,57 @@ void main() {
     expect(legacy['version'], 13);
     expect(legacyWithBadge['version'], 15);
     expect(legacyWithBadge['iosBottomAccessoryRoot'], isA<int>());
+    const standard = IOSNavigationBarAppearance(
+      backgroundColor: Color(0xffabcdef),
+    );
+    const edge = IOSNavigationBarAppearance(separatorColor: Color(0xff234567));
+    final styled = options(
+      os: 18,
+      tier: 13,
+      badgeCapability: 1,
+      paint: paint,
+      barCapability: 1,
+      standard: standard,
+      edge: edge,
+      accessory: true,
+    );
+    expect(styled['version'], 17);
+    expect(styled['iosBottomAccessoryRoot'], isA<int>());
+    expect(styled['iosBadgeAppearance'], legacyWithBadge['iosBadgeAppearance']);
+    expect(styled['iosBarAppearance'], {
+      'standard': {'backgroundColor': 0xffabcdef},
+    });
+    for (final (os, tier, capability) in [
+      (18, 13, 0),
+      (18, 13, 2),
+      (18, 12, 1),
+      (17, 13, 1),
+      (26, 13, 1),
+    ]) {
+      final omitted = options(os: os, tier: tier, badgeCapability: 0);
+      expect(
+        options(
+          os: os,
+          tier: tier,
+          badgeCapability: 0,
+          barCapability: capability,
+          standard: standard,
+          edge: edge,
+        ),
+        omitted,
+      );
+    }
+    expect(
+      options(
+        os: 18,
+        tier: 13,
+        badgeCapability: 0,
+        barCapability: 1,
+        standard: const IOSNavigationBarAppearance(),
+        edge: edge,
+      ),
+      options(os: 18, tier: 13, badgeCapability: 0),
+    );
     expect(
       options(
         os: 27,

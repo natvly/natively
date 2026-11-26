@@ -878,6 +878,15 @@ keeps native paint, including the paired iOS 27 fixture. Older hosts
 keep native paint. Spoken badge accessibility and live verification on
 earlier runtimes remain open. [Public guide](NAVIGATION_BAR.md)
 
+`IOSNavigationBarOptions.standardAppearance` and `.scrollEdgeAppearance`
+are experimental per-bar surface and separator colors for visible bottom
+UIKit bars on iOS 18 with independent appearance capability 1. Standard
+applies in both compositions. Scroll-edge requires a paired controller's
+native edge. Earlier and modern iOS, other placements, Android and hosts
+without the capability preserve native paint. The physical iPhone XS
+fixture verified live updates, partial nil-edge behavior, and reset.
+[Public configuration](NAVIGATION_BAR.md#uikit-standard-and-scroll-edge-colors)
+
 On iPadOS 27 with iOS navigation capability 16, `pinned` and
 `sidebarOnly` are experimental placements in either bar composition.
 The paired route-first group also supports editing section visibility.

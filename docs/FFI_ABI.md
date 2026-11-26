@@ -2169,3 +2169,22 @@ samples the current selected pane and accessory when its scheduled
 callback runs, and discards detached, retired and superseded associations.
 Older hosts, modern iOS, version 12 and omitted associations retain the
 193-byte index and NENV packet exactly.
+
+### Explicit UIKit tab bar paint
+
+The optional `uint32_t natively_ios_navigation_bar_appearance_version(void)`
+returns 1 for the scoped iOS 18 mapping. Dart also requires the established
+iOS 18 base navigation options tier 13. Absence, an unknown capability,
+or an empty/inapplicable declaration retains the old options envelope.
+
+Metadata version 17 has one new `iosBarAppearance` object, containing one
+or both of `standard` and `scrollEdge`. Each supplied value is a nonempty
+object containing `backgroundColor`, `separatorColor` or both. Colors are
+unsigned 32-bit ARGB integers. Reject Booleans, fractions, null values,
+extra keys, an empty object and incompatible versions before application.
+Dart omits `scrollEdge` for an independent standalone bar. The standalone
+decoder rejects that key. UIKit controls edge eligibility for paired bars.
+Retain the existing iOS 18 validation for other constituents, including
+the independently negotiated `iosBadgeAppearance` and the version-13
+legacy accessory association. No other capability tier advances.
+Measurement parses the same configuration and owns no paint.

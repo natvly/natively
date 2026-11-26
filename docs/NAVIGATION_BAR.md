@@ -48,6 +48,30 @@ native defaults. A dot uses only the background. Other UIKit presentations
 and hosts without the independent badge capability retain native badge paint.
 Android retains its existing app palette roles for badge paint.
 
+### UIKit standard and scroll-edge colors
+
+Use `NavigationBar.ios` to configure a visible bottom tab bar on iOS 18.
+
+```dart
+const IOSNavigationBarOptions(
+  standardAppearance: IOSNavigationBarAppearance(
+    backgroundColor: Color(0xffedf5ee),
+    separatorColor: Color(0xff668970),
+  ),
+  scrollEdgeAppearance: IOSNavigationBarAppearance(
+    separatorColor: Color(0xff668970),
+  ),
+)
+```
+
+UIKit selects the scroll-edge appearance for an eligible paired controller.
+An independent bar uses its standard appearance at both scroll positions.
+Pass null to restore either appearance. A missing color keeps the native
+value for that slot, including the transparent background of a native nil
+edge. Top tabs, the sidebar, modern glass, earlier iOS, Android and older
+hosts use their native appearance. The physical verification covers iOS
+18.7.12 on iPhone XS. [Appearance decision](adr/0059-native-navigation-bar-appearance-and-customization.md#approved-ios-standard-and-scroll-edge-paint)
+
 ## iOS presentation and Search
 
 Set iOS policies on `NavigationBar.ios`. UIKit chooses compact and regular

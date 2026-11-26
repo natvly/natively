@@ -257,6 +257,10 @@ int32_t natively_ios_clipboard_get_text(uint8_t* out_buffer, uint64_t capacity, 
  */
 int32_t natively_ios_clipboard_has_text(void);
 
+
+/// Optional paint for a visible iOS 18 UIKit navigation bar.
+uint32_t natively_ios_navigation_bar_appearance_version(void);
+
 #ifdef __cplusplus
 }
 #endif

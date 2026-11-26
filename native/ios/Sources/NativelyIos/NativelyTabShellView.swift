@@ -166,6 +166,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
         var overlapsLegacyAccessory = false
         var customization: NativelyTabCustomization? = nil
         var badgeAppearance: NativelyTabBadgeAppearance? = nil
+        var barAppearance: NativelyTabBarAppearance? = nil
 
         private static func flag(_ value: Any) -> Bool? {
             guard let raw = value as? NSNumber, CFGetTypeID(raw) == CFBooleanGetTypeID() else {
@@ -194,13 +195,19 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
             var overlapsLegacyAccessory = false
             var customization: NativelyTabCustomization?
             var badgeAppearance: NativelyTabBadgeAppearance?
+            var barAppearance: NativelyTabBarAppearance?
             if array.count == 5 {
                 guard let options = array[4] as? [String: Any], options.count > 1,
                       Set(options.keys).isSubset(of: ["version", "badges", "iosMinimizeBehavior",
                                                       "iosPrimaryScroll", "iosMode", "iosProminentDestinationIndex",
                                                       "iosBottomAccessoryRoot", "iosHostedPrimaryScroll",
-                                                      "iosCustomization", "iosBadgeAppearance"])
+                                                      "iosCustomization", "iosBadgeAppearance", "iosBarAppearance"])
                 else { return nil }
+                if let raw = options["iosBarAppearance"] {
+                    guard osMajorVersion == 18,
+                          let decoded = NativelyTabBarAppearance.decode(raw, allowsScrollEdge: false) else { return nil }
+                    barAppearance = decoded
+                }
                 if let raw = options["iosBadgeAppearance"] {
                     guard let decoded = NativelyTabBadgeAppearance.decode(raw) else { return nil }
                     badgeAppearance = decoded
@@ -238,7 +245,8 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                     accessoryRoot = id
                     version = accessoryOptionsVersion(modern: 10, osMajorVersion: osMajorVersion)
                     if supportsLegacyStandaloneAccessoryUnderlap(majorVersion: osMajorVersion),
-                       badgeAppearance != nil || validNavigationOptionsVersion(options["version"], expected: 13) {
+                       badgeAppearance != nil || barAppearance != nil ||
+                       validNavigationOptionsVersion(options["version"], expected: 13) {
                         version = 13
                         overlapsLegacyAccessory = true
                     }
@@ -265,7 +273,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                     customization = value
                     version = value.requiresExtendedOptions ? 16 : 14
                 }
-                let envelope = badgeAppearance != nil && version < 16 ? 15 : version
+                let envelope = barAppearance != nil ? 17 : (badgeAppearance != nil && version < 16 ? 15 : version)
                 guard validNavigationOptionsVersion(options["version"], expected: envelope)
                 else { return nil }
                 if let value = options["badges"] {
@@ -294,7 +302,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                                  prominentDestinationIndex: prominentDestinationIndex, accessoryRoot: accessoryRoot,
                                  hostsPrimaryScroll: hostsPrimaryScroll,
                                  overlapsLegacyAccessory: overlapsLegacyAccessory,
-                                 customization: customization, badgeAppearance: badgeAppearance)
+                                 customization: customization, badgeAppearance: badgeAppearance, barAppearance: barAppearance)
         }
     }
 
@@ -302,6 +310,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
     private(set) var configuration: Configuration?
     private var palette: NativelyThemePalette?
     private let badgeStyling = NativelyTabBadgeStyling()
+    private let barStyling = NativelyTabBarStyling()
     private var overlay: NativelyStandaloneTabController?
     var publicationAllowsAttachment: (() -> Bool)?
     var hostedScrollAllowsAttachment: ((UInt64) -> Bool)?
@@ -463,6 +472,7 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
         }
         if itemCountChanged { setItems(destinations, animated: false) }
         badgeStyling.apply(alpha != 0 ? model.badgeAppearance : nil, to: destinations)
+        updateIndependentBarAppearance()
         if declaredIndex != model.selected {
             selectedItem = destinations[model.selected]
         } else if itemCountChanged {
@@ -538,12 +548,14 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
         super.didMoveToWindow()
         updateSearchContainment()
         placeLegacyAccessory()
+        updateIndependentBarAppearance()
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         updateSearchContainment()
         placeLegacyAccessory()
+        updateIndependentBarAppearance()
     }
 
     func updateSearchContainment() {
@@ -561,11 +573,17 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
         }
     }
 
+    private func updateIndependentBarAppearance() {
+        let visible = window != nil && !isHidden && alpha > 0
+        barStyling.apply(visible ? configuration?.barAppearance : nil, to: self)
+    }
+
     private func setIndependentBarVisible(_ visible: Bool) {
         let newAlpha: CGFloat = visible ? 1 : 0
         guard alpha != newAlpha else { return }
         badgeStyling.apply(visible ? configuration?.badgeAppearance : nil, to: items ?? [])
         alpha = newAlpha
+        updateIndependentBarAppearance()
     }
 }
 
@@ -1260,6 +1278,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         var overlapsLegacyAccessory = false
         var customization: NativelyTabCustomization? = nil
         var badgeAppearance: NativelyTabBadgeAppearance? = nil
+        var barAppearance: NativelyTabBarAppearance? = nil
 
         static func decode(
             _ value: String,
@@ -1287,9 +1306,15 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
             var overlapsLegacyAccessory = false
             var customization: NativelyTabCustomization?
             var badgeAppearance: NativelyTabBadgeAppearance?
+            var barAppearance: NativelyTabBarAppearance?
             if let options {
                 let hasPolicies = options["iosMode"] != nil || options["iosMinimizeBehavior"] != nil
                 var version = hasPolicies ? 2 : 1
+                if let raw = options["iosBarAppearance"] {
+                    guard osMajorVersion == 18,
+                          let decoded = NativelyTabBarAppearance.decode(raw, allowsScrollEdge: true) else { return nil }
+                    barAppearance = decoded
+                }
                 if let raw = options["iosBadgeAppearance"] {
                     guard let decoded = NativelyTabBadgeAppearance.decode(raw) else { return nil }
                     badgeAppearance = decoded
@@ -1315,7 +1340,8 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
                     accessoryRoot = id
                     version = accessoryOptionsVersion(modern: 8, osMajorVersion: osMajorVersion)
                     if supportsLegacyStandaloneAccessoryUnderlap(majorVersion: osMajorVersion),
-                       badgeAppearance != nil || validNavigationOptionsVersion(options["version"], expected: 13) {
+                       badgeAppearance != nil || barAppearance != nil ||
+                       validNavigationOptionsVersion(options["version"], expected: 13) {
                         version = 13
                         overlapsLegacyAccessory = true
                     }
@@ -1331,7 +1357,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
                       Set(options.keys).isSubset(of: ["version", "enabled", "rtl", "badges",
                                                      "iosMode", "iosMinimizeBehavior", "iosProminentDestinationIndex",
                                                      "iosAutomaticallyActivatesSearch", "iosBottomAccessoryRoot",
-                                                     "iosSidebarGroup", "iosCustomization", "iosBadgeAppearance"])
+                                                     "iosSidebarGroup", "iosCustomization", "iosBadgeAppearance", "iosBarAppearance"])
                 else { return nil }
                 if let value = options["iosMode"] {
                     guard let name = value as? String, let decoded = Mode(rawValue: name) else { return nil }
@@ -1358,7 +1384,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
                     customization = value
                     version = value.requiresExtendedOptions ? 16 : 14
                 }
-                let envelope = badgeAppearance != nil && version < 16 ? 15 : version
+                let envelope = barAppearance != nil ? 17 : (badgeAppearance != nil && version < 16 ? 15 : version)
                 guard validNavigationOptionsVersion(options["version"], expected: envelope) else { return nil }
                 if let value = options["rtl"] {
                     guard let flag = value as? NSNumber,
@@ -1401,7 +1427,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
                                  automaticallyActivatesSearch: automaticallyActivatesSearch,
                                  accessoryRoot: accessoryRoot, sidebarGroup: sidebarGroup,
                                  overlapsLegacyAccessory: overlapsLegacyAccessory,
-                                 customization: customization, badgeAppearance: badgeAppearance)
+                                 customization: customization, badgeAppearance: badgeAppearance, barAppearance: barAppearance)
         }
     }
 
@@ -1521,6 +1547,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
     private var roots: [UIView] = []
     private var configuration: Configuration?
     private let badgeStyling = NativelyTabBadgeStyling()
+    private let barStyling = NativelyTabBarStyling()
     private var appliedSelection: Int?
     private var appliedSidebarSection: Int?
     private var lastViewport: [UInt8]?
@@ -1683,19 +1710,28 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         legacyAccessory?.onAllocationChanged = { [weak self] in self?.scheduleViewport() }
     }
 
-    private func placeLegacyAccessory() {
-        guard let content = legacyAccessory else { return }
+    private func visibleBottomTabBarFrame() -> CGRect? {
         let tabBar = tabs.tabBar
         guard tabs.parent != nil, let window = tabs.view.window,
               tabBar.window === window, !tabBar.isHidden, tabBar.alpha > 0,
-              publicationAllowsAttachment?() == true else {
-            content.removeFromSuperview()
-            return
-        }
+              publicationAllowsAttachment?() == true else { return nil }
         let bar = tabs.view.convert(tabBar.bounds, from: tabBar)
         let bounds = tabs.view.bounds
-        guard bar.width > 0, bar.height > 0, bar.minY >= bounds.minY + content.legacyHeight,
-              bar.minY < bounds.maxY, abs(bar.maxY - bounds.maxY) < 1 else {
+        guard bar.width > 0, bar.height > 0, bar.minY < bounds.maxY,
+              abs(bar.maxY - bounds.maxY) < 1 else { return nil }
+        return bar
+    }
+
+    private func updateBottomTabBarAppearance() {
+        let requested = configuration?.barAppearance
+        let appearance = requested != nil && visibleBottomTabBarFrame() != nil ? requested : nil
+        barStyling.apply(appearance, to: tabs.tabBar)
+    }
+
+    private func placeLegacyAccessory() {
+        guard let content = legacyAccessory else { return }
+        guard let bar = visibleBottomTabBarFrame(),
+              bar.minY >= tabs.view.bounds.minY + content.legacyHeight else {
             content.removeFromSuperview()
             return
         }
@@ -1785,6 +1821,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        if window == nil { barStyling.apply(nil, to: tabs.tabBar) }
         let center = NotificationCenter.default
         center.removeObserver(self, name: UIScene.didActivateNotification, object: nil)
         if let scene = window?.windowScene {
@@ -1826,6 +1863,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.viewportScheduled = false
+            self.updateBottomTabBarAppearance()
             self.placeLegacyAccessory()
             self.publishViewport()
             self.publishAccessoryViewport()
@@ -1955,6 +1993,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
 
     func detach() {
         NotificationCenter.default.removeObserver(self, name: UIScene.didActivateNotification, object: nil)
+        barStyling.apply(nil, to: tabs.tabBar)
         configuration = nil
         appliedSelection = nil
         appliedSidebarSection = nil
@@ -1973,6 +2012,106 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
     }
 }
 
+private func decodeTabPaintColor(_ raw: Any) -> UInt32? {
+    guard let number = raw as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+    return UInt32(exactly: number.doubleValue)
+}
+
+struct NativelyTabBarAppearance: Equatable {
+    struct Paint: Equatable {
+        let backgroundColor: UInt32?
+        let separatorColor: UInt32?
+
+        static func decode(_ raw: Any) -> Self? {
+            guard let colors = raw as? [String: Any], !colors.isEmpty,
+                  Set(colors.keys).isSubset(of: ["backgroundColor", "separatorColor"])
+            else { return nil }
+            let background = colors["backgroundColor"].flatMap(decodeTabPaintColor)
+            let separator = colors["separatorColor"].flatMap(decodeTabPaintColor)
+            guard (colors["backgroundColor"] == nil) == (background == nil),
+                  (colors["separatorColor"] == nil) == (separator == nil) else { return nil }
+            return Self(backgroundColor: background, separatorColor: separator)
+        }
+
+        @MainActor
+        func apply(to appearance: UITabBarAppearance) {
+            if let backgroundColor {
+                appearance.backgroundColor = NativelyTextStyleResolver.resolveColor(backgroundColor)
+            }
+            if let separatorColor {
+                appearance.shadowColor = NativelyTextStyleResolver.resolveColor(separatorColor)
+            }
+        }
+    }
+
+    let standard: Paint?
+    let scrollEdge: Paint?
+
+    static func decode(_ raw: Any, allowsScrollEdge: Bool) -> Self? {
+        let allowed = allowsScrollEdge ? ["standard", "scrollEdge"] : ["standard"]
+        guard let slots = raw as? [String: Any], !slots.isEmpty,
+              Set(slots.keys).isSubset(of: allowed) else { return nil }
+        let standard = slots["standard"].flatMap(Paint.decode)
+        let edge = slots["scrollEdge"].flatMap(Paint.decode)
+        guard (slots["standard"] == nil) == (standard == nil),
+              (slots["scrollEdge"] == nil) == (edge == nil) else { return nil }
+        return Self(standard: standard, scrollEdge: edge)
+    }
+}
+
+/// Owns only temporary overrides on the retained native tab bar.
+@MainActor
+final class NativelyTabBarStyling {
+    private weak var target: UITabBar?
+    private var baseline: (standard: UITabBarAppearance, scrollEdge: UITabBarAppearance?)?
+    private var applied: NativelyTabBarAppearance?
+
+    func apply(_ appearance: NativelyTabBarAppearance?, to bar: UITabBar) {
+        if target !== bar { restore() }
+        guard applied != appearance else { return }
+        if baseline == nil {
+            target = bar
+            baseline = (bar.standardAppearance, bar.scrollEdgeAppearance)
+        }
+        guard let baseline else { return }
+
+        if let appearance {
+            let standard = baseline.standard.copy() as! UITabBarAppearance
+            appearance.standard?.apply(to: standard)
+            bar.standardAppearance = standard
+
+            if let edge = appearance.scrollEdge {
+                let source = baseline.scrollEdge ?? standard
+                let scrollEdge = source.copy() as! UITabBarAppearance
+                if baseline.scrollEdge == nil {
+                    // UIKit derives a transparent background from the effective
+                    // standard appearance while the edge property is nil.
+                    scrollEdge.backgroundEffect = nil
+                    scrollEdge.backgroundImage = nil
+                    scrollEdge.backgroundColor = .clear
+                }
+                edge.apply(to: scrollEdge)
+                bar.scrollEdgeAppearance = scrollEdge
+            } else {
+                bar.scrollEdgeAppearance = baseline.scrollEdge
+            }
+        } else {
+            restore()
+        }
+        applied = appearance
+    }
+
+    private func restore() {
+        if let target, let baseline {
+            target.standardAppearance = baseline.standard
+            target.scrollEdgeAppearance = baseline.scrollEdge
+        }
+        baseline = nil
+        target = nil
+        applied = nil
+    }
+}
+
 struct NativelyTabBadgeAppearance: Equatable {
     let backgroundColor: UInt32?
     let foregroundColor: UInt32?
@@ -1981,14 +2120,8 @@ struct NativelyTabBadgeAppearance: Equatable {
         guard let colors = raw as? [String: Any], !colors.isEmpty,
               Set(colors.keys).isSubset(of: ["backgroundColor", "foregroundColor"])
         else { return nil }
-        func color(_ raw: Any) -> UInt32? {
-            guard let number = raw as? NSNumber,
-                  CFGetTypeID(number) != CFBooleanGetTypeID()
-            else { return nil }
-            return UInt32(exactly: number.doubleValue)
-        }
-        let background = colors["backgroundColor"].flatMap(color)
-        let foreground = colors["foregroundColor"].flatMap(color)
+        let background = colors["backgroundColor"].flatMap(decodeTabPaintColor)
+        let foreground = colors["foregroundColor"].flatMap(decodeTabPaintColor)
         guard (colors["backgroundColor"] == nil) == (background == nil),
               (colors["foregroundColor"] == nil) == (foreground == nil)
         else { return nil }

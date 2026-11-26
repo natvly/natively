@@ -38,6 +38,7 @@ class NativeConfiguredButtonContext {
     this.nativeThemeVersion = 0,
     this.navigationBarOptionsVersion = 0,
     this.iosNavigationBarBadgeAppearanceVersion = 0,
+    this.iosNavigationBarAppearanceVersion = 0,
     this.detachedSearchVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
@@ -83,6 +84,7 @@ class NativeConfiguredButtonContext {
   final int nativeThemeVersion;
   final int navigationBarOptionsVersion;
   final int iosNavigationBarBadgeAppearanceVersion;
+  final int iosNavigationBarAppearanceVersion;
   final int detachedSearchVersion;
 
   final int platform;
@@ -355,6 +357,7 @@ class NativelyMeasurementDecoder {
     int nativeThemeVersion = 0,
     int navigationBarOptionsVersion = 0,
     int iosNavigationBarBadgeAppearanceVersion = 0,
+    int iosNavigationBarAppearanceVersion = 0,
     int detachedSearchVersion = 0,
     NativeMeasurementDiagnostic? diagnostic,
   }) {
@@ -388,7 +391,9 @@ class NativelyMeasurementDecoder {
       nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
       nativeThemeVersion: nativeThemeVersion,
       navigationBarOptionsVersion: navigationBarOptionsVersion,
-      iosNavigationBarBadgeAppearanceVersion: iosNavigationBarBadgeAppearanceVersion,
+      iosNavigationBarBadgeAppearanceVersion:
+          iosNavigationBarBadgeAppearanceVersion,
+      iosNavigationBarAppearanceVersion: iosNavigationBarAppearanceVersion,
       detachedSearchVersion: detachedSearchVersion,
       platform: record.u32(),
       mappingVersion: record.u32(),

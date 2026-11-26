@@ -245,6 +245,8 @@ class FfiMeasurementTransport {
       nativeThemeVersion: bindings.nativeThemeAbiVersion?.call() ?? 0,
       navigationBarOptionsVersion:
           bindings.navigationBarOptionsVersion?.call() ?? 0,
+      iosNavigationBarBadgeAppearanceVersion:
+          bindings.iosNavigationBarBadgeAppearanceVersion?.call() ?? 0,
       detachedSearchVersion: bindings.detachedSearchVersion?.call() ?? 0,
       nativeButtonIconMetricsVersion:
           bindings.nativeButtonIconMetricsAbiVersion?.call() ?? 0,

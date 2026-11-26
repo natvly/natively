@@ -307,6 +307,12 @@ class NativelyFfiBindings {
               '${prefix}_navigation_bar_options_version',
             )
           : null,
+      iosNavigationBarBadgeAppearanceVersion =
+          library.providesSymbol('natively_ios_navigation_bar_badge_appearance_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_ios_navigation_bar_badge_appearance_version',
+            )
+          : null,
       detachedSearchVersion =
           library.providesSymbol('${prefix}_detached_search_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -573,6 +579,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? nativeButtonIconMetricsAbiVersion;
   final NativeAbiVersionFn? nativeThemeAbiVersion;
   final NativeAbiVersionFn? navigationBarOptionsVersion;
+  final NativeAbiVersionFn? iosNavigationBarBadgeAppearanceVersion;
   final NativeAbiVersionFn? detachedSearchVersion;
 
   /// Queries the current native environment snapshot synchronously.

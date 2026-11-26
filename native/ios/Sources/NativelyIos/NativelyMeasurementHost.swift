@@ -2480,6 +2480,9 @@ public func natively_ios_navigation_bar_options_version() -> UInt32 {
 @_cdecl("natively_ios_detached_search_version")
 public func natively_ios_detached_search_version() -> UInt32 { 1 }
 
+@_cdecl("natively_ios_navigation_bar_badge_appearance_version")
+public func natively_ios_navigation_bar_badge_appearance_version() -> UInt32 { 1 }
+
 @_cdecl("natively_ios_app_bar_search_placement_version")
 public func natively_ios_app_bar_search_placement_version() -> UInt32 { 1 }
 @_cdecl("natively_ios_app_bar_search_abi_version")

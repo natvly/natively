@@ -53,6 +53,21 @@ NativeConfiguredButtonRequest _request(String title) =>
     );
 
 void main() {
+  test('UIKit badge capability leaves navigation tiers and measurement bytes intact', () {
+    for (final tier in [12, 13, 14, 16]) {
+      for (final badge in [null, 1]) {
+        final bindings = _Bindings(3, navigationTier: tier, badgeVersion: badge);
+        final context = FfiMeasurementTransport(
+          bindings: bindings,
+        ).queryButtonContext();
+
+        expect(context.navigationBarOptionsVersion, tier);
+        expect(context.iosNavigationBarBadgeAppearanceVersion, badge ?? 0);
+        expect(bindings.observedRequests.single, _hex(_contextRequest));
+      }
+    }
+  });
+
   test('image capability is independent and absent means zero', () {
     for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(3, imageVersion: version);
@@ -834,7 +849,12 @@ class _Bindings implements NativelyFfiBindings {
   int Function()? get nativeThemeAbiVersion => null;
 
   @override
-  int Function()? get navigationBarOptionsVersion => null;
+  int Function()? get navigationBarOptionsVersion =>
+      navigationTier == null ? null : () => navigationTier!;
+
+  @override
+  int Function()? get iosNavigationBarBadgeAppearanceVersion =>
+      badgeVersion == null ? null : () => badgeVersion!;
 
   @override
   int Function()? get detachedSearchVersion => null;
@@ -872,6 +892,8 @@ class _Bindings implements NativelyFfiBindings {
     this.releaseVersion,
     this.scrollDismissalVersion,
     this.imageVersion,
+    this.navigationTier,
+    this.badgeVersion,
     this.platform = 1,
   });
 
@@ -893,6 +915,8 @@ class _Bindings implements NativelyFfiBindings {
   final int? releaseVersion;
   final int? scrollDismissalVersion;
   final int? imageVersion;
+  final int? navigationTier;
+  final int? badgeVersion;
   final int platform;
   final observedVersions = <int>[];
   final observedRequests = <Uint8List>[];

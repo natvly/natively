@@ -236,6 +236,7 @@ class ConfiguredButtonMeasurementContext {
     this.nativeButtonIconMetricsVersion = 0,
     this.nativeThemeVersion = 0,
     this.navigationBarOptionsVersion = 0,
+    this.iosNavigationBarBadgeAppearanceVersion = 0,
     this.detachedSearchVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
@@ -288,6 +289,7 @@ class ConfiguredButtonMeasurementContext {
   /// Semantic native palette property and selected destination image contract.
   final int nativeThemeVersion;
   final int navigationBarOptionsVersion;
+  final int iosNavigationBarBadgeAppearanceVersion;
   final int detachedSearchVersion;
 
   final int platform;
@@ -360,6 +362,8 @@ class ConfiguredButtonMeasurementContext {
       nativeButtonIconMetricsVersion == other.nativeButtonIconMetricsVersion &&
       nativeThemeVersion == other.nativeThemeVersion &&
       navigationBarOptionsVersion == other.navigationBarOptionsVersion &&
+      iosNavigationBarBadgeAppearanceVersion ==
+          other.iosNavigationBarBadgeAppearanceVersion &&
       detachedSearchVersion == other.detachedSearchVersion &&
       platform == other.platform &&
       mappingVersion == other.mappingVersion &&
@@ -393,6 +397,7 @@ class ConfiguredButtonMeasurementContext {
     nativeButtonIconMetricsVersion,
     nativeThemeVersion,
     (navigationBarOptionsVersion, detachedSearchVersion),
+    iosNavigationBarBadgeAppearanceVersion,
     platform,
     mappingVersion,
     metricContextSerial,

@@ -70,6 +70,7 @@ export 'src/navigation/activity.dart'
 export 'src/navigation/navigation_shell.dart'
     show
         IOSNavigationBarOptions,
+        IOSNavigationBarBadgeAppearance,
         IOSNavigationBarCustomization,
         IOSTabCustomization,
         IOSTabCustomizationPlacement,

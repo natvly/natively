@@ -667,6 +667,7 @@ class _StandaloneNavigationBarProjectionState
     final accessoryContent = _accessoryContent;
     final bar = _StandaloneNavigationBar(
       customization: customization,
+      badgeAppearance: declaration.ios?.badgeAppearance,
       destinations: destinations,
       selectedIndex: declaration.selectedIndex,
       onDestinationSelected: declaration.onDestinationSelected,
@@ -772,6 +773,7 @@ ConfiguredButtonMeasurementContext? _tabMeasurementContext(
 class _StandaloneNavigationBar extends NativeControl {
   const _StandaloneNavigationBar({
     required this.customization,
+    required this.badgeAppearance,
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
@@ -796,6 +798,7 @@ class _StandaloneNavigationBar extends NativeControl {
 
   final List<NavigationDestination> destinations;
   final IOSNavigationBarCustomization? customization;
+  final IOSNavigationBarBadgeAppearance? badgeAppearance;
   final int selectedIndex;
   final ValueChanged<int>? onDestinationSelected;
   final bool rightToLeft;
@@ -1010,6 +1013,7 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       bar.style,
       root.measurementContext,
       direction: bar.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
+      iosBadgeAppearance: bar.badgeAppearance,
     );
     final minimize = bar.minimizeBehavior;
     final mode = bar.mode;
@@ -1037,7 +1041,10 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       if (customization != null) version = 14;
       options = {
         ...?options,
-        'version': version,
+        'version':
+            options?.containsKey('iosBadgeAppearance') == true
+            ? 15
+            : version,
         if (mode != null) 'iosMode': mode.name,
         if (minimize != null) 'iosMinimizeBehavior': minimize.name,
         'iosProminentDestinationIndex': ?prominence,
@@ -1164,6 +1171,7 @@ final class IOSNavigationBarOptions {
     this.bottomAccessory,
     this.sidebarGroup,
     this.customization,
+    this.badgeAppearance,
   });
 
   /// Preferred tab or sidebar presentation. Omit to keep the platform default.
@@ -1226,6 +1234,28 @@ final class IOSNavigationBarOptions {
   /// Older hosts and other platforms keep their ordinary destinations.
   final IOSNavigationBarCustomization? customization;
 
+  /// Explicit paint for a strip backed by presented UIKit tab bar items.
+  /// The modern tab strip, Search and sidebar retain their native badge paint.
+  final IOSNavigationBarBadgeAppearance? badgeAppearance;
+}
+
+/// Optional colors for numeric or dot badges on a UIKit tab bar item.
+final class IOSNavigationBarBadgeAppearance {
+  const IOSNavigationBarBadgeAppearance({
+    this.backgroundColor,
+    this.foregroundColor,
+  });
+
+  /// Null restores the item's native background.
+  final Color? backgroundColor;
+
+  /// Null restores the item's native text color. A badge dot has no text.
+  final Color? foregroundColor;
+
+  Map<String, int> get _wire => {
+    'backgroundColor': ?backgroundColor?.value,
+    'foregroundColor': ?foregroundColor?.value,
+  };
 }
 
 /// UIKit placement for an ordinary customizable tab.
@@ -2216,6 +2246,7 @@ Map<String, Object?>? _navigationBarOptions(
   bool paired = false,
   TextDirection? direction,
   IOSNavigationBarOptions? ios,
+  IOSNavigationBarBadgeAppearance? iosBadgeAppearance,
   int? accessoryRootId,
   List<Uri>? sidebarLocations,
   int? selectedSection,
@@ -2266,6 +2297,12 @@ Map<String, Object?>? _navigationBarOptions(
       : null;
   if (customization != null) version = 14;
   final badges = [for (final destination in destinations) destination.badge];
+  final badgeAppearance =
+      context?.platform == 1 &&
+          context?.iosNavigationBarBadgeAppearanceVersion == 1
+      ? (ios?.badgeAppearance ?? iosBadgeAppearance)?._wire
+      : null;
+  final sendsBadgeAppearance = badgeAppearance?.isNotEmpty == true;
 
   final options = <String, Object?>{
     if (android && style.labelBehavior != null)
@@ -2284,6 +2321,7 @@ Map<String, Object?>? _navigationBarOptions(
     if (paired && direction != null && capability >= 1)
       'rtl': direction == TextDirection.rtl,
     if (badges.any((badge) => badge != null)) 'badges': badges,
+    if (sendsBadgeAppearance) 'iosBadgeAppearance': badgeAppearance,
     if (mode != null) 'iosMode': mode.name,
     if (minimizeBehavior != null) 'iosMinimizeBehavior': minimizeBehavior.name,
     'iosProminentDestinationIndex': ?prominence,
@@ -2305,13 +2343,13 @@ Map<String, Object?>? _navigationBarOptions(
       },
   };
   if (options.isEmpty) return null;
-  if (capability < version) {
+  if (capability < version && (!sendsBadgeAppearance || options.length > 1)) {
     throw UnsupportedError(
       'The requested NavigationBar options require host capability $version.',
     );
   }
   return {
-    'version': version,
+    'version': sendsBadgeAppearance ? 15 : version,
     ...options,
   };
 }

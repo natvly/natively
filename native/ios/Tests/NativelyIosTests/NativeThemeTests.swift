@@ -21,6 +21,93 @@ import UIKit
 
 final class NativeSelectedIconTests: XCTestCase {
     @MainActor
+    func testBadgeMetadataPreservesExistingPolicyValidation() throws {
+        let standalone = #"[0,true,false,[["Home","house",null,true],["Saved","bookmark",null,true]],"#
+        let paired = #"[0,[[11,"Home","house",null],[12,"Saved","bookmark",null]],"#
+        let valid = #"{"version":15,"iosBottomAccessoryRoot":23,"iosBadgeAppearance":{"backgroundColor":4278190335}}]"#
+        let bar = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(standalone + valid, osMajorVersion: 18))
+        let shell = try XCTUnwrap(NativelyTabShellView.Configuration.decode(paired + valid, osMajorVersion: 18))
+        XCTAssertTrue(bar.overlapsLegacyAccessory)
+        XCTAssertTrue(shell.overlapsLegacyAccessory)
+        XCTAssertEqual(bar.accessoryRoot, 23)
+        XCTAssertEqual(shell.accessoryRoot, 23)
+        XCTAssertEqual(bar.badgeAppearance?.backgroundColor, 0xff0000ff)
+        XCTAssertEqual(shell.badgeAppearance?.backgroundColor, 0xff0000ff)
+        for body in [
+            #"{"version":15,"badges":["8",null]}]"#,
+            #"{"version":15,"iosBadgeAppearance":{}}]"#,
+            #"{"version":15,"iosBadgeAppearance":{"foregroundColor":false}}]"#,
+            #"{"version":15,"iosBadgeAppearance":{"foregroundColor":null}}]"#,
+            #"{"version":15,"iosBadgeAppearance":{"foregroundColor":1.5}}]"#,
+            #"{"version":15,"iosBadgeAppearance":{"foregroundColor":4294967296}}]"#,
+            #"{"version":15,"iosBadgeAppearance":{"foregroundColor":-1}}]"#,
+            #"{"version":15,"iosBadgeAppearance":{"invalid":1}}]"#,
+            #"{"version":13,"iosBadgeAppearance":{"foregroundColor":0}}]"#,
+            #"{"version":15,"iosBottomAccessoryRoot":0,"iosBadgeAppearance":{"foregroundColor":0}}]"#,
+        ] {
+            XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + body, osMajorVersion: 18))
+            XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + body, osMajorVersion: 18))
+        }
+    }
+
+    @MainActor
+    func testBadgeDoesNotChangeTheCustomizationRuntimeOrIdiom() throws {
+        let standalone = #"[0,true,false,[["Home","house",null,true],["Saved","bookmark",null,true]],"#
+        let paired = #"[0,[[11,"Home","house",null],[12,"Saved","bookmark",null]],"#
+        let options = """
+            {"version":15,"iosMode":"tabSidebar",
+             "iosCustomization":{"id":"test.badge.sidebar","destinations":[
+                ["home","fixed",false,false],["saved","optional",true,false]]},
+             "iosBadgeAppearance":{"foregroundColor":4294967295}}]
+            """
+
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + options, osMajorVersion: 26))
+        XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + options, osMajorVersion: 26))
+
+        if #available(iOS 27.0, *), UIDevice.current.userInterfaceIdiom == .pad {
+            let bar = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(standalone + options))
+            let shell = try XCTUnwrap(NativelyTabShellView.Configuration.decode(paired + options))
+            XCTAssertEqual(bar.customization?.id, "test.badge.sidebar")
+            XCTAssertEqual(shell.customization?.id, "test.badge.sidebar")
+            XCTAssertEqual(bar.badgeAppearance?.foregroundColor, 0xffffffff)
+            XCTAssertEqual(shell.badgeAppearance?.foregroundColor, 0xffffffff)
+        } else {
+            XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + options))
+            XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + options))
+        }
+    }
+
+    @MainActor
+    func testStandaloneBadgeUpdatesRestoreEachRetainedDefault() throws {
+        let bar = NativelyNavigationBarView()
+        let prefix = #"[0,true,false,[["Feed","house",null,true],["Saved","bookmark",null,true]],"#
+        let baseline = prefix + #"{"version":1,"badges":["8",""]}]"#
+        bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(baseline)))
+        let item = try XCTUnwrap(bar.items?.first)
+        item.badgeColor = .purple
+        item.setBadgeTextAttributes([.foregroundColor: UIColor.orange], for: .normal)
+
+        let background = prefix + #"{"version":15,"badges":["8",""],"iosBadgeAppearance":{"backgroundColor":4278190335}}]"#
+        bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(background)))
+        XCTAssertEqual(item.badgeColor, NativelyTextStyleResolver.resolveColor(0xff0000ff))
+        XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor, .orange)
+
+        let foreground = prefix + #"{"version":15,"badges":["8",""],"iosBadgeAppearance":{"foregroundColor":4294967040}}]"#
+        bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(foreground)))
+        XCTAssertEqual(item.badgeColor, .purple)
+        XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor,
+                       NativelyTextStyleResolver.resolveColor(0xffffff00))
+        XCTAssertEqual(item.badgeValue, "8")
+        XCTAssertEqual(bar.items?.last?.badgeValue, "")
+
+        bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(baseline)))
+        XCTAssertTrue(bar.items?.first === item)
+        XCTAssertTrue(bar.selectedItem === item)
+        XCTAssertEqual(item.badgeColor, .purple)
+        XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor, .orange)
+    }
+
+    @MainActor
     func testStandaloneErrorPalettePreservesUIKitBadge() throws {
         let bar = NativelyNavigationBarView()
         let model = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(

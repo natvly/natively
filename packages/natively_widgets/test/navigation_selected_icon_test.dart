@@ -642,6 +642,158 @@ void main() {
     });
   }
 
+  test('iOS badge metadata leaves existing navigation tiers independent', () {
+    Map<String, Object?> options({
+      required int os,
+      required int tier,
+      required int badgeCapability,
+      IOSNavigationBarBadgeAppearance? paint,
+      bool accessory = false,
+      bool customize = false,
+    }) {
+      final root =
+          NativeControlRoot(
+              measurementService: _BarMeasurement(),
+
+              child: Scaffold(
+                body: const SizedBox.expand(),
+
+                bottomNavigationBar: NavigationBar(
+                  ios: IOSNavigationBarOptions(
+                    badgeAppearance: paint,
+                    bottomAccessory: accessory
+                        ? (_, _) => const Text('Accessory')
+                        : null,
+                    mode: customize ? .tabSidebar : null,
+                    customization: customize
+                        ? IOSNavigationBarCustomization(
+                            id: 'test.badge.v1',
+                            destinations: [
+                              const IOSTabCustomization(
+                                id: 'home',
+                                placement: .fixed,
+                              ),
+
+                              IOSTabCustomization(
+                                id: 'saved',
+                                placement: .automatic,
+                              ),
+                            ],
+                          )
+                        : null,
+                  ),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: ordinary,
+                      label: 'Home',
+                      badge: '8',
+                    ),
+
+                    NavigationDestination(
+                      icon: ordinary,
+                      label: 'Saved',
+                      badge: '',
+                    ),
+                  ],
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..updateMeasurementContext(
+              ConfiguredButtonMeasurementContext(
+                platform: 1,
+                mappingVersion: 9,
+                metricContextSerial: 1,
+                density: 1,
+                locale: 'en',
+                resourceIdentity: 'test',
+                navigationBarOptionsVersion: tier,
+                iosNavigationBarBadgeAppearanceVersion: badgeCapability,
+                osMajorVersion: os,
+                osMinorVersion: 0,
+                osPatchVersion: 0,
+              ),
+            )
+            ..mount(null, null);
+      try {
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(
+          const BoxConstraints(maxWidth: 400, maxHeight: 800),
+        );
+        final item = root
+            .materialise(root)
+            .nodes
+            .values
+            .singleWhere((node) => node.viewType.value == 'NavigationBar');
+        final wire = item.properties['navigationBar']! as NativeStringValue;
+        return ((jsonDecode(wire.value) as List).last as Map)
+            .cast<String, Object?>();
+      } finally {
+        root.deactivate();
+        root.unmount();
+      }
+    }
+
+    const paint = IOSNavigationBarBadgeAppearance(
+      foregroundColor: Color(0xff123456),
+    );
+    final baseline = options(os: 26, tier: 12, badgeCapability: 0);
+    expect(
+      options(os: 26, tier: 12, badgeCapability: 0, paint: paint),
+      baseline,
+    );
+    expect(
+      options(
+        os: 26,
+        tier: 12,
+        badgeCapability: 1,
+        paint: const IOSNavigationBarBadgeAppearance(),
+      ),
+      baseline,
+    );
+    expect(options(os: 26, tier: 12, badgeCapability: 1, paint: paint), {
+      'version': 15,
+      'badges': ['8', ''],
+      'iosBadgeAppearance': {'foregroundColor': 0xff123456},
+    });
+    final legacy = options(
+      os: 18,
+      tier: 13,
+      badgeCapability: 0,
+      accessory: true,
+    );
+    final legacyWithBadge = options(
+      os: 18,
+      tier: 13,
+      badgeCapability: 1,
+      paint: paint,
+      accessory: true,
+    );
+    expect(legacy['version'], 13);
+    expect(legacyWithBadge['version'], 15);
+    expect(legacyWithBadge['iosBottomAccessoryRoot'], isA<int>());
+    expect(
+      options(
+        os: 27,
+        tier: 12,
+        badgeCapability: 1,
+        paint: paint,
+        customize: true,
+      ).containsKey('iosCustomization'),
+      isFalse,
+    );
+    final ipad = options(
+      os: 27,
+      tier: 14,
+      badgeCapability: 1,
+      paint: paint,
+      customize: true,
+    );
+    expect(ipad['version'], 15);
+    expect(ipad['iosCustomization'], isA<Map>());
+  });
+
   for (final capability in [12, 14]) {
     test('iOS customization keeps authored slots on host $capability', () {
       final root =

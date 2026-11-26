@@ -78,6 +78,57 @@ final class NativeSelectedIconTests: XCTestCase {
     }
 
     @MainActor
+    func testExtendedCustomizationValidatesItsEnvelopeAndGroup() throws {
+        let standalone = #"[0,true,false,[["Home","house",null,true],["Vault","lock",null,true]],"#
+        let paired = #"[0,[[11,"Home","house",null],[12,"Library","books.vertical",null]],"#
+        let placementOptions = """
+            {"version":16,"iosMode":"tabSidebar","iosCustomization":{"id":"test.placements",
+            "destinations":[["home","fixed",false,false],["vault","sidebarOnly",false,false]]}}]
+            """
+        let groupOptions = """
+            {"version":16,"iosMode":"tabSidebar","iosSidebarGroup":{"destinationIndex":1,
+              "sections":[["/library","Library","books.vertical"],["/library/stack","Stack","book"]],
+              "selectedSection":1},"iosCustomization":{"id":"test.sections",
+              "destinations":[["home","fixed",false,false],["library","automatic",false,false]],
+              "sectionVisibility":[[false,false],[true,true]]},
+              "iosBadgeAppearance":{"foregroundColor":4294967295}}]
+            """
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + placementOptions, osMajorVersion: 26))
+        XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + groupOptions, osMajorVersion: 26))
+        guard #available(iOS 27.0, *), UIDevice.current.userInterfaceIdiom == .pad else {
+            XCTAssertNil(NativelyNavigationBarView.Configuration.decode(standalone + placementOptions))
+            XCTAssertNil(NativelyTabShellView.Configuration.decode(paired + groupOptions))
+            return
+        }
+
+        let bar = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(standalone + placementOptions))
+        XCTAssertEqual(bar.customization?.entries.last?.placement, .sidebarOnly)
+        let shell = try XCTUnwrap(NativelyTabShellView.Configuration.decode(paired + groupOptions))
+        XCTAssertEqual(shell.sidebarGroup?.selectedSection, 1)
+        XCTAssertEqual(shell.customization?.sectionVisibility?.last?.hiddenByDefault, true)
+        XCTAssertEqual(shell.badgeAppearance?.foregroundColor, 0xffffffff)
+
+        for (valid, invalid) in [
+            ("[false,false],[true,true]", "[true,false],[true,true]"),
+            ("[false,false],[true,true]", "[false,false],[false,true]"),
+            ("[false,false],[true,true]", "[false,false],[false,false]"),
+            ("[false,false],[true,true]", "[false,false],[1,true]"),
+            ("[false,false],[true,true]", "[false,false]"),
+            ("\"version\":16", "\"version\":15"),
+        ] {
+            XCTAssertNil(NativelyTabShellView.Configuration.decode(
+                paired + groupOptions.replacingOccurrences(of: valid, with: invalid)
+            ))
+        }
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(
+            standalone + placementOptions.replacingOccurrences(of: #""sidebarOnly",false,false"#, with: #""pinned",true,false"#)
+        ))
+        XCTAssertNil(NativelyNavigationBarView.Configuration.decode(
+            standalone + placementOptions.replacingOccurrences(of: "\"version\":16", with: "\"version\":14")
+        ))
+    }
+
+    @MainActor
     func testStandaloneBadgeUpdatesRestoreEachRetainedDefault() throws {
         let bar = NativelyNavigationBarView()
         let prefix = #"[0,true,false,[["Feed","house",null,true],["Saved","bookmark",null,true]],"#

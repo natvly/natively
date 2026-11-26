@@ -393,8 +393,9 @@ class NavigationBar extends StatelessWidget {
             (entry) =>
                 entry.id.trim().isEmpty ||
                 entry.hiddenByDefault && !entry.allowsHiding ||
-                entry.placement == IOSTabCustomizationPlacement.fixed &&
-                    entry.allowsHiding,
+                entry.allowsHiding &&
+                    (entry.placement == IOSTabCustomizationPlacement.fixed ||
+                        entry.placement == IOSTabCustomizationPlacement.pinned),
           )) {
         throw ArgumentError('Invalid iOS tab customization declaration.');
       }
@@ -410,6 +411,18 @@ class NavigationBar extends StatelessWidget {
       if (customization.reorderGroup && ios?.sidebarGroup == null) {
         throw ArgumentError(
           'Group reordering requires a paired iOS sidebar group.',
+        );
+      }
+    }
+    if (ios?.sidebarGroup case final group?
+        when group.sections.any((section) => section._requestsVisibility)) {
+      if (ios?.customization == null ||
+          group.sections.first._requestsVisibility ||
+          group.sections.any(
+            (section) => section.hiddenByDefault && !section.allowsHiding,
+          )) {
+        throw ArgumentError(
+          'Invalid iOS sidebar section visibility declaration.',
         );
       }
     }
@@ -1038,11 +1051,14 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
           scroll != null && bar.hostableScroll?.call() == scroll;
       if (hostsScroll) version = 11;
       final customization = bar.customization;
-      if (customization != null) version = 14;
+      final extendedCustomization =
+          customization?._hasExtendedPlacements == true &&
+          (root.measurementContext?.navigationBarOptionsVersion ?? 0) >= 16;
+      if (customization != null) version = extendedCustomization ? 16 : 14;
       options = {
         ...?options,
         'version':
-            options?.containsKey('iosBadgeAppearance') == true
+            version < 16 && options?.containsKey('iosBadgeAppearance') == true
             ? 15
             : version,
         if (mode != null) 'iosMode': mode.name,
@@ -1051,7 +1067,10 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
         if (scroll != null) 'iosPrimaryScroll': scroll.value,
         'iosBottomAccessoryRoot': ?accessory,
         if (hostsScroll) 'iosHostedPrimaryScroll': true,
-        if (customization != null) 'iosCustomization': customization._wire,
+        if (customization != null)
+          'iosCustomization': customization._wire(
+            extended: extendedCustomization,
+          ),
       };
     }
     return jsonEncode([
@@ -1259,7 +1278,21 @@ final class IOSNavigationBarBadgeAppearance {
 }
 
 /// UIKit placement for an ordinary customizable tab.
-enum IOSTabCustomizationPlacement { automatic, fixed, movable, optional }
+enum IOSTabCustomizationPlacement {
+  automatic,
+  fixed,
+  movable,
+  optional,
+
+  /// UIKit keeps this tab at the trailing end of the regular iPad tab bar.
+  pinned,
+
+  /// Reachable in the regular iPad sidebar and the ordinary compact tab bar.
+  sidebarOnly;
+
+  bool get _requiresExtendedCustomization =>
+      this == pinned || this == sidebarOnly;
+}
 
 /// An app-scoped customization namespace for one mounted tab controller.
 ///
@@ -1282,13 +1315,31 @@ final class IOSNavigationBarCustomization {
   /// Allows native editing to reorder the existing paired group's sections.
   final bool reorderGroup;
 
-  Map<String, Object> get _wire => {
+  bool get _hasExtendedPlacements =>
+      destinations.any((tab) => tab.placement._requiresExtendedCustomization);
+
+  Map<String, Object> _wire({
+    required bool extended,
+    List<IOSNavigationSidebarSection>? sectionVisibility,
+  }) => {
     'id': id,
     'destinations': [
       for (final tab in destinations)
-        [tab.id, tab.placement.name, tab.allowsHiding, tab.hiddenByDefault],
+        [
+          tab.id,
+          !extended && tab.placement._requiresExtendedCustomization
+              ? IOSTabCustomizationPlacement.automatic.name
+              : tab.placement.name,
+          tab.allowsHiding,
+          tab.hiddenByDefault,
+        ],
     ],
     if (reorderGroup) 'reorderGroup': true,
+    if (sectionVisibility != null)
+      'sectionVisibility': [
+        for (final section in sectionVisibility)
+          [section.allowsHiding, section.hiddenByDefault],
+      ],
   };
 }
 
@@ -1344,6 +1395,8 @@ final class IOSNavigationSidebarSection {
     required this.location,
     required this.label,
     required this.symbol,
+    this.allowsHiding = false,
+    this.hiddenByDefault = false,
   });
 
   /// Absolute concrete path, without a query or fragment.
@@ -1354,6 +1407,18 @@ final class IOSNavigationSidebarSection {
 
   /// Native glyph for the row.
   final SFSymbol symbol;
+
+  /// Allows UIKit to hide this row during native sidebar editing.
+  ///
+  /// Requires a paired iPad sidebar group, a customization namespace and
+  /// host capability 16. The first section must remain visible.
+  final bool allowsHiding;
+
+  /// The row starts hidden on a fresh customization and after native Reset.
+  /// Requires [allowsHiding]. Programmatic routes remain reachable.
+  final bool hiddenByDefault;
+
+  bool get _requestsVisibility => allowsHiding || hiddenByDefault;
 }
 
 /// The current UIKit allocation of a tab bar's hosted bottom accessory.
@@ -2295,7 +2360,19 @@ Map<String, Object?>? _navigationBarOptions(
   final customization = paired && _supportsIOSNavigationCustomization(context)
       ? ios?.customization
       : null;
-  if (customization != null) version = 14;
+  final sections =
+      customization != null && capability >= 16 && sidebarLocations != null
+      ? ios?.sidebarGroup?.sections
+      : null;
+  final sectionVisibility =
+      sections?.any((section) => section._requestsVisibility) == true
+      ? sections
+      : null;
+  final extendedCustomization =
+      capability >= 16 &&
+      (customization?._hasExtendedPlacements == true ||
+          sectionVisibility != null);
+  if (customization != null) version = extendedCustomization ? 16 : 14;
   final badges = [for (final destination in destinations) destination.badge];
   final badgeAppearance =
       context?.platform == 1 &&
@@ -2327,7 +2404,11 @@ Map<String, Object?>? _navigationBarOptions(
     'iosProminentDestinationIndex': ?prominence,
     if (persistentSearch) 'iosAutomaticallyActivatesSearch': false,
     'iosBottomAccessoryRoot': ?accessoryRootId,
-    if (customization != null) 'iosCustomization': customization._wire,
+    if (customization != null)
+      'iosCustomization': customization._wire(
+        extended: extendedCustomization,
+        sectionVisibility: sectionVisibility,
+      ),
     if (sidebarLocations != null)
       'iosSidebarGroup': {
         'destinationIndex': ios!.sidebarGroup!.destinationIndex,
@@ -2349,7 +2430,7 @@ Map<String, Object?>? _navigationBarOptions(
     );
   }
   return {
-    'version': sendsBadgeAppearance ? 15 : version,
+    'version': sendsBadgeAppearance && version < 16 ? 15 : version,
     ...options,
   };
 }

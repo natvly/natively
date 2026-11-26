@@ -40,7 +40,10 @@ private func decodeProminentDestinationIndex(_ value: Any, count: Int) -> Int? {
 
 struct NativelyTabCustomization: Equatable {
     enum Placement: String {
-        case automatic, fixed, movable, optional
+        case automatic, fixed, movable, optional, pinned, sidebarOnly
+
+        var requiresExtendedOptions: Bool { self == .pinned || self == .sidebarOnly }
+        var allowsVisibilityCustomization: Bool { self != .fixed && self != .pinned }
 
         @available(iOS 18.0, *)
         var native: UITab.Placement {
@@ -49,6 +52,8 @@ struct NativelyTabCustomization: Equatable {
             case .fixed: return .fixed
             case .movable: return .movable
             case .optional: return .optional
+            case .pinned: return .pinned
+            case .sidebarOnly: return .sidebarOnly
             }
         }
     }
@@ -64,25 +69,43 @@ struct NativelyTabCustomization: Equatable {
             tab.preferredPlacement = placement.native
             tab.allowsHiding = allowsHiding
             tab.isHiddenByDefault = hiddenByDefault
+            if placement == .sidebarOnly, hiddenByDefault { tab.isHidden = true }
+        }
+    }
+
+    struct SectionVisibility: Equatable {
+        let allowsHiding: Bool
+        let hiddenByDefault: Bool
+
+        @available(iOS 18.0, *)
+        func apply(to tab: UITab) {
+            tab.allowsHiding = allowsHiding
+            tab.isHiddenByDefault = hiddenByDefault
+            if hiddenByDefault { tab.isHidden = true }
         }
     }
 
     let id: String
     let entries: [Entry]
     let reorderGroup: Bool
+    let sectionVisibility: [SectionVisibility]?
+
+    var requiresExtendedOptions: Bool {
+        sectionVisibility != nil || entries.contains { $0.placement.requiresExtendedOptions }
+    }
 
     @available(iOS 27.0, *)
     static func decode(_ raw: Any, counts: ClosedRange<Int>, enabled: [Bool],
-                       group: Bool) -> Self? {
+                       sectionCount: Int? = nil) -> Self? {
         guard let object = raw as? [String: Any],
-              Set(object.keys).isSubset(of: ["id", "destinations", "reorderGroup"]),
+              Set(object.keys).isSubset(of: ["id", "destinations", "reorderGroup", "sectionVisibility"]),
               let id = object["id"] as? String,
               !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let tuples = object["destinations"] as? [[Any]], counts.contains(tuples.count)
         else { return nil }
         var reorderGroup = false
         if let flag = object["reorderGroup"] as? NSNumber {
-            guard group, CFGetTypeID(flag) == CFBooleanGetTypeID(), flag.boolValue else { return nil }
+            guard sectionCount != nil, CFGetTypeID(flag) == CFBooleanGetTypeID(), flag.boolValue else { return nil }
             reorderGroup = true
         } else if object["reorderGroup"] != nil {
             return nil
@@ -97,12 +120,25 @@ struct NativelyTabCustomization: Equatable {
                   let hides = tuple[2] as? NSNumber, CFGetTypeID(hides) == CFBooleanGetTypeID(),
                   let hidden = tuple[3] as? NSNumber, CFGetTypeID(hidden) == CFBooleanGetTypeID(),
                   !hidden.boolValue || hides.boolValue,
-                  placement != .fixed || !hides.boolValue else { return nil }
+                  placement.allowsVisibilityCustomization || !hides.boolValue else { return nil }
             entries.append(Entry(id: id, placement: placement,
                                  allowsHiding: hides.boolValue, hiddenByDefault: hidden.boolValue))
         }
         guard zip(entries, enabled).contains(where: { $0.0.placement == .fixed && $0.1 }) else { return nil }
-        return Self(id: id, entries: entries, reorderGroup: reorderGroup)
+        var sectionVisibility: [SectionVisibility]?
+        if let raw = object["sectionVisibility"] {
+            guard let sectionCount, let tuples = raw as? [[NSNumber]], tuples.count == sectionCount else { return nil }
+            var policies: [SectionVisibility] = []
+            for (index, tuple) in tuples.enumerated() {
+                guard tuple.count == 2, tuple.allSatisfy({ CFGetTypeID($0) == CFBooleanGetTypeID() }),
+                      index != 0 || !tuple[0].boolValue,
+                      !tuple[1].boolValue || tuple[0].boolValue else { return nil }
+                policies.append(SectionVisibility(allowsHiding: tuple[0].boolValue, hiddenByDefault: tuple[1].boolValue))
+            }
+            guard policies.contains(where: \.allowsHiding) else { return nil }
+            sectionVisibility = policies
+        }
+        return Self(id: id, entries: entries, reorderGroup: reorderGroup, sectionVisibility: sectionVisibility)
     }
 }
 
@@ -224,13 +260,12 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                           UIDevice.current.userInterfaceIdiom == .pad, mode == .tabSidebar,
                           let value = NativelyTabCustomization.decode(
                             raw, counts: (items.count - 1)...items.count,
-                            enabled: items.map { $0.count >= 4 && flag($0[3]) == true },
-                            group: false)
+                            enabled: items.map { $0.count >= 4 && flag($0[3]) == true })
                     else { return nil }
                     customization = value
-                    version = 14
+                    version = value.requiresExtendedOptions ? 16 : 14
                 }
-                let envelope = badgeAppearance == nil ? version : 15
+                let envelope = badgeAppearance != nil && version < 16 ? 15 : version
                 guard validNavigationOptionsVersion(options["version"], expected: envelope)
                 else { return nil }
                 if let value = options["badges"] {
@@ -1289,12 +1324,12 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
                           UIDevice.current.userInterfaceIdiom == .pad, mode == .tabSidebar,
                           let value = NativelyTabCustomization.decode(
                             raw, counts: ordinaryCount...ordinaryCount,
-                            enabled: enabled, group: sidebarGroup != nil)
+                            enabled: enabled, sectionCount: sidebarGroup?.sections.count)
                     else { return nil }
                     customization = value
-                    version = 14
+                    version = value.requiresExtendedOptions ? 16 : 14
                 }
-                let envelope = badgeAppearance == nil ? version : 15
+                let envelope = badgeAppearance != nil && version < 16 ? 15 : version
                 guard validNavigationOptionsVersion(options["version"], expected: envelope) else { return nil }
                 if let value = options["rtl"] {
                     guard let flag = value as? NSNumber,
@@ -1650,6 +1685,9 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
                 group.defaultChildIdentifier = leaves.first?.identifier
                 entry?.apply(to: group)
                 if value.customization?.reorderGroup == true { group.allowsReordering = true }
+                if let visibility = value.customization?.sectionVisibility {
+                    for (leaf, policy) in zip(leaves, visibility) { policy.apply(to: leaf) }
+                }
                 return group
             }
             let tab = UITab(title: destination.title, image: image, identifier: identifier) { _ in pane }

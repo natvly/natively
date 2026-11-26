@@ -5602,6 +5602,7 @@ void main() {
     );
 
     for (final (platform, os, capability) in [
+      (1, 27, 16),
       (1, 27, 14),
       (1, 27, 9),
       (1, 27, 8),
@@ -5709,6 +5710,8 @@ void main() {
                             location: '/library/albums',
                             label: 'Albums',
                             symbol: SFSymbols.recordCircle,
+                            allowsHiding: true,
+                            hiddenByDefault: true,
                           ),
                         ],
                         shouldSelectSection: (section) {
@@ -5769,6 +5772,18 @@ void main() {
             expect(library!.committedLocation?.path, '/library');
             return;
           }
+          final customization =
+              options()?['iosCustomization'] as Map<String, dynamic>?;
+          expect(
+            customization?['sectionVisibility'],
+            capability == 16
+                ? [
+                    [false, false],
+                    [false, false],
+                    [true, true],
+                  ]
+                : isNull,
+          );
           expect(options()?['version'], capability);
           expect(group()?['destinationIndex'], 1);
           expect(group()?['sections'], [

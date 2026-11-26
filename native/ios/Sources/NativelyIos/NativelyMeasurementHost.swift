@@ -2471,7 +2471,7 @@ public func natively_ios_app_bar_search_entry_version() -> UInt32 { 1 }
 public func natively_ios_navigation_bar_options_version() -> UInt32 {
     #if canImport(UIKit)
     let majorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-    if majorVersion >= 27, UIDevice.current.userInterfaceIdiom == .pad { return 14 }
+    if majorVersion >= 27, UIDevice.current.userInterfaceIdiom == .pad { return 16 }
     if supportsLegacyStandaloneAccessoryUnderlap(majorVersion: majorVersion) { return 13 }
     #endif
     return 12

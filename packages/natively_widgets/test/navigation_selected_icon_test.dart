@@ -650,6 +650,7 @@ void main() {
       IOSNavigationBarBadgeAppearance? paint,
       bool accessory = false,
       bool customize = false,
+      bool sidebarOnly = false,
     }) {
       final root =
           NativeControlRoot(
@@ -676,7 +677,9 @@ void main() {
 
                               IOSTabCustomization(
                                 id: 'saved',
-                                placement: .automatic,
+                                placement: sidebarOnly
+                                    ? .sidebarOnly
+                                    : .automatic,
                               ),
                             ],
                           )
@@ -792,6 +795,25 @@ void main() {
     );
     expect(ipad['version'], 15);
     expect(ipad['iosCustomization'], isA<Map>());
+    for (final tier in [14, 16]) {
+      final extended = options(
+        os: 27,
+        tier: tier,
+        badgeCapability: 1,
+        paint: paint,
+        customize: true,
+        sidebarOnly: true,
+      );
+      expect(extended['version'], tier == 16 ? 16 : 15);
+      expect(extended['iosBadgeAppearance'], ipad['iosBadgeAppearance']);
+      expect(extended['iosCustomization'], {
+        'id': 'test.badge.v1',
+        'destinations': [
+          ['home', 'fixed', false, false],
+          ['saved', tier == 16 ? 'sidebarOnly' : 'automatic', false, false],
+        ],
+      });
+    }
   });
 
   for (final capability in [12, 14]) {

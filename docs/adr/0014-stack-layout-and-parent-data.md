@@ -176,3 +176,45 @@ button presentation. Native activity and existing Dart activity checks
 limit actions to the selected branch. The existing hidden property carries
 branch visibility. AppBarSearch, Android collapsing AppBar envelopes, and
 separately attached native route presentations remain outside this slice.
+
+## Approved for implementation — Search owned by a branch Scaffold AppBar
+
+A retained branch can declare an ordinary Scaffold AppBar with
+`AppBarSearch`, including when the branch first mounts hidden. Each
+search retains its controller, leaf identity and detached results root.
+The mount exception is limited to that search element's own results
+root, identified by its direct owner and results slot. Route or modal
+presentation roots inside an IndexedStack remain subject to the existing
+guard. This amendment starts with the existing Android standard toolbar
+and the iOS route navigation item. Android collapsing envelopes are a
+separate composition decision.
+
+The authored stack index determines which branch can present or accept
+input. Hidden branches retain an empty or previously retained results
+root under the existing results lifecycle. The app can change a hidden
+controller's query. Open requests and native edits, submits and positive
+presentation events from an inactive branch are ignored. Completion
+events from a formerly active editor may finish that search's own close
+and release its results under the existing retention option. Revealing
+a branch does not reopen its previous editor.
+
+On iOS, use the existing active AppBar association to select one Search
+entry for the route's navigation item. Validate inactive declarations
+and result reservations without installing their controllers. Let an
+outgoing editor complete its native dismissal before replacing its
+Search entry. Reuse its current exact-root results release proof.
+Any attachment after completion must use the currently selected AppBar
+and validate the retained search and result identities again.
+
+On Android, the SearchBar entry remains in its owning retained toolbar.
+The active branch can use the existing route-local Material SearchView
+overlay. Losing the branch hides that overlay and releases its keyboard
+and Back participation through the Material control. The route overlay
+cannot rely on the branch view's inherited visibility because the overlay
+is outside that branch view. Use the host's committed AppBar ancestry to
+determine eligibility. The existing wire command and event shapes suffice.
+
+Verify initially active and inactive declarations, both branch indices,
+query and results identity, native Close or Back, switching during an
+editor presentation, and inactive input. Use the existing ordinary-title
+and route-presentation guards as independent regression controls.

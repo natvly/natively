@@ -125,16 +125,20 @@ class AppBarSearchController extends TextEditingController {
   bool get isAttached => _owner != null;
   bool get isActive => _active;
 
+  /// For a retained IndexedStack branch, only the selected branch can open.
   void open() => _setActive(true);
   void close() => _setActive(false);
 
   void _setActive(bool active) {
     final owner = _owner;
     if (owner == null) throw StateError('Search controller is not attached.');
+    if (active && !owner._branchIsVisible) return;
     owner.root.queueMutation(
       SearchActiveMutation(id: owner.nativeId, active: active),
       isCurrent: () =>
-          owner.mounted && identical(owner.search.controller, this),
+          owner.mounted &&
+          identical(owner.search.controller, this) &&
+          (!active || owner._branchIsVisible),
     );
   }
 
@@ -183,6 +187,17 @@ class _AppBarSearchElement extends NativeControlElement {
 
   @override
   bool get hasNativeOwnedGeometry => true;
+
+  bool get _branchIsVisible => isIndexedStackBranchVisible(this);
+
+  @override
+  bool ownsIndexedStackPresentationChild(
+    NativeControlElement child,
+    Object? slot,
+  ) =>
+      parent is _AppBarContentsElement &&
+      slot == 'results' &&
+      child.widget is NativePresentationRoot;
 
   // Result reconciliation must not invalidate the enclosing AppBar projection.
   // The association and entry metrics are configured by the search widget.
@@ -360,6 +375,7 @@ class _AppBarSearchElement extends NativeControlElement {
   };
 
   void _edited(Object? payload) {
+    if (!_branchIsVisible) return;
     if (payload is! Uint8List) {
       throw const FormatException('Search edit must be binary.');
     }
@@ -397,6 +413,7 @@ class _AppBarSearchElement extends NativeControlElement {
   }
 
   void _submitted(Object? payload) {
+    if (!_branchIsVisible) return;
     if (payload is! Uint8List) {
       throw const FormatException('Search submit must be binary.');
     }
@@ -408,6 +425,7 @@ class _AppBarSearchElement extends NativeControlElement {
       throw const FormatException('Invalid search activity.');
     }
     final active = payload[0] == 1;
+    if (active && !_branchIsVisible) return;
     if (search.controller._active == active) return;
     search.controller._active = active;
     search.onActiveChanged?.call(active);
@@ -418,6 +436,7 @@ class _AppBarSearchElement extends NativeControlElement {
       throw const FormatException('Invalid search results requirement.');
     }
     final required = payload[0] == 1;
+    if (required && !_branchIsVisible) return;
     if (!required && !search.retainResultsOnClose) {
       _pendingResultsRelease = true;
     }
@@ -427,6 +446,7 @@ class _AppBarSearchElement extends NativeControlElement {
   }
 
   void _environmentChanged(Object? payload) {
+    if (!_branchIsVisible) return;
     if (payload is! NativeEnvironmentSnapshot ||
         !payload.logicalWidth.isFinite ||
         !payload.logicalHeight.isFinite ||

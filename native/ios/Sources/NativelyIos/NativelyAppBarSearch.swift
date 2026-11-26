@@ -52,6 +52,8 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     private var applying = false
     private var reportedActive = false
     private var reportedResultsRequired = false
+    var isBranchAppBarSearch = false
+    private(set) var isDismissingBranch = false
     // A completed dismissal authorizes retirement of these exact child views,
     // independently of later presentations using the same retained root.
     final class ResultsRelease {
@@ -81,7 +83,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     private var releaseAssociation = NSObject()
 
     func releaseFor(_ root: UIView, old: UIView) -> ResultsRelease? {
-        guard resultsRoot === root, isAssociated,
+        guard resultsRoot === root, isAssociated || isBranchAppBarSearch,
               let release = resultsRelease, !release.consumed, release.association === releaseAssociation,
               release.root === root, release.children.contains(where: { $0 === old }) else { return nil }
         return release
@@ -89,7 +91,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 
     func ownsRelease(_ release: ResultsRelease, root: UIView, old: UIView) -> Bool {
         !release.consumed && release.association === releaseAssociation && release.root === root && resultsRoot === root &&
-            isAssociated &&
+            (isAssociated || isBranchAppBarSearch) &&
             release.children.contains(where: { $0 === old })
     }
 
@@ -160,10 +162,15 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     func attach(to owner: UIViewController) {
         if page === owner { return }
         finishOwnerRemoval(false)
-        releaseAssociation = NSObject()
-        resultsRelease?.consumed = true
-        resultsRelease = nil
+        if !isBranchAppBarSearch {
+            releaseAssociation = NSObject()
+            resultsRelease?.consumed = true
+            resultsRelease = nil
+        }
         removeEntry(from: page?.navigationItem)
+        if isBranchAppBarSearch, case .stringValue(let text)? = properties["text"] {
+            controller.searchBar.searchTextField.text = text
+        }
         page = owner
         savedHidesSearchBar = owner.navigationItem.hidesSearchBarWhenScrolling
         owner.definesPresentationContext = true
@@ -207,7 +214,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 
     private func applyPlacement() {
         results.declaresNoContentScrollView = usesDirectPresentation
-        guard let item = page?.navigationItem else { return }
+        guard !isDismissingBranch, let item = page?.navigationItem else { return }
         let field = properties["searchEntry"] == .stringValue("field")
         let integrated = !field && properties["searchPlacement"] == .stringValue("appBar")
         let icon = properties["searchEntry"] == .stringValue("icon")
@@ -308,7 +315,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     }
 
     func setActive(_ active: Bool) {
-        guard isAssociated else { return }
+        guard isAssociated, !active || !isDismissingBranch else { return }
         if active && usesDirectPresentation {
             guard !controller.isActive, controller.presentingViewController == nil,
                   let page, page.presentedViewController == nil else { return }
@@ -335,6 +342,22 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     }
 
     var hasPendingOwnerRemovalDismissal: Bool { removalCompletion != nil }
+
+    func dismissForInactiveBranch(completion: @escaping (UIViewController) -> Void) {
+        guard let owner = page, !isDismissingBranch, !hasPendingOwnerRemovalDismissal else { return }
+        isDismissingBranch = true
+        let finish: (Bool) -> Void = { [weak self, weak owner] succeeded in
+            guard let self, let owner, self.page === owner else { return }
+            self.isDismissingBranch = false
+            guard succeeded else { return }
+            self.removeEntry(from: owner.navigationItem)
+            self.associationIsCurrent = nil
+            self.page = nil
+            completion(owner)
+        }
+        if needsOwnerRemovalDismissal { dismissBeforeOwnerRemoval(completion: finish) }
+        else { finish(true) }
+    }
 
     func dismissBeforeOwnerRemoval(completion: @escaping (Bool) -> Void) {
         guard removalCompletion == nil, let owner = page,
@@ -450,6 +473,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     }
 
     private func reportResultsRequired(_ required: Bool) {
+        if required && isDismissingBranch { return }
         guard required != reportedResultsRequired else { return }
         if !required, let root = resultsRoot {
             resultsRelease = ResultsRelease(root: root, association: releaseAssociation)
@@ -475,6 +499,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 
     private func reportActivity() {
         let active = controller.isActive
+        if active && isDismissingBranch { return }
         if active != reportedActive {
             reportedActive = active
             emit?("searchActivity", [active ? 1 : 0])
@@ -482,7 +507,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     }
 
     @objc private func edited() {
-        guard !applying else { return }
+        guard !applying, !isBranchAppBarSearch || (isAssociated && !isDismissingBranch) else { return }
         let field = controller.searchBar.searchTextField
         let text = field.text ?? ""
         func offset(_ value: UITextPosition?) -> Int32 { value.map { Int32(field.offset(from: field.beginningOfDocument, to: $0)) } ?? -1 }
@@ -502,6 +527,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
 
     func textFieldDidChangeSelection(_ textField: UITextField) { edited() }
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        guard !isBranchAppBarSearch || (isAssociated && !isDismissingBranch) else { return }
         let text = searchBar.text ?? ""
         var size = UInt32(text.utf8.count).littleEndian
         var bytes = withUnsafeBytes(of: &size) { Array($0) }

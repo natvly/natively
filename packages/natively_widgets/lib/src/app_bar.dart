@@ -308,11 +308,6 @@ class _AppBarElement extends NativeControlElement {
 
   void _validateSearchEntry(AppBar bar) {
     if (bar.search case final search?) {
-      if (isInsideIndexedStack(this)) {
-        throw UnsupportedError(
-          'AppBarSearch cannot be hosted inside an IndexedStack branch.',
-        );
-      }
       if (search.entry != AppBarSearchEntry.adaptive &&
           root.measurementContext?.appBarSearchEntryVersion != 1) {
         throw UnsupportedError(

@@ -4,10 +4,12 @@ import 'dart:typed_data';
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/editor_payload.dart';
+import 'package:natively_widgets/src/presentation_root.dart';
 import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
@@ -57,6 +59,8 @@ class _Fixture {
     int placementCapability = 1,
     int entryCapability = 1,
     this.headings = true,
+    this.branchIndex,
+    this.titleSize = AppBarTitleSize.standard,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: transport);
     root = _widget(search).createElement()
@@ -97,6 +101,8 @@ class _Fixture {
   }
 
   late bool headings;
+  int? branchIndex;
+  final AppBarTitleSize titleSize;
   Key? barKey;
   TextDirection direction = TextDirection.ltr;
   Text? title;
@@ -106,26 +112,43 @@ class _Fixture {
   late final NativelyEngine engine;
   late final NativeControlRootElement root;
 
-  NativeControlRoot _widget(AppBarSearch search) => NativeControlRoot(
-    measurementService: measurement,
-    child: Directionality(
-      textDirection: direction,
-      child: Theme(
-        data: const ThemeData(brightness: Brightness.light),
-        child: MediaQuery(
-          data: const MediaQueryData(size: Size(400, 800)),
-          child: Scaffold(
-            appBar: AppBar(
-              key: barKey,
-              title: headings ? title ?? const Text('Documents') : null,
-              search: search,
-            ),
-            body: const Text('Application body'),
+  NativeControlRoot _widget(AppBarSearch search) {
+    final page = Scaffold(
+      appBar: AppBar(
+        key: barKey,
+        title: headings ? title ?? const Text('Documents') : null,
+        titleSize: titleSize,
+        search: search,
+      ),
+
+      body: const Text('Application body'),
+    );
+
+    return NativeControlRoot(
+      measurementService: measurement,
+
+      child: Directionality(
+        textDirection: direction,
+
+        child: Theme(
+          data: const ThemeData(brightness: Brightness.light),
+
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 800)),
+
+            child: switch (branchIndex) {
+              final int index => IndexedStack(
+                index: index,
+
+                children: [page, const Text('Other branch')],
+              ),
+              null => page,
+            },
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   NativeNode get search => engine.committedSnapshot.nodes.values.singleWhere(
     (node) => node.viewType.value == 'AppBarSearch',
@@ -270,6 +293,122 @@ void verifyContentValidationWithoutAssertions() {
 }
 
 void main() {
+  test('IndexedStack still rejects a general detached presentation root', () {
+    final root = NativeControlRoot(
+      measurementService: _Measurement(),
+
+      child: IndexedStack(
+        children: [
+          NativePresentationRoot(
+            key: const ValueKey('unowned'),
+            environment: null,
+            textDirection: TextDirection.ltr,
+            content: null,
+          ),
+        ],
+      ),
+    ).createElement()..assignScheduler(DeterministicScheduler());
+
+    expect(() => root.mount(null, null), throwsUnsupportedError);
+  });
+
+  for (final (platform, titleSize) in [
+    (1, AppBarTitleSize.standard),
+    (2, AppBarTitleSize.standard),
+  ]) {
+    test(
+      'branch Search mounts detached results on $platform with ${titleSize.name}',
+      () {
+        final controller = AppBarSearchController();
+        final activities = <bool>[];
+        final queries = <String>[];
+        final search = AppBarSearch(
+          controller: controller,
+          results: const Text('Branch results'),
+          onActiveChanged: activities.add,
+          onChanged: queries.add,
+        );
+        final fixture = _Fixture(
+          search,
+          platform: platform,
+          branchIndex: 1,
+          titleSize: titleSize,
+        );
+        addTearDown(controller.dispose);
+        addTearDown(fixture.dispose);
+
+        final searchId = fixture.search.id;
+        final resultsId = fixture.search.properties['resultsRoot'];
+        expect(resultsId, isA<NativeIntValue>());
+        expect(
+          fixture.engine.committedSnapshot.nodes.values
+              .singleWhere(
+                (node) => NativeValue.int(node.id.value) == resultsId,
+              )
+              .parentId,
+          isNull,
+        );
+
+        controller.open();
+        fixture.event('searchActivity', Uint8List.fromList([1]));
+        fixture.event('searchResultsRequired', Uint8List.fromList([1]));
+        fixture.event('searchEnvironment', _environment);
+        expect(fixture.root.takePendingMutations(), isEmpty);
+        expect(controller.isActive, isFalse);
+
+        fixture.branchIndex = 0;
+        fixture.update(search);
+        fixture.event('searchEnvironment', _environment);
+        fixture.event('searchResultsRequired', Uint8List.fromList([1]));
+        fixture.engine.flush();
+
+        expect(fixture.search.id, searchId);
+        expect(fixture.search.properties['resultsRoot'], resultsId);
+        expect(
+          fixture.engine.committedSnapshot.nodes.values.any(
+            (node) =>
+                node.properties['text'] ==
+                const NativeValue.string('Branch results'),
+          ),
+          isTrue,
+        );
+
+        fixture.event('searchActivity', Uint8List.fromList([1]));
+        fixture.branchIndex = 1;
+        fixture.update(search);
+        fixture.event(
+          'edit',
+          const NativeTextEditingPayload(
+            text: 'stale query',
+            selectionBase: -1,
+            selectionExtent: -1,
+            composingStart: -1,
+            composingEnd: -1,
+          ).encode(),
+        );
+        fixture.event('searchResultsRequired', Uint8List.fromList([0]));
+        fixture.event('searchActivity', Uint8List.fromList([0]));
+        fixture.event('searchResultsRequired', Uint8List.fromList([1]));
+        fixture.event('searchActivity', Uint8List.fromList([1]));
+        fixture.engine.flush();
+
+        expect(activities, [true, false]);
+        expect(queries, isEmpty);
+        expect(controller.text, isEmpty);
+        expect(controller.isActive, isFalse);
+        expect(fixture.search.properties['resultsRoot'], resultsId);
+        expect(
+          fixture.engine.committedSnapshot.nodes.values.any(
+            (node) =>
+                node.properties['text'] ==
+                const NativeValue.string('Branch results'),
+          ),
+          isFalse,
+        );
+      },
+    );
+  }
+
   test(
     'entry defaults stay omitted and all explicit entries project independently',
     () {

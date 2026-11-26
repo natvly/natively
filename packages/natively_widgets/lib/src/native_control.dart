@@ -295,7 +295,10 @@ class NativeControlElement extends NativeHostElement {
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
     _root.markNativeStructureChanged();
-    if (isPresentationRoot && isInsideIndexedStack(this)) {
+    if (isPresentationRoot &&
+        isInsideIndexedStack(this) &&
+        !(parent is NativeControlElement &&
+            parent.ownsIndexedStackPresentationChild(this, newSlot))) {
       throw UnsupportedError(
         'Native presentations cannot be hosted inside an IndexedStack branch.',
       );
@@ -304,6 +307,12 @@ class NativeControlElement extends NativeHostElement {
     _reconcileChild();
     performRebuild();
   }
+
+  /// Admits a detached child only when this element owns its presentation.
+  bool ownsIndexedStackPresentationChild(
+    NativeControlElement child,
+    Object? slot,
+  ) => false;
 
   @override
   void update(NativeControl newWidget) {

@@ -4033,6 +4033,7 @@ public final class NativelyIosHost: NSObject {
         typealias AppBarOwner = (NativelyPageNavigation, UInt64, UINavigationItem)
         var appBarOwners: [UInt64: AppBarOwner] = [:]
         var inactiveAppBars: [UInt64: AppBarOwner] = [:]
+        var branchAppBars = Set<UInt64>()
         var occupiedAppBarRoots = Set<UInt64>()
         var releasedAppBars = Set<UInt64>()
         appBarScan: for id in nodes where types[id] == "AppBar" {
@@ -4062,6 +4063,7 @@ public final class NativelyIosHost: NSObject {
             guard let association else { return .invalidNavigation }
             if case .appBar(let existing, _)? = platformNodes[id],
                existing !== association.2 { return .invalidNavigation }
+            if insideStack { branchAppBars.insert(id) }
             if insideStack && hiddenBranch {
                 inactiveAppBars[id] = association
             } else {
@@ -4128,7 +4130,6 @@ public final class NativelyIosHost: NSObject {
             if let retained = nativeView(id) as? NativelyAppBarSearch,
                retained.properties["searchEntry"] != nextEntry { return .invalidPropertyType }
             guard let parent = parents[id], types[parent] == "AppBar",
-                  inactiveAppBars[parent] == nil,
                   let p = searchProperties[id], NativelyAppBarSearch.validEditing(p),
                   case .intValue(let root)? = p["resultsRoot"], root > 0,
                   (children[id] ?? []).isEmpty, parents[UInt64(root)] == nil, types[UInt64(root)] == "UIView",
@@ -5085,24 +5086,27 @@ public final class NativelyIosHost: NSObject {
                 nativeView($0) as? NativelyScrollView
             })
         }
+        for (barId, _) in inactiveAppBars {
+            guard case .intValue(let rawId)? = shadowButtonProperties[barId]?["searchNode"],
+                  let search = nativeView(UInt64(rawId)) as? NativelyAppBarSearch else { continue }
+            search.dismissForInactiveBranch { [weak self] page in
+                // The batch must finish before reading the current AppBar.
+                DispatchQueue.main.async { [weak self, weak page] in
+                    guard let self, let page else { return }
+                    self.reattachActiveBranchSearch(on: page)
+                }
+            }
+        }
         for id in nodes where types[id] == "AppBarSearch" {
             if let parent = parents[id], releasedAppBars.contains(parent) { continue }
             guard let search = nativeView(id) as? NativelyAppBarSearch,
-                  let parent = parents[id], let (owner, root, _) = appBarOwners[parent],
-                  let page = owner.viewController(forRoot: root) else { return .invalidNavigation }
+                  let parent = parents[id] else { return .invalidNavigation }
+            search.isBranchAppBarSearch = branchAppBars.contains(parent)
             search.apply(searchProperties[id] ?? [:])
-            search.attach(to: page)
-            if case .intValue(let result)? = searchProperties[id]?["resultsRoot"],
-               let view = nativeView(UInt64(result)) {
-                search.attachResults(view)
-                search.associationIsCurrent = { [weak self, weak search, weak owner, weak page, weak view] in
-                    guard let self, let search, let owner, let page, let view else { return false }
-                    return self.nativeView(id) === search && self.nodeParents[id] == parent &&
-                        self.nativeAppBar(parent) === page.navigationItem && owner.viewController(forRoot: root) === page &&
-                        self.nativeView(UInt64(result)) === view && search.resultsRoot === view &&
-                        search.controller.searchResultsController === search.results
-                }
-            }
+            if inactiveAppBars[parent] != nil { continue }
+            guard let (owner, root, _) = appBarOwners[parent],
+                  let page = owner.viewController(forRoot: root) else { return .invalidNavigation }
+            attachAppBarSearch(search, id: id, bar: parent, page: page, owner: owner, root: root)
         }
         for command in commands {
             if case .searchActive(let id, let active) = command {
@@ -6499,6 +6503,42 @@ public final class NativelyIosHost: NSObject {
         }
         for node in platformNodes.values {
             if case .item(let item) = node { dismissApplicationMenu(item) }
+        }
+    }
+
+    private func attachAppBarSearch(
+        _ search: NativelyAppBarSearch, id: UInt64, bar: UInt64,
+        page: UIViewController, owner: NativelyPageNavigation, root: UInt64
+    ) {
+        guard !search.isDismissingBranch, case .intValue(let rawResult)? = search.properties["resultsRoot"],
+              let view = nativeView(UInt64(rawResult)) else { return }
+        if search.page !== page, platformNodes.values.contains(where: { node in
+            guard case .view(let view) = node, let outgoing = view as? NativelyAppBarSearch else { return false }
+            return outgoing.page === page && outgoing.isDismissingBranch
+        }) { return }
+        let result = UInt64(rawResult)
+        search.attach(to: page)
+        search.attachResults(view)
+        search.associationIsCurrent = { [weak self, weak search, weak view, weak owner, weak page] in
+            guard let self, let search, let view, let owner, let page else { return false }
+            return self.nativeView(id) === search && self.nodeParents[id] == bar &&
+                (self.nativeAppBar(bar) === page.navigationItem || search.isDismissingBranch) &&
+                owner.viewController(forRoot: root) === page &&
+                self.nativeView(result) === view && search.resultsRoot === view &&
+                search.controller.searchResultsController === search.results
+        }
+    }
+
+    private func reattachActiveBranchSearch(on page: UIViewController) {
+        guard let bar = platformNodes.keys.first(where: { nativeAppBar($0) === page.navigationItem }),
+              case .intValue(let rawId)? = configuredButtonProperties[bar]?["searchNode"],
+              let search = nativeView(UInt64(rawId)) as? NativelyAppBarSearch,
+              nodeParents[UInt64(rawId)] == bar else { return }
+        for owner in pageNavigators.values {
+            if let root = owner.ownedRoots.first(where: { owner.viewController(forRoot: $0) === page }) {
+                attachAppBarSearch(search, id: UInt64(rawId), bar: bar, page: page, owner: owner, root: root)
+                return
+            }
         }
     }
 

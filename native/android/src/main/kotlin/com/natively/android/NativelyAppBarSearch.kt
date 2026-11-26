@@ -128,6 +128,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
     private var applying = false
     private var reportedActive = false
     private var reportedResultsRequired = false
+    private var ownerVisible = true
     private var lastEnvironment: ByteArray? = null
     private val editor get() = searchView.editText
 
@@ -163,7 +164,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
     }
     private val layoutListener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
         val root = result
-        if (root != null && root.isAttachedToWindow && root.width > 0 && root.height > 0) {
+        if (ownerVisible && root != null && root.isAttachedToWindow && root.width > 0 && root.height > 0) {
             val bytes = environment?.invoke(root)
             if (bytes != null && lastEnvironment?.contentEquals(bytes) != true) {
                 lastEnvironment = bytes
@@ -174,6 +175,10 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
     private val transition = SearchView.TransitionListener { source, _, state ->
         // Retired editors and superseded transition callbacks have no authority.
         if (source !== searchView || source.currentTransitionState != state) return@TransitionListener
+        if (!ownerVisible && state != SearchView.TransitionState.HIDDEN) {
+            searchView.setVisible(false)
+            return@TransitionListener
+        }
         legacyBack?.isEnabled = state != SearchView.TransitionState.HIDDEN
         when (state) {
             SearchView.TransitionState.SHOWING, SearchView.TransitionState.SHOWN -> reportResultsRequired(true)
@@ -331,7 +336,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         return composing
     }
 
-    fun attach(owner: NativelyAppBar, viewport: NativelyViewGroup) {
+    fun attach(owner: NativelyAppBar, viewport: NativelyViewGroup, ownerVisible: Boolean = true) {
         if (bar !== owner) {
             releaseAssociation = Any()
             resultsRelease = null
@@ -341,7 +346,17 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
             bar = owner
             configureEntry()
         }
-        if (searchView.parent !== viewport) {
+        if (this.ownerVisible && !ownerVisible) {
+            this.ownerVisible = false
+            if (searchView.currentTransitionState != SearchView.TransitionState.HIDDEN) {
+                searchView.clearFocusAndHideKeyboard()
+                searchView.setVisible(false)
+            }
+        }
+        this.ownerVisible = ownerVisible
+        if (!ownerVisible) {
+            (searchView.parent as? ViewGroup)?.removeView(searchView)
+        } else if (searchView.parent !== viewport) {
             (searchView.parent as? ViewGroup)?.removeView(searchView)
             viewport.addView(searchView, NativelyViewGroup.LayoutParams().apply { fillsPresentationBounds = true })
         }
@@ -439,7 +454,10 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         emit?.invoke("edit", buffer.array())
     }
 
-    fun setActive(active: Boolean) { if (active) searchView.show() else searchView.hide() }
+    fun setActive(active: Boolean) {
+        if (!active) searchView.hide()
+        else if (ownerVisible) searchView.show()
+    }
 
     fun teardown() {
         releaseAssociation = Any()

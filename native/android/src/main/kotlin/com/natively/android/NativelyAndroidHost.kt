@@ -3305,14 +3305,18 @@ class NativelyAndroidHost(
         changedButtons: Set<Long>,
         commands: List<NativelyCommand>,
     ) {
+        val routeRoots = pageNavigators.values.flatMap { it.ownedRoots }.toSet()
         for ((id, properties) in shadowSearch) {
             val search = registry[id] as NativelyAppBarSearch
             val owner = registry[shadowParents[id]] as NativelyAppBar
             var rootId = shadowParents[id]!!
-            val routeRoots = pageNavigators.values.flatMap { it.ownedRoots }.toSet()
-            while (rootId !in routeRoots && nodeParents[rootId] != null) rootId = nodeParents.getValue(rootId)
+            var ownerVisible = true
+            while (rootId !in routeRoots && nodeParents[rootId] != null) {
+                if (registry[rootId]?.visibility == View.INVISIBLE) ownerVisible = false
+                rootId = nodeParents.getValue(rootId)
+            }
             val viewport = registry[rootId]?.parent as? NativelyViewGroup ?: rootView as? NativelyViewGroup
-            if (viewport != null) search.attach(owner, viewport)
+            if (viewport != null) search.attach(owner, viewport, ownerVisible = ownerVisible)
             val resultsId = (properties.getValue("resultsRoot") as NativelyValue.IntValue).value
             search.attachResults(registry.getValue(resultsId))
             if (search.properties != properties || shadowParents[id] in changedButtons) search.apply(properties, owner.context)

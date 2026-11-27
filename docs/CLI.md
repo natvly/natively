@@ -41,10 +41,13 @@ This creates the Dart package `my_cool_app` with Android/iOS application identif
 reverse-DNS segments containing letters and digits, such as `com.example`,
 `com.acme`, or `ng.com.adeal`.
 
-The Counter deliberately uses the existing test-only two-slot Phase 4 fixture;
-it is not a public Row/Column implementation. Native leaf sizing and bootstrap
-viewport remain limited to the existing experimental 200 × 120 slice. General
-viewport/environment updates and intrinsic text measurement are not supported.
+The generated entry point selects the canonical Counter acceptance application.
+Its Counter composes `Center`, `Padding`, `Column`, `Text` and `Button`; the
+200-pixel button width is an example constraint, not a fixed application viewport.
+Replace the generated application content with your own public widget tree. See
+the [application guide](DEVELOPER_GUIDE.md) and
+[supported surface](SUPPORTED_SURFACE.md) for current experimental behavior and
+platform limitations.
 
 `run` and `build` resolve and verify the managed runtime before invoking it.
 They pin the engine artifact content hash and storage origin as well as the

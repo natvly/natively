@@ -1,12 +1,10 @@
 # Native MenuAnchor menus (experimental)
 
-MenuAnchor/MenuController and admitted menu declarations are experimental on
-Android API24+ and iOS17.4+. The owner-approved 8 November amendment additionally
-admits **flat, unstyled MenuItemButton actions on iOS16–17.3** through a native
-UIAlertController action sheet. Natively's framework minimum remains iOS16.
-This older-runtime mapping is implemented and tested in focused native fixtures;
-actual iOS16–17.3 execution is still unavailable and is not claimed accepted.
-N1 remains pending and unimplemented.
+Use `MenuAnchor` to open a native menu with `MenuController`. The API is
+experimental on Android API 24+ and iOS 17.4+. On iOS 16–17.3, the native
+action-sheet fallback is limited to **flat, unstyled `MenuItemButton` actions**.
+Focused tests cover the fallback mapping. Execution on iOS 16–17.3 remains
+unverified.
 
 Use `MenuAnchor.isSupported(context)` before constructing an anchor when an
 application needs an unavailable-host alternative. This experimental **Natively

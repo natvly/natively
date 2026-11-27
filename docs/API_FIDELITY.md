@@ -1,6 +1,23 @@
 # API Fidelity
 
-## Passive NavigationDestination artwork
+## NavigationBar · ADR-0053
+
+The [complete pinned NavigationBar, NavigationDestination and theme
+inventory](tasks/phase_15_navigation_bar_production.md#complete-pinned-flutter-api-audit)
+covers Flutter 3.47.2 / Dart 3.13.2 at revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. Android supports scoped Material
+label modes, tooltip text, background, elevation and indicator color in
+both modes. Standalone Android also accepts preferred content height and a
+keyboard padding policy. Both platforms admit per-destination disabled
+activation and native badges in standalone and paired bars.
+
+The intentional differences include a limit of two through five
+destinations, Material's automatic default label visibility on Android,
+native measurement and inset policies, and immediate UIKit selection in
+standalone mode. `NavigationDestination.search` in standalone and paired
+bars and destination badge strings are Natively extensions. No pinned
+Flutter constructor changes with the standalone admission. UIKit owns Search presentation, clipping and accessibility
+output. The inventory records each deferred or unadmitted baseline field.
 
 ADR-0061 exercises the pinned `Widget icon` and `Widget? selectedIcon`
 fields through passive composition. Compatible Dart widget identity,
@@ -9,6 +26,74 @@ fields. The native destination remains the sole action and accessibility
 target, so independently interactive children are outside this mapping.
 Adaptive icons provide the authored alternative for older hosts.
 [Artwork contract](adr/0061-passive-navigation-destination-artwork.md).
+
+ADR-0059 adds experimental Android-native appearance through
+`NavigationBarThemeData.android`. Its rounded indicator, ripple state
+colors, named Material label roles, shared icon size and tints, and
+outline shadow are scoped native counterparts. Android capability 3 adds
+native indicator lengths, item padding and the label line limit.
+These are Natively platform fields. Flutter's arbitrary
+shape and typography representations, per-state icon metrics, and
+Material surface elevation overlay remain outside the admitted
+compatibility mapping. [Native audit](tasks/phase_15_navigation_bar_native_api_audit.md)
+
+## Route-first NavigationBranch · ADR-0053
+
+The Flutter 3.47.2 framework source at
+`d3b14c876900e553bc736ca19295fc09e3853e8e` (Dart 3.13.2) contains no
+`NavigationBranch`, `NavigationShell` or `NativeRoute` declaration.
+These are Natively APIs. `NavigationBranch.routes` is the list of existing
+`NativeRoute` definitions, `key` optionally overrides route-derived identity,
+and `body` remains an alternative for existing explicitly keyed declarations.
+The route-first amendment adds no property to Flutter's `Navigator`,
+`Scaffold`, `NavigationBar` or `NavigationDestination`. Their applicable
+bar and destination classifications remain in the
+[paired shell audit](tasks/phase_15_navigation_shell_proposed_adr.md#flutter-api-fidelity-for-the-proposed-bar).
+The [declaration and migration examples](tasks/phase_15_navigation_shell_implementation.md#route-first-branch-declarations)
+show the Natively-specific identity, route scope and Dart inference rules.
+
+### One iPad sidebar group · ADR-0055
+
+`IOSNavigationBarOptions.sidebarGroup`, `IOSNavigationSidebarGroup` and
+`IOSNavigationSidebarSection` are Natively platform extensions. Flutter
+3.47.2 supplies no grouped navigation options on its Material
+`NavigationBar` or `NavigationDestination`. The existing baseline
+classification remains in force. The group contributes one ordinary
+destination to the shell. An iPadOS 27 host with capability 9 can expose
+its existing Router pages as UIKit sidebar rows. Standalone, compact
+and older presentations use ordinary destinations with app-authored
+section links. [Grouped navigation decision](adr/0055-grouped-navigation-and-compact-routing.md)
+
+The scoped Android badge mapping consumes the existing
+`ColorScheme.error` and `onError` roles without adding a
+Flutter-compatible constructor field. `BadgeThemeData`, UIKit badge
+tint through app error colors and cross-presentation color parity remain
+outside this slice. `NavigationBar.ios.badgeAppearance` is a Natively
+opt-in for the presented `UITabBarItem` backing.
+
+The iOS tab viewport amendment reuses the [pinned primary scroll audit](#primary-scroll-correction--2026-10-13)
+for the ScrollView, BoxScrollView, ListView, GridView and
+SingleChildScrollView surfaces. The constructor and property inventories keep
+their classifications. In an iOS 26+ direct branch page, an eligible
+vertical primary scroll may use UIKit automatic insets and scroll edges
+even without a managed AppBar. Declared application padding still contributes
+to the scroll content. This is a Natively platform mapping.
+
+The flat iOS presentation amendment admits `NavigationBar.ios` for the
+standalone and paired compositions. The `IOSNavigationBarOptions` fields are
+`mode`, `minimizeBehavior`, `prominentDestinationIndex`,
+`automaticallyActivatesSearch` and `bottomAccessory`. These experimental
+Natively extensions map UIKit controller policy. The standalone accessory
+uses the same builder and the existing Scaffold footer. They add no
+parameter to the pinned Flutter `NavigationBar`, `NavigationDestination`, theme or scroll
+constructors. Flutter 3.47.2 / Dart 3.13.2 was checked at
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The existing pinned
+inventory keeps its classifications, including the deferred and unadmitted
+Material fields. [Paired UIKit policies](NAVIGATION_BAR.md#paired-uikit-presentation-and-scroll-minimization)
+
+ADR-0058 extends the existing Natively-specific `bottomAccessory` builder
+to legacy iOS. The pinned Flutter constructor and property classifications
+still apply. [Legacy iOS placement](adr/0058-legacy-ios-bottom-accessory.md)
 
 ## Application NavigationBar theme
 
@@ -30,6 +115,7 @@ admission covers the NavigationBar component field only.
 | Data lerp and diagnostics | Deferred to theme interpolation and diagnostics respectively. |
 
 [Application theme decision](adr/0060-navigation-bar-application-theme.md)
+
 
 ## Purpose
 
@@ -456,7 +542,8 @@ Flutter constructor/signature checked: yes
 
 Parameters and behaviour intentionally supported:
 
-- `padding`, including Flutter-compatible automatic main-axis `MediaQuery.padding` when the explicit value is null
+- `padding` (required and non-null; there is no automatic `MediaQuery.padding`
+  default on `Padding`)
 - `child`
 
 Parameters and behaviour intentionally unsupported:
@@ -467,6 +554,17 @@ Parameters and behaviour intentionally unsupported:
 Natively semantic differences:
 
 - Flutter accepts `EdgeInsetsGeometry`; the Phase 2 Natively surface intentionally accepts `EdgeInsets`
+
+Current-surface clarification (2026-11-20): the Phase 2 limitations above are
+historical. Phase 10 admits `EdgeInsetsGeometry` and directional resolution, as
+recorded in `SUPPORTED_SURFACE.md`. The complete application constructor remains
+`Padding({key, required padding, child})`: all three parameters and the `padding`
+property are admitted in the current experimental surface. The required,
+non-null shape was rechecked against Flutter 3.47.2 revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, `widgets/basic.dart`.
+Flutter RenderObject creation/update and diagnostic overrides are not admitted
+extension APIs; Natively uses its own layout-node contract. Automatic nullable
+padding belongs to documented scroll-view behavior, not this widget.
 
 Conformance fixtures:
 
@@ -947,7 +1045,7 @@ The complete source inventory and hashes are retained in
 | `isCollapsed` | admitted now | `true` removes the ordinary decorated-field minimum height and resolves omitted `contentPadding` to zero. Explicit padding remains authoritative. |
 | `suffixIcon` | admitted now, experimental bounded composition (ADR-0022 amendment, 2026-11-07) | Ordinary widget at the logical trailing end inside shared native decoration; default minimum allocation 48, parent constrained. Retained native editor and accessory occupy disjoint Row allocations. Clearing retains the editor identity/controller/focus. No automatic Material IconTheme, suffixIconColor/constraints, floating label or accessory animation. Explicitly style the supplied widget. |
 | `prefixIcon`, `prefix`, `suffix` | not admitted | No approved symmetric native decoration composition for these slots. Non-null values fail loudly; suffixIcon admission does not implicitly admit the other slots. |
-| `border`, `enabledBorder`, `focusedBorder`, `disabledBorder` | admitted now | Resolution is disabled border when disabled, otherwise focused border when focused, otherwise enabled border; a missing state border falls back to `border`, then the default `UnderlineInputBorder`. Native focus drives the focused state. |
+| `border`, `enabledBorder`, `focusedBorder`, `disabledBorder` | admitted now | Resolution is disabled border when disabled, otherwise focused border when focused, otherwise enabled border; a missing state border falls back to `border`. On Android without suffixIcon, final omission preserves the current native EditText background/state tint; iOS and shared suffixIcon decoration retain the default `UnderlineInputBorder` (ADR-0021 amendment, 2026-11-19). Explicit black and none remain overrides; clearing restores the current native default. Native focus drives the focused state. |
 | `errorBorder`, `focusedErrorBorder` | not admitted | Error content/state is not admitted, so no honest error-border state exists. |
 | `icon`, `iconColor`, `label`, `labelText`, `labelStyle`, `floatingLabelStyle`, `helper`, `helperText`, `helperStyle`, `helperMaxLines`, `hint`, `hintTextDirection`, `hintMaxLines`, `hintFadeDuration`, `maintainHintHeight`, `maintainHintSize`, `maintainLabelSize`, `error`, `errorText`, `errorStyle`, `errorMaxLines`, `floatingLabelBehavior`, `floatingLabelAlignment`, `isDense`, `prefixIconConstraints`, `prefixText`, `prefixStyle`, `prefixIconColor`, `suffixText`, `suffixStyle`, `suffixIconColor`, `suffixIconConstraints`, `counter`, `counterText`, `counterStyle`, `focusColor`, `hoverColor`, `enabled`, `semanticCounterText`, `alignLabelWithHint`, `constraints`, `visualDensity` | not admitted | These require Flutter's Material decorator layout/theme/widget-state system or have no complete symmetric native-control mapping in this phase. |
 
@@ -1286,6 +1384,14 @@ The floating action receives unsynthesised bottom media and retains its separate
 unextended E pocket; the body flag cannot move it. Explicit SafeArea and automatic
 scroll padding remain distinct consumers. Retained const dependencies complete
 through existing ADR-0035 before layout/materialisation and one canonical commit.
+
+The iOS 26+ standalone UIKit bar adds a native presentation exception to
+unextended body geometry. Its eligible primary scroll body fills the
+viewport behind the floating bar and retains the measured resting
+clearance. Constructor values and the complete pinned Scaffold inventory
+above keep their existing classifications. Generic and explicit
+`extendBody` behavior continues to follow the existing subset.
+[Standalone viewport check](tasks/phase_15_ios_standalone_tab_overlay.md).
 
 [Final evidence](tasks/phase_15e_evidence/README.md) retains **211 distinct Dart
 passes**, six additional pinned oracle captures plus the unchanged keyboard
@@ -1639,7 +1745,7 @@ native control hosting in either slot (25 October amendment below).
 | `IconButtonThemeData.lerp` | D | Theme interpolation scope; no animation owner is added. |
 | `IconButtonThemeData.debugFillProperties` | D | Diagnostics scope; Natively has no DiagnosticPropertiesBuilder surface yet. |
 | `IconButtonTheme({key, data, child})`, `data` | A | InheritedWidget dependency ownership. |
-| `IconButtonTheme.of` | A, deviation pending owner decision | Nearest theme data. Without an ancestor Natively returns empty data; Flutter returns `Theme.of(context).iconButtonTheme`. This has existed since Stage 3 (13 Oct) but no record approved it. Natively's ThemeData has no `iconButtonTheme` (TextButton's completion added `textButtonTheme`; Stage 3 added no counterpart). Impact: Flutter code setting `ThemeData(iconButtonTheme: …)` fails to compile here (loud); code that compiles resolves the same empty default as Flutter, so nothing diverges silently. Owner decides: add `ThemeData.iconButtonTheme`, or accept the deviation. |
+| `IconButtonTheme.of` | A | ADR-0054 adds ThemeData.iconButtonTheme. Nearest component theme wins; without one, the application ThemeData fallback supplies its style. The prior application-theme gap is closed and covered by inherited replacement tests. |
 | `wrap`, `updateShouldNotify` | A | Same behaviour. Natively has no `InheritedTheme` supertype, so `wrap` is a member rather than an override. This follows the approved [15A deferral](tasks/phase_15a_theme_foundation_preimplementation.md) of the `InheritedTheme` capture API to overlay/detached-content integration; it is not a new deviation. `InheritedTheme.capture`/`captureAll` and `is InheritedTheme` checks fail at compile time; nothing behaves differently at runtime. |
 
 #### AppBar (34 entries)
@@ -2328,6 +2434,54 @@ parameter is claimed. Flutter baseline: 3.47.2 / Dart 3.13.2, framework
 indicator extension, native title fitting/placement and native accessibility
 (UIKit announces Back, not the count). Existing deferred/not-admitted AppBar
 parameters remain separately classified in that inventory.
+
+## Native sheet configuration — 19 November 2026
+
+Verified against Flutter 3.47.2, framework
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, Dart 3.13.2, using the
+pinned Git object rather than the installed SDK's moving checkout. That source
+has no NativeRoute, NavigationPage, NativePageRoute or NavigationPresentation
+class. These are Natively-specific APIs, not Flutter bottom-sheet compatibility.
+
+Complete touched constructor/property inventory:
+
+| API | Admitted experimentally |
+| --- | --- |
+| NativeRoute | path, builder, name, presentation, guard, routes; unchanged except the expanded presentation value |
+| NavigationPage | key, location, configuration, builder, presentation |
+| NativePageRoute | builder, settings, presentation; one-use Route lifetime |
+| NavigationPresentation | page, modal, sheet(ios, android), kind, ios, android, isSheet, hasOptions; immutable value equality |
+| IOSSheetDetent / IOSSheetOptions | Every constructor and property is classified in the [iOS option table](NATIVE_SHEETS.md); native system/custom detents and initial-only preferences |
+| AndroidSheetState / AndroidSheetOptions | Every enum state, constructor and property is classified in the [Android option table](NATIVE_SHEETS.md); native stable states and initial-only preferences |
+
+The complete inherited Route, RouteSettings and Navigator inventories retain
+[their navigation audit classifications](tasks/phase_14_api_audit.md), including
+its later admission amendments. The pinned Route constructor still has settings
+and requestFocus: settings is admitted; requestFocus is not admitted by this
+change. No Flutter Overlay, animation, ModalBottomSheetRoute,
+showModalBottomSheet or DraggableScrollableSheet contract is introduced.
+
+Live sheet controllers/callbacks and retained-route option changes are deferred
+to a separately reviewed update lifecycle. Nonmodal/persistent sheets, arbitrary
+Android detents and Dart custom-detent resolvers are not admitted. The guide
+records platform availability, native fallbacks and all intentional exclusions.
+
+### Semantic theme value audit — 19 November 2026
+
+ADR-0054 and [the complete role/helper inventory](tasks/framework_theming_2026-11-19/PLAN.md#complete-colorscheme-role-inventory)
+classify the complete Flutter 3.47.2 ColorScheme surface: all 49 role properties
+and corresponding constructor/fromSeed/copyWith parameters are admitted value
+semantics, with brightness, equality/hash, nine DynamicSchemeVariant values and
+contrastLevel. Preset factories, fromSwatch, fromImageProvider, lerp and of remain
+explicitly deferred to their named subsystems; Diagnosticable/debugFillProperties
+are not admitted. No missing member is implicitly classified as unsupported.
+The source oracle covers 288 light/dark/variant/contrast/seed cases; it uses pinned
+3.47.2 library source under the installed test engine, not a complete pinned UI
+runtime. ThemeData's earlier full inventory remains authoritative except that
+colorScheme and iconButtonTheme now join its admitted immutable values.
+Theme's colorSchemeOf/iconButtonThemeOf are documented Natively granular helpers.
+The native consumer matrix remains in progress; value API admission is not a claim
+of complete Material ThemeData compatibility or universal native recoloring.
 
 ## Shared NavigationBar badge and UIKit paint
 

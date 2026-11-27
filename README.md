@@ -74,6 +74,8 @@ UIKit              Android Views
 ## Repository documentation
 
 The complete reading/index map is `docs/DOCUMENTATION_MAP.md`.
+For app-facing modal sheet usage, options, typed results and migration, see
+[Native modal sheets](docs/NATIVE_SHEETS.md).
 
 
 Start here:

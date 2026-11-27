@@ -1,5 +1,14 @@
 # Documentation Map
 
+- [Application developer guide](DEVELOPER_GUIDE.md): application startup,
+  subsystem guides, ownership, experimental API status and generated reference.
+
+- [NavigationBar guide](NAVIGATION_BAR.md) covers ordinary Scaffold bodies,
+  IndexedStack, controlled selection and paired navigation.
+
+- [Developer documentation website](../docs-site/README.md) serves app guides,
+  platform reference topics, and generated Dart API docs in a local preview.
+
 ## Start here
 
 ```text
@@ -93,3 +102,8 @@ docs/research/natively-framework-research.md
 ```
 
 Research is informational only and has lower authority than architecture, ADRs, and normative specifications.
+
+## Native modal sheet usage
+
+[NATIVE_SHEETS.md](NATIVE_SHEETS.md) documents the shared routed/imperative sheet
+API, native defaults, platform options, typed results, availability and migration.

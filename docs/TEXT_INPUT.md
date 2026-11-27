@@ -157,6 +157,14 @@ The framework must account for:
 
 Do not assume Latin single-code-unit input.
 
+During an iOS interactive page pop, the keyboard preview can move with the
+departing page while UIKit has already placed its keyboard guide offscreen.
+The departing page keeps its measured keyboard depth. The revealed page
+excludes that preview while the departing editor has focus, including its
+first layout before the guide moves. When UIKit restores focus to an editor on
+the revealed page, that page receives the preview's measured depth. UIKit continues
+to own focus, preview clipping and the terminal transition.
+
 ### Focused-editor visibility
 
 Keyboard avoidance is a shared framework/native-scroll contract, not an iOS or
@@ -383,7 +391,10 @@ Do not recreate a Dart text editing engine when the real native editor already p
   zero padding unless explicit `contentPadding` is supplied.
 - Input borders resolve in this order: `disabledBorder` when disabled;
   otherwise `focusedBorder` when the native editor is focused; otherwise
-  `enabledBorder`; then `border`; then the default `UnderlineInputBorder`.
+  `enabledBorder`; then `border`. An omitted final border on a direct Android
+  editor delegates to its current native EditText background/state tint
+  (ADR-0021, 19 November amendment). iOS and the shared `suffixIcon` decoration
+  retain the default `UnderlineInputBorder`.
   Disabled state takes precedence over focus. `InputBorder.none`,
   `UnderlineInputBorder`, and `OutlineInputBorder` reuse the canonical native
   decoration properties rather than introducing a second rendering path.

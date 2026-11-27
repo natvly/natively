@@ -350,6 +350,9 @@ remainder as non-touch scroll.
 
 During tracking, dragging, or deceleration, UIKit owns the physical scroll
 position and adjusted content insets, including large-title collapse/expansion.
+A host-owned frame change in an idle geometry batch uses the existing
+mapping guard. An intermediate clamp may reflect the previous content
+extent or inset, so the final geometry settles the position once.
 A host geometry or prepared-window batch reads the current physical position
 and derives its logical position; it must not replay the previously stored
 logical position through the new insets. This applies to vertical, reverse,

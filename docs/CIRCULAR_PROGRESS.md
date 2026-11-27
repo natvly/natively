@@ -1,9 +1,9 @@
 # CircularProgressIndicator (experimental)
 
-Native circular progress uses MDC Material 3 Expressive on Android and
-UIActivityIndicatorView on iOS. This API has incomplete visual/accessibility/runtime
-acceptance; it does not admit the entire Flutter progress family or Phase15.
-The exact field contracts are also available in Dart editor documentation beside
+Use `CircularProgressIndicator` to show that work is in progress. Android uses
+Material 3 Expressive and iOS uses UIKit's `UIActivityIndicatorView`. The
+documented options are experimental. Visual, accessibility and runtime testing
+is still in progress. See the Dart documentation for each option on
 [CircularProgressIndicator](../packages/natively_widgets/lib/src/circular_progress_indicator.dart).
 
 All options below are available across the supported Android24+/iOS16+ runtime

@@ -261,6 +261,32 @@ to another logical node.
 
 ## Consequences
 
+### Android native default border amendment — 2026-11-19
+
+The owner approved correcting the omitted Android input-border mapping. When no
+applicable state-specific or general border is supplied, the retained Android
+editor delegates its background and state tint to the current native EditText
+theme for a direct editor without `suffixIcon`. Do not encode an implicit black
+border as an explicit developer override.
+Explicit black, `InputBorder.none`, other supplied borders, and explicit text,
+hint and fill colors remain authoritative. Clearing an override restores the
+current native default without replacing the editor or its Editable, selection,
+composition, focus or IME session. iOS mapping is unchanged. This uses canonical
+property omission/reset, not a new ABI property or opcode. It is native appearance,
+not a promise to reproduce Flutter InputDecorator painting/theme resolution.
+
+The Android host's existing environment refresh re-resolves native text/hint
+state lists and the native default background against the current app theme;
+explicit style spans and property overrides survive that refresh. Default native
+appearance is compared with a freshly constructed equivalent EditText under the
+same native theme, independently of Natively's resolver.
+
+The owner explicitly retained ADR-0022's `suffixIcon` shared-decoration owner in
+this slice. Those fields keep the prior omitted-border fallback on the passive
+parent and suppress the editor's own border. Native default shared-accessory
+decoration needs a separate mapping decision; this amendment does not silently
+drop its full-width border or claim to correct its default dark contrast.
+
 - `EditableText` is not exposed; developers use `TextField` directly.
 - Custom caret appearance (width, height, radius, animation) is not
   admitted because caret rendering is owned by the OS.

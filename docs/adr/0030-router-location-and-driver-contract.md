@@ -730,3 +730,16 @@ represented without a second lifetime identity; a pinned Flutter compatibility
 audit disallows an accepted public name without a clear intentional deviation;
 or an actual native capability requires a different location-to-presentation
 boundary. Do not implement a workaround that silently widens ownership.
+
+## Owner-requested opt-in diagnostics — 19 November 2026
+
+The owner's bounded `Router(debugLogDiagnostics: true)` request adds an optional
+boolean constructor parameter/readable property, default false. This is a
+Natively-specific diagnostics extension, not Flutter Router or GoRouter source
+compatibility. The existing Router compiled configuration and resolve/didCommit
+owners supply debug-only stdout diagnostics. Navigator supplies its existing
+inherited scope and actual direct shell-branch marker. No native lifecycle,
+route identity, policy, committed-state, ABI or dependency boundary changes.
+Builders/guards are not executed for discovery and requested/resolved locations
+are never reported as committed. The [bounded contract and verification](../tasks/router_diagnostics_2026-11-19/README.md)
+define privacy, per-configuration output, branch inheritance and build-mode limits.

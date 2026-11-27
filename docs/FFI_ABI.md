@@ -66,7 +66,10 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol is ABI `8` in Dart, Android, and iOS. ABI `7` added the independently gated search activation record; ABI `8` adds the owner-approved publication exit-root manifest described below. ABI `6`
+The current mutation protocol is ABI `9` in Dart, Android, and iOS. ABI
+`9` adds the Android preparation-failure control. ABI `7` added the
+independently gated search activation record and ABI `8` added the
+owner-approved publication exit-root manifest described below. ABI `6`
 adds `CORRECT_SCROLL_OFFSET` (`0x0E`, ADR-0018) to ABI `5`; nothing else
 changed, and shared publication fixtures differ only in the header version. Phase 14B
 ADR-0027 publication uses ABI `5`. It
@@ -687,6 +690,17 @@ this boundary. Root nodes come from the existing node registry.
 | 4 acknowledgeSettlement | outcome:u8 (commit=0, cancel=1, rollback=2), actualRevision:u64 |
 | 5 queryStatus | no additional bytes |
 | 6 retireNavigator | no additional bytes |
+| 7 failPreparation | presentation:u64, metricsGeneration:u64 (both positive), Android only, odd Dart-origin transaction ID |
+
+Action 7 is admitted for an unbegun Android transaction that prepares
+exactly one page over its one committed page. It must match the active
+transaction, the prepared presentation and its current generation. The
+host restores and proves the prior projection before reporting the
+existing rolled-back settlement, followed by the existing acknowledgement
+and release. The engine can commit this control ahead of failed layout
+against the last committed snapshot. A live identical request is
+idempotent. The iOS decoder rejects this Android-only action. Mutation
+headers negotiate ABI 9 on both hosts.
 
 ### ADR-0034 configuration-only navigation amendment — accepted 2026-10-08
 
@@ -771,7 +785,17 @@ remain required Phase 14 work.
 ### Native event framing
 
 Event type `navigation` uses the existing dispatcher, with node_id equal to the
-Navigator node ID. Payload: version:u16 (=1), tag:u8, bodyLength:u32, body bytes.
+Navigator node ID. Payload: version:u16, tag:u8, bodyLength:u32, body bytes.
+Version 1 retains the table below. Version 2 is admitted only for Android sheet
+metrics (tag 2): after the unchanged 176-byte NATE v2 packet append two
+little-endian float64 values, offered content width and maximum height in logical
+units. Both must be positive and finite. Width is tight; height has zero minimum.
+The offer is independent of the observed viewport/insets in NATE. The resulting
+body is 240 bytes (247 bytes including framing). Existing v1 events, including
+iOS and ordinary Android routes, retain their exact bytes and decoding. Unknown
+versions, v2 non-metrics events, truncated/trailing data and invalid offers fail
+decoding. This changes no mutation opcode, NATE packet or native C signature;
+an older Dart decoder rejects v2 rather than misinterpreting it.
 The body starts with the same 32-byte identity. Unknown versions/tags, bad lengths,
 trailing bytes, invalid enums/IDs/geometry and duplicate proof identities fail
 closed. Copy borrowed bytes before returning from native ingress.
@@ -2216,6 +2240,91 @@ samples the current selected pane and accessory when its scheduled
 callback runs, and discards detached, retired and superseded associations.
 Older hosts, modern iOS, version 12 and omitted associations retain the
 193-byte index and NENV packet exactly.
+
+### Configured modal sheet extension — 19 November 2026
+
+Legacy prepare action 1 and kind-only 33-byte descriptors are unchanged.
+Configured preparation uses **action 8** with the same identity/edit structure.
+Every incoming descriptor in that action appends `u32 optionByteLength` followed
+by exactly that many bytes (maximum 16384). The complete packet is decoded and
+validated before mutation application; native navigation then receives the
+existing canonical prepare action 1. Old hosts reject action 8 atomically.
+
+An option payload starts with `u16 iosMask`, followed by present fields in bit
+order, then `u16 androidMask` and present Android fields in bit order. All integers
+and float64 values are little-endian. Booleans are strict u8 0/1. Strings are
+`u16 UTF8ByteLength + UTF8Bytes`, requiring valid UTF-8. Unknown bits, trailing or
+truncated data, invalid numeric values, non-sheet options and conflicting settings
+are errors. An empty payload value is four zero bytes, not a zero-length blob.
+
+| iOS bit | Value |
+| --- | --- |
+| 0 | Detents: u8 count (1–32); each has string identifier, u8 kind, and float64 value only for custom kinds. Kinds: medium=0, large=1, fixed points=2, maximum fraction=3. |
+| 1 | Initial selected identifier string; must resolve to an enabled detent (default list is large). |
+| 2 | Grabber boolean |
+| 3 | Scrolling expands at edge boolean |
+| 4 | Compact-height edge attachment boolean |
+| 5 | Edge-attached width follows preferred content size boolean |
+| 6 | Preferred content width float64 |
+| 7 | Preferred corner radius float64 |
+| 8 | Page sizing boolean |
+| 9 | User dismissal boolean |
+
+| Android bit | Value |
+| --- | --- |
+| 0 | Initial state u8: collapsed=0, expanded=1, halfExpanded=2 |
+| 1 | Fit-to-content boolean |
+| 2 | Peek logical height float64; -1 is native auto |
+| 3 | Half-expanded ratio float64, representable inside (0,1) as native float |
+| 4 | Expanded logical offset float64 |
+| 5 | Maximum logical width float64 |
+| 6 | Maximum logical height float64 |
+| 7 | Draggable boolean |
+| 8 | Draggable on nested scroll boolean |
+| 9 | Skip collapsed boolean |
+| 10 | User dismissal boolean (dialog cancellation + behavior hideability) |
+| 11 | Outside dismissal boolean |
+| 12 | Native drag handle boolean |
+| 13 | Accessibility pane title string |
+
+Detent identifiers are unique, nonempty and at most 128 UTF-16 code units; system
+identifiers match their kind, and custom identifiers cannot reuse them. Custom
+heights/fractions are finite positive values, fractions at most 1. The list admits
+ordered system detents or one ascending custom numeric family optionally ending
+in large. Preferred width is positive; corner radius is nonnegative. Android
+peek/offset are nonnegative (except peek auto), maximum sizes positive, all finite.
+Native pixel representability is checked at actual Android density before applying
+the batch. Half selection/ratio/offset require explicit fit-to-content=false.
+Nondismissible sheets reject outside=true and skipCollapsed=true. Pane titles are
+non-whitespace, at most 256 UTF-16 code units. Both hosts validate both platform
+sections; only the owning platform applies its fields.
+
+Configured **settled events use version 3, event kind 4**. Their existing identity,
+outcome, revision, error and projection count are unchanged; each projection
+descriptor appends the same length-framed option payload. Other event kinds cannot
+use version 3. Unconfigured settlements remain version 1; version-2 sheet metrics
+are unchanged. This records immutable creation identity, not current native height
+or selection. Native interaction never rewrites or replays these initial options.
+
+## Experimental semantic native palette (ADR-0054)
+
+The optional `natively_{ios,android}_native_theme_abi_version()` export returns 1
+for the semantic-palette/selected-destination descriptor protocol; absent is 0.
+The existing measurement context carries `nativeThemeVersion`. No mutation
+opcode, native measurement payload or layout ownership changes.
+
+`nativeTheme` is an optional SET_PROPERTY string on configured buttons, hosted
+items, AppBar, NavigationBar and NavigationShell. Canonical JSON is
+`[1, brightness, accentOrNull, rolesOrNull, resolvedSurface?]`, with 0 dark/1 light,
+unsigned 32-bit ARGB colors, and exactly the 46 current role names listed in
+ADR-0054/the theme plan when roles are supplied. The optional surface is the
+legacy backgroundColor before scheme.surface; omission uses the native surface.
+Booleans, fractions, unknown/missing role keys, invalid versions and out-of-range
+colors are rejected before effects. Null removes the palette; remaining explicit
+component overrides remain authoritative. Deprecated role aliases stay in Dart.
+Paint values do not belong to intrinsic measurement keys. Native state/selection
+ownership is unchanged. Capability availability is not a declaration that the
+broader in-progress theme consumer/acceptance matrix is complete.
 
 ### Explicit UIKit tab bar paint
 

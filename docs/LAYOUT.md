@@ -2,9 +2,8 @@
 
 ## Status
 
-This is the authoritative structural layout specification for Natively.
-
-ADR-0001 establishes that Natively does not use Yoga.
+This specification defines how Natively computes sizes and positions for a
+widget tree before applying that geometry to native views.
 
 ## Fundamental rule
 
@@ -24,9 +23,8 @@ More formally:
 
 ## Layout is not rendering
 
-Natively layout computes geometry.
-
-It does not draw.
+Natively computes positions and sizes in Dart. UIKit and Android apply that
+geometry and handle rendering, compositing, accessibility and control behavior.
 
 ```text
 Dart layout:
@@ -36,7 +34,16 @@ Native host:
 apply that rectangle to UIView / Android View
 ```
 
-The native platform still renders, composites, handles accessibility, and provides control behaviour.
+### Android sheet layout
+
+Android sheet presentation roots apply ADR-0023's 2026-11-19 measurement
+amendment: a real native parent offer supplies tight width and finite loose
+height. Ordinary Dart layout returns the content extent through the existing
+frame mutation. The observed clipped viewport and insets remain separate
+MediaQuery observations, not the maximum for future content growth. Native
+Material owns sheet positioning and interaction; ordinary page/modal and other
+presentation roots keep their tight native bounds. No layout algorithm depends
+on FFI or performs a second intrinsic traversal to size a sheet.
 
 ## Canonical units
 
@@ -527,6 +534,19 @@ existing ADR-0035 scoped configuration, stable branches and one canonical commit
 remain the owners. No host, environment or layout lifecycle change. See
 [the accepted bottom-extension record](tasks/phase_15e_bottom_body_extension_preimplementation.md)
 for independent geometry/media fixtures and complete native acceptance.
+
+For an iOS 26+ standalone UIKit NavigationBar in its bottom presentation,
+ADR-0053 admits automatic bottom overlap for an eligible vertical primary
+scroll along the ordinary active body path, including with detached Search.
+With the ordinary extension flag omitted, the measured
+slot keeps the same bar size, keyboard exclusion and action pocket. It
+offers the full body viewport when the scroll body is eligible and K<=D.
+If laying out a nested measured Scaffold first mounts that body, the slot
+resolves the changed offer within the same layout pass. The measured
+footer supplies the resting content clearance. A primary scroll already
+receiving UIKit bottom safe-area adjustment adds only the remaining
+portion as Dart content padding, in addition to explicit app padding.
+See the [standalone viewport check](tasks/phase_15_ios_standalone_tab_overlay.md).
 
 ## AppBar title sizes — ADR-0042
 

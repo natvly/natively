@@ -97,10 +97,11 @@ inside another scroll viewport are excluded; false opts out. Its viewport fills
 the route under the bar even with `extendBodyBehindAppBar: false` (intentional
 platform-determined deviation). Scaffold allocates no top slot on this path;
 the selected scroll consumes top/bottom media padding without duplicating it in
-Dart. Explicit content padding remains supported. Non-primary and no-AppBar
-scroll behaviour is unchanged. Non-scrolling bodies retain residual MediaQuery
-padding for explicit SafeArea. In the direct-Scaffold Android medium/large
-collapsing envelope, the primary native scroll participates in AppBarLayout nested
+Dart. Explicit content padding remains supported. On iOS 26 and later, a
+direct paired branch page without an AppBar applies the same UIKit inset
+ownership to its first eligible vertical scroll. Non-scrolling bodies retain
+residual MediaQuery padding for explicit SafeArea. In the direct-Scaffold
+Android medium/large collapsing envelope, the primary native scroll participates in AppBarLayout nested
 scrolling and native lift-on-scroll. Standard/static AppBars do not gain that
 association; their linked scroll-under behavior remains deferred. This is not a
 Dart scroll-notification or `notificationPredicate` compatibility claim.
@@ -376,9 +377,19 @@ Positioned geometry overflow applies the requested supported native clip.
 The existing rectangular clip-quality limits apply. A branch change preserves
 the native views and ends editing only when the outgoing subtree owns focus.
 Revealing a child issues no focus request. Hits on the stack's own blank
-surface pass through to siblings behind it. Controller-managed AppBars and
-native presentation roots inside branches remain outside this slice.
+surface pass through to siblings behind it. A branch can provide a Scaffold
+AppBar. On iOS a route has at most one active AppBar, and UIKit adjusts the
+route's safe area when a branch switch shows or hides the bar. On Android the
+retained branch owns its toolbar. A branch AppBar can supply AppBarSearch.
+Only the visible branch can open its editor or receive its input. Switching
+away dismisses the editor and follows the existing result-retention option.
+On Android a direct branch Scaffold can also supply a large collapsing
+AppBar, with or without Search. A widget that resolves to a large AppBar
+keeps the existing static toolbar projection. Android medium collapsing
+AppBars and separately attached route presentations in branches remain
+outside this slice.
 [API and device evidence](tasks/indexed_stack_2026-11-19/README.md).
+[Branch AppBar validation](tasks/indexed_stack_2026-11-19/branch-appbars.md).
 
 ## Phase 9: Box Decoration and Container Composition
 
@@ -648,6 +659,15 @@ normalized to Flutter 3.47.2's observable 56-pixel outer minimum and centered
 16-pixel content inset on both hosts; a collapsed field removes that decoration
 minimum and defaults to zero content inset.
 
+On Android, a direct editor without `suffixIcon` and without an applicable
+explicit state/general border now retains the native EditText background and
+focused/unfocused tint. Live appearance changes preserve the editor, text,
+selection, focus and native IME ownership; explicit text/hint/border colors remain
+authoritative and removing an override restores the current native default.
+The shared suffixIcon decoration keeps its previous fallback underline and can
+therefore retain a black default underline in dark mode; style that shared border
+explicitly until a separate native-default mapping is admitted. iOS is unchanged.
+
 Experimental Natively extension `TextField.tapTargetSize` defaults to null,
 preserving ordinary editor fitting. Explicit padded/shrinkWrap separates native
 measured visible decoration height from the native interaction allocation;
@@ -675,7 +695,7 @@ baseline classification is in `docs/API_FIDELITY.md`.
 | Navigator / NavigatorState | experimental | Explicit `onGenerateInitialRoutes`; `initialRoute` passed only to that factory; nearest/root `of`/`maybeOf`; static/instance typed `push`, `pop`, `canPop`. Staged entries are excluded from committed queries. Rapid identical pending pushes share one result future, and repeated pops of the same departing top route are ignored. |
 | Route / RouteSettings | experimental | Settings metadata, navigator association, committed `didChangeNext`/`didPopNext` lifecycle hooks, typed `popped`, committed `isActive`/`isCurrent`/`isFirst`/`hasActiveRouteBelow`. Results settle once; native release precedes retirement and owner-invoked `dispose()` (overrides must call super). Scoped teardown uses the accepted ADR-0025 retirement lifecycle. |
 | NativePageRoute<T> | experimental | Natively-specific `builder` and optional `settings`; retained page content with native UIKit/FragmentManager transitions. No MaterialPageRoute/Flutter overlay promise. |
-| Native page, modal and sheet presentation / native Back | experimental | The existing `NavigationPresentation` values map to UIKit page/modal/sheet and Android FragmentManager/Material presentation. Native Back, interactive page cancellation/completion, Android predictive Back, and the exercised native sheet dismissal paths retain native interaction ownership. Accepted evidence and platform limits are recorded in the Phase 14 navigation and scoped-retirement records; no arbitrary Flutter transition or presentation styling is admitted. |
+| Native page, modal and sheet presentation / native Back | experimental | The existing `NavigationPresentation` values map to UIKit page/modal/sheet and Android FragmentManager/Material presentation. Android sheets use stock BottomSheetDialog ownership and a separate native measurement offer: short Dart content can wrap, expanding content can fill, and changing content returns its extent through ordinary layout (ADR-0023, 2026-11-19). An expanding body may extend below the initial collapsed fold and becomes reachable through native expansion; visible MediaQuery bounds/insets remain separate from the offered layout maximum. Native Back, interactive page cancellation/completion, Android predictive Back, and the exercised native sheet dismissal paths retain native interaction ownership. Accepted evidence and platform limits are recorded in the Phase 14 navigation and scoped-retirement records; no arbitrary Flutter transition or presentation styling is admitted. |
 | Scoped Navigator ownership and retirement | experimental | Logical removal disables old actions immediately; native-owned branches remain leased until exact terminal release. Results and State disposal occur once, with release-before-disposal and descendant/sibling isolation under ADR-0025. This is Element lifecycle behavior, with no public retirement API. It does not admit arbitrary nested-stack coordination. |
 | NavigationFailure | experimental | Existing Navigator failure type, exposed through the widgets barrel so application bootstrap can distinguish a superseded ingress request from other navigation errors without crossing package-internal boundaries. |
 | NativeApp / NativeApp.router | experimental | Application composition over the existing Navigator; `home` starts an imperative page, while `router` starts from the driver's `defaultLocation`. Both application entry points passed targeted real-host checks on iOS and Android; Phase 14C technical acceptance and project-owner completion approval are recorded. |
@@ -747,19 +767,19 @@ for the flat destination model, `.tabBar` uses the ordinary expanded
 flat selector and `.tabSidebar` falls back to it.
 Omitting or clearing either policy uses
 UIKit's default. Earlier systems retain their ordinary flat or expanded
-presentation. The [release checks](tasks/navigation_bar_release_candidate.md)
+presentation. The [release checks](tasks/phase_15_navigation_bar_release_checks.md#apple-first-native-api-sequence)
 record the flat mode, rotation, scrolling, legacy standalone footer and
 narrow iPad checks.
 
 The compact iOS 26.4 and Android API 37 cases are recorded in the
-[implementation and acceptance record](tasks/navigation_bar_release_candidate.md#application-theme-and-native-options).
+[implementation and acceptance record](tasks/phase_15_navigation_shell_implementation.md).
 Pre-iOS 26 uses the selected UIKit child's actual bounds and overlapping native
 tab bar for geometry. Android API 24 and API 37 exercised the routed shell,
 including local and root Back. The iPad Pro 11-inch on iOS 26.4 exercised the
 regular-width controller, retained navigation and both Back scopes. The
 iPhone 17e also exercised rapid selection, decline and recovery during a delayed
-first preparation. The earlier physical iOS 18 accessory checks are recorded in ADR-0058.
-Fresh earlier-runtime and spoken acceptance remain open for the candidate.
+first preparation. Pre-iOS 26 device acceptance and spoken accessibility
+announcement acceptance remain open.
 The first-mount recovery exercised on iOS used a direct imperative branch
 Navigator with a previously committed tab. Route-first branches reuse its
 exact failed staged single-page recovery path. Android automatic page
@@ -773,12 +793,12 @@ and app-owned pages while UIKit manages editing and persistence. Older
 hosts and other platforms retain the existing destination declarations.
 The [NavigationBar guide](NAVIGATION_BAR.md#uikit-sidebar-customization)
 describes stable identifiers and the fixed landing destination.
-Compact destinations preserve authored indices and reachability under the placement policy described below.
-[Apple and Material inventory](adr/0059-native-navigation-bar-appearance-and-customization.md).
+Compact destination filtering remains a proposed follow-up capability.
+[Apple and Material inventory](tasks/phase_15_ios_navigation_bar_api_proposal_2026-11-20.md).
 Independent actions and accessibility elements inside destination artwork
 are outside this admission, as are paired Scaffold AppBar/FAB or body
 extension. See [ADR-0061](adr/0061-passive-navigation-destination-artwork.md).
-The [Flutter 3.47.2 audit](tasks/navigation_bar_flutter_api_audit.md)
+The [Flutter 3.47.2 audit](tasks/phase_15_navigation_bar_production.md#complete-pinned-flutter-api-audit)
 classifies the remaining appearance properties.
 
 ### Standalone NavigationBar
@@ -800,7 +820,7 @@ Scaffold footer overlays an eligible vertical primary scroll along the
 active ordinary body path, including beside a detached Search launcher.
 The measured rest clearance preserves the bottom safe-area contribution
 once. Non-scroll bodies, generic footers, Android and earlier iOS retain
-their slot allocation. [UIKit viewport contract](adr/0053-scaffold-navigation-shell.md#standalone-floating-bar-scroll-viewport).
+their slot allocation. [Counter and UIKit viewport evidence](tasks/phase_15_ios_standalone_tab_overlay.md).
 
 On iOS 26 and later, a host with detached Search version 1 supports a
 final `NavigationDestination.search` in a direct Scaffold footer. It
@@ -971,6 +991,7 @@ paint on supported visible iOS 18 bottom bars. A non-null explicit UIKit
 bar value replaces the matching theme value. Older hosts keep native or
 existing semantic defaults. [Public theme API](NAVIGATION_BAR_THEME.md).
 
+
 ## Phase 15A: Stage 1 theme foundation
 
 Stage 1's approved minimum subset is complete and experimental. The complete
@@ -982,10 +1003,11 @@ Phase 15 and Stages 2/3 are not complete.
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
 | `Brightness`, `ThemeMode` | experimental | `dark/light`; `system/light/dark`. Application palette selection follows the pinned selection/fallback semantics; no OS-global appearance override. |
-| `ThemeData` | experimental | Required brightness; nullable backgroundColor, accentColor, existing TextStyle. Equality/hash and four-field copyWith; null copy arguments retain tokens. Fresh replacement removes overrides. No Flutter Material ThemeData equivalence. |
-| `ThemeData.useSystemColors` | experimental | Defaults to false. In NativeApp, selects the available Android system scheme for the selected theme's brightness. Dart and mapped native consumers share the result. Explicit theme and component tokens retain precedence. iOS, older hosts and unsupported Android devices keep the supplied scheme or native defaults. [Host migration and configuration lifecycle](adr/0054-android-system-color-schemes.md). |
-| `Theme` | experimental | Virtual nearest replacement scope; whole `of` and four granular lookups (brightnessOf/backgroundColorOf/accentColorOf/textStyleOf). Existing inherited dependency owner; no native wrapper. |
+| `ThemeData` | experimental | Required brightness; nullable backgroundColor, accentColor, TextStyle and ColorScheme; TextButtonThemeData and IconButtonThemeData application fallbacks. Equality/hash and copyWith; null copy arguments retain tokens. Fresh replacement removes overrides. Scheme brightness must agree. No complete Flutter Material ThemeData equivalence. |
+| `Theme` | experimental | Virtual nearest replacement scope; whole `of` and granular brightness/background/accent/textStyle/component-theme/colorScheme lookups. Existing inherited dependency owner; no native wrapper. |
+| `ColorScheme`, `DynamicSchemeVariant` | experimental | All 49 pinned color roles (46 current, three deprecated), brightness, default constructor/fallbacks, fromSeed with all nine variants and contrastLevel, copyWith, equality/hash. 288 independent pinned-source oracle cases. Other helpers retain the classifications in ADR-0054 and its complete API inventory. Value admission is distinct from native automatic consumption. |
 | `NativeApp`, `NativeApp.router` theme configuration | experimental | Nullable theme/darkTheme; themeMode defaults to system. Missing darkTheme falls back to theme; missing selected data supplies brightness and null tokens. Theme sits above the existing Navigator. |
+| `ThemeData.useSystemColors` | experimental | Defaults to false. In NativeApp, selects the available Android system scheme for the selected theme's brightness. Dart and mapped native consumers share the result. Explicit theme and component tokens retain precedence. iOS, older hosts and unsupported Android devices keep the supplied scheme or native defaults. [Host migration and configuration lifecycle](adr/0054-android-system-color-schemes.md). |
 | `MediaQuery` appearance preferences | experimental | platformBrightness, highContrast, disableAnimations fields/copy and Of/maybeOf helpers. Root v3 observations pass through native route-v2 scopes; explicitly constructed data fully overrides. Existing copies/inset transforms preserve provenance. |
 | Native default restoration / theme invalidation | experimental | Explicit builders supply existing TextStyle/BoxDecoration properties. Colour-only compatible updates keep metrics/frame/native identity; metric changes use existing measurement/layout. Text colour removal resolves current native defaults; same decoration composition can retain its wrapper when colour becomes null. |
 
@@ -995,9 +1017,20 @@ Historical Stage 1 evidence retains its original names. The approved first Scaff
 slice is complete and experimental; see the Phase 15B subset below.
 
 Defaults remain native-owned for omitted colour tokens; omitted TextStyle retains
-the existing measured 14-point/system-font contract. Accent is lookup-only until
-explicitly supplied to an already admitted property. Shape/spacing/component
+the existing measured 14-point/system-font contract. ADR-0054 extends the historical
+lookup-only accent with experimental native configured-button, hosted-item,
+AppBar and navigation consumption. Ordinary text/icons, Scaffold and progress
+consume declared semantic paint defaults. Shape/spacing/component
 properties keep their existing contracts; no global catalogue is introduced.
+
+The [green Chat checkpoint](tasks/framework_theming_2026-11-19/CHAT_GREEN.md)
+records actual API24 and iOS26.4 light/dark button/tab observations. It does not
+complete the broader theme consumer matrix: editor/search, generic Button,
+sheet-surface mapping and full changed-code reload acceptance remain pending.
+Explicit component colors still win. UIKit owns glass/prominent contrast and
+native menu surfaces; Android uses native Material state lists and tonal tab
+indicators. An exact accent is not a promise that every role or control equals
+the seed, nor a contrast guarantee for arbitrary explicit colors.
 
 UIKit reports system traits, accessibility contrast and Reduce Motion using the
 existing root environment owner. Android reports configuration brightness,
@@ -2365,3 +2398,48 @@ deferred. Flutter sampler/isAntiAlias parity, custom ImageStream providers and w
 HTML strategy are not admitted. The [complete API audit](tasks/reusable_image_composition_2026-11-07/api-audit.md)
 classifies every pinned constructor parameter/property. No omitted parameter is
 accepted and ignored.
+
+### Experimental native sheet configuration — 19 November 2026
+
+`NavigationPresentation.sheet(ios: ..., android: ...)` is shared by NativeRoute,
+NavigationPage and NativePageRoute. The [native sheet guide](NATIVE_SHEETS.md)
+is the complete option, unit, availability, migration and exclusion contract.
+Omitted/empty options preserve native defaults; `.sheet` call sites migrate to
+`.sheet()`. Options are immutable for one retained logical route. Equal rebuilds
+retain identity; changed options fail before native work. UIKit/Material owns
+live resizing, keyboard behavior, accessibility actions and dismissal.
+
+IOSSheetOptions/IOSSheetDetent and AndroidSheetOptions/AndroidSheetState are
+experimental. iOS 15 maps custom detents to native large; iOS 16+ admits native
+fixed/fraction detents; page sizing uses the native iOS 15–16 presentation-style
+fallback and iOS 17+ property. Android uses pinned Material Components 1.14.0
+native behavior, including an optional accessible native drag handle. See the
+[scoped validation report](tasks/native_sheet_options_2026-11-19.md) for actual
+runtime evidence and explicit older-runtime/screen-reader limitations.
+
+Configured routes require matching updated native hosts (configured prepare
+opcode 8 and settled-event version 3). Legacy unconfigured wire encoding remains
+unchanged. Live option updates/controllers are deferred; nonmodal/persistent
+sheets and Flutter-rendered bottom-sheet semantics are not admitted.
+
+The [19 November release-check matrix](NATIVE_SHEETS.md#release-check-support-matrix-19-november-2026)
+now includes a passing actual-runtime Android API 24 public interaction test.
+Physical iPhone evidence is limited to signed Release installation/launch; hosted
+and UI interaction checks did not complete before device access was withdrawn.
+iOS 15/16 execution and actual audible VoiceOver/TalkBack focus-flow acceptance
+remain open. Sheet configuration remains experimental.
+
+### Router diagnostics — 19 November 2026
+
+`Router(debugLogDiagnostics: false)` is an **experimental Natively extension**.
+Opt in with `true` to print a declaration-order route-template tree, presentation
+kinds, default template, optional names, scoped mount messages, resolution/redirect
+summaries and committed-location observations to stdout/IDE Debug Console.
+It is assertion-gated: normal profile/release builds are quiet. Disabled routers
+perform no diagnostic formatting. No builder or guard runs for route discovery.
+Route-first shell routers inherit enabled diagnostics from their enclosing Router
+when mounted, with explicit shell-branch scope; ordinary nested routers opt in
+independently and ordinary IndexedStack children are never inferred to be routes.
+Locations use templates, omitting parameter/query values and result payloads.
+Existing framework error reporting is unchanged; diagnostic failure summaries do
+not repeat exception messages/stacks. See [usage, output and evidence](tasks/router_diagnostics_2026-11-19/README.md).

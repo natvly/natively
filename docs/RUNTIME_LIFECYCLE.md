@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This document defines Natively's runtime lifecycle independent of a specific runtime implementation.
-
-Flutter Zero is the initial runtime substrate, but these semantics belong to Natively.
+This specification describes when Natively mounts widgets, handles events and
+applies updates to native views. Flutter Zero supplies the initial Dart runtime
+and tooling. Natively defines the scheduling and lifecycle described here.
 
 ## Lifecycle phases
 

@@ -237,6 +237,15 @@ Those decisions retain their existing approval gates. It does not itself impleme
 fallbacks or silently supersede feature-specific accepted decisions. Reassess them
 when the feature is admitted or changed, recording any required amendment.
 
+The experimental `NavigationBar.ios.bottomAccessory` uses `UITabAccessory`
+on iOS 26 and later. On iOS 18 with host capability 13, the retained
+regular content occupies a transparent 64-point allocation above the
+visible stock bottom bar. A qualifying primary scroll can draw behind
+it and keeps the last row clear at rest. iOS 15–17 and iOS 18 hosts
+with capability 12 use a reserved 52-point strip. Hosts below 12,
+Android and legacy top-bar or sidebar presentations omit the slot. See
+[ADR-0058](adr/0058-legacy-ios-bottom-accessory.md).
+
 
 ### AppBar subtitle and Android alignment — accepted 27 October 2026
 

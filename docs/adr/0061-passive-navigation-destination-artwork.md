@@ -97,6 +97,11 @@ compositions, backing transitions, Search and sidebar roles, theme/RTL,
 allocation, disposal/replacement, and fallback; platform acceptance is
 recorded separately.
 
+The [iPadOS 27 production acceptance](../tasks/phase_15_navigation_destination_artwork_ipad.md)
+verified regular sidebar paint and real window resizing in both directions
+for standalone and paired bars, including native selection and retained
+Dart artwork state.
+
 Flutter 3.47.2 at d3b14c876900e553bc736ca19295fc09e3853e8e provides the
 constructor baseline and widget identity oracle. Native artwork
 deliberately leaves child interactions and separate semantics outside

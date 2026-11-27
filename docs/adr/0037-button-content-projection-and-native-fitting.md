@@ -1786,6 +1786,10 @@ association is deferred. See the [API audit](../API_FIDELITY.md#primary-scroll-c
 for the intentional Flutter deviations and the existing AppBar task record for
 verification; this amendment does not claim owner visual or swipe acceptance.
 
+The approved [issue #25 amendment in ADR-0021](0021-native-text-input-and-editing.md#approved-amendment--ios-multiline-editor-below-a-native-appbar-2026-11-27)
+admits the retained UITextView of a direct unbounded multiline Scaffold body
+for the managed top association. It is not a tab-edge scroll candidate.
+
 ### Hosted background grouping extension — 23 October 2026
 
 ADR-0038's owner-approved keyed AppBar amendment adds iOS-only declared action

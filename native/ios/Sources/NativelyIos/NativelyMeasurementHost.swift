@@ -2489,7 +2489,7 @@ public func natively_ios_native_theme_abi_version() -> UInt32 { 1 }
 // Protocol compatibility is available even where the OS subtitle is a no-op.
 @_cdecl("natively_ios_app_bar_content_abi_version")
 public func natively_ios_app_bar_content_abi_version() -> UInt32 {
-    if #available(iOS 16.0, *) { return 4 }
+    if #available(iOS 16.0, *) { return 5 }
     return 2
 }
 

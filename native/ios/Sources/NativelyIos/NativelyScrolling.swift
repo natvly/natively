@@ -788,6 +788,28 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         return max(0.0, Double(baseContentSize.width - bounds.width))
     }
 
+    private func focusedMultilineEditor(matching rect: CGRect) -> NativelyTextView? {
+        func find(in view: UIView) -> NativelyTextView? {
+            guard !view.isHidden else { return nil }
+            if let editor = view as? NativelyTextView {
+                guard editor.isFirstResponder else { return nil }
+                let actual = editor.convert(editor.bounds, to: self)
+                let pixel = 1 / max(1, traitCollection.displayScale)
+                guard abs(actual.minX - rect.minX) < pixel,
+                      abs(actual.minY - rect.minY) < pixel,
+                      abs(actual.maxX - rect.maxX) < pixel,
+                      abs(actual.maxY - rect.maxY) < pixel else { return nil }
+                return editor
+            }
+            if view is UIScrollView { return nil }
+            for child in view.subviews {
+                if let editor = find(in: child) { return editor }
+            }
+            return nil
+        }
+        return find(in: contentContainer)
+    }
+
     public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
         if request.hasKeyboardOcclusion {
             keyboardOcclusionEnded = false
@@ -829,12 +851,20 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
                 ? Double(request.viewportInsets.bottom)
                 : Double(request.viewportInsets.right)
         )
+        var targetRect = request.descendantRect
+        if scrollDirection == 0 && Double(targetRect.height) > viewportExtent - insetStart - insetEnd,
+           let editor = focusedMultilineEditor(matching: targetRect) {
+            // The whole field cannot fit. Use the current native insertion
+            // geometry, after the batch has committed the editor's new size.
+            guard let caret = editor.revealableCaretRect else { return }
+            targetRect = editor.convert(caret, to: self)
+        }
         let targetStart = scrollDirection == 0
-            ? Double(request.descendantRect.minY) - request.scrollPadding.top
-            : Double(request.descendantRect.minX) - request.scrollPadding.left
+            ? Double(targetRect.minY) - request.scrollPadding.top
+            : Double(targetRect.minX) - request.scrollPadding.left
         let targetEnd = scrollDirection == 0
-            ? Double(request.descendantRect.maxY) + request.scrollPadding.bottom
-            : Double(request.descendantRect.maxX) + request.scrollPadding.right
+            ? Double(targetRect.maxY) + request.scrollPadding.bottom
+            : Double(targetRect.maxX) + request.scrollPadding.right
         let visibleStart = current + insetStart
         let visibleEnd = current + viewportExtent - insetEnd
 

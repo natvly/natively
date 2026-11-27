@@ -25,6 +25,7 @@ import 'layout_element.dart';
 import 'media_query.dart';
 import 'native_control.dart';
 import 'navigation/activity.dart';
+import 'primary_scroll.dart';
 import 'scroll_visibility.dart';
 import 'text_editing_controller.dart';
 import 'text_input_configuration.dart';
@@ -899,6 +900,7 @@ class _TextFieldElement extends NativeControlElement
 
   bool _routeActive = true;
   bool _autofocusAttempted = false;
+  bool _editorAutomatic = false;
 
   bool get _localFocused => _focusIntent.value;
 
@@ -968,6 +970,9 @@ class _TextFieldElement extends NativeControlElement
     if (!_routeActive) {
       properties['autofillEnabled'] = const NativeBoolValue(false);
     }
+    if (_editorAutomatic) {
+      properties['contentScrollView'] = const NativeBoolValue(true);
+    }
     final node = layoutNode;
     if (node is IntrinsicLeafLayoutNode &&
         node.hasSize &&
@@ -997,6 +1002,16 @@ class _TextFieldElement extends NativeControlElement
     _routeActive = NavigationActivity.of(this);
     if (wasActive != _routeActive) root.markPropertyChanged(nativeId);
     if (!_routeActive && _localFocused) resignNativeFocus();
+    final editorAutomatic =
+        textField.maxLines == null &&
+        textField.decoration?.suffixIcon == null &&
+        (dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>()
+                ?.editorAutomatic ??
+            false);
+    if (_editorAutomatic != editorAutomatic) {
+      _editorAutomatic = editorAutomatic;
+      root.markPropertyChanged(nativeId);
+    }
     final previousViewInsets = _viewInsets;
     _viewInsets = MediaQuery.maybeOf(this)?.viewInsets ?? EdgeInsets.zero;
     final nextAutofillGroup = AutofillGroup.maybeOf(this);
@@ -1146,7 +1161,7 @@ class _TextFieldElement extends NativeControlElement
       if (previousHeight != null &&
           node.size.height > previousHeight &&
           textField._growsWithContent &&
-          _viewInsets.bottom > 0) {
+          (_viewInsets.bottom > 0 || root.measurementContext?.platform == 1)) {
         _scheduleEnsureVisible();
       }
       if (_lastMinimumHeightSurplus != node.minimumHeightSurplus) {

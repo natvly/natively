@@ -4517,6 +4517,115 @@ final class NativelyIosTests: XCTestCase {
         reveal(40)
         XCTAssertEqual(scrollView.contentOffset.y, -168, accuracy: 0.001)
     }
+
+    func testOversizedOuterRevealUsesTheFocusedNativeCaret() throws {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        let scroll = NativelyScrollView(frame: CGRect(x: 0, y: 0, width: 250, height: 400))
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.contentInset.top = 74
+        scroll.updateContentSize(width: 250, height: 1500)
+        controller.view.addSubview(scroll)
+
+        let editorFrame = CGRect(x: 0, y: 0, width: 250, height: 1250)
+        let editor = NativelyTextView(frame: editorFrame, textContainer: nil)
+        editor.isScrollEnabled = false
+        editor.font = .systemFont(ofSize: 17)
+        editor.text = (1...50).map { "Independently laid out line \($0)." }.joined(separator: "\n")
+        scroll.contentContainer.addSubview(editor)
+        controller.view.layoutIfNeeded()
+        XCTAssertTrue(editor.becomeFirstResponder())
+        defer { editor.resignFirstResponder() }
+        editor.selectedTextRange = editor.textRange(from: editor.endOfDocument, to: editor.endOfDocument)
+        let expectedSelection = editor.selectedRange
+        editor.layoutIfNeeded()
+
+        func reveal() {
+            scroll.ensureVisible(NativelyEnsureVisibleRequest(
+                descendantRect: editorFrame,
+                scrollPadding: NativelyInsets(left: 0, top: 0, right: 0, bottom: 0),
+                viewportInsets: NativelyInsets(left: 0, top: 0, right: 0, bottom: 0),
+                animated: false, durationMicros: 0, curveId: 0
+            ))
+        }
+
+        scroll.setContentOffset(CGPoint(x: 0, y: -74), animated: false)
+        let caret = editor.caretRect(for: editor.endOfDocument)
+        let caretInController = editor.convert(caret, to: controller.view)
+        XCTAssertGreaterThan(caretInController.maxY, scroll.frame.maxY)
+        reveal()
+        let visibleCaret = editor.convert(caret, to: controller.view)
+        XCTAssertEqual(visibleCaret.maxY, scroll.frame.maxY, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(visibleCaret.minY, scroll.frame.minY + 74)
+        XCTAssertEqual(editor.selectedRange, expectedSelection)
+        XCTAssertEqual(editor.contentOffset.y, 0, accuracy: 0.001)
+
+        editor.selectedRange = NSRange(location: expectedSelection.location - 3, length: 3)
+        scroll.setContentOffset(CGPoint(x: 0, y: -74), animated: false)
+        let range = editor.selectedRange
+        reveal()
+        XCTAssertEqual(scroll.contentOffset.y, -74, accuracy: 0.001)
+        XCTAssertEqual(editor.selectedRange, range)
+    }
+
+    func testAssociatedEditorRevealsTheRetainedCaretAfterEditAndResize() {
+        let host = NativelyIosHost()
+        defer { host.reset() }
+        let controller = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        let editor = NativelyTextView(frame: CGRect(x: 0, y: 0, width: 280, height: 400))
+        editor.nodeId = 1
+        editor.host = host
+        editor.isRouteContentScrollView = true
+        editor.alwaysBounceVertical = true
+        editor.isScrollEnabled = true
+        editor.contentInset.top = 74
+        editor.font = .systemFont(ofSize: 17)
+        controller.view.addSubview(editor)
+        controller.setContentScrollView(editor, for: .top)
+        XCTAssertTrue(editor.becomeFirstResponder())
+        defer { editor.resignFirstResponder() }
+
+        editor.insertText((1...35).map { "Line \($0) in a retained native editor." }.joined(separator: "\n"))
+        editor.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        let selection = editor.selectedRange
+        XCTAssertEqual(selection, NSRange(location: editor.text.utf16.count, length: 0))
+        XCTAssertNotNil(editor.revealableCaretRect)
+
+        func caretInWindow() -> CGRect {
+            editor.convert(editor.caretRect(for: editor.endOfDocument), to: window)
+        }
+
+        // Reproduce a native edit whose content offset still reflects the old
+        // viewport after the edit callback and before its deferred layout.
+        editor.setContentOffset(CGPoint(x: 0, y: -74), animated: false)
+        XCTAssertGreaterThan(caretInWindow().maxY, editor.frame.maxY)
+        editor.textViewDidChange(editor)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        XCTAssertLessThanOrEqual(caretInWindow().maxY, editor.frame.maxY + 1)
+        XCTAssertEqual(editor.selectedRange, selection)
+
+        editor.frame.size.height = 250
+        editor.setNeedsLayout()
+        editor.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(caretInWindow().maxY, editor.frame.maxY + 1)
+        XCTAssertEqual(editor.selectedRange, selection)
+
+        // Scrolling the viewport alone is never a reveal trigger.
+        editor.setContentOffset(CGPoint(x: 0, y: -74), animated: false)
+        editor.layoutIfNeeded()
+        XCTAssertEqual(editor.contentOffset.y, -74, accuracy: 0.001)
+        XCTAssertGreaterThan(caretInWindow().maxY, editor.frame.maxY)
+    }
     #endif
 
     func testNegativeScrollToOffsetRejected() {

@@ -452,6 +452,12 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
 }
 
 public class NativelyTextView: UITextView, UITextViewDelegate {
+    var isRouteContentScrollView = false {
+        didSet {
+            if !isRouteContentScrollView { pendingCaretRangeGrowth = nil }
+        }
+    }
+
     public var nativelyPlaceholder: String? {
         didSet { refreshPlaceholder() }
     }
@@ -530,6 +536,9 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
     // Keep that transient lifecycle native instead of publishing it as focus.
     private var isSystemTextInteractionTransition = false
     private var suspendedSystemSelection: (base: Int32, extent: Int32)?
+    private var lastCaretViewportSize = CGSize.zero
+    private var needsCaretRevealAfterEditing = false
+    private var pendingCaretRangeGrowth: (height: CGFloat, selection: NSRange)?
 
     var ownsNativeEditingLifecycle: Bool {
         isFirstResponder || isSystemTextInteractionTransition || suspendedSystemSelection != nil
@@ -549,16 +558,113 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
         self.delegate = self
     }
 
+    public override var contentSize: CGSize {
+        didSet {
+            guard let pending = pendingCaretRangeGrowth, contentSize.height > pending.height else { return }
+            pendingCaretRangeGrowth = nil
+            // UIKit may update its range outside layoutSubviews.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.needsCaretRevealAfterEditing,
+                      self.selectedRange == pending.selection else { return }
+                self.revealRouteCaretIfNeeded()
+            }
+        }
+    }
+
     public override func layoutSubviews() {
         super.layoutSubviews()
         refreshPlaceholder()
+        let viewportSize = bounds.inset(by: adjustedContentInset).size
+        let resized = lastCaretViewportSize != viewportSize
+        lastCaretViewportSize = viewportSize
+        if let pending = pendingCaretRangeGrowth {
+            if !isFirstResponder || isTracking || isDragging || isDecelerating ||
+                selectedRange != pending.selection || markedTextRange != nil {
+                pendingCaretRangeGrowth = nil
+            }
+        }
+        if !needsCaretRevealAfterEditing && resized {
+            revealRouteCaretIfNeeded()
+        }
         guard let nodeId = nodeId else { return }
         host?.anchorDecorationToViewport(view: self, nodeId: nodeId)
+    }
+
+    // A reveal can follow the insertion caret, but may not interfere with
+    // TextKit's range handles, input method composition, or active scrolling.
+    var revealableCaretRect: CGRect? {
+        guard isFirstResponder, markedTextRange == nil,
+              !isTracking, !isDragging, !isDecelerating,
+              let range = selectedTextRange, range.isEmpty else { return nil }
+        let rect = caretRect(for: range.end)
+        guard !rect.isEmpty, !rect.isNull, !rect.isInfinite else { return nil }
+        return rect
+    }
+
+    private func revealRouteCaretIfNeeded(retryOnRangeGrowth: Bool = false) {
+        let inset = adjustedContentInset
+        let visible = bounds.inset(by: inset)
+        guard isRouteContentScrollView, alwaysBounceVertical,
+              visible.height > 0, let caret = revealableCaretRect else { return }
+        var offset = contentOffset
+        if caret.minY < visible.minY {
+            offset.y += caret.minY - visible.minY
+        } else if caret.maxY > visible.maxY {
+            offset.y += caret.maxY - visible.maxY
+        } else { return }
+
+        let maxY = max(-inset.top, contentSize.height - bounds.height + inset.bottom)
+        // UITextView can publish the full scroll range in a subsequent layout
+        // after TextKit resolves the caret. Retry once on that native growth.
+        if retryOnRangeGrowth && offset.y > maxY {
+            pendingCaretRangeGrowth = (contentSize.height, selectedRange)
+        }
+        offset.y = min(maxY, max(-inset.top, offset.y))
+        if offset != contentOffset { setContentOffset(offset, animated: false) }
+    }
+
+    private func scheduleRouteCaretRevealAfterEdit() {
+        guard isRouteContentScrollView, alwaysBounceVertical,
+              !needsCaretRevealAfterEditing else { return }
+        pendingCaretRangeGrowth = nil
+        needsCaretRevealAfterEditing = true
+        // The delegate can run before TextKit publishes the new content range.
+        // Finish the edit callback and lay out that range before measuring.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.layoutIfNeeded()
+            self.layoutOffscreenEditedCaret()
+            self.needsCaretRevealAfterEditing = false
+            self.revealRouteCaretIfNeeded(retryOnRangeGrowth: true)
+        }
+    }
+
+    private func layoutOffscreenEditedCaret() {
+        guard #available(iOS 16.0, *), isRouteContentScrollView, alwaysBounceVertical,
+              let caret = revealableCaretRect,
+              let manager = textLayoutManager, let content = manager.textContentManager else { return }
+        let visible = bounds.inset(by: adjustedContentInset)
+        guard caret.minY < visible.minY || caret.maxY > visible.maxY else { return }
+
+        // TextKit 2 can report an estimated caret and scroll range just after
+        // paste. Resolve the text between its native viewport and the caret.
+        let documentStart = content.documentRange.location
+        guard let location = content.location(documentStart, offsetBy: selectedRange.location) else { return }
+        let viewportStart = manager.textViewportLayoutController.viewportRange?.location ?? documentStart
+        let beforeViewport = location.compare(viewportStart) == .orderedAscending
+        guard let range = NSTextRange(
+            location: beforeViewport ? location : viewportStart,
+            end: beforeViewport ? viewportStart : location
+        ) else { return }
+        manager.ensureLayout(for: range)
+        setNeedsLayout()
+        layoutIfNeeded()
     }
 
     public func textViewDidChange(_ textView: UITextView) {
         refreshPlaceholder()
         guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        scheduleRouteCaretRevealAfterEdit()
         let currentText = text ?? ""
         let (base, extent) = currentSelectionOffsets()
         let (compStart, compEnd) = currentComposingOffsets()

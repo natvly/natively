@@ -1636,9 +1636,10 @@ final class NavigationPageTests: XCTestCase {
             } else if name == "__natively_runtime_frame__", let measured = generation {
                 generation = nil
                 if host.nativeAppBar(root + 1) == nil {
+                    let scrollType = presentation == 1 ? "UIScrollView" : "NativelyTextView"
                     XCTAssertEqual(self.apply(self.batch([
                         self.node(root + 1, type: "AppBar"), self.insert(parent: root, child: root + 1),
-                        self.node(root + 2, type: "UIScrollView"), self.insert(parent: root, child: root + 2, index: 1),
+                        self.node(root + 2, type: scrollType), self.insert(parent: root, child: root + 2, index: 1),
                         self.contentScrollProperty(root + 2)
                     ]), host), .ok)
                 } else if measured > 1 {
@@ -1687,7 +1688,17 @@ final class NavigationPageTests: XCTestCase {
         let first = owner.controller.viewControllers[0]
         let second = owner.controller.viewControllers[1]
         XCTAssertTrue(first.contentScrollView(for: .top) === host.registry[12])
-        XCTAssertTrue(second.contentScrollView(for: .top) === host.registry[22])
+        let editor = try XCTUnwrap(host.registry[22] as? NativelyTextView)
+        XCTAssertTrue(second.contentScrollView(for: .top) === editor)
+
+        XCTAssertEqual(apply(batch([contentScrollProperty(22, clear: true)]), host), .ok)
+        XCTAssertFalse(second.contentScrollView(for: .top) === editor)
+        XCTAssertEqual(editor.contentInsetAdjustmentBehavior, .never)
+        XCTAssertTrue(host.registry[22] === editor)
+        XCTAssertEqual(apply(batch([contentScrollProperty(22)]), host), .ok)
+        XCTAssertTrue(second.contentScrollView(for: .top) === editor)
+        XCTAssertEqual(editor.contentInsetAdjustmentBehavior, .automatic)
+
         settled = false
         owner.controller.popViewController(animated: true)
         wait { settled }
@@ -1780,13 +1791,13 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(authoritativeCount, 4)
     }
 
-    private func contentScrollProperty(_ id: UInt64) -> Data {
+    private func contentScrollProperty(_ id: UInt64, clear: Bool = false) -> Data {
         var bytes = Data([7])
         put(id, &bytes)
         let name = Data("contentScrollView".utf8)
         put(UInt16(name.count), &bytes)
         bytes.append(name)
-        bytes.append(contentsOf: [1, 1])
+        bytes.append(contentsOf: clear ? [0] : [1, 1])
         return bytes
     }
 

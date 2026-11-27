@@ -23,6 +23,7 @@ import 'safe_area.dart';
 import 'sized_box.dart';
 import 'stack.dart';
 import 'text_button.dart';
+import 'text_field.dart';
 
 /// Optional finite screen composition with generic application-widget bars.
 ///
@@ -554,12 +555,12 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     while (root != null && root is! NativeControlRootElement) {
       root = root.parent;
     }
+    final measurement = (root as NativeControlRootElement?)?.measurementContext;
     // The top slot is laid out before the body, so its mounted subtree is
     // authoritative here; the classification matches primary-scroll selection.
     final managedAppBar =
         configuration.appBar != null &&
-        root is NativeControlRootElement &&
-        root.measurementContext?.platform == 1 &&
+        measurement?.platform == 1 &&
         hostsManagedAppBar(children.elementAt(1));
     final extended =
         !managedAppBar &&
@@ -675,6 +676,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         standaloneBar || _observesStandaloneScroll
             ? _invalidateStandaloneOverlap
             : null,
+        managedAppBar &&
+            !configuration.extendBodyBehindAppBar &&
+            measurement!.supportsAppBarContentEditor,
       );
     });
     return (extended, bottomExtension);
@@ -771,6 +775,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
   Widget? _action;
   StandaloneTabOverlap? _overlap;
   VoidCallback? _invalidateOverlap;
+  bool _editorAutomatic = false;
 
   @override
   List<Widget> get childConfigurations => [
@@ -785,6 +790,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     Widget? action,
     StandaloneTabOverlap? overlap,
     VoidCallback? invalidateOverlap,
+    bool editorAutomatic,
   ) {
     if (_configuration != null &&
         _media == media &&
@@ -792,6 +798,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
         _actionBottom == actionBottom &&
         _overlap == overlap &&
         _invalidateOverlap == invalidateOverlap &&
+        _editorAutomatic == editorAutomatic &&
         identical(_body, body) &&
         identical(_action, action)) {
       return;
@@ -804,6 +811,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
       actionBottom: actionBottom,
       overlap: overlap,
       invalidateOverlap: invalidateOverlap,
+      editorAutomatic: editorAutomatic,
     );
     final next = media == null
         ? content
@@ -819,6 +827,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     _action = action;
     _overlap = overlap;
     _invalidateOverlap = invalidateOverlap;
+    _editorAutomatic = editorAutomatic;
   }
 }
 
@@ -830,6 +839,7 @@ class _ScaffoldBody extends StatelessWidget {
     required this.actionBottom,
     required this.overlap,
     required this.invalidateOverlap,
+    required this.editorAutomatic,
   });
 
   final Widget? body;
@@ -838,6 +848,7 @@ class _ScaffoldBody extends StatelessWidget {
   final double actionBottom;
   final StandaloneTabOverlap? overlap;
   final VoidCallback? invalidateOverlap;
+  final bool editorAutomatic;
 
   @override
   Widget build(BuildContext context) {
@@ -850,6 +861,7 @@ class _ScaffoldBody extends StatelessWidget {
         _ScaffoldBodyContent(
           overlap: overlap,
           invalidateOverlap: invalidateOverlap,
+          editorAutomatic: editorAutomatic,
 
           child: body,
         ),
@@ -876,11 +888,13 @@ class _ScaffoldBodyContent extends StatelessWidget {
   const _ScaffoldBodyContent({
     required this.overlap,
     required this.invalidateOverlap,
+    required this.editorAutomatic,
     required this.child,
   });
 
   final StandaloneTabOverlap? overlap;
   final VoidCallback? invalidateOverlap;
+  final bool editorAutomatic;
   final Widget? child;
 
   @override
@@ -890,7 +904,15 @@ class _ScaffoldBodyContent extends StatelessWidget {
       overlap: invalidateOverlap == null ? ancestor?.overlap : overlap,
       invalidate: invalidateOverlap ?? ancestor?.invalidate,
 
-      child: child ?? const SizedBox.shrink(),
+      child: child is TextField
+          ? NativelyPrimaryScrollScope(
+              automatic: false,
+              standaloneBottomPadding: 0,
+              editorAutomatic: editorAutomatic,
+
+              child: child!,
+            )
+          : child ?? const SizedBox.shrink(),
     );
   }
 }

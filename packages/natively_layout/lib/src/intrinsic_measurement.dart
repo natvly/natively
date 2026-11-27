@@ -312,8 +312,12 @@ class ConfiguredButtonMeasurementContext {
 
   /// Managed subtitle availability, independently of host protocol compatibility.
   bool get supportsAppBarSubtitle =>
-      const [1, 2, 3, 4].contains(appBarContentVersion) &&
+      const [1, 2, 3, 4, 5].contains(appBarContentVersion) &&
       (platform == 2 || (platform == 1 && (osMajorVersion ?? 0) >= 26));
+
+  /// The iOS host can designate a multiline editor as route content scroll.
+  bool get supportsAppBarContentEditor =>
+      platform == 1 && appBarContentVersion >= 5;
 
   bool get supportsDeterminateCircularProgress =>
       [1, 2].contains(circularProgressVersion) && platform == 2;

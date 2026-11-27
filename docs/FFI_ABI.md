@@ -1289,13 +1289,22 @@ optional int 1=start/2=center; expanded alignment remains Android-only. Mounted
 projection capability 3 additionally maps compact alignment on iOS 16+: 1 selects
 UINavigationItem.browser, 2/removal selects navigator. Shared explicit false
 requires capability 3; true/null preserve older-host compatibility. iOS hosts
-advertise 4 on 16+, 2 below that boundary. Capability 4 includes 1–3 and admits
+advertise 5 on 16+, 2 below that boundary. Capability 4 includes 1–3 and admits
 optional string iosBackIndicatorText on AppBar. It configures decorative native
 Back image text independently of predecessor/history naming. Removal clears the
 owned per-item appearance and restores predecessor display mode; empty text means
 arrow only. Native Back remains the sole interaction target. Android omits this
-iOS-only property. No record/opcode changes are introduced.
-Removal restores native defaults.
+iOS-only property. Removal restores native defaults.
+
+Capability 5 additionally admits the existing `contentScrollView` boolean on
+`NativelyTextView` for a managed AppBar route's top edge. False or null retires
+the designation on the same editor. An enclosing route scroll view remains
+authoritative. Dart omits this editor designation on Android and older iOS
+hosts. The existing ensure-visible record still carries the editor's layout
+rectangle. The iOS scroll host can use the attached focused editor's current
+native caret when the rectangle exceeds the visible viewport. No record or
+opcode changes are introduced.
+
 Removing subtitle clears native text/attributed content. Unknown properties/types
 are rejected atomically by both mutation transports. iOS 26+ applies managed
 subtitle APIs; older supported iOS intentionally displays neither subtitle nor

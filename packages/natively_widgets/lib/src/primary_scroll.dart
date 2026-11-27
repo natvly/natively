@@ -122,11 +122,13 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
   const NativelyPrimaryScrollScope({
     required this.automatic,
     required this.standaloneBottomPadding,
+    this.editorAutomatic = false,
     required super.child,
   });
 
   final bool automatic;
   final double standaloneBottomPadding;
+  final bool editorAutomatic;
 
   static bool automaticOf(BuildContext context) =>
       context
@@ -143,7 +145,8 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
   @override
   bool updateShouldNotify(NativelyPrimaryScrollScope oldWidget) =>
       automatic != oldWidget.automatic ||
-      standaloneBottomPadding != oldWidget.standaloneBottomPadding;
+      standaloneBottomPadding != oldWidget.standaloneBottomPadding ||
+      editorAutomatic != oldWidget.editorAutomatic;
 }
 
 /// Managed-chrome ownership is a property of the mounted element tree, not of a

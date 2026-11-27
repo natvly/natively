@@ -172,6 +172,29 @@ a real drag. Android retains `adjustNothing`.
 This does not move, recreate, or custom-render the native editor. Caret,
 selection, composition, and IME state remain owned by the platform control.
 
+#### Approved amendment — iOS multiline editor below a native AppBar (2026-11-27)
+
+The [issue #25 correction](../tasks/app_bar_multiline_editor_2026-11-27.md)
+was approved by the coordinating reviewer under the owner's delegated
+authority. The unbounded multiline TextField directly occupying the body
+slot of a managed iOS AppBar Scaffold may nominate its existing UITextView
+for ADR-0037's native top scroll association. The viewport stays edge-to-edge.
+UIKit owns the adjusted inset and resting offset. Explicit
+`extendBodyBehindAppBar: true` retains raw underlap. An outer scroll view,
+single-line input, other body composition or Android keeps its existing owner.
+The existing `contentScrollView` scalar admits this additional native type
+when the iOS AppBar content capability supports it.
+
+The existing iOS ensure-visible request may use the current collapsed native
+caret when the attached, focused multiline editor matches the requested
+rectangle and cannot fit in its outer viewport. Actual growth in a resized
+Scaffold can trigger the existing reveal path even when descendant MediaQuery
+has consumed the keyboard inset. Active native gestures, marked text and
+range selection take precedence. If the standalone association still leaves
+an insertion caret obscured after an edit or resize, the editor may do a
+bounded native reveal in response to that event. This amendment adds no
+wrapper, selection replay or new transport record.
+
 ### Forms and Validation
 
 Forms are framework state, not a native rendering or transport concern.

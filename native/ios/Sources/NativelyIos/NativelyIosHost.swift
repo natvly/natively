@@ -4565,7 +4565,9 @@ public final class NativelyIosHost: NSObject {
         // as AppBar. No visible-controller or global-scroll association is used.
         var contentScrollIds = Set(platformNodes.compactMap { id, node -> UInt64? in
             guard case .view(let view) = node else { return nil }
-            return (view as? NativelyScrollView)?.isRouteContentScrollView == true ? id : nil
+            let nominated = (view as? NativelyScrollView)?.isRouteContentScrollView == true ||
+                (view as? NativelyTextView)?.isRouteContentScrollView == true
+            return nominated ? id : nil
         }).intersection(nodes)
         for command in commands {
             if case .setProperty(let id, "contentScrollView", let value) = command {
@@ -4574,6 +4576,7 @@ public final class NativelyIosHost: NSObject {
             }
         }
         var contentScrollRoots: [UInt64: UInt64] = [:]
+        var editorScrollRoots: [UInt64: UInt64] = [:]
         let detachedSearchResults = Set(searchProperties.compactMap { editor, properties -> UInt64? in
             guard let owner = parents[editor], types[owner] == "NavigationBar",
                   case .intValue(let id)? = properties["resultsRoot"], id > 0 else { return nil }
@@ -4598,15 +4601,28 @@ public final class NativelyIosHost: NSObject {
                     tabPage = tabPageNavigators.contains(navigatorId) && owner.ownsPageRoot(current)
                     break
                 }
-                if types[current] == "ScrollView" || types[current] == "UIScrollView" {
+                if types[current] == "ScrollView" || types[current] == "UIScrollView" ||
+                    types[current] == "NativelyTextView" {
                     return .invalidParent
                 }
                 ancestor = parents[current]
             }
-            guard let root, occupiedAppBarRoots.contains(root) || tabPage,
-                  contentScrollRoots[root] == nil else { return .invalidNavigation }
-            contentScrollRoots[root] = id
+            guard let root else { return .invalidNavigation }
+            if types[id] == "NativelyTextView" {
+                guard occupiedAppBarRoots.contains(root), editorScrollRoots[root] == nil else {
+                    return .invalidNavigation
+                }
+                editorScrollRoots[root] = id
+            } else {
+                guard occupiedAppBarRoots.contains(root) || tabPage, contentScrollRoots[root] == nil else {
+                    return .invalidNavigation
+                }
+                contentScrollRoots[root] = id
+            }
         }
+        // The existing scroll viewport remains authoritative if both a
+        // nonbody scroll and a standalone editor nominate the same route.
+        contentScrollRoots.merge(editorScrollRoots) { scroll, _ in scroll }
 
         do {
             for id in nodes where types[id] == "NativeCircularProgress" {
@@ -5743,7 +5759,7 @@ public final class NativelyIosHost: NSObject {
             })
             owner.configureAppBars(bars, directions: directions, backIndicatorTexts: indicatorTexts)
             owner.configureContentScrollViews(contentScrollRoots.compactMapValues {
-                nativeView($0) as? NativelyScrollView
+                nativeView($0) as? UIScrollView
             }, ownsTabEdge: tabPageNavigators.contains(navigatorId))
         }
         for (barId, _) in inactiveAppBars {
@@ -6605,9 +6621,15 @@ public final class NativelyIosHost: NSObject {
 
         case ("contentScrollView", .boolValue(let selected)):
             (view as? NativelyScrollView)?.isRouteContentScrollView = selected
+            #if canImport(UIKit)
+            (view as? NativelyTextView)?.isRouteContentScrollView = selected
+            #endif
 
         case ("contentScrollView", .nullValue):
             (view as? NativelyScrollView)?.isRouteContentScrollView = false
+            #if canImport(UIKit)
+            (view as? NativelyTextView)?.isRouteContentScrollView = false
+            #endif
 
         case ("scrollDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {

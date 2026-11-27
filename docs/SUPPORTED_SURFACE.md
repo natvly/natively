@@ -571,6 +571,13 @@ The former one-shot scroll-offset query ABI does not exist. Scrollables also
 admit `ScrollViewKeyboardDismissBehavior.manual/onDrag/interactive`; iOS uses native immediate drag
 dismissal (`.onDrag`) and Android requests IME hide only after touch slop.
 
+With iOS AppBar content capability 5, a direct unbounded multiline Scaffold
+body uses its existing native editor for the managed AppBar scroll association.
+Explicit `extendBodyBehindAppBar: true` preserves raw underlap. An enclosing
+scroll view still owns its viewport and can reveal the focused caret of a
+multiline field taller than that viewport. Android and older iOS hosts keep
+their previous direct-body mapping.
+
 Selection, caret, handles, context menus, composition, autocorrect, keyboard and
 IME remain owned by `UITextField`/`UITextView` and `EditText`. `onEditingComplete`
 runs before `onSubmitted`; default completion clears composing state and resigns

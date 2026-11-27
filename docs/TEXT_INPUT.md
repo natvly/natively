@@ -207,6 +207,17 @@ physical offset. Phase 13 joins those contracts:
 The native editor continues to own caret, selection, composition, and IME state
 throughout the reveal operation.
 
+On iOS, the unbounded multiline `TextField` directly in the body of a Scaffold
+with a managed AppBar can act as the route's native content scroll view. UIKit
+adjusts the resting inset, so the placeholder and first line start below the
+bar while the document can scroll behind it. Explicit
+`extendBodyBehindAppBar: true` keeps raw underlap. An older host retains the
+previous behavior. With a surrounding scroll view, that view keeps ownership
+and reveals the focused native caret when the whole multiline field cannot fit.
+The standalone editor can also reveal its current caret when a native edit or
+viewport resize obscures it. The reveal leaves selection and composition with
+UIKit and yields to an active scroll gesture.
+
 A failed deferred reveal reports the original exception and stack through
 the framework error observer. Geometry is recorded for deduplication only
 after the scroll host accepts the request. A fresh visibility check can retry

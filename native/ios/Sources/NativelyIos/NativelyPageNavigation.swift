@@ -211,20 +211,27 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
     }
 
-    func configureContentScrollViews(_ scrolls: [UInt64: NativelyScrollView], ownsTabEdge: Bool) {
+    func configureContentScrollViews(_ scrolls: [UInt64: UIScrollView], ownsTabEdge: Bool) {
         for route in routes.values {
             let tabPage = ownsTabEdge && route.presentation.kind == 0
             let next = (route.appBarNode != nil || tabPage) ? scrolls[route.presentation.root] : nil
             let previous = route.contentScrollView(for: .top)
             if previous !== next {
                 previous?.contentInsetAdjustmentBehavior = .never
+                (previous as? NativelyTextView)?.alwaysBounceVertical = false
                 route.setContentScrollView(next, for: .top)
+            }
+            if let editor = next as? NativelyTextView, !editor.alwaysBounceVertical {
+                // The editor's vertical scroll axis must be active even when
+                // empty or short, so UIKit adjusts the resting content inset.
+                editor.alwaysBounceVertical = true
             }
             if let next, next.contentInsetAdjustmentBehavior != .automatic {
                 next.contentInsetAdjustmentBehavior = .automatic
             }
-            if tabPage && route.contentScrollView(for: .bottom) !== next {
-                route.setContentScrollView(next, for: .bottom)
+            let bottom = next as? NativelyScrollView
+            if tabPage && route.contentScrollView(for: .bottom) !== bottom {
+                route.setContentScrollView(bottom, for: .bottom)
             }
         }
     }

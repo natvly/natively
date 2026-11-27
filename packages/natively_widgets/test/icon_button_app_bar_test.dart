@@ -3752,6 +3752,112 @@ void main() {
   });
 
   test(
+    'direct multiline editor designates and retires the same native view',
+    () {
+      const editor = TextField(
+        autocorrect: true,
+        autofocus: true,
+        maxLines: null,
+        decoration: InputDecoration(
+          hintText: 'Start writing...',
+          contentPadding: EdgeInsets.all(16),
+          border: InputBorder.none,
+        ),
+      );
+      const capabilities = ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 9,
+        appBarButtonHostingVersion: 2,
+        appBarContentVersion: 5,
+        osMajorVersion: 26,
+        osMinorVersion: 4,
+        osPatchVersion: 0,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'UIKit/fixture',
+      );
+      final fixture = _Fixture(
+        const _ManagedScreen(body: editor, behind: false),
+        constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+        context: capabilities,
+      );
+      addTearDown(fixture.dispose);
+
+      NativeNode nativeEditor(_Fixture fixture) => fixture
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .singleWhere((node) => node.viewType.value == 'NativelyTextView');
+
+      final initial = nativeEditor(fixture);
+      expect(initial.frame.top, 0);
+      expect(
+        initial.properties['contentScrollView'],
+        const NativeValue.bool(true),
+      );
+
+      fixture.update(const _ManagedScreen(body: editor, behind: true));
+      expect(nativeEditor(fixture).id, initial.id);
+      expect(nativeEditor(fixture).frame, initial.frame);
+      expect(nativeEditor(fixture).properties['contentScrollView'], isNull);
+
+      fixture.update(const _ManagedScreen(body: editor, behind: false));
+      expect(nativeEditor(fixture).id, initial.id);
+      expect(
+        nativeEditor(fixture).properties['contentScrollView'],
+        const NativeValue.bool(true),
+      );
+
+      fixture.update(
+        const _ManagedScreen(
+          behind: false,
+
+          body: SingleChildScrollView(child: editor),
+        ),
+      );
+      final outer = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'UIScrollView',
+      );
+      expect(
+        outer.properties['contentScrollView'],
+        const NativeValue.bool(true),
+      );
+      expect(nativeEditor(fixture).properties['contentScrollView'], isNull);
+
+      final older = _Fixture(
+        const _ManagedScreen(body: editor, behind: false),
+        constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+      );
+      addTearDown(older.dispose);
+      expect(nativeEditor(older).properties['contentScrollView'], isNull);
+
+      final android = _Fixture(
+        const _ManagedScreen(body: editor, behind: false),
+        constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+        context: const ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 3,
+          staticAppBarMeasurementVersion: 2,
+          appBarContentVersion: 5,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'Android/fixture',
+        ),
+      );
+      addTearDown(android.dispose);
+      expect(
+        android.engine.committedSnapshot.nodes.values.any(
+          (node) => node.properties.containsKey('contentScrollView'),
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'primary selection is first eligible non-nested scroll and updates retained views',
     () {
       final fixture = _Fixture(

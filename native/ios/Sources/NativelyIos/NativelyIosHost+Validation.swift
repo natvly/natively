@@ -461,7 +461,8 @@ extension NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "contentScrollView":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
+            if viewType == nil || viewType == "UIScrollView" ||
+                viewType == "ScrollView" || viewType == "NativelyTextView" {
                 if case .boolValue = value { return true }
                 if case .nullValue = value { return true }
             }

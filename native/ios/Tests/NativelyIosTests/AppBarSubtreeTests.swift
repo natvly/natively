@@ -29,7 +29,7 @@ final class AppBarSubtreeTests: XCTestCase {
         XCTAssertEqual(item.style, .navigator)
         XCTAssertNil(item.title)
         XCTAssertTrue(item.titleView === content, "The existing subtree owner removes composition separately")
-        XCTAssertEqual(natively_ios_app_bar_content_abi_version(), 4)
+        XCTAssertEqual(natively_ios_app_bar_content_abi_version(), 5)
     }
 
     func testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership() throws {

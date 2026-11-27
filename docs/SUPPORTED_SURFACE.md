@@ -946,6 +946,13 @@ component value. Without either declaration the native component defaults
 remain in effect. Existing Android capability and UIKit appearance policies
 apply. [Application theme decision](adr/0060-navigation-bar-application-theme.md)
 
+The component theme also accepts experimental `NavigationBarBadgeAppearance`
+for Android capability 6 and supported UIKit UITabBarItem strips.
+`IOSNavigationBarThemeData` supplies standard paint and paired scroll-edge
+paint on supported visible iOS 18 bottom bars. A non-null explicit UIKit
+bar value replaces the matching theme value. Older hosts keep native or
+existing semantic defaults. [Public theme API](NAVIGATION_BAR_THEME.md).
+
 ## Phase 15A: Stage 1 theme foundation
 
 Stage 1's approved minimum subset is complete and experimental. The complete

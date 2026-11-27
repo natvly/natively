@@ -2,6 +2,8 @@ package com.natively.android
 
 import android.content.Context
 import android.view.ContextThemeWrapper
+import android.view.View
+import android.widget.LinearLayout
 import com.google.android.material.search.SearchView
 import org.junit.Assert.*
 import org.junit.Test
@@ -17,6 +19,37 @@ class AppBarSearchTest {
         RuntimeEnvironment.getApplication(), if (dark)
             com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
             com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+
+    @Test fun toolbarEndMarginFollowsTheExpressiveAssemblyStyleInBothDirections() {
+        val context = theme(true)
+        val width = 1280
+        // Pinned MDC Expressive Toolbar XML has 4dp at the logical end.
+        // AppBarWithSearch explicitly replaces this parent margin with zero.
+        val defaultEnd = (4 * context.resources.displayMetrics.density).toInt()
+        for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
+            val bar = NativelyAppBar.create(context)
+            bar.configure(2, "Chats", direction)
+            val search = NativelyAppBarSearch(context)
+            fun assertEndMargin(expected: Int) {
+                bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                bar.layout(0, 0, width, bar.measuredHeight)
+
+                val toolbar = bar.toolbar
+                val row = toolbar.parent as LinearLayout
+                val actual = if (direction == View.LAYOUT_DIRECTION_RTL) toolbar.left else row.width - toolbar.right
+                assertEquals("Logical end in direction $direction", expected, actual)
+            }
+
+            assertEndMargin(defaultEnd)
+            bar.setSearchBar(search.searchBar, integrated = true)
+            assertEndMargin(0)
+            bar.setSearchBar(null)
+            assertEndMargin(defaultEnd)
+            bar.refreshTheme(theme(false))
+            assertEndMargin(defaultEnd)
+        }
+    }
 
     @Test fun integratedFieldRemainsUsableWhenAttachedAfterExpandedTitleMeasurement() {
         for (size in listOf(1, 2)) for (direction in listOf(0, 1)) {

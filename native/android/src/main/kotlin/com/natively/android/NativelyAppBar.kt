@@ -259,23 +259,33 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         toolbar.setTitleMargin(native.titleMarginStart, native.titleMarginTop, native.titleMarginEnd, native.titleMarginBottom)
         toolbar.popupTheme = native.popupTheme
         toolbar.touchscreenBlocksFocus = native.touchscreenBlocksFocus
+        applyToolbarEndMargin(native.context)
         val attributes = native.context.obtainStyledAttributes(null, intArrayOf(
-            androidx.appcompat.R.attr.buttonGravity, android.R.attr.layout_marginEnd,
+            androidx.appcompat.R.attr.buttonGravity,
             androidx.appcompat.R.attr.titleTextAppearance, androidx.appcompat.R.attr.subtitleTextAppearance),
             androidx.appcompat.R.attr.toolbarStyle, androidx.appcompat.R.style.Widget_AppCompat_Toolbar)
         try {
             nativeButtonGravity = attributes.getInt(0, android.view.Gravity.TOP)
-            (toolbar.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
-                it.marginEnd = attributes.getDimensionPixelSize(1, 0)
-                toolbar.layoutParams = it
-            }
-            val title = attributes.getResourceId(2, 0)
-            val subtitle = attributes.getResourceId(3, 0)
+            val title = attributes.getResourceId(1, 0)
+            val subtitle = attributes.getResourceId(2, 0)
             if (title != 0) toolbar.setTitleTextAppearance(native.context, title)
             if (subtitle != 0) toolbar.setSubtitleTextAppearance(native.context, subtitle)
         } finally { attributes.recycle() }
         collapsingHost?.let(::styleSearchHost)
         integratedHost?.let(::styleSearchHost)
+    }
+
+    private fun applyToolbarEndMargin(context: Context) {
+        // The parent reads layout attributes during XML inflation. This Toolbar
+        // is assembled programmatically, so its row must apply the chosen style's margin.
+        val attributes = context.obtainStyledAttributes(null, intArrayOf(android.R.attr.layout_marginEnd),
+            androidx.appcompat.R.attr.toolbarStyle, androidx.appcompat.R.style.Widget_AppCompat_Toolbar)
+        val marginEnd = try { attributes.getDimensionPixelSize(0, 0) } finally { attributes.recycle() }
+        val placement = toolbar.layoutParams as LinearLayout.LayoutParams
+        if (placement.marginEnd != marginEnd) {
+            placement.marginEnd = marginEnd
+            toolbar.layoutParams = placement
+        }
     }
 
     private fun refreshToolbarTheme(native: Toolbar) {
@@ -417,6 +427,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             override fun onViewDetachedFromWindow(view: android.view.View) { disposeApplicationMenu() }
         })
         chrome.addView(toolbar, LinearLayout.LayoutParams(0, -2, 1f))
+        applyToolbarEndMargin(toolbar.context)
         addView(chrome, LayoutParams(-1, -1))
     }
 
@@ -543,7 +554,11 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     fun refreshTheme(theme: Context) {
         themeContext = theme
         if (integratedSearch) applyAssemblyStyle()
-        else refreshToolbarTheme(com.google.android.material.appbar.MaterialToolbar(assemblyContext()))
+        else {
+            val native = com.google.android.material.appbar.MaterialToolbar(assemblyContext())
+            refreshToolbarTheme(native)
+            applyToolbarEndMargin(native.context)
+        }
         integratedHost?.let(::styleSearchHost)
 
         // Toolbar caches subtitle appearance when its TextView is first created.

@@ -98,9 +98,12 @@ the native defaults for these four fields. UIKit ignores them.
 UIKit continues to own system bar appearance. In a presented
 `UITabBarItem` strip, `IOSNavigationBarOptions.badgeAppearance` opts into
 foreground and background colors independently. Omitted colors use their
-native defaults. A dot uses only the background. Other UIKit presentations
-and hosts without the independent badge capability retain native badge paint.
-Android retains its existing app palette roles for badge paint.
+native defaults. A dot uses only the background. On iPhone with iOS 27 or
+later this can also color the ordinary standalone automatic strip with
+scroll minimization or a bottom accessory. Search, the sidebar, other
+modern presentations and older hosts without the independent badge capability
+retain native badge paint. For shared colors and Android defaults, see the
+[navigation bar theme](NAVIGATION_BAR_THEME.md).
 
 ### UIKit standard and scroll-edge colors
 

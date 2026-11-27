@@ -243,8 +243,10 @@ iOS 26.4 proof supports this backing. The prior retained `UITab`
 comparison on iOS 27 does not support a modern tint claim. An
 independent bar uses its real presented items. A paired bar uses the
 ordinary legacy pane items while UIKit owns their tab strip. Neither
-style nor clearing changes the selected destination or the native tint
-for modern tabs, Search or the sidebar.
+style nor clearing changes the selected destination. Ordinary standalone
+iPhone controllers can also style the real presented item when it matches
+the authored pane, as specified in [ADR-0060](0060-navigation-bar-application-theme.md#ordinary-controller-backed-iphone-strip).
+Search, sidebar and the paired modern strip keep native badge paint.
 
 Advertise support via the independent optional
 `natively_ios_navigation_bar_badge_appearance_version` symbol at 1.

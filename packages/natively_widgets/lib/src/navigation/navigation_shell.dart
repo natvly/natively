@@ -1317,7 +1317,9 @@ final class IOSNavigationBarOptions {
   final IOSNavigationBarCustomization? customization;
 
   /// Explicit paint for a strip backed by presented UIKit tab bar items.
-  /// The modern tab strip, Search and sidebar retain their native badge paint.
+  /// This includes the ordinary automatic standalone iPhone strip on iOS 27
+  /// and later when UIKit presents the matching pane items. Search, the
+  /// sidebar and paired modern tabs keep their native badge paint.
   final IOSNavigationBarBadgeAppearance? badgeAppearance;
 
   /// Explicit paint for a visible bottom UIKit tab bar on iOS 18.

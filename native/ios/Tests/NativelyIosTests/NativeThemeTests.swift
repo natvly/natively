@@ -255,6 +255,59 @@ final class NativeSelectedIconTests: XCTestCase {
     }
 
     @MainActor
+    func testStandaloneControllerBadgeStylesThePresentedOrdinaryItems() throws {
+        guard #available(iOS 27.0, *), UIDevice.current.userInterfaceIdiom == .phone
+        else { throw XCTSkip("Requires an iOS 27 iPhone") }
+
+        let route = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 956))
+        window.rootViewController = route
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        let bar = NativelyNavigationBarView()
+        bar.publicationAllowsAttachment = { true }
+        route.view.addSubview(bar)
+
+        let destinations = #"[1,true,false,[["Updates","bell",null,true],["Chats","bubble",null,true]],"#
+        let baseline = destinations + #"{"version":3,"badges":["2",null],"iosMinimizeBehavior":"onScrollDown"}]"#
+        bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(baseline)))
+        bar.updateController(scroll: nil, hasSearch: false, accessory: UIView())
+        bar.updateSearchContainment()
+
+        let controller = try XCTUnwrap(route.children.first as? UITabBarController)
+        let item = try XCTUnwrap(controller.tabBar.items?.first)
+        let independent = try XCTUnwrap(bar.items?.first)
+        XCTAssertTrue(item === controller.tabs.first?.viewController?.tabBarItem)
+        XCTAssertFalse(item === independent)
+        XCTAssertEqual(controller.tabBarMinimizeBehavior, .onScrollDown)
+        XCTAssertNotNil(controller.bottomAccessory)
+        let originalBackground = item.badgeColor
+        let originalText = item.badgeTextAttributes(for: .normal) as NSDictionary?
+
+        let both = destinations + #"{"version":15,"badges":["2",null],"iosMinimizeBehavior":"onScrollDown","iosBadgeAppearance":{"backgroundColor":4278255360,"foregroundColor":4278190080}}]"#
+        let paint = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(both))
+        bar.configure(paint)
+        XCTAssertEqual(item.badgeColor, NativelyTextStyleResolver.resolveColor(0xff00ff00))
+        XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor,
+                       NativelyTextStyleResolver.resolveColor(0xff000000))
+        XCTAssertNil(independent.badgeColor)
+        XCTAssertEqual(item.badgeValue, "2")
+        XCTAssertEqual(controller.selectedIndex, 1)
+
+        bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(baseline)))
+        XCTAssertTrue(controller.tabBar.items?.first === item)
+        XCTAssertEqual(item.badgeColor, originalBackground)
+        XCTAssertEqual(item.badgeTextAttributes(for: .normal) as NSDictionary?, originalText)
+
+        bar.configure(paint)
+        bar.detachSearch()
+        XCTAssertEqual(item.badgeColor, originalBackground)
+        XCTAssertEqual(item.badgeTextAttributes(for: .normal) as NSDictionary?, originalText)
+        XCTAssertEqual(independent.badgeColor, NativelyTextStyleResolver.resolveColor(0xff00ff00))
+    }
+
+    @MainActor
     func testStandaloneErrorPalettePreservesUIKitBadge() throws {
         let bar = NativelyNavigationBarView()
         let model = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(

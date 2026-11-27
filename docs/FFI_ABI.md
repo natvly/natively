@@ -1967,7 +1967,9 @@ other capability tier, including v14 iPad customization. Missing
 export, absence and both colors null retain the exact previous
 outgoing metadata. Native code uses the explicit values only on the
 presented `UITabBarItem` backing and restores each independent
-default on clearing. Semantics and paint from `UITab` are unchanged.
+default on clearing. The automatic standalone iPhone controller can use
+the same paint on iOS 27 and later when UIKit presents the authored pane
+items. `UITab` remains the source of the badge value on that controller.
 
 On iPadOS 27 and later, iOS capability 14 admits version 14 for a
 standalone or paired tab with explicit `iosMode: "tabSidebar"`.

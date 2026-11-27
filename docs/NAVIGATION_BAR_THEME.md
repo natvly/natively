@@ -104,9 +104,12 @@ role (`error` for the background, `onError` for text) or the native Material
 default. Explicit badge colors leave those palette roles unchanged. An
 empty badge string is a dot and uses only the background color.
 
-UIKit retains system badge colors on modern UITab, Search, and sidebar
-presentations. Hosts with the UIKit badge capability paint supported
-UITabBarItem-backed strips. Standard surface and separator paint apply
+Hosts with the UIKit badge capability paint supported `UITabBarItem`
+strips. On iPhone with iOS 27 or later, this includes the ordinary
+automatic standalone strip with a native bottom accessory or scroll
+minimization when UIKit presents the matching pane items. Search,
+the sidebar and paired modern tabs retain system badge colors.
+Standard surface and separator paint apply
 on a supported visible bottom bar on iOS 18. Scroll-edge paint applies
 in the supported paired composition. Android badge paint requires
 navigation options capability 6. Older hosts retain their existing

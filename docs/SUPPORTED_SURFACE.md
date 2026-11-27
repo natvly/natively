@@ -914,9 +914,11 @@ tree remain intact through palette changes.
 the independent iOS badge capability. Each explicit color styles the
 presented `UITabBarItem` and clears back to its own native default.
 Public fixtures verified the standalone independent strip on iOS 26.4
-and 27 and the ordinary paired strip on iOS 26.4. Modern `UITab` backing
-keeps native paint, including the paired iOS 27 fixture. Older hosts
-keep native paint. Spoken badge accessibility and live verification on
+and 27 and the ordinary paired strip on iOS 26.4. The controller-backed
+automatic standalone iPhone strip also styles its matching presented items
+on iOS 27 and later. Search, explicit modes, prominence, the sidebar, the
+paired modern strip and older hosts without the capability retain their
+existing appearance. Spoken badge accessibility and live verification on
 earlier runtimes remain open. [Public guide](NAVIGATION_BAR.md)
 
 `IOSNavigationBarOptions.standardAppearance` and `.scrollEdgeAppearance`

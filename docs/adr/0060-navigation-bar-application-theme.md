@@ -56,8 +56,9 @@ application component theme as a whole. A newly constructed theme clears
 overrides, while `copyWith` retains the value for null arguments.
 
 UIKit uses its existing badge and bar appearance capabilities and bytes.
-It paints badges on the verified UITabBarItem-backed strip. Modern UITab,
-Search, and sidebar presentations retain their native badge paint. The
+It paints badges on verified UITabBarItem-backed strips, including the
+ordinary standalone iPhone controller described below. Search, the sidebar
+and the modern paired UITab presentation retain native badge paint. The
 existing iOS 18 visible bottom-bar restrictions apply to standard paint
 and to paired scroll-edge paint. The theme does not activate any native
 controller or select a presentation.
@@ -81,3 +82,20 @@ selection when running the new Dart declaration. Conformance tests
 cover iOS 18 standard and paired scroll-edge packets, empty local
 scopes, explicit UIKit overrides, and Android tier composition.
 The iOS 18 theme path was checked at the descriptor boundary in this run.
+
+### Ordinary controller-backed iPhone strip
+
+On iOS 27 and later, a standalone route's automatic iPhone bottom strip
+can expose ordinary `UITab` panes as the actual `UITabBarItem` objects in
+the controller's public `tabBar.items`. The route-local controller uses
+the existing retained per-item styling when the presented list matches
+the authored pane items by identity and order. It restores defaults on
+departure from that backing or controller detachment. Search, explicit
+presentation modes, prominence and sidebar customization keep their
+existing appearance behavior. Badge values and selection stay under
+the same UIKit owner. No payload or capability changes.
+
+A stock iPhone 18 Pro Max simulator on iOS 27.0 (24A434) rendered
+background-only, foreground-only, both, and exact native reset on the
+retained item with a real UIKit accessory and scroll minimization.
+Setting whole-bar appearances held stale paint on that same controller.

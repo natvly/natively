@@ -670,6 +670,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
     weak var search: NativelyAppBarSearch?
     let searchPage = UIViewController()
     private let tabs = Controller()
+    private let badgeStyling = NativelyTabBadgeStyling()
     private var tabObjects: [AnyObject] = []
     @available(iOS 18.0, *)
     private var authoredTabs: [UITab] { tabObjects.compactMap { $0 as? UITab } }
@@ -1028,6 +1029,24 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         if !isInitialConfiguration {
             applySelection(value.selected, nativeSelection: nativeSelection, ordinaryCount: ordinaryCount)
         }
+        updateBadgeAppearance()
+    }
+
+    @available(iOS 26.0, *)
+    private func updateBadgeAppearance() {
+        guard #available(iOS 27.0, *), tabs.parent != nil,
+              tabs.traitCollection.userInterfaceIdiom == .phone, search == nil,
+              let configuration = bar?.configuration, configuration.mode == nil,
+              configuration.customization == nil, configuration.prominentDestinationIndex == nil,
+              let appearance = configuration.badgeAppearance,
+              let items = tabs.tabBar.items, items.count == authoredTabs.count,
+              zip(items, authoredTabs).allSatisfy({ item, tab in item === tab.viewController?.tabBarItem })
+        else {
+            badgeStyling.apply(nil, to: [])
+            return
+        }
+
+        badgeStyling.apply(appearance, to: items)
     }
 
     private var artworkIndices = Set<Int>()
@@ -1128,6 +1147,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         addSubview(tabs.view)
         route.view.addSubview(self)
         tabs.didMove(toParent: route)
+        if #available(iOS 27.0, *) { updateBadgeAppearance() }
         scheduleChromeUpdate()
         return true
     }
@@ -1139,6 +1159,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
 
     func detach() {
         guard let route = tabs.parent else { return }
+        badgeStyling.apply(nil, to: [])
         restoreHostedPrimaryScroll()
         search?.controller.isActive = false
         if search != nil { bar?.onSearchChrome?(route, false) }
@@ -1187,6 +1208,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
 
     private func publishChrome() {
         guard #available(iOS 26.0, *), window != nil, tabs.parent != nil, bounds.height > 0 else { return }
+        if #available(iOS 27.0, *) { updateBadgeAppearance() }
         let regular = usesRegularChrome
         updateSearchCloseItem(onPad: tabs.traitCollection.userInterfaceIdiom == .pad)
         let searchSelected = searchOwnsChrome

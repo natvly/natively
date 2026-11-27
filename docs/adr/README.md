@@ -119,3 +119,5 @@ None for Phase 14E.
   (**Accepted**, 2026-11-17; owner-approved with the iOS scroll-parity measurements).
   The same day, ADR-0018 gained an accepted learned-estimate amendment and
   ADR-0043 an accepted tracked-relocation amendment.
+
+- [ADR-0063 · AppBar component theme](0063-appbar-component-theme.md)

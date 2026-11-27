@@ -31,15 +31,6 @@ enum AndroidCollapsingSize {
   large,
 }
 
-/// Android-native title placement. Omission restores the themed native default.
-enum AndroidAppBarTitleAlignment {
-  /// Aligns the title to the logical leading edge.
-  start,
-
-  /// Centers the title subject to the native toolbar's fitting rules.
-  center,
-}
-
 /// Android-native AppBar size, title-placement and compact-row padding.
 ///
 /// Null alignment values preserve the themed native placement; clearing an
@@ -187,6 +178,11 @@ class AppBar extends NativeControl {
     this.leadingWidth,
     this.actions,
     this.toolbarHeight,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.shadowColor,
+    this.titleTextStyle,
+    this.subtitleTextStyle,
     this.ios,
     this.android,
     this.titleSize = AppBarTitleSize.standard,
@@ -202,7 +198,7 @@ class AppBar extends NativeControl {
   final Widget? subtitle;
 
   /// Compact native title placement; null preserves the native default.
-  /// No Flutter AppBarTheme or action-count alignment heuristic is applied.
+  /// The nearest [AppBarTheme] can supply a default. Native fitting applies.
   ///
   /// On Android, [AndroidAppBarStyle.titleAlignment] takes precedence. Otherwise
   /// true requests native center and false requests logical start. Returning to
@@ -252,6 +248,26 @@ class AppBar extends NativeControl {
   /// Optional finite nonnegative standard-toolbar height request. Must be omitted
   /// for medium/large titleSize; native iOS chrome retains its geometry ownership.
   final double? toolbarHeight;
+
+  /// Explicit paint for the supported native background surfaces.
+  /// An omitted value follows [AppBarTheme] or the platform appearance.
+  final Color? backgroundColor;
+
+  /// Default paint for native labels and ordinary native bar items.
+  /// Explicit child and item styles take precedence.
+  final Color? foregroundColor;
+
+  /// Paint for the native separator or outline shadow where available.
+  /// The platform owns whether the current bar draws a shadow.
+  final Color? shadowColor;
+
+  /// Color, family, size, weight and italic for a plain native title.
+  /// An explicit child Text field takes precedence.
+  final TextStyle? titleTextStyle;
+
+  /// Like [titleTextStyle], for a plain native subtitle. On iOS it requires
+  /// the same operating-system support as [subtitle].
+  final TextStyle? subtitleTextStyle;
 
   /// UIKit-specific grouping/leading/title policy; valid foreign-platform tuning
   /// has no effect on Android, but invalid combinations still fail validation.
@@ -326,11 +342,6 @@ class AppBar extends NativeControl {
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
       _StaticAppBarLayoutNode(height: _explicitHeight());
-
-  @override
-  void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
-    (node as SizedBoxLayoutNode).height = _explicitHeight();
-  }
 
   @override
   NativeControlElement createElement() => _AppBarElement(this);
@@ -494,6 +505,8 @@ class _AppBarElement extends NativeControlElement {
     }
   }
 
+  bool get _supportsPaint => root.measurementContext?.appBarPaintVersion == 1;
+
   @override
   void scopedChildReconciled() => markNeedsBuild();
 
@@ -549,24 +562,42 @@ class _AppBarElement extends NativeControlElement {
     }
     final projected = label(contents?.title, 'title');
     final subtitle = label(contents?.subtitle, 'subtitle');
-    final sharedAlignment = switch (bar.centerTitle) {
+    final theme = AppBarTheme.of(this);
+    final androidTheme = theme.android;
+    AndroidAppBarTitleAlignment? alignment(bool? center) => switch (center) {
       true => AndroidAppBarTitleAlignment.center,
       false => AndroidAppBarTitleAlignment.start,
       null => null,
     };
-    final compactAlignment = _iosManaged
-        ? sharedAlignment
-        : bar.android?.titleAlignment ?? sharedAlignment;
 
     final contentVersion = root.measurementContext?.appBarContentVersion;
+    final supportsAlignment = const [1, 2, 3, 4, 5].contains(contentVersion);
+    final supportsIOSPlacement = const [3, 4, 5].contains(contentVersion);
+    final explicitCompact = _iosManaged
+        ? alignment(bar.centerTitle)
+        : bar.android?.titleAlignment ?? alignment(bar.centerTitle);
+    final compactAlignment =
+        explicitCompact ??
+        (_iosManaged
+            ? (supportsIOSPlacement ? alignment(theme.centerTitle) : null)
+            : (supportsAlignment
+                  ? androidTheme?.titleAlignment ?? alignment(theme.centerTitle)
+                  : null));
+    final expandedAlignment =
+        bar.android?.expandedTitleAlignment ??
+        (supportsAlignment && bar.titleSize != AppBarTitleSize.standard
+            ? androidTheme?.expandedTitleAlignment
+            : null);
+
     final paddingContext = root.measurementContext;
     final paddingDensity = paddingContext?.density ?? 1;
     final supportsPadding =
         !_iosManaged &&
         paddingContext?.platform == 2 &&
         paddingContext?.staticAppBarMeasurementVersion == 6;
-    final startPadding = bar.android?.startPadding;
-    final endPadding = bar.android?.endPadding;
+    final startPadding =
+        bar.android?.startPadding ?? androidTheme?.startPadding;
+    final endPadding = bar.android?.endPadding ?? androidTheme?.endPadding;
     for (final (name, value) in [
       ('startPadding', startPadding),
       ('endPadding', endPadding),
@@ -584,7 +615,7 @@ class _AppBarElement extends NativeControlElement {
     }
     if ((subtitle != null ||
             (!_iosManaged &&
-                (compactAlignment != null ||
+                (explicitCompact != null ||
                     bar.android?.expandedTitleAlignment != null))) &&
         !const [1, 2, 3, 4, 5].contains(contentVersion)) {
       throw UnsupportedError(
@@ -703,10 +734,22 @@ class _AppBarElement extends NativeControlElement {
         );
       }
     }
+    final paint = [
+      bar.backgroundColor ?? theme.backgroundColor,
+      bar.foregroundColor ?? theme.foregroundColor,
+      bar.shadowColor ?? theme.shadowColor,
+    ];
+    for (final channel in paint.nonNulls) {
+      _validateAppBarColor(channel);
+    }
     final pageBack = NavigationActivity.canImplyPageBack(this);
     final previousTitleSize = _configuration?['appBarTitleSize'];
     _configuration = Map.unmodifiable({
       ...nativeThemeProperties(this, root.measurementContext),
+      if (_supportsPaint && paint.any((color) => color != null))
+        'appBarPaint': NativeValue.string(
+          jsonEncode([1, for (final color in paint) color?.value]),
+        ),
       if (contents?.search case final _AppBarSearchElement element)
         'searchNode': NativeValue.int(element.nativeId.value),
       if (bar.titleSize != AppBarTitleSize.standard)
@@ -742,9 +785,9 @@ class _AppBarElement extends NativeControlElement {
       if (compactAlignment != null &&
           (!_iosManaged || const [3, 4, 5].contains(contentVersion)))
         'appBarTitleAlignment': NativeValue.int(compactAlignment.index + 1),
-      if (!_iosManaged && bar.android?.expandedTitleAlignment != null)
+      if (!_iosManaged && expandedAlignment != null)
         'appBarExpandedTitleAlignment': NativeValue.int(
-          bar.android!.expandedTitleAlignment!.index + 1,
+          expandedAlignment.index + 1,
         ),
       // Leading, title and actions lay out in the ambient direction, with or
       // without a title. An explicit title or subtitle direction applies only
@@ -761,8 +804,25 @@ class _AppBarElement extends NativeControlElement {
     });
     if (!hasNativeOwnedGeometry) {
       final node = layoutNode as _StaticAppBarLayoutNode;
+      final themedHeight =
+          paddingContext?.platform == 2 &&
+              bar.titleSize == AppBarTitleSize.standard
+          ? theme.toolbarHeight
+          : null;
+      if (themedHeight != null &&
+          (!themedHeight.isFinite || themedHeight < 0)) {
+        throw ArgumentError.value(
+          themedHeight,
+          'AppBarThemeData.toolbarHeight',
+        );
+      }
+      final height = bar._explicitHeight() ?? themedHeight;
+      node.height = height;
       node.measure = _measureStatic;
       node.markNeedsLayout();
+      // A label's native typography can change the measured height even when
+      // there is no explicit toolbarHeight. Publish the resulting frame.
+      markNativeGeometryChanged();
     }
     if (previousTitleSize != _configuration?['appBarTitleSize']) {
       invalidateNativelyPrimaryScrolls(this);
@@ -1042,6 +1102,16 @@ class _AppBarContentsElement extends Element {
   }
 }
 
+void _validateAppBarColor(Color color) {
+  if (color.value < 0 || color.value > 0xffffffff) {
+    throw ArgumentError.value(
+      color,
+      'AppBar paint',
+      'Expected unsigned 32-bit ARGB.',
+    );
+  }
+}
+
 class _AppBarTitleTextElement extends Element {
   _AppBarTitleTextElement(Text super.widget, this.bar);
 
@@ -1067,6 +1137,26 @@ class _AppBarTitleTextElement extends Element {
     properties.remove('textOverflow');
 
     final style = title.style;
+    final declaration = bar.widget as AppBar;
+    final theme = AppBarTheme.of(bar);
+    final componentStyle = isSubtitle
+        ? theme.subtitleTextStyle
+        : theme.titleTextStyle;
+    final barStyle = isSubtitle
+        ? declaration.subtitleTextStyle
+        : declaration.titleTextStyle;
+    if (bar._supportsPaint) {
+      final color =
+          style?.color ??
+          barStyle?.color ??
+          declaration.foregroundColor ??
+          componentStyle?.color ??
+          theme.foregroundColor;
+      if (color != null) {
+        _validateAppBarColor(color);
+        properties['textColor'] = NativeValue.color(color.value);
+      }
+    }
     if (isSubtitle || bar.root.measurementContext?.platform == 2) {
       // An explicit field overrides only that native title metric. Ordinary
       // Text defaults must not fill in the remaining Expressive typography.
@@ -1084,6 +1174,31 @@ class _AppBarTitleTextElement extends Element {
       properties.remove('fontWeight');
       properties.remove('fontStyle');
       properties.remove('fontFamily');
+    }
+    if (bar._supportsPaint && (barStyle != null || componentStyle != null)) {
+      final effective = (componentStyle ?? const TextStyle())
+          .merge(barStyle)
+          .merge(style);
+      properties
+        ..remove('fontSize')
+        ..remove('fontWeight')
+        ..remove('fontStyle')
+        ..remove('fontFamily');
+      if (effective.fontSize case final size?) {
+        if (!size.isFinite || size <= 0 || size > 4096) {
+          throw ArgumentError.value(size, 'AppBar label fontSize');
+        }
+        properties['fontSize'] = NativeValue.double(size);
+      }
+      if (effective.fontWeight case final weight?) {
+        properties['fontWeight'] = NativeValue.int(weight.value);
+      }
+      if (effective.fontStyle case final variant?) {
+        properties['fontStyle'] = NativeValue.int(variant.index);
+      }
+      if (effective.fontFamily case final family?) {
+        properties['fontFamily'] = NativeValue.string(family);
+      }
     }
     if (title.textDirection == null) properties.remove('textDirection');
     resolved = Map.unmodifiable(properties);

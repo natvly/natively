@@ -1098,8 +1098,8 @@ final class NavigationPageTests: XCTestCase {
             barProperty(11, "appBarTitle.fontWeight", .intValue(700))
         ]), host), .ok)
         let referenceFont = UIFont.systemFont(ofSize: 22, weight: .bold)
-        for attributes in [owner.controller.navigationBar.titleTextAttributes,
-                           owner.controller.navigationBar.largeTitleTextAttributes] {
+        for attributes in [bar.standardAppearance?.titleTextAttributes,
+                           bar.scrollEdgeAppearance?.largeTitleTextAttributes] {
             let actual = try XCTUnwrap(attributes?[.font] as? UIFont)
             XCTAssertEqual(actual.pointSize, referenceFont.pointSize)
             XCTAssertEqual(actual.fontDescriptor.symbolicTraits, referenceFont.fontDescriptor.symbolicTraits)
@@ -1109,8 +1109,8 @@ final class NavigationPageTests: XCTestCase {
             barProperty(11, "appBarTitle.fontWeight", .nullValue),
             barProperty(11, "appBarTitleSize", .intValue(0))
         ]), host), .ok)
-        XCTAssertNil(owner.controller.navigationBar.titleTextAttributes)
-        XCTAssertNil(owner.controller.navigationBar.largeTitleTextAttributes)
+        XCTAssertNil(bar.standardAppearance)
+        XCTAssertNil(bar.scrollEdgeAppearance)
         var original = try XCTUnwrap(bar.rightBarButtonItems)
         XCTAssertEqual(original.count, 4)
         XCTAssertTrue(original[0] === host.nativeItem(14))

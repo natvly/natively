@@ -4772,6 +4772,7 @@ public final class NativelyIosHost: NSObject {
         }
         var preparedMenus: [UInt64: NativelyNativeMenu] = [:]
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
+        var retainedBarItemTints: [UInt64: UIColor?] = [:]
         defer {
             for (id, prepared) in preparedButtons where eventView(id) !== prepared.0 {
                 prepared.0.configurationUpdateHandler = nil
@@ -4791,6 +4792,19 @@ public final class NativelyIosHost: NSObject {
                     guard menu.owner > 0, properties["enabled"] == .boolValue(menu.enabled) else { return .invalidPropertyType }
                     preparedMenus[id] = menu
                 } else if hasEvent { return .invalidPropertyType }
+            }
+            for (id, properties) in shadowButtonProperties where types[id] == "AppBarIconButton" {
+                guard !changedButtons.contains(id),
+                      properties["buttonHostedControl"] != .intValue(1),
+                      properties["hostedSubtreeMode"] == nil,
+                      let bar = parents[id],
+                      shadowButtonProperties[bar]?["appBarPaint"] != configuredButtonProperties[bar]?["appBarPaint"] else { continue }
+                let input = try NativelyMeasurementHost.barItemConfiguration(properties.filter { $0.key != "menuAnchor" })
+                let foreground = properties["enabled"] == .boolValue(true)
+                    ? NativelyAppBarPaint.from(shadowButtonProperties[bar] ?? [:])?.foreground : nil
+                let tint = foreground.map(NativelyTextStyleResolver.resolveColor)
+                retainedBarItemTints.updateValue(input.iconColor ?? (tint == nil ? nil : input.foreground) ?? tint ?? input.ambientTint,
+                                                 forKey: id)
             }
             for id in changedButtons {
 
@@ -5468,6 +5482,9 @@ public final class NativelyIosHost: NSObject {
             platformNodes[id] = .appBar(item, active: true)
         }
         for (id, properties) in shadowProgress { (nativeView(id) as? NativelyCircularProgress)?.configure(properties) }
+        for (id, tint) in retainedBarItemTints {
+            if let item = nativeItem(id), item.tintColor != tint { item.tintColor = tint }
+        }
         for (id, input) in preparedItems {
             guard let item = nativeItem(id) else { return .invalidPropertyType }
             if let prepared = preparedButtons[id] {
@@ -5493,7 +5510,15 @@ public final class NativelyIosHost: NSObject {
                 if case .colorValue(let fill)? = shadowButtonProperties[id]?["buttonBackground"] {
                     itemTint = NativelyTextStyleResolver.resolveColor(fill)
                 } else { itemTint = input.ambientTint }
-            } else { itemTint = input.iconColor ?? input.ambientTint }
+            } else {
+                let paint = parents[id].flatMap { shadowButtonProperties[$0] }.flatMap(NativelyAppBarPaint.from)
+                if preparedButtons[id] == nil, shadowButtonProperties[id]?["enabled"] == .boolValue(true),
+                   let foreground = paint?.foreground {
+                    itemTint = input.iconColor ?? input.foreground ?? NativelyTextStyleResolver.resolveColor(foreground)
+                } else {
+                    itemTint = input.iconColor ?? input.ambientTint
+                }
+            }
             if item.tintColor != itemTint { item.tintColor = itemTint }
             if case .boolValue(let enabled)? = shadowButtonProperties[id]?["enabled"], item.isEnabled != enabled {
                 item.isEnabled = enabled
@@ -5724,21 +5749,23 @@ public final class NativelyIosHost: NSObject {
             }
             if changedButtons.contains(id) || newlyActiveAppBars.contains(id) {
                 let properties = shadowButtonProperties[id] ?? [:]
-                let attributes = applyAppBarTitle(item, properties: properties)
+                let titleStyle = applyAppBarTitle(item, properties: properties)
                 Self.applyAppBarSubtitle(item, properties: properties)
                 if let (owner, root, _) = appBarOwners[id] {
                     let palette: NativelyThemePalette?
                     if case .stringValue(let encoded)? = properties["nativeTheme"] {
                         palette = NativelyThemePalette.decode(encoded)
                     } else { palette = nil }
-                    let tint = (palette?.accent ?? palette?.roles?["primary"]).map(NativelyTextStyleResolver.resolveColor)
+                    let paint = NativelyAppBarPaint.from(properties)
+                    let tint = (paint?.foreground ?? palette?.accent ?? palette?.roles?["primary"])
+                        .map(NativelyTextStyleResolver.resolveColor)
                     // An accent-only theme does not declare a page surface.
                     // Its native chrome must keep the platform appearance.
                     let style: UIUserInterfaceStyle
                     if let palette, palette.roles != nil {
                         style = palette.brightness == 0 ? .dark : .light
                     } else { style = .unspecified }
-                    owner.configureAppBarTitle(attributes, forRoot: root, tint: tint, interfaceStyle: style)
+                    owner.configureAppBarTitle(titleStyle, forRoot: root, tint: tint, interfaceStyle: style, paint: paint)
                 }
             }
         }

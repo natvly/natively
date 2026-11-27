@@ -1,8 +1,37 @@
 import Foundation
+import CoreFoundation
 #if canImport(UIKit)
 import UIKit
 
+struct NativelyAppBarPaint: Equatable {
+    let background: UInt32?
+    let foreground: UInt32?
+    let shadow: UInt32?
+
+    static func from(_ properties: [String: NativelyValue]) -> Self? {
+        guard case .stringValue(let encoded)? = properties["appBarPaint"] else { return nil }
+        return decode(encoded)
+    }
+
+    static func decode(_ encoded: String) -> Self? {
+        func color(_ value: Any) -> UInt32? {
+            guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                  let result = UInt32(exactly: number.doubleValue) else { return nil }
+            return result
+        }
+
+        guard let values = (try? JSONSerialization.jsonObject(with: Data(encoded.utf8))) as? [Any],
+              values.count == 4, color(values[0]) == 1 else { return nil }
+        let colors = values.dropFirst().map(color)
+        guard zip(values.dropFirst(), colors).allSatisfy({ value, paint in
+            value is NSNull || paint != nil
+        }), colors.contains(where: { $0 != nil }) else { return nil }
+        return Self(background: colors[0], foreground: colors[1], shadow: colors[2])
+    }
+}
+
 extension NativelyIosHost {
+
     // The OS gate is distinct from the host's projection capability. The major
     // parameter also makes the intentional legacy no-op independently testable.
     static func applyAppBarSubtitle(_ item: UINavigationItem, properties: [String: NativelyValue],
@@ -18,15 +47,14 @@ extension NativelyIosHost {
             }
             let appearance = UINavigationBarAppearance()
             item.__attributedSubtitle = NSAttributedString(string: text,
-                attributes: subtitleAttributes(properties, defaults: appearance.subtitleTextAttributes))
+                attributes: appBarLabelAttributes(properties, prefix: "appBarSubtitle.", defaults: appearance.subtitleTextAttributes))
             item.__largeAttributedSubtitle = NSAttributedString(string: text,
-                attributes: subtitleAttributes(properties, defaults: appearance.largeSubtitleTextAttributes))
+                attributes: appBarLabelAttributes(properties, prefix: "appBarSubtitle.", defaults: appearance.largeSubtitleTextAttributes))
         }
     }
 
-    private static func subtitleAttributes(_ properties: [String: NativelyValue],
+    static func appBarLabelAttributes(_ properties: [String: NativelyValue], prefix: String,
         defaults: [NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any] {
-        let prefix = "appBarSubtitle."
         var attributes: [NSAttributedString.Key: Any] = [:]
         if case .colorValue(let color)? = properties[prefix + "textColor"] {
             attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
@@ -68,7 +96,7 @@ extension NativelyIosHost {
         return attributes
     }
 
-    func applyAppBarTitle(_ item: UINavigationItem, properties: [String: NativelyValue]) -> [NSAttributedString.Key: Any] {
+    func applyAppBarTitle(_ item: UINavigationItem, properties: [String: NativelyValue]) -> [String: NativelyValue] {
         // UIKit places the title region, rather than merely aligning content
         // inside a centered titleView. Removing the intent restores its default.
         if #available(iOS 16.0, *) {
@@ -83,24 +111,9 @@ extension NativelyIosHost {
                 item.title = (direction == 0 ? "\u{2067}" : "\u{2066}") + title + "\u{2069}"
             } else { item.title = title }
         } else { item.title = nil }
-        var attributes: [NSAttributedString.Key: Any] = [:]
-        if case .colorValue(let color)? = properties[prefix + "textColor"] {
-            attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
+        return properties.filter { key, _ in
+            key.hasPrefix(prefix) && key != prefix + "text" && key != prefix + "textDirection"
         }
-        if case .doubleValue(let size)? = properties[prefix + "fontSize"] {
-            let weight: UInt16
-            if case .intValue(let value)? = properties[prefix + "fontWeight"] { weight = UInt16(value) }
-            else { weight = 400 }
-            let style: UInt8
-            if case .intValue(let value)? = properties[prefix + "fontStyle"] { style = UInt8(value) }
-            else { style = 0 }
-            let family: String?
-            if case .stringValue(let value)? = properties[prefix + "fontFamily"] { family = value }
-            else { family = nil }
-            attributes[.font] = NativelyTextStyleResolver.resolveFont(fontFamily: family,
-                fontSize: size, fontWeight: weight, fontStyle: style)
-        }
-        return attributes
     }
 
 }

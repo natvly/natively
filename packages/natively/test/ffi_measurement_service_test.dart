@@ -33,6 +33,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get appBarContentAbiVersion => null;
 
   @override
+  int Function()? get appBarPaintVersion => null;
+
+  @override
   int Function()? get appBarSearchAbiVersion => null;
 
   @override

@@ -1683,6 +1683,20 @@ Android can refresh open rows; UIKit menu content is a snapshot until reopen.
 This extension does not turn a passive root into a button or add Dev-specific
 interpretation. No executable Live Dev consumer has been validated.
 
+### AppBar paint — ADR-0063
+
+The optional `natively_ios_app_bar_paint_version` and
+`natively_android_app_bar_paint_version` exports return 1.
+The existing AppBar mutation snapshot can contain an `appBarPaint`
+string with JSON array `[1, background, foreground, shadow]`.
+Each channel is null or an unsigned ARGB32 integer. Require exactly
+four entries, version 1 and at least one present channel.
+Validate before applying the batch. Removing the property restores
+native or semantic defaults. Missing/unknown capability omits the paint.
+Label styles use the existing typed title and subtitle properties and
+native fitting fields. NATM/NATR records and AppBar content tiers are
+unchanged. AppBar content tier 5 is additive on current UIKit hosts.
+
 ### Android AppBar padding — ADR-0042
 
 Android static AppBar capability **6** admits nullable f64 SET_PROPERTY values

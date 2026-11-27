@@ -195,6 +195,11 @@ extension NativelyIosHost {
                 if case .stringValue = value { return true }
                 return value == .nullValue
             }
+            if name == "appBarPaint" {
+                if case .nullValue = value { return true }
+                if case .stringValue(let encoded) = value { return NativelyAppBarPaint.decode(encoded) != nil }
+                return false
+            }
             if name == "appBarTitleSize" {
                 if case .nullValue = value { return true }
                 if case .intValue(let size) = value { return (0...2).contains(size) }

@@ -125,6 +125,8 @@ export 'src/text_button.dart'
         measureCollapsedAppBarHeight,
         PairedNavigationSearchControl;
 export 'src/text_button_theme.dart';
+export 'src/app_bar_theme.dart'
+    show AppBarTheme, AppBarThemeData, AndroidAppBarThemeData;
 export 'src/text_editing_controller.dart';
 export 'src/text_field.dart';
 export 'src/text_form_field.dart';

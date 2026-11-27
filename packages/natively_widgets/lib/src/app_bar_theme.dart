@@ -1,0 +1,158 @@
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_framework/natively_framework.dart';
+
+import 'native_theme.dart';
+import 'text_style.dart';
+
+/// Android-native title placement. Omission restores the themed native default.
+enum AndroidAppBarTitleAlignment {
+  /// Aligns the title to the logical leading edge.
+  start,
+
+  /// Centers the title subject to the native toolbar's fitting rules.
+  center,
+}
+
+/// Defaults for the native AppBar. Explicit settings on a bar take precedence.
+final class AppBarThemeData {
+  const AppBarThemeData({
+    this.centerTitle,
+    this.toolbarHeight,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.shadowColor,
+    this.titleTextStyle,
+    this.subtitleTextStyle,
+    this.android,
+  });
+
+  /// Compact native title placement. Null uses the platform default.
+  final bool? centerTitle;
+
+  /// Height of a standard Android toolbar in logical pixels.
+  /// Expanded bars and UIKit retain their native geometry.
+  final double? toolbarHeight;
+
+  /// Background of the admitted native bar surfaces.
+  final Color? backgroundColor;
+
+  /// Default foreground for plain labels and ordinary native bar items.
+  final Color? foregroundColor;
+
+  /// Color of a supported native AppBar separator or outline shadow.
+  final Color? shadowColor;
+
+  /// Color and typography defaults for the native plain title.
+  final TextStyle? titleTextStyle;
+
+  /// Color and typography defaults for the native plain subtitle.
+  final TextStyle? subtitleTextStyle;
+
+  /// Platform defaults for Android title placement and compact row padding.
+  final AndroidAppBarThemeData? android;
+
+  /// Copies this value. Null arguments retain the corresponding field.
+  AppBarThemeData copyWith({
+    bool? centerTitle,
+    double? toolbarHeight,
+    Color? backgroundColor,
+    Color? foregroundColor,
+    Color? shadowColor,
+    TextStyle? titleTextStyle,
+    TextStyle? subtitleTextStyle,
+    AndroidAppBarThemeData? android,
+  }) => AppBarThemeData(
+    centerTitle: centerTitle ?? this.centerTitle,
+    toolbarHeight: toolbarHeight ?? this.toolbarHeight,
+    backgroundColor: backgroundColor ?? this.backgroundColor,
+    foregroundColor: foregroundColor ?? this.foregroundColor,
+    shadowColor: shadowColor ?? this.shadowColor,
+    titleTextStyle: titleTextStyle ?? this.titleTextStyle,
+    subtitleTextStyle: subtitleTextStyle ?? this.subtitleTextStyle,
+    android: android ?? this.android,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppBarThemeData &&
+      other.centerTitle == centerTitle &&
+      other.toolbarHeight == toolbarHeight &&
+      other.backgroundColor == backgroundColor &&
+      other.foregroundColor == foregroundColor &&
+      other.shadowColor == shadowColor &&
+      other.titleTextStyle == titleTextStyle &&
+      other.subtitleTextStyle == subtitleTextStyle &&
+      other.android == android;
+
+  @override
+  int get hashCode => Object.hash(
+    centerTitle,
+    toolbarHeight,
+    backgroundColor,
+    foregroundColor,
+    shadowColor,
+    titleTextStyle,
+    subtitleTextStyle,
+    android,
+  );
+}
+
+/// Android appearance defaults for descendant AppBars.
+///
+/// A bar can override each setting separately. iOS ignores this value.
+final class AndroidAppBarThemeData {
+  const AndroidAppBarThemeData({
+    this.titleAlignment,
+    this.expandedTitleAlignment,
+    this.startPadding,
+    this.endPadding,
+  });
+
+  /// Compact title alignment. Takes precedence over the shared theme placement.
+  final AndroidAppBarTitleAlignment? titleAlignment;
+
+  /// Native placement of a medium or large expanded title.
+  final AndroidAppBarTitleAlignment? expandedTitleAlignment;
+
+  /// Logical compact-row start padding in dp. Null preserves the native style.
+  final double? startPadding;
+
+  /// Logical compact-row end padding in dp. Null preserves the native style.
+  final double? endPadding;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AndroidAppBarThemeData &&
+      other.titleAlignment == titleAlignment &&
+      other.expandedTitleAlignment == expandedTitleAlignment &&
+      other.startPadding == startPadding &&
+      other.endPadding == endPadding;
+
+  @override
+  int get hashCode => Object.hash(
+    titleAlignment,
+    expandedTitleAlignment,
+    startPadding,
+    endPadding,
+  );
+}
+
+/// Applies AppBar defaults to descendants, replacing the application defaults.
+final class AppBarTheme extends InheritedWidget {
+  const AppBarTheme({super.key, required this.data, required super.child});
+
+  /// An empty value leaves descendant bars with their native defaults.
+  final AppBarThemeData data;
+
+  /// Retrieves the nearest component data or [ThemeData.appBarTheme].
+  static AppBarThemeData of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppBarTheme>()?.data ??
+      appBarThemeOf(context);
+
+  /// Applies this scope's defaults to another subtree.
+  Widget wrap(BuildContext context, Widget child) =>
+      AppBarTheme(data: data, child: child);
+
+  @override
+  bool updateShouldNotify(AppBarTheme oldWidget) => data != oldWidget.data;
+}

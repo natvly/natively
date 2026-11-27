@@ -1991,6 +1991,23 @@ remains a separate observation. See the
 
 Fresh query/retention validation and remaining limitations: [implementation matrix](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/query-retention-implementation.md). No new capability or wire version was added for these Dart-only composition policies.
 
+### Experimental application AppBar theme — ADR-0063
+
+`ThemeData.appBarTheme` provides `AppBarThemeData` to descendant bars.
+The nearest `AppBarTheme` can replace the application component theme.
+Optional defaults include compact placement, standard Android height,
+Android logical row padding and expanded title placement. A bar can
+override each admitted field.
+
+`AppBar` and `AppBarThemeData` also admit native background, foreground,
+shadow and plain title/subtitle styles on capable hosts. On modern UIKit,
+leave the expanded native scroll-edge background in place so the drawn
+title stays visible. Android uses its existing expanded/compact surfaces
+and content scrim. Android outline shadow color requires API 28+ and
+existing native outline elevation. Old hosts retain their previous paint.
+See the [guide and runnable example](APP_BAR_THEME.md) and
+[readiness record](tasks/appbar_phase15_readiness.md).
+
 ### AppBar search placement — experimental, 30 October 2026
 
 `AppBarSearch.placement` defaults to `AppBarSearchPlacement.automatic`, preserving

@@ -30,7 +30,8 @@ class _Measurement extends IntrinsicMeasurementService {
   MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
     request.validate();
     appBarRequests.add(request);
-    return MeasurementResult(size: Size(request.width, 61));
+    final height = request.fontSize >= 40 ? 91.0 : 61.0;
+    return MeasurementResult(size: Size(request.width, height));
   }
 
   @override
@@ -179,6 +180,7 @@ ConfiguredButtonMeasurementContext _contextFor(
   int platform, {
   int staticVersion = 4,
   int? contentVersion,
+  int paintVersion = 0,
 }) => ConfiguredButtonMeasurementContext(
   platform: platform,
   mappingVersion: platform == 2 ? 3 : 9,
@@ -190,6 +192,7 @@ ConfiguredButtonMeasurementContext _contextFor(
   locale: 'en',
   resourceIdentity: 'center',
   appBarContentVersion: contentVersion ?? (platform == 1 ? 3 : 1),
+  appBarPaintVersion: paintVersion,
   staticAppBarMeasurementVersion: staticVersion,
   appBarSubtreeVersion: 1,
   appBarButtonHostingVersion: 1,
@@ -228,9 +231,295 @@ class _Screen extends StatelessWidget {
   );
 }
 
+class _ThemedBar extends StatelessWidget {
+  const _ThemedBar(this.data, {this.local, required this.bar});
+
+  final AppBarThemeData data;
+  final AppBarThemeData? local;
+  final AppBar bar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: ThemeData(brightness: Brightness.light, appBarTheme: data),
+
+      child: local == null ? bar : AppBarTheme(data: local!, child: bar),
+    );
+  }
+}
+
 void main() {
   NativeNode bar(_Fixture f) => f.engine.committedSnapshot.nodes.values
       .singleWhere((n) => n.viewType.value == 'AppBar');
+
+  test('application and local AppBar themes resolve each Android field', () {
+    const application = AppBarThemeData(
+      centerTitle: false,
+      android: AndroidAppBarThemeData(
+        titleAlignment: AndroidAppBarTitleAlignment.center,
+        startPadding: 8,
+        endPadding: 11,
+      ),
+    );
+    const inherited = AppBar(title: Text('Inherited'));
+    final fixture = _Fixture(
+      const _ThemedBar(application, bar: inherited),
+      context: _contextFor(2, staticVersion: 6),
+    );
+    addTearDown(fixture.dispose);
+
+    final id = bar(fixture).id;
+    expect(
+      bar(fixture).properties['appBarTitleAlignment'],
+      const NativeValue.int(2),
+    );
+    expect(fixture.service.appBarRequests.last.startPadding, 8);
+    expect(fixture.service.appBarRequests.last.endPadding, 11);
+
+    fixture.update(
+      const _ThemedBar(
+        application,
+        bar: AppBar(
+          title: Text('Inherited'),
+          centerTitle: false,
+          android: AndroidAppBarStyle(endPadding: 0),
+        ),
+      ),
+    );
+    expect(bar(fixture).id, id);
+    expect(
+      bar(fixture).properties['appBarTitleAlignment'],
+      const NativeValue.int(1),
+    );
+    expect(fixture.service.appBarRequests.last.startPadding, 8);
+    expect(fixture.service.appBarRequests.last.endPadding, 0);
+
+    fixture.update(
+      const _ThemedBar(application, local: AppBarThemeData(), bar: inherited),
+    );
+    expect(bar(fixture).properties['appBarTitleAlignment'], isNull);
+    expect(fixture.service.appBarRequests.last.startPadding, isNull);
+    expect(fixture.service.appBarRequests.last.endPadding, isNull);
+
+    fixture.update(const _ThemedBar(application, bar: inherited));
+    expect(
+      bar(fixture).properties['appBarTitleAlignment'],
+      const NativeValue.int(2),
+    );
+    expect(fixture.service.appBarRequests.last.startPadding, 8);
+    expect(fixture.service.appBarRequests.last.endPadding, 11);
+  });
+
+  test(
+    'label precedence and independent paint updates keep native identity',
+    () {
+      const theme = AppBarThemeData(
+        backgroundColor: Color(0xffffffff),
+        foregroundColor: Color(0xffabcdef),
+        shadowColor: Color(0xff123456),
+        titleTextStyle: TextStyle(color: Color(0xff010203), fontSize: 26),
+        subtitleTextStyle: TextStyle(fontSize: 18),
+      );
+      const declaration = AppBar(
+        title: Text('Documents', style: TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text('Recent', style: TextStyle(color: Color(0xff121212))),
+        backgroundColor: Color(0xff303132),
+        foregroundColor: Color(0xff111111),
+      );
+      for (final platform in [1, 2]) {
+        final fixture = _Fixture(
+          const _ThemedBar(theme, bar: declaration),
+          context: _contextFor(platform, paintVersion: 1),
+        );
+        addTearDown(fixture.dispose);
+
+        final barId = bar(fixture).id;
+        final properties = bar(fixture).properties;
+        expect(
+          properties['appBarPaint'],
+          const NativeValue.string('[1,4281348402,4279308561,4279383126]'),
+        );
+        expect(
+          properties['appBarTitle.textColor'],
+          const NativeValue.color(0xff111111),
+        );
+        expect(
+          properties['appBarSubtitle.textColor'],
+          const NativeValue.color(0xff121212),
+        );
+        expect(
+          properties['appBarTitle.fontSize'],
+          const NativeValue.double(26),
+        );
+        expect(
+          properties['appBarTitle.fontWeight'],
+          const NativeValue.int(700),
+        );
+        expect(
+          properties['appBarSubtitle.fontSize'],
+          const NativeValue.double(18),
+        );
+
+        fixture.update(
+          const _ThemedBar(
+            AppBarThemeData(foregroundColor: Color(0xff000099)),
+            bar: AppBar(title: Text('Documents'), subtitle: Text('Recent')),
+          ),
+        );
+        expect(bar(fixture).id, barId);
+        expect(
+          bar(fixture).properties['appBarPaint'],
+          const NativeValue.string('[1,null,4278190233,null]'),
+        );
+        expect(bar(fixture).properties['appBarTitle.fontSize'], isNull);
+
+        fixture.update(
+          const _ThemedBar(
+            AppBarThemeData(),
+            bar: AppBar(title: Text('Documents'), subtitle: Text('Recent')),
+          ),
+        );
+        expect(bar(fixture).id, barId);
+        expect(bar(fixture).properties['appBarPaint'], isNull);
+        expect(bar(fixture).properties['appBarTitle.textColor'], isNull);
+      }
+
+      final older = _Fixture(const _ThemedBar(theme, bar: declaration));
+      addTearDown(older.dispose);
+      expect(bar(older).properties['appBarPaint'], isNull);
+      expect(bar(older).properties['appBarTitle.fontSize'], isNull);
+      expect(
+        bar(older).properties['appBarTitle.fontWeight'],
+        const NativeValue.int(700),
+      );
+      expect(
+        bar(older).properties['appBarSubtitle.textColor'],
+        const NativeValue.color(0xff121212),
+      );
+    },
+  );
+
+  test(
+    'inherited typography republishes the measured Android AppBar height',
+    () {
+      const declaration = AppBar(title: Text('Measured'));
+      final fixture = _Fixture(
+        const _ThemedBar(AppBarThemeData(), bar: declaration),
+        context: _contextFor(2, paintVersion: 1),
+      );
+      addTearDown(fixture.dispose);
+
+      final id = bar(fixture).id;
+      expect(bar(fixture).dartFrame?.height, 61);
+      fixture.update(
+        const _ThemedBar(
+          AppBarThemeData(titleTextStyle: TextStyle(fontSize: 44)),
+          bar: declaration,
+        ),
+      );
+      expect(bar(fixture).id, id);
+      expect(fixture.service.appBarRequests.last.fontSize, 44);
+      expect(bar(fixture).dartFrame?.height, 91);
+
+      fixture.update(const _ThemedBar(AppBarThemeData(), bar: declaration));
+      expect(bar(fixture).id, id);
+      expect(bar(fixture).dartFrame?.height, 61);
+    },
+  );
+
+  test('theme toolbar height updates retained standard Android AppBar', () {
+    const inherited = AppBar(title: Text('Measured'));
+    final fixture = _Fixture(
+      const _ThemedBar(AppBarThemeData(), bar: inherited),
+    );
+    addTearDown(fixture.dispose);
+    final id = bar(fixture).id;
+    expect(bar(fixture).dartFrame?.height, 61);
+
+    fixture.update(
+      const _ThemedBar(AppBarThemeData(toolbarHeight: 72), bar: inherited),
+    );
+    expect(bar(fixture).id, id);
+    expect(bar(fixture).dartFrame?.height, 72);
+
+    fixture.update(
+      const _ThemedBar(
+        AppBarThemeData(toolbarHeight: 72),
+        bar: AppBar(title: Text('Explicit'), toolbarHeight: 53),
+      ),
+    );
+    expect(bar(fixture).dartFrame?.height, 53);
+
+    fixture.update(const _ThemedBar(AppBarThemeData(), bar: inherited));
+    expect(bar(fixture).id, id);
+    expect(bar(fixture).dartFrame?.height, 61);
+  });
+
+  test(
+    'expanded Android placement and iOS compact alignment use native scopes',
+    () {
+      const declaration = _ThemedBar(
+        AppBarThemeData(
+          centerTitle: false,
+          toolbarHeight: 115,
+          android: AndroidAppBarThemeData(
+            expandedTitleAlignment: AndroidAppBarTitleAlignment.center,
+            startPadding: 7,
+          ),
+        ),
+        bar: AppBar(title: Text('Expanded'), titleSize: AppBarTitleSize.large),
+      );
+      final android = _Fixture(
+        declaration,
+        context: _contextFor(2, staticVersion: 6),
+      );
+      addTearDown(android.dispose);
+      expect(bar(android).dartFrame?.height, 61);
+      expect(
+        bar(android).properties['appBarExpandedTitleAlignment'],
+        const NativeValue.int(2),
+      );
+      expect(android.service.appBarRequests.last.startPadding, 7);
+
+      final ios = _Fixture(declaration, context: _contextFor(1));
+      addTearDown(ios.dispose);
+      expect(bar(ios).dartFrame, isNull);
+      expect(
+        bar(ios).properties['appBarTitleAlignment'],
+        const NativeValue.int(1),
+      );
+      expect(bar(ios).properties['appBarExpandedTitleAlignment'], isNull);
+      expect(bar(ios).properties['appBarStartPadding'], isNull);
+    },
+  );
+
+  test('older hosts keep native AppBar defaults from a shared theme', () {
+    const declaration = _ThemedBar(
+      AppBarThemeData(
+        centerTitle: false,
+        android: AndroidAppBarThemeData(startPadding: 8, endPadding: 11),
+      ),
+      bar: AppBar(title: Text('Fallback')),
+    );
+    final ios = _Fixture(
+      declaration,
+      context: const ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 9,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'Legacy',
+      ),
+    );
+    addTearDown(ios.dispose);
+    expect(bar(ios).properties['appBarTitleAlignment'], isNull);
+
+    final android = _Fixture(declaration, context: _contextFor(2));
+    addTearDown(android.dispose);
+    expect(bar(android).properties['appBarStartPadding'], isNull);
+    expect(android.service.appBarRequests.last.endPadding, isNull);
+  });
 
   test(
     'logical padding projects independent values and clears on retained bars',

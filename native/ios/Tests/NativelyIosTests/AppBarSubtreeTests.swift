@@ -4,6 +4,36 @@ import UIKit
 @testable import NativelyIos
 
 final class AppBarSubtreeTests: XCTestCase {
+    func testAppBarPaintRejectsMalformedAndIndependentChannels() throws {
+        XCTAssertEqual(NativelyAppBarPaint.decode("[1,4279308561,null,0]"),
+                       NativelyAppBarPaint(background: 0xff111111, foreground: nil, shadow: 0))
+        for invalid in ["{}", "[1]", "[1,null,null,null]", "[2,0,null,null]", "[true,0,null,null]",
+                        "[1,true,null,null]", "[1,-1,null,null]", "[1,1.3,null,null]",
+                        "[1,4294967296,null,null]", "[1,0,null,null,0]"] {
+            XCTAssertNil(NativelyAppBarPaint.decode(invalid), invalid)
+        }
+    }
+
+    @MainActor
+    func testNativeTitleTypographyKeepsOmittedCompactAndExpandedSizes() throws {
+        let defaults = UINavigationBarAppearance()
+        let input: [String: NativelyValue] = [
+            "appBarTitle.fontWeight": .intValue(400),
+            "appBarTitle.textColor": .colorValue(0xff112233),
+        ]
+        let compact = NativelyIosHost.appBarLabelAttributes(input, prefix: "appBarTitle.",
+                                                            defaults: defaults.titleTextAttributes)
+        let expanded = NativelyIosHost.appBarLabelAttributes(input, prefix: "appBarTitle.",
+                                                             defaults: defaults.largeTitleTextAttributes)
+        let nativeCompact = try XCTUnwrap(defaults.titleTextAttributes[.font] as? UIFont)
+        let nativeExpanded = try XCTUnwrap(defaults.largeTitleTextAttributes[.font] as? UIFont)
+        XCTAssertEqual((compact[.font] as? UIFont)?.pointSize, nativeCompact.pointSize)
+        XCTAssertEqual((expanded[.font] as? UIFont)?.pointSize, nativeExpanded.pointSize)
+        XCTAssertGreaterThan(nativeExpanded.pointSize, nativeCompact.pointSize)
+        XCTAssertEqual(compact[.foregroundColor] as? UIColor, NativelyTextStyleResolver.resolveColor(0xff112233))
+    }
+
+
     func testTitlePlacementClearsWithoutReplacingNativeContentOrBack() {
         let host = NativelyIosHost()
         let item = UINavigationItem(title: "Contact")

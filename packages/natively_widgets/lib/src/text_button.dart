@@ -7,6 +7,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'app_bar_envelope.dart';
+import 'app_bar_theme.dart';
 import 'attributed_text.dart';
 import 'borders.dart';
 import 'button.dart';
@@ -33,6 +34,8 @@ import 'text_button_theme.dart';
 import 'text_editing_controller.dart';
 import 'text_style.dart';
 import 'widget_state.dart';
+
+export 'app_bar_theme.dart' show AndroidAppBarTitleAlignment;
 
 part 'icon_button.dart';
 part 'native_menu.dart';

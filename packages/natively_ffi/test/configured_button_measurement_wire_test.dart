@@ -97,6 +97,26 @@ void main() {
     },
   );
 
+  test(
+    'AppBar paint capability leaves context bytes and navigation intact',
+    () {
+      for (final capability in [null, 0, 1, 2]) {
+        final bindings = _Bindings(
+          3,
+          navigationTier: 13,
+          paintVersion: capability,
+        );
+        final context = FfiMeasurementTransport(
+          bindings: bindings,
+        ).queryButtonContext();
+
+        expect(context.appBarPaintVersion, capability ?? 0);
+        expect(context.navigationBarOptionsVersion, 13);
+        expect(bindings.observedRequests.single, _hex(_contextRequest));
+      }
+    },
+  );
+
   test('standalone persistent Search capability leaves other tiers intact', () {
     for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(
@@ -958,11 +978,16 @@ class _Bindings implements NativelyFfiBindings {
   int Function()? get appBarContentAbiVersion => null;
 
   @override
+  int Function()? get appBarPaintVersion =>
+      paintVersion == null ? null : () => paintVersion!;
+
+  @override
   int Function()? get nativeButtonIconMetricsAbiVersion => null;
 
   _Bindings(
     this.version, {
     this.styledVersion,
+    this.paintVersion,
     this.contentVersion,
     this.hostingVersion,
     this.menuVersion,
@@ -989,6 +1014,7 @@ class _Bindings implements NativelyFfiBindings {
 
   final int? version;
   final int? styledVersion;
+  final int? paintVersion;
   final int? contentVersion;
   final int? hostingVersion;
   final int? menuVersion;

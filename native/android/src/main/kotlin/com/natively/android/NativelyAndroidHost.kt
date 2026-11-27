@@ -3430,6 +3430,9 @@ class NativelyAndroidHost(
         for ((barId, orders) in itemOrders) {
             val nativeBar = registry.getValue(barId) as NativelyAppBar
             val bar = nativeBar.toolbar
+            val properties = shadowButtonProperties[barId].orEmpty()
+            val paint = NativelyAppBarPaint.from(properties)
+            val foregroundChanged = paint?.foreground != nativeBar.paint?.foreground
             for ((id, order) in orders) {
                 val entry = platformNodes.getValue(id) as PlatformNode.NativeItem
                 val previous = entry.item
@@ -3477,17 +3480,27 @@ class NativelyAndroidHost(
                         item.isChecked = input.first.selected
                     } else {
                         item.actionView = null
-                        entry.tint = applyBarItem(item, input.first, input.second,
-                            shadowButtonProperties.getValue(id), appBarDefaults(bar.context).second)
+                        applyBarItem(item, input.first, input.second)
                     }
                 }
                 // Native overflow represents only primary activation. A visible
                 // long-press-only control stays enabled, but its menu entry must
                 // not promise an action it cannot perform. Refresh on callback-only
                 // batches too, using the final validated event registrations.
-                entry.item!!.isEnabled =
-                    (shadowButtonProperties.getValue(id).getValue("enabled") as NativelyValue.BoolValue).value &&
+                val item = entry.item!!
+                val itemProperties = shadowButtonProperties.getValue(id)
+                val enabled = (itemProperties.getValue("enabled") as NativelyValue.BoolValue).value &&
                     shadowEvents.contains(EventKey(id, "onPressed"))
+                val prepared = preparedItems[id]?.first
+                if (item.actionView == null && (prepared != null || foregroundChanged || enabled != item.isEnabled)) {
+                    // A parent-only paint change leaves retained items out of detached
+                    // preparation. Resolve the tint from their already validated inputs.
+                    val input = prepared ?: NativelyMeasurementHost.barItemConfiguration(
+                        itemProperties.filterKeys { it != "menuAnchor" })
+                    entry.tint = tintAppBarItem(item, input, paint?.foreground?.takeIf { enabled },
+                        appBarDefaults(bar.context).second)
+                }
+                item.isEnabled = enabled
             }
             nativeBar.toolbar.post { bindAppBarMenuTriggers(barId, nativeBar) }
             val leading = leadingItems[barId]
@@ -3499,12 +3512,11 @@ class NativelyAndroidHost(
                 val input = preparedItems[leading]?.first
                 entry.tint = input?.iconColor ?: input?.foreground
             }
-            applyAppBarNavigation(barId, nativeBar, leading, leading?.let { preparedItems[it] }, shadowButtonProperties)
+            applyAppBarNavigation(barId, nativeBar, leading, leading?.let { preparedItems[it] }, shadowButtonProperties, paint?.foreground)
             nativeBar.setComposedTitle(subtreeSlots[barId],
                 (shadowButtonProperties[barId]?.get("appBarTitleAlignment") as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
             subtreeSlots.values.forEach { it.publishBounds() }
             if (barId in changedButtons) {
-                val properties = shadowButtonProperties[barId].orEmpty()
                 nativeBar.setHorizontalPadding(
                     (properties["appBarStartPadding"] as? NativelyValue.DoubleValue)?.value,
                     (properties["appBarEndPadding"] as? NativelyValue.DoubleValue)?.value,
@@ -3517,7 +3529,7 @@ class NativelyAndroidHost(
                     (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
                 nativeBar.applyTheme((properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
                     NativelyThemePalette.decode(it.value)
-                })
+                }, paint)
             }
         }
     }
@@ -3793,7 +3805,8 @@ if (entry is PlatformNode.NativeView) {
     private fun applyAppBarNavigation(
         barId: Long, nativeBar: NativelyAppBar, leading: Long?,
         prepared: Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>?,
-        properties: Map<Long, Map<String, NativelyValue>>
+        properties: Map<Long, Map<String, NativelyValue>>,
+        foreground: Int?
     ) {
         val bar = nativeBar.toolbar
         val custom = leading?.let { subtreeSlots[it] ?: (platformNodes[it] as? PlatformNode.NativeItem)?.control }
@@ -3816,7 +3829,8 @@ if (entry is PlatformNode.NativeView) {
         } else prepared?.second
         bar.navigationIcon = image?.mutate()?.apply {
             androidx.core.graphics.drawable.DrawableCompat.setTint(this,
-                input?.iconColor ?: input?.foreground ?: input?.nativeTheme?.accent ?: input?.nativeTheme?.roles?.get("primary") ?:
+                input?.iconColor ?: input?.foreground ?: foreground?.takeIf { enabled } ?:
+                    input?.nativeTheme?.accent ?: input?.nativeTheme?.roles?.get("primary") ?:
                     palette?.accent ?: palette?.roles?.get("primary") ?: appBarDefaults(bar.context).second)
         }
         bar.navigationContentDescription = if (implied) bar.context.getString(androidx.appcompat.R.string.abc_action_bar_up_description)
@@ -3871,33 +3885,35 @@ if (entry is PlatformNode.NativeView) {
         val palette = (configuredButtonProperties[barId]?.get("nativeTheme") as? NativelyValue.StringValue)?.let {
             NativelyThemePalette.decode(it.value)
         }
+        val painted = NativelyAppBarPaint.from(configuredButtonProperties[barId].orEmpty())?.foreground
         val accent = palette?.accent ?: palette?.roles?.get("primary") ?: icon
-        bar.setTitleTextColor(palette?.roles?.get("onSurface") ?: title)
+        bar.setTitleTextColor(painted ?: palette?.roles?.get("onSurface") ?: title)
         val leading = (configuredButtonProperties[barId]?.get("appBarLeadingId") as? NativelyValue.IntValue)?.value
         val explicitTint = (leading?.let { platformNodes[it] } as? PlatformNode.NativeItem)?.tint
-        bar.navigationIcon?.let { androidx.core.graphics.drawable.DrawableCompat.setTint(it, explicitTint ?: accent) }
+        bar.navigationIcon?.let { androidx.core.graphics.drawable.DrawableCompat.setTint(it, explicitTint ?: painted ?: accent) }
         platformNodes.values.forEach { node ->
             if (node is PlatformNode.NativeItem && node.parentId == barId && node.tint == null) {
-                node.item?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(accent)) }
+                node.item?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(painted?.takeIf { _ -> it.isEnabled } ?: accent)) }
             }
         }
     }
 
-    /** Applies one bar item and returns its explicit tint, if any. */
-    private fun applyBarItem(
-        item: MenuItem, input: NativelyMeasurementHost.ButtonConfiguration,
-        image: Drawable?, properties: Map<String, NativelyValue>, defaultTint: Int
-    ): Int? {
-        val explicit = input.iconColor ?: input.foreground ?: input.nativeTheme?.accent ?: input.nativeTheme?.roles?.get("primary")
+    private fun applyBarItem(item: MenuItem, input: NativelyMeasurementHost.ButtonConfiguration, image: Drawable?) {
         item.icon = image
-        MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(explicit ?: defaultTint))
-        item.isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
         item.isCheckable = true
         item.isChecked = input.selected
         item.title = input.semanticsLabel.orEmpty()
         MenuItemCompat.setContentDescription(item, input.semanticsLabel)
         MenuItemCompat.setTooltipText(item, input.semanticsLabel)
-        return explicit
+    }
+
+    private fun tintAppBarItem(
+        item: MenuItem, input: NativelyMeasurementHost.ButtonConfiguration, foreground: Int?, defaultTint: Int
+    ): Int? {
+        val explicit = input.iconColor ?: input.foreground
+        val ambient = input.nativeTheme?.accent ?: input.nativeTheme?.roles?.get("primary")
+        MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(explicit ?: foreground ?: ambient ?: defaultTint))
+        return explicit ?: ambient
     }
 
     private fun appBarLabel(bar: Toolbar, properties: Map<String, NativelyValue>, prefix: String): CharSequence? {
@@ -3975,6 +3991,8 @@ if (entry is PlatformNode.NativeView) {
             (value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
+            "appBarPaint" -> value is NativelyValue.NullValue ||
+                value is NativelyValue.StringValue && NativelyAppBarPaint.decode(value.value) != null
             "appBarStartPadding", "appBarEndPadding" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && NativelyAppBar.validPadding(value.value, density.toDouble())
             "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L

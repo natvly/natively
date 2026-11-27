@@ -1,0 +1,98 @@
+# ADR-0063 · AppBar component theme
+
+Status: existing-style scope approved in coordinating review on 27 November 2026.
+
+`ThemeData.appBarTheme` is a non-null `AppBarThemeData` and defaults to
+empty data. `AppBarTheme.of` resolves the nearest local `AppBarTheme.data`,
+even if it is empty, before the application fallback. Use one inherited Theme
+aspect. The value participates in equality, hashing and `copyWith`. Null
+`copyWith` arguments retain a value. A replacement containing an omitted
+field clears it.
+
+`AppBarThemeData` supplies the existing `centerTitle` and `toolbarHeight`
+options. Its `AndroidAppBarThemeData` supplies `titleAlignment`,
+`expandedTitleAlignment`, `startPadding` and `endPadding`. The two padding
+sides resolve independently. For compact alignment, choose the explicit
+AppBar Android alignment, explicit AppBar centerTitle, scoped Android
+alignment, then scoped centerTitle. This preserves a bar's ability to
+override an application default. An omitted value leaves host defaults
+in place. `toolbarHeight` applies in standard Android static geometry.
+A theme height is inert in expanded and UIKit presentations. Explicit
+instance height keeps its existing validation.
+
+Shared title placement uses the current AppBar content capability. On
+older hosts, a theme placement that cannot be expressed leaves native
+placement in place. The existing diagnostics for explicit instance
+requests are retained. Android padding follows ADR-0042 capability 6.
+The mounted and measured toolbar share the same resolved style values.
+There is no mutation or measurement format change.
+
+`IOSAppBarStyle.actionGroups` refers to page action keys.
+`leadingSupplementsBackButton` changes route navigation behavior.
+`backButtonTitle` and `backIndicatorText` are page content. The only
+`largeTitleDisplayMode` choice is already implied by an expanded
+`titleSize`. `AndroidAppBarStyle.collapsingSize` confirms the explicit
+title size. These declarations stay on the bar alongside title, subtitle,
+leading, actions and Search. This theme does not select a title mode,
+create a native owner or change collapse, Back or Search.
+
+This uses the lookup and data shape in Flutter 3.47.2 / Dart 3.13.2,
+revision `d3b14c876900e553bc736ca19295fc09e3853e8e`.
+[Flutter AppBarTheme](https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/material/app_bar_theme.dart).
+
+## Explicit paint and native label styles
+
+The bounded paint and typography values were approved in coordinating review
+on 27 November 2026. `AppBar` and `AppBarThemeData` each accept optional
+`backgroundColor`, `foregroundColor`, `shadowColor`, `titleTextStyle` and
+`subtitleTextStyle`. The last field is a Natively extension. The label style
+subset uses color, family, size, weight and italic. Its other properties have
+no native label mapping. A composed title remains app-owned content and can
+style its descendants explicitly.
+
+For each label's color, choose explicit child Text color, explicit AppBar
+label style color, explicit AppBar foreground, inherited label style color,
+inherited foreground, then the existing semantic or native default. Apply
+that choice independently to title and subtitle. Explicit child typography
+wins field by field, then the AppBar label style, then the inherited label
+style. An omitted metric uses the current native typography. Search editor
+colors, composed title descendants, explicit native bar item styles and
+disabled item feedback keep their own owners.
+
+Bar surface, foreground defaults for ordinary native controls and shadow
+use explicit instance values, then the resolved component theme, then the
+existing platform semantics. Android uses the retained Toolbar/AppBarLayout,
+CollapsingToolbarLayout scrim and native label, up and hosted-action
+defaults. UIKit uses the owning UINavigationItem's supported native
+appearance variants and the existing active-route tint. Per-item appearance
+composes with the existing Back indicator and returns to the same captured
+base on clear. Use real native fill/shadow setters only where observable on
+the tested backing. UIKit material remains UIKit-owned. Elevation changes
+and scroll-linked elevation are outside this contract.
+
+Paint capability 1 is optional and uses symbols
+`natively_ios_app_bar_paint_version` and `natively_android_app_bar_paint_version`.
+An AppBar's `appBarPaint` string carries a JSON array of exactly four entries,
+`[1, backgroundARGB, foregroundARGB, shadowARGB]`. Each color is null or an
+unsigned 32-bit integer, and at least one must be present. Reject booleans,
+fractional numbers, overflow, unknown versions and malformed arrays before
+applying the batch. Property removal restores defaults. A missing or unknown
+capability keeps the same previous paint payload. Existing typed title and
+subtitle properties and measurement records carry label styles only when
+the host supports that projection. No paint data enters native measurement.
+
+On iOS 26 and later, keep the existing native scroll-edge background
+for expanded large-title bars. On stock iOS 27 an opaque color on that
+edge made the drawn title disappear despite its continued accessibility
+presence and unchanged layout. Paint the standard/compact variants and
+ordinary routes through their existing native appearance. Derived nil edge
+appearances keep the equivalent transparent background when applying
+label styles or supported separator paint.
+
+On Android, the explicit background sets the Toolbar/AppBarLayout surface
+and the active collapsing content scrim. Omitting it recovers the current
+semantic surface and surfaceContainer roles or MDC defaults. Outline
+shadow colors use the public View setters on API 28+. They affect outline
+paint only when platform geometry and elevation already produce a shadow.
+A parent-only tint update reuses retained native items and does not
+expect those items to occur in detached control preparation.

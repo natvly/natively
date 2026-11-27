@@ -1751,12 +1751,13 @@ native control hosting in either slot (25 October amendment below).
 #### AppBar (34 entries)
 
 The 2026-10-11 proposal table in [§2](tasks/stage_2_native_app_bar_api_preimplementation.md#2-pinned-flutter-contract-and-complete-inventory)
-is preserved as history. Current classifications:
+is preserved as history. See the [Phase 15 AppBar readiness audit](tasks/appbar_phase15_readiness.md)
+for the current native runtime boundaries and component theme inventory.
 
 | Entry | Class | Mapping or reason |
 |---|---|---|
 | `key` | A | Keyed Element identity; the native bar is owned by the route (iOS navigationItem) or the Toolbar (Android). |
-| `title` | A | Plain `Text` only (font, colour, direction). Rich text, `textAlign`, `semanticsLabel` and multi-line titles throw. **Corrected 2026-10-21:** the same contract is enforced on compatible updates, before the widget is adopted. |
+| `title` | A | Plain `Text` with native typography, color and direction. ADR-0045 also admits supported passive composition in the compact title slot. Plain rich text, explicit Text alignment and multiline native titles remain outside the native label mapping. |
 | `actions` | A | Ordered admitted Buttons, TextButtons and IconButtons, through system-item or configured-control hosting. Keyed item identity is retained; native visibility/overflow is platform-owned. |
 | `toolbarHeight` | A | Android standard: explicit height or native Expressive intrinsic height, constrained by Dart; native sizing intentionally differs from Flutter's default; ADR-0042 medium/large reject explicit height. iOS: a non-null value throws, because UINavigationController owns the bar height. |
 | `leading` | A | One admitted button, including component wrappers, in a separate retained slot. Explicit leading replaces implied back/up and runs only its own callback. Arbitrary widgets remain unadmitted. ADR-0041 and the shared hosting amendment. |
@@ -1765,10 +1766,12 @@ is preserved as history. Current classifications:
 | `automaticallyImplyActions` | N | It infers an end-drawer button; `Scaffold.endDrawer` is not admitted (no native drawer mapping). |
 | `flexibleSpace` | D | Collapsing/large-header scope: large titles on UIKit, CollapsingToolbarLayout on Android. Arbitrary composition inside a native bar background is N unless that scope approves a host. |
 | `bottom` | D | Tabs scope: TabLayout in AppBarLayout on Android. An iOS mapping must be verified in that scope before admission. |
-| `backgroundColor`, `foregroundColor`, `shadowColor`, `iconTheme`, `actionsIconTheme`, `toolbarTextStyle`, `titleTextStyle` | D | AppBar native-appearance scope: UINavigationBarAppearance (standard and scroll-edge) and MaterialToolbar/AppBarLayout attributes. Explicit child Text styling stays authoritative. |
+| `backgroundColor`, `foregroundColor`, `shadowColor` | A, experimental | ADR-0063 maps optional paint onto existing UIKit and Android owners. UIKit keeps its expanded modern scroll-edge material. Android outline shadow paint follows native availability and elevation. Both use semantic/native defaults on clear. |
+| `titleTextStyle` | A, experimental | Explicit family, size, weight, italic and color on the plain native title. The corresponding subtitle style is a Natively extension. Composed content styles its descendants. |
+| `iconTheme`, `actionsIconTheme`, `toolbarTextStyle` | D | Native action-style scope. Authored button styles and ordinary native foreground paint are available separately. |
 | `elevation`, `scrolledUnderElevation` | D | Same appearance scope on Android (AppBarLayout elevation and lift-on-scroll). On iOS the nearest mapping is the appearance shadow; exact Material elevation is N. |
 | `notificationPredicate` | D | Scroll-linked appearance scope, through the existing native scroll owner (UIKit scroll-edge appearance; AppBarLayout `liftOnScrollTargetView`). It is not a Dart notification subscription. |
-| `centerTitle` | A, experimental | Nullable compact native placement preference, default null. Android compact override wins; otherwise true→native center, false→logical start, null→native defaults. Expanded placement is independent. Compact subtitles follow; composed titles move only at their native root. On iOS 16+, false selects the public browser title region; true/null restore navigator placement, preserving native fitting, Back and transitions. Explicit false requires AppBar-content capability 3; older hosts retain true/null behavior. The 7 November owner-approved ADR-0042 amendment supersedes the initial iOS no-op. No Flutter theme/action-count heuristic or visual parity is promised. See the [complete repeated 34-entry audit](tasks/app_bar_center_title_2026-11-03/api-audit.md) and approved ADR-0042 amendment. |
+| `centerTitle` | A, experimental | Nullable compact native placement preference, default null. Android compact override wins; otherwise true→native center, false→logical start, null→native defaults. Expanded placement is independent. Compact subtitles follow; composed titles move only at their native root. On iOS 16+, false selects the public browser title region; true/null restore navigator placement, preserving native fitting, Back and transitions. Explicit false requires AppBar-content capability 3; older hosts retain true/null behavior. The 7 November owner-approved ADR-0042 amendment supersedes the initial iOS no-op. The nearest AppBarTheme can supply compact placement. Native geometry remains authoritative. See the [complete repeated 34-entry audit](tasks/app_bar_center_title_2026-11-03/api-audit.md) and approved ADR-0042 amendment. |
 | `titleSpacing`, `actionsPadding` | D | Native placement scope on Android (title margins/content insets). Forced equivalent UIKit placement remains N. |
 | `systemOverlayStyle` | D | System UI overlay scope: the existing window/environment owner (status-bar style), not the bar. |
 | `surfaceTintColor` | N | Material surface tint; no native bar equivalent. |

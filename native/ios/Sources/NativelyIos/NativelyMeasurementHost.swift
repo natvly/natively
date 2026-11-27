@@ -2493,6 +2493,9 @@ public func natively_ios_app_bar_content_abi_version() -> UInt32 {
     return 2
 }
 
+@_cdecl("natively_ios_app_bar_paint_version")
+public func natively_ios_app_bar_paint_version() -> UInt32 { 1 }
+
 @_cdecl("natively_ios_app_bar_search_entry_version")
 public func natively_ios_app_bar_search_entry_version() -> UInt32 { 1 }
 

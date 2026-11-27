@@ -129,6 +129,40 @@ class StaticAppBarMeasurementTest {
         }
     }
 
+    @Test fun appBarPaintValidatesAndClearsEachNativeSurface() {
+        val paint = requireNotNull(NativelyAppBarPaint.decode("[1,4279308561,4294967040,4278255360]"))
+        assertEquals(0xff111111.toInt(), paint.background)
+        assertEquals(0xffffff00.toInt(), paint.foreground)
+        assertEquals(0xff00ff00.toInt(), paint.shadow)
+        for (malformed in listOf("{}", "[1]", "[1,null,null,null]", "[2,0,null,null]",
+            "[true,0,null,null]", "[1,true,null,null]", "[1,-1,null,null]",
+            "[1,1.3,null,null]", "[1,4294967296,null,null]", "[1,0,null,null,0]")) {
+            assertNull(malformed, NativelyAppBarPaint.decode(malformed))
+        }
+
+        val bar = NativelyAppBar.create(context)
+        bar.configure(2, "Documents", View.LAYOUT_DIRECTION_LTR, "Recent")
+        val retained = bar.getChildAt(0) as CollapsingToolbarLayout
+        val nativeScrim = retained.contentScrim
+        val nativeShadow = bar.toolbar.outlineAmbientShadowColor
+        bar.applyTheme(null, paint)
+        assertEquals(paint.background, bar.toolbar.backgroundTintList?.defaultColor)
+        assertEquals(paint.background!! and 0xffffff,
+            (retained.contentScrim as android.graphics.drawable.ColorDrawable).color and 0xffffff)
+        assertEquals(paint.shadow, bar.toolbar.outlineAmbientShadowColor)
+
+        bar.applyTheme(null, paint.copy(background = null, shadow = null))
+        assertSame(retained, bar.getChildAt(0))
+        assertSame(nativeScrim, retained.contentScrim)
+        assertEquals(nativeShadow, bar.toolbar.outlineAmbientShadowColor)
+
+        val subtitle = (0 until bar.toolbar.childCount).map { bar.toolbar.getChildAt(it) }
+            .filterIsInstance<android.widget.TextView>().single { it.text.toString() == "Recent" }
+        assertEquals(paint.foreground, subtitle.currentTextColor)
+        bar.applyTheme(null, null)
+        assertNotEquals(paint.foreground, subtitle.currentTextColor)
+    }
+
     @Test fun retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans() {
         for (size in 0..2) {
             val bar = NativelyAppBar.create(context)

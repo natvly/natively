@@ -180,9 +180,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             route.appBarNode = id
             route.appBarDirection = directions[route.presentation.root]
             route.backIndicatorText = backIndicatorTexts[route.presentation.root]
-            if route.backIndicatorText == nil { route.clearBackIndicator() }
             if id == nil {
-                route.appBarTitleAttributes = [:]
+                route.restoreAppBarAppearances()
+                route.appBarTitleStyle = [:]
+                route.appBarPaint = nil
                 route.appBarTint = nil
                 route.appBarInterfaceStyle = .unspecified
                 route.navigationItem.largeTitleDisplayMode = .never
@@ -197,6 +198,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 route.navigationItem.setHidesBackButton(false, animated: false)
                 route.navigationItem.standardAppearance = nil
                 route.navigationItem.scrollEdgeAppearance = nil
+            } else if let native = route.navigationController {
+                route.applyAppBarAppearances(in: native)
             }
         }
         if let route = controller.topViewController as? NativelyRouteViewController {
@@ -236,18 +239,17 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
     }
 
-    func configureAppBarTitle(_ attributes: [NSAttributedString.Key: Any], forRoot root: UInt64,
-                              tint: UIColor? = nil, interfaceStyle: UIUserInterfaceStyle = .unspecified) {
+    func configureAppBarTitle(_ style: [String: NativelyValue], forRoot root: UInt64, tint: UIColor?,
+                              interfaceStyle: UIUserInterfaceStyle, paint: NativelyAppBarPaint?) {
         let route = routes.values.first(where: { $0.presentation.root == root })
-        route?.appBarTitleAttributes = attributes
+        route?.appBarTitleStyle = style
+        route?.appBarPaint = paint
         route?.appBarTint = tint
         route?.appBarInterfaceStyle = interfaceStyle
     }
 
     private func applyChrome(for route: NativelyRouteViewController, animated: Bool,
                              updateVisibility: Bool = true) {
-        // Title-only styling must not replace UIKit's standard/scroll-edge
-        // appearance, which also carries platform-owned background behaviour.
         let controller = sheetControllers[route.presentation.presentation] ?? self.controller
         controller.navigationBar.tintColor = route.appBarTint
         // Scope palette brightness to native chrome. UIKit still resolves its
@@ -256,11 +258,6 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if route.navigationItem.largeTitleDisplayMode == .always {
             controller.navigationBar.prefersLargeTitles = true
         }
-        let attributes = route.appBarTitleAttributes
-        if controller.navigationBar.titleTextAttributes as NSDictionary? != attributes as NSDictionary {
-            controller.navigationBar.titleTextAttributes = attributes.isEmpty ? nil : attributes
-        }
-        controller.navigationBar.largeTitleTextAttributes = attributes.isEmpty ? nil : attributes
         let semantic: UISemanticContentAttribute = route.appBarDirection.map {
             $0 == 0 ? .forceRightToLeft : .forceLeftToRight
         } ?? .unspecified
@@ -280,7 +277,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 controller.traitOverrides.remove(UITraitLayoutDirection.self)
             }
         }
-        route.applyBackIndicator(in: controller)
+        route.applyAppBarAppearances(in: controller)
 
         let hidden = route.appBarNode == nil || route.detachedSearchOwnsChrome
         let delegate: UINavigationControllerDelegate = hidden ? noChromeDelegate : self
@@ -1506,7 +1503,8 @@ private final class NativelyRouteViewController: UIViewController {
     var appBarNode: UInt64?
     var detachedSearchOwnsChrome = false
     var appBarDirection: Int64?
-    var appBarTitleAttributes: [NSAttributedString.Key: Any] = [:]
+    var appBarTitleStyle: [String: NativelyValue] = [:]
+    var appBarPaint: NativelyAppBarPaint?
     var appBarInterfaceStyle: UIUserInterfaceStyle = .unspecified
     var appBarTint: UIColor?
     var backIndicatorText: String?
@@ -1515,6 +1513,9 @@ private final class NativelyRouteViewController: UIViewController {
     private var predecessorDisplayMode: UINavigationItem.BackButtonDisplayMode?
     private var indicatorAppearances: (standard: UINavigationBarAppearance?, compact: UINavigationBarAppearance?,
                                        scrollEdge: UINavigationBarAppearance?, compactScrollEdge: UINavigationBarAppearance?)?
+    private var renderedAppBarTitleStyle: [String: NativelyValue] = [:]
+    private var renderedAppBarPaint: NativelyAppBarPaint?
+    private var renderedProtectsExpandedEdge = false
     private var renderedIndicatorText: String?
     private var renderedIndicatorFont: UIFont?
     private var renderedIndicatorDirection: UITraitEnvironmentLayoutDirection?
@@ -1545,7 +1546,7 @@ private final class NativelyRouteViewController: UIViewController {
         }
     }
 
-    func clearBackIndicator() {
+    func restoreAppBarAppearances() {
         guard let appearances = indicatorAppearances else { return }
 
         navigationItem.standardAppearance = appearances.standard
@@ -1559,42 +1560,59 @@ private final class NativelyRouteViewController: UIViewController {
         indicatorAppearances = nil
         indicatorPredecessor = nil
         predecessorDisplayMode = nil
+        renderedAppBarTitleStyle = [:]
+        renderedAppBarPaint = nil
+        renderedProtectsExpandedEdge = false
         renderedIndicatorText = nil
         renderedIndicatorFont = nil
         renderedIndicatorDirection = nil
         renderedIndicatorScale = nil
     }
 
-    func applyBackIndicator(in controller: UINavigationController) {
-        guard let text = backIndicatorText,
-              let index = controller.viewControllers.firstIndex(where: { $0 === self }), index > 0 else {
-            clearBackIndicator()
+    func applyAppBarAppearances(in controller: UINavigationController) {
+        let predecessor: UINavigationItem?
+        if backIndicatorText != nil,
+           let index = controller.viewControllers.firstIndex(where: { $0 === self }), index > 0 {
+            predecessor = controller.viewControllers[index - 1].navigationItem
+        } else {
+            predecessor = nil
+        }
+
+        let text = predecessor == nil ? nil : backIndicatorText
+        let style = appBarTitleStyle
+        let paint = appBarPaint
+        let protectsExpandedEdge: Bool
+        if #available(iOS 26.0, *) {
+            protectsExpandedEdge = navigationItem.largeTitleDisplayMode == .always
+        } else {
+            protectsExpandedEdge = false
+        }
+        let overridesAppearance = !style.isEmpty || paint?.background != nil || paint?.shadow != nil
+        guard text != nil || overridesAppearance else {
+            restoreAppBarAppearances()
             return
         }
 
-        let predecessor = controller.viewControllers[index - 1].navigationItem
         let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
         let direction: UITraitEnvironmentLayoutDirection = appBarDirection.map {
             $0 == 0 ? .rightToLeft : .leftToRight
         } ?? traitCollection.layoutDirection
         let scale = traitCollection.displayScale
-        if indicatorPredecessor === predecessor, renderedIndicatorText == text,
-           renderedIndicatorFont == font, renderedIndicatorDirection == direction,
-           renderedIndicatorScale == scale { return }
+        let backChanged = indicatorPredecessor !== predecessor || renderedIndicatorText != text ||
+            renderedIndicatorFont != font || renderedIndicatorDirection != direction || renderedIndicatorScale != scale
+        if !backChanged, renderedAppBarTitleStyle == style, renderedAppBarPaint == paint,
+           renderedProtectsExpandedEdge == protectsExpandedEdge { return }
 
-        if indicatorPredecessor !== predecessor { clearBackIndicator() }
+        if indicatorPredecessor !== predecessor { restoreAppBarAppearances() }
         if indicatorAppearances == nil {
             indicatorAppearances = (navigationItem.standardAppearance, navigationItem.compactAppearance,
                                     navigationItem.scrollEdgeAppearance, navigationItem.compactScrollEdgeAppearance)
             indicatorPredecessor = predecessor
-            predecessorDisplayMode = predecessor.backButtonDisplayMode
+            predecessorDisplayMode = predecessor?.backButtonDisplayMode
         }
 
         let rtl = direction == .rightToLeft
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.black]
-        let label = text as NSString
-        let labelSize = text.isEmpty ? .zero : label.size(withAttributes: attributes)
-        let gap = text.isEmpty ? 0 : (" " as NSString).size(withAttributes: attributes).width
         // UIKit's ordinary Back uses an emphasized-body, semibold, large
         // symbol with a standard body size minimum. The count still follows
         // Dynamic Type at smaller text sizes.
@@ -1609,8 +1627,37 @@ private final class NativelyRouteViewController: UIViewController {
 
         guard let appearances = indicatorAppearances else { return }
         let bar = controller.navigationBar
-        func decorated(_ appearance: UINavigationBarAppearance) -> UINavigationBarAppearance {
-            let source = appearance.backIndicatorImage
+        func appearance(_ original: UINavigationBarAppearance?, fallback: UINavigationBarAppearance,
+                        scrollEdge: Bool = false) -> UINavigationBarAppearance {
+            let sourceAppearance = original ?? fallback
+            let copy = sourceAppearance.copy() as! UINavigationBarAppearance
+            if overridesAppearance && original == nil && scrollEdge {
+                // UIKit derives an unconfigured edge appearance from standard with
+                // a transparent background. Retain that baseline for partial paint.
+                copy.configureWithTransparentBackground()
+            }
+            // Opaque edge paint on modern large-title bars can cover the
+            // title UIKit draws behind the bar. Preserve UIKit's edge fill.
+            if let background = paint?.background, !(scrollEdge && protectsExpandedEdge) {
+                copy.backgroundColor = NativelyTextStyleResolver.resolveColor(background)
+            }
+            if let shadow = paint?.shadow {
+                copy.shadowColor = NativelyTextStyleResolver.resolveColor(shadow)
+            }
+            if !style.isEmpty {
+                let compact = NativelyIosHost.appBarLabelAttributes(style, prefix: "appBarTitle.",
+                                                                   defaults: copy.titleTextAttributes)
+                let large = NativelyIosHost.appBarLabelAttributes(style, prefix: "appBarTitle.",
+                                                                 defaults: copy.largeTitleTextAttributes)
+                copy.titleTextAttributes.merge(compact) { _, requested in requested }
+                copy.largeTitleTextAttributes.merge(large) { _, requested in requested }
+            }
+
+            guard let text else { return copy }
+            let label = text as NSString
+            let labelSize = text.isEmpty ? .zero : label.size(withAttributes: attributes)
+            let gap = text.isEmpty ? 0 : (" " as NSString).size(withAttributes: attributes).width
+            let source = copy.backIndicatorImage
             let resolved = source.applyingSymbolConfiguration(symbolConfiguration) ?? source
             let arrow = rtl ? resolved.withHorizontallyFlippedOrientation() : resolved
             let size = CGSize(width: arrow.size.width + gap + labelSize.width,
@@ -1623,20 +1670,25 @@ private final class NativelyRouteViewController: UIViewController {
                                       y: (size.height - labelSize.height) / 2), withAttributes: attributes)
             }.withRenderingMode(.alwaysTemplate)
 
-            let copy = appearance.copy() as! UINavigationBarAppearance
             copy.setBackIndicatorImage(image, transitionMaskImage: image)
             return copy
         }
-        navigationItem.standardAppearance = decorated(appearances.standard ?? bar.standardAppearance)
-        navigationItem.compactAppearance = decorated(appearances.compact ?? bar.compactAppearance ?? bar.standardAppearance)
-        navigationItem.scrollEdgeAppearance = decorated(appearances.scrollEdge ?? bar.scrollEdgeAppearance ?? bar.standardAppearance)
-        navigationItem.compactScrollEdgeAppearance = decorated(appearances.compactScrollEdge ?? bar.compactScrollEdgeAppearance ?? bar.compactAppearance ?? bar.standardAppearance)
 
-        // UIKit retains the Back image separately from item appearance. This
-        // synchronous public configuration invalidates that representation once;
-        // native transitions, frames, interaction and history remain untouched.
-        predecessor.backButtonDisplayMode = .default
-        predecessor.backButtonDisplayMode = .minimal
+        navigationItem.standardAppearance = appearance(appearances.standard, fallback: bar.standardAppearance)
+        navigationItem.compactAppearance = appearance(appearances.compact, fallback: bar.compactAppearance ?? bar.standardAppearance)
+        navigationItem.scrollEdgeAppearance = appearance(appearances.scrollEdge ?? bar.scrollEdgeAppearance,
+                                                        fallback: bar.standardAppearance, scrollEdge: true)
+        navigationItem.compactScrollEdgeAppearance = appearance(appearances.compactScrollEdge ?? bar.compactScrollEdgeAppearance,
+                                                               fallback: bar.compactAppearance ?? bar.standardAppearance, scrollEdge: true)
+
+        // UIKit retains the Back image separately from item appearance.
+        if backChanged, let predecessor {
+            predecessor.backButtonDisplayMode = .default
+            predecessor.backButtonDisplayMode = .minimal
+        }
+        renderedAppBarTitleStyle = style
+        renderedAppBarPaint = paint
+        renderedProtectsExpandedEdge = protectsExpandedEdge
         renderedIndicatorText = text
         renderedIndicatorFont = font
         renderedIndicatorDirection = direction
@@ -1645,8 +1697,8 @@ private final class NativelyRouteViewController: UIViewController {
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        guard !closed, backIndicatorText != nil, let navigationController else { return }
-        applyBackIndicator(in: navigationController)
+        guard !closed, indicatorAppearances != nil, let navigationController else { return }
+        applyAppBarAppearances(in: navigationController)
     }
 
     override func accessibilityPerformEscape() -> Bool {
@@ -1867,7 +1919,7 @@ private final class NativelyRouteViewController: UIViewController {
     func close() {
         guard !closed else { return }
         closed = true
-        clearBackIndicator()
+        restoreAppBarAppearances()
         if let content = host.nativeView(presentation.root), content.superview === viewIfLoaded {
             content.removeFromSuperview()
         }

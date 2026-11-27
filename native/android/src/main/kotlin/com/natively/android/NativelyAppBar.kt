@@ -3,6 +3,7 @@ package com.natively.android
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -10,6 +11,35 @@ import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import kotlin.math.roundToInt
+
+internal data class NativelyAppBarPaint(
+    val background: Int?,
+    val foreground: Int?,
+    val shadow: Int?,
+) {
+    companion object {
+        fun from(properties: Map<String, NativelyValue>): NativelyAppBarPaint? =
+            (properties["appBarPaint"] as? NativelyValue.StringValue)?.let { decode(it.value) }
+
+        fun decode(encoded: String): NativelyAppBarPaint? {
+            val array = try {
+                org.json.JSONArray(encoded)
+            } catch (_: org.json.JSONException) {
+                return null
+            }
+            if (array.length() != 4 || (array.opt(0) as? Number)?.toDouble() != 1.0) return null
+            val colors = (1..3).map { index ->
+                if (array.isNull(index)) return@map null
+                val number = (array.opt(index) as? Number)?.toDouble() ?: return null
+                if (!number.isFinite() || number < 0 || number > 0xffffffffL ||
+                    number != number.toLong().toDouble()) return null
+                number.toLong().toInt()
+            }
+            if (colors.all { it == null }) return null
+            return NativelyAppBarPaint(colors[0], colors[1], colors[2])
+        }
+    }
+}
 
 /**
  * Native leaf composition. Standalone, native intrinsic fitting informs the
@@ -25,11 +55,16 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     var palette: NativelyThemePalette? = null
         private set
 
-    fun applyTheme(value: NativelyThemePalette?) {
+    var paint: NativelyAppBarPaint? = null
+        private set
+
+    fun applyTheme(value: NativelyThemePalette?, appearance: NativelyAppBarPaint? = paint) {
+        val updatesShadow = appearance?.shadow != null || paint?.shadow != null
         palette = value
+        paint = appearance
         val native = com.google.android.material.appbar.MaterialToolbar(assemblyContext())
-        val surface = value?.roles?.get("surface")
-        val onSurface = value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
+        val surface = appearance?.background ?: value?.roles?.get("surface")
+        val onSurface = appearance?.foreground ?: value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
             native, com.google.android.material.R.attr.colorOnSurface)
         toolbar.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf) ?: native.backgroundTintList
         val retained = toolbar.background as? com.google.android.material.shape.MaterialShapeDrawable
@@ -39,24 +74,37 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             retained.initializeElevationOverlay(native.context)
         }
         toolbar.setTitleTextColor(onSurface)
-        applySubtitleTheme(native.context, value?.roles?.get("onSurfaceVariant"))
+        val variant = appearance?.foreground ?: value?.roles?.get("onSurfaceVariant")
+        applySubtitleTheme(native.context, variant)
         expanded?.apply {
             setExpandedTitleColor(onSurface)
             setCollapsedTitleTextColor(onSurface)
-            val collapsedSurface = value?.roles?.get("surfaceContainer")
+            val collapsedSurface = appearance?.background ?: value?.roles?.get("surfaceContainer")
             if (collapsedSurface != null) {
                 setContentScrimColor(collapsedSurface)
             } else if (contentScrim !== defaultContentScrim) {
                 contentScrim = defaultContentScrim
             }
         }
-        for (host in listOfNotNull(collapsingHost, integratedHost)) {
+        if (updatesShadow) applyOutlineShadow(toolbar, native)
+        val hosts = listOfNotNull(collapsingHost, integratedHost)
+        val nativeHost = if (updatesShadow && hosts.isNotEmpty()) AppBarLayout(assemblyContext()) else null
+        for (host in hosts) {
             applyHostSurface(host)
+            nativeHost?.let { applyOutlineShadow(host, it) }
         }
     }
 
     private fun applyHostSurface(host: AppBarLayout) {
-        host.backgroundTintList = palette?.roles?.get("surface")?.let(android.content.res.ColorStateList::valueOf)
+        host.backgroundTintList = (paint?.background ?: palette?.roles?.get("surface"))
+            ?.let(android.content.res.ColorStateList::valueOf)
+    }
+
+    private fun applyOutlineShadow(view: View, defaults: View) {
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            view.outlineAmbientShadowColor = paint?.shadow ?: defaults.outlineAmbientShadowColor
+            view.outlineSpotShadowColor = paint?.shadow ?: defaults.outlineSpotShadowColor
+        }
     }
 
     fun openApplicationMenu(container: ViewGroup, owner: Long, anchor: android.view.View, menu: NativelyNativeMenu,
@@ -336,6 +384,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         val native = AppBarLayout(assemblyContext())
         host.background = native.background
         applyHostSurface(host)
+        applyOutlineShadow(host, native)
         host.setPaddingRelative(native.paddingStart, native.paddingTop, native.paddingEnd, native.paddingBottom)
         host.minimumHeight = native.minimumHeight
         host.touchscreenBlocksFocus = native.touchscreenBlocksFocus

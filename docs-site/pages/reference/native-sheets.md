@@ -11,63 +11,78 @@ hosts it opens using native defaults.
 
 {{example:modal_sheet.dart}}
 
-## Choose where the sheet rests
+## iOS options and versions
 
-Use `stops` to set resting positions and `initialStop` to choose the one the
-sheet opens at. The same presentation works for a routed or imperative sheet.
+Configure UIKit with `IOSSheetOptions.detents` and `initialDetent`. A
+short iOS picker can open at its content height and expand to large.
 
 ```dart
-// A short picker that users can expand.
-final picker = NavigationPresentation.sheet(
-  stops: const [.content, .full],
-  initialStop: .content,
-);
-
-// An Add Note editor that opens full height and closes through Save.
-final editor = NavigationPresentation.sheet(
-  stops: const [.full],
-  ios: IOSSheetOptions(dismissible: false),
-  android: AndroidSheetOptions(dismissible: false),
-);
-
-// Open halfway, with a fixed lower stop and room to expand.
-final choices = NavigationPresentation.sheet(
-  stops: [SheetStop.height(120), SheetStop.fraction(0.5), SheetStop.full],
-  initialStop: SheetStop.fraction(0.5),
+final iosPicker = NavigationPresentation.sheet(
+  ios: IOSSheetOptions(
+    detents: const [.content, .large],
+    initialDetent: .content,
+    prefersGrabberVisible: true,
+  ),
 );
 ```
 
-Use a shrink-wrapped child with `.content`. A Scaffold can use all the
-available height, so a content stop on an expanding Scaffold can coincide with
-`.full`. Fixed and fractional stops size the viewport independently of the
-child. Keep long content scrollable when users should be able to reach it at
-every stop.
-
-UIKit custom detents require iOS 16. On iOS 15 the shared list uses native large.
-Android supports up to three shared positions. Native insets and compact windows
-affect the available extent. UIKit and Material handle the drag and any
-subsequent change of position. Coincident positions share a single resting height.
-
-Check `Navigator.sheetStopSupportOf(context)` before opening a sheet on an
-older host. For `.unavailable`, omit the shared stops or use native platform
-options. For `.fullOnly` on iOS 15, you can use `.full` or supply explicit
-UIKit system detents when you need a smaller position.
-
-## iOS options and versions
-
-Use `IOSSheetOptions.detents` to set the heights at which the sheet can stop. Start with `IOSSheetDetent.medium` and `IOSSheetDetent.large`. To request a partially open sheet, include `medium` and make it the `initialDetent`. UIKit may skip the medium stop in a compact-height window.
-
-On iOS 16 and later, you can also request a height or a fraction of the available space. On iOS 15, a list with custom stops opens as one large sheet. Use the system stops if the same sizing behavior matters on iOS 15.
+Android uses its defaults for that presentation. UIKit also offers
+`.medium` on iOS 15 and later. It can become inactive in compact height.
+Content, fixed and fractional detents use custom UIKit detents on iOS 16
+and later. On iOS 15 those detents resolve to large. Use
+`Navigator.supportsIOSSheetContentDetentOf(context)` when the app needs
+to detect content-fitting support.
 
 ## Android options
 
-Use `AndroidSheetOptions.initialState` to open the sheet collapsed, expanded, or half expanded. To use `halfExpanded`, set `fitToContents: false`. For a collapsed sheet, `peekHeight` controls how much is visible before the user expands it. Set `showDragHandle: true` to provide a visible handle and use `accessibilityPaneTitle` to name the panel for assistive technology.
+Configure Material with `AndroidSheetOptions.stops` and `initialStop`.
+This Android sheet opens halfway and can expand. iOS uses its defaults.
 
-With shared stops, an explicit `IOSSheetOptions.detents` list gives iOS its
-own positions. Use `AndroidSheetOptions(useSharedStops: false)` to choose
-Android's native geometry and opening options for the Android version of the
-same sheet. Dismissal and other native presentation options can accompany
-shared stops.
+```dart
+final half = AndroidSheetStop.fraction(0.5);
+final androidHalf = NavigationPresentation.sheet(
+  android: AndroidSheetOptions(
+    stops: [half, AndroidSheetStop.full],
+    initialStop: half,
+  ),
+);
+```
+
+For a content-sized Android picker, use `stops: const [.content, .full]`
+and `initialStop: .content` in the Android options. On Android, Material
+supports up to three positions, including fixed and fractional heights.
+For example, use `[AndroidSheetStop.height(120), half, AndroidSheetStop.full]`.
+Full is last and coincident positions share a resting height. Check
+`Navigator.supportsAndroidSheetStopsOf(context)` when supporting older hosts.
+
+With the list omitted, the existing Android options still apply. For
+example, use `initialState: .halfExpanded` with `fitToContents: false`.
+Use `peekHeight` to set the collapsed height on that path. `showDragHandle`,
+`dismissible` and `accessibilityPaneTitle` work with either path.
+
+## Configure each platform
+
+Supply both options when the app should customize both platforms. A full
+editor can use an expanding Scaffold, a multiline TextField and a Save
+action that returns through `Navigator.pop`.
+
+```dart
+final editor = NavigationPresentation.sheet(
+  ios: IOSSheetOptions(detents: const [.large], dismissible: false),
+  android: AndroidSheetOptions(stops: const [.full], dismissible: false),
+);
+```
+
+For content sizing, use a shrink-wrapped child. An expanding Scaffold
+can fill the available height and share the full position. Fixed and
+fractional stops size the viewport independently of the child. Native
+insets and compact windows affect the visible bounds.
+
+If you tried the unreleased shared list, move the Android list and opening
+choice into `AndroidSheetOptions` and use `AndroidSheetStop`. Put the iOS
+list and selection in `IOSSheetOptions.detents` and `initialDetent`, and
+use `.large` for full height. Omit Android stops to use its existing
+geometry options.
 
 ## Make sheet content scrollable
 

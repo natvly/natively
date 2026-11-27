@@ -83,9 +83,8 @@ const groups = [
     ['try', '/navigation/#push-a-page-and-return-a-result', 'Navigator NavigatorState Route RouteSettings NativePageRoute'],
     ['try', '/navigation/#open-a-route-by-location', 'NativeRoute NativeRouteState Router'],
     ['try', '/contracts/native-sheets/#open-a-sheet-and-return-a-result', 'NavigationPresentation'],
-    ['try', '/contracts/native-sheets/#choose-where-the-sheet-rests', 'SheetStop SheetStopSupport'],
     ['try', '/contracts/native-sheets/#ios-options-and-versions', 'IOSSheetOptions IOSSheetDetent'],
-    ['try', '/contracts/native-sheets/#android-options', 'AndroidSheetOptions AndroidSheetState'],
+    ['try', '/contracts/native-sheets/#android-options', 'AndroidSheetOptions AndroidSheetState AndroidSheetStop'],
     ['try', '/contracts/router-policy/#try-the-signed-out-flow', 'RouteGuard'],
     ['behavior', '/contracts/router-policy/#inspect-route-policy-failures', 'RouterPolicyException RouterPolicyFailureReason'],
     ['extension', '/contracts/router/#observe-committed-pages-with-a-routerdriver', 'RouterDriver RouterConfiguration RouterEntry RouterSnapshot RouterIntent RouterIntentKind NavigationPage'],
@@ -99,7 +98,9 @@ const groups = [
 
 const options = [
   ['try', '/theming/#use-android-system-colors', 'ThemeData.useSystemColors'],
-  ['try', '/contracts/native-sheets/#choose-where-the-sheet-rests', 'NavigationPresentation.sheet NavigationPresentation.stops NavigationPresentation.initialStop SheetStop.height SheetStop.fraction Navigator.sheetStopSupportOf AndroidSheetOptions.useSharedStops'],
+  ['try', '/contracts/native-sheets/#ios-options-and-versions', 'IOSSheetDetent.content Navigator.supportsIOSSheetContentDetentOf'],
+  ['try', '/contracts/native-sheets/#android-options', 'AndroidSheetOptions.stops AndroidSheetOptions.initialStop AndroidSheetStop.height AndroidSheetStop.fraction Navigator.supportsAndroidSheetStopsOf'],
+  ['try', '/contracts/native-sheets/#configure-each-platform', 'NavigationPresentation.sheet'],
   ['behavior', '/navigation/#adjust-android-appbar-padding', 'AndroidAppBarStyle.startPadding AndroidAppBarStyle.endPadding'],
   ['try', '/contracts/navigation-bar/#choose-selection-and-back-behavior', 'NavigationBar.selectedIndex NavigationBar.onDestinationSelected NavigationShell.builder NavigationShell.goBranch NavigationShell.currentIndex'],
   ['try', '/contracts/navigation-bar/#configure-navigationdestination', 'NavigationDestination.enabled NavigationDestination.selectedIcon NavigationDestination.badge NavigationDestination.tooltip IOSNavigationBarOptions.badgeAppearance'],

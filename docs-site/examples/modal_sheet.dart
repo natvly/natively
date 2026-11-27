@@ -15,18 +15,25 @@ class _SheetExampleState extends State<SheetExample> {
   int? _choice;
 
   Future<void> _openSheet() async {
-    final support = Navigator.sheetStopSupportOf(context);
-    final presentation = support == SheetStopSupport.unavailable
-        ? const NavigationPresentation.sheet()
-        : NavigationPresentation.sheet(
-            stops: const [.content, .full],
-            initialStop: .content,
-            ios: IOSSheetOptions(prefersGrabberVisible: true),
-            android: AndroidSheetOptions(
+    final iosContent = Navigator.supportsIOSSheetContentDetentOf(context);
+    final androidStops = Navigator.supportsAndroidSheetStopsOf(context);
+    final presentation = NavigationPresentation.sheet(
+      ios: iosContent
+          ? IOSSheetOptions(
+              detents: const [.content, .large],
+              initialDetent: .content,
+              prefersGrabberVisible: true,
+            )
+          : null,
+      android: androidStops
+          ? AndroidSheetOptions(
+              stops: const [.content, .full],
+              initialStop: .content,
               showDragHandle: true,
               accessibilityPaneTitle: 'Choose a value',
-            ),
-          );
+            )
+          : null,
+    );
 
     final choice = await Navigator.push<int>(
       context,

@@ -178,6 +178,7 @@ class _TitleState extends State<_Title> {
 ConfiguredButtonMeasurementContext _contextFor(
   int platform, {
   int staticVersion = 4,
+  int? contentVersion,
 }) => ConfiguredButtonMeasurementContext(
   platform: platform,
   mappingVersion: platform == 2 ? 3 : 9,
@@ -188,7 +189,7 @@ ConfiguredButtonMeasurementContext _contextFor(
   density: 2,
   locale: 'en',
   resourceIdentity: 'center',
-  appBarContentVersion: platform == 1 ? 3 : 1,
+  appBarContentVersion: contentVersion ?? (platform == 1 ? 3 : 1),
   staticAppBarMeasurementVersion: staticVersion,
   appBarSubtreeVersion: 1,
   appBarButtonHostingVersion: 1,
@@ -531,6 +532,41 @@ void main() {
       expect(compact.single.value, const NativeValue.nullValue());
     },
   );
+
+  test('iOS content capability 5 retains additive AppBar features', () {
+    for (final contentVersion in [4, 5]) {
+      final fixture = _Fixture(
+        const AppBar(
+          title: Text('Documents'),
+          subtitle: Text('Recent'),
+          centerTitle: false,
+          ios: IOSAppBarStyle(
+            leadingSupplementsBackButton: true,
+            backButtonTitle: 'Documents',
+            backIndicatorText: '2',
+          ),
+        ),
+        context: _contextFor(1, contentVersion: contentVersion),
+      );
+      addTearDown(fixture.dispose);
+
+      final properties = bar(fixture).properties;
+      expect(
+        properties['appBarSubtitle.text'],
+        const NativeValue.string('Recent'),
+      );
+      expect(properties['appBarTitleAlignment'], const NativeValue.int(1));
+      expect(
+        properties['iosLeadingSupplementsBackButton'],
+        const NativeValue.bool(true),
+      );
+      expect(
+        properties['iosBackButtonTitle'],
+        const NativeValue.string('Documents'),
+      );
+      expect(properties['iosBackIndicatorText'], const NativeValue.string('2'));
+    }
+  });
 
   test(
     'older iOS hosts preserve true/null and reject unimplemented leading intent',

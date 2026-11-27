@@ -586,7 +586,7 @@ class _AppBarElement extends NativeControlElement {
             (!_iosManaged &&
                 (compactAlignment != null ||
                     bar.android?.expandedTitleAlignment != null))) &&
-        !const [1, 2, 3, 4].contains(contentVersion)) {
+        !const [1, 2, 3, 4, 5].contains(contentVersion)) {
       throw UnsupportedError(
         'AppBar subtitle/alignment requires host content projection capability 1. Update the native host.',
       );
@@ -594,7 +594,7 @@ class _AppBarElement extends NativeControlElement {
 
     if (_iosManaged &&
         bar.centerTitle == false &&
-        !const [3, 4].contains(contentVersion)) {
+        !const [3, 4, 5].contains(contentVersion)) {
       throw UnsupportedError(
         'iOS AppBar.centerTitle: false requires title-placement capability 3. Update the native host.',
       );
@@ -603,7 +603,7 @@ class _AppBarElement extends NativeControlElement {
     if (_iosManaged &&
         (bar.ios?.leadingSupplementsBackButton != null ||
             bar.ios?.backButtonTitle != null) &&
-        !const [2, 3, 4].contains(contentVersion)) {
+        !const [2, 3, 4, 5].contains(contentVersion)) {
       throw UnsupportedError(
         'Supplementary leading/back title requires AppBar content capability 2.',
       );
@@ -611,7 +611,7 @@ class _AppBarElement extends NativeControlElement {
 
     if (_iosManaged &&
         bar.ios?.backIndicatorText != null &&
-        contentVersion != 4) {
+        !const [4, 5].contains(contentVersion)) {
       throw UnsupportedError(
         'Decorative Back text requires AppBar content capability 4. Update the native host.',
       );
@@ -740,7 +740,7 @@ class _AppBarElement extends NativeControlElement {
       if (_iosManaged && bar.ios?.backIndicatorText != null)
         'iosBackIndicatorText': NativeValue.string(bar.ios!.backIndicatorText!),
       if (compactAlignment != null &&
-          (!_iosManaged || const [3, 4].contains(contentVersion)))
+          (!_iosManaged || const [3, 4, 5].contains(contentVersion)))
         'appBarTitleAlignment': NativeValue.int(compactAlignment.index + 1),
       if (!_iosManaged && bar.android?.expandedTitleAlignment != null)
         'appBarExpandedTitleAlignment': NativeValue.int(

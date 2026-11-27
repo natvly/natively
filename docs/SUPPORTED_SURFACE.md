@@ -697,7 +697,8 @@ path is the default location and supplies identity unless a key is given.
 The existing keyed-body declaration is also available. Branch path and name
 operations use the local Router. Root Navigator operations and app links use
 the app Router. The bar accepts matching `NavigationDestination` entries
-with a label and a default-styled `Icon.adaptive`. The shell starts at index
+with a label and either a default-styled `Icon.adaptive` or capability-gated
+passive artwork. The shell starts at index
 zero and exposes `currentIndex` and `goBranch`. Paired destinations use the
 shared availability, badge, label and appearance policies below.
 
@@ -758,8 +759,9 @@ The [NavigationBar guide](NAVIGATION_BAR.md#uikit-sidebar-customization)
 describes stable identifiers and the fixed landing destination.
 Compact destinations preserve authored indices and reachability under the placement policy described below.
 [Apple and Material inventory](adr/0059-native-navigation-bar-appearance-and-customization.md).
-Arbitrary destination widgets and Scaffold
-AppBar/FAB or body extension in the paired Scaffold are outside this admission.
+Independent actions and accessibility elements inside destination artwork
+are outside this admission, as are paired Scaffold AppBar/FAB or body
+extension. See [ADR-0061](adr/0061-passive-navigation-destination-artwork.md).
 The [Flutter 3.47.2 audit](tasks/navigation_bar_flutter_api_audit.md)
 classifies the remaining appearance properties.
 
@@ -791,6 +793,14 @@ keeps the app's ordinary body mounted and uses the existing
 AppBar is hidden while Search owns the presentation and is restored with
 the ordinary tab. Earlier iOS, Android and hosts without the capability
 use the declared icon and label as an ordinary destination.
+
+The experimental passive illustration mapping in ADR-0061 uses the
+existing `icon` and `selectedIcon` fields on hosts advertising
+`NavigationBar.supportsComposedDestinationIcons`. Standalone and paired
+stock bars use one native destination with the authored image. The
+system iOS Search role retains its image and older hosts use an
+app-chosen adaptive alternative. Independent input and hardware-only
+drawing are outside the passive image contract.
 
 ### NavigationBar options
 

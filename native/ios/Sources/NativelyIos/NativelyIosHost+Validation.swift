@@ -89,6 +89,13 @@ extension NativelyIosHost {
             guard case .stringValue(let encoded) = value else { return false }
             return NativelyThemePalette.decode(encoded) != nil
         }
+        #if canImport(UIKit)
+        if name == "navigationArtwork" {
+            if viewType == "UIView" { return value == .boolValue(true) }
+            return (viewType == "NavigationBar" || viewType == "NavigationShell") &&
+                NativelyTabArtwork.decode(value) != nil
+        }
+        #endif
         if viewType == "NavigationShell" {
             #if canImport(UIKit)
             if name == "navigationShell", case .stringValue(let encoded) = value {

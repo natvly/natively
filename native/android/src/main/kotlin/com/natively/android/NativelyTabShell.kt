@@ -2,6 +2,11 @@ package com.natively.android
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.StateListDrawable
 import android.view.View
@@ -15,6 +20,94 @@ import com.google.android.material.navigation.NavigationBarView
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+
+internal class NativelyTabArtwork(private val bar: BottomNavigationView) {
+    private var indices = emptySet<Int>()
+
+    fun project(images: Map<Int, Bitmap?>, glyph: (Int) -> Drawable?) {
+        val affected = indices + images.keys
+        indices = images.keys
+        for (index in affected) {
+            val item = bar.menu.findItem(index + 1) ?: continue
+            if (!images.containsKey(index)) {
+                item.icon = glyph(index)
+                continue
+            }
+            val image = images[index]
+            val artwork = item.icon as? ArtworkDrawable
+            if (artwork == null) {
+                item.icon = ArtworkDrawable(image)
+            } else if (artwork.image !== image) {
+                artwork.image = image
+                artwork.invalidateSelf()
+            }
+        }
+    }
+
+    private class ArtworkDrawable(var image: Bitmap?) : Drawable() {
+        private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+
+        override fun draw(canvas: Canvas) {
+            image?.let { canvas.drawBitmap(it, null, bounds, paint) }
+        }
+
+        override fun setTintList(tint: ColorStateList?) {}
+        override fun setColorFilter(colorFilter: ColorFilter?) {}
+        override fun setAlpha(alpha: Int) {
+            paint.alpha = alpha
+            invalidateSelf()
+        }
+
+        override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    companion object {
+        fun decode(value: NativelyValue): Map<Int, Long>? {
+            if (value is NativelyValue.NullValue) return emptyMap()
+            if (value !is NativelyValue.StringValue) return null
+            return try {
+                val descriptor = JSONArray(value.value)
+                if (descriptor.length() != 2 || integer(descriptor.get(0)) != 1L) return null
+                val pairs = descriptor.getJSONArray(1)
+                if (pairs.length() !in 1..5) return null
+
+                var previous = -1L
+                val sources = HashSet<Long>()
+                val result = LinkedHashMap<Int, Long>()
+                for (offset in 0 until pairs.length()) {
+                    val pair = pairs.getJSONArray(offset)
+                    if (pair.length() != 2) return null
+                    val index = integer(pair.get(0)) ?: return null
+                    val source = integer(pair.get(1)) ?: return null
+                    if (index <= previous || index >= 5 || source <= 0 || !sources.add(source)) return null
+                    previous = index
+                    result[index.toInt()] = source
+                }
+                result
+            } catch (_: JSONException) {
+                null
+            }
+        }
+
+        private fun integer(value: Any): Long? = when (value) {
+            is Int -> value.toLong()
+            is Long -> value
+            else -> null
+        }
+
+        fun capture(root: View): Bitmap? {
+            if (root.width <= 0 || root.height <= 0) return null
+            val scale = minOf(1.0, 1024.0 / maxOf(root.width, root.height))
+            val width = maxOf(1, kotlin.math.round(root.width * scale).toInt())
+            val height = maxOf(1, kotlin.math.round(root.height * scale).toInt())
+            val raster = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(raster)
+            canvas.scale(scale.toFloat(), scale.toFloat())
+            root.draw(canvas)
+            return raster
+        }
+    }
+}
 
 internal data class NavigationBarAppearance(
     val backgroundColor: Int? = null,
@@ -282,6 +375,7 @@ internal class NativelyNavigationBar(
     private val onIntent: (Byte) -> Unit,
 ) : FrameLayout(context) {
     private val bar = BottomNavigationView(context)
+    private val artwork = NativelyTabArtwork(bar)
     private val originalBottomPadding = bar.paddingBottom
     private val defaultLabelVisibility = bar.labelVisibilityMode
     private val defaultElevation = bar.elevation
@@ -298,6 +392,16 @@ internal class NativelyNavigationBar(
         }
         bar.setOnItemReselectedListener { item -> reportIntent(item.itemId) }
         applyTheme(null)
+    }
+
+    val destinationCount: Int get() = configuration?.destinations?.size ?: 0
+
+    fun projectArtwork(images: Map<Int, Bitmap?>) {
+        artwork.project(images) { index ->
+            configuration?.destinations?.getOrNull(index)?.let {
+                navigationDestinationIcon(context, it.glyph, it.selectedGlyph)
+            }
+        }
     }
 
     private fun reportIntent(itemId: Int) {
@@ -447,6 +551,7 @@ internal class NativelyTabShell(
 ) : FrameLayout(context) {
     private val body = FrameLayout(context)
     private val bar = BottomNavigationView(context)
+    private val artwork = NativelyTabArtwork(bar)
     private val defaultLabelVisibility = bar.labelVisibilityMode
     private val defaultElevation = bar.elevation
     private var configuration: Configuration? = null
@@ -466,6 +571,16 @@ internal class NativelyTabShell(
         }
         bar.setOnItemReselectedListener { item -> reportIntent(item.itemId) }
         applyTheme(null)
+    }
+
+    val destinationCount: Int get() = configuration?.destinations?.size ?: 0
+
+    fun projectArtwork(images: Map<Int, Bitmap?>) {
+        artwork.project(images) { index ->
+            configuration?.destinations?.getOrNull(index)?.let {
+                navigationDestinationIcon(context, it.glyph, it.selectedGlyph)
+            }
+        }
     }
 
     private fun reportIntent(itemId: Int) {

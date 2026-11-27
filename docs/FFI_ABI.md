@@ -2242,3 +2242,32 @@ selected browse tab. Other standalone packets and paired packets retain
 their existing versions and byte layouts. For explicit false on an older
 host the standalone destination is an ordinary app tab, with no detached
 Search child or version-18 entry.
+
+### Passive navigation destination artwork
+
+The optional `natively_{ios,android}_navigation_artwork_version()`
+export returns 1 for the following independent association. Missing or
+unknown values advertise no support and do not change the existing
+navigation tiers or measurement request.
+
+On a NavigationBar or NavigationShell, `navigationArtwork` accepts null
+or a string encoding `[1, [[authoredIndex, sourceRootId], ...]]`. Omission
+and null mean no artwork. At most five pairs are allowed. The zero-based
+indices are strictly increasing and within the existing configured
+destinations. Source identifiers are distinct positive integers in the
+node ID domain. On the detached source UIView, the same property is
+boolean true to declare its paint-only role. The source must be passive,
+with one live owning bar, distinct from any pane, accessory, search,
+navigation, or application content root. Validate the association and
+descendants against the prospective tree before mutating the platform.
+Native Search is system-owned and has no source association.
+
+The existing tab descriptor carries a measurement glyph where the
+associated composition needs one. The association is consumed once the
+batch has committed the source's paint and geometry. On clear the bar
+restores its descriptor glyph. Built-in Image publishes via its existing
+source token and leaf; raw decoration image completion refreshes only a
+still-owned source after paint. The native registry owns source lifetime
+through existing batch and retirement paths. The association adds no
+opcodes, platform views, per-frame transport or native selection events.
+See [ADR-0061](adr/0061-passive-navigation-destination-artwork.md).

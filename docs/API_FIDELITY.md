@@ -1,5 +1,15 @@
 # API Fidelity
 
+## Passive NavigationDestination artwork
+
+ADR-0061 exercises the pinned `Widget icon` and `Widget? selectedIcon`
+fields through passive composition. Compatible Dart widget identity,
+asynchronous visual changes and the variant fallback use the existing
+fields. The native destination remains the sole action and accessibility
+target, so independently interactive children are outside this mapping.
+Adaptive icons provide the authored alternative for older hosts.
+[Artwork contract](adr/0061-passive-navigation-destination-artwork.md).
+
 ## Application NavigationBar theme
 
 ADR-0060 admits `ThemeData.navigationBarTheme`, its empty default and

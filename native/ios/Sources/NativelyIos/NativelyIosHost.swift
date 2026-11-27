@@ -1648,6 +1648,9 @@ public final class NativelyIosHost: NSObject {
             childrenMap.removeValue(forKey: id)
             stagedNodeOwners.removeValue(forKey: id)
         }
+        #if canImport(UIKit)
+        releaseNavigationArtwork(for: ids)
+        #endif
         stage.compartment?.removeFromSuperview()
         publicationStages.removeValue(forKey: boundaryId)
         pendingPublicationReleases.remove(boundaryId)
@@ -2533,6 +2536,64 @@ public final class NativelyIosHost: NSObject {
 
     func loadNativeImageSource(uri: String, nodeId: UInt64) { loadImage(uri: uri, nodeId: nodeId) }
 
+    #if canImport(UIKit)
+    private var navigationArtwork: [UInt64: [Int: UInt64]] = [:]
+    private var navigationArtworkSources = Set<UInt64>()
+    private var navigationArtworkImages: [UInt64: UIImage] = [:]
+
+    private func releaseNavigationArtwork(for removed: Set<UInt64>) {
+        guard !navigationArtworkSources.isDisjoint(with: removed) ||
+            navigationArtwork.keys.contains(where: removed.contains) else { return }
+        let previousOwners = Set(navigationArtwork.keys)
+        navigationArtworkSources.subtract(removed)
+        navigationArtwork = navigationArtwork.compactMapValues {
+            let retained = $0.filter { !removed.contains($0.value) }
+            return retained.isEmpty ? nil : retained
+        }.filter { !removed.contains($0.key) }
+        projectNavigationArtwork(changed: [], previousOwners: previousOwners)
+    }
+
+    private func artworkDirtyNodes(_ commands: [NativelyCommand]) -> Set<UInt64> {
+        Set(commands.compactMap { command in
+            switch command {
+            case .setProperty(let id, _, _), .setFrame(let id, _, _, _, _):
+                return id
+            case .insertChild(let parent, _, _), .moveChild(let parent, _, _), .removeChild(let parent, _):
+                return parent
+            default:
+                return nil
+            }
+        })
+    }
+
+    private func projectNavigationArtwork(changed: Set<UInt64>, previousOwners: Set<UInt64> = []) {
+        guard !navigationArtwork.isEmpty || !previousOwners.isEmpty else { return }
+        let scale = rootView?.window?.screen.scale ?? UIScreen.main.scale
+        let sources = Set(navigationArtwork.values.flatMap { $0.values })
+        navigationArtworkImages = navigationArtworkImages.filter { sources.contains($0.key) }
+
+        var dirty = Set<UInt64>()
+        for node in changed {
+            var ancestor: UInt64? = node
+            while let id = ancestor {
+                if sources.contains(id) { dirty.insert(id); break }
+                ancestor = nodeParents[id]
+            }
+        }
+        for source in sources where dirty.contains(source) || navigationArtworkImages[source]?.scale != scale {
+            guard let view = nativeView(source), view.superview == nil else { continue }
+            if let image = NativelyTabArtwork.capture(view, scale: scale) {
+                navigationArtworkImages[source] = image
+            }
+        }
+        for owner in previousOwners.union(navigationArtwork.keys) {
+            let images = (navigationArtwork[owner] ?? [:]).mapValues { navigationArtworkImages[$0] ?? UIImage() }
+            (nativeView(owner) as? NativelyNavigationBarView)?.projectArtwork(images)
+            (nativeView(owner) as? NativelyTabShellView)?.projectArtwork(images)
+        }
+    }
+    #endif
+
     private func loadImage(uri: String, nodeId: UInt64) {
         guard let view = nativeView(nodeId) else { return }
         let state = getOrCreateDecorationState(nodeId: nodeId)
@@ -2633,6 +2694,11 @@ public final class NativelyIosHost: NSObject {
                     state.loadedImage = image
                     state.imageError = nil
                     self.applyDecorationLayers(view: view, nodeId: nodeId)
+                    #if canImport(UIKit)
+                    if state.imageSourceToken == nil {
+                        self.projectNavigationArtwork(changed: [nodeId])
+                    }
+                    #endif
                 }
             }
             state.imageTask = task
@@ -3805,6 +3871,9 @@ public final class NativelyIosHost: NSObject {
             }
         }
         let previousTabAccessories = shadowTabAccessories
+        var shadowArtwork = navigationArtwork
+        var shadowArtworkSources = navigationArtworkSources
+        var tabDestinationCounts: [UInt64: Int] = [:]
         var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
             if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
             return nil
@@ -4073,6 +4142,9 @@ public final class NativelyIosHost: NSObject {
                 shadowTabPanes.removeValue(forKey: id)
                 shadowTabSearch.removeValue(forKey: id)
                 shadowTabAccessories.removeValue(forKey: id)
+                shadowArtwork.removeValue(forKey: id)
+                shadowArtworkSources.remove(id)
+                tabDestinationCounts.removeValue(forKey: id)
                 shadowTabCustomization.removeValue(forKey: id)
                 configuredTabNodes.remove(id)
                 #endif
@@ -4180,10 +4252,18 @@ public final class NativelyIosHost: NSObject {
                     return .invalidPropertyType
                 }
                 #if canImport(UIKit)
+                if name == "navigationArtwork" {
+                    if types[id] == "UIView" {
+                        shadowArtworkSources.insert(id)
+                    } else if let decoded = NativelyTabArtwork.decode(value) {
+                        shadowArtwork[id] = decoded.isEmpty ? nil : decoded
+                    }
+                }
                 if name == "navigationShell", case .stringValue(let encoded) = value {
                     guard let config = NativelyTabShellView.Configuration.decode(encoded) else {
                         return .invalidPropertyType
                     }
+                    tabDestinationCounts[id] = config.destinations.count
                     let roots = config.destinations.map(\.root)
                     guard shadowTabPanes[id].map({ $0 == roots }) ?? true,
                           shadowTabPanes[id] == nil || shadowTabSearch[id] == config.search,
@@ -4200,6 +4280,7 @@ public final class NativelyIosHost: NSObject {
                 }
                 if name == "navigationBar", case .stringValue(let encoded) = value,
                    let config = NativelyNavigationBarView.Configuration.decode(encoded) {
+                    tabDestinationCounts[id] = config.destinations.count
                     guard !configuredTabNodes.contains(id) || shadowTabCustomization[id] == config.customization
                     else { return .invalidParent }
                     shadowTabAccessories[id] = config.accessoryRoot.map { ($0, config.overlapsLegacyAccessory) }
@@ -4772,6 +4853,23 @@ public final class NativelyIosHost: NSObject {
                         changedEventNodes.contains(child)
                 }
         })
+        for (owner, entries) in shadowArtwork {
+            guard let count = tabDestinationCounts[owner] ??
+                (nativeView(owner) as? NativelyNavigationBarView)?.configuration?.destinations.count ??
+                (nativeView(owner) as? NativelyTabShellView)?.destinationCount
+            else { return .invalidParent }
+            let hasSearch = shadowTabSearch[owner] != nil ||
+                children[owner]?.contains(where: { types[$0] == "AppBarSearch" }) == true
+            for (index, source) in entries {
+                guard index < count - (hasSearch ? 1 : 0),
+                      shadowArtworkSources.contains(source), types[source] == "UIView", parents[source] == nil,
+                      source != mountedContentRoot, !navigationRoots.contains(source),
+                      !searchResultRoots.contains(source), tabRootOwners[source] == nil,
+                      !shadowEvents.contains(where: { $0.nodeId == source }),
+                      claimedRoots.insert(source).inserted, passive(source, root: source)
+                    else { return .invalidParent }
+            }
+        }
         #else
         if !changedButtons.isEmpty { return .unsupportedViewType }
         #endif
@@ -5197,6 +5295,7 @@ public final class NativelyIosHost: NSObject {
 
             case .setProperty(let id, let name, let value):
                 #if canImport(UIKit)
+                if name == "navigationArtwork" { continue }
                 if name == "nativeTheme" {
                     let theme: NativelyThemePalette?
                     if case .stringValue(let encoded) = value { theme = NativelyThemePalette.decode(encoded) } else { theme = nil }
@@ -5803,6 +5902,14 @@ public final class NativelyIosHost: NSObject {
                 guard try owner.control(command) else { return .navigationFailed }
                 releasedNavigationRoots.formUnion(released)
             } catch { return .navigationFailed }
+        }
+        #endif
+        #if canImport(UIKit)
+        let previousArtworkOwners = Set(navigationArtwork.keys)
+        navigationArtwork = shadowArtwork
+        navigationArtworkSources = shadowArtworkSources
+        if !navigationArtwork.isEmpty || !previousArtworkOwners.isEmpty {
+            projectNavigationArtwork(changed: artworkDirtyNodes(commands), previousOwners: previousArtworkOwners)
         }
         #endif
         return .ok
@@ -7557,6 +7664,11 @@ public final class NativelyIosHost: NSObject {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        #if canImport(UIKit)
+        navigationArtwork.removeAll()
+        navigationArtworkSources.removeAll()
+        navigationArtworkImages.removeAll()
+        #endif
         #if canImport(UIKit)
         for event in registeredEvents where event.eventType == "tabHostedScroll" {
             (nativeView(event.nodeId) as? NativelyNavigationBarView)?.retireHostedScrollReporting()

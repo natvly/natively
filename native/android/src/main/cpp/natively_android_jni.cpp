@@ -802,3 +802,5 @@ extern "C" __attribute__((visibility("default"))) uint32_t natively_android_deco
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_paragraph_metrics_version(void) { return 1; }
 
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_text_paragraph_options_version(void) { return 2; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_artwork_version() { return 1; }

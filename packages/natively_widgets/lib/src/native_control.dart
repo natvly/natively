@@ -177,6 +177,9 @@ abstract class NativeHostElement extends LayoutElement {
 class NativeControlElement extends NativeHostElement {
   NativeControlElement(NativeControl super.widget);
 
+  /// Detached passive paint sources do not open a platform presentation.
+  bool get hasIndependentPresentation => isPresentationRoot;
+
   /// Captures eligibility for an ordinary editor focus effect (ADR-0022).
   /// Other controls and publication staging retain their existing ordering.
   /// A null result leaves the mutation in the ordinary configuration batch.
@@ -307,7 +310,7 @@ class NativeControlElement extends NativeHostElement {
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
     _root.markNativeStructureChanged();
-    if (isPresentationRoot &&
+    if (hasIndependentPresentation &&
         isInsideIndexedStack(this) &&
         !(parent is NativeControlElement &&
             parent.ownsIndexedStackPresentationChild(this, newSlot))) {

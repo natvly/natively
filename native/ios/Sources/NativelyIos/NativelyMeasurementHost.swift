@@ -2580,3 +2580,12 @@ public func natively_ios_text_paragraph_options_version() -> UInt32 {
     return 0
     #endif
 }
+
+@_cdecl("natively_ios_navigation_artwork_version")
+public func natively_ios_navigation_artwork_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}

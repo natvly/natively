@@ -854,6 +854,26 @@ void main() {
     );
   });
 
+  test(
+    'navigation artwork is negotiated independently of tab option tiers',
+    () {
+      for (final version in [null, 1, 2]) {
+        final bindings = _Bindings(
+          3,
+          navigationTier: 5,
+          artworkVersion: version,
+        );
+        final transport = FfiMeasurementTransport(bindings: bindings);
+
+        final context = transport.queryButtonContext();
+        expect(bindings.observedRequests.single, _hex(_contextRequest));
+
+        expect(context.navigationBarOptionsVersion, 5);
+        expect(context.navigationArtworkVersion, version ?? 0);
+      }
+    },
+  );
+
   test('capacity is validated before reading native response memory', () {
     final bindings = _Bindings(3)..invalidLength = true;
     final transport = FfiMeasurementTransport(bindings: bindings);
@@ -895,6 +915,10 @@ class _Bindings implements NativelyFfiBindings {
 
   @override
   int Function()? get nativeThemeAbiVersion => null;
+
+  @override
+  int Function()? get navigationArtworkVersion =>
+      artworkVersion == null ? null : () => artworkVersion!;
 
   @override
   int Function()? get navigationBarOptionsVersion =>
@@ -949,6 +973,7 @@ class _Bindings implements NativelyFfiBindings {
     this.scrollDismissalVersion,
     this.imageVersion,
     this.navigationTier,
+    this.artworkVersion,
     this.badgeVersion,
     this.barAppearanceVersion,
     this.persistentSearchVersion,
@@ -974,6 +999,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? scrollDismissalVersion;
   final int? imageVersion;
   final int? navigationTier;
+  final int? artworkVersion;
   final int? badgeVersion;
   final int? barAppearanceVersion;
   final int? persistentSearchVersion;

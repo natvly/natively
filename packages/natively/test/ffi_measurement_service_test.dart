@@ -68,6 +68,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get nativeThemeAbiVersion => null;
 
   @override
+  int Function()? get navigationArtworkVersion => null;
+
+  @override
   int Function()? get navigationBarOptionsVersion => null;
 
   @override

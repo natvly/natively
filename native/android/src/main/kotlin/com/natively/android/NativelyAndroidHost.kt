@@ -1138,6 +1138,7 @@ class NativelyAndroidHost(
             stagedNodeOwners.remove(id)
             deferredInitialNavigation.remove(id)
         }
+        releaseNavigationArtwork(ids)
         stage.compartment?.let { compartment ->
             (compartment.parent as? ViewGroup)?.removeView(compartment)
         }
@@ -2044,6 +2045,9 @@ class NativelyAndroidHost(
             }
         val shadowImages = nativeImageProperties.mapValues { HashMap(it.value) }.toMutableMap()
         val shadowEvents = HashSet(registeredEvents)
+        val shadowArtwork = navigationArtwork.toMutableMap()
+        val shadowArtworkSources = navigationArtworkSources.toMutableSet()
+        val tabDestinationCounts = mutableMapOf<Long, Int>()
         val navigationRoots = pageNavigators.values.flatMap { it.ownedRoots }.toMutableSet()
         val navigationContainers = mutableSetOf<Long>()
         val navigatorIds = (pageNavigators.keys + commands.filterIsInstance<NativelyCommand.Navigation>()
@@ -2153,6 +2157,9 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.DeleteNode -> {
+                    shadowArtwork.remove(cmd.id)
+                    shadowArtworkSources.remove(cmd.id)
+                    tabDestinationCounts.remove(cmd.id)
                     if (cmd.id in navigationRoots || cmd.id in navigationContainers) return NativelyWireError.INVALID_PARENT
                     if (!shadowNodes.contains(cmd.id)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
@@ -2291,16 +2298,26 @@ class NativelyAndroidHost(
                     if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
+                    if (cmd.name == "navigationArtwork") {
+                        if (type == "UIView") {
+                            shadowArtworkSources.add(cmd.id)
+                        } else {
+                            val associations = NativelyTabArtwork.decode(cmd.value) ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                            if (associations.isEmpty()) shadowArtwork.remove(cmd.id)
+                            else shadowArtwork[cmd.id] = associations
+                        }
+                    }
                     if (cmd.name == "navigationBar") {
                         val context = contextProvider() ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-                        if (NativelyNavigationBar.decode(context, (cmd.value as NativelyValue.StringValue).value) == null) {
-                            return NativelyWireError.INVALID_PROPERTY_TYPE
-                        }
+                        val configuration = NativelyNavigationBar.decode(context, (cmd.value as NativelyValue.StringValue).value)
+                            ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        tabDestinationCounts[cmd.id] = configuration.destinations.size
                     }
                     if (cmd.name == "navigationShell") {
                         val context = contextProvider() ?: return NativelyWireError.INVALID_PROPERTY_TYPE
                         val configuration = NativelyTabShell.decode(context, (cmd.value as NativelyValue.StringValue).value)
                             ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        tabDestinationCounts[cmd.id] = configuration.destinations.size
                         val roots = configuration.destinations.map { it.root }
                         val own = shadowTabPanes[cmd.id]
                         if ((own != null && own != roots) ||
@@ -2598,6 +2615,21 @@ class NativelyAndroidHost(
         val preparedItems = HashMap<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>()
         val itemOrders = HashMap<Long, Map<Long, Int>>()
         val hostedSizes = HashMap<Long, Pair<Double, Double>>()
+        for ((owner, entries) in shadowArtwork) {
+            val count = tabDestinationCounts[owner] ?: when (val view = registry[owner]) {
+                is NativelyNavigationBar -> view.destinationCount
+                is NativelyTabShell -> view.destinationCount
+                else -> return NativelyWireError.INVALID_PARENT
+            }
+            for ((index, source) in entries) {
+                if (index >= count || source !in shadowArtworkSources || shadowTypes[source] != "UIView" ||
+                    shadowParents[source] != null || source == mountedContentRoot || source in navigationRoots ||
+                    source in tabPaneOwners || shadowSearch.values.any { it["resultsRoot"] == NativelyValue.IntValue(source) } ||
+                    shadowEvents.any { it.nodeId == source } || !claimedRoots.add(source) || !passive(source, source)) {
+                    return NativelyWireError.INVALID_PARENT
+                }
+            }
+        }
         val preparation = prepareDetachedControls(
             context, shadowNodes, shadowTypes, shadowButtonProperties, shadowEvents,
             changedButtons, associations, shadowPreferred, deletedButtonCreations,
@@ -2836,6 +2868,13 @@ class NativelyAndroidHost(
             for (view in bucket) {
                 recyclableViewDefaults.remove(view)
             }
+        }
+
+        val previousArtworkOwners = navigationArtwork.keys
+        navigationArtwork = shadowArtwork
+        navigationArtworkSources = shadowArtworkSources
+        if (navigationArtwork.isNotEmpty() || previousArtworkOwners.isNotEmpty()) {
+            projectNavigationArtwork(artworkDirtyNodes(commands), previousArtworkOwners)
         }
 
         return NativelyWireError.OK
@@ -3191,6 +3230,7 @@ class NativelyAndroidHost(
                     }
                     if (cmd.name == "menuAnchor" || (shadowTypes[cmd.id] != "UIButton" && (cmd.id in liveConfiguredButtons || cmd.id in changedButtons)) || cmd.id in shadowSearch) continue
                     val view = registry[cmd.id] ?: continue
+                    if (cmd.name == "navigationArtwork") continue
                     if (cmd.name == "nativeTheme") {
                         val theme = (cmd.value as? NativelyValue.StringValue)?.let { NativelyThemePalette.decode(it.value) }
                         if (view is NativelyNavigationBar) { view.applyTheme(theme); continue }
@@ -3857,6 +3897,11 @@ if (entry is PlatformNode.NativeView) {
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
         if (name == "nativeTheme" && viewType in setOf("NavigationBar", "NavigationShell", "AppBar")) return value is NativelyValue.NullValue ||
             value is NativelyValue.StringValue && NativelyThemePalette.decode(value.value) != null
+        if (name == "navigationArtwork") {
+            if (viewType == "UIView") return value == NativelyValue.BoolValue(true)
+            return (viewType == "NavigationBar" || viewType == "NavigationShell") &&
+                NativelyTabArtwork.decode(value) != null
+        }
         if (viewType == "NavigationShell") return name == "navigationShell" && value is NativelyValue.StringValue
         if (name == "hidden") return viewType !in setOf("AppBarIconButton", "AppBarSearch") &&
             (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
@@ -5281,6 +5326,61 @@ if (entry is PlatformNode.NativeView) {
         eventDispatcher?.invoke(nodeId, "imageState", payload.toString().toByteArray(Charsets.UTF_8))
     }
 
+    private var navigationArtwork = emptyMap<Long, Map<Int, Long>>()
+    private var navigationArtworkSources = emptySet<Long>()
+    private val navigationArtworkImages = HashMap<Long, Bitmap>()
+
+    private fun releaseNavigationArtwork(removed: Set<Long>) {
+        if (removed.none { it in navigationArtworkSources || it in navigationArtwork }) return
+        val previousOwners = navigationArtwork.keys
+        navigationArtworkSources -= removed
+        navigationArtwork = navigationArtwork.filterKeys { it !in removed }
+            .mapValues { (_, entries) -> entries.filterValues { it !in removed } }
+            .filterValues { it.isNotEmpty() }
+        projectNavigationArtwork(emptySet(), previousOwners)
+    }
+
+    private fun artworkDirtyNodes(commands: List<NativelyCommand>): Set<Long> = commands.mapNotNullTo(HashSet()) {
+        when (it) {
+            is NativelyCommand.SetProperty -> it.id
+            is NativelyCommand.SetFrame -> it.id
+            is NativelyCommand.InsertChild -> it.parentId
+            is NativelyCommand.MoveChild -> it.parentId
+            is NativelyCommand.RemoveChild -> it.parentId
+            else -> null
+        }
+    }
+
+    private fun projectNavigationArtwork(changed: Set<Long>, previousOwners: Set<Long> = emptySet()) {
+        if (navigationArtwork.isEmpty() && previousOwners.isEmpty()) return
+        val sources = navigationArtwork.values.flatMapTo(HashSet()) { it.values }
+        navigationArtworkImages.keys.retainAll(sources)
+
+        val dirty = HashSet<Long>()
+        for (node in changed) {
+            var ancestor: Long? = node
+            while (ancestor != null) {
+                if (ancestor in sources) {
+                    dirty.add(ancestor)
+                    break
+                }
+                ancestor = nodeParents[ancestor]
+            }
+        }
+        for (source in sources) {
+            if (source !in dirty && source in navigationArtworkImages) continue
+            val root = registry[source]?.takeIf { it.parent == null } ?: continue
+            NativelyTabArtwork.capture(root)?.let { navigationArtworkImages[source] = it }
+        }
+        for (owner in previousOwners + navigationArtwork.keys) {
+            val images = navigationArtwork[owner].orEmpty().mapValues { navigationArtworkImages[it.value] }
+            when (val bar = registry[owner]) {
+                is NativelyNavigationBar -> bar.projectArtwork(images)
+                is NativelyTabShell -> bar.projectArtwork(images)
+            }
+        }
+    }
+
     private fun loadImage(uri: String, nodeId: Long) {
         val view = registry[nodeId] ?: return
         val state = getOrCreateDecorationState(nodeId)
@@ -5472,6 +5572,7 @@ if (entry is PlatformNode.NativeView) {
                                     state.bitmap = bitmap
                                     state.imageError = null
                                     applyDecoration(view, nodeId)
+                                    if (state.imageSourceToken == null) projectNavigationArtwork(setOf(nodeId))
                                 }
                             }
                         }
@@ -6031,6 +6132,9 @@ if (entry is PlatformNode.NativeView) {
      * Resets all host state (views, hierarchy, events, dispatcher).
      */
     fun reset() {
+        navigationArtwork = emptyMap()
+        navigationArtworkSources = emptySet()
+        navigationArtworkImages.clear()
         registry.values.filterIsInstance<NativelyAppBar>().forEach { it.disposeApplicationMenu() }
         subtreeSlots.values.forEach { it.bounds = null; it.rowOffer = { 0 to 0 } }
         subtreeSlots.clear()

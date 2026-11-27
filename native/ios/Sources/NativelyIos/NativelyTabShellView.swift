@@ -2,6 +2,47 @@
 import UIKit
 import CoreFoundation
 
+enum NativelyTabArtwork {
+    static func decode(_ value: NativelyValue) -> [Int: UInt64]? {
+        if value == .nullValue { return [:] }
+        guard case .stringValue(let encoded) = value,
+              let descriptor = (try? JSONSerialization.jsonObject(with: Data(encoded.utf8))) as? [Any],
+              descriptor.count == 2, integer(descriptor[0]) == 1,
+              let pairs = descriptor[1] as? [[Any]], (1...5).contains(pairs.count) else { return nil }
+
+        var previous: Int64 = -1
+        var roots = Set<UInt64>()
+        var result: [Int: UInt64] = [:]
+        for pair in pairs {
+            guard pair.count == 2, let index = integer(pair[0]), index > previous, index < 5,
+                  let source = integer(pair[1]), source > 0,
+                  roots.insert(UInt64(source)).inserted else { return nil }
+            previous = index
+            result[Int(index)] = UInt64(source)
+        }
+        return result
+    }
+
+    private static func integer(_ value: Any) -> Int64? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID()
+            else { return nil }
+        return number as? Int64
+    }
+
+    static func capture(_ root: UIView, scale: CGFloat) -> UIImage? {
+        let extent = root.bounds.size
+        guard extent.width > 0, extent.height > 0, extent.width <= 24.01, extent.height <= 24.01
+            else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        format.opaque = false
+        root.layoutIfNeeded()
+        return UIGraphicsImageRenderer(size: extent, format: format).image {
+            root.layer.render(in: $0.cgContext)
+        }.withRenderingMode(.alwaysOriginal)
+    }
+}
+
 private let legacyAccessoryHeight: CGFloat = 52
 private let overlappingLegacyAccessoryHeight: CGFloat = 64
 
@@ -456,10 +497,28 @@ final class NativelyNavigationBarView: UITabBar, UITabBarDelegate {
                            style: overrideUserInterfaceStyle)
     }
 
+    private var artworkImages: [Int: UIImage] = [:]
+
+    func projectArtwork(_ images: [Int: UIImage]) {
+        let affected = Set(artworkImages.keys).union(images.keys)
+        artworkImages = images
+        if #available(iOS 26.0, *) { overlay?.projectArtwork(images) }
+        guard let items, let configuration else { return }
+        for index in affected where items.indices.contains(index) && configuration.destinations.indices.contains(index) {
+            let base = configuration.destinations[index]
+            let item = items[index]
+            let image = images[index] ?? base.image
+            let selected = images[index] ?? base.selectedImage
+            if item.image != image { item.image = image }
+            if item.selectedImage != selected { item.selectedImage = selected }
+        }
+    }
+
     func configure(_ model: Configuration) {
         configuration = model
         if #available(iOS 26.0, *), let overlay {
             overlay.configure(model)
+            overlay.projectArtwork(artworkImages)
         }
         var destinations = items ?? []
         let nativeIndex = selectedItem?.tag
@@ -968,6 +1027,28 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
         }
         if !isInitialConfiguration {
             applySelection(value.selected, nativeSelection: nativeSelection, ordinaryCount: ordinaryCount)
+        }
+    }
+
+    private var artworkIndices = Set<Int>()
+
+    @available(iOS 26.0, *)
+    func projectArtwork(_ images: [Int: UIImage]) {
+        let affected = artworkIndices.union(images.keys)
+        artworkIndices = Set(images.keys)
+        for index in affected where authoredTabs.indices.contains(index) && destinations.indices.contains(index) {
+            let tab = authoredTabs[index]
+            guard !(tab is UISearchTab) else { continue }
+            let base = destinations[index]
+            let image = images[index] ?? (index == declaredIndex ? base.selectedImage ?? base.image : base.image)
+            if #available(iOS 26.1, *) {
+                let ordinary = images[index] ?? base.image
+                let selected = images[index] ?? base.selectedImage
+                if tab.image != ordinary { tab.image = ordinary }
+                if tab.selectedImage != selected { tab.selectedImage = selected }
+            } else if tab.image != image {
+                tab.image = image
+            }
         }
     }
 
@@ -1657,6 +1738,36 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         tabs.tabBar.tintColor = (theme?.accent ?? theme?.roles?["primary"]).map(NativelyTextStyleResolver.resolveColor)
         tabs.tabBar.unselectedItemTintColor = theme?.roles?["onSurfaceVariant"].map(NativelyTextStyleResolver.resolveColor)
         tabs.overrideUserInterfaceStyle = theme.map { $0.brightness == 0 ? .dark : .light } ?? .unspecified
+    }
+
+    var destinationCount: Int { configuration?.destinations.count ?? 0 }
+    private var artworkIndices = Set<Int>()
+
+    func projectArtwork(_ images: [Int: UIImage]) {
+        let affected = artworkIndices.union(images.keys)
+        artworkIndices = Set(images.keys)
+        guard let configuration else { return }
+        for index in affected where configuration.destinations.indices.contains(index) {
+            let base = configuration.destinations[index]
+            if #available(iOS 26.0, *), authoredTabs.indices.contains(index) {
+                let tab = authoredTabs[index]
+                guard !(tab is UISearchTab) else { continue }
+                let ordinary = images[index] ?? UIImage(systemName: base.symbol)
+                let selected = images[index] ?? base.selectedSymbol.flatMap { UIImage(systemName: $0) }
+                if #available(iOS 26.1, *) {
+                    if tab.image != ordinary { tab.image = ordinary }
+                    if tab.selectedImage != selected { tab.selectedImage = selected }
+                } else {
+                    let image = index == configuration.selected ? selected ?? ordinary : ordinary
+                    if tab.image != image { tab.image = image }
+                }
+            } else if panes.indices.contains(index), let item = panes[index].tabBarItem {
+                let ordinary = images[index] ?? UIImage(systemName: base.symbol)
+                let selected = images[index] ?? base.selectedSymbol.flatMap { UIImage(systemName: $0) }
+                if item.image != ordinary { item.image = ordinary }
+                if item.selectedImage != selected { item.selectedImage = selected }
+            }
+        }
     }
 
     func configure(_ value: Configuration, roots: [UIView], accessory: UIView? = nil) {

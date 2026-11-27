@@ -35,6 +35,8 @@ import 'transaction.dart' show NavigationFailure, isReportedNavigationFailure;
 export 'navigation_bar_theme_data.dart'
     show NavigationBarThemeData, NavigationDestinationLabelBehavior;
 
+part 'navigation_artwork.dart';
+
 /// One retained destination with its own scoped routes.
 ///
 /// The first route supplies the starting path and, by default, branch identity.
@@ -145,8 +147,11 @@ class NavigationDestination extends StatelessWidget {
     required AppBarSearch this._search,
   });
 
-  /// Adaptive Icon content for the unselected destination. Arbitrary composed
-  /// widgets are not admitted; UIKit and Android render their native item image.
+  /// Visual content for the unselected destination.
+  ///
+  /// Default adaptive icons follow native tint. Hosts advertising
+  /// [NavigationBar.supportsComposedDestinationIcons] also accept passive
+  /// compositions and preserve their authored colors. The tab owns interaction.
   final Widget icon;
 
   /// Alternate source image for the selected destination. Null uses [icon].
@@ -351,6 +356,12 @@ class NavigationBar extends StatelessWidget {
     return items;
   }
 
+  /// Whether the current host supports passive destination artwork.
+  ///
+  /// Use a default [Icon.adaptive] for the same destination on older hosts.
+  static bool supportsComposedDestinationIcons(BuildContext context) =>
+      _hostsNavigationArtwork(_tabMeasurementContext(context));
+
   @override
   Widget build(BuildContext context) {
     return StandaloneNavigationBarProjection(bar: this);
@@ -482,10 +493,16 @@ class _StandaloneNavigationBarProjectionState
   _accessoryViewport;
   _TabAccessoryContent? _accessoryContent;
   double _accessoryClearance = 0;
+  int? _nativeArtworkIndex;
 
   @override
   void didUpdateWidget(StandaloneNavigationBarProjection oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.bar.selectedIndex != widget.bar.selectedIndex ||
+        oldWidget.bar.ios?.automaticallyActivatesSearch !=
+            widget.bar.ios?.automaticallyActivatesSearch) {
+      _nativeArtworkIndex = null;
+    }
     if (widget.bar.ios?.bottomAccessory == null) {
       _accessoryViewport = null;
       _accessoryClearance = 0;
@@ -611,6 +628,27 @@ class _StandaloneNavigationBarProjectionState
             placement: accessoryViewport.placement,
           );
     final accessoryContent = _accessoryContent;
+    final style = declaration._style(context);
+    final followsNativeIndex =
+        platform == 1 && !persistentSearch && _hostsNavigationArtwork(host);
+    final tracksArtwork =
+        followsNativeIndex &&
+        destinations.any((destination) {
+          if (search != null && destination._search != null) return false;
+          final selected = destination.selectedIcon;
+          return !_isAdaptiveTabIcon(destination.icon) ||
+              selected != null && !_isAdaptiveTabIcon(selected);
+        });
+    final artwork = _navigationArtworkRoots(
+      destinations,
+      followsNativeIndex
+          ? _nativeArtworkIndex ?? declaration.selectedIndex
+          : declaration.selectedIndex,
+      host,
+      style,
+      nativeSearch: search != null,
+    );
+
     final bar = _StandaloneNavigationBar(
       customization: customization,
       badgeAppearance: declaration.ios?.badgeAppearance,
@@ -618,10 +656,20 @@ class _StandaloneNavigationBarProjectionState
       persistentSearch: search != null && persistentSearch,
       destinations: destinations,
       selectedIndex: declaration.selectedIndex,
-      onDestinationSelected: declaration.onDestinationSelected,
+      onDestinationSelected:
+          declaration.onDestinationSelected == null || !followsNativeIndex
+          ? declaration.onDestinationSelected
+          : (index) {
+              if (_nativeArtworkIndex != index) {
+                _nativeArtworkIndex = index;
+                if (tracksArtwork) setState(() {});
+              }
+              declaration.onDestinationSelected!(index);
+            },
+      hasSearch: search != null,
       rightToLeft: Directionality.maybeOf(context) == TextDirection.rtl,
       bottomInset: reservesBottomInset ? inset ?? 0 : 0,
-      style: declaration._style(context),
+      style: style,
       usesTopChrome: usesController && _nativeTop != null,
       onNativeTop: usesController && mode == null ? _chromeChanged : null,
       onNativeObstruction: mode == null ? null : _obstructionChanged,
@@ -653,6 +701,8 @@ class _StandaloneNavigationBarProjectionState
         children: [
           if (search != null)
             PairedNavigationSearchControl(search, avoidOccludedResults: true),
+
+          ...artwork,
 
           if (accessory != null)
             NativePresentationRoot(
@@ -730,6 +780,7 @@ class _StandaloneNavigationBar extends NativeControl {
     required this.badgeAppearance,
     required this.standardAppearance,
     required this.persistentSearch,
+    required this.hasSearch,
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
@@ -757,6 +808,7 @@ class _StandaloneNavigationBar extends NativeControl {
   final IOSNavigationBarCustomization? customization;
   final IOSNavigationBarAppearance? standardAppearance;
   final bool persistentSearch;
+  final bool hasSearch;
   final IOSNavigationBarBadgeAppearance? badgeAppearance;
   final int selectedIndex;
   final ValueChanged<int>? onDestinationSelected;
@@ -792,7 +844,9 @@ class _StandaloneNavigationBar extends NativeControl {
   @override
   Map<String, NativeValue> computeProperties(BuildContext? context) {
     final element = context! as _StandaloneNavigationBarElement;
+    final artwork = _navigationArtworkAssociation(element.child);
     return {
+      if (artwork != null) 'navigationArtwork': NativeValue.string(artwork),
       'navigationBar': NativeValue.string(
         element.configuration(includeNativeAssociations: true),
       ),
@@ -900,7 +954,11 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
         (control as _StandaloneNavigationBar).onAccessoryViewport != null;
     final hadHosting =
         (control as _StandaloneNavigationBar).hostableScroll != null;
+    final previousArtwork = _navigationArtworkAssociation(child);
     super.update(newWidget);
+    if (previousArtwork != _navigationArtworkAssociation(child)) {
+      root.markPropertyChanged(nativeId);
+    }
     if (hadAccessory != (newWidget.onAccessoryViewport != null)) {
       root.markPropertyChanged(nativeId);
       root.markEventsChanged(nativeId);
@@ -1033,7 +1091,12 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       bar.rightToLeft,
       [
         for (final item in bar.destinations)
-          _navigationDestinationProperties(item, this, standalone: true),
+          _navigationDestinationProperties(
+            item,
+            this,
+            standalone: true,
+            nativeSearch: bar.hasSearch && item._search != null,
+          ),
       ],
       ?options,
     ]);
@@ -1902,6 +1965,15 @@ class _PairedNavigationShellState extends State<_PairedNavigationShell> {
         ? null
         : MediaQuery.maybeOf(context);
 
+    final style = widget.bar._style(context);
+    final artwork = _navigationArtworkRoots(
+      destinations,
+      widget.bar.selectedIndex,
+      host,
+      style,
+      nativeSearch: nativeSearch != null,
+    );
+
     return _NativeTabShell(
       destinations: destinations,
       selectedIndex: widget.bar.selectedIndex,
@@ -1914,7 +1986,7 @@ class _PairedNavigationShellState extends State<_PairedNavigationShell> {
       onAccessoryViewport: accessory == null ? null : _updateAccessoryViewport,
       hasSearch: nativeSearch != null,
       ios: widget.bar.ios,
-      style: widget.bar._style(context),
+      style: style,
       direction: direction,
 
       child: DetachedPresentationChildren(
@@ -1940,6 +2012,8 @@ class _PairedNavigationShellState extends State<_PairedNavigationShell> {
                   : null,
             ),
           if (nativeSearch != null) PairedNavigationSearchControl(nativeSearch),
+
+          ...artwork,
 
           if (accessory != null)
             NativePresentationRoot(
@@ -2287,7 +2361,9 @@ class _NativeTabShellElement extends NativeControlElement {
           ? null
           : (children.last as NativeControlElement).nativeId.value,
     );
+    final artwork = _navigationArtworkAssociation(child);
     return {
+      if (artwork != null) 'navigationArtwork': NativeValue.string(artwork),
       ...nativeThemeProperties(this, root.measurementContext),
       'navigationShell': NativeValue.string(
         jsonEncode([
@@ -2315,7 +2391,12 @@ class _NativeTabShellElement extends NativeControlElement {
   ) {
     return [
       pane.nativeId.value,
-      ..._navigationDestinationProperties(item, this),
+      ..._navigationDestinationProperties(
+        item,
+        this,
+        nativeSearch:
+            (control as _NativeTabShell).hasSearch && item._search != null,
+      ),
     ];
   }
 }
@@ -2647,12 +2728,17 @@ List<Object?> _navigationDestinationProperties(
   NavigationDestination item,
   NativeControlElement element, {
   bool standalone = false,
+  required bool nativeSearch,
 }) {
   if (item.label.isEmpty) {
     throw ArgumentError('A destination label must not be empty.');
   }
 
-  final ordinary = _navigationDestinationIcon(item.icon, element);
+  final ordinary = _navigationDestinationIcon(
+    item.icon,
+    element,
+    nativeSearch: nativeSearch,
+  );
   final selected = item.selectedIcon;
   if (selected != null) {
     requireNativeThemeCapability(element.root.measurementContext);
@@ -2662,28 +2748,38 @@ List<Object?> _navigationDestinationProperties(
     item.label,
     ...ordinary,
     if (standalone) item.enabled,
-    if (selected != null) ..._navigationDestinationIcon(selected, element),
+    if (selected != null)
+      ..._navigationDestinationIcon(
+        selected,
+        element,
+        nativeSearch: nativeSearch,
+      ),
   ];
 }
 
 List<Object?> _navigationDestinationIcon(
   Widget icon,
-  NativeControlElement element,
-) {
-  if (icon is! Icon ||
-      icon.sfSymbol == null ||
-      icon.icon == null ||
-      icon.size != null ||
-      icon.color != null ||
-      icon.semanticLabel != null ||
-      icon.textDirection != null ||
-      icon.applyTextScaling != null ||
-      icon.fontWeight != null) {
-    throw ArgumentError(
-      'Use Icon.adaptive with default styling and a nonempty tab label.',
+  NativeControlElement element, {
+  required bool nativeSearch,
+}) {
+  if (!_isAdaptiveTabIcon(icon)) {
+    if (!nativeSearch &&
+        !_hostsNavigationArtwork(element.root.measurementContext)) {
+      throw ArgumentError(
+        'Use Icon.adaptive with default styling or choose a host that supports '
+        'NavigationBar composed destination icons.',
+      );
+    }
+
+    // Standard descriptors also drive native intrinsic tab measurement.
+    // The native association replaces this measurement glyph before paint.
+    icon = const Icon.adaptive(
+      material: Icons.circle,
+      sfSymbol: SFSymbols.circle,
     );
   }
-  final resource = icon.resolveResource(
+
+  final resource = (icon as Icon).resolveResource(
     element,
     element.root.measurementContext,
   );

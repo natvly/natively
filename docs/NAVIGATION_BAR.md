@@ -1,7 +1,7 @@
 # Native NavigationBar
 
 Declare a direct `Scaffold.bottomNavigationBar` with two to five
-`NavigationDestination` values and adaptive icons. The selected index follows
+`NavigationDestination` values. The selected index follows
 the authored destination order. Use `onDestinationSelected` to commit the
 choice in the app. A standalone UIKit strip can select immediately. A paired
 shell accepts or vetoes the intent before UIKit changes destination.
@@ -13,6 +13,38 @@ Use `NavigationShell.builder` when each tab needs a retained Navigator. Put
 the supplied shell directly in `Scaffold.body` and use `shell.currentIndex`
 with the paired bar. Each branch owns its routes and Back. Routes and authored
 destination identifiers stay stable across visual reordering.
+
+## Composed destination artwork
+
+On a capable host, `icon` and `selectedIcon` can use passive visual
+widgets such as an image and a status dot. The selected variant follows
+the current tab selection. Compatible keys and types retain their state.
+The destination remains a single native accessibility and interaction
+target. An editor, button, scrollable, or other independent interaction
+inside the artwork reports which destination and slot are invalid.
+
+Artwork uses its authored colors, including for disabled destinations.
+Default adaptive icons use native tint, and UIKit Search keeps its
+system image when it owns the Search tab. An ordinary Search fallback
+uses the authored destination icon. Both standalone and paired bars
+follow the same artwork rules.
+
+Use an adaptive alternative when the host lacks the capability.
+
+```dart
+final accountIcon = NavigationBar.supportsComposedDestinationIcons(context)
+    ? const AccountArtwork()
+    : const Icon.adaptive(
+        material: Icons.person,
+        sfSymbol: SFSymbols.person,
+      );
+```
+
+The framework publishes pixels after layout and refreshes them when
+committed content changes, including after image loading. Artwork fits
+the native icon allocation. Platform render-tree animations and hardware-only
+rendering are outside this composition contract.
+[ADR-0061](adr/0061-passive-navigation-destination-artwork.md).
 
 ## Appearance
 

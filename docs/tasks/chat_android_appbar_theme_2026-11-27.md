@@ -68,3 +68,40 @@ Android tests. The app sources were used as supplied.
 
 The emulator's original APK and night mode were restored. Temporary APKs,
 screenshots, test logs and test-only builds were removed.
+
+## Developer-run follow-up
+
+The second recording showed the dark body with a light collapsed bar and a
+low-contrast expanded title, then a lavender expanded bar after switching
+to light. The existing developer process began after the original AppBar
+commit. Its on-disk debug APK contained the original scrim correction and
+MaterialIcons assets. That APK went through a cold dark launch and Quick
+Settings dark → light → dark on the free API 36 emulator. The settled
+title, expanded surface and collapsed scrim matched the table above.
+The exact mixed sequence from the API 37 recording remains unconfirmed on
+the free emulator.
+
+Two paint retention gaps were reproduced independently. Detached Search
+results could block the parent's Dart AppBar configuration update during
+an inherited theme change. Separately, the native appearance handler
+applied the AppBar's current palette before it replaced the
+AppBarLayout, and the new container received the stock expanded fill.
+The current palette now applies when the replacement host is installed,
+including when the Dart palette is fixed or there is no additional palette
+mutation. The new native regression failed on the original host with a
+missing expanded tint, then passed with the fix. It also checks that the
+separate collapsed scrim survives and omitted palette clears the tint.
+
+The final uninstrumented Chat example used the normal Natively debug
+command with startup paused and resumed through the Dart VM service.
+Cold dark, collapse, expansion and Quick Settings dark → light → dark
+were exercised in the same process. Expanded and collapsed chrome and
+the title matched the independent role values, and the selected Chats
+tab and retained body interaction remained usable.
+
+The earlier scratch startup rejection was traced to an isolated first
+build that synced assets before the package graph existed. Its generated
+font manifest contained no bundled fonts, so the NavigationBar's
+MaterialIcons glyphs could not be measured. After package resolution,
+both baseline and patched APKs contained the font and cold mounted.
+This packaging observation does not explain the second recording.

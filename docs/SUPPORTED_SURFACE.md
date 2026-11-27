@@ -1589,6 +1589,9 @@ and separate Search surfaces remain in place. Omitting the scheme restores the
 MDC scrim, and explicit title colors retain precedence.
 [Android AppBar paint contract](adr/0054-android-collapsing-appbar-paint.md).
 
+The retained AppBar palette also applies when Android replaces the native
+collapse host during a configuration change.
+
 `IOSAppBarStyle.largeTitleDisplayMode` admits `.always` for expanded modes.
 `AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.medium/large)` optionally
 confirms the selected size; the admitted Scaffold envelope supplies collapse, while static use does not.

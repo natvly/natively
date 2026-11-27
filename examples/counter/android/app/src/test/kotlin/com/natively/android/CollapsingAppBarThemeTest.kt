@@ -11,6 +11,7 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -85,6 +86,33 @@ class CollapsingAppBarThemeTest {
             assertEquals(scrim(expectedDark), scrim(updated))
             assertSame(updated, container(bar))
         }
+    }
+
+    @Test fun recreatingTheNativeEnvelopeKeepsTheCurrentSchemeWithoutAnotherDartUpdate() {
+        val dark = theme(dark = true)
+        val light = theme(dark = false)
+        val envelope = NativelyAppBarEnvelope(dark)
+        val bar = NativelyAppBar.create(dark)
+        bar.configure(2, "Chats", View.LAYOUT_DIRECTION_LTR)
+        envelope.addView(bar)
+        val priorHost = envelope.appBarLayout
+        val surface = 0xff101010.toInt()
+        val collapsed = 0xff1c211c.toInt()
+        val darkPalette = palette(dark = true, container = collapsed)
+        bar.applyTheme(darkPalette.copy(roles = darkPalette.roles!! + ("surface" to surface)))
+        assertEquals(surface, priorHost.backgroundTintList?.defaultColor)
+
+        // This is the native configuration order before Dart publishes a new
+        // batch, or with a fixed ThemeMode that publishes no palette change.
+        bar.refreshTheme(light)
+        envelope.refreshTheme(light)
+
+        val currentHost = envelope.appBarLayout
+        assertNotSame(priorHost, currentHost)
+        assertEquals(surface, currentHost.backgroundTintList?.defaultColor)
+        assertEquals(rgb(collapsed), scrim(container(currentHost)))
+        bar.applyTheme(null)
+        assertEquals(null, currentHost.backgroundTintList)
     }
 
     private fun theme(dark: Boolean): Context {

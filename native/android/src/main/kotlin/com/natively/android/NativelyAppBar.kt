@@ -52,8 +52,12 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             }
         }
         for (host in listOfNotNull(collapsingHost, integratedHost)) {
-            host.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf)
+            applyHostSurface(host)
         }
+    }
+
+    private fun applyHostSurface(host: AppBarLayout) {
+        host.backgroundTintList = palette?.roles?.get("surface")?.let(android.content.res.ColorStateList::valueOf)
     }
 
     fun openApplicationMenu(container: ViewGroup, owner: Long, anchor: android.view.View, menu: NativelyNativeMenu,
@@ -292,6 +296,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private fun styleSearchHost(host: AppBarLayout) {
         val native = AppBarLayout(assemblyContext())
         host.background = native.background
+        applyHostSurface(host)
         host.setPaddingRelative(native.paddingStart, native.paddingTop, native.paddingEnd, native.paddingBottom)
         host.minimumHeight = native.minimumHeight
         host.touchscreenBlocksFocus = native.touchscreenBlocksFocus

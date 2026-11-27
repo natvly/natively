@@ -47,7 +47,8 @@ final class ThemeData {
     this.iconButtonTheme = const IconButtonThemeData(),
     this.navigationBarTheme = const NavigationBarThemeData(),
     this.colorScheme,
-  });
+    bool? useSystemColors,
+  }) : useSystemColors = useSystemColors ?? false;
 
   /// Required palette brightness; must match colorScheme.brightness when a scheme is supplied.
   final Brightness brightness;
@@ -73,6 +74,11 @@ final class ThemeData {
   /// Optional semantic palette. Only documented native consumers use its roles; null removes it.
   final ColorScheme? colorScheme;
 
+  /// Uses the available Android system palette for the selected app theme.
+  /// The supplied [colorScheme] remains the fallback. Explicit theme and
+  /// component tokens retain their existing precedence.
+  final bool useSystemColors;
+
   /// Null arguments retain their tokens. Construct fresh data to remove tokens.
   ThemeData copyWith({
     Brightness? brightness,
@@ -83,6 +89,7 @@ final class ThemeData {
     IconButtonThemeData? iconButtonTheme,
     NavigationBarThemeData? navigationBarTheme,
     ColorScheme? colorScheme,
+    bool? useSystemColors,
   }) => ThemeData(
     brightness: brightness ?? this.brightness,
     backgroundColor: backgroundColor ?? this.backgroundColor,
@@ -92,6 +99,7 @@ final class ThemeData {
     iconButtonTheme: iconButtonTheme ?? this.iconButtonTheme,
     navigationBarTheme: navigationBarTheme ?? this.navigationBarTheme,
     colorScheme: colorScheme ?? this.colorScheme,
+    useSystemColors: useSystemColors ?? this.useSystemColors,
   );
 
   @override
@@ -105,7 +113,8 @@ final class ThemeData {
           other.textButtonTheme == textButtonTheme &&
           other.iconButtonTheme == iconButtonTheme &&
           other.navigationBarTheme == navigationBarTheme &&
-          other.colorScheme == colorScheme;
+          other.colorScheme == colorScheme &&
+          other.useSystemColors == useSystemColors;
 
   @override
   int get hashCode => Object.hash(
@@ -117,6 +126,7 @@ final class ThemeData {
     iconButtonTheme,
     navigationBarTheme,
     colorScheme,
+    useSystemColors,
   );
 }
 

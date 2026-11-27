@@ -105,6 +105,8 @@ void main() {
           contains('android:supportsRtl="true"'),
         );
 
+        expect(androidManifest.readAsStringSync(), contains('uiMode|assetsPaths'));
+
         final androidBuild = File(
           '${projectDir.path}/android/app/build.gradle.kts',
         ).readAsStringSync();

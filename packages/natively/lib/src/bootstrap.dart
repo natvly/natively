@@ -29,6 +29,7 @@ import 'package:natively_widgets/natively_widgets.dart' as native_environment;
 
 import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
+import 'system_color_schemes.dart';
 
 /// Signature for reporting instrumentation metrics (commits, materialized nodes).
 typedef MetricsReportFn = void Function(int commits, int materialized);
@@ -165,12 +166,14 @@ class _NativelyRootScope extends StatelessWidget {
     required this.child,
     required this.mediaQueryData,
     required this.textDirection,
+    this.systemColors,
     this.ingress,
   });
 
   final Widget child;
   final MediaQueryData mediaQueryData;
   final TextDirection textDirection;
+  final SystemColorSchemes? systemColors;
   final _AppLinkIngress? ingress;
 
   @override
@@ -186,7 +189,11 @@ class _NativelyRootScope extends StatelessWidget {
           );
     return Directionality(
       textDirection: textDirection,
-      child: MediaQuery(data: mediaQueryData, child: app),
+      child: MediaQuery(
+        data: mediaQueryData,
+
+        child: SystemColorScope(systemColors, child: app),
+      ),
     );
   }
 }
@@ -344,11 +351,14 @@ class NativelySession {
     required MediaQueryData initialMediaQuery,
     required TextDirection initialTextDirection,
     required Size initialViewportSize,
+    required String? initialSystemColors,
     this.measurementCache,
     this.reportMetrics,
   }) : _currentApp = initialApp,
        _currentMediaQueryData = initialMediaQuery,
        _currentTextDirection = initialTextDirection,
+       _systemColorsPayload = initialSystemColors,
+       _systemColors = decodeSystemColorSchemes(initialSystemColors),
        _viewportSize = initialViewportSize;
 
   final NativelyFfiBindings bindings;
@@ -371,6 +381,8 @@ class NativelySession {
   bool _configuringRoot = false;
   MediaQueryData _currentMediaQueryData;
   TextDirection _currentTextDirection;
+  String? _systemColorsPayload;
+  SystemColorSchemes? _systemColors;
   Size _viewportSize;
 
   bool get isClosed => _isClosed;
@@ -447,6 +459,7 @@ class NativelySession {
           child: _NativelyRootScope(
             mediaQueryData: data,
             textDirection: direction,
+            systemColors: _systemColors,
             ingress: _ingress,
             child: app,
           ),
@@ -488,7 +501,14 @@ class NativelySession {
         'Invalid environment textScaleFactor: ${data.textScaleFactor}.',
       );
     }
-    if (_currentMediaQueryData == data && _currentTextDirection == direction) {
+    final palette = bindings.querySystemColorSchemes();
+    final currentColors = palette == _systemColorsPayload
+        ? _systemColors
+        : decodeSystemColorSchemes(palette);
+    _systemColorsPayload = palette;
+    if (_currentMediaQueryData == data &&
+        _currentTextDirection == direction &&
+        _systemColors == currentColors) {
       final previousContext = rootElement.measurementContext;
       if (!_rootConfigurationPending &&
           !_configuringRoot &&
@@ -501,6 +521,7 @@ class NativelySession {
     }
     _currentMediaQueryData = data;
     _currentTextDirection = direction;
+    _systemColors = currentColors;
     _viewportSize = newSize;
     _rootConfigurationPending = true;
     runtimeSession.requestFlush();
@@ -1568,6 +1589,7 @@ void _runApp(Widget app) {
       ingress: ingress,
       initialApp: app,
       initialMediaQuery: initialMediaQuery,
+      initialSystemColors: bindings.querySystemColorSchemes(),
       initialTextDirection: initialTextDirection,
       initialViewportSize: viewportSize,
       measurementCache: measurementCache,

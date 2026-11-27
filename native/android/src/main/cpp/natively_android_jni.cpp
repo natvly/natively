@@ -30,6 +30,7 @@ static jmethodID s_is_host_ready_mid = nullptr;
 static jmethodID s_measure_text_mid = nullptr;
 static jmethodID s_measure_text_with_diagnostics_mid = nullptr;
 static jmethodID s_get_environment_mid = nullptr;
+static jmethodID s_get_system_color_schemes_mid = nullptr;
 static jmethodID s_clipboard_set_text_mid = nullptr;
 static jmethodID s_clipboard_get_text_mid = nullptr;
 static jmethodID s_clipboard_has_text_mid = nullptr;
@@ -101,6 +102,8 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "isHostReady", "()I");
             s_get_environment_mid = env->GetStaticMethodID(
                 s_bridge_class, "getEnvironment", "(Ljava/nio/ByteBuffer;)I");
+            s_get_system_color_schemes_mid = env->GetStaticMethodID(
+                s_bridge_class, "getSystemColorSchemes", "(Ljava/nio/ByteBuffer;)I");
             s_clipboard_set_text_mid = env->GetStaticMethodID(
                 s_bridge_class, "clipboardSetText", "(Ljava/lang/String;)I");
             s_clipboard_get_text_mid = env->GetStaticMethodID(
@@ -585,17 +588,17 @@ int32_t natively_android_is_host_ready(void) {
     return (int32_t)ready;
 }
 
-__attribute__((visibility("default")))
-int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len) {
+static int32_t query_host_bytes(uint8_t* out_buffer, uint64_t buffer_len,
+                                uint64_t minimum, const jmethodID& method) {
     if (out_buffer == nullptr) return -1;
-    if (buffer_len < 192) return -2;
+    if (buffer_len < minimum) return -2;
 
     bool attached = false;
     JNIEnv* env = get_jni_env(&attached);
     if (env == nullptr) return -3;
 
     ensure_bridge_class(env);
-    if (s_bridge_class == nullptr || s_get_environment_mid == nullptr) {
+    if (s_bridge_class == nullptr || method == nullptr) {
         release_jni_env(attached);
         return -4;
     }
@@ -606,11 +609,21 @@ int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_le
         return -5;
     }
 
-    jint result = env->CallStaticIntMethod(s_bridge_class, s_get_environment_mid, byte_buffer);
+    jint result = env->CallStaticIntMethod(s_bridge_class, method, byte_buffer);
     env->DeleteLocalRef(byte_buffer);
     release_jni_env(attached);
 
     return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len) {
+    return query_host_bytes(out_buffer, buffer_len, 192, s_get_environment_mid);
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_get_system_color_schemes(uint8_t* out_buffer, uint64_t buffer_len) {
+    return query_host_bytes(out_buffer, buffer_len, 4096, s_get_system_color_schemes_mid);
 }
 
 __attribute__((visibility("default")))

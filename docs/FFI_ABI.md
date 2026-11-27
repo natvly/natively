@@ -850,6 +850,21 @@ approved enum/bit values and canonical unavailable encodings are valid.
 This root amendment does not change mutation v5. Route metrics still contain
 exactly 176-byte NATE v2; route encoders/decoders and golden bytes stay unchanged.
 
+### Android system color schemes
+
+The optional `int32_t natively_android_get_system_color_schemes(uint8_t *out,
+uint64_t capacity)` export accepts a caller-owned buffer of at least 4096 bytes
+on the platform thread. It returns the byte count of a UTF-8 JSON object with
+`version: 1` and `light` and `dark` maps of the 46 current named ColorScheme
+roles as unsigned ARGB integers. Zero signals unavailable and negative values
+signal errors. An absent export retains the supplied Dart scheme and existing
+native defaults.
+
+Android also publishes the existing root environment notification when only
+the palette changes. Dart queries the snapshot before checking visual
+environment equality. The notification payload and both NATE layouts retain
+their original formats. See the [system color scheme ADR](adr/0054-android-system-color-schemes.md).
+
 ### Independent iOS control size (measurement v8)
 
 ADR-0038 adds `buttonIOSControlSize` for configured IconButtons. In the

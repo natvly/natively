@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
@@ -488,6 +489,12 @@ class NativelyFfiBindings {
               '${prefix}_get_environment',
             )
           : null,
+      getSystemColorSchemes =
+          library.providesSymbol('${prefix}_get_system_color_schemes')
+          ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
+              '${prefix}_get_system_color_schemes',
+            )
+          : null,
       clipboardSetText = library.providesSymbol('${prefix}_clipboard_set_text')
           ? library
                 .lookupFunction<_ClipboardSetTextC, NativeClipboardSetTextFn>(
@@ -612,6 +619,9 @@ class NativelyFfiBindings {
   /// Queries the current native environment snapshot synchronously.
   final NativeGetEnvironmentFn? getEnvironment;
 
+  /// Optional platform-thread query for the full light and dark system palettes.
+  final NativeGetEnvironmentFn? getSystemColorSchemes;
+
   /// Sets plain text on the system clipboard.
   final NativeClipboardSetTextFn? clipboardSetText;
 
@@ -639,6 +649,28 @@ class NativelyFfiBindings {
       return null;
     } finally {
       _free(ptr);
+    }
+  }
+
+  /// Reads the optional platform observation and copies it before freeing it.
+  String? querySystemColorSchemes() {
+    final query = getSystemColorSchemes;
+    if (query == null) return null;
+
+    const capacity = 4096;
+    final buffer = _malloc(capacity);
+    if (buffer == nullptr) throw StateError('Cannot allocate palette buffer.');
+    try {
+      final length = query(buffer, capacity);
+      if (length == 0) return null;
+      if (length < 0 || length > capacity) {
+        throw FormatException(
+          'Invalid system color schemes byte count: $length',
+        );
+      }
+      return utf8.decode(buffer.asTypedList(length));
+    } finally {
+      _free(buffer);
     }
   }
 }

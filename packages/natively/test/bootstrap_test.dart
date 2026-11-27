@@ -1043,6 +1043,14 @@ class _MockBindings implements NativelyFfiBindings {
   @override
   NativeEnvironmentSnapshot? queryEnvironment() => testEnvironment;
 
+  String? systemColorSchemes;
+
+  @override
+  NativeGetEnvironmentFn? get getSystemColorSchemes => null;
+
+  @override
+  String? querySystemColorSchemes() => systemColorSchemes;
+
   @override
   void Function(int commits, int materialized)? get reportMetrics => null;
 
@@ -1748,7 +1756,155 @@ class _QueryCompositionOwnerState extends State<_QueryCompositionOwner> {
   );
 }
 
+class _SystemThemeReader extends StatelessWidget {
+  const _SystemThemeReader(this.onTheme);
+
+  final void Function(ThemeData) onTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    onTheme(Theme.of(context));
+    return const Text('Palette probe');
+  }
+}
+
+String _systemColorsFixture(int light, int dark) {
+  const roles = '''primary onPrimary primaryContainer onPrimaryContainer
+primaryFixed primaryFixedDim onPrimaryFixed onPrimaryFixedVariant
+secondary onSecondary secondaryContainer onSecondaryContainer
+secondaryFixed secondaryFixedDim onSecondaryFixed onSecondaryFixedVariant
+tertiary onTertiary tertiaryContainer onTertiaryContainer
+tertiaryFixed tertiaryFixedDim onTertiaryFixed onTertiaryFixedVariant
+error onError errorContainer onErrorContainer surface onSurface surfaceDim
+surfaceBright surfaceContainerLowest surfaceContainerLow surfaceContainer
+surfaceContainerHigh surfaceContainerHighest onSurfaceVariant outline
+outlineVariant shadow scrim inverseSurface onInverseSurface inversePrimary
+surfaceTint''';
+  Map<String, int> palette(int value) => {
+    for (final role in roles.split(RegExp(r'\s+'))) role: value,
+    'surface': value + 0x100,
+  };
+  return jsonEncode({
+    'version': 1,
+    'light': palette(light),
+    'dark': palette(dark),
+  });
+}
+
 void main() {
+  for (final (mode, brightness, useSystemColors, hasSystemColors, hasFallback)
+      in [
+        (ThemeMode.light, Brightness.light, true, true, true),
+        (ThemeMode.dark, Brightness.dark, true, true, false),
+        (ThemeMode.light, Brightness.light, false, true, true),
+        (ThemeMode.light, Brightness.light, true, false, true),
+      ]) {
+    test(
+      'app palette follows $mode, opt-in=$useSystemColors, system=$hasSystemColors',
+      () async {
+        final bindings = _MockBindings()
+          ..systemColorSchemes = hasSystemColors
+              ? _systemColorsFixture(0xff101010, 0xff808080)
+              : null;
+        final fallback = hasFallback
+            ? ColorScheme.fromSeed(
+                seedColor: const Color(0xff123456),
+                brightness: brightness,
+              )
+            : null;
+        final theme = ThemeData(
+          brightness: brightness,
+          useSystemColors: useSystemColors,
+          colorScheme: fallback,
+          accentColor: const Color(0xff0011aa),
+          backgroundColor: const Color(0xff0011bb),
+        );
+        final observations = <ThemeData>[];
+        final fixture = _MountedIngressFixture(
+          null,
+          hostBindings: bindings,
+          body: NativeApp(
+            theme: theme,
+            darkTheme: mode == ThemeMode.dark ? theme : null,
+            themeMode: mode,
+
+            home: _SystemThemeReader(observations.add),
+          ),
+        );
+        addTearDown(() {
+          activeSessionForTesting?.close();
+          clearBootstrapTestOverrides();
+        });
+        await fixture.settleNext();
+
+        final followsSystem = useSystemColors && hasSystemColors;
+        final starting = brightness == Brightness.light
+            ? 0xff101010
+            : 0xff808080;
+        expect(
+          observations.last.colorScheme?.primary,
+          followsSystem ? Color(starting) : fallback?.primary,
+        );
+        if (followsSystem) {
+          expect(
+            observations.last.colorScheme!.surface,
+            Color(starting + 0x100),
+          );
+        }
+        expect(observations.last.brightness, brightness);
+        expect(observations.last.accentColor, theme.accentColor);
+        expect(observations.last.backgroundColor, theme.backgroundColor);
+        final count = observations.length;
+
+        final unchangedEnvironment = NativeEnvironmentCodec.encodeRoot(
+          bindings.testEnvironment!,
+        );
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          unchangedEnvironment,
+        );
+        await fixture.pump();
+        final afterUnchangedEnvironment = observations.length;
+
+        if (hasSystemColors) {
+          bindings.systemColorSchemes = _systemColorsFixture(
+            0xff303030,
+            0xffc0c0c0,
+          );
+        }
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          unchangedEnvironment,
+        );
+        await fixture.pump();
+
+        final updated = brightness == Brightness.light
+            ? 0xff303030
+            : 0xffc0c0c0;
+        expect(
+          observations.last.colorScheme?.primary,
+          followsSystem ? Color(updated) : fallback?.primary,
+        );
+        expect(observations.last.accentColor, theme.accentColor);
+        expect(observations.last.backgroundColor, theme.backgroundColor);
+        expect(observations.last.brightness, brightness);
+        expect(observations.length > afterUnchangedEnvironment, followsSystem);
+        expect(afterUnchangedEnvironment, count);
+
+        bindings.systemColorSchemes = null;
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          unchangedEnvironment,
+        );
+        await fixture.pump();
+        expect(observations.last.colorScheme, fallback);
+      },
+    );
+  }
+
   group('acknowledged ordinary editor focus', () {
     late _MockBindings bindings;
     late _FakeAdapter adapter;

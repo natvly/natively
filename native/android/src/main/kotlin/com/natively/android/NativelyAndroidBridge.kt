@@ -126,6 +126,17 @@ object NativelyAndroidBridge {
         return 0
     }
 
+    /** Invoked from C++ natively_android_get_system_color_schemes. */
+    @JvmStatic
+    fun getSystemColorSchemes(outBuffer: ByteBuffer): Int {
+        val schemes = NativelyAndroidHost.shared.currentSystemColorSchemes() ?: return 0
+        val bytes = schemes.toByteArray(Charsets.UTF_8)
+        if (outBuffer.capacity() < bytes.size) return -2
+        outBuffer.clear()
+        outBuffer.put(bytes)
+        return bytes.size
+    }
+
     /**
      * Sets UTF-8 text into Android ClipboardManager. An empty string clears the
      * plain-text clipboard instead of retaining a process-local shadow value.

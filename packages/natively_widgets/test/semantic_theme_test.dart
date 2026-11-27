@@ -32,6 +32,23 @@ void main() {
     expect(const ThemeData(brightness: Brightness.light).colorScheme, isNull);
   });
 
+  test('system colors are opt-in and survive value copies', () {
+    const defaults = ThemeData(brightness: Brightness.light);
+    const enabled = ThemeData(
+      brightness: Brightness.light,
+      useSystemColors: true,
+    );
+    expect(defaults.useSystemColors, isFalse);
+    expect(
+      const ThemeData(brightness: Brightness.light, useSystemColors: null),
+      defaults,
+    );
+    expect(defaults, isNot(enabled));
+    expect(defaults.copyWith(useSystemColors: true), enabled);
+    expect(enabled.copyWith().hashCode, enabled.hashCode);
+    expect(enabled.copyWith(useSystemColors: false), defaults);
+  });
+
   test('scheme invalidation is separate from brightness and legacy accent', () {
     final scheduler = DeterministicScheduler();
     final counts = [0, 0, 0];

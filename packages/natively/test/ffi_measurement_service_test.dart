@@ -187,6 +187,12 @@ class _NoopBindings implements NativelyFfiBindings {
   NativeGetEnvironmentFn? get getEnvironment => null;
 
   @override
+  NativeGetEnvironmentFn? get getSystemColorSchemes => null;
+
+  @override
+  String? querySystemColorSchemes() => null;
+
+  @override
   NativeEnvironmentSnapshot? queryEnvironment() => null;
 
   @override

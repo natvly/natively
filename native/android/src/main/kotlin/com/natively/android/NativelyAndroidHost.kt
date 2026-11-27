@@ -4,6 +4,7 @@ import com.google.android.material.button.MaterialButton
 import android.animation.ValueAnimator
 import android.app.UiModeManager
 import android.content.BroadcastReceiver
+import android.content.ComponentCallbacks
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.Context
@@ -1513,6 +1514,14 @@ class NativelyAndroidHost(
     private var powerReceiver: BroadcastReceiver? = null
     private var contrastListener: UiModeManager.ContrastChangeListener? = null
     private var durationListener: ValueAnimator.DurationScaleChangeListener? = null
+    private var paletteObserver: ComponentCallbacks? = null
+    private var systemColorSchemes: String? = null
+    private var lastPublishedSystemColorSchemes: String? = null
+
+    internal fun currentSystemColorSchemes(): String? {
+        ensureEnvironmentObservers()
+        return systemColorSchemes
+    }
 
     private fun ensureEnvironmentObservers() {
         if (rootView == null || observedContext != null) return
@@ -1520,6 +1529,21 @@ class NativelyAndroidHost(
         val handler = Handler(Looper.getMainLooper())
         observedContext = context
         environmentHandler = handler
+        systemColorSchemes = NativelySystemColors.read(context)
+        if (systemColorSchemes != null) {
+            paletteObserver = object : ComponentCallbacks {
+                override fun onConfigurationChanged(configuration: Configuration) {
+                    handler.post {
+                        if (observedContext === context) {
+                            systemColorSchemes = NativelySystemColors.read(context)
+                            updateEnvironment()
+                        }
+                    }
+                }
+
+                override fun onLowMemory() = Unit
+            }.also { context.applicationContext.registerComponentCallbacks(it) }
+        }
         motionObserver = object : ContentObserver(handler) {
             override fun onChange(selfChange: Boolean) {
                 // Let the platform animator's settings observer settle first.
@@ -1555,6 +1579,10 @@ class NativelyAndroidHost(
         observedContext = null
         environmentHandler?.removeCallbacksAndMessages(null)
         environmentHandler = null
+        paletteObserver?.let { context.applicationContext.unregisterComponentCallbacks(it) }
+        paletteObserver = null
+        systemColorSchemes = null
+        lastPublishedSystemColorSchemes = null
         motionObserver?.let { context.contentResolver.unregisterContentObserver(it) }
         powerReceiver?.let { context.unregisterReceiver(it) }
         if (Build.VERSION.SDK_INT >= 33) durationListener?.let { ValueAnimator.unregisterDurationScaleChangeListener(it) }
@@ -1798,7 +1826,8 @@ class NativelyAndroidHost(
                 (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden()
             }
         }
-        if (!forceMeasurementContext && lastEnvironmentSnapshot == snapshot) {
+        if (!forceMeasurementContext && lastEnvironmentSnapshot == snapshot &&
+            lastPublishedSystemColorSchemes == systemColorSchemes) {
             return false
         }
         if (lastEnvironmentSnapshot?.platformBrightness != snapshot.platformBrightness ||
@@ -1833,6 +1862,7 @@ class NativelyAndroidHost(
             }
         }
         lastEnvironmentSnapshot = snapshot
+        lastPublishedSystemColorSchemes = systemColorSchemes
         val bytes = snapshot.encodeRoot()
         eventDispatcher?.invoke(0L, "__natively_environment__", bytes)
         return true

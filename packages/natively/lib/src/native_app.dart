@@ -2,6 +2,8 @@ import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
+import 'system_color_schemes.dart';
+
 /// Application composition for one native-backed Navigator.
 final class NativeApp extends StatelessWidget {
   const NativeApp({
@@ -44,8 +46,12 @@ final class NativeApp extends StatelessWidget {
       ThemeMode.dark => Brightness.dark,
     };
     final selected = brightness == Brightness.dark ? darkTheme ?? theme : theme;
+    final data = selected ?? ThemeData(brightness: brightness);
+    final system = data.useSystemColors
+        ? SystemColorScope.schemeOf(context, data.brightness)
+        : null;
     return Theme(
-      data: selected ?? ThemeData(brightness: brightness),
+      data: system == null ? data : data.copyWith(colorScheme: system),
       child: Navigator(
         router: router,
         onGenerateInitialRoutes: (_, _) => [

@@ -92,6 +92,7 @@ const groups = [
   ['Theme and colors', 'Phase 15A: theme foundation; Material 3 Expressive foundation', [
     ['try', '/theming/#supply-light-and-dark-themes', 'Theme ThemeData ThemeMode Brightness Color ColorScheme Colors'],
     ['behavior', '/contracts/semantic-theme/#apply-a-light-and-a-dark-palette', 'DynamicSchemeVariant'],
+    ['try', '/theming/#style-a-component', 'AppBarTheme AppBarThemeData AndroidAppBarThemeData'],
   ]],
 ];
 

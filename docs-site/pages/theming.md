@@ -38,6 +38,12 @@ fallback in both light and dark appearance.
 
 Customize a single control through its own options. Use `TextButtonTheme`, `IconButtonTheme` or `NavigationBarTheme` to share a style across several controls. Check the control's reference for which values it uses on each platform. When a value is unspecified, the control can use its UIKit or Material default.
 
+Use `ThemeData.appBarTheme` with `AppBarThemeData` for application-wide AppBar
+defaults. Wrap a subtree in `AppBarTheme` to give that part of the app its own
+defaults. Set `AndroidAppBarThemeData` for Android toolbar settings such as
+logical start and end padding. Explicit options on a bar override inherited
+defaults for the same fields.
+
 ## Check native behavior
 
 Try the same palette on the [native buttons and menu](/actions/) and the [adaptive profile](/adaptive-layout/). Check text, focus and disabled-state contrast on both platforms.

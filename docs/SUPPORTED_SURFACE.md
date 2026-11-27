@@ -1583,6 +1583,12 @@ as does an older host lacking that capability. Public `leadingWidth` remains
 unsupported. Switching between standard and medium/large rebuilds the bar's
 native views; medium↔large keeps them.
 
+On Android, a complete ColorScheme supplies `surfaceContainer` for the
+collapsing AppBar's native content scrim. The native scrolled-under transition
+and separate Search surfaces remain in place. Omitting the scheme restores the
+MDC scrim, and explicit title colors retain precedence.
+[Android AppBar paint contract](adr/0054-android-collapsing-appbar-paint.md).
+
 `IOSAppBarStyle.largeTitleDisplayMode` admits `.always` for expanded modes.
 `AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.medium/large)` optionally
 confirms the selected size; the admitted Scaffold envelope supplies collapse, while static use does not.

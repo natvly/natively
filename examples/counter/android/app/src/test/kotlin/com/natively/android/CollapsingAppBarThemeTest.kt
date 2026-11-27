@@ -1,0 +1,127 @@
+package com.natively.android
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.view.ViewGroup
+import com.google.android.material.appbar.CollapsingToolbarLayout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
+class CollapsingAppBarThemeTest {
+    @Test fun matchingCharactersRetainTheTitleWithItsCurrentSpans() {
+        val light = theme(dark = false)
+        val dark = theme(dark = true)
+        val bar = NativelyAppBar.create(light)
+        val toolbar = bar.toolbar
+        val initial = Color.rgb(23, 31, 24)
+        val current = Color.rgb(221, 235, 218)
+        val explicit = Color.MAGENTA
+        val direction = View.LAYOUT_DIRECTION_LTR
+
+        bar.configure(2, coloredTitle(initial), direction)
+        assertEquals(initial, titleColor(container(bar)))
+
+        bar.refreshTheme(dark)
+        val retained = container(bar)
+        assertEquals(initial, titleColor(retained))
+        bar.configure(2, coloredTitle(current), direction)
+        assertEquals(current, titleColor(retained))
+
+        bar.configure(2, coloredTitle(explicit), direction)
+        bar.applyTheme(palette(dark = true, container = Color.rgb(37, 45, 38)))
+        assertEquals(explicit, titleColor(retained))
+        assertEquals("Chats", retained.contentDescription.toString())
+        assertSame(retained, container(bar))
+        assertSame(toolbar, retained.findViewById<View>(toolbar.id))
+    }
+
+    @Test fun schemeChangesOnlyTheNativeContentScrimColorAndClearingRestoresIt() {
+        for (size in listOf(1, 2)) {
+            val light = theme(dark = false)
+            val dark = theme(dark = true)
+            val bar = NativelyAppBar.create(light)
+            bar.configure(size, "Chats", View.LAYOUT_DIRECTION_LTR)
+            val initial = container(bar)
+            val darkReference = NativelyAppBar.create(dark)
+            darkReference.configure(size, "Chats", View.LAYOUT_DIRECTION_LTR)
+            val expectedDark = container(darkReference)
+            val mode = initial.titleCollapseMode
+            val trigger = initial.scrimVisibleHeightTrigger
+            val statusScrim = initial.statusBarScrim
+            val lightScrim = Color.rgb(235, 239, 231)
+            val darkScrim = Color.rgb(28, 33, 28)
+
+            bar.applyTheme(palette(dark = false, container = lightScrim))
+            assertEquals(rgb(lightScrim), scrim(initial))
+            assertEquals(mode, initial.titleCollapseMode)
+            assertEquals(trigger, initial.scrimVisibleHeightTrigger)
+            assertSame(statusScrim, initial.statusBarScrim)
+
+            bar.refreshTheme(dark)
+            bar.applyTheme(palette(dark = true, container = darkScrim))
+            val updated = container(bar)
+            assertEquals(rgb(darkScrim), scrim(updated))
+            assertEquals(expectedDark.titleCollapseMode, updated.titleCollapseMode)
+            assertEquals(expectedDark.scrimVisibleHeightTrigger, updated.scrimVisibleHeightTrigger)
+
+            bar.applyTheme(NativelyThemePalette(0, Color.GREEN, null))
+            assertEquals(scrim(expectedDark), scrim(updated))
+            bar.applyTheme(palette(dark = true, container = darkScrim))
+            bar.applyTheme(null)
+            assertEquals(scrim(expectedDark), scrim(updated))
+            assertSame(updated, container(bar))
+        }
+    }
+
+    private fun theme(dark: Boolean): Context {
+        val app = RuntimeEnvironment.getApplication()
+        val configuration = Configuration(app.resources.configuration)
+        val mask = Configuration.UI_MODE_NIGHT_MASK
+        val night = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        configuration.uiMode = (configuration.uiMode and mask.inv()) or night
+        return ContextThemeWrapper(app.createConfigurationContext(configuration),
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+    }
+
+    private fun palette(dark: Boolean, container: Int) = NativelyThemePalette(
+        if (dark) 0 else 1,
+        null,
+        mapOf(
+            "surface" to if (dark) Color.BLACK else Color.WHITE,
+            "onSurface" to if (dark) Color.WHITE else Color.BLACK,
+            "surfaceContainer" to container,
+        ),
+    )
+
+    private fun coloredTitle(color: Int) = SpannableString("Chats").apply {
+        setSpan(ForegroundColorSpan(color), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun titleColor(layout: CollapsingToolbarLayout): Int {
+        val title = layout.title as Spanned
+        return title.getSpans(0, title.length, ForegroundColorSpan::class.java).single().foregroundColor
+    }
+
+    private fun container(root: ViewGroup): CollapsingToolbarLayout {
+        return root.getChildAt(0) as CollapsingToolbarLayout
+    }
+
+    private fun scrim(layout: CollapsingToolbarLayout) =
+        rgb((layout.contentScrim as ColorDrawable).color)
+
+    private fun rgb(color: Int) = color and 0xffffff
+}

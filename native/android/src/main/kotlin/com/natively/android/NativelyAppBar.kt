@@ -1,6 +1,8 @@
 package com.natively.android
 
 import android.content.Context
+import android.graphics.drawable.Drawable
+import android.text.TextUtils
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -38,8 +40,16 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
         toolbar.setTitleTextColor(onSurface)
         toolbar.setSubtitleTextColor(variant)
-        expanded?.setExpandedTitleColor(onSurface)
-        expanded?.setCollapsedTitleTextColor(android.content.res.ColorStateList.valueOf(onSurface))
+        expanded?.apply {
+            setExpandedTitleColor(onSurface)
+            setCollapsedTitleTextColor(onSurface)
+            val collapsedSurface = value?.roles?.get("surfaceContainer")
+            if (collapsedSurface != null) {
+                setContentScrimColor(collapsedSurface)
+            } else if (contentScrim !== defaultContentScrim) {
+                contentScrim = defaultContentScrim
+            }
+        }
         for (host in listOfNotNull(collapsingHost, integratedHost)) {
             host.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf)
         }
@@ -362,6 +372,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     private var titleSize = 0
     private var expanded: CollapsingToolbarLayout? = null
+    private var defaultContentScrim: Drawable? = null
 
     /** The envelope's AppBarLayout currently hosting [expanded], if any. */
     private var collapsingHost: AppBarLayout? = null
@@ -448,6 +459,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             titleSize = size
             chrome.minimumHeight = if (size == 0) toolbar.minimumHeight else compactRowHeight
             val container = expanded
+            defaultContentScrim = container?.contentScrim
             if (container != null) {
                 defaultCollapsedGravity = container.collapsedTitleGravity
                 defaultExpandedGravity = container.expandedTitleGravity
@@ -474,10 +486,13 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         searchToolbar?.layoutDirection = direction
         expanded?.let {
             it.layoutDirection = direction
-            it.title = title
-            // MDC compares only characters when caching subtitle layouts. Clear
+            // MDC compares only characters when caching title layouts. Clear
             // through its public setter when spans change on unchanged content.
-            if (android.text.TextUtils.equals(it.subtitle, subtitle) && it.subtitle != subtitle) {
+            if (TextUtils.equals(it.title, title) && it.title != title) {
+                it.title = null
+            }
+            it.title = title
+            if (TextUtils.equals(it.subtitle, subtitle) && it.subtitle != subtitle) {
                 it.subtitle = null
             }
             it.subtitle = subtitle

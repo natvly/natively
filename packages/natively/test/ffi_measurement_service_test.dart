@@ -74,7 +74,7 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get navigationArtworkVersion => null;
 
   @override
-  int Function()? get sheetStopsVersion => null;
+  int Function()? get platformSheetOptionsVersion => null;
 
   @override
   int Function()? get navigationBarOptionsVersion => null;

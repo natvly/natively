@@ -50,33 +50,14 @@ enum NavigationPresentationKind {
 
 /// Immutable native presentation configuration.
 final class NavigationPresentation extends _NavigationValue {
-  const NavigationPresentation._(this.kind)
-    : ios = null,
-      android = null,
-      stops = null,
-      initialStop = null;
+  const NavigationPresentation._(this.kind) : ios = null, android = null;
 
-  /// Creates a native modal sheet with optional resting positions.
+  /// Creates a native modal sheet with independent UIKit and Material options.
   ///
-  /// Omit [stops] for the existing platform configuration and native defaults.
-  /// With a list, [initialStop] chooses a position at opening. UIKit and
-  /// Material own subsequent selection and dismissal.
-  ///
-  /// An explicit [IOSSheetOptions.detents] list or
-  /// [AndroidSheetOptions.useSharedStops] set to false selects the
-  /// corresponding platform's advanced geometry. Other native options such as
-  /// dismissal can accompany the shared list.
-  ///
-  /// Each route snapshots this configuration. To change it, open a new
-  /// route. iOS 15 maps custom stops to native large. Check host support
-  /// with `Navigator.sheetStopSupportOf(context)`. See
-  /// `docs/NATIVE_SHEETS.md` for the platform limits and examples.
-  const NavigationPresentation.sheet({
-    this.ios,
-    this.android,
-    this.stops,
-    this.initialStop,
-  }) : kind = NavigationPresentationKind.sheet;
+  /// Omission preserves the active platform's native defaults. Options are
+  /// immutable for the route lifetime and apply only to their platform.
+  const NavigationPresentation.sheet({this.ios, this.android})
+    : kind = NavigationPresentationKind.sheet;
 
   /// Native page presentation; the default for all route entry points.
   static const page = NavigationPresentation._(NavigationPresentationKind.page);
@@ -95,100 +76,18 @@ final class NavigationPresentation extends _NavigationValue {
   /// Initial Material Views options; null preserves all native defaults.
   final AndroidSheetOptions? android;
 
-  /// The authored resting positions. The route snapshots the list on admission.
-  /// Null leaves the existing native or platform-specific choices in control.
-  final List<SheetStop>? stops;
-
-  /// The opening position. It must occur in [stops].
-  /// The native sheet controls subsequent selection.
-  final SheetStop? initialStop;
-
   /// Whether this is a sheet, including configured sheets.
   bool get isSheet => kind == NavigationPresentationKind.sheet;
 
-  /// Whether the sheet has shared stops or an explicit platform option.
-  bool get hasOptions =>
-      stops != null || !(ios?.isEmpty ?? true) || !(android?.isEmpty ?? true);
+  /// Whether the sheet has an explicit platform option.
+  bool get hasOptions => !(ios?.isEmpty ?? true) || !(android?.isEmpty ?? true);
 
   @override
   List<Object?> get _fields => [
     kind,
     ios?.isEmpty == true ? null : ios,
     android?.isEmpty == true ? null : android,
-    stops != null,
-    initialStop,
-    ...?stops,
   ];
-}
-
-/// Validates and snapshots the const-capable authored value at route admission.
-NavigationPresentation snapshotNavigationPresentation(
-  NavigationPresentation presentation,
-) {
-  final stops = presentation.stops;
-  final initial = presentation.initialStop;
-  final ios = presentation.ios;
-  final android = presentation.android;
-
-  if (stops == null) {
-    if (initial != null || android?.useSharedStops == false) {
-      throw ArgumentError('A shared opening stop or override requires stops.');
-    }
-    return presentation;
-  }
-
-  if (stops.isEmpty ||
-      stops.length > 32 ||
-      stops.toSet().length != stops.length) {
-    throw ArgumentError('Provide 1–32 distinct sheet stops.');
-  }
-  if (initial != null && !stops.contains(initial)) {
-    throw ArgumentError('initialStop must occur in stops.');
-  }
-  if (stops.contains(SheetStop.full) && stops.last != SheetStop.full) {
-    throw ArgumentError('Put the full sheet stop last.');
-  }
-  if (stops.contains(SheetStop.content) &&
-      (stops.first != SheetStop.content ||
-          stops.any(
-            (stop) => stop != SheetStop.content && stop != SheetStop.full,
-          ))) {
-    throw ArgumentError('Use content on its own or followed by full.');
-  }
-  for (final kind in [2, 3]) {
-    double previous = 0;
-    for (final stop in stops.where((stop) => stop.kind == kind)) {
-      if (stop.value! <= previous) {
-        throw ArgumentError('Stops of the same numeric kind must ascend.');
-      }
-      previous = stop.value!;
-    }
-  }
-  if (ios?.initialDetent != null && ios?.detents == null) {
-    throw ArgumentError(
-      'An iOS initialDetent override requires an explicit detent list.',
-    );
-  }
-  if (android != null &&
-      android.useSharedStops &&
-      (android.initialState != null ||
-          android.fitToContents != null ||
-          android.peekHeight != null ||
-          android.halfExpandedRatio != null ||
-          android.expandedOffset != null ||
-          android.maxHeight != null ||
-          android.skipCollapsed != null)) {
-    throw ArgumentError(
-      'Android native geometry and initialState require useSharedStops: false '
-      'when shared stops are supplied.',
-    );
-  }
-  return NavigationPresentation.sheet(
-    ios: ios,
-    android: android,
-    stops: List.unmodifiable(stops),
-    initialStop: initial,
-  );
 }
 
 enum NavigationOutcome { committed, cancelled, rolledBack }

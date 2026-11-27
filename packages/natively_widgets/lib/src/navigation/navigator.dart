@@ -4,7 +4,7 @@ import 'package:natively_foundation/natively_foundation.dart'
     show Listenable, VoidCallback, reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart'
-    show SheetStopSupport, snapshotNavigationPresentation;
+    show AndroidSheetOptions, IOSSheetDetent;
 
 import '../native_control.dart';
 import 'activity.dart';
@@ -199,8 +199,8 @@ class NativePageRoute<T extends Object?> extends Route<T> {
   NativePageRoute({
     required this.builder,
     super.settings,
-    NavigationPresentation presentation = NavigationPresentation.page,
-  }) : presentation = snapshotNavigationPresentation(presentation);
+    this.presentation = NavigationPresentation.page,
+  });
 
   /// Native presentation and initial sheet options for this route lifetime.
   final NavigationPresentation presentation;
@@ -293,12 +293,17 @@ class Navigator extends StatefulWidget {
   static bool canPop(BuildContext context) =>
       maybeOf(context)?.canPop() ?? false;
 
-  /// Reports shared sheet stop availability before opening a route.
+  /// Whether the current Android host accepts [AndroidSheetOptions.stops].
+  static bool supportsAndroidSheetStopsOf(BuildContext context) {
+    return maybeOf(context)?._hasPlatformSheetOptions(2) ?? false;
+  }
+
+  /// Whether the current iOS host can fit content with [IOSSheetDetent.content].
   ///
-  /// On an older host, use the existing platform options or omit the stops.
-  /// [SheetStopSupport.fullOnly] indicates the native large fallback on iOS 15.
-  static SheetStopSupport sheetStopSupportOf(BuildContext context) =>
-      maybeOf(context)?._sheetStopSupport ?? SheetStopSupport.unavailable;
+  /// An updated iOS 15 host accepts the detent and opens at native large.
+  static bool supportsIOSSheetContentDetentOf(BuildContext context) {
+    return maybeOf(context)?._hasPlatformSheetOptions(1, version: 2) ?? false;
+  }
 
   /// Pushes a routed path on the selected scope; see NavigatorState.pushPath.
   /// rootNavigator defaults false.
@@ -642,7 +647,7 @@ class NavigatorState extends State<Navigator> {
     if (route._used) {
       throw StateError('A Route instance can only be pushed once.');
     }
-    _validateSheetStops(route._spec.presentation);
+    _validateSheetOptions(route._spec.presentation);
   }
 
   NativeControlRootElement? get _nativeRoot {
@@ -653,29 +658,38 @@ class NavigatorState extends State<Navigator> {
     return owner as NativeControlRootElement?;
   }
 
-  SheetStopSupport get _sheetStopSupport {
-    return switch (_nativeRoot?.measurementContext?.sheetStopsVersion ?? 0) {
-      1 => SheetStopSupport.fullOnly,
-      >= 2 => SheetStopSupport.custom,
-      _ => SheetStopSupport.unavailable,
-    };
+  bool _hasPlatformSheetOptions(int platform, {int version = 1}) {
+    final context = _nativeRoot?.measurementContext;
+    return context != null &&
+        context.platform == platform &&
+        context.platformSheetOptionsVersion >= version;
   }
 
-  void _validateSheetStops(NavigationPresentation presentation) {
-    final stops = presentation.stops;
-    if (stops == null) return;
-    if (_sheetStopSupport == SheetStopSupport.unavailable) {
+  void _validateSheetOptions(NavigationPresentation presentation) {
+    final androidStops = presentation.android?.stops != null;
+    final iosContent =
+        presentation.ios?.detents?.contains(IOSSheetDetent.content) ?? false;
+    if (!androidStops && !iosContent) return;
+
+    final context = _nativeRoot?.measurementContext;
+    if (context == null || (context.platform != 1 && context.platform != 2)) {
       throw UnsupportedError(
-        'This native host does not support shared sheet stops. Rebuild the '
-        'host or use platform sheet options without stops.',
+        'The native host platform is unavailable for platform sheet sizing. '
+        'Use the default sheet or rebuild the native host.',
       );
     }
-    if (_nativeRoot?.measurementContext?.platform == 2 &&
-        presentation.android?.useSharedStops != false &&
-        stops.length > 3) {
+    if (context.platformSheetOptionsVersion >= 1) return;
+
+    if (context.platform == 2 && androidStops) {
       throw UnsupportedError(
-        'Android supports at most three shared sheet stops. Supply fewer '
-        'stops or choose native Android geometry with useSharedStops: false.',
+        'This Android host does not support AndroidSheetOptions.stops. '
+        'Rebuild the host or use the native Android geometry options.',
+      );
+    }
+    if (context.platform == 1 && iosContent) {
+      throw UnsupportedError(
+        'This iOS host does not support IOSSheetDetent.content. '
+        'Rebuild the host or use another iOS detent.',
       );
     }
   }
@@ -1173,7 +1187,7 @@ class NavigatorState extends State<Navigator> {
     if (hierarchy.isEmpty || hierarchy.first != NavigationPresentation.page) {
       throw ArgumentError('Navigation requires a base page presenter.');
     }
-    _validateSheetStops(hierarchy.last);
+    _validateSheetOptions(hierarchy.last);
     for (var i = 0; i < hierarchy.length - 1; i++) {
       if (hierarchy[i] != NavigationPresentation.page) {
         throw ArgumentError('Only a terminal route may be an overlay.');

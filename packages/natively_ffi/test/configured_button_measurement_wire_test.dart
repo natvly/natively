@@ -905,15 +905,21 @@ void main() {
     expect(transport.contextQueryCount, 0);
   });
 
-  test('shared sheet stop capability leaves the measurement packet intact', () {
-    for (final version in [null, 1, 2]) {
-      final bindings = _Bindings(3, stopsVersion: version);
-      final transport = FfiMeasurementTransport(bindings: bindings);
+  test(
+    'platform sheet option capability leaves the measurement packet intact',
+    () {
+      for (final version in [null, 1, 2]) {
+        final bindings = _Bindings(3, stopsVersion: version);
+        final transport = FfiMeasurementTransport(bindings: bindings);
 
-      expect(transport.queryButtonContext().sheetStopsVersion, version ?? 0);
-      expect(bindings.observedRequests.single, _hex(_contextRequest));
-    }
-  });
+        expect(
+          transport.queryButtonContext().platformSheetOptionsVersion,
+          version ?? 0,
+        );
+        expect(bindings.observedRequests.single, _hex(_contextRequest));
+      }
+    },
+  );
 }
 
 class _Bindings implements NativelyFfiBindings {
@@ -955,7 +961,7 @@ class _Bindings implements NativelyFfiBindings {
       navigationTier == null ? null : () => navigationTier!;
 
   @override
-  int Function()? get sheetStopsVersion =>
+  int Function()? get platformSheetOptionsVersion =>
       stopsVersion == null ? null : () => stopsVersion!;
 
   @override

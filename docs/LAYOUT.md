@@ -45,10 +45,10 @@ Material owns sheet positioning and interaction; ordinary page/modal and other
 presentation roots keep their tight native bounds. No layout algorithm depends
 on FFI or performs a second intrinsic traversal to size a sheet.
 
-The shared content stop uses that independent offer on both native hosts.
+The Android content stop and the iOS content detent use that independent offer.
 When a content-sized child fills the offer, Material keeps it at the full
 position even if the native full position applies additional status-bar
-padding. Shared fixed, fractional and full stops without a content stop
+padding. Android fixed, fractional and full stops without a content stop
 give Dart a tight, visible viewport. UIKit and Material still measure and
 apply system chrome and keyboard insets.
 

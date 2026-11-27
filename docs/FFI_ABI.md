@@ -2281,7 +2281,7 @@ are errors. An empty payload value is four zero bytes, not a zero-length blob.
 
 | iOS bit | Value |
 | --- | --- |
-| 0 | Detents: u8 count (1–32); each has string identifier, u8 kind, and float64 value only for custom kinds. Kinds: medium=0, large=1, fixed points=2, maximum fraction=3. |
+| 0 | Detents: u8 count (1–32); each has string identifier, u8 kind, and float64 value only for tags 2 and 3. Kinds: medium=0, large=1, fixed points=2, maximum fraction=3, content=4. |
 | 1 | Initial selected identifier string; must resolve to an enabled detent (default list is large). |
 | 2 | Grabber boolean |
 | 3 | Scrolling expands at edge boolean |
@@ -2308,13 +2308,16 @@ are errors. An empty payload value is four zero bytes, not a zero-length blob.
 | 11 | Outside dismissal boolean |
 | 12 | Native drag handle boolean |
 | 13 | Accessibility pane title string |
+| 14 | Android resting positions; see below. |
 
 Detent identifiers are unique, nonempty and at most 128 UTF-16 code units; system
 identifiers match their kind, and custom identifiers cannot reuse them. Custom
 heights/fractions are finite positive values, fractions at most 1. The list admits
-ordered system detents or one ascending custom numeric family optionally ending
-in large. Preferred width is positive; corner radius is nonnegative. Android
-peek/offset are nonnegative (except peek auto), maximum sizes positive, all finite.
+ordered system detents, content alone or followed by large, or one ascending
+custom numeric family optionally ending in large. The content detent has
+identifier `content`. Preferred width is positive and corner radius is
+nonnegative. Android peek and offset are nonnegative except for automatic
+peek. Maximum sizes are positive, and all values are finite.
 Native pixel representability is checked at actual Android density before applying
 the batch. Half selection/ratio/offset require explicit fit-to-content=false.
 Nondismissible sheets reject outside=true and skipCollapsed=true. Pane titles are
@@ -2328,33 +2331,32 @@ use version 3. Unconfigured settlements remain version 1; version-2 sheet metric
 are unchanged. This records immutable creation identity, not current native height
 or selection. Native interaction never rewrites or replays these initial options.
 
-### Shared sheet stops extension
+### Platform sheet positions
 
-When the sheet uses a shared list, the existing length-framed option record
-appends the following suffix after the Android section. The mutation opcode,
-settled event version and legacy option bytes stay the same.
+Android mask bit 14 adds an Android stop-list field after all lower bits.
+It may appear with all iOS options, including detent tag 4. Both hosts
+validate the complete record. Each host applies only its own fields.
 
 | Field | Encoding |
 | --- | --- |
-| Suffix version | u8, currently 1 |
-| Android geometry override | Boolean u8, 1 uses advanced Android options |
-| Stop count | u8, 1–32 |
-| Initial selection | u8, 0 selects the first authored stop, otherwise one-based index |
-| Stops | Count records of u8 tag, plus float64 for a numeric tag |
+| Stop count | u8, 1–3 |
+| Initial selection | u8, 0 for the first authored stop, otherwise one-based index |
+| Stops | Count records of u8 tag plus float64 for a numeric tag |
 
-Tags are content 0, full 1, logical height 2 and fraction 3. Numeric values
-are finite and positive. A fraction is strictly less than one because the
-canonical fraction-one value encodes as full. Both transports preserve the
-authored order and complete suffix through settlement. Native hosts reject
-unknown versions, invalid values or conflicts, and lengths with trailing bytes.
-The existing version-2 layout offer is used by UIKit as well as Material when
-content has a separate finite offer.
+Android tags are content 0, full 1, height 2 and fraction 3. Numeric values
+are finite and positive. The canonical value for fraction one uses the full
+tag. Bits 0, 1, 2, 3, 4, 6 and 9 conflict with bit 14. iOS tag 4 and
+Android bit 14 reuse the version-2 route layout offer for content sizing.
+The prepare opcode and settled event version stay the same. With both new
+fields absent, existing payloads are byte-for-byte unchanged.
 
-The optional `natively_{ios,android}_sheet_stops_version()` runtime export is
-read into the existing capability context. An absent export is zero. One
-indicates native full-only fallback and two indicates custom native stops within
-the platform limits. Navigator checks the supported host before preparing a
-route, so unknown suffix bytes never reach an older host in normal navigation.
+The optional `natively_{ios,android}_platform_sheet_options_version()` export
+reports 0 when absent, 1 for Android stops or for iOS with the native-large
+content fallback, and 2 for iOS with content fitting. An older host rejects
+a new field for its own platform before preparation. If only the inactive
+platform supplied a new field, its option object is omitted from the older
+native projection. Preparation and settlement check the same projection.
+Authored route identity retains both options in Dart.
 
 ## Experimental semantic native palette (ADR-0054)
 

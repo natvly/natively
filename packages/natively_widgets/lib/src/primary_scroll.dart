@@ -381,7 +381,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         platform == 1 &&
         boundary.widget is NativePresentationRoot &&
         (boundary.widget as NativePresentationRoot).ownsSearchScrollEdges;
-    final sharedMaterialSheet =
+    final materialSheet =
         platform == 2 &&
         boundary.widget is NativePresentationRoot &&
         (boundary.widget as NativePresentationRoot).ownsMaterialSheetScroll;
@@ -443,7 +443,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       automatic: managedBar
           ? identical(first, this)
           : (tabPage || searchResults) && identical(firstVertical, this),
-      materialSheet: sharedMaterialSheet && identical(firstVertical, this),
+      materialSheet: materialSheet && identical(firstVertical, this),
     );
   }
 

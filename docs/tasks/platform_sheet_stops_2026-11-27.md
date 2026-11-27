@@ -1,25 +1,30 @@
-# Shared native sheet stops
+# Platform-owned native sheet positions
 
-The [approved navigation decision](../adr/0023-native-navigation-and-routing.md#shared-native-sheet-stops--approved-in-coordinating-review)
-adds declarative rest positions to the existing modal sheet presentation.
-[Application examples and fallback rules](../NATIVE_SHEETS.md#declare-resting-positions)
-cover a content-sized picker, a mixed three-position sheet and a full-height note editor.
+[ADR-0023](../adr/0023-native-navigation-and-routing.md#platform-owned-sheet-positions--approved-in-coordinating-review)
+records the platform-local API. The [native sheet guide](../NATIVE_SHEETS.md#declare-platform-resting-positions)
+has Android-only and iOS-only pickers, an Android half/full sheet and a
+full-height Notez-style editor. The runnable app for verification is Counter.
 
-## Existing ownership
+## Cause and ownership
 
-- NavigationPresentation and the routed, declarative and imperative entry
-  points already own creation configuration and route lifetime. They retain
-  an immutable authored list and opening choice as part of that identity.
-- The configured navigation codecs already transmit and acknowledge the full
-  creation identity. Shared stops need a versioned suffix inside that record
-  because the existing options express only platform-specific state and sizes.
-- The native host already measures route bounds and sends a separate finite
-  offer for content-fitting Android sheets. UIKit reuses that offer, and both
-  hosts reuse the same Dart layout and returned frame. An explicit sized stop
-  uses the measured viewport even when the child wants less or more space.
-- UIKit and Material own selection, animation, nested scrolling, keyboard
-  adaptation and native dismissal. There is no Dart gesture recognizer or
-  second pass to size the sheet.
+The superseded local API required a presentation-level list before creating
+a route with an Android geometry override. Constructing a NativePageRoute
+with `useSharedStops: false` and `initialState: expanded` reproduced
+`ArgumentError: A shared opening stop or override requires stops.` during
+the shared snapshot check. Instead, each platform option constructor now
+owns list validation and an immutable copy. An Android-only declaration
+requires only Android options, and an iOS-only declaration requires only iOS
+options.
+
+- Dart owns authored options, logical route identity and ordinary child layout.
+- The native model and existing configured navigation codecs frame each option
+  in its platform section. The layout offer and measured frame use the
+  existing route host channels. Older hosts receive their supported native
+  projection, with no change to Dart route identity.
+- UIKit and Material own selection, dragging, resize, keyboard and dismissal.
+  The existing primary-scroll selector enrolls a body scroll with Material
+  for its stop-list path. There is no new synchronization stage or layout
+  traversal.
 
 ## Native verification
 
@@ -28,8 +33,9 @@ for custom sizes. In a standalone iOS 26.4 reference, a measured content
 request of 180 points produced 214 points of logical bounds including the
 34-point bottom safe area. Changes to 320 and 140 measured 354 and 174
 points. The physical screen frame also reflected UIKit's own transform.
-The integrated iOS 27.0 touch driver resolved the content picker, dragged
-the mixed sheet through full, half and fixed positions, restored the sheet
+The iOS 27 touch driver used the iOS-only content/large picker and dragged
+the combined fixture through its independent iOS 120-point, 400-point and
+large detents, restored the sheet
 after compact adaptation, compared coincident content/full against omitted
 defaults, and edited and saved the full-height note.
 [UIKit custom detents](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver:))
@@ -67,14 +73,23 @@ clearing on retirement while the scroll frames stay the same.
 The Android default and stock ownership suite covers omitted geometry,
 growth and shrink, the software keyboard, native drag, and predictive Back
 without new stop settings. The wire tests keep the exact previous payloads
-and reject malformed shared records. The old-host Navigator test confirms
-rejection before a preparation mutation is produced.
+and reject malformed platform records. The mounted Navigator tests exercise
+both older host platforms. An unsupported active field fails before native
+preparation, and an inactive new field is omitted while the existing active
+options settle normally.
+
+The Android-only half/full and content/full touch flows passed on API 24 and
+36. The API 24 legacy configured-sheet flow also passed. The API 36 stock
+checks matched native opening heights, resize and dismissal. The separate
+appearance suite has an intermittent keyboard-inset assertion on a theme
+change. The same assertion failed on a rerun against the preceding commit.
+The iOS 27 touch test and seven isolated UIKit/codec tests passed.
 
 ## Reproduce
 
 Build `examples/counter/lib/native_sheet_stops_main.dart` for the test
 platform. Use an approved existing target. For Android, install the fixture
-APK and Android test APK, then select the shared test:
+APK and Android test APK, then select the platform sheet test:
 
 ```sh
 adb -s "$ANDROID_DEVICE" shell am instrument -w -r \
@@ -89,19 +104,18 @@ Install the Counter simulator build first on iOS, then run its touch driver:
 xcodebuild test -project tool/ios_navigation_control/Control.xcodeproj \
   -scheme Control -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" \
   -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 \
-  -only-testing:ControlTests/SharedSheetStopsTests/testSharedStopsNativeDragsAndEditor
+  -only-testing:ControlTests/PlatformSheetStopsTests/testNativeDetentsAndEditor
 ```
 
 ## Compatibility boundary
 
 Flutter API verified against 3.47.2, framework
 `d3b14c876900e553bc736ca19295fc09e3853e8e`, Dart 3.13.2. Flutter has
-no equivalent NavigationPresentation or SheetStop. The Flutter
-ModalBottomSheetRoute and DraggableScrollableSheet own their transitions
-and scrolling differently. Arbitrary Android stops, retained-route option
-changes, selected-stop streams and programmatic live selection remain
-outside this feature. The native capability distinguishes old hosts, the
-iOS 15 large fallback and hosts that support custom shared positions.
-The iOS 15 fallback was not exercised on an installed runtime. The
-integrated iOS 26.4 test could not start in the local XCUITest runner, so
-the iOS 26.4 evidence is from the standalone UIKit geometry check.
+no equivalent NavigationPresentation, IOSSheetDetent or AndroidSheetStop.
+Flutter's ModalBottomSheetRoute and DraggableScrollableSheet own their
+transitions and scrolling differently. Arbitrary Android stops, retained-route
+option changes, selected-stop streams and programmatic live selection remain
+outside this feature. The capability queries distinguish Android stop-list
+support and actual iOS content fitting. An isolated UIKit test verifies the
+iOS 15 mapping to native large on a newer runtime. No iOS 15 runtime was
+installed. The iOS 26.4 standalone geometry check preceded the API move.

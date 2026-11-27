@@ -57,27 +57,34 @@ class NativelySheetOptionsTest {
         assertArrayEquals(payload, event.takeLast(7).toByteArray())
     }
 
-    @Test fun sharedOptionsKeepTheAuthoredStopsAndRejectMalformedExtensions() {
-        val shared = byteArrayOf(
-            0, 0, 0, 0,
-            1, 0, 3, 2,
+    @Test fun iosContentIsValidatedIndependently() {
+        val content = byteArrayOf(1, 0, 1, 7, 0, 99, 111, 110, 116, 101, 110, 116, 4, 0, 0)
+        assertTrue(NativelySheetOptions.decode(content, 2).stops.isEmpty())
+        assertThrows(NativelyWireException::class.java) {
+            NativelySheetOptions.decode(content.copyOf().also { it[5] = 120 }, 2)
+        }
+    }
+
+    @Test fun androidOptionsKeepTheAuthoredStopsAndRejectMalformedRecords() {
+        val stopsPayload = byteArrayOf(
+            0, 0, 0, 64,
+            3, 2,
             2, 0, 0, 0, 0, 0, 0, 0x5e, 0x40,
             3, 0, 0, 0, 0, 0, 0, 0xe0.toByte(), 0x3f,
             1,
         )
-        val options = NativelySheetOptions.decode(shared, 2)
-        assertTrue(options.useSharedStops)
-        assertEquals(1, options.sharedInitialIndex)
-        assertEquals(listOf(2, 3, 1), options.sharedStops.map { it.kind })
-        assertEquals(listOf(120.0, 0.5, null), options.sharedStops.map { it.value })
-        assertArrayEquals(shared, options.bytes)
+        val options = NativelySheetOptions.decode(stopsPayload, 2)
+        assertEquals(1, options.initialStopIndex)
+        assertEquals(listOf(2, 3, 1), options.stops.map { it.kind })
+        assertEquals(listOf(120.0, 0.5, null), options.stops.map { it.value })
+        assertArrayEquals(stopsPayload, options.bytes)
 
-        assertFalse(NativelySheetOptions.decode(shared.copyOf().also { it[5] = 1 }, 2).useSharedStops)
         for (malformed in listOf(
-            shared.copyOf().also { it[4] = 2 },
-            shared.copyOf().also { it[7] = 4 },
-            shared.copyOf(shared.size - 1),
-            shared + byteArrayOf(0),
+            stopsPayload.copyOf().also { it[4] = 4 },
+            stopsPayload.copyOf().also { it[5] = 4 },
+            stopsPayload.copyOf(stopsPayload.size - 1),
+            stopsPayload + byteArrayOf(0),
+            byteArrayOf(0, 0, 1, 64, 1, 1, 0, 1),
         )) {
             assertThrows(NativelyWireException::class.java) { NativelySheetOptions.decode(malformed, 2) }
         }

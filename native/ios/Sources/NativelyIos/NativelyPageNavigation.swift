@@ -666,7 +666,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 sheet.setNavigationBarHidden(true, animated: false)
                 sheet.modalPresentationStyle = .pageSheet
                 presentation.sheetOptions?.apply(to: sheet) { [weak route] maximum in
-                    route?.observeSharedSheetMaximum(maximum)
+                    route?.observeSheetMaximum(maximum)
                 }
                 sheetControllers[presentation.presentation] = sheet
             }
@@ -1737,9 +1737,9 @@ private final class NativelyRouteViewController: UIViewController {
             return
         }
         if !authoritativeGeometry, #available(iOS 16.0, *),
-           let options = presentation.sheetOptions, options.usesSharedStopsOnIOS,
+           let options = presentation.sheetOptions, options.offersContentExtent,
            let sheetMaximum, let sheet = navigationController?.sheetPresentationController {
-            options.applyInitialSharedSelection(to: sheet, maximum: sheetMaximum,
+            options.applyInitialContentSelection(to: sheet, maximum: sheetMaximum,
                                                 content: sheetContentHeight, scale: traitCollection.displayScale)
         }
 
@@ -1854,7 +1854,7 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     private func publishMetrics(_ next: NativelyEnvironmentSnapshot, force: Bool = false) {
-        let offer = sharedSheetLayoutOffer
+        let offer = sheetLayoutOffer
         guard !closed, force || next != measured || offer != measuredSheetOffer else { return }
         measuredSheetOffer = offer
         measured = next; generation += 1; readyGeneration = 0
@@ -1866,16 +1866,16 @@ private final class NativelyRouteViewController: UIViewController {
         } catch { failed?("metrics generation \(generation) could not be published: \(error)") }
     }
 
-    private var sharedSheetLayoutOffer: CGSize? {
-        guard #available(iOS 16.0, *), presentation.sheetOptions?.offersSharedContentExtent == true,
+    private var sheetLayoutOffer: CGSize? {
+        guard #available(iOS 16.0, *), presentation.sheetOptions?.offersContentExtent == true,
               let sheetMaximum, sheetMaximum > 0, view.bounds.width > 0 else { return nil }
         return CGSize(width: view.bounds.width, height: sheetMaximum + view.safeAreaInsets.bottom)
     }
 
-    func observeSharedSheetMaximum(_ maximum: CGFloat) -> CGFloat? {
+    func observeSheetMaximum(_ maximum: CGFloat) -> CGFloat? {
         if maximum != sheetMaximum {
             sheetMaximum = maximum
-            if authoritativeGeometry, presentation.sheetOptions?.offersSharedContentExtent == true {
+            if authoritativeGeometry, presentation.sheetOptions?.offersContentExtent == true {
                 // The resolver can report a new offer but cannot mutate UIKit
                 // or service framework layout while UIKit is evaluating it.
                 DispatchQueue.main.async { [weak self] in self?.viewIfLoaded?.setNeedsLayout() }
@@ -1886,7 +1886,7 @@ private final class NativelyRouteViewController: UIViewController {
 
     func recordSheetContentExtent(_ content: UIView) {
         guard #available(iOS 16.0, *), !closed,
-              presentation.sheetOptions?.offersSharedContentExtent == true,
+              presentation.sheetOptions?.offersContentExtent == true,
               host.nativeView(presentation.root) === content,
               let sheet = navigationController?.sheetPresentationController else { return }
         let desired = max(0, content.bounds.height - view.safeAreaInsets.bottom)
@@ -1918,7 +1918,7 @@ private final class NativelyRouteViewController: UIViewController {
             return "readiness is for metrics generation \(generation), route expects \(self.generation)"
         }
         let current = sampleRouteEnvironment(in: view)
-        if measured != current || measuredSheetOffer != sharedSheetLayoutOffer {
+        if measured != current || measuredSheetOffer != sheetLayoutOffer {
             func describe(_ e: NativelyEnvironmentSnapshot?) -> String {
                 guard let e else { return "none" }
                 return "\(e.logicalWidth)x\(e.logicalHeight) padding \(e.paddingTop)/\(e.paddingBottom) " +

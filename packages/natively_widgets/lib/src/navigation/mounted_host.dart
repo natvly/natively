@@ -56,6 +56,27 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
   Completer<bool>? _retirementCompletion;
   Timer? _retirementRecovery;
 
+  static NavigationPresentation _projectPresentation(
+    NativeControlRootElement root,
+    NavigationPresentation value,
+  ) {
+    final context = root.measurementContext;
+    if (!value.isSheet ||
+        context == null ||
+        context.platformSheetOptionsVersion >= 1) {
+      return value;
+    }
+
+    if (context.platform == 1 && value.android?.stops != null) {
+      return NavigationPresentation.sheet(ios: value.ios);
+    }
+    if (context.platform == 2 &&
+        (value.ios?.detents?.contains(IOSSheetDetent.content) ?? false)) {
+      return NavigationPresentation.sheet(android: value.android);
+    }
+    return value;
+  }
+
   void _attached(_NavigationContainerElement container) {
     _container = container;
     final epoch = container.root.navigationSessionEpoch;
@@ -89,6 +110,8 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     final navigation = _navigation = NavigationTransactions(
       epoch: epoch,
       navigatorId: container.nativeId.value,
+      projectPresentation: (value) =>
+          _projectPresentation(container.root, value),
       prepare: (transaction) {
         if (!mounted) return;
         _binding = NavigationTransactionCommit(
@@ -344,8 +367,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
             NavigationPresentationRoot(
               key: ValueKey(entry.presentationId),
               ownsMaterialSheetScroll:
-                  entry.spec.presentation.stops != null &&
-                  entry.spec.presentation.android?.useSharedStops != false,
+                  entry.spec.presentation.android?.stops != null,
               layoutOffer: navigation!.measuredLayoutOffer(
                 entry.presentationId,
               ),

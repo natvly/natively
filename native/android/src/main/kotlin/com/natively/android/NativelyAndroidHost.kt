@@ -5002,7 +5002,7 @@ if (entry is PlatformNode.NativeView) {
                     .let { kotlin.math.round(it * density).toInt() }
             }
 
-            // The owning AppBar or shared Material sheet selects its primary
+            // The owning AppBar or configured Material sheet selects its primary
             // native nested scrolling child. Other scroll views keep defaults.
             "contentScrollView" -> if (view is NativelyScrollView) {
                 val nested = value == NativelyValue.BoolValue(true)

@@ -166,8 +166,10 @@ class NavigationTransaction {
   /// Projects only changed ownership into the ordinary mutation batch. Root IDs
   /// are supplied by materialization; this method never allocates native nodes.
   NativeNavigationCommand preparationCommand(
-    int Function(NavigationEntry entry) rootNodeId,
-  ) {
+    int Function(NavigationEntry entry) rootNodeId, {
+    NavigationPresentation Function(NavigationPresentation)?
+    projectPresentation,
+  }) {
     if (native) {
       throw const NavigationFailure('Native interaction cannot replay prepare');
     }
@@ -201,7 +203,9 @@ class NavigationTransaction {
         presenterId: entry.spec.presentation == NavigationPresentation.page
             ? 0
             : desired[index - 1].presentationId,
-        kind: entry.spec.presentation,
+        kind:
+            projectPresentation?.call(entry.spec.presentation) ??
+            entry.spec.presentation,
       );
       edits.add(
         old == null
@@ -239,6 +243,7 @@ class NavigationTransactions {
     required this.epoch,
     required this.navigatorId,
     required this.prepare,
+    this.projectPresentation,
     required this.acknowledge,
     this.retireNavigator,
     this.queryRetirementStatus,
@@ -248,6 +253,10 @@ class NavigationTransactions {
     this.reportRollback,
     this.reportException,
   });
+
+  /// Removes unsupported inactive fields at the native ABI boundary.
+  final NavigationPresentation Function(NavigationPresentation)?
+  projectPresentation;
   final int epoch;
   final int navigatorId;
   final void Function(NavigationTransaction) prepare;
@@ -1151,7 +1160,9 @@ class NavigationTransactions {
           actual.rootNodeId != root ||
           actual.lifetimeId != entry.lifetimeId ||
           actual.presentationId != entry.presentationId ||
-          actual.kind != entry.spec.presentation ||
+          actual.kind !=
+              (projectPresentation?.call(entry.spec.presentation) ??
+                  entry.spec.presentation) ||
           actual.presenterId != presenter) {
         fault('Native settlement ownership differs from materialized state');
         return;

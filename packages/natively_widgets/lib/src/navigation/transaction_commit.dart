@@ -38,7 +38,10 @@ class NavigationTransactionCommit {
   void prepare(int Function(NavigationEntry entry) rootNodeId) {
     if (!_current || !transaction.needsPreparation || _prepareQueued) return;
     _rootNodeId = rootNodeId;
-    final command = transaction.preparationCommand(rootNodeId);
+    final command = transaction.preparationCommand(
+      rootNodeId,
+      projectPresentation: navigation.projectPresentation,
+    );
     _prepareQueued = true;
     root.queueMutation(
       NavigationMutation(command),

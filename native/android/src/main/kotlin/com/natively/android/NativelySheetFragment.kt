@@ -30,8 +30,8 @@ internal class NativelySheetFragment : DialogFragment() {
     private var options: NativelySheetOptions? = null
     private var contentId = 0
     private var initialOptionsApplied = false
-    private var sharedOpeningApplied = false
-    private var sharedExpandedOffset: Int? = null
+    private var openingStopApplied = false
+    private var stopExpandedOffset: Int? = null
 
     private var sessionClosed = false
     private var dismissalObserved = false
@@ -62,7 +62,7 @@ internal class NativelySheetFragment : DialogFragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View {
-        val stops = options?.takeIf { it.useSharedStops }?.sharedStops
+        val stops = options?.stops?.takeIf { it.isNotEmpty() }
         val content = NativelyViewGroup(inflater.context).apply {
             id = View.generateViewId()
             measuresSheetContent = stops == null || stops.size == 1 && stops.first().kind == 0
@@ -82,7 +82,7 @@ internal class NativelySheetFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         if (sessionClosed) return
-        if (options?.useSharedStops == true) route.prepareSheetGeometry = ::applySharedGeometry
+        if (options?.stops?.isNotEmpty() == true) route.prepareSheetGeometry = ::applyStopGeometry
         childFragmentManager.beginTransaction().setReorderingAllowed(true)
             .add(contentId, route).commitNow()
     }
@@ -121,11 +121,11 @@ internal class NativelySheetFragment : DialogFragment() {
         options.bool(8)?.let { behavior.isDraggableOnNestedScroll = it }
         options.bool(9)?.let { behavior.skipCollapsed = it }
         options.bool(10)?.let { behavior.isHideable = it }
-        if (options.useSharedStops) {
-            behavior.isFitToContents = options.sharedStops.size < 3
+        if (options.stops.isNotEmpty()) {
+            behavior.isFitToContents = options.stops.size < 3
             behavior.skipCollapsed = false
             val panel = native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            if (panel != null && !(options.sharedStops.size == 1 && options.sharedStops.first().kind == 0)) {
+            if (panel != null && !(options.stops.size == 1 && options.stops.first().kind == 0)) {
                 panel.layoutParams = panel.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
             }
         }
@@ -143,7 +143,7 @@ internal class NativelySheetFragment : DialogFragment() {
         }
     }
 
-    private fun applySharedGeometry(): Boolean {
+    private fun applyStopGeometry(): Boolean {
         val configuration = options ?: return true
         val native = dialog as? BottomSheetDialog ?: return false
         val behavior = native.behavior
@@ -158,7 +158,7 @@ internal class NativelySheetFragment : DialogFragment() {
         val maximum = nativeMaximum - bottom
         if (maximum <= 0) return false
 
-        val stops = configuration.sharedStops
+        val stops = configuration.stops
         val fitsContent = stops.first().kind == 0
         val contentOnly = fitsContent && stops.size == 1
         val handleHeight = if (configuration.bool(12) == true) {
@@ -202,9 +202,9 @@ internal class NativelySheetFragment : DialogFragment() {
             val expandedOffset = parentHeight - upper - bottom
             val halfOffset = (parentHeight - positions[1] - bottom).coerceAtMost(parentHeight - 1)
             val halfRatio = halfRatio(parentHeight, halfOffset)
-            if (sharedExpandedOffset != expandedOffset) {
+            if (stopExpandedOffset != expandedOffset) {
                 behavior.expandedOffset = expandedOffset
-                sharedExpandedOffset = expandedOffset
+                stopExpandedOffset = expandedOffset
                 changed = true
             }
             if (behavior.halfExpandedRatio != halfRatio) {
@@ -212,9 +212,9 @@ internal class NativelySheetFragment : DialogFragment() {
                 changed = true
             }
         }
-        if (!sharedOpeningApplied) {
-            sharedOpeningApplied = true
-            val initial = configuration.sharedInitialIndex ?: 0
+        if (!openingStopApplied) {
+            openingStopApplied = true
+            val initial = configuration.initialStopIndex ?: 0
             val state = when {
                 positions.size == 1 || stops[initial].kind == 1 -> BottomSheetBehavior.STATE_EXPANDED
                 fitsContent || requested[initial] == positions.first() -> BottomSheetBehavior.STATE_COLLAPSED

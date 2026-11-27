@@ -8,11 +8,10 @@ import java.nio.charset.CodingErrorAction
 class NativelySheetOptions private constructor(
     private val payload: ByteArray,
     private val android: List<Any?>,
-    internal val sharedStops: List<SharedStop>,
-    internal val sharedInitialIndex: Int?,
-    internal val useSharedStops: Boolean,
+    internal val stops: List<Stop>,
+    internal val initialStopIndex: Int?,
 ) {
-    internal data class SharedStop(val kind: Int, val value: Double?)
+    internal data class Stop(val kind: Int, val value: Double?)
 
     val bytes: ByteArray get() = payload.copyOf()
 
@@ -23,7 +22,6 @@ class NativelySheetOptions private constructor(
 
     internal fun isRepresentableAtDensity(density: Float): Boolean {
         if (!density.isFinite() || density <= 0) return false
-        if (useSharedStops && sharedStops.size > 3) return false
         return listOf(2, 4, 5, 6).all { index ->
             val value = number(index) ?: return@all true
             if (index == 2 && value == -1.0) return@all true
@@ -65,9 +63,10 @@ class NativelySheetOptions private constructor(
                     0 -> {
                         val count = u8(); valid(count in 1..32)
                         List(count) {
-                            val id = string(); val tag = u8(); valid(tag in 0..3)
-                            val value = if (tag >= 2) scalar() else null
+                            val id = string(); val tag = u8(); valid(tag in 0..4)
+                            val value = if (tag == 2 || tag == 3) scalar() else null
                             valid(if (tag == 0) id == "medium" else if (tag == 1) id == "large"
+                                else if (tag == 4) id == "content"
                                 else id.isNotEmpty() && id.length <= 128 && id != "medium" && id != "large")
                             if (value != null) valid(value > 0 && (tag != 3 || value <= 1))
                             Detent(id, tag, value)
@@ -80,7 +79,10 @@ class NativelySheetOptions private constructor(
             }
             detents?.let { stops ->
                 valid(stops.map { it.id }.toSet().size == stops.size)
-                val custom = stops.filter { it.kind >= 2 }.map { it.kind }.toSet()
+                val content = stops.indexOfFirst { it.kind == 4 }
+                valid(content == -1 || content == 0 &&
+                    (stops.size == 1 || stops.size == 2 && stops.last().kind == 1))
+                val custom = stops.filter { it.value != null }.map { it.kind }.toSet()
                 valid(custom.size <= 1 && !(custom.isNotEmpty() && stops.any { it.kind == 0 }))
                 stops.zipWithNext().forEach { (previous, current) ->
                     valid(previous.kind != 1 && (current.kind == 1 ||
@@ -91,7 +93,7 @@ class NativelySheetOptions private constructor(
                 valid((detents ?: listOf(Detent("large", 1, null))).any { it.id == selected })
             }
 
-            val am = u16(); valid(am < (1 shl 14))
+            val am = u16(); valid(am < (1 shl 15))
             valid(kind == 2 || im == 0 && am == 0)
             val android = arrayOfNulls<Any>(14)
             for (bit in android.indices) {
@@ -113,36 +115,32 @@ class NativelySheetOptions private constructor(
             valid(android[0] != 2 || android[1] == false)
             valid(android[3] == null && android[4] == null || android[1] == false)
             valid(android[10] != false || android[11] != true && android[9] != true)
-            var sharedStops = emptyList<SharedStop>()
-            var sharedInitialIndex: Int? = null
-            var useSharedStops = false
-            if (data.hasRemaining()) {
-                valid(kind == 2 && u8() == 1)
-                useSharedStops = !boolean()
+            var stops = emptyList<Stop>()
+            var initialStopIndex: Int? = null
+            if (am and (1 shl 14) != 0) {
                 val count = u8()
                 val initial = u8()
-                valid(count in 1..32 && initial <= count)
-                sharedInitialIndex = (initial - 1).takeIf { it >= 0 }
-                sharedStops = List(count) {
+                valid(count in 1..3 && initial <= count)
+                initialStopIndex = (initial - 1).takeIf { it >= 0 }
+                stops = List(count) {
                     val tag = u8()
                     valid(tag in 0..3)
                     val value = if (tag >= 2) scalar() else null
                     if (value != null) valid(value > 0 && (tag != 3 || value < 1))
-                    SharedStop(tag, value)
+                    Stop(tag, value)
                 }
-                val full = sharedStops.indexOfFirst { it.kind == 1 }
+                val full = stops.indexOfFirst { it.kind == 1 }
                 valid(full == -1 || full == count - 1)
-                val content = sharedStops.indexOfFirst { it.kind == 0 }
+                val content = stops.indexOfFirst { it.kind == 0 }
                 valid(content == -1 || content == 0 && (count == 1 || count == 2 && full == 1))
                 for (tag in 2..3) {
-                    valid(sharedStops.filter { it.kind == tag }.zipWithNext()
+                    valid(stops.filter { it.kind == tag }.zipWithNext()
                         .all { (previous, current) -> previous.value!! < current.value!! })
                 }
-                valid(ios[1] == null || detents != null)
-                valid(!useSharedStops || listOf(0, 1, 2, 3, 4, 6, 9).all { android[it] == null })
+                valid(listOf(0, 1, 2, 3, 4, 6, 9).all { android[it] == null })
             }
             valid(!data.hasRemaining())
-            return NativelySheetOptions(bytes.copyOf(), android.toList(), sharedStops, sharedInitialIndex, useSharedStops)
+            return NativelySheetOptions(bytes.copyOf(), android.toList(), stops, initialStopIndex)
         }
     }
 }

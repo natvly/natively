@@ -21,12 +21,11 @@ export 'package:natively_layout/natively_layout.dart'
 export 'package:natively_native_model/natively_native_model.dart'
     show
         NavigationPresentation,
-        SheetStop,
-        SheetStopSupport,
         IOSSheetOptions,
         IOSSheetDetent,
         AndroidSheetOptions,
-        AndroidSheetState;
+        AndroidSheetState,
+        AndroidSheetStop;
 
 export 'src/align.dart';
 export 'src/autofill.dart';

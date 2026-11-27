@@ -1,31 +1,49 @@
 import 'package:natively/natively.dart';
 
-final _contentStops = NavigationPresentation.sheet(
+final _iosContent = IOSSheetOptions(
+  detents: const [.content, .large],
+  initialDetent: .content,
+  prefersGrabberVisible: true,
+);
+
+final _androidContent = AndroidSheetOptions(
   stops: const [.content, .full],
   initialStop: .content,
-  ios: IOSSheetOptions(prefersGrabberVisible: true),
 );
 
 final _mixedStops = NavigationPresentation.sheet(
-  stops: [SheetStop.height(120), SheetStop.fraction(0.5), SheetStop.full],
-  initialStop: SheetStop.fraction(0.5),
-  ios: IOSSheetOptions(prefersGrabberVisible: true, dismissible: false),
+  ios: IOSSheetOptions(
+    detents: [
+      IOSSheetDetent.height('short', 120),
+      IOSSheetDetent.height('medium-fixed', 400),
+      IOSSheetDetent.large,
+    ],
+    initialDetent: IOSSheetDetent.height('medium-fixed', 400),
+    prefersGrabberVisible: true,
+    dismissible: false,
+  ),
   android: AndroidSheetOptions(
+    stops: [
+      AndroidSheetStop.height(120),
+      AndroidSheetStop.fraction(0.5),
+      AndroidSheetStop.full,
+    ],
+    initialStop: AndroidSheetStop.fraction(0.5),
     showDragHandle: true,
     draggableOnNestedScroll: false,
   ),
 );
 
 final _fullEditor = NavigationPresentation.sheet(
-  stops: const [.full],
-  ios: IOSSheetOptions(dismissible: false),
-  android: AndroidSheetOptions(dismissible: false),
+  ios: IOSSheetOptions(detents: const [.large], dismissible: false),
+  android: AndroidSheetOptions(stops: const [.full], dismissible: false),
 );
 
 final _nativeScrollStops = NavigationPresentation.sheet(
-  stops: [SheetStop.fraction(0.5), SheetStop.full],
-  ios: IOSSheetOptions(prefersGrabberVisible: true),
-  android: AndroidSheetOptions(showDragHandle: true),
+  android: AndroidSheetOptions(
+    stops: [AndroidSheetStop.fraction(0.5), AndroidSheetStop.full],
+    showDragHandle: true,
+  ),
 );
 
 void main() {
@@ -37,7 +55,10 @@ void main() {
           NativeRoute(path: '/', builder: (_, _) => const _Home()),
           NativeRoute<int>(
             path: '/fit',
-            presentation: const .sheet(stops: [.content]),
+            presentation: NavigationPresentation.sheet(
+              ios: IOSSheetOptions(detents: const [.content]),
+              android: AndroidSheetOptions(stops: const [.content]),
+            ),
             builder: (_, _) => const _Picker(),
           ),
           NativeRoute<int>(
@@ -47,7 +68,10 @@ void main() {
           ),
           NativeRoute<int>(
             path: '/coincident',
-            presentation: _contentStops,
+            presentation: NavigationPresentation.sheet(
+              ios: _iosContent,
+              android: _androidContent,
+            ),
             builder: (_, _) => const _SizedBody(),
           ),
           NativeRoute<int>(
@@ -84,13 +108,16 @@ class _HomeState extends State<_Home> {
 
   @override
   Widget build(BuildContext context) {
+    final androidStops = Navigator.supportsAndroidSheetStopsOf(context);
+    final iosContent = Navigator.supportsIOSSheetContentDetentOf(context);
+
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
 
           children: [
-            Text('Support: ${Navigator.sheetStopSupportOf(context).name}'),
+            Text('Android stops: $androidStops, iOS content: $iosContent'),
 
             Text(result),
 
@@ -106,7 +133,9 @@ class _HomeState extends State<_Home> {
                 Navigator.push<int>(
                   context,
                   NativePageRoute<int>(
-                    presentation: _contentStops,
+                    presentation: androidStops
+                        ? NavigationPresentation.sheet(android: _androidContent)
+                        : NavigationPresentation.sheet(ios: _iosContent),
                     builder: (_) => const _Picker(),
                   ),
                 ),
@@ -209,7 +238,7 @@ class _SizedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context).height;
     return Scaffold(
-      appBar: const AppBar(title: Text('Shared stops')),
+      appBar: const AppBar(title: Text('Native stops')),
 
       body: SafeArea(
         child: SingleChildScrollView(

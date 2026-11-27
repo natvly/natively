@@ -19,75 +19,70 @@ This matters across OS versions and app themes. Providing only `ios:` leaves
 Android defaults untouched, and conversely. Both option objects are validated
 regardless of the platform on which the application runs.
 
-## Declare resting positions
+## Declare platform resting positions
 
-Use the same presentation value for a routed, declarative or imperative
-sheet. `initialStop` is optional and applies only when the route opens.
+Pass either option object on its own, or supply both for different native
+behavior in the same app. The following Android sheet opens halfway with
+room to expand. UIKit keeps its default sheet.
 
 ```dart
-final picker = NavigationPresentation.sheet(
-  stops: const [.content, .full],
-  initialStop: .content,
-  ios: IOSSheetOptions(prefersGrabberVisible: true),
-  android: AndroidSheetOptions(showDragHandle: true),
-);
-
-final noteEditor = NavigationPresentation.sheet(
-  stops: const [.full],
-  ios: IOSSheetOptions(dismissible: false),
-  android: AndroidSheetOptions(dismissible: false),
-);
-
-final threePositions = NavigationPresentation.sheet(
-  stops: [SheetStop.height(120), SheetStop.fraction(0.5), SheetStop.full],
-  initialStop: SheetStop.fraction(0.5),
+final androidHalf = NavigationPresentation.sheet(
+  android: AndroidSheetOptions(
+    stops: [AndroidSheetStop.fraction(0.5), AndroidSheetStop.full],
+    initialStop: AndroidSheetStop.fraction(0.5),
+    showDragHandle: true,
+  ),
 );
 ```
 
-| Stop | Size |
-| --- | --- |
-| `.content` | Fits the child's ordinary layout, capped at the available height. Use it alone or with `.full`. An expanding `Scaffold` can fill the offer and reach the same position as `.full`. |
-| `.height(120)` | Requests a 120 logical-pixel viewport. The native maximum can reduce it as the window changes. |
-| `.fraction(0.5)` | Requests half the available native extent. A fraction of one is equivalent to `.full`. |
-| `.full` | Uses the platform's available sheet extent. Layout still receives its safe areas and keyboard insets. |
+For a short picker on Android, use its content and full stops.
 
-For a short picker, use a shrink-wrapped child, such as a column with
-`mainAxisSize: MainAxisSize.min`. For the Notez-style editor, use `.full`
-with an expanding `Scaffold` and a multiline `TextField`. Put longer content
-inside a scroll view when it must remain reachable at a smaller stop.
+```dart
+final androidPicker = NavigationPresentation.sheet(
+  android: AndroidSheetOptions(
+    stops: const [.content, .full],
+    initialStop: .content,
+  ),
+);
+```
 
-Supply a nonempty list with unique stops. Put `.full` last. Heights must be
-positive and finite, and fractions must be in `(0, 1]`. Values in the same
-numeric family increase in authored order. Native layout sorts physical
-positions as the window changes and merges coincident positions. Without an
-initial selection, the sheet opens at the first authored stop. If two authored
-stops coincide, they have one resting height. During rotation and resizing,
-native selection follows the ordered physical positions. The opening request
-does not reapply after a drag, keyboard change or resize.
+On iOS the same kind of picker uses a content detent and UIKit's large detent.
 
-The dimensions refer to native logical layout. System insets, density rounding
-and compact adaptation affect the painted bounds. iOS 16+ uses native detents.
-iOS 15 opens shared custom stops at native large. Android supports up to three
-shared positions through the Material behavior. To target an unsupported Android
-combination, choose native options explicitly or use fewer shared stops.
+```dart
+final iosPicker = NavigationPresentation.sheet(
+  ios: IOSSheetOptions(
+    detents: const [.content, .large],
+    initialDetent: .content,
+    prefersGrabberVisible: true,
+  ),
+);
+```
 
-`IOSSheetOptions.detents` supplies iOS-only stop and opening choices. An
-iOS `initialDetent` requires an explicit iOS list when shared stops are present.
-On Android, set `useSharedStops: false` to opt into native opening and geometry
-options such as `peekHeight` or `initialState`. When shared stops apply, fields
-that would change those positions are rejected. Appearance and dismissal options
-still apply. Programmatic pop remains available after native dismissal is disabled.
-To have a list scroll at a smaller resting position, use the platform option
-that keeps the native scroll gesture from expanding the sheet. On Android,
-set `draggableOnNestedScroll: false`. On iOS, set
-`prefersScrollingExpandsWhenScrolledToEdge: false`.
+Combine platform options by assigning both. For a Notez-style editor, use
+an expanding Scaffold with a multiline TextField and a Save action that pops.
 
-`Navigator.sheetStopSupportOf(context)` returns `.unavailable` on an older
-host, `.fullOnly` for iOS 15 and `.custom` when custom native positions are
-available. Use omitted stops or the existing platform options with an older host.
-Rebuild the native host to opt into the shared configuration. The runnable
-[Counter fixture](../examples/counter/lib/native_sheet_stops_main.dart)
-contains all three recipes and both route entry paths.
+```dart
+final noteEditor = NavigationPresentation.sheet(
+  ios: IOSSheetOptions(detents: const [.large], dismissible: false),
+  android: AndroidSheetOptions(stops: const [.full], dismissible: false),
+);
+```
+
+Give a content-sized picker a shrink-wrapped child, such as a column with
+`mainAxisSize: MainAxisSize.min`. An expanding Scaffold can fill the available
+offer and reach the full height. Fixed and fractional stops size the viewport.
+Use a list or scroll view to keep longer content reachable at smaller stops.
+
+Native insets, density rounding and compact adaptation affect the visible
+bounds. A coincident content and full position has one resting height.
+Use `draggableOnNestedScroll: false` on Android or
+`prefersScrollingExpandsWhenScrolledToEdge: false` on iOS to keep a body
+scroll from expanding the sheet at the scroll boundary. On Android, the
+outermost eligible vertical scroll in a route with stops participates in
+Material's native drag and scroll behavior.
+
+The runnable [Counter fixture](../examples/counter/lib/native_sheet_stops_main.dart)
+uses both route entry paths and includes fixed/fraction/full Android positions.
 
 ## Routed and imperative example
 
@@ -204,8 +199,8 @@ A failed push completes with an error, not a successful null result.
 
 ## Configuration lifetime
 
-Options configure native creation. `initialDetent` and `initialState` do not
-control the live selected height. UIKit and Material own subsequent dragging,
+Options configure native creation. `initialDetent`, `initialStop` and
+`initialState` apply once on opening. UIKit and Material own subsequent dragging,
 scroll expansion, keyboard adaptation and animation.
 
 Value-equal configurations—including newly allocated equal option objects—retain
@@ -225,7 +220,7 @@ Dimensions are iOS points. Null preserves native behavior for every row.
 
 | Option | Native meaning and constraints |
 | --- | --- |
-| `detents` | Nonempty, immutable copy of 1–32 ordered stops; unique identifiers. System `medium`/`large`, or ascending custom heights/fractions optionally followed by large. |
+| `detents` | Nonempty, immutable copy of 1–32 ordered stops; unique identifiers. System `medium`/`large`, `content` alone or before `large`, or an ascending numeric family optionally followed by `large`. |
 | `initialDetent` | An equal enabled stop; with omitted detents only large is enabled. Null lets UIKit choose its smallest active stop. Applied once. |
 | `prefersGrabberVisible` | Native grabber, including UIKit accessibility resizing behavior. |
 | `prefersScrollingExpandsWhenScrolledToEdge` | UIKit scroll-at-edge expansion. No Dart gesture interception. |
@@ -240,6 +235,7 @@ System detents and other listed properties have native iOS 15 mappings. UIKit's
 medium stop becomes inactive in compact height. This is native adaptation, not a
 missing Natively height. Custom detents require iOS 16:
 
+- `IOSSheetDetent.content` fits the ordinary layout up to the available height.
 - `IOSSheetDetent.height('compact', 240)` requests a fixed safe-area height,
   capped at the native available maximum as the container shrinks.
 - `IOSSheetDetent.fraction('compact', .35)` uses a fraction of the native maximum.
@@ -264,6 +260,8 @@ maximum dimensions must remain representable as positive native pixel sizes.
 
 | Option | Native meaning and constraints |
 | --- | --- |
+| `stops` | 1–3 distinct positions. Use `AndroidSheetStop.content` alone or before `.full`. Within each numeric family, values must increase. Full is last. |
+| `initialStop` | Opening choice from `stops`. Defaults to the first authored entry. |
 | `initialState` | `.collapsed`, `.expanded` or `.halfExpanded`; applied once. Hidden/dragging/settling are not visible initial states. |
 | `fitToContents` | Native content-fitting expanded height. Explicit false is required for half-expanded state, ratio and expanded offset. |
 | `peekHeight` | Finite nonnegative collapsed height, or `AndroidSheetOptions.peekHeightAuto` for Material's own automatic calculation. |
@@ -277,6 +275,14 @@ maximum dimensions must remain representable as positive native pixel sizes.
 | `dismissOnTouchOutside` | Native outside/scrim cancellation; true conflicts with `dismissible: false`. Null preserves the native dialog policy. |
 | `showDragHandle` | Adds the actual Material `BottomSheetDragHandleView`, reserving its measured chrome height above route content. False/null adds no handle. |
 | `accessibilityPaneTitle` | Native pane label, 1–256 UTF-16 code units and not whitespace-only. |
+
+The Android stop list supports `.height(logicalPixels)`,
+`.fraction(value)` in `(0, 1]`, `.content` and `.full`. A fraction of one is
+full. Material resolves physical order at the available height and merges
+coincident positions. Use `initialState`, `fitToContents`, `peekHeight`,
+`halfExpandedRatio`, `expandedOffset`, `maxHeight` or `skipCollapsed` with
+the existing native geometry path by omitting `stops`. These fields conflict
+with the list. Appearance and dismissal options can accompany either path.
 
 Separate contradictory hideability/cancelability switches are intentionally not
 exposed. Native Back, predictive Back where available, scrim and keyboard behavior
@@ -330,6 +336,18 @@ Rebuild native hosts when adopting configured options. Configured requests use a
 separate framed prepare action and settlement version. An older host rejects the
 configured request before applying the batch; it never silently opens a default
 sheet instead. Unconfigured sheet messages retain their old kind-only encoding.
+
+When migrating from the unreleased shared-list API, move the Android list and
+its opening choice into `AndroidSheetOptions` and use `AndroidSheetStop`.
+Use `IOSSheetOptions.detents` and `initialDetent` for iOS, with `.large` for
+full height. For low-level Android geometry, omit the Android stop list.
+
+`Navigator.supportsAndroidSheetStopsOf(context)` detects native stop-list
+support. `Navigator.supportsIOSSheetContentDetentOf(context)` detects native
+content fitting on iOS 16+. An updated iOS 15 host accepts `.content` and
+opens at native large. Use ordinary platform options or defaults as a fallback
+when the app must run with a host that predates the new platform options.
+An older host only requires a fallback for the options of its own platform.
 
 See [supported surface](SUPPORTED_SURFACE.md), [ADR-0023](adr/0023-native-navigation-and-routing.md),
 [wire contract](FFI_ABI.md) and [validation report](tasks/native_sheet_options_2026-11-19.md).

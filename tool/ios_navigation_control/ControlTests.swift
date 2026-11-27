@@ -1,14 +1,14 @@
 import XCTest
 
-final class SharedSheetStopsTests: XCTestCase {
-    func testSharedStopsNativeDragsAndEditor() {
+final class PlatformSheetStopsTests: XCTestCase {
+    func testNativeDetentsAndEditor() {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.launch()
         defer {
             XCUIDevice.shared.orientation = .portrait
             app.terminate()
         }
-        XCTAssertTrue(app.staticTexts["Support: custom"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Android stops: false, iOS content: true"].waitForExistence(timeout: 20))
 
         app.buttons["Fit picker"].tap()
         let choice = app.buttons["Choose 42"]
@@ -35,20 +35,20 @@ final class SharedSheetStopsTests: XCTestCase {
 
         app.buttons["Mixed stops"].tap()
         XCTAssertTrue(grabber.waitForExistence(timeout: 10))
-        let halfY = grabber.frame.midY
-        XCTAssertGreaterThan(halfY, fullY + 100)
-        XCTAssertLessThan(halfY, app.frame.maxY - 180)
+        let middleY = grabber.frame.midY
+        XCTAssertGreaterThan(middleY, fullY + 100)
+        XCTAssertLessThan(middleY, app.frame.maxY - 180)
         drag(grabber, in: app, to: app.frame.height * 0.15)
         wait("mixed full") { abs(grabber.frame.midY - fullY) < 10 }
-        drag(grabber, in: app, to: halfY - 20)
-        wait("mixed half") { abs(grabber.frame.midY - halfY) < 10 }
+        drag(grabber, in: app, to: middleY - 20)
+        wait("middle detent") { abs(grabber.frame.midY - middleY) < 10 }
         drag(grabber, in: app, to: app.frame.maxY - 145)
-        wait("mixed fixed") { grabber.exists && grabber.frame.midY > halfY + 100 }
+        wait("mixed fixed") { grabber.exists && grabber.frame.midY > middleY + 100 }
         let fixedY = grabber.frame.midY
-        drag(grabber, in: app, to: halfY + 20)
-        wait("returned to mixed half") { abs(grabber.frame.midY - halfY) < 10 }
-        NSLog("SHARED-SHEET iOS grabber y full=%.1f half=%.1f fixed=%.1f content=%.1f",
-              fullY, halfY, fixedY, contentY)
+        drag(grabber, in: app, to: middleY + 20)
+        wait("returned to middle detent") { abs(grabber.frame.midY - middleY) < 10 }
+        NSLog("PLATFORM-SHEET iOS grabber y full=%.1f middle=%.1f fixed=%.1f content=%.1f",
+              fullY, middleY, fixedY, contentY)
 
         XCUIDevice.shared.orientation = .landscapeLeft
         wait("compact orientation") { app.frame.width > app.frame.height }

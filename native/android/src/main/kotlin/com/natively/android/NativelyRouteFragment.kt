@@ -108,10 +108,10 @@ internal class NativelyRouteFragment : Fragment() {
         // the prepared Fragment transparent when the compartment is removed.
         if (!stagedInitialPage && !stagedReconciliation) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
-            val sharedStops = presentation.sheetOptions?.takeIf { it.useSharedStops }?.sharedStops
-            val offersContent = sharedStops?.firstOrNull()?.kind == 0
-            viewport.measuresSheetContent = presentation.kind == 2 && (sharedStops == null || offersContent)
-            viewport.fillsSheetViewport = offersContent && sharedStops!!.size > 1
+            val stops = presentation.sheetOptions?.stops?.takeIf { it.isNotEmpty() }
+            val offersContent = stops?.firstOrNull()?.kind == 0
+            viewport.measuresSheetContent = presentation.kind == 2 && (stops == null || offersContent)
+            viewport.fillsSheetViewport = offersContent && stops!!.size > 1
             container = viewport
             night = viewport.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             val background = viewport.context.obtainStyledAttributes(

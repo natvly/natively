@@ -315,11 +315,6 @@ void _presentation(NativeNavigationPresentation p) {
         : p.presenterId > 0 && p.presenterId != p.presentationId,
     'Invalid presentation owner',
   );
-  try {
-    snapshotNavigationPresentation(p.kind);
-  } on ArgumentError catch (error) {
-    _invalid(error.message.toString());
-  }
 }
 
 void _revision(
@@ -691,6 +686,7 @@ extension on _Writer {
       android?.dismissOnTouchOutside,
       android?.showDragHandle,
       android?.accessibilityPaneTitle,
+      android?.stops,
     ];
     number(_mask(i), 2);
     for (var bit = 0; bit < i.length; bit++) {
@@ -716,7 +712,15 @@ extension on _Writer {
     for (var bit = 0; bit < a.length; bit++) {
       final field = a[bit];
       if (field == null) continue;
-      if (field is AndroidSheetState) {
+      if (field is List<AndroidSheetStop>) {
+        final initial = android!.initialStop;
+        number(field.length, 1);
+        number(initial == null ? 0 : field.indexOf(initial) + 1, 1);
+        for (final stop in field) {
+          number(stop.kind, 1);
+          if (stop.value case final scalarValue?) scalar(scalarValue);
+        }
+      } else if (field is AndroidSheetState) {
         number(field.index, 1);
       } else if (field is bool) {
         number(field ? 1 : 0, 1);
@@ -724,19 +728,6 @@ extension on _Writer {
         string(field);
       } else {
         scalar(field as double);
-      }
-    }
-    if (value.stops case final stops?) {
-      number(1, 1);
-      number(android?.useSharedStops == false ? 1 : 0, 1);
-      number(stops.length, 1);
-      number(
-        value.initialStop == null ? 0 : stops.indexOf(value.initialStop!) + 1,
-        1,
-      );
-      for (final stop in stops) {
-        number(stop.kind, 1);
-        if (stop.value case final scalarValue?) scalar(scalarValue);
       }
     }
   }
@@ -773,6 +764,8 @@ extension on _Reader {
             1 when id == 'large' => IOSSheetDetent.large,
             2 => IOSSheetDetent.height(id, scalar()),
             3 => IOSSheetDetent.fraction(id, scalar()),
+            4 when id == IOSSheetDetent.content.identifier =>
+              IOSSheetDetent.content,
             _ => _invalid('Invalid sheet detent'),
           };
         });
@@ -785,7 +778,7 @@ extension on _Reader {
       }
     }
     final am = number(2);
-    _check(am < 1 << 14, 'Unknown Android sheet options');
+    _check(am < 1 << 15, 'Unknown Android sheet options');
     _check(kind.isSheet || (im == 0 && am == 0), 'Options require a sheet');
     final a = List<Object?>.filled(14, null);
     for (var bit = 0; bit < a.length; bit++) {
@@ -803,35 +796,32 @@ extension on _Reader {
           : boolean();
     }
     if (!kind.isSheet) return kind;
-    var overrideAndroid = false;
-    List<SheetStop>? sharedStops;
-    SheetStop? initialStop;
-    if (remaining != 0) {
-      _check(number(1) == 1, 'Unknown shared sheet stops version');
-      overrideAndroid = boolean();
+    List<AndroidSheetStop>? androidStops;
+    AndroidSheetStop? initialStop;
+    if (am & (1 << 14) != 0) {
       final count = number(1);
       final initial = number(1);
       _check(
-        count >= 1 && count <= 32 && initial <= count,
-        'Invalid shared sheet stop count or selection',
+        count >= 1 && count <= 3 && initial <= count,
+        'Invalid Android sheet stop count or selection',
       );
-      sharedStops = List.generate(count, (_) {
+      androidStops = List.generate(count, (_) {
         switch (number(1)) {
           case 0:
-            return SheetStop.content;
+            return AndroidSheetStop.content;
           case 1:
-            return SheetStop.full;
+            return AndroidSheetStop.full;
           case 2:
-            return SheetStop.height(scalar());
+            return AndroidSheetStop.height(scalar());
           case 3:
             final fraction = scalar();
             _check(fraction < 1, 'Use the full stop tag for fraction one');
-            return SheetStop.fraction(fraction);
+            return AndroidSheetStop.fraction(fraction);
           default:
-            return _invalid('Unknown shared sheet stop');
+            return _invalid('Unknown Android sheet stop');
         }
       });
-      initialStop = initial == 0 ? null : sharedStops[initial - 1];
+      initialStop = initial == 0 ? null : androidStops[initial - 1];
     }
     final detents = i[0] as List<IOSSheetDetent>?;
     IOSSheetDetent? selected;
@@ -842,44 +832,41 @@ extension on _Reader {
       _check(matching.length == 1, 'Unresolved initial sheet detent');
       selected = matching.single;
     }
-    return snapshotNavigationPresentation(
-      NavigationPresentation.sheet(
-        stops: sharedStops,
-        initialStop: initialStop,
-        ios: im == 0
-            ? null
-            : IOSSheetOptions(
-                detents: detents,
-                initialDetent: selected,
-                prefersGrabberVisible: i[2] as bool?,
-                prefersScrollingExpandsWhenScrolledToEdge: i[3] as bool?,
-                prefersEdgeAttachedInCompactHeight: i[4] as bool?,
-                widthFollowsPreferredContentSizeWhenEdgeAttached: i[5] as bool?,
-                preferredContentWidth: i[6] as double?,
-                preferredCornerRadius: i[7] as double?,
-                prefersPageSizing: i[8] as bool?,
-                dismissible: i[9] as bool?,
-              ),
-        android: am == 0 && !overrideAndroid
-            ? null
-            : AndroidSheetOptions(
-                useSharedStops: !overrideAndroid,
-                initialState: a[0] as AndroidSheetState?,
-                fitToContents: a[1] as bool?,
-                peekHeight: a[2] as double?,
-                halfExpandedRatio: a[3] as double?,
-                expandedOffset: a[4] as double?,
-                maxWidth: a[5] as double?,
-                maxHeight: a[6] as double?,
-                draggable: a[7] as bool?,
-                draggableOnNestedScroll: a[8] as bool?,
-                skipCollapsed: a[9] as bool?,
-                dismissible: a[10] as bool?,
-                dismissOnTouchOutside: a[11] as bool?,
-                showDragHandle: a[12] as bool?,
-                accessibilityPaneTitle: a[13] as String?,
-              ),
-      ),
+    return NavigationPresentation.sheet(
+      ios: im == 0
+          ? null
+          : IOSSheetOptions(
+              detents: detents,
+              initialDetent: selected,
+              prefersGrabberVisible: i[2] as bool?,
+              prefersScrollingExpandsWhenScrolledToEdge: i[3] as bool?,
+              prefersEdgeAttachedInCompactHeight: i[4] as bool?,
+              widthFollowsPreferredContentSizeWhenEdgeAttached: i[5] as bool?,
+              preferredContentWidth: i[6] as double?,
+              preferredCornerRadius: i[7] as double?,
+              prefersPageSizing: i[8] as bool?,
+              dismissible: i[9] as bool?,
+            ),
+      android: am == 0
+          ? null
+          : AndroidSheetOptions(
+              stops: androidStops,
+              initialStop: initialStop,
+              initialState: a[0] as AndroidSheetState?,
+              fitToContents: a[1] as bool?,
+              peekHeight: a[2] as double?,
+              halfExpandedRatio: a[3] as double?,
+              expandedOffset: a[4] as double?,
+              maxWidth: a[5] as double?,
+              maxHeight: a[6] as double?,
+              draggable: a[7] as bool?,
+              draggableOnNestedScroll: a[8] as bool?,
+              skipCollapsed: a[9] as bool?,
+              dismissible: a[10] as bool?,
+              dismissOnTouchOutside: a[11] as bool?,
+              showDragHandle: a[12] as bool?,
+              accessibilityPaneTitle: a[13] as String?,
+            ),
     );
   }
 }

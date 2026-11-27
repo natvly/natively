@@ -1230,56 +1230,35 @@ checks real incoming coverage and AndroidX resume separately and must reject
 plain hide with its premature outgoing fade.
 [Matched evidence](../tasks/phase_15_navigation_bar_production.md#android-covered-route-comparison)
 
-### Shared native sheet stops — approved in coordinating review
+### Platform-owned sheet positions — approved in coordinating review
 
-`NavigationPresentation.sheet` retains its const constructor and gains shared
-`stops` and `initialStop` options. Routed, declarative and imperative entry
-points validate and snapshot the list before navigation. Absence preserves
-the existing defaults, platform options and legacy encoding. `initialStop`
-must name an enabled stop and applies only on opening. Equal configuration
-retains route identity. Open a new route to change it.
+The two native sheet option types own their respective positions.
+`NavigationPresentation.sheet(ios:, android:)` has no cross-platform stop list
+or selection. Omission preserves prior configuration, defaults and bytes.
+AndroidSheetOptions adds an immutable list of AndroidSheetStop values and
+initialStop. Supplying that list with the Android low-level position fields
+is an error. The older fields remain available when the list is omitted.
 
-Content, full, fixed logical size and a fraction of the available native extent
-are authored values. Explicit sized stops determine the visible route viewport.
-The content stop asks for the ordinary child extent under a separate finite
-native offer. An expanding child can use the full offer. Keep extent, visible
-bounds and system/IME insets distinct. Coincident physical positions
-constitute one rest. UIKit and Material own selection, adaptation, drags,
-nested scrolling, dismissal, and input lifetime. Dart owns authored
-configuration, results and ordinary constraint-based child layout.
+iOS reuses its detents and initialDetent. IOSSheetDetent.content can appear
+alone or before large, using a measured custom detent on iOS 16+ and the
+existing native-large fallback on iOS 15. Existing iOS detents retain their
+validation and mapping. UIKit owns selection and any subsequent adaptation.
+Android uses one to three resting positions of the stock Material behavior,
+resolving heights in physical order, merging coincidences and applying opening
+selection once. Existing route-local nested scroll enrollment applies only to
+Android sheets with the new list independently of automatic content insets.
 
-An explicit `IOSSheetOptions.detents` list overrides the shared stops and
-initial selection on UIKit. On Android, `AndroidSheetOptions(useSharedStops:
-false)` selects the existing native geometry options. Reject conflicting
-geometry and initial selection before presentation. Non-conflicting native
-options remain available.
+Content sizing reuses the finite route layout offer and the observed ordinary
+Dart layout extent. An expanding child can fill that offer. Explicit sizes
+set the viewport. Native hosts own drag, keyboard geometry, selection and
+dismissal. Dart owns authored configuration, route results and child layout.
 
-UIKit 16 and later use public detents and invalidation for measured content.
-UIKit 15 uses native large for shared custom stops, consistent with the
-existing custom option path. Material uses its stock modal dialog and behavior.
-Fit-to-contents and native measurement admit one or two resting positions
-without a half-expanded position. A three-position configuration supplies the
-three Material positions directly. The native hosts resolve mixed fixed and
-fractional values in physical height order. The native position identifiers
-remain ordered when geometry crosses, and the authored initial choice maps to
-that order only at opening. An unrepresentable list fails before opening with
-a diagnostic and the existing platform alternatives remain available.
-There is no second layout traversal or Natively drag or settling controller.
-[Native verification](../tasks/shared_sheet_stops_2026-11-27.md) records rest
-positions and the current runtime coverage.
-
-The shared value belongs to natively_native_model. Extend the existing
-configured sheet option record through an independently versioned suffix and
-preserve the full payload in settled identity. The optional host capability
-path exposes availability to Dart before navigation. Reject unsupported shared
-stops before sending bytes to an older host, whose reader also rejects unknown
-data atomically. Prepared navigation, publication, acknowledgement and
-retirement retain their existing owners.
-
-The existing route-local primary-scroll selector enrolls the eligible
-outermost vertical scroll of a shared Android sheet through
-`contentScrollView`. Enrollment lets Material distinguish body gestures
-from header drag and apply `draggableOnNestedScroll`. It is independent
-of automatic content inset ownership. The selector retires and replaces
-candidates through its existing layout path. Omitted shared stops and
-advanced Android overrides keep the existing scroll mapping.
+Keep the existing sheet wire envelope and length-framed creation identity.
+Add the content tag to the iOS detent records and the stop list to the
+Android mask. The superseded local shared suffix is not a released ABI.
+An optional platform-option capability distinguishes older hosts before
+preparation. An older active host rejects only the new option it cannot apply.
+An unsupported field on the inactive platform is omitted from the native
+projection on that older host; Dart retains complete authored identity. The
+existing preparation and settlement identity checks use the same projection.
+No gesture owner, transaction stage or layout traversal is added.

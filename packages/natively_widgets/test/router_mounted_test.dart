@@ -166,22 +166,32 @@ const _environment = NativeEnvironmentSnapshot(
   textDirection: 1,
 );
 
-void main() {
+void _mountedRouterWithOlderSheetHost(int platform) {
   test(
-    'alternative public RouterDriver uses the mounted Navigator queue',
+    'mounted RouterDriver and platform sheet options on older host $platform',
     () async {
       final driver = _AlternateDriver();
       late NavigatorState navigator;
-      final root = NativeControlRoot(
-        navigationSessionEpoch: 17,
-        child: Navigator(
-          router: driver,
-          onGenerateInitialRoutes: (owner, _) {
-            navigator = owner;
-            return [];
-          },
-        ),
-      ).createElement();
+      final root =
+          NativeControlRoot(
+            navigationSessionEpoch: 17,
+            child: Navigator(
+              router: driver,
+              onGenerateInitialRoutes: (owner, _) {
+                navigator = owner;
+                return [];
+              },
+            ),
+          ).createElement()..updateMeasurementContext(
+            ConfiguredButtonMeasurementContext(
+              platform: platform,
+              mappingVersion: 1,
+              metricContextSerial: 1,
+              density: 2,
+              locale: 'en',
+              resourceIdentity: 'old-native-host',
+            ),
+          );
       final consumer = _Consumer();
       final layout = LayoutOwner();
       final engine = NativelyEngine(layoutOwner: layout, consumer: consumer)
@@ -234,7 +244,7 @@ void main() {
           NativeNavigationEvent.metrics(
             prepare.identity,
             incoming.presentationId,
-            1,
+            platform == 1 ? 2 : 1,
             _environment,
           ),
         );
@@ -268,17 +278,20 @@ void main() {
       expect(navigator.committedLocation?.path, '/');
       expect(driver.committed.last?.path, '/');
 
+      expect(Navigator.supportsAndroidSheetStopsOf(navigator.context), isFalse);
       expect(
-        Navigator.sheetStopSupportOf(navigator.context),
-        SheetStopSupport.unavailable,
+        Navigator.supportsIOSSheetContentDetentOf(navigator.context),
+        isFalse,
       );
+      final iosContent = IOSSheetOptions(detents: const [.content, .large]);
+      final androidStops = AndroidSheetOptions(stops: const [.content, .full]);
       final beforeUnsupported = consumer.commands.length;
       await expectLater(
         () => navigator.push<void>(
           NativePageRoute<void>(
-            presentation: const NavigationPresentation.sheet(
-              stops: [SheetStop.full],
-            ),
+            presentation: platform == 1
+                ? NavigationPresentation.sheet(ios: iosContent)
+                : NavigationPresentation.sheet(android: androidStops),
             builder: (_) => const _Leaf(),
           ),
         ),
@@ -288,34 +301,67 @@ void main() {
       expect(consumer.commands, hasLength(beforeUnsupported));
       expect(navigator.committedLocation?.path, '/');
 
+      final legacy = platform == 1
+          ? NavigationPresentation.sheet(
+              ios: IOSSheetOptions(initialDetent: .large),
+            )
+          : NavigationPresentation.sheet(
+              android: AndroidSheetOptions(initialState: .expanded),
+            );
+      final route = NativePageRoute<void>(
+        presentation: platform == 1
+            ? NavigationPresentation.sheet(
+                ios: legacy.ios,
+                android: androidStops,
+              )
+            : NavigationPresentation.sheet(
+                ios: iosContent,
+                android: legacy.android,
+              ),
+        builder: (_) => const _Leaf(),
+      );
+      final oldHostPush = navigator.push(route);
+      final projected = await settleNext([home], []);
+      expect(projected.kind, legacy);
+      expect(route.presentation, isNot(legacy));
+
+      Future<void> settlePop(NativeNavigationPresentation outgoing) async {
+        navigator.pop();
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        final pop = consumer.commands.lastWhere(
+          (command) => command.action == NativeNavigationAction.prepare,
+        );
+        root.dispatchEvent(event, NativeNavigationEvent.began(pop.identity));
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            pop.identity,
+            NavigationOutcome.committed,
+            ++revision,
+            0,
+            [home],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(pop.identity, [
+            outgoing.presentationId,
+          ]),
+        );
+        engine.flush();
+      }
+
+      await settlePop(projected);
+      await oldHostPush;
+
       final pushed = navigator.pushNamed<void>('other');
       final other = await settleNext([home], []);
       expect(navigator.committedLocation?.path, '/other');
       expect(driver.committed.last?.path, '/other');
 
-      navigator.pop();
-      await Future<void>.delayed(Duration.zero);
-      engine.flush();
-      final pop = consumer.commands.lastWhere(
-        (command) => command.action == NativeNavigationAction.prepare,
-      );
-      root.dispatchEvent(event, NativeNavigationEvent.began(pop.identity));
-      root.dispatchEvent(
-        event,
-        NativeNavigationEvent.settled(
-          pop.identity,
-          NavigationOutcome.committed,
-          ++revision,
-          0,
-          [home],
-        ),
-      );
-      engine.flush();
-      root.dispatchEvent(
-        event,
-        NativeNavigationEvent.released(pop.identity, [other.presentationId]),
-      );
-      engine.flush();
+      await settlePop(other);
       await pushed;
       expect(navigator.committedLocation?.path, '/');
       expect(driver.committed.last?.path, '/');
@@ -398,6 +444,12 @@ void main() {
       );
     },
   );
+}
+
+void main() {
+  for (final platform in [1, 2]) {
+    _mountedRouterWithOlderSheetHost(platform);
+  }
 
   test(
     'query-only go updates builder state and retains mounted State',

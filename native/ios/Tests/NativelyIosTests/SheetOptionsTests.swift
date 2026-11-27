@@ -30,6 +30,21 @@ final class SheetOptionsTests: XCTestCase {
         XCTAssertEqual(event.suffix(7), payload)
     }
 
+    func testPlatformContentAndStopFieldsDecodeIndependently() throws {
+        // iOS content + large, selected content; Android content + full, selected full.
+        let ios = Data([3, 0, 2, 7, 0, 99, 111, 110, 116, 101, 110, 116, 4,
+            5, 0, 108, 97, 114, 103, 101, 1,
+            7, 0, 99, 111, 110, 116, 101, 110, 116])
+        let android = Data([0, 64, 2, 2, 0, 1])
+        let combined = try NativelySheetOptions.decode(ios + android, kind: 2)
+        XCTAssertEqual(combined.bytes, ios + android)
+        XCTAssertTrue(combined.offersContentExtent)
+        XCTAssertFalse(combined.nativeFallbackForIOS15().offersContentExtent)
+        XCTAssertFalse(try NativelySheetOptions.decode(Data([0, 0]) + android, kind: 2).offersContentExtent)
+        XCTAssertThrowsError(try NativelySheetOptions.decode(ios + android.dropLast(), kind: 2))
+        XCTAssertThrowsError(try NativelySheetOptions.decode(ios + Data([0, 64, 2, 3, 0, 1]), kind: 2))
+    }
+
     #if canImport(UIKit)
     @MainActor func testExplicitUIKitOptionsAndAdaptiveCustomResolution() throws {
         var bytes = Data([0xff, 3, 2, 6, 0, 109, 101, 100, 105, 117, 109, 0,
@@ -94,6 +109,25 @@ final class SheetOptionsTests: XCTestCase {
         try NativelySheetOptions.decode(payload, kind: 2).apply(to: omitted)
         XCTAssertTrue(omitted.sheetPresentationController!.prefersGrabberVisible)
         XCTAssertEqual(omitted.sheetPresentationController!.detents.map(\.identifier), [.large])
+    }
+
+    @MainActor func testMeasuredContentDetentAndNativeLargeFallback() throws {
+        guard #available(iOS 16.0, *) else { return }
+        let bytes = Data([3, 0, 2, 7, 0, 99, 111, 110, 116, 101, 110, 116, 4,
+            5, 0, 108, 97, 114, 103, 101, 1,
+            7, 0, 99, 111, 110, 116, 101, 110, 116, 0, 0])
+        let options = try NativelySheetOptions.decode(bytes, kind: 2)
+        let controller = UINavigationController(rootViewController: UIViewController())
+        controller.modalPresentationStyle = .pageSheet
+        options.apply(to: controller) { _ in 180 }
+        let sheet = try XCTUnwrap(controller.sheetPresentationController)
+        let content = try XCTUnwrap(sheet.detents.first)
+        XCTAssertEqual(content.identifier, .init("content"))
+        XCTAssertEqual(content.resolvedValue(in: SheetResolutionContext(maximum: 800)), 180)
+        XCTAssertNil(content.resolvedValue(in: SheetResolutionContext(maximum: 170)))
+        options.nativeFallbackForIOS15().apply(to: controller)
+        XCTAssertEqual(sheet.detents.map(\.identifier), [.large])
+        XCTAssertEqual(sheet.selectedDetentIdentifier, .large)
     }
     #endif
 }

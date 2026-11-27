@@ -38,7 +38,7 @@ class NativeConfiguredButtonContext {
     this.nativeButtonIconMetricsVersion = 0,
     this.nativeThemeVersion = 0,
     this.navigationBarOptionsVersion = 0,
-    this.sheetStopsVersion = 0,
+    this.platformSheetOptionsVersion = 0,
     this.navigationArtworkVersion = 0,
     this.iosNavigationBarBadgeAppearanceVersion = 0,
     this.iosNavigationBarAppearanceVersion = 0,
@@ -88,7 +88,7 @@ class NativeConfiguredButtonContext {
   final int nativeButtonIconMetricsVersion;
   final int nativeThemeVersion;
   final int navigationBarOptionsVersion;
-  final int sheetStopsVersion;
+  final int platformSheetOptionsVersion;
   final int navigationArtworkVersion;
   final int iosNavigationBarBadgeAppearanceVersion;
   final int iosNavigationBarAppearanceVersion;
@@ -365,7 +365,7 @@ class NativelyMeasurementDecoder {
     int nativeButtonIconMetricsVersion = 0,
     int nativeThemeVersion = 0,
     int navigationBarOptionsVersion = 0,
-    int sheetStopsVersion = 0,
+    int platformSheetOptionsVersion = 0,
     int navigationArtworkVersion = 0,
     int iosNavigationBarBadgeAppearanceVersion = 0,
     int iosNavigationBarAppearanceVersion = 0,
@@ -404,7 +404,7 @@ class NativelyMeasurementDecoder {
       nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
       nativeThemeVersion: nativeThemeVersion,
       navigationBarOptionsVersion: navigationBarOptionsVersion,
-      sheetStopsVersion: sheetStopsVersion,
+      platformSheetOptionsVersion: platformSheetOptionsVersion,
       navigationArtworkVersion: navigationArtworkVersion,
       iosNavigationBarBadgeAppearanceVersion:
           iosNavigationBarBadgeAppearanceVersion,

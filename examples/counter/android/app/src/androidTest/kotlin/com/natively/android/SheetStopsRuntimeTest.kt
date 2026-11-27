@@ -38,7 +38,7 @@ class SheetStopsRuntimeTest {
         val originalOrientation = activity.requestedOrientation
 
         try {
-            await("presenter") { idle(1) }
+            await("presenter") { idle(1) && textVisible("Android stops: true, iOS content: false") }
             open("Fit picker")
             val short = awaitPanel("short picker") {
                 val bottom = ViewCompat.getRootWindowInsets(it)
@@ -91,8 +91,8 @@ class SheetStopsRuntimeTest {
             assertNotNull(field)
             tap(field!!)
             await("keyboard visible") { ViewCompat.getRootWindowInsets(panel())?.isVisible(WindowInsetsCompat.Type.ime()) == true }
-            shell("input text shared")
-            await("typed editor text") { field.text.toString().contains("shared") }
+            shell("input text platform")
+            await("typed editor text") { field.text.toString().contains("platform") }
             shell("input keyevent BACK")
             await("keyboard hidden") { ViewCompat.getRootWindowInsets(panel())?.isVisible(WindowInsetsCompat.Type.ime()) == false }
             awaitPanel("restored half after IME") { absDistance(visibleHeight(it), middle(it)) <= 1 }
@@ -242,7 +242,7 @@ class SheetStopsRuntimeTest {
                 behavior.state != BottomSheetBehavior.STATE_HIDDEN && check(panel())
         }
         val height = main { visibleHeight(panel()) }
-        android.util.Log.i("SharedSheetRuntime", "$description height=$height")
+        android.util.Log.i("PlatformSheetRuntime", "$description height=$height")
         return height
     }
 
@@ -269,7 +269,7 @@ class SheetStopsRuntimeTest {
             } else point[1] + target.height / 2
             val max = parentHeight(panel)
             android.util.Log.i(
-                "SharedSheetRuntime",
+                "PlatformSheetRuntime",
                 "before drag state=${dialog().behavior.state} screenY=${frame[1]} top=${panel.top} panel=${panel.height}",
             )
             val end = (y + fraction * max).roundToInt().coerceIn(
@@ -282,7 +282,7 @@ class SheetStopsRuntimeTest {
         Thread.sleep(600)
         main {
             val state = if (idle(1)) "dismissed" else "state=${dialog().behavior.state} top=${panel().top}"
-            android.util.Log.i("SharedSheetRuntime", "drag $start->$end $state")
+            android.util.Log.i("PlatformSheetRuntime", "drag $start->$end $state")
         }
     }
 

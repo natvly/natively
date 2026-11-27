@@ -123,11 +123,10 @@ final class NativeRoute<T extends Object?> {
     required this.path,
     required this.builder,
     this.name,
-    NavigationPresentation presentation = NavigationPresentation.page,
+    this.presentation = NavigationPresentation.page,
     this.guard,
     List<NativeRoute<dynamic>> routes = const <NativeRoute<dynamic>>[],
-  }) : presentation = snapshotNavigationPresentation(presentation),
-       routes = List.unmodifiable(routes);
+  }) : routes = List.unmodifiable(routes);
 
   /// Route template. A root starts with `/`. A segment such as `:id` captures
   /// a decoded parameter for [NativeRouteState.pathParameters].
@@ -208,8 +207,8 @@ final class NavigationPage<T extends Object?> {
     required this.location,
     required this.configuration,
     required this.builder,
-    NavigationPresentation presentation = NavigationPresentation.page,
-  }) : presentation = snapshotNavigationPresentation(presentation);
+    this.presentation = NavigationPresentation.page,
+  });
 
   /// Logical page identity used when matching a desired hierarchy.
   final Key key;

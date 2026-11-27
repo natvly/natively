@@ -55,6 +55,7 @@ export 'src/image.dart';
 export 'src/indexed_stack.dart' show IndexedStack;
 export 'src/inline_span.dart';
 export 'src/input_decoration.dart';
+export 'src/label_button_themes.dart';
 export 'src/layout_builder.dart';
 export 'src/layout_element.dart';
 export 'src/lazy_viewport.dart';

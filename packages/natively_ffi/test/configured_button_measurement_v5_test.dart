@@ -108,6 +108,39 @@ void main() {
     expect(encoder.encodeButtons([_request()]), _hex(_plain));
   });
 
+  test('label variants preserve the wire shape and require host support', () {
+    NativeConfiguredButtonRequest label(int profile, int capability) =>
+        NativeConfiguredButtonRequest(
+          context: NativeConfiguredButtonContext(
+            platform: 2,
+            mappingVersion: 3,
+            metricContextSerial: 7,
+            density: 2,
+            locale: 'en',
+            resourceIdentity: 'r',
+            labelButtonVariantsVersion: capability,
+          ),
+          title: 'Save',
+          style: profile,
+        );
+
+    final legacy = encoder.encodeButtons([label(1, 0)]);
+    expect(encoder.encodeButtons([label(1, 1)]), legacy);
+    for (final profile in [2, 3, 4, 5]) {
+      final expected = Uint8List.fromList(legacy);
+      // Existing NATM v5 button profile field follows the family at byte 24.
+      ByteData.sublistView(expected).setUint16(26, profile, Endian.little);
+      expect(encoder.encodeButtons([label(profile, 1)]), expected);
+      for (final capability in [0, 2]) {
+        expect(
+          () => encoder.encodeButtons([label(profile, capability)]),
+          throwsArgumentError,
+        );
+      }
+    }
+    expect(() => encoder.encodeButtons([label(6, 1)]), throwsArgumentError);
+  });
+
   test('v5 UTF-16 rich runs and glyph exact independent bytes', () {
     expect(encoder.encodeButtons([_request(rich: true)]), _hex(_rich));
   });

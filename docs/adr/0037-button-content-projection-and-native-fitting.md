@@ -701,6 +701,43 @@ text-only architecture. Extracted subtrees use dedicated private StatelessWidget
 classes (StatefulWidget only for genuine owned state), constructor dependencies/
 const where possible and preserved keys; no Widget-returning composition helpers.
 
+### Filled, tonal, outlined and elevated label controls
+
+Extend the ordinary configured label-button path to `FilledButton`,
+`FilledButton.tonal`, `OutlinedButton` and `ElevatedButton`, including their
+Flutter-named icon constructors. The new classes share the existing projected
+title/image, style resolution, intrinsic fit, native event and accessibility
+owners. A filled-to-tonal update at a compatible position retains its control.
+The toolbar and menu placement contracts remain separately admitted.
+
+Android uses the pinned MDC Expressive filled, tonal, outlined and elevated
+style attributes. The selected style owns default insets, minimum size, ripple,
+shape and elevation animation. A supplied Natively palette resolves the
+corresponding MDC color roles while retaining native selector state and alpha.
+iOS uses UIKit filled and tinted configurations, a plain configuration with
+the native background stroke for outlined, and a neutral bordered configuration
+for elevated. UIKit's background shadow supports the elevated appearance on
+iOS 18 and later. Earlier iOS releases keep the same neutral surface and
+interaction. An explicit ordinary `IOSButtonStyle` remains an appearance
+override. The Android elevation animator and the UIKit background shadow are
+variant defaults. Arbitrary Flutter elevation, shadow color, tint animation and
+ink layers remain outside the shared style contract.
+
+Local `ButtonStyle` fields precede the nearest matching component theme and
+then the native defaults. With no component scope, `ThemeData` supplies the
+component defaults. Filled and tonal share a theme. Theme changes re-resolve
+the existing descriptor; the control still owns its transient interaction.
+Explicit content and native platform overrides use the established H4 rules.
+
+The existing label family (`1`) keeps profile `1` for TextButton and adds
+profiles `2` (filled), `3` (tonal), `4` (outlined) and `5` (elevated).
+The optional `natively_<platform>_label_button_variants_abi_version` export
+advertises these profiles independently. A missing or unknown version requires
+rebuilding the native host before using the new classes. Dart rejects these
+profiles before producing a fit or mutation on an older host. The existing
+profile field, fit record versions, host view type, context identity and old
+profile bytes retain their meanings.
+
 ## Finite implementation gates
 
 Reuse the [design proof plan](../tasks/stage_2_button_content_projection_and_fitting_design.md#14-finite-proof-plan-and-stopping-conditions).

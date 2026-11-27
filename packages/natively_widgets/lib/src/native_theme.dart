@@ -9,6 +9,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'app_bar_theme.dart';
 import 'color_scheme.dart';
 import 'icon_button_theme.dart';
+import 'label_button_themes.dart';
 import 'navigation/navigation_bar_theme_data.dart';
 import 'text_button_theme.dart';
 import 'text_style.dart';
@@ -31,6 +32,9 @@ enum _ThemeAspect {
   accentColor,
   textStyle,
   textButtonTheme,
+  filledButtonTheme,
+  outlinedButtonTheme,
+  elevatedButtonTheme,
   iconButtonTheme,
   navigationBarTheme,
   appBarTheme,
@@ -50,6 +54,9 @@ final class ThemeData {
     this.accentColor,
     this.textStyle,
     this.textButtonTheme = const TextButtonThemeData(),
+    this.filledButtonTheme = const FilledButtonThemeData(),
+    this.outlinedButtonTheme = const OutlinedButtonThemeData(),
+    this.elevatedButtonTheme = const ElevatedButtonThemeData(),
     this.iconButtonTheme = const IconButtonThemeData(),
     this.navigationBarTheme = const NavigationBarThemeData(),
     this.appBarTheme = const AppBarThemeData(),
@@ -71,6 +78,15 @@ final class ThemeData {
 
   /// Application fallback for text-button component themes; defaults to empty style data.
   final TextButtonThemeData textButtonTheme;
+
+  /// Application fallback for filled-button component themes, including tonal.
+  final FilledButtonThemeData filledButtonTheme;
+
+  /// Application fallback for outlined-button component themes.
+  final OutlinedButtonThemeData outlinedButtonTheme;
+
+  /// Application fallback for elevated-button component themes.
+  final ElevatedButtonThemeData elevatedButtonTheme;
 
   /// Application fallback for icon-button component themes; defaults to empty style data.
   final IconButtonThemeData iconButtonTheme;
@@ -113,6 +129,9 @@ final class ThemeData {
     Color? accentColor,
     TextStyle? textStyle,
     TextButtonThemeData? textButtonTheme,
+    FilledButtonThemeData? filledButtonTheme,
+    OutlinedButtonThemeData? outlinedButtonTheme,
+    ElevatedButtonThemeData? elevatedButtonTheme,
     IconButtonThemeData? iconButtonTheme,
     NavigationBarThemeData? navigationBarTheme,
     AppBarThemeData? appBarTheme,
@@ -124,6 +143,9 @@ final class ThemeData {
     accentColor: accentColor ?? this.accentColor,
     textStyle: textStyle ?? this.textStyle,
     textButtonTheme: textButtonTheme ?? this.textButtonTheme,
+    filledButtonTheme: filledButtonTheme ?? this.filledButtonTheme,
+    outlinedButtonTheme: outlinedButtonTheme ?? this.outlinedButtonTheme,
+    elevatedButtonTheme: elevatedButtonTheme ?? this.elevatedButtonTheme,
     iconButtonTheme: iconButtonTheme ?? this.iconButtonTheme,
     navigationBarTheme: navigationBarTheme ?? this.navigationBarTheme,
     appBarTheme: appBarTheme ?? this.appBarTheme,
@@ -140,6 +162,9 @@ final class ThemeData {
           other.accentColor == accentColor &&
           other.textStyle == textStyle &&
           other.textButtonTheme == textButtonTheme &&
+          other.filledButtonTheme == filledButtonTheme &&
+          other.outlinedButtonTheme == outlinedButtonTheme &&
+          other.elevatedButtonTheme == elevatedButtonTheme &&
           other.iconButtonTheme == iconButtonTheme &&
           other.navigationBarTheme == navigationBarTheme &&
           other.appBarTheme == appBarTheme &&
@@ -153,6 +178,9 @@ final class ThemeData {
     accentColor,
     textStyle,
     textButtonTheme,
+    filledButtonTheme,
+    outlinedButtonTheme,
+    elevatedButtonTheme,
     iconButtonTheme,
     navigationBarTheme,
     appBarTheme,
@@ -205,6 +233,18 @@ final class Theme extends InheritedModel<Object> {
   static TextButtonThemeData textButtonThemeOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.textButtonTheme).textButtonTheme;
 
+  /// Reads the filled-button theme with a granular dependency.
+  static FilledButtonThemeData filledButtonThemeOf(BuildContext context) =>
+      _lookup(context, _ThemeAspect.filledButtonTheme).filledButtonTheme;
+
+  /// Reads the outlined-button theme with a granular dependency.
+  static OutlinedButtonThemeData outlinedButtonThemeOf(BuildContext context) =>
+      _lookup(context, _ThemeAspect.outlinedButtonTheme).outlinedButtonTheme;
+
+  /// Reads the elevated-button theme with a granular dependency.
+  static ElevatedButtonThemeData elevatedButtonThemeOf(BuildContext context) =>
+      _lookup(context, _ThemeAspect.elevatedButtonTheme).elevatedButtonTheme;
+
   /// Reads the optional scheme with a granular dependency. Requires a Theme ancestor.
   static ColorScheme? colorSchemeOf(BuildContext context) =>
       _lookup(context, _ThemeAspect.colorScheme).colorScheme;
@@ -238,6 +278,12 @@ final class Theme extends InheritedModel<Object> {
           _ThemeAspect.textStyle => data.textStyle != oldWidget.data.textStyle,
           _ThemeAspect.textButtonTheme =>
             data.textButtonTheme != oldWidget.data.textButtonTheme,
+          _ThemeAspect.filledButtonTheme =>
+            data.filledButtonTheme != oldWidget.data.filledButtonTheme,
+          _ThemeAspect.outlinedButtonTheme =>
+            data.outlinedButtonTheme != oldWidget.data.outlinedButtonTheme,
+          _ThemeAspect.elevatedButtonTheme =>
+            data.elevatedButtonTheme != oldWidget.data.elevatedButtonTheme,
           _ThemeAspect.iconButtonTheme =>
             data.iconButtonTheme != oldWidget.data.iconButtonTheme,
           _ThemeAspect.navigationBarTheme =>

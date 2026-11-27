@@ -40,6 +40,7 @@ class _Fixture {
     int platform = 2,
     int capability = 2,
     int subtreeCapability = 1,
+    int labelVariantsCapability = 0,
     int? iosMajor,
     int iosMinor = 0,
   }) {
@@ -67,6 +68,7 @@ class _Fixture {
               staticAppBarMeasurementVersion: 4,
               nativeButtonTypographyVersion: 1,
               nativeButtonIconMetricsVersion: 1,
+              labelButtonVariantsVersion: labelVariantsCapability,
             ),
           )
           ..mount(null, null);
@@ -238,7 +240,146 @@ class _Case extends StatelessWidget {
   }
 }
 
+class _LabelThemeCases extends StatelessWidget {
+  const _LabelThemeCases({
+    required this.tonal,
+    this.outlineForeground = const Color(0xff778899),
+  });
+
+  final bool tonal;
+  final Color outlineForeground;
+
+  @override
+  Widget build(BuildContext context) {
+    const local = ButtonStyle(
+      foregroundColor: WidgetStatePropertyAll(Color(0xff445566)),
+    );
+
+    return Theme(
+      data: ThemeData(
+        brightness: Brightness.light,
+        filledButtonTheme: const FilledButtonThemeData(
+          style: ButtonStyle(
+            backgroundColor: WidgetStatePropertyAll(Color(0xff000000)),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: ButtonStyle(
+            foregroundColor: WidgetStatePropertyAll(outlineForeground),
+          ),
+        ),
+      ),
+
+      child: FilledButtonTheme(
+        data: const FilledButtonThemeData(
+          style: ButtonStyle(
+            backgroundColor: WidgetStatePropertyAll(Color(0xff112233)),
+          ),
+        ),
+
+        child: Column(
+          children: [
+            tonal
+                ? const FilledButton.tonal(
+                    onPressed: null,
+                    style: local,
+
+                    child: Text('Primary'),
+                  )
+                : const FilledButton(
+                    onPressed: null,
+                    style: local,
+
+                    child: Text('Primary'),
+                  ),
+
+            const OutlinedButton(onPressed: null, child: Text('Outline')),
+
+            const ElevatedButton(onPressed: null, child: Text('Raise')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 void main() {
+  group('native label profiles', () {
+    test(
+      'component scope, local style and null fallback resolve independently',
+      () {
+        final fixture = _Fixture(
+          const _LabelThemeCases(tonal: false),
+          labelVariantsCapability: 1,
+        );
+        addTearDown(fixture.dispose);
+
+        NativeNode control(String title) =>
+            fixture.engine.committedSnapshot.nodes.values.singleWhere(
+              (node) => node.properties['title'] == NativeValue.string(title),
+            );
+
+        final first = control('Primary');
+        expect(first.properties['buttonStyle'], const NativeValue.int(2));
+        expect(
+          first.properties['textColor'],
+          const NativeValue.color(0xff445566),
+        );
+        expect(
+          first.properties['buttonBackground'],
+          const NativeValue.color(0xff112233),
+        );
+        final outline = control('Outline');
+        expect(
+          outline.properties['textColor'],
+          const NativeValue.color(0xff778899),
+        );
+        expect(control('Raise').properties['buttonBackground'], isNull);
+
+        fixture.update(
+          const _LabelThemeCases(
+            tonal: false,
+            outlineForeground: Color(0xffaabbcc),
+          ),
+        );
+        expect(control('Outline').id, outline.id);
+        expect(
+          control('Outline').properties['textColor'],
+          const NativeValue.color(0xffaabbcc),
+        );
+
+        fixture.update(const _LabelThemeCases(tonal: true));
+        final updated = control('Primary');
+        expect(updated.id, first.id);
+        expect(updated.properties['buttonStyle'], const NativeValue.int(3));
+        expect(
+          updated.properties['textColor'],
+          const NativeValue.color(0xff445566),
+        );
+      },
+    );
+
+    test('an older host fails before publishing a new profile', () {
+      final fixture = _Fixture(
+        const TextButton(onPressed: null, child: Text('Before')),
+      );
+      addTearDown(fixture.dispose);
+      final snapshot = fixture.engine.committedSnapshot;
+
+      expect(
+        () => fixture.update(const _LabelThemeCases(tonal: true)),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            contains('Rebuild the native app'),
+          ),
+        ),
+      );
+      expect(fixture.engine.committedSnapshot, same(snapshot));
+    });
+  });
+
   group('independent native paint and touch allocations', () {
     for (final platform in [1, 2]) {
       for (final ios in [false, true]) {

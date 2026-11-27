@@ -1959,6 +1959,44 @@ final class RunnerTests: XCTestCase {
   }
 
   @MainActor
+  func testLabelButtonVariantsMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let variants = ["Filled", "Tonal", "Outlined", "Elevated"]
+    let labels = variants.flatMap { [$0, "\($0) icon"] }
+    func mountedButtons() -> [UIButton] {
+      let buttons = host.registry.values.compactMap { $0 as? UIButton }
+      return labels.compactMap { label in
+        buttons.first { $0.accessibilityLabel == label && $0.window != nil && $0.bounds.width > 0 }
+      }
+    }
+    let deadline = Date().addingTimeInterval(20)
+    while mountedButtons().count < labels.count && Date() < deadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+    }
+    let buttons = mountedButtons()
+    guard buttons.count == labels.count else {
+      XCTFail("Expected all \(labels.count) public button controls, found \(buttons.count)")
+      return
+    }
+    let references: [UIButton.Configuration] = [.filled(), .tinted(), .plain(), .bordered()]
+
+    for (index, button) in buttons.enumerated() {
+      let variant = index / 2
+      let configuration = try XCTUnwrap(button.configuration)
+      let reference = references[variant]
+      XCTAssertEqual(configuration.contentInsets, reference.contentInsets, labels[index])
+      XCTAssertEqual(configuration.cornerStyle, reference.cornerStyle, labels[index])
+      XCTAssertEqual(configuration.image == nil, index % 2 == 0, labels[index])
+      XCTAssertEqual(configuration.background.strokeWidth, variant == 2 ? 1 : reference.background.strokeWidth)
+      if #available(iOS 18.0, *), variant == 3 {
+        XCTAssertGreaterThan(configuration.background.shadowProperties.opacity, 0)
+        XCTAssertGreaterThan(configuration.background.shadowProperties.radius, 0)
+      }
+    }
+    XCTAssertEqual(buttons[5].configuration?.imagePlacement, .trailing)
+  }
+
+  @MainActor
   func testStyledTextButtonAppearanceMountedInspection() throws {
     try inspectStyledTextButtonPublicFlow(appearanceOnly: true)
   }

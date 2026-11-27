@@ -27,6 +27,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get nativeButtonIconMetricsAbiVersion => null;
 
   @override
+  int Function()? get labelButtonVariantsAbiVersion => null;
+
+  @override
   int Function()? get appBarButtonHostingAbiVersion => null;
 
   @override

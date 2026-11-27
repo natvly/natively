@@ -80,6 +80,8 @@ In the trail-card example, `WidgetStateProperty.fromMap` chooses an explicit dis
 
 `ButtonStyle` holds these values. Scope it with `TextButtonTheme` and `TextButtonThemeData`, or use `IconButtonTheme` and `IconButtonThemeData` for icon controls. A scoped style affects matching descendants. Local control options take precedence over the shared scope where supported. Read [the button options](/actions/#configure-button-size-and-appearance) before relying on a platform override.
 
+`FilledButtonTheme` applies to filled and tonal buttons, including their icon forms. `OutlinedButtonTheme` and `ElevatedButtonTheme` apply to their respective families. The nearest matching scope wins. With no matching scope, the button reads `ThemeData.filledButtonTheme`, `outlinedButtonTheme`, or `elevatedButtonTheme`. A local `style` value overrides the applicable component value for each field and state. When both resolve to null, the control uses its native default. [Native button variants](/actions/#choose-a-native-button-variant)
+
 `WidgetStatesConstraint`, `WidgetStateMap` and `WidgetPropertyResolver` describe how a value is resolved from a set of states. `WidgetStateMapper` is an implementation for a state mapping. A `WidgetStatesController` is an observable state input for a control that accepts one; it does not trigger native activation or replace the control's ownership of focus and press feedback.
 
 ## Stretch an asset and paint file or memory images

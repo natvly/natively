@@ -234,6 +234,7 @@ class ConfiguredButtonMeasurementContext {
     this.appBarSearchResultsLifecycleVersion = 0,
     this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
+    this.labelButtonVariantsVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
     this.nativeThemeVersion = 0,
     this.navigationBarOptionsVersion = 0,
@@ -288,6 +289,9 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent Android native-default button typography capability.
   final int nativeButtonTypographyVersion;
+
+  /// Optional native profiles for filled, tonal, outlined and elevated label buttons.
+  final int labelButtonVariantsVersion;
 
   /// Independent Android native-default icon metrics capability.
   final int nativeButtonIconMetricsVersion;
@@ -374,6 +378,7 @@ class ConfiguredButtonMeasurementContext {
       searchResultsReleasePublication ==
           other.searchResultsReleasePublication &&
       nativeButtonTypographyVersion == other.nativeButtonTypographyVersion &&
+      labelButtonVariantsVersion == other.labelButtonVariantsVersion &&
       nativeButtonIconMetricsVersion == other.nativeButtonIconMetricsVersion &&
       nativeThemeVersion == other.nativeThemeVersion &&
       navigationBarOptionsVersion == other.navigationBarOptionsVersion &&
@@ -416,6 +421,7 @@ class ConfiguredButtonMeasurementContext {
     appBarSearchResultsLifecycleVersion,
     searchResultsReleasePublication,
     nativeButtonTypographyVersion,
+    labelButtonVariantsVersion,
     nativeButtonIconMetricsVersion,
     nativeThemeVersion,
     (
@@ -1171,7 +1177,13 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
           padding.right,
           padding.bottom,
         ].every((v) => v.isFinite) ||
-        !((family == 1 && style == 1) ||
+        !((family == 1 &&
+                (style == 1 ||
+                    style >= 2 &&
+                        style <= 5 &&
+                        context.labelButtonVariantsVersion == 1 &&
+                        context.mappingVersion >=
+                            (context.platform == 1 ? 9 : 3))) ||
             (family == 2 &&
                 style >= 1 &&
                 style <= 4 &&

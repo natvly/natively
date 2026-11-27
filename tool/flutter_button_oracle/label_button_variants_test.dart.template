@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Flutter 3.47.2 public semantics. Native fitting and paint have separate tests.
+void main() {
+  test('label and icon constructors and nullable action semantics', () {
+    const label = Text('Save');
+    const icon = Icon(Icons.add);
+    void press() {}
+    final buttons = <ButtonStyleButton>[
+      const FilledButton(onPressed: null, child: label),
+      const FilledButton.tonal(onPressed: null, child: label),
+      const OutlinedButton(onPressed: null, child: label),
+      const ElevatedButton(onPressed: null, child: label),
+      FilledButton.icon(onPressed: press, icon: icon, label: label),
+      FilledButton.tonalIcon(onPressed: press, icon: icon, label: label),
+      OutlinedButton.icon(onPressed: press, icon: icon, label: label),
+      ElevatedButton.icon(onPressed: press, icon: icon, label: label),
+    ];
+
+    expect(buttons.map((button) => button.enabled), [
+      false, false, false, false, true, true, true, true,
+    ]);
+    final longOnly = FilledButton.tonalIcon(
+      onPressed: null,
+      onLongPress: press,
+      label: label,
+    );
+    expect(longOnly.enabled, isTrue);
+    expect(longOnly.child, same(label));
+  });
+
+  testWidgets('tonal uses the closest FilledButtonTheme while outlined is separate', (tester) async {
+    const fallback = ButtonStyle(foregroundColor: WidgetStatePropertyAll(Colors.blue));
+    const scoped = ButtonStyle(foregroundColor: WidgetStatePropertyAll(Colors.red));
+
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(
+        filledButtonTheme: const FilledButtonThemeData(style: fallback),
+        outlinedButtonTheme: const OutlinedButtonThemeData(style: fallback),
+      ),
+
+      home: FilledButtonTheme(
+        data: const FilledButtonThemeData(style: scoped),
+
+        child: const Column(
+          children: [
+            FilledButton.tonal(onPressed: null, child: Text('Tonal')),
+
+            OutlinedButton(onPressed: null, child: Text('Outline')),
+          ],
+        ),
+      ),
+    ));
+
+    final tonalFinder = find.byType(FilledButton);
+    final outlineFinder = find.byType(OutlinedButton);
+    final tonal = tester.widget<FilledButton>(tonalFinder);
+    final outline = tester.widget<OutlinedButton>(outlineFinder);
+    expect(tonal.themeStyleOf(tester.element(tonalFinder)), scoped);
+    expect(outline.themeStyleOf(tester.element(outlineFinder)), fallback);
+  });
+}

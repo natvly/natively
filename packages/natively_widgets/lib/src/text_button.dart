@@ -20,6 +20,7 @@ import 'focus_node.dart';
 import 'icon.dart';
 import 'icon_button_theme.dart';
 import 'indexed_stack.dart';
+import 'label_button_themes.dart';
 import 'layout_element.dart';
 import 'media_query.dart';
 import 'native_control.dart';
@@ -38,6 +39,7 @@ import 'widget_state.dart';
 export 'app_bar_theme.dart' show AndroidAppBarTitleAlignment;
 
 part 'icon_button.dart';
+part 'label_button_variants.dart';
 part 'native_menu.dart';
 part 'app_bar.dart';
 part 'app_bar_search.dart';
@@ -168,20 +170,20 @@ void _validateIOSButtonStyle(IOSButtonStyle? nativeStyle) {
 ///
 /// Native controls own title arrangement, appearance and press feedback. The
 /// child supplies its admitted text properties without creating a native label.
-class TextButton extends NativeControl {
+class TextButton extends _LabelButton {
   const TextButton({
     super.key,
-    required this.onPressed,
-    this.onLongPress,
-    this.onHover,
-    this.onFocusChange,
-    this.style,
-    this.ios,
-    this.focusNode,
-    this.autofocus = false,
-    this.statesController,
-    this.clipBehavior = Clip.none,
-    this.isSemanticButton = true,
+    required super.onPressed,
+    super.onLongPress,
+    super.onHover,
+    super.onFocusChange,
+    super.style,
+    super.ios,
+    super.focusNode,
+    super.autofocus,
+    super.statesController,
+    super.clipBehavior,
+    super.isSemanticButton,
     required Widget super.child,
   });
 
@@ -285,6 +287,39 @@ class TextButton extends NativeControl {
     );
   }
 
+  @override
+  int get _labelProfile => _LabelButton.text;
+
+  // Reuse the configured path for the generic Button's explicit iOS request.
+  static NativeControlElement createConfiguredElement(NativeControl button) =>
+      _ConfiguredButtonElement(button);
+}
+
+abstract class _LabelButton extends NativeControl {
+  const _LabelButton({
+    super.key,
+    required this.onPressed,
+    this.onLongPress,
+    this.onHover,
+    this.onFocusChange,
+    this.style,
+    this.ios,
+    this.focusNode,
+    this.autofocus = false,
+    this.statesController,
+    this.clipBehavior = Clip.none,
+    this.isSemanticButton = true,
+    required Widget super.child,
+  });
+
+  static const text = 1;
+  static const filled = 2;
+  static const tonal = 3;
+  static const outlined = 4;
+  static const elevated = 5;
+
+  int get _labelProfile;
+
   /// Native activation callback. The button is disabled only when this and
   /// [onLongPress] are both null; neither callback is synthesized by rebuilding.
   final VoidCallback? onPressed;
@@ -343,13 +378,16 @@ class TextButton extends NativeControl {
   };
 
   @override
-  Map<String, NativeValue> get properties =>
-      throw StateError('TextButton requires mounted projected content.');
+  Map<String, NativeValue> get properties => throw StateError(
+    'A configured label button requires mounted projected content.',
+  );
 
   @override
   Map<String, NativeValue> computeProperties(BuildContext? context) {
     if (context is! _ConfiguredButtonElement) {
-      throw StateError('TextButton requires its configured element.');
+      throw StateError(
+        'A configured label button requires its configured element.',
+      );
     }
     context.ensureNativeConfigurationReady();
     return context._genericButton
@@ -363,10 +401,6 @@ class TextButton extends NativeControl {
 
   @override
   NativeControlElement createElement() => _ConfiguredButtonElement(this);
-
-  // Reuse the configured path for the generic Button's explicit iOS request.
-  static NativeControlElement createConfiguredElement(NativeControl button) =>
-      _ConfiguredButtonElement(button);
 }
 
 /// Retains styleFrom provenance through ButtonStyle.copyWith/merge and themes.
@@ -502,7 +536,7 @@ class _ButtonInputs extends NativeControl {
   IconButton? get iconButton =>
       control is IconButton ? control as IconButton : null;
   IOSButtonConfiguration? get ios => switch (control) {
-    TextButton(:final ios) ||
+    _LabelButton(:final ios) ||
     IconButton(:final ios) ||
     Button(:final ios) => ios,
     _ => throw StateError('Not a configured button.'),
@@ -513,55 +547,55 @@ class _ButtonInputs extends NativeControl {
       ios is IOSBarItemStyle ? ios as IOSBarItemStyle : null;
 
   VoidCallback? get onPressed => switch (control) {
-    TextButton(:final onPressed) ||
+    _LabelButton(:final onPressed) ||
     IconButton(:final onPressed) ||
     Button(:final onPressed) => onPressed,
     _ => null,
   };
   VoidCallback? get onLongPress => switch (control) {
-    TextButton(:final onLongPress) ||
+    _LabelButton(:final onLongPress) ||
     IconButton(:final onLongPress) => onLongPress,
     _ => null,
   };
   ValueChanged<bool>? get onHover => switch (control) {
-    TextButton(:final onHover) || IconButton(:final onHover) => onHover,
+    _LabelButton(:final onHover) || IconButton(:final onHover) => onHover,
     _ => null,
   };
   ValueChanged<bool>? get onFocusChange => switch (control) {
-    TextButton(:final onFocusChange) ||
+    _LabelButton(:final onFocusChange) ||
     IconButton(:final onFocusChange) => onFocusChange,
     _ => null,
   };
   ButtonStyle? get style => switch (control) {
-    TextButton(:final style) || IconButton(:final style) => style,
+    _LabelButton(:final style) || IconButton(:final style) => style,
     _ => null,
   };
   FocusNode? get focusNode => switch (control) {
-    TextButton(:final focusNode) || IconButton(:final focusNode) => focusNode,
+    _LabelButton(:final focusNode) || IconButton(:final focusNode) => focusNode,
     _ => null,
   };
   bool get autofocus => switch (control) {
-    TextButton(:final autofocus) || IconButton(:final autofocus) => autofocus,
+    _LabelButton(:final autofocus) || IconButton(:final autofocus) => autofocus,
     _ => false,
   };
   WidgetStatesController? get statesController => switch (control) {
-    TextButton(:final statesController) ||
+    _LabelButton(:final statesController) ||
     IconButton(:final statesController) => statesController,
     _ => null,
   };
   Clip? get clipBehavior => switch (control) {
-    TextButton(:final clipBehavior) ||
+    _LabelButton(:final clipBehavior) ||
     IconButton(:final clipBehavior) => clipBehavior,
     _ => Clip.none,
   };
   bool? get isSemanticButton => switch (control) {
-    TextButton(:final isSemanticButton) ||
+    _LabelButton(:final isSemanticButton) ||
     IconButton(:final isSemanticButton) => isSemanticButton,
     _ => true,
   };
 
   bool get enabled => switch (control) {
-    TextButton(:final enabled) || IconButton(:final enabled) => enabled,
+    _LabelButton(:final enabled) || IconButton(:final enabled) => enabled,
     Button(:final onPressed) => onPressed != null,
     _ => throw StateError('Not a configured button.'),
   };
@@ -1569,6 +1603,17 @@ class _ButtonConfiguration {
     }
     final contentContext = source ?? element;
     final iconButton = button.iconButton;
+    final labelProfile = switch (button.control) {
+      _LabelButton(:final _labelProfile) => _labelProfile,
+      _ => _LabelButton.text,
+    };
+    if (labelProfile != _LabelButton.text &&
+        context.labelButtonVariantsVersion != 1) {
+      throw UnsupportedError(
+        '${button.control.runtimeType} requires a native host with '
+        'label-button variants capability 1. Rebuild the native app.',
+      );
+    }
     button._validatePlatformStyle();
     final iosStyle = context.platform == 1 ? button._iosStyle : null;
     // Semantic bar appearances keep configured content. UIKit's bar
@@ -1627,9 +1672,13 @@ class _ButtonConfiguration {
         ? 0
         : iosStyle!.cornerStyle!.index + 1;
     final contentLocalStyle = iconButton?._localStyle ?? button.style;
-    final contentThemeStyle = iconButton == null
-        ? TextButtonTheme.of(element).style
-        : IconButtonTheme.of(element).style;
+    final contentThemeStyle = switch (button.control) {
+      FilledButton() => FilledButtonTheme.of(element).style,
+      OutlinedButton() => OutlinedButtonTheme.of(element).style,
+      ElevatedButton() => ElevatedButtonTheme.of(element).style,
+      IconButton() => IconButtonTheme.of(element).style,
+      _ => TextButtonTheme.of(element).style,
+    };
     // ADR-0038 C1: platform appearance isolates shared geometry/background,
     // while admitted typography and content colors remain shared inputs.
     final localStyle = iosStyle == null ? contentLocalStyle : null;
@@ -1669,7 +1718,7 @@ class _ButtonConfiguration {
         (localStyle?.shape != null || themeStyle?.shape != null)) {
       throw UnsupportedError(
         'ButtonStyle.shape is not supported on Android, including '
-        'TextButtonTheme/IconButtonTheme and styleFrom(shape:). '
+        'component themes and styleFrom(shape:). '
         'Use the native button variant/style for its Expressive shape; '
         'use ButtonStyle.side for a border without replacing that shape.',
       );
@@ -1887,7 +1936,7 @@ class _ButtonConfiguration {
       iconMetricsVersion: nativeIconMetrics ? 1 : 0,
       iconSizeScale: iconSizeScale,
       family: iconButton == null ? 1 : 2,
-      style: iconButton?._profile ?? 1,
+      style: iconButton?._profile ?? labelProfile,
       title: title,
       titleMode: flattened == null ? 0 : 1,
       spans: flattened?.toMetricRuns(scale, nativeTypography) ?? const [],

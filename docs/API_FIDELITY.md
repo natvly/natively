@@ -1448,6 +1448,32 @@ child hosting, Flutter focus integration or full Dynamic Type Button typography
 is promised. AppBar and Widget-child variants remain blocked separately;
 ADR-0036 remains Proposed/BLOCKED. No ABI, navigation or layout owner changes.
 
+## Experimental filled, outlined and elevated label buttons
+
+The pinned Flutter 3.47.2 / Dart 3.13.2 revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e` supplies the constructors,
+`styleFrom` methods, `ButtonStyleButton` members and each component theme.
+The native profile contract is recorded in
+[ADR-0037](adr/0037-button-content-projection-and-native-fitting.md#filled-tonal-outlined-and-elevated-label-controls).
+
+| Pinned entry group | Natively classification |
+| --- | --- |
+| `FilledButton`, `FilledButton.tonal`, `OutlinedButton`, `ElevatedButton` | All common constructor entries admitted, including `key`, required nullable `onPressed`, `onLongPress`, `onHover`, `onFocusChange`, `style`, `focusNode`, `autofocus`, `clipBehavior`, `statesController`, and required `child`. Child content uses the existing projected native title contract. |
+| `FilledButton.icon`, `FilledButton.tonalIcon`, `OutlinedButton.icon`, `ElevatedButton.icon` | Same shared entries, with optional `icon` and `iconAlignment` and required `label` replacing `child`. Null icon keeps the label directly. A visible icon must be native-representable. |
+| Inherited `enabled`, `tooltip`, `isSemanticButton`, deprecated base `iconAlignment` | `enabled` is the callback OR. Tooltip remains deferred to the label-button tooltip subsystem. These Flutter constructors do not admit a semantic-role argument. The native role is automatic. Per-icon alignment uses the icon constructor or style, while the deprecated base parameter is not admitted. |
+| Flutter base `ButtonStyleButton`, `createState`, `defaultStyleOf`, `themeStyleOf`, `allOrNull`, `defaultColor`, `scaledPadding`, diagnostics | Flutter rendering and auxiliary Material internals are not admitted. The configured native label owner handles projection and fitting. |
+| `styleFrom` admitted | `foregroundColor`, `backgroundColor`, `disabledForegroundColor`, `disabledBackgroundColor`, `overlayColor`, `textStyle`, `padding`, `minimumSize`, `fixedSize`, `maximumSize`, `alignment`, `iconColor`, `disabledIconColor`, `iconSize`, `iconAlignment`, `side`, `shape` (iOS), `visualDensity`, `tapTargetSize`, `enableFeedback`. |
+| `styleFrom` deferred | `elevation` and enabled/disabled mouse cursors require distinct native state or pointer contracts. A stock ElevatedButton supplies native elevation independently. |
+| `styleFrom` not admitted | `shadowColor`, `surfaceTintColor`, `animationDuration`, `splashFactory`, `backgroundBuilder`, `foregroundBuilder`. Stock variants retain their native paint and feedback. |
+| Component `Theme` and `ThemeData` | The scoped theme constructors (`key`, `data`, `child`), `data`, aspect lookup `of`, style data constructors, `style`, equality/hash and notifications are admitted. Flutter `InheritedTheme.wrap`, style interpolation `lerp` and Flutter diagnostic methods are outside this contract. `ThemeData` takes the three component data objects and supports equality and `copyWith`. |
+
+The `ios` extension can override the native appearance in ordinary placement.
+Android uses the pinned Expressive variant and its current drawable state.
+iOS 18 or later supports a UIKit elevated shadow. Earlier iOS has the neutral
+configuration. Native fitting, insets, rendering and feedback are separate from
+the Flutter oracle. No additional toolbar placement or arbitrary child layout
+is admitted.
+
 ## Experimental TextButton completion — 2026-10-11
 
 The historical first slice and H1–H3 results below remain preserved. The owner's

@@ -203,6 +203,15 @@ public enum NativelyMeasurementHost {
         var clips: Bool = false
         var semanticRole: Bool = true
 
+        var labelVariant: UInt16? {
+            family == 1 && profile > 1 && iosAppearance == 0 && !iosNativeStyle ? profile : nil
+        }
+
+        var usesNativeConfiguration: Bool {
+            family == 2 || labelVariant != nil || iosAppearance != 0 || iosNativeStyle ||
+                visualInsetX > 0 || visualInsetY > 0
+        }
+
         /// Unstyled toolbar icons are content, as with the existing hosted text
         /// path. Selecting a standalone glass factory adds its own fitting and
         /// surface merely because a UIButton is needed for native interaction.
@@ -227,7 +236,14 @@ public enum NativelyMeasurementHost {
         var effectiveIOSAppearance: UInt8 {
             if usesToolbarContentOnlyIcon { return 1 }
             if iosAppearance != 0 { return iosAppearance }
-            if family == 1 { return 1 }
+            if family == 1 {
+                switch labelVariant {
+                case 2: return 4 // filled
+                case 3: return 3 // tinted
+                case 5: return 6 // neutral bordered surface
+                default: return 1 // plain, also the base for an outline
+                }
+            }
             if #available(iOS 26.0, *) { return profile == 2 ? 10 : 9 }
             return profile == 2 ? 4 : 1
         }
@@ -246,8 +262,7 @@ public enum NativelyMeasurementHost {
             button.accessibilityLabel = input.title
             return
         }
-        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle ||
-            input.visualInsetX > 0 || input.visualInsetY > 0 {
+        if input.usesNativeConfiguration {
             configureNativeButton(button, input: input)
             return
         }
@@ -395,10 +410,20 @@ public enum NativelyMeasurementHost {
                 top: padding.top, leading: input.direction == 0 ? padding.right : padding.left,
                 bottom: padding.bottom, trailing: input.direction == 0 ? padding.left : padding.right)
         }
-        if input.borderWidth > 0 || (input.iosNativeStyle && input.borderWidthSpecified) {
+        if input.borderWidth > 0 || (input.iosNativeStyle || input.labelVariant == 4) && input.borderWidthSpecified {
             configuration.background.strokeWidth = input.borderWidth
             if let color = input.borderColor { configuration.background.strokeColor = color }
             else if !input.iosNativeStyle { configuration.background.strokeColor = .separator }
+        } else if input.labelVariant == 4 {
+            configuration.background.strokeWidth = 1
+            configuration.background.strokeColor = .separator
+        }
+        if #available(iOS 18.0, *), input.labelVariant == 5 {
+            var background = configuration.background
+            background.shadowProperties.opacity = 0.24
+            background.shadowProperties.radius = 2
+            background.shadowProperties.offset = CGSize(width: 0, height: 1)
+            configuration.background = background
         }
         if input.shape == 1 || input.cornerRadiusSpecified {
             configuration.background.cornerRadius = CGFloat(input.cornerRadius)
@@ -543,8 +568,7 @@ public enum NativelyMeasurementHost {
             button.isEnabled = template.isEnabled
             return
         }
-        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle ||
-            input.visualInsetX > 0 || input.visualInsetY > 0 {
+        if input.usesNativeConfiguration {
             // Clear legacy setters when changing representation on the retained
             // UIButton; they otherwise override Configuration's new content.
             if button.configuration == nil { button.tintColor = nil }
@@ -671,7 +695,7 @@ public enum NativelyMeasurementHost {
         let family = try integer("buttonFamily")
         let profile = try integer("buttonStyle")
         let mapping = try integer("buttonMappingVersion")
-        guard (family == 1 && profile == 1) ||
+        guard (family == 1 && (profile == 1 || ((2...5).contains(profile) && mapping >= 9))) ||
               (family == 2 && (1...4).contains(profile) && mapping >= 3)
         else { throw ButtonFittingError.configuration }
         guard
@@ -1513,7 +1537,7 @@ public enum NativelyMeasurementHost {
                         !resource.isEmpty && !locale.isEmpty && density.isFinite && density > 0 &&
                         serial > 0 && serial <= UInt64(Int64.max) &&
                         validButtonBounds(minWidth, maxWidth) && validButtonBounds(minHeight, maxHeight)
-                    let profile = ((family == 1 && style == 1) ||
+                    let profile = ((family == 1 && (style == 1 || ((2...5).contains(style) && version >= 11))) ||
                         (family == 2 && (1...4).contains(style) && version >= 5 && title.isEmpty)) && mapping == ((version == 23 || version == 26) ? 9 : version - 2)
                     let status: Int32 = !profile ? -102 : (valid ? 0 : -103)
                     fits.append(ButtonFitRecord(serial: serial, resource: resource, locale: locale, density: density,
@@ -2485,6 +2509,9 @@ public func natively_ios_app_bar_button_abi_version() -> UInt32 {
 
 @_cdecl("natively_ios_native_theme_abi_version")
 public func natively_ios_native_theme_abi_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_label_button_variants_abi_version")
+public func natively_ios_label_button_variants_abi_version() -> UInt32 { 1 }
 
 // Protocol compatibility is available even where the OS subtitle is a no-op.
 @_cdecl("natively_ios_app_bar_content_abi_version")

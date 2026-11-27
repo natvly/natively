@@ -1120,6 +1120,21 @@ text-button iOS styling and the hosted family-1 toolbar default require mapping 
 older hosts fail explicitly before transport. This is a versioned interpretation
 extension, not a new mutation layout or opcode.
 
+### Ordinary label button variants (ADR-0037)
+
+Optional `natively_<platform>_label_button_variants_abi_version()` returns `1`.
+It admits ordinary configured label profiles `2` (filled), `3` (tonal),
+`4` (outlined), and `5` (elevated) for family `1`. The same values occupy the
+existing `u16` fit profile and mounted integer `buttonStyle`. Profile `1`
+remains TextButton. Family `2` remains the distinct IconButton family.
+
+The profiles reuse Android mapping 3 (standard v5 and its existing native
+typography/icon-metrics envelopes) and iOS mapping 9 (v11). The version-1
+capability is negotiated independently of the context record and its absence
+or an unknown version prevents sending the new profiles. Existing hosts may
+continue to receive the unchanged profiles. This capability adds no AppBar
+slot representation, record layout, callback, or native view type.
+
 ### AppBar button hosting capability (ADR-0038)
 
 Optional `natively_<platform>_app_bar_button_abi_version()` returns at least 1

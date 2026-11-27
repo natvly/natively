@@ -128,6 +128,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
           context.appBarSearchResultsLifecycleVersion,
       searchResultsReleasePublication: context.searchResultsReleasePublication,
       nativeButtonTypographyVersion: context.nativeButtonTypographyVersion,
+      labelButtonVariantsVersion: context.labelButtonVariantsVersion,
       nativeButtonIconMetricsVersion: context.nativeButtonIconMetricsVersion,
       nativeThemeVersion: context.nativeThemeVersion,
       navigationBarOptionsVersion: context.navigationBarOptionsVersion,
@@ -256,6 +257,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
   ) => NativeConfiguredButtonRequest(
     context: NativeConfiguredButtonContext(
       appBarSubtreeVersion: request.context.appBarSubtreeVersion,
+      labelButtonVariantsVersion: request.context.labelButtonVariantsVersion,
       nativeButtonTypographyVersion:
           request.context.nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion:

@@ -1406,6 +1406,43 @@ final class ControlTests: XCTestCase {
         try runStyledTextButtonPublicFlow(appearanceOnly: false)
     }
 
+    func testNativelyLabelButtonVariants() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let labels = ["Filled", "Tonal", "Outlined", "Elevated"].flatMap { [$0, "\($0) icon"] }
+        let buttons = labels.map { app.buttons[$0] }
+        XCTAssertTrue(buttons[0].waitForExistence(timeout: 20), app.debugDescription)
+
+        var activations = 0
+        for appearance in ["light", "dark"] {
+            if appearance == "dark" { app.buttons["Toggle appearance"].tap() }
+            XCTAssertTrue(app.staticTexts["Appearance \(appearance)"].waitForExistence(timeout: 8))
+            let capture = XCTAttachment(screenshot: app.screenshot())
+            capture.name = "label-buttons-\(appearance)"
+            capture.lifetime = .keepAlways
+            add(capture)
+
+            for button in buttons {
+                XCTAssertTrue(button.isHittable && button.isEnabled, button.label)
+                button.tap()
+                activations += 1
+                XCTAssertTrue(app.staticTexts["Activations \(activations)"].waitForExistence(timeout: 5))
+            }
+            app.buttons["Toggle enabled"].tap()
+            for button in buttons {
+                XCTAssertFalse(button.isEnabled, button.label)
+                button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            XCTAssertTrue(app.staticTexts["Activations \(activations)"].exists)
+            app.buttons["Toggle enabled"].tap()
+        }
+
+        app.buttons["Toggle filled variant"].tap()
+        buttons[0].tap()
+        XCTAssertTrue(app.staticTexts["Activations \(activations + 1)"].waitForExistence(timeout: 5))
+    }
+
     func testNativelyStyledTextButtonAppearanceFlow() throws {
         continueAfterFailure = false
         try runStyledTextButtonPublicFlow(appearanceOnly: true)

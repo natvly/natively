@@ -1,5 +1,6 @@
 package com.natively.android
 
+import android.graphics.Color
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -214,6 +215,44 @@ class NativelyThemedButtonTest {
         val button = NativelyMeasurementHost.makeConfiguredButton(context,
             NativelyMeasurementHost.ButtonConfiguration("", family = 2, profile = 2, nativeTheme = palette))
         assertEquals(android.graphics.Color.CYAN, button.currentTextColor)
+    }
+
+    @Test fun labelProfilesMapDistinctRolesAndRestoreNativeColors() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val roles = mapOf("primary" to Color.BLUE, "onPrimary" to Color.YELLOW,
+            "secondaryContainer" to Color.GREEN, "onSecondaryContainer" to Color.MAGENTA,
+            "onSurfaceVariant" to Color.RED, "outlineVariant" to Color.CYAN,
+            "surfaceContainerLow" to Color.LTGRAY, "onSurface" to Color.BLACK)
+        val fills = listOf(Color.BLUE, Color.GREEN, Color.TRANSPARENT, Color.LTGRAY)
+        val titles = listOf(Color.YELLOW, Color.MAGENTA, Color.RED, Color.BLUE)
+        val disabled = intArrayOf(-android.R.attr.state_enabled)
+
+        for (brightness in listOf(0, 1)) {
+            for ((index, profile) in (2..5).withIndex()) {
+                val input = NativelyMeasurementHost.ButtonConfiguration("Action", profile = profile, brightness = brightness)
+                val button = NativelyMeasurementHost.makeConfiguredButton(context, input)
+                val stock = NativelyMeasurementHost.makeConfiguredButton(context, input)
+                val themedInput = input.copy(nativeTheme = NativelyThemePalette(brightness, null, roles))
+                val themed = NativelyMeasurementHost.makeConfiguredButton(context, themedInput)
+                NativelyMeasurementHost.applyConfiguredButton(button, themed)
+                assertEquals(fills[index], button.backgroundTintList!!.defaultColor)
+                assertEquals(titles[index], button.currentTextColor)
+                if (profile == 4) assertEquals(Color.CYAN, button.strokeColor!!.defaultColor)
+                assertEquals(Color.alpha(stock.textColors.getColorForState(disabled, 0)),
+                    Color.alpha(button.textColors.getColorForState(disabled, 0)))
+
+                val explicit = NativelyMeasurementHost.makeConfiguredButton(context,
+                    themedInput.copy(background = Color.WHITE, foreground = Color.BLACK))
+                NativelyMeasurementHost.applyConfiguredButton(button, explicit)
+                assertEquals(Color.WHITE, button.backgroundTintList!!.defaultColor)
+                assertEquals(Color.BLACK, button.currentTextColor)
+
+                NativelyMeasurementHost.applyConfiguredButton(button, stock)
+                assertEquals(stock.backgroundTintList!!.defaultColor, button.backgroundTintList!!.defaultColor)
+                assertEquals(stock.textColors.defaultColor, button.currentTextColor)
+                assertEquals(stock.strokeColor?.defaultColor, button.strokeColor?.defaultColor)
+            }
+        }
     }
 
     @Test fun legacyPairingUsesExplicitEnabledFill() {

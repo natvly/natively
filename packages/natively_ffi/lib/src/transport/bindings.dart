@@ -364,6 +364,12 @@ class NativelyFfiBindings {
               '${prefix}_native_button_icon_metrics_abi_version',
             )
           : null,
+      labelButtonVariantsAbiVersion =
+          library.providesSymbol('${prefix}_label_button_variants_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_label_button_variants_abi_version',
+            )
+          : null,
       nativeButtonTypographyAbiVersion =
           library.providesSymbol(
             '${prefix}_native_button_typography_abi_version',
@@ -620,6 +626,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? appBarSearchResultsLifecycleVersion;
   final NativeAbiVersionFn? searchResultsReleasePublication;
   final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;
+  final NativeAbiVersionFn? labelButtonVariantsAbiVersion;
   final NativeAbiVersionFn? nativeButtonIconMetricsAbiVersion;
   final NativeAbiVersionFn? nativeThemeAbiVersion;
   final NativeAbiVersionFn? navigationBarOptionsVersion;

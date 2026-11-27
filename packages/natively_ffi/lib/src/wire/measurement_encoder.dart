@@ -1127,7 +1127,12 @@ class NativelyMeasurementEncoder {
           ].every(
             (v) => v.isFinite && v >= 0 && (request.paddingMode == 1 || v == 0),
           ) ||
-          !((request.family == 1 && request.style == 1) ||
+          !((request.family == 1 &&
+                  (request.style == 1 ||
+                      request.style >= 2 &&
+                          request.style <= 5 &&
+                          request.context.labelButtonVariantsVersion == 1 &&
+                          wireVersion >= (ios ? 11 : 5))) ||
               (wireVersion >= 5 &&
                   request.family == 2 &&
                   request.style >= 1 &&

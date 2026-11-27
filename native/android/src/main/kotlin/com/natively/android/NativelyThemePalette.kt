@@ -34,9 +34,10 @@ internal data class NativelyThemePalette(
         val inverse = role("inverseSurface", com.google.android.material.R.attr.colorSurfaceInverse)
         val onInverse = role("onInverseSurface", com.google.android.material.R.attr.colorOnSurfaceInverse)
         val foreground = when {
-            family != 2 -> primary
             profile == 2 -> onPrimary
             profile == 3 -> onTonal
+            family == 1 && profile != 4 -> primary
+            family == 1 -> variant
             else -> accent ?: variant
         }
         val selectedForeground = when {
@@ -47,8 +48,9 @@ internal data class NativelyThemePalette(
         }
         val uncheckedForeground = if (family == 2 && profile == 2) variant else foreground
         val fill = when {
-            family != 2 || profile == 1 || profile == 4 -> Color.TRANSPARENT
+            profile == 1 || profile == 4 -> Color.TRANSPARENT
             profile == 2 -> primary
+            family == 1 && profile == 5 -> role("surfaceContainerLow", com.google.android.material.R.attr.colorSurfaceContainerLow)
             else -> tonal
         }
         val selectedFill = when {
@@ -77,7 +79,11 @@ internal data class NativelyThemePalette(
             else ColorStateList(arrayOf(disabled, checked, checkable, intArrayOf()),
                 intArrayOf(disabledFill, selectedFill, uncheckedFill, fill))
         }
-        if (family == 2 && profile == 4) {
+        if (family == 1 && profile in 2..5 && profile != 4) {
+            val disabledFill = alpha(onSurface, nativeFill?.getColorForState(disabled, 0) ?: 0)
+            button.backgroundTintList = ColorStateList(arrayOf(disabled, intArrayOf()), intArrayOf(disabledFill, fill))
+        }
+        if (profile == 4) {
             button.strokeColor = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                 intArrayOf(Color.TRANSPARENT, role("outlineVariant", com.google.android.material.R.attr.colorOutlineVariant)))
         }

@@ -243,6 +243,8 @@ class FfiMeasurementTransport {
           bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0,
       nativeButtonTypographyVersion:
           bindings.nativeButtonTypographyAbiVersion?.call() ?? 0,
+      labelButtonVariantsVersion:
+          bindings.labelButtonVariantsAbiVersion?.call() ?? 0,
       nativeThemeVersion: bindings.nativeThemeAbiVersion?.call() ?? 0,
       navigationBarOptionsVersion:
           bindings.navigationBarOptionsVersion?.call() ?? 0,
@@ -318,7 +320,14 @@ class FfiMeasurementTransport {
         'Host does not support native button typography capability 1.',
       );
     }
+    if (requests.any((request) => request.family == 1 && request.style > 1) &&
+        bindings.labelButtonVariantsAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support label-button variants capability 1.',
+      );
+    }
     final bytes = encoder.encodeButtons(requests, version: version);
+
     String describeRequest(int index) =>
         _describeButton(requests[index], subtreeVersion);
     final response = _exchange(

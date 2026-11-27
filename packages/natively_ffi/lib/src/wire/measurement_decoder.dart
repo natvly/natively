@@ -35,6 +35,7 @@ class NativeConfiguredButtonContext {
     this.appBarSearchResultsLifecycleVersion = 0,
     this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
+    this.labelButtonVariantsVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
     this.nativeThemeVersion = 0,
     this.navigationBarOptionsVersion = 0,
@@ -83,6 +84,7 @@ class NativeConfiguredButtonContext {
 
   /// Independent Android native-default button typography capability.
   final int nativeButtonTypographyVersion;
+  final int labelButtonVariantsVersion;
 
   /// Independent Android native-default icon metrics capability.
   final int nativeButtonIconMetricsVersion;
@@ -362,6 +364,7 @@ class NativelyMeasurementDecoder {
     int appBarSearchResultsLifecycleVersion = 0,
     int searchResultsReleasePublication = 0,
     int nativeButtonTypographyVersion = 0,
+    int labelButtonVariantsVersion = 0,
     int nativeButtonIconMetricsVersion = 0,
     int nativeThemeVersion = 0,
     int navigationBarOptionsVersion = 0,
@@ -401,6 +404,7 @@ class NativelyMeasurementDecoder {
       appBarSearchResultsLifecycleVersion: appBarSearchResultsLifecycleVersion,
       searchResultsReleasePublication: searchResultsReleasePublication,
       nativeButtonTypographyVersion: nativeButtonTypographyVersion,
+      labelButtonVariantsVersion: labelButtonVariantsVersion,
       nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
       nativeThemeVersion: nativeThemeVersion,
       navigationBarOptionsVersion: navigationBarOptionsVersion,

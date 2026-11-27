@@ -335,6 +335,11 @@ uint32_t natively_android_native_theme_abi_version(void) {
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_label_button_variants_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
 uint32_t natively_android_native_button_typography_abi_version(void) {
     return 1;
 }

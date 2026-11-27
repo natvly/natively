@@ -131,6 +131,11 @@ onSurfaceVariant (checked primary); filled primary/onPrimary (unchecked toggle
 surfaceContainer/onSurfaceVariant); tonal secondaryContainer/onSecondaryContainer
 (checked secondary/onSecondary); outlined transparent/onSurfaceVariant (checked
 inverseSurface/onInverseSurface), outlineVariant stroke. Text buttons use primary.
+Ordinary filled and tonal label buttons use primary/onPrimary and
+secondaryContainer/onSecondaryContainer, respectively. Outlined labels use a
+transparent surface, onSurfaceVariant content and outlineVariant stroke.
+Elevated labels use surfaceContainerLow/primary. The matching Material style
+still supplies disabled alpha, shape, insets and elevation animation.
 Disabled and ripple alpha come from the existing native selector resources;
 Material owns state choice, ripple and stateful shape. Apply palette before
 explicit control foreground/background/icon/border/overlay overrides.

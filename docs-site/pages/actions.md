@@ -4,6 +4,16 @@ Use a native button for an action people can take, a native menu for related com
 
 Use `TextButton` when the label carries the meaning. Use `IconButton` with a tooltip for an icon-only action. `Icon.adaptive` lets you choose a Material icon and an SF Symbol for the same intent. Check that the symbol is available on your oldest iOS target. Set `onPressed` to null when the command is unavailable.
 
+## Choose a native button variant
+
+Use `FilledButton` for a primary action, `FilledButton.tonal` for a softer filled action, or `OutlinedButton` when the surface should show through. `ElevatedButton` gives an action a raised surface. The icon forms are `FilledButton.icon`, `FilledButton.tonalIcon`, `OutlinedButton.icon`, and `ElevatedButton.icon`. Use a single-line `Text` label and `Icon.adaptive` for an icon on both platforms. Leave `icon` unset to show just the label.
+
+Run the sample and tap **Save draft**. The state label updates and Save disables. The other actions remain available. Try Android and iOS in both appearances to see their native variants.
+
+{{example:label_button_variants.dart}}
+
+Android uses Material Expressive styles and their native elevation, shape and feedback. iOS uses UIKit filled, tinted, outlined and neutral bordered appearances. An elevated button adds a native shadow on iOS 18 or later. Earlier iOS retains the neutral surface without the shadow. `ButtonStyle` supports the ordinary native button fields, including colors and padding. The platform selects elevation and shadow behavior. Rebuild the native app when adopting these widgets with an older host. Use these variants in ordinary widget layout and refer to the existing AppBar action guide for toolbar buttons. [Component themes](/theming/#apply-a-widgetstateproperty-to-a-button)
+
 ## Show progress and group related commands
 
 The note screen disables **Save note** during a one-second operation and displays a status label beside a `CircularProgressIndicator`. After an `await`, it checks `mounted` before calling `setState`. The archive command lives in a `MenuAnchor` attached to the AppBar action. When the host cannot present the menu, the same command appears as a text button.

@@ -53,6 +53,17 @@ NativeConfiguredButtonRequest _request(String title) =>
     );
 
 void main() {
+  test('label variant capability leaves existing context bytes intact', () {
+    for (final capability in [null, 1, 2]) {
+      final bindings = _Bindings(3, labelVariantsVersion: capability);
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+      expect(context.labelButtonVariantsVersion, capability ?? 0);
+      expect(bindings.observedRequests.single, _hex(_contextRequest));
+    }
+  });
+
   test(
     'UIKit badge capability leaves navigation tiers and measurement bytes intact',
     () {
@@ -1004,6 +1015,10 @@ class _Bindings implements NativelyFfiBindings {
   @override
   int Function()? get nativeButtonIconMetricsAbiVersion => null;
 
+  @override
+  int Function()? get labelButtonVariantsAbiVersion =>
+      labelVariantsVersion == null ? null : () => labelVariantsVersion!;
+
   _Bindings(
     this.version, {
     this.styledVersion,
@@ -1013,6 +1028,7 @@ class _Bindings implements NativelyFfiBindings {
     this.menuVersion,
     this.subtreeVersion,
     this.typographyVersion,
+    this.labelVariantsVersion,
     this.resultsLifecycleVersion,
     this.releaseVersion,
     this.scrollDismissalVersion,
@@ -1041,6 +1057,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? menuVersion;
   final int? subtreeVersion;
   final int? typographyVersion;
+  final int? labelVariantsVersion;
   final int? resultsLifecycleVersion;
   final int? releaseVersion;
   final int? scrollDismissalVersion;

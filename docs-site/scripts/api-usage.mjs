@@ -49,6 +49,8 @@ const groups = [
   ]],
   ['Buttons and icons', 'First configured TextButton; Independent public button widgets; Adaptive icons', [
     ['try', '/actions/#choose-a-labeled-or-icon-action', 'TextButton IconButton Icon IconData'],
+    ['try', '/actions/#choose-a-native-button-variant', 'FilledButton OutlinedButton ElevatedButton'],
+    ['try', '/theming/#apply-a-widgetstateproperty-to-a-button', 'FilledButtonTheme FilledButtonThemeData OutlinedButtonTheme OutlinedButtonThemeData ElevatedButtonTheme ElevatedButtonThemeData'],
     ['try', '/actions/#pair-platform-icons-and-provide-a-fallback', 'Icons SFSymbol SFSymbols'],
     ['try', '/theming/#apply-a-widgetstateproperty-to-a-button', 'ButtonStyle TextButtonTheme TextButtonThemeData IconButtonTheme IconButtonThemeData WidgetState WidgetStateProperty WidgetStatePropertyAll'],
     ['try', '/actions/#group-toolbar-actions-and-style-standalone-buttons', 'IOSButtonStyle IOSButtonAppearance'],
@@ -124,6 +126,8 @@ const options = [
   ['behavior', '/contracts/router/#choose-what-back-should-do', 'Navigator.goPath Navigator.pushPath Navigator.replacePath Navigator.goNamed Navigator.pushNamed Navigator.replaceNamed'],
   ['try', '/text-and-images/#copy-a-value-with-clipboard', 'Clipboard.setData Clipboard.getData Clipboard.hasStrings'],
   ['try', '/theming/#apply-a-widgetstateproperty-to-a-button', 'WidgetStateProperty.fromMap'],
+  ['try', '/actions/#choose-a-native-button-variant', 'FilledButton.icon FilledButton.tonal FilledButton.tonalIcon OutlinedButton.icon ElevatedButton.icon'],
+  ['behavior', '/theming/#apply-a-widgetstateproperty-to-a-button', 'ThemeData.filledButtonTheme ThemeData.outlinedButtonTheme ThemeData.elevatedButtonTheme'],
   ['try', '/theming/#decorate-and-transform-a-card', 'Transform.rotate'],
   ['behavior', '/theming/#choose-a-decoration-option', 'Transform.scale Transform.translate'],
   ['try', '/forms/#edit-secrets-and-notes', 'TextField.obscureText TextField.minLines TextField.maxLines InputDecoration.border'],

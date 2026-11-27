@@ -30,6 +30,7 @@ internal class NativelyConfiguredButton(
 ) : MaterialButton(context, null, styleAttribute) {
     var stateEvent: ((String, Boolean) -> Unit)? = null
     var semanticButtonRole = true
+    val usesElevatedLabelStyle = styleAttribute == com.google.android.material.R.attr.materialButtonElevatedStyle
     var defaultIconSize = iconSize
         private set
 
@@ -167,16 +168,27 @@ object NativelyMeasurementHost {
             context.createConfigurationContext(local),
             com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar
         )
-        val attribute = if (input.family == 2) when (input.profile) {
-            1 -> com.google.android.material.R.attr.materialIconButtonStyle
-            2 -> com.google.android.material.R.attr.materialIconButtonFilledStyle
-            3 -> com.google.android.material.R.attr.materialIconButtonFilledTonalStyle
-            4 -> com.google.android.material.R.attr.materialIconButtonOutlinedStyle
-            else -> error("Unsupported icon profile")
-        } else androidx.appcompat.R.attr.borderlessButtonStyle
+        val attribute = when (input.family) {
+            1 -> when (input.profile) {
+                1 -> androidx.appcompat.R.attr.borderlessButtonStyle
+                2 -> com.google.android.material.R.attr.materialButtonStyle
+                3 -> com.google.android.material.R.attr.materialButtonTonalStyle
+                4 -> com.google.android.material.R.attr.materialButtonOutlinedStyle
+                5 -> com.google.android.material.R.attr.materialButtonElevatedStyle
+                else -> error("Unsupported label button profile")
+            }
+            2 -> when (input.profile) {
+                1 -> com.google.android.material.R.attr.materialIconButtonStyle
+                2 -> com.google.android.material.R.attr.materialIconButtonFilledStyle
+                3 -> com.google.android.material.R.attr.materialIconButtonFilledTonalStyle
+                4 -> com.google.android.material.R.attr.materialIconButtonOutlinedStyle
+                else -> error("Unsupported icon button profile")
+            }
+            else -> error("Unsupported button family")
+        }
         val style = TypedValue()
         check(themed.theme.resolveAttribute(attribute, style, true))
-        if (input.family == 1) {
+        if (input.family == 1 && input.profile == 1) {
             check(style.resourceId == com.google.android.material.R.style.Widget_Material3Expressive_Button_TextButton)
         }
 
@@ -381,8 +393,12 @@ object NativelyMeasurementHost {
         if (button.minimumHeight != template.minimumHeight) {
             button.minimumHeight = template.minimumHeight
         }
-        if (button.elevation != template.elevation) button.elevation = template.elevation
-        // Retain the managed background and animator through active native presses.
+        // A detached elevated template does not carry the live animator's elevation.
+        val ownsElevation = (template as? NativelyConfiguredButton)?.usesElevatedLabelStyle == true &&
+            button.stateListAnimator != null
+        if (!ownsElevation && button.elevation != template.elevation) {
+            button.elevation = template.elevation
+        }
     }
 
     internal fun buttonConfiguration(
@@ -406,7 +422,7 @@ object NativelyMeasurementHost {
         val current = currentButtonContext(context)
         val family = integer("buttonFamily").toInt()
         val profile = integer("buttonStyle").toInt()
-        require((family == 1 && profile == 1) ||
+        require((family == 1 && (profile == 1 || profile in 2..5 && integer("buttonMappingVersion") == 3L)) ||
             (family == 2 && profile in 1..4 && integer("buttonMappingVersion") == 3L))
         require(integer("buttonMappingVersion") in 1L..3L && integer("buttonMetricContext") == current.serial &&
             number("buttonDensity") == current.density &&
@@ -888,7 +904,10 @@ object NativelyMeasurementHost {
             bounds(minWidth, maxWidth) && bounds(minHeight, maxHeight) &&
             listOf(minWidth, maxWidth, minHeight, maxHeight).all { representable(it) } &&
             fontPixels.isFinite() && (fontPixels > 0 || optional && fontPixels == 0.0) && fontPixels <= Float.MAX_VALUE.toDouble()
-        val status = if (!((family == 1 && style == 1) || (family == 2 && style in 1..4 && (version == 5 || optional || version == 23) && title.isEmpty())) || mapping != (if (optional || version == 23) 3 else version - 2)) -102 else if (valid) 0 else -103
+        val labelProfile = family == 1 && (style == 1 || style in 2..5 && version >= 5)
+        val iconProfile = family == 2 && style in 1..4 && (version == 5 || optional || version == 23) && title.isEmpty()
+        val expectedMapping = if (optional || version == 23) 3 else version - 2
+        val status = if (!(labelProfile || iconProfile) || mapping != expectedMapping) -102 else if (valid) 0 else -103
         return ButtonFitRecord(serial, density, locale, resource,
             input,
             minWidth, maxWidth, minHeight, maxHeight, status)

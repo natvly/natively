@@ -479,6 +479,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     required this.width,
     required this.presentation,
     required this.title,
+    this.startPadding,
+    this.endPadding,
     this.direction = 1,
     this.brightness = 1,
     this.textScale = 1,
@@ -518,6 +520,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
 
   final ConfiguredButtonMeasurementContext context;
   final double width;
+  final double? startPadding, endPadding;
   final int presentation, direction, brightness;
   final String title, fontFamily;
   final double textScale, fontSize;
@@ -555,12 +558,26 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     if (context.platform != 2 ||
         context.mappingVersion != 3 ||
         context.staticAppBarMeasurementVersion < 1 ||
-        context.staticAppBarMeasurementVersion > 5 ||
+        context.staticAppBarMeasurementVersion > 6 ||
         ((presentation == 0 || presentation == 3) &&
             context.staticAppBarMeasurementVersion < 2)) {
       throw UnsupportedError(
         'Host does not support AppBar intrinsic measurement for this presentation (standard/pinned row require capability v2).',
       );
+    }
+    if (startPadding != null || endPadding != null) {
+      if (context.staticAppBarMeasurementVersion != 6) {
+        throw UnsupportedError('Host requires AppBar padding capability 6.');
+      }
+      if ([startPadding, endPadding].any(
+        (value) =>
+            value != null &&
+            (!value.isFinite ||
+                value < 0 ||
+                value * context.density > 0x1fffffff),
+      )) {
+        throw ArgumentError('Invalid AppBar measurement padding.');
+      }
     }
     if (subtrees.isNotEmpty) {
       if (!const [1, 2, 3].contains(context.appBarSubtreeVersion) ||
@@ -617,7 +634,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     final passive = actionPresentations.contains(3);
     if (passive &&
         (context.passiveAppBarActionsVersion != 1 ||
-            context.staticAppBarMeasurementVersion != 5 ||
+            context.staticAppBarMeasurementVersion < 5 ||
             !const [1, 2, 3].contains(context.appBarSubtreeVersion))) {
       throw UnsupportedError(
         'Passive AppBar actions require passive capability 1, subtree 1 and intrinsic capability 5. Rebuild the native host.',
@@ -762,6 +779,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       other is StaticAppBarMeasurementRequest &&
       context == other.context &&
       width == other.width &&
+      startPadding == other.startPadding &&
+      endPadding == other.endPadding &&
       presentation == other.presentation &&
       title == other.title &&
       direction == other.direction &&
@@ -808,6 +827,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
   int get hashCode => Object.hashAll([
     context,
     width,
+    startPadding,
+    endPadding,
     presentation,
     title,
     direction,

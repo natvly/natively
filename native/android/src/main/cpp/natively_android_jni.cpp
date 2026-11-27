@@ -316,7 +316,7 @@ uint32_t natively_android_measurement_abi_version(void) {
 
 __attribute__((visibility("default")))
 uint32_t natively_android_static_appbar_measurement_abi_version(void) {
-    return 5;
+    return 6;
 }
 
 __attribute__((visibility("default")))

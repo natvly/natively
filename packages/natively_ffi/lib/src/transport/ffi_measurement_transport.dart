@@ -342,7 +342,7 @@ class FfiMeasurementTransport {
     if (requests.isEmpty) return const [];
     final capability = bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0;
     if (capability < 1 ||
-        capability > 5 ||
+        capability > 6 ||
         requests.any(
           (request) =>
               request.context.staticAppBarMeasurementVersion != capability ||
@@ -355,7 +355,10 @@ class FfiMeasurementTransport {
         'Host does not support the requested AppBar intrinsic measurement capability.',
       );
     }
-    final version = requests.any((r) => r.actionPresentations.contains(3))
+    final version =
+        requests.any((r) => r.startPadding != null || r.endPadding != null)
+        ? 28
+        : requests.any((r) => r.actionPresentations.contains(3))
         ? 21
         : requests.any((r) => r.subtrees.isNotEmpty)
         ? 19
@@ -392,12 +395,16 @@ class FfiMeasurementTransport {
         'Host does not support AppBar search placement capability 1.',
       );
     }
-    if (version == 18 && bindings.appBarSearchEntryVersion?.call() != 1) {
+    if ((version == 18 ||
+            version == 28 && requests.any((r) => r.searchEntry != 0)) &&
+        bindings.appBarSearchEntryVersion?.call() != 1) {
       throw UnsupportedError(
         'Host does not support AppBar search entry capability 1.',
       );
     }
-    if (version >= 19 &&
+    if ((version == 19 ||
+            version == 21 ||
+            requests.any((r) => r.subtrees.isNotEmpty)) &&
         (capability < 4 ||
             !const [
               1,
@@ -408,8 +415,9 @@ class FfiMeasurementTransport {
         'Host does not support AppBar subtree sizing capability 1.',
       );
     }
-    if (version == 21 &&
-        (capability != 5 ||
+    if ((version == 21 ||
+            requests.any((r) => r.actionPresentations.contains(3))) &&
+        (capability < 5 ||
             bindings.passiveAppBarActionsAbiVersion?.call() != 1)) {
       throw UnsupportedError(
         'Host does not support passive AppBar actions capability 1.',

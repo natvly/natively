@@ -276,6 +276,30 @@ class StaticAppBarMeasurementTest {
     }
 
 
+    @Test fun v28PaddingFollowsSearchAndSubtreeRecords() {
+        val search = "01000400000046696e6400".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        fun input(start: Double, end: Double, trailing: Boolean = false): ByteBuffer {
+            val prior = request(320.0, 3, 1.0, false, mixed = true,
+                search = search, placement = 0, entry = 1)
+            return ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN).apply {
+                put(prior)
+                putInt(4).putShort(2).putShort(0) // v21 empty subtree section
+                putDouble(start).putDouble(end)
+                if (trailing) put(0)
+                putInt(4, 28).putInt(12, position() - 16).putInt(16, position() - 16)
+                flip()
+            }
+        }
+        fun measure(record: ByteBuffer): Long {
+            val result = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            return NativelyMeasurementHost.measureBatch(record, result, context)
+        }
+        assertEquals(68L, measure(input(12.0, -1.0)))
+        assertEquals(68L, measure(input(-1.0, 0.0)))
+        assertEquals(-103L, measure(input(Double.NaN, 0.0)))
+        assertEquals(-5L, measure(input(12.0, 18.0, trailing = true)))
+    }
+
     @Test fun v18EntryHasExactOuterFramingAndPreservesNestedButtons() {
         val record = "01000400000046696e6400".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
         for (entry in 0..3) for (placement in 0..1) for (mixed in listOf(false, true)) {

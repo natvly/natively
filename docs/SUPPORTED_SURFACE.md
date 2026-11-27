@@ -1604,6 +1604,13 @@ iOS appearances. Android title fitting/rendering preserves unspecified native
 typography fields even when other fields are explicit; fresh independent partial-font
 checks cover Android. Existing iOS title behavior is unchanged.
 
+`AndroidAppBarStyle.startPadding` and `endPadding` are experimental dp
+overrides for the compact row of every AppBar size. Each null side keeps the
+current Material style, and an explicit zero removes padding on that side.
+Direction, native margins, content insets, touch targets and expanded-title
+placement keep their native behavior. This has no effect on iOS or older
+Android hosts. [Padding and host support](adr/0042-android-appbar-padding.md).
+
 On iOS, and on Android in collapsing mode, an expanded route admits a
 non-scrolling body or one vertical primary scroll owner. Competing or nested-horizontal primary scroll compositions throw.
 Owner decision (2026-10-23): a nested scroll first created in a lazy window is

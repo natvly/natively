@@ -175,29 +175,31 @@ class _TitleState extends State<_Title> {
       const SizedBox(width: 100, height: 20, child: Text('Composed'));
 }
 
-ConfiguredButtonMeasurementContext _contextFor(int platform) =>
-    ConfiguredButtonMeasurementContext(
-      platform: platform,
-      mappingVersion: platform == 2 ? 3 : 9,
-      osMajorVersion: platform == 2 ? 36 : 27,
-      osMinorVersion: 0,
-      osPatchVersion: 0,
-      metricContextSerial: 7,
-      density: 2,
-      locale: 'en',
-      resourceIdentity: 'center',
-      appBarContentVersion: platform == 1 ? 3 : 1,
-      staticAppBarMeasurementVersion: 4,
-      appBarSubtreeVersion: 1,
-      appBarButtonHostingVersion: 1,
-      nativeButtonTypographyVersion: 1,
-      nativeButtonIconMetricsVersion: 1,
-      appBarSearchVersion: 1,
-      appBarSearchResultsLifecycleVersion: 1,
-      searchResultsReleasePublication: 1,
-      appBarSearchPlacementVersion: 1,
-      appBarSearchEntryVersion: 1,
-    );
+ConfiguredButtonMeasurementContext _contextFor(
+  int platform, {
+  int staticVersion = 4,
+}) => ConfiguredButtonMeasurementContext(
+  platform: platform,
+  mappingVersion: platform == 2 ? 3 : 9,
+  osMajorVersion: platform == 2 ? 36 : 27,
+  osMinorVersion: 0,
+  osPatchVersion: 0,
+  metricContextSerial: 7,
+  density: 2,
+  locale: 'en',
+  resourceIdentity: 'center',
+  appBarContentVersion: platform == 1 ? 3 : 1,
+  staticAppBarMeasurementVersion: staticVersion,
+  appBarSubtreeVersion: 1,
+  appBarButtonHostingVersion: 1,
+  nativeButtonTypographyVersion: 1,
+  nativeButtonIconMetricsVersion: 1,
+  appBarSearchVersion: 1,
+  appBarSearchResultsLifecycleVersion: 1,
+  searchResultsReleasePublication: 1,
+  appBarSearchPlacementVersion: 1,
+  appBarSearchEntryVersion: 1,
+);
 
 class _Screen extends StatelessWidget {
   const _Screen({
@@ -228,6 +230,50 @@ class _Screen extends StatelessWidget {
 void main() {
   NativeNode bar(_Fixture f) => f.engine.committedSnapshot.nodes.values
       .singleWhere((n) => n.viewType.value == 'AppBar');
+
+  test(
+    'logical padding projects independent values and clears on retained bars',
+    () {
+      for (final (platform, version) in [(2, 6), (2, 5), (1, 6)]) {
+        final fixture = _Fixture(
+          const AppBar(title: Text('Chats')),
+          context: _contextFor(platform, staticVersion: version),
+        );
+        addTearDown(fixture.dispose);
+        final id = bar(fixture).id;
+        final canApply = platform == 2 && version == 6;
+        for (final (start, end) in <(double?, double?)>[
+          (12, null),
+          (null, 18),
+          (12, 18),
+          (0, 0),
+          (null, null),
+        ]) {
+          fixture.update(
+            AppBar(
+              android: AndroidAppBarStyle(startPadding: start, endPadding: end),
+
+              title: const Text('Chats'),
+            ),
+          );
+          expect(bar(fixture).id, id);
+          expect(
+            bar(fixture).properties['appBarStartPadding'],
+            canApply && start != null ? NativeValue.double(start) : null,
+          );
+          expect(
+            bar(fixture).properties['appBarEndPadding'],
+            canApply && end != null ? NativeValue.double(end) : null,
+          );
+          if (platform == 2) {
+            final request = fixture.service.appBarRequests.last;
+            expect(request.startPadding, canApply ? start : null);
+            expect(request.endPadding, canApply ? end : null);
+          }
+        }
+      }
+    },
+  );
 
   test('plain native titles do not publish ordinary paragraph properties', () {
     for (final platform in [1, 2]) {

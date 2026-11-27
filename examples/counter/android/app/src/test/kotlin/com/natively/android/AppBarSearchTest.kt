@@ -3,7 +3,9 @@ package com.natively.android
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.MenuItem
 import android.widget.LinearLayout
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.search.SearchView
 import org.junit.Assert.*
 import org.junit.Test
@@ -48,6 +50,61 @@ class AppBarSearchTest {
             assertEndMargin(defaultEnd)
             bar.refreshTheme(theme(false))
             assertEndMargin(defaultEnd)
+        }
+    }
+
+    @Test fun paddingMovesNativeControlsWithoutResizingTheirTargets() {
+        val context = theme(true)
+        val density = context.resources.displayMetrics.density.toDouble()
+        val width = (400 * density).toInt()
+        val margin = (4 * density).toInt()
+        for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
+            val bar = NativelyAppBar.create(context)
+            bar.configure(2, "Chats", direction)
+            val leading = MaterialButton(context, null,
+                com.google.android.material.R.attr.materialIconButtonFilledTonalStyle)
+            leading.layoutParams = LinearLayout.LayoutParams(-2, -2)
+            bar.setLeadingControl(leading)
+            val action = MaterialButton(context, null,
+                com.google.android.material.R.attr.materialIconButtonFilledTonalStyle)
+            bar.toolbar.menu.add("Add").apply {
+                actionView = action
+                setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            }
+            val row = bar.toolbar.parent as LinearLayout
+            val search = NativelyAppBarSearch(context)
+            fun layout() {
+                bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                bar.layout(0, 0, width, bar.measuredHeight)
+            }
+            fun startGap() = if (direction == View.LAYOUT_DIRECTION_RTL) row.width - leading.right else leading.left
+            fun endGap() = if (direction == View.LAYOUT_DIRECTION_RTL) bar.toolbar.left else row.width - bar.toolbar.right
+
+            layout()
+            val targetSizes = listOf(leading.width, leading.height, action.width, action.height)
+            assertTrue(targetSizes.all { it > 0 })
+            for ((start, end) in listOf(12.0 to null, null to 18.0, 12.0 to 18.0, 0.0 to 0.0, null to null)) {
+                bar.setHorizontalPadding(start, end, density)
+                layout()
+                assertEquals(((start ?: 0.0) * density).toInt(), startGap())
+                assertEquals(margin + ((end ?: 0.0) * density).toInt(), endGap())
+                assertEquals(targetSizes, listOf(leading.width, leading.height, action.width, action.height))
+            }
+            bar.setHorizontalPadding(12.0, null, density)
+            bar.setSearchBar(search.searchBar, integrated = true)
+            layout()
+            assertEquals((12 * density).toInt(), startGap())
+            assertEquals(0, endGap())
+            bar.refreshTheme(theme(false))
+            layout()
+            assertEquals((12 * density).toInt(), startGap())
+            assertEquals(0, endGap())
+            bar.setSearchBar(null)
+            bar.setHorizontalPadding(null, null, density)
+            layout()
+            assertEquals(0, startGap())
+            assertEquals(margin, endGap())
         }
     }
 

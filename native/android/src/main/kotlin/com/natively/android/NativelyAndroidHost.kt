@@ -3505,6 +3505,10 @@ class NativelyAndroidHost(
             subtreeSlots.values.forEach { it.publishBounds() }
             if (barId in changedButtons) {
                 val properties = shadowButtonProperties[barId].orEmpty()
+                nativeBar.setHorizontalPadding(
+                    (properties["appBarStartPadding"] as? NativelyValue.DoubleValue)?.value,
+                    (properties["appBarEndPadding"] as? NativelyValue.DoubleValue)?.value,
+                    density.toDouble())
                 applyAppBarTitle(bar, properties)
                 nativeBar.configure((properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
                     bar.title ?: "", bar.layoutDirection,
@@ -3971,6 +3975,8 @@ if (entry is PlatformNode.NativeView) {
             (value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
+            "appBarStartPadding", "appBarEndPadding" -> value is NativelyValue.NullValue ||
+                value is NativelyValue.DoubleValue && NativelyAppBar.validPadding(value.value, density.toDouble())
             "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L
             "appBarDirection" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..1L
             "searchNode", "appBarLeadingId", "appBarTitleRoot" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0

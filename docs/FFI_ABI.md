@@ -1659,6 +1659,18 @@ Android can refresh open rows; UIKit menu content is a snapshot until reopen.
 This extension does not turn a passive root into a button or add Dev-specific
 interpretation. No executable Live Dev consumer has been validated.
 
+### Android AppBar padding — ADR-0042
+
+Android static AppBar capability **6** admits nullable f64 SET_PROPERTY values
+`appBarStartPadding` and `appBarEndPadding` on AppBar. NATM **v28** extends
+the v21 request with two little-endian f64 values after the subtree section.
+The order is start then end. Exactly `-1.0` means absent in the fitting
+record. An explicit zero remains a value. Each nonnegative value must be
+finite and at most `0x1fffffff` when scaled to pixels. The response shape
+is unchanged. Padding is part of native fitting and the Dart measurement key.
+Unpadded requests keep their prior wire versions, and older hosts receive
+neither mounted property. [Decision record](adr/0042-android-appbar-padding.md).
+
 ### MenuAnchor requests and observations — ADR-0047 / ABI8
 
 Additive opcode **0x10 MENU_ACTIVE** has exactly17 payload bytes: existing associated

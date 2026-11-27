@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import kotlin.math.roundToInt
 
 /**
  * Native leaf composition. Standalone, native intrinsic fitting informs the
@@ -96,6 +97,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             return NativelyAppBar(themed, com.google.android.material.appbar.MaterialToolbar(themed))
         }
 
+        fun validPadding(value: Double, density: Double): Boolean =
+            value.isFinite() && value >= 0 && value * density <= 0x1fffffff
+
         fun metricTitle(context: Context, text: String, size: Double, family: String?, weight: Int, style: Int): android.text.SpannableString {
             val title = android.text.SpannableString(text)
             if (family != null || weight != 0 || style != 255) {
@@ -114,7 +118,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     // logical ordering and the Toolbar's remaining width (ADR-0041).
     private val chrome = object : LinearLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            slotOfferWidth = MeasureSpec.getSize(widthMeasureSpec)
+            slotOfferWidth = (MeasureSpec.getSize(widthMeasureSpec) - paddingStart - paddingEnd)
+                .coerceAtLeast(0)
             // CTL's title anchor is MATCH_PARENT inside Toolbar. Measure native
             // row content intrinsically before applying the parent's height so
             // that anchor cannot turn a compact row into the expanded surface.
@@ -188,6 +193,32 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private var integratedSearch = false
     private var integratedHost: AppBarLayout? = null
     private var nativeButtonGravity: Int? = null
+    private var startPaddingOverride: Int? = null
+    private var endPaddingOverride: Int? = null
+    private var nativePaddingStart = toolbar.paddingStart
+    private var nativePaddingEnd = toolbar.paddingEnd
+
+    fun setHorizontalPadding(start: Double?, end: Double?, density: Double) {
+        startPaddingOverride = start?.let { (it * density).roundToInt() }
+        endPaddingOverride = end?.let { (it * density).roundToInt() }
+        applyHorizontalPadding()
+    }
+
+    private fun applyHorizontalPadding() {
+        // An override belongs outside the native leading sibling and toolbar.
+        // Unspecified values stay where the active style puts them.
+        chrome.setPaddingRelative(startPaddingOverride ?: 0, chrome.paddingTop,
+            endPaddingOverride ?: 0, chrome.paddingBottom)
+        toolbar.setPaddingRelative(if (startPaddingOverride == null) nativePaddingStart else 0,
+            toolbar.paddingTop, if (endPaddingOverride == null) nativePaddingEnd else 0, toolbar.paddingBottom)
+    }
+
+    private fun refreshToolbarPadding(native: Toolbar) {
+        nativePaddingStart = native.paddingStart
+        nativePaddingEnd = native.paddingEnd
+        toolbar.setPaddingRelative(nativePaddingStart, native.paddingTop, nativePaddingEnd, native.paddingBottom)
+        applyHorizontalPadding()
+    }
 
     internal var slotOfferWidth = 0
         private set
@@ -252,7 +283,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         refreshToolbarTheme(native)
         toolbar.background = native.background
         toolbar.minimumHeight = native.minimumHeight
-        toolbar.setPaddingRelative(native.paddingStart, native.paddingTop, native.paddingEnd, native.paddingBottom)
+        refreshToolbarPadding(native)
         toolbar.setContentInsetsRelative(native.contentInsetStart, native.contentInsetEnd)
         toolbar.contentInsetStartWithNavigation = native.contentInsetStartWithNavigation
         toolbar.contentInsetEndWithActions = native.contentInsetEndWithActions
@@ -557,6 +588,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         else {
             val native = com.google.android.material.appbar.MaterialToolbar(assemblyContext())
             refreshToolbarTheme(native)
+            refreshToolbarPadding(native)
             applyToolbarEndMargin(native.context)
         }
         integratedHost?.let(::styleSearchHost)

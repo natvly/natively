@@ -40,17 +40,20 @@ enum AndroidAppBarTitleAlignment {
   center,
 }
 
-/// Android-native AppBar size and title-placement overrides.
+/// Android-native AppBar size, title-placement and compact-row padding.
 ///
 /// Null alignment values preserve the themed native placement; clearing an
 /// override restores that default. Compact and expanded placement are separate.
 /// The alignment fields intentionally have no effect on iOS. Native title
 /// wrapping and truncation remain platform-owned.
 class AndroidAppBarStyle {
+  /// Creates Android AppBar overrides. Omit a field to preserve native styling.
   const AndroidAppBarStyle({
     this.collapsingSize,
     this.titleAlignment,
     this.expandedTitleAlignment,
+    this.startPadding,
+    this.endPadding,
   });
 
   /// Optional confirmation of medium/large titleSize; it must match the AppBar.
@@ -65,16 +68,39 @@ class AndroidAppBarStyle {
   /// Null restores native placement; intentionally has no effect on iOS.
   final AndroidAppBarTitleAlignment? expandedTitleAlignment;
 
+  /// Logical start padding of the compact row, in dp.
+  ///
+  /// Values must be finite and nonnegative. Null keeps the active native
+  /// style. Zero removes only its start padding.
+  /// The configured leading control moves with the row. Native content insets
+  /// and button insets still apply. This has no effect on iOS or older hosts.
+  final double? startPadding;
+
+  /// Logical end padding of the compact row, in dp.
+  ///
+  /// Values must be finite and nonnegative. Null keeps the active native
+  /// style. Zero removes only its end padding.
+  /// The native toolbar end margin and button insets still apply. This has no
+  /// effect on iOS or older hosts.
+  final double? endPadding;
+
   @override
   bool operator ==(Object other) =>
       other is AndroidAppBarStyle &&
       collapsingSize == other.collapsingSize &&
       titleAlignment == other.titleAlignment &&
-      expandedTitleAlignment == other.expandedTitleAlignment;
+      expandedTitleAlignment == other.expandedTitleAlignment &&
+      startPadding == other.startPadding &&
+      endPadding == other.endPadding;
 
   @override
-  int get hashCode =>
-      Object.hash(collapsingSize, titleAlignment, expandedTitleAlignment);
+  int get hashCode => Object.hash(
+    collapsingSize,
+    titleAlignment,
+    expandedTitleAlignment,
+    startPadding,
+    endPadding,
+  );
 }
 
 /// An ordered group of top-level AppBar action keys. iOS-only.
@@ -533,6 +559,29 @@ class _AppBarElement extends NativeControlElement {
         : bar.android?.titleAlignment ?? sharedAlignment;
 
     final contentVersion = root.measurementContext?.appBarContentVersion;
+    final paddingContext = root.measurementContext;
+    final paddingDensity = paddingContext?.density ?? 1;
+    final supportsPadding =
+        !_iosManaged &&
+        paddingContext?.platform == 2 &&
+        paddingContext?.staticAppBarMeasurementVersion == 6;
+    final startPadding = bar.android?.startPadding;
+    final endPadding = bar.android?.endPadding;
+    for (final (name, value) in [
+      ('startPadding', startPadding),
+      ('endPadding', endPadding),
+    ]) {
+      if (value != null &&
+          (!value.isFinite ||
+              value < 0 ||
+              value * paddingDensity > 0x1fffffff)) {
+        throw ArgumentError.value(
+          value,
+          'AndroidAppBarStyle.$name',
+          'must be finite, nonnegative and fit in native pixels',
+        );
+      }
+    }
     if ((subtitle != null ||
             (!_iosManaged &&
                 (compactAlignment != null ||
@@ -662,6 +711,10 @@ class _AppBarElement extends NativeControlElement {
         'searchNode': NativeValue.int(element.nativeId.value),
       if (bar.titleSize != AppBarTitleSize.standard)
         'appBarTitleSize': NativeValue.int(bar.titleSize.index),
+      if (supportsPadding && startPadding != null)
+        'appBarStartPadding': NativeValue.double(startPadding),
+      if (supportsPadding && endPadding != null)
+        'appBarEndPadding': NativeValue.double(endPadding),
       if (titleHost != null)
         'appBarTitleRoot': NativeValue.int(titleHost.rootId.value),
       if (leadingId != null)
@@ -755,6 +808,9 @@ class _AppBarElement extends NativeControlElement {
     final request = StaticAppBarMeasurementRequest(
       context: context,
       width: width,
+      startPadding:
+          (properties['appBarStartPadding'] as NativeDoubleValue?)?.value,
+      endPadding: (properties['appBarEndPadding'] as NativeDoubleValue?)?.value,
       presentation: presentation ?? bar.titleSize.index,
       title:
           (properties['appBarTitle.text'] as NativeStringValue?)?.value ?? '',

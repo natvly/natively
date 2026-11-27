@@ -41,6 +41,53 @@ void main() {
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
 
+  test('v28 appends independent nullable logical padding to the v21 shape', () {
+    const context = NativeConfiguredButtonContext(
+      platform: 2,
+      mappingVersion: 3,
+      staticAppBarMeasurementVersion: 6,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'r',
+    );
+    final expected = Uint8List.fromList([
+      ..._hex(_plain),
+      ..._hex('14000000000000000000000000000000000000000000ff00'),
+      ..._hex('000000000000'),
+      ..._hex('0400000002000000'),
+      ..._hex('000000000000f0bf0000000000000000'),
+    ]);
+    ByteData.sublistView(expected)
+      ..setUint32(4, 28, Endian.little)
+      ..setUint32(12, expected.length - 16, Endian.little)
+      ..setUint32(16, expected.length - 16, Endian.little);
+    expect(
+      encoder.encodeAppBars(const [
+        NativeStaticAppBarRequest(
+          context: context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          endPadding: 0,
+        ),
+      ]),
+      expected,
+    );
+    expect(
+      () => encoder.encodeAppBars(const [
+        NativeStaticAppBarRequest(
+          context: _context,
+          width: 260,
+          presentation: 1,
+          title: 'Docs',
+          endPadding: 0,
+        ),
+      ]),
+      throwsUnsupportedError,
+    );
+  });
+
   test('static AppBar subtree fitting accepts known capabilities only', () {
     for (final subtreeVersion in [0, 1, 2, 3, 4]) {
       final bindings = _SubtreeBindings(subtreeVersion);
@@ -637,7 +684,7 @@ void main() {
   test(
     'independent capability is required and nested iOS fields are not admitted',
     () {
-      for (final version in [0, 6]) {
+      for (final version in [0, 7]) {
         expect(
           () => encoder.encodeAppBars([
             NativeStaticAppBarRequest(

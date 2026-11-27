@@ -257,6 +257,8 @@ class NativeStaticAppBarRequest {
     required this.width,
     required this.presentation,
     required this.title,
+    this.startPadding,
+    this.endPadding,
     this.direction = 1,
     this.brightness = 1,
     this.textScale = 1,
@@ -292,6 +294,7 @@ class NativeStaticAppBarRequest {
 
   final NativeConfiguredButtonContext context;
   final double width, textScale, fontSize;
+  final double? startPadding, endPadding;
   final int presentation, direction, brightness, fontWeight, fontStyle;
   final String title, fontFamily;
   final int compactAlignment;
@@ -601,7 +604,10 @@ class NativelyMeasurementEncoder {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('AppBar batch count must be 1...4096.');
     }
-    final version = requests.any((r) => r.actionPresentations.contains(3))
+    final version =
+        requests.any((r) => r.startPadding != null || r.endPadding != null)
+        ? 28
+        : requests.any((r) => r.actionPresentations.contains(3))
         ? 21
         : requests.any((r) => r.subtrees.isNotEmpty)
         ? 19
@@ -633,7 +639,7 @@ class NativelyMeasurementEncoder {
       if (context.platform != 2 ||
           context.mappingVersion != 3 ||
           context.staticAppBarMeasurementVersion < 1 ||
-          context.staticAppBarMeasurementVersion > 5 ||
+          context.staticAppBarMeasurementVersion > 6 ||
           ((request.presentation == 0 || request.presentation == 3) &&
               context.staticAppBarMeasurementVersion < 2) ||
           !request.width.isFinite ||
@@ -722,7 +728,8 @@ class NativelyMeasurementEncoder {
           !request.searchPresent && request.searchEntry != 0) {
         throw ArgumentError('Invalid search entry.');
       }
-      if (version == 18 && context.appBarSearchEntryVersion != 1) {
+      if ((version == 18 || version == 28 && request.searchEntry != 0) &&
+          context.appBarSearchEntryVersion != 1) {
         throw UnsupportedError(
           'v18 requires AppBar search entry capability 1.',
         );
@@ -747,16 +754,16 @@ class NativelyMeasurementEncoder {
           'Integrated medium/large subtitle-only search is not admitted.',
         );
       }
-      if (version >= 19 &&
+      if ((version == 19 || version == 21 || request.subtrees.isNotEmpty) &&
           (!const [1, 2, 3].contains(context.appBarSubtreeVersion) ||
               context.staticAppBarMeasurementVersion < 4)) {
         throw UnsupportedError(
           'v19 requires subtree hosting 1 and intrinsic capability 4.',
         );
       }
-      if (version == 21 &&
+      if ((version == 21 || request.actionPresentations.contains(3)) &&
           (context.passiveAppBarActionsVersion != 1 ||
-              context.staticAppBarMeasurementVersion != 5)) {
+              context.staticAppBarMeasurementVersion < 5)) {
         throw UnsupportedError(
           'v21 requires passive AppBar capability 1 and intrinsic capability 5.',
         );
@@ -984,13 +991,27 @@ class NativelyMeasurementEncoder {
       if (version >= 18) body.add([request.searchEntry]);
       if (version >= 19) {
         u32(4 + 20 * request.subtrees.length);
-        u16(version == 21 ? 2 : 1);
+        u16(version == 21 || version == 28 ? 2 : 1);
         u16(request.subtrees.length);
         for (final subtree in request.subtrees) {
           body.add([subtree.role, subtree.mode]);
           u16(subtree.actionIndex);
           f64(subtree.width);
           f64(subtree.height);
+        }
+      }
+      if (version == 28) {
+        if (context.staticAppBarMeasurementVersion != 6) {
+          throw UnsupportedError('Host requires AppBar padding capability 6.');
+        }
+        for (final value in [request.startPadding, request.endPadding]) {
+          if (value != null &&
+              (!value.isFinite ||
+                  value < 0 ||
+                  value * context.density > 0x1fffffff)) {
+            throw ArgumentError('Invalid AppBar measurement padding.');
+          }
+          f64(value ?? -1);
         }
       }
       final length = body.length + 4;

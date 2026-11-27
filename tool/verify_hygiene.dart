@@ -41,7 +41,10 @@ const Map<String, Set<String>> approvedExternalProductionDependencies = {
   'natively_framework': {},
   'natively_layout': {},
   'natively_native_model': {},
-  'natively_widgets': {'characters'}, // Grapheme segmentation; ADR-0022.
+  'natively_widgets': {
+    'characters', // Grapheme segmentation; ADR-0022.
+    'material_color_utilities', // Seeded semantic palettes; ADR-0054.
+  },
   'natively_engine': {},
   'natively_runtime': {},
   'natively_ffi': {},

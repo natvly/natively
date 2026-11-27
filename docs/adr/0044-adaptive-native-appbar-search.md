@@ -10,6 +10,9 @@
 
 The [Android semantic paint amendment](0054-android-appbar-search-paint.md)
 defines how the complete ColorScheme updates the existing MDC components.
+The [entry replacement amendment](0044-appbar-search-entry-replacement.md)
+defines how a compatible AppBar accepts a new entry through Search child
+replacement, including during hot reload.
 
 ## Standalone SearchBar planning addendum (2026-11-03) — NOT APPROVED
 
@@ -2208,8 +2211,10 @@ reject after `NativeControlElement.update` has already installed new Dart widget
 configuration. Therefore the earlier hidden-only restriction is **withdrawn as
 insufficiently specified**, not implemented or treated as safe.
 
-**Accepted smallest decision: `entry` is construction-only for a
-mounted search owner.** Equality is allowed in any state. A different value,
+**Original decision: `entry` is construction-only for a mounted search owner.**
+The [replacement amendment](0044-appbar-search-entry-replacement.md) now defines
+how the AppBar creates a fresh Search child for a changed entry. Equality is
+allowed in any state on one native owner. A different value,
 including clearing to adaptive, is rejected on retained updates whether hidden,
 opening, presented, dismissing or in removal/cleanup. Set entry before mounting;
 changing it requires deliberate ordinary owner teardown and a fresh search owner,
@@ -2408,9 +2413,9 @@ added. These findings are bounded evidence, not full visual or Phase 15 acceptan
 
 ### Proposed amendment: hidden retained entry reconfiguration — NOT APPROVED
 
-**Status:** review proposal only. The accepted construction-only rule above,
-including during hot reload, remains implemented and authoritative. This section
-does not authorize its removal.
+**Status:** historical review proposal. The accepted
+[entry replacement amendment](0044-appbar-search-entry-replacement.md) governs
+updates and hot reload. Native entry still belongs to the constructed owner.
 
 Problem: changing only `placement` is already admitted and must not trigger the
 entry guard. Changing `entry` changes the native affordance and, on UIKit, may

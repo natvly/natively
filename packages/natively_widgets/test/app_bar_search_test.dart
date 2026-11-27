@@ -719,7 +719,7 @@ void main() {
   );
 
   test(
-    'unequal entry rejects before search widget, callbacks or release state change',
+    'an older host rejects explicit entry before changing the mounted search',
     () {
       final controller = AppBarSearchController();
       final calls = <String>[];
@@ -728,7 +728,7 @@ void main() {
         results: const Text('Results'),
         onSubmitted: (query) => calls.add('original:$query'),
       );
-      final fixture = _Fixture(original);
+      final fixture = _Fixture(original, entryCapability: 0);
       final before = fixture.search;
       expect(
         () => fixture.update(
@@ -752,6 +752,131 @@ void main() {
       controller.dispose();
     },
   );
+
+  for (final platform in [1, 2]) {
+    for (final retain in [false, true]) {
+      for (final phase in ['idle', 'opening', 'open', 'dismissing', 'closed']) {
+        test(
+          'platform $platform replaces only Search in $phase, retain=$retain',
+          () {
+            final controller = AppBarSearchController.fromValue(
+              const TextEditingValue(
+                text: 'report',
+                selection: TextSelection(baseOffset: 1, extentOffset: 4),
+                composing: TextRange(start: 0, end: 5),
+              ),
+            );
+            final activity = <bool>[];
+            AppBarSearch configuration(AppBarSearchEntry entry) => AppBarSearch(
+              controller: controller,
+              entry: entry,
+              retainResultsOnClose: retain,
+              onActiveChanged: activity.add,
+
+              results: _Results(listenTo: controller),
+            );
+            final fixture = _Fixture(
+              configuration(.adaptive),
+              platform: platform,
+              branchIndex: 0,
+            );
+            addTearDown(controller.dispose);
+            addTearDown(fixture.dispose);
+            _Results.mounts = 0;
+            _Results.disposals = 0;
+            final oldSearch = fixture.search;
+            final oldResults = oldSearch.properties['resultsRoot'];
+            Iterable<NativeNode> nodes(String type) => fixture
+                .engine
+                .committedSnapshot
+                .nodes
+                .values
+                .where((node) => node.viewType.value == type);
+            final appBar = nodes('AppBar').single.id;
+            final body = fixture.engine.committedSnapshot.nodes.values
+                .where(
+                  (node) =>
+                      node.properties['text'] ==
+                      const NativeValue.string('Application body'),
+                )
+                .single
+                .id;
+
+            if (phase != 'idle') {
+              controller.open();
+              fixture.event('searchEnvironment', _environment);
+              fixture.event('searchResultsRequired', Uint8List.fromList([1]));
+              if (phase != 'opening') {
+                fixture.event('searchActivity', Uint8List.fromList([1]));
+              }
+              fixture.engine.flush();
+            }
+            if (phase == 'dismissing' || phase == 'closed') controller.close();
+            if (phase == 'closed') {
+              fixture.event('searchResultsRequired', Uint8List.fromList([0]));
+              fixture.event('searchActivity', Uint8List.fromList([0]));
+            }
+            final activitiesBeforeReplacement = List<bool>.of(activity);
+
+            fixture.update(configuration(.field));
+
+            expect(nodes('AppBar').single.id, appBar);
+            expect(
+              fixture.engine.committedSnapshot.nodes.containsKey(body),
+              isTrue,
+            );
+            expect(fixture.search.id, isNot(oldSearch.id));
+            expect(fixture.search.properties['resultsRoot'], isNot(oldResults));
+            expect(
+              fixture.search.properties['searchEntry'],
+              const NativeValue.string('field'),
+            );
+            expect(controller.isAttached, isTrue);
+            expect(controller.isActive, isFalse);
+            expect(controller.text, 'report');
+            expect(
+              controller.selection,
+              const TextSelection(baseOffset: 1, extentOffset: 4),
+            );
+            expect(controller.value.composing, TextRange.empty);
+            expect(
+              fixture.search.properties['composingStart'],
+              const NativeValue.int(-1),
+            );
+            expect(_Results.disposals, phase == 'idle' ? 0 : 1);
+            expect(activity, activitiesBeforeReplacement);
+            for (final event in ['searchActivity', 'searchResultsRequired']) {
+              fixture.root.dispatchEvent(
+                NativeEventDescriptor(nodeId: oldSearch.id, eventType: event),
+                Uint8List.fromList([1]),
+              );
+            }
+            expect(controller.isActive, isFalse);
+            expect(activity, activitiesBeforeReplacement);
+
+            final newOwner = fixture.search.id;
+            controller.open();
+            expect(
+              fixture.root
+                  .takePendingMutations()
+                  .whereType<SearchActiveMutation>()
+                  .map((mutation) => mutation.id),
+              [newOwner],
+            );
+            fixture.event('searchEnvironment', _environment);
+            fixture.event('searchResultsRequired', Uint8List.fromList([1]));
+            fixture.event('searchActivity', Uint8List.fromList([1]));
+            fixture.engine.flush();
+            expect(controller.isActive, isTrue);
+            expect(_Results.mounts, phase == 'idle' ? 1 : 2);
+            fixture.update(configuration(.field));
+            expect(fixture.search.id, newOwner);
+            expect(controller.isActive, isTrue);
+          },
+        );
+      }
+    }
+  }
 
   test('deliberate AppBar remount permits a fresh entry owner', () {
     final controller = AppBarSearchController();
@@ -929,17 +1054,6 @@ void main() {
                   : isNull,
             );
           }
-          expect(
-            () => fixture.update(
-              AppBarSearch(
-                controller: controller,
-                entry: AppBarSearchEntry.none,
-                results: const Text('Invalid replacement'),
-              ),
-            ),
-            throwsUnsupportedError,
-            reason: phase,
-          );
           expect(fixture.search.id, id);
           expect(
             fixture.search.properties['searchEntry'],

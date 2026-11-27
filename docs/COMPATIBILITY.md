@@ -260,10 +260,10 @@ supported iOS releases before iOS 26, which remains an explicit validation gap.
 ### Search-entry compatibility — accepted ADR-0044 amendment, 31 October 2026
 
 `AppBarSearchEntry` is an experimental Natively extension. Adaptive preserves all
-existing behavior. Entry is construction-only for a mounted owner; equal values
-are legal in every lifecycle phase, while changing it requires explicit teardown
-and fresh State/native identity. This does not restrict retained placement,
-controller or supported-style updates. Reject before callback/child/release changes.
+existing behavior. Entry is fixed for one native owner. Changing its value on an
+AppBar uses a fresh Search child on the existing AppBar, including during hot
+reload. Retained placement, controller and style updates keep the same entry.
+[Entry replacement](adr/0044-appbar-search-entry-replacement.md).
 
 UIKit inline appBar+field requires titleless/subtitleless composition and uses a
 separate public UISearchBar plus directly presented UISearchController. Its idle

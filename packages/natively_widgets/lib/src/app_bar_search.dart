@@ -98,6 +98,10 @@ class AppBarSearch {
   /// field requests a native search field (see [placement] for where each
   /// platform hosts it); none leaves activation to an application trigger
   /// calling controller.open().
+  ///
+  /// Changing this value on an AppBar replaces its search owner. The new
+  /// editor starts closed with a fresh results lifetime. A reused controller
+  /// keeps its query and selection.
   final AppBarSearchEntry entry;
 
   void _validateRetainedEntry(AppBarSearch next) {
@@ -160,6 +164,8 @@ class AppBarSearchController extends TextEditingController {
 
   /// Whether a mounted search owner is attached. Check before [open] or [close].
   /// Detach before disposing; one controller must not own multiple search editors.
+  /// On UIKit, attaching a replacement owner can precede completion of its
+  /// predecessor's native dismissal.
   bool get isAttached => _owner != null;
 
   /// Completed native presentation state, independent of keyboard visibility.
@@ -168,6 +174,8 @@ class AppBarSearchController extends TextEditingController {
 
   /// Requests native opening on the attached owner; throws StateError if detached.
   /// For a retained IndexedStack branch, only the selected branch can open.
+  /// UIKit can decline a request while the outgoing editor still presents.
+  /// A fresh explicit request after dismissal can open the replacement.
   /// Observe activity through [isActive] and AppBarSearch.onActiveChanged.
   void open() => _setActive(true);
 
@@ -198,7 +206,7 @@ class AppBarSearchController extends TextEditingController {
 }
 
 class _AppBarSearchControl extends NativeControl {
-  const _AppBarSearchControl(this.search);
+  const _AppBarSearchControl(this.search, {super.key});
 
   final AppBarSearch search;
 

@@ -387,15 +387,13 @@ class _AppBarElement extends NativeControlElement {
 
   @override
   void update(NativeControl newWidget) {
-    final previous = (widget as AppBar).search;
-    final next = (newWidget as AppBar).search;
-    if (previous != null && next != null) previous._validateRetainedEntry(next);
-    _validateSearchEntry(newWidget);
+    _validateSearchEntry(newWidget as AppBar);
     super.update(newWidget);
   }
 
   void _validateSearchEntry(AppBar bar) {
     if (bar.search case final search?) {
+      search._validateContent();
       if (search.entry != AppBarSearchEntry.adaptive &&
           root.measurementContext?.appBarSearchEntryVersion != 1) {
         throw UnsupportedError(
@@ -933,11 +931,22 @@ class _AppBarContentsElement extends Element {
       'title',
     );
     subtitle = updateChild(subtitle, contents.subtitle, 'subtitle');
+    final previousSearch = search as _AppBarSearchElement?;
+    final nextSearch = contents.search;
+    final endsComposition =
+        previousSearch != null &&
+        nextSearch != null &&
+        previousSearch.search.entry != nextSearch.entry &&
+        identical(previousSearch.search.controller, nextSearch.controller);
     search = updateChild(
-      search,
-      contents.search == null ? null : _AppBarSearchControl(contents.search!),
+      previousSearch,
+      nextSearch == null
+          ? null
+          : _AppBarSearchControl(nextSearch, key: ValueKey(nextSearch.entry)),
       'search',
     );
+    if (endsComposition) nextSearch.controller.clearComposing();
+
     final previousLeading = leading;
     leading = updateChild(
       leading,

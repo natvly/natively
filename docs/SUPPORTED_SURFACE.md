@@ -1989,9 +1989,12 @@ existing placement behavior. This is a Natively extension, not a Flutter API.
 with automatic placement and Android's integrated toolbar field with appBar
 placement; `none` supplies
 no built-in entry and permits an application trigger calling `controller.open()`.
-Entry is construction-only: a retained unequal value rejects before any partial
-search update. Deliberate owner teardown/remount permits another entry. Placement,
-controller, callbacks and supported styling keep their existing update contracts.
+An unequal entry replaces the Search child while retaining the AppBar, route
+and branch. A reused controller keeps its query and selection. The new editor
+starts closed with a fresh results lifetime. This also applies to hot reload.
+With the same entry, placement, controller, callbacks and supported styling
+keep their existing retained update contracts.
+[Entry replacement](adr/0044-appbar-search-entry-replacement.md).
 
 Android uses the MDC 1.14.0 Expressive connected SearchBar/contained SearchView for
 adaptive/field, and a native IF_ROOM search item or application trigger with the

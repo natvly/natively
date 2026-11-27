@@ -30,6 +30,10 @@ views it owns) rather than a native cell.
    `Widget.canUpdate` accepts (same runtime type and key), via the ordinary
    `updateChild` path with the entering index as the new slot. Reconciliation
    then sends only what differs.
+   A descendant removed while rebinding an exiting row belongs to the
+   ordinary range update. It does not open a separate retained-slot
+   publication. A child removal within a row that keeps its logical identity
+   still uses the existing ADR-0026 admission rules.
 2. **A row whose subtree contains any `StatefulElement` is never offered.**
    State always belongs to exactly one row for its whole life, so no
    `initState`, `didUpdateWidget` or `dispose` contract changes and no State is

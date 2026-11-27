@@ -152,12 +152,8 @@ existing mutation transports carry identical properties. The passive container
 has its own native view type to avoid changing ordinary UIView hit testing.
 No opcode, route session, or new platform capability is introduced.
 
-Route presentation roots and controller-managed AppBars inside stack branches
-are outside this containment slice. Their native edges are owned separately
-from the projected body. A stack inside a route and an AppBar outside the stack
-retain the existing contracts. This amendment does not change collapsing
-AppBar slot admission, controller containment, or the scope of native
-navigation. The [preimplementation probe](../tasks/phase_15_navigation_bar_indexed_stack_preimplementation.md)
+Route presentation roots inside stack branches remain outside this containment
+slice. The [preimplementation probe](../tasks/phase_15_navigation_bar_indexed_stack_preimplementation.md)
 records the API audit and platform evidence behind the decision.
 
 ## Accepted amendment — branch Scaffold AppBar, 2026-11-19

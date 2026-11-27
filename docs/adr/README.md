@@ -76,15 +76,16 @@ If a decision needs to change:
 - ADR-0039: [Reproducible wireless-debugger toolchain correction](0039-wireless-debugger-runtime-correction.md) (Accepted by owner 2026-10-23; specific CoreDevice tunnel binding and matching discovery, with authentication and origin checks unchanged.)
 
 - ADR-0045: [Reusable native subtree hosting for AppBar composition](0045-native-subtree-hosting-for-appbar-composition.md) (Accepted by scoped owner approval 2026-11-03: independent hosting protocol, passive leading/compact title and passive content in native buttons, with explicit foreground-feedback limitation. Experimental implementation; runtime and acceptance limits remain recorded separately. Phase 15 remains open.)
-
 - ADR-0053: [Scaffold navigation shell and retained tab ownership](0053-scaffold-navigation-shell.md) (scoped implementation authorized, experimental under the support matrix).
+- ADR-0054: [Semantic native color schemes](0054-semantic-native-color-schemes.md) (scoped implementation approved. See the [Android system-colors amendment](0054-android-system-color-schemes.md)).
 - ADR-0055: [Grouped navigation and compact routing](0055-grouped-navigation-and-compact-routing.md) (one paired route-first group approved for scoped implementation).
 - ADR-0056: [Hosting a standalone primary scroll in the selected UIKit pane](0056-standalone-hosted-primary-scroll.md) (bounded implementation approved in coordinating review).
-- ADR-0057: [Coherent standalone accessory geometry during detached Search](0057-coherent-standalone-accessory-geometry.md) (scoped implementation approved, runtime acceptance tracked in the release checks)
-
-- ADR-0058: [Retained accessory above the legacy iOS tab bar](0058-legacy-ios-bottom-accessory.md) (scoped placement and underlap approved in coordinating review).
+- ADR-0057: [Coherent standalone accessory geometry during detached Search](0057-coherent-standalone-accessory-geometry.md) (bounded implementation approved in coordinating review; runtime acceptance pending).
+- ADR-0058: [Retained accessory above the legacy iOS tab bar](0058-legacy-ios-bottom-accessory.md) (bounded implementation approved in coordinating review; runtime acceptance pending).
 - ADR-0059: [Native NavigationBar appearance and customization](0059-native-navigation-bar-appearance-and-customization.md) (scoped Android and UIKit decisions, with remaining feasibility separate).
+
 - ADR-0060: [Application NavigationBar theme](0060-navigation-bar-application-theme.md) (approved 2026-11-26)
+
 
 ## Proposed decisions awaiting review
 

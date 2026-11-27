@@ -2,6 +2,8 @@
 
 19 November 2026 · Standalone widget · Experimental
 
+[Branch Scaffold AppBars and root Back verification](branch-appbars.md).
+
 `package:natively/natively.dart` exports `IndexedStack`. The app supplies the
 index. All children stay mounted and participate in Dart layout, including
 when the index is null. Changing the index retains compatible State, native

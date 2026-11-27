@@ -209,7 +209,7 @@ UIKit keeps native badge paint. The docked sidebar kept its native
 appearance under the public strip styling APIs. The retained compact
 strip and its Search badge did not reliably update across live palette
 changes on the tested UIKit releases. Admission of a UIKit color
-mapping stays open. [Appearance evidence](0059-native-navigation-bar-appearance-and-customization.md#uikit-scoped-appearance)
+mapping stays open. [Appearance evidence](../tasks/phase_15_ios_navigation_bar_api_proposal_2026-11-20.md#scoped-badge-tint-probe)
 
 ## First visit and failure
 
@@ -486,7 +486,7 @@ For an ordinary bar with an applicable policy, it tries the same
 route-local controller with only ordinary placeholder panes. The
 association is removed on pane or route release and follows the app's
 visible body after an accepted selection. No body reparenting is proposed.
-[Stock containment evidence](0056-standalone-hosted-primary-scroll.md)
+[Stock containment evidence](../tasks/phase_15_ios_standalone_tab_containment_2026-11-20.md)
 
 The approved amendments above define how the direct Scaffold nominates
 the sibling scroll and consumes UIKit's route-local obstruction. The
@@ -533,8 +533,8 @@ broaden the scope to an unverified sheet or multi-page rollback.
 Admit the public surface only after the paired selection, first-mount
 failure, canonical attachment, branch and outer Back, geometry and
 availability are exercised through the normal framework entry points.
-See the Android Back evidence
-and preparation evidence.
+See the [Android Back evidence](../tasks/phase_15_android_branch_tab_back_probe.md)
+and [preparation evidence](../tasks/phase_15_android_tab_preparation_back_probe.md).
 
 ### Approved paired iOS 27 tab prominence
 

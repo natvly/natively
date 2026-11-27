@@ -19,7 +19,7 @@ earlier cannot change that order. Stock UIKit minimized on the first eligible
 drag both when an empty scroll received data later and when the selected pane
 received a new descendant scroll after appearance. The disposable Natively
 probe tested the latter with Chat's original loading-to-list flow.
-[Release evidence](0053-scaffold-navigation-shell.md#standalone-containment-evidence)
+[Release evidence](../tasks/phase_15_navigation_bar_release_checks.md#cold-chat-data-readiness)
 
 ## Approved boundary
 

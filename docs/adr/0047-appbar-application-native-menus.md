@@ -258,6 +258,12 @@ and the existing native position provider. No public API, ABI, presentation,
 layout or interaction-ownership decision changes. Ordinary button, T1/R2,
 background and glyph-contrast corrections remain the baseline.
 
+The compact Toolbar's ordinary leading affordance is its navigation
+ImageButton. Resolve that native view for its application menu. Hosted
+buttons keep their hosted view anchors and visible trailing actions use
+their own Toolbar item views. A trailing item rendered only in native
+overflow keeps the existing Toolbar anchor.
+
 [Consolidated remaining acceptance and positioning evidence](../tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05/README.md)
 records the failing-before coordinate test, matched independent native reference,
 fresh application/assistive input, dynamic route-authority coverage and reused

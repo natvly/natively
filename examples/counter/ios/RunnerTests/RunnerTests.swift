@@ -299,6 +299,51 @@ private func textAllocation(_ label: UILabel) -> UIView {
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testNavigationBarOptionsValidateAndClearPairedEnablement() {
+    let rows = #"[[10,"Home","house",null],[20,"Other","star",null]]"#
+    let legacy = "[0,\(rows)]"
+    let configured = "[0,\(rows),{\"version\":1,\"enabled\":[false,true]}]"
+    XCTAssertEqual(NativelyTabShellView.Configuration.decode(legacy)?.destinations.map(\.enabled),
+                   [true, true])
+    XCTAssertEqual(NativelyTabShellView.Configuration.decode(configured)?.destinations.map(\.enabled),
+                   [false, true])
+    let malformed = [
+      #"{"version":2,"enabled":[true,true]}"#,
+      #"{"version":true,"enabled":[true,true]}"#,
+      #"{"version":1,"enabled":[1,true]}"#,
+      #"{"version":1,"enabled":[true]}"#,
+      #"{"version":1,"labels":"alwaysHide","enabled":[true,true]}"#,
+    ]
+    for options in malformed {
+      XCTAssertNil(NativelyTabShellView.Configuration.decode("[0,\(rows),\(options)]"), options)
+    }
+  }
+
+  @MainActor
+  func testStandaloneBadgesKeepNativeItemAndSelection() throws {
+    let rows = #"[["Home","house",null,true],["Other","star",null,true]]"#
+    let bar = NativelyNavigationBarView(frame: .zero)
+    var intents: [UInt8] = []
+    bar.onIntent = { intents.append($0) }
+    let initial = "[0,true,false,\(rows),{\"version\":1,\"badges\":[\"\",null]}]"
+    bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(initial)))
+    let item = try XCTUnwrap(bar.selectedItem)
+    XCTAssertEqual(item.badgeValue, "")
+    for badge in ["4", "04"] {
+      let next = "[0,true,false,\(rows),{\"version\":1,\"badges\":[\"\(badge)\",null]}]"
+      bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(next)))
+      XCTAssertTrue(bar.selectedItem === item)
+      XCTAssertEqual(item.badgeValue, badge)
+    }
+    let invalid = "[0,true,false,\(rows),{\"version\":1,\"badges\":[4,null]}]"
+    XCTAssertNil(NativelyNavigationBarView.Configuration.decode(invalid))
+    bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode("[0,true,false,\(rows)]")))
+    XCTAssertTrue(bar.selectedItem === item)
+    XCTAssertNil(item.badgeValue)
+    XCTAssertTrue(intents.isEmpty)
+  }
+
+  @MainActor
   func testCircularProgressLifecycleInspection() throws {
     try XCTSkipUnless(
       ProcessInfo.processInfo.environment["NATIVELY_PROGRESS_VM_LIFECYCLE"] == "1",
@@ -11843,5 +11888,84 @@ final class IndexedStackHostTests: XCTestCase {
     XCTAssertTrue(outside.isFirstResponder)
     XCTAssertEqual(host.sampleEnvironment().viewInsetsBottom, outsideInset)
     print("INDEXED_IOS_OUTSIDE stillFocused=\(outside.isFirstResponder) inset=\(outsideInset)")
+  }
+}
+
+@MainActor
+final class SheetOptionsPublicRuntimeTests: XCTestCase {
+  func testRoutedAndImperativeDefaultsOptionsAndResults() throws {
+    let host = NativelyIosHost.shared
+    func wait(_ label: String, _ condition: () -> Bool) throws {
+      let deadline = Date().addingTimeInterval(15)
+      while !condition(), Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+      }
+      guard condition() else { XCTFail(label); throw NSError(domain: label, code: 1) }
+    }
+    func button(_ label: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first {
+        $0.currentTitle == label || $0.configuration?.title == label
+      }
+    }
+    func descendants(_ view: UIView) -> [UIView] {
+      [view] + view.subviews.flatMap(descendants)
+    }
+    func text(_ value: String) -> Bool {
+      host.registry.values.flatMap(descendants).compactMap { $0 as? UILabel }.contains { $0.text == value || $0.attributedText?.string == value }
+    }
+    func activate(_ label: String) throws {
+      let action = try XCTUnwrap(button(label), label)
+      XCTAssertNotNil(action.window)
+      action.sendActions(for: .touchUpInside)
+    }
+    try wait("fixture home") { button("Routed default")?.window != nil }
+    var completions = 0
+    for label in ["Routed default", "Imperative default", "Routed configured", "Imperative configured", "Custom detent"] {
+      try activate(label)
+      try wait("sheet content") { button("Return 42")?.window != nil }
+      let owner = try XCTUnwrap(host.pageNavigators.values.first)
+      let controller = try XCTUnwrap(owner.controller.presentedViewController)
+      try wait("native presentation settled") { !controller.isBeingPresented && controller.transitionCoordinator == nil }
+      let sheet = try XCTUnwrap(controller.sheetPresentationController)
+      if #available(iOS 16.0, *) {
+        if label.hasSuffix("default") {
+          let stock = UINavigationController(rootViewController: UIViewController())
+          stock.modalPresentationStyle = .pageSheet
+          XCTAssertEqual(sheet.detents.map(\.identifier), stock.sheetPresentationController!.detents.map(\.identifier))
+          XCTAssertEqual(sheet.prefersGrabberVisible, stock.sheetPresentationController!.prefersGrabberVisible)
+          XCTAssertEqual(sheet.prefersScrollingExpandsWhenScrolledToEdge, stock.sheetPresentationController!.prefersScrollingExpandsWhenScrolledToEdge)
+          XCTAssertEqual(sheet.prefersEdgeAttachedInCompactHeight, stock.sheetPresentationController!.prefersEdgeAttachedInCompactHeight)
+        } else if label == "Custom detent" {
+          XCTAssertEqual(sheet.detents.map(\.identifier), [.init("compact"), .large])
+          XCTAssertEqual(sheet.selectedDetentIdentifier, .init("compact"))
+          XCTAssertTrue(sheet.prefersGrabberVisible)
+          XCTAssertLessThan(controller.view.bounds.height, controller.view.window!.bounds.height * 0.6)
+        } else {
+          XCTAssertEqual(sheet.detents.map(\.identifier), [.medium, .large])
+          XCTAssertEqual(sheet.selectedDetentIdentifier, .large)
+          XCTAssertTrue(sheet.prefersGrabberVisible)
+          XCTAssertEqual(sheet.preferredCornerRadius, 24)
+        }
+      }
+      let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }.first)
+      let selected = sheet.selectedDetentIdentifier
+      editor.text = "native retained"
+      editor.sendActions(for: .editingChanged)
+      let position = try XCTUnwrap(editor.position(from: editor.beginningOfDocument, offset: 4))
+      editor.selectedTextRange = editor.textRange(from: position, to: position)
+      try activate("Rebuild content")
+      try wait("rebuild") { text("Sheet content rebuilds: 1") }
+      XCTAssertTrue(host.registry.values.contains { $0 === editor })
+      XCTAssertEqual(editor.text, "native retained")
+      XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: try XCTUnwrap(editor.selectedTextRange).start), 4)
+      XCTAssertEqual(sheet.selectedDetentIdentifier, selected)
+      try activate("Return 42")
+      completions += 1
+      try wait("typed result") { text("Completed: \(completions) result: 42") && owner.controller.presentedViewController == nil }
+    }
+    try activate("Ordinary page")
+    try wait("page content committed") { button("Return 42")?.window != nil && text("Route active: true") }
+    try activate("Return 42")
+    try wait("page result") { text("Completed: 6 result: 42") }
   }
 }

@@ -30,6 +30,7 @@ const iosNativeTests = <String>[
   'testNativeTextFieldStylingRetainsRealUIKitEditor',
   'testNativeTextInputUsesRealUIKitAndBinaryEvents',
   'testNavigationSheetPreparationCapability',
+  'testNavigationBarOptionsValidateAndClearPairedEnablement',
   'testSheetOwnsChromeDetentsAndReleasesAfterDismissal',
   'testSheetChromeProgrammaticDismissal',
   'testSheetChromeRestoredAfterPreparationRollback',
@@ -75,6 +76,7 @@ const iosNativeTests = <String>[
   'testSingleAndMultilineMinimumHeightPlacementEvidence',
   'testSingleLineEditorUsesNativeParagraphNormalization',
   'testStackNativeLayoutAcceptance',
+  'testStandaloneBadgesKeepNativeItemAndSelection',
   'testSystemTextInteractionPreservesLogicalFocusAndNativeSelection',
   'testTextOnlyCorrectionRetainsObservedNativeRanges',
   'testUIKitAttributedAssignmentNormalizesParagraphBreaks',
@@ -181,6 +183,16 @@ class DeferredIosTest {
 /// Fixture-dependent observers outside the AppBar/IconButton surface. Fixture
 /// and driver are inferred from content and names, not yet run as CI pairs.
 const iosDeferredTests = <String, DeferredIosTest>{
+  // These hosted tests live in their own XCTest classes with dedicated
+  // fixture entrypoints. The RunnerTests selector does not launch them.
+  'testRetainedViewsAndKeyboard': DeferredIosTest(
+    'indexed_stack_acceptance.dart',
+    null,
+  ),
+  'testRoutedAndImperativeDefaultsOptionsAndResults': DeferredIosTest(
+    'native_sheet_options_main.dart',
+    null,
+  ),
   // This observer needs a source edit and actual VM-service reload/restart
   // within the observer's window, as described in maintained-hosted-tests.md.
   'testCircularProgressLifecycleInspection': DeferredIosTest(

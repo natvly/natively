@@ -48,6 +48,25 @@ import java.nio.ByteOrder
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
 class NativelyAndroidHostTest {
+    @org.junit.Test fun sheetMeasurementReturnsContentExtentWithoutShrinkingItsOffer() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val sheet = NativelyViewGroup(context).apply { measuresSheetContent = true }
+        val content = View(context)
+        sheet.addView(content, NativelyViewGroup.LayoutParams(width = 300, height = 200))
+        val width = View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY)
+        val height = View.MeasureSpec.makeMeasureSpec(700, View.MeasureSpec.AT_MOST)
+        for (requested in listOf(200, 500, 100, 900)) {
+            sheet.setChildFrame(content, 0, 0, 300, requested)
+            sheet.measure(width, height)
+            assertEquals(minOf(requested, 700), sheet.measuredHeight)
+            assertEquals(300 to 700, sheet.sheetMeasureOffer)
+        }
+        sheet.measuresSheetContent = false
+        sheet.requestLayout()
+        sheet.measure(width, height)
+        assertEquals("ordinary pages still fill the available bounds", 700, sheet.measuredHeight)
+    }
+
 
     private lateinit var context: Context
     private lateinit var host: NativelyAndroidHost
@@ -1854,6 +1873,113 @@ class NativelyAndroidHostTest {
         org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
         host.reset()
         host.rootView = null
+    }
+
+    @Test
+    fun editorNativeColoursFollowNightModeWithoutChangingEditingState() {
+        RuntimeEnvironment.setQualifiers("notnight")
+        context = androidx.appcompat.view.ContextThemeWrapper(context,
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+        rootContainer.layout(0, 0, 800, 1600)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(991L, "UITextField"),
+            NativelyCommand.SetProperty(991L, "text", NativelyValue.StringValue("retained")),
+            NativelyCommand.SetProperty(991L, "placeholder", NativelyValue.StringValue("Hint"))
+        ))))
+        val editor = host.registry[991L] as NativelyEditText
+        editor.setSelection(2, 5)
+        val editable = editor.text
+        host.updateEnvironment()
+        val lightHint = editor.hintTextColors.defaultColor
+
+        for (dark in listOf(true, false)) {
+            RuntimeEnvironment.setQualifiers(if (dark) "night" else "notnight")
+            val reference = android.widget.EditText(android.view.ContextThemeWrapper(context,
+                if (dark) com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+                else com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar))
+            host.updateEnvironment()
+            for (state in listOf(intArrayOf(android.R.attr.state_enabled),
+                intArrayOf(android.R.attr.state_enabled, android.R.attr.state_focused),
+                intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed), intArrayOf())) {
+                assertEquals(reference.hintTextColors.getColorForState(state, 0),
+                    editor.hintTextColors.getColorForState(state, 0))
+                assertEquals(reference.textColors.getColorForState(state, 0),
+                    editor.textColors.getColorForState(state, 0))
+            }
+            assertSame(editor, host.registry[991L])
+            assertSame(editable, editor.text)
+            assertEquals("retained", editor.text.toString())
+            assertEquals(2, editor.selectionStart)
+            assertEquals(5, editor.selectionEnd)
+            if (dark) assertNotEquals(lightHint, editor.hintTextColors.defaultColor)
+        }
+    }
+
+    @Test
+    fun editorExplicitAppearanceClearsBackToNativeAcrossThemeChanges() {
+        RuntimeEnvironment.setQualifiers("night")
+        context = androidx.appcompat.view.ContextThemeWrapper(context,
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+        rootContainer.layout(0, 0, 800, 1600)
+        fun apply(vararg commands: NativelyCommand) = assertEquals(NativelyWireError.OK,
+            host.applyMutations(buildBatch(commands.toList())))
+        apply(NativelyCommand.CreateNode(991L, "UITextField"),
+            NativelyCommand.SetProperty(991L, "text", NativelyValue.StringValue("retained")),
+            NativelyCommand.SetProperty(991L, "placeholder", NativelyValue.StringValue("Hint")))
+        val editor = host.registry[991L] as NativelyEditText
+        val editable = editor.text
+        editor.setSelection(2, 5)
+
+        fun pixels(drawable: android.graphics.drawable.Drawable, focused: Boolean): List<Int> {
+            val bitmap = Bitmap.createBitmap(300, 100, Bitmap.Config.ARGB_8888)
+            drawable.bounds = android.graphics.Rect(0, 0, 300, 100)
+            drawable.state = if (focused) intArrayOf(android.R.attr.state_enabled, android.R.attr.state_focused)
+                else intArrayOf(android.R.attr.state_enabled)
+            drawable.jumpToCurrentState()
+            drawable.draw(Canvas(bitmap))
+            val values = IntArray(30000)
+            bitmap.getPixels(values, 0, 300, 0, 0, 300, 100)
+            bitmap.recycle()
+            return values.toList()
+        }
+
+        for (dark in listOf(true, false, true)) {
+            RuntimeEnvironment.setQualifiers(if (dark) "night" else "notnight")
+            apply(NativelyCommand.SetProperty(991L, "borderWidth", NativelyValue.DoubleValue(2.0)),
+                NativelyCommand.SetProperty(991L, "borderColor", NativelyValue.ColorValue(0xff000000L)),
+                NativelyCommand.SetProperty(991L, "textColor", NativelyValue.ColorValue(0xff8844ccL)),
+                NativelyCommand.SetProperty(991L, "placeholderColor", NativelyValue.ColorValue(0xff339966L)))
+            host.updateEnvironment()
+            assertEquals(0xff8844cc.toInt(), editor.currentTextColor)
+            assertEquals(0xff339966.toInt(), (editor.hint as Spanned)
+                .getSpans(0, editor.hint.length, ForegroundColorSpan::class.java).single().foregroundColor)
+            assertEquals(0xff000000.toInt(), pixels(editor.background, false)[50 * 300])
+            apply(NativelyCommand.SetProperty(991L, "borderWidth", NativelyValue.NullValue),
+                NativelyCommand.SetProperty(991L, "borderColor", NativelyValue.NullValue),
+                NativelyCommand.SetProperty(991L, "textColor", NativelyValue.NullValue),
+                NativelyCommand.SetProperty(991L, "placeholderColor", NativelyValue.NullValue))
+            val reference = android.widget.EditText(android.view.ContextThemeWrapper(context,
+                if (dark) com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+                else com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar))
+            for (focused in listOf(false, true)) {
+                val expected = pixels(reference.background, focused)
+                val actual = pixels(editor.background, focused)
+                val mismatch = expected.indices.firstOrNull { expected[it] != actual[it] }
+                assertTrue("Native background dark=$dark focused=$focused mismatch=$mismatch " +
+                    "expected=${mismatch?.let { expected[it] }} actual=${mismatch?.let { actual[it] }} " +
+                    "types=${reference.background.javaClass.simpleName}/${editor.background.javaClass.simpleName}",
+                    mismatch == null)
+            }
+            apply(NativelyCommand.SetProperty(991L, "backgroundColor", NativelyValue.ColorValue(0xff224466L)))
+            assertEquals("Explicit fill remains beneath the native underline", 0xff224466.toInt(),
+                pixels(editor.background, false)[50 * 300 + 150])
+            apply(NativelyCommand.SetProperty(991L, "backgroundColor", NativelyValue.NullValue))
+            assertSame(editable, editor.text)
+            assertEquals("retained", editor.text.toString())
+            assertEquals(2, editor.selectionStart)
+            assertEquals(5, editor.selectionEnd)
+        }
+        RuntimeEnvironment.setQualifiers("notnight")
     }
 
     @Test

@@ -10,6 +10,22 @@ import java.nio.ByteOrder
 
 class NativelyWireDecoderTest {
 
+    @Test fun sheetOfferMetricsHaveIndependentVersionAndExactTail() {
+        val identity = NativelyNavigationIdentity(1, 2, 3, 0)
+        val environment = NativelyEnvironmentSnapshot(logicalWidth = 300.0, logicalHeight = 100.0)
+        val legacy = NativelyNavigationEvents.metrics(identity, 4, 1, environment)
+        val extended = NativelyNavigationEvents.metrics(identity, 4, 1, environment, 300.0 to 700.0)
+        assertEquals(231, legacy.size)
+        assertEquals(1, legacy[0].toInt())
+        assertEquals(247, extended.size)
+        val bytes = ByteBuffer.wrap(extended).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(2, bytes.getShort(0).toInt())
+        assertEquals(240, bytes.getInt(3))
+        assertEquals(300.0, bytes.getDouble(231), 0.0)
+        assertEquals(700.0, bytes.getDouble(239), 0.0)
+        assertTrue(legacy.copyOfRange(7, 231).contentEquals(extended.copyOfRange(7, 231)))
+    }
+
     private val decoder = NativelyWireDecoder()
 
     @Test
@@ -66,9 +82,9 @@ class NativelyWireDecoderTest {
 
     @Test
     fun navigationBeginUsesCanonicalIdentityAndRejectsEveryTruncation() {
-        // Literal ABI-v8 fixture, independent of the production encoder.
+        // Literal ABI-v9 fixture, independent of the production encoder.
         val bytes = """
-            4e 41 54 56 08 00 00 00 01 00 00 00 26 00 00 00
+            4e 41 54 56 09 00 00 00 01 00 00 00 26 00 00 00
             0c 03 20 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -94,7 +110,7 @@ class NativelyWireDecoderTest {
     @Test
     fun zeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation() {
         val bytes = """
-            4e 41 54 56 08 00 00 00 01 00 00 00 28 00 00 00
+            4e 41 54 56 09 00 00 00 01 00 00 00 28 00 00 00
             0c 01 22 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -126,10 +142,10 @@ class NativelyWireDecoderTest {
 
     @Test
     fun publicationOpenMatchesLiteralDartFixtureAndRejectsTruncation() {
-        // Same literal bytes as packages/natively_ffi/test/fixtures/publication_open_v8.hex:
+        // Same literal bytes as packages/natively_ffi/test/fixtures/publication_open_v9.hex:
         // v8 adds a u16 count of additional exit roots after the scope kind.
         val bytes = """
-            4e 41 54 56 08 00 00 00 01 00 00 00 39 00 00 00
+            4e 41 54 56 09 00 00 00 01 00 00 00 39 00 00 00
             0d 01 33 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -161,7 +177,7 @@ class NativelyWireDecoderTest {
 
     @Test
     fun publicationStageMatchesLiteralDartFixtureAndRejectsMalformedBodies() {
-        val hex = javaClass.getResourceAsStream("/publication_stage_v8.hex")!!
+        val hex = javaClass.getResourceAsStream("/publication_stage_v9.hex")!!
             .bufferedReader().use { it.readText() }
         val bytes = hex.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
         val stage = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationStage
@@ -203,7 +219,7 @@ class NativelyWireDecoderTest {
 
     @Test
     fun publicationPublishMatchesLiteralDartFixtureAndRejectsMalformedBodies() {
-        val hex = javaClass.getResourceAsStream("/publication_publish_v8.hex")!!
+        val hex = javaClass.getResourceAsStream("/publication_publish_v9.hex")!!
             .bufferedReader().use { it.readText() }
         val bytes = hex.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
         val publish = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationPublish
@@ -247,7 +263,7 @@ class NativelyWireDecoderTest {
             .bufferedReader().use { it.readText() }
             .trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
 
-        val abortBytes = fixture("publication_abort_v8")
+        val abortBytes = fixture("publication_abort_v9")
         val abort = decoder.decode(ByteBuffer.wrap(abortBytes)).single() as NativelyCommand.PublicationAbort
         assertEquals(1L, abort.sessionEpoch)
         assertEquals(2L, abort.boundaryNodeId)
@@ -256,7 +272,7 @@ class NativelyWireDecoderTest {
         assertEquals(4L, abort.candidateRootId)
         assertEquals(1, abort.reason)
 
-        val queryBytes = fixture("publication_query_status_v8")
+        val queryBytes = fixture("publication_query_status_v9")
         val query = decoder.decode(ByteBuffer.wrap(queryBytes)).single() as NativelyCommand.PublicationQueryStatus
         assertEquals(1L, query.sessionEpoch)
         assertEquals(2L, query.boundaryNodeId)
@@ -343,7 +359,7 @@ class NativelyWireDecoderTest {
 
     @Test
     fun previousAbiVersionFrameIsRejected() {
-        // A well-formed ABI v6 frame is refused by the v8 decoder at the header
+        // A well-formed ABI v6 frame is refused by the v9 decoder at the header
         // rather than reinterpreted under the newer layout.
         val bytes = javaClass.getResourceAsStream("/publication_stage_v6.hex")!!
             .bufferedReader().use { it.readText() }

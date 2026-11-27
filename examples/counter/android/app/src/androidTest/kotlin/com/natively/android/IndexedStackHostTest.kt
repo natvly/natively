@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
@@ -40,6 +41,72 @@ class IndexedStackHostTest {
             val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+        }
+    }
+
+    @Test
+    fun legacyTouchRevealRetainsScrollWithoutFocusingDraft() {
+        assumeTrue(Build.VERSION.SDK_INT in 24 until Build.VERSION_CODES.P)
+        instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        fun field(hint: String) = host.registry.values.filterIsInstance<NativelyEditText>()
+            .firstOrNull { it.hint.toString() == hint }
+        fun button(title: String) =
+            main { host.registry.values.filterIsInstance<Button>()
+                .single { it.text.toString() == title } }
+
+        await("IndexedStack editors mounted") {
+            field("A draft") != null && field("B draft") != null && field("Outside draft") != null
+        }
+        val (draft, alternate, outside) = main {
+            Triple(field("A draft")!!, field("B draft")!!, field("Outside draft")!!)
+        }
+        val scroll = main {
+            generateSequence(draft.parent) { it.parent }.filterIsInstance<NativelyScrollView>().first()
+        }
+        main {
+            outside.isFocusable = false
+            alternate.isFocusable = false
+            draft.setText("retained draft")
+        }
+
+        tap(button("Scroll A"))
+        await("History scrolled") { scroll.scrollY > 0 }
+        val offset = main { scroll.scrollY }
+        tap(button("Show B"))
+        await("History hidden without input focus") {
+            !draft.isShown && alternate.isShown && draft.rootView.findFocus() == null
+        }
+        tap(button("Show A"))
+        await("History revealed in touch mode") { draft.isShown && draft.isInTouchMode }
+        main {
+            assertNull(draft.rootView.findFocus())
+            assertEquals(offset, scroll.scrollY)
+            assertEquals("retained draft", draft.text.toString())
+        }
+
+        tap(draft)
+        await("The same draft still accepts explicit touch focus") { draft.hasFocus() }
+
+        tap(button("Show B"))
+        await("Draft hidden before keyboard selection") { !draft.isShown }
+        val showHistory = button("Show A")
+        val wasInTouchMode = main { showHistory.isInTouchMode }
+        try {
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN)
+            await("Hardware keyboard focus mode") { !showHistory.isInTouchMode }
+            assertTrue(main { showHistory.requestFocus() })
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER)
+            await("Keyboard activation reveals History") { draft.isShown }
+            assertTrue(main { showHistory.hasFocus() })
+
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_TAB)
+            await("Tab advances native focus") {
+                draft.rootView.findFocus()?.let { it !== showHistory } == true
+            }
+        } finally {
+            if (wasInTouchMode) tap(showHistory)
         }
     }
 

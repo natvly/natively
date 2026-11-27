@@ -16,6 +16,7 @@ const androidFixtures = <String, List<String>>{
   'main.dart': [
     'activityRootCoversTheFullWindowEdgeToEdge',
     'boxDecorationAndTransformInstrumentationAcceptance',
+    'boxDecorationShapePixelsAndIndependentChildLayout',
     'containerPaddingTextNativeFrameAcceptance',
     'genericNativeHierarchyRetainsEditorStateDuringSiblingChanges',
     'measurementMatchesTextViewWrapping',

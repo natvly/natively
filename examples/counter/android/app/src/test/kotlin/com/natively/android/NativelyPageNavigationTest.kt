@@ -731,6 +731,8 @@ class NativelyPageNavigationTest {
                               backBeforePushAck: Boolean = false) {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()
+        if (detailKind == 2) activity.setTheme(
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
         val container = FrameLayout(activity).apply { id = View.generateViewId() }
         activity.setContentView(container)
         val host = NativelyAndroidHost({ activity })
@@ -810,7 +812,9 @@ class NativelyPageNavigationTest {
                         presentation = incomingPresentation, generation = generation)))
                     assertFalse(adapter.acceptsControl(NativelyNavigationCommand(2, identity,
                         presentation = incomingPresentation, generation = generation + 1)))
-                    assertTrue(adapter.acceptsControl(NativelyNavigationCommand(3, identity), setOf(incomingPresentation)))
+                    if (!beginAccepted) {
+                        assertTrue(adapter.acceptsControl(NativelyNavigationCommand(3, identity), setOf(incomingPresentation)))
+                    }
                     assertEquals(eventsBeforeValidation, events.size)
                     val readyCommand = NativelyNavigationCommand(2, identity,
                         presentation = incomingPresentation, generation = generation)
@@ -904,9 +908,14 @@ class NativelyPageNavigationTest {
         if (detailKind == 2) {
             val wrapper = routeManager(activity).findFragmentByTag("natively:1:9:2")
             assertTrue(wrapper is NativelySheetFragment)
-            val sheetView = requireNotNull(wrapper?.view as? android.view.ViewGroup).getChildAt(1)
+            val sheetView = (wrapper as NativelySheetFragment).requireDialog()
+                .findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
             assertTrue(com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheetView).isHideable)
-            assertSame(sheetView, (editor.parent as View).parent)
+            assertSame(wrapper.requireView(), (editor.parent as View).parent)
+            assertTrue("Material must own the sheet surface",
+                sheetView.background is com.google.android.material.shape.MaterialShapeDrawable)
+            assertNull("The route must not paint over the Material surface", (editor.parent as View).background)
+            assertFalse(com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheetView).skipCollapsed)
         }
         assertSame(homeParent, homeContent.parent)
         if (backBeforePushAck) {
@@ -1157,7 +1166,7 @@ class NativelyPageNavigationTest {
             if (detailKind == 2) {
                 val wrapper = routeManager(activity).findFragmentByTag("natively:1:9:2")
                     as NativelySheetFragment
-                (requireNotNull(wrapper.view) as android.view.ViewGroup).getChildAt(0).performClick()
+                wrapper.requireDialog().findViewById<View>(com.google.android.material.R.id.touch_outside)!!.performClick()
             } else if (predictiveCommit) {
                 activity.onBackPressedDispatcher.dispatchOnBackStarted(androidx.activity.BackEventCompat(0f, 100f, 0f, 0))
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))

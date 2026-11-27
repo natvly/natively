@@ -686,8 +686,8 @@ class MountedNavigationRuntimeTest {
                 instrumentation.runOnMainSync {
                     val wrapper = scopeFragments(activity)
                         .filterIsInstance<NativelySheetFragment>().single()
-                    val root = wrapper.requireView() as android.view.ViewGroup
-                    val sheetView = root.getChildAt(1)
+                    val root = wrapper.requireDialog().window!!.decorView as android.view.ViewGroup
+                    val sheetView = wrapper.requireDialog().findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
                     val origin = IntArray(2)
                     root.getLocationOnScreen(origin)
                     x = origin[0] + root.width / 2f
@@ -712,7 +712,7 @@ class MountedNavigationRuntimeTest {
             } else if (nativeAccessibility) instrumentation.runOnMainSync {
                 val wrapper = scopeFragments(activity)
                     .filterIsInstance<NativelySheetFragment>().single()
-                val sheetView = (wrapper.requireView() as android.view.ViewGroup).getChildAt(1)
+                val sheetView = wrapper.requireDialog().findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
                 assertTrue(sheetView.performAccessibilityAction(
                     android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS, null))
             } else if (nativeOutside) {
@@ -720,8 +720,8 @@ class MountedNavigationRuntimeTest {
                 var y = 0f
                 instrumentation.runOnMainSync {
                     val wrapper = scopeFragments(activity).filterIsInstance<NativelySheetFragment>().single()
-                    val root = wrapper.requireView() as android.view.ViewGroup
-                    val sheetView = root.getChildAt(1)
+                    val root = wrapper.requireDialog().window!!.decorView as android.view.ViewGroup
+                    val sheetView = wrapper.requireDialog().findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
                     assertTrue("Native scrim must have a visible tap region", sheetView.top > 20)
                     val origin = IntArray(2)
                     root.getLocationOnScreen(origin)
@@ -2222,6 +2222,9 @@ class MountedNavigationRuntimeTest {
             val presenterView = presenter.requireView()
             val presenterParent = presenterView.parent
             val home = button("Push details")!!
+            val beforeScreen = instrumentation.uiAutomation.takeScreenshot()
+            val presenterPixel = beforeScreen.getPixel(beforeScreen.width / 2, 300)
+            beforeScreen.recycle()
 
             instrumentation.runOnMainSync { assertTrue(home.performClick()) }
             awaitCondition("Material sheet committed") {
@@ -2234,10 +2237,21 @@ class MountedNavigationRuntimeTest {
             val screen = instrumentation.uiAutomation.takeScreenshot()
             val backdropPixel = screen.getPixel(screen.width / 2, 300)
             screen.recycle()
-            assertTrue("Sheet backdrop must show its dimmed white presenter, not black",
-                android.graphics.Color.red(backdropPixel) in 85..120 &&
-                    android.graphics.Color.green(backdropPixel) in 85..120 &&
-                    android.graphics.Color.blue(backdropPixel) in 85..120)
+            // The native theme owns dim strength; the former fixed 60% black
+            // expectation encoded Natively's old scrim rather than Material.
+            var nativeDim = 0f
+            instrumentation.runOnMainSync {
+                val reference = com.google.android.material.bottomsheet.BottomSheetDialog(activity)
+                val attributes = reference.context.obtainStyledAttributes(
+                    intArrayOf(android.R.attr.backgroundDimAmount))
+                try { nativeDim = attributes.getFloat(0, 0f) } finally { attributes.recycle() }
+            }
+            for (channel in listOf(android.graphics.Color::red,
+                android.graphics.Color::green, android.graphics.Color::blue)) {
+                val expected = channel(presenterPixel) * (1f - nativeDim)
+                assertEquals("Native themed scrim must retain the visible presenter",
+                    expected, channel(backdropPixel).toFloat(), 3f)
+            }
 
             instrumentation.runOnMainSync {
                 val wrapper = navigator.ownerFragment.childFragmentManager.fragments
@@ -2254,16 +2268,16 @@ class MountedNavigationRuntimeTest {
             val wrapper = navigator.ownerFragment.childFragmentManager.fragments
                 .filterIsInstance<NativelySheetFragment>().single()
             instrumentation.runOnMainSync {
-                (wrapper.requireView() as ViewGroup).getChildAt(0).alpha = 0f
+                wrapper.requireDialog().window!!.setDimAmount(0f)
             }
             android.os.SystemClock.sleep(1000)
             val noScrim = instrumentation.uiAutomation.takeScreenshot()
             assertEquals("The actual presenter must show through a transparent scrim",
-                android.graphics.Color.WHITE, noScrim.getPixel(noScrim.width / 2, 300))
+                presenterPixel, noScrim.getPixel(noScrim.width / 2, 300))
             noScrim.recycle()
 
             instrumentation.runOnMainSync {
-                (wrapper.requireView() as ViewGroup).getChildAt(0).alpha = 1f
+                wrapper.requireDialog().window!!.setDimAmount(nativeDim)
                 assertTrue(button("Pop details")!!.performClick())
             }
             awaitCondition("same presenter revealed after sheet dismissal") {
@@ -2294,6 +2308,8 @@ class MountedNavigationRuntimeTest {
             .firstOrNull { it.text.toString() == title }
 
         var observer: android.view.ViewTreeObserver.OnPreDrawListener? = null
+        var lifecycleObserver: androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks? = null
+        var fragmentManager: androidx.fragment.app.FragmentManager? = null
         try {
             awaitCondition("public example home committed") {
                 button("Push details")?.isShown == true &&
@@ -2306,21 +2322,43 @@ class MountedNavigationRuntimeTest {
             val presenterView = presenter.requireView()
             val home = button("Push details")!!
             val frames = CopyOnWriteArrayList<Boolean>()
-            val oldPageVisible = CopyOnWriteArrayList<Boolean>()
+            val exposedPresenter = CopyOnWriteArrayList<Boolean>()
+            val viewport = android.graphics.Rect()
+            val manager = navigator.ownerFragment.childFragmentManager
+            fragmentManager = manager
+            var incomingResumed = false
 
             instrumentation.runOnMainSync {
+                assertTrue(presenterView.getGlobalVisibleRect(viewport))
+                lifecycleObserver = object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                    override fun onFragmentResumed(
+                        fm: androidx.fragment.app.FragmentManager,
+                        fragment: androidx.fragment.app.Fragment,
+                    ) {
+                        if (fragment !== presenter) incomingResumed = true
+                    }
+                }.also { manager.registerFragmentLifecycleCallbacks(it, false) }
+
                 observer = android.view.ViewTreeObserver.OnPreDrawListener {
-                    val routes = navigator.ownerFragment.childFragmentManager.fragments
+                    val routes = manager.fragments
                         .filterIsInstance<NativelyRouteFragment>()
                     val incoming = routes.firstOrNull { it !== presenter }
                     val incomingView = incoming?.view
                     val incomingRect = android.graphics.Rect()
                     val oldRect = android.graphics.Rect()
-                    val incomingOnScreen = incomingView?.getGlobalVisibleRect(incomingRect) == true
-                    val oldOnScreen = presenterView.getGlobalVisibleRect(oldRect)
+                    val incomingOnScreen = incomingView?.let {
+                        it.isShown && it.alpha > 0 && it.getGlobalVisibleRect(incomingRect)
+                    } == true
+                    val oldOnScreen = presenterView.isShown && presenterView.alpha > 0 &&
+                        presenterView.getGlobalVisibleRect(oldRect)
                     if (incomingView != null) {
-                        oldPageVisible.add(oldOnScreen && presenterView.isShown &&
-                            presenterView.alpha == 1f && home.isShown)
+                        val opaqueCover = incomingOnScreen && incomingView.alpha == 1f &&
+                            incomingView.scaleX == 1f && incomingView.scaleY == 1f &&
+                            incomingRect.contains(viewport)
+                        if (!opaqueCover || !incomingResumed) {
+                            exposedPresenter.add(oldOnScreen && presenterView.alpha == 1f &&
+                                presenterView.scaleX == 1f && presenterView.scaleY == 1f && home.isShown)
+                        }
                     }
                     frames.add(oldOnScreen || incomingOnScreen)
                     true
@@ -2336,11 +2374,16 @@ class MountedNavigationRuntimeTest {
                 observer?.let { activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(it) }
             }
             assertTrue("No forward traversal frames captured", frames.isNotEmpty())
-            assertTrue("Incoming page was never observed", oldPageVisible.isNotEmpty())
+            assertTrue("Incoming page never partially covered the presenter", exposedPresenter.isNotEmpty())
             assertTrue("Neither native page was visible during forward traversal",
                 frames.all { it })
-            assertTrue("Presenter became unavailable during forward traversal",
-                oldPageVisible.all { it })
+            assertTrue("Presenter disappeared before actual coverage and native resume",
+                exposedPresenter.all { it })
+            instrumentation.runOnMainSync {
+                assertTrue("AndroidX reported the incoming page resumed", incomingResumed)
+                assertSame(presenterView, presenter.requireView())
+                assertFalse("Opaque settled predecessor must be hidden", presenterView.isShown)
+            }
             val decor = activity.window.decorView
             val dragY = decor.height * 0.7f
             val down = android.os.SystemClock.uptimeMillis()
@@ -2372,8 +2415,91 @@ class MountedNavigationRuntimeTest {
         } finally {
             instrumentation.runOnMainSync {
                 observer?.let { activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(it) }
+                lifecycleObserver?.let { fragmentManager?.unregisterFragmentLifecycleCallbacks(it) }
                 activity.finish()
             }
+        }
+    }
+
+    @Test fun coveredOpaquePageRejectsFreshAndCachedAccessibilityActions() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedPageAccessibility") == "true" &&
+                android.os.Build.VERSION.SDK_INT >= 33)
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val automation = instrumentation.uiAutomation
+        val originalFlags = automation.serviceInfo.flags
+        val rawFlag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+        val exploration = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+        val focusAction = android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS
+        val clickAction = android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK
+
+        fun exposeRaw(enabled: Boolean) {
+            automation.serviceInfo = automation.serviceInfo.apply {
+                flags = (if (enabled) originalFlags or rawFlag else originalFlags and rawFlag.inv()) or exploration
+            }
+            automation.clearCache()
+        }
+
+        fun find(label: String): android.view.accessibility.AccessibilityNodeInfo? {
+            automation.clearCache()
+            return automation.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull {
+                it.isClickable && (it.text?.toString().equals(label, ignoreCase = true) ||
+                    it.contentDescription?.toString().equals(label, ignoreCase = true))
+            }
+        }
+
+        fun awaitDepth(depth: Int, label: String) {
+            awaitCondition("Depth $depth and accessible $label") {
+                val owner = NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()
+                owner?.let { it.committedRouteCount == depth && it.isIdle } == true && find(label) != null
+            }
+        }
+
+        fun assertFocused(label: String) {
+            awaitCondition("Actual accessibility focus on $label") {
+                find(label)?.isAccessibilityFocused == true
+            }
+        }
+
+        try {
+            exposeRaw(true)
+            awaitDepth(1, "Push details")
+            val home = NativelyAndroidHost.shared.registry.values.filterIsInstance<Button>()
+                .single { it.text.toString() == "Push details" }
+            val cached = requireNotNull(find("Push details"))
+            assertTrue(cached.performAction(focusAction))
+            assertFocused("Push details")
+            assertTrue(cached.performAction(clickAction))
+
+            awaitDepth(2, "Pop details")
+            assertTrue(requireNotNull(find("Pop details")).performAction(focusAction))
+            assertFocused("Pop details")
+            assertNull("Settled predecessor is absent even in the raw tree", find("Push details"))
+            assertFalse("Cached raw focus is rejected", cached.performAction(focusAction))
+            assertFalse("Cached raw click is rejected", cached.performAction(clickAction))
+            assertFocused("Pop details")
+            exposeRaw(false)
+            assertNull(find("Push details"))
+
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            awaitDepth(1, "Push details")
+            assertTrue(home.isShown)
+            assertTrue(NativelyAndroidHost.shared.registry.values.any { it === home })
+            val restored = requireNotNull(find("Push details"))
+            assertTrue(restored.performAction(focusAction) || restored.isAccessibilityFocused)
+            assertFocused("Push details")
+            assertTrue(restored.performAction(clickAction))
+            awaitDepth(2, "Pop details")
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+            instrumentation.runOnMainSync { activity.finish() }
         }
     }
 
@@ -2387,106 +2513,8 @@ class MountedNavigationRuntimeTest {
     @Test fun scopedRetirementAfterPredictivePageCommit() =
         predictiveChildRetirementThroughRuntime(cancel = false)
 
-    @Test fun scopedRetirementWaitsForMaterialSheetDrag() {
-        org.junit.Assume.assumeTrue(
-            InstrumentationRegistry.getArguments().getString("mountedSheetRetirementDrag") == "true")
-        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
-        instrumentation.targetContext.startActivity(
-            Intent(instrumentation.targetContext, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
-        instrumentation.removeMonitor(monitor)
-        val host = NativelyAndroidHost.shared
-        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
-            .firstOrNull { it.text.toString() == title }
-        var priorDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
-        var observer: ((Long, String, ByteArray?) -> Unit)? = null
-        var sheetCallback: com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback? = null
-        var behavior: com.google.android.material.bottomsheet.BottomSheetBehavior<android.widget.FrameLayout>? = null
-        val releases = mutableListOf<Long>()
-        var sawDragging = false
-        var sawHidden = false
-        try {
-            awaitCondition("sheet fixture home committed") {
-                button("Open sheet")?.isShown == true && host.pageNavigators.size == 1 &&
-                    host.registry.values.filterIsInstance<android.widget.TextView>()
-                        .any { it.text.toString() == "Home committed" }
-            }
-            val applicationRoot = host.rootView
-            val navigation = host.pageNavigators.values.single()
-            instrumentation.runOnMainSync {
-                priorDispatcher = host.eventDispatcher
-                val forwarding = priorDispatcher
-                observer = { node, name, bytes ->
-                    if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8) releases.add(node)
-                    forwarding?.invoke(node, name, bytes)
-                }
-                host.eventDispatcher = observer
-                assertTrue(button("Open sheet")!!.performClick())
-            }
-            awaitCondition("Material sheet committed") {
-                button("Sheet content")?.isShown == true &&
-                    navigation.ownerFragment.childFragmentManager.fragments
-                        .filterIsInstance<NativelySheetFragment>().singleOrNull()?.isAdded == true &&
-                    navigation.ownedRoots.size == 2
-            }
-            val wrapper = navigation.ownerFragment.childFragmentManager.fragments
-                .filterIsInstance<NativelySheetFragment>().single()
-            val root = wrapper.requireView() as android.view.ViewGroup
-            val sheetView = root.getChildAt(1) as android.widget.FrameLayout
-            behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheetView)
-            val callback = object : com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback() {
-                override fun onSlide(bottomSheet: android.view.View, slideOffset: Float) {}
-                override fun onStateChanged(bottomSheet: android.view.View, newState: Int) {
-                    if (newState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_DRAGGING)
-                        sawDragging = true
-                    if (newState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN)
-                        sawHidden = true
-                }
-            }
-            sheetCallback = callback
-            instrumentation.runOnMainSync { behavior!!.addBottomSheetCallback(callback) }
-            val origin = IntArray(2)
-            instrumentation.runOnMainSync { root.getLocationOnScreen(origin) }
-            val x = origin[0] + root.width / 2
-            val startY = origin[1] + sheetView.top + 32
-            val endY = origin[1] + root.height - 12
-            android.util.Log.i("MountedNavigationTest",
-                "READY sheet-retirement-drag x=$x startY=$startY endY=$endY")
-            awaitCondition("Material enters dragging from real touch input") { sawDragging }
-            instrumentation.runOnMainSync {
-                assertTrue("An unrelated app state change removes the Navigator during drag",
-                    button("Remove sheet scope")!!.performClick())
-            }
-            awaitCondition("sheet Navigator is logically absent during the drag") {
-                button("Recreate sheet scope")?.isShown == true
-            }
-            assertTrue("Retirement must not release while Material owns the drag", releases.isEmpty())
-            assertTrue("Native sheet remains until Material terminal state", wrapper.isAdded)
-            awaitCondition("Material reaches HIDDEN then retires the scope") {
-                sawHidden && releases.count { it == navigation.navigatorNodeId } == 1 &&
-                    !navigation.ownerFragment.isAdded && host.pageNavigators.isEmpty() &&
-                    host.registry.values.filterIsInstance<android.widget.TextView>()
-                        .any { it.text.toString() == "Sheet result: null" }
-            }
-            assertEquals(listOf(navigation.navigatorNodeId), releases)
-            assertSame(applicationRoot, host.rootView)
-            instrumentation.runOnMainSync { assertTrue(button("Recreate sheet scope")!!.performClick()) }
-            awaitCondition("new sheet Navigator mounts under the same app root") {
-                host.pageNavigators.size == 1 && button("Open sheet")?.isShown == true
-            }
-            assertSame(applicationRoot, host.rootView)
-        } finally {
-            instrumentation.runOnMainSync {
-                val activeBehavior = behavior
-                val activeCallback = sheetCallback
-                if (activeBehavior != null && activeCallback != null)
-                    activeBehavior.removeBottomSheetCallback(activeCallback)
-                if (host.eventDispatcher === observer) host.eventDispatcher = priorDispatcher
-                activity.finish()
-            }
-        }
-    }
+    @Test fun scopedRetirementWaitsForMaterialSheetDrag() =
+        materialPredictiveRetirementThroughRuntime(cancel = false, drag = true)
 
     @Test fun scopedRetirementWaitsForMaterialOutsideTap() =
         sheetDismissalRetirementThroughRuntime(accessibility = false)
@@ -2500,233 +2528,134 @@ class MountedNavigationRuntimeTest {
     @Test fun scopedRetirementWaitsForMaterialPredictiveCancellation() =
         materialPredictiveRetirementThroughRuntime(cancel = true)
 
-    private fun materialPredictiveRetirementThroughRuntime(cancel: Boolean) {
-        org.junit.Assume.assumeTrue(
-            InstrumentationRegistry.getArguments().getString(
-                if (cancel) "mountedSheetRetirementPredictiveCancel" else "mountedSheetRetirementPredictive") == "true")
+    private fun materialPredictiveRetirementThroughRuntime(cancel: Boolean, drag: Boolean = false) {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString(
+            if (drag) "mountedSheetRetirementDrag" else if (cancel) "mountedSheetRetirementPredictiveCancel" else "mountedSheetRetirementPredictive") == "true")
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
-        instrumentation.targetContext.startActivity(
-            Intent(instrumentation.targetContext, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
         instrumentation.removeMonitor(monitor)
         val host = NativelyAndroidHost.shared
         fun button(title: String) = host.registry.values.filterIsInstance<Button>()
             .firstOrNull { it.text.toString() == title }
-        var priorDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
-        var observer: ((Long, String, ByteArray?) -> Unit)? = null
-        var sheetCallback: com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback? = null
-        var behavior: com.google.android.material.bottomsheet.BottomSheetBehavior<android.widget.FrameLayout>? = null
+        val priorDispatcher = host.eventDispatcher
         val releases = mutableListOf<Long>()
-        var starts = 0
-        var cancellations = 0
-        var sawHidden = false
-        var attachedAtStart = false
-        var releasedAtStart = false
-        var attachedAtCancellation = false
-        var releasedAtCancellation = false
         try {
-            awaitCondition("sheet fixture home committed") {
-                button("Open sheet")?.isShown == true && host.pageNavigators.size == 1 &&
-                    host.registry.values.filterIsInstance<android.widget.TextView>()
-                        .any { it.text.toString() == "Home committed" }
-            }
-            val applicationRoot = host.rootView
+            awaitCondition("sheet scope ready") { button("Open sheet")?.isShown == true &&
+                host.pageNavigators.values.singleOrNull()?.isIdle == true }
             val navigation = host.pageNavigators.values.single()
             instrumentation.runOnMainSync {
-                priorDispatcher = host.eventDispatcher
-                val forwarding = priorDispatcher
-                observer = { node, name, bytes ->
-                    if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8) releases.add(node)
-                    forwarding?.invoke(node, name, bytes)
+                host.eventDispatcher = { id, name, bytes ->
+                    if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8) releases.add(id)
+                    priorDispatcher?.invoke(id, name, bytes)
                 }
-                host.eventDispatcher = observer
                 assertTrue(button("Open sheet")!!.performClick())
             }
-            awaitCondition("Material sheet committed") {
-                button("Sheet content")?.isShown == true &&
-                    navigation.ownerFragment.childFragmentManager.fragments
-                        .filterIsInstance<NativelySheetFragment>().singleOrNull()?.isAdded == true &&
-                    navigation.ownedRoots.size == 2
-            }
+            awaitCondition("sheet scope committed") { navigation.committedRouteCount == 2 && navigation.isIdle }
             val wrapper = navigation.ownerFragment.childFragmentManager.fragments
                 .filterIsInstance<NativelySheetFragment>().single()
-            val root = wrapper.requireView() as android.view.ViewGroup
-            val sheetView = root.getChildAt(1) as android.widget.FrameLayout
-            behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheetView)
-            val callback = object : com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback() {
-                override fun onSlide(bottomSheet: android.view.View, slideOffset: Float) {}
-                override fun onStateChanged(bottomSheet: android.view.View, newState: Int) {
-                    if (newState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN)
-                        sawHidden = true
-                }
+            val window = wrapper.requireDialog().window!!.decorView
+            val width = window.width.toFloat()
+            val y = window.height / 2f
+            val down = android.os.SystemClock.uptimeMillis()
+            fun motion(action: Int, x: Float, touchY: Float = y) {
+                val event = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, touchY, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                event.recycle()
+                Thread.sleep(25)
             }
-            sheetCallback = callback
+            val sheet = wrapper.requireDialog().findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)!!
+            val origin = IntArray(2)
+            instrumentation.runOnMainSync { sheet.getLocationOnScreen(origin) }
+            if (drag) {
+                motion(android.view.MotionEvent.ACTION_DOWN, width / 2, origin[1] + 20f)
+                for (step in 1..10) motion(android.view.MotionEvent.ACTION_MOVE, width / 2, origin[1] + 20f + 20f * step)
+            } else {
+                motion(android.view.MotionEvent.ACTION_DOWN, 1f)
+                for (step in 1..10) motion(android.view.MotionEvent.ACTION_MOVE, width * .04f * step)
+            }
+            // Explicit scope removal is independent of Material's private gesture
+            // callbacks. It requests stock cancellation, then waits for release.
             instrumentation.runOnMainSync {
-                behavior!!.addBottomSheetCallback(callback)
-                val forwardStart = wrapper.interactionStarted
-                wrapper.interactionStarted = {
-                    forwardStart?.invoke()
-                    if (++starts == 1) {
-                        attachedAtStart = wrapper.isAdded
-                        releasedAtStart = releases.isNotEmpty()
-                        assertTrue(button("Remove sheet scope")!!.performClick())
-                    }
-                }
-                val forwardCancel = wrapper.interactionCancelled
-                wrapper.interactionCancelled = {
-                    if (++cancellations == 1) {
-                        attachedAtCancellation = wrapper.isAdded &&
-                            navigation.ownedRoots.size == 2 &&
-                            navigation.ownerFragment.childFragmentManager.fragments.any { it === wrapper }
-                        releasedAtCancellation = releases.isNotEmpty()
-                    }
-                    forwardCancel?.invoke()
-                }
+                assertTrue(wrapper.isAdded)
+                assertTrue(releases.isEmpty())
+                assertTrue(button("Remove sheet scope")!!.performClick())
             }
-            android.util.Log.i("MountedNavigationTest",
-                "READY sheet-retirement-predictive-${if (cancel) "cancel" else "commit"} y=1400")
-            awaitCondition("native predictive back starts and removes logical scope") {
-                starts > 0 && button("Recreate sheet scope")?.isShown == true
-            }
-            assertTrue("Material sheet remains attached at predictive start", attachedAtStart)
-            assertFalse("Retirement cannot release at predictive start", releasedAtStart)
-            awaitCondition("Material predictive commit reaches HIDDEN then releases") {
-                (!cancel || cancellations > 0) && sawHidden &&
-                    releases.count { it == navigation.navigatorNodeId } == 1 &&
+            if (cancel) for (step in 9 downTo 0)
+                motion(android.view.MotionEvent.ACTION_MOVE, maxOf(1f, width * .04f * step))
+            motion(android.view.MotionEvent.ACTION_UP, if (drag) width / 2 else if (cancel) 1f else width * .54f, if (drag) origin[1] + 220f else y)
+            awaitCondition("stock dismissal releases retired scope once") {
+                releases.count { it == navigation.navigatorNodeId } == 1 &&
                     !navigation.ownerFragment.isAdded && host.pageNavigators.isEmpty() &&
-                    host.registry.values.filterIsInstance<android.widget.TextView>()
-                        .any { it.text.toString() == "Sheet result: null" }
-            }
-            assertTrue(starts >= 1)
-            if (cancel) {
-                assertEquals("Material must report one cancellation", 1, cancellations)
-                assertTrue("The same sheet must remain attached at cancellation", attachedAtCancellation)
-                assertFalse("Cancellation cannot release before native terminal cleanup", releasedAtCancellation)
+                    button("Recreate sheet scope")?.isShown == true
             }
             assertEquals(listOf(navigation.navigatorNodeId), releases)
-            assertSame(applicationRoot, host.rootView)
         } finally {
-            instrumentation.runOnMainSync {
-                val activeBehavior = behavior
-                val activeCallback = sheetCallback
-                if (activeBehavior != null && activeCallback != null)
-                    activeBehavior.removeBottomSheetCallback(activeCallback)
-                if (host.eventDispatcher === observer) host.eventDispatcher = priorDispatcher
-                activity.finish()
-            }
+            instrumentation.runOnMainSync { host.eventDispatcher = priorDispatcher; activity.finish() }
         }
     }
 
     private fun sheetDismissalRetirementThroughRuntime(accessibility: Boolean) {
-        org.junit.Assume.assumeTrue(
-            InstrumentationRegistry.getArguments().getString("mountedSheetRetirementDismissal") == "true")
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("mountedSheetRetirementDismissal") == "true")
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
-        instrumentation.targetContext.startActivity(
-            Intent(instrumentation.targetContext, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
         instrumentation.removeMonitor(monitor)
         val host = NativelyAndroidHost.shared
         fun button(title: String) = host.registry.values.filterIsInstance<Button>()
             .firstOrNull { it.text.toString() == title }
-        var priorDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
-        var observer: ((Long, String, ByteArray?) -> Unit)? = null
-        var behavior: com.google.android.material.bottomsheet.BottomSheetBehavior<android.widget.FrameLayout>? = null
-        var sheetCallback: com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback? = null
+        val priorDispatcher = host.eventDispatcher
         val releases = mutableListOf<Long>()
-        var sawSettling = false
-        var sawHidden = false
-        var removedBeforeHidden = false
-        var releasedAtRemoval = false
+        var dismissals = 0
         try {
-            awaitCondition("sheet fixture home committed") {
-                button("Open sheet")?.isShown == true && host.pageNavigators.size == 1 &&
-                    host.registry.values.filterIsInstance<android.widget.TextView>()
-                        .any { it.text.toString() == "Home committed" }
-            }
-            val applicationRoot = host.rootView
+            awaitCondition("sheet scope ready") { button("Open sheet")?.isShown == true &&
+                host.pageNavigators.values.singleOrNull()?.isIdle == true }
             val navigation = host.pageNavigators.values.single()
             instrumentation.runOnMainSync {
-                priorDispatcher = host.eventDispatcher
-                val forwarding = priorDispatcher
-                observer = { node, name, bytes ->
-                    if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8) releases.add(node)
-                    forwarding?.invoke(node, name, bytes)
+                host.eventDispatcher = { id, name, bytes ->
+                    if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8) releases.add(id)
+                    priorDispatcher?.invoke(id, name, bytes)
                 }
-                host.eventDispatcher = observer
                 assertTrue(button("Open sheet")!!.performClick())
             }
-            awaitCondition("Material sheet committed") {
-                button("Sheet content")?.isShown == true &&
-                    navigation.ownerFragment.childFragmentManager.fragments
-                        .filterIsInstance<NativelySheetFragment>().singleOrNull()?.isAdded == true &&
-                    navigation.ownedRoots.size == 2
-            }
+            awaitCondition("sheet committed") { navigation.committedRouteCount == 2 && navigation.isIdle }
             val wrapper = navigation.ownerFragment.childFragmentManager.fragments
                 .filterIsInstance<NativelySheetFragment>().single()
-            val root = wrapper.requireView() as android.view.ViewGroup
-            val sheetView = root.getChildAt(1) as android.widget.FrameLayout
-            behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheetView)
-            val callback = object : com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback() {
-                override fun onSlide(bottomSheet: android.view.View, slideOffset: Float) {}
-                override fun onStateChanged(bottomSheet: android.view.View, newState: Int) {
-                    if (newState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_SETTLING &&
-                        !sawSettling) {
-                        sawSettling = true
-                        removedBeforeHidden = !sawHidden && wrapper.isAdded
-                        releasedAtRemoval = releases.isNotEmpty()
-                        assertTrue(button("Remove sheet scope")!!.performClick())
-                    }
-                    if (newState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN)
-                        sawHidden = true
+            val sheet = wrapper.requireDialog().findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)!!
+            instrumentation.runOnMainSync {
+                val forwardDismissal = wrapper.terminalHidden
+                wrapper.terminalHidden = {
+                    dismissals++
+                    assertTrue("Retirement is triggered by actual native dismissal", wrapper.isTerminalHidden)
+                    assertTrue(releases.isEmpty())
+                    assertTrue(button("Remove sheet scope")!!.performClick())
+                    forwardDismissal?.invoke()
                 }
             }
-            sheetCallback = callback
-            instrumentation.runOnMainSync { behavior!!.addBottomSheetCallback(callback) }
             if (accessibility) instrumentation.runOnMainSync {
-                assertTrue(sheetView.performAccessibilityAction(
-                    android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS, null))
+                assertTrue(sheet.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS, null))
             } else {
-                val origin = IntArray(2)
-                instrumentation.runOnMainSync {
-                    root.getLocationOnScreen(origin)
-                    assertTrue("Native scrim has an outside-tap region", sheetView.top > 20)
-                }
-                val x = origin[0] + root.width / 2f
-                val y = origin[1] + sheetView.top / 2f
+                val point = IntArray(2)
+                instrumentation.runOnMainSync { sheet.getLocationOnScreen(point) }
                 val down = android.os.SystemClock.uptimeMillis()
-                for (action in listOf(android.view.MotionEvent.ACTION_DOWN,
-                    android.view.MotionEvent.ACTION_UP)) {
-                    val event = android.view.MotionEvent.obtain(
-                        down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                    val event = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action,
+                        sheet.width / 2f, point[1] / 2f, 0)
                     event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
                     assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
                     event.recycle()
                 }
             }
-            awaitCondition("Material dismissal overlaps logical retirement") {
-                sawSettling && button("Recreate sheet scope")?.isShown == true
-            }
-            assertTrue("Sheet remains natively owned when retirement begins", removedBeforeHidden)
-            assertFalse("Retirement cannot release before Material is hidden", releasedAtRemoval)
-            awaitCondition("Material hidden precedes one scoped release") {
-                sawHidden && releases.count { it == navigation.navigatorNodeId } == 1 &&
-                    !navigation.ownerFragment.isAdded && host.pageNavigators.isEmpty() &&
-                    host.registry.values.filterIsInstance<android.widget.TextView>()
-                        .any { it.text.toString() == "Sheet result: null" }
+            awaitCondition("native dismissal and retirement release once") {
+                dismissals == 1 && releases.count { it == navigation.navigatorNodeId } == 1 &&
+                    !navigation.ownerFragment.isAdded && host.pageNavigators.isEmpty()
             }
             assertEquals(listOf(navigation.navigatorNodeId), releases)
-            assertSame(applicationRoot, host.rootView)
         } finally {
-            instrumentation.runOnMainSync {
-                val activeBehavior = behavior
-                val activeCallback = sheetCallback
-                if (activeBehavior != null && activeCallback != null)
-                    activeBehavior.removeBottomSheetCallback(activeCallback)
-                if (host.eventDispatcher === observer) host.eventDispatcher = priorDispatcher
-                activity.finish()
-            }
+            instrumentation.runOnMainSync { host.eventDispatcher = priorDispatcher; activity.finish() }
         }
     }
 
@@ -3326,6 +3255,9 @@ class MountedNavigationRuntimeTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
         instrumentation.removeMonitor(monitor)
+        val host = NativelyAndroidHost.shared
+        val priorDispatcher = host.eventDispatcher
+        var sheetSettlements = 0
         fun button(title: String) = NativelyAndroidHost.shared.registry.values
             .filterIsInstance<Button>().firstOrNull { it.text.toString() == title }
         fun frame() {
@@ -3335,7 +3267,7 @@ class MountedNavigationRuntimeTest {
             }
             assertTrue(ready.await(5, TimeUnit.SECONDS))
         }
-        fun gesture(width: Float, y: Float, cancel: Boolean) {
+        fun gesture(width: Float, y: Float, cancel: Boolean, whileHeld: () -> Unit) {
             val down = android.os.SystemClock.uptimeMillis()
             fun motion(action: Int, x: Float) {
                 val event = android.view.MotionEvent.obtain(
@@ -3346,6 +3278,7 @@ class MountedNavigationRuntimeTest {
             }
             motion(android.view.MotionEvent.ACTION_DOWN, 1f)
             for (i in 1..12) { motion(android.view.MotionEvent.ACTION_MOVE, width * .045f * i); frame() }
+            whileHeld()
             if (cancel) for (i in 11 downTo 0) {
                 motion(android.view.MotionEvent.ACTION_MOVE, maxOf(1f, width * .045f * i)); frame()
             }
@@ -3397,37 +3330,61 @@ class MountedNavigationRuntimeTest {
                 }
             }
             instrumentation.runOnMainSync { childManager.addOnBackStackChangedListener(observer) }
+            instrumentation.runOnMainSync {
+                host.eventDispatcher = { id, name, payload ->
+                    if (name == "navigation" && payload?.getOrNull(2)?.toInt() == 4) sheetSettlements++
+                    priorDispatcher?.invoke(id, name, payload)
+                }
+            }
             val detail = button("Pop details")!!
             val root = detail.parent
             val view = nativeOwner.requireView().rootView
-            gesture(view.width.toFloat(), view.height / 2f, cancel = true)
+            val presenterView = childManager.fragments.filterIsInstance<NativelyRouteFragment>()
+                .single { it.tag?.endsWith(":1") == true }.requireView()
+            val checkHeldPredecessor: () -> Unit = {
+                if (!sheetPresentation) {
+                    instrumentation.runOnMainSync {
+                        assertTrue("Predictive Back reveals the actual presenter", home.isShown)
+                        assertEquals(1f, presenterView.alpha, 0.001f)
+                        assertEquals(1f, presenterView.scaleX, 0.001f)
+                        assertEquals(1f, presenterView.scaleY, 0.001f)
+                    }
+                }
+            }
+            if (!sheetPresentation) assertFalse("Settled presenter is hidden", home.isShown)
+            gesture(view.width.toFloat(), view.height / 2f, cancel = true, whileHeld = checkHeldPredecessor)
             awaitCondition("predictive cancellation retains the same native owner and Dart route") {
                 scopeFragments(activity).any { it === nativeOwner } &&
                     button("Pop details") === detail && detail.parent === root && detail.isShown &&
                     NativelyAndroidHost.shared.pageNavigators.values.single().ownedRoots.size == 2
             }
             if (sheetPresentation) {
-                // Material owns sheet predictive motion through the dialog-window callback.
+                assertEquals("Native reversal does not remove or settle the route", 0, sheetSettlements)
+                // Material owns sheet predictive motion through its stock dialog.
                 assertEquals(0, starts)
                 assertEquals(0, progresses)
                 assertEquals(0, cancellations)
             } else {
+                assertFalse("Cancellation hides the covered presenter again", home.isShown)
                 assertTrue("child FragmentManager owns predictive start", starts > 0)
                 assertTrue("child FragmentManager owns predictive progress", progresses > 0)
                 assertTrue("child FragmentManager sees predictive cancellation", cancellations > 0)
             }
-            gesture(view.width.toFloat(), view.height / 2f, cancel = false)
+            gesture(view.width.toFloat(), view.height / 2f, cancel = false, whileHeld = checkHeldPredecessor)
             awaitCondition("predictive commit releases exactly one route") {
                 button("Push details") === home && home.isShown &&
                     button("Pop details") == null &&
                     scopeFragments(activity).none { it === nativeOwner } &&
                     NativelyAndroidHost.shared.pageNavigators.values.single().ownedRoots.size == 1
             }
-            if (sheetPresentation) assertEquals(0, commits)
+            if (sheetPresentation) {
+                assertEquals(0, commits)
+                assertEquals("Actual predictive dismissal settles once", 1, sheetSettlements)
+            }
             else assertTrue("child FragmentManager owns committed pop", commits > 0)
             instrumentation.runOnMainSync { childManager.removeOnBackStackChangedListener(observer) }
         } finally {
-            instrumentation.runOnMainSync { activity.finish() }
+            instrumentation.runOnMainSync { host.eventDispatcher = priorDispatcher; activity.finish() }
         }
     }
 

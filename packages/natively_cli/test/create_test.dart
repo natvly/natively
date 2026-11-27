@@ -104,7 +104,6 @@ void main() {
           androidManifest.readAsStringSync(),
           contains('android:supportsRtl="true"'),
         );
-
         expect(androidManifest.readAsStringSync(), contains('uiMode|assetsPaths'));
 
         final androidBuild = File(
@@ -323,14 +322,13 @@ void main() {
           ).existsSync(),
           isTrue,
         );
-        for (final source in [
-          'NativelyTextStyleResolver.swift',
-          'NativelyMeasurementHost.swift',
-          'NativelyNavigationTransaction.swift',
-          'NativelyPageNavigation.swift',
-          'NativelyAppBarSearch.swift',
-          'NativelyIosHost+AppBarContent.swift',
-        ]) {
+        final nativeSources =
+            Directory('${cliSource.path}/native/ios/Sources/NativelyIos')
+                .listSync()
+                .whereType<File>()
+                .where((file) => file.path.endsWith('.swift'));
+        for (final file in nativeSources) {
+          final source = file.uri.pathSegments.last;
           expect(xcodeProject, contains('$source in Sources'));
           expect(
             File(
@@ -338,6 +336,23 @@ void main() {
             ).existsSync(),
             isTrue,
           );
+          // Counter is the create template; every maintained example must
+          // compile that same native host inventory without scratch insertion.
+          for (final example in [
+            'counter',
+            'chat',
+            'image_composition',
+            'scroll_parity',
+          ]) {
+            final maintainedProject = File(
+              '${cliSource.path}/examples/$example/ios/Runner.xcodeproj/project.pbxproj',
+            ).readAsStringSync();
+            expect(
+              maintainedProject,
+              contains('$source in Sources'),
+              reason: '$example omits native source $source',
+            );
+          }
         }
         final scheme = File(
           '${projectDir.path}/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme',

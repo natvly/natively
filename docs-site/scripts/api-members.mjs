@@ -16,6 +16,10 @@ const testing = {
 };
 
 const fieldNotes = {
+  'SheetStop.height.logicalPixels': 'Supply a finite positive viewport height in logical units.',
+  'SheetStop.fraction.fraction': 'Supply a fraction in (0, 1]. One uses the full native extent.',
+  'NavigationPresentation.sheet.stops': 'Supply the resting positions, or omit them to keep the native settings.',
+  'NavigationPresentation.sheet.initialStop': 'Choose one of the supplied stops at opening.',
   'Border.all.width': 'Use the same stroke width in logical units on all edges.',
   'CachedIntrinsicMeasurementService.measureNavigationBar.width': 'Measure or reuse navigation bar metrics for this logical width.',
   'FfiMeasurementService.measureNavigationBar.width': 'Measure the navigation bar on the host at this logical width.',

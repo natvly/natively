@@ -15,21 +15,24 @@ class _SheetExampleState extends State<SheetExample> {
   int? _choice;
 
   Future<void> _openSheet() async {
+    final support = Navigator.sheetStopSupportOf(context);
+    final presentation = support == SheetStopSupport.unavailable
+        ? const NavigationPresentation.sheet()
+        : NavigationPresentation.sheet(
+            stops: const [.content, .full],
+            initialStop: .content,
+            ios: IOSSheetOptions(prefersGrabberVisible: true),
+            android: AndroidSheetOptions(
+              showDragHandle: true,
+              accessibilityPaneTitle: 'Choose a value',
+            ),
+          );
+
     final choice = await Navigator.push<int>(
       context,
       NativePageRoute<int>(
         builder: (_) => const _ChoiceSheet(),
-        presentation: NavigationPresentation.sheet(
-          ios: IOSSheetOptions(
-            detents: [IOSSheetDetent.medium, IOSSheetDetent.large],
-            initialDetent: IOSSheetDetent.medium,
-          ),
-          android: AndroidSheetOptions(
-            initialState: AndroidSheetState.expanded,
-            showDragHandle: true,
-            accessibilityPaneTitle: 'Choose a value',
-          ),
-        ),
+        presentation: presentation,
       ),
     );
 
@@ -60,11 +63,21 @@ class _ChoiceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: TextButton(
-        onPressed: () => Navigator.pop<int>(context, 42),
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
 
-        child: const Text('Choose 42'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            TextButton(
+              onPressed: () => Navigator.pop<int>(context, 42),
+
+              child: const Text('Choose 42'),
+            ),
+          ],
+        ),
       ),
     );
   }

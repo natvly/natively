@@ -1,0 +1,17 @@
+{
+  "name": "natively-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:guides": "node scripts/build.mjs --guides-only",
+    "check": "node scripts/check.mjs",
+    "dev": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "11.11.1",
+    "marked": "18.2.1"
+  }
+}

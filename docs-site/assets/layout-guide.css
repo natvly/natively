@@ -1,0 +1,61 @@
+.prose { container: layout-guide / inline-size; }
+
+.layout-pair,
+.layout-alignment {
+  display: grid;
+  gap: .8rem;
+  margin-block: 1rem 1.35rem;
+  align-items: start;
+}
+
+.layout-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.layout-alignment { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.layout-overview { margin-top: 0; }
+
+.layout-figure {
+  min-width: 0;
+  margin: 0;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--rail);
+}
+
+.layout-figure figcaption {
+  margin-bottom: .65rem;
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.layout-capture figcaption strong, .layout-capture figcaption span { display: block; }
+.layout-capture figcaption span { color: var(--muted); font-size: .78rem; font-weight: 500; }
+
+.layout-capture img {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: .38rem;
+  background: #000;
+}
+
+.prose > .layout-capture { max-inline-size: 50rem; margin-block: 1rem 1.35rem; }
+.layout-lesson .code-block { min-width: 0; margin: 0; }
+
+.prose .layout-tree ul { margin: 0; padding: 0; list-style: none; }
+
+.prose .layout-tree ul ul {
+  margin: .15rem 0 .2rem .27rem;
+  padding-inline-start: .63rem;
+  border-inline-start: 1px solid var(--accent-line);
+}
+
+.prose .layout-tree li { margin: .17rem 0; font-size: .875rem; line-height: 1.5; }
+.layout-tree li span { color: var(--muted); font-size: .82rem; }
+
+@container layout-guide (max-width: 40rem) {
+  .layout-pair, .layout-alignment { grid-template-columns: minmax(0, 1fr); }
+}

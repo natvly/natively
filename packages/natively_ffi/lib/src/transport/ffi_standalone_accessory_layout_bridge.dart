@@ -11,9 +11,10 @@ typedef _Apply = int Function(int, int, Pointer<Uint8>, int);
 /// Owns ADR-0057's optional isolate-local allocation callback.
 final class FfiStandaloneAccessoryLayoutBridge {
   FfiStandaloneAccessoryLayoutBridge({
-    required DynamicLibrary library,
+    DynamicLibrary? library,
     required this.prepare,
   }) {
+    library ??= DynamicLibrary.process();
     const versionName = 'natively_ios_standalone_accessory_layout_abi_version';
     const registerName =
         'natively_ios_set_standalone_accessory_layout_preparer';

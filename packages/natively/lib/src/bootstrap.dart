@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
-import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -1526,7 +1525,6 @@ void _runApp(Widget app) {
 
     if (Platform.isIOS && _testBindingsOverride == null) {
       pendingAccessoryLayoutBridge = FfiStandaloneAccessoryLayoutBridge(
-        library: DynamicLibrary.process(),
         prepare: (footer, accessory, offer) {
           final session = sessionRef;
           if (session == null ||

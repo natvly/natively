@@ -184,8 +184,11 @@ export 'package:natively_widgets/natively_widgets.dart'
         InputBorder,
         OutlineInputBorder,
         UnderlineInputBorder,
+        LayoutBuilder,
+        LayoutWidgetBuilder,
         LimitedBox,
         LinearGradient,
+        ListenableBuilder,
         ListView,
         MediaQuery,
         MediaQueryData,
@@ -278,7 +281,10 @@ export 'package:natively_widgets/natively_widgets.dart'
         TextOverflow,
         TextScaler,
         TileMode,
-        Transform;
+        Transform,
+        TransitionBuilder,
+        ValueListenableBuilder,
+        ValueWidgetBuilder;
 
 export 'src/bootstrap.dart' show runApp;
 export 'src/ffi_measurement_service.dart' show FfiMeasurementService;

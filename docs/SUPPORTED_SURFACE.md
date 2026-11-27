@@ -56,6 +56,7 @@ Public API documentation and marketing must not claim more support than this fil
 | Padding | experimental | Flutter fixture (`padding_basic.json`), supports EdgeInsetsGeometry with ambient TextDirection (Phase 10) |
 | Align | experimental | Flutter fixture (`align_center.json`), supports AlignmentGeometry with ambient TextDirection (Phase 10) |
 | Center | experimental | Flutter fixture (`nested_acceptance_001.json`) |
+| LayoutBuilder / LayoutWidgetBuilder | experimental | Actual incoming box constraints, including unbounded axes, and one retained child. The callback executes in scoped layout and supports inherited dependencies and `updateShouldRebuild`. Flutter render-object extensions, speculative intrinsics and dry layout remain outside admission. |
 | Row | experimental | Flutter fixtures (`flex_row_basic.json`, `flex_spacing.json`, `flex_main_axis_alignment_*.json`, `flex_cross_axis_alignment_*.json`, `flex_main_axis_size_min.json`) |
 | Column | experimental | Flutter fixtures (`flex_column_basic.json`, `flex_multiple_flex_factors.json`, `flex_unbounded_error.json`) |
 | Flexible | experimental | Flutter fixtures (`flex_loose_flexible.json`) |
@@ -71,6 +72,14 @@ Public API documentation and marketing must not claim more support than this fil
 | ListView / GridView | experimental | Public classes extend BoxScrollView while retaining Natively's LazyScrollView implementation internally; current lazy virtualisation supports finite child counts, pixel cache extents, fixed ListView item extents, existing child/grid delegates, and native manual/on-drag keyboard dismissal and the experimental interactive option (UIKit reversible dismissal; Android immediate-on-drag fallback) (ADR-0018, Phase 11B/13). Variable-extent rows are measured as soon as they are laid out, including rows above the viewport; the visible rows stay still through a relative, momentum-preserving offset correction (ADR-0018 leading-measurement amendment, Phase 15, verified in Dart and on iOS 27.0/26.4 and Pixel_9_Pro_Fold host tests). Since 2026-11-17: every ListView learns its unmeasured-row estimate from its first row until a later row is measured (ADR-0018 amendment); rows whose subtree holds no State are reused for entering rows (ADR-0052); on iOS a tracked jump of a viewport or more (scroll-indicator drags) is prepared in the same callback instead of being held (ADR-0043 amendment) |
 | ScrollController | experimental | Programmatic jumpTo and native-backed animateTo with transactional rollback, duration and curve mapping (linear, ease, easeIn, easeOut, easeInOut), initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset deferred (Phase 11) |
 | Scrollbar | experimental | Native platform scroll indicator opt-in with optional explicit `ScrollController` validation. Styling, persistent-thumb, track, notification-filtering, interaction, and orientation controls are intentionally not exposed until native semantics exist (Phase 11) |
+
+### Listener builders
+
+`ListenableBuilder`, `ValueListenableBuilder<T>`, `TransitionBuilder` and
+`ValueWidgetBuilder<T>` are experimental. The two builders use the existing
+Dart State and Listenable lifecycle and can reuse a supplied child. All three
+builders are available on the same basis on iOS and Android.
+[Pinned API and conformance](tasks/notez_builders_2026-11-27.md).
 
 ### Managed iOS primary scroll (2026-10-13)
 

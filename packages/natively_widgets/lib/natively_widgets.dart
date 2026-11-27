@@ -54,9 +54,11 @@ export 'src/image.dart';
 export 'src/indexed_stack.dart' show IndexedStack;
 export 'src/inline_span.dart';
 export 'src/input_decoration.dart';
+export 'src/layout_builder.dart';
 export 'src/layout_element.dart';
 export 'src/lazy_viewport.dart';
 export 'src/list_view.dart';
+export 'src/listenable_builder.dart';
 export 'src/media_query.dart' hide mediaQueryDataFromNativeSnapshot;
 export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
@@ -132,5 +134,6 @@ export 'src/text_overflow.dart';
 export 'src/text_scaler.dart' hide validatedScaledFontSize;
 export 'src/text_style.dart';
 export 'src/transform.dart';
+export 'src/value_listenable_builder.dart';
 
 export 'src/widget_state.dart';

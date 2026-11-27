@@ -557,3 +557,26 @@ Dart disposal. The ordinary commit barrier continues to apply to every other
 command and all new projection work.
 
 [Reviewed rationale](../tasks/framework_error_reporting_2026-11-18/ROLLBACK_ACKNOWLEDGEMENT.md)
+
+## Accepted amendment — public box LayoutBuilder, 2026-11-27
+
+The coordinating reviewer approved this public mapping under the owner's
+delegated authority. `LayoutBuilder` supplies actual incoming box constraints
+to its callback within the existing layout-local scope. It reconciles one
+retained Element child before laying out that child. It shares the existing
+queue, failure and publication rules. The scope releases before child layout
+so a nested LayoutBuilder or measured Scaffold can use its own scope in turn.
+
+The callback first runs at layout, and runs again for changed constraints,
+subscribed dependency changes, reassembly or a configuration update accepted
+by `updateShouldRebuild`. The ordinary upper-level build may invalidate the
+callback before layout. It does not build application content with provisional
+constraints. The box adopts its child's constrained size. The transparent
+wrapper adds no native view or host interaction.
+
+`ListenableBuilder` and `ValueListenableBuilder` are also admitted as Dart
+composition over the existing State and Listenable contracts. They subscribe
+through State lifecycle, reuse a caller-supplied child, and participate in the
+ordinary build step. The [API audit and verification plan](../tasks/notez_builders_2026-11-27.md)
+record the pinned scope, extension limits, and independent regression tests for
+all three builders.

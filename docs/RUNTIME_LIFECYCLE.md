@@ -278,6 +278,12 @@ MediaQuery, completes affected active descendants through the existing dirty
 queue, then lays out the reconciled body. The transaction remains Rebuild →
 Layout → Materialise → Commit, with one transaction-wide rebuild allowance.
 
+The public `LayoutBuilder` uses that same scope at its box layout position.
+The callback reconciles its child within the scope, then the layout node
+releases the scope before laying out that child. Nested builders use successive
+scopes. Ordinary notifications can invalidate a layout callback, and the
+callback reads its constraints only during layout.
+
 Scope membership uses active Element ancestry. Existing depth/FIFO records and
 deduplication apply, including pending scoped work when media is equal. Outside
 work is retained and rejected after the current callback unwinds. Recursive queue,

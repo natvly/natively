@@ -119,6 +119,18 @@ The current initial baseline is defined in:
 
 Every compatibility-sensitive task must use the exact pinned Flutter/Dart versions documented there.
 
+### Box and listener builders
+
+The [builder inventory](tasks/notez_builders_2026-11-27.md#pinned-api-audit)
+covers every constructor parameter and relevant member of `LayoutBuilder`,
+`ListenableBuilder` and `ValueListenableBuilder` at Flutter 3.47.2 /
+Dart 3.13.2. Natively exports the three callback typedefs with their widgets.
+The box builder uses Natively's scoped layout and failure policies.
+Its concrete update hook and the listener lifecycle are admitted.
+Flutter-specific render-object and animation inheritance, speculative
+intrinsics, dry layout and sliver-builder extension APIs remain outside the
+admitted surface.
+
 ## Public API admission
 
 Before adding a Flutter-compatible public API, record:

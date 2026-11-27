@@ -66,6 +66,23 @@ abstract class LayoutElement extends Element {
     }
   }
 
+  /// Detaches this node through the retained layout relationship. Element
+  /// deactivation can clear the widget-tree parent before unmount.
+  void detachFromLayoutHost() {
+    final node = layoutNode;
+    final layoutParent = node.parent;
+    if (layoutParent is SingleChildLayoutNode &&
+        identical(layoutParent.child, node)) {
+      layoutParent.child = null;
+    } else if (layoutParent is MultiChildLayoutNode) {
+      layoutParent.removeChild(node);
+    } else if (node.owner != null) {
+      node.detach();
+    }
+
+    if (node is SingleChildLayoutNode) node.child = null;
+  }
+
   /// Notifies the native adapter when virtual layout geometry changes.
   ///
   /// [source] identifies the smallest layout-bearing subtree whose native leaf
@@ -194,7 +211,7 @@ class SingleChildLayoutElement extends LayoutElement {
 
   @override
   void unmount() {
-    _detachLayoutNode();
+    if (_layoutNode != null) detachFromLayoutHost();
     super.unmount();
     _layoutNode = null;
   }
@@ -203,30 +220,6 @@ class SingleChildLayoutElement extends LayoutElement {
   void visitChildren(ElementVisitor visitor) {
     if (_child != null) {
       visitor(_child!);
-    }
-  }
-
-  void _detachLayoutNode() {
-    final node = _layoutNode;
-    if (node == null) {
-      return;
-    }
-
-    // Element.deactivateChild() clears the Element parent before unmounting the
-    // subtree, so teardown must use the persistent layout-tree relationship
-    // rather than attempting to rediscover the ancestor through Element.parent.
-    final layoutParent = node.parent;
-    if (layoutParent is SingleChildLayoutNode &&
-        identical(layoutParent.child, node)) {
-      layoutParent.child = null;
-    } else if (layoutParent is MultiChildLayoutNode) {
-      layoutParent.removeChild(node);
-    } else if (node.owner != null) {
-      node.detach();
-    }
-
-    if (node is SingleChildLayoutNode) {
-      node.child = null;
     }
   }
 }

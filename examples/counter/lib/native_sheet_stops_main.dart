@@ -92,6 +92,13 @@ void main() {
             builder: (_, _) => const _ScaffoldSheet(),
           ),
           NativeRoute<int>(
+            path: '/scaffold-corners',
+            presentation: NavigationPresentation.sheet(
+              android: AndroidSheetOptions(stops: const [.full]),
+            ),
+            builder: (_, _) => const _ScaffoldSheet(initialSurface: Colors.red),
+          ),
+          NativeRoute<int>(
             path: '/scaffold-scroll',
             presentation: NavigationPresentation.sheet(
               android: AndroidSheetOptions(
@@ -201,6 +208,15 @@ class _HomeState extends State<_Home> {
             if (androidStops)
               TextButton(
                 onPressed: () => received(
+                  Navigator.pushPath<int>(context, '/scaffold-corners'),
+                ),
+
+                child: const Text('Scaffold corners'),
+              ),
+
+            if (androidStops)
+              TextButton(
+                onPressed: () => received(
                   Navigator.pushPath<int>(context, '/scaffold-scroll'),
                 ),
 
@@ -228,16 +244,20 @@ class _HomeState extends State<_Home> {
 }
 
 class _ScaffoldSheet extends StatefulWidget {
-  const _ScaffoldSheet({this.scroll = false});
+  const _ScaffoldSheet({
+    this.scroll = false,
+    this.initialSurface = const Color(0xff173653),
+  });
 
   final bool scroll;
+  final Color initialSurface;
 
   @override
   State<_ScaffoldSheet> createState() => _ScaffoldSheetState();
 }
 
 class _ScaffoldSheetState extends State<_ScaffoldSheet> {
-  Color? surface = const Color(0xff173653);
+  late Color? surface = widget.initialSurface;
 
   @override
   Widget build(BuildContext context) {

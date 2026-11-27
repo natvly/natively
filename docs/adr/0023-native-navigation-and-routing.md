@@ -1290,3 +1290,18 @@ Scaffold into a full-height Dart viewport would require separate measurements
 or a separate measured-extent protocol. That change remains outside this
 correction; use a shrink-wrapped body without Scaffold or separate explicit
 positions when a short-to-full span is needed now.
+
+#### Android sheet content follows the Material shape
+
+Clip the Android route's drawn descendants to the current native Material
+sheet shape. The shape includes Material's corner interpolation during drag
+and settlement. Use the existing native route viewport and pre-draw path to
+map the shape into its content coordinates, including Material's padding
+and native transforms. Refresh the clip only when the geometry changes.
+This applies to implicit and explicit stops. A native sheet background
+without a Material shape keeps its existing rectangular presentation.
+
+Material retains the panel background, position, gestures, insets,
+elevation, motion and dismissal. The clip neither measures the Dart subtree
+again nor draws over the presenter, system bars or stock drag handle.
+There is no new wire field, Dart paint contract or iOS behavior.

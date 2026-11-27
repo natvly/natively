@@ -4,6 +4,8 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Matrix
+import android.graphics.Path
 import android.os.Build
 import android.os.Bundle
 import android.view.ContextThemeWrapper
@@ -21,6 +23,7 @@ import androidx.fragment.app.DialogFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.shape.ShapeAppearanceModel
 import kotlin.math.roundToInt
 
 /** Stock Material owns modal interaction; the child route owns its measured viewport. */
@@ -38,6 +41,7 @@ internal class NativelySheetFragment : DialogFragment() {
     private var stopExpandedOffset: Int? = null
     private var stockAppearance: SheetAppearance? = null
     private var ownsNavigationBarContrast = false
+    private val contentClip = SheetContentClip()
 
     private var sessionClosed = false
     private var dismissalObserved = false
@@ -263,11 +267,13 @@ internal class NativelySheetFragment : DialogFragment() {
     private fun synchronizeSheetSurface() = synchronizeSheetSurface(refreshInsets = false)
 
     private fun synchronizeSheetSurface(refreshInsets: Boolean) {
-        val stock = stockAppearance ?: return
+        if (!this::route.isInitialized) return
         val native = dialog as? BottomSheetDialog ?: return
         val window = native.window ?: return
         val sheet = native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         val shape = sheet.background as? MaterialShapeDrawable
+        contentClip.update(route.view as? NativelyViewGroup, sheet, shape)
+        val stock = stockAppearance ?: return
         if (shape == null) {
             if (refreshInsets) ViewCompat.requestApplyInsets(sheet.rootView)
             return
@@ -379,6 +385,11 @@ internal class NativelySheetFragment : DialogFragment() {
         if (acknowledge) terminalHidden?.invoke()
     }
 
+    override fun onDestroyView() {
+        contentClip.clear()
+        super.onDestroyView()
+    }
+
     fun closeSession(dismissNative: Boolean = true) {
         sessionClosed = true
         interactionStarted = null
@@ -389,5 +400,76 @@ internal class NativelySheetFragment : DialogFragment() {
             route.closeSession()
         }
         if (dismissNative && isAdded) dismissNow()
+    }
+}
+
+/** Maps the native panel's current shape into the existing Dart content viewport. */
+private class SheetContentClip {
+    private val path = Path()
+    private val contentToPanel = Matrix()
+    private val panelToContent = Matrix()
+    private val appliedTransform = Matrix()
+
+    private var viewport: NativelyViewGroup? = null
+    private var geometry: ShapeGeometry? = null
+
+    private data class ShapeGeometry(
+        val drawable: MaterialShapeDrawable,
+        val model: ShapeAppearanceModel,
+        val width: Int,
+        val height: Int,
+        val interpolation: Float,
+        val scale: Float,
+    )
+
+    fun update(content: NativelyViewGroup?, panel: View, shape: MaterialShapeDrawable?) {
+        if (content == null || shape == null || panel.width == 0 || panel.height == 0 ||
+            !mapPanelToContent(content, panel)) {
+            clear()
+            return
+        }
+        if (viewport !== content) clear()
+        val next = ShapeGeometry(shape, shape.shapeAppearanceModel, panel.width, panel.height,
+            shape.interpolation, shape.scale)
+        if (next == geometry && appliedTransform == panelToContent) return
+
+        // This public Material method uses the drawable's current corner
+        // interpolation. An independently built model would miss that motion.
+        @Suppress("DEPRECATION")
+        shape.getPathForSize(next.width, next.height, path)
+        if (next.scale != 1f) {
+            contentToPanel.setScale(next.scale, next.scale, next.width / 2f, next.height / 2f)
+            path.transform(contentToPanel)
+        }
+        path.transform(panelToContent)
+
+        content.customClipPath = path
+        if (viewport == null) content.clipBehavior = 1
+        viewport = content
+        geometry = next
+        appliedTransform.set(panelToContent)
+    }
+
+    private fun mapPanelToContent(content: View, panel: View): Boolean {
+        contentToPanel.reset()
+        var child = content
+        while (child !== panel) {
+            val parent = child.parent as? View ?: return false
+            // Material can transform its direct child during predictive Back.
+            contentToPanel.postConcat(child.matrix)
+            contentToPanel.postTranslate((child.left - parent.scrollX).toFloat(),
+                (child.top - parent.scrollY).toFloat())
+            child = parent
+        }
+        return contentToPanel.invert(panelToContent)
+    }
+
+    fun clear() {
+        viewport?.let {
+            it.customClipPath = null
+            it.clipBehavior = 0
+        }
+        viewport = null
+        geometry = null
     }
 }

@@ -2,8 +2,13 @@ package com.natively.android
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.graphics.Color
+import android.graphics.Path
+import android.graphics.Region
 import android.os.Build
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -13,6 +18,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDragHandleView
+import com.google.android.material.shape.MaterialShapeDrawable
 import com.natively.counter.MainActivity
 import java.io.FileInputStream
 import kotlin.math.roundToInt
@@ -26,6 +32,93 @@ import org.junit.Test
 class SheetStopsRuntimeTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val host get() = NativelyAndroidHost.shared
+
+    @Test fun scaffoldPaintStaysInsideBothNativeCornersDuringDrag() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("sheetStops") == "true")
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 12000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        try {
+            await("presenter") { idle(1) }
+            open("Scaffold corners")
+            awaitPanel("full red Scaffold") { visibleHeight(it) == parentHeight(it) }
+            val density = activity.resources.displayMetrics.density
+            val (x, y, travel) = main {
+                val panel = panel()
+                val status = ViewCompat.getRootWindowInsets(panel)
+                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                Triple(panel.width * 0.31f, panel.height * 0.16f,
+                    maxOf((50 * density).roundToInt(), (status * 0.94f).roundToInt()))
+            }
+            val downTime = SystemClock.uptimeMillis()
+            fun touch(action: Int, point: Float) {
+                val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, point, 0)
+                event.source = InputDevice.SOURCE_TOUCHSCREEN
+                try {
+                    assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                } finally {
+                    event.recycle()
+                }
+            }
+
+            touch(MotionEvent.ACTION_DOWN, y)
+            try {
+                for (step in 1..28) {
+                    touch(MotionEvent.ACTION_MOVE, y + travel * (step / 28f))
+                    Thread.sleep(12)
+                }
+                await("held native drag") { dialog().behavior.state == BottomSheetBehavior.STATE_DRAGGING }
+                val (origin, width, region) = main {
+                    val panel = panel()
+                    val shape = panel.background as MaterialShapeDrawable
+                    val path = Path()
+                    @Suppress("DEPRECATION")
+                    shape.getPathForSize(panel.width, panel.height, path)
+                    val region = Region().apply { setPath(path, Region(0, 0, panel.width, panel.height)) }
+                    val origin = IntArray(2).also { panel.getLocationOnScreen(it) }
+                    Triple(origin, panel.width, region)
+                }
+                val screenshot = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                try {
+                    assertTrue("the drag reveals the presenter", origin[1] > 0)
+                    assertEquals(Color.RED, screenshot.getPixel(origin[0] + width / 2,
+                        origin[1] + (30 * density).roundToInt()))
+                    for (edge in listOf(0, width - 1)) {
+                        var tested = 0
+                        var redOutside = 0
+                        val inward = if (edge == 0) 1 else -1
+                        for (dy in 1..(32 * density).roundToInt()) {
+                            for (dx in 1..(32 * density).roundToInt()) {
+                                val px = edge + inward * dx
+                                // Allow for the integer Region and drawable rasterization at the edge.
+                                if (region.contains(px + inward * 4, dy + 4)) continue
+                                tested++
+                                if (screenshot.getPixel(origin[0] + px, origin[1] + dy) == Color.RED) {
+                                    redOutside++
+                                }
+                            }
+                        }
+                        assertTrue("a rounded corner was sampled", tested > 0)
+                        assertEquals("red content outside the shape at panel x=$edge", 0, redOutside)
+                    }
+                } finally {
+                    screenshot.recycle()
+                }
+            } finally {
+                touch(MotionEvent.ACTION_UP, y + travel)
+            }
+            await("native settlement after release") {
+                idle(1) || (dialog().behavior.state != BottomSheetBehavior.STATE_DRAGGING &&
+                    dialog().behavior.state != BottomSheetBehavior.STATE_SETTLING)
+            }
+            if (!main { idle(1) }) close()
+        } finally {
+            main { activity.finish() }
+        }
+    }
 
     @Test fun scaffoldFitsOnceAndProjectsItsSolidSurface() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("sheetStops") == "true")

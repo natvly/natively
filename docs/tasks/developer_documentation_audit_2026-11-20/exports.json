@@ -1,0 +1,3283 @@
+[
+  {
+    "library": "packages/natively_framework/lib/natively_framework.dart",
+    "exports": [
+      {
+        "name": "BuildContext",
+        "documented": true
+      },
+      {
+        "name": "ComponentElement",
+        "documented": true
+      },
+      {
+        "name": "Element",
+        "documented": true
+      },
+      {
+        "name": "ElementScheduler",
+        "documented": true
+      },
+      {
+        "name": "ElementVisitor",
+        "documented": true
+      },
+      {
+        "name": "FrameworkBuildFailure",
+        "documented": true
+      },
+      {
+        "name": "InheritedElement",
+        "documented": true
+      },
+      {
+        "name": "InheritedModel",
+        "documented": true
+      },
+      {
+        "name": "InheritedModelElement",
+        "documented": true
+      },
+      {
+        "name": "InheritedWidget",
+        "documented": true
+      },
+      {
+        "name": "Key",
+        "documented": true
+      },
+      {
+        "name": "LocalKey",
+        "documented": true
+      },
+      {
+        "name": "State",
+        "documented": true
+      },
+      {
+        "name": "StatefulElement",
+        "documented": true
+      },
+      {
+        "name": "StatefulWidget",
+        "documented": true
+      },
+      {
+        "name": "StatelessElement",
+        "documented": true
+      },
+      {
+        "name": "StatelessWidget",
+        "documented": true
+      },
+      {
+        "name": "ValueKey",
+        "documented": true
+      },
+      {
+        "name": "Widget",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_widgets/lib/natively_widgets.dart",
+    "exports": [
+      {
+        "name": "Align",
+        "documented": true
+      },
+      {
+        "name": "AndroidAppBarStyle",
+        "documented": true
+      },
+      {
+        "name": "AndroidAppBarTitleAlignment",
+        "documented": true
+      },
+      {
+        "name": "AndroidCircularProgressVariant",
+        "documented": true
+      },
+      {
+        "name": "AndroidCollapsingSize",
+        "documented": true
+      },
+      {
+        "name": "AndroidSheetOptions",
+        "documented": true
+      },
+      {
+        "name": "AndroidSheetState",
+        "documented": true
+      },
+      {
+        "name": "AppBar",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearch",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearchController",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearchEntry",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearchPlacement",
+        "documented": true
+      },
+      {
+        "name": "AppBarTitleSize",
+        "documented": true
+      },
+      {
+        "name": "AssetImage",
+        "documented": true
+      },
+      {
+        "name": "AutofillClient",
+        "documented": false
+      },
+      {
+        "name": "AutofillContextAction",
+        "documented": false
+      },
+      {
+        "name": "AutofillGroup",
+        "documented": false
+      },
+      {
+        "name": "AutofillGroupState",
+        "documented": false
+      },
+      {
+        "name": "AutofillHints",
+        "documented": true
+      },
+      {
+        "name": "AutovalidateMode",
+        "documented": true
+      },
+      {
+        "name": "Axis",
+        "documented": true
+      },
+      {
+        "name": "BlendMode",
+        "documented": true
+      },
+      {
+        "name": "BlurStyle",
+        "documented": true
+      },
+      {
+        "name": "Border",
+        "documented": true
+      },
+      {
+        "name": "BorderSide",
+        "documented": true
+      },
+      {
+        "name": "BorderStyle",
+        "documented": true
+      },
+      {
+        "name": "BoxDecoration",
+        "documented": true
+      },
+      {
+        "name": "BoxFit",
+        "documented": true
+      },
+      {
+        "name": "BoxScrollView",
+        "documented": true
+      },
+      {
+        "name": "BoxShadow",
+        "documented": true
+      },
+      {
+        "name": "BoxShape",
+        "documented": true
+      },
+      {
+        "name": "Button",
+        "documented": true
+      },
+      {
+        "name": "ButtonStyle",
+        "documented": true
+      },
+      {
+        "name": "Center",
+        "documented": true
+      },
+      {
+        "name": "CheckboxMenuButton",
+        "documented": true
+      },
+      {
+        "name": "ChildIndexGetter",
+        "documented": true
+      },
+      {
+        "name": "CircularProgressIndicator",
+        "documented": true
+      },
+      {
+        "name": "Clip",
+        "documented": true
+      },
+      {
+        "name": "ClipOval",
+        "documented": true
+      },
+      {
+        "name": "ClipRRect",
+        "documented": true
+      },
+      {
+        "name": "ClipRect",
+        "documented": true
+      },
+      {
+        "name": "ColorScheme",
+        "documented": true
+      },
+      {
+        "name": "Column",
+        "documented": true
+      },
+      {
+        "name": "ConstrainedBox",
+        "documented": true
+      },
+      {
+        "name": "Container",
+        "documented": true
+      },
+      {
+        "name": "CrossAxisAlignment",
+        "documented": true
+      },
+      {
+        "name": "Cubic",
+        "documented": true
+      },
+      {
+        "name": "Curve",
+        "documented": true
+      },
+      {
+        "name": "Curves",
+        "documented": true
+      },
+      {
+        "name": "DecoratedBox",
+        "documented": true
+      },
+      {
+        "name": "Decoration",
+        "documented": true
+      },
+      {
+        "name": "DecorationImage",
+        "documented": true
+      },
+      {
+        "name": "DecorationPosition",
+        "documented": true
+      },
+      {
+        "name": "DefaultTextStyle",
+        "documented": true
+      },
+      {
+        "name": "Directionality",
+        "documented": true
+      },
+      {
+        "name": "DynamicSchemeVariant",
+        "documented": true
+      },
+      {
+        "name": "Expanded",
+        "documented": true
+      },
+      {
+        "name": "FileImage",
+        "documented": true
+      },
+      {
+        "name": "FilteringTextInputFormatter",
+        "documented": true
+      },
+      {
+        "name": "Flex",
+        "documented": true
+      },
+      {
+        "name": "FlexFit",
+        "documented": true
+      },
+      {
+        "name": "FlexParentData",
+        "documented": true
+      },
+      {
+        "name": "Flexible",
+        "documented": true
+      },
+      {
+        "name": "FocusClient",
+        "documented": true
+      },
+      {
+        "name": "FocusNode",
+        "documented": true
+      },
+      {
+        "name": "Form",
+        "documented": true
+      },
+      {
+        "name": "FormField",
+        "documented": true
+      },
+      {
+        "name": "FormFieldBuilder",
+        "documented": false
+      },
+      {
+        "name": "FormFieldErrorBuilder",
+        "documented": false
+      },
+      {
+        "name": "FormFieldSetter",
+        "documented": false
+      },
+      {
+        "name": "FormFieldState",
+        "documented": false
+      },
+      {
+        "name": "FormFieldValidator",
+        "documented": false
+      },
+      {
+        "name": "FormState",
+        "documented": false
+      },
+      {
+        "name": "Gradient",
+        "documented": true
+      },
+      {
+        "name": "GradientRotation",
+        "documented": true
+      },
+      {
+        "name": "GradientTransform",
+        "documented": true
+      },
+      {
+        "name": "GridView",
+        "documented": true
+      },
+      {
+        "name": "GridViewportStrategy",
+        "documented": true
+      },
+      {
+        "name": "IOSActivityIndicatorStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSAppBarStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSBarActionGroup",
+        "documented": true
+      },
+      {
+        "name": "IOSBarItemStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonAppearance",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonConfiguration",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonCornerStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonStateColors",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSControlSize",
+        "documented": true
+      },
+      {
+        "name": "IOSIconButtonAppearance",
+        "documented": true
+      },
+      {
+        "name": "IOSIconButtonConfiguration",
+        "documented": true
+      },
+      {
+        "name": "IOSIconButtonStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSLargeTitleDisplayMode",
+        "documented": true
+      },
+      {
+        "name": "IOSNavigationBarOptions",
+        "documented": true
+      },
+      {
+        "name": "IOSNavigationShellOptions",
+        "documented": true
+      },
+      {
+        "name": "IOSSheetDetent",
+        "documented": true
+      },
+      {
+        "name": "IOSSheetOptions",
+        "documented": true
+      },
+      {
+        "name": "IOSTabBarMinimizeBehavior",
+        "documented": true
+      },
+      {
+        "name": "IOSTabPresentation",
+        "documented": true
+      },
+      {
+        "name": "Icon",
+        "documented": true
+      },
+      {
+        "name": "IconAlignment",
+        "documented": true
+      },
+      {
+        "name": "IconButton",
+        "documented": true
+      },
+      {
+        "name": "IconButtonTheme",
+        "documented": true
+      },
+      {
+        "name": "IconButtonThemeData",
+        "documented": true
+      },
+      {
+        "name": "IconData",
+        "documented": true
+      },
+      {
+        "name": "IconResource",
+        "documented": true
+      },
+      {
+        "name": "Icons",
+        "documented": true
+      },
+      {
+        "name": "Image",
+        "documented": true
+      },
+      {
+        "name": "ImageErrorWidgetBuilder",
+        "documented": true
+      },
+      {
+        "name": "ImageFrameBuilder",
+        "documented": true
+      },
+      {
+        "name": "ImageProvider",
+        "documented": true
+      },
+      {
+        "name": "ImageRepeat",
+        "documented": true
+      },
+      {
+        "name": "IndexedStack",
+        "documented": true
+      },
+      {
+        "name": "IndexedWidgetBuilder",
+        "documented": true
+      },
+      {
+        "name": "InlineSpan",
+        "documented": true
+      },
+      {
+        "name": "InputBorder",
+        "documented": true
+      },
+      {
+        "name": "InputDecoration",
+        "documented": true
+      },
+      {
+        "name": "LayoutElement",
+        "documented": true
+      },
+      {
+        "name": "LazyScrollView",
+        "documented": true
+      },
+      {
+        "name": "LazyScrollViewElement",
+        "documented": true
+      },
+      {
+        "name": "LazyViewportStrategy",
+        "documented": true
+      },
+      {
+        "name": "LengthLimitingTextInputFormatter",
+        "documented": true
+      },
+      {
+        "name": "LimitedBox",
+        "documented": true
+      },
+      {
+        "name": "LinearGradient",
+        "documented": true
+      },
+      {
+        "name": "ListView",
+        "documented": true
+      },
+      {
+        "name": "ListViewportStrategy",
+        "documented": true
+      },
+      {
+        "name": "MainAxisAlignment",
+        "documented": true
+      },
+      {
+        "name": "MainAxisSize",
+        "documented": true
+      },
+      {
+        "name": "MaterialTapTargetSize",
+        "documented": true
+      },
+      {
+        "name": "MaxLengthEnforcement",
+        "documented": true
+      },
+      {
+        "name": "MediaQuery",
+        "documented": true
+      },
+      {
+        "name": "MediaQueryData",
+        "documented": true
+      },
+      {
+        "name": "MemoryImage",
+        "documented": true
+      },
+      {
+        "name": "MenuAnchor",
+        "documented": true
+      },
+      {
+        "name": "MenuAnchorChildBuilder",
+        "documented": true
+      },
+      {
+        "name": "MenuController",
+        "documented": true
+      },
+      {
+        "name": "MenuItemButton",
+        "documented": true
+      },
+      {
+        "name": "MultiChildLayoutElement",
+        "documented": true
+      },
+      {
+        "name": "MultiChildLayoutWidget",
+        "documented": true
+      },
+      {
+        "name": "NativeControlElement",
+        "documented": false
+      },
+      {
+        "name": "NativeControlRoot",
+        "documented": true
+      },
+      {
+        "name": "NativeControlRootElement",
+        "documented": true
+      },
+      {
+        "name": "NativePageRoute",
+        "documented": true
+      },
+      {
+        "name": "NativeRoute",
+        "documented": true
+      },
+      {
+        "name": "NativeRouteState",
+        "documented": true
+      },
+      {
+        "name": "NavigationBar",
+        "documented": true
+      },
+      {
+        "name": "NavigationBarTheme",
+        "documented": true
+      },
+      {
+        "name": "NavigationBarThemeData",
+        "documented": true
+      },
+      {
+        "name": "NavigationBranch",
+        "documented": true
+      },
+      {
+        "name": "NavigationDestination",
+        "documented": true
+      },
+      {
+        "name": "NavigationDestinationLabelBehavior",
+        "documented": true
+      },
+      {
+        "name": "NavigationFailure",
+        "documented": false
+      },
+      {
+        "name": "NavigationIngressScope",
+        "documented": true
+      },
+      {
+        "name": "NavigationPage",
+        "documented": true
+      },
+      {
+        "name": "NavigationPresentation",
+        "documented": true
+      },
+      {
+        "name": "NavigationShell",
+        "documented": true
+      },
+      {
+        "name": "Navigator",
+        "documented": true
+      },
+      {
+        "name": "NavigatorState",
+        "documented": true
+      },
+      {
+        "name": "NetworkImage",
+        "documented": true
+      },
+      {
+        "name": "NullableIndexedWidgetBuilder",
+        "documented": true
+      },
+      {
+        "name": "Orientation",
+        "documented": true
+      },
+      {
+        "name": "OutlineInputBorder",
+        "documented": true
+      },
+      {
+        "name": "OutlinedBorder",
+        "documented": true
+      },
+      {
+        "name": "Padding",
+        "documented": true
+      },
+      {
+        "name": "ParentDataElement",
+        "documented": true
+      },
+      {
+        "name": "ParentDataWidget",
+        "documented": true
+      },
+      {
+        "name": "Positioned",
+        "documented": true
+      },
+      {
+        "name": "PositionedDirectional",
+        "documented": true
+      },
+      {
+        "name": "RadialGradient",
+        "documented": true
+      },
+      {
+        "name": "RoundedRectangleBorder",
+        "documented": true
+      },
+      {
+        "name": "Route",
+        "documented": true
+      },
+      {
+        "name": "RouteGuard",
+        "documented": true
+      },
+      {
+        "name": "RouteSettings",
+        "documented": true
+      },
+      {
+        "name": "Router",
+        "documented": true
+      },
+      {
+        "name": "RouterConfiguration",
+        "documented": true
+      },
+      {
+        "name": "RouterDriver",
+        "documented": true
+      },
+      {
+        "name": "RouterEntry",
+        "documented": true
+      },
+      {
+        "name": "RouterIntent",
+        "documented": true
+      },
+      {
+        "name": "RouterIntentKind",
+        "documented": true
+      },
+      {
+        "name": "RouterPolicyException",
+        "documented": true
+      },
+      {
+        "name": "RouterPolicyFailureReason",
+        "documented": true
+      },
+      {
+        "name": "RouterSnapshot",
+        "documented": true
+      },
+      {
+        "name": "Row",
+        "documented": true
+      },
+      {
+        "name": "SFSymbol",
+        "documented": true
+      },
+      {
+        "name": "SFSymbols",
+        "documented": true
+      },
+      {
+        "name": "SafeArea",
+        "documented": true
+      },
+      {
+        "name": "Scaffold",
+        "documented": true
+      },
+      {
+        "name": "ScrollController",
+        "documented": true
+      },
+      {
+        "name": "ScrollPosition",
+        "documented": true
+      },
+      {
+        "name": "ScrollView",
+        "documented": true
+      },
+      {
+        "name": "ScrollViewKeyboardDismissBehavior",
+        "documented": true
+      },
+      {
+        "name": "Scrollbar",
+        "documented": true
+      },
+      {
+        "name": "SelectableText",
+        "documented": true
+      },
+      {
+        "name": "SingleChildLayoutElement",
+        "documented": true
+      },
+      {
+        "name": "SingleChildLayoutWidget",
+        "documented": true
+      },
+      {
+        "name": "SingleChildScrollView",
+        "documented": true
+      },
+      {
+        "name": "SingleChildScrollViewElement",
+        "documented": true
+      },
+      {
+        "name": "SizedBox",
+        "documented": true
+      },
+      {
+        "name": "SliverChildBuilderDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverChildDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverChildListDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverGridDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverGridDelegateWithFixedCrossAxisCount",
+        "documented": true
+      },
+      {
+        "name": "SliverGridDelegateWithMaxCrossAxisExtent",
+        "documented": true
+      },
+      {
+        "name": "Stack",
+        "documented": true
+      },
+      {
+        "name": "StackElement",
+        "documented": true
+      },
+      {
+        "name": "StackFit",
+        "documented": true
+      },
+      {
+        "name": "StackParentData",
+        "documented": true
+      },
+      {
+        "name": "StadiumBorder",
+        "documented": true
+      },
+      {
+        "name": "SubmenuButton",
+        "documented": true
+      },
+      {
+        "name": "SweepGradient",
+        "documented": true
+      },
+      {
+        "name": "Text",
+        "documented": true
+      },
+      {
+        "name": "TextButton",
+        "documented": true
+      },
+      {
+        "name": "TextButtonTheme",
+        "documented": true
+      },
+      {
+        "name": "TextButtonThemeData",
+        "documented": true
+      },
+      {
+        "name": "TextCapitalization",
+        "documented": true
+      },
+      {
+        "name": "TextDirection",
+        "documented": true
+      },
+      {
+        "name": "TextEditingController",
+        "documented": true
+      },
+      {
+        "name": "TextField",
+        "documented": true
+      },
+      {
+        "name": "TextFormField",
+        "documented": false
+      },
+      {
+        "name": "TextInputAction",
+        "documented": true
+      },
+      {
+        "name": "TextInputFormatFunction",
+        "documented": false
+      },
+      {
+        "name": "TextInputFormatter",
+        "documented": true
+      },
+      {
+        "name": "TextInputType",
+        "documented": true
+      },
+      {
+        "name": "TextOverflow",
+        "documented": true
+      },
+      {
+        "name": "TextScaler",
+        "documented": true
+      },
+      {
+        "name": "TextSpan",
+        "documented": true
+      },
+      {
+        "name": "TextStyle",
+        "documented": true
+      },
+      {
+        "name": "Theme",
+        "documented": true
+      },
+      {
+        "name": "ThemeData",
+        "documented": true
+      },
+      {
+        "name": "ThemeMode",
+        "documented": true
+      },
+      {
+        "name": "TileMode",
+        "documented": true
+      },
+      {
+        "name": "Transform",
+        "documented": true
+      },
+      {
+        "name": "UnderlineInputBorder",
+        "documented": true
+      },
+      {
+        "name": "VerticalDirection",
+        "documented": true
+      },
+      {
+        "name": "VisualDensity",
+        "documented": true
+      },
+      {
+        "name": "VoidCallback",
+        "documented": true
+      },
+      {
+        "name": "WidgetPropertyResolver",
+        "documented": true
+      },
+      {
+        "name": "WidgetState",
+        "documented": true
+      },
+      {
+        "name": "WidgetStateMap",
+        "documented": true
+      },
+      {
+        "name": "WidgetStateMapper",
+        "documented": true
+      },
+      {
+        "name": "WidgetStateProperty",
+        "documented": true
+      },
+      {
+        "name": "WidgetStatePropertyAll",
+        "documented": true
+      },
+      {
+        "name": "WidgetStatesConstraint",
+        "documented": true
+      },
+      {
+        "name": "WidgetStatesController",
+        "documented": true
+      },
+      {
+        "name": "abandonFailedStagedNavigator",
+        "documented": true
+      },
+      {
+        "name": "associateNavigationContentFailure",
+        "documented": false
+      },
+      {
+        "name": "curveFromWireId",
+        "documented": true
+      },
+      {
+        "name": "curveToWireId",
+        "documented": true
+      },
+      {
+        "name": "describeNavigationContentFailure",
+        "documented": false
+      },
+      {
+        "name": "isReportedNavigationFailure",
+        "documented": false
+      },
+      {
+        "name": "maxNativeScrollAnimationDurationMicros",
+        "documented": true
+      },
+      {
+        "name": "nativeClipBehaviorValue",
+        "documented": true
+      },
+      {
+        "name": "snapshotToMediaQueryData",
+        "documented": true
+      },
+      {
+        "name": "validateBackgroundBlendMode",
+        "documented": true
+      },
+      {
+        "name": "validateClipBehavior",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_widgets/lib/testing.dart",
+    "exports": [
+      {
+        "name": "Phase4VerticalFixture",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_foundation/lib/natively_foundation.dart",
+    "exports": [
+      {
+        "name": "AppLinkConfiguration",
+        "documented": true
+      },
+      {
+        "name": "AppLinkOrigin",
+        "documented": true
+      },
+      {
+        "name": "Brightness",
+        "documented": true
+      },
+      {
+        "name": "ChangeNotifier",
+        "documented": true
+      },
+      {
+        "name": "Clipboard",
+        "documented": true
+      },
+      {
+        "name": "ClipboardData",
+        "documented": true
+      },
+      {
+        "name": "ClipboardPlatformService",
+        "documented": true
+      },
+      {
+        "name": "Color",
+        "documented": true
+      },
+      {
+        "name": "Colors",
+        "documented": true
+      },
+      {
+        "name": "DefaultInMemoryClipboardService",
+        "documented": true
+      },
+      {
+        "name": "FontStyle",
+        "documented": true
+      },
+      {
+        "name": "FontWeight",
+        "documented": true
+      },
+      {
+        "name": "FrameworkError",
+        "documented": true
+      },
+      {
+        "name": "FrameworkErrorDetails",
+        "documented": true
+      },
+      {
+        "name": "GestureTapCallback",
+        "documented": true
+      },
+      {
+        "name": "Key",
+        "documented": true
+      },
+      {
+        "name": "Listenable",
+        "documented": true
+      },
+      {
+        "name": "LocalKey",
+        "documented": true
+      },
+      {
+        "name": "TextAffinity",
+        "documented": true
+      },
+      {
+        "name": "TextAlign",
+        "documented": true
+      },
+      {
+        "name": "TextDirection",
+        "documented": true
+      },
+      {
+        "name": "TextEditingValue",
+        "documented": true
+      },
+      {
+        "name": "TextPosition",
+        "documented": true
+      },
+      {
+        "name": "TextRange",
+        "documented": true
+      },
+      {
+        "name": "TextSelection",
+        "documented": true
+      },
+      {
+        "name": "ValueChanged",
+        "documented": true
+      },
+      {
+        "name": "ValueKey",
+        "documented": true
+      },
+      {
+        "name": "ValueListenable",
+        "documented": true
+      },
+      {
+        "name": "ValueNotifier",
+        "documented": true
+      },
+      {
+        "name": "VoidCallback",
+        "documented": true
+      },
+      {
+        "name": "objectRuntimeType",
+        "documented": true
+      },
+      {
+        "name": "reportFrameworkError",
+        "documented": true
+      },
+      {
+        "name": "setFrameworkErrorObserver",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_native_model/lib/natively_native_model.dart",
+    "exports": [
+      {
+        "name": "AndroidSheetOptions",
+        "documented": true
+      },
+      {
+        "name": "AndroidSheetState",
+        "documented": true
+      },
+      {
+        "name": "CorrectScrollOffsetMutation",
+        "documented": true
+      },
+      {
+        "name": "CreateNodeMutation",
+        "documented": true
+      },
+      {
+        "name": "DeleteNodeMutation",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsets",
+        "documented": true
+      },
+      {
+        "name": "EnsureVisibleMutation",
+        "documented": true
+      },
+      {
+        "name": "IOSSheetDetent",
+        "documented": true
+      },
+      {
+        "name": "IOSSheetOptions",
+        "documented": true
+      },
+      {
+        "name": "InsertChildMutation",
+        "documented": true
+      },
+      {
+        "name": "MenuActiveMutation",
+        "documented": true
+      },
+      {
+        "name": "MoveChildMutation",
+        "documented": true
+      },
+      {
+        "name": "MutationBatch",
+        "documented": true
+      },
+      {
+        "name": "MutationConsumer",
+        "documented": true
+      },
+      {
+        "name": "NativeAttributedText",
+        "documented": true
+      },
+      {
+        "name": "NativeAttributedTextValue",
+        "documented": true
+      },
+      {
+        "name": "NativeBoolValue",
+        "documented": true
+      },
+      {
+        "name": "NativeChangeSet",
+        "documented": true
+      },
+      {
+        "name": "NativeChangeSetBuilder",
+        "documented": true
+      },
+      {
+        "name": "NativeColorValue",
+        "documented": true
+      },
+      {
+        "name": "NativeDoubleValue",
+        "documented": true
+      },
+      {
+        "name": "NativeEnvironmentSnapshot",
+        "documented": true
+      },
+      {
+        "name": "NativeEventDescriptor",
+        "documented": true
+      },
+      {
+        "name": "NativeIntValue",
+        "documented": true
+      },
+      {
+        "name": "NativeMutation",
+        "documented": true
+      },
+      {
+        "name": "NativeNavigationAction",
+        "documented": false
+      },
+      {
+        "name": "NativeNavigationCommand",
+        "documented": true
+      },
+      {
+        "name": "NativeNavigationEdit",
+        "documented": true
+      },
+      {
+        "name": "NativeNavigationEditKind",
+        "documented": false
+      },
+      {
+        "name": "NativeNavigationEvent",
+        "documented": true
+      },
+      {
+        "name": "NativeNavigationEventKind",
+        "documented": false
+      },
+      {
+        "name": "NativeNavigationPhase",
+        "documented": false
+      },
+      {
+        "name": "NativeNavigationPresentation",
+        "documented": true
+      },
+      {
+        "name": "NativeNode",
+        "documented": true
+      },
+      {
+        "name": "NativeNodeId",
+        "documented": true
+      },
+      {
+        "name": "NativeNodeIdAllocator",
+        "documented": true
+      },
+      {
+        "name": "NativeNullValue",
+        "documented": true
+      },
+      {
+        "name": "NativeProperty",
+        "documented": true
+      },
+      {
+        "name": "NativePublicationIdentity",
+        "documented": true
+      },
+      {
+        "name": "NativeRectValue",
+        "documented": true
+      },
+      {
+        "name": "NativeSizeValue",
+        "documented": true
+      },
+      {
+        "name": "NativeStringValue",
+        "documented": true
+      },
+      {
+        "name": "NativeTextRun",
+        "documented": true
+      },
+      {
+        "name": "NativeTreeSnapshot",
+        "documented": true
+      },
+      {
+        "name": "NativeValue",
+        "documented": true
+      },
+      {
+        "name": "NativeViewType",
+        "documented": true
+      },
+      {
+        "name": "NavigationMutation",
+        "documented": true
+      },
+      {
+        "name": "NavigationOutcome",
+        "documented": false
+      },
+      {
+        "name": "NavigationPresentation",
+        "documented": true
+      },
+      {
+        "name": "NavigationPresentationKind",
+        "documented": true
+      },
+      {
+        "name": "NavigationTransactionIdentity",
+        "documented": true
+      },
+      {
+        "name": "Offset",
+        "documented": true
+      },
+      {
+        "name": "PublicationAbortMutation",
+        "documented": true
+      },
+      {
+        "name": "PublicationOpenMutation",
+        "documented": true
+      },
+      {
+        "name": "PublicationPublishMutation",
+        "documented": true
+      },
+      {
+        "name": "PublicationQueryStatusMutation",
+        "documented": true
+      },
+      {
+        "name": "PublicationRequiredPresentation",
+        "documented": true
+      },
+      {
+        "name": "PublicationStageMutation",
+        "documented": true
+      },
+      {
+        "name": "Rect",
+        "documented": true
+      },
+      {
+        "name": "RegisterEventMutation",
+        "documented": true
+      },
+      {
+        "name": "RemoveChildMutation",
+        "documented": true
+      },
+      {
+        "name": "ScrollToMutation",
+        "documented": true
+      },
+      {
+        "name": "SearchActiveMutation",
+        "documented": true
+      },
+      {
+        "name": "SetFrameMutation",
+        "documented": true
+      },
+      {
+        "name": "SetPropertyMutation",
+        "documented": true
+      },
+      {
+        "name": "Size",
+        "documented": true
+      },
+      {
+        "name": "UnregisterEventMutation",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_layout/lib/natively_layout.dart",
+    "exports": [
+      {
+        "name": "AlignLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "Alignment",
+        "documented": true
+      },
+      {
+        "name": "AlignmentDirectional",
+        "documented": true
+      },
+      {
+        "name": "AlignmentGeometry",
+        "documented": true
+      },
+      {
+        "name": "AppBarSubtreeSize",
+        "documented": true
+      },
+      {
+        "name": "Axis",
+        "documented": true
+      },
+      {
+        "name": "BorderRadius",
+        "documented": true
+      },
+      {
+        "name": "BoxConstraints",
+        "documented": true
+      },
+      {
+        "name": "BoxParentData",
+        "documented": true
+      },
+      {
+        "name": "CachedIntrinsicMeasurementService",
+        "documented": true
+      },
+      {
+        "name": "CenterLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "ConfiguredButtonMeasurementContext",
+        "documented": true
+      },
+      {
+        "name": "ConfiguredButtonMeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "ConstrainedBoxLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "CrossAxisAlignment",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsets",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsetsDirectional",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsetsGeometry",
+        "documented": true
+      },
+      {
+        "name": "FakeIntrinsicMeasurementService",
+        "documented": true
+      },
+      {
+        "name": "FlexFit",
+        "documented": true
+      },
+      {
+        "name": "FlexLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "FlexOverflowDiagnostic",
+        "documented": true
+      },
+      {
+        "name": "FlexOverflowEdge",
+        "documented": true
+      },
+      {
+        "name": "FlexParentData",
+        "documented": true
+      },
+      {
+        "name": "GridTileGeometry",
+        "documented": true
+      },
+      {
+        "name": "ImageLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "IntrinsicLeafLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "IntrinsicMeasurementService",
+        "documented": true
+      },
+      {
+        "name": "LayoutNode",
+        "documented": true
+      },
+      {
+        "name": "LayoutOwner",
+        "documented": true
+      },
+      {
+        "name": "LazyScrollLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "LimitedBoxLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "MainAxisAlignment",
+        "documented": true
+      },
+      {
+        "name": "MainAxisSize",
+        "documented": true
+      },
+      {
+        "name": "Matrix4",
+        "documented": true
+      },
+      {
+        "name": "MeasurementCache",
+        "documented": true
+      },
+      {
+        "name": "MeasurementKey",
+        "documented": true
+      },
+      {
+        "name": "MeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "MeasurementResult",
+        "documented": true
+      },
+      {
+        "name": "MultiChildLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "NativeParagraphLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "NativeParagraphMetrics",
+        "documented": true
+      },
+      {
+        "name": "Offset",
+        "documented": true
+      },
+      {
+        "name": "PaddingLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "ParagraphMeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "ParentData",
+        "documented": true
+      },
+      {
+        "name": "ProgressIndicatorMeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "ProxyLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "Radius",
+        "documented": true
+      },
+      {
+        "name": "Rect",
+        "documented": true
+      },
+      {
+        "name": "SingleChildLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "SingleChildScrollLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "Size",
+        "documented": true
+      },
+      {
+        "name": "SizedBoxLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "StackFit",
+        "documented": true
+      },
+      {
+        "name": "StackLayoutNode",
+        "documented": true
+      },
+      {
+        "name": "StackParentData",
+        "documented": true
+      },
+      {
+        "name": "StaticAppBarMeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "SystemSymbolMeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "TextDirection",
+        "documented": true
+      },
+      {
+        "name": "TextMetricsIdentity",
+        "documented": true
+      },
+      {
+        "name": "TextRunMetrics",
+        "documented": true
+      },
+      {
+        "name": "VerticalDirection",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively/lib/natively.dart",
+    "exports": [
+      {
+        "name": "Align",
+        "documented": true
+      },
+      {
+        "name": "Alignment",
+        "documented": true
+      },
+      {
+        "name": "AlignmentDirectional",
+        "documented": true
+      },
+      {
+        "name": "AlignmentGeometry",
+        "documented": true
+      },
+      {
+        "name": "AndroidAppBarStyle",
+        "documented": true
+      },
+      {
+        "name": "AndroidAppBarTitleAlignment",
+        "documented": true
+      },
+      {
+        "name": "AndroidCircularProgressVariant",
+        "documented": true
+      },
+      {
+        "name": "AndroidCollapsingSize",
+        "documented": true
+      },
+      {
+        "name": "AndroidSheetOptions",
+        "documented": true
+      },
+      {
+        "name": "AndroidSheetState",
+        "documented": true
+      },
+      {
+        "name": "AppBar",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearch",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearchController",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearchEntry",
+        "documented": true
+      },
+      {
+        "name": "AppBarSearchPlacement",
+        "documented": true
+      },
+      {
+        "name": "AppBarTitleSize",
+        "documented": true
+      },
+      {
+        "name": "AssetImage",
+        "documented": true
+      },
+      {
+        "name": "Axis",
+        "documented": true
+      },
+      {
+        "name": "BlendMode",
+        "documented": true
+      },
+      {
+        "name": "BlurStyle",
+        "documented": true
+      },
+      {
+        "name": "Border",
+        "documented": true
+      },
+      {
+        "name": "BorderRadius",
+        "documented": true
+      },
+      {
+        "name": "BorderSide",
+        "documented": true
+      },
+      {
+        "name": "BorderStyle",
+        "documented": true
+      },
+      {
+        "name": "BoxConstraints",
+        "documented": true
+      },
+      {
+        "name": "BoxDecoration",
+        "documented": true
+      },
+      {
+        "name": "BoxFit",
+        "documented": true
+      },
+      {
+        "name": "BoxScrollView",
+        "documented": true
+      },
+      {
+        "name": "BoxShadow",
+        "documented": true
+      },
+      {
+        "name": "BoxShape",
+        "documented": true
+      },
+      {
+        "name": "Brightness",
+        "documented": true
+      },
+      {
+        "name": "BuildContext",
+        "documented": true
+      },
+      {
+        "name": "Button",
+        "documented": true
+      },
+      {
+        "name": "ButtonStyle",
+        "documented": true
+      },
+      {
+        "name": "CachedIntrinsicMeasurementService",
+        "documented": true
+      },
+      {
+        "name": "Center",
+        "documented": true
+      },
+      {
+        "name": "ChangeNotifier",
+        "documented": true
+      },
+      {
+        "name": "CheckboxMenuButton",
+        "documented": true
+      },
+      {
+        "name": "CircularProgressIndicator",
+        "documented": true
+      },
+      {
+        "name": "Clip",
+        "documented": true
+      },
+      {
+        "name": "ClipOval",
+        "documented": true
+      },
+      {
+        "name": "ClipRRect",
+        "documented": true
+      },
+      {
+        "name": "ClipRect",
+        "documented": true
+      },
+      {
+        "name": "Clipboard",
+        "documented": true
+      },
+      {
+        "name": "ClipboardData",
+        "documented": true
+      },
+      {
+        "name": "ClipboardPlatformService",
+        "documented": true
+      },
+      {
+        "name": "Color",
+        "documented": true
+      },
+      {
+        "name": "ColorScheme",
+        "documented": true
+      },
+      {
+        "name": "Colors",
+        "documented": true
+      },
+      {
+        "name": "Column",
+        "documented": true
+      },
+      {
+        "name": "ConstrainedBox",
+        "documented": true
+      },
+      {
+        "name": "Container",
+        "documented": true
+      },
+      {
+        "name": "CrossAxisAlignment",
+        "documented": true
+      },
+      {
+        "name": "Cubic",
+        "documented": true
+      },
+      {
+        "name": "Curve",
+        "documented": true
+      },
+      {
+        "name": "Curves",
+        "documented": true
+      },
+      {
+        "name": "DecoratedBox",
+        "documented": true
+      },
+      {
+        "name": "Decoration",
+        "documented": true
+      },
+      {
+        "name": "DecorationImage",
+        "documented": true
+      },
+      {
+        "name": "DecorationPosition",
+        "documented": true
+      },
+      {
+        "name": "DefaultTextStyle",
+        "documented": true
+      },
+      {
+        "name": "Directionality",
+        "documented": true
+      },
+      {
+        "name": "DynamicSchemeVariant",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsets",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsetsDirectional",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsetsGeometry",
+        "documented": true
+      },
+      {
+        "name": "Element",
+        "documented": true
+      },
+      {
+        "name": "Expanded",
+        "documented": true
+      },
+      {
+        "name": "FfiMeasurementService",
+        "documented": true
+      },
+      {
+        "name": "FileImage",
+        "documented": true
+      },
+      {
+        "name": "Flex",
+        "documented": true
+      },
+      {
+        "name": "FlexFit",
+        "documented": true
+      },
+      {
+        "name": "Flexible",
+        "documented": true
+      },
+      {
+        "name": "FocusNode",
+        "documented": true
+      },
+      {
+        "name": "FontStyle",
+        "documented": true
+      },
+      {
+        "name": "FontWeight",
+        "documented": true
+      },
+      {
+        "name": "FrameworkErrorDetails",
+        "documented": true
+      },
+      {
+        "name": "Gradient",
+        "documented": true
+      },
+      {
+        "name": "GradientRotation",
+        "documented": true
+      },
+      {
+        "name": "GradientTransform",
+        "documented": true
+      },
+      {
+        "name": "GridView",
+        "documented": true
+      },
+      {
+        "name": "IOSActivityIndicatorStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSAppBarStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSBarActionGroup",
+        "documented": true
+      },
+      {
+        "name": "IOSBarItemStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonAppearance",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonConfiguration",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonCornerStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonStateColors",
+        "documented": true
+      },
+      {
+        "name": "IOSButtonStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSControlSize",
+        "documented": true
+      },
+      {
+        "name": "IOSIconButtonAppearance",
+        "documented": true
+      },
+      {
+        "name": "IOSIconButtonConfiguration",
+        "documented": true
+      },
+      {
+        "name": "IOSIconButtonStyle",
+        "documented": true
+      },
+      {
+        "name": "IOSLargeTitleDisplayMode",
+        "documented": true
+      },
+      {
+        "name": "IOSNavigationBarOptions",
+        "documented": true
+      },
+      {
+        "name": "IOSNavigationShellOptions",
+        "documented": true
+      },
+      {
+        "name": "IOSSheetDetent",
+        "documented": true
+      },
+      {
+        "name": "IOSSheetOptions",
+        "documented": true
+      },
+      {
+        "name": "IOSTabBarMinimizeBehavior",
+        "documented": true
+      },
+      {
+        "name": "IOSTabPresentation",
+        "documented": true
+      },
+      {
+        "name": "Icon",
+        "documented": true
+      },
+      {
+        "name": "IconAlignment",
+        "documented": true
+      },
+      {
+        "name": "IconButton",
+        "documented": true
+      },
+      {
+        "name": "IconButtonTheme",
+        "documented": true
+      },
+      {
+        "name": "IconButtonThemeData",
+        "documented": true
+      },
+      {
+        "name": "IconData",
+        "documented": true
+      },
+      {
+        "name": "Icons",
+        "documented": true
+      },
+      {
+        "name": "Image",
+        "documented": true
+      },
+      {
+        "name": "ImageErrorWidgetBuilder",
+        "documented": true
+      },
+      {
+        "name": "ImageFrameBuilder",
+        "documented": true
+      },
+      {
+        "name": "ImageProvider",
+        "documented": true
+      },
+      {
+        "name": "ImageRepeat",
+        "documented": true
+      },
+      {
+        "name": "IndexedStack",
+        "documented": true
+      },
+      {
+        "name": "InheritedElement",
+        "documented": true
+      },
+      {
+        "name": "InheritedModel",
+        "documented": true
+      },
+      {
+        "name": "InheritedModelElement",
+        "documented": true
+      },
+      {
+        "name": "InheritedWidget",
+        "documented": true
+      },
+      {
+        "name": "InlineSpan",
+        "documented": true
+      },
+      {
+        "name": "InputBorder",
+        "documented": true
+      },
+      {
+        "name": "InputDecoration",
+        "documented": true
+      },
+      {
+        "name": "IntrinsicMeasurementService",
+        "documented": true
+      },
+      {
+        "name": "Key",
+        "documented": true
+      },
+      {
+        "name": "LimitedBox",
+        "documented": true
+      },
+      {
+        "name": "LinearGradient",
+        "documented": true
+      },
+      {
+        "name": "ListView",
+        "documented": true
+      },
+      {
+        "name": "Listenable",
+        "documented": true
+      },
+      {
+        "name": "LocalKey",
+        "documented": true
+      },
+      {
+        "name": "MainAxisAlignment",
+        "documented": true
+      },
+      {
+        "name": "MainAxisSize",
+        "documented": true
+      },
+      {
+        "name": "MaterialTapTargetSize",
+        "documented": true
+      },
+      {
+        "name": "Matrix4",
+        "documented": true
+      },
+      {
+        "name": "MeasurementCache",
+        "documented": true
+      },
+      {
+        "name": "MeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "MeasurementResult",
+        "documented": true
+      },
+      {
+        "name": "MediaQuery",
+        "documented": true
+      },
+      {
+        "name": "MediaQueryData",
+        "documented": true
+      },
+      {
+        "name": "MemoryImage",
+        "documented": true
+      },
+      {
+        "name": "MenuAnchor",
+        "documented": true
+      },
+      {
+        "name": "MenuAnchorChildBuilder",
+        "documented": true
+      },
+      {
+        "name": "MenuController",
+        "documented": true
+      },
+      {
+        "name": "MenuItemButton",
+        "documented": true
+      },
+      {
+        "name": "NativeApp",
+        "documented": true
+      },
+      {
+        "name": "NativePageRoute",
+        "documented": true
+      },
+      {
+        "name": "NativeRoute",
+        "documented": true
+      },
+      {
+        "name": "NativeRouteState",
+        "documented": true
+      },
+      {
+        "name": "NavigationBar",
+        "documented": true
+      },
+      {
+        "name": "NavigationBarTheme",
+        "documented": true
+      },
+      {
+        "name": "NavigationBarThemeData",
+        "documented": true
+      },
+      {
+        "name": "NavigationBranch",
+        "documented": true
+      },
+      {
+        "name": "NavigationDestination",
+        "documented": true
+      },
+      {
+        "name": "NavigationDestinationLabelBehavior",
+        "documented": true
+      },
+      {
+        "name": "NavigationPage",
+        "documented": true
+      },
+      {
+        "name": "NavigationPresentation",
+        "documented": true
+      },
+      {
+        "name": "NavigationShell",
+        "documented": true
+      },
+      {
+        "name": "Navigator",
+        "documented": true
+      },
+      {
+        "name": "NavigatorState",
+        "documented": true
+      },
+      {
+        "name": "NetworkImage",
+        "documented": true
+      },
+      {
+        "name": "Offset",
+        "documented": true
+      },
+      {
+        "name": "Orientation",
+        "documented": true
+      },
+      {
+        "name": "OutlineInputBorder",
+        "documented": true
+      },
+      {
+        "name": "OutlinedBorder",
+        "documented": true
+      },
+      {
+        "name": "Padding",
+        "documented": true
+      },
+      {
+        "name": "Positioned",
+        "documented": true
+      },
+      {
+        "name": "PositionedDirectional",
+        "documented": true
+      },
+      {
+        "name": "RadialGradient",
+        "documented": true
+      },
+      {
+        "name": "Radius",
+        "documented": true
+      },
+      {
+        "name": "Rect",
+        "documented": true
+      },
+      {
+        "name": "RoundedRectangleBorder",
+        "documented": true
+      },
+      {
+        "name": "Route",
+        "documented": true
+      },
+      {
+        "name": "RouteGuard",
+        "documented": true
+      },
+      {
+        "name": "RouteSettings",
+        "documented": true
+      },
+      {
+        "name": "Router",
+        "documented": true
+      },
+      {
+        "name": "RouterConfiguration",
+        "documented": true
+      },
+      {
+        "name": "RouterDriver",
+        "documented": true
+      },
+      {
+        "name": "RouterEntry",
+        "documented": true
+      },
+      {
+        "name": "RouterIntent",
+        "documented": true
+      },
+      {
+        "name": "RouterIntentKind",
+        "documented": true
+      },
+      {
+        "name": "RouterPolicyException",
+        "documented": true
+      },
+      {
+        "name": "RouterPolicyFailureReason",
+        "documented": true
+      },
+      {
+        "name": "RouterSnapshot",
+        "documented": true
+      },
+      {
+        "name": "Row",
+        "documented": true
+      },
+      {
+        "name": "SFSymbol",
+        "documented": true
+      },
+      {
+        "name": "SFSymbols",
+        "documented": true
+      },
+      {
+        "name": "SafeArea",
+        "documented": true
+      },
+      {
+        "name": "Scaffold",
+        "documented": true
+      },
+      {
+        "name": "ScrollController",
+        "documented": true
+      },
+      {
+        "name": "ScrollPosition",
+        "documented": true
+      },
+      {
+        "name": "ScrollView",
+        "documented": true
+      },
+      {
+        "name": "ScrollViewKeyboardDismissBehavior",
+        "documented": true
+      },
+      {
+        "name": "Scrollbar",
+        "documented": true
+      },
+      {
+        "name": "SelectableText",
+        "documented": true
+      },
+      {
+        "name": "SingleChildScrollView",
+        "documented": true
+      },
+      {
+        "name": "Size",
+        "documented": true
+      },
+      {
+        "name": "SizedBox",
+        "documented": true
+      },
+      {
+        "name": "SliverChildBuilderDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverChildDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverChildListDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverGridDelegate",
+        "documented": true
+      },
+      {
+        "name": "SliverGridDelegateWithFixedCrossAxisCount",
+        "documented": true
+      },
+      {
+        "name": "SliverGridDelegateWithMaxCrossAxisExtent",
+        "documented": true
+      },
+      {
+        "name": "Stack",
+        "documented": true
+      },
+      {
+        "name": "StackFit",
+        "documented": true
+      },
+      {
+        "name": "StackParentData",
+        "documented": true
+      },
+      {
+        "name": "StadiumBorder",
+        "documented": true
+      },
+      {
+        "name": "State",
+        "documented": true
+      },
+      {
+        "name": "StatefulWidget",
+        "documented": true
+      },
+      {
+        "name": "StatelessWidget",
+        "documented": true
+      },
+      {
+        "name": "SubmenuButton",
+        "documented": true
+      },
+      {
+        "name": "SweepGradient",
+        "documented": true
+      },
+      {
+        "name": "Text",
+        "documented": true
+      },
+      {
+        "name": "TextAlign",
+        "documented": true
+      },
+      {
+        "name": "TextButton",
+        "documented": true
+      },
+      {
+        "name": "TextButtonTheme",
+        "documented": true
+      },
+      {
+        "name": "TextButtonThemeData",
+        "documented": true
+      },
+      {
+        "name": "TextCapitalization",
+        "documented": true
+      },
+      {
+        "name": "TextDirection",
+        "documented": true
+      },
+      {
+        "name": "TextEditingController",
+        "documented": true
+      },
+      {
+        "name": "TextEditingValue",
+        "documented": true
+      },
+      {
+        "name": "TextField",
+        "documented": true
+      },
+      {
+        "name": "TextInputAction",
+        "documented": true
+      },
+      {
+        "name": "TextInputType",
+        "documented": true
+      },
+      {
+        "name": "TextOverflow",
+        "documented": true
+      },
+      {
+        "name": "TextPosition",
+        "documented": true
+      },
+      {
+        "name": "TextRange",
+        "documented": true
+      },
+      {
+        "name": "TextScaler",
+        "documented": true
+      },
+      {
+        "name": "TextSelection",
+        "documented": true
+      },
+      {
+        "name": "TextSpan",
+        "documented": true
+      },
+      {
+        "name": "TextStyle",
+        "documented": true
+      },
+      {
+        "name": "Theme",
+        "documented": true
+      },
+      {
+        "name": "ThemeData",
+        "documented": true
+      },
+      {
+        "name": "ThemeMode",
+        "documented": true
+      },
+      {
+        "name": "TileMode",
+        "documented": true
+      },
+      {
+        "name": "Transform",
+        "documented": true
+      },
+      {
+        "name": "UnderlineInputBorder",
+        "documented": true
+      },
+      {
+        "name": "ValueKey",
+        "documented": true
+      },
+      {
+        "name": "ValueListenable",
+        "documented": true
+      },
+      {
+        "name": "ValueNotifier",
+        "documented": true
+      },
+      {
+        "name": "VerticalDirection",
+        "documented": true
+      },
+      {
+        "name": "VisualDensity",
+        "documented": true
+      },
+      {
+        "name": "Widget",
+        "documented": true
+      },
+      {
+        "name": "WidgetPropertyResolver",
+        "documented": true
+      },
+      {
+        "name": "WidgetState",
+        "documented": true
+      },
+      {
+        "name": "WidgetStateMap",
+        "documented": true
+      },
+      {
+        "name": "WidgetStateMapper",
+        "documented": true
+      },
+      {
+        "name": "WidgetStateProperty",
+        "documented": true
+      },
+      {
+        "name": "WidgetStatePropertyAll",
+        "documented": true
+      },
+      {
+        "name": "WidgetStatesConstraint",
+        "documented": true
+      },
+      {
+        "name": "WidgetStatesController",
+        "documented": true
+      },
+      {
+        "name": "runApp",
+        "documented": true
+      },
+      {
+        "name": "setFrameworkErrorObserver",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively/lib/testing.dart",
+    "exports": [
+      {
+        "name": "IngressBridgeBindings",
+        "documented": true
+      },
+      {
+        "name": "NativelySession",
+        "documented": true
+      },
+      {
+        "name": "activeSessionForTesting",
+        "documented": true
+      },
+      {
+        "name": "clearBootstrapTestOverrides",
+        "documented": true
+      },
+      {
+        "name": "setBootstrapTestOverrides",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_cli/lib/natively_cli.dart",
+    "exports": [
+      {
+        "name": "AnalyzeCommand",
+        "documented": true
+      },
+      {
+        "name": "BuildCommand",
+        "documented": true
+      },
+      {
+        "name": "CleanCommand",
+        "documented": true
+      },
+      {
+        "name": "CreateCommand",
+        "documented": true
+      },
+      {
+        "name": "DeviceCategory",
+        "documented": true
+      },
+      {
+        "name": "DeviceDiscoveryService",
+        "documented": true
+      },
+      {
+        "name": "DevicesCommand",
+        "documented": true
+      },
+      {
+        "name": "DoctorCheck",
+        "documented": true
+      },
+      {
+        "name": "DoctorCommand",
+        "documented": true
+      },
+      {
+        "name": "DoctorStatus",
+        "documented": true
+      },
+      {
+        "name": "FormatCommand",
+        "documented": true
+      },
+      {
+        "name": "NativelyCommand",
+        "documented": true
+      },
+      {
+        "name": "NativelyCommandRunner",
+        "documented": true
+      },
+      {
+        "name": "NativelyDevice",
+        "documented": true
+      },
+      {
+        "name": "NativelySubcommandHost",
+        "documented": true
+      },
+      {
+        "name": "PlatformEnvironmentInspector",
+        "documented": true
+      },
+      {
+        "name": "PubCommand",
+        "documented": true
+      },
+      {
+        "name": "RealDeviceDiscoveryService",
+        "documented": true
+      },
+      {
+        "name": "RealPlatformEnvironmentInspector",
+        "documented": true
+      },
+      {
+        "name": "RunCommand",
+        "documented": true
+      },
+      {
+        "name": "RuntimeCache",
+        "documented": true
+      },
+      {
+        "name": "RuntimeCommand",
+        "documented": true
+      },
+      {
+        "name": "RuntimeInfoCommand",
+        "documented": true
+      },
+      {
+        "name": "RuntimeListCommand",
+        "documented": true
+      },
+      {
+        "name": "RuntimeManifest",
+        "documented": true
+      },
+      {
+        "name": "RuntimeProgressCallback",
+        "documented": false
+      },
+      {
+        "name": "RuntimeProgressEvent",
+        "documented": false
+      },
+      {
+        "name": "RuntimeProgressKind",
+        "documented": true
+      },
+      {
+        "name": "RuntimePruneCommand",
+        "documented": true
+      },
+      {
+        "name": "RuntimeRepairCommand",
+        "documented": true
+      },
+      {
+        "name": "RuntimeVerifyCommand",
+        "documented": true
+      },
+      {
+        "name": "TestCommand",
+        "documented": true
+      },
+      {
+        "name": "VersionCommand",
+        "documented": true
+      },
+      {
+        "name": "createDefaultCommandRunner",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_ffi/lib/natively_ffi.dart",
+    "exports": [
+      {
+        "name": "BinaryMutationBatchDecoder",
+        "documented": true
+      },
+      {
+        "name": "BinaryMutationBatchEncoder",
+        "documented": true
+      },
+      {
+        "name": "FfiClipboardService",
+        "documented": true
+      },
+      {
+        "name": "FfiEventBridge",
+        "documented": true
+      },
+      {
+        "name": "FfiIngressBridge",
+        "documented": true
+      },
+      {
+        "name": "FfiLazyRangeBridge",
+        "documented": true
+      },
+      {
+        "name": "FfiMeasurementTransport",
+        "documented": true
+      },
+      {
+        "name": "FfiMutationConsumer",
+        "documented": true
+      },
+      {
+        "name": "NativeAppBarSubtreeSize",
+        "documented": true
+      },
+      {
+        "name": "NativeClipboardGetTextFn",
+        "documented": true
+      },
+      {
+        "name": "NativeClipboardHasTextFn",
+        "documented": true
+      },
+      {
+        "name": "NativeClipboardSetTextFn",
+        "documented": true
+      },
+      {
+        "name": "NativeConfiguredButtonContext",
+        "documented": true
+      },
+      {
+        "name": "NativeConfiguredButtonRequest",
+        "documented": true
+      },
+      {
+        "name": "NativeEnvironmentCodec",
+        "documented": true
+      },
+      {
+        "name": "NativeEnvironmentSnapshot",
+        "documented": true
+      },
+      {
+        "name": "NativeEventCallback",
+        "documented": true
+      },
+      {
+        "name": "NativeGetEnvironmentFn",
+        "documented": true
+      },
+      {
+        "name": "NativeHostErrorCode",
+        "documented": true
+      },
+      {
+        "name": "NativeIngressDelivery",
+        "documented": true
+      },
+      {
+        "name": "NativeMeasureTextFn",
+        "documented": true
+      },
+      {
+        "name": "NativeMeasureTextWithDiagnosticsFn",
+        "documented": false
+      },
+      {
+        "name": "NativeMeasurementRequest",
+        "documented": true
+      },
+      {
+        "name": "NativeMeasurementResult",
+        "documented": true
+      },
+      {
+        "name": "NativeMeasurementSpan",
+        "documented": true
+      },
+      {
+        "name": "NativeNavigationCodec",
+        "documented": true
+      },
+      {
+        "name": "NativeOpcode",
+        "documented": true
+      },
+      {
+        "name": "NativeParagraphRequest",
+        "documented": false
+      },
+      {
+        "name": "NativeParagraphResult",
+        "documented": false
+      },
+      {
+        "name": "NativePrepareVisibleRange",
+        "documented": true
+      },
+      {
+        "name": "NativeProgressIndicatorRequest",
+        "documented": false
+      },
+      {
+        "name": "NativePublicationCodec",
+        "documented": false
+      },
+      {
+        "name": "NativeSetLazyRangePreparer",
+        "documented": false
+      },
+      {
+        "name": "NativeStaticAppBarRequest",
+        "documented": true
+      },
+      {
+        "name": "NativeSystemSymbolRequest",
+        "documented": true
+      },
+      {
+        "name": "NativeValueTag",
+        "documented": true
+      },
+      {
+        "name": "NativelyFfiBindings",
+        "documented": true
+      },
+      {
+        "name": "NativelyHostException",
+        "documented": true
+      },
+      {
+        "name": "NativelyMeasurementDecoder",
+        "documented": true
+      },
+      {
+        "name": "NativelyMeasurementEncoder",
+        "documented": true
+      },
+      {
+        "name": "NativelyMeasurementProtocol",
+        "documented": false
+      },
+      {
+        "name": "NativelyWireFormatException",
+        "documented": true
+      },
+      {
+        "name": "nativelyWireAbiVersion",
+        "documented": true
+      },
+      {
+        "name": "nativelyWireHeaderLength",
+        "documented": true
+      },
+      {
+        "name": "nativelyWireMagic",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_engine/lib/natively_engine.dart",
+    "exports": [
+      {
+        "name": "DelegateNativeTreeMaterializer",
+        "documented": true
+      },
+      {
+        "name": "EngineMetrics",
+        "documented": true
+      },
+      {
+        "name": "EngineState",
+        "documented": true
+      },
+      {
+        "name": "FrameworkFlushFailure",
+        "documented": false
+      },
+      {
+        "name": "IncrementalNativeTreeMaterializer",
+        "documented": true
+      },
+      {
+        "name": "MutationConsumer",
+        "documented": true
+      },
+      {
+        "name": "NativeDiffer",
+        "documented": true
+      },
+      {
+        "name": "NativeInvalidationSource",
+        "documented": true
+      },
+      {
+        "name": "NativeMaterializationResult",
+        "documented": true
+      },
+      {
+        "name": "NativeTreeMaterializer",
+        "documented": true
+      },
+      {
+        "name": "NativelyEngine",
+        "documented": true
+      },
+      {
+        "name": "ProductionDirtyQueue",
+        "documented": true
+      },
+      {
+        "name": "RangePreparationResult",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_runtime/lib/natively_runtime.dart",
+    "exports": [
+      {
+        "name": "RuntimeAdapter",
+        "documented": true
+      },
+      {
+        "name": "RuntimeSession",
+        "documented": true
+      },
+      {
+        "name": "readWidgetCreationLocation",
+        "documented": true
+      }
+    ]
+  },
+  {
+    "library": "packages/natively_plugins/lib/natively_plugins.dart",
+    "exports": []
+  },
+  {
+    "library": "packages/natively_geometry/lib/natively_geometry.dart",
+    "exports": [
+      {
+        "name": "Alignment",
+        "documented": true
+      },
+      {
+        "name": "AlignmentDirectional",
+        "documented": true
+      },
+      {
+        "name": "AlignmentGeometry",
+        "documented": true
+      },
+      {
+        "name": "BorderRadius",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsets",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsetsDirectional",
+        "documented": true
+      },
+      {
+        "name": "EdgeInsetsGeometry",
+        "documented": true
+      },
+      {
+        "name": "Matrix4",
+        "documented": true
+      },
+      {
+        "name": "MixedAlignment",
+        "documented": true
+      },
+      {
+        "name": "MixedEdgeInsets",
+        "documented": true
+      },
+      {
+        "name": "Offset",
+        "documented": true
+      },
+      {
+        "name": "Radius",
+        "documented": true
+      },
+      {
+        "name": "Rect",
+        "documented": true
+      },
+      {
+        "name": "Size",
+        "documented": true
+      }
+    ]
+  }
+]

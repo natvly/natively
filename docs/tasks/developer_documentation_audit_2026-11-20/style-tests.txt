@@ -1,0 +1,175 @@
+00:00 +0: loading packages/natively_widgets/test/native_theme_test.dart
+00:00 +0: packages/natively_widgets/test/native_theme_test.dart: value equality, copy and explicit token removal
+00:00 +1: packages/natively_widgets/test/native_theme_test.dart: whole lookup and four independent aspects, equal values and nearest replacement
+00:00 +2: packages/natively_widgets/test/native_theme_test.dart: builder colour deltas preserve identity, geometry and measurement; metrics remeasure
+00:00 +3: packages/natively_widgets/test/semantic_theme_test.dart: scheme value copy and removal preserve legacy tokens
+00:00 +4: packages/natively_widgets/test/semantic_theme_test.dart: scheme invalidation is separate from brightness and legacy accent
+00:00 +5: packages/natively_widgets/test/semantic_theme_test.dart: icon component theme uses application fallback and nearest replacement
+00:00 +6: packages/natively_widgets/test/semantic_theme_test.dart: inconsistent palette brightness fails before mounting children
+00:00 +7: packages/natively_widgets/test/icon_button_app_bar_test.dart: IndexedStack retains native AppBar actions and dispatches only the active branch
+00:00 +8: packages/natively_widgets/test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +9: packages/natively_widgets/test/icon_button_app_bar_test.dart: Android alignments emit and clear; iOS alignment is a documented no-op
+00:00 +10: packages/natively_widgets/test/icon_button_app_bar_test.dart: subtitle optional intent projects and clears without replacing actions
+00:00 +11: packages/natively_widgets/test/icon_button_app_bar_test.dart: generic Button preserves its public child and callback contract
+00:00 +12: packages/natively_widgets/test/icon_button_app_bar_test.dart: selected Icon content retains mounted State, hosted false
+00:00 +13: packages/natively_widgets/test/icon_button_app_bar_test.dart: selected Icon content retains mounted State, hosted true
+00:00 +14: packages/natively_widgets/test/icon_button_app_bar_test.dart: independent IconButton retains public members without a text placeholder
+00:00 +15: packages/natively_widgets/test/icon_button_app_bar_test.dart: configured glass does not imply isolated grouping on 1
+00:00 +16: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated text action requires singleton group on 1
+00:00 +17: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated textIcon action requires singleton group on 1
+00:00 +18: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated generic action requires singleton group on 1
+00:00 +19: packages/natively_widgets/test/icon_button_app_bar_test.dart: configured glass does not imply isolated grouping on 2
+00:00 +20: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated text action requires singleton group on 2
+00:00 +21: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated textIcon action requires singleton group on 2
+00:00 +22: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated generic action requires singleton group on 2
+00:00 +23: packages/natively_widgets/test/icon_button_app_bar_test.dart: filled toolbar default and explicit overrides in leading false
+00:00 +24: packages/natively_widgets/test/icon_button_app_bar_test.dart: filled toolbar default and explicit overrides in leading true
+00:00 +25: packages/natively_widgets/test/icon_button_app_bar_test.dart: implicit and explicit filled prominence share system hosting leading false
+00:00 +26: packages/natively_widgets/test/icon_button_app_bar_test.dart: implicit and explicit filled prominence share system hosting leading true
+00:00 +27: packages/natively_widgets/test/icon_button_app_bar_test.dart: filled requested features retain configured hosting leading false
+00:00 +28: packages/natively_widgets/test/icon_button_app_bar_test.dart: filled requested features retain configured hosting leading true
+00:00 +29: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +30: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured true
+00:00 +31: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured false
+00:00 +32: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured true
+00:00 +33: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured false
+00:00 +34: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:00 +35: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +36: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +37: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 26 image false leading false
+00:00 +38: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 26 image false leading true
+00:00 +39: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 26 image true leading false
+00:00 +40: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 26 image true leading true
+00:00 +41: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 27 image false leading false
+00:00 +42: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 27 image false leading true
+00:00 +43: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 27 image true leading false
+00:00 +44: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text hosting OS 27 image true leading true
+00:00 +45: packages/natively_widgets/test/icon_button_app_bar_test.dart: isolated bar styles fall back before iOS 26 instead of failing the build
+00:00 +46: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +47: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent text falls back to its own filled appearance before iOS 26 and is ignored on Android
+00:00 +48: packages/natively_widgets/test/icon_button_app_bar_test.dart: shared iOS foreground overrides both channels and clearing restores hosted defaults
+00:00 +49: packages/natively_widgets/test/icon_button_app_bar_test.dart: generic Button retains native identity when adding and clearing shared iOS configuration
+00:00 +50: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 0 in actions, platform 1
+00:00 +51: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 0 in leading, platform 1
+00:00 +52: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 1 in actions, platform 1
+00:00 +53: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 1 in leading, platform 1
+00:00 +54: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 2 in actions, platform 1
+00:00 +55: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 2 in leading, platform 1
+00:00 +56: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 3 in actions, platform 1
+00:00 +57: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 3 in leading, platform 1
+00:00 +58: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 4 in actions, platform 1
+00:00 +59: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 4 in leading, platform 1
+00:00 +60: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 5 in actions, platform 1
+00:00 +61: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 5 in leading, platform 1
+00:00 +62: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 6 in actions, platform 1
+00:00 +63: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 6 in leading, platform 1
+00:00 +64: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosted rich image-label and control events, platform 1
+00:00 +65: packages/natively_widgets/test/icon_button_app_bar_test.dart: mixed configured actions reorder without replacing native IDs, platform 1
+00:00 +66: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 0 in actions, platform 2
+00:00 +67: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 0 in leading, platform 2
+00:00 +68: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 1 in actions, platform 2
+00:00 +69: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 1 in leading, platform 2
+00:00 +70: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 2 in actions, platform 2
+00:00 +71: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 2 in leading, platform 2
+00:00 +72: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 3 in actions, platform 2
+00:00 +73: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 3 in leading, platform 2
+00:00 +74: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 4 in actions, platform 2
+00:00 +75: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 4 in leading, platform 2
+00:00 +76: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 5 in actions, platform 2
+00:00 +77: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 5 in leading, platform 2
+00:00 +78: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 6 in actions, platform 2
+00:00 +79: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosting variant 6 in leading, platform 2
+00:00 +80: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosted rich image-label and control events, platform 2
+00:00 +81: packages/natively_widgets/test/icon_button_app_bar_test.dart: mixed configured actions reorder without replacing native IDs, platform 2
+00:00 +82: packages/natively_widgets/test/icon_button_app_bar_test.dart: native title styles compare by value
+00:00 +83: packages/natively_widgets/test/icon_button_app_bar_test.dart: title tuning rejects contradictions before transport
+00:00 +84: packages/natively_widgets/test/icon_button_app_bar_test.dart: Android default bars require independent fitting capability
+00:00 +85: packages/natively_widgets/test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +86: packages/natively_widgets/test/icon_button_app_bar_test.dart: large title emits selection without overriding native typography
+00:00 +87: packages/natively_widgets/test/icon_button_app_bar_test.dart: leading is a retained separate slot on platform 1
+00:00 +88: packages/natively_widgets/test/icon_button_app_bar_test.dart: leading is a retained separate slot on platform 2
+00:00 +89: packages/natively_widgets/test/icon_button_app_bar_test.dart: Android implied leading follows nearest page eligibility and explicit precedence
+00:00 +90: packages/natively_widgets/test/icon_button_app_bar_test.dart: leading callback replacement, disabled state and removal reject stale events
+00:00 +91: packages/natively_widgets/test/icon_button_app_bar_test.dart: failed AppBar reports once, withholds unrelated input and recovers
+00:00 +92: packages/natively_widgets/test/icon_button_app_bar_test.dart: failed AppBar recovers through measurement context
+00:00 +93: packages/natively_widgets/test/icon_button_app_bar_test.dart: failed AppBar recovers through subtree removal
+00:00 +94: packages/natively_widgets/test/icon_button_app_bar_test.dart: failed AppBar recovers through widget update
+00:00 +95: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects Icon.color on platform 1
+00:00 +96: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects IconButton.color on platform 1
+00:00 +97: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects textColor on platform 1
+00:00 +98: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects Icon.color on platform 2
+00:00 +99: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects IconButton.color on platform 2
+00:00 +100: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects textColor on platform 2
+00:00 +101: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent fill is explicit and clearing retains identity
+00:00 +102: packages/natively_widgets/test/icon_button_app_bar_test.dart: Android ignores every hosted iOS style including fill
+00:00 +103: packages/natively_widgets/test/icon_button_app_bar_test.dart: standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably
+00:00 +104: packages/natively_widgets/test/icon_button_app_bar_test.dart: standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably
+00:00 +105: packages/natively_widgets/test/icon_button_app_bar_test.dart: standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably
+00:00 +106: packages/natively_widgets/test/icon_button_app_bar_test.dart: standalone configurations compare by all values
+00:00 +107: packages/natively_widgets/test/icon_button_app_bar_test.dart: group styles have ordered value equality
+00:00 +108: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 16.7.1 before transport
+00:00 +109: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 16.7.1 before transport
+00:00 +110: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 16.7.1 before transport
+00:00 +111: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 25.0 before transport
+00:00 +112: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 25.0 before transport
+00:00 +113: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 25.0 before transport
+00:00 +114: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 26.0 before transport
+00:00 +115: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 26.0 before transport
+00:00 +116: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 26.0 before transport
+00:00 +117: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 27.1 before transport
+00:00 +118: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 27.1 before transport
+00:00 +119: packages/natively_widgets/test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 27.1 before transport
+00:00 +120: packages/natively_widgets/test/icon_button_app_bar_test.dart: shared style needs no iOS 26 capability and emits no override
+00:00 +121: packages/natively_widgets/test/icon_button_app_bar_test.dart: unknown host version rejects requested grouping actionably
+00:00 +122: packages/natively_widgets/test/icon_button_app_bar_test.dart: Android rejects invalid partitions and contradictory isolation
+00:00 +123: packages/natively_widgets/test/icon_button_app_bar_test.dart: keyed iOS groups project through wrappers and clear without replacing actions
+00:00 +124: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS group partition rejects missing, duplicate, unknown, reordered and empty keys
+00:00 +125: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS-only group configuration leaves Android menu properties identical
+00:00 +126: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent emits only on iOS and clears without replacing actions
+00:00 +127: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:00 +128: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 2
+00:00 +129: packages/natively_widgets/test/icon_button_app_bar_test.dart: prominent rejects older hosts without numeric OS metadata
+00:00 +130: packages/natively_widgets/test/icon_button_app_bar_test.dart: matching group updates preserve keyed action identity on reorder
+00:00 +131: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar item styling is rejected on a standalone button
+00:00 +132: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 state-colour-only IconButton overlays resolve every state
+00:00 +133: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 state-colour-only IconButton publishes native defaults when unpressed
+00:00 +134: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 constructor state colours publish native defaults outside their state
+00:00 +135: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 compatible AppBar title updates enforce the creation contract
+00:00 +136: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership non-scroll body with explicit SafeArea, behind=false
+00:00 +137: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership non-scroll body with explicit SafeArea, behind=true
+00:00 +138: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership primary scroll body fills the route under managed chrome
+00:00 +139: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership chrome changes keep geometry and an extracted bar keeps its State
+00:00 +140: packages/natively_widgets/test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership an extracted bar switching itself reclassifies the slot
+00:00 +141: packages/natively_widgets/test/icon_button_app_bar_test.dart: Android titles preserve unspecified native font fields and identity
+00:00 +142: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS title defaults preserve UIKit typography and explicit font clears
+00:00 +143: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS managed chrome leaves non-scroll media for explicit SafeArea
+00:00 +144: packages/natively_widgets/test/icon_button_app_bar_test.dart: primary selection is first eligible non-nested scroll and updates retained views
+00:00 +145: packages/natively_widgets/test/icon_button_app_bar_test.dart: only the selected IndexedStack branch offers a primary scroll
+00:00 +146: packages/natively_widgets/test/icon_button_app_bar_test.dart: lazy range shifts leave retained primary layout nodes clean
+00:00 +147: packages/natively_widgets/test/icon_button_app_bar_test.dart: platform changes invalidate primary layout, metric-only changes do not
+00:00 +148: packages/natively_widgets/test/icon_button_app_bar_test.dart: large title rejects a nested scroll entering the lazy window
+00:00 +149: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS tab pages keep padding inside their full primary viewport
+00:00 +150: packages/natively_widgets/test/icon_button_app_bar_test.dart: primary selection follows candidate mount and removal
+00:00 +151: packages/natively_widgets/test/icon_button_app_bar_test.dart: primary selection follows retained keyed branch order
+00:00 +152: packages/natively_widgets/test/icon_button_app_bar_test.dart: primary selection follows managed AppBar insertion and removal
+00:00 +153: packages/natively_widgets/test/icon_button_app_bar_test.dart: retained scrolls validate a change to large-title configuration
+00:01 +154: packages/natively_widgets/test/icon_button_app_bar_test.dart: primary true with controller fails before native materialisation
+00:01 +155: packages/natively_widgets/test/icon_button_app_bar_test.dart: each presentation retains its own primary selection
+00:01 +156: packages/natively_widgets/test/icon_button_app_bar_test.dart: iOS rejects toolbarHeight while Android retains its local Toolbar
+00:01 +157: packages/natively_widgets/test/icon_button_app_bar_test.dart: hosted item removal stays in the ordinary ordered batch
+00:01 +158: packages/natively_widgets/test/icon_button_app_bar_test.dart: rebuilt AppBar title publishes ambient direction changes
+00:01 +159: packages/natively_widgets/test/icon_button_app_bar_test.dart: retained AppBar title tracks ambient direction changes
+00:01 +160: packages/natively_widgets/test/icon_button_app_bar_test.dart: titleless AppBar publishes and tracks ambient bar direction
+00:01 +161: packages/natively_widgets/test/icon_button_app_bar_test.dart: keyed hosted actions keep inherited subscriptions after reordering
+00:01 +162: packages/natively_widgets/test/icon_button_app_bar_test.dart: explicit icon state overlays preserve native-platform precedence
+00:01 +163: packages/natively_widgets/test/icon_button_app_bar_test.dart: four standalone profiles use native fitting and retain their node
+00:01 +164: packages/natively_widgets/test/icon_button_app_bar_test.dart: explicit style takes precedence over legacy icon properties
+00:01 +165: packages/natively_widgets/test/icon_button_app_bar_test.dart: keyed actions retain State, node IDs and callbacks through reorder
+00:01 +166: packages/natively_widgets/test/icon_button_app_bar_test.dart: callback-only and unchanged rebuilds emit no native configuration
+00:01 +167: packages/natively_widgets/test/icon_button_app_bar_test.dart: selected disabled and title updates remain property-only; removal cleans events
+00:01 +168: packages/natively_widgets/test/icon_button_app_bar_test.dart: old host rejects configured action ios: IOSButtonStyle
+00:01 +169: packages/natively_widgets/test/icon_button_app_bar_test.dart: old host rejects configured action style
+00:01 +170: packages/natively_widgets/test/icon_button_app_bar_test.dart: old host rejects configured action padding
+00:01 +171: packages/natively_widgets/test/icon_button_app_bar_test.dart: title and action keys are independent; invalid prominent tint fails before commit
+00:01 +172: packages/natively_widgets/test/icon_button_app_bar_test.dart: bar follows ambient direction while title direction stays text-only
+00:01 +173: All tests passed!

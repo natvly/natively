@@ -1,0 +1,35 @@
+00:00 +0: loading packages/natively/test/native_theme_selection_test.dart
+00:00 +0: packages/natively/test/native_theme_selection_test.dart: selection and nearest inheritance match pinned Flutter fixture
+00:00 +1: packages/natively/test/native_theme_selection_test.dart: ThemeMode.system selection follows only required brightness dependencies
+00:00 +2: packages/natively/test/native_theme_selection_test.dart: ThemeMode.light selection follows only required brightness dependencies
+00:00 +3: packages/natively/test/native_theme_selection_test.dart: ThemeMode.dark selection follows only required brightness dependencies
+00:00 +4: packages/natively/test/native_theme_selection_test.dart: dark fallback keeps supplied palette; absent themes synthesize null tokens
+00:00 +5: packages/natively/test/build_error_runtime_test.dart: the default reporter prints without invoking the root uncaught logger
+00:00 +6: packages/natively/test/build_error_runtime_test.dart: observer receives original details in its registration zone
+00:00 +7: packages/natively/test/build_error_runtime_test.dart: observer failures and synchronous reentry preserve independent errors
+00:00 +8: packages/natively/test/build_error_runtime_test.dart: a new isolate starts with its own default observer state
+00:00 +9: packages/natively/test/build_error_runtime_test.dart: queued runtime frames do not retry or acknowledge failed builds
+00:00 +10: packages/natively/test/build_error_runtime_test.dart: a reconciliation loop exhausts the budget without scheduling itself again
+00:00 +11: packages/natively_widgets/test/router_location_test.dart: explicit root and nested hierarchy have no implicit prefix
+00:00 +12: packages/natively_widgets/test/router_location_test.dart: nested leading slash retains ancestry and canonical identity
+00:00 +13: packages/natively_widgets/test/router_location_test.dart: route presentation defaults to page and uses the existing model
+00:00 +14: packages/natively_widgets/test/router_location_test.dart: overlay cannot be a default base or a parent presenter
+00:00 +15: packages/natively_widgets/test/router_location_test.dart: repeated and encoded values survive matching and named generation
+00:00 +16: packages/natively_widgets/test/router_location_test.dart: query-only change preserves keys but changes immutable match
+00:00 +17: packages/natively_widgets/test/router_location_test.dart: definition and location errors fail before a transaction
+00:00 +18: packages/natively_widgets/test/router_location_test.dart: static route wins over dynamic route regardless of declaration order
+00:00 +19: packages/natively_widgets/test/router_policy_test.dart: unguarded route resolves synchronously
+00:00 +20: packages/natively_widgets/test/router_policy_test.dart: sync and async null guards allow the same candidate
+00:00 +21: packages/natively_widgets/test/router_policy_test.dart: policy admits page, modal and sheet under a valid page presenter
+00:00 +22: packages/natively_widgets/test/router_policy_test.dart: child-only guard does not require a parent guard
+00:00 +23: packages/natively_widgets/test/router_policy_test.dart: nested sheet waits for its parent guard and retains its hierarchy
+00:00 +24: packages/natively_widgets/test/router_policy_test.dart: parent redirect excludes its nested sheet
+00:00 +25: packages/natively_widgets/test/router_policy_test.dart: parent and child guards run root to leaf, redirect rematches root
+00:00 +26: packages/natively_widgets/test/router_policy_test.dart: parent redirect skips child and unrelated sibling guards
+00:00 +27: packages/natively_widgets/test/router_policy_test.dart: async redirects retain repeated query values in their order
+00:00 +28: packages/natively_widgets/test/router_policy_test.dart: guard failures preserve their original error and stack
+00:00 +29: packages/natively_widgets/test/router_policy_test.dart: canonical query permutations detect a redirect cycle
+00:00 +30: packages/natively_widgets/test/router_policy_test.dart: self, two-route, and longer redirect cycles fail independently
+00:00 +31: packages/natively_widgets/test/router_policy_test.dart: changing query reaches independent redirect limit
+00:00 +32: packages/natively_widgets/test/router_policy_test.dart: malformed and unmatched redirect have distinct reasons
+00:00 +33: All tests passed!

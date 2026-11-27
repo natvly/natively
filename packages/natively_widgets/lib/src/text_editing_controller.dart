@@ -42,6 +42,9 @@ class TextEditingController extends ValueNotifier<TextEditingValue> {
     );
   }
 
+  /// Updates text, selection and composing range together. Use a valid
+  /// composing range within the new text or an empty range. A programmatic
+  /// assignment notifies controller listeners when the value changes.
   @override
   set value(TextEditingValue newValue) {
     assert(

@@ -127,8 +127,9 @@ class GridTileGeometry {
     }
   }
 
-  /// Computes the range of indices visible in [scrollStart, scrollEnd] plus
-  /// directional cache extents before and after the viewport.
+  /// Computes the indices visible from [scrollOffset] through
+  /// `scrollOffset + viewportExtent`, plus directional cache extents before
+  /// and after the viewport.
   (int start, int end) computeRetainedRange({
     required double scrollOffset,
     required double viewportExtent,

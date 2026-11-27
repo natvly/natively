@@ -112,6 +112,8 @@ class ValueNotifier<T> extends ChangeNotifier implements ValueListenable<T> {
   @override
   T get value => _value;
 
+  /// Replaces the value and notifies listeners only when it compares unequal
+  /// to the previous value. In-place mutations do not notify listeners.
   set value(T newValue) {
     if (_value == newValue) return;
     _value = newValue;

@@ -1,0 +1,13 @@
+Dart 3.13.2; dart doc --validate-links; per-package builds
+natively: Found 0 warnings and 0 errors.; Documented 2 public libraries in 25.0 seconds
+natively_cli: Found 0 warnings and 0 errors.; Documented 1 public library in 4.3 seconds
+natively_engine: Found 0 warnings and 0 errors.; Documented 1 public library in 4.2 seconds
+natively_ffi: Found 0 warnings and 0 errors.; Documented 1 public library in 5.0 seconds
+natively_foundation: Found 0 warnings and 0 errors.; Documented 1 public library in 4.4 seconds
+natively_framework: Found 0 warnings and 0 errors.; Documented 1 public library in 4.1 seconds
+natively_geometry: Found 0 warnings and 0 errors.; Documented 1 public library in 4.4 seconds
+natively_layout: Found 0 warnings and 0 errors.; Documented 1 public library in 5.1 seconds
+natively_native_model: Found 0 warnings and 0 errors.; Documented 1 public library in 5.1 seconds
+natively_plugins: Found 0 warnings and 0 errors.; Documented 1 public library in 4.4 seconds
+natively_runtime: Found 0 warnings and 0 errors.; Documented 1 public library in 4.7 seconds
+natively_widgets: Found 0 warnings and 0 errors.; Documented 2 public libraries in 23.7 seconds

@@ -41,6 +41,8 @@ class FocusNode with ChangeNotifier {
   bool get canRequestFocus => _canRequestFocus;
   bool _canRequestFocus;
 
+  /// Disabling requests clears any pending request and asks a focused control
+  /// to relinquish focus. Enabling requests does not itself request focus.
   set canRequestFocus(bool value) {
     if (_canRequestFocus == value) return;
     _canRequestFocus = value;

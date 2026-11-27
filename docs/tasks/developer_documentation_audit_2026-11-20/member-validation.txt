@@ -1,0 +1,64 @@
+Dart SDK version: 3.13.2 (stable) (Tue Aug 25 01:01:12 2026 -0700) on "macos_arm64"
+
+Final source analysis (48 Dart files):
+No issues found!
+Final format check: 48 files, zero changes.
+
+Guide example extraction and analysis (typed context for five fragments):
+docs/DEVELOPER_GUIDE.md block 1: /tmp/natively-guide-check/developer_guide_0.dart
+docs/DEVELOPER_GUIDE.md block 2: /tmp/natively-guide-check/developer_guide_1.dart
+docs/NAVIGATION_BAR.md block 1: /tmp/natively-guide-check/navigation_bar_0.dart
+docs/NAVIGATION_BAR.md block 2: /tmp/natively-guide-check/navigation_bar_1.dart
+docs/NAVIGATION_BAR.md block 3: /tmp/natively-guide-check/navigation_bar_2.dart
+docs/NATIVE_SHEETS.md block 1: /tmp/natively-guide-check/native_sheets_0.dart
+docs/NATIVE_MENUS.md block 1: /tmp/natively-guide-check/native_menus_0.dart
+docs/CIRCULAR_PROGRESS.md block 1: /tmp/natively-guide-check/circular_progress_0.dart
+Analyzing natively-guide-check...
+No issues found!
+
+Retained application and widget test result:
+00:15 +1679: All tests passed!
+Command: dart test packages/natively/test packages/natively_widgets/test
+
+Final references (dart doc --validate-links):
+Found 0 warnings and 0 errors.
+Documented 2 public libraries in 31.4 seconds
+Success! Docs generated into /tmp/natively-members-api
+Found 0 warnings and 0 errors.
+Documented 2 public libraries in 31.4 seconds
+Success! Docs generated into /tmp/natively-members-widgets
+
+Member and rendered-contract assertions:
+Export names match the declaration snapshot across 14 barrels.
+Canonical exports: 251 (238 interface declarations).
+Non-catalog member slots: 2701. {"declared" => 1975, "inherited" => 504, "missing" => 222}.
+Inherited slots among non-catalog members: 596.
+Constructor, method, function and typedef parameter slots: 2167.
+Icons: 8826 catalog member slots.
+SFSymbols: 9525 catalog member slots.
+Audience classification accounts for all 57 widget-only export names.
+packages/natively_cli/lib/natively_cli.dart: declaration comments still absent for RuntimeProgressCallback, RuntimeProgressEvent
+packages/natively_engine/lib/natively_engine.dart: declaration comments still absent for FrameworkFlushFailure
+packages/natively_ffi/lib/natively_ffi.dart: declaration comments still absent for NativeMeasureTextWithDiagnosticsFn, NativeParagraphRequest, NativeParagraphResult, NativeProgressIndicatorRequest, NativePublicationCodec, NativeSetLazyRangePreparer, NativelyMeasurementProtocol
+packages/natively_native_model/lib/natively_native_model.dart: declaration comments still absent for NativeNavigationAction, NativeNavigationEditKind, NativeNavigationEventKind, NativeNavigationPhase, NavigationOutcome
+packages/natively_widgets/lib/natively_widgets.dart: declaration comments still absent for NativeControlElement, NavigationFailure, associateNavigationContentFailure, describeNavigationContentFailure, isReportedNavigationFailure
+Rendered contract: NavigationBar/selectedIndex.html
+Rendered contract: NavigationBar/onDestinationSelected.html
+Rendered contract: NavigationBarThemeData/copyWith.html
+Rendered contract: Image/errorBuilder.html
+Rendered contract: AppBar/leadingWidth.html
+Rendered contract: AppBarSearchController/open.html
+Rendered contract: CheckboxMenuButton/onChanged.html
+Rendered contract: natively/IOSButtonAppearance.html
+Rendered contract: IOSButtonStyle/appearance.html
+Rendered contract: WidgetStateProperty/lerp.html
+Rendered contract: Scrollbar/controller.html
+Rendered contract: NavigatorState/committedLocation.html
+Rendered contract: FormState/validate.html
+Rendered contract: AutofillGroup/onDisposeAction.html
+Rendered contract: natively_widgets/TextInputFormatFunction.html
+All 14 specified missing exports appear only in the widget reference.
+
+Markdown and whitespace checks:
+63 local Markdown links checked; 0 failures
+git diff --check passed.

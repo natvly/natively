@@ -141,15 +141,23 @@ class Border {
 abstract class OutlinedBorder {
   const OutlinedBorder({this.side = BorderSide.none});
 
+  /// Uniform native outline stroke. Defaults to [BorderSide.none].
   final BorderSide side;
 }
 
+/// A rounded-rectangle button shape description, not a Dart-painted path.
+///
+/// Defaults to no border and square corners. The native button mapping admits
+/// uniform circular radii on iOS; unequal or elliptical corners and explicit
+/// Android button shapes are outside the admitted button styling contract.
 class RoundedRectangleBorder extends OutlinedBorder {
   const RoundedRectangleBorder({
     super.side,
     this.borderRadius = BorderRadius.zero,
   });
 
+  /// Defaults to square corners. For native iOS buttons, all corners must
+  /// share the same circular radius.
   final BorderRadius borderRadius;
 
   @override
@@ -162,6 +170,11 @@ class RoundedRectangleBorder extends OutlinedBorder {
   int get hashCode => Object.hash(side, borderRadius);
 }
 
+/// A capsule button shape description with an optional border [side].
+///
+/// The admitted explicit button-shape mapping is iOS-only. Android buttons keep
+/// their native variant's shape and state motion; this value is not a request
+/// for a custom renderer.
 class StadiumBorder extends OutlinedBorder {
   const StadiumBorder({super.side});
 

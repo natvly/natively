@@ -37,7 +37,9 @@ abstract class EdgeInsetsGeometry {
   /// Whether every component is greater than or equal to 0.0.
   bool get isNonNegative;
 
-  /// Convert this [EdgeInsetsGeometry] to an [EdgeInsets] given the layout direction.
+  /// Resolves physical left and right insets. Physical insets ignore direction.
+  /// Directional insets and mixtures containing them require a non-null
+  /// direction. They throw [AssertionError] when it is missing.
   EdgeInsets resolve(TextDirection? direction);
 
   /// Returns the sum of two [EdgeInsetsGeometry] objects.

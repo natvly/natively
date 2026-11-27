@@ -484,7 +484,8 @@ class MediaQuery extends InheritedModel<Object> {
     return query!.data;
   }
 
-  /// Wraps [child] in a [MediaQuery] that removes specified parts of [padding].
+  /// Wraps [child] in a [MediaQuery] that removes specified parts of
+  /// [MediaQueryData.padding].
   static Widget removePadding({
     Key? key,
     required BuildContext context,

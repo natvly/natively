@@ -67,7 +67,7 @@ class Stack extends MultiChildLayoutWidget {
 }
 
 /// An element that manages a [Stack] widget and its layout node, conditionally
-/// materializing a clipping native boundary when [clipBehavior] is not [Clip.none].
+/// materializing a clipping native boundary when [Stack.clipBehavior] is not [Clip.none].
 class StackElement extends MultiChildLayoutElement
     implements NativeHostElement {
   /// Creates a [StackElement].

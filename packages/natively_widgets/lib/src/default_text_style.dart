@@ -21,6 +21,9 @@ class DefaultTextStyle extends InheritedWidget {
     required super.child,
   }) : assert(maxLines == null || maxLines > 0);
 
+  /// Value returned by [of] when there is no scope. It uses an empty
+  /// [TextStyle], native alignment, soft wrapping, clipping and no line cap.
+  /// Reading its values is valid, but mounting this widget throws.
   const DefaultTextStyle.fallback({super.key})
     : style = const TextStyle(),
       textAlign = null,
@@ -46,12 +49,20 @@ class DefaultTextStyle extends InheritedWidget {
   /// this scope with null to remove its cap. Explicit Text.maxLines wins.
   final int? maxLines;
 
+  /// Subscribes to the nearest text style scope and returns its widget.
+  /// Returns null when the context has no such ancestor.
   static DefaultTextStyle? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<DefaultTextStyle>();
 
+  /// Subscribes to the nearest scope, or returns [DefaultTextStyle.fallback]
+  /// for reading defaults when no scope is present.
   static DefaultTextStyle of(BuildContext context) =>
       maybeOf(context) ?? const DefaultTextStyle.fallback();
 
+  /// Builds a scope that resolves its parent at build time. Non-null scalar
+  /// arguments override the parent and [style] uses [TextStyle.merge].
+  /// A null [maxLines] retains the parent cap. To clear it, use a replacement
+  /// [DefaultTextStyle] with no cap.
   static Widget merge({
     Key? key,
     TextStyle? style,

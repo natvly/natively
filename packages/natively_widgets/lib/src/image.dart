@@ -41,8 +41,8 @@ typedef ImageErrorWidgetBuilder =
 /// frameBuilder may return, wrap or omit the image child while acquisition
 /// continues. errorBuilder takes precedence and receives a sanitized Exception
 /// with a null Dart stack. Without errorBuilder a failure is reported to the
-/// current zone and the empty image child remains. Replacing a provider clears
-/// old pixels immediately. Equal providers retain the request, including failure;
+/// framework error reporter and the empty image child remains. Replacing a
+/// provider clears old pixels immediately. Equal providers retain the request, including failure;
 /// retry requires a changed source or a new keyed Image State.
 ///
 /// Image semantics apply only to the supplied child. Replacements own their
@@ -52,6 +52,10 @@ typedef ImageErrorWidgetBuilder =
 /// Flutter density variants. Requires image host capability 1 on iOS/Android;
 /// older native binaries fail before image mutations and must be rebuilt.
 class Image extends StatefulWidget {
+  /// Creates a static native image from an admitted asset or network provider.
+  ///
+  /// FileImage, MemoryImage, custom provider subclasses and package assets are
+  /// not admitted by this widget, even though decoration APIs expose providers.
   const Image({
     super.key,
     required this.image,
@@ -66,6 +70,10 @@ class Image extends StatefulWidget {
     this.matchTextDirection = false,
   });
 
+  /// Loads an exact managed asset key; omitted [scale] uses 1.
+  ///
+  /// Declare the resource under `natively.assets`. There is no automatic
+  /// density-variant selection. Delivery is asynchronous, including assets.
   Image.asset(
     String name, {
     super.key,
@@ -81,6 +89,10 @@ class Image extends StatefulWidget {
     this.matchTextDirection = false,
   }) : image = AssetImage(name, scale: scale ?? 1);
 
+  /// Loads an absolute HTTP or HTTPS URL through the native image loader.
+  ///
+  /// [scale] defaults to 1 and must be finite and positive. Native loaders own
+  /// caching; this constructor does not expose headers or byte-progress events.
   Image.network(
     String src, {
     super.key,
@@ -96,15 +108,41 @@ class Image extends StatefulWidget {
     this.matchTextDirection = false,
   }) : image = NetworkImage(src, scale: scale);
 
+  /// Source identity. Equal providers retain acquisition, including a failure.
+  /// Change the source or Image key to retry; replacing it clears old pixels.
   final ImageProvider image;
+
+  /// Composes the image child during acquisition: frame is null, then 0.
+  /// `wasSynchronouslyLoaded` is always false. Omitting the supplied child does
+  /// not cancel loading. Null displays that child directly.
   final ImageFrameBuilder? frameBuilder;
+
+  /// Replaces failed content and takes precedence over [frameBuilder].
+  /// Receives a sanitized Exception and null stack. Null reports through the
+  /// framework error observer and retains an empty image child.
   final ImageErrorWidgetBuilder? errorBuilder;
+
+  /// Accessibility name of the supplied image child; null supplies no name.
+  /// Builder replacements own their own semantics.
   final String? semanticLabel;
+
+  /// Removes the supplied image child's accessibility focus stop; defaults false.
   final bool excludeFromSemantics;
+
+  /// Requested child width, constrained by its parent; null uses intrinsic sizing.
+  /// Must be finite and nonnegative. Wrap the Image to constrain builder replacements.
   final double? width;
+
+  /// Requested child height, with the same constraints and validity rules as [width].
   final double? height;
+
+  /// Native fitting within the image child's bounds; null uses [BoxFit.contain].
   final BoxFit? fit;
+
+  /// Placement inside the bounds; defaults to center and resolves directionality.
   final AlignmentGeometry alignment;
+
+  /// Mirrors pixels in RTL when true; defaults false and does not alter layout.
   final bool matchTextDirection;
 
   void _validate() {

@@ -15,24 +15,57 @@ class TextInputType {
     this.decimal = false,
   }) : index = 2;
 
+  /// Stable keyboard-kind discriminator; numeric option flags are separate.
   final int index;
+
+  /// Requests a sign key for numeric input; false by default, null for nonnumeric kinds.
+  /// This is keyboard intent, not input validation.
   final bool? signed;
+
+  /// Requests decimal input for numeric keyboards; false by default, null otherwise.
+  /// Available keys remain platform/keyboard-dependent.
   final bool? decimal;
 
+  /// General text keyboard intent.
   static const text = TextInputType._(0);
+
+  /// Multiline text keyboard intent; line limits remain a separate TextField configuration.
   static const multiline = TextInputType._(1);
+
+  /// Unsigned integer keyboard intent; use numberWithOptions for sign/decimal requests.
   static const number = TextInputType.numberWithOptions();
+
+  /// Telephone-entry keyboard intent; does not validate a telephone number.
   static const phone = TextInputType._(3);
+
+  /// Date/time text-entry intent; does not create a native date picker.
   static const datetime = TextInputType._(4);
+
+  /// Email-entry keyboard intent; does not validate email syntax.
   static const emailAddress = TextInputType._(5);
+
+  /// URL-entry keyboard intent; does not navigate or validate the value.
   static const url = TextInputType._(6);
+
+  /// Visible-password keyboard intent; use TextField.obscureText separately for secure entry.
   static const visiblePassword = TextInputType._(7);
+
+  /// Person-name keyboard intent; capitalization remains a separate option.
   static const name = TextInputType._(8);
+
+  /// Postal-address keyboard intent; does not create address lookup UI.
   static const streetAddress = TextInputType._(9);
+
+  /// Requests no software keyboard while retaining the native editor.
   static const none = TextInputType._(10);
+
+  /// Search-oriented keyboard intent; submission behavior remains a separate action.
   static const webSearch = TextInputType._(11);
+
+  /// Social-text keyboard intent; available punctuation follows the platform keyboard.
   static const twitter = TextInputType._(12);
 
+  /// Standard keyboard-kind instances; custom numeric option combinations are not listed.
   static const values = <TextInputType>[
     text,
     multiline,

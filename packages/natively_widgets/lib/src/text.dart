@@ -11,7 +11,7 @@ import 'text_scaler.dart';
 import 'text_style.dart';
 
 /// Native nonselectable paragraph with a bounded allocation and retained passive
-/// UITextView on iOS or TextView on Android for glyph paint.
+/// UILabel on iOS or TextView on Android for glyph paint.
 ///
 /// Native paragraph APIs own shaping, explicit newlines and wrapping on every
 /// supported runtime (iOS16+, Android24+). Text and Text.rich use the same owner
@@ -47,7 +47,12 @@ class Text extends NativeControl {
     this.textScaler,
   }) : data = null;
 
+  /// Plain paragraph text, or null for Text.rich. Empty text remains a valid paragraph.
   final String? data;
+
+  /// Rich text source for Text.rich, or null for the plain constructor.
+  /// Inline styles use the admitted native text subset; arbitrary inline widgets
+  /// and Flutter painting/gesture recognizers are not implied.
   final InlineSpan? textSpan;
 
   /// Merges DefaultTextStyle unless inherit:false; clearing inherits again.

@@ -1,0 +1,45 @@
+Analyzing natively (antigravity)...
+
+warning - examples/counter/lib/icon_button.dart:927:11 - The value of the local variable 'viewInsets' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - examples/counter/lib/icon_button.dart:928:11 - The value of the local variable 'padding' isn't used. Try removing the variable or using it. - unused_local_variable
+   info - examples/counter/lib/android_sheet_appearance_main.dart:12:27 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/android_sheet_appearance_main.dart:17:27 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/android_sheet_appearance_main.dart:22:27 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/app_bar_sheet_main.dart:9:21 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/app_bar_title_acceptance.dart:11:21 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/icon_button_app_bar_demo.dart:36:27 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/navigation_policy_main.dart:34:25 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/navigation_router_main.dart:20:25 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/navigation_sheet_main.dart:4:57 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/navigation_sheet_retirement_main.dart:9:37 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/navigation_sheet_retirement_sibling_main.dart:6:26 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/scaffold_demo.dart:24:27 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/search_entry_acceptance.dart:20:21 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - examples/counter/lib/search_lifecycle_acceptance.dart:15:21 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively/test/bootstrap_test.dart:4225:13 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively/test/bootstrap_test.dart:4564:31 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_native_model/lib/natively_native_model.dart:60:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/lib/natively_widgets.dart:66:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/test/navigation_environment_lifetime_test.dart:247:25 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_selected_icon_test.dart:406:21 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:663:43 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:760:37 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:807:35 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:812:9 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:835:40 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:969:23 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:1188:33 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:1487:35 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/navigation_transaction_test.dart:1582:35 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_location_test.dart:63:29 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_location_test.dart:137:29 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_location_test.dart:159:7 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_mounted_test.dart:393:27 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_mounted_test.dart:427:31 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_mounted_test.dart:565:36 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_mounted_test.dart:633:19 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_policy_test.dart:148:31 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_policy_test.dart:170:9 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_widgets/test/router_policy_test.dart:188:29 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+
+41 issues found.

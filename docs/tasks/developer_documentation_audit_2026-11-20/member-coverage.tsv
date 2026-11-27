@@ -1,0 +1,252 @@
+export	source	declared_docs	ancestor_doc_candidates	no_direct_or_ancestor_comment	inherited_slots	undocumented_members
+Align	package:natively_widgets/src/align.dart	6	5	0	4	-
+Alignment	package:natively_geometry/src/alignment.dart	22	4	0	0	-
+AlignmentDirectional	package:natively_geometry/src/alignment_directional.dart	12	11	0	0	-
+AlignmentGeometry	package:natively_geometry/src/alignment_geometry.dart	18	0	0	0	-
+AndroidAppBarStyle	package:natively_widgets/src/app_bar.dart	3	2	1	0	AndroidAppBarStyle.new (CONSTRUCTOR)
+AndroidAppBarTitleAlignment	package:natively_widgets/src/app_bar.dart	1	0	2	1	AndroidAppBarTitleAlignment.start (FIELD), AndroidAppBarTitleAlignment.center (FIELD)
+AndroidCircularProgressVariant	package:natively_widgets/src/circular_progress_indicator.dart	1	0	2	1	AndroidCircularProgressVariant.flat (FIELD), AndroidCircularProgressVariant.wavy (FIELD)
+AndroidCollapsingSize	package:natively_widgets/src/app_bar.dart	1	0	2	1	AndroidCollapsingSize.medium (FIELD), AndroidCollapsingSize.large (FIELD)
+AndroidSheetOptions	package:natively_native_model/src/sheet_options.dart	17	2	0	2	-
+AndroidSheetState	package:natively_native_model/src/sheet_options.dart	4	0	0	1	-
+AppBar	package:natively_widgets/src/app_bar.dart	16	8	1	5	AppBar.new (CONSTRUCTOR)
+AppBarSearch	package:natively_widgets/src/app_bar_search.dart	11	0	1	0	AppBarSearch.new (CONSTRUCTOR)
+AppBarSearchController	package:natively_widgets/src/app_bar_search.dart	14	5	2	14	AppBarSearchController.new (CONSTRUCTOR), AppBarSearchController.fromValue (CONSTRUCTOR)
+AppBarSearchEntry	package:natively_widgets/src/app_bar_search.dart	5	0	0	1	-
+AppBarSearchPlacement	package:natively_widgets/src/app_bar_search.dart	3	0	0	1	-
+AppBarTitleSize	package:natively_widgets/src/app_bar.dart	1	0	3	1	AppBarTitleSize.standard (FIELD), AppBarTitleSize.medium (FIELD), AppBarTitleSize.large (FIELD)
+AssetImage	package:natively_widgets/src/decoration_image.dart	4	4	0	0	-
+Axis	package:natively_layout/src/flex_enums.dart	3	0	0	1	-
+BlendMode	package:natively_widgets/src/decoration.dart	30	0	0	1	-
+BlurStyle	package:natively_widgets/src/box_shadow.dart	5	0	0	1	-
+Border	package:natively_widgets/src/borders.dart	9	3	0	0	-
+BorderRadius	package:natively_geometry/src/border_radius.dart	22	3	0	0	-
+BorderSide	package:natively_widgets/src/borders.dart	6	3	0	0	-
+BorderStyle	package:natively_widgets/src/borders.dart	3	0	0	1	-
+BoxConstraints	package:natively_layout/src/box_constraints.dart	26	3	0	0	-
+BoxDecoration	package:natively_widgets/src/decoration.dart	9	4	0	0	-
+BoxFit	package:natively_widgets/src/decoration_image.dart	8	0	0	1	-
+BoxScrollView	package:natively_widgets/src/scroll_view.dart	14	1	0	13	-
+BoxShadow	package:natively_widgets/src/box_shadow.dart	8	3	0	0	-
+BoxShape	package:natively_widgets/src/decoration.dart	3	0	0	1	-
+Brightness	package:natively_foundation/src/brightness.dart	1	0	2	1	Brightness.dark (FIELD), Brightness.light (FIELD)
+BuildContext	package:natively_framework/src/build_context.dart	6	0	1	0	BuildContext.new (CONSTRUCTOR)
+Button	package:natively_widgets/src/button.dart	10	5	1	8	Button.new (CONSTRUCTOR)
+ButtonStyle	package:natively_widgets/src/button_style.dart	19	2	1	0	ButtonStyle.new (CONSTRUCTOR)
+CachedIntrinsicMeasurementService	package:natively_layout/src/measurement_cache.dart	3	3	11	4	CachedIntrinsicMeasurementService.measureNavigationBar (METHOD), CachedIntrinsicMeasurementService.measureParagraphBatch (METHOD), CachedIntrinsicMeasurementService.measureButton (METHOD), CachedIntrinsicMeasurementService.measureButtonBatch (METHOD), CachedIntrinsicMeasurementService.measureSymbolBatch (METHOD), CachedIntrinsicMeasurementService.measureProgressBatch (METHOD), CachedIntrinsicMeasurementService.measureAppBarBatch (METHOD), IntrinsicMeasurementService.measureParagraph (METHOD), IntrinsicMeasurementService.measureProgress (METHOD), IntrinsicMeasurementService.measureSymbol (METHOD), IntrinsicMeasurementService.measureAppBar (METHOD)
+Center	package:natively_widgets/src/center.dart	6	5	0	8	-
+ChangeNotifier	package:natively_foundation/src/listenable.dart	4	2	1	0	ChangeNotifier.new (CONSTRUCTOR)
+CheckboxMenuButton	package:natively_widgets/src/native_menu.dart	7	2	1	3	CheckboxMenuButton.new (CONSTRUCTOR)
+CircularProgressIndicator	package:natively_widgets/src/circular_progress_indicator.dart	15	2	0	4	-
+Clip	package:natively_widgets/src/decoration.dart	5	0	0	1	-
+ClipOval	package:natively_widgets/src/clip_widgets.dart	10	4	0	10	-
+ClipRRect	package:natively_widgets/src/clip_widgets.dart	11	4	0	10	-
+ClipRect	package:natively_widgets/src/clip_widgets.dart	10	4	0	10	-
+Clipboard	package:natively_foundation/src/clipboard.dart	7	0	0	0	-
+ClipboardData	package:natively_foundation/src/clipboard.dart	2	3	0	0	-
+ClipboardPlatformService	package:natively_foundation/src/clipboard.dart	3	0	1	0	ClipboardPlatformService.new (CONSTRUCTOR)
+Color	package:natively_foundation/src/color.dart	6	3	0	0	-
+ColorScheme	package:natively_widgets/src/color_scheme.dart	53	2	0	0	-
+Colors	package:natively_foundation/src/color.dart	6	0	1	0	Colors.new (CONSTRUCTOR)
+Column	package:natively_widgets/src/flex.dart	11	4	0	14	-
+ConstrainedBox	package:natively_widgets/src/constrained_box.dart	5	4	0	5	-
+Container	package:natively_widgets/src/container.dart	14	2	0	4	-
+CrossAxisAlignment	package:natively_layout/src/flex_enums.dart	6	0	0	1	-
+Cubic	package:natively_widgets/src/curves.dart	6	4	0	1	-
+Curve	package:natively_widgets/src/curves.dart	3	1	0	0	-
+Curves	package:natively_widgets/src/curves.dart	5	0	1	0	Curves.new (CONSTRUCTOR)
+DecoratedBox	package:natively_widgets/src/decorated_box.dart	10	5	0	9	-
+Decoration	package:natively_widgets/src/decoration.dart	2	0	0	0	-
+DecorationImage	package:natively_widgets/src/decoration_image.dart	9	3	0	0	-
+DecorationPosition	package:natively_widgets/src/decoration.dart	3	0	0	1	-
+DefaultTextStyle	package:natively_widgets/src/default_text_style.dart	8	3	5	5	DefaultTextStyle.new (CONSTRUCTOR), DefaultTextStyle.fallback (CONSTRUCTOR), DefaultTextStyle.maybeOf (METHOD), DefaultTextStyle.of (METHOD), DefaultTextStyle.merge (METHOD)
+Directionality	package:natively_widgets/src/directionality.dart	7	3	0	5	-
+DynamicSchemeVariant	package:natively_widgets/src/color_scheme.dart	10	0	0	1	-
+EdgeInsets	package:natively_geometry/src/edge_insets.dart	27	4	0	0	-
+EdgeInsetsDirectional	package:natively_geometry/src/edge_insets_directional.dart	10	14	0	0	-
+EdgeInsetsGeometry	package:natively_geometry/src/edge_insets_geometry.dart	16	0	0	0	-
+Element	package:natively_framework/src/element.dart	35	5	3	0	Element.hasFailedBuildInSubtree (GETTER), Element.retainBuildFailure (METHOD), Element.permitBuildRecovery (METHOD)
+Expanded	package:natively_widgets/src/flex.dart	6	4	0	9	-
+FfiMeasurementService	package:natively/src/ffi_measurement_service.dart	4	3	12	5	FfiMeasurementService.new (CONSTRUCTOR), FfiMeasurementService.measureNavigationBar (METHOD), FfiMeasurementService.measureParagraphBatch (METHOD), FfiMeasurementService.measureProgressBatch (METHOD), FfiMeasurementService.measureSymbolBatch (METHOD), FfiMeasurementService.measureButtonBatch (METHOD), FfiMeasurementService.measureAppBarBatch (METHOD), IntrinsicMeasurementService.measureParagraph (METHOD), IntrinsicMeasurementService.measureProgress (METHOD), IntrinsicMeasurementService.measureSymbol (METHOD), IntrinsicMeasurementService.measureAppBar (METHOD), IntrinsicMeasurementService.measureButton (METHOD)
+FileImage	package:natively_widgets/src/decoration_image.dart	3	4	0	0	-
+Flex	package:natively_widgets/src/flex.dart	11	4	0	5	-
+FlexFit	package:natively_layout/src/flex_enums.dart	3	0	0	1	-
+Flexible	package:natively_widgets/src/flex.dart	6	4	0	5	-
+FocusNode	package:natively_widgets/src/focus_node.dart	14	4	0	5	-
+FontStyle	package:natively_foundation/src/font_types.dart	3	0	0	1	-
+FontWeight	package:natively_foundation/src/font_types.dart	14	3	0	0	-
+FrameworkErrorDetails	package:natively_foundation/src/errors.dart	0	0	0	0	-
+Gradient	package:natively_widgets/src/gradients.dart	7	0	1	0	Gradient.validateSupportedTileMode (METHOD)
+GradientRotation	package:natively_widgets/src/gradients.dart	2	4	0	0	-
+GradientTransform	package:natively_widgets/src/gradients.dart	2	0	0	0	-
+GridView	package:natively_widgets/src/grid_view.dart	19	2	0	13	-
+IOSActivityIndicatorStyle	package:natively_widgets/src/circular_progress_indicator.dart	1	0	2	1	IOSActivityIndicatorStyle.medium (FIELD), IOSActivityIndicatorStyle.large (FIELD)
+IOSAppBarStyle	package:natively_widgets/src/app_bar.dart	5	2	1	0	IOSAppBarStyle.new (CONSTRUCTOR)
+IOSBarActionGroup	package:natively_widgets/src/app_bar.dart	1	2	1	0	IOSBarActionGroup.new (CONSTRUCTOR)
+IOSBarItemStyle	package:natively_widgets/src/icon_button.dart	1	2	3	0	IOSBarItemStyle.shared (CONSTRUCTOR), IOSBarItemStyle.standalone (CONSTRUCTOR), IOSBarItemStyle.prominent (CONSTRUCTOR)
+IOSButtonAppearance	package:natively_widgets/src/icon_button.dart	1	0	12	1	IOSButtonAppearance.plain (FIELD), IOSButtonAppearance.gray (FIELD), IOSButtonAppearance.tinted (FIELD), IOSButtonAppearance.filled (FIELD), IOSButtonAppearance.borderless (FIELD), IOSButtonAppearance.bordered (FIELD), IOSButtonAppearance.borderedTinted (FIELD), IOSButtonAppearance.borderedProminent (FIELD), IOSButtonAppearance.glass (FIELD), IOSButtonAppearance.prominentGlass (FIELD), IOSButtonAppearance.clearGlass (FIELD), IOSButtonAppearance.prominentClearGlass (FIELD)
+IOSButtonConfiguration	package:natively_widgets/src/icon_button.dart	0	0	1	0	IOSButtonConfiguration.new (CONSTRUCTOR)
+IOSButtonCornerStyle	package:natively_widgets/src/icon_button.dart	1	0	6	1	IOSButtonCornerStyle.fixed (FIELD), IOSButtonCornerStyle.dynamic (FIELD), IOSButtonCornerStyle.small (FIELD), IOSButtonCornerStyle.medium (FIELD), IOSButtonCornerStyle.large (FIELD), IOSButtonCornerStyle.capsule (FIELD)
+IOSButtonStateColors	package:natively_widgets/src/icon_button.dart	0	2	5	0	IOSButtonStateColors.new (CONSTRUCTOR), IOSButtonStateColors.disabled (FIELD), IOSButtonStateColors.highlighted (FIELD), IOSButtonStateColors.selected (FIELD), IOSButtonStateColors.focused (FIELD)
+IOSButtonStyle	package:natively_widgets/src/icon_button.dart	13	2	1	0	IOSButtonStyle.new (CONSTRUCTOR)
+IOSControlSize	package:natively_widgets/src/icon_button.dart	1	0	4	1	IOSControlSize.mini (FIELD), IOSControlSize.small (FIELD), IOSControlSize.medium (FIELD), IOSControlSize.large (FIELD)
+IOSIconButtonAppearance	package:natively_widgets/src/icon_button.dart	0	0	0	0	-
+IOSIconButtonConfiguration	package:natively_widgets/src/icon_button.dart	0	0	0	0	-
+IOSIconButtonStyle	package:natively_widgets/src/icon_button.dart	0	0	0	0	-
+IOSLargeTitleDisplayMode	package:natively_widgets/src/app_bar.dart	1	0	1	1	IOSLargeTitleDisplayMode.always (FIELD)
+IOSNavigationBarOptions	package:natively_widgets/src/navigation/navigation_shell.dart	3	0	0	0	-
+IOSNavigationShellOptions	package:natively_widgets/src/navigation/navigation_shell.dart	0	0	0	0	-
+IOSSheetDetent	package:natively_native_model/src/sheet_options.dart	7	2	0	2	-
+IOSSheetOptions	package:natively_native_model/src/sheet_options.dart	12	2	0	2	-
+IOSTabBarMinimizeBehavior	package:natively_widgets/src/navigation/navigation_shell.dart	5	0	0	1	-
+IOSTabPresentation	package:natively_widgets/src/navigation/navigation_shell.dart	4	0	0	1	-
+Icon	package:natively_widgets/src/icon.dart	15	7	3	6	Icon.new (CONSTRUCTOR), Icon.resolvedSize (METHOD), Icon.mirrored (METHOD)
+IconAlignment	package:natively_widgets/src/button_style.dart	1	0	2	1	IconAlignment.start (FIELD), IconAlignment.end (FIELD)
+IconButton	package:natively_widgets/src/icon_button.dart	32	8	5	5	IconButton.new (CONSTRUCTOR), IconButton.filled (CONSTRUCTOR), IconButton.filledTonal (CONSTRUCTOR), IconButton.outlined (CONSTRUCTOR), IconButton.enabled (GETTER)
+IconButtonTheme	package:natively_widgets/src/icon_button_theme.dart	3	3	4	5	IconButtonTheme.new (CONSTRUCTOR), IconButtonTheme.data (FIELD), IconButtonTheme.of (METHOD), IconButtonTheme.wrap (METHOD)
+IconButtonThemeData	package:natively_widgets/src/icon_button_theme.dart	0	2	2	0	IconButtonThemeData.new (CONSTRUCTOR), IconButtonThemeData.style (FIELD)
+IconData	package:natively_widgets/src/icon.dart	4	2	2	0	IconData.new (CONSTRUCTOR), IconData.selector (METHOD)
+Icons	package:natively_widgets/src/icons.g.dart	0	0	8826	0	See generated catalog source and full inventory
+Image	package:natively_widgets/src/image.dart	16	2	0	4	-
+ImageErrorWidgetBuilder	package:natively_widgets/src/image.dart	0	0	0	0	-
+ImageFrameBuilder	package:natively_widgets/src/image.dart	0	0	0	0	-
+ImageProvider	package:natively_widgets/src/decoration_image.dart	3	0	0	0	-
+ImageRepeat	package:natively_widgets/src/decoration_image.dart	5	0	0	1	-
+IndexedStack	package:natively_widgets/src/indexed_stack.dart	8	4	1	4	IndexedStack.new (CONSTRUCTOR)
+InheritedElement	package:natively_framework/src/inherited_element.dart	40	11	3	43	Element.hasFailedBuildInSubtree (GETTER), Element.retainBuildFailure (METHOD), Element.permitBuildRecovery (METHOD)
+InheritedModel	package:natively_framework/src/inherited_model.dart	8	2	0	5	-
+InheritedModelElement	package:natively_framework/src/inherited_model.dart	38	13	3	51	Element.hasFailedBuildInSubtree (GETTER), Element.retainBuildFailure (METHOD), Element.permitBuildRecovery (METHOD)
+InheritedWidget	package:natively_framework/src/inherited_widget.dart	5	2	0	3	-
+InlineSpan	package:natively_widgets/src/inline_span.dart	2	2	0	0	-
+InputBorder	package:natively_widgets/src/input_decoration.dart	5	0	0	0	-
+InputDecoration	package:natively_widgets/src/input_decoration.dart	16	3	0	0	-
+IntrinsicMeasurementService	package:natively_layout/src/intrinsic_measurement.dart	3	0	12	0	IntrinsicMeasurementService.new (CONSTRUCTOR), IntrinsicMeasurementService.measureParagraph (METHOD), IntrinsicMeasurementService.measureParagraphBatch (METHOD), IntrinsicMeasurementService.measureProgress (METHOD), IntrinsicMeasurementService.measureProgressBatch (METHOD), IntrinsicMeasurementService.measureSymbol (METHOD), IntrinsicMeasurementService.measureSymbolBatch (METHOD), IntrinsicMeasurementService.measureAppBar (METHOD), IntrinsicMeasurementService.measureAppBarBatch (METHOD), IntrinsicMeasurementService.measureNavigationBar (METHOD), IntrinsicMeasurementService.measureButton (METHOD), IntrinsicMeasurementService.measureButtonBatch (METHOD)
+Key	package:natively_foundation/src/key.dart	2	0	0	0	-
+LimitedBox	package:natively_widgets/src/constrained_box.dart	6	4	0	5	-
+LinearGradient	package:natively_widgets/src/gradients.dart	10	4	1	6	Gradient.validateSupportedTileMode (METHOD)
+ListView	package:natively_widgets/src/list_view.dart	18	2	0	13	-
+Listenable	package:natively_foundation/src/listenable.dart	2	0	1	0	Listenable.new (CONSTRUCTOR)
+LocalKey	package:natively_foundation/src/key.dart	1	0	0	0	-
+MainAxisAlignment	package:natively_layout/src/flex_enums.dart	7	0	0	1	-
+MainAxisSize	package:natively_layout/src/flex_enums.dart	3	0	0	1	-
+MaterialTapTargetSize	package:natively_widgets/src/button_style.dart	1	0	2	1	MaterialTapTargetSize.padded (FIELD), MaterialTapTargetSize.shrinkWrap (FIELD)
+Matrix4	package:natively_geometry/src/matrix4.dart	21	3	0	0	-
+MeasurementCache	package:natively_layout/src/measurement_cache.dart	10	0	0	0	-
+MeasurementRequest	package:natively_layout/src/intrinsic_measurement.dart	17	3	0	0	-
+MeasurementResult	package:natively_layout/src/intrinsic_measurement.dart	3	3	1	0	MeasurementResult.paragraph (FIELD)
+MediaQuery	package:natively_widgets/src/media_query.dart	23	5	0	5	-
+MediaQueryData	package:natively_widgets/src/media_query.dart	16	3	0	0	-
+MemoryImage	package:natively_widgets/src/decoration_image.dart	3	4	0	0	-
+MenuAnchor	package:natively_widgets/src/native_menu.dart	10	2	1	4	MenuAnchor.new (CONSTRUCTOR)
+MenuAnchorChildBuilder	package:natively_widgets/src/native_menu.dart	0	0	0	0	-
+MenuController	package:natively_widgets/src/native_menu.dart	6	0	1	0	MenuController.new (CONSTRUCTOR)
+MenuItemButton	package:natively_widgets/src/native_menu.dart	9	2	1	3	MenuItemButton.new (CONSTRUCTOR)
+NativeApp	package:natively/src/native_app.dart	10	2	0	4	-
+NativePageRoute	package:natively_widgets/src/navigation/navigator.dart	13	0	0	10	-
+NativeRoute	package:natively_widgets/src/navigation/router.dart	6	0	1	0	NativeRoute.new (CONSTRUCTOR)
+NativeRouteState	package:natively_widgets/src/navigation/router.dart	3	2	1	0	NativeRouteState.new (CONSTRUCTOR)
+NavigationBar	package:natively_widgets/src/navigation/navigation_shell.dart	13	2	1	4	NavigationBar.new (CONSTRUCTOR)
+NavigationBarTheme	package:natively_widgets/src/navigation/navigation_shell.dart	6	3	1	5	NavigationBarTheme.new (CONSTRUCTOR)
+NavigationBarThemeData	package:natively_widgets/src/navigation/navigation_shell.dart	6	2	1	0	NavigationBarThemeData.new (CONSTRUCTOR)
+NavigationBranch	package:natively_widgets/src/navigation/navigation_shell.dart	3	0	1	0	NavigationBranch.new (CONSTRUCTOR)
+NavigationDestination	package:natively_widgets/src/navigation/navigation_shell.dart	10	2	1	4	NavigationDestination.new (CONSTRUCTOR)
+NavigationDestinationLabelBehavior	package:natively_widgets/src/navigation/navigation_shell.dart	4	0	0	1	-
+NavigationPage	package:natively_widgets/src/navigation/router.dart	5	0	1	0	NavigationPage.new (CONSTRUCTOR)
+NavigationPresentation	package:natively_native_model/src/navigation.dart	8	2	0	2	-
+NavigationShell	package:natively_widgets/src/navigation/navigation_shell.dart	6	2	0	4	-
+Navigator	package:natively_widgets/src/navigation/navigator.dart	18	2	1	4	Navigator.new (CONSTRUCTOR)
+NavigatorState	package:natively_widgets/src/navigation/navigator.dart	17	5	1	6	NavigatorState.new (CONSTRUCTOR)
+NetworkImage	package:natively_widgets/src/decoration_image.dart	3	4	0	0	-
+Offset	package:natively_geometry/src/offset.dart	20	3	0	0	-
+Orientation	package:natively_widgets/src/orientation.dart	3	0	0	1	-
+OutlineInputBorder	package:natively_widgets/src/input_decoration.dart	3	5	0	1	-
+OutlinedBorder	package:natively_widgets/src/borders.dart	0	0	2	0	OutlinedBorder.new (CONSTRUCTOR), OutlinedBorder.side (FIELD)
+Padding	package:natively_widgets/src/padding.dart	4	5	0	4	-
+Positioned	package:natively_widgets/src/stack.dart	12	4	0	5	-
+PositionedDirectional	package:natively_widgets/src/stack.dart	11	2	0	4	-
+RadialGradient	package:natively_widgets/src/gradients.dart	11	4	1	6	Gradient.validateSupportedTileMode (METHOD)
+Radius	package:natively_geometry/src/radius.dart	13	3	0	0	-
+Rect	package:natively_geometry/src/rect.dart	36	3	0	0	-
+RoundedRectangleBorder	package:natively_widgets/src/borders.dart	0	2	3	1	RoundedRectangleBorder.new (CONSTRUCTOR), RoundedRectangleBorder.borderRadius (FIELD), OutlinedBorder.side (FIELD)
+Route	package:natively_widgets/src/navigation/navigator.dart	10	0	1	0	Route.new (CONSTRUCTOR)
+RouteGuard	package:natively_widgets/src/navigation/router.dart	0	0	0	0	-
+RouteSettings	package:natively_widgets/src/navigation/navigator.dart	2	0	1	0	RouteSettings.new (CONSTRUCTOR)
+Router	package:natively_widgets/src/navigation/router.dart	3	4	1	0	Router.new (CONSTRUCTOR)
+RouterConfiguration	package:natively_widgets/src/navigation/router.dart	0	0	4	0	RouterConfiguration.new (CONSTRUCTOR), RouterConfiguration.location (FIELD), RouterConfiguration.hierarchy (FIELD), RouterConfiguration.redirectedFrom (FIELD)
+RouterDriver	package:natively_widgets/src/navigation/router.dart	4	0	1	0	RouterDriver.new (CONSTRUCTOR)
+RouterEntry	package:natively_widgets/src/navigation/router.dart	0	0	4	0	RouterEntry.new (CONSTRUCTOR), RouterEntry.key (FIELD), RouterEntry.page (FIELD), RouterEntry.location (FIELD)
+RouterIntent	package:natively_widgets/src/navigation/router.dart	0	0	3	0	RouterIntent.new (CONSTRUCTOR), RouterIntent.kind (FIELD), RouterIntent.location (FIELD)
+RouterIntentKind	package:natively_widgets/src/navigation/router.dart	4	0	0	1	-
+RouterPolicyException	package:natively_widgets/src/navigation/router.dart	0	1	3	0	RouterPolicyException.new (CONSTRUCTOR), RouterPolicyException.reason (FIELD), RouterPolicyException.location (FIELD)
+RouterPolicyFailureReason	package:natively_widgets/src/navigation/router.dart	5	0	0	1	-
+RouterSnapshot	package:natively_widgets/src/navigation/router.dart	0	0	4	0	RouterSnapshot.new (CONSTRUCTOR), RouterSnapshot.revision (FIELD), RouterSnapshot.entries (FIELD), RouterSnapshot.committedLocation (FIELD)
+Row	package:natively_widgets/src/flex.dart	11	4	0	14	-
+SFSymbol	package:natively_widgets/src/icon.dart	6	2	0	0	-
+SFSymbols	package:natively_widgets/src/sf_symbols.g.dart	9524	0	1	0	See generated catalog source and full inventory
+SafeArea	package:natively_widgets/src/safe_area.dart	11	2	0	4	-
+Scaffold	package:natively_widgets/src/scaffold.dart	11	2	1	4	Scaffold.new (CONSTRUCTOR)
+ScrollController	package:natively_widgets/src/scroll_controller.dart	15	0	0	0	-
+ScrollPosition	package:natively_widgets/src/scroll_controller.dart	6	0	1	0	ScrollPosition.new (CONSTRUCTOR)
+ScrollView	package:natively_widgets/src/scroll_view.dart	13	1	0	5	-
+ScrollViewKeyboardDismissBehavior	package:natively_widgets/src/scroll_view.dart	4	0	0	1	-
+Scrollbar	package:natively_widgets/src/scrollbar.dart	5	2	1	4	Scrollbar.new (CONSTRUCTOR)
+SelectableText	package:natively_widgets/src/selectable_text.dart	14	9	0	4	-
+SingleChildScrollView	package:natively_widgets/src/single_child_scroll_view.dart	11	2	0	4	-
+Size	package:natively_geometry/src/size.dart	27	3	0	0	-
+SizedBox	package:natively_widgets/src/sized_box.dart	9	5	0	4	-
+SliverChildBuilderDelegate	package:natively_widgets/src/sliver_child_delegate.dart	5	4	0	1	-
+SliverChildDelegate	package:natively_widgets/src/sliver_child_delegate.dart	6	0	0	0	-
+SliverChildListDelegate	package:natively_widgets/src/sliver_child_delegate.dart	2	5	0	0	-
+SliverGridDelegate	package:natively_widgets/src/sliver_grid_delegate.dart	3	0	0	0	-
+SliverGridDelegateWithFixedCrossAxisCount	package:natively_widgets/src/sliver_grid_delegate.dart	6	2	0	0	-
+SliverGridDelegateWithMaxCrossAxisExtent	package:natively_widgets/src/sliver_grid_delegate.dart	6	2	0	0	-
+Stack	package:natively_widgets/src/stack.dart	8	4	0	4	-
+StackFit	package:natively_layout/src/stack_enums.dart	4	0	0	1	-
+StackParentData	package:natively_layout/src/parent_data.dart	11	1	1	2	StackParentData.new (CONSTRUCTOR)
+StadiumBorder	package:natively_widgets/src/borders.dart	0	2	2	1	StadiumBorder.new (CONSTRUCTOR), OutlinedBorder.side (FIELD)
+State	package:natively_framework/src/stateful_lifecycle.dart	11	0	1	0	State.new (CONSTRUCTOR)
+StatefulWidget	package:natively_framework/src/stateful_lifecycle.dart	5	1	0	3	-
+StatelessWidget	package:natively_framework/src/stateless_widget.dart	5	1	0	3	-
+SubmenuButton	package:natively_widgets/src/native_menu.dart	5	2	1	3	SubmenuButton.new (CONSTRUCTOR)
+SweepGradient	package:natively_widgets/src/gradients.dart	10	4	1	6	Gradient.validateSupportedTileMode (METHOD)
+Text	package:natively_widgets/src/text.dart	15	8	2	6	Text.new (CONSTRUCTOR), Text.rich (CONSTRUCTOR)
+TextAlign	package:natively_foundation/src/text_align.dart	6	0	0	1	-
+TextButton	package:natively_widgets/src/text_button.dart	18	7	3	6	TextButton.new (CONSTRUCTOR), TextButton.icon (CONSTRUCTOR), TextButton.createConfiguredElement (METHOD)
+TextButtonTheme	package:natively_widgets/src/text_button_theme.dart	3	3	3	5	TextButtonTheme.new (CONSTRUCTOR), TextButtonTheme.data (FIELD), TextButtonTheme.of (METHOD)
+TextButtonThemeData	package:natively_widgets/src/text_button_theme.dart	0	2	2	0	TextButtonThemeData.new (CONSTRUCTOR), TextButtonThemeData.style (FIELD)
+TextCapitalization	package:natively_widgets/src/text_input_configuration.dart	6	0	0	1	-
+TextDirection	package:natively_foundation/src/text_direction.dart	3	0	0	1	-
+TextEditingController	package:natively_widgets/src/text_editing_controller.dart	13	4	0	8	-
+TextEditingValue	package:natively_foundation/src/text_editing_value.dart	8	3	0	0	-
+TextField	package:natively_widgets/src/text_field.dart	34	2	6	4	TextField.viewType (GETTER), TextField.callbacks (GETTER), TextField.properties (GETTER), TextField.computeProperties (METHOD), TextField.createLayoutNode (METHOD), TextField.updateLayoutNode (METHOD)
+TextInputAction	package:natively_widgets/src/text_input_configuration.dart	15	0	0	1	-
+TextInputType	package:natively_widgets/src/text_input_configuration.dart	19	3	0	0	-
+TextOverflow	package:natively_widgets/src/text_overflow.dart	5	0	0	1	-
+TextPosition	package:natively_foundation/src/text_selection.dart	3	3	0	0	-
+TextRange	package:natively_foundation/src/text_range.dart	11	3	0	0	-
+TextScaler	package:natively_widgets/src/text_scaler.dart	5	0	1	0	TextScaler.new (CONSTRUCTOR)
+TextSelection	package:natively_foundation/src/text_selection.dart	20	3	0	8	-
+TextSpan	package:natively_widgets/src/inline_span.dart	4	3	0	1	-
+TextStyle	package:natively_widgets/src/text_style.dart	12	3	0	0	-
+Theme	package:natively_widgets/src/native_theme.dart	13	4	1	5	Theme.new (CONSTRUCTOR)
+ThemeData	package:natively_widgets/src/native_theme.dart	8	2	1	0	ThemeData.new (CONSTRUCTOR)
+ThemeMode	package:natively_widgets/src/native_theme.dart	4	0	0	1	-
+TileMode	package:natively_widgets/src/gradients.dart	5	0	0	1	-
+Transform	package:natively_widgets/src/transform.dart	15	5	0	9	-
+UnderlineInputBorder	package:natively_widgets/src/input_decoration.dart	3	5	0	1	-
+ValueKey	package:natively_foundation/src/key.dart	2	3	0	0	-
+ValueListenable	package:natively_foundation/src/listenable.dart	3	0	1	2	ValueListenable.new (CONSTRUCTOR)
+ValueNotifier	package:natively_foundation/src/listenable.dart	5	4	1	6	ValueNotifier.value (SETTER)
+VerticalDirection	package:natively_layout/src/flex_enums.dart	3	0	0	1	-
+VisualDensity	package:natively_widgets/src/button_style.dart	0	2	11	0	VisualDensity.new (CONSTRUCTOR), VisualDensity.minimumDensity (FIELD), VisualDensity.maximumDensity (FIELD), VisualDensity.standard (FIELD), VisualDensity.comfortable (FIELD), VisualDensity.compact (FIELD), VisualDensity.horizontal (FIELD), VisualDensity.vertical (FIELD), VisualDensity.baseSizeAdjustment (GETTER), VisualDensity.copyWith (METHOD), VisualDensity.effectiveConstraints (METHOD)
+Widget	package:natively_framework/src/widget.dart	5	1	0	0	-
+WidgetPropertyResolver	package:natively_widgets/src/widget_state.dart	0	0	0	0	-
+WidgetState	package:natively_widgets/src/widget_state.dart	13	1	0	4	-
+WidgetStateMap	package:natively_widgets/src/widget_state.dart	0	0	0	0	-
+WidgetStateMapper	package:natively_widgets/src/widget_state.dart	0	3	1	0	WidgetStateMapper.new (CONSTRUCTOR)
+WidgetStateProperty	package:natively_widgets/src/widget_state.dart	6	0	1	0	WidgetStateProperty.new (CONSTRUCTOR)
+WidgetStatePropertyAll	package:natively_widgets/src/widget_state.dart	0	3	2	0	WidgetStatePropertyAll.new (CONSTRUCTOR), WidgetStatePropertyAll.value (FIELD)
+WidgetStatesConstraint	package:natively_widgets/src/widget_state.dart	4	0	0	0	-
+WidgetStatesController	package:natively_widgets/src/widget_state.dart	6	4	1	9	ValueNotifier.value (SETTER)
+runApp	package:natively/src/bootstrap.dart	0	0	0	0	-
+setFrameworkErrorObserver	package:natively_foundation/src/errors.dart	0	0	0	0	-

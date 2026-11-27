@@ -5,15 +5,25 @@
 abstract class TextScaler {
   const TextScaler();
 
+  /// Multiplies each font size by the supplied nonnegative factor.
+  /// Text validates that resolved sizes are finite/nonnegative before native use.
   const factory TextScaler.linear(double textScaleFactor) = _LinearTextScaler;
 
+  /// Identity scaling: each font size is unchanged.
   static const TextScaler noScaling = _LinearTextScaler(1);
 
+  /// Returns the scaled logical size for this font size. Custom strategies must
+  /// be deterministic; Text resolves rich runs independently with this method.
   double scale(double fontSize);
 
+  /// Compatibility estimate; not authoritative for nonlinear strategies.
+  /// Use scale for actual native measurement and rendering inputs.
   @Deprecated('Use scale(fontSize) for nonlinear text scaling.')
   double get textScaleFactor;
 
+  /// Bounds each scaled result relative to its input font size.
+  /// Defaults to 0 through infinity (no restriction). Invalid/negative bounds
+  /// throw ArgumentError; equal bounds produce a linear scaler.
   TextScaler clamp({
     double minScaleFactor = 0,
     double maxScaleFactor = double.infinity,

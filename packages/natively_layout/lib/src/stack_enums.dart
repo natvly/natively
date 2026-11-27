@@ -2,7 +2,7 @@
 //
 // Conforms to docs/LAYOUT.md, docs/NODE_MODEL.md, and Flutter 3.47.2 compatibility baseline.
 
-/// How to size the non-positioned children of a [StackLayoutNode] or [Stack].
+/// How to size the non-positioned children of a stack layout.
 enum StackFit {
   /// The constraints passed to the non-positioned children are loosened
   /// (minWidth and minHeight are set to 0.0).

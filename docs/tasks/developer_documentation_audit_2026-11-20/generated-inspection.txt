@@ -1,0 +1,7 @@
+PASS natively/NativeApp-class.html: Dark mode selects; NativeApp.router; Natively API
+PASS natively/runApp.html: Host admission failures throw synchronously; latest; setFrameworkErrorObserver
+PASS natively/RouterDriver-class.html: Supplies immutable page configuration; resolve; didCommit
+PASS natively/RouterConfiguration-class.html: root-to-leaf; nonempty; redirectedFrom
+PASS natively/AndroidAppBarStyle-class.html: no effect on iOS; wrapping and truncation
+PASS natively/IOSButtonCornerStyle.html: explicit corner radius; UIKit
+PASS index.html: Hello from Natively; experimental application surface

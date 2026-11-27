@@ -6,11 +6,17 @@ Public widget catalogue and adapters connecting widgets to framework, layout, an
 
 Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_widgets` owns:
 
-- Public widget components (e.g. `Row`, `Column`, `Padding`, `Text`, `Button` when implemented in future phases)
+- Implemented widget components, including `Row`, `Column`, `Padding`, `Text`, and `Button`
 - Adapters bridging declarative widgets to layout nodes
 - Adapters bridging declarative widgets to platform-neutral native descriptors
 
 ## Non-responsibilities
+
+Application code imports `package:natively/natively.dart`, whose explicit export
+list is narrower than this internal package barrel. A declaration here is not
+automatically an admitted application API. Consult `docs/SUPPORTED_SURFACE.md`
+for status and limitations, and `docs/DEVELOPER_GUIDE.md` for usage. These are
+repository-root paths, not pages in the generated API reference.
 
 `natively_widgets` does NOT own:
 

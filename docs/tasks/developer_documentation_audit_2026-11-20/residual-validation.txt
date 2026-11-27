@@ -1,0 +1,59 @@
+Dart SDK version: 3.13.2 (stable) (Tue Aug 25 01:01:12 2026 -0700) on "macos_arm64"
+
+Inventory and disposition
+Original residuals: 222. Final triage: {"covered" => 62, "documented" => 102, "integration" => 58}.
+Original app exports: 251. Current: 250.
+Original member comment counts: {"declared" => 1975, "inherited" => 504, "missing" => 222}.
+Current member comment counts: {"declared" => 2077, "inherited" => 504, "missing" => 120}.
+Current non-catalog member slots: 2701.
+packages/natively/lib/natively.dart: removed IOSNavigationShellOptions; added .
+packages/natively_widgets/lib/natively_widgets.dart: removed IOSNavigationShellOptions; added .
+All 14 Phase 13 names remain absent from the app barrel and present in the widgets barrel.
+
+Scoped analysis
+Analyzing router.dart, navigator.dart, icon_button_theme.dart, text_button_theme.dart, default_text_style.dart, button_style.dart, icon_button.dart, borders.dart, app_bar.dart, circular_progress_indicator.dart, app_bar_search.dart, indexed_stack.dart, gradients.dart, icon.dart, brightness.dart, listenable.dart, text_button.dart, box_constraints.dart, edge_insets_geometry.dart, alignment_geometry.dart...
+No issues found!
+
+Scoped format check
+Formatted 20 files (0 changed) in 0.13 seconds.
+
+Executable token comparison
+20 sources match initial executable tokens; ignored comments and commas before closing braces.
+
+Dartdoc with link validation
+Generating docs for library testing.dart from package:natively/testing.dart...
+Validating links...
+Found 0 warnings and 0 errors.
+Documented 2 public libraries in 32.7 seconds
+Success! Docs generated into /tmp/natively-residual-app-doc
+Rendered contract: RouterIntent/location.html
+Rendered contract: RouterEntry/key.html
+Rendered contract: RouterSnapshot/entries.html
+Rendered contract: RouterSnapshot/committedLocation.html
+Rendered contract: NavigatorState/committedLocation.html
+Rendered contract: RouterPolicyException/location.html
+Rendered contract: RouterConfiguration/redirectedFrom.html
+Rendered contract: IconButtonTheme/of.html
+Rendered contract: IconButtonTheme/wrap.html
+Rendered contract: TextButtonTheme/of.html
+Rendered contract: DefaultTextStyle/DefaultTextStyle.fallback.html
+Rendered contract: DefaultTextStyle/merge.html
+Rendered contract: IOSButtonAppearance.html
+Rendered contract: IOSButtonCornerStyle.html
+Rendered contract: IOSBarItemStyle/IOSBarItemStyle.prominent.html
+Rendered contract: MaterialTapTargetSize.html
+Rendered contract: VisualDensity/effectiveConstraints.html
+Rendered contract: AppBarTitleSize.html
+Rendered contract: BoxConstraints/enforce.html
+Rendered contract: BoxConstraints/BoxConstraints.expand.html
+Rendered contract: AlignmentGeometry/resolve.html
+Rendered contract: EdgeInsetsGeometry/resolve.html
+Rendered contract: IndexedStack/IndexedStack.html
+Rendered contract: TextButton/TextButton.icon.html
+Rendered contract: Gradient/validateSupportedTileMode.html
+Rendered contract: ValueNotifier/value.html
+26 rendered contract checks passed.
+
+Markdown and whitespace
+16 local Markdown links checked; 0 failures
+git diff --check passed.

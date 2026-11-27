@@ -12,9 +12,13 @@ import 'primary_scroll.dart';
 ///
 /// All children participate in Stack layout. Changing the index leaves their
 /// State mounted, but only the selected child accepts input and is exposed to
-/// accessibility services. Native route presentations cannot be hosted inside
-/// an IndexedStack branch.
+/// accessibility services. An ordinary Scaffold AppBar follows the selected
+/// branch. Native route presentations cannot be hosted inside a branch.
 class IndexedStack extends MultiChildLayoutWidget {
+  /// Starts with the first child selected and loose child constraints by
+  /// default. Use a null [index] to hide every child while retaining state.
+  /// A non-null index must identify a child, except that index zero is
+  /// allowed when the stack is empty.
   const IndexedStack({
     super.key,
     this.alignment = AlignmentDirectional.topStart,

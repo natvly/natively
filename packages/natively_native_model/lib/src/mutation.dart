@@ -556,7 +556,7 @@ class MutationBatch {
 ///
 /// Consumption is atomic: if [consume] throws, the consumer must leave its
 /// observable host state exactly as it was before the call. This guarantees
-/// that [NativelyEngine] can safely retain its previous committed snapshot and
+/// that the engine can safely retain its previous committed snapshot and
 /// retry from that snapshot later.
 abstract interface class MutationConsumer {
   /// Atomically consumes and applies the given [batch].

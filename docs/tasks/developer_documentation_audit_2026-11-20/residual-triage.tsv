@@ -1,0 +1,223 @@
+export	member	kind	outcome	rationale
+AndroidAppBarStyle	new	CONSTRUCTOR	covered	Class and fields already explain compact versus expanded alignment and native defaults.
+AndroidAppBarTitleAlignment	start	FIELD	documented	Logical leading and native centered placement.
+AndroidAppBarTitleAlignment	center	FIELD	documented	Logical leading and native centered placement.
+AndroidCircularProgressVariant	flat	FIELD	documented	Material smooth versus wavy profile.
+AndroidCircularProgressVariant	wavy	FIELD	documented	Material smooth versus wavy profile.
+AndroidCollapsingSize	medium	FIELD	documented	Required size correspondence with AppBar.titleSize.
+AndroidCollapsingSize	large	FIELD	documented	Required size correspondence with AppBar.titleSize.
+AppBar	new	CONSTRUCTOR	covered	Class and named fields explain native hosting, leading/trailing slots, and title and height defaults.
+AppBarSearch	new	CONSTRUCTOR	covered	Class and fields explain the retained controller, entry modes, placement and results lifecycle.
+AppBarSearchController	new	CONSTRUCTOR	documented	Initial query, editing value and detached ownership.
+AppBarSearchController	fromValue	CONSTRUCTOR	documented	Initial query, editing value and detached ownership.
+AppBarTitleSize	standard	FIELD	documented	Native compact and expanded presentation choices.
+AppBarTitleSize	medium	FIELD	documented	Native compact and expanded presentation choices.
+AppBarTitleSize	large	FIELD	documented	Native compact and expanded presentation choices.
+Brightness	dark	FIELD	documented	Appearance selected by a theme or native trait input.
+Brightness	light	FIELD	documented	Appearance selected by a theme or native trait input.
+BuildContext	new	CONSTRUCTOR	covered	Framework-provided interface for a mounted element. Read the class and lookup methods.
+Button	new	CONSTRUCTOR	covered	Class and fields explain native fitting, the title and null callback behavior.
+ButtonStyle	new	CONSTRUCTOR	covered	Per-field docs explain null fallthrough, state resolution and the admitted native mappings.
+CachedIntrinsicMeasurementService	measureNavigationBar	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureParagraphBatch	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureButton	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureButtonBatch	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureSymbolBatch	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureProgressBatch	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureAppBarBatch	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureParagraph	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureProgress	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureSymbol	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+CachedIntrinsicMeasurementService	measureAppBar	METHOD	integration	Cached implementation of framework native leaf measurement. The owning service, requests and results describe integration; use widget constraints in application layout.
+ChangeNotifier	new	CONSTRUCTOR	covered	Parameterless initial construction. The class and add/remove/notify/dispose members explain listener lifecycle.
+CheckboxMenuButton	new	CONSTRUCTOR	covered	Class and fields explain controlled selection, validation, disabled state and native dismissal.
+ClipboardPlatformService	new	CONSTRUCTOR	integration	Platform injection contract. Application code uses Clipboard.
+Colors	new	CONSTRUCTOR	covered	Use the named static color constants. An empty catalog instance has no separate contract.
+Curves	new	CONSTRUCTOR	covered	Use the named static curve constants. An empty catalog instance has no separate contract.
+DefaultTextStyle	new	CONSTRUCTOR	covered	Class and fields cover replacement scope, style, alignment, wrapping, overflow, and line-cap defaults.
+DefaultTextStyle	fallback	CONSTRUCTOR	documented	Nearest lookup, fallback is read-only, merge retention and how to clear a cap.
+DefaultTextStyle	maybeOf	METHOD	documented	Nearest lookup, fallback is read-only, merge retention and how to clear a cap.
+DefaultTextStyle	of	METHOD	documented	Nearest lookup, fallback is read-only, merge retention and how to clear a cap.
+DefaultTextStyle	merge	METHOD	documented	Nearest lookup, fallback is read-only, merge retention and how to clear a cap.
+Element	hasFailedBuildInSubtree	GETTER	integration	Managed build failure and recovery belong to reconciliation. Application error observation uses setFrameworkErrorObserver.
+Element	retainBuildFailure	METHOD	integration	Managed build failure and recovery belong to reconciliation. Application error observation uses setFrameworkErrorObserver.
+Element	permitBuildRecovery	METHOD	integration	Managed build failure and recovery belong to reconciliation. Application error observation uses setFrameworkErrorObserver.
+FfiMeasurementService	new	CONSTRUCTOR	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureNavigationBar	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureParagraphBatch	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureProgressBatch	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureSymbolBatch	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureButtonBatch	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureAppBarBatch	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureParagraph	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureProgress	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureSymbol	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureAppBar	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+FfiMeasurementService	measureButton	METHOD	integration	Application bootstrap connects the native measurement transport. This hook maps requests/results across that boundary.
+Gradient	validateSupportedTileMode	METHOD	documented	Native gradient validation and when unsupported tile modes fail.
+IOSActivityIndicatorStyle	medium	FIELD	documented	UIKit size presets and native fitting.
+IOSActivityIndicatorStyle	large	FIELD	documented	UIKit size presets and native fitting.
+IOSAppBarStyle	new	CONSTRUCTOR	covered	Class and fields explain iOS-only configuration and each option’s availability and default.
+IOSBarActionGroup	new	CONSTRUCTOR	covered	Class and keys field describe the ordered trailing-action keys and scope.
+IOSBarItemStyle	shared	CONSTRUCTOR	documented	AppBar grouping and fallback before iOS 26.
+IOSBarItemStyle	standalone	CONSTRUCTOR	documented	AppBar grouping and fallback before iOS 26.
+IOSBarItemStyle	prominent	CONSTRUCTOR	documented	AppBar grouping and fallback before iOS 26.
+IOSButtonAppearance	plain	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	gray	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	tinted	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	filled	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	borderless	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	bordered	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	borderedTinted	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	borderedProminent	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	glass	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	prominentGlass	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	clearGlass	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonAppearance	prominentClearGlass	FIELD	documented	UIKit appearance choice and older iOS glass fallbacks.
+IOSButtonConfiguration	new	CONSTRUCTOR	covered	Sealed configuration base. Use a documented IOSButtonStyle or IOSBarItemStyle variant.
+IOSButtonCornerStyle	fixed	FIELD	documented	UIKit radius selection and supported presets.
+IOSButtonCornerStyle	dynamic	FIELD	documented	UIKit radius selection and supported presets.
+IOSButtonCornerStyle	small	FIELD	documented	UIKit radius selection and supported presets.
+IOSButtonCornerStyle	medium	FIELD	documented	UIKit radius selection and supported presets.
+IOSButtonCornerStyle	large	FIELD	documented	UIKit radius selection and supported presets.
+IOSButtonCornerStyle	capsule	FIELD	documented	UIKit radius selection and supported presets.
+IOSButtonStateColors	new	CONSTRUCTOR	covered	Class explains precedence. Per-state fields explain when the new values apply.
+IOSButtonStateColors	disabled	FIELD	documented	Native state override and input ownership.
+IOSButtonStateColors	highlighted	FIELD	documented	Native state override and input ownership.
+IOSButtonStateColors	selected	FIELD	documented	Native state override and input ownership.
+IOSButtonStateColors	focused	FIELD	documented	Native state override and input ownership.
+IOSButtonStyle	new	CONSTRUCTOR	covered	Class and fields describe native defaults, explicit overrides, precedence and validation.
+IOSControlSize	mini	FIELD	documented	Relative UIKit control size preset.
+IOSControlSize	small	FIELD	documented	Relative UIKit control size preset.
+IOSControlSize	medium	FIELD	documented	Relative UIKit control size preset.
+IOSControlSize	large	FIELD	documented	Relative UIKit control size preset.
+IOSLargeTitleDisplayMode	always	FIELD	documented	Native expanded title intent with scroll collapse.
+Icon	new	CONSTRUCTOR	documented	Plain font icon, empty value and how to supply an iOS resource.
+Icon	resolvedSize	METHOD	integration	Native icon fitting or RTL projection helper. Application inputs are size, textDirection and icon data.
+Icon	mirrored	METHOD	integration	Native icon fitting or RTL projection helper. Application inputs are size, textDirection and icon data.
+IconAlignment	start	FIELD	documented	Logical leading and trailing placement.
+IconAlignment	end	FIELD	documented	Logical leading and trailing placement.
+IconButton	new	CONSTRUCTOR	documented	Constructor profiles and the enabled condition.
+IconButton	filled	CONSTRUCTOR	documented	Constructor profiles and the enabled condition.
+IconButton	filledTonal	CONSTRUCTOR	documented	Constructor profiles and the enabled condition.
+IconButton	outlined	CONSTRUCTOR	documented	Constructor profiles and the enabled condition.
+IconButton	enabled	GETTER	documented	Constructor profiles and the enabled condition.
+IconButtonTheme	new	CONSTRUCTOR	covered	Class, data field and lookup/wrap methods explain component scope and fallbacks.
+IconButtonTheme	data	FIELD	documented	Nearest component scope, application fallback and explicit rewrapping of instance data.
+IconButtonTheme	of	METHOD	documented	Nearest component scope, application fallback and explicit rewrapping of instance data.
+IconButtonTheme	wrap	METHOD	documented	Nearest component scope, application fallback and explicit rewrapping of instance data.
+IconButtonThemeData	new	CONSTRUCTOR	covered	Class and style field explain the optional local fallback and native style limits.
+IconButtonThemeData	style	FIELD	documented	Component fallback for unspecified icon button style.
+IconData	new	CONSTRUCTOR	covered	Fields explain Unicode scalar, package and family selection, plus Android direction handling.
+IconData	selector	METHOD	integration	Produces the native font-face selector. Application code chooses a bundled font or icon catalog entry.
+IndexedStack	new	CONSTRUCTOR	documented	Initial index, empty-stack exception, hidden child retention and sizing default.
+InheritedElement	hasFailedBuildInSubtree	GETTER	integration	Inherited Element build-failure recovery hook. The owning contract is managed by reconciliation.
+InheritedElement	retainBuildFailure	METHOD	integration	Inherited Element build-failure recovery hook. The owning contract is managed by reconciliation.
+InheritedElement	permitBuildRecovery	METHOD	integration	Inherited Element build-failure recovery hook. The owning contract is managed by reconciliation.
+InheritedModelElement	hasFailedBuildInSubtree	GETTER	integration	Inherited Element build-failure recovery hook. The owning contract is managed by reconciliation.
+InheritedModelElement	retainBuildFailure	METHOD	integration	Inherited Element build-failure recovery hook. The owning contract is managed by reconciliation.
+InheritedModelElement	permitBuildRecovery	METHOD	integration	Inherited Element build-failure recovery hook. The owning contract is managed by reconciliation.
+IntrinsicMeasurementService	new	CONSTRUCTOR	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureParagraph	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureParagraphBatch	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureProgress	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureProgressBatch	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureSymbol	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureSymbolBatch	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureAppBar	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureAppBarBatch	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureNavigationBar	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureButton	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+IntrinsicMeasurementService	measureButtonBatch	METHOD	integration	Framework leaf measurement hook. Structural size and constraints stay Dart-owned.
+LinearGradient	validateSupportedTileMode	METHOD	documented	Inherits the owning Gradient validator and its supported tile mode.
+Listenable	new	CONSTRUCTOR	covered	Interface contract is addListener/removeListener. Consumers typically use ChangeNotifier or an implementation.
+MaterialTapTargetSize	padded	FIELD	documented	Padded base minimum, density and fitting constraints.
+MaterialTapTargetSize	shrinkWrap	FIELD	documented	Padded base minimum, density and fitting constraints.
+MeasurementResult	paragraph	FIELD	integration	Optional native paragraph metrics used by layout and text projections. Applications select text configuration through Text.
+MenuAnchor	new	CONSTRUCTOR	covered	Class and fields cover trigger composition, scope, native lifecycle, callbacks and controller.
+MenuController	new	CONSTRUCTOR	covered	Parameterless controller construction. Class and methods already describe attachment and native presentation.
+MenuItemButton	new	CONSTRUCTOR	covered	Class and fields explain allowed menu content, disabled rows and close-on-activation.
+NativeRoute	new	CONSTRUCTOR	covered	Class and fields explain declaration versus route lifetime, path, policy, builder, child routes and presentation.
+NativeRouteState	new	CONSTRUCTOR	covered	Class and fields describe the immutable decoded path/query data delivered to route builders.
+NavigationBar	new	CONSTRUCTOR	covered	Class and fields explain standalone/paired placement, initial selection, activation and native appearance.
+NavigationBarTheme	new	CONSTRUCTOR	covered	Class, data and of describe scope, precedence and subscription.
+NavigationBarThemeData	new	CONSTRUCTOR	covered	Class and fields describe nullable per-bar defaults and the relevant native mappings.
+NavigationBranch	new	CONSTRUCTOR	covered	Class and fields explain mutually exclusive route/body inputs, branch keys and retention.
+NavigationDestination	new	CONSTRUCTOR	covered	Class and fields cover labels, icon choices and disabled activation.
+NavigationPage	new	CONSTRUCTOR	covered	Class and fields describe driver-supplied identity, builder, configuration and native defaults.
+Navigator	new	CONSTRUCTOR	covered	Class and fields explain initial stack, route factory, driver and scoped lookup.
+NavigatorState	new	CONSTRUCTOR	integration	Navigator creates the mounted state. Obtain the scoped instance through Navigator.of or maybeOf.
+OutlinedBorder	new	CONSTRUCTOR	covered	Subclass construction uses the documented uniform side and its default.
+OutlinedBorder	side	FIELD	documented	Owning field describes native stroke and default.
+RadialGradient	validateSupportedTileMode	METHOD	documented	Inherits the owning Gradient validator and its supported tile mode.
+RoundedRectangleBorder	new	CONSTRUCTOR	covered	Class and fields specify square defaults, uniform radius and platform limits.
+RoundedRectangleBorder	borderRadius	FIELD	documented	Uniform circular radius requirement and documented base stroke.
+RoundedRectangleBorder	side	FIELD	documented	Uniform circular radius requirement and documented base stroke.
+Route	new	CONSTRUCTOR	covered	Abstract route lifecycle is documented by Route and its members. NativePageRoute is the app constructor.
+RouteSettings	new	CONSTRUCTOR	covered	Class and fields describe route metadata, name and arguments.
+Router	new	CONSTRUCTOR	covered	Class and fields cover route tree, startup/default location, refresh ownership and debug logging.
+RouterConfiguration	new	CONSTRUCTOR	covered	Class states the snapshot copy, leaf match, overlay constraint and construction error.
+RouterConfiguration	location	FIELD	documented	Desired final location, root-to-leaf hierarchy and redirect provenance.
+RouterConfiguration	hierarchy	FIELD	documented	Desired final location, root-to-leaf hierarchy and redirect provenance.
+RouterConfiguration	redirectedFrom	FIELD	documented	Desired final location, root-to-leaf hierarchy and redirect provenance.
+RouterDriver	new	CONSTRUCTOR	covered	Interface methods are the custom driver contract. Use Router for the built-in implementation.
+RouterEntry	new	CONSTRUCTOR	covered	Class and fields state occurrence identity and optional routed metadata.
+RouterEntry	key	FIELD	documented	Committed occurrence identity and nullable routed metadata.
+RouterEntry	page	FIELD	documented	Committed occurrence identity and nullable routed metadata.
+RouterEntry	location	FIELD	documented	Committed occurrence identity and nullable routed metadata.
+RouterIntent	new	CONSTRUCTOR	covered	Class and fields state the location request and operation kind.
+RouterIntent	kind	FIELD	documented	Request kind and location reaching the driver.
+RouterIntent	location	FIELD	documented	Request kind and location reaching the driver.
+RouterPolicyException	new	CONSTRUCTOR	covered	Class and fields explain failure timing and the reason-dependent URI.
+RouterPolicyException	reason	FIELD	documented	Policy failure reason and which URI accompanies it.
+RouterPolicyException	location	FIELD	documented	Policy failure reason and which URI accompanies it.
+RouterSnapshot	new	CONSTRUCTOR	covered	Class documents the defensive list copy and fields explain the committed revision and stack.
+RouterSnapshot	revision	FIELD	documented	Committed revision, ordered immutable entries and null for an imperative top.
+RouterSnapshot	entries	FIELD	documented	Committed revision, ordered immutable entries and null for an imperative top.
+RouterSnapshot	committedLocation	FIELD	documented	Committed revision, ordered immutable entries and null for an imperative top.
+Scaffold	new	CONSTRUCTOR	covered	Class and fields explain body and slots, insets, backgrounds and keyboard behavior.
+ScrollPosition	new	CONSTRUCTOR	covered	Interface is obtained from ScrollController.position. The class and methods explain offsets.
+Scrollbar	new	CONSTRUCTOR	covered	Class and fields explain the native opt-in, controller identity and the scrollable child.
+StackParentData	new	CONSTRUCTOR	integration	Stack owns the parent data stored on child layout nodes. Application widgets declare Positioned or PositionedDirectional.
+StadiumBorder	new	CONSTRUCTOR	covered	Class and inherited side field explain the capsule shape and stroke default.
+StadiumBorder	side	FIELD	documented	Inherits the owning OutlinedBorder.side stroke documentation.
+State	new	CONSTRUCTOR	covered	Subclass through StatefulWidget.createState. The class and lifecycle members define ownership.
+SubmenuButton	new	CONSTRUCTOR	covered	Class and fields explain the native-only menu declaration, allowed labels/icons and disabled branch behavior.
+SweepGradient	validateSupportedTileMode	METHOD	documented	Inherits the owning Gradient validator and its supported tile mode.
+Text	new	CONSTRUCTOR	covered	Class and data/textSpan fields distinguish a plain paragraph from rich input and describe native projection limits.
+Text	rich	CONSTRUCTOR	covered	The Text.textSpan field and class document the admitted rich-text input and native projections.
+TextButton	new	CONSTRUCTOR	covered	Class and fields cover native child projection, enablement, callbacks, focus and styles.
+TextButton	icon	CONSTRUCTOR	documented	Native icon slot and alignment priority.
+TextButton	createConfiguredElement	METHOD	integration	Framework creates the element for native button content reconciliation.
+TextButtonTheme	new	CONSTRUCTOR	covered	Class, data field and of explain scope, inheritance and fallbacks.
+TextButtonTheme	data	FIELD	documented	Nearest component scope and application fallback.
+TextButtonTheme	of	METHOD	documented	Nearest component scope and application fallback.
+TextButtonThemeData	new	CONSTRUCTOR	covered	Class and style field describe the optional component style and native limits.
+TextButtonThemeData	style	FIELD	documented	Component fallback for unspecified text button style.
+TextField	viewType	GETTER	integration	Framework projects retained editor layout, properties and callbacks to the native host. Public TextField configuration controls application behavior.
+TextField	callbacks	GETTER	integration	Framework projects retained editor layout, properties and callbacks to the native host. Public TextField configuration controls application behavior.
+TextField	properties	GETTER	integration	Framework projects retained editor layout, properties and callbacks to the native host. Public TextField configuration controls application behavior.
+TextField	computeProperties	METHOD	integration	Framework projects retained editor layout, properties and callbacks to the native host. Public TextField configuration controls application behavior.
+TextField	createLayoutNode	METHOD	integration	Framework projects retained editor layout, properties and callbacks to the native host. Public TextField configuration controls application behavior.
+TextField	updateLayoutNode	METHOD	integration	Framework projects retained editor layout, properties and callbacks to the native host. Public TextField configuration controls application behavior.
+TextScaler	new	CONSTRUCTOR	covered	Abstract strategy contract is scale. Use linear/noScaling or implement a deterministic strategy.
+Theme	new	CONSTRUCTOR	covered	Class and data describe replacement scope. Inherited child/key define subtree and identity.
+ThemeData	new	CONSTRUCTOR	covered	Class and fields document required brightness, scheme validation, and nullable roles and themes.
+ValueListenable	new	CONSTRUCTOR	covered	Interface contract is value plus listener registration. Use ValueNotifier for mutable storage.
+ValueNotifier	value	SETTER	documented	Equality-gated setter notifications and in-place mutation warning.
+VisualDensity	new	CONSTRUCTOR	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	minimumDensity	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	maximumDensity	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	standard	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	comfortable	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	compact	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	horizontal	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	vertical	FIELD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	baseSizeAdjustment	GETTER	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	copyWith	METHOD	documented	Bounds, presets, per-axis conversion and clamp rules.
+VisualDensity	effectiveConstraints	METHOD	documented	Bounds, presets, per-axis conversion and clamp rules.
+WidgetStateMapper	new	CONSTRUCTOR	covered	Class specifies retained ordered-map behavior and unmatched-state handling.
+WidgetStateProperty	new	CONSTRUCTOR	covered	Abstract contract is resolve. The class points to admitted ways to create a property.
+WidgetStatePropertyAll	new	CONSTRUCTOR	covered	Class and resolve explain the constant value for every state, including an empty set.
+WidgetStatePropertyAll	value	FIELD	covered	Class and resolve state that this value is returned for all states.
+WidgetStatesController	value	SETTER	documented	Inherits ValueNotifier setter behavior. Use update for membership changes.

@@ -188,6 +188,10 @@ abstract class ScrollView extends StatelessWidget {
   /// * On Android, inside a Scaffold's medium or large collapsing AppBar, it
   ///   takes part in the native AppBar's nested scrolling and lift-on-scroll.
   ///
+  /// On iOS 26 or later, a page in a paired navigation branch without an
+  /// AppBar uses the first eligible vertical scroll for UIKit's automatic
+  /// insets and scroll edges. Its explicit content padding still applies.
+  ///
   /// Medium and large AppBar titles require exactly one vertical candidate in
   /// the route (or a body that does not scroll); nested, horizontal or
   /// competing scroll views throw an [UnsupportedError].

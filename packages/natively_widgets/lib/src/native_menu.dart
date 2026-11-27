@@ -36,11 +36,28 @@ class MenuAnchor extends StatefulWidget {
     this.child,
   });
 
+  /// Optional retained controller; null lets this anchor supply an internal one.
+  /// An external controller attaches to this owner and has no dispose method.
   final MenuController? controller;
+
+  /// Reports accepted native root presentation, not merely an open request.
+  /// Navigating into a submenu does not emit another root-open notification.
   final VoidCallback? onOpen;
+
+  /// Reports completed native root dismissal, not the start of its animation.
   final VoidCallback? onClose;
+
+  /// Native menu declarations: command, checkbox or submenu entries, rather than
+  /// arbitrary layout rows. An open native presentation may retain its snapshot;
+  /// current callback membership is checked when an action is delivered.
   final List<Widget> menuChildren;
+
+  /// Builds the admitted native trigger using this anchor's controller and child.
+  /// Null uses [child] directly. It must not replace native menu presentation
+  /// with a Dart overlay or assume arbitrary trigger composition is admitted.
   final MenuAnchorChildBuilder? builder;
+
+  /// Trigger content passed to [builder], or used directly when builder is null.
   final Widget? child;
 
   /// Whether the nearest native root admits a flat native menu declaration.
@@ -76,14 +93,18 @@ class MenuController {
   _MenuAnchorScopeElement? _attachment;
   bool _open = false;
 
+  /// Observed native root activity; remains true through dismissal until completion.
   bool get isOpen => _open;
 
+  /// Requests presentation on the attached trigger; detached use throws StateError.
+  /// Native rejection does not emit MenuAnchor.onOpen or queue a future replay.
   void open() {
     final owner = _attachment;
     if (owner == null) throw StateError('MenuController is not attached.');
     owner._request(true);
   }
 
+  /// Requests root dismissal. Detached use is harmless; completion is asynchronous.
   void close() => _attachment?._request(false);
 
   /// Intentional no-op on an attached flat menu. Throws UnsupportedError for
@@ -101,9 +122,13 @@ class MenuController {
     }
   }
 
+  /// Finds the nearest anchor controller without subscribing to open-state changes.
+  /// Returns null outside an anchor scope.
   static MenuController? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_MenuAnchorScope>()?.controller;
 
+  /// Observes the nearest anchor's open state and subscribes to scope updates.
+  /// Returns null outside an anchor scope.
   static bool? maybeIsOpenOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<_MenuAnchorScope>()
       ?.controller
@@ -124,6 +149,7 @@ class MenuItemButton extends Widget {
     this.child,
   });
 
+  /// Runs the current command on native activation. Null disables the row.
   final VoidCallback? onPressed;
 
   /// Natively-specific destructive intent; requires native menu capability 5.
@@ -162,11 +188,16 @@ class MenuItemButton extends Widget {
   /// reopened; callback membership/enabled authority remains current.
   final ButtonStyle? style;
 
+  /// Optional [Icon] resource. The host sizes it and the label names the row.
   final Widget? leadingIcon;
 
+  /// Must stay true. Native activation dismisses the menu.
   final bool closeOnActivate;
+
+  /// Required at publication. Supply nonempty, plain [Text].
   final Widget? child;
 
+  /// Whether this command has an activation callback.
   bool get enabled => onPressed != null;
 
   @override
@@ -186,11 +217,20 @@ class CheckboxMenuButton extends Widget {
     required this.child,
   });
 
+  /// Application-owned checked state. Null is outside the native contract.
   final bool? value;
+
+  /// Receives the opposite of the current value on activation. Null disables
+  /// the row. Update [value] in application state to retain the new choice.
   final ValueChanged<bool?>? onChanged;
+
+  /// Must stay true. Native activation dismisses the menu.
   final bool closeOnActivate;
+
+  /// The row's nonempty, plain [Text] label.
   final Widget? child;
 
+  /// Whether this row has an activation callback.
   bool get enabled => onChanged != null;
 
   @override
@@ -209,8 +249,13 @@ class SubmenuButton extends Widget {
     required this.child,
   });
 
+  /// Optional [Icon] resource. The host sizes it and the label names the row.
   final Widget? leadingIcon;
+
+  /// Native commands, checked rows, or submenus. An empty list disables entry.
   final List<Widget> menuChildren;
+
+  /// The submenu's nonempty, plain [Text] label.
   final Widget? child;
 
   @override

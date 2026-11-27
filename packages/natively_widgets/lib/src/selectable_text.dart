@@ -13,7 +13,7 @@ import 'text_style.dart';
 /// A run of read-only text that supports native platform selection.
 ///
 /// In Natively, [SelectableText] renders using real native controls
-/// ([UITextView] on iOS, [TextView] with `setTextIsSelectable(true)` on Android)
+/// (`UITextView` on iOS, `TextView` with `setTextIsSelectable(true)` on Android)
 /// with exact native font shaping, selection handles, contextual menus, and
 /// intrinsic measurement.
 /// Plain and rich text use the nearest `MediaQuery` text scale when available.

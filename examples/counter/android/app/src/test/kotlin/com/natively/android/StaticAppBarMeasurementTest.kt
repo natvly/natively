@@ -163,6 +163,45 @@ class StaticAppBarMeasurementTest {
         assertNotEquals(paint.foreground, subtitle.currentTextColor)
     }
 
+    @Test fun retainedStaticBarAppliesPaintAndElevationAndRestoresNativeDefaults() {
+        val bar = NativelyAppBar.create(context)
+        val toolbar = bar.toolbar
+        val reference = MaterialToolbar(toolbar.context)
+        val stockFill = (reference.background as com.google.android.material.shape.MaterialShapeDrawable).fillColor
+        val paint = NativelyAppBarPaint(0x80bde3f7.toInt(), null, 0xffff0000.toInt())
+        bar.configure(0, "Library", View.LAYOUT_DIRECTION_LTR)
+        assertEquals(reference.elevation, toolbar.elevation, 0f)
+
+        bar.applyTheme(null, paint, elevationOverride = 23.5f)
+        assertEquals(23.5f, bar.elevation, 0f)
+        assertEquals(0f, toolbar.elevation, 0f)
+        assertSame(android.view.ViewOutlineProvider.BOUNDS, bar.outlineProvider)
+        assertEquals(paint.shadow, bar.outlineSpotShadowColor)
+        val retained = toolbar.background as com.google.android.material.shape.MaterialShapeDrawable
+        assertEquals(paint.background, retained.fillColor?.defaultColor)
+        assertNull(toolbar.backgroundTintList)
+        bar.refreshTheme(toolbar.context)
+        assertEquals(23.5f, bar.elevation, 0f)
+
+        bar.applyTheme(null, paint, elevationOverride = 0f)
+        assertEquals(0f, bar.elevation, 0f)
+        assertSame(android.view.ViewOutlineProvider.BOUNDS, bar.outlineProvider)
+
+        bar.applyTheme(null, paint, elevationOverride = 23.5f)
+        bar.applyTheme(null, appearance = null, elevationOverride = null)
+        assertSame(toolbar, bar.toolbar)
+        assertSame(android.view.ViewOutlineProvider.BACKGROUND, bar.outlineProvider)
+        assertEquals(0f, bar.elevation, 0f)
+        assertEquals(reference.elevation, toolbar.elevation, 0f)
+        assertEquals(reference.outlineSpotShadowColor, bar.outlineSpotShadowColor)
+        assertEquals(stockFill, retained.fillColor)
+
+        bar.configure(2, "Library", View.LAYOUT_DIRECTION_LTR)
+        bar.applyTheme(null, elevationOverride = 23.5f)
+        assertEquals(0f, bar.elevation, 0f)
+        assertEquals(reference.elevation, toolbar.elevation, 0f)
+    }
+
     @Test fun retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans() {
         for (size in 0..2) {
             val bar = NativelyAppBar.create(context)

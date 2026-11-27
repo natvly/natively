@@ -2005,6 +2005,11 @@ leave the expanded native scroll-edge background in place so the drawn
 title stays visible. Android uses its existing expanded/compact surfaces
 and content scrim. Android outline shadow color requires API 28+ and
 existing native outline elevation. Old hosts retain their previous paint.
+Android paint capability 2 admits experimental `elevation` on `AppBar`
+and `AppBarThemeData` for a standard static bar. The explicit bar value
+overrides the theme, including zero. Clearing restores stock elevation.
+UIKit, earlier hosts, expanded/scroll-linked bars, Search and custom
+leading hosts retain their native elevation.
 See the [guide and runnable example](APP_BAR_THEME.md) and
 [readiness record](tasks/appbar_phase15_readiness.md).
 

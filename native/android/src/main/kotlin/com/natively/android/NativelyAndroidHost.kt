@@ -3527,9 +3527,10 @@ class NativelyAndroidHost(
                     appBarLabel(bar, properties, "appBarSubtitle."),
                     (properties["appBarTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
                     (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
+                val elevation = (properties["appBarElevation"] as? NativelyValue.DoubleValue)?.value
                 nativeBar.applyTheme((properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
                     NativelyThemePalette.decode(it.value)
-                }, paint)
+                }, paint, elevation?.let { (it * density).toFloat() })
             }
         }
     }
@@ -3991,6 +3992,9 @@ if (entry is PlatformNode.NativeView) {
             (value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
+            "appBarElevation" -> value is NativelyValue.NullValue ||
+                value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0 &&
+                (value.value * density).toFloat().isFinite()
             "appBarPaint" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.StringValue && NativelyAppBarPaint.decode(value.value) != null
             "appBarStartPadding", "appBarEndPadding" -> value is NativelyValue.NullValue ||

@@ -1685,8 +1685,9 @@ interpretation. No executable Live Dev consumer has been validated.
 
 ### AppBar paint — ADR-0063
 
-The optional `natively_ios_app_bar_paint_version` and
-`natively_android_app_bar_paint_version` exports return 1.
+The optional `natively_ios_app_bar_paint_version` export returns 1.
+`natively_android_app_bar_paint_version` returns 2. Both versions use
+the same paint tuple.
 The existing AppBar mutation snapshot can contain an `appBarPaint`
 string with JSON array `[1, background, foreground, shadow]`.
 Each channel is null or an unsigned ARGB32 integer. Require exactly
@@ -1696,6 +1697,13 @@ native or semantic defaults. Missing/unknown capability omits the paint.
 Label styles use the existing typed title and subtitle properties and
 native fitting fields. NATM/NATR records and AppBar content tiers are
 unchanged. AppBar content tier 5 is additive on current UIKit hosts.
+
+Android paint capability 2 adds nullable f64 `appBarElevation` to the
+AppBar property set. A supplied value must be finite, nonnegative and
+convertible to finite Android pixels. Zero is explicit. Removal restores
+the current native default. Dart sends the property only to capability 2
+with a standard static Android bar, including version 1 paint bytes as
+before when a paint channel is set. Version 1 never receives elevation.
 
 ### Android AppBar padding — ADR-0042
 

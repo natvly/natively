@@ -52,6 +52,15 @@ override either padding side while inheriting the other.
 A theme `toolbarHeight` applies to a standard Android toolbar with Dart
 allocated geometry. UIKit and expanded bars retain native height.
 
+Set `AppBarThemeData(elevation: 4)` to request native elevation on
+eligible standard Android bars. Stock Material 3 Expressive can use a
+transparent outline shadow. Use `shadowColor` to color the outline on
+Android API 28 and later. A screen can use `AppBar(elevation: 0)`
+to stay flat. Elevation is finite, nonnegative dp. Remove the field from
+the selected component theme and the bar to restore stock elevation.
+UIKit, older Android hosts, expanded or scroll-linked bars, and
+bars hosting Search or a custom leading control keep native elevation.
+
 On UIKit, ordinary and collapsed bars can apply background color to the
 native bar. On iOS 26 and later, an expanded large-title bar keeps the
 native scroll-edge background so the title stays visible. Title, subtitle

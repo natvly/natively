@@ -69,6 +69,7 @@ class _AppBarThemeExampleState extends State<_AppBarThemeExample> {
             ? const Color(0xfff3ff00)
             : const Color(0xff142b64),
         shadowColor: dark ? const Color(0xff00f060) : const Color(0xff00855a),
+        elevation: 4,
         titleTextStyle: const TextStyle(fontWeight: FontWeight.w700),
         subtitleTextStyle: const TextStyle(fontSize: 14),
         centerTitle: false,
@@ -137,6 +138,7 @@ class _PageState extends State<_Page> {
             ? AppBarTitleSize.large
             : AppBarTitleSize.standard,
         centerTitle: widget.overrides ? true : null,
+        elevation: widget.overrides ? 0 : null,
         titleTextStyle: widget.overrides
             ? TextStyle(
                 color: dark ? const Color(0xff00cfea) : const Color(0xff772842),

@@ -96,3 +96,39 @@ shadow colors use the public View setters on API 28+. They affect outline
 paint only when platform geometry and elevation already produce a shadow.
 A parent-only tint update reuses retained native items and does not
 expect those items to occur in detached control preparation.
+
+## Standard Android elevation
+
+Coordinating review approved `AppBar.elevation` and
+`AppBarThemeData.elevation` for a standard static Android Toolbar.
+The nonnegative logical dp value is explicit on the bar first, then
+comes from the chosen component theme. Zero is an explicit level.
+Omission or removal restores the current native toolbar elevation.
+
+The Android paint export returns 2 and adds an optional `appBarElevation`
+double to an AppBar. Validate a finite nonnegative value convertible to a
+finite Android pixel Float. Version 1 retains the existing paint tuple
+and omits elevation. A missing capability omits both. UIKit remains at 1.
+Expanded, scroll-linked, Search and custom leading hosts retain native
+elevation. Measurement records and the paint tuple are unchanged.
+
+The existing static AppBar view casts the native shadow from its native
+bounds. Elevating the inset Toolbar child drew an interior shadow cut off
+at the bar edge. During the override the inner Toolbar casts no second
+shadow. Clearing restores its current stock elevation and the AppBar's
+original outline provider. Retained standard Toolbar background shapes
+receive explicit paint as fill, which also works with a transparent
+stock shape. Clearing restores its stock fill and theme tint.
+
+The stock Expressive MaterialToolbar on API 37 returned a transparent
+outline color, so 14 dp produced a visible shadow only with an explicit
+shadow color. The public Natively fixture reproduced that default.
+At 14 dp and with a red outline, it drew 34,000 red-biased pixels below
+the stable header. A pushed route with explicit zero produced none,
+and Back restored the same shadow. Live zero and removal also cleared
+it. Clearing both colors restored the transparent defaults without
+requiring a route transition.
+
+Stock MDC AppBarLayout has one lifted target and leaves its unlifted
+elevation at zero. Independent `scrolledUnderElevation` stays outside
+this slice.

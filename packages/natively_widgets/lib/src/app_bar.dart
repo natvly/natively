@@ -178,6 +178,7 @@ class AppBar extends NativeControl {
     this.leadingWidth,
     this.actions,
     this.toolbarHeight,
+    this.elevation,
     this.backgroundColor,
     this.foregroundColor,
     this.shadowColor,
@@ -248,6 +249,13 @@ class AppBar extends NativeControl {
   /// Optional finite nonnegative standard-toolbar height request. Must be omitted
   /// for medium/large titleSize; native iOS chrome retains its geometry ownership.
   final double? toolbarHeight;
+
+  /// Finite nonnegative elevation in dp for a static Android toolbar. Zero is an
+  /// explicit level. Null uses the AppBarTheme or native default.
+  ///
+  /// UIKit, expanded bars and bars with a custom leading or Search host keep
+  /// their own elevation. Older Android hosts keep their native appearance.
+  final double? elevation;
 
   /// Explicit paint for the supported native background surfaces.
   /// An omitted value follows [AppBarTheme] or the platform appearance.
@@ -505,7 +513,11 @@ class _AppBarElement extends NativeControlElement {
     }
   }
 
-  bool get _supportsPaint => root.measurementContext?.appBarPaintVersion == 1;
+  bool get _supportsPaint {
+    final context = root.measurementContext;
+    return context?.appBarPaintVersion == 1 ||
+        (context?.platform == 2 && context?.appBarPaintVersion == 2);
+  }
 
   @override
   void scopedChildReconciled() => markNeedsBuild();
@@ -742,10 +754,30 @@ class _AppBarElement extends NativeControlElement {
     for (final channel in paint.nonNulls) {
       _validateAppBarColor(channel);
     }
+    final elevation = bar.elevation ?? theme.elevation;
+    if (elevation != null &&
+        (!elevation.isFinite ||
+            elevation < 0 ||
+            elevation * paddingDensity > 3.4028234663852886e38)) {
+      throw ArgumentError.value(
+        elevation,
+        'AppBar.elevation',
+        'must fit in finite nonnegative native pixels',
+      );
+    }
+    final usesStaticToolbar =
+        paddingContext?.platform == 2 &&
+        bar.titleSize == AppBarTitleSize.standard &&
+        bar.leading == null &&
+        bar.search == null;
     final pageBack = NavigationActivity.canImplyPageBack(this);
     final previousTitleSize = _configuration?['appBarTitleSize'];
     _configuration = Map.unmodifiable({
       ...nativeThemeProperties(this, root.measurementContext),
+      if (paddingContext?.appBarPaintVersion == 2 &&
+          usesStaticToolbar &&
+          elevation != null)
+        'appBarElevation': NativeValue.double(elevation),
       if (_supportsPaint && paint.any((color) => color != null))
         'appBarPaint': NativeValue.string(
           jsonEncode([1, for (final color in paint) color?.value]),

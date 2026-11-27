@@ -1,10 +1,12 @@
 package com.natively.android
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.appcompat.widget.Toolbar
@@ -58,19 +60,41 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     var paint: NativelyAppBarPaint? = null
         private set
 
-    fun applyTheme(value: NativelyThemePalette?, appearance: NativelyAppBarPaint? = paint) {
+    private var toolbarElevationOverride: Float? = null
+
+    fun applyTheme(
+        value: NativelyThemePalette?,
+        appearance: NativelyAppBarPaint? = paint,
+        elevationOverride: Float? = toolbarElevationOverride,
+    ) {
         val updatesShadow = appearance?.shadow != null || paint?.shadow != null
         palette = value
         paint = appearance
         val native = com.google.android.material.appbar.MaterialToolbar(assemblyContext())
+        toolbarElevationOverride = elevationOverride
+        val staticToolbar = titleSize == 0 && collapsingHost == null && leadingControl == null && entry == null
+        val requested = elevationOverride?.takeIf { staticToolbar }
+
+        // The Toolbar background is inset inside the AppBar. An elevated
+        // child casts its shadow into that slot. Cast from the existing
+        // outer AppBar so the platform can draw below the actual bar edge.
+        val outline = if (requested == null) ViewOutlineProvider.BACKGROUND else ViewOutlineProvider.BOUNDS
+        if (outlineProvider !== outline) outlineProvider = outline
+        elevation = requested ?: 0f
+        toolbar.elevation = if (requested == null) native.elevation else 0f
         val surface = appearance?.background ?: value?.roles?.get("surface")
         val onSurface = appearance?.foreground ?: value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
             native, com.google.android.material.R.attr.colorOnSurface)
-        toolbar.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf) ?: native.backgroundTintList
         val retained = toolbar.background as? com.google.android.material.shape.MaterialShapeDrawable
         val reference = native.background as? com.google.android.material.shape.MaterialShapeDrawable
+        // A transparent Toolbar cannot acquire opacity through tint. Paint
+        // the native shape directly without applying the color's alpha twice.
+        val fill = appearance?.background?.takeIf { staticToolbar && retained != null && reference != null }
+        toolbar.backgroundTintList = if (fill == null) {
+            surface?.let(ColorStateList::valueOf) ?: native.backgroundTintList
+        } else null
         if (retained != null && reference != null) {
-            retained.fillColor = reference.fillColor
+            retained.fillColor = fill?.let(ColorStateList::valueOf) ?: reference.fillColor
             retained.initializeElevationOverlay(native.context)
         }
         toolbar.setTitleTextColor(onSurface)
@@ -86,7 +110,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 contentScrim = defaultContentScrim
             }
         }
-        if (updatesShadow) applyOutlineShadow(toolbar, native)
+        if (updatesShadow) {
+            applyOutlineShadow(toolbar, native)
+            applyOutlineShadow(this, native)
+        }
         val hosts = listOfNotNull(collapsingHost, integratedHost)
         val nativeHost = if (updatesShadow && hosts.isNotEmpty()) AppBarLayout(assemblyContext()) else null
         for (host in hosts) {

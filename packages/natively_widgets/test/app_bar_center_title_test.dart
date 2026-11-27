@@ -326,10 +326,10 @@ void main() {
         backgroundColor: Color(0xff303132),
         foregroundColor: Color(0xff111111),
       );
-      for (final platform in [1, 2]) {
+      for (final (platform, paintVersion) in [(1, 1), (2, 1), (2, 2)]) {
         final fixture = _Fixture(
           const _ThemedBar(theme, bar: declaration),
-          context: _contextFor(platform, paintVersion: 1),
+          context: _contextFor(platform, paintVersion: paintVersion),
         );
         addTearDown(fixture.dispose);
 
@@ -426,6 +426,56 @@ void main() {
       expect(bar(fixture).dartFrame?.height, 61);
     },
   );
+
+  test('elevation resolves for the retained standard Android toolbar', () {
+    const theme = AppBarThemeData(elevation: 12.5);
+    const inherited = AppBar(title: Text('Documents'));
+    const flat = AppBar(title: Text('Documents'), elevation: 0);
+    const key = 'appBarElevation';
+
+    final fixture = _Fixture(
+      const _ThemedBar(theme, bar: inherited),
+      context: _contextFor(2, paintVersion: 2),
+    );
+    addTearDown(fixture.dispose);
+    final barId = bar(fixture).id;
+    expect(bar(fixture).properties[key], const NativeValue.double(12.5));
+
+    fixture.update(const _ThemedBar(theme, bar: flat));
+    expect(bar(fixture).id, barId);
+    expect(bar(fixture).properties[key], const NativeValue.double(0));
+
+    fixture.update(const _ThemedBar(AppBarThemeData(), bar: inherited));
+    expect(bar(fixture).id, barId);
+    expect(bar(fixture).properties, isNot(contains(key)));
+
+    fixture.update(const _ThemedBar(theme, bar: inherited));
+    expect(bar(fixture).id, barId);
+    expect(bar(fixture).properties[key], const NativeValue.double(12.5));
+
+    for (final context in [
+      _contextFor(1, paintVersion: 1),
+      _contextFor(2, paintVersion: 1),
+      _contextFor(2),
+    ]) {
+      final fallback = _Fixture(
+        const _ThemedBar(theme, bar: inherited),
+        context: context,
+      );
+      addTearDown(fallback.dispose);
+      expect(bar(fallback).properties, isNot(contains(key)));
+    }
+
+    final expanded = _Fixture(
+      const _ThemedBar(
+        theme,
+        bar: AppBar(title: Text('Documents'), titleSize: AppBarTitleSize.large),
+      ),
+      context: _contextFor(2, paintVersion: 2),
+    );
+    addTearDown(expanded.dispose);
+    expect(bar(expanded).properties, isNot(contains(key)));
+  });
 
   test('theme toolbar height updates retained standard Android AppBar', () {
     const inherited = AppBar(title: Text('Measured'));

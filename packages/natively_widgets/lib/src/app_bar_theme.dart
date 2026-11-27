@@ -18,6 +18,7 @@ final class AppBarThemeData {
   const AppBarThemeData({
     this.centerTitle,
     this.toolbarHeight,
+    this.elevation,
     this.backgroundColor,
     this.foregroundColor,
     this.shadowColor,
@@ -32,6 +33,10 @@ final class AppBarThemeData {
   /// Height of a standard Android toolbar in logical pixels.
   /// Expanded bars and UIKit retain their native geometry.
   final double? toolbarHeight;
+
+  /// Default finite nonnegative elevation in dp for a standard static Android
+  /// toolbar. Null keeps native elevation.
+  final double? elevation;
 
   /// Background of the admitted native bar surfaces.
   final Color? backgroundColor;
@@ -55,6 +60,7 @@ final class AppBarThemeData {
   AppBarThemeData copyWith({
     bool? centerTitle,
     double? toolbarHeight,
+    double? elevation,
     Color? backgroundColor,
     Color? foregroundColor,
     Color? shadowColor,
@@ -64,6 +70,7 @@ final class AppBarThemeData {
   }) => AppBarThemeData(
     centerTitle: centerTitle ?? this.centerTitle,
     toolbarHeight: toolbarHeight ?? this.toolbarHeight,
+    elevation: elevation ?? this.elevation,
     backgroundColor: backgroundColor ?? this.backgroundColor,
     foregroundColor: foregroundColor ?? this.foregroundColor,
     shadowColor: shadowColor ?? this.shadowColor,
@@ -77,6 +84,7 @@ final class AppBarThemeData {
       other is AppBarThemeData &&
       other.centerTitle == centerTitle &&
       other.toolbarHeight == toolbarHeight &&
+      other.elevation == elevation &&
       other.backgroundColor == backgroundColor &&
       other.foregroundColor == foregroundColor &&
       other.shadowColor == shadowColor &&
@@ -88,6 +96,7 @@ final class AppBarThemeData {
   int get hashCode => Object.hash(
     centerTitle,
     toolbarHeight,
+    elevation,
     backgroundColor,
     foregroundColor,
     shadowColor,

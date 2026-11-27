@@ -3509,7 +3509,9 @@ class NativelyAndroidHost(
             if (viewport != null) search.attach(owner, viewport, ownerVisible = ownerVisible)
             val resultsId = (properties.getValue("resultsRoot") as NativelyValue.IntValue).value
             search.attachResults(registry.getValue(resultsId))
-            if (search.properties != properties || shadowParents[id] in changedButtons) search.apply(properties, owner.context)
+            if (search.properties != properties || shadowParents[id] in changedButtons) {
+                search.apply(properties, owner.context, owner.palette)
+            }
         }
         commands.filterIsInstance<NativelyCommand.SearchActive>().forEach {
             (registry[it.id] as? NativelyAppBarSearch)?.setActive(it.active)

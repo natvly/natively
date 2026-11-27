@@ -21,7 +21,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     var applicationMenuOwner: Long? = null
         private set
 
-    private var palette: NativelyThemePalette? = null
+    var palette: NativelyThemePalette? = null
+        private set
 
     fun applyTheme(value: NativelyThemePalette?) {
         palette = value

@@ -64,6 +64,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         private set
     var searchBar = SearchBar(searchContext(context))
         private set
+    private var paint = NativelyAppBarSearchPaint(searchBar, searchView)
     private var constructionTheme = constructionTheme(context)
     var properties: Map<String, NativelyValue> = emptyMap()
         private set
@@ -311,6 +312,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         viewport?.removeView(old)
         searchView = createSearchView(theme)
         searchBar = SearchBar(searchContext(theme))
+        paint = NativelyAppBarSearchPaint(searchBar, searchView)
         constructionTheme = key
         editor.setText(nativeText)
         if (selection.all { it in 0..nativeText.length }) {
@@ -373,12 +375,19 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         searchView.addView(root, FrameLayout.LayoutParams(-1, -1))
     }
 
-    fun apply(next: Map<String, NativelyValue>, theme: Context = context) {
+    fun apply(next: Map<String, NativelyValue>, theme: Context = context, palette: NativelyThemePalette? = bar?.palette) {
         val previous = properties
+        val oldView = searchView
         applying = true
         var endedComposition = false
         try {
             endedComposition = refreshConstructionTheme(theme)
+            val queryColor = (next["queryColor"] as? NativelyValue.ColorValue)?.argb?.toInt()
+            if (next == previous && searchView === oldView) {
+                configureEntry()
+                paint.apply(palette, queryColor)
+                return
+            }
             properties = next.toMap()
             if (previous["searchEntry"] != next["searchEntry"]) {
                 searchView.setupWithSearchBar(if (connectedEntry) searchBar else null)
@@ -394,9 +403,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
             // A detached native editor supplies current themed fields. Partial
             // requests merge with those fields, never a stale overridden value.
             val native = createSearchView(theme).editText
-            editor.setTextColor((next["queryColor"] as? NativelyValue.ColorValue)?.let {
-                android.content.res.ColorStateList.valueOf(it.argb.toInt())
-            } ?: native.textColors)
+            paint.apply(palette, queryColor)
             val family = (next["queryFontFamily"] as? NativelyValue.StringValue)?.value
             val requestedWeight = (next["queryFontWeight"] as? NativelyValue.IntValue)?.value?.toInt()
             val requestedItalic = (next["queryFontStyle"] as? NativelyValue.IntValue)?.value?.let { it == 1L }

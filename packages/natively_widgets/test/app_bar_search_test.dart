@@ -80,6 +80,7 @@ class _Fixture {
           appBarSearchEntryVersion: entryCapability,
           appBarSearchResultsLifecycleVersion: lifecycleCapability,
           searchResultsReleasePublication: releaseCapability,
+          nativeThemeVersion: 1,
           metricContextSerial: 1,
           density: 2,
           locale: 'en',
@@ -162,6 +163,15 @@ class _Fixture {
 
   void update(AppBarSearch search) {
     root.update(_widget(search));
+    engine.flush();
+  }
+
+  void updateTheme(ThemeData data) {
+    root.visitChildren((directionality) {
+      directionality.visitChildren((theme) {
+        theme.update(Theme(data: data, child: (theme.widget as Theme).child));
+      });
+    });
     engine.flush();
   }
 
@@ -330,6 +340,59 @@ void verifyContentValidationWithoutAssertions() {
 }
 
 void main() {
+  test('dirty search results do not defer their AppBar palette update', () {
+    final controller = AppBarSearchController(text: 'query');
+    final search = AppBarSearch(
+      controller: controller,
+      resultsBuilder: (context, query) {
+        final scheme = Theme.colorSchemeOf(context);
+        return Text('$query ${scheme?.surface.value}');
+      },
+    );
+    final fixture = _Fixture(search);
+    addTearDown(controller.dispose);
+    addTearDown(fixture.dispose);
+
+    fixture.event('searchEnvironment', _environment);
+    fixture.event('searchResultsRequired', Uint8List.fromList([1]));
+    fixture.event('searchActivity', Uint8List.fromList([1]));
+    fixture.engine.flush();
+    final originalSearch = fixture.search;
+    NativeNode appBar() => fixture.engine.committedSnapshot.nodes.values
+        .singleWhere((node) => node.viewType.value == 'AppBar');
+    final originalBar = appBar();
+    expect(originalBar.properties['nativeTheme'], isNull);
+
+    fixture.updateTheme(
+      ThemeData(
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.green,
+          brightness: Brightness.dark,
+          surface: const Color(0xff101010),
+          surfaceContainerHigh: const Color(0xff262b26),
+        ),
+      ),
+    );
+
+    expect(appBar().id, originalBar.id);
+    expect(
+      (appBar().properties['nativeTheme'] as NativeStringValue?)?.value,
+      contains('${0xff262b26}'),
+    );
+    expect(fixture.search.id, originalSearch.id);
+    expect(fixture.search.properties, originalSearch.properties);
+    expect(controller.isActive, isTrue);
+    expect(
+      fixture.engine.committedSnapshot.nodes.values.any(
+        (node) =>
+            node.properties['text'] ==
+            const NativeValue.string('query ${0xff101010}'),
+      ),
+      isTrue,
+    );
+  });
+
   test('older Android measurement hosts keep the wrapped AppBar static', () {
     final fixture = _Fixture(
       null,

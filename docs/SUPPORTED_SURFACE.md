@@ -2021,6 +2021,13 @@ full-Dart accessibility acceptance or new-entry physical VoiceOver execution.
 The additional iOS 27 matched-toolbar keyboard attempt remains failed and
 classified separately from the passing all-entry software-keyboard executions.
 
+Android Search uses the owning AppBar's complete ColorScheme for the native
+idle, lifted and open surfaces, query and hint text, and back and clear icons.
+An explicit query color takes precedence in the editor. An omitted or
+accent-only palette uses the current native control defaults. Same-brightness
+palette updates retain the native editor and its editing value.
+[Android search paint contract](adr/0054-android-appbar-search-paint.md).
+
 Broader search/Phase 15 acceptance remains open. See [implementation evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/README.md).
 
 ### Experimental AppBar subtree composition — 3 November 2026

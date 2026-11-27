@@ -8,6 +8,9 @@
   ADR-0041 leading/navigation; ADR-0042 title/subtitle, fitting and native defaults.
 - Owner approved the three scoped decisions below on 2026-10-27. No broader navigation, scheduling or rendering change is approved.
 
+The [Android semantic paint amendment](0054-android-appbar-search-paint.md)
+defines how the complete ColorScheme updates the existing MDC components.
+
 ## Standalone SearchBar planning addendum (2026-11-03) — NOT APPROVED
 
 The owner authorized documentation and a bounded native-mapping assessment for

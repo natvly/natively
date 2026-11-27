@@ -865,6 +865,8 @@ class _AppBarElement extends NativeControlElement {
   @override
   bool get childConfigurationPending {
     bool pending(Element element) {
+      // The detached results cannot change the AppBar's projected children.
+      if (element is _AppBarSearchElement) return false;
       if (element is ComponentElement && element.dirty) return true;
       var found = false;
       element.visitChildren((child) => found |= pending(child));

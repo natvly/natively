@@ -2350,15 +2350,26 @@ public final class NativelyIosHost: NSObject {
             return CGPath(ellipseIn: rect, transform: nil)
         }
         if let corners = state.borderRadiusCorners, corners.count == 8 {
+            let radii = corners.map { max(0, CGFloat($0) - radiusInset) }
+
+            func fitScale(_ extent: CGFloat, _ first: CGFloat, _ second: CGFloat) -> CGFloat {
+                let sum = first + second
+                return sum > extent ? extent / sum : 1
+            }
+
+            // Scale every corner by the same factor when any pair overlaps.
+            let scale = min(
+                fitScale(rect.width, radii[0], radii[2]),
+                fitScale(rect.height, radii[3], radii[5]),
+                fitScale(rect.width, radii[4], radii[6]),
+                fitScale(rect.height, radii[7], radii[1])
+            )
+
             let path = CGMutablePath()
-            let tlX = max(0, CGFloat(corners[0]) - radiusInset)
-            let tlY = max(0, CGFloat(corners[1]) - radiusInset)
-            let trX = max(0, CGFloat(corners[2]) - radiusInset)
-            let trY = max(0, CGFloat(corners[3]) - radiusInset)
-            let brX = max(0, CGFloat(corners[4]) - radiusInset)
-            let brY = max(0, CGFloat(corners[5]) - radiusInset)
-            let blX = max(0, CGFloat(corners[6]) - radiusInset)
-            let blY = max(0, CGFloat(corners[7]) - radiusInset)
+            let tlX = radii[0] * scale, tlY = radii[1] * scale
+            let trX = radii[2] * scale, trY = radii[3] * scale
+            let brX = radii[4] * scale, brY = radii[5] * scale
+            let blX = radii[6] * scale, blY = radii[7] * scale
 
             let minX = rect.minX, maxX = rect.maxX
             let minY = rect.minY, maxY = rect.maxY
@@ -2386,7 +2397,10 @@ public final class NativelyIosHost: NSObject {
             path.closeSubpath()
             return path
         } else if state.borderRadius > 0 {
-            let radius = max(0, CGFloat(state.borderRadius) - radiusInset)
+            let radius = min(
+                max(0, CGFloat(state.borderRadius) - radiusInset),
+                min(rect.width, rect.height) / 2
+            )
             return CGPath(
                 roundedRect: rect,
                 cornerWidth: radius,
@@ -2801,6 +2815,10 @@ public final class NativelyIosHost: NSObject {
         }
         let bounds = CGRect(origin: .zero, size: viewport.size)
         let path = buildAsymmetricPath(rect: bounds, state: state)
+        let needsColorLayer = state.shape != 0 || state.isClipOval ||
+            state.borderRadius > 0 || state.borderRadiusCorners != nil ||
+            state.backgroundBlendMode != nil
+        let rectangularFill = needsColorLayer ? nil : state.backgroundColor.map { argbToUIColor($0) }
 
         // 1. Decoration paint planes.
         //
@@ -2836,11 +2854,7 @@ public final class NativelyIosHost: NSObject {
 
             state.foregroundLayer?.frame = viewport
             view.backgroundColor = nil
-            if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
-                state.foregroundLayer?.backgroundColor = argbToUIColor(bg).cgColor
-            } else {
-                state.foregroundLayer?.backgroundColor = nil
-            }
+            state.foregroundLayer?.backgroundColor = rectangularFill?.cgColor
         } else {
             state.foregroundLayer?.removeFromSuperlayer()
             state.foregroundLayer = nil
@@ -2858,50 +2872,31 @@ public final class NativelyIosHost: NSObject {
             }
 
             state.backgroundLayer?.frame = viewport
-            if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
-                if state.editorVisualHeight != nil {
-                    view.backgroundColor = nil
-                    state.backgroundLayer?.backgroundColor = argbToUIColor(bg).cgColor
-                } else {
-                    view.backgroundColor = argbToUIColor(bg)
-                    state.backgroundLayer?.backgroundColor = nil
-                }
-            } else {
-                // Removing a decoration colour must not leave UIKit's previous
-                // UIView background behind.
-                view.backgroundColor = nil
-                state.backgroundLayer?.backgroundColor = nil
-            }
+            let usesEditorPlane = state.editorVisualHeight != nil
+            view.backgroundColor = usesEditorPlane ? nil : rectangularFill
+            state.backgroundLayer?.backgroundColor = usesEditorPlane ? rectangularFill?.cgColor : nil
         }
 
         let hostLayer: CALayer = state.isForeground
             ? (state.foregroundLayer ?? view.layer)
             : (state.backgroundLayer ?? view.layer)
 
-        // A compositing filter must be scoped to decoration paint, rather than
-        // UIView/CALayer ownership that also contains child content.  A plain
-        // UIColor background cannot carry that filter, so it becomes a retained
-        // decoration sublayer only while a background blend mode is active.
-        if let bg = state.backgroundColor, state.backgroundBlendMode != nil {
-            let cl = state.colorLayer ?? CALayer()
-            cl.frame = bounds
-            cl.backgroundColor = argbToUIColor(bg).cgColor
-            cl.mask = {
-                let mask = CAShapeLayer()
-                mask.path = path
-                return mask
-            }()
-            if cl.superlayer !== hostLayer {
-                cl.removeFromSuperlayer()
-                hostLayer.insertSublayer(cl, at: 0)
+        // Shape and compositing belong to the fill plane. The view's mask
+        // is reserved for explicit clipping, which also affects child views.
+        if let bg = state.backgroundColor, needsColorLayer {
+            let fill = (state.colorLayer as? CAShapeLayer) ?? CAShapeLayer()
+            fill.frame = bounds
+            fill.path = path
+            fill.fillColor = argbToUIColor(bg).cgColor
+            if fill.superlayer !== hostLayer {
+                fill.removeFromSuperlayer()
+                hostLayer.insertSublayer(fill, at: 0)
             }
-            state.colorLayer = cl
+            state.colorLayer = fill
         } else {
             state.colorLayer?.removeFromSuperlayer()
             state.colorLayer = nil
         }
-
-        // 2. Background Color (applied in foreground logic above)
 
         // 3. Transform with pivot / alignment / origin
         if let s = state.rawTransformString {
@@ -2939,20 +2934,12 @@ public final class NativelyIosHost: NSObject {
             view.layer.transform = CATransform3DIdentity
         }
 
-        // 4. Corner radius on the owning view.
-        //
-        // Borders are intentionally NOT rendered through view.layer.borderWidth.
+        // 4. Clear the owning view's border and corner radius.
         // CALayer's built-in border paints above subview layers, which violates
         // Flutter DecoratedBox.background ordering: a child must be able to
         // paint over a background border. All Phase 9 borders are rendered into
         // the selected background/foreground decoration plane below.
-        let isUniformRect = state.shape == 0 && state.borderRadiusCorners == nil
-        if state.editorVisualHeight != nil {
-            state.backgroundLayer?.cornerRadius = isUniformRect ? CGFloat(state.borderRadius) : 0
-        } else {
-            state.backgroundLayer?.cornerRadius = 0
-        }
-        view.layer.cornerRadius = isUniformRect ? CGFloat(state.borderRadius) : 0
+        view.layer.cornerRadius = 0
         view.layer.borderWidth = 0
         view.layer.borderColor = nil
 

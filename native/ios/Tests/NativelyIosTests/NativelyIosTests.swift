@@ -3176,12 +3176,110 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertTrue(initialLabel === updatedLabel, "UILabel instance MUST be preserved across color change")
     }
 
+    #if canImport(UIKit)
+    @MainActor
+    func testBoxDecorationShapePixelsAndIndependentChildClip() throws {
+        let host = NativelyIosHost()
+        let root = UIView(frame: CGRect(x: 0, y: 0, width: 120, height: 120))
+        defer { host.reset() }
+
+        func apply(_ commands: [NativelyCommand], line: UInt = #line) {
+            let status = buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+            XCTAssertEqual(status, .ok, line: line)
+        }
+
+        // Sample Core Animation's raster output, away from anti-aliased edges.
+        func assertAlpha(_ expected: Int, at x: Int, _ y: Int, line: UInt = #line) throws {
+            let context = try XCTUnwrap(CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8,
+                bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ), line: line)
+            context.translateBy(x: -CGFloat(x), y: CGFloat(y + 1))
+            context.scaleBy(x: 1, y: -1)
+            root.layer.render(in: context)
+            let alpha = Int(try XCTUnwrap(context.data, line: line).load(fromByteOffset: 3, as: UInt8.self))
+            XCTAssertEqual(alpha, expected, accuracy: 1, "Pixel at (\(x), \(y))", line: line)
+        }
+
+        let box: UInt64 = 4100
+        let child: UInt64 = 4101
+        apply([
+            .createNode(id: box, viewType: "UIView"),
+            .setProperty(id: box, name: "backgroundColor", value: .colorValue(0x3341F523)),
+            .setProperty(id: box, name: "shape", value: .intValue(1)),
+            .setFrame(id: box, x: 0, y: 0, width: 60, height: 60),
+            .createNode(id: child, viewType: "UIView"),
+            .setProperty(id: child, name: "backgroundColor", value: .colorValue(0xFFFF0000)),
+            .setFrame(id: child, x: 2, y: 2, width: 6, height: 6),
+            .insertChild(parentId: box, childId: child, index: 0),
+        ])
+        let boxView = try XCTUnwrap(host.registry[box])
+        let childView = try XCTUnwrap(host.registry[child])
+        root.addSubview(boxView)
+
+        XCTAssertEqual(boxView.bounds.size, CGSize(width: 60, height: 60))
+        try assertAlpha(51, at: 30, 30)
+        try assertAlpha(51, at: 30, 2)
+        try assertAlpha(0, at: 10, 5)
+        try assertAlpha(255, at: 4, 4)
+
+        apply([.setFrame(id: box, x: 0, y: 0, width: 100, height: 60)])
+        try assertAlpha(0, at: 10, 30)
+        try assertAlpha(0, at: 90, 30)
+        try assertAlpha(51, at: 22, 30)
+        try assertAlpha(51, at: 77, 30)
+        try assertAlpha(51, at: 50, 2)
+        try assertAlpha(255, at: 4, 4)
+        XCTAssertTrue(host.registry[box] === boxView)
+        XCTAssertTrue(host.registry[child] === childView)
+        XCTAssertEqual(childView.frame, CGRect(x: 2, y: 2, width: 6, height: 6))
+
+        apply([.setProperty(id: box, name: "clipBehavior", value: .intValue(1))])
+        try assertAlpha(0, at: 4, 4)
+        apply([
+            .setProperty(id: box, name: "clipBehavior", value: .nullValue),
+            .setProperty(id: box, name: "shape", value: .nullValue),
+            .setProperty(id: box, name: "borderRadius", value: .doubleValue(100)),
+            .setFrame(id: box, x: 0, y: 0, width: 60, height: 60),
+        ])
+        try assertAlpha(255, at: 4, 4)
+        try assertAlpha(0, at: 10, 5)
+        try assertAlpha(51, at: 30, 2)
+
+        // Flutter scales all radii by 1/2 here, yielding 50, 10, 10, 10.
+        apply([.setProperty(
+            id: box, name: "borderRadiusCorners", value: .stringValue("100,100,20,20,20,20,20,20")
+        )])
+        try assertAlpha(0, at: 12, 12)
+        try assertAlpha(51, at: 20, 13)
+        try assertAlpha(51, at: 54, 5)
+
+        apply([
+            .setProperty(id: box, name: "borderRadiusCorners", value: .nullValue),
+            .setProperty(id: box, name: "borderRadius", value: .nullValue),
+            .setProperty(id: box, name: "isForeground", value: .boolValue(true)),
+            .setProperty(id: box, name: "shape", value: .intValue(1)),
+        ])
+        try assertAlpha(0, at: 10, 5)
+        try assertAlpha(51, at: 30, 30)
+        apply([
+            .setProperty(id: box, name: "shape", value: .nullValue),
+            .setProperty(id: box, name: "isForeground", value: .nullValue),
+        ])
+        try assertAlpha(51, at: 10, 5)
+        apply([.setProperty(id: box, name: "backgroundColor", value: .nullValue)])
+        try assertAlpha(0, at: 30, 30)
+    }
+    #endif
+
     func testBoxDecorationPropertiesAndObjectIdentity() {
         NativelyIosHost.shared.reset()
 
         // Step 1: Create decorated UIView
         let createCommands: [NativelyCommand] = [
             .createNode(id: 100, viewType: "UIView"),
+            .setFrame(id: 100, x: 0, y: 0, width: 60, height: 60),
             .setProperty(id: 100, name: "backgroundColor", value: .colorValue(0xFF0000FF)),
             .setProperty(id: 100, name: "borderWidth", value: .doubleValue(2.0)),
             .setProperty(id: 100, name: "borderColor", value: .colorValue(0xFF000000)),
@@ -3204,13 +3302,15 @@ final class NativelyIosTests: XCTestCase {
             0,
             "Background BoxDecoration borders must not use CALayer.borderWidth because that paints above child UIViews"
         )
-        XCTAssertEqual(initialView.layer.cornerRadius, 12.0)
         XCTAssertTrue(initialView.clipsToBounds)
         guard let initialDecorationState = NativelyIosHost.shared.getDecorationState(nodeId: 100) else {
             return XCTFail("Expected decoration state for node 100")
         }
         XCTAssertEqual(initialDecorationState.borderLayers.count, 1)
         XCTAssertTrue(initialDecorationState.borderLayers[0].superlayer === initialDecorationState.backgroundLayer)
+        let fill = initialDecorationState.colorLayer as? CAShapeLayer
+        let sample = CGPoint(x: 7, y: 5)
+        XCTAssertEqual(fill?.path?.contains(sample), true)
 
         // Step 2: Update only borderRadius (incremental visual mutation)
         let updateCommands: [NativelyCommand] = [
@@ -3226,7 +3326,8 @@ final class NativelyIosTests: XCTestCase {
             XCTFail("Expected UIView in registry")
             return
         }
-        XCTAssertEqual(updatedView.layer.cornerRadius, 24.0)
+        XCTAssertTrue(initialDecorationState.colorLayer === fill)
+        XCTAssertEqual(fill?.path?.contains(sample), false)
         XCTAssertTrue(initialView === updatedView, "UIView instance MUST be preserved across decoration updates")
     }
 

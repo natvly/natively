@@ -2,6 +2,8 @@ package com.natively.android
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
@@ -4256,6 +4258,84 @@ class CounterAcceptanceTest {
             view?.draw(canvas)
 
             host.reset()
+        }
+    }
+
+    @Test
+    fun boxDecorationShapePixelsAndIndependentChildLayout() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val host = NativelyAndroidHost({ context })
+            val root = NativelyViewGroup(context)
+            host.rootView = root
+            host.density = 1f
+            val box = 4100L
+            val child = 4101L
+
+            fun apply(vararg commands: NativelyCommand) {
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands.toList())))
+            }
+
+            fun capture(vararg samples: Triple<Int, Int, Int>) {
+                val spec = View.MeasureSpec.makeMeasureSpec(120, View.MeasureSpec.EXACTLY)
+                root.measure(spec, spec)
+                root.layout(0, 0, 120, 120)
+                val bitmap = Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)
+                try {
+                    root.draw(Canvas(bitmap))
+                    for ((x, y, alpha) in samples) {
+                        assertEquals("Alpha at ($x, $y)", alpha, Color.alpha(bitmap.getPixel(x, y)))
+                    }
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+
+            try {
+                apply(
+                    NativelyCommand.CreateNode(box, "UIView"),
+                    NativelyCommand.SetProperty(box, "backgroundColor", NativelyValue.ColorValue(0x3341F523)),
+                    NativelyCommand.SetProperty(box, "shape", NativelyValue.IntValue(1)),
+                    NativelyCommand.SetFrame(box, 0.0, 0.0, 60.0, 60.0),
+                    NativelyCommand.CreateNode(child, "UIView"),
+                    NativelyCommand.SetProperty(child, "backgroundColor", NativelyValue.ColorValue(0xFFFF0000)),
+                    NativelyCommand.SetFrame(child, 2.0, 2.0, 6.0, 6.0),
+                    NativelyCommand.InsertChild(box, child, 0),
+                )
+                assertEquals(NativelyWireError.OK, host.mountContentRoot(box))
+                val boxView = checkNotNull(host.registry[box])
+                val childView = checkNotNull(host.registry[child])
+                capture(Triple(30, 30, 51), Triple(30, 2, 51), Triple(10, 5, 0), Triple(4, 4, 255))
+                assertEquals(60, boxView.width)
+                assertEquals(60, boxView.height)
+
+                apply(NativelyCommand.SetFrame(box, 0.0, 0.0, 100.0, 60.0))
+                capture(
+                    Triple(10, 30, 0), Triple(90, 30, 0),
+                    Triple(22, 30, 51), Triple(77, 30, 51), Triple(50, 2, 51),
+                    Triple(4, 4, 255),
+                )
+                assertSame(boxView, host.registry[box])
+                assertSame(childView, host.registry[child])
+                assertEquals(listOf(2, 2, 8, 8), listOf(childView.left, childView.top, childView.right, childView.bottom))
+                assertFalse(boxView.clipToOutline)
+
+                apply(
+                    NativelyCommand.SetProperty(box, "shape", NativelyValue.NullValue),
+                    NativelyCommand.SetProperty(box, "borderRadius", NativelyValue.DoubleValue(100.0)),
+                    NativelyCommand.SetFrame(box, 0.0, 0.0, 60.0, 60.0),
+                )
+                capture(Triple(4, 4, 255), Triple(10, 5, 0), Triple(30, 2, 51))
+
+                apply(
+                    NativelyCommand.SetProperty(
+                        box, "borderRadiusCorners", NativelyValue.StringValue("100,100,20,20,20,20,20,20"),
+                    ),
+                )
+                capture(Triple(12, 12, 0), Triple(20, 13, 51), Triple(54, 5, 51))
+            } finally {
+                host.reset()
+            }
         }
     }
 

@@ -1,7 +1,5 @@
 package com.natively.android
 
-import android.app.UiModeManager
-import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -14,14 +12,22 @@ import com.natively.counter.MainActivity
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.io.FileInputStream
 
 /** Opt-in because the test changes system appearance, restoring it in finally. */
 class NavigationThemeRuntimeTest {
     @Test fun retainedBarTracksSystemAppearanceAndClearsPalette() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("navigationTheme") == "true")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val manager = instrumentation.targetContext.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
-        val originalMode = manager.nightMode
+        val automation = instrumentation.uiAutomation
+
+        // The app UID may be denied a system-wide mode change on some targets.
+        fun shell(command: String): String = automation.executeShellCommand(command).use {
+            FileInputStream(it.fileDescriptor).bufferedReader().readText().trim()
+        }
+
+        val originalMode = shell("cmd uimode night").removePrefix("Night mode: ")
+        assumeTrue(originalMode in setOf("yes", "no", "auto", "custom_schedule", "custom_bedtime"))
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
         instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -85,15 +91,18 @@ class NavigationThemeRuntimeTest {
                 "icon=${bar.itemIconTintList?.defaultColor?.toUInt()?.toString(16)} selection=${bar.selectedItemId} native-reference=matched")
         }
 
-        fun switchMode(mode: Int) {
-            manager.setNightMode(mode)
-            val expected = if (mode == UiModeManager.MODE_NIGHT_YES) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        fun switchMode(dark: Boolean) {
+            val mode = if (dark) "yes" else "no"
+            shell("cmd uimode night $mode")
+            assertEquals("Night mode: $mode", shell("cmd uimode night"))
+
+            val expected = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
             await { activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == expected }
             instrumentation.waitForIdleSync()
         }
 
         try {
-            switchMode(UiModeManager.MODE_NIGHT_YES)
+            switchMode(dark = true)
             instrumentation.runOnMainSync {
                 view = NativelyNavigationBar(activity) {}
                 bar = view.getChildAt(0) as BottomNavigationView
@@ -107,16 +116,16 @@ class NavigationThemeRuntimeTest {
                 attached = true
             }
             instrumentation.waitForIdleSync()
-            for (mode in listOf(UiModeManager.MODE_NIGHT_YES, UiModeManager.MODE_NIGHT_NO, UiModeManager.MODE_NIGHT_YES)) {
-                switchMode(mode)
-                instrumentation.runOnMainSync { assertNativeDefaults("mode=$mode") }
+            for (dark in listOf(true, false, true)) {
+                switchMode(dark)
+                instrumentation.runOnMainSync { assertNativeDefaults("dark=$dark") }
             }
             instrumentation.runOnMainSync {
                 view.applyTheme(NativelyThemePalette(1, null, mapOf(
                     "surfaceContainer" to 0xffb2dfdb.toInt(), "onSecondaryContainer" to 0xff00332b.toInt())))
             }
-            for (mode in listOf(UiModeManager.MODE_NIGHT_NO, UiModeManager.MODE_NIGHT_YES)) {
-                switchMode(mode)
+            for (dark in listOf(false, true)) {
+                switchMode(dark)
                 instrumentation.runOnMainSync {
                     assertEquals(0xffb2dfdb.toInt(), bar.backgroundTintList!!.defaultColor)
                     assertEquals(0xff00332b.toInt(), bar.itemIconTintList!!.getColorForState(
@@ -128,13 +137,14 @@ class NavigationThemeRuntimeTest {
                 view.applyTheme(null)
                 assertNativeDefaults("cleared-dark")
             }
-            switchMode(UiModeManager.MODE_NIGHT_NO)
+            switchMode(dark = false)
             instrumentation.runOnMainSync { assertNativeDefaults("cleared-light") }
         } finally {
-            manager.setNightMode(originalMode)
+            shell("cmd uimode night $originalMode")
             instrumentation.runOnMainSync {
                 if (attached) (view.parent as? android.view.ViewGroup)?.removeView(view)
             }
+            assertEquals("Night mode: $originalMode", shell("cmd uimode night"))
             android.util.Log.i("NavigationThemeRuntime", "restored-system-mode=$originalMode")
         }
     }

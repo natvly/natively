@@ -109,6 +109,11 @@ internal class NativelyTabArtwork(private val bar: BottomNavigationView) {
     }
 }
 
+internal data class NavigationBadgeAppearance(
+    val backgroundColor: Int?,
+    val foregroundColor: Int?,
+)
+
 internal data class NavigationBarAppearance(
     val backgroundColor: Int? = null,
     val elevation: Double? = null,
@@ -134,6 +139,7 @@ internal data class NavigationBarAppearance(
     val labelFontScalingEnabled: Boolean? = null,
     val activeIndicatorLabelPadding: Int? = null,
     val iconLabelHorizontalSpacing: Int? = null,
+    val badgeAppearance: NavigationBadgeAppearance? = null,
 ) {
     fun applyTo(bar: BottomNavigationView, theme: NativelyThemePalette?, defaultElevation: Float) {
         NativelyThemePalette.applyNavigationBar(bar, theme, this)
@@ -167,8 +173,9 @@ private data class NavigationBarOptions(
             val fields = setOf("version", "labels", "tooltips", "backgroundColor", "indicatorColor", "elevation", "badges")
             val version = input.opt("version") as? Int
             val allowed = fields + (if (paired) setOf("enabled", "rtl") else emptySet()) +
-                (if ((version ?: 0) >= 2) setOf("androidAppearance") else emptySet())
-            if (version == null || version !in 1..5 || input.length() < 2 ||
+                (if ((version ?: 0) >= 2) setOf("androidAppearance") else emptySet()) +
+                (if (version == 6) setOf("androidBadgeAppearance") else emptySet())
+            if (version == null || version !in 1..6 || input.length() < 2 ||
                 input.keys().asSequence().any { it !in allowed }) {
                 throw JSONException("Invalid navigation bar options")
             }
@@ -204,6 +211,17 @@ private data class NavigationBarOptions(
                 if (value !in 0..0xffffffffL) throw JSONException("Invalid navigation color")
                 return value.toInt()
             }
+            val badgeAppearance = if (version == 6) {
+                val paint = input.getJSONObject("androidBadgeAppearance")
+                if (paint.length() == 0 || paint.keys().asSequence().any {
+                        it != "backgroundColor" && it != "foregroundColor"
+                    }) throw JSONException("Invalid Android navigation badge paint")
+                NavigationBadgeAppearance(
+                    if (paint.has("backgroundColor")) color(paint.get("backgroundColor")) else null,
+                    if (paint.has("foregroundColor")) color(paint.get("foregroundColor")) else null,
+                )
+            } else null
+
             val elevation = if (input.has("elevation")) {
                 val value = (input.get("elevation") as? Number)?.toDouble()
                     ?: throw JSONException("Invalid navigation elevation")
@@ -219,15 +237,16 @@ private data class NavigationBarOptions(
                 backgroundColor = if (input.has("backgroundColor")) color(input.get("backgroundColor")) else null,
                 elevation = elevation,
                 indicatorColor = if (input.has("indicatorColor")) color(input.get("indicatorColor")) else null,
+                badgeAppearance = badgeAppearance,
             )
-            val resolvedAppearance = if (version >= 2) {
+            val resolvedAppearance = if (version in 2..5 || input.has("androidAppearance")) {
                 val style = input.getJSONObject("androidAppearance")
                 val shape = style.opt("indicatorShape")
                 val styleFields = setOf("indicatorShape", "ripple", "activeLabel", "inactiveLabel",
                     "labelTint", "iconTint", "iconSize", "shadowColor") +
                     (if (version >= 3) geometryFields else emptySet()) +
                     (if (version >= 4) expandedFields else emptySet()) +
-                    (if (version == 5) labelControlFields else emptySet())
+                    (if (version >= 5) labelControlFields else emptySet())
                 if (style.length() == 0 || style.keys().asSequence().any { it !in styleFields } ||
                     (version == 3 && geometryFields.none(style::has)) ||
                     (version == 4 && expandedFields.none(style::has)) ||
@@ -333,7 +352,6 @@ private fun applyNavigationBadge(
     bar: BottomNavigationView,
     itemId: Int,
     value: String?,
-    theme: NativelyThemePalette?,
 ) {
     if (value == null) {
         bar.removeBadge(itemId)
@@ -341,7 +359,6 @@ private fun applyNavigationBadge(
     }
     bar.getOrCreateBadge(itemId).apply {
         if (value.isEmpty()) clearText() else text = value
-        NativelyThemePalette.applyNavigationBadge(this, theme)
     }
 }
 
@@ -429,7 +446,6 @@ internal class NativelyNavigationBar(
     fun configure(model: Configuration) {
         val prior = configuration
         configuration = model
-        if (prior?.appearance != model.appearance) applyTheme(theme)
         bar.labelVisibilityMode = model.labels ?: defaultLabelVisibility
         bar.layoutDirection = if (model.rightToLeft) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         for (index in bar.menu.size() - 1 downTo model.destinations.size) {
@@ -449,7 +465,12 @@ internal class NativelyNavigationBar(
             val tooltip = model.tooltips?.get(index)
             if (prior?.tooltips?.getOrNull(index) != tooltip) MenuItemCompat.setTooltipText(item, tooltip)
             val badge = model.badges?.get(index)
-            if (prior?.badges?.getOrNull(index) != badge) applyNavigationBadge(bar, id, badge, theme)
+            if (prior?.badges?.getOrNull(index) != badge) applyNavigationBadge(bar, id, badge)
+        }
+        if (prior?.appearance != model.appearance) {
+            applyTheme(theme)
+        } else if (prior.badges != model.badges) {
+            NativelyThemePalette.applyNavigationBadgeColors(bar, theme, model.appearance.badgeAppearance)
         }
         bar.menu.findItem(model.selected + 1).isChecked = true
         clearSuppressedNavigationTooltips(bar, model.tooltips)
@@ -630,11 +651,15 @@ internal class NativelyTabShell(
                 val tooltip = next.tooltips?.get(index)
                 if (prior?.tooltips?.getOrNull(index) != tooltip) MenuItemCompat.setTooltipText(item, tooltip)
                 val badge = next.badges?.get(index)
-                if (prior?.badges?.getOrNull(index) != badge) applyNavigationBadge(bar, id, badge, theme)
+                if (prior?.badges?.getOrNull(index) != badge) applyNavigationBadge(bar, id, badge)
             }
         }
         configuration = next
-        if (prior?.appearance != next.appearance) applyTheme(theme)
+        if (prior?.appearance != next.appearance) {
+            applyTheme(theme)
+        } else if (prior.badges != next.badges) {
+            NativelyThemePalette.applyNavigationBadgeColors(bar, theme, next.appearance.badgeAppearance)
+        }
         panes.forEachIndexed { index, pane ->
             val active = index == next.selected
             pane.visibility = if (active) VISIBLE else INVISIBLE

@@ -155,12 +155,37 @@ internal data class NativelyThemePalette(
             val effective = ColorUtils.compositeColors(fill, surface)
             return if (ColorUtils.calculateContrast(Color.WHITE, effective) >= ColorUtils.calculateContrast(Color.BLACK, effective)) Color.WHITE else Color.BLACK
         }
-        fun applyNavigationBadge(badge: com.google.android.material.badge.BadgeDrawable, theme: NativelyThemePalette?): Boolean {
-            val background = theme?.roles?.get("error") ?: return false
-            val foreground = theme.roles["onError"] ?: return false
-            badge.backgroundColor = background
-            badge.badgeTextColor = foreground
-            return true
+        private fun navigationBarContext(
+            bar: com.google.android.material.bottomnavigation.BottomNavigationView,
+            theme: NativelyThemePalette?,
+        ): android.content.Context {
+            // Resolve Material defaults against the current appearance even when the
+            // retained Activity still has its original DayNight theme.
+            val configuration = android.content.res.Configuration(bar.context.resources.configuration)
+            if (theme != null) {
+                configuration.uiMode = (configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    if (theme.brightness == 0) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
+            }
+            return android.view.ContextThemeWrapper(bar.context.createConfigurationContext(configuration),
+                com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+        }
+
+        fun applyNavigationBadgeColors(
+            bar: com.google.android.material.bottomnavigation.BottomNavigationView,
+            theme: NativelyThemePalette?,
+            appearance: NavigationBadgeAppearance?,
+            context: android.content.Context = navigationBarContext(bar, theme),
+        ) {
+            val defaults by lazy { com.google.android.material.badge.BadgeDrawable.create(context) }
+            for (index in 0 until bar.menu.size()) {
+                val badge = bar.getBadge(bar.menu.getItem(index).itemId) ?: continue
+                badge.backgroundColor = appearance?.backgroundColor
+                    ?: theme?.roles?.get("error")
+                    ?: defaults.backgroundColor
+                badge.badgeTextColor = appearance?.foregroundColor
+                    ?: theme?.roles?.get("onError")
+                    ?: defaults.badgeTextColor
+            }
         }
 
         fun applyNavigationBar(
@@ -168,25 +193,9 @@ internal data class NativelyThemePalette(
             theme: NativelyThemePalette?,
             appearance: NavigationBarAppearance,
         ) {
-            // The host handles uiMode without recreating its Activity. A retained
-            // DayNight theme keeps its original parent, so resolve a fresh native
-            // reference and copy paint only; menu items and selection stay put.
-            val configuration = android.content.res.Configuration(bar.context.resources.configuration)
-            if (theme != null) {
-                configuration.uiMode = (configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
-                    if (theme.brightness == 0) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
-            }
-            val context = android.view.ContextThemeWrapper(bar.context.createConfigurationContext(configuration),
-                com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+            val context = navigationBarContext(bar, theme)
             val defaults = com.google.android.material.bottomnavigation.BottomNavigationView(context)
-            val defaultBadge by lazy { com.google.android.material.badge.BadgeDrawable.create(context) }
-            for (index in 0 until bar.menu.size()) {
-                val badge = bar.getBadge(bar.menu.getItem(index).itemId) ?: continue
-                if (!applyNavigationBadge(badge, theme)) {
-                    badge.backgroundColor = defaultBadge.backgroundColor
-                    badge.badgeTextColor = defaultBadge.badgeTextColor
-                }
-            }
+            applyNavigationBadgeColors(bar, theme, appearance.badgeAppearance, context)
 
             val background = bar.background as? com.google.android.material.shape.MaterialShapeDrawable
             val nativeBackground = defaults.background as? com.google.android.material.shape.MaterialShapeDrawable

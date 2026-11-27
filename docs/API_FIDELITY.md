@@ -2316,3 +2316,12 @@ parameter is claimed. Flutter baseline: 3.47.2 / Dart 3.13.2, framework
 indicator extension, native title fitting/placement and native accessibility
 (UIKit announces Back, not the count). Existing deferred/not-admitted AppBar
 parameters remain separately classified in that inventory.
+
+## Shared NavigationBar badge and UIKit paint
+
+ADR-0060 adds the Natively-specific `NavigationBarThemeData.badgeAppearance`
+and `NavigationBarThemeData.ios` fields. Flutter 3.47.2 supplies the component
+theme lookup and value semantics. The shared value maps directly to native
+badge paint and the UIKit value uses the existing platform appearance
+fields. The setter does not alter the app color scheme.
+[Exact API and example](NAVIGATION_BAR_THEME.md).

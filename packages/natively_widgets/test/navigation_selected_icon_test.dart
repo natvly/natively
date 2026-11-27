@@ -21,13 +21,14 @@ class _BarMeasurement extends FakeIntrinsicMeasurementService {
 }
 
 class _ApplicationThemedBar extends StatelessWidget {
-  const _ApplicationThemedBar({required this.paired});
+  const _ApplicationThemedBar({required this.paired, this.ios});
 
   final bool paired;
+  final IOSNavigationBarOptions? ios;
 
   @override
   Widget build(BuildContext context) {
-    if (!paired) return const _ApplicationBarScaffold();
+    if (!paired) return _ApplicationBarScaffold(ios: ios);
 
     return NavigationShell.builder(
       branches: const [
@@ -36,15 +37,17 @@ class _ApplicationThemedBar extends StatelessWidget {
         NavigationBranch(key: ValueKey(1), body: SizedBox()),
       ],
 
-      builder: (context, shell) => _ApplicationBarScaffold(shell: shell),
+      builder: (context, shell) =>
+          _ApplicationBarScaffold(shell: shell, ios: ios),
     );
   }
 }
 
 class _ApplicationBarScaffold extends StatelessWidget {
-  const _ApplicationBarScaffold({this.shell});
+  const _ApplicationBarScaffold({this.shell, this.ios});
 
   final NavigationShell? shell;
+  final IOSNavigationBarOptions? ios;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +58,7 @@ class _ApplicationBarScaffold extends StatelessWidget {
         selectedIndex: shell?.currentIndex ?? 0,
         onDestinationSelected: shell?.goBranch,
         elevation: 3,
+        ios: ios,
 
         destinations: const [
           NavigationDestination(
@@ -323,6 +327,156 @@ void main() {
         }
       },
     );
+  }
+
+  for (final paired in [false, true]) {
+    for (final (platform, tier) in [(1, 13), (2, 6), (2, 5)]) {
+      test(
+        'shared navigation paint, paired: $paired, platform: $platform, tier: $tier',
+        () {
+          const paint = NavigationBarThemeData(
+            badgeAppearance: NavigationBarBadgeAppearance(
+              backgroundColor: Color(0xff0102ff),
+              foregroundColor: Color(0xfff0ff05),
+            ),
+            android: AndroidNavigationBarAppearance(
+              labelFontScalingEnabled: false,
+            ),
+            ios: IOSNavigationBarThemeData(
+              standardAppearance: IOSNavigationBarAppearance(
+                backgroundColor: Color(0xff052030),
+              ),
+              scrollEdgeAppearance: IOSNavigationBarAppearance(
+                separatorColor: Color(0xff002505),
+              ),
+            ),
+          );
+          expect(paint.copyWith(), paint);
+          expect(paint.copyWith().hashCode, paint.hashCode);
+          expect(paint, isNot(const NavigationBarThemeData()));
+
+          final scheduler = DeterministicScheduler();
+          final layout = LayoutOwner();
+          final measurement = _BarMeasurement();
+          NativeControlRoot configuration({
+            NavigationBarThemeData? local,
+            IOSNavigationBarOptions? override,
+          }) {
+            final bar = _ApplicationThemedBar(paired: paired, ios: override);
+            return NativeControlRoot(
+              measurementService: measurement,
+
+              child: Theme(
+                data: const ThemeData(
+                  brightness: Brightness.light,
+                  navigationBarTheme: paint,
+                ),
+
+                child: local == null
+                    ? bar
+                    : NavigationBarTheme(data: local, child: bar),
+              ),
+            );
+          }
+
+          final root = configuration().createElement()
+            ..assignScheduler(scheduler)
+            ..updateMeasurementContext(
+              ConfiguredButtonMeasurementContext(
+                platform: platform,
+                mappingVersion: 9,
+                metricContextSerial: 1,
+                density: 1,
+                locale: 'en',
+                resourceIdentity: 'test',
+                navigationBarOptionsVersion: tier,
+                iosNavigationBarBadgeAppearanceVersion: 1,
+                iosNavigationBarAppearanceVersion: 1,
+                osMajorVersion: 18,
+                osMinorVersion: 0,
+                osPatchVersion: 0,
+              ),
+            )
+            ..mount(null, null);
+          root.layoutNode.attach(layout);
+
+          Map? options() {
+            scheduler.flush();
+            root.layoutNode.layout(
+              const BoxConstraints.tightFor(width: 360, height: 640),
+            );
+            layout.flushLayout();
+            final kind = paired ? 'NavigationShell' : 'NavigationBar';
+            final property = paired ? 'navigationShell' : 'navigationBar';
+            final nativeBar = root
+                .materialise(root)
+                .nodes
+                .values
+                .singleWhere((node) => node.viewType.value == kind);
+            final descriptor =
+                jsonDecode(
+                      (nativeBar.properties[property]! as NativeStringValue)
+                          .value,
+                    )
+                    as List;
+            final last = descriptor.last;
+            return last is Map ? last : null;
+          }
+
+          try {
+            final themed = options();
+            final badgeKey = platform == 1
+                ? 'iosBadgeAppearance'
+                : 'androidBadgeAppearance';
+            expect(
+              themed?[badgeKey],
+              tier == 5
+                  ? isNull
+                  : {
+                      'backgroundColor': 0xff0102ff,
+                      'foregroundColor': 0xfff0ff05,
+                    },
+            );
+            if (platform == 1) {
+              expect(themed?['iosBarAppearance'], {
+                'standard': {'backgroundColor': 0xff052030},
+                if (paired) 'scrollEdge': {'separatorColor': 0xff002505},
+              });
+              root.update(
+                configuration(
+                  override: const IOSNavigationBarOptions(
+                    badgeAppearance: IOSNavigationBarBadgeAppearance(),
+                    standardAppearance: IOSNavigationBarAppearance(
+                      separatorColor: Color(0xff123456),
+                    ),
+                  ),
+                ),
+              );
+              expect(options()?[badgeKey], isNull);
+              expect(options()?['iosBarAppearance'], {
+                'standard': {'separatorColor': 0xff123456},
+                if (paired) 'scrollEdge': {'separatorColor': 0xff002505},
+              });
+            } else {
+              expect(themed?['version'], tier == 6 ? 6 : 5);
+              expect(themed?['androidAppearance'], {
+                'labelFontScalingEnabled': false,
+              });
+            }
+
+            root.update(configuration(local: const NavigationBarThemeData()));
+            expect(options()?[badgeKey], isNull);
+            expect(options()?['iosBarAppearance'], isNull);
+
+            root.update(configuration());
+            expect(options(), themed);
+          } finally {
+            root.deactivate();
+            root.unmount();
+          }
+        },
+      );
+    }
   }
 
   const ordinary = Icon.adaptive(

@@ -14,7 +14,73 @@ enum NavigationDestinationLabelBehavior {
   onlyShowSelected,
 }
 
-/// Scoped Material navigation bar overrides. Null uses the native base.
+/// Optional paint for native numeric and dot navigation badges.
+final class NavigationBarBadgeAppearance {
+  const NavigationBarBadgeAppearance({
+    this.backgroundColor,
+    this.foregroundColor,
+  });
+
+  /// Null uses the platform's default background.
+  final Color? backgroundColor;
+
+  /// Null uses the platform's default text color. A dot has no text.
+  final Color? foregroundColor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NavigationBarBadgeAppearance &&
+      backgroundColor == other.backgroundColor &&
+      foregroundColor == other.foregroundColor;
+
+  @override
+  int get hashCode => Object.hash(backgroundColor, foregroundColor);
+}
+
+/// Source-compatible name for UIKit per-bar badge paint.
+typedef IOSNavigationBarBadgeAppearance = NavigationBarBadgeAppearance;
+
+/// Optional surface and separator colors for a native UIKit bar appearance.
+final class IOSNavigationBarAppearance {
+  const IOSNavigationBarAppearance({this.backgroundColor, this.separatorColor});
+
+  final Color? backgroundColor;
+  final Color? separatorColor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is IOSNavigationBarAppearance &&
+      backgroundColor == other.backgroundColor &&
+      separatorColor == other.separatorColor;
+
+  @override
+  int get hashCode => Object.hash(backgroundColor, separatorColor);
+}
+
+/// UIKit paint defaults on hosts with visible bottom tab bar appearance support.
+final class IOSNavigationBarThemeData {
+  const IOSNavigationBarThemeData({
+    this.standardAppearance,
+    this.scrollEdgeAppearance,
+  });
+
+  /// Paint for a visible bottom UIKit tab bar on iOS 18.
+  final IOSNavigationBarAppearance? standardAppearance;
+
+  /// Scroll-edge paint for a paired bottom UIKit tab bar on iOS 18.
+  final IOSNavigationBarAppearance? scrollEdgeAppearance;
+
+  @override
+  bool operator ==(Object other) =>
+      other is IOSNavigationBarThemeData &&
+      standardAppearance == other.standardAppearance &&
+      scrollEdgeAppearance == other.scrollEdgeAppearance;
+
+  @override
+  int get hashCode => Object.hash(standardAppearance, scrollEdgeAppearance);
+}
+
+/// Scoped native navigation bar paint and Material layout defaults.
 class NavigationBarThemeData {
   const NavigationBarThemeData({
     this.height,
@@ -23,6 +89,8 @@ class NavigationBarThemeData {
     this.indicatorColor,
     this.labelBehavior,
     this.android,
+    this.badgeAppearance,
+    this.ios,
   });
 
   /// Default preferred content height for standalone Android bars.
@@ -43,6 +111,12 @@ class NavigationBarThemeData {
   /// Scoped styling for the native Android navigation bar.
   final AndroidNavigationBarAppearance? android;
 
+  /// Badge paint shared by the supported native presentations.
+  final NavigationBarBadgeAppearance? badgeAppearance;
+
+  /// Surface paint for supported UIKit tab bars.
+  final IOSNavigationBarThemeData? ios;
+
   /// Copies the theme, retaining existing values for omitted and null arguments.
   /// Construct a new value to clear an override.
   NavigationBarThemeData copyWith({
@@ -52,6 +126,8 @@ class NavigationBarThemeData {
     Color? indicatorColor,
     NavigationDestinationLabelBehavior? labelBehavior,
     AndroidNavigationBarAppearance? android,
+    NavigationBarBadgeAppearance? badgeAppearance,
+    IOSNavigationBarThemeData? ios,
   }) {
     return NavigationBarThemeData(
       height: height ?? this.height,
@@ -60,6 +136,8 @@ class NavigationBarThemeData {
       indicatorColor: indicatorColor ?? this.indicatorColor,
       labelBehavior: labelBehavior ?? this.labelBehavior,
       android: android ?? this.android,
+      badgeAppearance: badgeAppearance ?? this.badgeAppearance,
+      ios: ios ?? this.ios,
     );
   }
 
@@ -71,7 +149,9 @@ class NavigationBarThemeData {
       elevation == other.elevation &&
       indicatorColor == other.indicatorColor &&
       labelBehavior == other.labelBehavior &&
-      android == other.android;
+      android == other.android &&
+      badgeAppearance == other.badgeAppearance &&
+      ios == other.ios;
 
   @override
   int get hashCode => Object.hash(
@@ -81,5 +161,7 @@ class NavigationBarThemeData {
     indicatorColor,
     labelBehavior,
     android,
+    badgeAppearance,
+    ios,
   );
 }

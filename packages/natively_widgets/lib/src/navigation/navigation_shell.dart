@@ -33,7 +33,13 @@ import 'presentation_root.dart';
 import 'transaction.dart' show NavigationFailure, isReportedNavigationFailure;
 
 export 'navigation_bar_theme_data.dart'
-    show NavigationBarThemeData, NavigationDestinationLabelBehavior;
+    show
+        IOSNavigationBarAppearance,
+        IOSNavigationBarBadgeAppearance,
+        IOSNavigationBarThemeData,
+        NavigationBarBadgeAppearance,
+        NavigationBarThemeData,
+        NavigationDestinationLabelBehavior;
 
 part 'navigation_artwork.dart';
 
@@ -1321,41 +1327,6 @@ final class IOSNavigationBarOptions {
   final IOSNavigationBarAppearance? scrollEdgeAppearance;
 }
 
-/// Optional surface and separator colors for a native UIKit bar appearance.
-final class IOSNavigationBarAppearance {
-  const IOSNavigationBarAppearance({this.backgroundColor, this.separatorColor});
-
-  final Color? backgroundColor;
-  final Color? separatorColor;
-
-  Map<String, int>? get _wire {
-    final colors = {
-      'backgroundColor': ?backgroundColor?.value,
-      'separatorColor': ?separatorColor?.value,
-    };
-    return colors.isEmpty ? null : colors;
-  }
-}
-
-/// Optional colors for numeric or dot badges on a UIKit tab bar item.
-final class IOSNavigationBarBadgeAppearance {
-  const IOSNavigationBarBadgeAppearance({
-    this.backgroundColor,
-    this.foregroundColor,
-  });
-
-  /// Null restores the item's native background.
-  final Color? backgroundColor;
-
-  /// Null restores the item's native text color. A badge dot has no text.
-  final Color? foregroundColor;
-
-  Map<String, int> get _wire => {
-    'backgroundColor': ?backgroundColor?.value,
-    'foregroundColor': ?foregroundColor?.value,
-  };
-}
-
 /// UIKit placement for an ordinary customizable tab.
 enum IOSTabCustomizationPlacement {
   automatic,
@@ -2401,6 +2372,22 @@ class _NativeTabShellElement extends NativeControlElement {
   }
 }
 
+Map<String, int>? _iosBarPaint(IOSNavigationBarAppearance? appearance) {
+  final colors = {
+    'backgroundColor': ?appearance?.backgroundColor?.value,
+    'separatorColor': ?appearance?.separatorColor?.value,
+  };
+  return colors.isEmpty ? null : colors;
+}
+
+Map<String, int>? _badgePaint(NavigationBarBadgeAppearance? appearance) {
+  final colors = {
+    'backgroundColor': ?appearance?.backgroundColor?.value,
+    'foregroundColor': ?appearance?.foregroundColor?.value,
+  };
+  return colors.isEmpty ? null : colors;
+}
+
 Map<String, Object?>? _navigationBarOptions(
   List<NavigationDestination> destinations,
   NavigationBarThemeData style,
@@ -2489,17 +2476,29 @@ Map<String, Object?>? _navigationBarOptions(
   final badgeAppearance =
       context?.platform == 1 &&
           context?.iosNavigationBarBadgeAppearanceVersion == 1
-      ? (ios?.badgeAppearance ?? iosBadgeAppearance)?._wire
+      ? _badgePaint(
+          ios?.badgeAppearance ?? iosBadgeAppearance ?? style.badgeAppearance,
+        )
       : null;
-  final sendsBadgeAppearance = badgeAppearance?.isNotEmpty == true;
+  final sendsBadgeAppearance = badgeAppearance != null;
+  final androidBadgeAppearance = android && capability >= 6
+      ? _badgePaint(style.badgeAppearance)
+      : null;
+  if (androidBadgeAppearance != null) version = 6;
   final barAppearance =
       iosVersion == 18 &&
           capability >= 13 &&
           context?.iosNavigationBarAppearanceVersion == 1
       ? {
-          'standard':
-              ?(ios?.standardAppearance ?? iosStandardAppearance)?._wire,
-          if (paired) 'scrollEdge': ?ios?.scrollEdgeAppearance?._wire,
+          'standard': ?_iosBarPaint(
+            ios?.standardAppearance ??
+                iosStandardAppearance ??
+                style.ios?.standardAppearance,
+          ),
+          if (paired)
+            'scrollEdge': ?_iosBarPaint(
+              ios?.scrollEdgeAppearance ?? style.ios?.scrollEdgeAppearance,
+            ),
         }
       : null;
   final sendsBarAppearance = barAppearance?.isNotEmpty == true;
@@ -2521,6 +2520,7 @@ Map<String, Object?>? _navigationBarOptions(
     if (paired && direction != null && capability >= 1)
       'rtl': direction == TextDirection.rtl,
     if (badges.any((badge) => badge != null)) 'badges': badges,
+    'androidBadgeAppearance': ?androidBadgeAppearance,
     if (sendsBadgeAppearance) 'iosBadgeAppearance': badgeAppearance,
     if (sendsBarAppearance) 'iosBarAppearance': barAppearance,
     if (mode != null) 'iosMode': mode.name,

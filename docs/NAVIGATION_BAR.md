@@ -215,3 +215,9 @@ and existing Back behavior. Keep the landing section visible and keep app
 links to essential sections for compact and fallback presentations.
 
 [Support matrix](SUPPORTED_SURFACE.md#paired-scaffold-navigation-shell) · [Acceptance checks](tasks/navigation_bar_release_candidate.md) · [Application theme decision](adr/0060-navigation-bar-application-theme.md)
+
+## Shared component paint
+
+Use [the navigation bar theme](NAVIGATION_BAR_THEME.md) to apply one badge
+appearance across eligible Material and UIKit bars and to set defaults for
+UIKit standard and scroll-edge paint.

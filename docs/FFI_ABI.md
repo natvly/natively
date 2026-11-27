@@ -2280,3 +2280,19 @@ still-owned source after paint. The native registry owns source lifetime
 through existing batch and retirement paths. The association adds no
 opcodes, platform views, per-frame transport or native selection events.
 See [ADR-0061](adr/0061-passive-navigation-destination-artwork.md).
+
+### NavigationBar theme badge appearance
+
+Android navigation options capability 6 allows a top-level
+`androidBadgeAppearance` object in both existing bar descriptors. The
+object is required at version 6 and forbidden at versions 1–5. It has at
+least one of `backgroundColor` and `foregroundColor`, each an integral
+unsigned ARGB32 value. Null, empty and unknown entries are invalid.
+`androidAppearance` is optional at version 6. When present it retains the
+allowed fields from versions 2–5. Previously valid packets retain their
+validation rules. An older host receives no badge-paint object and
+retains its existing version.
+
+UIKit component theme values resolve into the existing iOS badge and
+bar appearance packets with unchanged native backing and capability
+checks. See [ADR-0060](adr/0060-navigation-bar-application-theme.md).

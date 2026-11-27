@@ -62,7 +62,7 @@ class _Fixture {
               locale: 'en',
               resourceIdentity: 'menu-test',
               appBarMenuVersion: capability,
-              appBarButtonHostingVersion: 1,
+              appBarButtonHostingVersion: platform == 1 ? 2 : 1,
               appBarSubtreeVersion: subtreeCapability,
               staticAppBarMeasurementVersion: 4,
               nativeButtonTypographyVersion: 1,
@@ -316,8 +316,11 @@ void main() {
               capability: 4,
             );
             addTearDown(fixture.dispose);
+            final colorProperty = platform == 1 && slot != 0 && profile == 2
+                ? 'buttonIOSBarForegroundColor'
+                : 'buttonIconColor';
             expect(
-              fixture.trigger.properties['buttonIconColor'],
+              fixture.trigger.properties[colorProperty],
               NativeValue.color(Colors.red.value),
             );
           },
@@ -459,7 +462,11 @@ void main() {
                 update(
                   local: style,
                   icon: Colors.green,
-                  ios: const IOSButtonStyle(foregroundColor: Colors.blue),
+                  ios: slot == 0
+                      ? const IOSButtonStyle(foregroundColor: Colors.blue)
+                      : const IOSBarItemStyle.shared(
+                          foregroundColor: Colors.blue,
+                        ),
                 );
                 color(Colors.blue);
               }

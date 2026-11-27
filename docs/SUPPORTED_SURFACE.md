@@ -1365,30 +1365,34 @@ does not imply identical painted geometry. See
 
 `AppBar(ios: IOSAppBarStyle(actionGroups: ...))` and
 `IconButton(ios: IOSBarItemStyle...)` are experimental Natively extensions.
-IconButton.ios uses the shared sealed IOSButtonConfiguration: use IOSButtonStyle
-for standalone or hosted configured controls and IOSBarItemStyle for hosted system items.
+IconButton.ios uses the shared sealed IOSButtonConfiguration. Use
+IOSButtonStyle for body IconButtons and IOSBarItemStyle in either AppBar slot.
 The former IconButton-specific configuration/style names remain deprecated aliases. Wrong-context cases
 throw with the correct alternative. The old iosStyle and iosBarItem parameters
 have been removed without deprecation.
 
-Choose IOSBarItemStyle.shared(), standalone(), or prominent(fill: color).
-Shared keeps native adjacency. Standalone isolates a plain item; prominent isolates
-it with native prominence. Both require singleton declared action groups, validated
+Choose `IOSBarItemStyle.shared(foregroundColor: …)`,
+`standalone(foregroundColor: …)`, or `prominent(fill: …, foregroundColor: …)`.
+Shared keeps native adjacency. Standalone isolates a plain item. Prominent
+owns a native fill and can color its symbol independently. Isolated styles
+require singleton declared action groups, validated
 on Android too. Groups exhaustively partition unique action keys in reading order.
 Null groups restore automatic adjacency. Clearing style restores the plain item
 without replacing its identity. All configurations have value equality; group
 order matters and null differs from an empty list.
 
-Icon.color and IconButton.color request glyph tint. On system prominent icon
-items they and projected textColor are rejected on every platform with guidance
-to prominent(fill:); UIKit chooses that representation's glyph contrast.
+For an image-only item, explicit bar foreground takes precedence over Icon.color
+and resolved shared icon/foreground colors. Otherwise UIKit supplies contrast.
+On iOS, a qualifying colour-only local IconButton.styleFrom background requests
+native prominence when the caller omits IOSBarItemStyle. An explicit plain bar
+style leaves shared background colour to Android. An image-only prominent
+glyph override on iOS 26+ requires host capability 2.
 Text and image-and-text buttons in either slot map prominent(fill:) to a
 content-only configured UIButton inside a prominent UIBarButtonItem. The item
 receives the fill and UIKit supplies the toolbar background and native press
 interaction. Omitted fill uses the native default. Explicit foreground precedence
 and separate symbol/text colors remain supported; absent foreground uses the
-observed white prominent contrast. The system icon-item contrast restriction does
-not apply to these controls. Prominent items occupy singleton native groups.
+observed white prominent contrast. Prominent items occupy singleton native groups.
 Both missing content-color fields are resolved explicitly, so an unstyled symbol
 does not independently inherit light/dark bar tint. Live appearance transitions,
 override clearing and native pressed states in both slots are verified on
@@ -1428,8 +1432,8 @@ system-menu properties and shared glyph tint. Configured hosting separately admi
 
 Before iOS 26 UIKit bar items have no shared or prominent backgrounds, so the bar
 styles fall back instead of rejecting the build: standalone() has no effect (the
-item matches an unstyled one), and prominent(fill:) keeps the fill as the system
-item's glyph tint, while a hosted text-bearing control keeps its own appearance.
+item keeps its glyph tint), and prominent uses the foreground as glyph tint,
+falling back to the fill. A hosted text-bearing control keeps its own appearance.
 Explicit glass appearances use the fallback above. Explicit groups
 (`IOSAppBarStyle.actionGroups`) still require iOS 26 and are rejected earlier,
 naming the setting and device version. The numeric ABI v10 OS fields select these

@@ -4782,7 +4782,10 @@ public final class NativelyIosHost: NSObject {
                 let buttonProperties = properties.filter { $0.key != "menuAnchor" }
                 if types[id] == "AppBar" || types[id] == "UIButton" { continue }
                 if types[id] == "AppBarIconButton" {
-                    if properties["hostedSubtreeMode"] == .intValue(0) { continue }
+                    if properties["hostedSubtreeMode"] == .intValue(0) {
+                        guard properties["buttonIOSBarForegroundColor"] == nil else { return .invalidPropertyType }
+                        continue
+                    }
                     if properties["buttonHostedControl"] == .intValue(1) {
                         let contentSize: CGSize?
                         if let (root, mode) = associations[id], mode == 1 {
@@ -4824,7 +4827,10 @@ public final class NativelyIosHost: NSObject {
                 let buttonProperties = properties.filter { $0.key != "menuAnchor" }
                 if deletedButtonTypes[creation] == "AppBar" || deletedButtonTypes[creation] == "UIButton" { continue }
                 if deletedButtonTypes[creation] == "AppBarIconButton" {
-                    if properties["hostedSubtreeMode"] == .intValue(0) { continue }
+                    if properties["hostedSubtreeMode"] == .intValue(0) {
+                        guard properties["buttonIOSBarForegroundColor"] == nil else { return .invalidPropertyType }
+                        continue
+                    }
                     if properties["buttonHostedControl"] == .intValue(1) {
                         _ = try NativelyMeasurementHost.hostedButtonConfiguration(buttonProperties)
                     } else { _ = try NativelyMeasurementHost.barItemConfiguration(buttonProperties) }

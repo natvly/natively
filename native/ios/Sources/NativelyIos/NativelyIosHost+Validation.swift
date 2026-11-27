@@ -143,6 +143,12 @@ extension NativelyIosHost {
             return NativelyMeasurementHost.validButtonProperty(name, value)
         }
         if viewType == "AppBarIconButton" {
+            if name == "buttonIOSBarForegroundColor" {
+                if case .nullValue = value { return true }
+                guard #available(iOS 26.0, *) else { return false }
+                if case .colorValue = value { return true }
+                return false
+            }
             if name == "buttonIOSBarSharesBackground" || name == "buttonIOSBarProminent" {
                 if case .nullValue = value { return true }
                 guard #available(iOS 26.0, *) else { return false }

@@ -1986,6 +1986,9 @@ are recorded in the [toolbar-context follow-up evidence](../tasks/stage_3_appbar
 
 #### Owner approval — hosted IconButton constructor precedence (2026-10-26)
 
+The [27 November issue #26 amendment](#approved-amendment--hosted-iconbutton-colours-2026-11-27)
+supersedes this section's hosted `IOSButtonStyle` and system glyph-colour rules.
+
 The owner approves every existing IconButton constructor (ordinary, filled,
 filledTonal and outlined) in both AppBar slots with shared, standalone and
 prominent IOSBarItemStyle requests. The constructor supplies the default;
@@ -2004,6 +2007,33 @@ placement, overflow menu semantics, availability and navigation are unchanged.
 No aggregate capacity allocation, ABI change or new interaction mechanism is
 approved or required. Verification is recorded separately; this approval does
 not complete AppBar visual acceptance or Phase 15.
+
+#### Approved amendment — hosted IconButton colours (2026-11-27)
+
+Approval came from the coordinating reviewer acting on the owner's delegated
+authority. The [native comparison and public contract](../tasks/app_bar_icon_colors_2026-11-27.md)
+establish the distinction between plain-item glyph tint and prominent fill.
+Both AppBar IconButton slots require `IOSBarItemStyle` for explicit iOS
+appearance. `IOSButtonStyle` remains available on body controls and on
+admitted hosted text-bearing buttons.
+
+Plain shared and standalone items support explicit symbol foreground.
+Prominent items support independent foreground and fill. UIKit supplies the
+native surface and retains its glyph contrast when no foreground is supplied.
+An image-only system item with colour-only local style uses native prominence
+for a background unless an explicit bar variant has priority. A filled
+system item requires a singleton declared group. An explicit shared or
+standalone style makes shared background fields Android-only. Body and Android
+fitting, and existing hosted controls with geometry or secondary interaction
+requirements, retain their existing owners.
+
+iOS 26 and later transport an optional `buttonIOSBarForegroundColor` on a
+prominent system item through app-bar-button capability 2. UIKit uses the
+existing `buttonIconColor` item tint for the fill and a native original-rendered
+symbol for the separate foreground. Version 1 requests without the new
+property remain valid. An older OS receives the resolved foreground as
+ordinary glyph tint, with the existing fill-as-tint fallback when foreground is
+absent. Android receives its existing ButtonStyle properties.
 
 
 Implementation checkpoint — 2026-10-26: the approved constructor precedence is

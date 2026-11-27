@@ -1025,9 +1025,12 @@ final class NavigationPageTests: XCTestCase {
         let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
         var generation: UInt64 = 0
         var settled = false
+        var presses = 0
         host.eventDispatcher = receiveNavigation
         navigationReceiver = { name, bytes in
-            if name == "navigation" {
+            if name == "onPressed" {
+                presses += 1
+            } else if name == "navigation" {
                 if bytes[2] == 2 { generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) } }
                 if bytes[2] == 4 { settled = true }
             } else if name == "__natively_runtime_frame__" {
@@ -1044,7 +1047,8 @@ final class NavigationPageTests: XCTestCase {
                             ("semanticsLabel", .stringValue("Action \(id)"))]
                         commands += values.map { self.barProperty(id, $0.0, $0.1) }
                     }
-                    commands += [self.barProperty(11, "appBarIOSActionGroups", .stringValue("1,2")),
+                    commands += [self.hostedEvent(12, "onPressed", registered: true),
+                                 self.barProperty(11, "appBarIOSActionGroups", .stringValue("1,2")),
                                  self.barProperty(12, "buttonIOSBarSharesBackground", .boolValue(false))]
                     XCTAssertEqual(self.apply(self.batch(commands), host), .ok)
                 } else {
@@ -1107,7 +1111,7 @@ final class NavigationPageTests: XCTestCase {
         ]), host), .ok)
         XCTAssertNil(owner.controller.navigationBar.titleTextAttributes)
         XCTAssertNil(owner.controller.navigationBar.largeTitleTextAttributes)
-        let original = try XCTUnwrap(bar.rightBarButtonItems)
+        var original = try XCTUnwrap(bar.rightBarButtonItems)
         XCTAssertEqual(original.count, 4)
         XCTAssertTrue(original[0] === host.nativeItem(14))
         XCTAssertTrue(original[1] === host.nativeItem(13))
@@ -1162,6 +1166,77 @@ final class NavigationPageTests: XCTestCase {
         ]), host), .ok)
         XCTAssertNil(original[3].tintColor)
         referenceItems[0].tintColor = nil
+
+        // Both slots may use native prominence. The authored glyph must not
+        // consume the tint channel that UIKit uses to color the fill.
+        XCTAssertEqual(natively_ios_app_bar_button_abi_version(), 2)
+        let fill = NativelyValue.colorValue(0xff00af5a)
+        let glyph = NativelyValue.colorValue(0xff000000)
+        let referenceImage = referenceItems[0].image
+        referenceItems[0].image = referenceImage?.withTintColor(.black, renderingMode: .alwaysOriginal)
+        referenceItems[0].tintColor = NativelyTextStyleResolver.resolveColor(0xff00af5a)
+        referenceItems[0].style = .prominent
+        for leading in [true, false] {
+            XCTAssertEqual(apply(batch([
+                barProperty(11, "appBarLeadingId", leading ? .intValue(12) : .nullValue),
+                barProperty(11, "appBarIOSActionGroups", .stringValue(leading ? "2" : "1,2")),
+                barProperty(12, "buttonIOSBarProminent", .boolValue(true)),
+                barProperty(12, "buttonIconColor", fill),
+                barProperty(12, "buttonIOSBarForegroundColor", glyph)
+            ]), host), .ok)
+            let item = try XCTUnwrap(host.nativeItem(12))
+            XCTAssertTrue(item === original[3])
+            XCTAssertTrue(leading ? bar.leftBarButtonItem === item : bar.rightBarButtonItems?.contains(item) == true)
+            XCTAssertNil(item.customView)
+            XCTAssertEqual(item.style, .prominent)
+            XCTAssertEqual(item.tintColor, NativelyTextStyleResolver.resolveColor(0xff00af5a))
+            XCTAssertEqual(item.image?.renderingMode, .alwaysOriginal)
+            XCTAssertEqual(item.accessibilityLabel, "Action 12")
+            let target = try XCTUnwrap(item.target as? NSObject)
+            let action = try XCTUnwrap(item.action)
+            let before = presses
+            _ = target.perform(action, with: item)
+            XCTAssertEqual(presses, before + 1)
+            let paintedImage = try XCTUnwrap(item.image)
+            referencePage.navigationItem.leftBarButtonItem = leading ? referenceItems[0] : nil
+            referencePage.navigationItem.rightBarButtonItems = leading
+                ? [referenceItems[2], referenceItems[1]]
+                : [referenceItems[2], referenceItems[1], .fixedSpace(), referenceItems[0]]
+            for appearance: UIUserInterfaceStyle in [.light, .dark] {
+                window.overrideUserInterfaceStyle = appearance
+                referenceWindow.overrideUserInterfaceStyle = appearance
+                owner.controller.view.layoutIfNeeded()
+                reference.view.layoutIfNeeded()
+                XCTAssertEqual(item.image, paintedImage)
+                XCTAssertEqual(item.tintColor, NativelyTextStyleResolver.resolveColor(0xff00af5a))
+                let actual = frames(owner.controller.navigationBar)
+                let expected = frames(reference.navigationBar)
+                XCTAssertEqual(actual.count, 3)
+                XCTAssertEqual(expected.count, 3)
+                for (ours, native) in zip(actual, expected) {
+                    XCTAssertEqual(ours.minX, native.minX, accuracy: 0.5)
+                    XCTAssertEqual(ours.minY, native.minY, accuracy: 0.5)
+                    XCTAssertEqual(ours.width, native.width, accuracy: 0.5)
+                    XCTAssertEqual(ours.height, native.height, accuracy: 0.5)
+                }
+            }
+        }
+        window.overrideUserInterfaceStyle = .unspecified
+        referenceWindow.overrideUserInterfaceStyle = .unspecified
+        referenceItems[0].image = referenceImage
+        referenceItems[0].tintColor = nil
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "buttonIOSBarProminent", .nullValue)
+        ]), host), .invalidPropertyType)
+        XCTAssertEqual(original[3].style, .prominent)
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "buttonIOSBarForegroundColor", .nullValue),
+            barProperty(12, "buttonIconColor", .nullValue)
+        ]), host), .ok)
+        XCTAssertNotEqual(original[3].image?.renderingMode, .alwaysOriginal)
+        // Moving a real item between slots removes and reinstates the
+        // generated fixed space. Only the real item identities must survive.
+        original[2] = try XCTUnwrap(bar.rightBarButtonItems?[2])
 
         for titleSize: Int64 in [0, 2] {
             XCTAssertEqual(apply(batch([barProperty(11, "appBarTitleSize", .intValue(titleSize))]), host), .ok)

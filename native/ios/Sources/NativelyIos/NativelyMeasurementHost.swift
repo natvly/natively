@@ -862,7 +862,10 @@ public enum NativelyMeasurementHost {
 
     static func hostedButtonConfiguration(_ properties: [String: NativelyValue],
         contentSize: CGSize? = nil) throws -> ButtonConfiguration {
-        guard properties["buttonHostedControl"] == .intValue(1) else { throw ButtonFittingError.configuration }
+        guard properties["buttonHostedControl"] == .intValue(1),
+              properties["buttonIOSBarForegroundColor"] == nil else {
+            throw ButtonFittingError.configuration
+        }
         for axis in ["Width", "Height"] {
             func value(_ name: String, _ fallback: Double) throws -> Double {
                 guard let entry = properties["buttonHosted" + name + axis] else { return fallback }
@@ -938,7 +941,7 @@ public enum NativelyMeasurementHost {
         "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
         "buttonIconSymbol", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
         "buttonSelected", "semanticsLabel", "textDirection", "buttonIOSBarSharesBackground",
-        "buttonIOSBarProminent", "nativeTheme"
+        "buttonIOSBarProminent", "buttonIOSBarForegroundColor", "nativeTheme"
     ]
 
     static func barItemConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
@@ -978,7 +981,20 @@ public enum NativelyMeasurementHost {
         }
         if case .stringValue(let label)? = properties["semanticsLabel"] { input.semanticsLabel = label }
         if case .boolValue(let selected)? = properties["buttonSelected"] { input.selected = selected }
-        return try prepareButtonContent(input)
+        var prepared = try prepareButtonContent(input)
+        if let value = properties["buttonIOSBarForegroundColor"] {
+            guard #available(iOS 26.0, *),
+                  properties["buttonIOSBarProminent"] == .boolValue(true),
+                  case .colorValue(let color) = value else {
+                throw ButtonFittingError.configuration
+            }
+            // A prominent item's tint controls its fill. Supply authored ink
+            // through the symbol image while UIKit keeps the toolbar surface.
+            prepared.iconImage = prepared.iconImage?.withTintColor(
+                NativelyTextStyleResolver.resolveColor(color), renderingMode: .alwaysOriginal
+            )
+        }
+        return prepared
     }
 
     static func validButtonProperty(_ name: String, _ value: NativelyValue) -> Bool {
@@ -2462,6 +2478,7 @@ public func natively_ios_content_button_measurement_abi_version() -> UInt32 {
 
 @_cdecl("natively_ios_app_bar_button_abi_version")
 public func natively_ios_app_bar_button_abi_version() -> UInt32 {
+    if #available(iOS 26.0, *) { return 2 }
     if #available(iOS 16.0, *) { return 1 }
     return 0
 }

@@ -14,7 +14,7 @@ import 'package:test/test.dart';
 const _context = ConfiguredButtonMeasurementContext(
   platform: 1,
   mappingVersion: 9,
-  appBarButtonHostingVersion: 1,
+  appBarButtonHostingVersion: 2,
   appBarContentVersion: 1,
   osMajorVersion: 27,
   osMinorVersion: 0,
@@ -477,8 +477,7 @@ class _RecoveryBarState extends State<_RecoveryBar> {
       IconButton(
         key: const ValueKey('recovering-action'),
         onPressed: () {},
-        ios: invalid ? const IOSBarItemStyle.prominent() : null,
-        color: invalid ? const Color(0xff123456) : null,
+        ios: invalid ? const IOSButtonStyle() : null,
         icon: const Icon.adaptive(
           material: Icons.add,
           sfSymbol: SFSymbols.plus,
@@ -714,7 +713,10 @@ class _BarVariant extends StatelessWidget {
       ios: appearance ?? iosStyle,
       isSelected: selected,
       style: configured
-          ? IconButton.styleFrom(foregroundColor: Colors.red)
+          ? IconButton.styleFrom(
+              foregroundColor: Colors.red,
+              padding: EdgeInsets.zero,
+            )
           : null,
       icon: const Icon.adaptive(
         material: Icons.home,
@@ -728,7 +730,298 @@ class _BarVariant extends StatelessWidget {
   }
 }
 
+class _ColorBar extends StatelessWidget {
+  const _ColorBar({
+    this.ios,
+    this.style,
+    this.iconColor,
+    this.leading = false,
+    this.grouped = false,
+  });
+
+  final IOSBarItemStyle? ios;
+  final ButtonStyle? style;
+  final Color? iconColor;
+  final bool leading;
+  final bool grouped;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = IconButton.filledTonal(
+      key: const ValueKey('save'),
+      onPressed: () {},
+      ios: ios,
+      style: style,
+
+      icon: Icon.adaptive(
+        sfSymbol: SFSymbols.checkmark,
+        material: Icons.check,
+        color: iconColor,
+      ),
+    );
+
+    return AppBar(
+      ios: grouped
+          ? const IOSAppBarStyle(
+              actionGroups: [
+                IOSBarActionGroup([ValueKey('save'), ValueKey('undo')]),
+              ],
+            )
+          : null,
+
+      title: const Text('Add Note'),
+
+      leading: leading
+          ? action
+          : IconButton.filledTonal(
+              onPressed: () {},
+
+              icon: const Icon.adaptive(
+                sfSymbol: SFSymbols.xmark,
+                material: Icons.close,
+              ),
+            ),
+
+      actions: [
+        if (!leading) action,
+
+        if (grouped)
+          IconButton(
+            key: const ValueKey('undo'),
+            onPressed: () {},
+
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.arrowUturnBackward,
+              material: Icons.undo,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 void main() {
+  const green = Color(0xFF00AF5A);
+  final addNoteColors = IconButton.styleFrom(
+    backgroundColor: green,
+    foregroundColor: Colors.black,
+  );
+  NativeNode saveItem(_Fixture fixture, {bool android = false}) =>
+      fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) =>
+            node.viewType.value == 'AppBarIconButton' &&
+            (android
+                ? node.properties['buttonIconCodePoint'] ==
+                      NativeIntValue(Icons.check.codePoint)
+                : node.properties['buttonIconSymbol'] ==
+                      const NativeStringValue('checkmark')),
+      );
+
+  for (final leading in [false, true]) {
+    test('system bar colors and clearing retain the item ($leading)', () {
+      final fixture = _Fixture(
+        _ColorBar(style: addNoteColors, leading: leading),
+      );
+      addTearDown(fixture.dispose);
+      final item = saveItem(fixture);
+      expect(item.properties['buttonHostedControl'], isNull);
+      expect(
+        item.properties['buttonIOSBarProminent'],
+        const NativeBoolValue(true),
+      );
+      expect(
+        item.properties['buttonIOSBarSharesBackground'],
+        const NativeBoolValue(false),
+      );
+      expect(item.properties['buttonIconColor'], NativeColorValue(green.value));
+      expect(
+        item.properties['buttonIOSBarForegroundColor'],
+        NativeColorValue(Colors.black.value),
+      );
+
+      for (final (ios, fill, glyph, shares) in const [
+        (
+          IOSBarItemStyle.shared(foregroundColor: Colors.red),
+          null,
+          Colors.red,
+          true,
+        ),
+        (
+          IOSBarItemStyle.standalone(foregroundColor: Colors.red),
+          null,
+          Colors.red,
+          false,
+        ),
+        (IOSBarItemStyle.prominent(fill: green), green, null, false),
+        (
+          IOSBarItemStyle.prominent(foregroundColor: Colors.red),
+          null,
+          Colors.red,
+          false,
+        ),
+        (
+          IOSBarItemStyle.prominent(fill: green, foregroundColor: Colors.red),
+          green,
+          Colors.red,
+          false,
+        ),
+      ]) {
+        final plain =
+            ios == const IOSBarItemStyle.shared(foregroundColor: Colors.red) ||
+            ios ==
+                const IOSBarItemStyle.standalone(foregroundColor: Colors.red);
+        final batch = fixture.update(
+          _ColorBar(
+            ios: ios,
+            style: plain ? addNoteColors : null,
+            iconColor: plain ? Colors.blue : null,
+            leading: leading,
+          ),
+        );
+        final next = saveItem(fixture);
+        expect(next.id, item.id);
+        expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+        expect(next.properties['buttonHostedControl'], isNull);
+        expect(
+          next.properties['buttonIOSBarSharesBackground'],
+          shares ? null : const NativeBoolValue(false),
+        );
+        final tint = plain ? glyph : fill;
+        expect(
+          next.properties['buttonIconColor'],
+          tint == null ? null : NativeColorValue(tint.value),
+        );
+        expect(
+          next.properties['buttonIOSBarForegroundColor'],
+          plain || glyph == null ? null : NativeColorValue(glyph.value),
+        );
+      }
+      fixture.update(_ColorBar(leading: leading));
+      expect(saveItem(fixture).id, item.id);
+      expect(
+        saveItem(fixture).properties,
+        isNot(contains('buttonIOSBarForegroundColor')),
+      );
+    });
+  }
+
+  test('inferred bar fill requires a singleton declared group', () {
+    expect(
+      () => _Fixture(_ColorBar(style: addNoteColors, grouped: true)),
+      throwsA(
+        isA<ArgumentError>().having(
+          (error) => error.message,
+          'group',
+          contains('singleton'),
+        ),
+      ),
+    );
+    final shared = _Fixture(
+      _ColorBar(
+        style: addNoteColors,
+        grouped: true,
+        ios: const IOSBarItemStyle.shared(),
+      ),
+    );
+    addTearDown(shared.dispose);
+    expect(saveItem(shared).properties['buttonIOSBarProminent'], isNull);
+    expect(
+      saveItem(shared).properties['buttonIconColor'],
+      NativeColorValue(Colors.black.value),
+    );
+  });
+
+  test('custom transient color resolvers retain the configured control', () {
+    final fixture = _Fixture(
+      _ColorBar(
+        style: ButtonStyle(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.pressed)
+                ? Colors.red
+                : Colors.black,
+          ),
+        ),
+      ),
+    );
+    addTearDown(fixture.dispose);
+    expect(
+      saveItem(fixture).properties['buttonHostedControl'],
+      const NativeIntValue(1),
+    );
+  });
+
+  test('older iOS maps foreground or fill into its single glyph tint', () {
+    const context = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 9,
+      appBarButtonHostingVersion: 1,
+      osMajorVersion: 18,
+      osMinorVersion: 0,
+      osPatchVersion: 0,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'older UIKit',
+    );
+    final fixture = _Fixture(_ColorBar(style: addNoteColors), context: context);
+    addTearDown(fixture.dispose);
+    expect(
+      saveItem(fixture).properties['buttonIconColor'],
+      NativeColorValue(Colors.black.value),
+    );
+    expect(saveItem(fixture).properties['buttonIOSBarProminent'], isNull);
+    fixture.update(
+      const _ColorBar(ios: IOSBarItemStyle.prominent(fill: green)),
+    );
+    expect(
+      saveItem(fixture).properties['buttonIconColor'],
+      NativeColorValue(green.value),
+    );
+    expect(saveItem(fixture).properties['buttonIOSBarForegroundColor'], isNull);
+  });
+
+  test(
+    'Android keeps shared Add Note colors and ignores the iOS bar override',
+    () {
+      const context = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 2,
+        appBarButtonHostingVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+        nativeButtonTypographyVersion: 1,
+        metricContextSerial: 7,
+        density: 3,
+        locale: 'en',
+        resourceIdentity: 'Material',
+      );
+      final fixture = _Fixture(
+        _ColorBar(style: addNoteColors),
+        context: context,
+      );
+      addTearDown(fixture.dispose);
+      final expected = saveItem(fixture, android: true);
+      expect(
+        expected.properties['buttonBackground'],
+        NativeColorValue(green.value),
+      );
+      expect(
+        expected.properties['buttonIconColor'],
+        NativeColorValue(Colors.black.value),
+      );
+      fixture.update(
+        _ColorBar(
+          style: addNoteColors,
+          ios: const IOSBarItemStyle.prominent(
+            fill: Colors.blue,
+            foregroundColor: Colors.red,
+          ),
+        ),
+      );
+      expect(saveItem(fixture, android: true).properties, expected.properties);
+    },
+  );
+
   test(
     'IndexedStack retains native AppBar actions and dispatches only the active branch',
     () {
@@ -1178,71 +1471,24 @@ void main() {
 
   for (final leading in [false, true]) {
     test(
-      'filled toolbar default and explicit overrides in leading $leading',
+      'AppBar rejects IOSButtonStyle in either IconButton slot ($leading)',
       () {
-        final fixture = _Fixture(const AppBar());
-        addTearDown(fixture.dispose);
-        NativeNodeId? retained;
-        var calls = 0;
-        for (final appearance in [
-          null,
-          IOSButtonAppearance.plain,
-          IOSButtonAppearance.prominentGlass,
-          IOSButtonAppearance.glass,
-          null,
+        for (final style in const [
+          IOSButtonStyle(),
+          IOSButtonStyle(backgroundColor: Colors.green),
         ]) {
-          fixture.update(
-            _BarVariant(
-              2,
-              null,
-              leading: leading,
-              iosStyle: IOSButtonStyle(
-                appearance: appearance,
-                foregroundColor: Colors.red,
-                backgroundColor: appearance == IOSButtonAppearance.glass
-                    ? null
-                    : Colors.green,
+          expect(
+            () => _Fixture(
+              _BarVariant(2, null, leading: leading, iosStyle: style),
+            ),
+            throwsA(
+              isA<UnsupportedError>().having(
+                (error) => error.message,
+                'migration',
+                allOf(contains('IOSBarItemStyle'), contains('AppBar.leading')),
               ),
-              onPressed: () => calls++,
             ),
           );
-          final node = fixture.engine.committedSnapshot.nodes.values
-              .singleWhere((node) => node.viewType.value == 'AppBarIconButton');
-          retained ??= node.id;
-          expect(node.id, retained);
-          expect(
-            node.properties['buttonHostedControl'],
-            const NativeValue.int(1),
-          );
-          expect(
-            node.properties['buttonIOSBarProminent'],
-            appearance == null ? const NativeValue.bool(true) : null,
-          );
-          expect(
-            node.properties['buttonIOSAppearance'],
-            NativeValue.int(
-              appearance == null || appearance == IOSButtonAppearance.plain
-                  ? 1
-                  : appearance == IOSButtonAppearance.glass
-                  ? 9
-                  : 10,
-            ),
-          );
-          expect(
-            node.properties['buttonBackground'],
-            appearance == IOSButtonAppearance.glass
-                ? null
-                : const NativeValue.color(0xff00ff00),
-          );
-          expect(
-            node.properties['buttonIconColor'],
-            const NativeValue.color(0xffff0000),
-          );
-          final before = calls;
-          fixture.root.dispatchEvent(
-            NativeEventDescriptor(nodeId: node.id, eventType: 'onPressed'),
-          );
-          expect(calls, before + 1);
         }
       },
     );
@@ -2497,62 +2743,6 @@ void main() {
     });
   }
 
-  for (final platform in [1, 2]) {
-    for (final source in ['Icon.color', 'IconButton.color', 'textColor']) {
-      test('prominent rejects $source on platform $platform', () {
-        final context = ConfiguredButtonMeasurementContext(
-          nativeButtonTypographyVersion: 1,
-          nativeButtonIconMetricsVersion: 1,
-          platform: platform,
-          staticAppBarMeasurementVersion: 2,
-          mappingVersion: platform == 1 ? 9 : 3,
-          metricContextSerial: 1,
-          density: 2,
-          locale: 'en',
-          resourceIdentity: 'fixture',
-          osMajorVersion: 27,
-          osMinorVersion: 0,
-          osPatchVersion: 0,
-        );
-        Widget bar = AppBar(
-          actions: [
-            IconButton(
-              onPressed: () {},
-              color: source == 'IconButton.color' ? Colors.red : null,
-              ios: const IOSBarItemStyle.prominent(),
-              icon: Icon.adaptive(
-                material: Icons.add,
-                sfSymbol: SFSymbols.plus,
-                color: source == 'Icon.color' ? Colors.red : null,
-              ),
-            ),
-          ],
-        );
-        if (source == 'textColor') {
-          bar = Theme(
-            data: const ThemeData(
-              brightness: Brightness.light,
-              textStyle: TextStyle(color: Colors.red),
-            ),
-            child: bar,
-          );
-        }
-        expect(
-          () => _Fixture(bar, context: context),
-          throwsA(
-            isA<UnsupportedError>()
-                .having((e) => e.message, 'source', contains(source))
-                .having(
-                  (e) => e.message,
-                  'alternative',
-                  contains('prominent(fill: X)'),
-                ),
-          ),
-        );
-      });
-    }
-  }
-
   test('prominent fill is explicit and clearing retains identity', () {
     final fixture = _Fixture(const _StyledBar(null));
     addTearDown(fixture.dispose);
@@ -3689,7 +3879,11 @@ void main() {
     );
     addTearDown(fixture.dispose);
 
-    List<NativeNode> envelopes() => fixture.engine.committedSnapshot.nodes.values
+    List<NativeNode> envelopes() => fixture
+        .engine
+        .committedSnapshot
+        .nodes
+        .values
         .where((node) => node.viewType.value == 'AppBarEnvelope')
         .toList();
 
@@ -4463,7 +4657,7 @@ void main() {
     },
   );
 
-  for (final parameter in ['ios: IOSButtonStyle', 'style', 'padding']) {
+  for (final parameter in ['style', 'padding']) {
     test('old host rejects configured action $parameter', () {
       expect(
         () => _Fixture(
@@ -4475,9 +4669,6 @@ void main() {
                   material: Icons.save,
                   sfSymbol: SFSymbols.squareAndArrowDown,
                 ),
-                ios: parameter == 'ios: IOSButtonStyle'
-                    ? const IOSButtonStyle(backgroundColor: Color(0xff000000))
-                    : null,
                 style: parameter == 'style' ? const ButtonStyle() : null,
                 padding: parameter == 'padding' ? EdgeInsets.zero : null,
               ),
@@ -4507,7 +4698,7 @@ void main() {
   }
 
   test(
-    'title and action keys are independent; invalid prominent tint fails before commit',
+    'title and action keys are independent; unavailable prominent tint fails before commit',
     () {
       final fixture = _Fixture(
         AppBar(
@@ -4522,6 +4713,18 @@ void main() {
               ),
             ),
           ],
+        ),
+        context: const ConfiguredButtonMeasurementContext(
+          platform: 1,
+          mappingVersion: 9,
+          appBarButtonHostingVersion: 1,
+          osMajorVersion: 26,
+          osMinorVersion: 4,
+          osPatchVersion: 0,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'UIKit host v1',
         ),
       );
       addTearDown(fixture.dispose);
@@ -4542,7 +4745,13 @@ void main() {
             ],
           ),
         ),
-        throwsUnsupportedError,
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'capability',
+            contains('AppBar button hosting ABI v2'),
+          ),
+        ),
       );
       expect(fixture.engine.committedSnapshot, same(committed));
     },

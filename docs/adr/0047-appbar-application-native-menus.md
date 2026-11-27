@@ -83,6 +83,9 @@ default/semantic-filled icon and live-avatar controls supply content while the
 bar owns the contextual surface. Direct callback-controlled opening is preserved;
 ordinary simple icons remain system bar items. Approved T1 extends this contextual policy to eligible
 implicit filled-tonal controls in both slots, using one isolated toolbar background.
+The [issue #26 amendment](0038-adaptive-native-icons.md#approved-amendment--hosted-iconbutton-colours-2026-11-27)
+adds a system-item mapping for qualifying color-only overrides outside the
+configured menu-anchor path.
 Explicit factories, explicit sharing/groups and body fitting remain authoritative.
 Parent grouping/leading changes reconfigure retained items through the existing
 transaction; clearing restores contextual defaults. Matched native references and

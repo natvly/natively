@@ -1081,11 +1081,12 @@ text-button iOS styling and the hosted family-1 toolbar default require mapping 
 older hosts fail explicitly before transport. This is a versioned interpretation
 extension, not a new mutation layout or opcode.
 
-### AppBar configured-button hosting capability v1 (ADR-0038)
+### AppBar button hosting capability (ADR-0038)
 
-Optional `natively_<platform>_app_bar_button_abi_version()` returns 1 for expanded
-leading/actions hosting; absent or unknown versions reject expanded configurations
-in Dart before transport. iOS reports 1 on iOS 16+, 0 earlier; Android reports 1.
+Optional `natively_<platform>_app_bar_button_abi_version()` returns at least 1
+for expanded leading/actions hosting. Absent or zero rejects expanded
+configuration before transport. iOS reports 2 on iOS 26+, 1 on iOS 16–25,
+and 0 earlier. Android reports 1.
 The FFI adapter adds this independently queried value to the immutable measurement
 context/cache identity. No NATM/NATR bytes, mutation record layouts or opcodes change.
 Development consumers must provide the same capability in their measurement service;
@@ -1111,6 +1112,14 @@ shared/standalone requests remain system-item-only. Prominence also admits
 configured text and image-and-text controls: the UIBarButtonItem owns prominence
 and fill, while its configured custom view supplies content and interaction.
 Null clearing returns native defaults.
+
+Version 2 admits the optional color property `buttonIOSBarForegroundColor`
+only on an iOS 26+ prominent system AppBarIconButton. The host prepares an
+original-rendered SF Symbol for that color and preserves the existing
+`buttonIconColor` as the prominent item's fill tint. Clearing the foreground
+restores UIKit's contrast. The host validates the final system-item mode and
+prominence before changing the native item. Version 1 retains the existing
+single tint mapping, including the glyph fallback before iOS 26.
 
 UIKit uses existing UIButton construction/fitting and UIBarButtonItem customView;
 Android uses existing Button/MaterialButton fitting and finite Toolbar LayoutParams.

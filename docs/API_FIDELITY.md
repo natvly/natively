@@ -1884,6 +1884,15 @@ does not imply identical painted geometry. See
 
 ### AppBar iOS grouping extensions — 23 October 2026
 
+The [27 November toolbar color amendment](tasks/app_bar_icon_colors_2026-11-27.md)
+updates the historical hosted IconButton rules below. Pinned Flutter 3.47.2
+parameters retain their classifications and Android mappings. Natively's
+`IOSBarItemStyle` adds only the optional `foregroundColor` extension.
+UIKit chooses the native bar item shape and grouping. An isolated prominent
+system item can use an authored symbol foreground independently of its fill.
+The accepted context for `IOSButtonStyle` now excludes AppBar IconButton
+slots. Configured text and ordinary body button styling retain their contracts.
+
 The existing complete pinned Flutter 3.47.2 AppBar inventory (34 constructor
 entries) and IconButton inventories (26 entries per constructor, 26 styleFrom
 entries) remain the baseline audit. No baseline classification changes.

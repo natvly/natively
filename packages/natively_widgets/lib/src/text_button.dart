@@ -250,10 +250,7 @@ class TextButton extends NativeControl {
     WidgetStateProperty<Color?>? color(Color? normal, Color? disabled) =>
         normal == null && disabled == null
         ? null
-        : WidgetStateProperty.resolveWith(
-            (states) =>
-                states.contains(WidgetState.disabled) ? disabled : normal,
-          );
+        : _ButtonStyleFromColor(normal, disabled);
     final overlay = overlayColor ?? foregroundColor;
     return ButtonStyle(
       foregroundColor: color(foregroundColor, disabledForegroundColor),
@@ -371,6 +368,20 @@ class TextButton extends NativeControl {
 
 /// Retains styleFrom provenance through ButtonStyle.copyWith/merge and themes.
 /// Keeps public state resolution while separating native feedback mapping.
+// System bar items can resolve disabled styling without observing UIKit's
+// transient press/hover/focus state. Retain how styleFrom built these values
+// so arbitrary state resolvers can stay on the configured control path.
+class _ButtonStyleFromColor extends WidgetStateProperty<Color?> {
+  const _ButtonStyleFromColor(this.normal, this.disabled);
+
+  final Color? normal;
+  final Color? disabled;
+
+  @override
+  Color? resolve(Set<WidgetState> states) =>
+      states.contains(WidgetState.disabled) ? disabled : normal;
+}
+
 class _TextButtonOverlay extends WidgetStateProperty<Color?> {
   const _TextButtonOverlay(this.color, {required this.derivedFromForeground})
     : fallback = null,
@@ -632,12 +643,54 @@ class _ConfiguredButtonElement extends NativeControlElement
   IOSBarItemStyle? get _hostedBarStyle {
     if (!hosted) return null;
     if (button._iosBarItem case final explicit?) return explicit;
-    if (root.measurementContext?.platform == 1 &&
-        button.iconButton?._profile == 2 &&
+    if (root.measurementContext?.platform != 1) return null;
+    if (_usesSystemBarColors) {
+      final styleStates = _styleStates;
+      final fill =
+          button.style?.backgroundColor?.resolve(styleStates) ??
+          IconButtonTheme.of(this).style?.backgroundColor?.resolve(styleStates);
+      if (fill != null) return IOSBarItemStyle.prominent(fill: fill);
+      if (button.iconButton?._profile == 3) {
+        Element? owner = parent;
+        while (owner != null && owner is! _AppBarElement) {
+          owner = owner.parent;
+        }
+        if (owner is _AppBarElement &&
+            (owner.widget as AppBar).ios?.actionGroups == null) {
+          return const IOSBarItemStyle.standalone();
+        }
+      }
+    }
+    if (button.iconButton?._profile == 2 &&
         button._iosStyle?.appearance == null) {
       return const IOSBarItemStyle.prominent();
     }
     return null;
+  }
+
+  // A local color-only override must not move an image-only item into the
+  // ordinary button factory. Keep an existing configured representation when
+  // the content, theme, or interaction needs the full control contract.
+  bool get _usesSystemBarColors {
+    final icon = button.iconButton;
+    if (!hosted ||
+        root.measurementContext?.platform != 1 ||
+        icon == null ||
+        _menuAnchor != null ||
+        _composedContent != null) {
+      return false;
+    }
+    final local = icon.style;
+    final theme = IconButtonTheme.of(this).style;
+    if (local == null && (button._iosBarItem == null || theme == null)) {
+      return false;
+    }
+    return (local == null || IconButton._hasOnlyBarItemColors(local)) &&
+        (theme == null || IconButton._hasOnlyBarItemColors(theme)) &&
+        !icon._requiresHostedControl(
+          useBarItemAppearance: true,
+          useBarItemColors: true,
+        );
   }
 
   // Android menus can anchor the existing toolbar item View. Association alone
@@ -648,18 +701,30 @@ class _ConfiguredButtonElement extends NativeControlElement
       ((_menuAnchor != null && root.measurementContext?.platform == 1) ||
           _ordinaryRequiresHostedControl);
 
-  bool get _ordinaryRequiresHostedControl =>
-      _composedContent != null ||
-      button.iconButton == null ||
-      button.iconButton!._requiresHostedControl(
-        useBarItemAppearance:
-            root.measurementContext?.platform == 1 && _hostedBarStyle != null,
-      ) ||
-      IconButtonTheme.of(this).style != null;
+  bool get _ordinaryRequiresHostedControl {
+    final icon = button.iconButton;
+    if (_composedContent != null || icon == null) return true;
+    if (_usesSystemBarColors) return false;
+
+    return icon._requiresHostedControl(
+          useBarItemAppearance:
+              root.measurementContext?.platform == 1 && _hostedBarStyle != null,
+        ) ||
+        IconButtonTheme.of(this).style != null;
+  }
 
   WidgetStatesController get states =>
       button.statesController ??
       (_internalController ??= WidgetStatesController());
+
+  Set<WidgetState> get _styleStates => Set<WidgetState>.unmodifiable(
+    {
+      ...states.value,
+      if (!button.enabled) WidgetState.disabled,
+      if (button.iconButton?.isSelected == true) WidgetState.selected,
+    }..removeWhere((state) => state == WidgetState.disabled && button.enabled),
+  );
+
   FocusNode get focus => button.focusNode ?? (_internalFocus ??= FocusNode());
 
   void _styleChanged() {
@@ -1104,6 +1169,12 @@ class _ConfiguredButtonElement extends NativeControlElement
         'Use ios: IOSButtonStyle for a standalone button.',
       );
     }
+    if (hosted && button.iconButton?._iosStyle != null) {
+      throw UnsupportedError(
+        'IOSButtonStyle is for ordinary buttons. Use IOSBarItemStyle in '
+        'AppBar.leading or AppBar.actions IconButton slots.',
+      );
+    }
     if (button.iconButton == null &&
         button._iosBarItem != null &&
         !button._iosBarItem!._prominent) {
@@ -1163,20 +1234,16 @@ class _ConfiguredButtonElement extends NativeControlElement
       }
     }
     final barStyle = _hostedBarStyle;
-    if (_hostedControl && context.appBarButtonHostingVersion != 1) {
+    if (_hostedControl && context.appBarButtonHostingVersion < 1) {
       throw UnsupportedError(
         'Configured AppBar.leading/actions buttons require AppBar button hosting ABI v1. Rebuild/update the native host.',
       );
     }
-    if (!_hostedControl &&
-        barStyle?._prominent == true &&
-        ((button.iconButton?.color != null) ||
-            (_iconSource?.widget as Icon?)?.color != null ||
-            next.properties.containsKey('textColor'))) {
+    if (barStyle?.foregroundColor != null &&
+        (button.iconButton == null || _iconSource == null)) {
       throw UnsupportedError(
-        'On a prominent AppBar action UIKit chooses the glyph colour; '
-        'Icon.color, IconButton.color and textColor cannot be used. Use '
-        'ios: IOSBarItemStyle.prominent(fill: X) to colour the item.',
+        'IOSBarItemStyle.foregroundColor requires an image-only AppBar '
+        'IconButton. Style configured text or composed content directly.',
       );
     }
     final isolated =
@@ -1184,6 +1251,28 @@ class _ConfiguredButtonElement extends NativeControlElement
         barStyle?._isolated == true &&
         _iosBarItemBackgrounds(context, barStyle!);
     final prominent = isolated && barStyle._prominent;
+    final systemProminent =
+        context.platform == 1 &&
+        !_hostedControl &&
+        barStyle?._prominent == true;
+    final systemGlyph = systemProminent
+        ? next.properties['buttonIconColor']
+        : null;
+    final systemFill = systemProminent
+        ? barStyle!.fill == null
+              ? (_usesSystemBarColors
+                    ? next.properties['buttonBackground']
+                    : null)
+              : NativeValue.color(barStyle.fill!.value)
+        : null;
+    if (prominent &&
+        systemGlyph != null &&
+        context.appBarButtonHostingVersion < 2) {
+      throw UnsupportedError(
+        'Independent prominent AppBar glyph and fill colors require '
+        'AppBar button hosting ABI v2. Rebuild/update the iOS host.',
+      );
+    }
     if (!hosted) {
       final node = layoutNode as _ConfiguredButtonLayoutNode;
       node.geometryChanged = () => root.markPropertyChanged(nativeId);
@@ -1199,13 +1288,11 @@ class _ConfiguredButtonElement extends NativeControlElement
                 'buttonIOSBarSharesBackground': const NativeValue.bool(false),
               if (prominent)
                 'buttonIOSBarProminent': const NativeValue.bool(true),
-              // A prominent system item's fill is its tint; before iOS 26 the
-              // tint alone carries the emphasis.
-              if (context.platform == 1 &&
-                  barStyle?._prominent == true &&
-                  !_hostedControl &&
-                  barStyle!.fill != null)
-                'buttonIconColor': NativeValue.color(barStyle.fill!.value),
+              // Before iOS 26 the single tint channel belongs to the glyph.
+              'buttonIconColor': ?(prominent
+                  ? systemFill
+                  : systemGlyph ?? systemFill),
+              if (prominent) 'buttonIOSBarForegroundColor': ?systemGlyph,
               if (_hostedControl) ...{
                 ...next.properties,
                 if (_composedContent case final content?) ...{
@@ -1262,7 +1349,7 @@ class _ConfiguredButtonElement extends NativeControlElement
                       'semanticsLabel',
                       'textDirection',
                     }.contains(entry.key) &&
-                    !(prominent &&
+                    !(systemProminent &&
                         (entry.key == 'buttonIconColor' ||
                             entry.key == 'textColor')))
                   entry.key: entry.value,
@@ -1584,15 +1671,7 @@ class _ButtonConfiguration {
         'use ButtonStyle.side for a border without replacing that shape.',
       );
     }
-    final stateSet = Set<WidgetState>.unmodifiable(
-      {
-        ...element.states.value,
-        if (!button.enabled) WidgetState.disabled,
-        if (iconButton?.isSelected == true) WidgetState.selected,
-      }..removeWhere(
-        (state) => state == WidgetState.disabled && button.enabled,
-      ),
-    );
+    final stateSet = element._styleStates;
     T? resolve<T>(
       WidgetStateProperty<T?>? local,
       WidgetStateProperty<T?>? inherited,
@@ -1696,6 +1775,7 @@ class _ButtonConfiguration {
         themeStyle?.iconAlignment ??
         IconAlignment.start;
     final iconColor =
+        (context.platform == 1 ? barStyle?.foregroundColor : null) ??
         iosStyle?.foregroundColor ??
         icon?.color ??
         resolve(contentLocalStyle?.iconColor, contentThemeStyle?.iconColor) ??
@@ -1744,10 +1824,17 @@ class _ButtonConfiguration {
             [fixed.width, fixed.height].any((v) => v.isNaN || v < 0))) {
       throw ArgumentError('Invalid button style size bounds.');
     }
+    final sharedBackground =
+        context.platform == 1 &&
+            element.hosted &&
+            iconButton != null &&
+            button._iosBarItem?._prominent == false
+        ? null
+        : resolve(localStyle?.backgroundColor, themeStyle?.backgroundColor);
     final background =
         (hostedBarControl && barStyle._prominent ? barStyle.fill : null) ??
         iosStyle?.backgroundColor ??
-        resolve(localStyle?.backgroundColor, themeStyle?.backgroundColor);
+        sharedBackground;
 
     Color? nativeOverlay(WidgetStateProperty<Color?>? property) {
       // UIKit owns ordinary system-button feedback. A Material overlay derived

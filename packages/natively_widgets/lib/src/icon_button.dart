@@ -120,9 +120,9 @@ class IOSButtonStateColors {
 }
 
 /// iOS configuration shared by the admitted button variants.
-/// IOSButtonStyle configures a native control standalone or in either AppBar
-/// slot. IOSBarItemStyle explicitly requests a system toolbar item. Android
-/// validates context but keeps Material rendering.
+/// IOSButtonStyle configures an ordinary native control. AppBar IconButton
+/// slots use IOSBarItemStyle. Android validates context and keeps Material
+/// rendering.
 sealed class IOSButtonConfiguration {
   const IOSButtonConfiguration();
 }
@@ -253,33 +253,41 @@ typedef IOSIconButtonAppearance = IOSButtonAppearance;
 /// iOS 26+ owns the shared background; Android menu actions are unchanged.
 final class IOSBarItemStyle extends IOSButtonConfiguration {
   /// Keeps the item in UIKit's normal adjacency and background grouping.
-  const IOSBarItemStyle.shared() : _kind = 0, fill = null;
+  const IOSBarItemStyle.shared({this.foregroundColor}) : _kind = 0, fill = null;
 
   /// Isolates a plain item on iOS 26 and later. On older iOS versions this
   /// uses ordinary unstyled hosting.
-  const IOSBarItemStyle.standalone() : _kind = 1, fill = null;
+  const IOSBarItemStyle.standalone({this.foregroundColor})
+    : _kind = 1,
+      fill = null;
 
   /// Isolates a prominent item on iOS 26 and later. On older iOS versions,
-  /// a system icon item uses [fill] as glyph tint when supplied. A hosted
-  /// text-bearing control keeps its own appearance.
-  const IOSBarItemStyle.prominent({this.fill}) : _kind = 2;
+  /// a system icon item uses [foregroundColor] or [fill] as glyph tint.
+  /// A hosted text-bearing control keeps its own appearance.
+  const IOSBarItemStyle.prominent({this.fill, this.foregroundColor})
+    : _kind = 2;
 
   final int _kind;
 
   /// Prominent background tint. Null preserves UIKit's native default.
-  /// System icon items use UIKit-chosen glyph contrast. Configured text buttons
-  /// retain their normal foreground precedence, including explicit Icon.color.
   final Color? fill;
+
+  /// Glyph color in an AppBar IconButton. Null allows content and shared
+  /// styling to resolve first, then leaves contrast to UIKit.
+  final Color? foregroundColor;
 
   bool get _isolated => _kind != 0;
   bool get _prominent => _kind == 2;
 
   @override
   bool operator ==(Object other) =>
-      other is IOSBarItemStyle && _kind == other._kind && fill == other.fill;
+      other is IOSBarItemStyle &&
+      _kind == other._kind &&
+      fill == other.fill &&
+      foregroundColor == other.foregroundColor;
 
   @override
-  int get hashCode => Object.hash(_kind, fill);
+  int get hashCode => Object.hash(_kind, fill, foregroundColor);
 }
 
 /// A native icon control. AppBar hosts the default variant as a system item.
@@ -462,9 +470,9 @@ class IconButton extends NativeControl {
   /// Normal icon content; only the documented native icon/composition subset is admitted.
   final Widget icon;
 
-  /// Explicit UIKit configuration. IOSButtonStyle cannot be combined with top-level
-  /// visual overrides; use style for Android and ios for iOS. IOSBarItemStyle requires
-  /// an AppBar action context. Null uses the ordinary native variant.
+  /// Explicit UIKit configuration. Use IOSBarItemStyle in AppBar slots and
+  /// IOSButtonStyle on body controls. An explicit plain bar variant leaves
+  /// shared background style to Android.
   final IOSButtonConfiguration? ios;
 
   /// Native activation callback. Null disables IconButton even when onLongPress is
@@ -601,9 +609,12 @@ class IconButton extends NativeControl {
     }
   }
 
-  bool _requiresHostedControl({required bool useBarItemAppearance}) =>
+  bool _requiresHostedControl({
+    required bool useBarItemAppearance,
+    bool useBarItemColors = false,
+  }) =>
       _iosStyle != null ||
-      style != null ||
+      (style != null && !useBarItemColors) ||
       iconSize != null ||
       padding != null ||
       alignment != null ||
@@ -623,6 +634,38 @@ class IconButton extends NativeControl {
       autofocus ||
       (clipBehavior ?? Clip.none) != Clip.none ||
       isSemanticButton == false;
+
+  // A styleFrom foreground creates an implicit Material overlay. UIKit owns
+  // feedback for a native bar item, so only an explicit overlay needs hosting.
+  static bool _hasOnlyBarItemColors(ButtonStyle style) {
+    final overlay = style.overlayColor;
+    bool nativeColor(WidgetStateProperty<Color?>? value) =>
+        value == null ||
+        value is WidgetStatePropertyAll<Color?> ||
+        value is _ButtonStyleFromColor;
+
+    return (style.foregroundColor != null ||
+            style.backgroundColor != null ||
+            style.iconColor != null) &&
+        nativeColor(style.foregroundColor) &&
+        nativeColor(style.backgroundColor) &&
+        nativeColor(style.iconColor) &&
+        (overlay == null ||
+            (overlay is _TextButtonOverlay && overlay.derivedFromForeground)) &&
+        style.textStyle == null &&
+        style.padding == null &&
+        style.minimumSize == null &&
+        style.fixedSize == null &&
+        style.maximumSize == null &&
+        style.alignment == null &&
+        style.iconSize == null &&
+        style.iconAlignment == null &&
+        style.side == null &&
+        style.shape == null &&
+        style.visualDensity == null &&
+        style.tapTargetSize == null &&
+        style.enableFeedback == null;
+  }
 
   /// Builds a local style from ordinary values and optional state colors.
   /// The native control still determines which fields and states it admits.

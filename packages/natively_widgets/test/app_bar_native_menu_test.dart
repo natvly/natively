@@ -1677,16 +1677,6 @@ void main() {
               (1, null, false),
               (2, null, false),
               (3, null, true),
-              (
-                1,
-                const IOSButtonStyle(appearance: IOSButtonAppearance.glass),
-                true,
-              ),
-              (
-                1,
-                const IOSButtonStyle(appearance: IOSButtonAppearance.plain),
-                true,
-              ),
               (3, const IOSBarItemStyle.standalone(), false),
               (3, const IOSBarItemStyle.prominent(), false),
               (3, const IOSBarItemStyle.shared(), false),

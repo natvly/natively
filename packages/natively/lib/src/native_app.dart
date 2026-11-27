@@ -32,8 +32,16 @@ final class NativeApp extends StatelessWidget {
   final Widget? home;
   final RouterDriver? router;
 
-  /// Explicit tokens only; native defaults continue to follow the platform.
+  /// The light application theme and fallback when [darkTheme] is omitted.
+  ///
+  /// Set [ThemeData.useSystemColors] here to opt this theme into the Android
+  /// system palette when available. On iOS it uses the supplied scheme or the
+  /// ordinary defaults.
   final ThemeData? theme;
+
+  /// Theme selected in dark mode; null falls back to [theme].
+  ///
+  /// A supplied dark theme opts in independently with [ThemeData.useSystemColors].
   final ThemeData? darkTheme;
   final ThemeMode themeMode;
 

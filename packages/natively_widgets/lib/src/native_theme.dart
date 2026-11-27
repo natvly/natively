@@ -38,6 +38,10 @@ enum _ThemeAspect {
 /// Experimental native theme values with per-control semantic color mapping.
 /// Null tokens preserve the existing native defaults and font metric contract.
 final class ThemeData {
+  /// Creates theme values for the specified [brightness].
+  ///
+  /// Set [useSystemColors] to opt a NativeApp theme into Android system colors.
+  /// The default is false. See [useSystemColors] for platform behavior.
   const ThemeData({
     required this.brightness,
     this.backgroundColor,
@@ -74,9 +78,26 @@ final class ThemeData {
   /// Optional semantic palette. Only documented native consumers use its roles; null removes it.
   final ColorScheme? colorScheme;
 
-  /// Uses the available Android system palette for the selected app theme.
-  /// The supplied [colorScheme] remains the fallback. Explicit theme and
-  /// component tokens retain their existing precedence.
+  /// Whether the selected NativeApp theme uses Android system colors.
+  ///
+  /// Defaults to false. Set this on each NativeApp light or dark theme that
+  /// should opt in. The app's theme mode still selects brightness independently.
+  ///
+  /// On Android 12 or later, a supported device and current host can supply
+  /// the dynamic system palette. It becomes [colorScheme] in [Theme.of] and
+  /// supplies defaults to mapped native controls. Explicit values such as
+  /// [backgroundColor], [accentColor], and supported component color overrides
+  /// retain precedence.
+  ///
+  /// On iOS this flag has no effect. iOS, unsupported Android devices, and
+  /// older native hosts keep the supplied [colorScheme] or the ordinary
+  /// defaults if the scheme is omitted.
+  ///
+  /// Generated Android activities handle palette overlay updates in place
+  /// where Android supports it. For an existing activity, compile with SDK
+  /// 36 or newer, add `assetsPaths` to its manifest `android:configChanges`,
+  /// keep forwarding configuration changes to the native host, and rebuild.
+  /// Android can recreate the activity on older OS versions.
   final bool useSystemColors;
 
   /// Null arguments retain their tokens. Construct fresh data to remove tokens.

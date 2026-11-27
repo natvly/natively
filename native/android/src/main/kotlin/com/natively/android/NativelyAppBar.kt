@@ -31,8 +31,6 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         val surface = value?.roles?.get("surface")
         val onSurface = value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
             native, com.google.android.material.R.attr.colorOnSurface)
-        val variant = value?.roles?.get("onSurfaceVariant") ?: com.google.android.material.color.MaterialColors.getColor(
-            native, com.google.android.material.R.attr.colorOnSurfaceVariant)
         toolbar.backgroundTintList = surface?.let(android.content.res.ColorStateList::valueOf) ?: native.backgroundTintList
         val retained = toolbar.background as? com.google.android.material.shape.MaterialShapeDrawable
         val reference = native.background as? com.google.android.material.shape.MaterialShapeDrawable
@@ -41,7 +39,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             retained.initializeElevationOverlay(native.context)
         }
         toolbar.setTitleTextColor(onSurface)
-        toolbar.setSubtitleTextColor(variant)
+        applySubtitleTheme(native.context, value?.roles?.get("onSurfaceVariant"))
         expanded?.apply {
             setExpandedTitleColor(onSurface)
             setCollapsedTitleTextColor(onSurface)
@@ -593,9 +591,20 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
         integratedHost?.let(::styleSearchHost)
 
+        if (titleSize == 0) {
+            applyTheme(palette)
+            return
+        }
+        val size = titleSize
+        titleSize = -1
+        configure(size, lastTitle, lastDirection, lastSubtitle, lastCompactAlignment, lastExpandedAlignment)
+        applyTheme(palette)
+    }
+
+    private fun applySubtitleTheme(theme: Context, foreground: Int?) {
         // Toolbar caches subtitle appearance when its TextView is first created.
-        // Refresh that retained view through the native style, not a resolved
-        // Natively palette. Explicit foreground/typography spans remain on the text.
+        // Refresh that retained view from the active native style. Apply an
+        // explicit palette role only when supplied. Text spans remain authoritative.
         val attributes = theme.obtainStyledAttributes(null, intArrayOf(
             androidx.appcompat.R.attr.subtitleTextAppearance,
             androidx.appcompat.R.attr.subtitleTextColor),
@@ -611,19 +620,11 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             } finally {
                 appearanceAttributes.recycle()
             }
-            toolbar.setSubtitleTextColor(colors)
+            toolbar.setSubtitleTextColor(
+                foreground?.let(android.content.res.ColorStateList::valueOf) ?: colors)
         } finally {
             attributes.recycle()
         }
-
-        if (titleSize == 0) {
-            applyTheme(palette)
-            return
-        }
-        val size = titleSize
-        titleSize = -1
-        configure(size, lastTitle, lastDirection, lastSubtitle, lastCompactAlignment, lastExpandedAlignment)
-        applyTheme(palette)
     }
 
     /** Returns the medium/large layout to this bar's own fixed slot. */

@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-11-19 14:33:34.679.
+Test Suite 'RunnerTests.xctest' started at 2026-11-19 14:33:34.679.
+Test Suite 'SheetOptionsPublicRuntimeTests' started at 2026-11-19 14:33:34.679.
+Test Case '-[RunnerTests.SheetOptionsPublicRuntimeTests testRoutedAndImperativeDefaultsOptionsAndResults]' started.
+Test Case '-[RunnerTests.SheetOptionsPublicRuntimeTests testRoutedAndImperativeDefaultsOptionsAndResults]' passed (7.021 seconds).
+Test Suite 'SheetOptionsPublicRuntimeTests' passed at 2026-11-19 14:33:41.701.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.021 (7.022) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-11-19 14:33:41.701.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.021 (7.022) seconds
+Test Suite 'Selected tests' passed at 2026-11-19 14:33:41.701.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.021 (7.023) seconds
+** TEST SUCCEEDED **

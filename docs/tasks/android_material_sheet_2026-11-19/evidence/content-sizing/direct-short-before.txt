@@ -1,0 +1,5 @@
+11-19 12:40:51.346 18229 18229 I SheetHeights: natively-full state=4 window=2424 content=2365 contentParams=-1,-1 sheet=2424 top=548 visible=1876 density=2.4375
+11-19 12:40:52.048 18229 18229 I SheetHeights: stock-matched-full state=4 window=2424 content=2365 contentParams=-1,-1 sheet=2424 top=548 visible=1876 density=2.4375
+11-19 12:40:52.621 18229 18229 I SheetHeights: natively-short state=4 window=2424 content=2365 contentParams=-1,-1 sheet=2424 top=548 visible=1876 density=2.4375
+11-19 12:40:53.288 18229 18229 I SheetHeights: stock-matched-short state=4 window=2424 content=2365 contentParams=-1,-1 sheet=2424 top=548 visible=1876 density=2.4375
+11-19 12:40:53.936 18229 18229 I SheetHeights: stock-short-wrap state=4 window=2424 content=487 contentParams=-1,-2 sheet=546 top=1878 visible=546 density=2.4375

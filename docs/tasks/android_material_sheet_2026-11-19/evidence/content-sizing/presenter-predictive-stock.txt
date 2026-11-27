@@ -1,0 +1,7 @@
+
+com.natively.android.MountedNavigationRuntimeTest:..
+com.natively.android.StockSheetOwnershipTest:.
+
+Time: 17.96
+
+OK (3 tests)

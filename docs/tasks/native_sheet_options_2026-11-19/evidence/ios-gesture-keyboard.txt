@@ -1,0 +1,12 @@
+Test Suite 'All tests' started at 2026-11-19 14:35:34.811.
+Test Suite 'SheetGestureTests.xctest' started at 2026-11-19 14:35:34.812.
+Test Suite 'SheetGestureTests' started at 2026-11-19 14:35:34.813.
+Test Case '-[SheetGestureTests.SheetGestureTests testNativeSheetGesturesKeyboardAndAccessibility]' started.
+Test Case '-[SheetGestureTests.SheetGestureTests testNativeSheetGesturesKeyboardAndAccessibility]' passed (23.476 seconds).
+Test Suite 'SheetGestureTests' passed at 2026-11-19 14:35:58.292.
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.476 (23.479) seconds
+Test Suite 'SheetGestureTests.xctest' passed at 2026-11-19 14:35:58.292.
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.476 (23.480) seconds
+Test Suite 'All tests' passed at 2026-11-19 14:35:58.292.
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.476 (23.482) seconds
+** TEST SUCCEEDED **

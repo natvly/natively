@@ -1,0 +1,8 @@
+11-19 12:26:45.434 12764 12764 I SheetAcceptance: accessory=Default accessory dark=true editorWidth=885 decorationWidth=1002 border=ff000000
+11-19 12:26:45.434 12764 12764 I SheetAcceptance: accessory=Explicit accessory dark=true editorWidth=885 decorationWidth=1002 border=ffbb3355
+11-19 12:26:47.358 12764 12764 I SheetAcceptance: accessory=Default accessory dark=true editorWidth=885 decorationWidth=1002 border=ff000000
+11-19 12:26:47.359 12764 12764 I SheetAcceptance: accessory=Explicit accessory dark=true editorWidth=885 decorationWidth=1002 border=ffbb3355
+11-19 12:26:54.300 12764 12764 I SheetAcceptance: accessory=Default accessory dark=false editorWidth=885 decorationWidth=1002 border=ff000000
+11-19 12:26:54.300 12764 12764 I SheetAcceptance: accessory=Explicit accessory dark=false editorWidth=885 decorationWidth=1002 border=ffbb3355
+11-19 12:26:55.863 12764 12764 I SheetAcceptance: accessory=Default accessory dark=false editorWidth=885 decorationWidth=1002 border=ff000000
+11-19 12:26:55.863 12764 12764 I SheetAcceptance: accessory=Explicit accessory dark=false editorWidth=885 decorationWidth=1002 border=ffbb3355

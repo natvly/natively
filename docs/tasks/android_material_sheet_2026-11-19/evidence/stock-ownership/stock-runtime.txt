@@ -1,0 +1,6 @@
+
+com.natively.android.StockSheetOwnershipTest:.
+
+Time: 10.011
+
+OK (1 test)

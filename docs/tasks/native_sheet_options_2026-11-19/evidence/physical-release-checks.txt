@@ -1,0 +1,10 @@
+Physical iPhone 14 Pro Max: iOS 27.2.1.
+Signed isolated Release build: succeeded.
+Application installation and launch: succeeded.
+Bundled Flutter.framework MinimumOSVersion: 15.0 (metadata, not iOS15 execution).
+Hosted Release test: runner exited code0 before completing; no interaction pass.
+UI runner: initialization failed: Authentication canceled. Canceled by user.
+Owner withdrew physical-phone access; no further phone commands or cleanup.
+No VoiceOver or other phone setting changed.
+Host process inventory: no test/launch job remains.
+Isolated installed apps intentionally retained: com.natively.sheet.releasechecks, com.natively.sheet.releasechecks.Runner, com.natively.sheet.physicalgesture.xctrunner.

@@ -1,0 +1,20 @@
+Test Suite 'Selected tests' started at 2026-11-19 14:24:22.396.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-19 14:24:22.397.
+Test Suite 'SheetOptionsTests' started at 2026-11-19 14:24:22.398.
+Test Case '-[NativelyIosTests.SheetOptionsTests testExplicitUIKitOptionsAndAdaptiveCustomResolution]' started.
+Test Case '-[NativelyIosTests.SheetOptionsTests testExplicitUIKitOptionsAndAdaptiveCustomResolution]' passed (0.229 seconds).
+Test Case '-[NativelyIosTests.SheetOptionsTests testIndependentPayloadAndEveryTruncatedPrefix]' started.
+Test Case '-[NativelyIosTests.SheetOptionsTests testIndependentPayloadAndEveryTruncatedPrefix]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.SheetOptionsTests testIOS15CustomFallbackDeduplicatesLargeAndResolvesInitialSelection]' started.
+Test Case '-[NativelyIosTests.SheetOptionsTests testIOS15CustomFallbackDeduplicatesLargeAndResolvesInitialSelection]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.SheetOptionsTests testOmissionLeavesUIKitDefaultsAndExplicitGrabberOnlyChangesGrabber]' started.
+Test Case '-[NativelyIosTests.SheetOptionsTests testOmissionLeavesUIKitDefaultsAndExplicitGrabberOnlyChangesGrabber]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.SheetOptionsTests testSettlementPreservesConfiguredIdentity]' started.
+Test Case '-[NativelyIosTests.SheetOptionsTests testSettlementPreservesConfiguredIdentity]' passed (0.001 seconds).
+Test Suite 'SheetOptionsTests' passed at 2026-11-19 14:24:22.637.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.237 (0.240) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-19 14:24:22.637.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.237 (0.240) seconds
+Test Suite 'Selected tests' passed at 2026-11-19 14:24:22.637.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.237 (0.241) seconds
+** TEST SUCCEEDED **

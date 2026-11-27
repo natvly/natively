@@ -1,0 +1,12 @@
+11-19 12:53:01.695 22623 22623 I SheetSizing: initial content=586 visible=586 sheet=645 top=1779 window=2424 bars=59 ime=0 state=4 metrics=0 Viewport: 240.4 inset: 0.0
+11-19 12:53:02.663 22623 22623 I SheetSizing: grown content=1122 visible=1122 sheet=1181 top=1243 window=2424 bars=59 ime=0 state=4 metrics=1 Viewport: 460.3 inset: 0.0
+11-19 12:53:03.628 22623 22623 I SheetSizing: shrunk content=440 visible=440 sheet=499 top=1925 window=2424 bars=59 ime=0 state=4 metrics=2 Viewport: 180.5 inset: 0.0
+11-19 12:53:04.735 22623 22623 I SheetSizing: ime content=440 visible=440 sheet=1259 top=1165 window=2424 bars=59 ime=819 state=4 metrics=21 Viewport: 180.5 inset: 0.0
+11-19 12:53:05.641 22623 22623 I SheetSizing: ime-grown content=1122 visible=1122 sheet=1941 top=483 window=2424 bars=59 ime=819 state=4 metrics=22 Viewport: 460.3 inset: 0.0
+11-19 12:53:06.630 22623 22623 I SheetSizing: ime-hidden content=1122 visible=1122 sheet=1181 top=1243 window=2424 bars=59 ime=0 state=4 metrics=30 Viewport: 460.3 inset: 0.0
+11-19 12:53:07.558 22623 22623 I SheetSizing: stock-initial content=586 sheet=645 top=1779 window=2424 state=4
+11-19 12:53:08.261 22623 22623 I SheetSizing: stock-grown content=1122 sheet=1181 top=1243 window=2424 state=4
+11-19 12:53:08.964 22623 22623 I SheetSizing: stock-shrunk content=440 sheet=499 top=1925 window=2424 state=4
+11-19 12:53:09.772 22623 22623 I SheetSizing: stock-ime content=440 sheet=1259 top=1165 window=2424 state=4
+11-19 12:53:10.489 22623 22623 I SheetSizing: stock-ime-grown content=1122 sheet=1941 top=483 window=2424 state=4
+11-19 12:53:11.232 22623 22623 I SheetSizing: stock-ime-hidden content=1122 sheet=1181 top=1243 window=2424 state=4

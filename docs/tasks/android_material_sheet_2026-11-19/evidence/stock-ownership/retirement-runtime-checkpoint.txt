@@ -1,0 +1,6 @@
+
+com.natively.android.MountedNavigationRuntimeTest:.....
+
+Time: 15.356
+
+OK (5 tests)

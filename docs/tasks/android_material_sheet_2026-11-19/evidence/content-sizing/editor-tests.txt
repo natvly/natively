@@ -1,0 +1,80 @@
+00:00 +0: loading packages/natively_widgets/test/text_field_test.dart
+00:00 +0: packages/natively_widgets/test/text_field_test.dart: failed deferred reveal preserves the cause and permits a fresh check
+Natively TextField reveal failed
+Bad state: visibility host rejected reveal
+TextField native node 3
+#0      main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/packages/natively_widgets/test/text_field_test.dart:57:32)
+#1      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#2      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#3      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+00:00 +1: packages/natively_widgets/test/text_field_native_appearance_test.dart: Android omission and explicit border transitions retain the editor
+00:00 +2: packages/natively_widgets/test/text_field_native_appearance_test.dart: Android omission and explicit border transitions retain the editor
+00:00 +3: packages/natively_widgets/test/text_field_native_appearance_test.dart: Android omission and explicit border transitions retain the editor
+00:00 +4: packages/natively_widgets/test/text_field_native_appearance_test.dart: Android omission and explicit border transitions retain the editor
+00:00 +5: packages/natively_widgets/test/text_field_test.dart: route activity gates focus and autofill without recreating editor
+00:00 +6: packages/natively_widgets/test/text_field_test.dart: route activity gates focus and autofill without recreating editor
+00:00 +7: packages/natively_widgets/test/text_field_test.dart: formatting a growing multiline proposal shrinks to accepted line count
+00:00 +8: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextField scrollPadding defaults to Flutter-compatible 20px
+00:00 +9: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextField admits null or positive maxLines and rejects zero
+00:00 +10: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests single-line geometry is stable and measured without wrapping live text
+00:00 +11: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests multiline minimum-height surplus is balanced without centering reserved lines
+00:00 +12: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests constraint-only surplus changes update retained editor insets
+00:00 +13: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests padding, direction, hint metrics, and defaults own editor geometry
+00:00 +14: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests geometry agrees with the recorded Flutter 3.47.2 oracle
+00:00 +15: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests collapsing a retained field removes top inset and preserves editing state
+00:00 +16: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests multiline text remains wrapping and grows from live content
+00:00 +17: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests fixed maxLines reserves its viewport, caps overflow, and retains editor state
+00:00 +18: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests fixed multiline does not invalidate layout for controller edits
+00:00 +19: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests fixed multiline does not invalidate layout for native edits
+00:00 +20: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines validation matches the pinned constructor contract
+00:00 +21: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 1 grows and shrinks against Flutter oracle (form=false)
+00:00 +22: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 3 grows and shrinks against Flutter oracle (form=false)
+00:00 +23: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 5 grows and shrinks against Flutter oracle (form=false)
+00:00 +24: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 1 grows and shrinks against Flutter oracle (form=true)
+00:00 +25: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 3 grows and shrinks against Flutter oracle (form=true)
+00:00 +26: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 5 grows and shrinks against Flutter oracle (form=true)
+00:00 +27: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines one with no maximum grows to seven native-measured lines
+00:00 +28: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests single-line boundary replaces editor identity and preserves logical state
+00:00 +29: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests controllerless ListView editor retains native-reported focus on replacement
+00:00 +30: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextField creates a native node of type UITextField
+00:00 +31: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Multiline TextField creates UITextView
+00:00 +32: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextField properties pass keyboard and styling configuration
+00:00 +33: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextField resolves state borders with Flutter fallback order
+00:00 +34: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests InputBorder.none and underline encode distinct native borders
+00:00 +35: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests unsupported or invalid decoration states fail loudly
+00:00 +36: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextField propagates independent text, hint, fill, padding and outline styling
+00:00 +37: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focus border change preserves identity and editing command properties
+00:00 +38: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests style-only update changes only visual properties and preserves native identity
+00:00 +39: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests border fill and padding updates mutate the same native editor
+00:00 +40: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Host edit event updates controller and invokes onChanged
+00:00 +41: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests native selection is adopted without replay during unrelated dirtiness
+00:00 +42: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Binary wire payload decodes properly in host edit event
+00:00 +43: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Host submit invokes onEditingComplete before onSubmitted
+00:00 +44: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Default completion clears composing and unfocuses before submit
+00:00 +45: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Next traverses in tree order, skips ineligible fields, and preserves editors
+00:00 +46: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Next transfers focus when more than one field requests autofocus
+00:00 +47: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Previous wraps and ignores a field removed before submission
+00:00 +48: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Next retains focus when there is no other eligible destination
+00:00 +49: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Multiline newline is not treated as submit
+00:00 +50: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests TextInputType matches the class-like Flutter numeric surface
+00:00 +51: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests capitalization wire codes follow the pinned public order
+00:00 +52: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests submit payload is length-prefixed, Unicode-safe, and strict
+00:00 +53: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests FocusNode requestFocus and native focusChange synchronise
+00:00 +54: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focusChange wire payload is strict
+00:00 +55: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests FocusNode canRequestFocus false unfocuses the native client
+00:00 +56: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Replacing a FocusNode transfers observation and unmount clears it
+00:00 +57: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Disabled TextField cannot gain focus and disabling clears focus
+00:00 +58: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Autofocus triggers native focus on mount
+00:00 +59: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focused growing editor reveals changed height but not capped edits
+00:00 +60: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focused field scrolls above keyboard viewInsets in SingleChildScrollView
+00:00 +61: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests controllerless SingleChildScrollView does not move an already-visible focused field
+00:00 +62: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focused ListView child also scrolls above keyboard viewInsets
+00:00 +63: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests a rebuilt autofocus editor does not retake focus after focus moved on
+00:00 +64: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focused lazy child stays mounted while scrolled far out of range
+00:00 +65: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests focused lazy child kept out of range follows its key to a new index
+00:00 +66: packages/natively_widgets/test/text_field_test.dart: TextField Widget and Lifecycle Tests Rebuild preserves NativeNodeId and emits minimal mutations
+00:00 +67: All tests passed!

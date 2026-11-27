@@ -174,6 +174,34 @@ Platform capability gaps must fail explicitly rather than invoke a fake fallback
 
 #### Material sheet back ownership (approved 2026-09-26)
 
+##### Owner-directed stock Material ownership amendment — 2026-11-19
+
+The owner directed that Material 3 Expressive define the complete Android sheet
+behavior, including its modal wrapper. This supersedes the host scrim/outside and
+back-forwarding policies below for the Android sheet. Use the app-themed public
+`BottomSheetDialog`: retain its defaults for collapse/hide, outside cancellation,
+accessibility, window motion, scrim and predictive Back. Do not install a second
+Back listener, force skipCollapsed, or require every dismissal to pass HIDDEN.
+
+The focused stock MDC 1.14 device probe on API 37 establishes that outside
+cancellation can dismiss without HIDDEN, drag and predictive commitment dismiss
+once, and predictive reversal leaves the same dialog present with no cancellation
+or dismissal callback. The native dialog's actual dismissal is the route-removal
+observation. Natively opens/settles its native transaction at that observation;
+transient native progress does not require a Dart transaction or cancellation
+event when the logical route never changed. Programmatic removal requests native
+dialog cancellation and waits for dismissal; invocation alone is not settlement.
+
+Retain only existing route binding/preparation, measured viewport publication,
+staged publication visibility, session cleanup and one dismissal acknowledgment.
+Use the existing presentation viewport; Material owns its own insets and the
+route reports actual remaining local overlap. Retained appearance updates may
+re-resolve current native tokens because the Activity handles uiMode without
+recreation; they must not replace the editor, route, behavior or interaction.
+Validate stock parity and integrated exactly-once release independently. The
+historical fourteen checks below remain evidence of the prior composition, not
+requirements to reproduce its policy. No public API or ABI change is admitted.
+
 For Android Material sheets, the Natively native host may own the single effective
 native back callback. It forwards start, progress, cancellation and invocation
 directly to public `BottomSheetBehavior.startBackProgress`, `updateBackProgress`,
@@ -259,6 +287,35 @@ using a versioned metrics event. Dart lays out that route's children within thos
 constraints and supplies its inherited environment. Global device dimensions are
 not a fallback for an unmeasured sheet. Initial presentation is staged until real
 container bounds are available; it must not introduce a second render traversal.
+
+#### Android sheet content measurement — owner approved 2026-11-19
+
+For Android sheets only, keep the native parent's finite measurement offer
+separate from the actual visible viewport and its insets. Dart structural layout
+receives tight offered width and loose height bounded by that native offer;
+short content returns its extent and intentionally expanding content may fill
+the offer. Existing frame mutations return that extent to the sheet content
+host. Native measurement resolves it within the parent constraints and requests
+ordinary Material layout. Pages, full-screen modals, search and iOS keep their
+existing tight presentation roots.
+
+The offer comes from the actual native measure specs, never global device size
+or the previously returned content height. Visible MediaQuery geometry remains
+observational; it must not become a shrinking upper bound that prevents growth.
+Inset/IME changes remain platform measurements, without subtracting insets twice.
+Sheet content frames remain relative to the raw offered content origin; clipping
+does not translate the content to follow a dragged viewport.
+Material alone retains opening state, peek, position, drag and settling. No
+behavior-state setters, synthetic detents, widget-type inspection, second layout
+tree or synchronous native-to-Dart layout reentry are admitted.
+
+Extend the existing versioned navigation metrics event only as needed to carry
+the independent offer; preserve decoding of existing metrics and reject malformed
+extensions. The existing generation/content-ready lifecycle and scheduled layout
+remain the owners. Validate direct short, expanding and changing content against
+stock Material, including growth/shrink, IME/insets and stable settlement, plus
+ordinary page regressions. This amendment supersedes the tight-root interpretation
+of the clipped viewport rule for Android sheets, not its observed-geometry rule.
 
 #### Android clipped content viewport clarification — owner approved 2026-10-09
 
@@ -1110,3 +1167,65 @@ layout node no longer blocks a drain. Scoped visible-range preparation
 continues to require confined work and cannot consume the blocked layout.
 Unrelated layout failures, Android and publication-staged UIKit keep their
 ordinary retry path with valid fresh input.
+
+### Modal sheet configuration — owner approved 19 November 2026
+
+The owner approved shared `.sheet(ios: ..., android: ...)` configuration on routed,
+declarative and imperative native routes. This supersedes the earlier exclusion
+of configurable detents, within the modal ownership boundary documented in the
+[native sheet options task](../tasks/native_sheet_options_2026-11-19.md).
+
+Omitted values leave native defaults untouched. Initial values are applied only
+when the native presentation is created. Options are immutable for a retained
+logical route lifetime: value-equal rebuilds retain identity, and changed sheet
+options fail before native mutation. This narrower configuration lifecycle avoids
+replaying initial selection or replacing a focused editor after unrelated updates.
+Existing kind replacement and typed logical-route completion remain unchanged.
+
+Canonical immutable platform values belong to natively_native_model; route API
+admission belongs to natively_widgets; codecs belong to natively_ffi; native
+creation mapping belongs to the existing platform sheet owners. The configured
+wire form must be length-framed and explicitly versioned, rejected by older hosts
+before applying any mutations. Unconfigured presentations retain kind-only bytes.
+Native settlement must retain the complete configuration identity. No additional
+interaction controller, custom rendering or layout ownership is approved.
+
+Acceptance requires independent default/native-option evidence, validation of
+contradictory inputs, both entry paths and typed results, adaptive/native interaction
+checks and explicit runtime limitations. Approval of the ownership boundary is
+not completion or production acceptance of the new surface.
+
+### Settled opaque Android predecessors — owner approved 19 November 2026
+
+AndroidX FragmentManager owns drawable page transitions and the inverse Back
+operation. A real outgoing Fragment stays drawable while the incoming page is
+postponed, while it has incomplete visual coverage, and while a native Back
+gesture reveals it. A full-screen modal or Material sheet keeps its drawable
+underlying presenter through the established presentation path.
+
+After an ordinary opaque page fully covers its predecessor and AndroidX
+completes the native effect, the settled predecessor is hidden. The retained
+Fragment, view and Dart state stay in place. The same Fragment transaction
+records the hide so AndroidX owns inverse show, cancellation, and preparation
+rollback. Staged reconciliation records the same reversible visibility for
+each ordinary opaque page edge once its candidate is laid out and published.
+The existing route input policy continues to govern which presentation is
+eligible while native effects draw both sides.
+
+A container-only accessibility child filter cannot block actions against a
+previously cached raw Android node. With native visibility, settled opaque
+predecessor controls are absent from raw traversal, and Android rejects actions
+on cached nodes. Standard importance and descendant focus policy still apply
+during visible transitions. Tests distinguish a covered route's visible effect
+from its settled accessibility state.
+
+The host is pinned to AndroidX Fragment 1.9.1. Its standard open and close
+effects fade or scale both participating Fragment views when hide/show is in
+the operation. Natively uses the public Fragment animator hook to keep only the
+predecessor visually stationary. Its duration comes from the companion stock
+AndroidX animator resource. The foreground retains its native effect and
+FragmentManager completes hide/show. Revalidate resource timing, cancellation,
+and disabled animations when changing the Fragment version. The regression
+checks real incoming coverage and AndroidX resume separately and must reject
+plain hide with its premature outgoing fade.
+[Matched evidence](../tasks/phase_15_navigation_bar_production.md#android-covered-route-comparison)

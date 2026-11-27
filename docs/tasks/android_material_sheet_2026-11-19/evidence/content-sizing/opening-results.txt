@@ -1,0 +1,9 @@
+11-19 12:53:30.664 22623 22623 I SheetHeights: natively-full state=4 window=2424 content=2365 contentParams=-1,-1 sheet=2424 top=548 visible=1876 density=2.4375
+11-19 12:53:30.665 22623 22623 I SheetHeights: natively-full collapsedActionBottom=2815
+11-19 12:53:31.491 22623 22623 I SheetHeights: natively-full expandedActionBottom=2326 bars=59 state=3
+11-19 12:53:32.210 22623 22623 I SheetHeights: stock-matched-full state=4 window=2424 content=2365 contentParams=-1,-1 sheet=2424 top=548 visible=1876 density=2.4375
+11-19 12:53:32.211 22623 22623 I SheetHeights: stock-full collapsedActionBottom=2913
+11-19 12:53:33.057 22623 22623 I SheetHeights: stock-full expandedActionBottom=2365 bars=59 state=3
+11-19 12:53:33.626 22623 22623 I SheetHeights: natively-short state=4 window=2424 content=488 contentParams=-1,-1 sheet=547 top=1877 visible=547 density=2.4375
+11-19 12:53:34.326 22623 22623 I SheetHeights: stock-matched-short state=4 window=2424 content=488 contentParams=-1,-1 sheet=547 top=1877 visible=547 density=2.4375
+11-19 12:53:34.961 22623 22623 I SheetHeights: stock-short-wrap state=4 window=2424 content=488 contentParams=-1,-2 sheet=547 top=1877 visible=547 density=2.4375

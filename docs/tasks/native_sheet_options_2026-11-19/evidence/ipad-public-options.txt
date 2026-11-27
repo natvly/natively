@@ -1,0 +1,6 @@
+Test Case '-[RunnerTests.SheetOptionsPublicRuntimeTests testRoutedAndImperativeDefaultsOptionsAndResults]' started.
+Test Case '-[RunnerTests.SheetOptionsPublicRuntimeTests testRoutedAndImperativeDefaultsOptionsAndResults]' passed (6.933 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.933 (6.934) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.933 (6.935) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.933 (6.935) seconds
+** TEST EXECUTE SUCCEEDED **

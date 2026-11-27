@@ -139,13 +139,16 @@ class Scaffold extends StatelessWidget {
       }
     }
 
+    final fitContent = _usesSheetContentOffer(context);
     Widget column = AppBarEnvelope(
       enabled: collapsing,
       topInset: media?.padding.top ?? 0,
       resolvesWrappedAppBar: wrappedOwner != null,
+      fitContent: fitContent,
 
       child: _ScaffoldSlots(
         collapsing: collapsing,
+        fitContent: fitContent,
         media: media,
         resize: resize,
         body: pairedShell?.body ?? body,
@@ -182,6 +185,19 @@ class Scaffold extends StatelessWidget {
       element = element.parent;
     }
     return (element as NativeControlRootElement?)?.measurementContext;
+  }
+
+  static bool _usesSheetContentOffer(BuildContext context) {
+    final activity = context
+        .dependOnInheritedWidgetOfExactType<NavigationActivity>();
+    if (activity?.fitsScaffoldContent != true) return false;
+
+    Element? ancestor = (context as Element).parent;
+    while (ancestor != null && !identical(ancestor.widget, activity)) {
+      if (ancestor.widget is Scaffold) return false;
+      ancestor = ancestor.parent;
+    }
+    return ancestor != null;
   }
 }
 
@@ -270,6 +286,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   const _ScaffoldSlots({
     required this.media,
     required this.collapsing,
+    this.fitContent = false,
     required this.resize,
     required this.body,
     required this.appBar,
@@ -283,6 +300,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
 
   final MediaQueryData? media;
   final bool collapsing;
+  final bool fitContent;
   final bool resize;
   final Widget? body;
   final Widget? appBar;
@@ -475,6 +493,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   @override
   MultiChildLayoutNode createLayoutNode() => MultiChildLayoutNode.measuredSlots(
     configureBody: _configureBody,
+    fitContent: () => (widget as _ScaffoldSlots).fitContent,
     bodyOverlapChanged: _checkBodyAfterLayout,
     topObstruction: () => _nativeTabTop ?? 0,
     bottomObstruction: _bottomObstruction,
@@ -522,6 +541,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
 
     if (previous.media != newWidget.media ||
         previous.collapsing != newWidget.collapsing ||
+        previous.fitContent != newWidget.fitContent ||
         previous.resize != newWidget.resize ||
         !identical(previous.body, newWidget.body) ||
         !identical(
@@ -694,7 +714,7 @@ class _ScaffoldBodyBoundary extends MultiChildLayoutWidget {
   MultiChildLayoutElement createElement() => _ScaffoldBodyBoundaryElement(this);
 
   @override
-  LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.expand);
+  LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.passthrough);
 
   @override
   void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
@@ -856,7 +876,7 @@ class _ScaffoldBody extends StatelessWidget {
     // space: the measured pocket independently ends at the unextended boundary.
     return Stack(
       alignment: Alignment.topLeft,
-      fit: StackFit.expand,
+      fit: StackFit.passthrough,
       children: [
         _ScaffoldBodyContent(
           overlap: overlap,

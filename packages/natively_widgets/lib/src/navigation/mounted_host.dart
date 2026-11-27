@@ -336,6 +336,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
   Widget build(BuildContext context) {
     final navigation = _navigation;
     final active = navigation?.active;
+    final android = _container?.root.measurementContext?.platform == 2;
     final legacyClearance = widget.initialBranch?.legacyAccessoryClearance;
     final entries = <int, NavigationEntry>{
       // Settled transactions keep their exits mounted until release proof.
@@ -409,6 +410,15 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                       },
 
                       isSheet: entry.spec.presentation.isSheet,
+                      fitsScaffoldContent:
+                          android &&
+                          entry
+                                  .spec
+                                  .presentation
+                                  .android
+                                  ?.stops
+                                  ?.singleOrNull ==
+                              AndroidSheetStop.content,
                       isTabPage:
                           widget.initialBranch != null &&
                           entry.spec.presentation ==

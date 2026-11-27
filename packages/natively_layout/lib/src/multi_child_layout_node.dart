@@ -27,6 +27,7 @@ abstract class MultiChildLayoutNode extends LayoutNode {
       double contentBottom,
     )
     configureBody,
+    bool Function()? fitContent,
     bool Function()? bodyOverlapChanged,
     double Function()? topObstruction,
     double Function()? bottomObstruction,
@@ -125,6 +126,7 @@ abstract class MultiChildLayoutNode extends LayoutNode {
 class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
   _MeasuredSlotLayoutNode({
     required this.configureBody,
+    this.fitContent,
     this.bodyOverlapChanged,
     this.topObstruction,
     this.bottomObstruction,
@@ -139,6 +141,7 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     double contentBottom,
   )
   configureBody;
+  final bool Function()? fitContent;
   final bool Function()? bodyOverlapChanged;
   final double Function()? topObstruction;
   final double Function()? bottomObstruction;
@@ -183,6 +186,9 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
       0.0,
       size.height - math.max(obstruction, bottomHeight),
     );
+    final shrinkWrap =
+        incoming.minHeight < incoming.maxHeight && fitContent?.call() == true;
+    var fittedHeight = size.height;
     bool layoutBody() {
       final (overlapTop, bottomExtension) = configureBody(
         topHeight,
@@ -201,12 +207,23 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
       final bodyTop = overlapTop ? 0.0 : topHeight;
       final bodyBottom = contentBottom + bottomExtension;
       final bodyHeight = math.max(0.0, bodyBottom - bodyTop);
+      final bodyWidth = size.width - tab.left - tab.right;
       body.layout(
-        BoxConstraints.tight(
-          Size(size.width - tab.left - tab.right, bodyHeight),
+        BoxConstraints(
+          minWidth: bodyWidth,
+          maxWidth: bodyWidth,
+          minHeight: shrinkWrap ? 0.0 : bodyHeight,
+          maxHeight: bodyHeight,
         ),
         parentUsesSize: true,
       );
+      if (shrinkWrap) {
+        final reservedBelowBody = size.height - bodyBottom;
+        fittedHeight = math.max(
+          topHeight + bottomHeight,
+          bodyTop + body.size.height + reservedBelowBody,
+        );
+      }
       (body.parentData as BoxParentData).offset = Offset(tab.left, bodyTop);
       return overlapTop;
     }
@@ -215,6 +232,9 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     // A nested measured body may first mount its scroll when it receives its
     // constraints. Resolve a changed overlap before publishing this layout.
     if (bodyOverlapChanged?.call() == true) overlapTop = layoutBody();
+    if (shrinkWrap) {
+      size = incoming.constrain(Size(size.width, fittedHeight));
+    }
     assert(() {
       final requiredHeight = (overlapTop ? 0.0 : topHeight) + bottomHeight;
       final overflow = requiredHeight - size.height;

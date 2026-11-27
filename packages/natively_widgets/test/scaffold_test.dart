@@ -7,6 +7,7 @@ import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
 class _Probe extends StatelessWidget {
@@ -27,6 +28,60 @@ class _Probe extends StatelessWidget {
 }
 
 void main() {
+  for (final (description, fitted, expandBody, expectedHeight) in [
+    ('fit content and consume the safe areas once', true, false, 189.0),
+    ('a body can still expand to the finite offer', true, true, 700.0),
+    ('ordinary Scaffold still fills the offer', false, false, 700.0),
+  ]) {
+    test(description, () {
+      final root =
+          NativeControlRoot(
+              child: NavigationActivity(
+                active: true,
+                isSheet: true,
+                fitsScaffoldContent: fitted,
+
+                child: MediaQuery(
+                  data: const MediaQueryData(
+                    size: Size(400, 700),
+                    padding: EdgeInsets.only(top: 17, bottom: 24),
+                    viewPadding: EdgeInsets.only(top: 17, bottom: 24),
+                  ),
+
+                  child: Scaffold(
+                    backgroundColor: const Color(0xff104080),
+
+                    appBar: const SizedBox(height: 48),
+
+                    body: SafeArea(
+                      child: expandBody
+                          ? const SizedBox.expand()
+                          : const SizedBox(height: 100),
+                    ),
+                  ),
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
+      addTearDown(() {
+        root.deactivate();
+        root.unmount();
+      });
+
+      root.layoutNode.layout(
+        const BoxConstraints(minWidth: 400, maxWidth: 400, maxHeight: 700),
+      );
+      final snapshot = root.materialise(root);
+      final surface = snapshot.nodes.values.singleWhere(
+        (node) =>
+            node.properties['backgroundColor'] ==
+            const NativeColorValue(0xff104080),
+      );
+      expect(surface.frame, Rect.fromLTWH(0, 0, 400, expectedHeight));
+    });
+  }
+
   // Expected rectangles and fields come from the approved, manually calculated
   // keyboard-policy examples, independently of the implementation.
   final cases =

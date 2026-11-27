@@ -69,8 +69,10 @@ final noteEditor = NavigationPresentation.sheet(
 ```
 
 Give a content-sized picker a shrink-wrapped child, such as a column with
-`mainAxisSize: MainAxisSize.min`. An expanding Scaffold can fill the available
-offer and reach the full height. Fixed and fractional stops size the viewport.
+`mainAxisSize: MainAxisSize.min`. With only an Android content stop, an outer
+Scaffold fits its AppBar and a short body. A body that expands still fills the
+offer. With content and full together, a Scaffold can fill the offer and the
+two stops can coincide. Fixed and fractional stops size the viewport.
 Use a list or scroll view to keep longer content reachable at smaller stops.
 
 Native insets, density rounding and compact adaptation affect the visible

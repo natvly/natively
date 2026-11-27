@@ -1262,3 +1262,31 @@ An unsupported field on the inactive platform is omitted from the native
 projection on that older host; Dart retains complete authored identity. The
 existing preparation and settlement identity checks use the same projection.
 No gesture owner, transaction stage or layout traversal is added.
+
+#### Content-only Android Scaffold and sheet surface — approved in coordinating review
+
+An Android sheet whose only declared position is content uses the finite
+native content offer for an outer Scaffold's measured body and bars. Ordinary
+Scaffold constraints, explicit numeric and full heights, the combined
+content/full contract, UIKit and omitted sheet options keep their existing
+size rules. A body that uses the bounded offer still reaches the maximum
+available height. The route does not subtract Material's already consumed
+padding; the existing viewport intersection supplies only remaining insets.
+
+An opaque, untransformed rectangular decoration that covers the committed
+route root supplies the sheet's outer surface. The Material shape can use
+that same solid color in its own exposed edges, independently of the stop
+declaration. Translucent or contained decorations leave the current themed
+Material fill in place. Reuse the existing route pre-draw and native insets
+dispatch, keeping Material's shape, overlap, status contrast, drag and
+dismissal. Apply navigation icon contrast for a route surface only when the
+sheet covers the bottom bar across the window. Android owns the bar, its
+contrast enforcement and any system scrim. No bars or surface paint are
+placed over the presenter, and there is no new wire field.
+
+The existing content/full path uses one frame both to report content extent
+and to place its Dart subtree. A short fit and re-expansion of that same
+Scaffold into a full-height Dart viewport would require separate measurements
+or a separate measured-extent protocol. That change remains outside this
+correction; use a shrink-wrapped body without Scaffold or separate explicit
+positions when a short-to-full span is needed now.

@@ -50,6 +50,7 @@ class NavigationActivity extends InheritedWidget {
     this.nativeActionEligible,
     this.pageCanPop = false,
     this.isSheet = false,
+    this.fitsScaffoldContent = false,
     this.isTabPage = false,
     this.onContentFailure,
     this.blocksFailedLayoutRetry,
@@ -64,6 +65,9 @@ class NavigationActivity extends InheritedWidget {
   /// Whether this route is presented as a sheet. Internal: Scaffold uses it to
   /// reject compositions not admitted inside sheets (ADR-0042 stage 2).
   final bool isSheet;
+
+  /// Lets the outer Scaffold use the Android content-only sheet offer.
+  final bool fitsScaffoldContent;
 
   /// A page of the direct Navigator attached to a paired tab pane.
   final bool isTabPage;
@@ -110,5 +114,6 @@ class NavigationActivity extends InheritedWidget {
       active != oldWidget.active ||
       pageCanPop != oldWidget.pageCanPop ||
       isSheet != oldWidget.isSheet ||
+      fitsScaffoldContent != oldWidget.fitsScaffoldContent ||
       isTabPage != oldWidget.isTabPage;
 }

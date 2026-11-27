@@ -84,6 +84,23 @@ void main() {
             presentation: _nativeScrollStops,
             builder: (_, _) => const _SizedBody(),
           ),
+          NativeRoute<int>(
+            path: '/scaffold-fit',
+            presentation: NavigationPresentation.sheet(
+              android: AndroidSheetOptions(stops: const [.content]),
+            ),
+            builder: (_, _) => const _ScaffoldSheet(),
+          ),
+          NativeRoute<int>(
+            path: '/scaffold-scroll',
+            presentation: NavigationPresentation.sheet(
+              android: AndroidSheetOptions(
+                stops: const [.content],
+                draggableOnNestedScroll: false,
+              ),
+            ),
+            builder: (_, _) => const _ScaffoldSheet(scroll: true),
+          ),
         ],
       ),
     ),
@@ -172,6 +189,24 @@ class _HomeState extends State<_Home> {
               child: const Text('Native scroll expands'),
             ),
 
+            if (androidStops)
+              TextButton(
+                onPressed: () => received(
+                  Navigator.pushPath<int>(context, '/scaffold-fit'),
+                ),
+
+                child: const Text('Fit Scaffold'),
+              ),
+
+            if (androidStops)
+              TextButton(
+                onPressed: () => received(
+                  Navigator.pushPath<int>(context, '/scaffold-scroll'),
+                ),
+
+                child: const Text('Scroll Scaffold'),
+              ),
+
             TextButton(
               onPressed: () => received(
                 Navigator.push<int>(
@@ -187,6 +222,50 @@ class _HomeState extends State<_Home> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ScaffoldSheet extends StatefulWidget {
+  const _ScaffoldSheet({this.scroll = false});
+
+  final bool scroll;
+
+  @override
+  State<_ScaffoldSheet> createState() => _ScaffoldSheetState();
+}
+
+class _ScaffoldSheetState extends State<_ScaffoldSheet> {
+  Color? surface = const Color(0xff173653);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: surface,
+
+      appBar: const AppBar(title: Text('Scaffold sheet')),
+
+      body: SafeArea(
+        child: widget.scroll
+            ? const SingleChildScrollView(
+                child: SizedBox(height: 1800),
+              )
+            : SizedBox(
+                height: 120,
+
+                child: Center(
+                  child: TextButton(
+                    onPressed: () => setState(() {
+                      surface = surface == const Color(0xff173653)
+                          ? const Color(0xffebdbc4)
+                          : null;
+                    }),
+
+                    child: const Text('Change sheet surface'),
+                  ),
+                ),
+              ),
       ),
     );
   }

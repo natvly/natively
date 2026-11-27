@@ -22,6 +22,7 @@ import androidx.fragment.app.FragmentTransaction
 internal class NativelyRouteFragment : Fragment() {
     var onPresentationChanged: (() -> Unit)? = null
     var prepareSheetGeometry: (() -> Boolean)? = null
+    var synchronizeSheetSurface: (() -> Unit)? = null
     val reportedSheetExtent: Int?
         get() = (host.registry[presentation.root]?.layoutParams as? NativelyViewGroup.LayoutParams)
             ?.height?.takeIf { it > 0 }
@@ -29,6 +30,20 @@ internal class NativelyRouteFragment : Fragment() {
         get() = reportedSheetExtent?.let { it == measuredOffer?.second } == true
     val observedPresentation: NativelyNavigationPresentation?
         get() = if (container != null && host.registry[presentation.root]?.parent === container) presentation else null
+
+    val solidSheetSurface: Int?
+        get() {
+            val viewport = container ?: return null
+            val root = host.registry[presentation.root] as? ViewGroup ?: return null
+            if (root.parent !== viewport || root.childCount != 1 || root.width == 0 || root.height == 0) return null
+            val outer = root.getChildAt(0)
+            if (outer.visibility != View.VISIBLE || outer.alpha != 1f || !outer.matrix.isIdentity ||
+                outer.left != 0 || outer.top != 0 || outer.right != root.width || outer.bottom != root.height) {
+                return null
+            }
+            return (outer.background as? NativelyBoxDecorationDrawable)?.opaqueSolidFill
+        }
+
     private lateinit var host: NativelyAndroidHost
     private lateinit var transaction: NativelyNavigationTransaction
     private val identity get() = transaction.identity
@@ -62,6 +77,7 @@ internal class NativelyRouteFragment : Fragment() {
         if (metricsChanged || !released) {
             host.eventDispatcher?.invoke(0L, "__natively_runtime_frame__", null)
         }
+        synchronizeSheetSurface?.invoke()
         // This listener gates preparation only. A retained or hidden page may
         // request layout during another Fragment's transition; it must not veto
         // drawing for the entire window after its own preparation has finished.

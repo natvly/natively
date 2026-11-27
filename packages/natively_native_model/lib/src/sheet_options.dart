@@ -56,8 +56,9 @@ final class AndroidSheetStop extends _SheetValue {
 
   /// Fits the ordinary laid-out child up to the available native extent.
   ///
-  /// A child that expands under the finite offer, such as a Scaffold, can
-  /// occupy the entire available height.
+  /// When this is the only stop, an outer Scaffold can fit its bars and a
+  /// short body. A body that expands under the offer can reach full height.
+  /// Use a shrink-wrapped child if content and full must remain distinct.
   static const content = AndroidSheetStop._(0, null);
 
   /// Uses the entire available native sheet extent.

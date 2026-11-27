@@ -52,6 +52,15 @@ class NativelyBoxDecorationDrawable(
             invalidateSelf()
         }
 
+    internal val opaqueSolidFill: Int?
+        get() = backgroundColor?.takeIf {
+            Color.alpha(it) == 255 && shape == 0 && !isClipOval &&
+                borderRadius == 0f && borderRadiusCorners == null &&
+                borderWidth == 0f && perSideBorders == null && shadows.isEmpty() &&
+                visibleHeight == null && gradientType == null && bitmap == null &&
+                backgroundBlendMode == null
+        }
+
     var shape: Int = 0 // 0: rectangle, 1: circle, 2: oval
         set(value) {
             field = value

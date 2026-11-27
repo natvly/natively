@@ -27,6 +27,53 @@ class SheetStopsRuntimeTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val host get() = NativelyAndroidHost.shared
 
+    @Test fun scaffoldFitsOnceAndProjectsItsSolidSurface() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("sheetStops") == "true")
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 12000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+        val density = activity.resources.displayMetrics.density
+        fun fill(): Int? = (panel().background as? com.google.android.material.shape.MaterialShapeDrawable)
+            ?.fillColor?.defaultColor
+        fun usesDarkNavigationGlyphs() = dialog().window!!.let { window ->
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars
+        }
+
+        try {
+            await("presenter") { idle(1) }
+            open("Fit Scaffold")
+            val fitted = awaitPanel("standard 64 dp bar and 120 dp body with Material's bottom padding") {
+                visibleHeight(it) == (64 * density).roundToInt() + (120 * density).roundToInt() + it.paddingBottom
+            }
+            await("opaque dark surface and light navigation glyphs") {
+                fill() == 0xff173653.toInt() && (Build.VERSION.SDK_INT < 26 || !usesDarkNavigationGlyphs())
+            }
+            press("Change sheet surface")
+            await("opaque light surface and dark navigation glyphs") {
+                fill() == 0xffebdbc4.toInt() && (Build.VERSION.SDK_INT < 29 || usesDarkNavigationGlyphs())
+            }
+            awaitPanel("paint refresh retains fitted height") { visibleHeight(it) == fitted }
+            press("Change sheet surface")
+            await("cleared surface restores Material fill") {
+                fill() != null && fill() != 0xffebdbc4.toInt() && fill() != 0xff173653.toInt()
+            }
+            close()
+
+            open("Scroll Scaffold")
+            awaitPanel("body larger than offer reaches full") { visibleHeight(it) == parentHeight(it) }
+            val scroll = main { descendants(panel()).filterIsInstance<NativelyScrollView>().single() }
+            val initial = main { scroll.currentLogicalOffset() }
+            scrollBody()
+            await("tall content remains reachable") { scroll.currentLogicalOffset() > initial }
+            awaitPanel("scroll does not change the sheet position") { visibleHeight(it) == parentHeight(it) }
+            close()
+        } finally {
+            main { activity.finish() }
+        }
+    }
+
     @Test fun routedAndImperativeContentAndExplicitStops() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("sheetStops") == "true")
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)

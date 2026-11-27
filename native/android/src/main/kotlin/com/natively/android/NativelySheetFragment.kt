@@ -2,7 +2,9 @@ package com.natively.android
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
@@ -14,8 +16,10 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDragHandleView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import kotlin.math.roundToInt
 
@@ -32,11 +36,20 @@ internal class NativelySheetFragment : DialogFragment() {
     private var initialOptionsApplied = false
     private var openingStopApplied = false
     private var stopExpandedOffset: Int? = null
+    private var stockAppearance: SheetAppearance? = null
+    private var ownsNavigationBarContrast = false
 
     private var sessionClosed = false
     private var dismissalObserved = false
     private var dismissalRequested = false
     private var stagedForReconciliation = false
+
+    private data class SheetAppearance(
+        val fill: ColorStateList?,
+        val lightStatusBars: Boolean,
+        val lightNavigationBars: Boolean,
+        val capturedFill: Boolean = true,
+    )
 
     // Kept as the existing navigation seam; terminal means actual dialog dismissal,
     // which stock Material does not require to pass through STATE_HIDDEN.
@@ -83,6 +96,7 @@ internal class NativelySheetFragment : DialogFragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         if (sessionClosed) return
         if (options?.stops?.isNotEmpty() == true) route.prepareSheetGeometry = ::applyStopGeometry
+        route.synchronizeSheetSurface = ::synchronizeSheetSurface
         childFragmentManager.beginTransaction().setReorderingAllowed(true)
             .add(contentId, route).commitNow()
     }
@@ -90,6 +104,17 @@ internal class NativelySheetFragment : DialogFragment() {
     override fun onStart() {
         super.onStart()
         applyInitialOptions()
+        val native = dialog as? BottomSheetDialog
+        val window = native?.window
+        if (stockAppearance == null && window != null) {
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            stockAppearance = SheetAppearance(
+                null,
+                controller.isAppearanceLightStatusBars,
+                controller.isAppearanceLightNavigationBars,
+                capturedFill = false,
+            )
+        }
         if (stagedForReconciliation) {
             val window = requireDialog().window ?: error("Sheet requires a dialog window")
             window.setDimAmount(0f)
@@ -165,7 +190,7 @@ internal class NativelySheetFragment : DialogFragment() {
             ((view as? LinearLayout)?.getChildAt(0)?.height ?: 0)
         } else 0
         val rootInsets = ViewCompat.getRootWindowInsets(panel)
-        val gestureBottom = rootInsets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.mandatorySystemGestures())
+        val gestureBottom = rootInsets?.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())
             ?.bottom ?: 0
         val minimum = if (bottom == 0 && gestureBottom > 0) {
             (gestureBottom + resources.getDimensionPixelSize(com.google.android.material.R.dimen.mtrl_min_touch_target_size))
@@ -235,6 +260,60 @@ internal class NativelySheetFragment : DialogFragment() {
         return ratio
     }
 
+    private fun synchronizeSheetSurface() = synchronizeSheetSurface(refreshInsets = false)
+
+    private fun synchronizeSheetSurface(refreshInsets: Boolean) {
+        val stock = stockAppearance ?: return
+        val native = dialog as? BottomSheetDialog ?: return
+        val window = native.window ?: return
+        val sheet = native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        val shape = sheet.background as? MaterialShapeDrawable
+        if (shape == null) {
+            if (refreshInsets) ViewCompat.requestApplyInsets(sheet.rootView)
+            return
+        }
+        // Material installs its shape during the first layout. Preserve the
+        // installed fill before applying any surface from the route.
+        val appearance = if (stock.capturedFill) stock else {
+            stock.copy(fill = shape.fillColor, capturedFill = true).also { stockAppearance = it }
+        }
+        val surface = route.solidSheetSurface
+        val fill = surface?.let(ColorStateList::valueOf) ?: appearance.fill
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        val fillChanged = shape.fillColor !== fill
+        if (fillChanged) shape.fillColor = fill
+        if (fillChanged || refreshInsets) {
+            // Material snapshots both its fill and the presenter's status icon
+            // appearance in its insets listener. Reseed the latter before
+            // redelivery so a later drag out of the status bar restores it.
+            controller.isAppearanceLightStatusBars = appearance.lightStatusBars
+            ViewCompat.requestApplyInsets(sheet.rootView)
+        }
+
+        val coversNavigationBar = surface != null && Build.VERSION.SDK_INT >= 26 &&
+            coversBottomNavigationBar(sheet)
+        if (coversNavigationBar || ownsNavigationBarContrast) {
+            val light = if (coversNavigationBar) MaterialColors.isColorLight(surface!!)
+                else appearance.lightNavigationBars
+            if (controller.isAppearanceLightNavigationBars != light) {
+                controller.isAppearanceLightNavigationBars = light
+            }
+            ownsNavigationBarContrast = coversNavigationBar
+        }
+    }
+
+    private fun coversBottomNavigationBar(sheet: View): Boolean {
+        val insets = ViewCompat.getRootWindowInsets(sheet) ?: return false
+        val bar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+        val decor = sheet.rootView
+        if (bar.bottom <= 0 || sheet.width != decor.width) return false
+        val origin = IntArray(2)
+        val windowOrigin = IntArray(2)
+        sheet.getLocationInWindow(origin)
+        decor.getLocationInWindow(windowOrigin)
+        return origin[0] == windowOrigin[0] && origin[1] + sheet.height >= windowOrigin[1] + decor.height
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         refreshAppearance(newConfig)
@@ -257,19 +336,20 @@ internal class NativelySheetFragment : DialogFragment() {
             intArrayOf(com.google.android.material.R.attr.backgroundTint),
             com.google.android.material.R.attr.bottomSheetStyle,
             com.google.android.material.R.style.Widget_Material3_BottomSheet_Modal)
-        try { (sheet.background as? MaterialShapeDrawable)?.fillColor = attributes.getColorStateList(0) }
-        finally { attributes.recycle() }
+        val fill = try { attributes.getColorStateList(0) } finally { attributes.recycle() }
         val window = native.window ?: return
         val appearance = themed.obtainStyledAttributes(intArrayOf(android.R.attr.backgroundDimAmount,
             android.R.attr.windowLightStatusBar, android.R.attr.windowLightNavigationBar))
         try {
             if (!stagedForReconciliation) window.setDimAmount(appearance.getFloat(0, 0f))
+            val themedAppearance = SheetAppearance(fill, appearance.getBoolean(1, false), appearance.getBoolean(2, false))
+            stockAppearance = themedAppearance
             WindowCompat.getInsetsController(window, window.decorView).apply {
-                isAppearanceLightStatusBars = appearance.getBoolean(1, false)
-                isAppearanceLightNavigationBars = appearance.getBoolean(2, false)
+                isAppearanceLightStatusBars = themedAppearance.lightStatusBars
+                isAppearanceLightNavigationBars = themedAppearance.lightNavigationBars
             }
         } finally { appearance.recycle() }
-        ViewCompat.requestApplyInsets(sheet.rootView)
+        synchronizeSheetSurface(refreshInsets = true)
     }
 
     fun requestHidden() {
@@ -305,6 +385,7 @@ internal class NativelySheetFragment : DialogFragment() {
         terminalHidden = null
         if (this::route.isInitialized) {
             route.prepareSheetGeometry = null
+            route.synchronizeSheetSurface = null
             route.closeSession()
         }
         if (dismissNative && isAdded) dismissNow()

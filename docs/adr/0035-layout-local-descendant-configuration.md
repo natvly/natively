@@ -580,3 +580,15 @@ through State lifecycle, reuse a caller-supplied child, and participate in the
 ordinary build step. The [API audit and verification plan](../tasks/notez_builders_2026-11-27.md)
 record the pinned scope, extension limits, and independent regression tests for
 all three builders.
+
+## Accepted amendment — content-only Android sheet
+
+An outer Scaffold in an Android sheet with a single content position uses
+the existing measured slots under the route's loose finite height offer.
+The measured body can return less than its available height. The slots
+fit the resulting body and chrome within their incoming constraints, with
+the same reservation for insets and overlap and the same descendant media
+transform. There is no additional intrinsic layout. A body that expands
+under the offer still uses its full available height. This amendment is
+scoped to the existing presentation choice in
+[ADR-0023](0023-native-navigation-and-routing.md#content-only-android-scaffold-and-sheet-surface--approved-in-coordinating-review).

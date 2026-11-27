@@ -19,18 +19,24 @@ class AppBarEnvelope extends MultiChildLayoutWidget {
     required this.child,
     this.topInset = 0,
     this.resolvesWrappedAppBar = false,
+    this.fitContent = false,
   });
 
   final bool enabled;
   final Widget child;
   final double topInset;
   final bool resolvesWrappedAppBar;
+  final bool fitContent;
+
+  StackFit get _stackFit => fitContent ? StackFit.passthrough : StackFit.expand;
 
   @override
-  LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.expand);
+  LayoutNode createLayoutNode() => StackLayoutNode(fit: _stackFit);
 
   @override
-  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
+  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {
+    (layoutNode as StackLayoutNode).fit = _stackFit;
+  }
 
   @override
   MultiChildLayoutElement createElement() => AppBarEnvelopeElement(this);

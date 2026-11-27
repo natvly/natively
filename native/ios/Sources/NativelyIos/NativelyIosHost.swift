@@ -5328,6 +5328,9 @@ public final class NativelyIosHost: NSObject {
                 } else {
                     applyFrame()
                 }
+                #if canImport(UIKit)
+                NativelyPageNavigation.sheetContentFrameChanged(view)
+                #endif
 
             case .setProperty(let id, let name, let value):
                 #if canImport(UIKit)

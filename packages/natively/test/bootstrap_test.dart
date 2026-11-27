@@ -849,6 +849,9 @@ class _MockBindings implements NativelyFfiBindings {
   int Function()? get navigationArtworkVersion => null;
 
   @override
+  int Function()? get sheetStopsVersion => null;
+
+  @override
   int Function()? get navigationBarOptionsVersion => null;
 
   @override

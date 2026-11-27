@@ -798,6 +798,7 @@ extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_
 
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_entry_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_bar_options_version() { return 6; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_sheet_stops_version() { return 2; }
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_placement_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_abi_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_results_lifecycle_version() { return 1; }

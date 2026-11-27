@@ -247,6 +247,7 @@ class FfiMeasurementTransport {
       navigationBarOptionsVersion:
           bindings.navigationBarOptionsVersion?.call() ?? 0,
       navigationArtworkVersion: bindings.navigationArtworkVersion?.call() ?? 0,
+      sheetStopsVersion: bindings.sheetStopsVersion?.call() ?? 0,
       iosNavigationBarBadgeAppearanceVersion:
           bindings.iosNavigationBarBadgeAppearanceVersion?.call() ?? 0,
       iosStandalonePersistentSearchVersion:

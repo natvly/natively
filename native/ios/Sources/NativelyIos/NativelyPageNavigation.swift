@@ -131,6 +131,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         sheetControllers[route.presentation.presentation] ?? route
     }
 
+    static func sheetContentFrameChanged(_ content: UIView) {
+        (content.superview?.next as? NativelyRouteViewController)?.recordSheetContentExtent(content)
+    }
+
     private func presentedController(for identity: UInt64) -> UIViewController? {
         routes[identity].map { presentedController(for: $0) }
     }
@@ -661,7 +665,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 let sheet = UINavigationController(rootViewController: route)
                 sheet.setNavigationBarHidden(true, animated: false)
                 sheet.modalPresentationStyle = .pageSheet
-                presentation.sheetOptions?.apply(to: sheet)
+                presentation.sheetOptions?.apply(to: sheet) { [weak route] maximum in
+                    route?.observeSharedSheetMaximum(maximum)
+                }
                 sheetControllers[presentation.presentation] = sheet
             }
         }
@@ -1496,6 +1502,9 @@ private final class NativelyRouteViewController: UIViewController {
     private let host: NativelyIosHost
     private let transaction: NativelyNavigationTransaction
     private var measured: NativelyEnvironmentSnapshot?
+    private var measuredSheetOffer: CGSize?
+    private var sheetMaximum: CGFloat?
+    private var sheetContentHeight: CGFloat?
     private var generation: UInt64 = 0
     var currentMetricsGeneration: UInt64 { generation }
     private var readyGeneration: UInt64 = 0
@@ -1727,6 +1736,12 @@ private final class NativelyRouteViewController: UIViewController {
             publishMetrics()
             return
         }
+        if !authoritativeGeometry, #available(iOS 16.0, *),
+           let options = presentation.sheetOptions, options.usesSharedStopsOnIOS,
+           let sheetMaximum, let sheet = navigationController?.sheetPresentationController {
+            options.applyInitialSharedSelection(to: sheet, maximum: sheetMaximum,
+                                                content: sheetContentHeight, scale: traitCollection.displayScale)
+        }
 
         // Pages already configured their navigation item before the push.
         // Sheets and modals obtain their provisional viewport here.
@@ -1839,13 +1854,45 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     private func publishMetrics(_ next: NativelyEnvironmentSnapshot, force: Bool = false) {
-        guard !closed, force || next != measured else { return }
+        let offer = sharedSheetLayoutOffer
+        guard !closed, force || next != measured || offer != measuredSheetOffer else { return }
+        measuredSheetOffer = offer
         measured = next; generation += 1; readyGeneration = 0
         do {
             if transaction.phase == 0 { try transaction.measured(presentation.presentation, generation: generation) }
             emit?(try NativelyNavigationEvents.metrics(transaction.identity, presentation: presentation.presentation,
-                generation: generation, environment: next))
+                generation: generation, environment: next,
+                layoutOffer: offer.map { (Double($0.width), Double($0.height)) }))
         } catch { failed?("metrics generation \(generation) could not be published: \(error)") }
+    }
+
+    private var sharedSheetLayoutOffer: CGSize? {
+        guard #available(iOS 16.0, *), presentation.sheetOptions?.offersSharedContentExtent == true,
+              let sheetMaximum, sheetMaximum > 0, view.bounds.width > 0 else { return nil }
+        return CGSize(width: view.bounds.width, height: sheetMaximum + view.safeAreaInsets.bottom)
+    }
+
+    func observeSharedSheetMaximum(_ maximum: CGFloat) -> CGFloat? {
+        if maximum != sheetMaximum {
+            sheetMaximum = maximum
+            if authoritativeGeometry, presentation.sheetOptions?.offersSharedContentExtent == true {
+                // The resolver can report a new offer but cannot mutate UIKit
+                // or service framework layout while UIKit is evaluating it.
+                DispatchQueue.main.async { [weak self] in self?.viewIfLoaded?.setNeedsLayout() }
+            }
+        }
+        return sheetContentHeight
+    }
+
+    func recordSheetContentExtent(_ content: UIView) {
+        guard #available(iOS 16.0, *), !closed,
+              presentation.sheetOptions?.offersSharedContentExtent == true,
+              host.nativeView(presentation.root) === content,
+              let sheet = navigationController?.sheetPresentationController else { return }
+        let desired = max(0, content.bounds.height - view.safeAreaInsets.bottom)
+        guard sheetContentHeight != desired else { return }
+        sheetContentHeight = desired
+        sheet.invalidateDetents()
     }
 
     func refreshEnvironment() {
@@ -1871,7 +1918,7 @@ private final class NativelyRouteViewController: UIViewController {
             return "readiness is for metrics generation \(generation), route expects \(self.generation)"
         }
         let current = sampleRouteEnvironment(in: view)
-        if measured != current {
+        if measured != current || measuredSheetOffer != sharedSheetLayoutOffer {
             func describe(_ e: NativelyEnvironmentSnapshot?) -> String {
                 guard let e else { return "none" }
                 return "\(e.logicalWidth)x\(e.logicalHeight) padding \(e.paddingTop)/\(e.paddingBottom) " +
@@ -1913,6 +1960,7 @@ private final class NativelyRouteViewController: UIViewController {
               content.superview == nil || content.superview === view,
               transaction.contentReady(id, presentation: presentation.presentation, generation: generation) else { return false }
         if content.superview == nil { view.addSubview(content) }
+        recordSheetContentExtent(content)
         readyGeneration = generation
         return true
     }

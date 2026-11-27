@@ -8,7 +8,12 @@ import java.nio.charset.CodingErrorAction
 class NativelySheetOptions private constructor(
     private val payload: ByteArray,
     private val android: List<Any?>,
+    internal val sharedStops: List<SharedStop>,
+    internal val sharedInitialIndex: Int?,
+    internal val useSharedStops: Boolean,
 ) {
+    internal data class SharedStop(val kind: Int, val value: Double?)
+
     val bytes: ByteArray get() = payload.copyOf()
 
     fun bool(index: Int): Boolean? = android[index] as Boolean?
@@ -18,6 +23,7 @@ class NativelySheetOptions private constructor(
 
     internal fun isRepresentableAtDensity(density: Float): Boolean {
         if (!density.isFinite() || density <= 0) return false
+        if (useSharedStops && sharedStops.size > 3) return false
         return listOf(2, 4, 5, 6).all { index ->
             val value = number(index) ?: return@all true
             if (index == 2 && value == -1.0) return@all true
@@ -107,8 +113,36 @@ class NativelySheetOptions private constructor(
             valid(android[0] != 2 || android[1] == false)
             valid(android[3] == null && android[4] == null || android[1] == false)
             valid(android[10] != false || android[11] != true && android[9] != true)
+            var sharedStops = emptyList<SharedStop>()
+            var sharedInitialIndex: Int? = null
+            var useSharedStops = false
+            if (data.hasRemaining()) {
+                valid(kind == 2 && u8() == 1)
+                useSharedStops = !boolean()
+                val count = u8()
+                val initial = u8()
+                valid(count in 1..32 && initial <= count)
+                sharedInitialIndex = (initial - 1).takeIf { it >= 0 }
+                sharedStops = List(count) {
+                    val tag = u8()
+                    valid(tag in 0..3)
+                    val value = if (tag >= 2) scalar() else null
+                    if (value != null) valid(value > 0 && (tag != 3 || value < 1))
+                    SharedStop(tag, value)
+                }
+                val full = sharedStops.indexOfFirst { it.kind == 1 }
+                valid(full == -1 || full == count - 1)
+                val content = sharedStops.indexOfFirst { it.kind == 0 }
+                valid(content == -1 || content == 0 && (count == 1 || count == 2 && full == 1))
+                for (tag in 2..3) {
+                    valid(sharedStops.filter { it.kind == tag }.zipWithNext()
+                        .all { (previous, current) -> previous.value!! < current.value!! })
+                }
+                valid(ios[1] == null || detents != null)
+                valid(!useSharedStops || listOf(0, 1, 2, 3, 4, 6, 9).all { android[it] == null })
+            }
             valid(!data.hasRemaining())
-            return NativelySheetOptions(bytes.copyOf(), android.toList())
+            return NativelySheetOptions(bytes.copyOf(), android.toList(), sharedStops, sharedInitialIndex, useSharedStops)
         }
     }
 }

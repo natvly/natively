@@ -343,6 +343,9 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
           for (final entry in entries.values)
             NavigationPresentationRoot(
               key: ValueKey(entry.presentationId),
+              ownsMaterialSheetScroll:
+                  entry.spec.presentation.stops != null &&
+                  entry.spec.presentation.android?.useSharedStops != false,
               layoutOffer: navigation!.measuredLayoutOffer(
                 entry.presentationId,
               ),

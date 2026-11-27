@@ -4997,15 +4997,19 @@ if (entry is PlatformNode.NativeView) {
                 }
             }
 
-            // Dart marks only the primary scroll view inside a collapsing AppBar
-            // envelope; nested scrolling stays off everywhere else (ADR-0042).
             "appBarTopInset" -> if (view is NativelyAppBarEnvelope) {
                 view.topInset = ((value as? NativelyValue.DoubleValue)?.value ?: 0.0)
                     .let { kotlin.math.round(it * density).toInt() }
             }
 
+            // The owning AppBar or shared Material sheet selects its primary
+            // native nested scrolling child. Other scroll views keep defaults.
             "contentScrollView" -> if (view is NativelyScrollView) {
-                view.isNestedScrollingEnabled = value == NativelyValue.BoolValue(true)
+                val nested = value == NativelyValue.BoolValue(true)
+                if (view.isNestedScrollingEnabled != nested) {
+                    view.isNestedScrollingEnabled = nested
+                    view.requestLayout()
+                }
             }
 
             "preparedScrollMax" -> if (view is NativelyScrollView) {

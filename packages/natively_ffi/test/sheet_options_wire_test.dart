@@ -95,4 +95,77 @@ void main() {
       throwsA(isA<Exception>()),
     );
   });
+
+  test(
+    'shared options append a versioned suffix and preserve authored selection',
+    () {
+      final presentation = NavigationPresentation.sheet(
+        stops: [SheetStop.height(120), SheetStop.fraction(0.5), SheetStop.full],
+        initialStop: SheetStop.fraction(0.5),
+      );
+      final bytes = NativeNavigationCodec.encodeCommand(command(presentation));
+      expect(bytes[0], 8);
+      expect(ByteData.sublistView(bytes).getUint32(77, Endian.little), 27);
+      expect(bytes.sublist(81), [
+        0, 0, 0, 0, // Omitted iOS and Android options.
+        1, 0, 3, 2, // Extension v1, no override, three stops, second selected.
+        2, 0, 0, 0, 0, 0, 0, 0x5e, 0x40, // Fixed 120.
+        3, 0, 0, 0, 0, 0, 0, 0xe0, 0x3f, // Fraction 0.5.
+        1, // Full.
+      ]);
+      expect(NativeNavigationCodec.decodeCommand(bytes), command(presentation));
+      expect(
+        () => NativeNavigationCodec.decodeCommand(
+          Uint8List.fromList(bytes)..[85] = 2,
+        ),
+        throwsA(isA<Exception>()),
+      );
+      expect(
+        () => NativeNavigationCodec.decodeCommand(
+          Uint8List.fromList(bytes)..[88] = 4,
+        ),
+        throwsA(isA<Exception>()),
+      );
+      expect(
+        () => NativeNavigationCodec.decodeCommand(
+          Uint8List.fromList(bytes)..[89] = 99,
+        ),
+        throwsA(isA<Exception>()),
+      );
+
+      const page = NativeNavigationPresentation(
+        lifetimeId: 1,
+        presentationId: 1,
+        rootNodeId: 10,
+        presenterId: 0,
+        kind: NavigationPresentation.page,
+      );
+      final event = NativeNavigationEvent.settled(
+        identity,
+        NavigationOutcome.committed,
+        1,
+        0,
+        [page, descriptor(presentation)],
+      );
+      expect(
+        NativeNavigationCodec.decodeEvent(
+          NativeNavigationCodec.encodeEvent(event),
+        ),
+        event,
+      );
+    },
+  );
+
+  test(
+    'shared suffix carries Android override even without legacy option bits',
+    () {
+      final presentation = NavigationPresentation.sheet(
+        stops: const [SheetStop.full],
+        android: AndroidSheetOptions(useSharedStops: false),
+      );
+      final bytes = NativeNavigationCodec.encodeCommand(command(presentation));
+      expect(bytes.sublist(81), [0, 0, 0, 0, 1, 1, 1, 0, 1]);
+      expect(NativeNavigationCodec.decodeCommand(bytes), command(presentation));
+    },
+  );
 }

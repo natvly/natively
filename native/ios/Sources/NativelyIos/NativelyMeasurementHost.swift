@@ -2499,6 +2499,16 @@ public func natively_ios_app_bar_paint_version() -> UInt32 { 1 }
 @_cdecl("natively_ios_app_bar_search_entry_version")
 public func natively_ios_app_bar_search_entry_version() -> UInt32 { 1 }
 
+@_cdecl("natively_ios_sheet_stops_version")
+public func natively_ios_sheet_stops_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 16.0, *) { return 2 }
+    return 1
+    #else
+    return 0
+    #endif
+}
+
 @_cdecl("natively_ios_navigation_bar_options_version")
 public func natively_ios_navigation_bar_options_version() -> UInt32 {
     #if canImport(UIKit)

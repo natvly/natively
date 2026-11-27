@@ -2454,7 +2454,8 @@ Complete touched constructor/property inventory:
 | NativeRoute | path, builder, name, presentation, guard, routes; unchanged except the expanded presentation value |
 | NavigationPage | key, location, configuration, builder, presentation |
 | NativePageRoute | builder, settings, presentation; one-use Route lifetime |
-| NavigationPresentation | page, modal, sheet(ios, android), kind, ios, android, isSheet, hasOptions; immutable value equality |
+| NavigationPresentation | page, modal, sheet(ios, android, stops, initialStop), kind, ios, android, stops, initialStop, isSheet, hasOptions; route admission owns the immutable snapshot |
+| SheetStop / SheetStopSupport | content, full, height, fraction, kind, value; immutable value equality; unavailable, fullOnly and custom host support through Navigator.sheetStopSupportOf |
 | IOSSheetDetent / IOSSheetOptions | Every constructor and property is classified in the [iOS option table](NATIVE_SHEETS.md); native system/custom detents and initial-only preferences |
 | AndroidSheetState / AndroidSheetOptions | Every enum state, constructor and property is classified in the [Android option table](NATIVE_SHEETS.md); native stable states and initial-only preferences |
 
@@ -2467,8 +2468,12 @@ showModalBottomSheet or DraggableScrollableSheet contract is introduced.
 
 Live sheet controllers/callbacks and retained-route option changes are deferred
 to a separately reviewed update lifecycle. Nonmodal/persistent sheets, arbitrary
-Android detents and Dart custom-detent resolvers are not admitted. The guide
-records platform availability, native fallbacks and all intentional exclusions.
+Android detents and Dart custom-detent resolvers are not admitted. Shared
+positions use native measurement and gestures. The pinned source exposes
+`DraggableScrollableSheet.snapSizes` with its own Flutter scroll ownership and
+`ModalBottomSheetRoute` with its own Overlay transition. This work does not
+change either API's compatibility classification. The guide records platform
+availability, native fallbacks and all intentional exclusions.
 
 ### Semantic theme value audit — 19 November 2026
 

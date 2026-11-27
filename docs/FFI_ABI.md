@@ -2328,6 +2328,34 @@ use version 3. Unconfigured settlements remain version 1; version-2 sheet metric
 are unchanged. This records immutable creation identity, not current native height
 or selection. Native interaction never rewrites or replays these initial options.
 
+### Shared sheet stops extension
+
+When the sheet uses a shared list, the existing length-framed option record
+appends the following suffix after the Android section. The mutation opcode,
+settled event version and legacy option bytes stay the same.
+
+| Field | Encoding |
+| --- | --- |
+| Suffix version | u8, currently 1 |
+| Android geometry override | Boolean u8, 1 uses advanced Android options |
+| Stop count | u8, 1–32 |
+| Initial selection | u8, 0 selects the first authored stop, otherwise one-based index |
+| Stops | Count records of u8 tag, plus float64 for a numeric tag |
+
+Tags are content 0, full 1, logical height 2 and fraction 3. Numeric values
+are finite and positive. A fraction is strictly less than one because the
+canonical fraction-one value encodes as full. Both transports preserve the
+authored order and complete suffix through settlement. Native hosts reject
+unknown versions, invalid values or conflicts, and lengths with trailing bytes.
+The existing version-2 layout offer is used by UIKit as well as Material when
+content has a separate finite offer.
+
+The optional `natively_{ios,android}_sheet_stops_version()` runtime export is
+read into the existing capability context. An absent export is zero. One
+indicates native full-only fallback and two indicates custom native stops within
+the platform limits. Navigator checks the supported host before preparing a
+route, so unknown suffix bytes never reach an older host in normal navigation.
+
 ## Experimental semantic native palette (ADR-0054)
 
 The optional `natively_{ios,android}_native_theme_abi_version()` export returns 1

@@ -34,7 +34,7 @@ Native host:
 apply that rectangle to UIView / Android View
 ```
 
-### Android sheet layout
+### Native sheet layout
 
 Android sheet presentation roots apply ADR-0023's 2026-11-19 measurement
 amendment: a real native parent offer supplies tight width and finite loose
@@ -44,6 +44,13 @@ MediaQuery observations, not the maximum for future content growth. Native
 Material owns sheet positioning and interaction; ordinary page/modal and other
 presentation roots keep their tight native bounds. No layout algorithm depends
 on FFI or performs a second intrinsic traversal to size a sheet.
+
+The shared content stop uses that independent offer on both native hosts.
+When a content-sized child fills the offer, Material keeps it at the full
+position even if the native full position applies additional status-bar
+padding. Shared fixed, fractional and full stops without a content stop
+give Dart a tight, visible viewport. UIKit and Material still measure and
+apply system chrome and keyboard insets.
 
 ## Canonical units
 

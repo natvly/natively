@@ -244,7 +244,8 @@ class _NativelySingleChildScrollView extends NativeControl {
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
       'reverse': NativeValue.bool(reverse),
-      if (context != null && NativelyPrimaryScrollScope.automaticOf(context))
+      if (context != null &&
+          NativelyPrimaryScrollScope.contentScrollOf(context))
         'contentScrollView': const NativeValue.bool(true),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
       'keyboardDismissBehavior': NativeValue.int(

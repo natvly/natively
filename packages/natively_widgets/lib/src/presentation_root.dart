@@ -21,6 +21,7 @@ class NativePresentationRoot extends NativeControl {
     required Widget? content,
     ({double width, double height})? layoutOffer,
     bool ownsSearchScrollEdges = false,
+    bool ownsMaterialSheetScroll = false,
   }) {
     if (layoutOffer case final offer?) {
       if (environment == null ||
@@ -52,6 +53,7 @@ class NativePresentationRoot extends NativeControl {
       content: content,
       layoutOffer: layoutOffer,
       ownsSearchScrollEdges: ownsSearchScrollEdges,
+      ownsMaterialSheetScroll: ownsMaterialSheetScroll,
       child: content == null
           ? null
           : MediaQuery(
@@ -70,6 +72,7 @@ class NativePresentationRoot extends NativeControl {
     required this.content,
     this.layoutOffer,
     required this.ownsSearchScrollEdges,
+    required this.ownsMaterialSheetScroll,
     super.child,
   });
 
@@ -77,6 +80,7 @@ class NativePresentationRoot extends NativeControl {
   final Widget? content;
   final ({double width, double height})? layoutOffer;
   final bool ownsSearchScrollEdges;
+  final bool ownsMaterialSheetScroll;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');

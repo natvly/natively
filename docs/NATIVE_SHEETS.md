@@ -19,6 +19,76 @@ This matters across OS versions and app themes. Providing only `ios:` leaves
 Android defaults untouched, and conversely. Both option objects are validated
 regardless of the platform on which the application runs.
 
+## Declare resting positions
+
+Use the same presentation value for a routed, declarative or imperative
+sheet. `initialStop` is optional and applies only when the route opens.
+
+```dart
+final picker = NavigationPresentation.sheet(
+  stops: const [.content, .full],
+  initialStop: .content,
+  ios: IOSSheetOptions(prefersGrabberVisible: true),
+  android: AndroidSheetOptions(showDragHandle: true),
+);
+
+final noteEditor = NavigationPresentation.sheet(
+  stops: const [.full],
+  ios: IOSSheetOptions(dismissible: false),
+  android: AndroidSheetOptions(dismissible: false),
+);
+
+final threePositions = NavigationPresentation.sheet(
+  stops: [SheetStop.height(120), SheetStop.fraction(0.5), SheetStop.full],
+  initialStop: SheetStop.fraction(0.5),
+);
+```
+
+| Stop | Size |
+| --- | --- |
+| `.content` | Fits the child's ordinary layout, capped at the available height. Use it alone or with `.full`. An expanding `Scaffold` can fill the offer and reach the same position as `.full`. |
+| `.height(120)` | Requests a 120 logical-pixel viewport. The native maximum can reduce it as the window changes. |
+| `.fraction(0.5)` | Requests half the available native extent. A fraction of one is equivalent to `.full`. |
+| `.full` | Uses the platform's available sheet extent. Layout still receives its safe areas and keyboard insets. |
+
+For a short picker, use a shrink-wrapped child, such as a column with
+`mainAxisSize: MainAxisSize.min`. For the Notez-style editor, use `.full`
+with an expanding `Scaffold` and a multiline `TextField`. Put longer content
+inside a scroll view when it must remain reachable at a smaller stop.
+
+Supply a nonempty list with unique stops. Put `.full` last. Heights must be
+positive and finite, and fractions must be in `(0, 1]`. Values in the same
+numeric family increase in authored order. Native layout sorts physical
+positions as the window changes and merges coincident positions. Without an
+initial selection, the sheet opens at the first authored stop. If two authored
+stops coincide, they have one resting height. During rotation and resizing,
+native selection follows the ordered physical positions. The opening request
+does not reapply after a drag, keyboard change or resize.
+
+The dimensions refer to native logical layout. System insets, density rounding
+and compact adaptation affect the painted bounds. iOS 16+ uses native detents.
+iOS 15 opens shared custom stops at native large. Android supports up to three
+shared positions through the Material behavior. To target an unsupported Android
+combination, choose native options explicitly or use fewer shared stops.
+
+`IOSSheetOptions.detents` supplies iOS-only stop and opening choices. An
+iOS `initialDetent` requires an explicit iOS list when shared stops are present.
+On Android, set `useSharedStops: false` to opt into native opening and geometry
+options such as `peekHeight` or `initialState`. When shared stops apply, fields
+that would change those positions are rejected. Appearance and dismissal options
+still apply. Programmatic pop remains available after native dismissal is disabled.
+To have a list scroll at a smaller resting position, use the platform option
+that keeps the native scroll gesture from expanding the sheet. On Android,
+set `draggableOnNestedScroll: false`. On iOS, set
+`prefersScrollingExpandsWhenScrolledToEdge: false`.
+
+`Navigator.sheetStopSupportOf(context)` returns `.unavailable` on an older
+host, `.fullOnly` for iOS 15 and `.custom` when custom native positions are
+available. Use omitted stops or the existing platform options with an older host.
+Rebuild the native host to opt into the shared configuration. The runnable
+[Counter fixture](../examples/counter/lib/native_sheet_stops_main.dart)
+contains all three recipes and both route entry paths.
+
 ## Routed and imperative example
 
 This complete example uses the same configuration on both entry paths. Replace

@@ -315,6 +315,11 @@ void _presentation(NativeNavigationPresentation p) {
         : p.presenterId > 0 && p.presenterId != p.presentationId,
     'Invalid presentation owner',
   );
+  try {
+    snapshotNavigationPresentation(p.kind);
+  } on ArgumentError catch (error) {
+    _invalid(error.message.toString());
+  }
 }
 
 void _revision(
@@ -721,6 +726,19 @@ extension on _Writer {
         scalar(field as double);
       }
     }
+    if (value.stops case final stops?) {
+      number(1, 1);
+      number(android?.useSharedStops == false ? 1 : 0, 1);
+      number(stops.length, 1);
+      number(
+        value.initialStop == null ? 0 : stops.indexOf(value.initialStop!) + 1,
+        1,
+      );
+      for (final stop in stops) {
+        number(stop.kind, 1);
+        if (stop.value case final scalarValue?) scalar(scalarValue);
+      }
+    }
   }
 }
 
@@ -785,6 +803,36 @@ extension on _Reader {
           : boolean();
     }
     if (!kind.isSheet) return kind;
+    var overrideAndroid = false;
+    List<SheetStop>? sharedStops;
+    SheetStop? initialStop;
+    if (remaining != 0) {
+      _check(number(1) == 1, 'Unknown shared sheet stops version');
+      overrideAndroid = boolean();
+      final count = number(1);
+      final initial = number(1);
+      _check(
+        count >= 1 && count <= 32 && initial <= count,
+        'Invalid shared sheet stop count or selection',
+      );
+      sharedStops = List.generate(count, (_) {
+        switch (number(1)) {
+          case 0:
+            return SheetStop.content;
+          case 1:
+            return SheetStop.full;
+          case 2:
+            return SheetStop.height(scalar());
+          case 3:
+            final fraction = scalar();
+            _check(fraction < 1, 'Use the full stop tag for fraction one');
+            return SheetStop.fraction(fraction);
+          default:
+            return _invalid('Unknown shared sheet stop');
+        }
+      });
+      initialStop = initial == 0 ? null : sharedStops[initial - 1];
+    }
     final detents = i[0] as List<IOSSheetDetent>?;
     IOSSheetDetent? selected;
     if (i[1] != null) {
@@ -794,39 +842,44 @@ extension on _Reader {
       _check(matching.length == 1, 'Unresolved initial sheet detent');
       selected = matching.single;
     }
-    return NavigationPresentation.sheet(
-      ios: im == 0
-          ? null
-          : IOSSheetOptions(
-              detents: detents,
-              initialDetent: selected,
-              prefersGrabberVisible: i[2] as bool?,
-              prefersScrollingExpandsWhenScrolledToEdge: i[3] as bool?,
-              prefersEdgeAttachedInCompactHeight: i[4] as bool?,
-              widthFollowsPreferredContentSizeWhenEdgeAttached: i[5] as bool?,
-              preferredContentWidth: i[6] as double?,
-              preferredCornerRadius: i[7] as double?,
-              prefersPageSizing: i[8] as bool?,
-              dismissible: i[9] as bool?,
-            ),
-      android: am == 0
-          ? null
-          : AndroidSheetOptions(
-              initialState: a[0] as AndroidSheetState?,
-              fitToContents: a[1] as bool?,
-              peekHeight: a[2] as double?,
-              halfExpandedRatio: a[3] as double?,
-              expandedOffset: a[4] as double?,
-              maxWidth: a[5] as double?,
-              maxHeight: a[6] as double?,
-              draggable: a[7] as bool?,
-              draggableOnNestedScroll: a[8] as bool?,
-              skipCollapsed: a[9] as bool?,
-              dismissible: a[10] as bool?,
-              dismissOnTouchOutside: a[11] as bool?,
-              showDragHandle: a[12] as bool?,
-              accessibilityPaneTitle: a[13] as String?,
-            ),
+    return snapshotNavigationPresentation(
+      NavigationPresentation.sheet(
+        stops: sharedStops,
+        initialStop: initialStop,
+        ios: im == 0
+            ? null
+            : IOSSheetOptions(
+                detents: detents,
+                initialDetent: selected,
+                prefersGrabberVisible: i[2] as bool?,
+                prefersScrollingExpandsWhenScrolledToEdge: i[3] as bool?,
+                prefersEdgeAttachedInCompactHeight: i[4] as bool?,
+                widthFollowsPreferredContentSizeWhenEdgeAttached: i[5] as bool?,
+                preferredContentWidth: i[6] as double?,
+                preferredCornerRadius: i[7] as double?,
+                prefersPageSizing: i[8] as bool?,
+                dismissible: i[9] as bool?,
+              ),
+        android: am == 0 && !overrideAndroid
+            ? null
+            : AndroidSheetOptions(
+                useSharedStops: !overrideAndroid,
+                initialState: a[0] as AndroidSheetState?,
+                fitToContents: a[1] as bool?,
+                peekHeight: a[2] as double?,
+                halfExpandedRatio: a[3] as double?,
+                expandedOffset: a[4] as double?,
+                maxWidth: a[5] as double?,
+                maxHeight: a[6] as double?,
+                draggable: a[7] as bool?,
+                draggableOnNestedScroll: a[8] as bool?,
+                skipCollapsed: a[9] as bool?,
+                dismissible: a[10] as bool?,
+                dismissOnTouchOutside: a[11] as bool?,
+                showDragHandle: a[12] as bool?,
+                accessibilityPaneTitle: a[13] as String?,
+              ),
+      ),
     );
   }
 }

@@ -17,6 +17,7 @@ import androidx.core.view.WindowCompat
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.shape.MaterialShapeDrawable
+import kotlin.math.roundToInt
 
 /** Stock Material owns modal interaction; the child route owns its measured viewport. */
 internal class NativelySheetFragment : DialogFragment() {
@@ -29,6 +30,8 @@ internal class NativelySheetFragment : DialogFragment() {
     private var options: NativelySheetOptions? = null
     private var contentId = 0
     private var initialOptionsApplied = false
+    private var sharedOpeningApplied = false
+    private var sharedExpandedOffset: Int? = null
 
     private var sessionClosed = false
     private var dismissalObserved = false
@@ -59,9 +62,10 @@ internal class NativelySheetFragment : DialogFragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View {
+        val stops = options?.takeIf { it.useSharedStops }?.sharedStops
         val content = NativelyViewGroup(inflater.context).apply {
             id = View.generateViewId()
-            measuresSheetContent = true
+            measuresSheetContent = stops == null || stops.size == 1 && stops.first().kind == 0
         }
         contentId = content.id
         if (options?.bool(12) != true) return content
@@ -78,6 +82,7 @@ internal class NativelySheetFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         if (sessionClosed) return
+        if (options?.useSharedStops == true) route.prepareSheetGeometry = ::applySharedGeometry
         childFragmentManager.beginTransaction().setReorderingAllowed(true)
             .add(contentId, route).commitNow()
     }
@@ -116,6 +121,14 @@ internal class NativelySheetFragment : DialogFragment() {
         options.bool(8)?.let { behavior.isDraggableOnNestedScroll = it }
         options.bool(9)?.let { behavior.skipCollapsed = it }
         options.bool(10)?.let { behavior.isHideable = it }
+        if (options.useSharedStops) {
+            behavior.isFitToContents = options.sharedStops.size < 3
+            behavior.skipCollapsed = false
+            val panel = native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            if (panel != null && !(options.sharedStops.size == 1 && options.sharedStops.first().kind == 0)) {
+                panel.layoutParams = panel.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
+            }
+        }
         options.paneTitle?.let { title ->
             native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let {
                 ViewCompat.setAccessibilityPaneTitle(it, title)
@@ -128,6 +141,98 @@ internal class NativelySheetFragment : DialogFragment() {
                 else -> BottomSheetBehavior.STATE_HALF_EXPANDED
             }
         }
+    }
+
+    private fun applySharedGeometry(): Boolean {
+        val configuration = options ?: return true
+        val native = dialog as? BottomSheetDialog ?: return false
+        val behavior = native.behavior
+        if (behavior.state == BottomSheetBehavior.STATE_DRAGGING ||
+            behavior.state == BottomSheetBehavior.STATE_SETTLING) return true
+
+        val panel = native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return false
+        if (!initialOptionsApplied || panel.rootWindowInsets == null) return false
+        val parentHeight = (panel.parent as View).height
+        val bottom = panel.paddingBottom
+        val nativeMaximum = behavior.maxHeight.takeIf { it > 0 }?.coerceAtMost(parentHeight) ?: parentHeight
+        val maximum = nativeMaximum - bottom
+        if (maximum <= 0) return false
+
+        val stops = configuration.sharedStops
+        val fitsContent = stops.first().kind == 0
+        val contentOnly = fitsContent && stops.size == 1
+        val handleHeight = if (configuration.bool(12) == true) {
+            ((view as? LinearLayout)?.getChildAt(0)?.height ?: 0)
+        } else 0
+        val rootInsets = ViewCompat.getRootWindowInsets(panel)
+        val gestureBottom = rootInsets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.mandatorySystemGestures())
+            ?.bottom ?: 0
+        val minimum = if (bottom == 0 && gestureBottom > 0) {
+            (gestureBottom + resources.getDimensionPixelSize(com.google.android.material.R.dimen.mtrl_min_touch_target_size))
+                .coerceAtMost(maximum)
+        } else 1
+        val density = resources.displayMetrics.density.toDouble()
+        val requested = stops.map { stop ->
+            val height = when (stop.kind) {
+                // An expanding child joins full even when Material inserts top
+                // status-bar padding at full. Compare with the offer that
+                // produced its frame, rather than the next native measure.
+                0 -> if (route.reportedExtentFillsOffer) maximum.toDouble()
+                    else ((route.reportedSheetExtent ?: maximum) + handleHeight).toDouble()
+                1 -> maximum.toDouble()
+                2 -> stop.value!!.coerceAtMost(maximum / density) * density
+                else -> stop.value!! * maximum
+            }
+            height.roundToInt().coerceIn(minimum, maximum)
+        }
+        val positions = requested.sorted()
+        val upper = positions.last()
+        val lower = if (contentOnly) maximum else positions.first()
+        val panelHeight = if (upper + bottom == parentHeight) ViewGroup.LayoutParams.MATCH_PARENT else upper + bottom
+        var changed = false
+        if (!contentOnly && panel.layoutParams.height != panelHeight) {
+            panel.layoutParams = panel.layoutParams.apply { height = panelHeight }
+            changed = true
+        }
+        if (behavior.peekHeight != lower) {
+            behavior.peekHeight = lower
+            changed = true
+        }
+        if (positions.size == 3) {
+            val expandedOffset = parentHeight - upper - bottom
+            val halfOffset = (parentHeight - positions[1] - bottom).coerceAtMost(parentHeight - 1)
+            val halfRatio = halfRatio(parentHeight, halfOffset)
+            if (sharedExpandedOffset != expandedOffset) {
+                behavior.expandedOffset = expandedOffset
+                sharedExpandedOffset = expandedOffset
+                changed = true
+            }
+            if (behavior.halfExpandedRatio != halfRatio) {
+                behavior.halfExpandedRatio = halfRatio
+                changed = true
+            }
+        }
+        if (!sharedOpeningApplied) {
+            sharedOpeningApplied = true
+            val initial = configuration.sharedInitialIndex ?: 0
+            val state = when {
+                positions.size == 1 || stops[initial].kind == 1 -> BottomSheetBehavior.STATE_EXPANDED
+                fitsContent || requested[initial] == positions.first() -> BottomSheetBehavior.STATE_COLLAPSED
+                positions.size == 3 && requested[initial] == positions[1] -> BottomSheetBehavior.STATE_HALF_EXPANDED
+                else -> BottomSheetBehavior.STATE_EXPANDED
+            }
+            if (behavior.state != state) behavior.state = state
+        }
+        if (changed) panel.requestLayout()
+        return !changed
+    }
+
+    private fun halfRatio(parentHeight: Int, offset: Int): Float {
+        // Material truncates the floating-point top coordinate to device pixels.
+        var ratio = ((parentHeight - offset - 0.5) / parentHeight).toFloat()
+        if ((parentHeight * (1f - ratio)).toInt() < offset) ratio = Math.nextDown(ratio)
+        if ((parentHeight * (1f - ratio)).toInt() > offset) ratio = Math.nextUp(ratio)
+        return ratio
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -198,7 +303,10 @@ internal class NativelySheetFragment : DialogFragment() {
         sessionClosed = true
         interactionStarted = null
         terminalHidden = null
-        if (this::route.isInitialized) route.closeSession()
+        if (this::route.isInitialized) {
+            route.prepareSheetGeometry = null
+            route.closeSession()
+        }
         if (dismissNative && isAdded) dismissNow()
     }
 }

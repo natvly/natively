@@ -7,6 +7,18 @@ import UIKit
 public struct NativelySheetOptions: Equatable {
     let bytes: Data
     private let ios: [Value?]
+    let sharedStops: [SharedStop]
+    let sharedInitialIndex: Int?
+
+    struct SharedStop: Equatable {
+        let kind: UInt8
+        let value: Double?
+    }
+
+    var usesSharedStopsOnIOS: Bool { !sharedStops.isEmpty && ios[0] == nil }
+    var offersSharedContentExtent: Bool {
+        usesSharedStopsOnIOS && sharedStops.first?.kind == 0
+    }
 
     private enum Value: Equatable {
         case bool(Bool), number(Double), text(String), detents([Detent])
@@ -101,8 +113,35 @@ public struct NativelySheetOptions: Equatable {
         try valid(android[0] != .number(2) || android[1] == .bool(false))
         try valid(android[3] == nil && android[4] == nil || android[1] == .bool(false))
         try valid(android[10] != .bool(false) || android[11] != .bool(true) && android[9] != .bool(true))
+        var sharedStops: [SharedStop] = []
+        var sharedInitialIndex: Int?
+        if offset < bytes.count {
+            try valid(kind == 2 && (try number(1)) == 1)
+            let androidOverride = try boolean()
+            let count = Int(try number(1))
+            let initial = Int(try number(1))
+            try valid((1...32).contains(count) && initial <= count)
+            sharedInitialIndex = initial == 0 ? nil : initial - 1
+            for _ in 0..<count {
+                let tag = UInt8(try number(1))
+                try valid(tag <= 3)
+                let value = tag >= 2 ? try scalar() : nil
+                if let value { try valid(value > 0 && (tag != 3 || value < 1)) }
+                sharedStops.append(SharedStop(kind: tag, value: value))
+            }
+            try valid(sharedStops.firstIndex { $0.kind == 1 }.map { $0 == count - 1 } ?? true)
+            if let content = sharedStops.firstIndex(where: { $0.kind == 0 }) {
+                try valid(content == 0 && (count == 1 || (count == 2 && sharedStops[1].kind == 1)))
+            }
+            for tag in [UInt8(2), UInt8(3)] {
+                let values = sharedStops.filter { $0.kind == tag }.compactMap(\.value)
+                try valid(zip(values, values.dropFirst()).allSatisfy { $0.0 < $0.1 })
+            }
+            try valid(ios[1] == nil || detents != nil)
+            try valid(androidOverride || [0, 1, 2, 3, 4, 6, 9].allSatisfy { android[$0] == nil })
+        }
         try valid(offset == bytes.count)
-        return Self(bytes: bytes, ios: ios)
+        return Self(bytes: bytes, ios: ios, sharedStops: sharedStops, sharedInitialIndex: sharedInitialIndex)
     }
 
     /// iOS 15 cannot express custom heights. Keep the modal usable at native
@@ -120,11 +159,11 @@ public struct NativelySheetOptions: Equatable {
         if case .text(let selected) = adapted[1], selected != "medium" {
             adapted[1] = .text("large")
         }
-        return Self(bytes: bytes, ios: adapted)
+        return Self(bytes: bytes, ios: adapted, sharedStops: sharedStops, sharedInitialIndex: sharedInitialIndex)
     }
 
     #if canImport(UIKit)
-    func apply(to controller: UIViewController) {
+    func apply(to controller: UIViewController, sharedContentHeight: ((CGFloat) -> CGFloat?)? = nil) {
         let ios: [Value?]
         if #available(iOS 16.0, *) { ios = self.ios }
         else { ios = nativeFallbackForIOS15().ios }
@@ -164,6 +203,28 @@ public struct NativelySheetOptions: Equatable {
                 }
             }
             sheet.detents = mapped
+        } else if usesSharedStopsOnIOS {
+            if #available(iOS 16.0, *) {
+                let scale = max(controller.traitCollection.displayScale, 1)
+                let full = sharedStops.last?.kind == 1
+                let count = sharedStops.count - (full ? 1 : 0)
+                sheet.detents = (0..<count).map { rank in
+                    .custom(identifier: Self.sharedIdentifier(rank)) { context in
+                        let maximum = context.maximumDetentValue
+                        let content = sharedContentHeight?(maximum)
+                        let positions = sharedPositions(maximum: maximum, content: content, scale: scale)
+                        return positions.indices.contains(rank) ? positions[rank].height : nil
+                    }
+                } + (full ? [.large()] : [])
+
+                // Use the authored position until UIKit supplies its actual
+                // maximum. The route resolves the same request once on entry.
+                let index = sharedInitialIndex ?? 0
+                sheet.selectedDetentIdentifier = index == count ? .large : Self.sharedIdentifier(index)
+            } else {
+                sheet.detents = [.large()]
+                sheet.selectedDetentIdentifier = .large
+            }
         }
         if case .text(let selected) = ios[1] {
             if #available(iOS 16.0, *) {
@@ -179,6 +240,51 @@ public struct NativelySheetOptions: Equatable {
         if case .number(let value) = ios[6] { controller.preferredContentSize.width = value }
         if case .number(let value) = ios[7] { sheet.preferredCornerRadius = value }
         if case .bool(let value) = ios[9] { controller.isModalInPresentation = !value }
+    }
+
+    @available(iOS 16.0, *)
+    private static func sharedIdentifier(_ rank: Int) -> UISheetPresentationController.Detent.Identifier {
+        .init("natively-shared-stop-\(rank)")
+    }
+
+    private func sharedPositions(maximum: CGFloat, content: CGFloat?, scale: CGFloat)
+        -> [(height: CGFloat, indices: [Int])] {
+        let full = sharedStops.last?.kind == 1
+        let maxPixel = (maximum * scale).rounded()
+        let numeric = sharedStops.enumerated().compactMap { index, stop -> (CGFloat, Int)? in
+            let height: CGFloat
+            switch stop.kind {
+            case 0: height = content ?? max(1 / scale, maximum - 1 / scale)
+            case 1: return nil
+            case 2: height = stop.value!
+            default: height = stop.value! * maximum
+            }
+            let capped = min(max(1 / scale, height), maximum)
+            if full && (capped * scale).rounded() >= maxPixel { return nil }
+            return (capped, index)
+        }.sorted { $0.0 < $1.0 }
+
+        var positions: [(height: CGFloat, indices: [Int])] = []
+        for (height, index) in numeric {
+            if let last = positions.last, (last.height * scale).rounded() == (height * scale).rounded() {
+                positions[positions.count - 1].indices.append(index)
+            } else {
+                positions.append((height, [index]))
+            }
+        }
+        return positions
+    }
+
+    @available(iOS 16.0, *)
+    func applyInitialSharedSelection(to sheet: UISheetPresentationController,
+                                    maximum: CGFloat, content: CGFloat?, scale: CGFloat) {
+        let index = sharedInitialIndex ?? 0
+        let rank = sharedPositions(maximum: maximum, content: content, scale: max(1, scale))
+            .firstIndex { $0.indices.contains(index) }
+        let identifier = rank.map(Self.sharedIdentifier) ?? .large
+        if sheet.selectedDetentIdentifier != identifier {
+            sheet.selectedDetentIdentifier = identifier
+        }
     }
     #endif
 }

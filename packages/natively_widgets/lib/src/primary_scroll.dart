@@ -123,18 +123,26 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
     required this.automatic,
     required this.standaloneBottomPadding,
     this.editorAutomatic = false,
+    this.materialSheet = false,
     required super.child,
   });
 
   final bool automatic;
   final double standaloneBottomPadding;
   final bool editorAutomatic;
+  final bool materialSheet;
 
   static bool automaticOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>()
           ?.automatic ??
       false;
+
+  static bool contentScrollOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>();
+    return scope != null && (scope.automatic || scope.materialSheet);
+  }
 
   static double standaloneBottomPaddingOf(BuildContext context) =>
       context
@@ -146,7 +154,8 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
   bool updateShouldNotify(NativelyPrimaryScrollScope oldWidget) =>
       automatic != oldWidget.automatic ||
       standaloneBottomPadding != oldWidget.standaloneBottomPadding ||
-      editorAutomatic != oldWidget.editorAutomatic;
+      editorAutomatic != oldWidget.editorAutomatic ||
+      materialSheet != oldWidget.materialSheet;
 }
 
 /// Managed-chrome ownership is a property of the mounted element tree, not of a
@@ -248,6 +257,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   Widget? _configuration;
   bool _automatic = false;
+  bool _materialSheet = false;
   double _standaloneBottomPadding = 0;
   Element? _selectionBoundary;
   bool _nested = false;
@@ -267,6 +277,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         !identical(previous.child, content)) {
       _configuration = NativelyPrimaryScrollScope(
         automatic: _automatic,
+        materialSheet: _materialSheet,
         standaloneBottomPadding: _standaloneBottomPadding,
         child: content,
       );
@@ -337,8 +348,11 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     }
   }
 
-  bool _isAutomatic() {
-    if (!isIndexedStackBranchVisible(this)) return false;
+  bool _isAutomatic() => _routeOwnership().automatic;
+
+  ({bool automatic, bool materialSheet}) _routeOwnership() {
+    const none = (automatic: false, materialSheet: false);
+    if (!isIndexedStackBranchVisible(this)) return none;
     final configuration = widget as NativelyPrimaryScroll;
 
     Element? boundary = parent;
@@ -348,7 +362,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       }
       boundary = boundary.parent;
     }
-    if (boundary == null) return false;
+    if (boundary == null) return none;
     Element? root = boundary;
     while (root != null && root is! NativeControlRootElement) {
       root = root.parent;
@@ -358,7 +372,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         : null;
     final platform = measurement?.platform;
     if (platform != 1 && platform != 2) {
-      return false;
+      return none;
     }
 
     final activity =
@@ -367,6 +381,10 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         platform == 1 &&
         boundary.widget is NativePresentationRoot &&
         (boundary.widget as NativePresentationRoot).ownsSearchScrollEdges;
+    final sharedMaterialSheet =
+        platform == 2 &&
+        boundary.widget is NativePresentationRoot &&
+        (boundary.widget as NativePresentationRoot).ownsMaterialSheetScroll;
     final tabPage =
         platform == 1 &&
         (measurement?.osMajorVersion ?? 0) >= 26 &&
@@ -412,22 +430,27 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         'scroll views are not admitted.',
       );
     }
-    if (!configuration.candidate) return false;
+    if (!configuration.candidate) return none;
     // Standard chrome retains the existing outermost-candidate policy.
     for (
       Element? ancestor = parent;
       ancestor != null && !identical(ancestor, boundary);
       ancestor = ancestor.parent
     ) {
-      if (ancestor is _PrimaryScrollElement) return false;
+      if (ancestor is _PrimaryScrollElement) return none;
     }
-    if (managedBar) return identical(first, this);
-    return (tabPage || searchResults) && identical(firstVertical, this);
+    return (
+      automatic: managedBar
+          ? identical(first, this)
+          : (tabPage || searchResults) && identical(firstVertical, this),
+      materialSheet: sharedMaterialSheet && identical(firstVertical, this),
+    );
   }
 
   void _configure() {
     final next = widget as NativelyPrimaryScroll;
-    final automatic = _isAutomatic();
+    final (automatic: automatic, materialSheet: materialSheet) =
+        _routeOwnership();
     final visible = isIndexedStackBranchVisible(this);
     final overlap =
         !_nested &&
@@ -453,7 +476,11 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       }
     }
 
-    if (_automatic == automatic && _standaloneBottomPadding == padding) return;
+    if (_automatic == automatic &&
+        _materialSheet == materialSheet &&
+        _standaloneBottomPadding == padding) {
+      return;
+    }
 
     final currentScheduler = scheduler;
     if (currentScheduler == null) {
@@ -464,12 +491,14 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     currentScheduler.runLayoutConfiguration(this, () {
       final configuration = NativelyPrimaryScrollScope(
         automatic: automatic,
+        materialSheet: materialSheet,
         standaloneBottomPadding: padding,
         child: next.content,
       );
       configureChild(0, configuration);
       _configuration = configuration;
       _automatic = automatic;
+      _materialSheet = materialSheet;
       _standaloneBottomPadding = padding;
     });
   }

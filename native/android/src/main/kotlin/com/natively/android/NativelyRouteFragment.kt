@@ -21,6 +21,12 @@ import androidx.fragment.app.FragmentTransaction
  */
 internal class NativelyRouteFragment : Fragment() {
     var onPresentationChanged: (() -> Unit)? = null
+    var prepareSheetGeometry: (() -> Boolean)? = null
+    val reportedSheetExtent: Int?
+        get() = (host.registry[presentation.root]?.layoutParams as? NativelyViewGroup.LayoutParams)
+            ?.height?.takeIf { it > 0 }
+    val reportedExtentFillsOffer: Boolean
+        get() = reportedSheetExtent?.let { it == measuredOffer?.second } == true
     val observedPresentation: NativelyNavigationPresentation?
         get() = if (container != null && host.registry[presentation.root]?.parent === container) presentation else null
     private lateinit var host: NativelyAndroidHost
@@ -47,6 +53,9 @@ internal class NativelyRouteFragment : Fragment() {
 
     private val beforeDraw = ViewTreeObserver.OnPreDrawListener {
         if (sessionClosed) return@OnPreDrawListener true
+        if (prepareSheetGeometry?.invoke() == false) {
+            return@OnPreDrawListener released || stagedReconciliation
+        }
         val metricsChanged = publishMetrics()
         // Metrics dispatch has unwound. Service changed settled-route metrics
         // through the same pending-work hook used during preparation.
@@ -99,7 +108,10 @@ internal class NativelyRouteFragment : Fragment() {
         // the prepared Fragment transparent when the compartment is removed.
         if (!stagedInitialPage && !stagedReconciliation) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
-            viewport.measuresSheetContent = presentation.kind == 2
+            val sharedStops = presentation.sheetOptions?.takeIf { it.useSharedStops }?.sharedStops
+            val offersContent = sharedStops?.firstOrNull()?.kind == 0
+            viewport.measuresSheetContent = presentation.kind == 2 && (sharedStops == null || offersContent)
+            viewport.fillsSheetViewport = offersContent && sharedStops!!.size > 1
             container = viewport
             night = viewport.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             val background = viewport.context.obtainStyledAttributes(

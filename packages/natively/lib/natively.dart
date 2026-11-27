@@ -210,6 +210,8 @@ export 'package:natively_widgets/natively_widgets.dart'
         NativeRoute,
         NativeRouteState,
         NavigationPresentation,
+        SheetStop,
+        SheetStopSupport,
         IOSSheetOptions,
         IOSSheetDetent,
         IOSNavigationBarOptions,

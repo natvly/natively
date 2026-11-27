@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:natively_foundation/natively_foundation.dart'
     show Listenable, VoidCallback, reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_native_model/natively_native_model.dart'
+    show SheetStopSupport, snapshotNavigationPresentation;
 
+import '../native_control.dart';
 import 'activity.dart';
 import 'mounted_host.dart';
 import 'transaction.dart';
@@ -196,8 +199,8 @@ class NativePageRoute<T extends Object?> extends Route<T> {
   NativePageRoute({
     required this.builder,
     super.settings,
-    this.presentation = NavigationPresentation.page,
-  });
+    NavigationPresentation presentation = NavigationPresentation.page,
+  }) : presentation = snapshotNavigationPresentation(presentation);
 
   /// Native presentation and initial sheet options for this route lifetime.
   final NavigationPresentation presentation;
@@ -289,6 +292,13 @@ class Navigator extends StatefulWidget {
   /// Queries the nearest scope; returns false without a Navigator. See NavigatorState.canPop.
   static bool canPop(BuildContext context) =>
       maybeOf(context)?.canPop() ?? false;
+
+  /// Reports shared sheet stop availability before opening a route.
+  ///
+  /// On an older host, use the existing platform options or omit the stops.
+  /// [SheetStopSupport.fullOnly] indicates the native large fallback on iOS 15.
+  static SheetStopSupport sheetStopSupportOf(BuildContext context) =>
+      maybeOf(context)?._sheetStopSupport ?? SheetStopSupport.unavailable;
 
   /// Pushes a routed path on the selected scope; see NavigatorState.pushPath.
   /// rootNavigator defaults false.
@@ -631,6 +641,42 @@ class NavigatorState extends State<Navigator> {
 
     if (route._used) {
       throw StateError('A Route instance can only be pushed once.');
+    }
+    _validateSheetStops(route._spec.presentation);
+  }
+
+  NativeControlRootElement? get _nativeRoot {
+    Element? owner = context as Element;
+    while (owner != null && owner is! NativeControlRootElement) {
+      owner = owner.parent;
+    }
+    return owner as NativeControlRootElement?;
+  }
+
+  SheetStopSupport get _sheetStopSupport {
+    return switch (_nativeRoot?.measurementContext?.sheetStopsVersion ?? 0) {
+      1 => SheetStopSupport.fullOnly,
+      >= 2 => SheetStopSupport.custom,
+      _ => SheetStopSupport.unavailable,
+    };
+  }
+
+  void _validateSheetStops(NavigationPresentation presentation) {
+    final stops = presentation.stops;
+    if (stops == null) return;
+    if (_sheetStopSupport == SheetStopSupport.unavailable) {
+      throw UnsupportedError(
+        'This native host does not support shared sheet stops. Rebuild the '
+        'host or use platform sheet options without stops.',
+      );
+    }
+    if (_nativeRoot?.measurementContext?.platform == 2 &&
+        presentation.android?.useSharedStops != false &&
+        stops.length > 3) {
+      throw UnsupportedError(
+        'Android supports at most three shared sheet stops. Supply fewer '
+        'stops or choose native Android geometry with useSharedStops: false.',
+      );
     }
   }
 
@@ -1127,6 +1173,7 @@ class NavigatorState extends State<Navigator> {
     if (hierarchy.isEmpty || hierarchy.first != NavigationPresentation.page) {
       throw ArgumentError('Navigation requires a base page presenter.');
     }
+    _validateSheetStops(hierarchy.last);
     for (var i = 0; i < hierarchy.length - 1; i++) {
       if (hierarchy[i] != NavigationPresentation.page) {
         throw ArgumentError('Only a terminal route may be an overlay.');

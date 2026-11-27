@@ -50,6 +50,59 @@ void _positive(double? value, String name, {bool zero = false}) {
   );
 }
 
+/// A resting position for a native modal sheet.
+final class SheetStop extends _SheetValue {
+  const SheetStop._(this.kind, this.value);
+
+  /// Fits the ordinary laid-out child up to the available native extent.
+  ///
+  /// A child that expands under the finite offer, such as a Scaffold, can
+  /// occupy the entire available height.
+  static const content = SheetStop._(0, null);
+
+  /// Uses the entire available native sheet extent.
+  static const full = SheetStop._(1, null);
+
+  /// Requests a finite positive height in logical pixels.
+  ///
+  /// The available native extent caps this height when the container shrinks.
+  factory SheetStop.height(double logicalPixels) {
+    _positive(logicalPixels, 'logicalPixels');
+    return SheetStop._(2, logicalPixels);
+  }
+
+  /// Requests a finite fraction of the available native extent in `(0, 1]`.
+  /// A value of one is the same stop as [full].
+  factory SheetStop.fraction(double fraction) {
+    _require(
+      fraction.isFinite && fraction > 0 && fraction <= 1,
+      'fraction must be in (0, 1]',
+    );
+    return fraction == 1 ? full : SheetStop._(3, fraction);
+  }
+
+  /// The native model tag for this stop.
+  final int kind;
+
+  /// Logical pixels or a fraction for numeric stops.
+  final double? value;
+
+  @override
+  List<Object?> get _fields => [kind, value];
+}
+
+/// Shared stop availability in the active native host.
+enum SheetStopSupport {
+  /// Use omitted stops or the existing platform-specific options.
+  unavailable,
+
+  /// Shared stops use native full height. iOS 15 has no custom detents.
+  fullOnly,
+
+  /// The host can resolve custom stops within its platform-specific limits.
+  custom,
+}
+
 /// A UIKit detent. Custom values exclude the bottom safe area, as UIKit does.
 /// Fixed heights are capped by UIKit's available maximum after adaptation.
 final class IOSSheetDetent extends _SheetValue {
@@ -261,6 +314,7 @@ final class AndroidSheetOptions extends _SheetValue {
   /// and invalid numbers throw [ArgumentError]; dimensions that cannot be
   /// represented at the actual device density fail native admission.
   AndroidSheetOptions({
+    this.useSharedStops = true,
     this.initialState,
     this.fitToContents,
     this.peekHeight,
@@ -320,6 +374,12 @@ final class AndroidSheetOptions extends _SheetValue {
 
   /// Sentinel requesting Material’s automatic peek calculation explicitly.
   static const double peekHeightAuto = -1;
+
+  /// Whether Android uses a shared list declared by the presentation.
+  ///
+  /// Set false to explicitly use the native geometry and opening options on
+  /// Android. This override requires a shared list on the presentation.
+  final bool useSharedStops;
 
   /// Initial visible state. Null leaves Material’s opening state untouched.
   /// Hidden, dragging and settling are intentionally not initial-state choices.
@@ -384,6 +444,7 @@ final class AndroidSheetOptions extends _SheetValue {
 
   @override
   List<Object?> get _fields => [
+    useSharedStops ? null : false,
     initialState,
     fitToContents,
     peekHeight,

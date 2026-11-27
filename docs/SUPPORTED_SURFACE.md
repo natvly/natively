@@ -2451,6 +2451,18 @@ and UI interaction checks did not complete before device access was withdrawn.
 iOS 15/16 execution and actual audible VoiceOver/TalkBack focus-flow acceptance
 remain open. Sheet configuration remains experimental.
 
+Shared `NavigationPresentation.sheet(stops:, initialStop:)`, `SheetStop`
+and `Navigator.sheetStopSupportOf` are experimental. UIKit 16+ uses native
+detents, including fixed and fractional positions, and iOS 15 uses native
+large for custom positions. Android projects up to three resting positions to
+pinned Material Views. A content stop can stand alone or share a list with
+full. The native host resolves order and coincident physical heights when
+space changes. Omission preserves existing native defaults and encoding.
+Older hosts report unavailable before a shared configuration is submitted.
+The [shared stops guide](NATIVE_SHEETS.md#declare-resting-positions) records
+platform overrides, the native bounds contract and alternatives. Live
+selection commands and arbitrary Android detents remain out of scope.
+
 ### Router diagnostics — 19 November 2026
 
 `Router(debugLogDiagnostics: false)` is an **experimental Natively extension**.

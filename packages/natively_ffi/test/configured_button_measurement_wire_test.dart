@@ -904,6 +904,16 @@ void main() {
     expect(bindings.calls, 1);
     expect(transport.contextQueryCount, 0);
   });
+
+  test('shared sheet stop capability leaves the measurement packet intact', () {
+    for (final version in [null, 1, 2]) {
+      final bindings = _Bindings(3, stopsVersion: version);
+      final transport = FfiMeasurementTransport(bindings: bindings);
+
+      expect(transport.queryButtonContext().sheetStopsVersion, version ?? 0);
+      expect(bindings.observedRequests.single, _hex(_contextRequest));
+    }
+  });
 }
 
 class _Bindings implements NativelyFfiBindings {
@@ -943,6 +953,10 @@ class _Bindings implements NativelyFfiBindings {
   @override
   int Function()? get navigationBarOptionsVersion =>
       navigationTier == null ? null : () => navigationTier!;
+
+  @override
+  int Function()? get sheetStopsVersion =>
+      stopsVersion == null ? null : () => stopsVersion!;
 
   @override
   int Function()? get iosNavigationBarAppearanceVersion =>
@@ -999,6 +1013,7 @@ class _Bindings implements NativelyFfiBindings {
     this.imageVersion,
     this.navigationTier,
     this.artworkVersion,
+    this.stopsVersion,
     this.badgeVersion,
     this.barAppearanceVersion,
     this.persistentSearchVersion,
@@ -1026,6 +1041,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? imageVersion;
   final int? navigationTier;
   final int? artworkVersion;
+  final int? stopsVersion;
   final int? badgeVersion;
   final int? barAppearanceVersion;
   final int? persistentSearchVersion;

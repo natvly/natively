@@ -55,6 +55,53 @@ class _IndexedHeader extends StatelessWidget {
   }
 }
 
+class _SheetScrollCandidates extends StatelessWidget {
+  const _SheetScrollCandidates({
+    required this.firstPrimary,
+    this.shared = true,
+  });
+
+  final bool firstPrimary;
+  final bool shared;
+
+  @override
+  Widget build(BuildContext context) {
+    return DetachedPresentationChildren(
+      children: [
+        NavigationPresentationRoot(
+          key: ValueKey(shared),
+          ownsMaterialSheetScroll: shared,
+          environment: const MediaQueryData(
+            size: Size(320, 400),
+            padding: EdgeInsets.only(bottom: 24),
+          ),
+          textDirection: TextDirection.ltr,
+
+          content: Column(
+            children: [
+              SizedBox(
+                height: 200,
+
+                child: SingleChildScrollView(
+                  primary: firstPrimary,
+
+                  child: const SizedBox(height: 700),
+                ),
+              ),
+
+              const SizedBox(
+                height: 200,
+
+                child: SingleChildScrollView(child: SizedBox(height: 900)),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _Measurement extends IntrinsicMeasurementService {
   @override
   MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
@@ -3889,6 +3936,67 @@ void main() {
         null,
         const NativeValue.bool(true),
       ]);
+    },
+  );
+
+  test(
+    'shared Material sheet replaces and retires its nested scroll candidate',
+    () {
+      final fixture = _Fixture(
+        const _SheetScrollCandidates(firstPrimary: true),
+        constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+        context: const ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 3,
+          metricContextSerial: 1,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'Android/sheet',
+        ),
+      );
+      addTearDown(fixture.dispose);
+
+      List<NativeNode> scrolls() => fixture
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .where(
+            (node) =>
+                ['UIScrollView', 'ScrollView'].contains(node.viewType.value),
+          )
+          .toList();
+
+      final initial = scrolls();
+      expect(initial, hasLength(2));
+      expect(initial.map((node) => node.properties['contentScrollView']), [
+        const NativeValue.bool(true),
+        null,
+      ]);
+      final originalFrames = initial.map((node) => node.frame).toList();
+
+      fixture.update(const _SheetScrollCandidates(firstPrimary: false));
+      final replaced = scrolls();
+      expect(replaced.map((node) => node.id), initial.map((node) => node.id));
+      expect(replaced.map((node) => node.frame), originalFrames);
+      expect(replaced.map((node) => node.properties['contentScrollView']), [
+        null,
+        const NativeValue.bool(true),
+      ]);
+
+      fixture.update(
+        const _SheetScrollCandidates(firstPrimary: true, shared: false),
+      );
+      final omitted = scrolls();
+      expect(omitted.map((node) => node.properties['contentScrollView']), [
+        null,
+        null,
+      ]);
+      expect(omitted.map((node) => node.frame), originalFrames);
+      expect(
+        omitted.map((node) => node.id).toSet(),
+        isNot(contains(initial.first.id)),
+      );
     },
   );
 

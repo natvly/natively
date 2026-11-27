@@ -314,6 +314,12 @@ class NativelyFfiBindings {
               '${prefix}_navigation_artwork_version',
             )
           : null,
+      sheetStopsVersion =
+          library.providesSymbol('${prefix}_sheet_stops_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_sheet_stops_version',
+            )
+          : null,
       iosNavigationBarBadgeAppearanceVersion =
           library.providesSymbol(
             'natively_ios_navigation_bar_badge_appearance_version',
@@ -618,6 +624,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? nativeThemeAbiVersion;
   final NativeAbiVersionFn? navigationBarOptionsVersion;
   final NativeAbiVersionFn? navigationArtworkVersion;
+  final NativeAbiVersionFn? sheetStopsVersion;
   final NativeAbiVersionFn? iosNavigationBarBadgeAppearanceVersion;
   final NativeAbiVersionFn? iosNavigationBarAppearanceVersion;
   final NativeAbiVersionFn? iosStandalonePersistentSearchVersion;

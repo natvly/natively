@@ -983,7 +983,8 @@ public enum NativelyNavigationEvents {
         return try frame(id, 4, data, version: configured ? 3 : 1)
     }
     public static func metrics(_ id: NativelyNavigationIdentity, presentation: UInt64, generation: UInt64,
-                               environment: NativelyEnvironmentSnapshot) throws -> Data {
+                               environment: NativelyEnvironmentSnapshot,
+                               layoutOffer: (width: Double, height: Double)? = nil) throws -> Data {
         try check(presentation > 0 && generation > 0 && presentation <= UInt64(Int64.max) && generation <= UInt64(Int64.max))
         let bytes = environment.encode()
         for offset in Array(stride(from: 8, through: 120, by: 8)) + Array(stride(from: 136, through: 168, by: 8)) {
@@ -996,7 +997,13 @@ public enum NativelyNavigationEvents {
         try check(environment.orientation <= 1 && environment.textDirection <= 1)
         var data = Data(); put(presentation, into: &data); put(generation, into: &data)
         data.append(contentsOf: bytes)
-        return try frame(id, 2, data)
+        if let layoutOffer {
+            try check(layoutOffer.width.isFinite && layoutOffer.width > 0 &&
+                      layoutOffer.height.isFinite && layoutOffer.height > 0)
+            put(layoutOffer.width.bitPattern, into: &data)
+            put(layoutOffer.height.bitPattern, into: &data)
+        }
+        return try frame(id, 2, data, version: layoutOffer == nil ? 1 : 2)
     }
 }
 

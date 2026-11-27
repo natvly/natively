@@ -132,6 +132,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       nativeThemeVersion: context.nativeThemeVersion,
       navigationBarOptionsVersion: context.navigationBarOptionsVersion,
       navigationArtworkVersion: context.navigationArtworkVersion,
+      sheetStopsVersion: context.sheetStopsVersion,
       iosNavigationBarBadgeAppearanceVersion:
           context.iosNavigationBarBadgeAppearanceVersion,
       iosStandalonePersistentSearchVersion:

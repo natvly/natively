@@ -1,4 +1,99 @@
 import XCTest
+
+final class SharedSheetStopsTests: XCTestCase {
+    func testSharedStopsNativeDragsAndEditor() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer {
+            XCUIDevice.shared.orientation = .portrait
+            app.terminate()
+        }
+        XCTAssertTrue(app.staticTexts["Support: custom"].waitForExistence(timeout: 20))
+
+        app.buttons["Fit picker"].tap()
+        let choice = app.buttons["Choose 42"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        let shortY = choice.frame.midY
+        app.buttons["Resize picker"].tap()
+        wait("fit-content growth") { choice.frame.midY < shortY - 35 }
+        app.buttons["Resize picker"].tap()
+        wait("fit-content shrink") { abs(choice.frame.midY - shortY) < 3 }
+        choice.tap()
+        XCTAssertTrue(app.staticTexts["Result: 42"].waitForExistence(timeout: 10))
+
+        app.buttons["Content then full"].tap()
+        let grabber = app.buttons["Sheet Grabber"]
+        XCTAssertTrue(grabber.waitForExistence(timeout: 10))
+        let contentY = grabber.frame.midY
+        drag(grabber, in: app, to: app.frame.height * 0.15)
+        wait("expanded content sheet") { grabber.frame.midY < contentY - 200 }
+        let fullY = grabber.frame.midY
+        drag(grabber, in: app, to: contentY - 35)
+        wait("returned to content height") { abs(grabber.frame.midY - contentY) < 6 }
+        choice.tap()
+        XCTAssertTrue(app.buttons["Mixed stops"].waitForExistence(timeout: 10))
+
+        app.buttons["Mixed stops"].tap()
+        XCTAssertTrue(grabber.waitForExistence(timeout: 10))
+        let halfY = grabber.frame.midY
+        XCTAssertGreaterThan(halfY, fullY + 100)
+        XCTAssertLessThan(halfY, app.frame.maxY - 180)
+        drag(grabber, in: app, to: app.frame.height * 0.15)
+        wait("mixed full") { abs(grabber.frame.midY - fullY) < 10 }
+        drag(grabber, in: app, to: halfY - 20)
+        wait("mixed half") { abs(grabber.frame.midY - halfY) < 10 }
+        drag(grabber, in: app, to: app.frame.maxY - 145)
+        wait("mixed fixed") { grabber.exists && grabber.frame.midY > halfY + 100 }
+        let fixedY = grabber.frame.midY
+        drag(grabber, in: app, to: halfY + 20)
+        wait("returned to mixed half") { abs(grabber.frame.midY - halfY) < 10 }
+        NSLog("SHARED-SHEET iOS grabber y full=%.1f half=%.1f fixed=%.1f content=%.1f",
+              fullY, halfY, fixedY, contentY)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        wait("compact orientation") { app.frame.width > app.frame.height }
+        XCUIDevice.shared.orientation = .portrait
+        wait("portrait geometry restored") { app.frame.height > app.frame.width && grabber.exists }
+        let viewport = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport: ")).firstMatch
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        viewport.tap()
+        XCTAssertTrue(app.staticTexts["Result: 12"].waitForExistence(timeout: 10))
+
+        app.buttons["Coincident stops"].tap()
+        XCTAssertTrue(grabber.waitForExistence(timeout: 10))
+        wait("expanding content opens at the full position") { abs(grabber.frame.midY - fullY) < 10 }
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        let fullViewport = viewport.label
+        viewport.tap()
+
+        app.buttons["Native defaults"].tap()
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        XCTAssertEqual(viewport.label, fullViewport)
+        XCTAssertFalse(grabber.exists)
+        viewport.tap()
+
+        app.buttons["Full editor"].tap()
+        XCTAssertTrue(app.staticTexts["Add Note"].waitForExistence(timeout: 10))
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        editor.typeText("native note")
+        XCTAssertTrue((editor.value as? String)?.contains("native note") == true)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Result: 27"].waitForExistence(timeout: 10))
+    }
+
+    private func wait(_ description: String, _ condition: @escaping () -> Bool) {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 8), .completed, description)
+    }
+
+    private func drag(_ grabber: XCUIElement, in app: XCUIApplication, to y: CGFloat) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: app.frame.midX, dy: y)))
+    }
+}
 import UIKit
 
 final class ControlTests: XCTestCase {

@@ -268,6 +268,26 @@ void main() {
       expect(navigator.committedLocation?.path, '/');
       expect(driver.committed.last?.path, '/');
 
+      expect(
+        Navigator.sheetStopSupportOf(navigator.context),
+        SheetStopSupport.unavailable,
+      );
+      final beforeUnsupported = consumer.commands.length;
+      await expectLater(
+        () => navigator.push<void>(
+          NativePageRoute<void>(
+            presentation: const NavigationPresentation.sheet(
+              stops: [SheetStop.full],
+            ),
+            builder: (_) => const _Leaf(),
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+      engine.flush();
+      expect(consumer.commands, hasLength(beforeUnsupported));
+      expect(navigator.committedLocation?.path, '/');
+
       final pushed = navigator.pushNamed<void>('other');
       final other = await settleNext([home], []);
       expect(navigator.committedLocation?.path, '/other');

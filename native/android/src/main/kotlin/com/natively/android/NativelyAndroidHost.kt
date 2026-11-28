@@ -2607,47 +2607,11 @@ class NativelyAndroidHost(
             }
         }
 
-        for ((id, properties) in shadowImages) if (id in shadowNodes) {
-            properties["imageOwner"]?.let { value ->
-                val binding = NativelyImageWire.owner(value) ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-                var ancestor = shadowParents[id]
-                while (ancestor != null && ancestor != binding.id) ancestor = shadowParents[ancestor]
-                val sourceValue = shadowImages[binding.id]?.get("imageSource")
-                val source = sourceValue?.let(NativelyImageWire::source)
-                if (shadowTypes[id] != "UIImageView" || ancestor != binding.id || source?.token != binding.token ||
-                    nativeImageProperties[binding.id]?.get("imageSource") != sourceValue || decorationStates[binding.id]?.bitmap == null)
-                    return NativelyWireError.INVALID_PROPERTY_TYPE
-            }
-        }
-        if (shadowEvents.any { it.eventType == "imageState" && shadowImages[it.nodeId]?.get("imageSource") == null })
-            return NativelyWireError.INVALID_PROPERTY_TYPE
-
-        for ((id, properties) in shadowDecoration) if (id in shadowNodes && properties.containsKey("imageCenterSlice")) {
-            val slice = decorationCenterSlice(properties.getValue("imageCenterSlice"))
-                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-            val uri = (properties["imageUri"] as? NativelyValue.StringValue)?.value
-                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-            val scale = (properties["imageScale"] as? NativelyValue.DoubleValue)?.value ?: 1.0
-            if (!uri.startsWith("asset://") || !managedDecorationAssetName(uri.removePrefix("asset://")) ||
-                properties["imageFit"] != NativelyValue.IntValue(0) ||
-                (properties["imageRepeat"] ?: NativelyValue.IntValue(3)) != NativelyValue.IntValue(3) ||
-                !scale.isFinite() || scale <= 0) return NativelyWireError.INVALID_PROPERTY_TYPE
-
-            val source = if (decorationStates[id]?.imageUri == uri) decorationStates[id]?.bitmap else null
-            val bitmap = source ?: managedDecorationBitmap(uri.removePrefix("asset://"))
-                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-            val width = bitmap.width / scale
-            val height = bitmap.height / scale
-            if (slice.right >= width || slice.bottom >= height) return NativelyWireError.INVALID_PROPERTY_TYPE
-            if (decorationSlicePixels(slice, scale, bitmap.width, bitmap.height) == null)
-                return NativelyWireError.INVALID_PROPERTY_TYPE
-            val frame = shadowDecorationFrames[id] ?: registry[id]?.let {
-                NativelyDensity.toLogicalPixels(it.width, density) to
-                    NativelyDensity.toLogicalPixels(it.height, density)
-            } ?: (0.0 to 0.0)
-            if (frame.first < width - slice.width() || frame.second < height - slice.height())
-                return NativelyWireError.INVALID_GEOMETRY
-        }
+        val imageResult = validateProspectiveImages(
+            shadowNodes, shadowTypes, shadowParents, shadowEvents,
+            shadowImages, shadowDecoration, shadowDecorationFrames
+        )
+        if (imageResult != NativelyWireError.OK) return imageResult
 
         // Validate all root ownership and passivity against the final graph before native effects.
         val associations = HashMap<Long, Pair<Long, Int>>()
@@ -2756,88 +2720,9 @@ class NativelyAndroidHost(
             preparedItems, preparedButtons, hostedSizes, shadowButtonProperties, leadingItems
         )
 
-        subtreeSlots.keys.filter { it !in associations }.toList().forEach { id ->
-            subtreeSlots.remove(id)?.let { slot ->
-                slot.bounds = null
-                if (shadowTypes[id] == "IconButton" && slot.button != null) {
-                    val parent = slot.parent as? ViewGroup
-                    val index = parent?.indexOfChild(slot) ?: 0
-                    val params = slot.layoutParams
-                    slot.removeView(slot.button)
-                    parent?.removeView(slot)
-                    slot.button.visibility = slot.visibility
-                    (platformNodes[id] as? PlatformNode.NativeView)?.view = slot.button
-                    if (parent != null) parent.addView(slot.button, index, params)
-                } else (slot.parent as? ViewGroup)?.removeView(slot)
-                slot.root?.let { slot.removeView(it) }
-            }
-        }
-        registry.values.filterIsInstance<NativelyAppBar>().forEach { it.onSlotLayout = null }
-        for ((owner, association) in associations) {
-            val (rootId, mode) = association
-            val entry = platformNodes[owner] as? PlatformNode.NativeItem
-            val body = shadowTypes[owner] == "IconButton"
-            val control = if (mode == 1) (entry?.control ?: eventView(owner) as? Button) else null
-            var slot = subtreeSlots[owner]
-            if (slot == null || slot.button !== control) {
-                slot?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
-                val parent = if (body) control?.parent as? ViewGroup else null
-                val index = parent?.indexOfChild(control) ?: 0
-                val params = control?.layoutParams
-                val oldBounds = control?.let { android.graphics.Rect(it.left, it.top, it.right, it.bottom) }
-                control?.let { (it.parent as? ViewGroup)?.removeView(it) }
-                slot = NativelySubtreeSlot(context, control)
-                subtreeSlots[owner] = slot
-                if (body) {
-                    slot.visibility = control?.visibility ?: View.VISIBLE
-                    control?.visibility = View.VISIBLE
-                    (platformNodes[owner] as PlatformNode.NativeView).view = slot
-                    if (parent != null) parent.addView(slot, index, params)
-                    if (oldBounds != null) slot.layout(oldBounds.left, oldBounds.top, oldBounds.right, oldBounds.bottom)
-                }
-            }
-            val hostSlot = slot
-            val barId = if (shadowTypes[owner] == "AppBar") owner else shadowParents[owner]
-            val nativeBar = registry[barId] as? NativelyAppBar
-            nativeBar?.onSlotLayout = {
-                associations.keys.filter { ownerId ->
-                    ownerId == barId || shadowParents[ownerId] == barId
-                }.forEach { subtreeSlots[it]?.publishBounds() }
-            }
-            hostSlot.rowOffer = { if (body) hostSlot.width to hostSlot.height else (nativeBar?.slotOfferWidth ?: 0) to (nativeBar?.compactRowHeight ?: 0) }
-            hostSlot.attach(registry.getValue(rootId))
-            if (mode == 0 && entry != null) hostSlot.root!!.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            val preferred = shadowPreferred.getValue(rootId)
-            val w = ceil((preferred[0] ?: 0.0) * density).toInt()
-            val h = ceil((preferred[1] ?: 0.0) * density).toInt()
-            if (hostSlot.preferredWidth != w || hostSlot.preferredHeight != h) {
-                hostSlot.preferredWidth = w; hostSlot.preferredHeight = h
-                hostSlot.requestLayout()
-            }
-            val properties = shadowButtonProperties[owner].orEmpty()
-            hostSlot.constrain = { width, height ->
-                fun bound(axis: String, natural: Int): Int {
-                    fun px(key: String) = (properties[key] as? NativelyValue.DoubleValue)?.value?.let { ceil(it * density).toInt() }
-                    val low = px("buttonHostedMin$axis") ?: 0
-                    val high = px("buttonHostedMax$axis") ?: Int.MAX_VALUE
-                    return (px("buttonHostedFixed$axis") ?: natural).coerceIn(low, high)
-                }
-                bound("Width", width) to bound("Height", height)
-            }
-            if (!body) hostSlot.layoutParams = Toolbar.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL)
-            hostSlot.bounds = { offerW, offerH, actualW, actualH, visible ->
-                val metric = NativelyMeasurementHost.currentButtonContext(context)
-                val payload = ByteBuffer.allocate(48).order(ByteOrder.LITTLE_ENDIAN)
-                    .putInt(1).putInt(if (visible) 1 else 0).putLong(metric.serial)
-                    .putDouble(offerW / density.toDouble()).putDouble(offerH / density.toDouble())
-                    .putDouble(actualW / density.toDouble()).putDouble(actualH / density.toDouble()).array()
-                if (!payload.contentEquals(hostSlot.lastPayload)) {
-                    hostSlot.lastPayload = payload
-                    dispatch(rootId, "hostedBounds", payload)
-                    scheduleRuntimeFrame()
-                }
-            }
-        }
+        applyHostedSubtrees(
+            context, associations, shadowTypes, shadowParents, shadowPreferred, shadowButtonProperties
+        )
 
         shadowProgress.forEach { (id, p) -> (registry[id] as? NativelyCircularProgress)?.configure(p) }
 
@@ -2848,60 +2733,9 @@ class NativelyAndroidHost(
 
         associateSearchControls(shadowSearch, shadowParents, changedButtons, commands)
 
-        for ((id, template) in preparedButtons) {
-            val button = eventView(id) as? Button ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-            val properties = shadowButtonProperties[id].orEmpty()
-            if (button !== template && button is MaterialButton && template is MaterialButton) {
-                val previous = configuredButtonProperties[id].orEmpty()
-                val resourceChanged = listOf(
-                    "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
-                    "buttonLocale", "buttonIconMetricsVersion", "buttonBrightness", "buttonMappingVersion", "buttonTypographyVersion", "buttonFamily", "buttonStyle"
-                ).any { previous[it] != properties[it] }
+        val buttonResult = applyPreparedButtons(preparedButtons, shadowButtonProperties, hostedSizes, associations)
+        if (buttonResult != NativelyWireError.OK) return buttonResult
 
-                NativelyMeasurementHost.applyConfiguredButton(
-                    button, template,
-                    foregroundChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
-                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || previous["textColor"] != properties["textColor"] ||
-                        previous["buttonResolvedForeground"] != properties["buttonResolvedForeground"],
-                    backgroundChanged = previous["nativeTheme"] != properties["nativeTheme"] || previous["buttonBackground"] != properties["buttonBackground"],
-                    overlayChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
-                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || previous["buttonOverlay"] != properties["buttonOverlay"],
-                    resourceChanged = resourceChanged,
-                    contentChanged = resourceChanged || listOf(
-                        "buttonAttributedTitle", "title", "buttonFontSize", "buttonFontWeight",
-                        "buttonFontStyle", "buttonFontFamily", "buttonTextScale"
-                    ).any { previous[it] != properties[it] },
-                    iconChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
-                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || resourceChanged || associations.containsKey(id) || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
-                    strokeChanged = previous["nativeTheme"] != properties["nativeTheme"] || listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
-                )
-            }
-            if (button !== template && template !is MaterialButton) {
-                button.text = template.text
-                button.contentDescription = template.contentDescription
-                button.layoutDirection = template.layoutDirection
-                button.isEnabled = template.isEnabled
-            }
-            if (id in hostedSizes) {
-                // Preserve individual fitting/constraints without assigning the
-                // combined toolbar width. Native Toolbar supplies AT_MOST to
-                // a WRAP_CONTENT leading child.
-                button.maxWidth = ceil(hostedSizes.getValue(id).first * density).toInt()
-                val minimum = (properties["buttonHostedMinWidth"] as? NativelyValue.DoubleValue)?.value ?: 0.0
-                button.minWidth = maxOf(template.minWidth, ceil(minimum * density).toInt())
-            }
-            val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
-            button.isFocusable = allowed && button.isEnabled
-            if (!allowed) button.clearFocus()
-            val serial = (properties["buttonFocusRequest"] as? NativelyValue.IntValue)?.value ?: 0L
-            if (serial > 0L && configuredButtonProperties[id]?.get("buttonFocusRequest") != properties["buttonFocusRequest"]) {
-                val acquire = (properties["buttonFocusTarget"] as NativelyValue.BoolValue).value
-                if (acquire && allowed && button.isEnabled) {
-                    button.isFocusableInTouchMode = true
-                    button.requestFocus()
-                } else button.clearFocus()
-            }
-        }
         configuredButtonProperties.clear()
         configuredButtonProperties.putAll(shadowButtonProperties)
         refreshAppBarStatusIcons()
@@ -2968,6 +2802,59 @@ class NativelyAndroidHost(
             projectNavigationArtwork(artworkDirtyNodes(commands), previousArtworkOwners)
         }
 
+        return NativelyWireError.OK
+    }
+
+    private fun validateProspectiveImages(
+        shadowNodes: Set<Long>,
+        shadowTypes: Map<Long, String>,
+        shadowParents: Map<Long, Long>,
+        shadowEvents: Set<EventKey>,
+        shadowImages: Map<Long, Map<String, NativelyValue>>,
+        shadowDecoration: Map<Long, Map<String, NativelyValue>>,
+        shadowDecorationFrames: Map<Long, Pair<Double, Double>>,
+    ): NativelyWireError {
+        for ((id, properties) in shadowImages) if (id in shadowNodes) {
+            properties["imageOwner"]?.let { value ->
+                val binding = NativelyImageWire.owner(value) ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                var ancestor = shadowParents[id]
+                while (ancestor != null && ancestor != binding.id) ancestor = shadowParents[ancestor]
+                val sourceValue = shadowImages[binding.id]?.get("imageSource")
+                val source = sourceValue?.let(NativelyImageWire::source)
+                if (shadowTypes[id] != "UIImageView" || ancestor != binding.id || source?.token != binding.token ||
+                    nativeImageProperties[binding.id]?.get("imageSource") != sourceValue || decorationStates[binding.id]?.bitmap == null)
+                    return NativelyWireError.INVALID_PROPERTY_TYPE
+            }
+        }
+        if (shadowEvents.any { it.eventType == "imageState" && shadowImages[it.nodeId]?.get("imageSource") == null })
+            return NativelyWireError.INVALID_PROPERTY_TYPE
+
+        for ((id, properties) in shadowDecoration) if (id in shadowNodes && properties.containsKey("imageCenterSlice")) {
+            val slice = decorationCenterSlice(properties.getValue("imageCenterSlice"))
+                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val uri = (properties["imageUri"] as? NativelyValue.StringValue)?.value
+                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val scale = (properties["imageScale"] as? NativelyValue.DoubleValue)?.value ?: 1.0
+            if (!uri.startsWith("asset://") || !managedDecorationAssetName(uri.removePrefix("asset://")) ||
+                properties["imageFit"] != NativelyValue.IntValue(0) ||
+                (properties["imageRepeat"] ?: NativelyValue.IntValue(3)) != NativelyValue.IntValue(3) ||
+                !scale.isFinite() || scale <= 0) return NativelyWireError.INVALID_PROPERTY_TYPE
+
+            val source = if (decorationStates[id]?.imageUri == uri) decorationStates[id]?.bitmap else null
+            val bitmap = source ?: managedDecorationBitmap(uri.removePrefix("asset://"))
+                ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val width = bitmap.width / scale
+            val height = bitmap.height / scale
+            if (slice.right >= width || slice.bottom >= height) return NativelyWireError.INVALID_PROPERTY_TYPE
+            if (decorationSlicePixels(slice, scale, bitmap.width, bitmap.height) == null)
+                return NativelyWireError.INVALID_PROPERTY_TYPE
+            val frame = shadowDecorationFrames[id] ?: registry[id]?.let {
+                NativelyDensity.toLogicalPixels(it.width, density) to
+                    NativelyDensity.toLogicalPixels(it.height, density)
+            } ?: (0.0 to 0.0)
+            if (frame.first < width - slice.width() || frame.second < height - slice.height())
+                return NativelyWireError.INVALID_GEOMETRY
+        }
         return NativelyWireError.OK
     }
 
@@ -3478,6 +3365,161 @@ class NativelyAndroidHost(
     }
 
     // Attach prepared representations after subtree association, before search.
+    private fun applyHostedSubtrees(
+        context: Context,
+        associations: Map<Long, Pair<Long, Int>>,
+        shadowTypes: Map<Long, String>,
+        shadowParents: Map<Long, Long>,
+        shadowPreferred: Map<Long, Array<Double?>>,
+        shadowButtonProperties: Map<Long, Map<String, NativelyValue>>,
+    ) {
+        subtreeSlots.keys.filter { it !in associations }.toList().forEach { id ->
+            subtreeSlots.remove(id)?.let { slot ->
+                slot.bounds = null
+                if (shadowTypes[id] == "IconButton" && slot.button != null) {
+                    val parent = slot.parent as? ViewGroup
+                    val index = parent?.indexOfChild(slot) ?: 0
+                    val params = slot.layoutParams
+                    slot.removeView(slot.button)
+                    parent?.removeView(slot)
+                    slot.button.visibility = slot.visibility
+                    (platformNodes[id] as? PlatformNode.NativeView)?.view = slot.button
+                    if (parent != null) parent.addView(slot.button, index, params)
+                } else (slot.parent as? ViewGroup)?.removeView(slot)
+                slot.root?.let { slot.removeView(it) }
+            }
+        }
+        registry.values.filterIsInstance<NativelyAppBar>().forEach { it.onSlotLayout = null }
+        for ((owner, association) in associations) {
+            val (rootId, mode) = association
+            val entry = platformNodes[owner] as? PlatformNode.NativeItem
+            val body = shadowTypes[owner] == "IconButton"
+            val control = if (mode == 1) (entry?.control ?: eventView(owner) as? Button) else null
+            var slot = subtreeSlots[owner]
+            if (slot == null || slot.button !== control) {
+                slot?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
+                val parent = if (body) control?.parent as? ViewGroup else null
+                val index = parent?.indexOfChild(control) ?: 0
+                val params = control?.layoutParams
+                val oldBounds = control?.let { android.graphics.Rect(it.left, it.top, it.right, it.bottom) }
+                control?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                slot = NativelySubtreeSlot(context, control)
+                subtreeSlots[owner] = slot
+                if (body) {
+                    slot.visibility = control?.visibility ?: View.VISIBLE
+                    control?.visibility = View.VISIBLE
+                    (platformNodes[owner] as PlatformNode.NativeView).view = slot
+                    if (parent != null) parent.addView(slot, index, params)
+                    if (oldBounds != null) slot.layout(oldBounds.left, oldBounds.top, oldBounds.right, oldBounds.bottom)
+                }
+            }
+            val hostSlot = slot
+            val barId = if (shadowTypes[owner] == "AppBar") owner else shadowParents[owner]
+            val nativeBar = registry[barId] as? NativelyAppBar
+            nativeBar?.onSlotLayout = {
+                associations.keys.filter { ownerId ->
+                    ownerId == barId || shadowParents[ownerId] == barId
+                }.forEach { subtreeSlots[it]?.publishBounds() }
+            }
+            hostSlot.rowOffer = { if (body) hostSlot.width to hostSlot.height else (nativeBar?.slotOfferWidth ?: 0) to (nativeBar?.compactRowHeight ?: 0) }
+            hostSlot.attach(registry.getValue(rootId))
+            if (mode == 0 && entry != null) hostSlot.root!!.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            val preferred = shadowPreferred.getValue(rootId)
+            val w = ceil((preferred[0] ?: 0.0) * density).toInt()
+            val h = ceil((preferred[1] ?: 0.0) * density).toInt()
+            if (hostSlot.preferredWidth != w || hostSlot.preferredHeight != h) {
+                hostSlot.preferredWidth = w; hostSlot.preferredHeight = h
+                hostSlot.requestLayout()
+            }
+            val properties = shadowButtonProperties[owner].orEmpty()
+            hostSlot.constrain = { width, height ->
+                fun bound(axis: String, natural: Int): Int {
+                    fun px(key: String) = (properties[key] as? NativelyValue.DoubleValue)?.value?.let { ceil(it * density).toInt() }
+                    val low = px("buttonHostedMin$axis") ?: 0
+                    val high = px("buttonHostedMax$axis") ?: Int.MAX_VALUE
+                    return (px("buttonHostedFixed$axis") ?: natural).coerceIn(low, high)
+                }
+                bound("Width", width) to bound("Height", height)
+            }
+            if (!body) hostSlot.layoutParams = Toolbar.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL)
+            hostSlot.bounds = { offerW, offerH, actualW, actualH, visible ->
+                val metric = NativelyMeasurementHost.currentButtonContext(context)
+                val payload = ByteBuffer.allocate(48).order(ByteOrder.LITTLE_ENDIAN)
+                    .putInt(1).putInt(if (visible) 1 else 0).putLong(metric.serial)
+                    .putDouble(offerW / density.toDouble()).putDouble(offerH / density.toDouble())
+                    .putDouble(actualW / density.toDouble()).putDouble(actualH / density.toDouble()).array()
+                if (!payload.contentEquals(hostSlot.lastPayload)) {
+                    hostSlot.lastPayload = payload
+                    dispatch(rootId, "hostedBounds", payload)
+                    scheduleRuntimeFrame()
+                }
+            }
+        }
+    }
+
+    private fun applyPreparedButtons(
+        preparedButtons: Map<Long, Button>,
+        shadowButtonProperties: Map<Long, Map<String, NativelyValue>>,
+        hostedSizes: Map<Long, Pair<Double, Double>>,
+        associations: Map<Long, Pair<Long, Int>>,
+    ): NativelyWireError {
+        for ((id, template) in preparedButtons) {
+            val button = eventView(id) as? Button ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val properties = shadowButtonProperties[id].orEmpty()
+            if (button !== template && button is MaterialButton && template is MaterialButton) {
+                val previous = configuredButtonProperties[id].orEmpty()
+                val resourceChanged = listOf(
+                    "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
+                    "buttonLocale", "buttonIconMetricsVersion", "buttonBrightness", "buttonMappingVersion", "buttonTypographyVersion", "buttonFamily", "buttonStyle"
+                ).any { previous[it] != properties[it] }
+
+                NativelyMeasurementHost.applyConfiguredButton(
+                    button, template,
+                    foregroundChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
+                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || previous["textColor"] != properties["textColor"] ||
+                        previous["buttonResolvedForeground"] != properties["buttonResolvedForeground"],
+                    backgroundChanged = previous["nativeTheme"] != properties["nativeTheme"] || previous["buttonBackground"] != properties["buttonBackground"],
+                    overlayChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
+                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || previous["buttonOverlay"] != properties["buttonOverlay"],
+                    resourceChanged = resourceChanged,
+                    contentChanged = resourceChanged || listOf(
+                        "buttonAttributedTitle", "title", "buttonFontSize", "buttonFontWeight",
+                        "buttonFontStyle", "buttonFontFamily", "buttonTextScale"
+                    ).any { previous[it] != properties[it] },
+                    iconChanged = previous["nativeTheme"] != properties["nativeTheme"] ||
+                        (properties["nativeTheme"] != null && previous["buttonBackground"] != properties["buttonBackground"]) || resourceChanged || associations.containsKey(id) || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
+                    strokeChanged = previous["nativeTheme"] != properties["nativeTheme"] || listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
+                )
+            }
+            if (button !== template && template !is MaterialButton) {
+                button.text = template.text
+                button.contentDescription = template.contentDescription
+                button.layoutDirection = template.layoutDirection
+                button.isEnabled = template.isEnabled
+            }
+            if (id in hostedSizes) {
+                // Preserve individual fitting/constraints without assigning the
+                // combined toolbar width. Native Toolbar supplies AT_MOST to
+                // a WRAP_CONTENT leading child.
+                button.maxWidth = ceil(hostedSizes.getValue(id).first * density).toInt()
+                val minimum = (properties["buttonHostedMinWidth"] as? NativelyValue.DoubleValue)?.value ?: 0.0
+                button.minWidth = maxOf(template.minWidth, ceil(minimum * density).toInt())
+            }
+            val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
+            button.isFocusable = allowed && button.isEnabled
+            if (!allowed) button.clearFocus()
+            val serial = (properties["buttonFocusRequest"] as? NativelyValue.IntValue)?.value ?: 0L
+            if (serial > 0L && configuredButtonProperties[id]?.get("buttonFocusRequest") != properties["buttonFocusRequest"]) {
+                val acquire = (properties["buttonFocusTarget"] as NativelyValue.BoolValue).value
+                if (acquire && allowed && button.isEnabled) {
+                    button.isFocusableInTouchMode = true
+                    button.requestFocus()
+                } else button.clearFocus()
+            }
+        }
+        return NativelyWireError.OK
+    }
+
     private fun applyPreparedAppBars(
         itemOrders: Map<Long, Map<Long, Int>>,
         preparedMenus: Map<Long, NativelyNativeMenu>,

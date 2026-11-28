@@ -128,6 +128,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       appBarSearchPlacementVersion: context.appBarSearchPlacementVersion,
       appBarSearchEntryVersion: context.appBarSearchEntryVersion,
       scrollKeyboardDismissalVersion: context.scrollKeyboardDismissalVersion,
+      scrollPagingVersion: context.scrollPagingVersion,
       appBarSearchResultsLifecycleVersion:
           context.appBarSearchResultsLifecycleVersion,
       searchResultsReleasePublication: context.searchResultsReleasePublication,
@@ -371,6 +372,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               appBarSearchEntryVersion: r.context.appBarSearchEntryVersion,
               scrollKeyboardDismissalVersion:
                   r.context.scrollKeyboardDismissalVersion,
+              scrollPagingVersion: r.context.scrollPagingVersion,
               appBarSearchResultsLifecycleVersion:
                   r.context.appBarSearchResultsLifecycleVersion,
               searchResultsReleasePublication:

@@ -330,6 +330,13 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             applyEffectiveContentSize()
         }
     }
+    var pageSnapping: Bool? {
+        didSet {
+            isPagingEnabled = pageSnapping == true
+            scrollsToTop = pageSnapping == nil
+        }
+    }
+
     public var scrollbarVisible: Bool = false {
         didSet { updateScrollIndicatorVisibility() }
     }
@@ -1273,6 +1280,20 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         }
 
         let maxLogical = maxLogicalOffset()
+        if pageSnapping != nil, let previous, pendingPreparedLogicalOffset == nil,
+           animator?.isRunning != true {
+            let oldExtent = previous.axis == 0 ? previous.viewport.height : previous.viewport.width
+            let extent = scrollDirection == 0 ? bounds.height : bounds.width
+            if oldExtent > 0, extent > 0, oldExtent != extent {
+                // Keep the same logical page in the resized, idle viewport.
+                currentLogical = max(0, min(previous.logical * Double(extent / oldExtent), maxLogical))
+                let target = physicalOffset(from: currentLogical)
+                applyHostMapping { contentOffset = target }
+                dispatchScrollCoalesced(currentLogical)
+                return
+            }
+        }
+
         if viewportOnly, let previous, pendingPreparedLogicalOffset == nil,
            animator?.isRunning != true {
             if previous.logical > 0 {
@@ -1387,6 +1408,42 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             currentLogical = currentLogicalOffset()
             dispatchScrollCoalesced(currentLogical, deferred: true)
         }
+    }
+
+    public override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
+        guard pageSnapping != nil else { return super.accessibilityScroll(direction) }
+        let extent = viewportExtent()
+        guard extent > 0, isScrollEnabled, !isTracking, !isDragging, !isDecelerating else {
+            return false
+        }
+
+        let vertical = scrollDirection == 0
+        let reversed = vertical ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+        let forward = reversed ? -1.0 : 1.0
+        let step: Double
+        switch direction {
+        case .next: step = 1
+        case .previous: step = -1
+        case .left where !vertical, .up where vertical: step = forward
+        case .right where !vertical, .down where vertical: step = -forward
+        default: return false
+        }
+
+        let position = (currentLogicalOffset() / extent).rounded()
+        let lastPage = (maxLogicalOffset() / extent).rounded()
+        let page = position + step
+        let (lower, upper) = preparedBounds()
+        let target = page * extent
+        guard page >= 0, page <= lastPage, target >= lower, target <= upper else { return false }
+
+        // The adjacent page is already mounted. Publish the same native offset
+        // sample as a regular scroll, then tell assistive technology it moved.
+        cancelActiveAnimation(notifyCompletion: true)
+        jumpTo(logicalOffset: target, animated: false)
+        let index = NumberFormatter.localizedString(from: NSNumber(value: page + 1), number: .decimal)
+        let count = NumberFormatter.localizedString(from: NSNumber(value: lastPage + 1), number: .decimal)
+        UIAccessibility.post(notification: .pageScrolled, argument: "\(index) / \(count)")
+        return true
     }
 
     /// The full physical bounds at UIKit's current position, including content

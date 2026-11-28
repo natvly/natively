@@ -498,7 +498,7 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
-        case "keepsEndVisible":
+        case "keepsEndVisible", "scrollPageSnapping":
             if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
                 if case .boolValue = value { return true }
                 if case .nullValue = value { return true }

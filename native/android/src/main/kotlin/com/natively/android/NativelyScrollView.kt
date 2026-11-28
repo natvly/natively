@@ -11,6 +11,8 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.os.Bundle
 import android.view.animation.Interpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
@@ -148,6 +150,8 @@ class NativelyScrollView @JvmOverloads constructor(
     var preparedScrollMin: Double = 0.0
     var preparedScrollMax: Double = Double.MAX_VALUE
     private var pendingPreparedLogicalOffset: Double? = null
+
+    var pageSnapping: Boolean? = null
 
     var isScrollEnabled: Boolean = true
 
@@ -617,6 +621,20 @@ class NativelyScrollView @JvmOverloads constructor(
 
         val currentDensity = density.toDouble()
         if (currentDensity <= 0.0) return
+        if (pageSnapping != null && previous != null &&
+            pendingPreparedLogicalOffset == null && activeAnimator == null) {
+            val oldExtent = if (previous.axis == 0) previous.height else previous.width
+            val extent = if (scrollDirection == 0) height else width
+            if (oldExtent > 0 && extent > 0 &&
+                (oldExtent != extent || previous.density != density)) {
+                val page = previous.logical * previous.density / oldExtent
+                val (x, y) = physicalOffsetForLogical(page * extent / currentDensity)
+                super.scrollTo(x, y)
+                notifyScrollOffsetChanged()
+                return
+            }
+        }
+
         if (viewportOnly && pendingPreparedLogicalOffset == null && activeAnimator == null) {
             if (previous.logical > 0.0) {
                 super.scrollTo(scrollX, previous.physicalY.coerceIn(0, maxScrollY))
@@ -1003,7 +1021,7 @@ class NativelyScrollView @JvmOverloads constructor(
 
                 if (scrollDirection == 0) {
                     val dy = abs(y - gestureStartY)
-                    if (dy > touchSlop) {
+                    if (startsScrollDrag(dy, abs(x - gestureStartX))) {
                         isBeingDragged = true
                         dismissImeForDragIfNeeded()
                         lastTouchY = y
@@ -1012,7 +1030,7 @@ class NativelyScrollView @JvmOverloads constructor(
                     }
                 } else {
                     val dx = abs(x - gestureStartX)
-                    if (dx > touchSlop) {
+                    if (startsScrollDrag(dx, abs(y - gestureStartY))) {
                         isBeingDragged = true
                         dismissImeForDragIfNeeded()
                         lastTouchX = x
@@ -1084,7 +1102,8 @@ class NativelyScrollView @JvmOverloads constructor(
 
                 if (!isBeingDragged) {
                     val travel = if (scrollDirection == 0) y - gestureStartY else x - gestureStartX
-                    if (abs(travel) > touchSlop) {
+                    val across = if (scrollDirection == 0) x - gestureStartX else y - gestureStartY
+                    if (startsScrollDrag(abs(travel), abs(across))) {
                         isBeingDragged = true
                         // As Android's scrolling views do, content moves only by
                         // the distance travelled past the touch slop.
@@ -1137,7 +1156,16 @@ class NativelyScrollView @JvmOverloads constructor(
                 isTouchTracking = false
                 velocityTracker?.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
                 var flingStarted = false
-                if (scrollDirection == 0) {
+                if (pageSnapping == true) {
+                    if (isBeingDragged) {
+                        val velocity = if (scrollDirection == 0) {
+                            velocityTracker?.getYVelocity(activePointerId)
+                        } else {
+                            velocityTracker?.getXVelocity(activePointerId)
+                        }
+                        flingStarted = settlePage(-(velocity?.toInt() ?: 0))
+                    }
+                } else if (scrollDirection == 0) {
                     val vy = velocityTracker?.getYVelocity(activePointerId)?.toInt() ?: 0
                     if (nestsVertically) {
                         // Fling callbacks go to the touch-phase parent, so they are
@@ -1180,6 +1208,7 @@ class NativelyScrollView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                if (pageSnapping == true && isBeingDragged) settlePage(0)
                 if (nestsVertically) nestedScroll.stopNestedScroll(ViewCompat.TYPE_TOUCH)
                 releaseEdges()
                 isTouchTracking = false
@@ -1192,6 +1221,74 @@ class NativelyScrollView @JvmOverloads constructor(
         }
 
         return true
+    }
+
+    private fun startsScrollDrag(along: Float, across: Float): Boolean =
+        along > touchSlop && (pageSnapping == null || along > across)
+
+    private val pageExtent: Int
+        get() = if (scrollDirection == 0) height else width
+
+    private fun settlePage(physicalVelocity: Int): Boolean {
+        val extent = pageExtent
+        if (extent <= 0) return false
+        val physicalOffset = if (scrollDirection == 0) scrollY else scrollX
+        val end = if (scrollDirection == 0) maxScrollY else maxScrollX
+        val page = physicalOffset.toDouble() / extent
+        // Use the existing Android fling threshold to select the adjacent
+        // boundary in the release direction. A slow release rounds to center.
+        val bias = when {
+            physicalVelocity > minFlingVelocity -> 0.5
+            physicalVelocity < -minFlingVelocity -> -0.5
+            else -> 0.0
+        }
+        val target = ((page + bias).roundToInt().toLong() * extent)
+            .coerceIn(0L, end.toLong()).toInt()
+        return startPageSettlement(target - physicalOffset)
+    }
+
+    private fun startPageSettlement(delta: Int): Boolean {
+        if (delta == 0) return false
+        flingShiftX = 0
+        flingShiftY = 0
+        val vertical = scrollDirection == 0
+        scroller.startScroll(scrollX, scrollY, if (vertical) 0 else delta, if (vertical) delta else 0)
+        postInvalidateOnAnimation()
+        return true
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (pageSnapping == null || !isScrollEnabled || pageExtent <= 0) return
+
+        val end = if (scrollDirection == 0) maxScrollY else maxScrollX
+        if (end <= 0) return
+        info.className = if (scrollDirection == 0) "android.widget.ScrollView" else "android.widget.HorizontalScrollView"
+        info.isScrollable = true
+        val position = currentLogicalOffset() * density
+        if (position < end - 0.5) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        if (position > 0.5) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        if (pageSnapping != null && isScrollEnabled && pageExtent > 0) {
+            val direction = when (action) {
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+                else -> 0
+            }
+            if (direction != 0) {
+                val page = (currentLogicalOffset() * density / pageExtent).roundToInt() + direction
+                val (x, y) = physicalOffsetForLogical(page.toDouble() * pageExtent / density)
+                val delta = if (scrollDirection == 0) y - scrollY else x - scrollX
+                if (delta != 0) {
+                    cancelActiveAnimation(interruptedByUser = true)
+                    return startPageSettlement(delta)
+                }
+                return false
+            }
+        }
+        return super.performAccessibilityAction(action, arguments)
     }
 
     private val nestsVertically: Boolean

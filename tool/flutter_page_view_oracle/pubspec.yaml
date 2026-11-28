@@ -1,0 +1,9 @@
+name: natively_page_view_oracle
+publish_to: none
+environment:
+  sdk: ^3.13.2
+dev_dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter

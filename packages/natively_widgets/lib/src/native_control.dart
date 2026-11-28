@@ -244,6 +244,12 @@ class NativeControlElement extends NativeHostElement {
         'Interactive keyboard dismissal requires scrollKeyboardDismissal capability 1. Update the native host.',
       );
     }
+    if (props.containsKey('scrollPageSnapping') &&
+        root.measurementContext?.scrollPagingVersion != 1) {
+      throw UnsupportedError(
+        'PageView requires scroll paging capability 1. Update the native host.',
+      );
+    }
     _lastProperties = props;
     return props;
   }

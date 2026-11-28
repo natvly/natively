@@ -6825,6 +6825,16 @@ public final class NativelyIosHost: NSObject {
             (view as? NativelyTextView)?.isRouteContentScrollView = false
             #endif
 
+        case ("scrollPageSnapping", .boolValue(let enabled)):
+            #if canImport(UIKit)
+            (view as? NativelyScrollView)?.pageSnapping = enabled
+            #endif
+
+        case ("scrollPageSnapping", .nullValue):
+            #if canImport(UIKit)
+            (view as? NativelyScrollView)?.pageSnapping = nil
+            #endif
+
         case ("scrollDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {
                 scroll.scrollDirection = Int(dir)

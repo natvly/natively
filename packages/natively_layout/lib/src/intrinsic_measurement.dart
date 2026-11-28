@@ -235,6 +235,7 @@ class ConfiguredButtonMeasurementContext {
     this.appBarSearchPlacementVersion = 0,
     this.appBarSearchEntryVersion = 0,
     this.scrollKeyboardDismissalVersion = 0,
+    this.scrollPagingVersion = 0,
     this.appBarSearchResultsLifecycleVersion = 0,
     this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
@@ -292,6 +293,7 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent reversible keyboard-dismissal property capability.
   final int scrollKeyboardDismissalVersion;
+  final int scrollPagingVersion;
 
   /// Independent results lifetime protocol; not an OS availability flag.
   final int appBarSearchResultsLifecycleVersion;
@@ -389,6 +391,7 @@ class ConfiguredButtonMeasurementContext {
       appBarSearchPlacementVersion == other.appBarSearchPlacementVersion &&
       appBarSearchEntryVersion == other.appBarSearchEntryVersion &&
       scrollKeyboardDismissalVersion == other.scrollKeyboardDismissalVersion &&
+      scrollPagingVersion == other.scrollPagingVersion &&
       appBarSearchResultsLifecycleVersion ==
           other.appBarSearchResultsLifecycleVersion &&
       searchResultsReleasePublication ==
@@ -438,6 +441,7 @@ class ConfiguredButtonMeasurementContext {
     appBarSearchPlacementVersion,
     appBarSearchEntryVersion,
     scrollKeyboardDismissalVersion,
+    scrollPagingVersion,
     appBarSearchResultsLifecycleVersion,
     searchResultsReleasePublication,
     nativeButtonTypographyVersion,

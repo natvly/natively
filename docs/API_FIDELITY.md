@@ -689,6 +689,18 @@ Source/API classes inspected:
 - `SingleChildScrollView`
 - Material `Scrollbar`
 
+### PageView and PageController
+
+The complete
+[PageView and PageController inventory](adr/0066-native-page-view.md#pinned-api-inventory)
+uses Flutter 3.47.2 / Dart 3.13.2 at
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The experimental slice keeps
+full-viewport page layout, rounded center observation and page-based
+controller operations. Native settling and the finite single-position
+controller contract are intentional differences. The separate pinned
+[Flutter oracle](../tool/flutter_page_view_oracle/README.md) checks the shared
+semantics.
+
 ### Primary-scroll correction — 2026-10-13
 
 Pre/post audit: Flutter **3.47.2 / Dart 3.13.2**, Flutter commit

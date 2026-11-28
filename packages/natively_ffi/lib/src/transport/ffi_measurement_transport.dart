@@ -239,6 +239,7 @@ class FfiMeasurementTransport {
       appBarSearchEntryVersion: bindings.appBarSearchEntryVersion?.call() ?? 0,
       scrollKeyboardDismissalVersion:
           bindings.scrollKeyboardDismissalVersion?.call() ?? 0,
+      scrollPagingVersion: bindings.scrollPagingVersion?.call() ?? 0,
       appBarSearchResultsLifecycleVersion:
           bindings.appBarSearchResultsLifecycleVersion?.call() ?? 0,
       searchResultsReleasePublication:

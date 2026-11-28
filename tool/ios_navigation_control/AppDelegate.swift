@@ -81,13 +81,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
         rootButton.setTitle("UIKit Control Root", for: .normal)
         rootButton.frame = CGRect(x: 80, y: 350, width: 260, height: 80)
         root.view.addSubview(rootButton)
-        let detail = UIViewController()
+        let pagingReference = ProcessInfo.processInfo.arguments.contains("-paging-reference")
+        let detail: UIViewController = pagingReference ? PagingReferenceController() : UIViewController()
         detail.title = "detail"
         detail.view.backgroundColor = .white
         let detailButton = UIButton(type: .system)
         detailButton.setTitle("UIKit Control Detail", for: .normal)
         detailButton.frame = CGRect(x: 80, y: 350, width: 260, height: 80)
-        detail.view.addSubview(detailButton)
+        if !pagingReference { detail.view.addSubview(detailButton) }
         let nav = UINavigationController(rootViewController: root)
         nav.delegate = self
         let hidden = ProcessInfo.processInfo.arguments.contains("-hidden")
@@ -305,5 +306,59 @@ final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         app.afterWindow?()
         app.afterWindow = nil
+    }
+}
+
+private final class PagingReferenceController: UIViewController, UIScrollViewDelegate {
+    private let pager = UIScrollView()
+    private let pageLabel = UILabel()
+    private let accessibilityNext = UIButton(type: .system)
+    private let pages = (0..<4).map { _ in UIScrollView() }
+    private var positioned = false
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        pager.isPagingEnabled = true
+        pager.contentInsetAdjustmentBehavior = .never
+        pager.delegate = self
+        view.addSubview(pager)
+        view.addSubview(pageLabel)
+        accessibilityNext.setTitle("Accessibility next page", for: .normal)
+        accessibilityNext.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            let accepted = self.pager.accessibilityScroll(.left)
+            self.accessibilityNext.accessibilityValue = accepted ? "Handled" : "Unhandled"
+        }, for: .touchUpInside)
+        view.addSubview(accessibilityNext)
+        for (index, page) in pages.enumerated() {
+            page.backgroundColor = index.isMultiple(of: 2) ? .systemGreen : .systemCyan
+            page.contentInsetAdjustmentBehavior = .never
+            pager.addSubview(page)
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let top = view.safeAreaInsets.top
+        pageLabel.frame = CGRect(x: 16, y: top, width: 160, height: 32)
+        accessibilityNext.frame = CGRect(x: 160, y: top, width: 250, height: 44)
+        pager.frame = CGRect(x: 0, y: top + 82, width: view.bounds.width,
+                             height: view.bounds.height - top - 116)
+        let size = pager.bounds.size
+        pager.contentSize = CGSize(width: size.width * CGFloat(pages.count), height: size.height)
+        for (index, page) in pages.enumerated() {
+            page.frame = CGRect(x: CGFloat(index) * size.width, y: 0,
+                                width: size.width, height: size.height)
+            page.contentSize = CGSize(width: size.width, height: size.height + 400)
+        }
+        if !positioned, size.width > 0 {
+            positioned = true
+            pager.contentOffset.x = 2 * size.width
+        }
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard scrollView.bounds.width > 0 else { return }
+        pageLabel.text = String(format: "UIKit page %.3f", scrollView.contentOffset.x / scrollView.bounds.width)
     }
 }

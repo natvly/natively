@@ -4014,3 +4014,94 @@ final class ControlTests: XCTestCase {
     }
 
 }
+
+final class PageViewAcceptanceTests: XCTestCase {
+    func testUIKitPagingReference() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-paging-reference"]
+        app.launch()
+
+        let open = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        open.tap()
+        wait(app, "UIKit page 2.000")
+        let next = app.buttons["Accessibility next page"]
+        next.tap()
+        XCTAssertEqual(next.value as? String, "Unhandled")
+        wait(app, "UIKit page 2.000")
+
+        performEdgeBack(app)
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+    }
+
+
+    func testNativePagingAndNestedScrolling() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: ProcessInfo.processInfo.environment["NATIVELY_PAGE_APP_ID"]
+            ?? "com.natively.example.counter")
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+        app.launch()
+
+        let open = app.buttons["Open pager"]
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        open.tap()
+        wait(app, "Page 0.000")
+
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 8))
+        drag(scroll, from: (0.72, 0.48), to: (0.48, 0.48), velocity: .slow, hold: 0.35)
+        wait(app, "Page 0.000")
+        let fractional = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Fraction '")).firstMatch
+        let sample = Double(fractional.label.dropFirst("Fraction ".count))
+        XCTAssertGreaterThan(sample ?? 0, 0.10)
+        XCTAssertLessThan(sample ?? 1, 0.49)
+        print("PAGE_VIEW partial-release maximum=\(sample ?? -1)")
+
+        drag(scroll, from: (0.82, 0.50), to: (0.18, 0.50), velocity: .fast, hold: 0.05)
+        wait(app, "Page 1.000")
+        wait(app, "Changes 1")
+
+        let slide = app.staticTexts["Details 2"]
+        let before = slide.frame.minY
+        drag(scroll, from: (0.56, 0.81), to: (0.49, 0.26), velocity: .slow, hold: 0.1)
+        XCTAssertLessThan(slide.frame.minY, before - 20)
+        wait(app, "Page 1.000")
+
+        app.buttons["Continue"].tap()
+        wait(app, "Page 2.000")
+        wait(app, "Changes 1,2")
+
+        device.orientation = .landscapeLeft
+        wait(app, "Page 2.000")
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        XCTAssertTrue(app.staticTexts["Slide 3"].exists)
+
+        device.orientation = .portrait
+        wait(app, "Page 2.000")
+        XCTAssertLessThan(app.frame.width, app.frame.height)
+        wait(app, "Changes 1,2")
+
+        performEdgeBack(app)
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+    }
+
+    private func performEdgeBack(_ app: XCUIApplication) {
+        let left = app.coordinate(withNormalizedOffset: .init(dx: 0.005, dy: 0.57))
+        let right = app.coordinate(withNormalizedOffset: .init(dx: 0.85, dy: 0.57))
+        left.press(forDuration: 0.1, thenDragTo: right, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+
+    private func drag(_ scroll: XCUIElement, from: (CGFloat, CGFloat), to: (CGFloat, CGFloat),
+                      velocity: XCUIGestureVelocity, hold: TimeInterval) {
+        let start = scroll.coordinate(withNormalizedOffset: .init(dx: from.0, dy: from.1))
+        let end = scroll.coordinate(withNormalizedOffset: .init(dx: to.0, dy: to.1))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: hold)
+    }
+
+    private func wait(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 8), label, file: file, line: line)
+    }
+}

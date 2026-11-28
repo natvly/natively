@@ -1595,6 +1595,21 @@ before effects; clearing restores manual. ABI 8 framing and measurement records
 are unchanged. UIKit owns interactive progress/cancellation; Android's value 2
 uses the documented immediate-on-drag fallback.
 
+### PageView scroll capability (ADR-0066)
+
+The optional `natively_ios_scroll_paging_version` and
+`natively_android_scroll_paging_version` exports report capability 1.
+An absent export reports zero. A host with an absent or unrecognized value
+cannot admit `PageView`. This field does not select a measurement envelope
+version or change the mutation record format.
+
+`scrollPageSnapping` is an optional Boolean property limited to `UIScrollView`
+and its `ScrollView` alias. True enables native page settlement. False
+uses ordinary drag settlement while keeping page-unit resize and accessibility
+behavior. Null clears page mode. Both hosts validate the property before
+effects. Page commands and progress use existing logical offsets,
+`SCROLL_TO`, `scroll` and `scrollAnimationEnd`.
+
 ## AppBar native subtree hosting — ADR-0045
 
 The mutation ABI remains 8; no opcode is added. Optional

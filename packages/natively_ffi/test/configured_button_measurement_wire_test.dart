@@ -1058,6 +1058,9 @@ class _Bindings implements NativelyFfiBindings {
       scrollDismissalVersion == null ? null : () => scrollDismissalVersion!;
 
   @override
+  int Function()? get scrollPagingVersion => null;
+
+  @override
   int Function()? get searchResultsReleasePublication =>
       releaseVersion == null ? null : () => releaseVersion!;
 

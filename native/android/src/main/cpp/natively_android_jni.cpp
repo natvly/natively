@@ -842,6 +842,7 @@ extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_b
 extern "C" __attribute__((visibility("default"))) uint32_t natively_search_results_release_publication_capability() { return 1; }
 
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_scroll_keyboard_dismissal_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_scroll_paging_version() { return 1; }
 
 extern "C" __attribute__((visibility("default")))
 uint32_t natively_android_app_bar_subtree_abi_version(void) { return 3; }

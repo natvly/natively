@@ -12135,3 +12135,57 @@ final class SheetOptionsPublicRuntimeTests: XCTestCase {
     try wait("page result") { text("Completed: 6 result: 42") }
   }
 }
+
+extension RunnerTests {
+  @MainActor
+  func testPageViewUIKitAccessibilityActions() throws {
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["NATIVELY_PAGE_VIEW_ACCEPTANCE"] == "1",
+      "Requires page_view_acceptance_main.dart as the Runner entry point."
+    )
+    let host = NativelyIosHost.shared
+
+    func waitFor(_ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(8)
+      while Date() < deadline && !condition() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+      }
+    }
+
+    func openButton() -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first {
+        $0.window != nil &&
+          ($0.accessibilityLabel == "Open pager" || $0.currentTitle == "Open pager")
+      }
+    }
+
+    func pager() -> NativelyScrollView? {
+      host.registry.values.compactMap { $0 as? NativelyScrollView }.first {
+        $0.window != nil && $0.isPagingEnabled && $0.bounds.width > 0
+      }
+    }
+
+    func hasLabel(_ text: String) -> Bool {
+      host.registry.values.contains {
+        $0.window != nil &&
+          ($0.accessibilityLabel == text || ($0 as? UILabel)?.text == text)
+      }
+    }
+
+    waitFor { openButton() != nil }
+    try XCTUnwrap(openButton()).sendActions(for: .primaryActionTriggered)
+    waitFor { pager() != nil }
+    let scroll = try XCTUnwrap(pager())
+    XCTAssertFalse(scroll.accessibilityScroll(.previous))
+    XCTAssertTrue(scroll.accessibilityScroll(.next))
+    waitFor { hasLabel("Page 1.000") && hasLabel("Changes 1") }
+    XCTAssertEqual(scroll.contentOffset.x, scroll.bounds.width, accuracy: 0.5)
+    XCTAssertTrue(hasLabel("Changes 1"))
+
+    XCTAssertTrue(scroll.accessibilityScroll(.right))
+    waitFor { hasLabel("Page 0.000") && hasLabel("Changes 1,0") }
+    XCTAssertEqual(scroll.contentOffset.x, 0, accuracy: 0.5)
+    XCTAssertTrue(hasLabel("Changes 1,0"))
+    XCTAssertTrue(pager() === scroll)
+  }
+}

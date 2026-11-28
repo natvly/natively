@@ -4195,7 +4195,7 @@ if (entry is PlatformNode.NativeView) {
             "keyboardDismissBehavior" -> (viewType == null || isScrollType(viewType)) &&
                 ((value is NativelyValue.IntValue && value.value in 0L..2L) || value is NativelyValue.NullValue)
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
-            "keepsEndVisible" -> (viewType == null || isScrollType(viewType)) &&
+            "keepsEndVisible", "scrollPageSnapping" -> (viewType == null || isScrollType(viewType)) &&
                 (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
             "textDirection" ->
                 (viewType == null || isScrollType(viewType) || isAnyTextType(viewType)) &&
@@ -5020,6 +5020,10 @@ if (entry is PlatformNode.NativeView) {
                     is NativelyValue.NullValue -> view.isReverse = false
                     else -> {}
                 }
+            }
+
+            "scrollPageSnapping" -> if (view is NativelyScrollView) {
+                view.pageSnapping = (value as? NativelyValue.BoolValue)?.value
             }
 
             "keepsEndVisible" -> if (view is NativelyScrollView) {

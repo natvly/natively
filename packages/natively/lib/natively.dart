@@ -207,6 +207,8 @@ export 'package:natively_widgets/natively_widgets.dart'
         LinearGradient,
         ListenableBuilder,
         ListView,
+        PageController,
+        PageView,
         MediaQuery,
         MediaQueryData,
         Theme,

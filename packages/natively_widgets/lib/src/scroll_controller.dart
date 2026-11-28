@@ -309,3 +309,74 @@ class ScrollController {
     _isDisposed = true;
   }
 }
+
+/// Page-unit operations on the existing mounted scroll position.
+abstract interface class NativelyPagePosition implements ScrollPosition {
+  bool get isPageViewport;
+  double? get page;
+
+  void jumpToPage(int page);
+
+  Future<void> animateToPage(
+    int page, {
+    required Duration duration,
+    required Curve curve,
+  });
+}
+
+/// Controls one [PageView] in page units.
+class PageController extends ScrollController {
+  PageController({this.initialPage = 0}) {
+    if (initialPage < 0) throw ArgumentError.value(initialPage, 'initialPage');
+  }
+
+  final int initialPage;
+
+  /// Fractional progress through the current viewport, in logical page order.
+  ///
+  /// Returns null before the attached viewport has a positive extent.
+  double? get page => (position as NativelyPagePosition).page;
+
+  @override
+  void attach(ScrollPosition position) {
+    if (position is! NativelyPagePosition || !position.isPageViewport) {
+      throw ArgumentError('A PageController attaches to a PageView.');
+    }
+    super.attach(position);
+  }
+
+  void jumpToPage(int page) {
+    (position as NativelyPagePosition).jumpToPage(page);
+  }
+
+  Future<void> animateToPage(
+    int page, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    return (position as NativelyPagePosition).animateToPage(
+      page,
+      duration: duration,
+      curve: curve,
+    );
+  }
+
+  Future<void> nextPage({required Duration duration, required Curve curve}) {
+    return animateToPage(
+      (page ?? initialPage).round() + 1,
+      duration: duration,
+      curve: curve,
+    );
+  }
+
+  Future<void> previousPage({
+    required Duration duration,
+    required Curve curve,
+  }) {
+    return animateToPage(
+      (page ?? initialPage).round() - 1,
+      duration: duration,
+      curve: curve,
+    );
+  }
+}

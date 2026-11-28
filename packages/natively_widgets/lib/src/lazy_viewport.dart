@@ -301,6 +301,7 @@ class ListViewportStrategy extends LazyViewportStrategy {
     this.itemExtentBuilder,
     this.estimatePatternLength = 1,
     this.learnPatternFromLeadingCycle = false,
+    this.fillsViewport = false,
   }) : _extentIndex = _SparseExtentIndex(
          estimatePatternLength: estimatePatternLength,
          learnPatternFromLeadingCycle: learnPatternFromLeadingCycle,
@@ -308,6 +309,11 @@ class ListViewportStrategy extends LazyViewportStrategy {
 
   /// The fixed extent of each item along the main axis, if known.
   final double? itemExtent;
+
+  final bool fillsViewport;
+  double _viewportItemExtent = 0.0;
+
+  double? get _fixedExtent => fillsViewport ? _viewportItemExtent : itemExtent;
 
   /// Optional function returning the extent for a given item index.
   final double Function(int index)? itemExtentBuilder;
@@ -322,7 +328,7 @@ class ListViewportStrategy extends LazyViewportStrategy {
   final Map<int, Key> _measuredKeys = {};
 
   bool _recordKeyedExtent(int index, double extent, Key? key) {
-    if (itemExtent != null || itemExtentBuilder != null) return false;
+    if (_fixedExtent != null || itemExtentBuilder != null) return false;
 
     if (key == null) {
       _measuredKeys.remove(index);
@@ -334,7 +340,7 @@ class ListViewportStrategy extends LazyViewportStrategy {
   }
 
   void _remapMeasurements(SliverChildDelegate delegate, int itemCount) {
-    if (itemExtent != null || itemExtentBuilder != null) return;
+    if (_fixedExtent != null || itemExtentBuilder != null) return;
 
     final extents = <int, double>{};
     final keys = <int, Key>{};
@@ -358,20 +364,20 @@ class ListViewportStrategy extends LazyViewportStrategy {
   }
 
   double _effectiveItemExtent(int index) {
-    if (itemExtent != null) return itemExtent!;
+    if (_fixedExtent != null) return _fixedExtent!;
     if (itemExtentBuilder != null) return itemExtentBuilder!(index);
     return _extentIndex.extentAt(index);
   }
 
   void _configureItemCount(int itemCount) {
-    if (itemExtent == null && itemExtentBuilder == null) {
+    if (_fixedExtent == null && itemExtentBuilder == null) {
       _extentIndex.configure(itemCount);
     }
   }
 
   @override
   bool recordMeasuredChildExtent(int index, double extent) {
-    if (itemExtent != null || itemExtentBuilder != null) return false;
+    if (_fixedExtent != null || itemExtentBuilder != null) return false;
     return _extentIndex.record(index, extent);
   }
 
@@ -381,6 +387,10 @@ class ListViewportStrategy extends LazyViewportStrategy {
   @override
   void adoptStateFrom(covariant ListViewportStrategy oldStrategy) {
     if (identical(this, oldStrategy)) return;
+    if (fillsViewport && oldStrategy.fillsViewport) {
+      _viewportItemExtent = oldStrategy._viewportItemExtent;
+      return;
+    }
 
     if (itemExtent != oldStrategy.itemExtent ||
         !identical(itemExtentBuilder, oldStrategy.itemExtentBuilder) ||
@@ -396,7 +406,7 @@ class ListViewportStrategy extends LazyViewportStrategy {
   }
 
   double _offsetOfItem(int index) {
-    if (itemExtent != null) return index * itemExtent!;
+    if (_fixedExtent != null) return index * _fixedExtent!;
     if (itemExtentBuilder != null) {
       var sum = 0.0;
       for (var i = 0; i < index; i++) {
@@ -418,6 +428,12 @@ class ListViewportStrategy extends LazyViewportStrategy {
         ? constraints.maxWidth
         : constraints.maxHeight;
 
+    if (fillsViewport) {
+      _viewportItemExtent = scrollDirection == Axis.vertical
+          ? constraints.maxHeight
+          : constraints.maxWidth;
+    }
+
     if (itemCount <= 0) {
       _configureItemCount(0);
       return scrollDirection == Axis.vertical
@@ -425,8 +441,8 @@ class ListViewportStrategy extends LazyViewportStrategy {
           : Size(padding.horizontal, crossSize);
     }
 
-    if (itemExtent != null) {
-      final mainExtent = itemCount * itemExtent!;
+    if (_fixedExtent != null) {
+      final mainExtent = itemCount * _fixedExtent!;
       return scrollDirection == Axis.vertical
           ? Size(crossSize, mainExtent + padding.vertical)
           : Size(mainExtent + padding.horizontal, crossSize);
@@ -472,9 +488,9 @@ class ListViewportStrategy extends LazyViewportStrategy {
     final maxScroll =
         scrollOffset + viewportExtent + cacheExtentAfter - mainPaddingStart;
 
-    if (itemExtent != null) {
-      final extent = itemExtent!;
-      if (extent <= 0.0) return (0, itemCount - 1);
+    if (_fixedExtent != null) {
+      final extent = _fixedExtent!;
+      if (extent <= 0.0) return fillsViewport ? (0, -1) : (0, itemCount - 1);
       final first = max(0, min(itemCount - 1, (minScroll / extent).floor()));
       final last = max(
         0,
@@ -574,8 +590,8 @@ class ListViewportStrategy extends LazyViewportStrategy {
             double.infinity,
           );
 
-    if (itemExtent != null) {
-      final extent = itemExtent!;
+    if (_fixedExtent != null) {
+      final extent = _fixedExtent!;
       return scrollDirection == Axis.vertical
           ? BoxConstraints.tightFor(width: crossSize, height: extent)
           : BoxConstraints.tightFor(width: extent, height: crossSize);
@@ -713,6 +729,7 @@ class LazyScrollView extends NativeControl {
     this.reverse = false,
     this.shrinkWrap = false,
     this.keepsEndVisible = false,
+    this.pageSnapping,
     this.padding,
     this.controller,
     this.cacheExtent = 250.0,
@@ -734,6 +751,9 @@ class LazyScrollView extends NativeControl {
   /// Whether an at-end position follows the end through viewport and content
   /// changes (ADR-0049). The native host performs the move.
   final bool keepsEndVisible;
+
+  /// Null denotes an ordinary scroll viewport.
+  final bool? pageSnapping;
 
   /// The amount of space by which to inset the children.
   final EdgeInsetsGeometry? padding;
@@ -772,6 +792,8 @@ class LazyScrollView extends NativeControl {
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
       'reverse': NativeValue.bool(reverse),
+      if (pageSnapping case final snaps?)
+        'scrollPageSnapping': NativeValue.bool(snaps),
       'keepsEndVisible': NativeValue.bool(keepsEndVisible),
       if (context != null &&
           NativelyPrimaryScrollScope.contentScrollOf(context))
@@ -808,7 +830,7 @@ class LazyScrollView extends NativeControl {
 /// Element for [LazyScrollView] managing lazy child lifecycle, cache ranges,
 /// native event observation, and [ScrollController] attachment.
 class LazyScrollViewElement extends NativeControlElement
-    implements ScrollPosition, ScrollVisibilityHost {
+    implements NativelyPagePosition, ScrollVisibilityHost {
   LazyScrollViewElement(LazyScrollView super.widget);
 
   LazyScrollView get lazyWidget => widget as LazyScrollView;
@@ -819,6 +841,8 @@ class LazyScrollViewElement extends NativeControlElement
   EdgeInsets _resolvedPadding = EdgeInsets.zero;
   double _laidOutLegacyAccessoryPadding = 0.0;
   bool _initialJumpPending = false;
+  double? _startupPage;
+  double _laidOutPageExtent = 0.0;
 
   // ADR-0049. The native host moves an at-end position to the new end; Dart
   // only mirrors that end so trailing rows are prepared, and opens at the end.
@@ -1024,23 +1048,26 @@ class LazyScrollViewElement extends NativeControlElement
         : _lazyLayoutNode.size.width;
   }
 
+  double get _baseCacheExtent =>
+      isPageViewport ? _viewportExtent : lazyWidget.cacheExtent;
+
   void _resetAdaptiveCache() {
     _spreadPredictiveGrowth = false;
-    _cacheExtentBefore = lazyWidget.cacheExtent;
-    _cacheExtentAfter = lazyWidget.cacheExtent;
+    _cacheExtentBefore = _baseCacheExtent;
+    _cacheExtentAfter = _baseCacheExtent;
     _lastScrollSampleMicros = _scrollClock.elapsedMicroseconds;
   }
 
   void _useBaseCacheForRandomAccess(int nowMicros) {
     _spreadPredictiveGrowth = true;
     _lastScrollSampleMicros = nowMicros;
-    _cacheExtentBefore = lazyWidget.cacheExtent;
-    _cacheExtentAfter = lazyWidget.cacheExtent;
+    _cacheExtentBefore = _baseCacheExtent;
+    _cacheExtentAfter = _baseCacheExtent;
   }
 
   void _updateAdaptiveCacheForScroll(double previousPixels, double pixels) {
     final viewportExtent = _viewportExtent;
-    final baseCache = lazyWidget.cacheExtent;
+    final baseCache = _baseCacheExtent;
     if (viewportExtent <= 0.0) {
       _cacheExtentBefore = baseCache;
       _cacheExtentAfter = baseCache;
@@ -1383,6 +1410,8 @@ class LazyScrollViewElement extends NativeControlElement
       root.markPropertyChanged(nativeId);
     }
 
+    if (isPageViewport) _preparePageGeometry();
+
     // Tab selection transfers clearance between padding and the viewport.
     // The previous viewport can still be resolved during reconciliation,
     // and UIKit may also be changing its automatic insets in this batch.
@@ -1396,7 +1425,8 @@ class LazyScrollViewElement extends NativeControlElement
     // range; only a changed content model requires this geometry correction.
     if (!transfersAccessoryClearance &&
         contentSizeChanged &&
-        _pixels > maxScrollExtent) {
+        _pixels > maxScrollExtent &&
+        (!isPageViewport || _viewportExtent > 0.0)) {
       _geometryScrollCorrectionPending = false;
       _pendingScrollCorrection = 0.0;
       _completeAnimationWaiters();
@@ -1412,6 +1442,33 @@ class LazyScrollViewElement extends NativeControlElement
       forceGeometry: forceGeometry || contentSizeChanged,
     );
   }
+
+  void _preparePageGeometry() {
+    final extent = _viewportExtent;
+    final oldExtent = _laidOutPageExtent;
+    final startup = _startupPage;
+    if (extent == oldExtent && startup == null) return;
+
+    _laidOutPageExtent = extent;
+    if (extent <= 0.0) {
+      if (oldExtent > 0.0) _startupPage = _pixels / oldExtent;
+      return;
+    }
+
+    if (startup != null) {
+      _startupPage = null;
+      _pixels = _pagePixels(startup);
+      _initialJumpPending = true;
+    } else if (oldExtent > 0.0) {
+      // Prepare the range for the resized viewport. The host maps its live
+      // offset in the same geometry batch and confirms the resulting sample.
+      _pixels = _pagePixels(_pixels / oldExtent);
+    }
+    _resetAdaptiveCache();
+  }
+
+  double _pagePixels(num page) =>
+      page.clamp(0, max(0, _itemCount - 1)) * _viewportExtent;
 
   /// ADR-0049 end-following on the Dart side. Opening at the end issues the
   /// existing initial native jump once. Afterwards, an at-end position only
@@ -1767,9 +1824,11 @@ class LazyScrollViewElement extends NativeControlElement
       // reconciliation sends only what differs. A row holding State is never
       // reused: State belongs to one row for its whole life.
       final spare = [
-        for (final entry in oldElements.entries)
-          if (!next.containsKey(entry.key) && !_holdsState(entry.value))
-            entry.value,
+        // A page can carry a live native child scroll offset without Dart State.
+        if (!isPageViewport)
+          for (final entry in oldElements.entries)
+            if (!next.containsKey(entry.key) && !_holdsState(entry.value))
+              entry.value,
       ];
 
       if (newStart <= newEnd) {
@@ -1989,7 +2048,10 @@ class LazyScrollViewElement extends NativeControlElement
     if (controller != null) {
       _pixels = controller.initialScrollOffset;
       controller.attach(this);
-      if (_lazyLayoutNode.hasSize) {
+      if (controller is PageController) {
+        _startupPage = controller.initialPage.toDouble();
+        _lazyLayoutNode.markNeedsLayout();
+      } else if (_lazyLayoutNode.hasSize) {
         _synchroniseNativeOffset(controller.initialScrollOffset);
       } else {
         _initialJumpPending = true;
@@ -2226,6 +2288,39 @@ class LazyScrollViewElement extends NativeControlElement
         // Transaction rollback retains the command and callback for retry.
       },
     );
+  }
+
+  @override
+  bool get isPageViewport => lazyWidget.pageSnapping != null;
+
+  @override
+  double? get page {
+    final extent = _viewportExtent;
+    return extent > 0.0
+        ? (_pixels / extent).clamp(0.0, max(0, _itemCount - 1).toDouble())
+        : null;
+  }
+
+  @override
+  void jumpToPage(int page) {
+    if (_viewportExtent > 0.0) {
+      jumpTo(_pagePixels(page));
+    } else {
+      _startupPage = page.toDouble();
+    }
+  }
+
+  @override
+  Future<void> animateToPage(
+    int page, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    if (_viewportExtent > 0.0) {
+      return animateTo(_pagePixels(page), duration: duration, curve: curve);
+    }
+    _startupPage = page.toDouble();
+    return Future<void>.value();
   }
 
   // --- ScrollPosition Contract ---

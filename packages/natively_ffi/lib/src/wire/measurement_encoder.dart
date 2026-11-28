@@ -259,6 +259,8 @@ class NativeStaticAppBarRequest {
     required this.title,
     this.startPadding,
     this.endPadding,
+    this.titleSpacing,
+    this.actionsPadding,
     this.direction = 1,
     this.brightness = 1,
     this.textScale = 1,
@@ -295,6 +297,11 @@ class NativeStaticAppBarRequest {
   final NativeConfiguredButtonContext context;
   final double width, textScale, fontSize;
   final double? startPadding, endPadding;
+  final double? titleSpacing;
+  final ({double start, double top, double end, double bottom})? actionsPadding;
+
+  bool get requiresCompactSpacing =>
+      titleSpacing != null || actionsPadding != null;
   final int presentation, direction, brightness, fontWeight, fontStyle;
   final String title, fontFamily;
   final int compactAlignment;
@@ -604,8 +611,9 @@ class NativelyMeasurementEncoder {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('AppBar batch count must be 1...4096.');
     }
-    final version =
-        requests.any((r) => r.startPadding != null || r.endPadding != null)
+    final version = requests.any((r) => r.requiresCompactSpacing)
+        ? 29
+        : requests.any((r) => r.startPadding != null || r.endPadding != null)
         ? 28
         : requests.any((r) => r.actionPresentations.contains(3))
         ? 21
@@ -639,7 +647,7 @@ class NativelyMeasurementEncoder {
       if (context.platform != 2 ||
           context.mappingVersion != 3 ||
           context.staticAppBarMeasurementVersion < 1 ||
-          context.staticAppBarMeasurementVersion > 6 ||
+          context.staticAppBarMeasurementVersion > 7 ||
           ((request.presentation == 0 || request.presentation == 3) &&
               context.staticAppBarMeasurementVersion < 2) ||
           !request.width.isFinite ||
@@ -728,7 +736,7 @@ class NativelyMeasurementEncoder {
           !request.searchPresent && request.searchEntry != 0) {
         throw ArgumentError('Invalid search entry.');
       }
-      if ((version == 18 || version == 28 && request.searchEntry != 0) &&
+      if ((version == 18 || version >= 28 && request.searchEntry != 0) &&
           context.appBarSearchEntryVersion != 1) {
         throw UnsupportedError(
           'v18 requires AppBar search entry capability 1.',
@@ -991,7 +999,7 @@ class NativelyMeasurementEncoder {
       if (version >= 18) body.add([request.searchEntry]);
       if (version >= 19) {
         u32(4 + 20 * request.subtrees.length);
-        u16(version == 21 || version == 28 ? 2 : 1);
+        u16(version == 21 || version >= 28 ? 2 : 1);
         u16(request.subtrees.length);
         for (final subtree in request.subtrees) {
           body.add([subtree.role, subtree.mode]);
@@ -1000,11 +1008,29 @@ class NativelyMeasurementEncoder {
           f64(subtree.height);
         }
       }
-      if (version == 28) {
-        if (context.staticAppBarMeasurementVersion != 6) {
+      if (version >= 28) {
+        if (context.staticAppBarMeasurementVersion < 6) {
           throw UnsupportedError('Host requires AppBar padding capability 6.');
         }
-        for (final value in [request.startPadding, request.endPadding]) {
+        if (version == 29 &&
+            (context.staticAppBarMeasurementVersion != 7 ||
+                request.requiresCompactSpacing && request.presentation != 0)) {
+          throw UnsupportedError(
+            'AppBar compact spacing requires standard intrinsic capability 7.',
+          );
+        }
+        final padding = request.actionsPadding;
+        for (final value in [
+          request.startPadding,
+          request.endPadding,
+          if (version == 29) ...[
+            request.titleSpacing,
+            padding?.start,
+            padding?.top,
+            padding?.end,
+            padding?.bottom,
+          ],
+        ]) {
           if (value != null &&
               (!value.isFinite ||
                   value < 0 ||

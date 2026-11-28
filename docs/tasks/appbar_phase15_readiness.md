@@ -18,7 +18,7 @@ ownership, material, accessibility and navigation remain native.
 | `titleTextStyle` | Experimental native plain-label subset in ADR-0063. Explicit child styling and composed content retain their owners. |
 | `elevation` | Experimental on the standard static Android bar. A finite nonnegative dp override can take its value from the component theme. Explicit zero suppresses elevation and omission restores native elevation. UIKit, older hosts, expanded, Search and custom leading hosts retain native elevation. |
 | `scrolledUnderElevation` | Deferred scroll-linked appearance. Stock MDC can set a single lifted target, and the current collapsing composition does not enable lift-on-scroll. |
-| `titleSpacing`, `actionsPadding` | Deferred to a proven native placement contract. Android compact row padding is independent of Flutter title spacing and action-only padding. |
+| `titleSpacing`, `actionsPadding` | Experimental on standard Android AppBars with intrinsic capability 7. They independently set native title margins and trailing menu spacing, including RTL and fitting. UIKit, expanded bars and earlier hosts retain native placement. |
 | `toolbarTextStyle`, `iconTheme`, `actionsIconTheme` | Deferred to native item defaults and hosted action style scope. The underlying native button profiles retain existing explicit/component styling. |
 | `bottom`, `flexibleSpace` | Deferred native tab/collapsing-composition scope. Full Flutter children in those native slots need separate admission. |
 | `notificationPredicate`, `systemOverlayStyle` | Deferred scroll and window appearance scopes. Android and UIKit own collapse and the window controls status-bar glyph appearance. |

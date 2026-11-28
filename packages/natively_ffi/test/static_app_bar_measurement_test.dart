@@ -41,6 +41,60 @@ void main() {
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
 
+  test(
+    'v29 carries five optional compact spacing lengths after the v28 tail',
+    () {
+      NativeStaticAppBarRequest request(
+        int capability, {
+        bool spacing = false,
+      }) => NativeStaticAppBarRequest(
+        context: NativeConfiguredButtonContext(
+          platform: 2,
+          mappingVersion: 3,
+          staticAppBarMeasurementVersion: capability,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'r',
+        ),
+        width: 260,
+        presentation: 0,
+        title: 'Docs',
+        endPadding: 0,
+        titleSpacing: spacing ? 0 : null,
+        actionsPadding: spacing ? (start: 8, top: 3, end: 15, bottom: 7) : null,
+      );
+
+      final old = encoder.encodeAppBars([request(6)]);
+      expect(encoder.encodeAppBars([request(7)]), old);
+      expect(
+        () => encoder.encodeAppBars([request(6, spacing: true)]),
+        throwsUnsupportedError,
+      );
+      final updated = encoder.encodeAppBars([request(7, spacing: true)]);
+      final data = ByteData.sublistView(updated);
+      expect(data.getUint32(4, Endian.little), 29);
+      expect(updated.length - old.length, 40);
+      expect(updated.sublist(20, old.length), old.sublist(20));
+      expect(
+        [
+          for (var at = old.length; at < updated.length; at += 8)
+            data.getFloat64(at, Endian.little),
+        ],
+        [0, 8, 3, 15, 7],
+      );
+      final response = _hex(_response);
+      ByteData.sublistView(response).setUint32(4, 29, Endian.little);
+      expect(
+        decoder
+            .decodeAppBars(response, [7], [260], [2], version: 29)
+            .single
+            .height,
+        154,
+      );
+    },
+  );
+
   test('v28 appends independent nullable logical padding to the v21 shape', () {
     const context = NativeConfiguredButtonContext(
       platform: 2,
@@ -684,7 +738,7 @@ void main() {
   test(
     'independent capability is required and nested iOS fields are not admitted',
     () {
-      for (final version in [0, 7]) {
+      for (final version in [0, 8]) {
         expect(
           () => encoder.encodeAppBars([
             NativeStaticAppBarRequest(

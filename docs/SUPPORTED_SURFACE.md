@@ -2001,7 +2001,10 @@ Fresh query/retention validation and remaining limitations: [implementation matr
 `ThemeData.appBarTheme` provides `AppBarThemeData` to descendant bars.
 The nearest `AppBarTheme` can replace the application component theme.
 Optional defaults include compact placement, standard Android height,
-Android logical row padding and expanded title placement. A bar can
+Android logical row padding and expanded title placement. Android intrinsic
+capability 7 adds standard native title spacing and trailing action menu
+padding. These fields resolve independently and participate in native fitting.
+A bar can
 override each admitted field.
 
 `AppBar` and `AppBarThemeData` also admit native background, foreground,

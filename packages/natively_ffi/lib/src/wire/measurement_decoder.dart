@@ -587,7 +587,8 @@ class NativelyMeasurementDecoder {
                   version != 18 &&
                   version != 19 &&
                   version != 21 &&
-                  version != 28
+                  version != 28 &&
+                  version != 29
             : (version < 3 ||
                   version > 11 &&
                       version != 13 &&

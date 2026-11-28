@@ -252,6 +252,111 @@ void main() {
   NativeNode bar(_Fixture f) => f.engine.committedSnapshot.nodes.values
       .singleWhere((n) => n.viewType.value == 'AppBar');
 
+  test('compact spacing and row padding negotiate independently', () {
+    const theme = AppBarThemeData(
+      titleSpacing: 26,
+      actionsPadding: EdgeInsetsDirectional.fromSTEB(8, 3, 15, 7),
+      android: AndroidAppBarThemeData(startPadding: 10),
+    );
+    const themed = _ThemedBar(
+      theme,
+      local: theme,
+      bar: AppBar(title: Text('Items')),
+    );
+    for (final version in [5, 6, 7]) {
+      final fixture = _Fixture(
+        themed,
+        context: _contextFor(2, staticVersion: version),
+      );
+      addTearDown(fixture.dispose);
+      final id = bar(fixture).id;
+      StaticAppBarMeasurementRequest fitted() =>
+          fixture.service.appBarRequests.last;
+
+      expect(fitted().startPadding, version >= 6 ? 10 : null);
+      expect(fitted().titleSpacing, version == 7 ? 26 : null);
+      expect(
+        fitted().actionsPadding,
+        version == 7 ? (start: 8.0, top: 3.0, end: 15.0, bottom: 7.0) : null,
+      );
+      expect(
+        bar(fixture).properties['appBarActionsPaddingEnd'],
+        version == 7 ? const NativeDoubleValue(15) : null,
+      );
+
+      fixture.update(
+        const _ThemedBar(
+          theme,
+          local: theme,
+          bar: AppBar(
+            title: Text('Items'),
+            titleSpacing: 0,
+            actionsPadding: EdgeInsets.zero,
+          ),
+        ),
+      );
+      expect(fitted().titleSpacing, version == 7 ? 0 : null);
+      expect(
+        fitted().actionsPadding,
+        version == 7 ? (start: 0.0, top: 0.0, end: 0.0, bottom: 0.0) : null,
+      );
+
+      fixture.update(
+        const _ThemedBar(
+          theme,
+          local: AppBarThemeData(titleSpacing: 5),
+          bar: AppBar(title: Text('Items')),
+        ),
+      );
+      expect(fitted().titleSpacing, version == 7 ? 5 : null);
+      expect(fitted().actionsPadding, isNull);
+      expect(bar(fixture).properties['appBarActionsPaddingEnd'], isNull);
+      expect(bar(fixture).id, id);
+    }
+    expect(theme.copyWith(), theme);
+    expect(theme.copyWith(titleSpacing: 0), isNot(theme));
+  });
+
+  test(
+    'physical insets map to RTL menu geometry and expanded bars omit compact spacing',
+    () {
+      const appBar = AppBar(
+        title: Text('Items'),
+        titleSpacing: 10,
+        actionsPadding: EdgeInsets.fromLTRB(4, 3, 8, 1),
+      );
+      final fixture = _Fixture(
+        const Directionality(textDirection: TextDirection.rtl, child: appBar),
+        context: _contextFor(2, staticVersion: 7),
+      );
+      addTearDown(fixture.dispose);
+      expect(fixture.service.appBarRequests.last.actionsPadding, (
+        start: 8.0,
+        top: 3.0,
+        end: 4.0,
+        bottom: 1.0,
+      ));
+      fixture.update(
+        const Directionality(
+          textDirection: TextDirection.rtl,
+          child: AppBar(
+            title: Text('Items'),
+            titleSize: AppBarTitleSize.large,
+            titleSpacing: 10,
+            actionsPadding: EdgeInsets.all(4),
+          ),
+        ),
+      );
+      expect(fixture.service.appBarRequests.last.titleSpacing, isNull);
+      expect(fixture.service.appBarRequests.last.actionsPadding, isNull);
+
+      final ios = _Fixture(appBar, context: _contextFor(1));
+      addTearDown(ios.dispose);
+      expect(bar(ios).properties['appBarTitleSpacing'], isNull);
+      expect(bar(ios).properties['appBarActionsPaddingStart'], isNull);
+    },
+  );
+
   test('application and local AppBar themes resolve each Android field', () {
     const application = AppBarThemeData(
       centerTitle: false,

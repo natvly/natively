@@ -1732,6 +1732,16 @@ is unchanged. Padding is part of native fitting and the Dart measurement key.
 Unpadded requests keep their prior wire versions, and older hosts receive
 neither mounted property. [Decision record](adr/0042-android-appbar-padding.md).
 
+Android static AppBar capability **7** accepts optional finite nonnegative f64
+properties `appBarTitleSpacing`, `appBarActionsPaddingStart`,
+`appBarActionsPaddingTop`, `appBarActionsPaddingEnd`, and
+`appBarActionsPaddingBottom` for standard bars. Each is bounded at
+`0x1fffffff` physical pixels. Removal restores native defaults. NATM **v29**
+extends the v28 record with a 40-byte f64 tail in that same order. `-1.0`
+means absent, and the four action edges are supplied together. A v29 batch
+can include records with no compact overrides. Absent requests keep their
+previous exact shape. NATR v29 uses the existing AppBar result record shape.
+
 ### MenuAnchor requests and observations — ADR-0047 / ABI8
 
 Additive opcode **0x10 MENU_ACTIVE** has exactly17 payload bytes: existing associated

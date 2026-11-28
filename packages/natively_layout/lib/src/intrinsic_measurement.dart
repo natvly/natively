@@ -498,6 +498,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     required this.title,
     this.startPadding,
     this.endPadding,
+    this.titleSpacing,
+    this.actionsPadding,
     this.direction = 1,
     this.brightness = 1,
     this.textScale = 1,
@@ -538,6 +540,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
   final ConfiguredButtonMeasurementContext context;
   final double width;
   final double? startPadding, endPadding;
+  final double? titleSpacing;
+  final ({double start, double top, double end, double bottom})? actionsPadding;
   final int presentation, direction, brightness;
   final String title, fontFamily;
   final double textScale, fontSize;
@@ -575,7 +579,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     if (context.platform != 2 ||
         context.mappingVersion != 3 ||
         context.staticAppBarMeasurementVersion < 1 ||
-        context.staticAppBarMeasurementVersion > 6 ||
+        context.staticAppBarMeasurementVersion > 7 ||
         ((presentation == 0 || presentation == 3) &&
             context.staticAppBarMeasurementVersion < 2)) {
       throw UnsupportedError(
@@ -583,7 +587,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       );
     }
     if (startPadding != null || endPadding != null) {
-      if (context.staticAppBarMeasurementVersion != 6) {
+      if (context.staticAppBarMeasurementVersion < 6) {
         throw UnsupportedError('Host requires AppBar padding capability 6.');
       }
       if ([startPadding, endPadding].any(
@@ -594,6 +598,30 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
                 value * context.density > 0x1fffffff),
       )) {
         throw ArgumentError('Invalid AppBar measurement padding.');
+      }
+    }
+    if (titleSpacing != null || actionsPadding != null) {
+      if (context.staticAppBarMeasurementVersion != 7 || presentation != 0) {
+        throw UnsupportedError(
+          'AppBar compact spacing requires standard intrinsic capability 7.',
+        );
+      }
+      final padding = actionsPadding;
+      if ([
+        titleSpacing,
+        if (padding != null) ...[
+          padding.start,
+          padding.top,
+          padding.end,
+          padding.bottom,
+        ],
+      ].nonNulls.any(
+        (value) =>
+            !value.isFinite ||
+            value < 0 ||
+            value * context.density > 0x1fffffff,
+      )) {
+        throw ArgumentError('Invalid AppBar compact spacing.');
       }
     }
     if (subtrees.isNotEmpty) {
@@ -798,6 +826,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       width == other.width &&
       startPadding == other.startPadding &&
       endPadding == other.endPadding &&
+      titleSpacing == other.titleSpacing &&
+      actionsPadding == other.actionsPadding &&
       presentation == other.presentation &&
       title == other.title &&
       direction == other.direction &&
@@ -846,6 +876,8 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     width,
     startPadding,
     endPadding,
+    titleSpacing,
+    actionsPadding,
     presentation,
     title,
     direction,

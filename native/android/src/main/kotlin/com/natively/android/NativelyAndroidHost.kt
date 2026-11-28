@@ -2527,6 +2527,11 @@ class NativelyAndroidHost(
         for ((id, properties) in shadowButtonProperties) if (shadowTypes[id] == "AppBar") {
             val search = (properties["searchNode"] as? NativelyValue.IntValue)?.value
             if (search != null && shadowParents[search] != id) return NativelyWireError.INVALID_PARENT
+            val paddingCount = NativelyAppBarActionPadding.fields.count { properties[it] is NativelyValue.DoubleValue }
+            val hasSpacing = paddingCount != 0 || properties["appBarTitleSpacing"] is NativelyValue.DoubleValue
+            val titleSize = (properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value ?: 0L
+            if ((paddingCount != 0 && paddingCount != 4) || (hasSpacing && titleSize != 0L))
+                return NativelyWireError.INVALID_PROPERTY_TYPE
         }
 
         try {
@@ -3516,6 +3521,9 @@ class NativelyAndroidHost(
             nativeBar.setComposedTitle(subtreeSlots[barId],
                 (shadowButtonProperties[barId]?.get("appBarTitleAlignment") as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
             subtreeSlots.values.forEach { it.publishBounds() }
+            nativeBar.setCompactSpacing(
+                (properties["appBarTitleSpacing"] as? NativelyValue.DoubleValue)?.value,
+                NativelyAppBarActionPadding.from(properties), density.toDouble())
             if (barId in changedButtons) {
                 nativeBar.setHorizontalPadding(
                     (properties["appBarStartPadding"] as? NativelyValue.DoubleValue)?.value,
@@ -3997,7 +4005,9 @@ if (entry is PlatformNode.NativeView) {
                 (value.value * density).toFloat().isFinite()
             "appBarPaint" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.StringValue && NativelyAppBarPaint.decode(value.value) != null
-            "appBarStartPadding", "appBarEndPadding" -> value is NativelyValue.NullValue ||
+            "appBarStartPadding", "appBarEndPadding", "appBarTitleSpacing",
+            "appBarActionsPaddingStart", "appBarActionsPaddingTop", "appBarActionsPaddingEnd",
+            "appBarActionsPaddingBottom" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && NativelyAppBar.validPadding(value.value, density.toDouble())
             "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L
             "appBarDirection" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..1L

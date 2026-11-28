@@ -354,7 +354,7 @@ class FfiMeasurementTransport {
     if (requests.isEmpty) return const [];
     final capability = bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0;
     if (capability < 1 ||
-        capability > 6 ||
+        capability > 7 ||
         requests.any(
           (request) =>
               request.context.staticAppBarMeasurementVersion != capability ||
@@ -367,8 +367,9 @@ class FfiMeasurementTransport {
         'Host does not support the requested AppBar intrinsic measurement capability.',
       );
     }
-    final version =
-        requests.any((r) => r.startPadding != null || r.endPadding != null)
+    final version = requests.any((r) => r.requiresCompactSpacing)
+        ? 29
+        : requests.any((r) => r.startPadding != null || r.endPadding != null)
         ? 28
         : requests.any((r) => r.actionPresentations.contains(3))
         ? 21
@@ -408,7 +409,7 @@ class FfiMeasurementTransport {
       );
     }
     if ((version == 18 ||
-            version == 28 && requests.any((r) => r.searchEntry != 0)) &&
+            version >= 28 && requests.any((r) => r.searchEntry != 0)) &&
         bindings.appBarSearchEntryVersion?.call() != 1) {
       throw UnsupportedError(
         'Host does not support AppBar search entry capability 1.',

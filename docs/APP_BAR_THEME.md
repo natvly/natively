@@ -52,6 +52,13 @@ override either padding side while inheriting the other.
 A theme `toolbarHeight` applies to a standard Android toolbar with Dart
 allocated geometry. UIKit and expanded bars retain native height.
 
+On Android standard toolbars, `AppBarThemeData(titleSpacing: 26,
+actionsPadding: EdgeInsetsDirectional.fromSTEB(8, 3, 15, 7))` sets the
+native title margins and the space around the trailing action menu. These
+are independent of Android's outer row padding. The menu can increase the
+measured toolbar height. Set either field directly on a bar to override its
+theme. Omit it from both declarations to restore native placement.
+
 Set `AppBarThemeData(elevation: 4)` to request native elevation on
 eligible standard Android bars. Stock Material 3 Expressive can use a
 transparent outline shadow. Use `shadowColor` to color the outline on

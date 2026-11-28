@@ -373,6 +373,31 @@ class StaticAppBarMeasurementTest {
         assertEquals(-5L, measure(input(12.0, 18.0, trailing = true)))
     }
 
+    @Test fun v29CompactSpacingChangesNativeFitAndRejectsIncompleteInsets() {
+        val search = "01000400000046696e6400".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        fun input(size: Int, title: Double, top: Double, end: Double, bottom: Double): ByteBuffer {
+            val prior = request(320.0, size, 1.0, false, mixed = true,
+                search = search, placement = 0, entry = 1)
+            return ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN).apply {
+                put(prior)
+                putInt(4).putShort(2).putShort(0)
+                putDouble(-1.0).putDouble(-1.0)
+                putDouble(title).putDouble(8.0).putDouble(top).putDouble(end).putDouble(bottom)
+                putInt(4, 29).putInt(12, position() - 16).putInt(16, position() - 16)
+                flip()
+            }
+        }
+        val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(68L, NativelyMeasurementHost.measureBatch(input(0, 0.0, 0.0, 0.0, 0.0), output, context))
+        val baseline = output.getDouble(36)
+        output.clear()
+        assertEquals(68L, NativelyMeasurementHost.measureBatch(input(0, 26.0, 30.0, 15.0, 20.0), output, context))
+        assertTrue(output.getDouble(36) > baseline)
+        output.clear()
+        assertEquals(-103L, NativelyMeasurementHost.measureBatch(input(0, 26.0, -1.0, 15.0, 7.0), output, context))
+        assertEquals(-103L, NativelyMeasurementHost.measureBatch(input(2, 26.0, 3.0, 15.0, 7.0), output, context))
+    }
+
     @Test fun v18EntryHasExactOuterFramingAndPreservesNestedButtons() {
         val record = "01000400000046696e6400".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
         for (entry in 0..3) for (placement in 0..1) for (mixed in listOf(false, true)) {

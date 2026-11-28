@@ -386,6 +386,8 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
             title: r.title,
             startPadding: r.startPadding,
             endPadding: r.endPadding,
+            titleSpacing: r.titleSpacing,
+            actionsPadding: r.actionsPadding,
             direction: r.direction,
             brightness: r.brightness,
             textScale: r.textScale,

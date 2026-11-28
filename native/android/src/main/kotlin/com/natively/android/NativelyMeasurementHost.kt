@@ -1061,7 +1061,8 @@ object NativelyMeasurementHost {
         val subtitleFamily: String = "", val subtitleSize: Double = 0.0,
         val subtitleWeight: Int = 0, val subtitleStyle: Int = 255,
         val search: Map<String, NativelyValue>? = null, val searchPlacement: Int = 0, val searchEntry: Int = 0,
-        val subtrees: List<SubtreeFit> = emptyList(), val startPadding: Double? = null, val endPadding: Double? = null
+        val subtrees: List<SubtreeFit> = emptyList(), val startPadding: Double? = null, val endPadding: Double? = null,
+        val titleSpacing: Double? = null, val actionsPadding: NativelyAppBarActionPadding? = null,
     )
 
     private fun boundedRecord(parent: ByteBuffer): ByteBuffer {
@@ -1126,7 +1127,7 @@ object NativelyMeasurementHost {
         if (count !in 0..4096 || count > record.remaining() / 8) throw ButtonWireFailure(-5)
         val actions = List(count) {
             val representation = byte()
-            if (representation !in 0..(if (version == 21 || version == 28) 3 else 2) || List(3) { byte() }.any { it != 0 }) throw ButtonWireFailure(-103)
+            if (representation !in 0..(if (version == 21 || version >= 28) 3 else 2) || List(3) { byte() }.any { it != 0 }) throw ButtonWireFailure(-103)
             representation to if (representation == 3) { if (record.int != 0) throw ButtonWireFailure(-103); null } else nested()
         }
         var compactAlignment = 0; var expandedAlignment = 0; var subtitle: String? = null
@@ -1180,9 +1181,9 @@ object NativelyMeasurementHost {
         val subtrees = if (version >= 19) {
             val length = record.int
             if (length < 4 || length > record.remaining()) throw ButtonWireFailure(-5)
-            if (record.short.toInt() != (if (version == 21 || version == 28) 2 else 1)) throw ButtonWireFailure(-103)
+            if (record.short.toInt() != (if (version == 21 || version >= 28) 2 else 1)) throw ButtonWireFailure(-103)
             val count = record.short.toInt() and 65535
-            val paddingBytes = if (version == 28) 16 else 0
+            val paddingBytes = when (version) { 28 -> 16; 29 -> 56; else -> 0 }
             if (count > 4098 || length != 4 + count * 20 ||
                 length != record.remaining() + 4 - paddingBytes) throw ButtonWireFailure(-5)
             var previous = -1
@@ -1206,8 +1207,14 @@ object NativelyMeasurementHost {
             if (!NativelyAppBar.validPadding(value, density)) throw ButtonWireFailure(-103)
             return value
         }
-        val startPadding = if (version == 28) padding() else null
-        val endPadding = if (version == 28) padding() else null
+        val startPadding = if (version >= 28) padding() else null
+        val endPadding = if (version >= 28) padding() else null
+        val titleSpacing = if (version == 29) padding() else null
+        val actionInsets = if (version == 29) List(4) { padding() }.filterNotNull() else emptyList()
+        if (actionInsets.isNotEmpty() && actionInsets.size != 4 ||
+            presentation != 0 && (titleSpacing != null || actionInsets.isNotEmpty())) throw ButtonWireFailure(-103)
+        val actionsPadding = if (actionInsets.isEmpty()) null else NativelyAppBarActionPadding(
+            actionInsets[0], actionInsets[1], actionInsets[2], actionInsets[3])
         if (record.hasRemaining()) throw ButtonWireFailure(-15)
         actions.forEachIndexed { index, action ->
             if (action.first == 3 && subtrees.count { it.role == 2 && it.index == index && it.mode == 0 } != 1) throw ButtonWireFailure(-103)
@@ -1216,7 +1223,7 @@ object NativelyMeasurementHost {
             scale, title, family, fontSize, weight, fontStyle, leadingMode, leading, actions,
             compactAlignment, expandedAlignment, subtitle, subtitleDirection, subtitleFamily,
             subtitleSize, subtitleWeight, subtitleStyle, search, searchPlacement, searchEntry, subtrees,
-            startPadding, endPadding)
+            startPadding, endPadding, titleSpacing, actionsPadding)
     }
 
     private fun fitAppBar(context: Context, input: AppBarFit): Pair<Double, Double> {
@@ -1315,6 +1322,7 @@ object NativelyMeasurementHost {
             }
         }
         bar.setHorizontalPadding(input.startPadding, input.endPadding, density)
+        bar.setCompactSpacing(input.titleSpacing, input.actionsPadding, density)
         val width = ceil(input.width * density).toInt()
         bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
@@ -1479,7 +1487,7 @@ object NativelyMeasurementHost {
 
         val version = requestBuffer.int
         if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 &&
-            version !in 12..28) {
+            version !in 12..29) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 

@@ -2,6 +2,7 @@ package com.natively.android
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.View
@@ -9,10 +10,35 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import kotlin.math.roundToInt
+
+internal data class NativelyAppBarActionPadding(
+    val start: Double,
+    val top: Double,
+    val end: Double,
+    val bottom: Double,
+) {
+    fun pixels(density: Double) = Rect(
+        (start * density).roundToInt(), (top * density).roundToInt(),
+        (end * density).roundToInt(), (bottom * density).roundToInt(),
+    )
+
+    companion object {
+        val fields = listOf("appBarActionsPaddingStart", "appBarActionsPaddingTop",
+            "appBarActionsPaddingEnd", "appBarActionsPaddingBottom")
+
+        fun from(properties: Map<String, NativelyValue>): NativelyAppBarActionPadding? {
+            val lengths = fields.mapNotNull { (properties[it] as? NativelyValue.DoubleValue)?.value }
+            if (lengths.isEmpty()) return null
+            check(lengths.size == fields.size)
+            return NativelyAppBarActionPadding(lengths[0], lengths[1], lengths[2], lengths[3])
+        }
+    }
+}
 
 internal data class NativelyAppBarPaint(
     val background: Int?,
@@ -270,11 +296,57 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private var endPaddingOverride: Int? = null
     private var nativePaddingStart = toolbar.paddingStart
     private var nativePaddingEnd = toolbar.paddingEnd
+    private var nativeTitleMarginStart = toolbar.titleMarginStart
+    private var nativeTitleMarginEnd = toolbar.titleMarginEnd
+    private var titleSpacing: Int? = null
+    private var actionPadding: Rect? = null
+    private var originalActionMargins: Pair<ActionMenuView, Rect>? = null
 
     fun setHorizontalPadding(start: Double?, end: Double?, density: Double) {
         startPaddingOverride = start?.let { (it * density).roundToInt() }
         endPaddingOverride = end?.let { (it * density).roundToInt() }
         applyHorizontalPadding()
+    }
+
+    fun setCompactSpacing(title: Double?, actions: NativelyAppBarActionPadding?, density: Double) {
+        titleSpacing = title?.let { (it * density).roundToInt() }
+        actionPadding = actions?.pixels(density)
+        applyTitleSpacing()
+        applyActionPadding()
+    }
+
+    private fun applyTitleSpacing() {
+        val start = titleSpacing ?: nativeTitleMarginStart
+        val end = titleSpacing ?: nativeTitleMarginEnd
+        if (toolbar.titleMarginStart != start || toolbar.titleMarginEnd != end) {
+            toolbar.setTitleMargin(start, toolbar.titleMarginTop, end, toolbar.titleMarginBottom)
+        }
+    }
+
+    private fun applyActionPadding() {
+        val requested = actionPadding
+        val original = originalActionMargins
+        if (requested == null && original == null) return
+        val menu = (0 until toolbar.childCount)
+            .map(toolbar::getChildAt).filterIsInstance<ActionMenuView>().firstOrNull()
+        if (menu == null) {
+            originalActionMargins = null
+            return
+        }
+        val params = menu.layoutParams as Toolbar.LayoutParams
+        val current = Rect(params.marginStart, params.topMargin, params.marginEnd, params.bottomMargin)
+        val baseline = original?.takeIf { it.first === menu }?.second ?: current
+        val margins = requested ?: baseline
+        if (current != margins) {
+            // Keep the native ActionMenuView, its gravity and its presenters.
+            // The Toolbar already fits and lays its owned child out using margins.
+            params.marginStart = margins.left
+            params.topMargin = margins.top
+            params.marginEnd = margins.right
+            params.bottomMargin = margins.bottom
+            menu.layoutParams = params
+        }
+        originalActionMargins = if (requested == null) null else menu to baseline
     }
 
     private fun applyHorizontalPadding() {
@@ -360,7 +432,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         toolbar.setContentInsetsRelative(native.contentInsetStart, native.contentInsetEnd)
         toolbar.contentInsetStartWithNavigation = native.contentInsetStartWithNavigation
         toolbar.contentInsetEndWithActions = native.contentInsetEndWithActions
-        toolbar.setTitleMargin(native.titleMarginStart, native.titleMarginTop, native.titleMarginEnd, native.titleMarginBottom)
+        nativeTitleMarginStart = native.titleMarginStart
+        nativeTitleMarginEnd = native.titleMarginEnd
+        toolbar.setTitleMargin(nativeTitleMarginStart, native.titleMarginTop, nativeTitleMarginEnd, native.titleMarginBottom)
+        applyTitleSpacing()
         toolbar.popupTheme = native.popupTheme
         toolbar.touchscreenBlocksFocus = native.touchscreenBlocksFocus
         applyToolbarEndMargin(native.context)
@@ -452,6 +527,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         slotOfferWidth = MeasureSpec.getSize(widthMeasureSpec)
+        applyActionPadding()
         // Toolbar's constructor-only buttonGravity is expressed through its
         // public child layout parameters on retained navigation/menu views.
         nativeButtonGravity?.let { gravity ->

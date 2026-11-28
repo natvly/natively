@@ -29,3 +29,30 @@ Android padding pixels, with space for both sides inside the native signed
 measure-spec integer range. The response has the existing record shape with
 version 28. Unpadded requests retain the existing wire versions. Old hosts
 receive neither property and retain their native spacing.
+
+## Accepted amendment · Standard Android title and trailing action spacing
+
+Coordinating review approved `titleSpacing` and `actionsPadding` on `AppBar`
+and `AppBarThemeData` on 28 November 2026. Resolve each field independently
+from explicit instance, nearest selected component theme, then current native
+defaults. `titleSpacing` is a finite nonnegative logical distance used for the
+start and end margins of the standard Android Toolbar's native title.
+`actionsPadding` accepts finite nonnegative `EdgeInsetsGeometry`, resolved in
+the bar's direction around its retained `ActionMenuView`, including overflow.
+Explicit zero is an override. Clearing one field restores its own current
+native default. Compact row start/end padding remains independent.
+
+The native title margins do not add a fixed gap to a composed title, override
+native centering, or replace the Toolbar's existing content insets. The menu
+margins participate in native width and intrinsic height fitting. MDC retains
+ownership of menu affordances, gravity, minimum target size, and bar assembly.
+An expanded Android bar and UIKit retain platform geometry. This amendment
+covers the standard Android toolbar and its corresponding fitting record.
+
+AppBar intrinsic capability 7 projects the fields through the same mounted
+and detached `NativelyAppBar` setters. Its additive NATM/NATR v29 AppBar record
+preserves the v28 fields and adds five f64 logical lengths in title, action
+start, top, end, bottom order. Absent lengths use `-1`. The four action lengths
+are present or absent together. Old hosts receive existing fields only.
+Capability 7 with no new options keeps existing request formats. The
+response record shape is unchanged.

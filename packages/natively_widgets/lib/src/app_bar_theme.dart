@@ -1,5 +1,6 @@
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart' show EdgeInsetsGeometry;
 
 import 'native_theme.dart';
 import 'text_style.dart';
@@ -18,6 +19,8 @@ final class AppBarThemeData {
   const AppBarThemeData({
     this.centerTitle,
     this.toolbarHeight,
+    this.titleSpacing,
+    this.actionsPadding,
     this.elevation,
     this.backgroundColor,
     this.foregroundColor,
@@ -33,6 +36,12 @@ final class AppBarThemeData {
   /// Height of a standard Android toolbar in logical pixels.
   /// Expanded bars and UIKit retain their native geometry.
   final double? toolbarHeight;
+
+  /// Native title margins of a standard Android toolbar.
+  final double? titleSpacing;
+
+  /// Insets around the native trailing menu of a standard Android toolbar.
+  final EdgeInsetsGeometry? actionsPadding;
 
   /// Default finite nonnegative elevation in dp for a standard static Android
   /// toolbar. Null keeps native elevation.
@@ -60,6 +69,8 @@ final class AppBarThemeData {
   AppBarThemeData copyWith({
     bool? centerTitle,
     double? toolbarHeight,
+    double? titleSpacing,
+    EdgeInsetsGeometry? actionsPadding,
     double? elevation,
     Color? backgroundColor,
     Color? foregroundColor,
@@ -70,6 +81,8 @@ final class AppBarThemeData {
   }) => AppBarThemeData(
     centerTitle: centerTitle ?? this.centerTitle,
     toolbarHeight: toolbarHeight ?? this.toolbarHeight,
+    titleSpacing: titleSpacing ?? this.titleSpacing,
+    actionsPadding: actionsPadding ?? this.actionsPadding,
     elevation: elevation ?? this.elevation,
     backgroundColor: backgroundColor ?? this.backgroundColor,
     foregroundColor: foregroundColor ?? this.foregroundColor,
@@ -84,6 +97,8 @@ final class AppBarThemeData {
       other is AppBarThemeData &&
       other.centerTitle == centerTitle &&
       other.toolbarHeight == toolbarHeight &&
+      other.titleSpacing == titleSpacing &&
+      other.actionsPadding == actionsPadding &&
       other.elevation == elevation &&
       other.backgroundColor == backgroundColor &&
       other.foregroundColor == foregroundColor &&
@@ -96,6 +111,8 @@ final class AppBarThemeData {
   int get hashCode => Object.hash(
     centerTitle,
     toolbarHeight,
+    titleSpacing,
+    actionsPadding,
     elevation,
     backgroundColor,
     foregroundColor,

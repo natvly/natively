@@ -178,6 +178,8 @@ class AppBar extends NativeControl {
     this.leadingWidth,
     this.actions,
     this.toolbarHeight,
+    this.titleSpacing,
+    this.actionsPadding,
     this.elevation,
     this.backgroundColor,
     this.foregroundColor,
@@ -249,6 +251,19 @@ class AppBar extends NativeControl {
   /// Optional finite nonnegative standard-toolbar height request. Must be omitted
   /// for medium/large titleSize; native iOS chrome retains its geometry ownership.
   final double? toolbarHeight;
+
+  /// Logical horizontal margins of the native title on a standard Android
+  /// toolbar. Null follows the nearest AppBarTheme or the native style.
+  /// Native fitting, content insets and centering still apply.
+  ///
+  /// UIKit, expanded bars and older hosts keep native title placement.
+  final double? titleSpacing;
+
+  /// Space around the native trailing menu on a standard Android toolbar.
+  /// Directional insets follow the bar's direction. The native menu owns item
+  /// fitting and overflow. Null follows the AppBarTheme or native defaults.
+  /// UIKit, expanded bars and older hosts keep native action placement.
+  final EdgeInsetsGeometry? actionsPadding;
 
   /// Finite nonnegative elevation in dp for a static Android toolbar. Zero is an
   /// explicit level. Null uses the AppBarTheme or native default.
@@ -603,16 +618,35 @@ class _AppBarElement extends NativeControlElement {
 
     final paddingContext = root.measurementContext;
     final paddingDensity = paddingContext?.density ?? 1;
+    final direction = Directionality.maybeOf(this) ?? TextDirection.ltr;
     final supportsPadding =
-        !_iosManaged &&
         paddingContext?.platform == 2 &&
-        paddingContext?.staticAppBarMeasurementVersion == 6;
+        const [6, 7].contains(paddingContext?.staticAppBarMeasurementVersion);
+    final supportsCompactSpacing =
+        paddingContext?.platform == 2 &&
+        paddingContext?.staticAppBarMeasurementVersion == 7 &&
+        bar.titleSize == AppBarTitleSize.standard;
     final startPadding =
         bar.android?.startPadding ?? androidTheme?.startPadding;
     final endPadding = bar.android?.endPadding ?? androidTheme?.endPadding;
+    final titleSpacing = bar.titleSpacing ?? theme.titleSpacing;
+    final actionInsets = (bar.actionsPadding ?? theme.actionsPadding)?.resolve(
+      direction,
+    );
+    final actionStart = direction == TextDirection.rtl
+        ? actionInsets?.right
+        : actionInsets?.left;
+    final actionEnd = direction == TextDirection.rtl
+        ? actionInsets?.left
+        : actionInsets?.right;
     for (final (name, value) in [
-      ('startPadding', startPadding),
-      ('endPadding', endPadding),
+      ('AndroidAppBarStyle.startPadding', startPadding),
+      ('AndroidAppBarStyle.endPadding', endPadding),
+      ('AppBar.titleSpacing', titleSpacing),
+      ('AppBar.actionsPadding.start', actionStart),
+      ('AppBar.actionsPadding.top', actionInsets?.top),
+      ('AppBar.actionsPadding.end', actionEnd),
+      ('AppBar.actionsPadding.bottom', actionInsets?.bottom),
     ]) {
       if (value != null &&
           (!value.isFinite ||
@@ -620,7 +654,7 @@ class _AppBarElement extends NativeControlElement {
               value * paddingDensity > 0x1fffffff)) {
         throw ArgumentError.value(
           value,
-          'AndroidAppBarStyle.$name',
+          name,
           'must be finite, nonnegative and fit in native pixels',
         );
       }
@@ -790,6 +824,14 @@ class _AppBarElement extends NativeControlElement {
         'appBarStartPadding': NativeValue.double(startPadding),
       if (supportsPadding && endPadding != null)
         'appBarEndPadding': NativeValue.double(endPadding),
+      if (supportsCompactSpacing && titleSpacing != null)
+        'appBarTitleSpacing': NativeValue.double(titleSpacing),
+      if (supportsCompactSpacing && actionInsets != null) ...{
+        'appBarActionsPaddingStart': NativeValue.double(actionStart!),
+        'appBarActionsPaddingTop': NativeValue.double(actionInsets.top),
+        'appBarActionsPaddingEnd': NativeValue.double(actionEnd!),
+        'appBarActionsPaddingBottom': NativeValue.double(actionInsets.bottom),
+      },
       if (titleHost != null)
         'appBarTitleRoot': NativeValue.int(titleHost.rootId.value),
       if (leadingId != null)
@@ -825,7 +867,7 @@ class _AppBarElement extends NativeControlElement {
       // without a title. An explicit title or subtitle direction applies only
       // to that text, as Text.textDirection does.
       'appBarDirection': NativeValue.int(
-        Directionality.maybeOf(this) == TextDirection.rtl ? 0 : 1,
+        direction == TextDirection.rtl ? 0 : 1,
       ),
       if (subtitle != null)
         for (final entry in subtitle.resolved!.entries)
@@ -903,6 +945,21 @@ class _AppBarElement extends NativeControlElement {
       startPadding:
           (properties['appBarStartPadding'] as NativeDoubleValue?)?.value,
       endPadding: (properties['appBarEndPadding'] as NativeDoubleValue?)?.value,
+      titleSpacing:
+          (properties['appBarTitleSpacing'] as NativeDoubleValue?)?.value,
+      actionsPadding: switch (properties['appBarActionsPaddingStart']) {
+        NativeDoubleValue(:final value) => (
+          start: value,
+          top: (properties['appBarActionsPaddingTop'] as NativeDoubleValue)
+              .value,
+          end: (properties['appBarActionsPaddingEnd'] as NativeDoubleValue)
+              .value,
+          bottom:
+              (properties['appBarActionsPaddingBottom'] as NativeDoubleValue)
+                  .value,
+        ),
+        _ => null,
+      },
       presentation: presentation ?? bar.titleSize.index,
       title:
           (properties['appBarTitle.text'] as NativeStringValue?)?.value ?? '',

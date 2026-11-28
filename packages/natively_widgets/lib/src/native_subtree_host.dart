@@ -63,7 +63,24 @@ class _AppBarSlotElement extends Element {
 
   @override
   void performRebuild() {
-    content = updateChild(content, configuration.content, null);
+    final slot = configuration;
+    Widget item = slot.content;
+    if (slot.role != 1) {
+      final bar = slot.bar.widget as AppBar;
+      final component = AppBarTheme.of(slot.bar);
+      final overall = bar.iconTheme ?? component.iconTheme;
+      final icon = slot.role == 2
+          ? bar.actionsIconTheme ?? component.actionsIconTheme ?? overall
+          : overall;
+      item = _AppBarItemDefaults(
+        icon: icon,
+        label: bar.toolbarTextStyle ?? component.toolbarTextStyle,
+
+        child: item,
+      );
+    }
+
+    content = updateChild(content, item, null);
     super.performRebuild();
     configuration.bar.markNeedsBuild();
   }
@@ -72,6 +89,21 @@ class _AppBarSlotElement extends Element {
   void visitChildren(ElementVisitor visitor) {
     if (content != null) visitor(content!);
   }
+}
+
+class _AppBarItemDefaults extends InheritedWidget {
+  const _AppBarItemDefaults({
+    required this.icon,
+    required this.label,
+    required super.child,
+  });
+
+  final IconThemeData? icon;
+  final TextStyle? label;
+
+  @override
+  bool updateShouldNotify(_AppBarItemDefaults oldWidget) =>
+      icon != oldWidget.icon || label != oldWidget.label;
 }
 
 Element? _appBarTerminal(Element? element) {

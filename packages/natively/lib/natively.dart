@@ -119,6 +119,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         IOSButtonStateColors,
         IconButtonTheme,
         IconButtonThemeData,
+        IconThemeData,
         IconData,
         Icons,
         SFSymbol,

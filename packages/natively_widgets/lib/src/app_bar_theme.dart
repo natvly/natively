@@ -14,6 +14,28 @@ enum AndroidAppBarTitleAlignment {
   center,
 }
 
+/// Default glyph size and color for native AppBar items.
+final class IconThemeData {
+  const IconThemeData({this.size, this.color});
+
+  /// Logical size of a plain native glyph. Null keeps the usual fitting.
+  final double? size;
+
+  /// Tint of a plain native glyph. Null keeps the item or platform default.
+  final Color? color;
+
+  /// Copies this value. A null argument retains its existing field.
+  IconThemeData copyWith({double? size, Color? color}) =>
+      IconThemeData(size: size ?? this.size, color: color ?? this.color);
+
+  @override
+  bool operator ==(Object other) =>
+      other is IconThemeData && size == other.size && color == other.color;
+
+  @override
+  int get hashCode => Object.hash(size, color);
+}
+
 /// Defaults for the native AppBar. Explicit settings on a bar take precedence.
 final class AppBarThemeData {
   const AppBarThemeData({
@@ -27,6 +49,9 @@ final class AppBarThemeData {
     this.shadowColor,
     this.titleTextStyle,
     this.subtitleTextStyle,
+    this.iconTheme,
+    this.actionsIconTheme,
+    this.toolbarTextStyle,
     this.android,
   });
 
@@ -62,6 +87,15 @@ final class AppBarThemeData {
   /// Color and typography defaults for the native plain subtitle.
   final TextStyle? subtitleTextStyle;
 
+  /// Default glyph style for the AppBar's projected native items.
+  final IconThemeData? iconTheme;
+
+  /// Leading-independent defaults for the AppBar's trailing native icons.
+  final IconThemeData? actionsIconTheme;
+
+  /// Typography and color of a plain native toolbar button label.
+  final TextStyle? toolbarTextStyle;
+
   /// Platform defaults for Android title placement and compact row padding.
   final AndroidAppBarThemeData? android;
 
@@ -77,6 +111,9 @@ final class AppBarThemeData {
     Color? shadowColor,
     TextStyle? titleTextStyle,
     TextStyle? subtitleTextStyle,
+    IconThemeData? iconTheme,
+    IconThemeData? actionsIconTheme,
+    TextStyle? toolbarTextStyle,
     AndroidAppBarThemeData? android,
   }) => AppBarThemeData(
     centerTitle: centerTitle ?? this.centerTitle,
@@ -89,6 +126,9 @@ final class AppBarThemeData {
     shadowColor: shadowColor ?? this.shadowColor,
     titleTextStyle: titleTextStyle ?? this.titleTextStyle,
     subtitleTextStyle: subtitleTextStyle ?? this.subtitleTextStyle,
+    iconTheme: iconTheme ?? this.iconTheme,
+    actionsIconTheme: actionsIconTheme ?? this.actionsIconTheme,
+    toolbarTextStyle: toolbarTextStyle ?? this.toolbarTextStyle,
     android: android ?? this.android,
   );
 
@@ -105,6 +145,9 @@ final class AppBarThemeData {
       other.shadowColor == shadowColor &&
       other.titleTextStyle == titleTextStyle &&
       other.subtitleTextStyle == subtitleTextStyle &&
+      other.iconTheme == iconTheme &&
+      other.actionsIconTheme == actionsIconTheme &&
+      other.toolbarTextStyle == toolbarTextStyle &&
       other.android == android;
 
   @override
@@ -119,6 +162,9 @@ final class AppBarThemeData {
     shadowColor,
     titleTextStyle,
     subtitleTextStyle,
+    iconTheme,
+    actionsIconTheme,
+    toolbarTextStyle,
     android,
   );
 }

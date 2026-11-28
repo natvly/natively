@@ -2004,8 +2004,10 @@ Optional defaults include compact placement, standard Android height,
 Android logical row padding and expanded title placement. Android intrinsic
 capability 7 adds standard native title spacing and trailing action menu
 padding. These fields resolve independently and participate in native fitting.
-A bar can
-override each admitted field.
+A bar can override each admitted field. Scoped `iconTheme` and
+`actionsIconTheme` affect projected native glyph size and color.
+`toolbarTextStyle` provides native font and color defaults for hosted plain
+labels. Explicit item styles win.
 
 `AppBar` and `AppBarThemeData` also admit native background, foreground,
 shadow and plain title/subtitle styles on capable hosts. On modern UIKit,

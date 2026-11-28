@@ -59,6 +59,12 @@ are independent of Android's outer row padding. The menu can increase the
 measured toolbar height. Set either field directly on a bar to override its
 theme. Omit it from both declarations to restore native placement.
 
+Use `iconTheme: IconThemeData(size: 22, color: color)` for native toolbar
+glyph defaults. Set `actionsIconTheme` when trailing icons need a separate
+value. `toolbarTextStyle` supplies font and color defaults to plain hosted
+button labels. Explicit item styles take precedence, and composed content
+keeps its own styling.
+
 Set `AppBarThemeData(elevation: 4)` to request native elevation on
 eligible standard Android bars. Stock Material 3 Expressive can use a
 transparent outline shadow. Use `shadowColor` to color the outline on

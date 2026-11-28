@@ -132,3 +132,31 @@ requiring a route transition.
 Stock MDC AppBarLayout has one lifted target and leaves its unlifted
 elevation at zero. Independent `scrolledUnderElevation` stays outside
 this slice.
+
+## Native toolbar item defaults
+
+Coordinating review approved the bounded native item defaults on
+28 November 2026. `AppBar` and `AppBarThemeData` accept `iconTheme`,
+`actionsIconTheme` and `toolbarTextStyle`. `IconThemeData` admits logical
+size and color for a projected native glyph, using the existing typed
+button fitting and projection. For a leading icon use the overall bar
+value then the component overall value. For a trailing icon use the
+bar action value, component action value, then that resolved overall
+value. Each selected theme is a whole value. Omitted fields leave their
+ordinary defaults. Explicit child and component button styles still win.
+
+`toolbarTextStyle` supplies native font family, size, weight, italic and
+color defaults to plain hosted labels. The bar's declaration wins over
+the component declaration. Explicit child text and button styles win over
+the bar defaults. The title, subtitle, Search, composed children, native
+Back and overflow labels retain their own styling. The value does not
+introduce a general inherited IconTheme or new variable glyph, shadow,
+opacity or text-scaling fields.
+
+The existing native AppBar slot supplies a scoped dependency to button
+configuration. This lets a retained item adopt a new default without
+changing its native representation. UIKit system items continue to use
+native images and tint. A hosted prominent label recognizes supplied
+foreground as authored so its native default white does not obscure it.
+Android's native menu uses existing glyph and configured button projection.
+No native capability, measurement format, or mutation field is added.

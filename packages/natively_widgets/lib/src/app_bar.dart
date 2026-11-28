@@ -186,6 +186,9 @@ class AppBar extends NativeControl {
     this.shadowColor,
     this.titleTextStyle,
     this.subtitleTextStyle,
+    this.iconTheme,
+    this.actionsIconTheme,
+    this.toolbarTextStyle,
     this.ios,
     this.android,
     this.titleSize = AppBarTitleSize.standard,
@@ -291,6 +294,19 @@ class AppBar extends NativeControl {
   /// Like [titleTextStyle], for a plain native subtitle. On iOS it requires
   /// the same operating-system support as [subtitle].
   final TextStyle? subtitleTextStyle;
+
+  /// Default size and color for a projected native icon in the leading
+  /// or action slots. Explicit item styles keep precedence.
+  final IconThemeData? iconTheme;
+
+  /// Native trailing-icon defaults, independent of the leading icon theme.
+  /// If omitted, the resolved component action theme or overall icon theme
+  /// is used. Native overflow and implied Back retain platform styling.
+  final IconThemeData? actionsIconTheme;
+
+  /// Native font and color defaults for plain hosted button labels.
+  /// Title, subtitle, composed content and Search retain their own styling.
+  final TextStyle? toolbarTextStyle;
 
   /// UIKit-specific grouping/leading/title policy; valid foreign-platform tuning
   /// has no effect on Android, but invalid combinations still fail validation.

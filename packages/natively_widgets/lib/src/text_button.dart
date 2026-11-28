@@ -1728,13 +1728,23 @@ class _ButtonConfiguration {
       WidgetStateProperty<T?>? local,
       WidgetStateProperty<T?>? inherited,
     ) => local?.resolve(stateSet) ?? inherited?.resolve(stateSet);
-    final baseStyle =
-        resolve(contentLocalStyle?.textStyle, contentThemeStyle?.textStyle) ??
+    final appBarDefaults = element.hosted
+        ? element.dependOnInheritedWidgetOfExactType<_AppBarItemDefaults>()
+        : null;
+    final explicitStyle = resolve(
+      contentLocalStyle?.textStyle,
+      contentThemeStyle?.textStyle,
+    );
+    TextStyle ambientStyle() =>
         (composed ||
                 contentContext.getInheritedWidgetOfExactType<Theme>() == null
             ? null
             : Theme.textStyleOf(contentContext)) ??
         const TextStyle();
+    final toolbarStyle = iconButton == null ? appBarDefaults?.label : null;
+    final baseStyle = toolbarStyle == null
+        ? explicitStyle ?? ambientStyle()
+        : ambientStyle().merge(toolbarStyle).merge(explicitStyle);
     final foreground =
         iosStyle?.foregroundColor ??
         resolve(
@@ -1777,7 +1787,8 @@ class _ButtonConfiguration {
     final icon = iconSource?.widget as Icon?;
     final specifiedIconSize =
         iosStyle?.symbolSize ??
-        resolve(localStyle?.iconSize, themeStyle?.iconSize);
+        resolve(localStyle?.iconSize, themeStyle?.iconSize) ??
+        appBarDefaults?.icon?.size;
     final controlSize = iosStyle?.controlSize;
     final iosControlSize = context.platform == 1 && controlSize != null
         ? controlSize.index + 1
@@ -1831,7 +1842,8 @@ class _ButtonConfiguration {
         iosStyle?.foregroundColor ??
         icon?.color ??
         resolve(contentLocalStyle?.iconColor, contentThemeStyle?.iconColor) ??
-        foreground;
+        foreground ??
+        appBarDefaults?.icon?.color;
     final gapScale = (scale * metrics.fontSize / 14).clamp(1.0, 2.0) - 1;
     final iconGap = nativeIconMetrics
         ? null
@@ -2078,7 +2090,9 @@ class _ButtonConfiguration {
         if (effectiveStyle.color != null)
           'textColor': NativeValue.color(effectiveStyle.color!.value),
         'buttonResolvedForeground': NativeValue.bool(
-          foreground != null || text?.style?.color != null,
+          foreground != null ||
+              text?.style?.color != null ||
+              toolbarStyle?.color != null,
         ),
         'buttonFamily': NativeValue.int(request.family),
         'buttonStyle': NativeValue.int(request.style),

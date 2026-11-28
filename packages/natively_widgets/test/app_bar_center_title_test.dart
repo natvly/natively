@@ -252,6 +252,127 @@ void main() {
   NativeNode bar(_Fixture f) => f.engine.committedSnapshot.nodes.values
       .singleWhere((n) => n.viewType.value == 'AppBar');
 
+  test(
+    'scoped native item defaults update retained controls independently',
+    () {
+      void pressed() {}
+      final leading = IconButton(
+        onPressed: pressed,
+        tooltip: 'Leading glyph',
+
+        icon: const Icon.adaptive(
+          material: Icons.menu,
+          sfSymbol: SFSymbols.line3Horizontal,
+        ),
+      );
+      final trailing = IconButton(
+        onPressed: pressed,
+        tooltip: 'Trailing glyph',
+
+        icon: const Icon.adaptive(
+          material: Icons.check,
+          sfSymbol: SFSymbols.checkmark,
+        ),
+      );
+      final save = TextButton(
+        onPressed: pressed,
+
+        child: const Text(
+          'Save',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+      );
+      const theme = AppBarThemeData(
+        iconTheme: IconThemeData(size: 34, color: Color(0xffcc00cc)),
+        actionsIconTheme: IconThemeData(size: 28, color: Color(0xff008800)),
+        toolbarTextStyle: TextStyle(fontSize: 22, color: Color(0xffaa0000)),
+      );
+      _ThemedBar screen(AppBarThemeData defaults, {IconThemeData? action}) {
+        return _ThemedBar(
+          defaults,
+
+          bar: AppBar(
+            actionsIconTheme: action,
+
+            title: const Text('Toolbar'),
+
+            leading: leading,
+
+            actions: [trailing, save],
+          ),
+        );
+      }
+
+      for (final platform in [1, 2]) {
+        final fixture = _Fixture(screen(theme), context: _contextFor(platform));
+        addTearDown(fixture.dispose);
+        NativeNode item(String name, {String key = 'semanticsLabel'}) =>
+            fixture.engine.committedSnapshot.nodes.values.singleWhere(
+              (node) => node.properties[key] == NativeStringValue(name),
+            );
+        final beforeLead = item('Leading glyph');
+        final beforeTrail = item('Trailing glyph');
+        final beforeSave = item('Save', key: 'title');
+        expect(
+          beforeLead.properties['buttonIconSize'],
+          const NativeDoubleValue(34),
+        );
+        expect(
+          beforeTrail.properties['buttonIconSize'],
+          const NativeDoubleValue(28),
+        );
+        expect(
+          beforeTrail.properties['buttonIconColor'],
+          const NativeColorValue(0xff008800),
+        );
+        expect(
+          beforeSave.properties['buttonFontSize'],
+          const NativeDoubleValue(22),
+        );
+        expect(
+          beforeSave.properties['textColor'],
+          const NativeColorValue(0xffaa0000),
+        );
+        expect(
+          beforeSave.properties['buttonResolvedForeground'],
+          const NativeBoolValue(true),
+        );
+        expect(
+          beforeSave.properties['buttonFontWeight'],
+          const NativeIntValue(700),
+        );
+
+        fixture.update(
+          screen(theme, action: const IconThemeData(color: Color(0xff0055bf))),
+        );
+        final local = item('Trailing glyph');
+        expect(local.id, beforeTrail.id);
+        expect(
+          local.properties['buttonIconColor'],
+          const NativeColorValue(0xff0055bf),
+        );
+        expect(
+          local.properties['buttonIconSize'],
+          NativeDoubleValue(platform == 1 ? 0 : -1),
+        );
+        expect(
+          item('Leading glyph').properties['buttonIconSize'],
+          const NativeDoubleValue(34),
+        );
+
+        fixture.update(screen(const AppBarThemeData()));
+        expect(item('Leading glyph').id, beforeLead.id);
+        expect(item('Trailing glyph').id, beforeTrail.id);
+        expect(item('Trailing glyph').properties['buttonIconColor'], isNull);
+        expect(item('Save', key: 'title').id, beforeSave.id);
+        expect(
+          item('Save', key: 'title').properties['buttonResolvedForeground'],
+          const NativeBoolValue(false),
+        );
+      }
+    },
+  );
+
   test('compact spacing and row padding negotiate independently', () {
     const theme = AppBarThemeData(
       titleSpacing: 26,

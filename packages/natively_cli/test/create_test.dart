@@ -220,6 +220,14 @@ void main() {
           androidKeepRules.readAsStringSync(),
           contains('com.natively.android.NativelyAndroidBridge'),
         );
+        final generatedAndroidBridge = File(
+          '${projectDir.path}/natively_sdk/native/android/src/main/kotlin/com/natively/android/NativelyAndroidBridge.kt',
+        ).readAsStringSync();
+        expect(
+          generatedAndroidBridge,
+          contains('@Keep\nobject NativelyAndroidBridge'),
+        );
+
         final generatedIngressJni = File(
           '${projectDir.path}/natively_sdk/native/android/src/main/cpp/natively_android_jni.cpp',
         ).readAsStringSync();

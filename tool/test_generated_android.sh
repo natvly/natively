@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Keep both acceptance commands in one shell: emulator-runner executes each
+# Keep the acceptance commands in one shell: emulator-runner executes each
 # script input line in a separate sh process.
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${NATIVELY_ACCEPTANCE_APP:?Run tool/accept_generated.sh android first}"
@@ -40,4 +40,14 @@ phase=connectedDebugAndroidTest
 phase=smoke_launch_generated.dart
 dart "$repo/tool/smoke_launch_generated.dart" \
   --app "$NATIVELY_ACCEPTANCE_APP" --cli "$repo/bin/natively" --device "$ANDROID_SERIAL"
+
+phase=android_release_launch
+expected_text='Count: 0'
+if [[ "${NATIVELY_ACCEPTANCE_SURFACE:-default}" == scroll ]]; then
+  expected_text='Tapped count: 0'
+fi
+dart "$repo/tool/smoke_launch_generated.dart" \
+  --android-release-apk "$NATIVELY_ACCEPTANCE_APP/build/app/outputs/flutter-apk/app-release.apk" \
+  --device "$ANDROID_SERIAL" --activity com.example.nativelyacceptanceapp/.MainActivity \
+  --expect-text "$expected_text"
 outcome=PASS

@@ -7,7 +7,7 @@ import UIKit
 final class GlassTests: XCTestCase {
     func testHostOwnsGlassFramesContentsAndReset() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass requires iOS 26") }
-        XCTAssertEqual(natively_ios_glass_version(), 1)
+        XCTAssertEqual(natively_ios_glass_version(), 2)
 
         let host = NativelyIosHost()
         let root = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
@@ -55,6 +55,45 @@ final class GlassTests: XCTestCase {
         XCTAssertTrue(group.contentView.subviews.first === second)
         XCTAssertTrue(button.superview === first.contentView)
         XCTAssertEqual(first.frame, CGRect(x: 0, y: 0, width: 70, height: 50))
+
+        let stockRadius = first.effectiveRadius(corner: .topLeft)
+        XCTAssertEqual(apply(host, [appearance(2, "[1,true,4278222848,[1,null]]")]), .ok)
+        XCTAssertEqual(first.effectiveRadius(corner: .topLeft), 25, accuracy: 0.01)
+        let styled = try XCTUnwrap(first.effect as? UIGlassEffect)
+        XCTAssertTrue(styled.isInteractive)
+        XCTAssertEqual(styled.tintColor, NativelyTextStyleResolver.resolveColor(0xff008000))
+        XCTAssertTrue(root.hitTest(CGPoint(x: 35, y: 25), with: nil) === button)
+        XCTAssertTrue(root.hitTest(CGPoint(x: 76, y: 25), with: nil) === behind)
+
+        for malformed in ["[1,1,null,null]", "[1,false,-1,null]", "[1,false,null,[2,1,1,1]]",
+                          "[1,false,null,[1,-1]]", "[false,false,null,null]"] {
+            XCTAssertEqual(apply(host, [appearance(2, malformed)]), .invalidPropertyType)
+        }
+        XCTAssertEqual(apply(host, [appearance(1, "[0,false,null,null]")]), .invalidPropertyType)
+        XCTAssertTrue((first.effect as? UIGlassEffect)?.isInteractive == true)
+        XCTAssertEqual(apply(host, [appearance(2, "[0,false,null,[2,12,3,7,0]]")]), .ok)
+        XCTAssertEqual(first.effectiveRadius(corner: .topLeft), 12, accuracy: 0.01)
+        XCTAssertEqual(first.effectiveRadius(corner: .bottomRight), 7, accuracy: 0.01)
+        XCTAssertFalse(first.clipsToBounds)
+
+        XCTAssertEqual(apply(host, [appearance(2, "[0,false,null,[1,12]]")]), .ok)
+        XCTAssertEqual(first.effectiveRadius(corner: .topLeft), 12, accuracy: 0.01)
+        XCTAssertEqual(apply(host, [appearance(2, "[0,false,null,[1,null]]"),
+                                     frame(2, [0, 0, 70, 34])]), .ok)
+        root.layoutIfNeeded()
+        first.layoutIfNeeded()
+        XCTAssertEqual(first.bounds.height, 34, accuracy: 0.01)
+        XCTAssertEqual(first.effectiveRadius(corner: .topLeft), 17, accuracy: 0.01)
+        XCTAssertEqual(apply(host, [appearance(2, "[0,false,null,[1,0]]")]), .ok)
+        XCTAssertEqual(first.effectiveRadius(corner: .topLeft), 0, accuracy: 0.01)
+
+        XCTAssertEqual(apply(host, [appearance(2, nil)]), .ok)
+        XCTAssertTrue(host.nativeView(2) === first)
+        XCTAssertTrue(button.superview === first.contentView)
+        XCTAssertEqual(first.effectiveRadius(corner: .topLeft), stockRadius, accuracy: 0.01)
+        let reset = try XCTUnwrap(first.effect as? UIGlassEffect)
+        XCTAssertFalse(reset.isInteractive)
+        XCTAssertNil(reset.tintColor)
     }
 
     private func node(_ id: UInt64, _ type: String) -> Data {
@@ -86,6 +125,19 @@ final class GlassTests: XCTestCase {
         if let distance {
             body.append(3)
             put(distance.bitPattern, into: &body)
+        } else {
+            body.append(0)
+        }
+        return body
+    }
+
+    private func appearance(_ id: UInt64, _ options: String?) -> Data {
+        var body = Data([7])
+        put(id, into: &body)
+        string("glassAppearance", into: &body)
+        if let options {
+            body.append(4)
+            string(options, into: &body)
         } else {
             body.append(0)
         }

@@ -110,8 +110,19 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             return value == .nullValue
         }
-        if viewType == "GlassContainer" || viewType == "GlassGroup" {
-            guard viewType == "GlassGroup", name == "glassSpacing" else { return false }
+        if viewType == "GlassContainer" {
+            #if canImport(UIKit)
+            if #available(iOS 26.0, *), name == "glassAppearance" {
+                if case .stringValue(let value) = value {
+                    return NativelyGlassAppearance.decode(value) != nil
+                }
+                return value == .nullValue
+            }
+            #endif
+            return false
+        }
+        if viewType == "GlassGroup" {
+            guard name == "glassSpacing" else { return false }
             if case .doubleValue(let distance) = value { return distance.isFinite && distance >= 0 }
             return value == .nullValue
         }

@@ -2640,7 +2640,7 @@ public func natively_ios_navigation_artwork_version() -> UInt32 {
 @_cdecl("natively_ios_glass_version")
 public func natively_ios_glass_version() -> UInt32 {
     #if canImport(UIKit)
-    if #available(iOS 26.0, *) { return 1 }
+    if #available(iOS 26.0, *) { return 2 }
     #endif
     return 0
 }

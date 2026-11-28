@@ -620,14 +620,22 @@ Canonical reparenting requires `REMOVE_CHILD(oldParent, child)` before `INSERT_C
 ### Native Glass composition
 
 `natively_ios_glass_version()` is an optional `uint32_t` export. It returns
-1 when the running UIKit provides the native effects and 0 otherwise. The
+2 when the running UIKit provides the native effects and 0 otherwise. The
 measurement-context bootstrap attaches this capability independently of the
 existing NATM/NATR response bytes. Dart emits `GlassContainer` and
 `GlassGroup` only for the accepted iOS capability on iOS or iPadOS 26+.
 
 `GlassGroup` accepts the optional `glassSpacing` property as a finite
 nonnegative DOUBLE in logical pixels. NULL clears it to the native default.
-`GlassContainer` accepts no glass property. Both accept the existing branch
+`GlassContainer` also accepts the optional STRING `glassAppearance`.
+Its exact JSON array is `[style, interactive, tint, shape]`. Style is
+`0` for regular and `1` for clear. Interactive is a JSON boolean. Tint is
+unsigned 32-bit ARGB or null. Shape is null, `[1, maximumRadiusOrNull]`
+for a capsule, or `[2, topLeft, topRight, bottomRight, bottomLeft]` for
+fixed corners. Each radius is finite and nonnegative. Null property value
+restores stock material, corners, tint and visual feedback in place.
+
+Both accept the existing branch
 visibility property and contain ordinary children. Phase A rejects invalid types,
 properties, spacing and effect-view events. Phase B inserts and moves the native
 children within the effect view's public `contentView` alongside ordinary frame

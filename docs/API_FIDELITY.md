@@ -2,11 +2,12 @@
 
 ## Native Glass surfaces · ADR-0065
 
-`GlassContainer` and `GlassGroup` are Natively extensions. Flutter 3.47.2
-at `d3b14c876900e553bc736ca19295fc09e3853e8e` (Dart 3.13.2) declares neither
-widget. Their ordinary key and child conventions follow Natively's composition
-model. Merge spacing is specific to the UIKit effect and never sets layout
-spacing. See the [native surface contract](adr/0065-native-glass-surfaces.md).
+`GlassContainer`, `GlassGroup`, `GlassStyle` and `GlassShape` are Natively
+extensions. Flutter 3.47.2 at `d3b14c876900e553bc736ca19295fc09e3853e8e`
+(Dart 3.13.2) declares none of them. The existing `EdgeInsetsGeometry` and
+`BorderRadius` supply ordinary padding and corner values. The native glass
+shape admits circular corners, and the group's merge distance is independent
+of layout spacing. See the [native surface contract](adr/0065-native-glass-surfaces.md).
 
 ## Router-wide policy · ADR-0031
 

@@ -66,15 +66,23 @@ merge distance in logical pixels. Use `Row.spacing`, `SizedBox`, or `Padding`
 to control actual spacing and sizing. Leave the merge distance unset for the
 native default.
 
-The example adds a separate glass count label above two grouped actions. Tap
+Use `shape: GlassShape.capsule()` for a badge that rounds to its actual size.
+Use `GlassShape.rounded(...)` with a `BorderRadius` for fixed corners. The
+shape applies to the glass itself. `padding` controls how far the child sits
+inside it. Choose `GlassStyle.clear` for the clearer material, or omit `style`
+for regular glass. `tintColor` colors the glass, while the child retains its
+own colors. Set `isInteractive: true` to request visual feedback when a native
+descendant handles touch. Use the child's action callback for the actual action.
+
+The example adds a separate clear count label above two grouped native actions. Tap
 **Toggle merge** to change the glass between separated and merged at the same
 layout positions. Tap **Count up** to verify the native button stays active.
 
 Glass requires iOS or iPadOS 26 or later and a compatible Natively host.
 Android, older iOS, and older hosts display the child with its normal layout
-and interaction through a transparent proxy. Choose a regular `DecoratedBox`
-when the design needs an explicit background across platforms. UIKit controls
-the glass shape and appearance, including system accessibility adaptations.
+and padding. Choose a regular `DecoratedBox` when the design needs an explicit
+background on every platform. UIKit controls the material's appearance,
+including system accessibility adaptations.
 
 {{example:glass_surfaces.dart}}
 

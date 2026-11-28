@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 import CoreGraphics
 #if canImport(CoreText)
 import CoreText
@@ -4210,7 +4211,7 @@ public final class NativelyIosHost: NSObject {
                 #endif
                 switch type {
                 case "GlassContainer", "GlassGroup":
-                    guard natively_ios_glass_version() == 1 else { return .unsupportedViewType }
+                    guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
@@ -5463,6 +5464,15 @@ public final class NativelyIosHost: NSObject {
                    let glass = nativeView(id) as? NativelyGlassView {
                     if case .doubleValue(let distance) = value { glass.applySpacing(CGFloat(distance)) }
                     else { glass.applySpacing(nil) }
+                    continue
+                }
+                if #available(iOS 26.0, *), name == "glassAppearance",
+                   let glass = nativeView(id) as? NativelyGlassView {
+                    if case .stringValue(let encoded) = value {
+                        glass.applyAppearance(NativelyGlassAppearance.decode(encoded))
+                    } else {
+                        glass.applyAppearance(nil)
+                    }
                     continue
                 }
                 if name == "nativeTheme" {
@@ -8211,6 +8221,78 @@ private final class NativelyHitChildrenView: UIView {
 }
 
 @available(iOS 26.0, *)
+struct NativelyGlassAppearance {
+    enum Shape {
+        case capsule(maximumRadius: CGFloat?)
+        case rounded(topLeft: CGFloat, topRight: CGFloat, bottomRight: CGFloat, bottomLeft: CGFloat)
+
+        var corners: UICornerConfiguration {
+            func fixed(_ radius: CGFloat) -> UICornerRadius? {
+                radius > 0 ? .fixed(radius) : nil
+            }
+
+            switch self {
+            case .capsule(let maximum):
+                if let maximum { return .capsule(maximumRadius: maximum) }
+                return .capsule()
+            case .rounded(let topLeft, let topRight, let bottomRight, let bottomLeft):
+                return .corners(topLeftRadius: fixed(topLeft), topRightRadius: fixed(topRight),
+                                bottomLeftRadius: fixed(bottomLeft), bottomRightRadius: fixed(bottomRight))
+            }
+        }
+
+        static func decode(_ values: [Any]) -> Self? {
+            guard let kind = values.first.flatMap(NativelyGlassAppearance.number) else { return nil }
+            switch kind {
+            case 1 where values.count == 2:
+                if values[1] is NSNull { return .capsule(maximumRadius: nil) }
+                guard let maximum = radius(values[1]) else { return nil }
+                return .capsule(maximumRadius: maximum)
+            case 2 where values.count == 5:
+                let radii = values.dropFirst().compactMap(radius)
+                guard radii.count == 4 else { return nil }
+                return .rounded(topLeft: radii[0], topRight: radii[1],
+                                bottomRight: radii[2], bottomLeft: radii[3])
+            default:
+                return nil
+            }
+        }
+
+        private static func radius(_ value: Any) -> CGFloat? {
+            guard let radius = NativelyGlassAppearance.number(value), radius >= 0 else { return nil }
+            return CGFloat(radius)
+        }
+    }
+
+    let style: UIGlassEffect.Style
+    let interactive: Bool
+    let tint: UInt32?
+    let shape: Shape?
+
+    static func decode(_ encoded: String) -> Self? {
+        guard let values = (try? JSONSerialization.jsonObject(with: Data(encoded.utf8))) as? [Any],
+              values.count == 4,
+              let style = number(values[0]), style == 0 || style == 1,
+              let interactive = values[1] as? NSNumber,
+              CFGetTypeID(interactive) == CFBooleanGetTypeID() else { return nil }
+
+        let tint = number(values[2]).flatMap { UInt32(exactly: $0) }
+        let shape = (values[3] as? [Any]).flatMap(Shape.decode)
+        guard values[2] is NSNull || tint != nil,
+              values[3] is NSNull || shape != nil else { return nil }
+
+        return Self(style: style == 0 ? .regular : .clear, interactive: interactive.boolValue,
+                    tint: tint, shape: shape)
+    }
+
+    private static func number(_ value: Any) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite else { return nil }
+        return number.doubleValue
+    }
+}
+
+@available(iOS 26.0, *)
 final class NativelyGlassView: UIVisualEffectView {
     enum Kind: String {
         case surface = "GlassContainer"
@@ -8218,6 +8300,7 @@ final class NativelyGlassView: UIVisualEffectView {
     }
 
     let kind: Kind
+    private lazy var stockCorners = cornerConfiguration
 
     init(kind: Kind) {
         self.kind = kind
@@ -8235,6 +8318,16 @@ final class NativelyGlassView: UIVisualEffectView {
         let container = UIGlassContainerEffect()
         if let spacing { container.spacing = spacing }
         effect = container
+    }
+
+    func applyAppearance(_ appearance: NativelyGlassAppearance?) {
+        let defaults = stockCorners
+        cornerConfiguration = appearance?.shape?.corners ?? defaults
+
+        let glass = UIGlassEffect(style: appearance?.style ?? .regular)
+        glass.isInteractive = appearance?.interactive ?? false
+        glass.tintColor = appearance?.tint.map(NativelyTextStyleResolver.resolveColor)
+        effect = glass
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {

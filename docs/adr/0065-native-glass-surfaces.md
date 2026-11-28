@@ -43,3 +43,43 @@ framework at `d3b14c876900e553bc736ca19295fc09e3853e8e` declares neither.
 - [Expo GlassEffect](https://docs.expo.dev/versions/latest/sdk/glass-effect/)
 - [Android RenderEffect](https://developer.android.com/reference/android/graphics/RenderEffect)
 - [Android cross-window blur](https://developer.android.com/reference/android/view/WindowManager.LayoutParams)
+
+## Accepted styling amendment · 28 November 2026
+
+`GlassContainer` additionally accepts `style`, `shape`, `tintColor`,
+`isInteractive` and `padding`. `GlassStyle.regular` is the existing default.
+`GlassStyle.clear` asks UIKit for its clear material. An omitted `shape`
+preserves the existing UIKit corners. `GlassShape.capsule` uses UIKit's
+adaptive capsule with an optional maximum radius. `GlassShape.rounded`
+uses a `BorderRadius` with finite nonnegative circular radii in logical
+pixels. Zero means a square corner. Natively does not clip the child as
+part of shaping the glass. `Color? tintColor` sets the material tint,
+and null preserves the stock tint. `isInteractive` defaults false.
+
+UIKit owns visual press feedback for the retained surface. The effect
+adds no action or accessibility element. Empty glass continues passing
+touches through, and native descendants keep their existing control action.
+System accessibility settings are interpreted by UIKit. The `padding`
+argument uses existing Dart `Padding` with directional resolution. It
+applies on every platform and defaults to zero.
+
+The `natively_ios_glass_version` capability 2 gates the complete native
+glass projection, including one optional atomic appearance record on
+`GlassContainer`. A host without capability 2 keeps transparent child
+presentation and the same padding. Removing an
+appearance restores native defaults in place. `GlassGroup` still exposes
+only merge distance and its child. Its wire stays the same.
+
+The public surface covers regular and clear material, native regular
+and capsule corners, per-corner fixed rounded geometry, tint, UIKit
+visual interaction and ordinary padding. Expo's animated style removal
+and duration require a separate transition contract. Per-view color
+scheme would change native traits for descendants and is deferred.
+Arbitrary paths, elliptical radii, clipping, and UIKit's concentric or
+proportional radius variants remain outside admission. App appearance
+and layout widgets keep their existing roles. A glass surface does not
+promise visible transparency when UIKit changes contrast or chooses its
+accessible material.
+
+- [UIKit corner configuration](https://developer.apple.com/documentation/uikit/uicornerconfiguration-swift.struct)
+- [UIKit glass effect](https://developer.apple.com/documentation/uikit/uiglasseffect)

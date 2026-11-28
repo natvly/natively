@@ -58,3 +58,48 @@ warnings and errors, and the site checked 59,455 local links and search targets.
 Android, older iOS and unrecognized host versions are covered at the Dart
 projection boundary. No Android, older iOS runtime, iPad, physical device or
 spoken VoiceOver check was performed. No Flutter API parity is claimed.
+
+## Styled glass and the FreshLine SDK
+
+The styling amendment keeps one optional glass capability. The complete
+contract advertises value 2. An unmatched host uses the transparent fallback
+without attempting glass mutations. Existing `Padding` owns the child's
+layout on every platform. UIKit owns regular and clear material, tint,
+capsule and fixed per-corner geometry, and held feedback. The shape adds no
+child clip, action, or accessibility element. The group still controls the
+native merge distance.
+
+An independent stock UIKit probe used real presses on equivalent passive
+and interactive glass surfaces containing native buttons. Both release
+actions fired. A held sample had zero mean RGB channel difference on the
+passive effect and 10.226 of 255 on the interactive effect. The styled
+Natively app showed a peak 28.358 of 255 difference in a held sample from
+its glass padding, outside the child button.
+
+The exact FreshLine app built and rendered with the updated vendor sources.
+A disposable build used the real onboarding art, labels and farm photo to
+render `Adeyemi Farms` and `Grade A` as native capsules. XCTest found them as
+ordinary text and did not find a button named `Adeyemi Farms`. A separate
+styled count surface reset to the regular untinted default and then returned
+to clear tinted capsule. The count label, badge and action boxes kept their
+frames when the effect changed. The existing native count action advanced
+once on each request. The reset changed the sampled corner by 23.515 mean
+RGB channel values of 255. Reapplying the authored style came within 0.011
+of the first sample.
+
+The active FreshLine vendor update touched only glass-related Dart and native
+files and preserved its earlier overlays. The package import worked against
+FreshLine's own package configuration, and all 14 authored application source
+files matched their pre-update SHA-256 hashes.
+
+The simulator's Reduce Transparency setting changed both stock UIKit and
+the styled FreshLine badge appearance. The FreshLine badge edge sample
+changed by 7.395 mean RGB channel values of 255 over 1,260 pixels. Its text
+remained accessible and the native count action worked with the setting
+enabled. The simulator's original setting was restored.
+
+All 2,037 Dart tests and scoped analysis passed. Dartdoc completed with zero
+warnings and errors, and the site verified 59,672 local links and search targets.
+The styled verification uses an iPhone 18 Pro Max simulator with iOS 27.0.
+Android, prior iOS, and unmatched hosts have fallback projection coverage.
+iPad, physical and spoken VoiceOver acceptance remain outside this run.

@@ -1,4 +1,5 @@
 import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart' show Color;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -63,11 +64,72 @@ void main() {
     }
   });
 
+  test(
+    'glass appearance changes and resets without changing padded child geometry',
+    () {
+      const content = SizedBox(
+        width: 68,
+        height: 46,
+
+        child: Button(label: 'Badge', onPressed: null),
+      );
+      final fixture = _Fixture(
+        const GlassContainer(
+          style: GlassStyle.clear,
+          shape: GlassShape.capsule(maximumRadius: 19),
+          tintColor: Color(0xa6072e27),
+          isInteractive: true,
+          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+
+          child: content,
+        ),
+      );
+      final glass = fixture.nodeOfType('GlassContainer');
+      final button = fixture.nodeOfType('UIButton');
+      expect(glass.frame.size, const Size(86, 62));
+      expect(button.frame, const Rect.fromLTWH(9, 8, 68, 46));
+      expect(
+        glass.properties['glassAppearance'],
+        const NativeStringValue('[1,true,2785488423,[1,19.0]]'),
+      );
+
+      fixture.update(
+        const GlassContainer(
+          shape: GlassShape.rounded(
+            BorderRadius.only(bottomRight: Radius.circular(12)),
+          ),
+          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+
+          child: content,
+        ),
+        null,
+      );
+      expect(
+        fixture.nodeOfType('GlassContainer').properties['glassAppearance'],
+        const NativeStringValue('[0,false,null,[2,0.0,0.0,12.0,0.0]]'),
+      );
+      fixture.update(
+        const GlassContainer(
+          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+
+          child: content,
+        ),
+        null,
+      );
+      final reset = fixture.nodeOfType('GlassContainer');
+      expect(reset.id, glass.id);
+      expect(reset.frame, glass.frame);
+      expect(reset.properties, isEmpty);
+      expect(fixture.nodeOfType('UIButton'), button);
+    },
+  );
+
   for (final (platform, os, version) in [
-    (2, 37, 1),
-    (1, 18, 1),
+    (2, 37, 2),
+    (1, 18, 2),
     (1, 27, 0),
-    (1, 27, 2),
+    (1, 27, 1),
+    (1, 27, 3),
   ]) {
     test('ordinary fallback for host $platform/$os/$version', () {
       var activations = 0;
@@ -101,6 +163,47 @@ void main() {
       );
     }
   });
+
+  test(
+    'fallback retains authored padding and diagnoses invalid native shape',
+    () {
+      const child = SizedBox(
+        width: 36,
+        height: 24,
+        child: Button(label: 'Badge', onPressed: null),
+      );
+      final fixture = _Fixture(
+        const GlassContainer(
+          style: GlassStyle.clear,
+          shape: GlassShape.capsule(),
+          tintColor: Color(0xa6072e27),
+          isInteractive: true,
+          padding: EdgeInsets.fromLTRB(3, 7, 11, 13),
+
+          child: child,
+        ),
+        platform: 2,
+      );
+      expect(fixture.nodesOfType('GlassContainer'), isEmpty);
+      expect(
+        fixture.nodeOfType('UIButton').frame,
+        const Rect.fromLTWH(3, 7, 36, 24),
+      );
+      expect(
+        () => _Fixture(
+          const GlassContainer(
+            shape: GlassShape.rounded(
+              BorderRadius.all(Radius.elliptical(10, 5)),
+            ),
+
+            child: child,
+          ),
+          platform: 2,
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 }
 
 class _Pair extends StatelessWidget {
@@ -144,7 +247,7 @@ class _Fixture {
     Widget child, {
     int platform = 1,
     int os = 27,
-    int version = 1,
+    int version = 2,
     double? spacing,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer())

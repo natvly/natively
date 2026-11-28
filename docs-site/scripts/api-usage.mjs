@@ -30,7 +30,7 @@ const groups = [
   ]],
   ['Decoration and transforms', 'Decoration and painting; Phase 9: Box Decoration and Container Composition', [
     ['try', '/theming/#decorate-and-transform-a-card', 'BoxDecoration DecoratedBox Border BorderRadius BorderSide Radius BoxShape BoxShadow Clip ClipRect ClipRRect ClipOval LinearGradient Transform'],
-    ['try', '/theming/#add-native-liquid-glass', 'GlassContainer GlassGroup'],
+    ['try', '/theming/#add-native-liquid-glass', 'GlassContainer GlassGroup GlassShape GlassStyle'],
     ['try', '/theming/#stretch-an-asset-and-paint-file-or-memory-images', 'DecorationImage FileImage MemoryImage'],
     ['behavior', '/theming/#choose-a-decoration-option', 'BorderStyle Decoration DecorationPosition Gradient GradientRotation GradientTransform RadialGradient SweepGradient TileMode BlendMode BlurStyle ImageRepeat Matrix4'],
   ]],

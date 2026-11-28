@@ -145,7 +145,7 @@ void main() {
   });
 
   test('glass capability leaves the existing context packet intact', () {
-    for (final version in [null, 0, 1]) {
+    for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(3, glassVersion: version);
       final context = FfiMeasurementTransport(
         bindings: bindings,

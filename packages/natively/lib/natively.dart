@@ -184,6 +184,8 @@ export 'package:natively_widgets/natively_widgets.dart'
         FocusNode,
         GlassContainer,
         GlassGroup,
+        GlassShape,
+        GlassStyle,
         Gradient,
         GradientRotation,
         GradientTransform,

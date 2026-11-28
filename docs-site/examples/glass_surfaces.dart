@@ -35,14 +35,15 @@ class _GlassDemoState extends State<_GlassDemo> {
 
             children: [
               GlassContainer(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-
-                  child: Text('Count: $_count'),
+                style: GlassStyle.clear,
+                shape: const GlassShape.capsule(),
+                tintColor: const Color(0x4471e0bb),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
                 ),
+
+                child: Text('Count: $_count'),
               ),
 
               const SizedBox(height: 24),
@@ -56,26 +57,25 @@ class _GlassDemoState extends State<_GlassDemo> {
 
                   children: [
                     GlassContainer(
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
+                      shape: const GlassShape.capsule(),
+                      isInteractive: true,
+                      padding: const EdgeInsets.all(10),
 
-                        child: TextButton(
-                          onPressed: () => setState(() => _count++),
+                      child: TextButton(
+                        onPressed: () => setState(() => _count++),
 
-                          child: const Text('Count up'),
-                        ),
+                        child: const Text('Count up'),
                       ),
                     ),
 
                     GlassContainer(
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
+                      shape: const GlassShape.capsule(),
+                      padding: const EdgeInsets.all(10),
 
-                        child: TextButton(
-                          onPressed: () => setState(() => _merge = !_merge),
+                      child: TextButton(
+                        onPressed: () => setState(() => _merge = !_merge),
 
-                          child: const Text('Toggle merge'),
-                        ),
+                        child: const Text('Toggle merge'),
                       ),
                     ),
                   ],

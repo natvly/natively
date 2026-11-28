@@ -42,6 +42,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get appBarStatusIconVersion => null;
 
   @override
+  int Function()? get iosGlassVersion => null;
+
+  @override
   int Function()? get appBarSearchAbiVersion => null;
 
   @override

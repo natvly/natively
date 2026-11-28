@@ -119,6 +119,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       circularProgressVersion: context.circularProgressVersion,
       nativeImageVersion: context.nativeImageVersion,
       decorationImageStretchVersion: context.decorationImageStretchVersion,
+      iosGlassVersion: context.iosGlassVersion,
       paragraphMetricsVersion: context.paragraphMetricsVersion,
       passiveAppBarActionsVersion: context.passiveAppBarActionsVersion,
       appBarSearchVersion: context.appBarSearchVersion,

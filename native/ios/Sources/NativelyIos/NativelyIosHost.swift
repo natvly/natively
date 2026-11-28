@@ -2067,6 +2067,11 @@ public final class NativelyIosHost: NSObject {
     }
 
     private func createPlatformView(type: String) -> UIView {
+        #if canImport(UIKit)
+        if #available(iOS 26.0, *), let kind = NativelyGlassView.Kind(rawValue: type) {
+            return NativelyGlassView(kind: kind)
+        }
+        #endif
         switch type {
         case "IndexedStack", "LegacyAccessoryFooter":
             #if canImport(UIKit)
@@ -3928,6 +3933,7 @@ public final class NativelyIosHost: NSObject {
             if view is UITextField { return "UITextField" }
             #if canImport(UIKit)
             if let container = view as? NativelyHitChildrenView { return container.role }
+            if #available(iOS 26.0, *), let glass = view as? NativelyGlassView { return glass.kind.rawValue }
             #endif
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
@@ -4202,8 +4208,13 @@ public final class NativelyIosHost: NSObject {
                 #if !canImport(UIKit)
                 if type == "NativeCircularProgress" { return .invalidPropertyType }
                 #endif
-                guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
-                    return .unsupportedViewType
+                switch type {
+                case "GlassContainer", "GlassGroup":
+                    guard natively_ios_glass_version() == 1 else { return .unsupportedViewType }
+                default:
+                    guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                        return .unsupportedViewType
+                    }
                 }
                 guard !nodes.contains(id) else {
                     return .duplicateNodeId
@@ -4446,6 +4457,9 @@ public final class NativelyIosHost: NSObject {
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
+                }
+                guard types[id] != "GlassContainer", types[id] != "GlassGroup" else {
+                    return .invalidPropertyType
                 }
                 let isTabEvent = ["tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType)
                 guard validTabEvent(type: types[id], event: eventType) else { return .invalidPropertyType }
@@ -5352,7 +5366,7 @@ public final class NativelyIosHost: NSObject {
                     } else {
                         let physicalIndex = (self.childrenMap[parentId] ?? []).prefix(index)
                             .filter { self.nativeView($0) != nil }.count
-                        parent.insertSubview(child, at: physicalIndex)
+                        self.ordinaryChildContainer(parent).insertSubview(child, at: physicalIndex)
                     }
                 }
                 if nonanimatedApplicationIds.contains(childId) {
@@ -5392,7 +5406,7 @@ public final class NativelyIosHost: NSObject {
                     child.removeFromSuperview()
                     let siblings = (childrenMap[parentId] ?? []).filter { $0 != childId }
                     let physicalIndex = siblings.prefix(newIndex).filter { nativeView($0) != nil }.count
-                    parent.insertSubview(child, at: physicalIndex)
+                    ordinaryChildContainer(parent).insertSubview(child, at: physicalIndex)
                 }
                 var list = childrenMap[parentId] ?? []
                 list.removeAll { $0 == childId }
@@ -5445,6 +5459,12 @@ public final class NativelyIosHost: NSObject {
             case .setProperty(let id, let name, let value):
                 #if canImport(UIKit)
                 if name == "navigationArtwork" { continue }
+                if #available(iOS 26.0, *), name == "glassSpacing",
+                   let glass = nativeView(id) as? NativelyGlassView {
+                    if case .doubleValue(let distance) = value { glass.applySpacing(CGFloat(distance)) }
+                    else { glass.applySpacing(nil) }
+                    continue
+                }
                 if name == "nativeTheme" {
                     let theme: NativelyThemePalette?
                     if case .stringValue(let encoded) = value { theme = NativelyThemePalette.decode(encoded) } else { theme = nil }
@@ -6075,6 +6095,15 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
         return .ok
+    }
+
+    private func ordinaryChildContainer(_ parent: UIView) -> UIView {
+        #if canImport(UIKit)
+        if #available(iOS 26.0, *), let glass = parent as? NativelyGlassView {
+            return glass.contentView
+        }
+        #endif
+        return parent
     }
 
     // MARK: - Property Validation & Application
@@ -8178,6 +8207,43 @@ private final class NativelyHitChildrenView: UIView {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
         return hit === self ? nil : hit
+    }
+}
+
+@available(iOS 26.0, *)
+final class NativelyGlassView: UIVisualEffectView {
+    enum Kind: String {
+        case surface = "GlassContainer"
+        case group = "GlassGroup"
+    }
+
+    let kind: Kind
+
+    init(kind: Kind) {
+        self.kind = kind
+        let effect: UIVisualEffect = switch kind {
+        case .surface: UIGlassEffect(style: .regular)
+        case .group: UIGlassContainerEffect()
+        }
+        super.init(effect: effect)
+        isAccessibilityElement = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applySpacing(_ spacing: CGFloat?) {
+        let container = UIGlassContainerEffect()
+        if let spacing { container.spacing = spacing }
+        effect = container
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        // Leave the empty regions of either effect view transparent to touches.
+        guard let hit = super.hitTest(point, with: event),
+              hit !== contentView, hit.isDescendant(of: contentView) else {
+            return nil
+        }
+        return hit
     }
 }
 

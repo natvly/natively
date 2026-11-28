@@ -47,6 +47,7 @@ export 'src/directionality.dart';
 export 'src/flex.dart';
 export 'src/focus_node.dart';
 export 'src/form.dart';
+export 'src/glass.dart';
 export 'src/gradients.dart';
 export 'src/grid_view.dart';
 export 'src/icon.dart' hide ComposedIconHost;

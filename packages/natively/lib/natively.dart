@@ -182,6 +182,8 @@ export 'package:natively_widgets/natively_widgets.dart'
         Flex,
         Flexible,
         FocusNode,
+        GlassContainer,
+        GlassGroup,
         Gradient,
         GradientRotation,
         GradientTransform,

@@ -617,6 +617,24 @@ Native retains the dispatcher function pointer until `register_event_dispatcher(
 
 Canonical reparenting requires `REMOVE_CHILD(oldParent, child)` before `INSERT_CHILD(newParent, child)`. Inserting an already attached logical child and deleting a node with a logical parent or children are rejected. A batch rejection leaves existing objects, frames, properties and hierarchy untouched. Decoding and complete semantic validation precede application.
 
+### Native Glass composition
+
+`natively_ios_glass_version()` is an optional `uint32_t` export. It returns
+1 when the running UIKit provides the native effects and 0 otherwise. The
+measurement-context bootstrap attaches this capability independently of the
+existing NATM/NATR response bytes. Dart emits `GlassContainer` and
+`GlassGroup` only for the accepted iOS capability on iOS or iPadOS 26+.
+
+`GlassGroup` accepts the optional `glassSpacing` property as a finite
+nonnegative DOUBLE in logical pixels. NULL clears it to the native default.
+`GlassContainer` accepts no glass property. Both accept the existing branch
+visibility property and contain ordinary children. Phase A rejects invalid types,
+properties, spacing and effect-view events. Phase B inserts and moves the native
+children within the effect view's public `contentView` alongside ordinary frame
+and lifetime mutations. No new opcode, property tag, wire version, pointer
+ownership or thread contract is introduced. Older hosts receive only the
+ordinary child mutations.
+
 ## Malformed input details
 
 The C entry rejects a null buffer with -1. A buffer shorter than 16 bytes or a header payload-length mismatch returns -2. Record truncation returns -5; an unknown opcode aborts the whole batch with -6 and is never skipped; trailing bytes return -15; invalid UTF-8 returns -16. Unknown value tags and noncanonical boolean bytes return -12 in Swift. Frame non-finite values or negative dimensions return -13. Swift rejects non-finite double property values; decoded RECT/SIZE tags are representable but are not accepted by any current host property. Dart's decoder throws `NativelyWireFormatException` for framing/record errors rather than returning a host code; its BOOL parser currently accepts any nonzero byte and its standalone DOUBLE parser permits non-finite values. These decoder differences do not change what the native host accepts. Bounds safety assumes the caller supplies an actually readable buffer of the stated length.

@@ -126,7 +126,7 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | gradients / shadows / decoration images | experimental | Clamp LinearGradient/RadialGradient/full-turn SweepGradient; normal BoxShadow; DecorationImage with Network/Asset/File/Memory ImageProviders (Phase 9) |
 | Transform | experimental | Transform.rotate, Transform.translate, Transform.scale with finite 2D matrix storage and proxy layout (Phase 9) |
 | Clipping | experimental | ClipRect, ClipRRect, ClipOval, Container decoration clipping, Stack.clipBehavior; arbitrary ClipPath deferred (Phase 9) |
-| Apple Liquid Glass | unsupported | Deferred to Phase 15 Stage 3 |
+| `GlassContainer` / `GlassGroup` | experimental | UIKit regular glass and native visual grouping on iOS and iPadOS 26+ with a compatible host. Android, earlier iOS and older hosts preserve the child through a transparent layout proxy. [Contract](adr/0065-native-glass-surfaces.md) |
 
 ## Environment and display
 

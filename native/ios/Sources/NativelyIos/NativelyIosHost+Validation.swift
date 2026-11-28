@@ -110,6 +110,11 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             return value == .nullValue
         }
+        if viewType == "GlassContainer" || viewType == "GlassGroup" {
+            guard viewType == "GlassGroup", name == "glassSpacing" else { return false }
+            if case .doubleValue(let distance) = value { return distance.isFinite && distance >= 0 }
+            return value == .nullValue
+        }
         if viewType == "NavigationBar" {
             #if canImport(UIKit)
             if name == "navigationBar", case .stringValue(let encoded) = value {

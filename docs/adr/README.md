@@ -85,6 +85,7 @@ If a decision needs to change:
 - ADR-0059: [Native NavigationBar appearance and customization](0059-native-navigation-bar-appearance-and-customization.md) (scoped Android and UIKit decisions, with remaining feasibility separate).
 
 - ADR-0060: [Application NavigationBar theme](0060-navigation-bar-application-theme.md) (approved 2026-11-26)
+- ADR-0065: [Native Liquid Glass surfaces](0065-native-glass-surfaces.md) (approved for experimental implementation)
 
 
 ## Proposed decisions awaiting review

@@ -58,6 +58,26 @@ The trail card combines a `LinearGradient`, a solid `Border`, normal `BoxShadow`
 
 {{example:styled_card.dart}}
 
+## Add native Liquid Glass
+
+Wrap the content of one surface in `GlassContainer`. Wrap nearby surfaces in
+`GlassGroup` to let UIKit merge their appearance. `GlassGroup.spacing` is the
+merge distance in logical pixels. Use `Row.spacing`, `SizedBox`, or `Padding`
+to control actual spacing and sizing. Leave the merge distance unset for the
+native default.
+
+The example adds a separate glass count label above two grouped actions. Tap
+**Toggle merge** to change the glass between separated and merged at the same
+layout positions. Tap **Count up** to verify the native button stays active.
+
+Glass requires iOS or iPadOS 26 or later and a compatible Natively host.
+Android, older iOS, and older hosts display the child with its normal layout
+and interaction through a transparent proxy. Choose a regular `DecoratedBox`
+when the design needs an explicit background across platforms. UIKit controls
+the glass shape and appearance, including system accessibility adaptations.
+
+{{example:glass_surfaces.dart}}
+
 ## Choose a decoration option
 
 | Option | App behavior and limits |

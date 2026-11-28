@@ -144,6 +144,17 @@ void main() {
     }
   });
 
+  test('glass capability leaves the existing context packet intact', () {
+    for (final version in [null, 0, 1]) {
+      final bindings = _Bindings(3, glassVersion: version);
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+      expect(context.iosGlassVersion, version ?? 0);
+      expect(bindings.observedRequests.single, _hex(_contextRequest));
+    }
+  });
+
   test('standalone persistent Search capability leaves other tiers intact', () {
     for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(
@@ -957,6 +968,10 @@ class _Bindings implements NativelyFfiBindings {
   int Function()? get decorationImageStretchVersion => null;
 
   @override
+  int Function()? get iosGlassVersion =>
+      glassVersion == null ? null : () => glassVersion!;
+
+  @override
   int Function()? get nativeImageAbiVersion =>
       imageVersion == null ? null : () => imageVersion!;
 
@@ -1044,6 +1059,7 @@ class _Bindings implements NativelyFfiBindings {
     this.styledVersion,
     this.paintVersion,
     this.statusIconVersion,
+    this.glassVersion,
     this.contentVersion,
     this.hostingVersion,
     this.menuVersion,
@@ -1074,6 +1090,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? styledVersion;
   final int? paintVersion;
   final int? statusIconVersion;
+  final int? glassVersion;
   final int? contentVersion;
   final int? hostingVersion;
   final int? menuVersion;

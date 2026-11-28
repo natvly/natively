@@ -36,6 +36,8 @@ const iosNativeTests = <String>[
   'testSheetChromeRestoredAfterPreparationRollback',
   'testNestedNavigatorUsesItsRouteAsUIKitContainmentParent',
   'testNextPreviousKeyboardActionsTransferRetainedUIKitFocus',
+  'testOutlinedLabelPressUsesStockBorderedForegroundWithAppTint',
+  'testOutlinedLabelRespectsExplicitAppearanceAndNativeStateColors',
   'testPhase10EnvironmentSnapshotAndLifecycleAcceptance',
   'testPublicationDeclaredRetainedExitsRetireBeforeHandoff',
   'testPublicationNestedScrollEntriesPublishAtomically',
@@ -55,6 +57,7 @@ const iosNativeTests = <String>[
   'testPublicationStageKeepsRealCandidateUnpublishedThroughContentReady',
   'testPublicationStageMatchesDartV5ExternalLiteral',
   'testPublicationStagingCompartmentReceivesUIKitAppearanceAtRealBounds',
+  'testRetainedLabelUsesNewStatePaletteOnNativeHighlight',
   'testDirectSearchReopeningLeavesRetainedResultsInsetAndOffsetToDartInScene',
   'testManagedResultsContentScrollMatchesUIKitDefaultInScene',
   'testManagedSearchReopeningKeepsRetainedResultsOffsetAndInsetInScene',
@@ -143,6 +146,9 @@ const iosApplicationFixtures = <String, List<String>>{
     'testPublicNativeSwipeCommitAndCancellation',
   ],
   'icon_leaf_acceptance.dart': ['testStandaloneSymbolNaturalBounds'],
+  'label_button_variants_main.dart': [
+    'testLabelButtonVariantsMountedInspection',
+  ],
   'managed_app_bar_body_acceptance.dart': [
     'testManagedAppBarPlainBodyInspection',
   ],

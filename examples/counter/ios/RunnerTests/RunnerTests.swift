@@ -1963,6 +1963,7 @@ final class RunnerTests: XCTestCase {
     try inspectStyledTextButtonPublicFlow(appearanceOnly: false)
   }
 
+  /// Runs with `lib/label_button_variants_main.dart`.
   @MainActor
   func testLabelButtonVariantsMountedInspection() throws {
     let host = NativelyIosHost.shared

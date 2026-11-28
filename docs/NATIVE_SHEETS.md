@@ -69,11 +69,15 @@ final noteEditor = NavigationPresentation.sheet(
 ```
 
 Give a content-sized picker a shrink-wrapped child, such as a column with
-`mainAxisSize: MainAxisSize.min`. With only an Android content stop, an outer
-Scaffold fits its AppBar and a short body. A body that expands still fills the
-offer. With content and full together, a Scaffold can fill the offer and the
-two stops can coincide. Fixed and fractional stops size the viewport.
-Use a list or scroll view to keep longer content reachable at smaller stops.
+`mainAxisSize: MainAxisSize.min`. An outer Scaffold can fit its AppBar and
+a short body with a sole Android content stop or a sole iOS content detent
+on iOS 16 and later. By default, a fitted iOS body without an automatic
+content scroll starts below the managed AppBar. The designated primary
+scroll keeps UIKit's inset adjustment, and explicit extension can lay out
+behind the bar. An expanding body still fills the offer. With content and
+full together, a Scaffold can fill the offer and the two stops can
+coincide. Fixed and fractional stops size the viewport. Use a list or
+scroll view to keep longer content reachable at smaller stops.
 
 Native insets, density rounding and compact adaptation affect the visible
 bounds. A coincident content and full position has one resting height.

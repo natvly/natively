@@ -527,7 +527,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     final configuration = widget as _ScaffoldSlots;
     final activity = getInheritedWidgetOfExactType<NavigationActivity>();
     return !configuration.extendBodyBehindAppBar &&
-        activity?.isSheet != true &&
+        (activity?.isSheet != true || configuration.fitContent) &&
         _hasManagedAppBar;
   }
 

@@ -52,11 +52,15 @@ padding. Android fixed, fractional and full stops without a content stop
 give Dart a tight, visible viewport. UIKit and Material still measure and
 apply system chrome and keyboard insets.
 
-For a content-only Android sheet, the outer Scaffold fits its measured
-AppBar and body within that offer. Only the height is loose. The body can
-still expand under the finite maximum. SafeArea uses the route's remaining
-overlap, so Material's own panel padding contributes once. Multiple stops,
-omitted stops and iOS keep their existing Scaffold sizing.
+For a content-only Android sheet or an iOS sheet with a sole supported
+content detent, the outer Scaffold fits its measured AppBar and body within
+that offer. Only the height is loose. The body can still expand under the
+finite maximum. On Android, SafeArea uses the route's residual overlap after
+Material applies panel padding. On iOS, default placement reserves the
+observed UIKit top inset for a body without an automatic content scroll and
+consumes that region in descendant media. Explicit extension and UIKit's
+designated primary scroll retain under-bar placement. Multiple or omitted
+positions use existing sheet sizing, as does the iOS 15 native-large fallback.
 
 ## Canonical units
 

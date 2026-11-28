@@ -132,8 +132,10 @@ final class IOSSheetDetent extends _SheetValue {
 
   /// Fits the child under the available sheet height on iOS 16 and later.
   ///
-  /// Use alone or followed by [large]. A child that expands under the finite
-  /// offer can reach the same height as large. iOS 15 maps this to native large.
+  /// When this is the only detent, an outer Scaffold can fit its AppBar and a
+  /// short body. An expanding body can reach the available height.
+  /// When followed by [large], an expanding child can make both positions
+  /// coincide. iOS 15 maps this to native large.
   static const content = IOSSheetDetent._('content', 4, null);
 
   /// Stable identity used by [IOSSheetOptions.initialDetent].

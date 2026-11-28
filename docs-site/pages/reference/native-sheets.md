@@ -73,11 +73,13 @@ final editor = NavigationPresentation.sheet(
 );
 ```
 
-For content sizing, use a shrink-wrapped child. A lone Android content stop
-lets an outer Scaffold fit its AppBar and a short body. With content and full
-together, a Scaffold can use the available height and share the full position.
-Fixed and fractional stops size the viewport independently of the child.
-Native insets and compact windows affect the visible bounds.
+For content sizing, use a shrink-wrapped child. A sole Android content stop
+or a sole iOS content detent on iOS 16 and later lets an outer Scaffold fit
+its AppBar and a short body. A fitted iOS body without an automatic content
+scroll starts below the AppBar by default. With content and full together,
+a Scaffold can use the available height and share the full position. Fixed
+and fractional stops size the viewport independently of the child. Native
+insets and compact windows affect the visible bounds.
 
 If you tried the unreleased shared list, move the Android list and opening
 choice into `AndroidSheetOptions` and use `AndroidSheetStop`. Put the iOS

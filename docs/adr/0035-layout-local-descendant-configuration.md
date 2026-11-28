@@ -602,3 +602,10 @@ the consumed top padding from body media. If first layout mounts the designated
 scroll, the existing bounded body refinement resolves the updated top offer
 before materialisation. Scroll-selection, geometry invalidation and canonical
 commit remain with their existing owners.
+
+The same measured-slot refinement applies to the outer Scaffold in an
+[iOS content-only sheet](0023-native-navigation-and-routing.md#content-only-ios-scaffold--approved-in-coordinating-review).
+The native controller's finite loose-height offer lets the body return a
+shorter extent. The layout consumes UIKit's top obstruction once for a
+fitted body without a designated automatic scroll, using the existing
+residual media and bounded layout configuration.

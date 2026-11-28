@@ -780,8 +780,10 @@ multiline editor keeps its existing automatic adjustment when the flag is false.
 UIKit continues to own its bar, scrolling and transitions. Dart derives the
 structural body constraints and residual media through the existing measured
 slots and bounded refinement described in [ADR-0035](0035-layout-local-descendant-configuration.md#accepted-amendment--ordinary-ios-appbar-body-placement).
-This amendment covers ordinary pages. Sheet routes have their own placement
-contract. It supersedes the historical non-scroll placement described in the
+This amendment covers ordinary pages. The
+[content-only sheet amendment](#content-only-ios-scaffold--approved-in-coordinating-review)
+adopts the same placement for its fitted Scaffold. The ordinary-page rule
+supersedes the historical non-scroll placement described in the
 readiness inventory below. The [task record](../tasks/ios_appbar_body_rest_2026-11-28.md)
 records runtime verification.
 
@@ -1291,7 +1293,7 @@ No gesture owner, transaction stage or layout traversal is added.
 An Android sheet whose only declared position is content uses the finite
 native content offer for an outer Scaffold's measured body and bars. Ordinary
 Scaffold constraints, explicit numeric and full heights, the combined
-content/full contract, UIKit and omitted sheet options keep their existing
+content/full contract and omitted sheet options keep their existing
 size rules. A body that uses the bounded offer still reaches the maximum
 available height. The route does not subtract Material's already consumed
 padding; the existing viewport intersection supplies only remaining insets.
@@ -1313,6 +1315,26 @@ Scaffold into a full-height Dart viewport would require separate measurements
 or a separate measured-extent protocol. That change remains outside this
 correction; use a shrink-wrapped body without Scaffold or separate explicit
 positions when a short-to-full span is needed now.
+
+#### Content-only iOS Scaffold — approved in coordinating review
+
+A sheet with a sole `IOSSheetDetent.content` fits an outer Scaffold's
+measured AppBar and body under the existing finite loose-height offer when
+the iOS host advertises platform sheet options version 2 or later. An
+expanding body can still fill the offer. UIKit uses the committed root
+frame to resolve the custom detent and owns its resizing and dismissal.
+
+The fitted Scaffold reuses the ordinary iOS AppBar placement. With
+`extendBodyBehindAppBar: false`, a body without a designated automatic scroll
+starts below the UIKit top safe inset, which its descendant media consumes
+once. An explicit request to extend behind the AppBar retains raw placement. UIKit's
+designated primary scroll and supported direct multiline editor continue
+to use automatic content inset adjustment. The existing viewport, measured
+root and wire options carry the complete contract.
+
+Omitted, fixed, system, and combined content/large detents retain their sheet
+sizing. On iOS 15 the version-1 host uses native large and ordinary sheet
+Scaffold sizing. See [native verification](../tasks/ios_content_scaffold_2026-11-28.md).
 
 #### Android sheet content follows the Material shape
 

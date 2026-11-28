@@ -1,6 +1,109 @@
 import XCTest
 
 final class PlatformSheetStopsTests: XCTestCase {
+    func testContentOnlyScaffoldFitsAndResizes() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        let title = app.navigationBars.staticTexts["Scaffold detent"]
+        let viewport = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport: ")).firstMatch
+        let close = app.buttons["Close detent"]
+        let short = app.buttons["Short content"]
+        XCTAssertTrue(short.waitForExistence(timeout: 20))
+
+        func height() -> Int {
+            Int(viewport.label.split(separator: " ").last ?? "") ?? 0
+        }
+
+        func open(_ label: String) {
+            app.buttons[label].tap()
+            XCTAssertTrue(title.waitForExistence(timeout: 10), label)
+            XCTAssertTrue(viewport.waitForExistence(timeout: 10), label)
+            XCTAssertTrue(close.isHittable, label)
+        }
+
+        func closeAndReturn() {
+            close.tap()
+            wait("return from sheet or page") { short.isHittable }
+        }
+
+        open("Default sheet")
+        let full = height()
+        XCTAssertGreaterThan(full, 600)
+        closeAndReturn()
+
+        open("Short content")
+        let fitted = height()
+        let grabber = app.buttons["Sheet Grabber"]
+        XCTAssertTrue(grabber.isHittable)
+        let fittedY = grabber.frame.midY
+        NSLog("SCAFFOLD-DETENT default=%d fitted=%d grabberY=%.1f", full, fitted, fittedY)
+        XCTAssertGreaterThan(fitted, 120, "Native AppBar and safe area are included")
+        XCTAssertLessThan(fitted, full / 2, "The short body must not open at the full detent")
+        XCTAssertGreaterThanOrEqual(viewport.frame.minY, app.navigationBars.firstMatch.frame.maxY - 1)
+
+        let grow = app.buttons["Grow body"]
+        XCTAssertTrue(grow.isHittable)
+        grow.tap()
+        wait("grow by the authored 120 points") { abs(height() - fitted - 120) <= 1 }
+        let grown = height()
+        let grownY = grabber.frame.midY
+        XCTAssertGreaterThan(fittedY - grownY, 100, "The visible UIKit grabber moves with the logical detent")
+
+        app.buttons["Shrink body"].tap()
+        wait("shrink to the original content detent") { height() == fitted }
+        XCTAssertEqual(grabber.frame.midY, fittedY, accuracy: 2)
+        closeAndReturn()
+
+        open("Expanding content")
+        let expanding = height()
+        XCTAssertEqual(Double(expanding), Double(full), accuracy: 2)
+        closeAndReturn()
+
+        open("Content and large")
+        let mixed = height()
+        XCTAssertEqual(Double(mixed), Double(full), accuracy: 2)
+        closeAndReturn()
+
+        open("Ordinary page")
+        let ordinary = height()
+        XCTAssertEqual(Double(ordinary), Double(app.frame.height), accuracy: 2)
+        NSLog("SCAFFOLD-DETENT grown=%d grownGrabberY=%.1f restored=%d expanding=%d mixed=%d ordinary=%d",
+              grown, grownY, fitted, expanding, mixed, ordinary)
+        closeAndReturn()
+    }
+
+    func testContentOnlyScaffoldKeepsItsUIKitPrimaryScroll() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        let open = app.buttons["Primary scroll"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20))
+        open.tap()
+
+        let row = app.staticTexts["Scrollable row 1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        let bar = app.navigationBars.firstMatch
+        let viewport = app.scrollViews.firstMatch
+        XCTAssertTrue(viewport.exists)
+        let barEnd = bar.frame.maxY
+        let start = row.frame.minY
+        let top = viewport.frame.minY
+        NSLog("SCROLL-DETENT viewportY=%.1f barEnd=%.1f firstRowY=%.1f", top, barEnd, start)
+        XCTAssertLessThan(top, barEnd - 20, "Native viewport remains under the bar")
+        XCTAssertEqual(start, barEnd, accuracy: 2, "UIKit adjusts only one top inset")
+        viewport.swipeUp()
+        XCTAssertFalse(row.exists)
+        XCTAssertTrue(app.staticTexts["Scrollable row 13"].exists)
+
+        app.buttons["Close scroll"].tap()
+        wait("return from scroll sheet") { open.isHittable }
+    }
+
     func testNativeDetentsAndEditor() {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.launch()

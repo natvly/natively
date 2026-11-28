@@ -2460,8 +2460,11 @@ AndroidSheetOptions.stops, initialStop and AndroidSheetStop are experimental.
 Material projects up to three positions, with content usable alone or
 followed by full. IOSSheetOptions uses detents and initialDetent independently.
 IOSSheetDetent.content is experimental and uses a custom detent on iOS 16+
-or native large on iOS 15. Each platform retains previous default and
-configured behavior when its new option is omitted. Navigator exposes
+or native large on iOS 15. A sole content detent on a capable iOS host fits
+the outer Scaffold and its AppBar and body. A body without an automatic
+content scroll uses the residual UIKit top inset once by default. UIKit
+retains automatic primary scroll insets. Each platform retains its default
+and configured behavior when its new option is omitted. Navigator exposes
 capability queries for older hosts. The [native sheet guide](NATIVE_SHEETS.md#declare-platform-resting-positions)
 covers constraints, fallbacks and platform examples. Live updates remain
 deferred, and arbitrary extra Android positions are outside the current API.

@@ -129,6 +129,22 @@ final class SheetOptionsTests: XCTestCase {
         XCTAssertEqual(sheet.detents.map(\.identifier), [.large])
         XCTAssertEqual(sheet.selectedDetentIdentifier, .large)
     }
+
+    @MainActor func testIOS15SoleContentUsesNativeLarge() throws {
+        let contentID = Array("content".utf8)
+        let bytes = Data([1, 0, 1, 7, 0] + contentID + [4, 0, 0])
+        let options = try NativelySheetOptions.decode(bytes, kind: 2)
+        XCTAssertTrue(options.offersContentExtent)
+
+        let fallback = options.nativeFallbackForIOS15()
+        XCTAssertFalse(fallback.offersContentExtent)
+        let controller = UINavigationController(rootViewController: UIViewController())
+        controller.modalPresentationStyle = .pageSheet
+        fallback.apply(to: controller)
+
+        let sheet = try XCTUnwrap(controller.sheetPresentationController)
+        XCTAssertEqual(sheet.detents.map(\.identifier), [.large])
+    }
     #endif
 }
 

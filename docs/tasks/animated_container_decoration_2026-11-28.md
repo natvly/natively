@@ -72,11 +72,23 @@ outside this admission.
   intermediate colors when the third began changing. Upper widths remained
   shorter than center-line widths. Compression and rescaling affect the
   sampled boundaries by a few pixels.
-- The full FreshLine Android app built and reached the splash route.
-  Its onboarding route failed before presentation with configured
-  `FilledButton` fitting error `-105` in ActionPill. The isolated indicator
-  bypassed that independent route dependency. This task updates the SDK
-  decoration path.
+- The full FreshLine Android app passed the authored `Continue` flow with
+  the original 4-point-radius source. Slow-motion samples near halfway
+  measured approximately 47/49/24 px, with both changing fills close to
+  the midpoint. A lossless screenshot at rest measured 24/72/24 px across
+  the middle and 16/66/16 px nearer the top, confirming the rounded shape.
+  A separate circle configuration painted circles within the same layout
+  slots, as required by `BoxShape.circle`.
+- One Android startup stopped at the splash route with configured
+  `FilledButton` fitting error `-105` in ActionPill. A disposable static
+  control and subsequent fresh launches of the animated app both passed
+  onboarding. The startup failure was not reproduced during the final
+  visual acceptance.
+
+FreshLine's vendored SDK received the four verified widget source hunks
+and a provenance entry. Analysis of the original indicator through
+FreshLine's package configuration passed. The delivery touched the SDK
+only, and authored-file hashes matched before and after that operation.
 
 For the authored iOS flow, install a FreshLine simulator build on the
 existing approved device and run

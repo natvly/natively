@@ -44,6 +44,7 @@ final class AppBarThemeData {
     this.titleSpacing,
     this.actionsPadding,
     this.elevation,
+    this.scrolledUnderElevation,
     this.backgroundColor,
     this.foregroundColor,
     this.shadowColor,
@@ -71,6 +72,10 @@ final class AppBarThemeData {
   /// Default finite nonnegative elevation in dp for a standard static Android
   /// toolbar. Null keeps native elevation.
   final double? elevation;
+
+  /// Default lifted elevation in dp for the admitted collapsing Android AppBar.
+  /// Null keeps the native lift style.
+  final double? scrolledUnderElevation;
 
   /// Background of the admitted native bar surfaces.
   final Color? backgroundColor;
@@ -106,6 +111,7 @@ final class AppBarThemeData {
     double? titleSpacing,
     EdgeInsetsGeometry? actionsPadding,
     double? elevation,
+    double? scrolledUnderElevation,
     Color? backgroundColor,
     Color? foregroundColor,
     Color? shadowColor,
@@ -121,6 +127,8 @@ final class AppBarThemeData {
     titleSpacing: titleSpacing ?? this.titleSpacing,
     actionsPadding: actionsPadding ?? this.actionsPadding,
     elevation: elevation ?? this.elevation,
+    scrolledUnderElevation:
+        scrolledUnderElevation ?? this.scrolledUnderElevation,
     backgroundColor: backgroundColor ?? this.backgroundColor,
     foregroundColor: foregroundColor ?? this.foregroundColor,
     shadowColor: shadowColor ?? this.shadowColor,
@@ -140,6 +148,7 @@ final class AppBarThemeData {
       other.titleSpacing == titleSpacing &&
       other.actionsPadding == actionsPadding &&
       other.elevation == elevation &&
+      other.scrolledUnderElevation == scrolledUnderElevation &&
       other.backgroundColor == backgroundColor &&
       other.foregroundColor == foregroundColor &&
       other.shadowColor == shadowColor &&
@@ -157,6 +166,7 @@ final class AppBarThemeData {
     titleSpacing,
     actionsPadding,
     elevation,
+    scrolledUnderElevation,
     backgroundColor,
     foregroundColor,
     shadowColor,

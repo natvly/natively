@@ -17,11 +17,12 @@ ownership, material, accessibility and navigation remain native.
 | `backgroundColor`, `foregroundColor`, `shadowColor` | Experimental native paint on both platforms. UIKit retains the modern expanded edge background. Android API 28+ colors existing outline shadows. |
 | `titleTextStyle` | Experimental native plain-label subset in ADR-0063. Explicit child styling and composed content retain their owners. |
 | `elevation` | Experimental on the standard static Android bar. A finite nonnegative dp override can take its value from the component theme. Explicit zero suppresses elevation and omission restores native elevation. UIKit, older hosts, expanded, Search and custom leading hosts retain native elevation. |
-| `scrolledUnderElevation` | Deferred scroll-linked appearance. Stock MDC can set a single lifted target, and the current collapsing composition does not enable lift-on-scroll. |
+| `scrolledUnderElevation` | Experimental on Android medium/large bars with one visible primary vertical scroll view, using paint capability 3. Material owns the lifted state, animation and resting value. Standard bars, Search, UIKit and earlier hosts keep native defaults. |
 | `titleSpacing`, `actionsPadding` | Experimental on standard Android AppBars with intrinsic capability 7. They independently set native title margins and trailing menu spacing, including RTL and fitting. UIKit, expanded bars and earlier hosts retain native placement. |
 | `toolbarTextStyle`, `iconTheme`, `actionsIconTheme` | Experimental native defaults for hosted plain labels and projected glyphs. Icon theme admits size and color. Explicit item styles, composed content, Search and implied native Back retain their styling owners. |
 | `bottom`, `flexibleSpace` | Deferred native tab/collapsing-composition scope. Full Flutter children in those native slots need separate admission. |
-| `notificationPredicate`, `systemOverlayStyle` | Deferred scroll and window appearance scopes. Android and UIKit own collapse and the window controls status-bar glyph appearance. |
+| `notificationPredicate` | Unadmitted arbitrary Dart event filtering. The existing selected primary scroll owns the native association. |
+| `systemOverlayStyle` | Deferred window appearance. The current native window controls the status bar. |
 | `leadingWidth`, `primary` | Unadmitted explicit width and inset ownership. Leading fitting belongs to the platform. The existing Scaffold and navigation controller own top insets. |
 | `automaticallyImplyActions` | Unadmitted end-drawer inference. |
 | `surfaceTintColor`, `shape`, `toolbarOpacity`, `bottomOpacity` | Unadmitted Flutter compositing and shape contracts. The stock native bar owns drawing and transitions. |
@@ -62,7 +63,7 @@ Back behavior, or an expanded title mode.
 | Android standard elevation, same API 37 emulator | On one public Debug process, 14 dp and an explicit red outline produced 34,000 colored pixels in the 2,000 × 70 px sample beginning below the header at y=292. A pushed static AppBar with explicit zero produced zero colored pixels. Back restored 34,000 pixels. Live zero and omission cleared the shadow. Clearing outline color while elevation remained restored the transparent stock Expressive result, observed independently in the stock Toolbar. Clearing and restoring static background paint changed all 48,400 pixels in the sampled central header. |
 | Native UIKit tests | 46 passed, including native route and AppBar item identity, Back-related behavior, independent paint validation and exact native title defaults on clear. |
 | Android focused tests | 41 Robolectric API 34 tests passed for measurement, AppBar Search and AppBar subtree. The clean Counter Android build also has an unrelated debug navigation probe requiring `com.natively.probe.ComposedSheet`. The targeted isolated test run excluded that unused debug activity. The public app APK built without any source exclusion. |
-| Pinned Dart | 1,522 widget, 191 FFI and 287 Natively tests passed. The app-facing example analyzed without findings. Capability projection tests cover Android paint tier 1 and absent exports as well as current hosts. |
+| Pinned Dart | 1,522 widget, 191 FFI and 287 Natively tests passed for the initial component theme. The app-facing example analyzed without findings. Current spacing, item defaults and lift checks are recorded below. |
 
 The isolated Android baseline reproduced the retained subtitle bug. A
 scalar fallback replaced the stock disabled color state `#611D1B20` with
@@ -80,3 +81,7 @@ limitation. The in-place scroll verification above held the title mode
 constant. Sheet implementation changes remain in their separate scope.
 Clean Counter packaging for the independent Android navigation probe also
 remains open.
+
+[Android compact spacing](android_appbar_compact_spacing_2026-11-28.md)
+· [Toolbar item defaults](appbar_action_defaults_2026-11-28.md)
+· [Current native option evidence](appbar_native_options_probe_2026-11-28.md).

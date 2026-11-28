@@ -236,7 +236,7 @@ class _ThemedBar extends StatelessWidget {
 
   final AppBarThemeData data;
   final AppBarThemeData? local;
-  final AppBar bar;
+  final Widget bar;
 
   @override
   Widget build(BuildContext context) {
@@ -701,6 +701,73 @@ void main() {
     );
     addTearDown(expanded.dispose);
     expect(bar(expanded).properties, isNot(contains(key)));
+  });
+
+  test('scroll-linked elevation is independent on additive paint tier 3', () {
+    const theme = AppBarThemeData(
+      elevation: 9,
+      scrolledUnderElevation: 14,
+      backgroundColor: Color(0xff135791),
+    );
+    const expanded = _Screen(
+      direction: TextDirection.ltr,
+      width: 240,
+
+      bar: AppBar(titleSize: AppBarTitleSize.large, title: Text('Documents')),
+    );
+    const flat = _Screen(
+      direction: TextDirection.ltr,
+      width: 240,
+
+      bar: AppBar(
+        titleSize: AppBarTitleSize.large,
+        scrolledUnderElevation: 0,
+
+        title: Text('Documents'),
+      ),
+    );
+    const compact = AppBar(title: Text('Documents'));
+    const liftKey = 'appBarScrolledUnderElevation';
+    const staticKey = 'appBarElevation';
+
+    final fixture = _Fixture(
+      const _ThemedBar(theme, bar: expanded),
+      context: _contextFor(2, paintVersion: 3),
+    );
+    addTearDown(fixture.dispose);
+    final id = bar(fixture).id;
+    expect(bar(fixture).properties[liftKey], const NativeValue.double(14));
+    expect(bar(fixture).properties, isNot(contains(staticKey)));
+    expect(bar(fixture).properties, contains('appBarPaint'));
+
+    fixture.update(const _ThemedBar(theme, bar: flat));
+    expect(bar(fixture).id, id);
+    expect(bar(fixture).properties[liftKey], const NativeValue.double(0));
+
+    fixture.update(const _ThemedBar(AppBarThemeData(), bar: expanded));
+    expect(bar(fixture).id, id);
+    expect(bar(fixture).properties, isNot(contains(liftKey)));
+
+    final standard = _Fixture(
+      const _ThemedBar(theme, bar: compact),
+      context: _contextFor(2, paintVersion: 3),
+    );
+    addTearDown(standard.dispose);
+    expect(bar(standard).properties[staticKey], const NativeValue.double(9));
+    expect(bar(standard).properties, isNot(contains(liftKey)));
+
+    for (final context in [
+      _contextFor(2, paintVersion: 2),
+      _contextFor(1, paintVersion: 1),
+    ]) {
+      final fallback = _Fixture(
+        const _ThemedBar(theme, bar: expanded),
+        context: context,
+      );
+      addTearDown(fallback.dispose);
+      expect(bar(fallback).properties, isNot(contains(liftKey)));
+      expect(bar(fallback).properties, contains('appBarPaint'));
+    }
   });
 
   test('theme toolbar height updates retained standard Android AppBar', () {

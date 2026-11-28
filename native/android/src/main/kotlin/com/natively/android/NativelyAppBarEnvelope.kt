@@ -1,5 +1,6 @@
 package com.natively.android
 
+import android.animation.StateListAnimator
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
@@ -60,6 +61,16 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
 
     private var bar: NativelyAppBar? = null
     private var body: View? = null
+    private data class LiftDefaults(
+        val liftOnScroll: Boolean,
+        val animator: StateListAnimator?,
+        val targetId: Int,
+    )
+    private var liftDefaults: LiftDefaults? = null
+    private var liftTarget: NativelyScrollView? = null
+    private var appliedLiftElevation: Float? = null
+    private var requestedLiftElevation: Float? = null
+
     var requestedBodyWidth = -1
         private set
 
@@ -103,11 +114,13 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
                 bar?.onCollapsingLayoutAdded = null
                 bar?.unmountCollapsing()
                 bar = null
+                setScrolledUnderElevation(null)
             }
             view === body -> {
                 body = null
                 requestedBodyWidth = -1
                 requestedBodyHeight = -1
+                restoreLift()
                 super.removeView(view)
             }
             else -> super.removeView(view)
@@ -122,6 +135,7 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
     fun refreshTheme(theme: Context) {
         themeContext = theme
         val old = appBarLayout
+        restoreLift()
         // The collapse position belongs to the user's scroll, not the theme.
         val offset = ((old.layoutParams as? LayoutParams)?.behavior as? AppBarLayout.Behavior)
             ?.topAndBottomOffset ?: 0
@@ -133,6 +147,80 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
         super.addView(fresh, 0, params)
         bar?.mountCollapsing(fresh)
         dispatchTopInset()
+        refreshLift()
+    }
+
+    fun setScrolledUnderElevation(elevation: Float?) {
+        requestedLiftElevation = elevation
+        refreshLift()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun refreshLift() {
+        val elevation = requestedLiftElevation
+        val target = if (elevation == null || !isShown) null else uniqueNestedScroll(body)
+        if (elevation == null || target == null) {
+            restoreLift()
+            return
+        }
+        if (liftDefaults == null) {
+            liftDefaults = LiftDefaults(
+                appBarLayout.isLiftOnScroll, appBarLayout.stateListAnimator,
+                appBarLayout.liftOnScrollTargetViewId,
+            )
+            appBarLayout.isLiftOnScroll = true
+        }
+        if (liftTarget !== target) {
+            liftTarget = target
+            appBarLayout.setLiftOnScrollTargetView(target)
+            appBarLayout.requestLayout()
+        }
+        if (appliedLiftElevation != elevation) {
+            appliedLiftElevation = elevation
+            // MDC builds the same state-list animator as its XML elevation.
+            appBarLayout.setTargetElevation(elevation)
+        }
+    }
+
+    // Only the primary-scroll enrollment sets nested scrolling. Stop at
+    // another envelope or scroll container, which owns its own descendants.
+    private fun uniqueNestedScroll(root: View?): NativelyScrollView? {
+        var target: NativelyScrollView? = null
+        fun visit(view: View): Boolean {
+            if (view.visibility != View.VISIBLE) return true
+            when (view) {
+                is NativelyScrollView -> if (view.isNestedScrollingEnabled) {
+                    if (target != null) return false
+                    target = view
+                }
+                is NativelyAppBarEnvelope -> return true
+                is ViewGroup -> for (index in 0 until view.childCount) {
+                    if (!visit(view.getChildAt(index))) return false
+                }
+            }
+            return true
+        }
+        return if (root != null && visit(root)) target else null
+    }
+
+    private fun restoreLift() {
+        val defaults = liftDefaults ?: return
+        appBarLayout.setLiftOnScrollTargetViewId(defaults.targetId)
+        appBarLayout.isLiftOnScroll = defaults.liftOnScroll
+        appBarLayout.stateListAnimator = defaults.animator
+        liftDefaults = null
+        liftTarget = null
+        appliedLiftElevation = null
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        refreshLift()
+    }
+
+    override fun onDetachedFromWindow() {
+        restoreLift()
+        super.onDetachedFromWindow()
     }
 
     /** Applies Dart's body size; MDC positions the body. */

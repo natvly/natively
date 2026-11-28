@@ -3540,6 +3540,9 @@ class NativelyAndroidHost(
                     NativelyThemePalette.decode(it.value)
                 }, paint, elevation?.let { (it * density).toFloat() })
             }
+            val lift = (properties["appBarScrolledUnderElevation"] as? NativelyValue.DoubleValue)
+                ?.value?.takeIf { "searchNode" !in properties }
+            nativeBar.setScrolledUnderElevation(lift?.let { (it * density).toFloat() })
         }
     }
 
@@ -4000,7 +4003,7 @@ if (entry is PlatformNode.NativeView) {
             (value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
-            "appBarElevation" -> value is NativelyValue.NullValue ||
+            "appBarElevation", "appBarScrolledUnderElevation" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0 &&
                 (value.value * density).toFloat().isFinite()
             "appBarPaint" -> value is NativelyValue.NullValue ||

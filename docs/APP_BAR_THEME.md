@@ -74,6 +74,13 @@ the selected component theme and the bar to restore stock elevation.
 UIKit, older Android hosts, expanded or scroll-linked bars, and
 bars hosting Search or a custom leading control keep native elevation.
 
+Set `AppBarThemeData(scrolledUnderElevation: 7)` for a medium or large
+Android AppBar with a primary vertical scroll view. Material still owns
+when to lift the header and how to animate it. The header's resting
+elevation follows the native style. Override the theme on the AppBar or
+remove both values to restore the stock lift. A standard toolbar, Search,
+UIKit, a missing primary scroll and older hosts keep their native behavior.
+
 On UIKit, ordinary and collapsed bars can apply background color to the
 native bar. On iOS 26 and later, an expanded large-title bar keeps the
 native scroll-edge background so the title stays visible. Title, subtitle

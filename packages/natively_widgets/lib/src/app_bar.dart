@@ -181,6 +181,7 @@ class AppBar extends NativeControl {
     this.titleSpacing,
     this.actionsPadding,
     this.elevation,
+    this.scrolledUnderElevation,
     this.backgroundColor,
     this.foregroundColor,
     this.shadowColor,
@@ -274,6 +275,12 @@ class AppBar extends NativeControl {
   /// UIKit, expanded bars and bars with a custom leading or Search host keep
   /// their own elevation. Older Android hosts keep their native appearance.
   final double? elevation;
+
+  /// Finite nonnegative dp for the lifted state of an Android medium or large
+  /// AppBar with a primary vertical scroll view. Null follows the component
+  /// theme or native lift style. The native AppBar owns the resting state.
+  /// Standard toolbars, Search, UIKit and older hosts keep native elevation.
+  final double? scrolledUnderElevation;
 
   /// Explicit paint for the supported native background surfaces.
   /// An omitted value follows [AppBarTheme] or the platform appearance.
@@ -547,7 +554,9 @@ class _AppBarElement extends NativeControlElement {
   bool get _supportsPaint {
     final context = root.measurementContext;
     return context?.appBarPaintVersion == 1 ||
-        (context?.platform == 2 && context?.appBarPaintVersion == 2);
+        (context?.platform == 2 &&
+            (context?.appBarPaintVersion == 2 ||
+                context?.appBarPaintVersion == 3));
   }
 
   @override
@@ -805,15 +814,22 @@ class _AppBarElement extends NativeControlElement {
       _validateAppBarColor(channel);
     }
     final elevation = bar.elevation ?? theme.elevation;
-    if (elevation != null &&
-        (!elevation.isFinite ||
-            elevation < 0 ||
-            elevation * paddingDensity > 3.4028234663852886e38)) {
-      throw ArgumentError.value(
-        elevation,
-        'AppBar.elevation',
-        'must fit in finite nonnegative native pixels',
-      );
+    final scrolledElevation =
+        bar.scrolledUnderElevation ?? theme.scrolledUnderElevation;
+    for (final (name, value) in [
+      ('AppBar.elevation', elevation),
+      ('AppBar.scrolledUnderElevation', scrolledElevation),
+    ]) {
+      if (value != null &&
+          (!value.isFinite ||
+              value < 0 ||
+              value * paddingDensity > 3.4028234663852886e38)) {
+        throw ArgumentError.value(
+          value,
+          name,
+          'must fit in finite nonnegative native pixels',
+        );
+      }
     }
     final usesStaticToolbar =
         paddingContext?.platform == 2 &&
@@ -822,12 +838,18 @@ class _AppBarElement extends NativeControlElement {
         bar.search == null;
     final pageBack = NavigationActivity.canImplyPageBack(this);
     final previousTitleSize = _configuration?['appBarTitleSize'];
+    final paintVersion = paddingContext?.appBarPaintVersion;
     _configuration = Map.unmodifiable({
       ...nativeThemeProperties(this, root.measurementContext),
-      if (paddingContext?.appBarPaintVersion == 2 &&
+      if ((paintVersion == 2 || paintVersion == 3) &&
           usesStaticToolbar &&
           elevation != null)
         'appBarElevation': NativeValue.double(elevation),
+      if (paintVersion == 3 &&
+          _androidCollapsing &&
+          bar.search == null &&
+          scrolledElevation != null)
+        'appBarScrolledUnderElevation': NativeValue.double(scrolledElevation),
       if (_supportsPaint && paint.any((color) => color != null))
         'appBarPaint': NativeValue.string(
           jsonEncode([1, for (final color in paint) color?.value]),

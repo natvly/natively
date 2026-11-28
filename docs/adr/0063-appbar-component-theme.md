@@ -129,9 +129,27 @@ and Back restored the same shadow. Live zero and removal also cleared
 it. Clearing both colors restored the transparent defaults without
 requiring a route transition.
 
-Stock MDC AppBarLayout has one lifted target and leaves its unlifted
-elevation at zero. Independent `scrolledUnderElevation` stays outside
-this slice.
+## Native scroll-linked elevation
+
+Coordinating review approved Android's scroll-linked mapping on
+28 November 2026. `AppBar` and `AppBarThemeData` accept a finite
+nonnegative `scrolledUnderElevation` in logical pixels. An explicit
+value, including zero, wins over the nearest component default.
+
+The existing Android medium or large AppBar envelope applies the
+requested value with MDC's public target elevation. It uses the one
+visible primary vertical scroll view already admitted for nested
+scrolling by the Scaffold. The envelope supplies the native lift target
+and keeps the native state transitions and resting elevation. When the
+target or declaration disappears, release the explicit target and
+restore the previous native lift policy and state-list animator. Search,
+the standard toolbar, other unsupported compositions, UIKit and earlier
+hosts retain their defaults. Static `elevation` remains independent.
+
+Android AppBar paint capability 3 adds one optional
+`appBarScrolledUnderElevation` property. The paint tuple and intrinsic
+fitting format stay unchanged. The adapter does not replay offsets,
+observe Dart notifications, or animate a second elevation value.
 
 ## Native toolbar item defaults
 

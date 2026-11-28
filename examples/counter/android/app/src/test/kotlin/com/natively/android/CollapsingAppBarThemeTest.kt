@@ -10,12 +10,14 @@ import android.text.style.ForegroundColorSpan
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -23,6 +25,36 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
 class CollapsingAppBarThemeTest {
+    @Test fun liftUsesOneVisibleNestedScrollAndRestoresTheSameAnimator() {
+        val activity = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        val context = theme(dark = false)
+        val envelope = NativelyAppBarEnvelope(context)
+        val body = FrameLayout(context)
+        val first = NativelyScrollView(context).apply { isNestedScrollingEnabled = true }
+        val second = NativelyScrollView(context).apply { isNestedScrollingEnabled = true }
+        body.addView(first)
+        envelope.addView(body)
+        activity.setContentView(envelope)
+        val native = envelope.appBarLayout
+        val stock = native.stateListAnimator
+
+        envelope.setScrolledUnderElevation(24f)
+        val custom = native.stateListAnimator
+        assertNotSame(stock, custom)
+        envelope.setScrolledUnderElevation(24f)
+        assertSame(custom, native.stateListAnimator)
+
+        body.addView(second)
+        envelope.setScrolledUnderElevation(24f)
+        assertSame(stock, native.stateListAnimator)
+
+        first.visibility = View.INVISIBLE
+        envelope.setScrolledUnderElevation(24f)
+        assertNotSame(stock, native.stateListAnimator)
+        envelope.setScrolledUnderElevation(null)
+        assertSame(stock, native.stateListAnimator)
+    }
+
     @Test fun matchingCharactersRetainTheTitleWithItsCurrentSpans() {
         val light = theme(dark = false)
         val dark = theme(dark = true)

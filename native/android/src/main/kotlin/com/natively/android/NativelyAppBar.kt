@@ -153,6 +153,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             ?.let(android.content.res.ColorStateList::valueOf)
     }
 
+    fun setScrolledUnderElevation(elevation: Float?) {
+        (collapsingHost?.parent as? NativelyAppBarEnvelope)?.setScrolledUnderElevation(elevation)
+    }
+
     private fun applyOutlineShadow(view: View, defaults: View) {
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             view.outlineAmbientShadowColor = paint?.shadow ?: defaults.outlineAmbientShadowColor

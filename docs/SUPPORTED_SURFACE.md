@@ -2020,6 +2020,11 @@ and `AppBarThemeData` for a standard static bar. The explicit bar value
 overrides the theme, including zero. Clearing restores stock elevation.
 UIKit, earlier hosts, expanded/scroll-linked bars, Search and custom
 leading hosts retain their native elevation.
+Android paint capability 3 admits experimental `scrolledUnderElevation`
+for medium and large ordinary AppBars with one visible primary vertical
+scroll view. The existing Material envelope owns lift, animation and
+resting elevation. Clearing or removing the target restores the native
+style. Standard bars, Search, UIKit and earlier hosts keep their defaults.
 See the [guide and runnable example](APP_BAR_THEME.md) and
 [readiness record](tasks/appbar_phase15_readiness.md).
 

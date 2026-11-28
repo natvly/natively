@@ -111,7 +111,7 @@ void main() {
   test(
     'AppBar paint capability leaves context bytes and navigation intact',
     () {
-      for (final capability in [null, 0, 1, 2]) {
+      for (final capability in [null, 0, 1, 2, 3]) {
         final bindings = _Bindings(
           3,
           navigationTier: 13,

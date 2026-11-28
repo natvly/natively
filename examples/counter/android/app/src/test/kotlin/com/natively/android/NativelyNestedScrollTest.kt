@@ -160,6 +160,96 @@ class NativelyNestedScrollTest {
         }
     }
 
+    private fun pagerInVerticalScroll(): Pair<NativelyScrollView, NativelyScrollView> {
+        val outer = NativelyScrollView(context).apply {
+            density = 1f
+            contentWidth = 300.0
+            contentHeight = 900.0
+        }
+        val pager = NativelyScrollView(context).apply {
+            density = 1f
+            scrollDirection = 1
+            pageSnapping = true
+            contentWidth = 900.0
+            contentHeight = 260.0
+            layoutParams = NativelyViewGroup.LayoutParams(width = 300, height = 260)
+        }
+        outer.insertContentChild(pager, 0)
+        outer.measure(
+            View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+        )
+        outer.layout(0, 0, 300, 320)
+        return outer to pager
+    }
+
+    private fun sendTouch(
+        target: View, downTime: Long, elapsed: Long, action: Int, x: Float, y: Float,
+    ) {
+        val delay = downTime + elapsed - SystemClock.uptimeMillis()
+        if (delay > 0) ShadowLooper.idleMainLooper(delay, TimeUnit.MILLISECONDS)
+        val event = MotionEvent.obtain(downTime, downTime + elapsed, action, x, y, 0)
+        try {
+            assertTrue(target.dispatchTouchEvent(event))
+        } finally {
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun pagerKeepsAcceptedDragThroughVerticalDriftAndIntentionalReversal() {
+        for (direction in listOf(1, -1)) {
+            nextGesture()
+            val (outer, pager) = pagerInVerticalScroll()
+            val start = if (direction == 1) 0 else 300
+            pager.scrollTo(start, 0)
+            val down = SystemClock.uptimeMillis()
+            fun send(elapsed: Long, action: Int, x: Float, y: Float) {
+                sendTouch(outer, down, elapsed, action, if (direction == 1) x else 300f - x, y)
+            }
+            fun checkTravel(distance: Int) {
+                assertEquals(start + direction * (distance - slop), pager.scrollX)
+                assertEquals(0, outer.scrollY)
+            }
+
+            send(0, MotionEvent.ACTION_DOWN, 260f, 210f)
+            send(50, MotionEvent.ACTION_MOVE, 210f, 210f)
+            checkTravel(50)
+            send(100, MotionEvent.ACTION_MOVE, 190f, 170f)
+            checkTravel(70)
+            animate(pager, frames = 36)
+            checkTravel(70)
+
+            send(700, MotionEvent.ACTION_MOVE, 60f, 160f)
+            checkTravel(200)
+            send(750, MotionEvent.ACTION_MOVE, 128f, 175f)
+            checkTravel(132)
+            send(800, MotionEvent.ACTION_MOVE, 50f, 175f)
+            checkTravel(210)
+            animate(pager, frames = 36)
+            checkTravel(210)
+            send(1400, MotionEvent.ACTION_MOVE, 50f, 175f)
+            send(1500, MotionEvent.ACTION_MOVE, 50f, 175f)
+            checkTravel(210)
+            send(1650, MotionEvent.ACTION_UP, 50f, 175f)
+            animate(pager)
+            assertEquals(start + direction * 300, pager.scrollX)
+        }
+    }
+
+    @Test
+    fun verticalFirstDiagonalStillDragsTheOuterScroll() {
+        val (outer, pager) = pagerInVerticalScroll()
+        val down = SystemClock.uptimeMillis()
+        sendTouch(outer, down, 0, MotionEvent.ACTION_DOWN, 210f, 210f)
+        sendTouch(outer, down, 50, MotionEvent.ACTION_MOVE, 205f, 170f)
+        sendTouch(outer, down, 100, MotionEvent.ACTION_MOVE, 145f, 110f)
+        sendTouch(outer, down, 650, MotionEvent.ACTION_UP, 145f, 110f)
+
+        assertEquals(60, outer.scrollY)
+        assertEquals(0, pager.scrollX)
+    }
+
     @Test
     fun nestedScrollingIsOffByDefault() {
         assertEquals(false, NativelyScrollView(context).isNestedScrollingEnabled)

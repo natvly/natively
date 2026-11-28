@@ -1105,6 +1105,11 @@ class NativelyScrollView @JvmOverloads constructor(
                     val across = if (scrollDirection == 0) x - gestureStartX else y - gestureStartY
                     if (startsScrollDrag(abs(travel), abs(across))) {
                         isBeingDragged = true
+                        // A pager handling DOWN directly does not get an
+                        // interception callback on MOVE to protect its drag.
+                        if (pageSnapping != null) {
+                            parent?.requestDisallowInterceptTouchEvent(true)
+                        }
                         // As Android's scrolling views do, content moves only by
                         // the distance travelled past the touch slop.
                         val slop = if (travel > 0) touchSlop else -touchSlop

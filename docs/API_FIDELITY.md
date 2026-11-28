@@ -1,5 +1,27 @@
 # API Fidelity
 
+## Router-wide policy · ADR-0031
+
+Verified Flutter 3.47.2 / Dart 3.13.2 at
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. Flutter's widget `Router<T>`
+accepts `key`, `routeInformationProvider`, `routeInformationParser`,
+`routerDelegate`, `backButtonDispatcher` and `restorationScopeId`.
+`Router.withConfig` accepts `key`, `config` and `restorationScopeId`; the
+config groups the same provider, parser, delegate and Back dispatcher. These
+parameters and corresponding properties are not admitted on Natively's
+built-in Router because Natively uses a non-widget location driver with
+Navigator-owned lifetimes and native Back. Flutter's widget-scoped `of`,
+`maybeOf` and inherited widget lifecycle, and browser-history `navigate` and
+`neglect` are outside that same contract. There are no newly deferred Flutter
+Router parameters in this slice.
+
+Natively admits its existing `routes`, `defaultLocation`, `refreshListenable`,
+`debugLogDiagnostics` and optional `guard` as Natively-specific APIs.
+Flutter's core library has no corresponding `NativeRoute`, `NativeRouteState`
+or `RouteGuard`. The shared callback type and the existing route declaration
+are unchanged. The Router-wide guard uses matched leaf state and the existing
+policy and redirect contract. [Router policy decision](adr/0031-router-policy-and-redirect-continuation.md#router-wide-guard-amendment)
+
 ## NavigationBar · ADR-0053
 
 The [complete pinned NavigationBar, NavigationDestination and theme

@@ -1,9 +1,16 @@
 import 'package:natively/natively.dart';
 
 void main() {
-  var signedIn = false;
+  final signedIn = ValueNotifier(false);
   final router = Router(
     defaultLocation: '/',
+    refreshListenable: signedIn,
+    guard: (state) {
+      if (state.location.path == '/account' && !signedIn.value) {
+        return '/sign-in';
+      }
+      return null;
+    },
     routes: [
       NativeRoute<void>(
         path: '/',
@@ -12,14 +19,14 @@ void main() {
 
       NativeRoute<void>(
         path: '/account',
-        guard: (state) => signedIn ? null : '/sign-in',
-        builder: (context, state) => const AccountDetails(),
+        builder: (context, state) =>
+            AccountDetails(onSignOut: () => signedIn.value = false),
       ),
 
       NativeRoute<void>(
         path: '/sign-in',
         builder: (context, state) =>
-            SignInPage(onSignIn: () => signedIn = true),
+            SignInPage(onSignIn: () => signedIn.value = true),
       ),
     ],
   );
@@ -60,10 +67,7 @@ class SignInPage extends StatelessWidget {
 
       body: Center(
         child: TextButton(
-          onPressed: () async {
-            onSignIn();
-            await Navigator.goPath(context, '/account');
-          },
+          onPressed: onSignIn,
 
           child: const Text('Sign in for this demo'),
         ),
@@ -73,14 +77,18 @@ class SignInPage extends StatelessWidget {
 }
 
 class AccountDetails extends StatelessWidget {
-  const AccountDetails({super.key});
+  const AccountDetails({super.key, required this.onSignOut});
+
+  final void Function() onSignOut;
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      appBar: AppBar(title: Text('Account')),
+    return Scaffold(
+      appBar: const AppBar(title: Text('Account')),
 
-      body: Center(child: Text('You are signed in.')),
+      body: Center(
+        child: TextButton(onPressed: onSignOut, child: const Text('Sign out')),
+      ),
     );
   }
 }

@@ -7479,6 +7479,70 @@ void main() {
       expect(fixture.ingress.acknowledged, [same(delivery), same(delivery)]);
     });
 
+    test(
+      'cold and warm links apply the router guard before mounting',
+      () async {
+        final decision = Completer<String?>();
+        final candidates = <Uri>[];
+        final built = <Uri>[];
+        final router = Router(
+          defaultLocation: '/',
+          guard: (state) {
+            candidates.add(state.location);
+            return state.pathParameters['id'] == '42' ? decision.future : null;
+          },
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/store/:id',
+              builder: (_, state) {
+                built.add(state.location);
+                return const Text('Store');
+              },
+            ),
+            NativeRoute<void>(
+              path: '/sign-in',
+              builder: (_, state) {
+                built.add(state.location);
+                return const Text('Sign in');
+              },
+            ),
+          ],
+        );
+        final fixture = _MountedIngressFixture(
+          router,
+          initialUri: 'https://example.test/app/store/42?tag=one&tag=two',
+        );
+        final cold = Uri.parse('/store/42?tag=one&tag=two');
+        final signIn = Uri.parse('/sign-in');
+        await fixture.pump();
+        expect(candidates, [cold]);
+        expect(fixture.preparations, isEmpty);
+        expect(built, isEmpty);
+
+        decision.complete('/sign-in');
+        await fixture.settleNext();
+        expect(candidates, [cold, signIn]);
+        expect(built, contains(signIn));
+        expect(built, isNot(contains(cold)));
+        expect(fixture.ingress.acknowledged, hasLength(1));
+
+        final delivery = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 2,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/store/43?from=link',
+        );
+        final warm = Uri.parse('/store/43?from=link');
+        fixture.ingress.deliver(delivery);
+        await fixture.settleNext();
+        expect(candidates, [cold, signIn, warm]);
+        expect(built, contains(warm));
+        expect(fixture.ingress.acknowledged, hasLength(2));
+        expect(fixture.ingress.acknowledged.last, same(delivery));
+      },
+    );
+
     test('newer warm URI supersedes an asynchronous guarded URI', () async {
       final slowGuard = Completer<String?>();
       final driver = _RecordingRouterDriver(

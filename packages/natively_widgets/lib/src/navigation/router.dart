@@ -140,8 +140,8 @@ final class NativeRoute<T extends Object?> {
   /// change while retaining the same logical sheet route.
   final NavigationPresentation presentation;
 
-  /// Optional policy evaluated on the candidate before content is presented.
-  /// Return null to allow it or a location to redirect it.
+  /// Optional policy evaluated before content is presented, after [Router.guard]
+  /// and any ancestor route guards. Return null to continue or a path to redirect.
   final RouteGuard? guard;
 
   /// Builds the mounted page content with the decoded candidate state.
@@ -375,18 +375,20 @@ final class RouterConfiguration {
 
 /// Built-in path matcher, named-location generator and route policy evaluator.
 ///
-/// Resolution can be asynchronous when a matched route declares a guard.
+/// Resolution can be asynchronous when this router or a matched route declares
+/// a guard.
 final class Router implements RouterDriver {
   Router({
     required List<NativeRoute<dynamic>> routes,
     required String defaultLocation,
+    this.guard,
     this.refreshListenable,
     this.debugLogDiagnostics = false,
   }) : routes = List.unmodifiable(routes),
        defaultLocation = _parseLocation(defaultLocation) {
     if (routes.isEmpty) throw ArgumentError('Router requires routes.');
     _compile(routes, null, const []);
-    // A default must resolve at construction, before an app is mounted.
+    // Validate the default match before the app is mounted.
     final initial = _match(this.defaultLocation);
     if (initial.hierarchy.first.presentation != NavigationPresentation.page) {
       throw ArgumentError('Default location requires a base page.');
@@ -397,6 +399,13 @@ final class Router implements RouterDriver {
   /// Nonempty immutable list of root declarations. Defaults and names are
   /// checked against this route tree when the router is created.
   final List<NativeRoute<dynamic>> routes;
+
+  /// Policy evaluated first for every matched destination, including redirects.
+  ///
+  /// Receives the destination's complete [NativeRouteState]. Return null to
+  /// continue with the matched [NativeRoute.guard] callbacks from root to leaf,
+  /// or return a path to start policy evaluation for another destination.
+  final RouteGuard? guard;
 
   /// Optional caller-owned source for policy refresh. The Navigator subscribes
   /// while attached and can reevaluate a committed redirect when it changes.
@@ -590,9 +599,10 @@ final class Router implements RouterDriver {
             '${intent.kind.name} matched '
             '${_diagnosticText(initial.patterns.last.templateId)} (requested)',
       );
-      if (initial.patterns.every(
-        (pattern) => pattern.definition.guard == null,
-      )) {
+      if (guard == null &&
+          initial.patterns.every(
+            (pattern) => pattern.definition.guard == null,
+          )) {
         return initial.configuration;
       }
       return _resolvePolicy(intent, initial);
@@ -607,15 +617,17 @@ final class Router implements RouterDriver {
     ({RouterConfiguration configuration, List<_RoutePattern> patterns}) initial,
   ) async {
     try {
+      final routerGuard = guard;
       var candidate = initial;
       var redirects = 0;
       final visited = <String>{};
 
       while (true) {
+        final patterns = candidate.patterns;
         final key = [
           candidate.configuration.location.toString(),
           intent.kind.name,
-          ...candidate.patterns.map((pattern) => pattern.templateId),
+          ...patterns.map((pattern) => pattern.templateId),
         ].map(Uri.encodeComponent).join('|');
         if (!visited.add(key)) {
           throw RouterPolicyException(
@@ -625,14 +637,20 @@ final class Router implements RouterDriver {
         }
 
         String? redirect;
-        for (var i = 0; i < candidate.patterns.length; i++) {
-          final guard = candidate.patterns[i].definition.guard;
-          if (guard == null) continue;
+        if (routerGuard != null) {
+          final state =
+              candidate.configuration.hierarchy.last.configuration
+                  as NativeRouteState;
+          redirect = await routerGuard(state);
+        }
+
+        for (var i = 0; redirect == null && i < patterns.length; i++) {
+          final routeGuard = patterns[i].definition.guard;
+          if (routeGuard == null) continue;
           final state =
               candidate.configuration.hierarchy[i].configuration
                   as NativeRouteState;
-          redirect = await guard(state);
-          if (redirect != null) break;
+          redirect = await routeGuard(state);
         }
 
         if (redirect == null) {

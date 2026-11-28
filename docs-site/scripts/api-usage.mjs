@@ -99,6 +99,7 @@ const groups = [
 ];
 
 const options = [
+  ['try', '/contracts/router-policy/#redirect-before-opening-a-page', 'Router.guard NativeRoute.guard'],
   ['try', '/theming/#use-android-system-colors', 'ThemeData.useSystemColors'],
   ['try', '/contracts/native-sheets/#ios-options-and-versions', 'IOSSheetDetent.content Navigator.supportsIOSSheetContentDetentOf'],
   ['try', '/contracts/native-sheets/#android-options', 'AndroidSheetOptions.stops AndroidSheetOptions.initialStop AndroidSheetStop.height AndroidSheetStop.fraction Navigator.supportsAndroidSheetStopsOf'],

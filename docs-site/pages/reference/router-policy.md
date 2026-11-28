@@ -1,18 +1,20 @@
 ## Redirect before opening a page
 
-Add a guard to a `NativeRoute` when a screen requires a condition such as sign-in. Return `null` to let the route open. Return a path such as `/sign-in` to redirect. A guard may return its decision asynchronously.
+Set `Router.guard` for policy shared across the Router's destinations. Add `NativeRoute.guard` for a condition local to a route and its children. Both use `RouteGuard` and can decide asynchronously.
 
-Keep the guard's decision based on app state and the requested path. The destination screen has not opened when the guard runs. Make sure the sign-in page itself can open without the condition that protects the original page.
+For each matched destination, the Router guard runs first with the full location, decoded path parameters, and query values. Returning `null` lets the route guards run from parent to leaf. Returning a path such as `/sign-in` skips the remaining guards for that destination. The new destination goes through the same checks, so allow access to sign-in when the session is signed out.
+
+Router startup, configured app links, and navigation by path or name all use these checks. A separately configured Router applies its own policy. Direct pushes of `NativePageRoute` and native Back or dismissal use the existing stack without resolving a location.
 
 ## Try the signed-out flow
 
-Replace `lib/main.dart` in a generated app with this example. Tap **Open account** while signed out. The guard sends the request to `/sign-in`. The demo sign-in action updates the in-memory condition and calls `goPath` to go to `/account`. Hot restart resets the condition. A real app should validate access again where it reads or writes protected data. A route guard only decides what screen to open.
+Replace `lib/main.dart` in a generated app with this example. Tap **Open account** while signed out and the Router guard sends the request to `/sign-in`. Tap **Sign in for this demo** and the session notification retries the original account request. Tap **Sign out** from Account to redirect back to sign-in. Hot restart resets the session. A real app should validate access again where it reads or writes protected data.
 
 {{example:guarded_route.dart}}
 
 ## Choose how to recheck access
 
-If a guard decision must be rechecked when app state changes, have `Router.refreshListenable` observe a `ChangeNotifier` or `ValueNotifier` that the app owns. Keep the routing object and its policy input alive for the app's lifetime. A guard may return a future. Keep side effects out of the decision and make sure a failure or redirect loop has a reachable fallback. Use the [paths guide](/navigation/#receive-links-from-the-operating-system) to exercise the same route from an external link.
+Use `Router.refreshListenable` with a `ChangeNotifier` or `ValueNotifier` that the app owns. A notification retries an eligible redirected request or checks the current location. To request the same check explicitly, call `Navigator.of(context).reevaluateRoutes()`. Keep side effects out of the guard and let it return the decision. Use the paths guide to exercise the same route from an external link. [Receive links from the operating system](/navigation/#receive-links-from-the-operating-system)
 
 ## Inspect route policy failures
 

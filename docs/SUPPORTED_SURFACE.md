@@ -2488,3 +2488,14 @@ independently and ordinary IndexedStack children are never inferred to be routes
 Locations use templates, omitting parameter/query values and result payloads.
 Existing framework error reporting is unchanged; diagnostic failure summaries do
 not repeat exception messages/stacks. See [usage, output and evidence](tasks/router_diagnostics_2026-11-19/README.md).
+
+### Router-wide guard
+
+`Router(guard: ...)` is an **experimental Natively extension** using the
+existing `RouteGuard` type. It receives the matched leaf's `NativeRouteState`
+and runs before that candidate's route guards, including after redirects.
+The existing error, redirect and refresh rules apply to the default location,
+configured links and path/name operations. An omitted guard preserves the
+existing route-only behavior and synchronous unguarded path. Direct imperative
+routes and native Back or dismissal do not perform location resolution.
+[Accepted decision](adr/0031-router-policy-and-redirect-continuation.md#router-wide-guard-amendment)

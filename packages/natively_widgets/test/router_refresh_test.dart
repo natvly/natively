@@ -1328,6 +1328,90 @@ void main() {
   });
 
   test(
+    'router guard follows auth refresh and leaves imperative Back native',
+    () async {
+      final session = _Refresh();
+      var signedIn = false;
+      final seen = <String>[];
+      final h = _MountedRouter(
+        Router(
+          defaultLocation: '/account?from=start',
+          refreshListenable: session,
+          guard: (state) {
+            seen.add(state.location.toString());
+            return !signedIn && state.location.path == '/account'
+                ? '/login'
+                : null;
+          },
+          routes: [
+            NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+            NativeRoute<void>(
+              path: '/account',
+              name: 'account',
+              builder: (_, _) => const _Leaf(),
+            ),
+          ],
+        ),
+      );
+      addTearDown(() {
+        h.dispose();
+        session.dispose();
+      });
+
+      await h.mount();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation?.path, '/login');
+      expect(seen, ['/account?from=start', '/login']);
+
+      signedIn = true;
+      session.signal();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation, Uri.parse('/account?from=start'));
+
+      final named = h.navigator.goNamed(
+        'account',
+        queryParameters: {
+          'from': ['named'],
+        },
+      );
+      await h.settle(await h.nextPrepare());
+      await named;
+      expect(h.navigator.committedLocation, Uri.parse('/account?from=named'));
+      expect(seen, [
+        '/account?from=start',
+        '/login',
+        '/account?from=start',
+        '/account?from=named',
+      ]);
+
+      final result = h.navigator.push<void>(
+        NativePageRoute<void>(
+          builder: (_) => const _Leaf(),
+          settings: const RouteSettings(name: '/account'),
+        ),
+      );
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation, isNull);
+      session.signal();
+      await h.pump();
+      expect(seen, hasLength(4));
+      expect(h.prepareCount, 4);
+
+      await h.nativeBack(commit: true);
+      await result;
+      expect(h.navigator.committedLocation, Uri.parse('/account?from=named'));
+      expect(seen, hasLength(4));
+
+      signedIn = false;
+      session.signal();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation?.path, '/login');
+      expect(seen, hasLength(6));
+      expect(seen.skip(4), ['/account?from=named', '/login']);
+    },
+  );
+
+  test(
     'cold ingress redirect retries the original URI after refresh',
     () async {
       final source = _Refresh();
@@ -2014,13 +2098,15 @@ void main() {
     );
 
     test(
-      'redirected ${kind.name} binds caller result only after Account commits',
+      'router guard binds ${kind.name} result only after Account commits',
       () async {
         var signedIn = false;
         final source = _Refresh();
         final router = Router(
           defaultLocation: '/',
           refreshListenable: source,
+          guard: (state) =>
+              !signedIn && state.location.path == '/account' ? '/login' : null,
           routes: [
             NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
             NativeRoute<void>(
@@ -2029,7 +2115,6 @@ void main() {
             ),
             NativeRoute<String>(
               path: '/account',
-              guard: (_) => signedIn ? null : '/login',
               builder: (_, _) => const _Leaf(),
             ),
             NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),

@@ -65,6 +65,9 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import kotlin.math.ceil
 
@@ -1512,6 +1515,13 @@ class NativelyAndroidHost(
     }
 
     private val nativeImageProperties = HashMap<Long, MutableMap<String, NativelyValue>>()
+    private var managedImageAssetInFlight = false
+    private val managedImageAssetWorker by lazy {
+        ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, ArrayBlockingQueue(1)) { task ->
+            Thread(task, "NativelyImageAsset").apply { isDaemon = true }
+        }
+    }
+
     val decorationStates = HashMap<Long, NodeDecorationState>()
 
     fun getDecorationState(nodeId: Long): NodeDecorationState? = decorationStates[nodeId]
@@ -5514,7 +5524,13 @@ if (entry is PlatformNode.NativeView) {
             state.imageUri = source.uri
             state.imageScale = source.scale
             view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            loadImage(source.uri, nodeId)
+            if (source.uri.startsWith("asset://")) {
+                state.imageErrorCode = "asset"
+                state.imageLoad = NativelyImageLoad().apply { managedAssetPending = true }
+                startNextManagedImageAsset()
+            } else {
+                loadImage(source.uri, nodeId)
+            }
             return true
         }
         if (view !is NativelyImageView) return false
@@ -5539,6 +5555,61 @@ if (entry is PlatformNode.NativeView) {
             else return
         state.imageReported = true
         eventDispatcher?.invoke(nodeId, "imageState", payload.toString().toByteArray(Charsets.UTF_8))
+    }
+
+    private fun startNextManagedImageAsset() {
+        if (managedImageAssetInFlight) return
+
+        // Pending work lives in mounted source state. The worker never queues
+        // assets that have been replaced or unmounted while another decode ran.
+        val nodeId = nativeImageProperties.keys.firstOrNull {
+            decorationStates[it]?.imageLoad?.managedAssetPending == true
+        } ?: return
+        val view = registry.getValue(nodeId)
+        val state = decorationStates.getValue(nodeId)
+        val load = checkNotNull(state.imageLoad)
+        val token = checkNotNull(state.imageSourceToken)
+        val uri = checkNotNull(state.imageUri)
+        val assetName = uri.removePrefix("asset://")
+        val assets = contextProvider()?.assets
+        val mainHandler = Handler(Looper.getMainLooper())
+
+        managedImageAssetInFlight = true
+        load.managedAssetPending = false
+        managedImageAssetWorker.execute {
+            var bitmap: Bitmap? = null
+            var error: String? = null
+            if (!load.cancelled) {
+                val bytes = try {
+                    assets?.open("natively_assets/$assetName")?.use { it.readBytes() }
+                } catch (failure: Exception) {
+                    error = failure.message ?: failure.javaClass.simpleName
+                    null
+                }
+                if (bytes == null) {
+                    error = "Asset \"$assetName\" was not found/read from the Android asset bundle. " +
+                        "Declare it under natively.assets in pubspec.yaml and rerun natively run/build. " +
+                        "(${error ?: "Android Context unavailable"})"
+                } else if (!load.cancelled) {
+                    bitmap = try { decodeImageBytes(bytes) } catch (_: Exception) { null }
+                    if (bitmap == null) error = "Asset \"$assetName\" exists but could not be decoded as an image."
+                }
+            }
+
+            mainHandler.post {
+                try {
+                    if (!load.cancelled && registry[nodeId] === view && decorationStates[nodeId] === state &&
+                        state.imageLoad === load && state.imageSourceToken == token) {
+                        state.bitmap = bitmap
+                        error?.let { reportImageError(state, nodeId, uri, it) }
+                        notifyNativeImage(state, nodeId)
+                    }
+                } finally {
+                    managedImageAssetInFlight = false
+                    startNextManagedImageAsset()
+                }
+            }
+        }
     }
 
     private var navigationArtwork = emptyMap<Long, Map<Int, Long>>()

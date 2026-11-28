@@ -90,6 +90,9 @@ internal class NativelyImageLoad {
     @Volatile var cancelled = false
     @Volatile var connection: HttpURLConnection? = null
 
+    // Set and consumed only on the host main thread.
+    var managedAssetPending = false
+
     fun cancel() {
         cancelled = true
         connection?.disconnect()

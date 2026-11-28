@@ -68,6 +68,9 @@ class ImageCompositionTest {
     private fun source(server: Server, token: String, path: String = "a") =
         NativelyValue.StringValue("[1,\"$token\",\"http://127.0.0.1:${server.server.localPort}/$path\",1]")
 
+    private fun asset(token: String, name: String) =
+        NativelyValue.StringValue("[1,\"$token\",\"asset://$name\",1]")
+
     private fun fixture(name: String = "wide.png") = File(checkNotNull(System.getProperty("natively.image.repo")),
         "examples/image_composition/assets/$name").readBytes()
 
@@ -78,6 +81,81 @@ class ImageCompositionTest {
             Shadows.shadowOf(Looper.getMainLooper()).idle()
         }
         assertTrue(condition())
+    }
+
+    @Test fun managedAssetReplacementAndRetirementOnlyPublishCurrentLoads() {
+        var publishedOffMain = false
+        host.eventDispatcher = { _, name, bytes ->
+            if (name == "imageState") {
+                publishedOffMain = publishedOffMain || Looper.myLooper() != Looper.getMainLooper()
+                events.add(JSONArray(String(bytes!!)))
+            }
+        }
+        val dispatch = host.eventDispatcher
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.CreateNode(1, "UIView"),
+            NativelyCommand.SetProperty(1, "imageSource", asset(first, "missing.png")),
+            NativelyCommand.RegisterEvent(1, "imageState"),
+        )))
+        val state = host.getDecorationState(1)!!
+        val replaced = state.imageLoad!!
+        assertNull(state.bitmap)
+        assertTrue(events.isEmpty())
+
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.SetProperty(1, "imageSource", asset(second, "wide.png")),
+            NativelyCommand.CreateNode(2, "UIView"),
+            NativelyCommand.SetProperty(2, "imageSource", asset(first, "wide.png")),
+            NativelyCommand.RegisterEvent(2, "imageState"),
+        )))
+        assertTrue(replaced.cancelled)
+        val removed = host.getDecorationState(2)!!.imageLoad!!
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.UnregisterEvent(2, "imageState"),
+            NativelyCommand.DeleteNode(2),
+        )))
+        assertTrue(removed.cancelled)
+        await { events.isNotEmpty() }
+        val ready = events.single()
+        assertEquals(second, ready.getString(1))
+        assertEquals(1, ready.getInt(2))
+        assertEquals(80, ready.getInt(3))
+        assertEquals(40, ready.getInt(4))
+
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.SetProperty(1, "imageSource", asset(third, "wide.png")),
+        )))
+        val reset = state.imageLoad!!
+        host.reset()
+        assertTrue(reset.cancelled)
+        host.eventDispatcher = dispatch
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.CreateNode(1, "UIView"),
+            NativelyCommand.SetProperty(1, "imageSource", asset(first, "missing.png")),
+            NativelyCommand.RegisterEvent(1, "imageState"),
+        )))
+        await { events.size >= 2 }
+        assertEquals(listOf(second, first), events.map { it.getString(1) })
+        assertEquals(2, events[1].getInt(2))
+        assertEquals("asset", events[1].getString(5))
+        assertNull(host.getDecorationState(1)!!.bitmap)
+        assertFalse(publishedOffMain)
+        host.reset()
+    }
+
+    @Test fun bundledDecorationStillDecodesBeforeCommitReturns() {
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.CreateNode(1, "UIView"),
+            NativelyCommand.SetFrame(1, 0.0, 0.0, 100.0, 60.0),
+            NativelyCommand.SetProperty(1, "imageUri", NativelyValue.StringValue("asset://wide.png")),
+            NativelyCommand.SetProperty(1, "imageFit", NativelyValue.IntValue(0)),
+            NativelyCommand.SetProperty(1, "imageCenterSlice", NativelyValue.StringValue("20,10,60,30")),
+        )))
+        val bitmap = host.getDecorationState(1)?.bitmap
+        assertEquals(80, bitmap?.width)
+        assertEquals(40, bitmap?.height)
+        assertTrue(events.isEmpty())
+        host.reset()
     }
 
     @Test fun acquisitionWithoutPixelsBindsNativeResultAndReportsFailure() {
@@ -271,8 +349,13 @@ class ImageCompositionTest {
             else -> error("Not used by these independent fixtures")
         }
         payload.flip()
-        val result = ByteBuffer.allocate(16+payload.remaining()).order(ByteOrder.LITTLE_ENDIAN)
-        result.putInt(0x5654414e); result.putInt(8); result.putInt(commands.size); result.putInt(payload.remaining()); result.put(payload); result.flip()
+        val result = ByteBuffer.allocate(16 + payload.remaining()).order(ByteOrder.LITTLE_ENDIAN)
+        result.putInt(NativelyWireDecoder.MAGIC)
+        result.putInt(NativelyWireDecoder.ABI_VERSION)
+        result.putInt(commands.size)
+        result.putInt(payload.remaining())
+        result.put(payload)
+        result.flip()
         return host.applyMutations(result)
     }
 }

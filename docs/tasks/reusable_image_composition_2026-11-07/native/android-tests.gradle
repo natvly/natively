@@ -3,6 +3,17 @@ gradle.projectsEvaluated {
     if (app == null) return
     def repository = new File(gradle.rootProject.projectDir, '../../..').canonicalFile
     app.android.sourceSets.test.java.srcDir(new File(repository, 'docs/tasks/reusable_image_composition_2026-11-07/native/android'))
+    def managedAssets = app.layout.buildDirectory.dir('image-composition-test-assets')
+    def stageAssets = app.tasks.register('stageImageCompositionTestAssets', Sync) {
+        into managedAssets
+        from(new File(repository, 'examples/image_composition/assets')) {
+            into 'natively_assets'
+        }
+    }
+    app.android.sourceSets.debug.assets.srcDir(managedAssets.get().asFile)
+    app.tasks.matching { it.name == 'mergeDebugAssets' }.configureEach {
+        dependsOn stageAssets
+    }
     app.tasks.withType(Test).configureEach {
         systemProperty 'natively.image.repo', repository.absolutePath
     }

@@ -3240,8 +3240,11 @@ public final class NativelyIosHost: NSObject {
         }
 
         // 8. Borders
-        for b in state.borderLayers {
-            b.removeFromSuperlayer()
+        // The inside ring is a single contour that can follow an animated
+        // resize only if it stays attached to its paint plane.
+        let retainedRing = state.perSideBorders == nil ? state.borderLayers.first as? CAShapeLayer : nil
+        for border in state.borderLayers where border !== retainedRing {
+            border.removeFromSuperlayer()
         }
         state.borderLayers.removeAll()
 
@@ -3315,14 +3318,18 @@ public final class NativelyIosHost: NSObject {
                 )
             }
 
-            let bl = CAShapeLayer()
+            let bl = retainedRing ?? CAShapeLayer()
             bl.frame = bounds
             bl.path = ringPath
             bl.fillRule = .evenOdd
             bl.fillColor = argbToUIColor(argb).cgColor
             bl.strokeColor = nil
-            hostLayer.addSublayer(bl)
+            if bl.superlayer !== hostLayer {
+                hostLayer.addSublayer(bl)
+            }
             state.borderLayers.append(bl)
+        } else {
+            retainedRing?.removeFromSuperlayer()
         }
 
         // 9. Blend Mode.  The filter belongs to the decoration paint layers,
@@ -3542,7 +3549,10 @@ public final class NativelyIosHost: NSObject {
     private func applyViewFrame(_ frame: CGRect, to view: UIView, nodeId: UInt64) {
         #if canImport(UIKit)
         let previousBounds = view.bounds
-        let retainedGradient = decorationStates[nodeId]?.gradientLayer
+        let decoration = decorationStates[nodeId]
+        let retainedGradient = decoration?.gradientLayer
+        let shapePaths = UIView.areAnimationsEnabled && UIView.inheritedAnimationDuration > 0 &&
+            view.frame.size != frame.size ? retainedDecorationShapes(decoration) : []
         #endif
 
         view.frame = frame
@@ -3557,29 +3567,38 @@ public final class NativelyIosHost: NSObject {
             image.setNeedsLayout()
             image.layoutIfNeeded()
         }
-        if let retainedGradient, retainedGradient === decorationStates[nodeId]?.gradientLayer,
-           resized, view.bounds.origin == previousBounds.origin {
-            synchronizeGradientResize(retainedGradient, with: view)
+        if resized, view.bounds.origin == previousBounds.origin {
+            let gradient = retainedGradient === decoration?.gradientLayer ? retainedGradient : nil
+            synchronizeDecorationResize(gradient, shapePaths: shapePaths, with: view)
         }
         #endif
     }
 
     #if canImport(UIKit)
-    private func synchronizeGradientResize(_ gradient: CAGradientLayer, with view: UIView) {
-        guard UIView.areAnimationsEnabled, UIView.inheritedAnimationDuration > 0,
-              gradient.mask == nil, CATransform3DIsIdentity(gradient.transform),
-              let plane = gradient.superlayer, plane.superlayer === view.layer,
-              plane.bounds.size == view.bounds.size, gradient.bounds.size == view.bounds.size,
+    private func retainedDecorationShapes(_ state: NodeDecorationState?) -> [(CAShapeLayer, CGPath)] {
+        guard let state else { return [] }
+
+        let ring = state.perSideBorders == nil ? state.borderLayers.first as? CAShapeLayer : nil
+        return [state.maskLayer, state.colorLayer as? CAShapeLayer, ring].compactMap { layer in
+            guard let layer, let path = layer.presentation()?.path ?? layer.path else { return nil }
+
+            return (layer, path)
+        }
+    }
+
+    private func synchronizeDecorationResize(
+        _ gradient: CAGradientLayer?, shapePaths: [(CAShapeLayer, CGPath)], with view: UIView
+    ) {
+        guard gradient != nil || !shapePaths.isEmpty,
+              UIView.areAnimationsEnabled, UIView.inheritedAnimationDuration > 0,
               let nativeSize = view.layer.animation(forKey: "bounds.size") as? CABasicAnimation,
               nativeSize.keyPath == "bounds.size", nativeSize.isAdditive,
               let from = nativeSize.fromValue as? NSValue, let to = nativeSize.toValue as? NSValue,
               let size = nativeSize.copy() as? CABasicAnimation,
               let center = nativeSize.copy() as? CABasicAnimation else { return }
 
-        // UIKit supplies an additive size animation for the retained view.
-        // Both paint layers fill its bounds and are centered, so their local
-        // center delta is half the size delta, independent of any view motion.
-        // Retain UIKit's timing without running its completion on extra layers.
+        // A paint layer fills local bounds. Its center moves by half the
+        // native size delta, independent of motion of its owning UIView.
         size.delegate = nil
         center.delegate = nil
         center.keyPath = "position"
@@ -3587,10 +3606,49 @@ public final class NativelyIosHost: NSObject {
                                                    y: from.cgSizeValue.height / 2))
         center.toValue = NSValue(cgPoint: CGPoint(x: to.cgSizeValue.width / 2,
                                                  y: to.cgSizeValue.height / 2))
-        for layer in [plane, gradient] {
+
+        func animateFrame(_ layer: CALayer) {
             layer.add(size, forKey: "bounds.size")
             layer.add(center, forKey: "position")
         }
+
+        var paintPlane: CALayer?
+        if let gradient, gradient.mask == nil, CATransform3DIsIdentity(gradient.transform),
+           let plane = gradient.superlayer, plane.superlayer === view.layer,
+           plane.bounds.size == view.bounds.size, gradient.bounds.size == view.bounds.size {
+            animateFrame(gradient)
+            paintPlane = plane
+        }
+
+        func elements(_ path: CGPath) -> [CGPathElementType] {
+            var result: [CGPathElementType] = []
+            path.applyWithBlock { result.append($0.pointee.type) }
+            return result
+        }
+
+        for (shape, previousPath) in shapePaths {
+            let plane = shape.superlayer
+            let attached = shape === view.layer.mask || plane?.superlayer === view.layer
+            guard attached, shape.bounds.size == view.bounds.size,
+                  let path = shape.path, elements(previousPath) == elements(path),
+                  let contour = nativeSize.copy() as? CABasicAnimation else { continue }
+
+            if let plane, plane.superlayer === view.layer, plane.bounds.size == view.bounds.size {
+                paintPlane = plane
+            }
+            animateFrame(shape)
+
+            // Core Animation interpolates contours with matching elements.
+            // A clipping or border topology change keeps its ordinary update.
+            contour.delegate = nil
+            contour.keyPath = "path"
+            contour.isAdditive = false
+            contour.fromValue = previousPath
+            contour.toValue = path
+            contour.byValue = nil
+            shape.add(contour, forKey: "path")
+        }
+        if let paintPlane { animateFrame(paintPlane) }
     }
     #endif
 

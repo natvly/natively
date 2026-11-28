@@ -68,3 +68,46 @@ outside this verification, as were physical devices and legacy iOS runtimes.
 Platform references: [UIKit view animation](https://developer.apple.com/documentation/uikit/uiview),
 [Core Animation size interpolation](https://developer.apple.com/documentation/quartzcore/cabasicanimation),
 and [keyboard guide safe-area policy](https://developer.apple.com/documentation/uikit/uikeyboardlayoutguide/usesbottomsafearea).
+
+## Onboarding follow-up
+
+FreshLine's onboarding uses an expanding-width, fixed-height card, a
+`ClipRRect` around its cover photo, and shaped badge fills and borders
+inside an ordinary scrolling body. A second recording shows an intermediate
+cutoff during rotation. Both endpoints already had the authored photo sizes
+of 400 × 342 pt in portrait and 916 × 342 pt in landscape.
+
+On an iPhone 18 Pro Max simulator with iOS 27.0, a return to portrait sampled
+the clip and photo view at 833.72 pt wide while the clip path already measured
+400 pt. The adjacent badge rail was 801.72 pt wide while its fill and border
+already measured 368 pt. UIKit's presentation frames for the labels and image
+pixels tracked their parent frames. The rounded paint paths were the early
+updates.
+
+The existing iOS decoration host now retains the uniform inside border ring
+alongside its shaped fill and explicit clip mask. The native resize timing
+also drives their presentation contours and local layer geometry. The
+host interpolates paths with compatible elements inside Core Animation.
+Path changes with different elements use their ordinary committed update.
+Paint ordering, the clip's ownership of child visibility, and Dart layout
+remain in their original components.
+
+The exact app composition completed portrait → landscape right → portrait →
+landscape left → portrait. The previous host disagreed with the enclosing
+view in all 63 comparable intermediate samples. The corrected host had zero
+mask, rail-fill, or rail-border deviations beyond 0.05 pt in 64 intermediate
+samples. The photo covered its clip, and the trailing badge kept a 6 pt
+spacing from the rail throughout.
+
+The bottom badge can lie below the initial landscape viewport because the
+app keeps its authored card height. Advancing the native list to the end of
+its allowed range moved the badge's bottom from y=465.17 to y=385.17 in
+the 440 pt viewport. The card size and app layout were preserved.
+
+Twelve focused UIKit tests passed, covering rounded clipping and paint during resize,
+shape pixels, existing gradient and image resize, border placement, shadows,
+and the keyboard observation. The old host failed the new resize regression
+on the clip and paint dimensions and discarded its border ring on resize.
+The iOS 27 run covers normal completed rotations. Independently transformed
+decoration, shaped-gradient animation and overlapping live geometry requests
+were outside this run.

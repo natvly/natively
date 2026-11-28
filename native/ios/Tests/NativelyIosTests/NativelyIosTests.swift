@@ -3700,6 +3700,78 @@ final class NativelyIosTests: XCTestCase {
     }
     #endif
 
+    #if canImport(UIKit)
+    @MainActor
+    func testRoundedClipFillAndBorderTrackTheNativeResize() throws {
+        let host = NativelyIosHost()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer { host.reset(); window.isHidden = true }
+
+        let box: UInt64 = 3920
+        let model = buildBatchBuffer(commands: [
+            .createNode(id: box, viewType: "UIView"),
+            .setFrame(id: box, x: 0, y: 0, width: 260, height: 160),
+            .setProperty(id: box, name: "borderRadius", value: .doubleValue(26)),
+            .setProperty(id: box, name: "clipBehavior", value: .intValue(1)),
+            .setProperty(id: box, name: "backgroundColor", value: .colorValue(0xFF2D673A)),
+            .setProperty(id: box, name: "borderColor", value: .colorValue(0xFFFFA500)),
+            .setProperty(id: box, name: "borderWidth", value: .doubleValue(2)),
+        ])
+        XCTAssertEqual(model.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        XCTAssertEqual(host.mountContentRoot(box), .ok)
+        let view = try XCTUnwrap(host.registry[box])
+        let state = try XCTUnwrap(host.getDecorationState(nodeId: box))
+        let clip = try XCTUnwrap(state.maskLayer)
+        let plane = try XCTUnwrap(state.backgroundLayer)
+        let fill = try XCTUnwrap(state.colorLayer as? CAShapeLayer)
+        let border = try XCTUnwrap(state.borderLayers.first as? CAShapeLayer)
+        CATransaction.flush()
+
+        let next = buildBatchBuffer(commands: [
+            .setFrame(id: box, x: 13, y: 43, width: 120, height: 190),
+        ])
+        UIView.animate(withDuration: 0.8) {
+            XCTAssertEqual(next.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+            XCTAssertTrue(state.maskLayer === clip)
+            XCTAssertTrue(state.colorLayer === fill)
+            XCTAssertTrue(state.borderLayers.first === border)
+        }
+
+        let sampled = expectation(description: "Retained rounded paint tracks the native bounds")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            defer { sampled.fulfill() }
+            guard let owner = view.layer.presentation(),
+                  let paintPlane = plane.presentation(),
+                  let animatedClip = owner.mask as? CAShapeLayer else {
+                return XCTFail("Expected mounted presentation layers")
+            }
+            XCTAssertGreaterThan(owner.bounds.width, 120)
+            XCTAssertLessThan(owner.bounds.width, 260)
+            XCTAssertEqual(paintPlane.frame.width, owner.bounds.width, accuracy: 0.02)
+
+            let paths = [animatedClip, fill.presentation() as? CAShapeLayer, border.presentation() as? CAShapeLayer]
+            for layer in paths {
+                guard let layer, let path = layer.path else { return XCTFail("Expected retained shape path") }
+                XCTAssertEqual(layer.frame.minX, 0, accuracy: 0.02)
+                XCTAssertEqual(layer.frame.minY, 0, accuracy: 0.02)
+                XCTAssertEqual(path.boundingBox.width, owner.bounds.width, accuracy: 0.02)
+                XCTAssertEqual(path.boundingBox.height, owner.bounds.height, accuracy: 0.02)
+                XCTAssertFalse(path.contains(CGPoint(x: 3, y: 3), using: layer.fillRule == .evenOdd ? .evenOdd : .winding))
+            }
+        }
+        wait(for: [sampled], timeout: 2)
+        for shape in [clip, fill, border] {
+            let bounds = try XCTUnwrap(shape.path).boundingBox
+            XCTAssertEqual(bounds.width, 120, accuracy: 0.02)
+            XCTAssertEqual(bounds.height, 190, accuracy: 0.02)
+        }
+    }
+    #endif
+
     func testMultipleShadowsAndSpread() {
         NativelyIosHost.shared.reset()
 

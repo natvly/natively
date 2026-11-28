@@ -123,6 +123,8 @@ class NativelyAndroidHost(
     val registry: MutableMap<Long, View> = object : AbstractMutableMap<Long, View>() {
         override fun get(key: Long): View? = (platformNodes[key] as? PlatformNode.NativeView)?.view
 
+        override fun containsKey(key: Long): Boolean = platformNodes[key] is PlatformNode.NativeView
+
         override fun put(key: Long, value: View): View? {
             check(platformNodes[key] !is PlatformNode.NativeItem)
             val previous = get(key)
@@ -2059,13 +2061,28 @@ class NativelyAndroidHost(
 
         // Shadow state for Phase A validation
         val shadowNodes = HashSet(platformNodes.keys)
-        val shadowPassiveText = registry.filterValues {
-            it is NativelySelectableTextView && !it.isTextSelectable
-        }.keys.toMutableSet()
+        val shadowPassiveText = HashSet<Long>()
         val shadowTypes = HashMap<Long, String>()
         val shadowHostedGlyphs = HashSet<Long>()
-        for ((id, view) in registry) {
+        val shadowProgress = LinkedHashMap<Long, MutableMap<String, NativelyValue>>()
+        val shadowPreferred = LinkedHashMap<Long, Array<Double?>>()
+        val shadowSearch = LinkedHashMap<Long, MutableMap<String, NativelyValue>>()
+        val shadowTabPanes = LinkedHashMap<Long, List<Long>>()
+
+        // Snapshot the authoritative registry once. Iterating its View
+        // projection materializes a filtered key snapshot on each traversal.
+        for ((id, node) in platformNodes) {
+            if (node is PlatformNode.NativeItem) {
+                shadowTypes[id] = "AppBarIconButton"
+                continue
+            }
+            val view = (node as PlatformNode.NativeView).view
+            if (view is NativelySelectableTextView && !view.isTextSelectable) shadowPassiveText.add(id)
             if (view is NativelyLabel && view.hostedGlyph != null) shadowHostedGlyphs.add(id)
+            if (view is NativelyViewGroup) {
+                shadowPreferred[id] = arrayOf(view.hostedPreferredWidth, view.hostedPreferredHeight)
+            }
+
             shadowTypes[id] = when (view) {
                 is TextView -> when {
                     view is Button -> "UIButton"
@@ -2075,20 +2092,26 @@ class NativelyAndroidHost(
                 }
                 is NativelyParagraph -> "NativeParagraph"
                 is NativelyImageView -> "UIImageView"
-                is NativelyAppBarSearch -> "AppBarSearch"
+                is NativelyAppBar -> "AppBar"
+                is NativelyCircularProgress -> {
+                    shadowProgress[id] = HashMap(view.properties)
+                    "NativeCircularProgress"
+                }
+                is NativelyAppBarSearch -> {
+                    shadowSearch[id] = HashMap(view.properties)
+                    "AppBarSearch"
+                }
                 is NativelyScrollView -> "UIScrollView"
                 is NativelyAppBarEnvelope -> "AppBarEnvelope"
-                is NativelyTabShell -> "NavigationShell"
+                is NativelyTabShell -> {
+                    val panes = view.paneRoots
+                    if (panes.isNotEmpty()) shadowTabPanes[id] = panes
+                    "NavigationShell"
+                }
                 is NativelyNavigationBar -> "NavigationBar"
                 is NativelyGlassSurface -> "GlassContainer"
-                is NativelyViewGroup -> "UIView"
                 else -> "UIView"
             }
-        }
-                platformNodes.forEach { (id, node) ->
-            if (node is PlatformNode.NativeItem) shadowTypes[id] = "AppBarIconButton"
-            if (registry[id] is NativelyAppBar) shadowTypes[id] = "AppBar"
-            if (registry[id] is NativelyCircularProgress) shadowTypes[id] = "NativeCircularProgress"
         }
         configuredButtonProperties.forEach { (id, properties) ->
             if (shadowTypes[id] !in setOf("AppBar", "AppBarIconButton") && properties.containsKey("buttonFamily")) {
@@ -2096,14 +2119,6 @@ class NativelyAndroidHost(
             }
         }
         val shadowButtonProperties = configuredButtonProperties.mapValues { HashMap(it.value) }.toMutableMap()
-        val shadowProgress = registry.mapNotNull { (id, view) -> (view as? NativelyCircularProgress)?.let { id to HashMap(it.properties) } }.toMap().toMutableMap()
-        val shadowPreferred = registry.mapNotNull { (id, view) -> (view as? NativelyViewGroup)?.let {
-            id to arrayOf(it.hostedPreferredWidth, it.hostedPreferredHeight)
-        } }.toMap().toMutableMap()
-        val shadowSearch = registry.mapNotNull { (id, view) -> (view as? NativelyAppBarSearch)?.let { id to HashMap(it.properties) } }.toMap().toMutableMap()
-        val shadowTabPanes = registry.mapNotNull { (id, view) ->
-            (view as? NativelyTabShell)?.paneRoots?.takeIf { it.isNotEmpty() }?.let { id to it }
-        }.toMap().toMutableMap()
         val changedButtons = LinkedHashSet<Long>()
         val buttonCreations = HashMap<Long, Int>()
         val deletedButtonCreations = HashMap<Int, Map<String, NativelyValue>>()

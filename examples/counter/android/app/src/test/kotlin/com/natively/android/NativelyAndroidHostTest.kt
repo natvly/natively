@@ -2467,6 +2467,9 @@ class NativelyAndroidHostTest {
     fun appBarRejectsItemFramesAndInvalidFinalParentBeforeReorder() {
         val bar = mountAppBar()
         val item = host.nativeItem(981L)
+        assertNotNull(item)
+        assertFalse(host.registry.containsKey(981L))
+        assertTrue(host.registry.containsKey(980L))
         val order = (0 until bar.menu.size()).map { bar.menu.getItem(it) }
         assertEquals(NativelyWireError.INVALID_GEOMETRY, host.applyMutations(buildBatch(listOf(
             NativelyCommand.MoveChild(980L, 981L, 2), NativelyCommand.SetFrame(981L, 0.0, 0.0, 1.0, 1.0)
@@ -3327,6 +3330,52 @@ class NativelyAndroidHostTest {
 
         // Atomicity: Phase A validation failure leaves registry completely untouched!
         assertEquals(0, host.registry.size)
+    }
+
+    @Test
+    fun testRetainedFrameAndFillCommitAtomically() {
+        host.density = 1f
+        val parent = 91L
+        val start = 92L
+        val end = 93L
+        val active = NativelyValue.ColorValue(0xff004466L)
+        val inactive = NativelyValue.ColorValue(0xffaabbccL)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(parent, "UIView"),
+            NativelyCommand.CreateNode(start, "UIView"),
+            NativelyCommand.CreateNode(end, "UIView"),
+            NativelyCommand.InsertChild(parent, start, 0),
+            NativelyCommand.InsertChild(parent, end, 1),
+            NativelyCommand.SetFrame(start, 0.0, 0.0, 24.0, 8.0),
+            NativelyCommand.SetFrame(end, 28.0, 0.0, 8.0, 8.0),
+            NativelyCommand.SetProperty(start, "backgroundColor", active),
+            NativelyCommand.SetProperty(end, "backgroundColor", inactive),
+        ))))
+        val first = host.registry.getValue(start)
+        val second = host.registry.getValue(end)
+
+        val transition = listOf(
+            NativelyCommand.SetFrame(start, 0.0, 0.0, 16.0, 8.0),
+            NativelyCommand.SetFrame(end, 20.0, 0.0, 16.0, 8.0),
+            NativelyCommand.SetProperty(start, "backgroundColor", inactive),
+            NativelyCommand.SetProperty(end, "backgroundColor", active),
+        )
+        val invalid = transition.dropLast(1) +
+            NativelyCommand.SetProperty(end, "backgroundColor", NativelyValue.BoolValue(true))
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(invalid)))
+        assertEquals(24, first.width)
+        assertEquals(28, second.left)
+        assertEquals(0xff004466.toInt(), (first.background as NativelyBoxDecorationDrawable).backgroundColor)
+        assertEquals(0xffaabbcc.toInt(), (second.background as NativelyBoxDecorationDrawable).backgroundColor)
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(transition)))
+        assertSame(first, host.registry[start])
+        assertSame(second, host.registry[end])
+        assertEquals(16, first.width)
+        assertEquals(20, second.left)
+        assertEquals(16, second.width)
+        assertEquals(0xffaabbcc.toInt(), (first.background as NativelyBoxDecorationDrawable).backgroundColor)
+        assertEquals(0xff004466.toInt(), (second.background as NativelyBoxDecorationDrawable).backgroundColor)
     }
 
     @Test

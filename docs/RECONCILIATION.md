@@ -167,8 +167,14 @@ Do not store these as unrelated global maps keyed by child objects.
 ## Reconciliation and native state
 
 Phase 1 reconciliation produces and updates the logical Element tree. It stops at framework state and does not create layout or native state directly. Later phases consume that logical tree to derive layout and platform-neutral native state.
+Reconciliation does not emit transport calls directly.
 
-It does not emit transport calls directly.
+When the compatible prefix and suffix leave one incompatible unkeyed child
+on each side, reconcile that child-list slot through a single
+`updateChild(oldChild, newWidget, slot)`. The old lifetime ends before the new
+one mounts. Observing both sides together lets the existing publication
+owner distinguish a direct replacement from a slot that actually emptied
+and subsequently refilled.
 
 ```text
 Widget update

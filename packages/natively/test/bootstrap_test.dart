@@ -1370,6 +1370,39 @@ class _OrdinaryRefillFixture extends StatelessWidget {
   }
 }
 
+class _ReloadedStackSlot extends StatelessWidget {
+  const _ReloadedStackSlot(this.positioned, this.buildAction);
+
+  final bool Function() positioned;
+  final Widget Function() buildAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = buildAction();
+    return _PublicationGroup(
+      child: SizedBox(
+        width: 200,
+        height: 200,
+
+        child: Stack(
+          alignment: Alignment.center,
+
+          children: [
+            const _ShellCounter('Retained'),
+
+            if (positioned())
+              Positioned(top: 10, child: Center(child: action))
+            else
+              Center(widthFactor: 1, heightFactor: 1, child: action),
+
+            const Positioned(bottom: 0, child: Text('Stable suffix')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CoupledPublicationRoot extends StatefulWidget {
   const _CoupledPublicationRoot(this.onReady);
 
@@ -1616,6 +1649,8 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
   int searchVersion = 0;
   int detachedSearchVersion = 0;
   int navigationOptions = 0;
+  int glassVersion = 0;
+  int labelButtonVariantsVersion = 0;
   int serial = 1;
   int contextQueries = 0;
   int fits = 0;
@@ -1645,6 +1680,8 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
       searchResultsReleasePublication: searchVersion,
       detachedSearchVersion: detachedSearchVersion,
       navigationBarOptionsVersion: navigationOptions,
+      iosGlassVersion: glassVersion,
+      labelButtonVariantsVersion: labelButtonVariantsVersion,
       platform: platform,
       mappingVersion: platform == 2 ? 3 : iosMappingVersion,
       metricContextSerial: serial,
@@ -2184,6 +2221,112 @@ void main() {
       ]);
     });
   });
+
+  for (final variant in [
+    'glass',
+    'filled',
+    'tonal',
+    'outlined',
+    'elevated',
+    'text',
+  ]) {
+    test('reassembly can replace one unkeyed Stack slot around $variant', () {
+      final bindings = _MockBindings()..buttonAbi = 3;
+      final adapter = _FakeAdapter();
+      final reports = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reports.add);
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        measurementService: _ButtonContextMeasurement()
+          ..osMajorVersion = 27
+          ..iosMappingVersion = 9
+          ..glassVersion = 2
+          ..labelButtonVariantsVersion = 1,
+      );
+
+      var positioned = true;
+      var taps = 0;
+      void tap() => taps++;
+      const label = Text('Action');
+      runApp(
+        _ReloadedStackSlot(
+          () => positioned,
+          () => switch (variant) {
+            'glass' => GlassContainer(
+              child: TextButton(onPressed: tap, child: label),
+            ),
+            'filled' => FilledButton(onPressed: tap, child: label),
+            'tonal' => FilledButton.tonal(onPressed: tap, child: label),
+            'outlined' => OutlinedButton(onPressed: tap, child: label),
+            'elevated' => ElevatedButton(onPressed: tap, child: label),
+            _ => label,
+          },
+        ),
+      );
+      adapter.drain();
+      final session = activeSessionForTesting!;
+      final engine = session.engine;
+      NativeNode nodeWith(String property, String value) =>
+          engine.committedSnapshot.nodes.values.singleWhere(
+            (node) => node.properties[property] == NativeValue.string(value),
+          );
+      NativeNode action() =>
+          nodeWith(variant == 'text' ? 'text' : 'title', 'Action');
+      NativeNode slotRoot(NativeNode action) => variant == 'glass'
+          ? engine.committedSnapshot[action.parentId!]!
+          : action;
+
+      final retained = nodeWith('title', 'Retained 0').id;
+      final suffix = nodeWith('text', 'Stable suffix').id;
+      final initial = action();
+      final initialTop = slotRoot(initial).dartFrame!.top;
+      if (variant == 'glass') {
+        expect(slotRoot(initial).viewType.value, 'GlassContainer');
+      }
+      bindings.dispatchNativeEvent(retained.value, 'onPressed', null);
+      adapter.drain();
+
+      var oldAction = initial;
+      for (final next in [false, true]) {
+        positioned = next;
+        bindings.batches.clear();
+        adapter.reassembleHook!();
+        adapter.drain();
+
+        expect(reports, isEmpty);
+        expect(activeSessionForTesting, same(session));
+        expect(bindings.resetCount, 1);
+        expect(session.rootElement.openPublicationIdentity, isNull);
+        final batch = bindings.batches.single;
+        final current = action();
+        expect(current.id, isNot(oldAction.id));
+        expect(engine.committedSnapshot.contains(oldAction.id), isFalse);
+        expect(
+          batch.mutations.whereType<DeleteNodeMutation>().map((m) => m.id),
+          contains(oldAction.id),
+        );
+        expect(
+          batch.mutations.whereType<CreateNodeMutation>().map((m) => m.id),
+          contains(current.id),
+        );
+        expect(nodeWith('title', 'Retained 1').id, retained);
+        expect(nodeWith('text', 'Stable suffix').id, suffix);
+        expect(
+          slotRoot(current).dartFrame!.top,
+          next ? initialTop : greaterThan(initialTop),
+        );
+
+        if (variant != 'text') {
+          bindings.dispatchNativeEvent(oldAction.id.value, 'onPressed', null);
+          bindings.dispatchNativeEvent(current.id.value, 'onPressed', null);
+          adapter.drain();
+          expect(taps, next ? 2 : 1);
+        }
+        oldAction = current;
+      }
+    });
+  }
 
   test('an unchanged rejected publication refill reports once', () {
     final bindings = _MockBindings()..buttonAbi = 3;

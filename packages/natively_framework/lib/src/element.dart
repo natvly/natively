@@ -481,6 +481,24 @@ abstract class Element implements BuildContext {
       newChildrenBottom--;
     }
 
+    // A single incompatible unkeyed pair between matched siblings replaces
+    // one slot. Report both sides together so the root can distinguish this
+    // from a removal followed by a separate refill.
+    if (oldChildrenTop == oldChildrenBottom &&
+        newChildrenTop == newChildrenBottom) {
+      final oldChild = oldChildren[oldChildrenTop];
+      final newWidget = newWidgets[newChildrenTop];
+      if (oldChild.widget.key == null && newWidget.key == null) {
+        newChildren[newChildrenTop] = updateChild(
+          oldChild,
+          newWidget,
+          newChildrenTop,
+        )!;
+        oldChildrenTop++;
+        newChildrenTop++;
+      }
+    }
+
     // 3. Index keyed old children in the unmatched middle. Unkeyed children in
     // the middle cannot move by identity, so they are removed immediately.
     final oldKeyedChildren = <Key, Element>{};

@@ -93,13 +93,20 @@ automatic controller attachment remain not admitted.
 For each managed iOS AppBar route (a direct AppBar or one extracted behind a
 wrapper widget, 2026-10-21), the first eligible scroll in tree order uses
 UIKit automatic insets and the route's content-scroll association. Scrolls nested
-inside another scroll viewport are excluded; false opts out. Its viewport fills
-the route under the bar even with `extendBodyBehindAppBar: false` (intentional
-platform-determined deviation). Scaffold allocates no top slot on this path;
-the selected scroll consumes top/bottom media padding without duplicating it in
-Dart. Explicit content padding remains supported. On iOS 26 and later, a
-direct paired branch page without an AppBar applies the same UIKit inset
-ownership to its first eligible vertical scroll. An ordinary managed AppBar
+inside another scroll viewport are excluded. `primary: false` opts out. Scaffold offers
+the viewport space under the bar even with `extendBodyBehindAppBar: false`
+(intentional platform-determined deviation). Scaffold allocates no top slot.
+The selected scroll consumes top/bottom media padding without duplicating it
+in Dart. Explicit content padding remains supported.
+
+An outer `SafeArea` still insets the viewport. For a full-width scroll-edge
+effect on iOS 26 and later, apply horizontal `SafeArea` inside the scroll
+content. This keeps the rows clear of system intrusions while UIKit's effect
+spans the viewport.
+[Landscape comparison](tasks/freshline_ios_landscape_appbar_2026-11-28.md).
+
+On iOS 26 and later, a direct paired branch page without an AppBar applies the
+same UIKit inset ownership to its first eligible vertical scroll. An ordinary managed AppBar
 Scaffold body without an automatic content scroll starts below the native bar
 by default. The measured body consumes the top inset once. Explicit extension
 starts the body at the local top and retains the inset in MediaQuery. See

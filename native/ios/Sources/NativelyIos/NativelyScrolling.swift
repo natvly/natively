@@ -185,13 +185,13 @@ final class NativelyScrollDiagnostics: @unchecked Sendable {
 
 final class NativelyRuntimeFrameScheduler: NSObject {
     private var displayLink: CADisplayLink?
-    private var callback: (() -> Void)?
+    private var callback: ((TimeInterval) -> Void)?
 
-    func request(_ callback: @escaping () -> Void) {
+    func request(_ callback: @escaping (TimeInterval) -> Void) {
         self.callback = callback
         guard displayLink == nil else { return }
 
-        let link = CADisplayLink(target: self, selector: #selector(tick))
+        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
         // `.common` includes UITrackingRunLoopMode, so the runtime continues to
         // service prepared-range work while a UIScrollView scrollbar is dragged.
         link.add(to: .main, forMode: .common)
@@ -204,12 +204,13 @@ final class NativelyRuntimeFrameScheduler: NSObject {
         callback = nil
     }
 
-    @objc private func tick() {
+    @objc private func tick(_ link: CADisplayLink) {
+        let timestamp = link.timestamp
         displayLink?.invalidate()
         displayLink = nil
         let pending = callback
         callback = nil
-        pending?()
+        pending?(timestamp)
     }
 }
 

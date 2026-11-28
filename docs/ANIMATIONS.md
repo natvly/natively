@@ -2,7 +2,10 @@
 
 ## Status
 
-Design contract only. Implementation requires a future milestone and, where necessary, additional ADRs.
+ADR-0067 admits experimental implicit layout animation on iOS and Android.
+See the [app guide](IMPLICIT_LAYOUT_ANIMATIONS.md) and
+[display-driven layout contract](adr/0067-implicit-layout-animation.md).
+This document describes the broader design for other animation categories.
 
 ## Goal
 

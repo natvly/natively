@@ -13,7 +13,7 @@ final class NativelyRuntimeFrameScheduler {
     private var generation: UInt64 = 0
     private var scheduled = false
 
-    func request(_ callback: @escaping () -> Void) {
+    func request(_ callback: @escaping (TimeInterval) -> Void) {
         guard !scheduled else { return }
         scheduled = true
         generation &+= 1
@@ -21,7 +21,7 @@ final class NativelyRuntimeFrameScheduler {
         DispatchQueue.main.async { [weak self] in
             guard let self, self.scheduled, self.generation == expected else { return }
             self.scheduled = false
-            callback()
+            callback(ProcessInfo.processInfo.systemUptime)
         }
     }
 

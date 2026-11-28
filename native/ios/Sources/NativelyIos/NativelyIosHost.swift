@@ -7764,12 +7764,25 @@ public final class NativelyIosHost: NSObject {
     }
     #endif
 
-    private func scheduleRuntimeFrame() {
-        runtimeFrameScheduler.request { [weak self] in
+    func scheduleRuntimeFrame() {
+        runtimeFrameScheduler.request { [weak self] timestamp in
             guard let eventDispatcher = self?.eventDispatcher else { return }
+            #if canImport(UIKit)
+            let micros = Int64(timestamp * 1_000_000).littleEndian
+            withUnsafeBytes(of: micros) { bytes in
+                "__natively_runtime_frame__".withCString { eventType in
+                    eventDispatcher(
+                        0, eventType,
+                        bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                        UInt64(bytes.count)
+                    )
+                }
+            }
+            #else
             "__natively_runtime_frame__".withCString { eventType in
                 eventDispatcher(0, eventType, nil, 0)
             }
+            #endif
         }
     }
 
@@ -8082,6 +8095,14 @@ public func natively_ios_is_host_ready() -> Int32 {
     guard Thread.isMainThread else { return 0 }
     return NativelyIosHost.shared.rootView == nil ? 0 : 1
 }
+
+#if canImport(UIKit)
+@_cdecl("natively_ios_request_runtime_frame")
+public func natively_ios_request_runtime_frame() {
+    precondition(Thread.isMainThread)
+    NativelyIosHost.shared.scheduleRuntimeFrame()
+}
+#endif
 
 @_cdecl("natively_ios_get_environment")
 public func natively_ios_get_environment(_ outBuffer: UnsafeMutablePointer<UInt8>?, _ bufferLen: UInt64) -> Int32 {

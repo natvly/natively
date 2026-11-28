@@ -177,6 +177,9 @@ int32_t natively_android_trigger_event(uint64_t node_id, const char* event_type)
  */
 int32_t natively_android_is_host_ready(void);
 
+/** Optional main-thread request for one timestamped display pulse. */
+void natively_android_request_runtime_frame(void);
+
 /**
  * Queries the current native environment snapshot synchronously.
  *

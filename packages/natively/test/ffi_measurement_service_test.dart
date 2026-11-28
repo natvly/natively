@@ -223,6 +223,9 @@ class _NoopBindings implements NativelyFfiBindings {
   void Function(int commits, int materialized)? get reportMetrics => null;
 
   @override
+  void Function()? get requestRuntimeFrame => null;
+
+  @override
   NativeClipboardSetTextFn? get clipboardSetText => null;
 
   @override

@@ -27,6 +27,7 @@ static bool s_reset_failed = false;
 static jmethodID s_view_count_mid = nullptr;
 static jmethodID s_trigger_event_mid = nullptr;
 static jmethodID s_is_host_ready_mid = nullptr;
+static jmethodID s_request_runtime_frame_mid = nullptr;
 static jmethodID s_measure_text_mid = nullptr;
 static jmethodID s_measure_text_with_diagnostics_mid = nullptr;
 static jmethodID s_get_environment_mid = nullptr;
@@ -101,6 +102,11 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "triggerEvent", "(JLjava/lang/String;)I");
             s_is_host_ready_mid = env->GetStaticMethodID(
                 s_bridge_class, "isHostReady", "()I");
+            s_request_runtime_frame_mid = env->GetStaticMethodID(
+                s_bridge_class, "requestRuntimeFrame", "()V");
+            if (s_request_runtime_frame_mid == nullptr && env->ExceptionCheck()) {
+                env->ExceptionClear();
+            }
             s_get_environment_mid = env->GetStaticMethodID(
                 s_bridge_class, "getEnvironment", "(Ljava/nio/ByteBuffer;)I");
             s_get_system_color_schemes_mid = env->GetStaticMethodID(
@@ -602,6 +608,19 @@ int32_t natively_android_is_host_ready(void) {
     jint ready = env->CallStaticIntMethod(s_bridge_class, s_is_host_ready_mid);
     release_jni_env(attached);
     return (int32_t)ready;
+}
+
+__attribute__((visibility("default")))
+void natively_android_request_runtime_frame(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class != nullptr && s_request_runtime_frame_mid != nullptr) {
+        env->CallStaticVoidMethod(s_bridge_class, s_request_runtime_frame_mid);
+    }
+    release_jni_env(attached);
 }
 
 static int32_t query_host_bytes(uint8_t* out_buffer, uint64_t buffer_len,

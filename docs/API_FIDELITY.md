@@ -1,5 +1,17 @@
 # API Fidelity
 
+## Implicit layout animations · ADR-0067
+
+Verified against Flutter 3.47.2 and Dart 3.13.2 at
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The
+[complete constructor and field audit](tasks/implicit_layout_animation_2026-11-28.md#pinned-flutter-api)
+covers AnimatedContainer, AnimatedPadding, AnimatedAlign, AnimatedPositioned
+and AnimatedPositionedDirectional. The
+[pinned oracle](../tool/flutter_implicit_animation_oracle/README.md) establishes
+initial values, retargeting, curve and duration updates, callback lifecycle,
+directional geometry and reduced-motion behavior. The task report records the
+older-host policy and Natively's post-commit completion ordering.
+
 ## Native Glass surfaces · ADR-0065
 
 `GlassContainer`, `GlassGroup`, `GlassStyle` and `GlassShape` are Natively

@@ -1950,9 +1950,12 @@ class NativelyAndroidHost(
     var eventDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
 
     private var runtimeFrameScheduled = false
-    private val runtimeFrameCallback = Choreographer.FrameCallback {
+    private val runtimeFrameCallback = Choreographer.FrameCallback { frameTimeNanos ->
         runtimeFrameScheduled = false
-        eventDispatcher?.invoke(0L, "__natively_runtime_frame__", null)
+        val dispatch = eventDispatcher ?: return@FrameCallback
+        val timestamp = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+        timestamp.putLong(frameTimeNanos / 1_000L)
+        dispatch(0L, "__natively_runtime_frame__", timestamp.array())
     }
 
     private val decoder = NativelyWireDecoder()
@@ -6257,7 +6260,7 @@ if (entry is PlatformNode.NativeView) {
         }
     }
 
-    private fun scheduleRuntimeFrame() {
+    internal fun scheduleRuntimeFrame() {
         if (runtimeFrameScheduled) return
         runtimeFrameScheduled = true
         Choreographer.getInstance().postFrameCallback(runtimeFrameCallback)

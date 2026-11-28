@@ -25,6 +25,9 @@ import 'package:natively_native_model/natively_native_model.dart'
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/natively_widgets.dart' as native_environment;
+// The application facade does not export the runtime's clock or scope.
+// ignore: implementation_imports
+import 'package:natively_widgets/src/implicit_animation_clock.dart';
 
 import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
@@ -165,6 +168,7 @@ class _NativelyRootScope extends StatelessWidget {
     required this.child,
     required this.mediaQueryData,
     required this.textDirection,
+    required this.animationClock,
     this.systemColors,
     this.ingress,
   });
@@ -172,6 +176,7 @@ class _NativelyRootScope extends StatelessWidget {
   final Widget child;
   final MediaQueryData mediaQueryData;
   final TextDirection textDirection;
+  final ImplicitAnimationClock animationClock;
   final SystemColorSchemes? systemColors;
   final _AppLinkIngress? ingress;
 
@@ -191,7 +196,11 @@ class _NativelyRootScope extends StatelessWidget {
       child: MediaQuery(
         data: mediaQueryData,
 
-        child: SystemColorScope(systemColors, child: app),
+        child: ImplicitAnimationClockScope(
+          clock: animationClock,
+
+          child: SystemColorScope(systemColors, child: app),
+        ),
       ),
     );
   }
@@ -344,6 +353,7 @@ class NativelySession {
     required this.eventBridge,
     required this.measurementService,
     required this._errorZone,
+    required this._animationClock,
     this._queryButtonContext,
     this._ingress,
     required Widget initialApp,
@@ -372,6 +382,7 @@ class NativelySession {
   final MeasurementCache? measurementCache;
   final MetricsReportFn? reportMetrics;
   final Zone _errorZone;
+  final ImplicitAnimationClock _animationClock;
   final ConfiguredButtonMeasurementContext Function()? _queryButtonContext;
   bool _isClosed = false;
 
@@ -458,6 +469,7 @@ class NativelySession {
           child: _NativelyRootScope(
             mediaQueryData: data,
             textDirection: direction,
+            animationClock: _animationClock,
             systemColors: _systemColors,
             ingress: _ingress,
             child: app,
@@ -772,6 +784,25 @@ void _runApp(Widget app) {
     clipboardServiceInstalled = true;
   }
 
+  final errorZone = Zone.current;
+  final animationClock = ImplicitAnimationClock(
+    requestDisplayFrame: bindings.requestRuntimeFrame,
+    scheduleTurn: (callback) {
+      adapter.schedule(() {
+        try {
+          callback();
+        } catch (error, stack) {
+          reportFrameworkError(
+            'implicit animation completion',
+            error,
+            stack,
+            zone: errorZone,
+          );
+        }
+      });
+    },
+  );
+
   // 8. Mount the infrastructure shell. Only an application frame can commit it.
   final root = NativeControlRoot(
     navigationSessionEpoch: navigationEpoch,
@@ -781,6 +812,7 @@ void _runApp(Widget app) {
     child: _NativelyRootScope(
       mediaQueryData: initialMediaQuery,
       textDirection: initialTextDirection,
+      animationClock: animationClock,
 
       child: const SizedBox.shrink(),
     ),
@@ -808,7 +840,6 @@ void _runApp(Widget app) {
   final queryButtonContext = bindings.measurementAbiVersion?.call() == 3
       ? measurementService.queryButtonContext
       : null;
-  final errorZone = Zone.current;
   try {
     mounted = true;
     root.mount(null, null);
@@ -1093,11 +1124,21 @@ void _runApp(Widget app) {
       bindings: bindings,
       onEvent: (descriptor, [payload]) {
         if (descriptor.eventType == '__natively_runtime_frame__') {
-          // Native scrolling emits this only after the originating control event
-          // has unwound. Consume already-pending layout work immediately at the
-          // platform frame boundary instead of waiting for a Timer.run that may
-          // be delayed while UIScrollView/Android input tracking is active.
-          pendingRuntime?.flushPendingNow();
+          final runtime = pendingRuntime;
+          if (runtime == null) return;
+          // Synthetic flushes retain an empty payload. Display pulses can also
+          // advance shared layout animations while a native scroll is tracking.
+          if (payload is Uint8List && payload.length == 8) {
+            final micros = ByteData.sublistView(
+              payload,
+            ).getInt64(0, Endian.little);
+            animationClock.advance(
+              engine.state == EngineState.idle
+                  ? Duration(microseconds: micros)
+                  : null,
+            );
+          }
+          runtime.flushPendingNow();
           return;
         }
 
@@ -1261,6 +1302,7 @@ void _runApp(Widget app) {
         rootContentReady = true;
         root.didMountNativeContentRoot();
       }
+      animationClock.didCommit();
       reportMetrics?.call(consumer.commitCallCount, root.materializedNodeCount);
     }
 
@@ -1398,6 +1440,7 @@ void _runApp(Widget app) {
         }
       },
       disposeTree: () {
+        animationClock.close();
         final active = _activeSession;
         if (active?.runtimeSession == runtimeSession) {
           active!._isClosed = true;
@@ -1583,6 +1626,7 @@ void _runApp(Widget app) {
       eventBridge: eventBridge,
       measurementService: measurementService,
       errorZone: errorZone,
+      animationClock: animationClock,
       queryButtonContext: queryButtonContext,
       ingress: ingress,
       initialApp: app,

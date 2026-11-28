@@ -9,7 +9,7 @@ import 'package:natively/testing.dart';
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_ffi/natively_ffi.dart';
 import 'package:natively_foundation/natively_foundation.dart'
-    show AppLinkConfiguration;
+    show AppLinkConfiguration, VoidCallback;
 import 'package:natively_framework/natively_framework.dart'
     show StatefulElement;
 import 'package:natively_layout/natively_layout.dart'
@@ -1079,6 +1079,9 @@ class _MockBindings implements NativelyFfiBindings {
   void Function(int commits, int materialized)? get reportMetrics => null;
 
   @override
+  void Function()? requestRuntimeFrame;
+
+  @override
   NativeClipboardSetTextFn? get clipboardSetText => null;
 
   @override
@@ -1855,7 +1858,374 @@ surfaceTint''';
   });
 }
 
+class _ImplicitLayoutRow extends StatelessWidget {
+  const _ImplicitLayoutRow({
+    required this.width,
+    this.topPadding = 0,
+    this.reduceMotion = false,
+    this.duration = const Duration(seconds: 1),
+    this.onEnd,
+  });
+
+  final double width;
+  final double topPadding;
+  final bool reduceMotion;
+  final Duration duration;
+  final VoidCallback? onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(
+      context,
+    ).copyWith(disableAnimations: reduceMotion);
+
+    return MediaQuery(
+      data: media,
+
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          AnimatedContainer(
+            width: width,
+            height: 40,
+            color: const Color(0xffbb4422),
+            duration: duration,
+            onEnd: onEnd,
+          ),
+
+          AnimatedPadding(
+            padding: EdgeInsets.only(top: topPadding),
+            duration: const Duration(seconds: 1),
+
+            child: Container(
+              width: 20,
+              height: 20,
+              color: const Color(0xff446688),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImplicitStackProbe extends StatelessWidget {
+  const _ImplicitStackProbe({required this.expanded, required this.direction});
+
+  final bool expanded;
+  final TextDirection direction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: direction,
+
+      child: Stack(
+        alignment: Alignment.topLeft,
+
+        children: [
+          AnimatedAlign(
+            alignment: expanded
+                ? AlignmentDirectional.bottomStart
+                : Alignment.topLeft,
+            widthFactor: expanded ? 3 : 1,
+            heightFactor: expanded ? 3 : 1,
+            duration: const Duration(seconds: 1),
+
+            child: Container(
+              width: 20,
+              height: 20,
+              color: const Color(0xffbb4422),
+            ),
+          ),
+
+          AnimatedPositioned.fromRect(
+            rect: expanded
+                ? const Rect.fromLTWH(60, 160, 40, 60)
+                : const Rect.fromLTWH(20, 120, 20, 20),
+            duration: const Duration(seconds: 1),
+
+            child: Container(color: const Color(0xff446688)),
+          ),
+
+          AnimatedPositionedDirectional(
+            start: expanded ? 30 : 10,
+            top: expanded ? 50 : 10,
+            width: 40,
+            height: 20,
+            duration: const Duration(seconds: 1),
+
+            child: Container(color: const Color(0xff228866)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 void main() {
+  group('implicit layout animation', () {
+    late _MockBindings bindings;
+    late _FakeAdapter adapter;
+    late int frameRequests;
+
+    void start({bool displayFrames = true}) {
+      frameRequests = 0;
+      bindings = _MockBindings();
+      if (displayFrames) {
+        bindings.requestRuntimeFrame = () => frameRequests++;
+      }
+      adapter = _FakeAdapter();
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        viewportSize: const Size(400, 300),
+      );
+    }
+
+    NativeNode painted(int color) {
+      return activeSessionForTesting!.engine.committedSnapshot.nodes.values
+          .singleWhere(
+            (node) =>
+                node.properties['backgroundColor'] == NativeColorValue(color),
+          );
+    }
+
+    void display(int elapsedMilliseconds) {
+      final data = ByteData(8)
+        ..setInt64(0, elapsedMilliseconds * 1000, Endian.little);
+      bindings.dispatchNativeEvent(
+        0,
+        '__natively_runtime_frame__',
+        data.buffer.asUint8List(),
+      );
+    }
+
+    tearDown(() {
+      activeSessionForTesting?.close();
+      clearBootstrapTestOverrides();
+    });
+
+    test('coalesces layout, retargets, and delivers after endpoint commit', () {
+      start();
+      final ends = <double>[];
+      runApp(const _ImplicitLayoutRow(width: 80));
+      adapter.drain();
+      expect(frameRequests, 0);
+      final moving = painted(0xffbb4422).id;
+      final sibling = painted(0xff446688).id;
+      expect(painted(0xff446688).frame.left, 80);
+
+      runApp(
+        _ImplicitLayoutRow(
+          width: 240,
+          topPadding: 40,
+          onEnd: () => fail('The superseded run must not end.'),
+        ),
+      );
+      adapter.drain();
+      expect(frameRequests, 1);
+      display(10000);
+      final commits = bindings.batches.length;
+      display(10250);
+      expect(bindings.batches.length, commits + 1);
+      expect(painted(0xffbb4422).frame.width, 120);
+      expect(painted(0xff446688).frame.topLeft, const Offset(120, 10));
+      bindings.dispatchNativeEvent(0, '__natively_runtime_frame__', null);
+      display(10249);
+      expect(bindings.batches.length, commits + 1);
+      expect(painted(0xffbb4422).id, moving);
+      expect(painted(0xff446688).id, sibling);
+
+      adapter.reassembleHook!();
+      adapter.drain();
+      expect(painted(0xffbb4422).frame.width, 120);
+      expect(painted(0xffbb4422).id, moving);
+
+      runApp(
+        _ImplicitLayoutRow(
+          width: 160,
+          topPadding: 40,
+          onEnd: () {
+            ends.add(painted(0xffbb4422).frame.width);
+            runApp(
+              const _ImplicitLayoutRow(
+                width: 100,
+                topPadding: 40,
+                duration: Duration.zero,
+              ),
+            );
+          },
+        ),
+      );
+      adapter.drain();
+      expect(painted(0xffbb4422).frame.width, 120);
+      display(10260);
+      display(10510);
+      expect(painted(0xffbb4422).frame.width, 130);
+      display(11261);
+      expect(painted(0xffbb4422).frame.width, 160);
+      expect(ends, isEmpty);
+      adapter.drain();
+      expect(ends, [160]);
+      expect(painted(0xffbb4422).frame.width, 100);
+      expect(painted(0xffbb4422).id, moving);
+    });
+
+    test(
+      'Stack positions and alignment factors resolve in either direction',
+      () {
+        start();
+        runApp(
+          const _ImplicitStackProbe(
+            expanded: false,
+            direction: TextDirection.rtl,
+          ),
+        );
+        adapter.drain();
+        final rectId = painted(0xff446688).id;
+        expect(painted(0xff228866).frame.left, 350);
+
+        runApp(
+          const _ImplicitStackProbe(
+            expanded: true,
+            direction: TextDirection.rtl,
+          ),
+        );
+        adapter.drain();
+        display(1000);
+        display(1500);
+        expect(painted(0xffbb4422).frame.topLeft, const Offset(10, 10));
+        expect(painted(0xff446688).frame, const Rect.fromLTWH(40, 140, 30, 40));
+        expect(painted(0xff228866).frame, const Rect.fromLTWH(340, 30, 40, 20));
+
+        runApp(
+          const _ImplicitStackProbe(
+            expanded: true,
+            direction: TextDirection.ltr,
+          ),
+        );
+        adapter.drain();
+        expect(painted(0xffbb4422).frame.topLeft, const Offset(0, 10));
+        expect(painted(0xff228866).frame.left, 20);
+        expect(painted(0xff446688).id, rectId);
+      },
+    );
+
+    test('older hosts still commit the endpoint before completion', () {
+      start(displayFrames: false);
+      var ends = 0;
+      runApp(const _ImplicitLayoutRow(width: 80));
+      adapter.drain();
+
+      runApp(
+        _ImplicitLayoutRow(
+          width: 160,
+          onEnd: () {
+            expect(painted(0xff446688).frame.left, 160);
+            ends++;
+          },
+        ),
+      );
+      adapter.scheduled.removeAt(0)();
+      expect(painted(0xffbb4422).frame.width, 160);
+      expect(ends, 0);
+      adapter.drain();
+      expect(ends, 1);
+      expect(frameRequests, 0);
+    });
+
+    test('reduced motion follows the pinned five-percent duration', () {
+      start();
+      var ends = 0;
+      runApp(const _ImplicitLayoutRow(width: 80, reduceMotion: true));
+      adapter.drain();
+      runApp(
+        _ImplicitLayoutRow(width: 160, reduceMotion: true, onEnd: () => ends++),
+      );
+      adapter.drain();
+      display(1000);
+      display(1025);
+      expect(painted(0xffbb4422).frame.width, 120);
+      expect(ends, 0);
+      display(1051);
+      expect(painted(0xffbb4422).frame.width, 160);
+      adapter.drain();
+      expect(ends, 1);
+    });
+
+    test('a timestamped display pulse still services a lazy scroll update', () {
+      start(displayFrames: false);
+      final built = <int>{};
+      runApp(
+        ListView.builder(
+          itemCount: 100,
+          itemExtent: 40,
+          padding: EdgeInsets.zero,
+
+          itemBuilder: (_, index) {
+            built.add(index);
+            return SizedBox(height: 40, child: Text('Item $index'));
+          },
+        ),
+      );
+      adapter.drain();
+      final scroll = activeSessionForTesting!
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .singleWhere((node) => node.properties['contentHeight'] != null);
+      expect(built, isNot(contains(50)));
+
+      final offset = ByteData(8)..setFloat64(0, 2000, Endian.little);
+      bindings.dispatchNativeEvent(
+        scroll.id.value,
+        'scroll',
+        offset.buffer.asUint8List(),
+      );
+      expect(built, isNot(contains(50)));
+      display(1000);
+      expect(built, contains(50));
+      expect(frameRequests, 0);
+    });
+
+    test(
+      'removal and hot restart discard queued completion and frame work',
+      () {
+        start();
+        var ends = 0;
+        runApp(const _ImplicitLayoutRow(width: 80));
+        adapter.drain();
+        runApp(_ImplicitLayoutRow(width: 160, onEnd: () => ends++));
+        adapter.drain();
+        display(1000);
+        display(1025);
+
+        runApp(const SizedBox.shrink());
+        adapter.drain();
+        final requests = frameRequests;
+        display(3000);
+        expect(frameRequests, requests);
+        expect(ends, 0);
+
+        runApp(const _ImplicitLayoutRow(width: 80));
+        adapter.drain();
+        runApp(_ImplicitLayoutRow(width: 160, onEnd: () => ends++));
+        adapter.drain();
+        display(4000);
+        display(5001);
+        expect(ends, 0);
+        adapter.restartHook!();
+        expect(activeSessionForTesting, isNull);
+        adapter.drain();
+        expect(ends, 0);
+        expect(bindings.dispatcherRegistered, isFalse);
+      },
+    );
+  });
+
   for (final (mode, brightness, useSystemColors, hasSystemColors, hasFallback)
       in [
         (ThemeMode.light, Brightness.light, true, true, true),

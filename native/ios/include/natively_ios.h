@@ -173,6 +173,9 @@ int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 bool natively_ios_is_main_thread(void);
 int32_t natively_ios_is_host_ready(void);
 
+/** Optional main-thread request for one timestamped display pulse. */
+void natively_ios_request_runtime_frame(void);
+
 /**
  * Measures a batch of text measurement requests.
  *

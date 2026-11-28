@@ -1055,6 +1055,25 @@ against titleSize in Dart and does not add a second property or enable collapse.
 The iOS tuning and valid foreign-platform styles likewise emit no extra tags.
 
 
+## Optional runtime display pulse (ADR-0067)
+
+An iOS or Android host that exports
+`void natively_ios_request_runtime_frame(void)` or
+`void natively_android_request_runtime_frame(void)` accepts a main-thread
+request for one display pulse. Repeated requests coalesce with the host's
+existing lazy-viewport display work. A real display pulse emits node 0 event
+`__natively_runtime_frame__` with one little-endian signed 64-bit monotonic
+timestamp in microseconds. The host clock has no wall-time epoch. The
+existing synchronous flush events retain their empty payload. Both forms
+service pending ordinary work. Only a timestamped pulse advances animation.
+
+The existing event callback copies the packet during ingress. Host reset
+cancels the outstanding request. Earlier Dart runtimes ignore the new
+payload and still flush as before. On host binaries without the optional
+symbol, compatible Dart widgets commit endpoints and completion without
+intermediate motion. This extension changes no mutation opcode, mutation
+wire version or C callback signature.
+
 ## Optional iOS lazy-range preparation v1 (ADR-0043)
 
 This capability is separate from mutation and measurement versions, which are

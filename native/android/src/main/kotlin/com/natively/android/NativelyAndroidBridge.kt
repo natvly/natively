@@ -4,11 +4,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import android.os.Looper
+import androidx.annotation.Keep
 import java.nio.ByteBuffer
 
 /**
  * JNI bridge between C++ C ABI shim and Kotlin NativelyAndroidHost.
  */
+// JNI resolves the bridge and its methods by name after Android shrinking.
+@Keep
 object NativelyAndroidBridge {
     init {
         try {
@@ -114,6 +118,13 @@ object NativelyAndroidBridge {
     @JvmStatic
     fun isHostReady(): Int {
         return if (NativelyAndroidHost.shared.isHostReady) 1 else 0
+    }
+
+    @Keep
+    @JvmStatic
+    fun requestRuntimeFrame() {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        NativelyAndroidHost.shared.scheduleRuntimeFrame()
     }
 
     @JvmStatic

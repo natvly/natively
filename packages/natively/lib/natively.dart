@@ -82,6 +82,11 @@ export 'package:natively_widgets/natively_widgets.dart'
 export 'package:natively_widgets/natively_widgets.dart'
     show
         Align,
+        AnimatedAlign,
+        AnimatedContainer,
+        AnimatedPadding,
+        AnimatedPositioned,
+        AnimatedPositionedDirectional,
         AssetImage,
         BlendMode,
         BlurStyle,

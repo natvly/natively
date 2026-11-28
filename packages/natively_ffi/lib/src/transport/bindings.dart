@@ -201,6 +201,12 @@ class NativelyFfiBindings {
       abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
         '${prefix}_abi_version',
       ),
+      requestRuntimeFrame =
+          library.providesSymbol('${prefix}_request_runtime_frame')
+          ? library.lookupFunction<Void Function(), void Function()>(
+              '${prefix}_request_runtime_frame',
+            )
+          : null,
       applyMutations = library
           .lookupFunction<_ApplyMutationsC, NativeApplyMutationsFn>(
             '${prefix}_apply_mutations',
@@ -587,6 +593,9 @@ class NativelyFfiBindings {
 
   /// Returns the host ABI version.
   final NativeAbiVersionFn abiVersion;
+
+  /// Requests one timestamped display pulse from the platform thread.
+  final void Function()? requestRuntimeFrame;
 
   /// Commits a binary mutation buffer atomically to the host.
   final NativeApplyMutationsFn applyMutations;

@@ -4105,3 +4105,96 @@ final class PageViewAcceptanceTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 8), label, file: file, line: line)
     }
 }
+
+final class ImplicitAnimationAcceptanceTests: XCTestCase {
+    func testSystemReduceMotionCommitsInShortRun() {
+        continueAfterFailure = false
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+
+        let reduceMotion = settings.switches["Reduce Motion"]
+        let motion = settings.cells.containing(.staticText, identifier: "Motion").firstMatch
+        if !reduceMotion.exists {
+            if !motion.exists {
+                let accessibility = settings.cells.containing(.staticText, identifier: "Accessibility").firstMatch
+                for _ in 0..<4 where !accessibility.isHittable { settings.swipeUp() }
+                XCTAssertTrue(accessibility.isHittable)
+                accessibility.tap()
+            }
+            XCTAssertTrue(motion.waitForExistence(timeout: 4))
+            motion.tap()
+        }
+
+        XCTAssertTrue(reduceMotion.waitForExistence(timeout: 4))
+        let wasOn = reduceMotion.value as? String == "1"
+        let toggle = reduceMotion.coordinate(withNormalizedOffset: .init(dx: 0.92, dy: 0.5))
+        NSLog("IMPLICIT_LAYOUT iOS Reduce Motion initial=%@", String(describing: reduceMotion.value))
+        addTeardownBlock {
+            settings.activate()
+            if (reduceMotion.value as? String == "1") != wasOn { toggle.tap() }
+            settings.terminate()
+        }
+        if !wasOn { toggle.tap() }
+        XCTAssertTrue(wait(2) { reduceMotion.value as? String == "1" }, "Settings did not enable Reduce Motion")
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+        XCTAssertTrue(app.staticTexts["System motion reduced"].exists)
+        let moving = app.buttons["Moving"]
+        let origin = moving.frame.minX
+        XCTAssertTrue(app.staticTexts["Ends 0"].exists)
+        app.buttons["Grow"].tap()
+        XCTAssertTrue(app.staticTexts["Ends 1"].waitForExistence(timeout: 2))
+        XCTAssertEqual(moving.frame.minX - origin, 176, accuracy: 2)
+    }
+
+    func testSharedLayoutRetargetAndNativeHit() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        let moving = app.buttons["Moving"]
+        let stack = app.staticTexts["Stack"]
+        let origin = moving.frame
+        let stackOrigin = stack.frame
+        XCTAssertTrue(moving.isHittable)
+        XCTAssertTrue(app.staticTexts["Ends 0"].exists)
+
+        app.buttons["Grow"].tap()
+        XCTAssertTrue(wait(4.8) {
+            let delta = moving.frame.minX - origin.minX
+            return delta >= 95 && delta < 176
+        }, "The sibling should cross an intermediate layout position")
+        let duringGrowth = moving.frame
+        let stackDuring = stack.frame
+        XCTAssertGreaterThan(stackDuring.minX, stackOrigin.minX + 20)
+        XCTAssertTrue(app.staticTexts["Ends 0"].exists)
+        let point = app.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: duringGrowth.midX, dy: duringGrowth.midY))
+        point.tap()
+        XCTAssertTrue(app.staticTexts["Hits 1"].waitForExistence(timeout: 2))
+
+        let beforeRetarget = moving.frame.minX
+        app.buttons["Retarget"].tap()
+        XCTAssertTrue(wait(2) {
+            let x = moving.frame.minX
+            return x < beforeRetarget - 3 && x > origin.minX + 68
+        }, "Retarget should move back through an intermediate position")
+        XCTAssertTrue(app.staticTexts["Ends 1"].waitForExistence(timeout: 7))
+        XCTAssertEqual(moving.frame.minX - origin.minX, 64, accuracy: 2)
+        NSLog("IMPLICIT_LAYOUT iOS sibling x %.1f -> %.1f -> %.1f; Stack x %.1f -> %.1f",
+              origin.minX, duringGrowth.minX, moving.frame.minX,
+              stackOrigin.minX, stackDuring.minX)
+    }
+
+    private func wait(_ timeout: TimeInterval, _ check: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        repeat {
+            if check() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        } while Date() < end
+        return false
+    }
+}

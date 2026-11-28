@@ -3629,6 +3629,77 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(state.gradientLayer?.type, .conic)
     }
 
+    #if canImport(UIKit)
+    @MainActor
+    func testRectangularGradientsFollowTheirRetainedViewsDuringNativeResize() throws {
+        let host = NativelyIosHost()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer { host.reset(); window.isHidden = true }
+
+        let root: UInt64 = 3900
+        let boxes: [UInt64] = [3901, 3902]
+        var initial: [NativelyCommand] = [
+            .createNode(id: root, viewType: "UIView"),
+            .setFrame(id: root, x: 0, y: 0, width: 400, height: 600),
+        ]
+        for (index, box) in boxes.enumerated() {
+            initial += [
+                .createNode(id: box, viewType: "UIView"),
+                .setFrame(id: box, x: Double(index * 180), y: 0, width: 160, height: 260),
+                .setProperty(id: box, name: "gradientType", value: .stringValue("linear,0,-1,0,1,0")),
+                .setProperty(id: box, name: "gradientColors", value: .stringValue("4294901760,4278190335")),
+                .setProperty(id: box, name: "isForeground", value: .boolValue(index == 1)),
+                .insertChild(parentId: root, childId: box, index: index),
+            ]
+        }
+        XCTAssertEqual(buildBatchBuffer(commands: initial).withUnsafeBytes {
+            host.applyMutations(buffer: $0)
+        }, .ok)
+        XCTAssertEqual(host.mountContentRoot(root), .ok)
+        let gradients = try boxes.map { try XCTUnwrap(host.getDecorationState(nodeId: $0)?.gradientLayer) }
+        let views = try boxes.map { try XCTUnwrap(host.registry[$0]) }
+        CATransaction.flush()
+
+        let resized = buildBatchBuffer(commands: boxes.enumerated().map { index, box in
+            .setFrame(id: box, x: Double(index * 180 + 13), y: 55, width: 230, height: 140)
+        })
+        UIView.animate(withDuration: 0.8) {
+            XCTAssertEqual(resized.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        }
+
+        let sampled = expectation(description: "Both gradients cover their animating views")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            defer { sampled.fulfill() }
+            for (view, gradient) in zip(views, gradients) {
+                guard let owner = view.layer.presentation(),
+                      let plane = gradient.superlayer?.presentation(),
+                      let paint = gradient.presentation() else {
+                    return XCTFail("Expected mounted presentation layers")
+                }
+                XCTAssertGreaterThan(owner.bounds.width, 160)
+                XCTAssertLessThan(owner.bounds.width, 230)
+                XCTAssertEqual(plane.frame.origin.x, 0, accuracy: 0.01)
+                XCTAssertEqual(plane.frame.origin.y, 0, accuracy: 0.01)
+                XCTAssertEqual(paint.frame.origin.x, 0, accuracy: 0.01)
+                XCTAssertEqual(paint.frame.origin.y, 0, accuracy: 0.01)
+                XCTAssertEqual(plane.bounds.width, owner.bounds.width, accuracy: 0.01)
+                XCTAssertEqual(plane.bounds.height, owner.bounds.height, accuracy: 0.01)
+                XCTAssertEqual(paint.bounds.width, owner.bounds.width, accuracy: 0.01)
+                XCTAssertEqual(paint.bounds.height, owner.bounds.height, accuracy: 0.01)
+            }
+        }
+        wait(for: [sampled], timeout: 2)
+        for (box, gradient) in zip(boxes, gradients) {
+            XCTAssertTrue(host.getDecorationState(nodeId: box)?.gradientLayer === gradient)
+            XCTAssertEqual(gradient.bounds.size, CGSize(width: 230, height: 140))
+        }
+    }
+    #endif
+
     func testMultipleShadowsAndSpread() {
         NativelyIosHost.shared.reset()
 

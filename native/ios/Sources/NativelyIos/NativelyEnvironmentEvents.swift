@@ -188,6 +188,7 @@ import UIKit
 /// Observes native keyboard layout only; it owns no Dart descendant geometry.
 final class NativelyKeyboardObservation: UIView {
     var changed: ((CGRect?) -> Void)?
+    private var guideHost: UIView?
 
     init(in root: UIView, changed: @escaping (CGRect?) -> Void) {
         super.init(frame: .zero)
@@ -198,7 +199,28 @@ final class NativelyKeyboardObservation: UIView {
         translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(self)
 
-        let guide = root.keyboardLayoutGuide
+        // A hidden guide can keep the prior orientation's safe-area height.
+        // Configure the viewport-sized observation guide itself so the app's
+        // root guide keeps its own safe-area policy.
+        let guide: UIKeyboardLayoutGuide
+        if #available(iOS 17.0, *) {
+            let host = UIView()
+            host.translatesAutoresizingMaskIntoConstraints = false
+            host.isUserInteractionEnabled = false
+            host.accessibilityElementsHidden = true
+            root.addSubview(host)
+            NSLayoutConstraint.activate([
+                host.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+                host.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+                host.topAnchor.constraint(equalTo: root.topAnchor),
+                host.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            ])
+            guideHost = host
+            guide = host.keyboardLayoutGuide
+            guide.usesBottomSafeArea = false
+        } else {
+            guide = root.keyboardLayoutGuide
+        }
         NSLayoutConstraint.activate([
             // The guide's default docked-keyboard policy supplies the vertical
             // occlusion. UIKit can translate the guide horizontally during a
@@ -211,6 +233,19 @@ final class NativelyKeyboardObservation: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func stopObserving() {
+        changed = nil
+        removeFromSuperview()
+        guideHost?.removeFromSuperview()
+        guideHost = nil
+    }
+
+    func dockedGuideFrame(in window: UIWindow) -> CGRect? {
+        guard let owner = guideHost ?? superview, owner.window === window else { return nil }
+
+        return window.convert(owner.keyboardLayoutGuide.layoutFrame, from: owner)
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

@@ -34,6 +34,46 @@ private func recordKeyboardHandoff(
 
 @MainActor
 final class KeyboardGeometryHandoffTests: XCTestCase {
+    func testHiddenGuideUsesTheViewportBottomWithoutChangingTheRootGuide() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("Requires explicit guide safe-area policy") }
+
+        let host = NativelyIosHost()
+        let controller = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer {
+            host.reset()
+            window.isHidden = true
+        }
+
+        let view = try XCTUnwrap(controller.view)
+        controller.additionalSafeAreaInsets.bottom = 26
+        let rootGuide = view.keyboardLayoutGuide
+        rootGuide.usesBottomSafeArea = true
+        view.layoutIfNeeded()
+        let rootGuideHeight = rootGuide.layoutFrame.height
+        XCTAssertGreaterThan(rootGuideHeight, 0)
+
+        host.rootView = view
+        view.layoutIfNeeded()
+
+        let observer = try XCTUnwrap(view.subviews.compactMap {
+            $0 as? NativelyKeyboardObservation
+        }.first)
+        let observedFrame = try XCTUnwrap(observer.dockedGuideFrame(in: window))
+        XCTAssertEqual(observedFrame.height, 0)
+        XCTAssertEqual(observedFrame.minY, window.convert(view.bounds, from: view).maxY)
+        XCTAssertEqual(rootGuide.layoutFrame.height, rootGuideHeight)
+        XCTAssertEqual(host.sampleEnvironment().viewInsetsBottom, 0)
+        XCTAssertGreaterThanOrEqual(host.sampleEnvironment().viewPaddingBottom, 26)
+
+        host.rootView = nil
+        XCTAssertNil(observer.superview)
+        XCTAssertNil(observer.dockedGuideFrame(in: window))
+        XCTAssertEqual(rootGuide.layoutFrame.height, rootGuideHeight)
+    }
+
     func testDockedKeyboardCoversTheVisibleWidthOfATranslatedPage() throws {
         let host = NativelyIosHost()
         let controller = UIViewController()

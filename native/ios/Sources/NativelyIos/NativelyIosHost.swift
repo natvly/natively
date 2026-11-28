@@ -191,11 +191,8 @@ public final class NativelyIosHost: NSObject {
     /// The guide can be parked offscreen while UIKit still shows its keyboard
     /// preview on the departing page of an interactive pop.
     func dockedKeyboardGuideIsOutsideWindow(of viewport: UIView) -> Bool {
-        guard let root = keyboardObservation?.superview,
-              let window = viewport.window, root.window === window else {
-            return false
-        }
-        let guide = window.convert(root.keyboardLayoutGuide.layoutFrame, from: root)
+        guard let window = viewport.window,
+              let guide = keyboardObservation?.dockedGuideFrame(in: window) else { return false }
         let epsilon: CGFloat = 0.5
         return guide.width > 0 && (
             guide.minX >= window.bounds.maxX - epsilon ||
@@ -2881,9 +2878,9 @@ public final class NativelyIosHost: NSObject {
         }
         let bounds = CGRect(origin: .zero, size: viewport.size)
         let path = buildAsymmetricPath(rect: bounds, state: state)
-        let needsColorLayer = state.shape != 0 || state.isClipOval ||
-            state.borderRadius > 0 || state.borderRadiusCorners != nil ||
-            state.backgroundBlendMode != nil
+        let hasShapedOutline = state.shape != 0 || state.isClipOval ||
+            state.borderRadius > 0 || state.borderRadiusCorners != nil
+        let needsColorLayer = hasShapedOutline || state.backgroundBlendMode != nil
         let rectangularFill = needsColorLayer ? nil : state.backgroundColor.map { argbToUIColor($0) }
 
         // 1. Decoration paint planes.
@@ -3120,9 +3117,15 @@ public final class NativelyIosHost: NSObject {
                 }
             }
 
-            let gMask = CAShapeLayer()
-            gMask.path = path
-            gl.mask = gMask
+            if hasShapedOutline {
+                let mask = CAShapeLayer()
+                mask.path = path
+                gl.mask = mask
+            } else {
+                // A rectangular gradient already paints inside its own bounds.
+                // A destination-sized path would clip it during a native resize.
+                gl.mask = nil
+            }
 
             // The same decoration state may move between the background view
             // layer and the retained foreground layer.  A non-nil superlayer
@@ -3481,8 +3484,7 @@ public final class NativelyIosHost: NSObject {
     private func disposeEnvironmentObservers() {
         environmentTraitCleanup?()
         environmentTraitCleanup = nil
-        keyboardObservation?.changed = nil
-        keyboardObservation?.removeFromSuperview()
+        keyboardObservation?.stopObserving()
         keyboardObservation = nil
         keyboardFrameInScreen = nil
         let center = NotificationCenter.default
@@ -3538,9 +3540,59 @@ public final class NativelyIosHost: NSObject {
     // MARK: - Mutation Application (Two-Phase Commit)
 
     private func applyViewFrame(_ frame: CGRect, to view: UIView, nodeId: UInt64) {
+        #if canImport(UIKit)
+        let previousBounds = view.bounds
+        let retainedGradient = decorationStates[nodeId]?.gradientLayer
+        #endif
+
         view.frame = frame
         applyDecorationLayers(view: view, nodeId: nodeId)
+
+        #if canImport(UIKit)
+        let resized = view.bounds.size != previousBounds.size
+        if resized, let image = view as? NativelyImageView,
+           view.window != nil, UIView.inheritedAnimationDuration > 0 {
+            // A later layout pass can run after UIKit closes the animated
+            // resize. Resolve the pixel frame while the clip is also resizing.
+            image.setNeedsLayout()
+            image.layoutIfNeeded()
+        }
+        if let retainedGradient, retainedGradient === decorationStates[nodeId]?.gradientLayer,
+           resized, view.bounds.origin == previousBounds.origin {
+            synchronizeGradientResize(retainedGradient, with: view)
+        }
+        #endif
     }
+
+    #if canImport(UIKit)
+    private func synchronizeGradientResize(_ gradient: CAGradientLayer, with view: UIView) {
+        guard UIView.areAnimationsEnabled, UIView.inheritedAnimationDuration > 0,
+              gradient.mask == nil, CATransform3DIsIdentity(gradient.transform),
+              let plane = gradient.superlayer, plane.superlayer === view.layer,
+              plane.bounds.size == view.bounds.size, gradient.bounds.size == view.bounds.size,
+              let nativeSize = view.layer.animation(forKey: "bounds.size") as? CABasicAnimation,
+              nativeSize.keyPath == "bounds.size", nativeSize.isAdditive,
+              let from = nativeSize.fromValue as? NSValue, let to = nativeSize.toValue as? NSValue,
+              let size = nativeSize.copy() as? CABasicAnimation,
+              let center = nativeSize.copy() as? CABasicAnimation else { return }
+
+        // UIKit supplies an additive size animation for the retained view.
+        // Both paint layers fill its bounds and are centered, so their local
+        // center delta is half the size delta, independent of any view motion.
+        // Retain UIKit's timing without running its completion on extra layers.
+        size.delegate = nil
+        center.delegate = nil
+        center.keyPath = "position"
+        center.fromValue = NSValue(cgPoint: CGPoint(x: from.cgSizeValue.width / 2,
+                                                   y: from.cgSizeValue.height / 2))
+        center.toValue = NSValue(cgPoint: CGPoint(x: to.cgSizeValue.width / 2,
+                                                 y: to.cgSizeValue.height / 2))
+        for layer in [plane, gradient] {
+            layer.add(size, forKey: "bounds.size")
+            layer.add(center, forKey: "position")
+        }
+    }
+    #endif
 
     #if canImport(UIKit)
     private func prepareStandaloneAccessoryFrames(

@@ -82,6 +82,51 @@ final class ImageCompositionTests: XCTestCase {
         return try Data(contentsOf: root.appendingPathComponent("examples/image_composition/assets/\(name)"))
     }
 
+    func testCoverImageFitsItsRetainedClipInTheSameNativeResize() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer { window.isHidden = true }
+
+        let id: UInt64 = 35
+        XCTAssertEqual(apply([
+            .createNode(id: id, viewType: "UIImageView"),
+            .setProperty(id: id, name: "imageFit", value: .intValue(2)),
+            .setFrame(id: id, x: 0, y: 0, width: 320, height: 160),
+        ]), .ok)
+        XCTAssertEqual(host.mountContentRoot(id), .ok)
+        let image = try XCTUnwrap(host.registry[id] as? NativelyImageView)
+        image.image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 80)).image {
+            UIColor.red.setFill()
+            $0.fill(CGRect(x: 0, y: 0, width: 40, height: 80))
+        }
+        image.layoutIfNeeded()
+        XCTAssertEqual(image.pixels.frame, CGRect(x: 0, y: -240, width: 320, height: 640))
+        CATransaction.flush()
+
+        UIView.animate(withDuration: 0.8) {
+            XCTAssertEqual(self.apply([.setFrame(id: id, x: 0, y: 0, width: 160, height: 320)]), .ok)
+            XCTAssertEqual(image.pixels.frame, CGRect(x: 0, y: 0, width: 160, height: 320))
+        }
+
+        let sampled = expectation(description: "Cover image still covers the interpolated clip")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            defer { sampled.fulfill() }
+            guard let clip = image.layer.presentation(), let pixels = image.pixels.layer.presentation() else {
+                return XCTFail("Expected mounted presentation layers")
+            }
+            XCTAssertGreaterThan(clip.bounds.width, 160)
+            XCTAssertLessThan(clip.bounds.width, 320)
+            XCTAssertEqual(pixels.frame.width, clip.bounds.width, accuracy: 0.01)
+            XCTAssertLessThanOrEqual(pixels.frame.minY, clip.bounds.minY + 0.01)
+            XCTAssertGreaterThanOrEqual(pixels.frame.maxY, clip.bounds.maxY - 0.01)
+        }
+        wait(for: [sampled], timeout: 2)
+        XCTAssertTrue(host.registry[id] === image)
+    }
+
     func testAcquisitionWithoutPixelsThenNativeBindingAndFailure() throws {
         XCTAssertEqual(apply([.createNode(id: 1, viewType: "UIView"),
             .setProperty(id: 1, name: "imageSource", value: source(first)),

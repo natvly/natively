@@ -72,7 +72,7 @@ final class GlassShape {
 /// Android. Android's surface shows the background through its fill with
 /// sharp edges. Older hosts retain the ordinary padded child.
 class GlassContainer extends StatelessWidget {
-  /// Wraps a child in adaptive glass. Use a capsule for a badge over a photo.
+  /// Draws a platform-adaptive glass surface behind the child and its padding.
   ///
   /// iOS and iPadOS 26+ draw native Liquid Glass. Earlier supported Apple
   /// systems blur the backdrop. Android draws a translucent Material surface

@@ -1983,7 +1983,7 @@ final class RunnerTests: XCTestCase {
       XCTFail("Expected all \(labels.count) public button controls, found \(buttons.count)")
       return
     }
-    let references: [UIButton.Configuration] = [.filled(), .tinted(), .plain(), .bordered()]
+    let references: [UIButton.Configuration] = [.filled(), .tinted(), .bordered(), .bordered()]
 
     for (index, button) in buttons.enumerated() {
       let variant = index / 2
@@ -1993,7 +1993,7 @@ final class RunnerTests: XCTestCase {
       XCTAssertEqual(configuration.cornerStyle, reference.cornerStyle, labels[index])
       XCTAssertEqual(configuration.image == nil, index % 2 == 0, labels[index])
       XCTAssertEqual(configuration.background.strokeWidth, reference.background.strokeWidth)
-      if #available(iOS 18.0, *), variant == 3 {
+      if #available(iOS 18.0, *), variant >= 2 {
         let actual = configuration.background.shadowProperties
         let stock = reference.background.shadowProperties
         XCTAssertEqual(actual.opacity, stock.opacity)
@@ -2002,6 +2002,125 @@ final class RunnerTests: XCTestCase {
       }
     }
     XCTAssertEqual(buttons[5].configuration?.imagePlacement, .trailing)
+  }
+
+  @MainActor
+  func testOutlinedLabelPressUsesStockBorderedForegroundWithAppTint() throws {
+    let window = try XCTUnwrap(
+      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .flatMap(\.windows).first(where: \.isKeyWindow)
+    )
+    let green: UInt32 = 0xff00af5a
+
+    func titleHue(_ button: UIButton) throws -> UIColor {
+      let label = try XCTUnwrap(button.titleLabel)
+      let attributedColor = label.attributedText.flatMap { title in
+        title.length > 0 ? title.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor : nil
+      }
+      let color = try XCTUnwrap(attributedColor ?? label.textColor)
+      return color.resolvedColor(with: label.traitCollection).withAlphaComponent(1)
+    }
+
+    for withIcon in [false, true] {
+      let image = withIcon
+        ? try XCTUnwrap(UIImage(systemName: "apple.logo")).withRenderingMode(.alwaysTemplate)
+        : nil
+      var input = NativelyMeasurementHost.ButtonConfiguration(title: "Action")
+      input.profile = 4
+      input.nativeTheme = NativelyThemePalette(brightness: 1, accent: green, roles: nil, surface: nil)
+      input.iconImage = image
+      input.iconTag = withIcon ? 4 : 0
+      let subject = NativelyMeasurementHost.makeConfiguredButton(input)
+
+      var configuration = UIButton.Configuration.bordered()
+      configuration.title = "Action"
+      configuration.image = image
+      let reference = UIButton(configuration: configuration)
+      reference.tintColor = NativelyTextStyleResolver.resolveColor(green)
+      reference.overrideUserInterfaceStyle = .light
+
+      subject.frame = CGRect(x: 20, y: 150, width: 140, height: 50)
+      reference.frame = subject.frame.offsetBy(dx: 150, dy: 0)
+      window.addSubview(subject)
+      window.addSubview(reference)
+      defer {
+        subject.removeFromSuperview()
+        reference.removeFromSuperview()
+      }
+
+      for highlighted in [false, true, false] {
+        subject.isHighlighted = highlighted
+        reference.isHighlighted = highlighted
+        RunLoop.main.run(until: Date().addingTimeInterval(0.18))
+        XCTAssertEqual(try titleHue(subject), try titleHue(reference), "icon=\(withIcon), held=\(highlighted)")
+      }
+    }
+  }
+
+  @MainActor
+  func testOutlinedLabelRespectsExplicitAppearanceAndNativeStateColors() throws {
+    var input = NativelyMeasurementHost.ButtonConfiguration(title: "Action")
+    input.profile = 4
+    input.iosAppearance = 4 // explicit filled configuration
+    input.iosNativeStyle = true
+    input.background = .black
+    input.foreground = .purple
+    input.foregroundStates = ["Highlighted": .red, "Disabled": .gray]
+    input.iconImage = try XCTUnwrap(UIImage(systemName: "apple.logo"))
+    let button = NativelyMeasurementHost.makeConfiguredButton(input)
+    let reference = UIButton.Configuration.filled()
+
+    XCTAssertEqual(button.configuration?.contentInsets, reference.contentInsets)
+    XCTAssertEqual(button.configuration?.baseBackgroundColor, .black)
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .purple)
+    let savedImage = try XCTUnwrap(button.configuration?.image)
+
+    button.isHighlighted = true
+    button.configurationUpdateHandler?(button)
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .red)
+    XCTAssertEqual(button.configuration?.image?.renderingMode, .alwaysOriginal)
+
+    button.isEnabled = false
+    button.configurationUpdateHandler?(button)
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .gray)
+
+    button.isEnabled = true
+    button.isHighlighted = false
+    button.configurationUpdateHandler?(button)
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .purple)
+    XCTAssertEqual(button.configuration?.image?.renderingMode, savedImage.renderingMode)
+  }
+
+  @MainActor
+  func testRetainedLabelUsesNewStatePaletteOnNativeHighlight() throws {
+    let window = try XCTUnwrap(
+      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .flatMap(\.windows).first(where: \.isKeyWindow)
+    )
+    var input = NativelyMeasurementHost.ButtonConfiguration(title: "Action")
+    input.profile = 2
+    input.nativeTheme = NativelyThemePalette(brightness: 1, accent: 0xff00af5a, roles: nil, surface: nil)
+    let button = NativelyMeasurementHost.makeConfiguredButton(input)
+    button.frame = CGRect(x: 20, y: 150, width: 130, height: 50)
+    window.addSubview(button)
+    defer { button.removeFromSuperview() }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+
+    input.iosAppearance = 1
+    input.iosNativeStyle = true
+    input.foreground = .purple
+    input.foregroundStates = ["Highlighted": .red]
+    let template = NativelyMeasurementHost.makeConfiguredButton(input)
+    NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .purple)
+
+    button.isHighlighted = true
+    RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .red)
+
+    button.isHighlighted = false
+    RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    XCTAssertEqual(button.configuration?.baseForegroundColor, .purple)
   }
 
   @MainActor

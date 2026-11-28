@@ -6,13 +6,13 @@ Use `TextButton` when the label carries the meaning. Use `IconButton` with a too
 
 ## Choose a native button variant
 
-Use `FilledButton` for a primary action, `FilledButton.tonal` for a softer filled action, or `OutlinedButton` when the surface should show through. `ElevatedButton` gives an action a raised surface. The icon forms are `FilledButton.icon`, `FilledButton.tonalIcon`, `OutlinedButton.icon`, and `ElevatedButton.icon`. Use a single-line `Text` label and `Icon.adaptive` for an icon on both platforms. Leave `icon` unset to show just the label.
+Use `FilledButton` for a primary action or `FilledButton.tonal` for a softer filled action. Use `OutlinedButton` for a bordered action and `ElevatedButton` for a raised action where the native platform distinguishes them. The icon forms are `FilledButton.icon`, `FilledButton.tonalIcon`, `OutlinedButton.icon`, and `ElevatedButton.icon`. Use a single-line `Text` label and `Icon.adaptive` for an icon on both platforms. Leave `icon` unset to show just the label.
 
 Run the sample and tap **Save draft**. The state label updates and Save disables. The other actions remain available. Try Android and iOS in both appearances to see their native variants.
 
 {{example:label_button_variants.dart}}
 
-Android uses Material Expressive styles and their native elevation, shape and feedback. On iOS, the four variants use UIKit’s filled, tinted, plain, and bordered configurations respectively. Use an explicit button border when your design calls for an outline. UIKit controls the elevated button’s appearance. `ButtonStyle` supports the ordinary native button fields, including colors and padding. The platform selects elevation and shadow behavior. Rebuild the native app when adopting these widgets with an older host. Use these variants in ordinary widget layout and refer to the existing AppBar action guide for toolbar buttons. [Component themes](/theming/#apply-a-widgetstateproperty-to-a-button)
+Android uses Material Expressive styles and their native elevation, shape and feedback. On iOS, `FilledButton` uses UIKit’s `.filled()` configuration, `FilledButton.tonal` uses `.tinted()`, and `OutlinedButton` and `ElevatedButton` both use `.bordered()`. Their icon constructors use the same defaults. UIKit controls the default stroke, shadow, and press feedback. Use `IOSButtonStyle` to select a different appearance, including glass on supported iOS versions. `ButtonStyle` supports the ordinary native button fields, including colors and padding. Rebuild the native app when adopting these widgets with an older host. Use these variants in ordinary widget layout and refer to the existing AppBar action guide for toolbar buttons. [Component themes](/theming/#apply-a-widgetstateproperty-to-a-button)
 
 ## Show progress and group related commands
 

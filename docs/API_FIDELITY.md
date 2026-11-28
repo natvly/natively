@@ -1472,10 +1472,10 @@ The native profile contract is recorded in
 
 The `ios` extension can override the native appearance in ordinary placement.
 Android uses the pinned Expressive variant and its current drawable state.
-On iOS, OutlinedButton uses UIKit’s plain configuration and ElevatedButton
-uses its bordered configuration, including their stock stroke and shadow. Native fitting, insets, rendering and feedback are separate from
-the Flutter oracle. No additional toolbar placement or arbitrary child layout
-is admitted.
+On iOS, OutlinedButton and ElevatedButton both use UIKit’s bordered
+configuration, including its stock stroke and shadow. Native fitting, insets,
+rendering and feedback are separate from the Flutter oracle. No additional
+toolbar placement or arbitrary child layout is admitted.
 
 ## Experimental TextButton completion — 2026-10-11
 

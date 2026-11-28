@@ -714,7 +714,8 @@ Android uses the pinned MDC Expressive filled, tonal, outlined and elevated
 style attributes. The selected style owns default insets, minimum size, ripple,
 shape and elevation animation. A supplied Natively palette resolves the
 corresponding MDC color roles while retaining native selector state and alpha.
-iOS uses UIKit's filled, tinted, plain and bordered configurations respectively.
+iOS uses UIKit's filled and tinted configurations for the two filled variants.
+Outlined and elevated label buttons both use UIKit's bordered configuration.
 UIKit owns the default border and shadow for each configuration. An explicit
 button style can supply a stroke. An ordinary IOSButtonStyle can select another
 native appearance. Android retains its native elevation animator. Arbitrary

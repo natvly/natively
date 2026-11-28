@@ -240,7 +240,7 @@ public enum NativelyMeasurementHost {
                 switch labelVariant {
                 case 2: return 4 // filled
                 case 3: return 3 // tinted
-                case 5: return 6 // neutral bordered surface
+                case 4, 5: return 6 // outlined and elevated use the stock bordered configuration
                 default: return 1 // plain
                 }
             }

@@ -56,9 +56,9 @@ specified elevation/shadow behavior are outside this admission.
 ## Correction to iOS variant defaults
 
 The original shadow and outline measurements above describe the first
-implementation. The current host leaves the OutlinedButton plain background
-and ElevatedButton bordered background as supplied by UIKit. The mounted
-regression compares their defaults with stock configurations.
+implementation. The first correction left OutlinedButton's plain background
+and ElevatedButton's bordered background as supplied by UIKit. The mounted
+regression compares the current defaults with stock configurations.
 
 A separate simulator check called the production button configuration on
 a retained UIButton in light and dark appearances. It compared stroke width

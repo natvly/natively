@@ -176,6 +176,11 @@ one mounts. Observing both sides together lets the existing publication
 owner distinguish a direct replacement from a slot that actually emptied
 and subsequently refilled.
 
+If mounting a replacement fails after the old layout child has been
+unmounted, the layout parent drops the retired child from its logical
+traversal. The failed build retains the last committed native projection.
+Fresh input can mount the corrected child alongside the surviving Elements.
+
 ```text
 Widget update
     |

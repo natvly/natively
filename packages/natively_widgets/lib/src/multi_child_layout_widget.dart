@@ -170,6 +170,11 @@ class MultiChildLayoutElement extends LayoutElement {
         }
       }
       return structureChanged;
+    } catch (_) {
+      // A failed replacement can retire its old branch before mounting the
+      // new one. Reassembly must visit only the surviving children.
+      _children = previous.where((child) => child.isActive).toList();
+      rethrow;
     } finally {
       _updatingChildren = false;
     }

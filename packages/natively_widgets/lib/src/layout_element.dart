@@ -203,7 +203,12 @@ class SingleChildLayoutElement extends LayoutElement {
     super.update(newWidget);
     performRebuild();
     final oldChild = _child;
-    _child = updateChild(_child, newWidget.child, null);
+    try {
+      _child = updateChild(oldChild, newWidget.child, null);
+    } catch (_) {
+      if (oldChild?.isActive == false) _child = null;
+      rethrow;
+    }
     if (layoutNode.needsLayout || !identical(oldChild, _child)) {
       markNativeGeometryChanged();
     }

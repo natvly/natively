@@ -1371,10 +1371,11 @@ class _OrdinaryRefillFixture extends StatelessWidget {
 }
 
 class _ReloadedStackSlot extends StatelessWidget {
-  const _ReloadedStackSlot(this.positioned, this.buildAction);
+  const _ReloadedStackSlot(this.positioned, this.buildAction, {this.invalid});
 
   final bool Function() positioned;
   final Widget Function() buildAction;
+  final bool Function()? invalid;
 
   @override
   Widget build(BuildContext context) {
@@ -1390,7 +1391,9 @@ class _ReloadedStackSlot extends StatelessWidget {
           children: [
             const _ShellCounter('Retained'),
 
-            if (positioned())
+            if (invalid?.call() == true)
+              Center(child: Positioned(top: 10, child: action))
+            else if (positioned())
               Positioned(top: 10, child: Center(child: action))
             else
               Center(widthFactor: 1, heightFactor: 1, child: action),
@@ -2326,6 +2329,83 @@ void main() {
         oldAction = current;
       }
     });
+  }
+
+  for (final initiallyPositioned in [true, false]) {
+    test(
+      'reassembly recovers after correcting a failed Stack slot (positioned=$initiallyPositioned)',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement(),
+        );
+
+        var invalid = false;
+        var positioned = initiallyPositioned;
+        var taps = 0;
+        runApp(
+          _ReloadedStackSlot(
+            () => positioned,
+            () => TextButton(
+              onPressed: () => taps++,
+
+              child: const Text('Action'),
+            ),
+            invalid: () => invalid,
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final engine = session.engine;
+        NativeNode button(String label) =>
+            engine.committedSnapshot.nodes.values.singleWhere(
+              (node) => node.properties['title'] == NativeValue.string(label),
+            );
+        final retained = button('Retained 0').id;
+        final action = button('Action');
+
+        bindings.dispatchNativeEvent(retained.value, 'onPressed', null);
+        adapter.drain();
+        final lastPublished = engine.committedSnapshot;
+
+        invalid = true;
+        bindings.batches.clear();
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(
+          reports.single.exception.toString(),
+          contains('actual nearest layout ancestor: Center'),
+        );
+        expect(reports.single.operation, 'build');
+        expect(engine.committedSnapshot, same(lastPublished));
+        expect(bindings.batches, isEmpty);
+
+        invalid = false;
+        positioned = !initiallyPositioned;
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(reports, hasLength(1));
+        expect(activeSessionForTesting, same(session));
+        expect(bindings.resetCount, 1);
+        expect(button('Retained 1').id, retained);
+        final corrected = button('Action');
+        expect(corrected.id, isNot(action.id));
+        expect(
+          corrected.dartFrame!.top,
+          initiallyPositioned
+              ? greaterThan(action.dartFrame!.top)
+              : lessThan(action.dartFrame!.top),
+        );
+        bindings.dispatchNativeEvent(corrected.id.value, 'onPressed', null);
+        adapter.drain();
+        expect(taps, 1);
+      },
+    );
   }
 
   test('an unchanged rejected publication refill reports once', () {

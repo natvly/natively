@@ -132,6 +132,8 @@ final class ImageCompositionTests: XCTestCase {
             .setProperty(id: 1, name: "imageSource", value: source(first)),
             .registerEvent(id: 1, eventType: "imageState")]), .ok)
         XCTAssertEqual(host.registry.count, 1)
+        let owner = try XCTUnwrap(host.nativeView(1))
+        XCTAssertFalse((owner.gestureRecognizers ?? []).contains { $0 is NativelyTapGestureRecognizer })
         request()?.respond(try fixture())
         wait { imageEvents.count == 1 }
         XCTAssertEqual(imageEvents[0][1] as? String, first)

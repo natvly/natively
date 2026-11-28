@@ -7587,6 +7587,7 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
 
+        guard eventType == "onTap" else { return }
         let tap = NativelyTapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         tap.nodeId = id
         tap.eventType = eventType

@@ -1992,10 +1992,13 @@ final class RunnerTests: XCTestCase {
       XCTAssertEqual(configuration.contentInsets, reference.contentInsets, labels[index])
       XCTAssertEqual(configuration.cornerStyle, reference.cornerStyle, labels[index])
       XCTAssertEqual(configuration.image == nil, index % 2 == 0, labels[index])
-      XCTAssertEqual(configuration.background.strokeWidth, variant == 2 ? 1 : reference.background.strokeWidth)
+      XCTAssertEqual(configuration.background.strokeWidth, reference.background.strokeWidth)
       if #available(iOS 18.0, *), variant == 3 {
-        XCTAssertGreaterThan(configuration.background.shadowProperties.opacity, 0)
-        XCTAssertGreaterThan(configuration.background.shadowProperties.radius, 0)
+        let actual = configuration.background.shadowProperties
+        let stock = reference.background.shadowProperties
+        XCTAssertEqual(actual.opacity, stock.opacity)
+        XCTAssertEqual(actual.radius, stock.radius)
+        XCTAssertEqual(actual.offset, stock.offset)
       }
     }
     XCTAssertEqual(buttons[5].configuration?.imagePlacement, .trailing)

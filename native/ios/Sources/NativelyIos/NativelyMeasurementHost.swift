@@ -241,7 +241,7 @@ public enum NativelyMeasurementHost {
                 case 2: return 4 // filled
                 case 3: return 3 // tinted
                 case 5: return 6 // neutral bordered surface
-                default: return 1 // plain, also the base for an outline
+                default: return 1 // plain
                 }
             }
             if #available(iOS 26.0, *) { return profile == 2 ? 10 : 9 }
@@ -414,16 +414,6 @@ public enum NativelyMeasurementHost {
             configuration.background.strokeWidth = input.borderWidth
             if let color = input.borderColor { configuration.background.strokeColor = color }
             else if !input.iosNativeStyle { configuration.background.strokeColor = .separator }
-        } else if input.labelVariant == 4 {
-            configuration.background.strokeWidth = 1
-            configuration.background.strokeColor = .separator
-        }
-        if #available(iOS 18.0, *), input.labelVariant == 5 {
-            var background = configuration.background
-            background.shadowProperties.opacity = 0.24
-            background.shadowProperties.radius = 2
-            background.shadowProperties.offset = CGSize(width: 0, height: 1)
-            configuration.background = background
         }
         if input.shape == 1 || input.cornerRadiusSpecified {
             configuration.background.cornerRadius = CGFloat(input.cornerRadius)

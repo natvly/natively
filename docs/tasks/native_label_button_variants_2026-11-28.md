@@ -52,3 +52,16 @@ surface on iOS 15–17, where native background shadow is unavailable. That olde
 runtime fallback was checked against the SDK availability declarations. The
 device run used iOS 27.0. Arbitrary widget children, toolbar placement and caller
 specified elevation/shadow behavior are outside this admission.
+
+## Correction to iOS variant defaults
+
+The original shadow and outline measurements above describe the first
+implementation. The current host leaves the OutlinedButton plain background
+and ElevatedButton bordered background as supplied by UIKit. The mounted
+regression compares their defaults with stock configurations.
+
+A separate simulator check called the production button configuration on
+a retained UIButton in light and dark appearances. It compared stroke width
+and shadow opacity, radius and offset against UIKit, applied a 3-point pink
+border, then removed it. The original host failed four comparisons on iOS
+26.4. The corrected host passed all comparisons on iOS 26.4 and 27.0.

@@ -1472,8 +1472,8 @@ The native profile contract is recorded in
 
 The `ios` extension can override the native appearance in ordinary placement.
 Android uses the pinned Expressive variant and its current drawable state.
-iOS 18 or later supports a UIKit elevated shadow. Earlier iOS has the neutral
-configuration. Native fitting, insets, rendering and feedback are separate from
+On iOS, OutlinedButton uses UIKit’s plain configuration and ElevatedButton
+uses its bordered configuration, including their stock stroke and shadow. Native fitting, insets, rendering and feedback are separate from
 the Flutter oracle. No additional toolbar placement or arbitrary child layout
 is admitted.
 

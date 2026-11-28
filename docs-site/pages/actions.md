@@ -12,7 +12,7 @@ Run the sample and tap **Save draft**. The state label updates and Save disables
 
 {{example:label_button_variants.dart}}
 
-Android uses Material Expressive styles and their native elevation, shape and feedback. iOS uses UIKit filled, tinted, outlined and neutral bordered appearances. An elevated button adds a native shadow on iOS 18 or later. Earlier iOS retains the neutral surface without the shadow. `ButtonStyle` supports the ordinary native button fields, including colors and padding. The platform selects elevation and shadow behavior. Rebuild the native app when adopting these widgets with an older host. Use these variants in ordinary widget layout and refer to the existing AppBar action guide for toolbar buttons. [Component themes](/theming/#apply-a-widgetstateproperty-to-a-button)
+Android uses Material Expressive styles and their native elevation, shape and feedback. On iOS, the four variants use UIKit’s filled, tinted, plain, and bordered configurations respectively. Use an explicit button border when your design calls for an outline. UIKit controls the elevated button’s appearance. `ButtonStyle` supports the ordinary native button fields, including colors and padding. The platform selects elevation and shadow behavior. Rebuild the native app when adopting these widgets with an older host. Use these variants in ordinary widget layout and refer to the existing AppBar action guide for toolbar buttons. [Component themes](/theming/#apply-a-widgetstateproperty-to-a-button)
 
 ## Show progress and group related commands
 

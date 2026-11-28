@@ -714,14 +714,12 @@ Android uses the pinned MDC Expressive filled, tonal, outlined and elevated
 style attributes. The selected style owns default insets, minimum size, ripple,
 shape and elevation animation. A supplied Natively palette resolves the
 corresponding MDC color roles while retaining native selector state and alpha.
-iOS uses UIKit filled and tinted configurations, a plain configuration with
-the native background stroke for outlined, and a neutral bordered configuration
-for elevated. UIKit's background shadow supports the elevated appearance on
-iOS 18 and later. Earlier iOS releases keep the same neutral surface and
-interaction. An explicit ordinary `IOSButtonStyle` remains an appearance
-override. The Android elevation animator and the UIKit background shadow are
-variant defaults. Arbitrary Flutter elevation, shadow color, tint animation and
-ink layers remain outside the shared style contract.
+iOS uses UIKit's filled, tinted, plain and bordered configurations respectively.
+UIKit owns the default border and shadow for each configuration. An explicit
+button style can supply a stroke. An ordinary IOSButtonStyle can select another
+native appearance. Android retains its native elevation animator. Arbitrary
+Flutter elevation, shadow color, tint animation and ink layers remain outside
+the shared style contract.
 
 Local `ButtonStyle` fields precede the nearest matching component theme and
 then the native defaults. With no component scope, `ThemeData` supplies the

@@ -72,7 +72,29 @@ final class GlassShape {
 /// Android. Android's surface shows the background through its fill with
 /// sharp edges. Older hosts retain the ordinary padded child.
 class GlassContainer extends StatelessWidget {
-  /// Creates one glass surface around [child].
+  /// Wraps a child in adaptive glass. Use a capsule for a badge over a photo.
+  ///
+  /// iOS and iPadOS 26+ draw native Liquid Glass. Earlier supported Apple
+  /// systems blur the backdrop. Android draws a translucent Material surface
+  /// through which background details stay sharp. Hosts without glass support
+  /// display the padded child alone.
+  ///
+  /// Choose `style: GlassStyle.clear` for a lighter treatment or use
+  /// `tintColor` to color the surface. The shape rounds the surface only.
+  /// Padding sits inside it. The surface hugs its content when constraints
+  /// allow and fills the width when its parent requires it.
+  ///
+  /// Set `isInteractive: true` for native press feedback on Liquid Glass.
+  /// Give the child a button action when the surface should respond to taps.
+  ///
+  /// ```dart
+  /// GlassContainer(
+  ///   shape: const GlassShape.capsule(),
+  ///   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  ///
+  ///   child: const Text('Grade A'),
+  /// )
+  /// ```
   const GlassContainer({
     super.key,
     this.style = GlassStyle.regular,
@@ -158,7 +180,13 @@ class GlassContainer extends StatelessWidget {
 /// children. On other hosts each descendant paints independently and the
 /// group has no effect on appearance, layout or child interaction.
 class GlassGroup extends StatelessWidget {
-  /// Creates a native visual grouping scope around [child].
+  /// Groups nearby glass surfaces so UIKit can merge them visually on iOS
+  /// and iPadOS 26+. Wrap each surface in its own GlassContainer, then wrap
+  /// their Row or other layout in this group.
+  ///
+  /// The optional spacing is the merge distance in logical pixels. Omit it
+  /// for UIKit's default. Set the actual gap between children in their layout.
+  /// On older Apple systems and Android, each surface paints independently.
   const GlassGroup({super.key, this.spacing, required this.child});
 
   /// The merge distance in logical pixels. Null uses UIKit's default.

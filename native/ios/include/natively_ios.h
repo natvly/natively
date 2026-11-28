@@ -13,6 +13,7 @@ uint32_t natively_ios_native_theme_abi_version(void);
 uint32_t natively_ios_label_button_variants_abi_version(void);
 /** Optional native Liquid Glass view and grouping capability. */
 uint32_t natively_ios_glass_version(void);
+uint32_t natively_ios_glass_fallback_version(void);
 
 /**
  * Function pointer callback type invoked by the native host when an interactive

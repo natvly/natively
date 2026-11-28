@@ -1900,14 +1900,17 @@ class NativelyAndroidHost(
                 }
                 if (view is NativelyAppBar) {
                     applyAppBarDefaults(id, view.toolbar)
-                    view.refreshTheme(liveAppBarTheme(view.context))
+                    view.refreshTheme(liveMaterialTheme(view.context))
+                }
+                if (view is NativelyGlassSurface) {
+                    view.updateTone(glassSurfaceTone(view.context), snapshot.highContrast)
                 }
             }
             registry.values.filterIsInstance<NativelyAppBarEnvelope>().forEach {
-                it.refreshTheme(liveAppBarTheme(it.context))
+                it.refreshTheme(liveMaterialTheme(it.context))
             }
             registry.values.filterIsInstance<NativelyAppBarSearch>().forEach {
-                it.apply(it.properties, liveAppBarTheme(it.context))
+                it.apply(it.properties, liveMaterialTheme(it.context))
             }
         }
         lastEnvironmentSnapshot = snapshot
@@ -2074,6 +2077,7 @@ class NativelyAndroidHost(
                 is NativelyAppBarEnvelope -> "AppBarEnvelope"
                 is NativelyTabShell -> "NavigationShell"
                 is NativelyNavigationBar -> "NavigationBar"
+                is NativelyGlassSurface -> "GlassContainer"
                 is NativelyViewGroup -> "UIView"
                 else -> "UIView"
             }
@@ -3938,17 +3942,20 @@ if (entry is PlatformNode.NativeView) {
      * configuration. Resolved fresh, because the Activity handles uiMode itself
      * and a Toolbar's own theme is fixed when it is created.
      */
-    /** The AppBar theme resolved against the current configuration, not a cached theme. */
-    private fun liveAppBarTheme(context: Context): Context = ContextThemeWrapper(
+    private fun liveMaterialTheme(context: Context): Context = ContextThemeWrapper(
         context.createConfigurationContext(context.resources.configuration),
         com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar
     )
 
     private fun appBarDefaults(context: Context): Pair<Int, Int> {
-        val themed = liveAppBarTheme(context)
+        val themed = liveMaterialTheme(context)
         return MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurface, Color.BLACK) to
             MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK)
     }
+
+    private fun glassSurfaceTone(context: Context): Int = MaterialColors.getColor(
+        liveMaterialTheme(context), com.google.android.material.R.attr.colorSurfaceContainer, "GlassContainer"
+    )
 
     /** Re-resolves theme defaults after a brightness change; explicit colours win. */
     private fun applyAppBarDefaults(barId: Long, bar: Toolbar) {
@@ -4028,6 +4035,8 @@ if (entry is PlatformNode.NativeView) {
         if (viewType == "NavigationShell") return name == "navigationShell" && value is NativelyValue.StringValue
         if (name == "hidden") return viewType !in setOf("AppBarIconButton", "AppBarSearch") &&
             (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+        if (viewType == "GlassContainer") return name == "glassAppearance" &&
+            (value is NativelyValue.NullValue || value is NativelyValue.StringValue && GlassAppearance.decode(value.value) != null)
         if (viewType == "NavigationBar") return when (name) {
             "navigationBar" -> value is NativelyValue.StringValue
             "navigationBarBottomInset" -> value is NativelyValue.NullValue ||
@@ -4263,6 +4272,9 @@ if (entry is PlatformNode.NativeView) {
             return
         }
         when (name) {
+            "glassAppearance" -> if (view is NativelyGlassSurface) {
+                view.applyAppearance((value as? NativelyValue.StringValue)?.value?.let(GlassAppearance::decode))
+            }
             "backgroundColor" -> when (value) {
                 is NativelyValue.ColorValue -> {
                     val state = getOrCreateDecorationState(nodeId)
@@ -5763,6 +5775,7 @@ if (entry is PlatformNode.NativeView) {
     private fun recyclingKeyForView(view: View): String? = when (view) {
         is NativelyScrollView -> null
         is NativelyEditText -> null
+        is NativelyGlassSurface -> null
         is Button -> if (view.javaClass == Button::class.java) "UIButton" else null
         is NativelySelectableTextView -> "UITextView"
         is TextView -> "UILabel"
@@ -5935,6 +5948,12 @@ if (entry is PlatformNode.NativeView) {
             type == "NativeParagraph" -> NativelyParagraph(context)
             type == "UIImageView" -> NativelyImageView(context).also { it.density = density }
             type == "NativeCircularProgress" -> NativelyCircularProgress(NativelyCircularProgress.themed(context, 1))
+            type == "GlassContainer" -> {
+                val highContrast = if (Build.VERSION.SDK_INT >= 34) {
+                    context.getSystemService(UiModeManager::class.java)?.contrast?.let { it > 0f } ?: false
+                } else false
+                NativelyGlassSurface(context, density, glassSurfaceTone(context), highContrast)
+            }
             isEditableTextType(type) -> NativelyEditText(context).apply {
                 setPadding(0, 0, 0, 0)
                 includeFontPadding = false

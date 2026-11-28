@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Path
+import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.os.Looper
 import android.text.Spanned
@@ -2342,6 +2343,74 @@ class NativelyAndroidHostTest {
         }
         layOut(envelope)
         assertEquals(inset, toolbarTop(envelope, toolbar))
+    }
+
+    @Test
+    @Config(sdk = [24, 34])
+    fun glassSurfaceKeepsNativeChildrenAndUpdatesItsDrawableInPlace() {
+        fun apply(vararg commands: NativelyCommand) = host.applyMutations(buildBatch(commands.toList()))
+        fun appearance(encoded: String?) = NativelyCommand.SetProperty(
+            952L, "glassAppearance", encoded?.let { NativelyValue.StringValue(it) } ?: NativelyValue.NullValue
+        )
+        host.density = 2f
+        assertEquals(NativelyWireError.OK, apply(
+            NativelyCommand.CreateNode(951L, "UIView"),
+            NativelyCommand.CreateNode(952L, "GlassContainer"),
+            NativelyCommand.CreateNode(953L, "UIButton"),
+            NativelyCommand.SetFrame(951L, 0.0, 0.0, 100.0, 70.0),
+            NativelyCommand.SetFrame(952L, 5.0, 5.0, 72.0, 42.0),
+            NativelyCommand.SetFrame(953L, 9.0, 6.0, 54.0, 30.0),
+            NativelyCommand.InsertChild(951L, 952L, 0),
+            NativelyCommand.InsertChild(952L, 953L, 0),
+            NativelyCommand.RegisterEvent(953L, "onPressed"),
+        ))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(951L))
+        val layout = host.registry.getValue(951L) as NativelyViewGroup
+        val surface = host.registry.getValue(952L) as NativelyGlassSurface
+        val button = host.registry.getValue(953L) as Button
+        val background = surface.background as GradientDrawable
+        layout.layout(0, 0, 200, 140)
+
+        val plain = background.color!!.defaultColor
+        assertEquals(230, Color.alpha(plain))
+        assertEquals(32f, background.cornerRadius, 0f)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, surface.importantForAccessibility)
+        assertFalse(surface.isClickable)
+        assertFalse(surface.clipToOutline)
+        assertSame(surface, button.parent)
+        assertEquals(18, button.left)
+        assertEquals(12, button.top)
+
+        assertEquals(NativelyWireError.OK, apply(appearance("[1,true,4294901760,[1,12]]")))
+        assertEquals(0xa6ff0000.toInt(), background.color!!.defaultColor)
+        assertEquals(24f, background.cornerRadius, 0f)
+        assertEquals(NativelyWireError.OK, apply(appearance("[1,false,4294901760,[2,12,0,9,2]]")))
+        org.junit.Assert.assertArrayEquals(floatArrayOf(24f, 24f, 0f, 0f, 18f, 18f, 4f, 4f),
+            background.cornerRadii, 0f)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(
+            appearance(null), appearance("[1,false,1.5,null]"),
+        ))
+        assertEquals(0xa6ff0000.toInt(), background.color!!.defaultColor)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(appearance("[1,1,null,null]")))
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(appearance("[1,false,null,[1,\"3\"]]")))
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(appearance("[1,false,null,[1,-3]]")))
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(NativelyCommand.RegisterEvent(952L, "onTap")))
+
+        surface.updateTone(Color.BLUE, highContrast = true)
+        assertEquals(Color.BLUE, background.color!!.defaultColor)
+        surface.updateTone(Color.GREEN, highContrast = false)
+        assertEquals(0xa6ff0000.toInt(), background.color!!.defaultColor)
+        assertEquals(NativelyWireError.OK, apply(appearance(null)))
+        assertEquals(0xe600ff00.toInt(), background.color!!.defaultColor)
+        assertEquals(32f, background.cornerRadius, 0f)
+        assertNull(background.cornerRadii)
+        assertSame(surface, host.registry[952L])
+        assertSame(button, host.registry[953L])
+
+        val actions = mutableListOf<Pair<Long, String>>()
+        host.eventDispatcher = { id, event, _ -> actions.add(id to event) }
+        assertTrue(button.performClick())
+        assertEquals(listOf(953L to "onPressed"), actions)
     }
 
     @Test

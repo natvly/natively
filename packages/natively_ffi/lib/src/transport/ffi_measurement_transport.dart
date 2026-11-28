@@ -228,6 +228,7 @@ class FfiMeasurementTransport {
       decorationImageStretchVersion:
           bindings.decorationImageStretchVersion?.call() ?? 0,
       iosGlassVersion: bindings.iosGlassVersion?.call() ?? 0,
+      glassFallbackVersion: bindings.glassFallbackVersion?.call() ?? 0,
       passiveAppBarActionsVersion:
           bindings.passiveAppBarActionsAbiVersion?.call() ?? 0,
       appBarMenuVersion: bindings.appBarMenuAbiVersion?.call() ?? 0,

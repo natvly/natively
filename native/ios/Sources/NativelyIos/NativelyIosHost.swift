@@ -2072,6 +2072,7 @@ public final class NativelyIosHost: NSObject {
         if #available(iOS 26.0, *), let kind = NativelyGlassView.Kind(rawValue: type) {
             return NativelyGlassView(kind: kind)
         }
+        if type == "GlassContainer" { return NativelyGlassMaterialView() }
         #endif
         switch type {
         case "IndexedStack", "LegacyAccessoryFooter":
@@ -2358,50 +2359,7 @@ public final class NativelyIosHost: NSObject {
         if let corners = state.borderRadiusCorners, corners.count == 8 {
             let radii = corners.map { max(0, CGFloat($0) - radiusInset) }
 
-            func fitScale(_ extent: CGFloat, _ first: CGFloat, _ second: CGFloat) -> CGFloat {
-                let sum = first + second
-                return sum > extent ? extent / sum : 1
-            }
-
-            // Scale every corner by the same factor when any pair overlaps.
-            let scale = min(
-                fitScale(rect.width, radii[0], radii[2]),
-                fitScale(rect.height, radii[3], radii[5]),
-                fitScale(rect.width, radii[4], radii[6]),
-                fitScale(rect.height, radii[7], radii[1])
-            )
-
-            let path = CGMutablePath()
-            let tlX = radii[0] * scale, tlY = radii[1] * scale
-            let trX = radii[2] * scale, trY = radii[3] * scale
-            let brX = radii[4] * scale, brY = radii[5] * scale
-            let blX = radii[6] * scale, blY = radii[7] * scale
-
-            let minX = rect.minX, maxX = rect.maxX
-            let minY = rect.minY, maxY = rect.maxY
-
-            let k: CGFloat = 0.5522847498307935
-            let invK = 1.0 - k
-
-            path.move(to: CGPoint(x: minX + tlX, y: minY))
-            path.addLine(to: CGPoint(x: maxX - trX, y: minY))
-            path.addCurve(to: CGPoint(x: maxX, y: minY + trY),
-                          control1: CGPoint(x: maxX - trX * invK, y: minY),
-                          control2: CGPoint(x: maxX, y: minY + trY * invK))
-            path.addLine(to: CGPoint(x: maxX, y: maxY - brY))
-            path.addCurve(to: CGPoint(x: maxX - brX, y: maxY),
-                          control1: CGPoint(x: maxX, y: maxY - brY * invK),
-                          control2: CGPoint(x: maxX - brX * invK, y: maxY))
-            path.addLine(to: CGPoint(x: minX + blX, y: maxY))
-            path.addCurve(to: CGPoint(x: minX, y: maxY - blY),
-                          control1: CGPoint(x: minX + blX * invK, y: maxY),
-                          control2: CGPoint(x: minX, y: maxY - blY * invK))
-            path.addLine(to: CGPoint(x: minX, y: minY + tlY))
-            path.addCurve(to: CGPoint(x: minX + tlX, y: minY),
-                          control1: CGPoint(x: minX, y: minY + tlY * invK),
-                          control2: CGPoint(x: minX + tlX * invK, y: minY))
-            path.closeSubpath()
-            return path
+            return Self.asymmetricRoundedRectPath(rect: rect, radii: radii)
         } else if state.borderRadius > 0 {
             let radius = min(
                 max(0, CGFloat(state.borderRadius) - radiusInset),
@@ -2416,6 +2374,55 @@ public final class NativelyIosHost: NSObject {
         } else {
             return CGPath(rect: rect, transform: nil)
         }
+    }
+
+    static func asymmetricRoundedRectPath(rect: CGRect, radii: [CGFloat]) -> CGPath {
+        func fitScale(_ extent: CGFloat, _ first: CGFloat, _ second: CGFloat) -> CGFloat {
+            let sum = first + second
+            if sum.isFinite { return sum > extent ? extent / sum : 1 }
+            let largest = max(first, second)
+            return (extent / largest) / (1 + min(first, second) / largest)
+        }
+
+        // Scale every corner by the same factor when any pair overlaps.
+        let scale = min(
+            fitScale(rect.width, radii[0], radii[2]),
+            fitScale(rect.height, radii[3], radii[5]),
+            fitScale(rect.width, radii[4], radii[6]),
+            fitScale(rect.height, radii[7], radii[1])
+        )
+
+        let path = CGMutablePath()
+        let tlX = radii[0] * scale, tlY = radii[1] * scale
+        let trX = radii[2] * scale, trY = radii[3] * scale
+        let brX = radii[4] * scale, brY = radii[5] * scale
+        let blX = radii[6] * scale, blY = radii[7] * scale
+
+        let minX = rect.minX, maxX = rect.maxX
+        let minY = rect.minY, maxY = rect.maxY
+
+        let k: CGFloat = 0.5522847498307935
+        let invK = 1.0 - k
+
+        path.move(to: CGPoint(x: minX + tlX, y: minY))
+        path.addLine(to: CGPoint(x: maxX - trX, y: minY))
+        path.addCurve(to: CGPoint(x: maxX, y: minY + trY),
+                      control1: CGPoint(x: maxX - trX * invK, y: minY),
+                      control2: CGPoint(x: maxX, y: minY + trY * invK))
+        path.addLine(to: CGPoint(x: maxX, y: maxY - brY))
+        path.addCurve(to: CGPoint(x: maxX - brX, y: maxY),
+                      control1: CGPoint(x: maxX, y: maxY - brY * invK),
+                      control2: CGPoint(x: maxX - brX * invK, y: maxY))
+        path.addLine(to: CGPoint(x: minX + blX, y: maxY))
+        path.addCurve(to: CGPoint(x: minX, y: maxY - blY),
+                      control1: CGPoint(x: minX + blX * invK, y: maxY),
+                      control2: CGPoint(x: minX, y: maxY - blY * invK))
+        path.addLine(to: CGPoint(x: minX, y: minY + tlY))
+        path.addCurve(to: CGPoint(x: minX + tlX, y: minY),
+                      control1: CGPoint(x: minX, y: minY + tlY * invK),
+                      control2: CGPoint(x: minX + tlX * invK, y: minY))
+        path.closeSubpath()
+        return path
     }
 
     private func imageLogLabel(_ uri: String) -> String {
@@ -3935,6 +3942,7 @@ public final class NativelyIosHost: NSObject {
             #if canImport(UIKit)
             if let container = view as? NativelyHitChildrenView { return container.role }
             if #available(iOS 26.0, *), let glass = view as? NativelyGlassView { return glass.kind.rawValue }
+            if view is NativelyGlassMaterialView { return "GlassContainer" }
             #endif
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
@@ -4210,7 +4218,11 @@ public final class NativelyIosHost: NSObject {
                 if type == "NativeCircularProgress" { return .invalidPropertyType }
                 #endif
                 switch type {
-                case "GlassContainer", "GlassGroup":
+                case "GlassContainer":
+                    guard natively_ios_glass_version() == 2 || natively_ios_glass_fallback_version() == 1 else {
+                        return .unsupportedViewType
+                    }
+                case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
@@ -5466,12 +5478,14 @@ public final class NativelyIosHost: NSObject {
                     else { glass.applySpacing(nil) }
                     continue
                 }
-                if #available(iOS 26.0, *), name == "glassAppearance",
-                   let glass = nativeView(id) as? NativelyGlassView {
-                    if case .stringValue(let encoded) = value {
-                        glass.applyAppearance(NativelyGlassAppearance.decode(encoded))
-                    } else {
-                        glass.applyAppearance(nil)
+                if name == "glassAppearance" {
+                    let appearance: NativelyGlassAppearance?
+                    if case .stringValue(let encoded) = value { appearance = NativelyGlassAppearance.decode(encoded) }
+                    else { appearance = nil }
+                    if #available(iOS 26.0, *), let glass = nativeView(id) as? NativelyGlassView {
+                        glass.applyAppearance(appearance)
+                    } else if let glass = nativeView(id) as? NativelyGlassMaterialView {
+                        glass.applyAppearance(appearance)
                     }
                     continue
                 }
@@ -6112,6 +6126,7 @@ public final class NativelyIosHost: NSObject {
         if #available(iOS 26.0, *), let glass = parent as? NativelyGlassView {
             return glass.contentView
         }
+        if let glass = parent as? NativelyGlassMaterialView { return glass.foreground }
         #endif
         return parent
     }
@@ -8221,12 +8236,12 @@ private final class NativelyHitChildrenView: UIView {
     }
 }
 
-@available(iOS 26.0, *)
 struct NativelyGlassAppearance {
     enum Shape {
         case capsule(maximumRadius: CGFloat?)
         case rounded(topLeft: CGFloat, topRight: CGFloat, bottomRight: CGFloat, bottomLeft: CGFloat)
 
+        @available(iOS 26.0, *)
         var corners: UICornerConfiguration {
             func fixed(_ radius: CGFloat) -> UICornerRadius? {
                 radius > 0 ? .fixed(radius) : nil
@@ -8265,7 +8280,7 @@ struct NativelyGlassAppearance {
         }
     }
 
-    let style: UIGlassEffect.Style
+    let clear: Bool
     let interactive: Bool
     let tint: UInt32?
     let shape: Shape?
@@ -8282,7 +8297,7 @@ struct NativelyGlassAppearance {
         guard values[2] is NSNull || tint != nil,
               values[3] is NSNull || shape != nil else { return nil }
 
-        return Self(style: style == 0 ? .regular : .clear, interactive: interactive.boolValue,
+        return Self(clear: style == 1, interactive: interactive.boolValue,
                     tint: tint, shape: shape)
     }
 
@@ -8325,7 +8340,7 @@ final class NativelyGlassView: UIVisualEffectView {
         let defaults = stockCorners
         cornerConfiguration = appearance?.shape?.corners ?? defaults
 
-        let glass = UIGlassEffect(style: appearance?.style ?? .regular)
+        let glass = UIGlassEffect(style: appearance?.clear == true ? .clear : .regular)
         glass.isInteractive = appearance?.interactive ?? false
         glass.tintColor = appearance?.tint.map(NativelyTextStyleResolver.resolveColor)
         effect = glass
@@ -8335,6 +8350,91 @@ final class NativelyGlassView: UIVisualEffectView {
         // Leave the empty regions of either effect view transparent to touches.
         guard let hit = super.hitTest(point, with: event),
               hit !== contentView, hit.isDescendant(of: contentView) else {
+            return nil
+        }
+        return hit
+    }
+}
+
+/// UIKit samples the backdrop on the decorative plane only. The host attaches
+/// its ordinary children to the unmasked foreground.
+final class NativelyGlassMaterialView: UIView {
+    let foreground = UIView()
+    let material = UIVisualEffectView()
+    private var appearance: NativelyGlassAppearance?
+
+    init() {
+        super.init(frame: .zero)
+        isAccessibilityElement = false
+        material.isAccessibilityElement = false
+        material.isUserInteractionEnabled = false
+        addSubview(material)
+        addSubview(foreground)
+
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(transparencyChanged),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
+        )
+        transparencyChanged()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applyAppearance(_ appearance: NativelyGlassAppearance?) {
+        self.appearance = appearance
+        transparencyChanged()
+        setNeedsLayout()
+    }
+
+    @objc private func transparencyChanged() {
+        applyTransparencyPreference(UIAccessibility.isReduceTransparencyEnabled)
+    }
+
+    func applyTransparencyPreference(_ reduceTransparency: Bool) {
+        if reduceTransparency {
+            material.effect = nil
+            material.contentView.backgroundColor = .secondarySystemBackground
+        } else {
+            let style: UIBlurEffect.Style = appearance?.clear == true ? .systemUltraThinMaterial : .systemMaterial
+            material.effect = UIBlurEffect(style: style)
+            material.contentView.backgroundColor = appearance?.tint.map(NativelyTextStyleResolver.resolveColor)
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        foreground.frame = bounds
+        material.frame = bounds
+
+        // UIKit propagates masks assigned to the effect view. Reassign a new
+        // mask when the surface size or shape changes so its effect planes agree.
+        let rect = material.bounds
+        let mask = UIView(frame: rect)
+        let shape = CAShapeLayer()
+        shape.frame = rect
+        shape.path = paintOutline(in: rect)
+        mask.layer.addSublayer(shape)
+        material.mask = mask
+    }
+
+    private func paintOutline(in rect: CGRect) -> CGPath {
+        let halfSide = min(rect.width, rect.height) / 2
+        let radius: CGFloat
+        switch appearance?.shape {
+        case .capsule(let maximum):
+            radius = min(halfSide, maximum ?? halfSide)
+        case .rounded(let topLeft, let topRight, let bottomRight, let bottomLeft):
+            return NativelyIosHost.asymmetricRoundedRectPath(rect: rect, radii: [
+                topLeft, topLeft, topRight, topRight, bottomRight, bottomRight, bottomLeft, bottomLeft,
+            ])
+        case nil:
+            radius = min(halfSide, 16)
+        }
+        return CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard let hit = super.hitTest(point, with: event), hit !== self, hit !== foreground else {
             return nil
         }
         return hit

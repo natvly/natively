@@ -622,8 +622,12 @@ Canonical reparenting requires `REMOVE_CHILD(oldParent, child)` before `INSERT_C
 `natively_ios_glass_version()` is an optional `uint32_t` export. It returns
 2 when the running UIKit provides the native effects and 0 otherwise. The
 measurement-context bootstrap attaches this capability independently of the
-existing NATM/NATR response bytes. Dart emits `GlassContainer` and
-`GlassGroup` only for the accepted iOS capability on iOS or iPadOS 26+.
+existing NATM/NATR response bytes. Dart emits `GlassGroup` only for the
+accepted iOS capability on iOS or iPadOS 26+. The optional
+`natively_<platform>_glass_fallback_version()` export returns 1 for the
+pre-26 UIKit material or Android tonal backing. It admits the same
+`GlassContainer` node and `glassAppearance` property without admitting
+`GlassGroup`. The existing iOS Liquid Glass export keeps its meaning.
 
 `GlassGroup` accepts the optional `glassSpacing` property as a finite
 nonnegative DOUBLE in logical pixels. NULL clears it to the native default.
@@ -637,11 +641,12 @@ restores stock material, corners, tint and visual feedback in place.
 
 Both accept the existing branch
 visibility property and contain ordinary children. Phase A rejects invalid types,
-properties, spacing and effect-view events. Phase B inserts and moves the native
-children within the effect view's public `contentView` alongside ordinary frame
-and lifetime mutations. No new opcode, property tag, wire version, pointer
-ownership or thread contract is introduced. Older hosts receive only the
-ordinary child mutations.
+properties, spacing and surface events. Phase B inserts and moves the native
+children within the Liquid Glass view's public `contentView`, the pre-26 UIKit
+foreground container, or the ordinary Android native view group. Each follows
+the ordinary frame and lifetime mutations. No new opcode, property tag, wire
+version, pointer ownership or thread contract is introduced. Older hosts
+receive only the ordinary child mutations.
 
 ## Malformed input details
 

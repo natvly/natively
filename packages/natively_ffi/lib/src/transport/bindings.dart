@@ -441,6 +441,12 @@ class NativelyFfiBindings {
               'natively_ios_glass_version',
             )
           : null,
+      glassFallbackVersion =
+          library.providesSymbol('${prefix}_glass_fallback_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_glass_fallback_version',
+            )
+          : null,
       nativeImageAbiVersion =
           library.providesSymbol('${prefix}_image_abi_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -632,6 +638,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? textParagraphOptionsVersion;
   final NativeAbiVersionFn? decorationImageStretchVersion;
   final NativeAbiVersionFn? iosGlassVersion;
+  final NativeAbiVersionFn? glassFallbackVersion;
   final NativeAbiVersionFn? passiveAppBarActionsAbiVersion;
   final NativeAbiVersionFn? appBarSubtreeAbiVersion;
   final NativeAbiVersionFn? appBarMenuAbiVersion;

@@ -64,80 +64,129 @@ void main() {
     }
   });
 
-  test(
-    'glass appearance changes and resets without changing padded child geometry',
-    () {
-      const content = SizedBox(
-        width: 68,
-        height: 46,
-
-        child: Button(label: 'Badge', onPressed: null),
-      );
-      final fixture = _Fixture(
-        const GlassContainer(
-          style: GlassStyle.clear,
-          shape: GlassShape.capsule(maximumRadius: 19),
-          tintColor: Color(0xa6072e27),
-          isInteractive: true,
-          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-
-          child: content,
-        ),
-      );
-      final glass = fixture.nodeOfType('GlassContainer');
-      final button = fixture.nodeOfType('UIButton');
-      expect(glass.frame.size, const Size(86, 62));
-      expect(button.frame, const Rect.fromLTWH(9, 8, 68, 46));
-      expect(
-        glass.properties['glassAppearance'],
-        const NativeStringValue('[1,true,2785488423,[1,19.0]]'),
-      );
-
-      fixture.update(
-        const GlassContainer(
-          shape: GlassShape.rounded(
-            BorderRadius.only(bottomRight: Radius.circular(12)),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-
-          child: content,
-        ),
-        null,
-      );
-      expect(
-        fixture.nodeOfType('GlassContainer').properties['glassAppearance'],
-        const NativeStringValue('[0,false,null,[2,0.0,0.0,12.0,0.0]]'),
-      );
-      fixture.update(
-        const GlassContainer(
-          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-
-          child: content,
-        ),
-        null,
-      );
-      final reset = fixture.nodeOfType('GlassContainer');
-      expect(reset.id, glass.id);
-      expect(reset.frame, glass.frame);
-      expect(reset.properties, isEmpty);
-      expect(fixture.nodeOfType('UIButton'), button);
-    },
-  );
-
-  for (final (platform, os, version) in [
-    (2, 37, 2),
-    (1, 18, 2),
-    (1, 27, 0),
-    (1, 27, 1),
-    (1, 27, 3),
+  for (final (platform, os, version, fallback) in [
+    (1, 27, 2, 0),
+    (1, 18, 0, 1),
+    (2, 24, 0, 1),
   ]) {
-    test('ordinary fallback for host $platform/$os/$version', () {
+    test(
+      'glass appearance and clearing retain child geometry on $platform/$os',
+      () {
+        const content = SizedBox(
+          width: 68,
+          height: 46,
+
+          child: Button(label: 'Badge', onPressed: null),
+        );
+        final fixture = _Fixture(
+          const GlassContainer(
+            style: GlassStyle.clear,
+            shape: GlassShape.capsule(maximumRadius: 19),
+            tintColor: Color(0xa6072e27),
+            isInteractive: true,
+            padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+
+            child: content,
+          ),
+          platform: platform,
+          os: os,
+          version: version,
+          fallback: fallback,
+        );
+        final glass = fixture.nodeOfType('GlassContainer');
+        final button = fixture.nodeOfType('UIButton');
+        expect(glass.frame.size, const Size(86, 62));
+        expect(button.frame, const Rect.fromLTWH(9, 8, 68, 46));
+        expect(
+          glass.properties['glassAppearance'],
+          const NativeStringValue('[1,true,2785488423,[1,19.0]]'),
+        );
+
+        fixture.update(
+          const GlassContainer(
+            shape: GlassShape.rounded(
+              BorderRadius.only(bottomRight: Radius.circular(12)),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+
+            child: content,
+          ),
+          null,
+        );
+        expect(
+          fixture.nodeOfType('GlassContainer').properties['glassAppearance'],
+          const NativeStringValue('[0,false,null,[2,0.0,0.0,12.0,0.0]]'),
+        );
+        fixture.update(
+          const GlassContainer(
+            padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+
+            child: content,
+          ),
+          null,
+        );
+        final reset = fixture.nodeOfType('GlassContainer');
+        expect(reset.id, glass.id);
+        expect(reset.frame, glass.frame);
+        expect(reset.properties, isEmpty);
+        expect(fixture.nodeOfType('UIButton'), button);
+      },
+    );
+  }
+
+  for (final (platform, os) in [(1, 16), (2, 37)]) {
+    test('fallback surfaces have no group mutation on $platform/$os', () {
+      var activations = 0;
+      final pair = _Pair(() => activations++);
+      final fixture = _Fixture(
+        pair,
+        platform: platform,
+        os: os,
+        version: 0,
+        fallback: 1,
+        spacing: 52,
+      );
+
+      expect(fixture.nodesOfType('GlassGroup'), isEmpty);
+      final surfaces = fixture.nodesOfType('GlassContainer').toList();
+      final buttons = fixture.nodesOfType('UIButton').toList();
+      expect(surfaces.map((node) => node.frame.left), [0, 92]);
+      expect(
+        surfaces.map((node) => node.children.single),
+        buttons.map((node) => node.id),
+      );
+      expect(surfaces.every((node) => node.eventTypes.isEmpty), isTrue);
+
+      final baseline = fixture.snapshot;
+      for (final spacing in [0.0, null]) {
+        fixture.update(pair, spacing);
+        expect(fixture.snapshot.nodes, baseline.nodes);
+      }
+
+      fixture.root.dispatchEvent(
+        NativeEventDescriptor(nodeId: buttons.first.id, eventType: 'onPressed'),
+      );
+      expect(activations, 1);
+    });
+  }
+
+  for (final (platform, os, version, fallback) in [
+    (2, 37, 2, 0),
+    (2, 37, 0, 2),
+    (1, 18, 2, 0),
+    (1, 18, 0, 2),
+    (1, 27, 0, 0),
+    (1, 27, 1, 0),
+    (1, 27, 3, 0),
+  ]) {
+    test('ordinary fallback for host $platform/$os/$version/$fallback', () {
       var activations = 0;
       final fixture = _Fixture(
         _Pair(() => activations++),
         platform: platform,
         os: os,
         version: version,
+        fallback: fallback,
         spacing: 52,
       );
       expect(fixture.nodesOfType('GlassGroup'), isEmpty);
@@ -248,6 +297,7 @@ class _Fixture {
     int platform = 1,
     int os = 27,
     int version = 2,
+    int fallback = 0,
     double? spacing,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer())
@@ -268,6 +318,7 @@ class _Fixture {
               locale: 'en',
               resourceIdentity: 'glass',
               iosGlassVersion: version,
+              glassFallbackVersion: fallback,
               osMajorVersion: os,
               osMinorVersion: 0,
               osPatchVersion: 0,

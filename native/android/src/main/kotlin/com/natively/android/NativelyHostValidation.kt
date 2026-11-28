@@ -25,10 +25,10 @@ internal fun isButtonType(type: String): Boolean =
 
 internal fun isContainerType(type: String): Boolean =
     type == "UIView" || type == "IndexedStack" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" ||
-        type == "AppBarEnvelope" || type == "AppBarSearch" || isScrollType(type)
+        type == "AppBarEnvelope" || type == "AppBarSearch" || type == "GlassContainer" || isScrollType(type)
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
-    if (type == "UIImageView" || type == "NativeCircularProgress") return false
+    if (type == "UIImageView" || type == "NativeCircularProgress" || type == "GlassContainer") return false
     if (type == "NavigationShell") return eventType in setOf("tabIntent", "tabViewport")
     if (type == "NavigationBar") return eventType == "tabIntent"
     if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true

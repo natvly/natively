@@ -162,12 +162,23 @@ void main() {
   });
 
   test('glass capability leaves the existing context packet intact', () {
-    for (final version in [null, 0, 1, 2]) {
-      final bindings = _Bindings(3, glassVersion: version);
+    for (final (glass, fallback) in [
+      (null, null),
+      (0, 1),
+      (1, null),
+      (2, 0),
+      (3, 2),
+    ]) {
+      final bindings = _Bindings(
+        3,
+        glassVersion: glass,
+        glassFallback: fallback,
+      );
       final context = FfiMeasurementTransport(
         bindings: bindings,
       ).queryButtonContext();
-      expect(context.iosGlassVersion, version ?? 0);
+      expect(context.iosGlassVersion, glass ?? 0);
+      expect(context.glassFallbackVersion, fallback ?? 0);
       expect(bindings.observedRequests.single, _hex(_contextRequest));
     }
   });
@@ -989,6 +1000,10 @@ class _Bindings implements NativelyFfiBindings {
       glassVersion == null ? null : () => glassVersion!;
 
   @override
+  int Function()? get glassFallbackVersion =>
+      glassFallback == null ? null : () => glassFallback!;
+
+  @override
   int Function()? get nativeImageAbiVersion =>
       imageVersion == null ? null : () => imageVersion!;
 
@@ -1082,6 +1097,7 @@ class _Bindings implements NativelyFfiBindings {
     this.edgeSurfaceVersion,
     this.statusIconVersion,
     this.glassVersion,
+    this.glassFallback,
     this.contentVersion,
     this.hostingVersion,
     this.menuVersion,
@@ -1114,6 +1130,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? edgeSurfaceVersion;
   final int? statusIconVersion;
   final int? glassVersion;
+  final int? glassFallback;
   final int? contentVersion;
   final int? hostingVersion;
   final int? menuVersion;

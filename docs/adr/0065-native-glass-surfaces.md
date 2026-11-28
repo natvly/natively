@@ -83,3 +83,37 @@ accessible material.
 
 - [UIKit corner configuration](https://developer.apple.com/documentation/uikit/uicornerconfiguration-swift.struct)
 - [UIKit glass effect](https://developer.apple.com/documentation/uikit/uiglasseffect)
+
+## Accepted adaptive surface amendment · 28 November 2026
+
+On iOS and iPadOS before 26, the native host uses UIKit's `systemMaterial`
+for regular and `systemUltraThinMaterial` for clear. UIKit samples the
+same-window backdrop and adapts the material to appearance and contrast.
+Reduce Transparency selects an opaque, adaptive secondary system background
+without tint. A mask shapes the decorative effect independently of the
+foreground. In ordinary appearance, an optional tint overlays the effect
+at its authored alpha.
+
+On Android API 24+, the host uses its Material `colorSurfaceContainer` at
+90% opacity for regular and 65% for clear. It composites an optional tint
+over the tone at the tint's authored alpha before applying style opacity.
+The backing follows native light and dark appearance. A positive system color
+contrast preference on API 34+ uses the opaque, untinted tone. Older APIs
+keep the baseline tones. The Android surface uses a native drawable. Backdrop
+blur is deferred until the Android 37.2 public API and its shaped hardware
+compositing can be verified and admitted.
+
+The two backings use a default radius of 16 logical pixels. A capsule uses
+half the shorter side capped by the authored maximum. Fixed radii fit adjacent
+corners to the painted rectangle. Shape affects paint only. Padding and child
+identity, geometry, actions and accessibility follow the existing contract.
+The two backings add no held feedback, refraction or merging. `GlassGroup` is
+virtual and its `spacing` only affects Liquid Glass. Liquid Glass continues
+using capability 2 and its existing UIKit effect and grouping mapping.
+
+An optional `natively_<platform>_glass_fallback_version` equal to 1 admits
+the existing `GlassContainer` name and `glassAppearance` record on the new
+backings. There is no new wire record or opcode. Older and unrecognized
+hosts retain the ordinary padded child when the matching capability is absent.
+The [adaptive surface task record](../tasks/adaptive_glass_fallback_2026-11-28.md)
+describes native alternatives, verification and constraints.

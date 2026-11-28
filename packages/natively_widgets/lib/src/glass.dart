@@ -3,18 +3,18 @@ import 'dart:convert';
 import 'package:natively_foundation/natively_foundation.dart' show Color;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart'
-    show BorderRadius, EdgeInsetsGeometry;
+    show BorderRadius, ConfiguredButtonMeasurementContext, EdgeInsetsGeometry;
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'native_control.dart';
 import 'padding.dart';
 
-/// The material UIKit uses for a [GlassContainer].
+/// The appearance of a [GlassContainer] surface.
 enum GlassStyle {
-  /// UIKit's regular adaptive glass material.
+  /// Regular Liquid Glass, standard UIKit blur, or the denser Android tone.
   regular,
 
-  /// UIKit's clearer glass material, suited to content over a rich backdrop.
+  /// Clear Liquid Glass, ultra-thin UIKit blur, or the lighter Android tone.
   clear,
 }
 
@@ -65,11 +65,12 @@ final class GlassShape {
   }
 }
 
-/// One native Liquid Glass surface fitted to its child's layout.
+/// One adaptive native surface fitted to its child's layout.
 ///
-/// UIKit draws the material on iOS and iPadOS 26 or later with a compatible
-/// host. Earlier iOS, Android and older hosts keep the child and its padding
-/// without glass.
+/// Compatible hosts use Liquid Glass on iOS and iPadOS 26+, a UIKit backdrop
+/// material on earlier iOS and iPadOS, and a translucent Material tone on
+/// Android. Android's surface shows the background through its fill with
+/// sharp edges. Older hosts retain the ordinary padded child.
 class GlassContainer extends StatelessWidget {
   /// Creates one glass surface around [child].
   const GlassContainer({
@@ -91,9 +92,10 @@ class GlassContainer extends StatelessWidget {
   /// An optional tint for the glass material. The child retains its own color.
   final Color? tintColor;
 
-  /// Enables UIKit's visual response to interaction with a native descendant.
+  /// Enables the Liquid Glass visual response to descendant interaction.
   ///
-  /// The material does not create a tap action or accessibility element.
+  /// Other backings use passive paint. The child's control owns its action
+  /// and accessibility on every host.
   final bool isInteractive;
 
   /// Space around the child on every platform. Defaults to zero.
@@ -124,7 +126,10 @@ class GlassContainer extends StatelessWidget {
     }
 
     final content = Padding(padding: padding, child: child);
-    if (!_hasNativeGlass(context)) return content;
+    final native = _glassHost(context);
+    if (!_hasLiquidGlass(native) && native?.glassFallbackVersion != 1) {
+      return content;
+    }
 
     final hasAppearance =
         style != GlassStyle.regular ||
@@ -150,7 +155,8 @@ class GlassContainer extends StatelessWidget {
 /// Lets UIKit visually merge nearby descendant [GlassContainer] surfaces.
 ///
 /// The group adds no surface of its own. Use ordinary layout to place the
-/// children. Unsupported hosts preserve the same layout and child interaction.
+/// children. On other hosts each descendant paints independently and the
+/// group has no effect on appearance, layout or child interaction.
 class GlassGroup extends StatelessWidget {
   /// Creates a native visual grouping scope around [child].
   const GlassGroup({super.key, this.spacing, required this.child});
@@ -174,7 +180,7 @@ class GlassGroup extends StatelessWidget {
       );
     }
 
-    if (!_hasNativeGlass(context)) {
+    if (!_hasLiquidGlass(_glassHost(context))) {
       return Padding(padding: EdgeInsets.zero, child: child);
     }
     return _GlassEffect(
@@ -186,17 +192,19 @@ class GlassGroup extends StatelessWidget {
   }
 }
 
-bool _hasNativeGlass(BuildContext context) {
+ConfiguredButtonMeasurementContext? _glassHost(BuildContext context) {
   Element? ancestor = context is Element ? context : null;
   while (ancestor != null && ancestor is! NativeControlRootElement) {
     ancestor = ancestor.parent;
   }
-  final native = (ancestor as NativeControlRootElement?)?.measurementContext;
-  return native != null &&
-      native.platform == 1 &&
-      native.iosGlassVersion == 2 &&
-      (native.osMajorVersion ?? 0) >= 26;
+  return (ancestor as NativeControlRootElement?)?.measurementContext;
 }
+
+bool _hasLiquidGlass(ConfiguredButtonMeasurementContext? native) =>
+    native != null &&
+    native.platform == 1 &&
+    native.iosGlassVersion == 2 &&
+    (native.osMajorVersion ?? 0) >= 26;
 
 class _GlassEffect extends NativeControl {
   const _GlassEffect({

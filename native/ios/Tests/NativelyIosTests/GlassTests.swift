@@ -5,9 +5,72 @@ import UIKit
 
 @MainActor
 final class GlassTests: XCTestCase {
+    func testBackdropMaterialPaintDoesNotMaskForegroundOrTakeItsTouch() throws {
+        let root = UIView(frame: CGRect(x: 0, y: 0, width: 160, height: 100))
+        let behind = UIButton(frame: root.bounds)
+        root.addSubview(behind)
+        let glass = NativelyGlassMaterialView()
+        glass.frame = CGRect(x: 10, y: 10, width: 100, height: 40)
+        root.addSubview(glass)
+        let control = UIButton(frame: CGRect(x: 0, y: 0, width: 50, height: 30))
+        glass.foreground.addSubview(control)
+
+        let tint = NativelyTextStyleResolver.resolveColor(0x66008000)
+        let authored = try XCTUnwrap(NativelyGlassAppearance.decode("[1,true,1711308800,[2,18,0,7,0]]"))
+        glass.applyAppearance(authored)
+        glass.applyTransparencyPreference(false)
+        glass.layoutIfNeeded()
+
+        let mask = try XCTUnwrap(glass.material.mask?.layer.sublayers?.first as? CAShapeLayer)
+        let outline = try XCTUnwrap(mask.path)
+        XCTAssertFalse(outline.contains(CGPoint(x: 1, y: 1)))
+        XCTAssertTrue(outline.contains(CGPoint(x: 99, y: 1)))
+        XCTAssertNil(glass.foreground.mask)
+        XCTAssertFalse(glass.isAccessibilityElement)
+        XCTAssertFalse(glass.material.isAccessibilityElement)
+        XCTAssertTrue(glass.material.effect is UIBlurEffect)
+        XCTAssertEqual(glass.material.contentView.backgroundColor, tint)
+        XCTAssertTrue(root.hitTest(CGPoint(x: 11, y: 11), with: nil) === control)
+        XCTAssertTrue(root.hitTest(CGPoint(x: 90, y: 25), with: nil) === behind)
+
+        glass.applyTransparencyPreference(true)
+        XCTAssertNil(glass.material.effect)
+        XCTAssertEqual(glass.material.contentView.backgroundColor, .secondarySystemBackground)
+        glass.applyTransparencyPreference(false)
+        XCTAssertEqual(glass.material.contentView.backgroundColor, tint)
+        glass.applyAppearance(nil)
+        glass.applyTransparencyPreference(false)
+        XCTAssertNil(glass.material.contentView.backgroundColor)
+        XCTAssertTrue(control.superview === glass.foreground)
+        XCTAssertEqual(control.frame, CGRect(x: 0, y: 0, width: 50, height: 30))
+    }
+
+    func testHostSelectsThePreLiquidGlassSurface() throws {
+        if #available(iOS 26.0, *) {
+            XCTAssertEqual(natively_ios_glass_fallback_version(), 0)
+            throw XCTSkip("This host uses Liquid Glass")
+        }
+        XCTAssertEqual(natively_ios_glass_fallback_version(), 1)
+        XCTAssertEqual(natively_ios_glass_version(), 0)
+
+        let host = NativelyIosHost()
+        let root = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        host.rootView = root
+        defer { host.reset() }
+        XCTAssertEqual(apply(host, [node(1, "GlassGroup")]), .unsupportedViewType)
+        XCTAssertEqual(apply(host, [node(1, "GlassContainer"), node(2, "UIButton"),
+                                     child(3, parent: 1, id: 2), frame(1, [0, 0, 60, 50])]), .ok)
+        let surface = try XCTUnwrap(host.nativeView(1) as? NativelyGlassMaterialView)
+        XCTAssertTrue(host.nativeView(2)?.superview === surface.foreground)
+        XCTAssertEqual(apply(host, [appearance(1, "[0,1,null,null]")]), .invalidPropertyType)
+        XCTAssertEqual(apply(host, [appearance(1, "[1,true,null,[1,2]]"), appearance(1, nil)]), .ok)
+        XCTAssertTrue(host.nativeView(1) === surface)
+    }
+
     func testHostOwnsGlassFramesContentsAndReset() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass requires iOS 26") }
         XCTAssertEqual(natively_ios_glass_version(), 2)
+        XCTAssertEqual(natively_ios_glass_fallback_version(), 0)
 
         let host = NativelyIosHost()
         let root = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))

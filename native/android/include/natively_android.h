@@ -81,6 +81,7 @@ int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length)
  * @return 0 on success, or negative error code on failure.
  */
 uint32_t natively_android_measurement_abi_version(void);
+uint32_t natively_android_glass_fallback_version(void);
 uint32_t natively_android_styled_button_measurement_abi_version(void);
 
 int32_t natively_android_measure_text(

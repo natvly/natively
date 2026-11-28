@@ -112,7 +112,7 @@ extension NativelyIosHost {
         }
         if viewType == "GlassContainer" {
             #if canImport(UIKit)
-            if #available(iOS 26.0, *), name == "glassAppearance" {
+            if name == "glassAppearance" {
                 if case .stringValue(let value) = value {
                     return NativelyGlassAppearance.decode(value) != nil
                 }

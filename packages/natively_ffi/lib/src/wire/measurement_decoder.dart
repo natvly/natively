@@ -29,6 +29,7 @@ class NativeConfiguredButtonContext {
     this.nativeImageVersion = 0,
     this.decorationImageStretchVersion = 0,
     this.iosGlassVersion = 0,
+    this.glassFallbackVersion = 0,
     this.paragraphMetricsVersion = 0,
     this.passiveAppBarActionsVersion = 0,
     this.appBarSearchVersion = 0,
@@ -73,6 +74,7 @@ class NativeConfiguredButtonContext {
   final int nativeImageVersion;
   final int decorationImageStretchVersion;
   final int iosGlassVersion;
+  final int glassFallbackVersion;
   final int paragraphMetricsVersion;
   final int passiveAppBarActionsVersion;
   final int appBarSearchVersion;
@@ -364,6 +366,7 @@ class NativelyMeasurementDecoder {
     int nativeImageVersion = 0,
     int decorationImageStretchVersion = 0,
     int iosGlassVersion = 0,
+    int glassFallbackVersion = 0,
     int paragraphMetricsVersion = 0,
     int passiveAppBarActionsVersion = 0,
     int appBarSearchVersion = 0,
@@ -407,6 +410,7 @@ class NativelyMeasurementDecoder {
       nativeImageVersion: nativeImageVersion,
       decorationImageStretchVersion: decorationImageStretchVersion,
       iosGlassVersion: iosGlassVersion,
+      glassFallbackVersion: glassFallbackVersion,
       paragraphMetricsVersion: paragraphMetricsVersion,
       passiveAppBarActionsVersion: passiveAppBarActionsVersion,
       appBarSearchVersion: appBarSearchVersion,

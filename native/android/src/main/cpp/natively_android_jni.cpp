@@ -806,6 +806,7 @@ int32_t natively_android_clipboard_has_text(void) {
 } // extern "C"
 
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_paint_version(void) { return 3; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_edge_surface_version(void) { return 1; }
 
 extern "C" __attribute__((visibility("default")))
 uint32_t natively_android_app_bar_status_icon_version(void) {

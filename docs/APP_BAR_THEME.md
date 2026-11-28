@@ -104,6 +104,15 @@ Older hosts without the paint capability keep their existing appearance
 and explicit child styling. Android row padding has its own host
 capability, and Apple retains its own row spacing.
 
+On current Android hosts, a standard `AppBar` placed directly in
+`Scaffold.appBar` paints its full slot, including the status-bar area and
+any side cutout insets. The toolbar controls stay inside the safe area
+with their Material margins. `extendBodyBehindAppBar` lets the body underlap
+the bar. Use a translucent or transparent `backgroundColor` to show body
+content through that surface. When neither the bar nor the theme supplies
+a background, the native AppBarLayout supplies the color. Search and
+collapsing bars use their existing native surfaces.
+
 The [runnable example](../examples/chat/lib/app_bar_theme_example.dart)
 changes and clears one application declaration from retained pages,
 tab branches and a sheet. The Details page overrides its own title color.

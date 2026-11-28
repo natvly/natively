@@ -400,34 +400,41 @@ class AppBar extends NativeControl {
   NativeControlElement createElement() => _AppBarElement(this);
 }
 
-/// Dart constrains the content-only intrinsic height; native placement remains
-/// inside the leaf. No inset or scheduling policy belongs in this node.
+/// Dart sizes the surface from the safe row's intrinsic height and slot insets.
+/// Native placement stays inside the leaf.
 class _StaticAppBarLayoutNode extends SizedBoxLayoutNode {
   _StaticAppBarLayoutNode({super.height}) : super(width: double.infinity);
 
   MeasurementResult Function(double)? measure;
+  EdgeInsets surfaceInsets = EdgeInsets.zero;
 
   @override
   BoxConstraints get additionalConstraints {
     final fit = measure;
-    if (height != null) return super.additionalConstraints;
+    if (height case final rowHeight?) {
+      return BoxConstraints.tightFor(
+        width: width,
+        height: rowHeight + surfaceInsets.top,
+      );
+    }
     if (fit == null) {
       throw StateError('AppBar native intrinsic measurement is unresolved.');
     }
     final bounds = constraints!;
-    if (!bounds.maxWidth.isFinite || bounds.maxWidth <= 0) {
+    final safeWidth = bounds.maxWidth - surfaceInsets.horizontal;
+    if (!safeWidth.isFinite || safeWidth <= 0) {
       throw StateError('AppBar requires a finite positive width.');
     }
-    final natural = fit(bounds.maxWidth).size;
-    if (natural.height > bounds.maxHeight) {
+    final surfaceHeight = fit(safeWidth).size.height + surfaceInsets.top;
+    if (surfaceHeight > bounds.maxHeight) {
       throw StateError(
-        'Static AppBar needs ${natural.height} content points; '
+        'Static AppBar needs $surfaceHeight points including its insets; '
         'parent permits ${bounds.maxHeight}.',
       );
     }
     return BoxConstraints.tightFor(
       width: bounds.maxWidth,
-      height: natural.height,
+      height: surfaceHeight,
     );
   }
 }
@@ -848,8 +855,17 @@ class _AppBarElement extends NativeControlElement {
     final pageBack = NavigationActivity.canImplyPageBack(this);
     final previousTitleSize = _configuration?['appBarTitleSize'];
     final paintVersion = paddingContext?.appBarPaintVersion;
+    final surfaceInsets = ScaffoldAppBarInsets.ofDirectChild(this);
     _configuration = Map.unmodifiable({
       ...nativeThemeProperties(this, root.measurementContext),
+      if (surfaceInsets != null)
+        'appBarScaffoldInsets': NativeValue.string(
+          jsonEncode([
+            surfaceInsets.top,
+            surfaceInsets.left,
+            surfaceInsets.right,
+          ]),
+        ),
       if ((paintVersion == 2 || paintVersion == 3) &&
           usesStaticToolbar &&
           elevation != null)
@@ -946,6 +962,7 @@ class _AppBarElement extends NativeControlElement {
       final height = bar._explicitHeight() ?? themedHeight;
       node.height = height;
       node.measure = _measureStatic;
+      node.surfaceInsets = surfaceInsets ?? EdgeInsets.zero;
       node.markNeedsLayout();
       // A label's native typography can change the measured height even when
       // there is no explicit toolbarHeight. Publish the resulting frame.

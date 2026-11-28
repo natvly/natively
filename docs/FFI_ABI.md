@@ -1761,6 +1761,17 @@ True requests dark icons and false requests light icons. Removal restores
 the existing owner. No other window appearance, measurement context bytes,
 route commands or native layout records change.
 
+The optional `natively_android_app_bar_edge_surface_version` export returns 1.
+It admits nullable `appBarScaffoldInsets` on a standard AppBar without Search.
+The string contains exactly three JSON numbers `[top, left, right]` in logical
+pixels. Each must be finite, nonnegative and fit the Android AppBar padding
+range after density scaling. The physical sides protect display cutouts in
+both layout directions. An explicit all-zero tuple still selects outer
+surface paint. Removing the tuple restores the existing compact row paint
+and padding. Other AppBar compositions and earlier hosts receive no tuple.
+The measurement query still fits the safe row and uses the existing records
+and optional capability lookup path.
+
 ### Android AppBar padding — ADR-0042
 
 Android static AppBar capability **6** admits nullable f64 SET_PROPERTY values

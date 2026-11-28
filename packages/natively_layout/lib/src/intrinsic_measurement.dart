@@ -221,6 +221,7 @@ class ConfiguredButtonMeasurementContext {
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarPaintVersion = 0,
+    this.appBarEdgeSurfaceVersion = 0,
     this.appBarStatusIconVersion = 0,
     this.appBarSubtreeVersion = 0,
     this.circularProgressVersion = 0,
@@ -263,6 +264,9 @@ class ConfiguredButtonMeasurementContext {
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
   final int appBarPaintVersion;
+
+  /// Optional compact Android Scaffold surface that includes safe insets.
+  final int appBarEdgeSurfaceVersion;
 
   /// Route status icon contrast supported by the application root.
   final int appBarStatusIconVersion;
@@ -369,6 +373,7 @@ class ConfiguredButtonMeasurementContext {
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
       appBarContentVersion == other.appBarContentVersion &&
       appBarPaintVersion == other.appBarPaintVersion &&
+      appBarEdgeSurfaceVersion == other.appBarEdgeSurfaceVersion &&
       appBarStatusIconVersion == other.appBarStatusIconVersion &&
       appBarSubtreeVersion == other.appBarSubtreeVersion &&
       circularProgressVersion == other.circularProgressVersion &&
@@ -416,6 +421,7 @@ class ConfiguredButtonMeasurementContext {
     staticAppBarMeasurementVersion,
     appBarContentVersion,
     appBarPaintVersion,
+    appBarEdgeSurfaceVersion,
     appBarStatusIconVersion,
     appBarSubtreeVersion,
     circularProgressVersion,

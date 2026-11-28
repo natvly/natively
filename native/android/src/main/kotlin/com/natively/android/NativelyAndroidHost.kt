@@ -2581,6 +2581,8 @@ class NativelyAndroidHost(
             val titleSize = (properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value ?: 0L
             if ((paddingCount != 0 && paddingCount != 4) || (hasSpacing && titleSize != 0L))
                 return NativelyWireError.INVALID_PROPERTY_TYPE
+            if ("appBarScaffoldInsets" in properties && (titleSize != 0L || "searchNode" in properties))
+                return NativelyWireError.INVALID_PROPERTY_TYPE
         }
 
         try {
@@ -3591,6 +3593,8 @@ class NativelyAndroidHost(
                     (properties["appBarTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
                     (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
                 val elevation = (properties["appBarElevation"] as? NativelyValue.DoubleValue)?.value
+                nativeBar.scaffoldInsets = (properties["appBarScaffoldInsets"] as? NativelyValue.StringValue)
+                    ?.let { NativelyAppBar.decodeScaffoldInsets(it.value, density.toDouble()) }
                 nativeBar.applyTheme((properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
                     NativelyThemePalette.decode(it.value)
                 }, paint, elevation?.let { (it * density).toFloat() })
@@ -4064,6 +4068,8 @@ if (entry is PlatformNode.NativeView) {
                 (value.value * density).toFloat().isFinite()
             "appBarPaint" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.StringValue && NativelyAppBarPaint.decode(value.value) != null
+            "appBarScaffoldInsets" -> value is NativelyValue.NullValue ||
+                value is NativelyValue.StringValue && NativelyAppBar.decodeScaffoldInsets(value.value, density.toDouble()) != null
             "appBarStartPadding", "appBarEndPadding", "appBarTitleSpacing",
             "appBarActionsPaddingStart", "appBarActionsPaddingTop", "appBarActionsPaddingEnd",
             "appBarActionsPaddingBottom" -> value is NativelyValue.NullValue ||

@@ -205,3 +205,27 @@ window appearance path. UIKit admission awaits the production root run. The one 
 removes the opinion. Earlier SDKs, earlier generated roots, and hosts
 without the optional capability retain their prior appearance. Existing
 measurement records and navigation commands remain unchanged.
+
+## Android compact Scaffold surface
+
+A direct standard Android AppBar without Search paints its Scaffold top slot,
+including the consumed top and physical side safe-area insets. Stock MDC
+1.14.0 Expressive uses a full-width AppBarLayout surface behind an inset
+Toolbar. Its control row starts below the status inset and retains the
+Toolbar's native 4 dp end margin. The matched FreshLine portrait probe found
+the same stock control bounds but a smaller painted surface in Natively.
+
+Scaffold owns the slot and its safe-area consumption. The AppBar's Dart leaf
+adds those insets to its outer bounds and still measures the row at the safe
+width. The existing Android AppBar view paints the complete slot and insets
+its native children. Explicit and semantic colors paint once. With neither,
+Android resolves the active AppBarLayout background. Control padding, native
+margins, direction, input, status-icon policy and the size of the slot
+reserved by Scaffold keep their existing owners. Body underlap remains
+independent of the bar's paint. Search, collapsing bars, indirect top
+widgets and UIKit keep their existing containment.
+
+The optional Android edge-surface capability 1 admits one nullable mutation
+property carrying the three logical insets. Earlier hosts keep the existing
+SafeArea slot and receive no new property. Native row fitting and environment
+packets are unchanged.

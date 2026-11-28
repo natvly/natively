@@ -1054,16 +1054,41 @@ class _ScaffoldBar extends StatelessWidget {
     while (ancestor != null && ancestor is! NativeControlRootElement) {
       ancestor = ancestor.parent;
     }
-    return _ScaffoldTopChrome(
+    final host = (ancestor as NativeControlRootElement?)?.measurementContext;
+    final canPaintEdges =
+        content is AppBar &&
+        hasMedia &&
+        host?.platform == 2 &&
+        host?.appBarEdgeSurfaceVersion == 1;
+    final media = canPaintEdges ? MediaQuery.of(context) : null;
+    final insets =
+        canPaintEdges &&
+            content.titleSize == AppBarTitleSize.standard &&
+            content.search == null
+        ? media!.padding.copyWith(bottom: 0)
+        : null;
+    final chrome = _ScaffoldTopChrome(
       key: owner == null ? ValueKey(collapsing) : null,
       collapsingTopInset: collapsing ? topInset : null,
       hasMedia: hasMedia,
       present: content != null,
-      initiallyManaged:
-          content is AppBar &&
-          ancestor is NativeControlRootElement &&
-          ancestor.measurementContext?.platform == 1,
-      content: child,
+      initiallyManaged: content is AppBar && host?.platform == 1,
+      content: canPaintEdges
+          ? ScaffoldAppBarInsets(insets: insets, child: child)
+          : child,
+    );
+    if (media == null) return chrome;
+
+    return MediaQuery(
+      data: insets == null
+          ? media
+          : media.removePadding(
+              removeLeft: true,
+              removeTop: true,
+              removeRight: true,
+            ),
+
+      child: chrome,
     );
   }
 }

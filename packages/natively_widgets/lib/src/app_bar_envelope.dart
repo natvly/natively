@@ -126,6 +126,25 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
   }
 }
 
+/// Insets consumed by a direct compact Android Scaffold AppBar. The native
+/// surface includes these edges while the row and its descendants stay safe.
+class ScaffoldAppBarInsets extends InheritedWidget {
+  const ScaffoldAppBarInsets({required this.insets, required super.child});
+
+  final EdgeInsets? insets;
+
+  static EdgeInsets? ofDirectChild(Element element) {
+    if (element.parent?.widget is! ScaffoldAppBarInsets) return null;
+    return element
+        .dependOnInheritedWidgetOfExactType<ScaffoldAppBarInsets>()
+        ?.insets;
+  }
+
+  @override
+  bool updateShouldNotify(ScaffoldAppBarInsets oldWidget) =>
+      oldWidget.insets != insets;
+}
+
 /// Observes the existing mounted top slot through component-only wrappers.
 class WrappedAppBarSlot extends StatelessWidget {
   const WrappedAppBarSlot({

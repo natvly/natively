@@ -1649,6 +1649,13 @@ Direction, native margins, content insets, touch targets and expanded-title
 placement keep their native behavior. This has no effect on iOS or older
 Android hosts. [Padding and host support](adr/0042-android-appbar-padding.md).
 
+A direct standard Android `Scaffold.appBar` without Search paints the full
+slot including safe-area edges on hosts with edge-surface capability 1.
+The row keeps its Material spacing and safe control bounds. Native defaults,
+semantic colors and explicit opacity apply to the outer surface.
+`extendBodyBehindAppBar` continues to control body underlap.
+[Measured stock comparison and render checks](tasks/freshline_android_appbar_surface_2026-11-28.md).
+
 On iOS, and on Android in collapsing mode, an expanded route admits a
 non-scrolling body or one vertical primary scroll owner. Competing or nested-horizontal primary scroll compositions throw.
 Owner decision (2026-10-23): a nested scroll first created in a lazy window is

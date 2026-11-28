@@ -3,6 +3,7 @@ package com.natively.android
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.View
@@ -87,6 +88,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         private set
 
     private var toolbarElevationOverride: Float? = null
+    var scaffoldInsets: ScaffoldInsets? = null
+
+    data class ScaffoldInsets(val top: Double, val left: Double, val right: Double)
 
     fun applyTheme(
         value: NativelyThemePalette?,
@@ -109,20 +113,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         elevation = requested ?: 0f
         toolbar.elevation = if (requested == null) native.elevation else 0f
         val surface = appearance?.background ?: value?.roles?.get("surface")
+        applySurface(native, surface, staticToolbar)
         val onSurface = appearance?.foreground ?: value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
             native, com.google.android.material.R.attr.colorOnSurface)
-        val retained = toolbar.background as? com.google.android.material.shape.MaterialShapeDrawable
-        val reference = native.background as? com.google.android.material.shape.MaterialShapeDrawable
-        // A transparent Toolbar cannot acquire opacity through tint. Paint
-        // the native shape directly without applying the color's alpha twice.
-        val fill = appearance?.background?.takeIf { staticToolbar && retained != null && reference != null }
-        toolbar.backgroundTintList = if (fill == null) {
-            surface?.let(ColorStateList::valueOf) ?: native.backgroundTintList
-        } else null
-        if (retained != null && reference != null) {
-            retained.fillColor = fill?.let(ColorStateList::valueOf) ?: reference.fillColor
-            retained.initializeElevationOverlay(native.context)
-        }
         toolbar.setTitleTextColor(onSurface)
         val variant = appearance?.foreground ?: value?.roles?.get("onSurfaceVariant")
         applySubtitleTheme(native.context, variant)
@@ -148,7 +141,55 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
     }
 
+    private fun applySurface(native: Toolbar, surface: Int?, staticToolbar: Boolean) {
+        val insets = scaffoldInsets
+        if (insets != null) {
+            // The full surface sits behind the safe row, including its native end margin.
+            background = surface?.let(::ColorDrawable) ?: AppBarLayout(native.context).background
+            applyScaffoldPadding(insets)
+            toolbar.background = null
+            toolbar.backgroundTintList = null
+            return
+        }
+        if (background != null) {
+            background = null
+            setPadding(0, 0, 0, 0)
+            toolbar.background = native.background
+        }
+
+        val retained = toolbar.background as? com.google.android.material.shape.MaterialShapeDrawable
+        val reference = native.background as? com.google.android.material.shape.MaterialShapeDrawable
+        // A transparent Toolbar cannot acquire opacity through tint. Paint
+        // the native shape directly without applying the color's alpha twice.
+        val fill = paint?.background?.takeIf { staticToolbar && retained != null && reference != null }
+        toolbar.backgroundTintList = if (fill == null) {
+            surface?.let(ColorStateList::valueOf) ?: native.backgroundTintList
+        } else null
+        if (retained != null && reference != null) {
+            retained.fillColor = fill?.let(ColorStateList::valueOf) ?: reference.fillColor
+            retained.initializeElevationOverlay(native.context)
+        }
+    }
+
+    private fun applyScaffoldPadding(insets: ScaffoldInsets) {
+        val density = resources.displayMetrics.density.toDouble()
+        val left = (insets.left * density).roundToInt()
+        val top = (insets.top * density).roundToInt()
+        val right = (insets.right * density).roundToInt()
+        if (paddingLeft != left || paddingTop != top || paddingRight != right) {
+            setPadding(left, top, right, 0)
+        }
+    }
+
     private fun applyHostSurface(host: AppBarLayout) {
+        if (scaffoldInsets != null && host === integratedHost) {
+            // A composed leading control also uses this inner host. The
+            // compact Scaffold surface is the sole background in this mode.
+            host.background = null
+            host.backgroundTintList = null
+            return
+        }
+        if (host.background == null) host.background = AppBarLayout(assemblyContext()).background
         host.backgroundTintList = (paint?.background ?: palette?.roles?.get("surface"))
             ?.let(android.content.res.ColorStateList::valueOf)
     }
@@ -202,6 +243,21 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
         fun validPadding(value: Double, density: Double): Boolean =
             value.isFinite() && value >= 0 && value * density <= 0x1fffffff
+
+        fun decodeScaffoldInsets(encoded: String, density: Double): ScaffoldInsets? {
+            val values = try {
+                org.json.JSONArray(encoded)
+            } catch (_: org.json.JSONException) {
+                return null
+            }
+            if (values.length() != 3) return null
+            val edges = (0..2).map { index ->
+                val dp = (values.opt(index) as? Number)?.toDouble() ?: return null
+                if (!validPadding(dp, density)) return null
+                dp
+            }
+            return ScaffoldInsets(top = edges[0], left = edges[1], right = edges[2])
+        }
 
         fun metricTitle(context: Context, text: String, size: Double, family: String?, weight: Int, style: Int): android.text.SpannableString {
             val title = android.text.SpannableString(text)
@@ -430,7 +486,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         // The primary Toolbar has its own construction context. Updating that
         // theme does not change the search owner's construction-theme identity.
         refreshToolbarTheme(native)
-        toolbar.background = native.background
+        if (scaffoldInsets == null) toolbar.background = native.background
         toolbar.minimumHeight = native.minimumHeight
         refreshToolbarPadding(native)
         toolbar.setContentInsetsRelative(native.contentInsetStart, native.contentInsetEnd)
@@ -530,6 +586,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        scaffoldInsets?.let(::applyScaffoldPadding)
         slotOfferWidth = MeasureSpec.getSize(widthMeasureSpec)
         applyActionPadding()
         // Toolbar's constructor-only buttonGravity is expressed through its

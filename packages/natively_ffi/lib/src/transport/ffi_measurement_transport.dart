@@ -220,6 +220,7 @@ class FfiMeasurementTransport {
       diagnostic: response.diagnostic,
       appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
       appBarPaintVersion: bindings.appBarPaintVersion?.call() ?? 0,
+      appBarEdgeSurfaceVersion: bindings.appBarEdgeSurfaceVersion?.call() ?? 0,
       appBarStatusIconVersion: bindings.appBarStatusIconVersion?.call() ?? 0,
       circularProgressVersion: bindings.circularProgressAbiVersion?.call() ?? 0,
       nativeImageVersion: bindings.nativeImageAbiVersion?.call() ?? 0,

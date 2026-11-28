@@ -1,6 +1,10 @@
 package com.natively.android
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.view.View
+import kotlin.math.roundToInt
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -10,6 +14,79 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class, sdk = [24], manifest = Config.NONE)
 class NativelyThemePaletteTest {
+    @Test
+    @Config(sdk = [34])
+    fun compactScaffoldPaintsOnceAroundTheSafeNativeRow() {
+        val bar = NativelyAppBar.create(org.robolectric.RuntimeEnvironment.getApplication())
+        val toolbar = bar.toolbar
+        val margin = (4 * bar.resources.displayMetrics.density).roundToInt()
+        val width = 400
+        val height = 180
+        val density = bar.resources.displayMetrics.density
+        val insets = NativelyAppBar.decodeScaffoldInsets("[28,7,12]", density.toDouble())!!
+        val (top, left, right) = listOf(28, 7, 12).map { (it * density).roundToInt() }
+        val theme = NativelyThemePalette(1, null, mapOf("surface" to Color.GREEN))
+        val red = NativelyAppBarPaint(0x80ff0000.toInt(), null, null)
+
+        fun layout(width: Int, height: Int) {
+            val exact = View.MeasureSpec.EXACTLY
+            bar.measure(View.MeasureSpec.makeMeasureSpec(width, exact),
+                View.MeasureSpec.makeMeasureSpec(height, exact))
+            bar.layout(0, 0, width, height)
+        }
+
+        fun assertSurface(expected: Int) {
+            val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            image.eraseColor(Color.BLUE)
+            bar.draw(Canvas(image))
+            for ((x, y) in listOf(0 to 5, 0 to 40, 200 to 40, width - 1 to 40)) {
+                assertEquals("surface at $x,$y", expected, image.getPixel(x, y))
+            }
+            image.recycle()
+        }
+
+        layout(width - left - right, height - top)
+        val row = toolbar.parent as View
+        val toolbarTop = row.top + toolbar.top
+        bar.scaffoldInsets = insets
+        for (rtl in listOf(false, true)) {
+            bar.configure(0, "", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
+            bar.applyTheme(theme, red)
+            layout(width, height)
+            assertEquals(left + if (rtl) margin else 0, row.left + toolbar.left)
+            assertEquals(top + toolbarTop, row.top + toolbar.top)
+            assertEquals(width - left - right - margin, toolbar.width)
+            assertNull(toolbar.background)
+            assertSurface(0xff80007f.toInt())
+        }
+
+        bar.setLeadingControl(View(bar.context).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(30, 30)
+        })
+        val leadingHost = bar.getChildAt(0)
+        assertNull(leadingHost.background)
+        layout(width, height)
+        assertSurface(0xff80007f.toInt())
+
+        bar.applyTheme(theme, NativelyAppBarPaint(Color.TRANSPARENT, null, null))
+        assertSurface(Color.BLUE)
+        bar.applyTheme(theme, null)
+        assertSurface(Color.GREEN)
+        bar.scaffoldInsets = null
+        bar.applyTheme(null)
+        assertNull(bar.background)
+        assertNotNull(toolbar.background)
+        assertNotNull(leadingHost.background)
+        assertEquals(0, bar.paddingTop)
+        assertSame(toolbar, bar.toolbar)
+    }
+
+    @Test fun compactScaffoldInsetsRejectMalformedPayloads() {
+        for (encoded in listOf("[]", "[0,0,0,0]", "[null,0,0]", "[0,\"1\",0]", "[-1,0,0]", "[1e30,0,0]")) {
+            assertNull(encoded, NativelyAppBar.decodeScaffoldInsets(encoded, 3.0))
+        }
+    }
+
     @Test fun appBarPaletteClearsWithoutReplacingToolbarBackground() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val bar = NativelyAppBar.create(context)

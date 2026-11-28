@@ -104,6 +104,12 @@ class _Fixture {
   NativeNode single(String type) =>
       nodes.singleWhere((node) => node.viewType.value == type);
 
+  NativeNode get edgeSurfaceBody => nodes.singleWhere(
+    (node) =>
+        node.properties['text'] ==
+        const NativeValue.string('Edge surface body'),
+  );
+
   void update(Widget child) {
     root.update(
       NativeControlRoot(
@@ -188,6 +194,59 @@ class _RetainedBodyState extends State<_RetainedBody> {
 
   @override
   Widget build(BuildContext context) => Text('Retained $value');
+}
+
+ConfiguredButtonMeasurementContext _staticHost(int edgeVersion) =>
+    ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
+      platform: 2,
+      mappingVersion: 3,
+      metricContextSerial: 1,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'fixture',
+      staticAppBarMeasurementVersion: 2,
+      appBarEdgeSurfaceVersion: edgeVersion,
+      appBarSearchVersion: 1,
+      appBarSearchPlacementVersion: 1,
+      appBarSearchEntryVersion: 1,
+      appBarSearchResultsLifecycleVersion: 1,
+      searchResultsReleasePublication: 1,
+    );
+
+class _EdgeSurfaceScreen extends StatelessWidget {
+  const _EdgeSurfaceScreen({
+    this.insets = const EdgeInsets.fromLTRB(7, 28, 12, 20),
+    this.extend = false,
+    this.toolbarHeight,
+    this.search,
+  });
+
+  final EdgeInsets insets;
+  final bool extend;
+  final double? toolbarHeight;
+  final AppBarSearch? search;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery(
+      data: _media.copyWith(padding: insets, viewPadding: insets),
+
+      child: Scaffold(
+        extendBodyBehindAppBar: extend,
+
+        appBar: AppBar(
+          toolbarHeight: toolbarHeight,
+          search: search,
+
+          title: const Text('Documents'),
+        ),
+
+        body: const SizedBox.expand(child: Text('Edge surface body')),
+      ),
+    );
+  }
 }
 
 const _staticContext = ConfiguredButtonMeasurementContext(
@@ -277,6 +336,92 @@ class _StaticScreen extends StatelessWidget {
 }
 
 void main() {
+  test(
+    'compact surface includes the safe inset without changing row fitting',
+    () {
+      final service = _StaticMeasurement();
+      final fixture = _Fixture(
+        const _EdgeSurfaceScreen(),
+        service: service,
+        context: _staticHost(1),
+      );
+      final bar = fixture.single('AppBar');
+      expect(bar.frame, const Rect.fromLTWH(0, 0, 400, 208));
+      expect(service.requests.single.width, 381);
+      expect(
+        bar.properties['appBarScaffoldInsets'],
+        const NativeValue.string('[28.0,7.0,12.0]'),
+      );
+      expect(fixture.edgeSurfaceBody.frame.top, 208);
+
+      fixture.update(
+        const _EdgeSurfaceScreen(
+          insets: EdgeInsets.fromLTRB(22, 31, 6, 20),
+          extend: true,
+          toolbarHeight: 64,
+        ),
+      );
+      final updated = fixture.single('AppBar');
+      expect(updated.id, bar.id);
+      expect(updated.frame, const Rect.fromLTWH(0, 0, 400, 95));
+      expect(
+        updated.properties['appBarScaffoldInsets'],
+        const NativeValue.string('[31.0,22.0,6.0]'),
+      );
+      expect(service.requests, hasLength(1));
+      expect(fixture.edgeSurfaceBody.frame.top, 0);
+    },
+  );
+
+  test('absent or unknown edge capability keeps the legacy SafeArea', () {
+    for (final version in [0, 2]) {
+      final service = _StaticMeasurement();
+      final fixture = _Fixture(
+        const _EdgeSurfaceScreen(),
+        service: service,
+        context: _staticHost(version),
+      );
+      final bar = fixture.single('AppBar');
+      expect(bar.frame, const Rect.fromLTWH(7, 28, 381, 180));
+      expect(bar.properties, isNot(contains('appBarScaffoldInsets')));
+      expect(service.requests.single.width, 381);
+      expect(fixture.edgeSurfaceBody.frame.top, 208);
+    }
+  });
+
+  test('integrated Search clears the surface insets on the retained bar', () {
+    final controller = AppBarSearchController();
+    addTearDown(controller.dispose);
+    final fixture = _Fixture(
+      const _EdgeSurfaceScreen(toolbarHeight: 64),
+      context: _staticHost(1),
+    );
+    final id = fixture.single('AppBar').id;
+    fixture.update(
+      _EdgeSurfaceScreen(
+        toolbarHeight: 64,
+
+        search: AppBarSearch(
+          controller: controller,
+
+          results: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    final searching = fixture.single('AppBar');
+    expect(searching.id, id);
+    expect(searching.properties, contains('searchNode'));
+    expect(searching.properties, isNot(contains('appBarScaffoldInsets')));
+    expect(searching.frame, const Rect.fromLTWH(7, 28, 381, 64));
+
+    fixture.update(const _EdgeSurfaceScreen(toolbarHeight: 64));
+    final restored = fixture.single('AppBar');
+    expect(restored.id, id);
+    expect(restored.properties, isNot(contains('searchNode')));
+    expect(restored.properties, contains('appBarScaffoldInsets'));
+    expect(restored.frame, const Rect.fromLTWH(0, 0, 400, 92));
+  });
+
   test(
     'standard defaults query native height; explicit height and clearing retain identity',
     () {

@@ -144,6 +144,23 @@ void main() {
     }
   });
 
+  test('compact AppBar surface capability leaves context bytes unchanged', () {
+    for (final version in [null, 1, 2]) {
+      final bindings = _Bindings(
+        3,
+        paintVersion: 2,
+        edgeSurfaceVersion: version,
+      );
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+
+      expect(context.appBarEdgeSurfaceVersion, version ?? 0);
+      expect(context.appBarPaintVersion, 2);
+      expect(bindings.observedRequests.single, _hex(_contextRequest));
+    }
+  });
+
   test('glass capability leaves the existing context packet intact', () {
     for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(3, glassVersion: version);
@@ -1044,6 +1061,10 @@ class _Bindings implements NativelyFfiBindings {
       paintVersion == null ? null : () => paintVersion!;
 
   @override
+  int Function()? get appBarEdgeSurfaceVersion =>
+      edgeSurfaceVersion == null ? null : () => edgeSurfaceVersion!;
+
+  @override
   int Function()? get appBarStatusIconVersion =>
       statusIconVersion == null ? null : () => statusIconVersion!;
 
@@ -1058,6 +1079,7 @@ class _Bindings implements NativelyFfiBindings {
     this.version, {
     this.styledVersion,
     this.paintVersion,
+    this.edgeSurfaceVersion,
     this.statusIconVersion,
     this.glassVersion,
     this.contentVersion,
@@ -1089,6 +1111,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? version;
   final int? styledVersion;
   final int? paintVersion;
+  final int? edgeSurfaceVersion;
   final int? statusIconVersion;
   final int? glassVersion;
   final int? contentVersion;

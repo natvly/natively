@@ -361,14 +361,16 @@ class _ManagedScreen extends StatelessWidget {
 }
 
 class _BodyMedia extends StatelessWidget {
-  const _BodyMedia({required this.capture});
+  const _BodyMedia({required this.capture, this.wrapSafeArea = true});
 
   final void Function(MediaQueryData) capture;
+  final bool wrapSafeArea;
 
   @override
   Widget build(BuildContext context) {
     capture(MediaQuery.of(context));
-    return const SafeArea(child: Text('Body geometry'));
+    const content = Text('Body geometry');
+    return wrapSafeArea ? const SafeArea(child: content) : content;
   }
 }
 
@@ -3560,7 +3562,7 @@ void main() {
             results[name] = (content.frame.top, media!.padding.top);
             fixture.dispose();
           }
-          expect(results['direct'], (106.0, 106.0));
+          expect(results['direct'], (106.0, behind ? 106.0 : 0.0));
           expect(results['extracted'], results['direct']);
         });
       }
@@ -3613,21 +3615,21 @@ void main() {
               .frame
               .top;
           expect(_statefulBarStates, 1);
-          expect((top(), media!.padding.top), (106.0, 106.0));
+          expect((top(), media!.padding.top), (106.0, 0.0));
 
           fixture.update(screen(const _StatefulBar()));
           expect(_statefulBarStates, 1);
-          expect((top(), media!.padding.top), (106.0, 106.0));
+          expect((top(), media!.padding.top), (106.0, 0.0));
 
           fixture.update(screen(const AppBar(title: Text('Managed'))));
-          expect((top(), media!.padding.top), (106.0, 106.0));
+          expect((top(), media!.padding.top), (106.0, 0.0));
 
           // A generic top widget keeps the existing SafeArea slot contract.
           fixture.update(screen(const SizedBox(height: 40)));
           expect((top(), media!.padding.top), (146.0, 0.0));
 
           fixture.update(screen(const _ExtractedBar()));
-          expect((top(), media!.padding.top), (106.0, 106.0));
+          expect((top(), media!.padding.top), (106.0, 0.0));
         },
       );
 
@@ -3651,7 +3653,7 @@ void main() {
             .frame
             .top;
         final state = _SwitchingBar.latest!;
-        expect((top(), media!.padding.top), (106.0, 106.0));
+        expect((top(), media!.padding.top), (106.0, 0.0));
 
         // Only the bar's own State rebuilds; Scaffold and its slot are not updated.
         state.toggle();
@@ -3660,7 +3662,7 @@ void main() {
 
         state.toggle();
         fixture.engine.flush();
-        expect((top(), media!.padding.top), (106.0, 106.0));
+        expect((top(), media!.padding.top), (106.0, 0.0));
         expect(identical(_SwitchingBar.latest, state), isTrue);
       });
     });
@@ -3766,36 +3768,86 @@ void main() {
     },
   );
 
-  test('iOS managed chrome leaves non-scroll media for explicit SafeArea', () {
-    MediaQueryData? bodyMedia;
-    final body = _BodyMedia(capture: (media) => bodyMedia = media);
+  test(
+    'iOS managed chrome reserves static body top and preserves identity',
+    () {
+      MediaQueryData? bodyMedia;
+      final body = _BodyMedia(
+        capture: (media) => bodyMedia = media,
+        wrapSafeArea: false,
+      );
+      final fixture = _Fixture(
+        _ManagedScreen(body: body, behind: false),
+        constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+      );
+      addTearDown(fixture.dispose);
+      final initial = fixture.engine.committedSnapshot;
+      final bar = initial.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'AppBar',
+      );
+      final content = initial.nodes.values.singleWhere(
+        (node) =>
+            node.properties['text'] ==
+            const NativeValue.string('Body geometry'),
+      );
+      expect(bar.hasNativeOwnedGeometry, isTrue);
+      expect(content.frame.top, 106);
+      expect(bodyMedia!.padding.top, 0);
+      expect(bodyMedia!.viewPadding.top, 0);
+      expect(bodyMedia!.padding.bottom, 34);
+
+      fixture.update(_ManagedScreen(body: body, behind: true));
+      expect(
+        fixture.engine.committedSnapshot[bar.id]!.hasNativeOwnedGeometry,
+        isTrue,
+      );
+      expect(fixture.engine.committedSnapshot[content.id]!.frame.top, 0);
+      expect(bodyMedia!.padding.top, 106);
+      expect(bodyMedia!.viewPadding.top, 106);
+
+      fixture.update(_ManagedScreen(body: body, behind: false));
+      expect(fixture.engine.committedSnapshot[content.id]!.frame.top, 106);
+      expect(bodyMedia!.padding.top, 0);
+    },
+  );
+
+  test('retained iOS body changes clearance when primary scroll opts out', () {
+    Widget screen(bool? primary) => _ManagedScreen(
+      behind: false,
+
+      body: SingleChildScrollView(
+        primary: primary,
+
+        child: const SizedBox(height: 900),
+      ),
+    );
     final fixture = _Fixture(
-      _ManagedScreen(body: body, behind: false),
+      screen(null),
       constraints: const BoxConstraints.tightFor(width: 400, height: 800),
     );
     addTearDown(fixture.dispose);
-    final initial = fixture.engine.committedSnapshot;
-    final bar = initial.nodes.values.singleWhere(
-      (node) => node.viewType.value == 'AppBar',
-    );
-    final content = initial.nodes.values.singleWhere(
-      (node) =>
-          node.properties['text'] == const NativeValue.string('Body geometry'),
-    );
-    expect(bar.hasNativeOwnedGeometry, isTrue);
-    expect(content.frame.top, 106);
-    expect(bodyMedia!.padding.top, 106);
-    expect(bodyMedia!.viewPadding.top, 106);
-    expect(bodyMedia!.padding.bottom, 34);
 
-    fixture.update(_ManagedScreen(body: body, behind: true));
+    NativeNode scroll() => fixture.engine.committedSnapshot.nodes.values
+        .singleWhere((node) => node.viewType.value == 'UIScrollView');
+    final id = scroll().id;
+    expect(scroll().frame, const Rect.fromLTWH(0, 0, 400, 800));
     expect(
-      fixture.engine.committedSnapshot[bar.id]!.hasNativeOwnedGeometry,
-      isTrue,
+      scroll().properties['contentScrollView'],
+      const NativeBoolValue(true),
     );
-    expect(fixture.engine.committedSnapshot[content.id]!.frame.top, 106);
-    expect(bodyMedia!.padding.top, 106);
-    expect(bodyMedia!.viewPadding.top, 106);
+
+    fixture.update(screen(false));
+    expect(scroll().id, id);
+    expect(scroll().frame, const Rect.fromLTWH(0, 106, 400, 694));
+    expect(scroll().properties['contentScrollView'], isNull);
+
+    fixture.update(screen(null));
+    expect(scroll().id, id);
+    expect(scroll().frame, const Rect.fromLTWH(0, 0, 400, 800));
+    expect(
+      scroll().properties['contentScrollView'],
+      const NativeBoolValue(true),
+    );
   });
 
   test(

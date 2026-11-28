@@ -703,8 +703,11 @@ Its viewport is full bleed regardless of `extendBodyBehindAppBar`; no Scaffold
 top allocation, synthetic top scroll padding or duplicate Dart top/bottom safe
 padding is applied. Explicit application padding remains explicit. Residual
 media top/bottom padding is consumed only inside this selected scroll. Other
-scrolls retain `.never` and their previous Dart padding; non-scrolling bodies
-retain media for explicit SafeArea. No-AppBar pages are unchanged.
+scrolls retain `.never`. On ordinary iOS AppBar pages, the default Scaffold
+body consumes the residual native top safe inset when it has no designated
+automatic content scroll. An explicitly extended body keeps the inset in
+media for explicit use. See [ADR-0023](adr/0023-native-navigation-and-routing.md#accepted-amendment-resting-body-below-an-ordinary-ios-appbar).
+No-AppBar pages are unchanged.
 
 `primary` is currently **iOS-effective**. Android accepts it without changing
 scroll behaviour. Android AppBarLayout lift-on-scroll target association is
@@ -1689,8 +1692,9 @@ native help presentation; restricted mounted title/glyph projection. The approve
 [primary-scroll correction](#primary-scroll-correction--2026-10-13) supersedes the
 earlier allocated iOS body policy: managed primary scroll bodies are full bleed
 with UIKit automatic adjustment regardless of `extendBodyBehindAppBar`.
-Non-scrolling bodies retain media top padding for explicit SafeArea. Scaffold's
-false default is unchanged. Controller-managed iOS visual/navigation acceptance
+An ordinary default non-scrolling body consumes the residual native top inset
+through its measured slot. An explicitly extended body retains that padding in
+media. Scaffold's false default is unchanged. Controller-managed iOS visual/navigation acceptance
 remains pending; matching scroll geometry does not establish working back swipes.
 iOS uses
 real available Liquid Glass with older native fallbacks. Android uses installed

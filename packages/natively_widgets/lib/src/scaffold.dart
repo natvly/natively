@@ -71,9 +71,11 @@ class Scaffold extends StatelessWidget {
   /// covered by the keyboard. A paired native shell owns its keyboard geometry.
   final bool? resizeToAvoidBottomInset;
 
-  /// Extends the body beneath a present generic appBar. Body media top padding
-  /// contains its current measured occupied height for explicit SafeArea and
-  /// automatic scroll padding consumers. Native chrome is unaffected.
+  /// Extends the body beneath a present appBar. With a generic bar, body media
+  /// includes its measured occupied height. With a managed iOS AppBar on an
+  /// ordinary page, the body starts at the local top and keeps the residual
+  /// UIKit top padding for explicit consumers. A managed primary scroll keeps
+  /// its full viewport and uses UIKit's automatic insets with either value.
   final bool extendBodyBehindAppBar;
 
   /// Extends the body beneath a present bottom bar when the effective keyboard
@@ -336,8 +338,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   bool _observesStandaloneScroll = false;
   bool _allowsStandaloneOverlap = false;
   bool _overlapsStandaloneBar = false;
+  double _managedBodyTop = 0;
 
-  void _invalidateStandaloneOverlap() => layoutNode.markNeedsLayout();
+  void _invalidateBodyGeometry() => layoutNode.markNeedsLayout();
 
   bool _checkBodyAfterLayout() {
     final body = children.first;
@@ -367,7 +370,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
       _hostableScroll = hostable;
       invalidateStandaloneNavigationScroll(children.last);
     }
-    return retired || _overlapsStandaloneBar != hasBodyScroll;
+    return retired ||
+        _overlapsStandaloneBar != hasBodyScroll ||
+        _managedBodyTop != _resolveManagedBodyTop();
   }
 
   void _hostedScrollChanged(NativeNodeId? scroll) {
@@ -495,10 +500,58 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     configureBody: _configureBody,
     fitContent: () => (widget as _ScaffoldSlots).fitContent,
     bodyOverlapChanged: _checkBodyAfterLayout,
-    topObstruction: () => _nativeTabTop ?? 0,
+    topObstruction: _topObstruction,
     bottomObstruction: _bottomObstruction,
     tabObstruction: _resolveTabObstruction,
   );
+
+  double _topObstruction() {
+    _managedBodyTop = _resolveManagedBodyTop();
+    return math.max(_nativeTabTop ?? 0, _managedBodyTop);
+  }
+
+  ConfiguredButtonMeasurementContext? get _host {
+    Element? ancestor = this;
+    while (ancestor != null && ancestor is! NativeControlRootElement) {
+      ancestor = ancestor.parent;
+    }
+    return (ancestor as NativeControlRootElement?)?.measurementContext;
+  }
+
+  bool get _hasManagedAppBar =>
+      (widget as _ScaffoldSlots).appBar != null &&
+      _host?.platform == 1 &&
+      hostsManagedAppBar(children.elementAt(1));
+
+  bool get _usesManagedBodyTop {
+    final configuration = widget as _ScaffoldSlots;
+    final activity = getInheritedWidgetOfExactType<NavigationActivity>();
+    return !configuration.extendBodyBehindAppBar &&
+        activity?.isSheet != true &&
+        _hasManagedAppBar;
+  }
+
+  bool get _usesManagedBodyEditor {
+    final configuration = widget as _ScaffoldSlots;
+    final editor = configuration.body;
+    return editor is TextField &&
+        editor.maxLines == null &&
+        editor.decoration?.suffixIcon == null &&
+        !configuration.extendBodyBehindAppBar &&
+        _hasManagedAppBar &&
+        _host?.supportsAppBarContentEditor == true;
+  }
+
+  double _resolveManagedBodyTop() {
+    final padding = (widget as _ScaffoldSlots).media?.padding.top ?? 0.0;
+    if (padding == 0 ||
+        !_usesManagedBodyTop ||
+        _usesManagedBodyEditor ||
+        hasManagedPrimaryScrollIn(children.first)) {
+      return 0;
+    }
+    return padding;
+  }
 
   double _bottomObstruction() {
     final configuration = widget as _ScaffoldSlots;
@@ -571,17 +624,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     double contentBottom,
   ) {
     final configuration = widget as _ScaffoldSlots;
-    Element? root = this;
-    while (root != null && root is! NativeControlRootElement) {
-      root = root.parent;
-    }
-    final measurement = (root as NativeControlRootElement?)?.measurementContext;
-    // The top slot is laid out before the body, so its mounted subtree is
-    // authoritative here; the classification matches primary-scroll selection.
-    final managedAppBar =
-        configuration.appBar != null &&
-        measurement?.platform == 1 &&
-        hostsManagedAppBar(children.elementAt(1));
+    final managedAppBar = _hasManagedAppBar;
     final extended =
         !managedAppBar &&
         _nativeTabTop == null &&
@@ -639,6 +682,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     var residual = configuration.media?.removePadding(
       removeTop:
           _nativeTabTop != null ||
+          _managedBodyTop > 0 ||
           (configuration.appBar != null && !managedAppBar),
       removeBottom: configuration.bottomNavigationBar != null,
     );
@@ -693,12 +737,10 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         configuration.body,
         configuration.floatingActionButton,
         overlap,
-        standaloneBar || _observesStandaloneScroll
-            ? _invalidateStandaloneOverlap
+        standaloneBar || _observesStandaloneScroll || _usesManagedBodyTop
+            ? _invalidateBodyGeometry
             : null,
-        managedAppBar &&
-            !configuration.extendBodyBehindAppBar &&
-            measurement!.supportsAppBarContentEditor,
+        _usesManagedBodyEditor,
       );
     });
     return (extended, bottomExtension);
@@ -794,7 +836,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
   Widget? _body;
   Widget? _action;
   StandaloneTabOverlap? _overlap;
-  VoidCallback? _invalidateOverlap;
+  VoidCallback? _invalidateGeometry;
   bool _editorAutomatic = false;
 
   @override
@@ -809,7 +851,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     Widget? body,
     Widget? action,
     StandaloneTabOverlap? overlap,
-    VoidCallback? invalidateOverlap,
+    VoidCallback? invalidateGeometry,
     bool editorAutomatic,
   ) {
     if (_configuration != null &&
@@ -817,7 +859,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
         _actionMedia == actionMedia &&
         _actionBottom == actionBottom &&
         _overlap == overlap &&
-        _invalidateOverlap == invalidateOverlap &&
+        _invalidateGeometry == invalidateGeometry &&
         _editorAutomatic == editorAutomatic &&
         identical(_body, body) &&
         identical(_action, action)) {
@@ -830,7 +872,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
       actionMedia: actionMedia,
       actionBottom: actionBottom,
       overlap: overlap,
-      invalidateOverlap: invalidateOverlap,
+      invalidateGeometry: invalidateGeometry,
       editorAutomatic: editorAutomatic,
     );
     final next = media == null
@@ -846,7 +888,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     _body = body;
     _action = action;
     _overlap = overlap;
-    _invalidateOverlap = invalidateOverlap;
+    _invalidateGeometry = invalidateGeometry;
     _editorAutomatic = editorAutomatic;
   }
 }
@@ -858,7 +900,7 @@ class _ScaffoldBody extends StatelessWidget {
     required this.actionMedia,
     required this.actionBottom,
     required this.overlap,
-    required this.invalidateOverlap,
+    required this.invalidateGeometry,
     required this.editorAutomatic,
   });
 
@@ -867,7 +909,7 @@ class _ScaffoldBody extends StatelessWidget {
   final MediaQueryData? actionMedia;
   final double actionBottom;
   final StandaloneTabOverlap? overlap;
-  final VoidCallback? invalidateOverlap;
+  final VoidCallback? invalidateGeometry;
   final bool editorAutomatic;
 
   @override
@@ -880,7 +922,7 @@ class _ScaffoldBody extends StatelessWidget {
       children: [
         _ScaffoldBodyContent(
           overlap: overlap,
-          invalidateOverlap: invalidateOverlap,
+          invalidateGeometry: invalidateGeometry,
           editorAutomatic: editorAutomatic,
 
           child: body,
@@ -907,22 +949,22 @@ class _ScaffoldBody extends StatelessWidget {
 class _ScaffoldBodyContent extends StatelessWidget {
   const _ScaffoldBodyContent({
     required this.overlap,
-    required this.invalidateOverlap,
+    required this.invalidateGeometry,
     required this.editorAutomatic,
     required this.child,
   });
 
   final StandaloneTabOverlap? overlap;
-  final VoidCallback? invalidateOverlap;
+  final VoidCallback? invalidateGeometry;
   final bool editorAutomatic;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final ancestor = StandaloneTabOverlapScope.of(context);
-    return StandaloneTabOverlapScope(
-      overlap: invalidateOverlap == null ? ancestor?.overlap : overlap,
-      invalidate: invalidateOverlap ?? ancestor?.invalidate,
+    final ancestor = ScaffoldScrollScope.of(context);
+    return ScaffoldScrollScope(
+      overlap: invalidateGeometry == null ? ancestor?.overlap : overlap,
+      invalidate: invalidateGeometry ?? ancestor?.invalidate,
 
       child: child is TextField
           ? NativelyPrimaryScrollScope(
@@ -1028,9 +1070,9 @@ class _ScaffoldBar extends StatelessWidget {
 
 /// The top slot keeps one widget shape so the bar's Element and State persist.
 /// A controller-managed AppBar (direct or extracted) occupies no Dart rectangle:
-/// the controller owns that region. Primary scroll bodies use UIKit adjustment;
-/// other consumers retain media for explicit SafeArea. Generic top widgets keep
-/// the SafeArea slot contract.
+/// the controller owns that region. The measured body slot or the designated
+/// UIKit content scroll consumes the inset. Generic top widgets keep the
+/// SafeArea slot contract.
 class _ScaffoldTopChrome extends MultiChildLayoutWidget {
   const _ScaffoldTopChrome({
     super.key,

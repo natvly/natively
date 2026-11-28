@@ -25,9 +25,9 @@ bool supportsLegacyTabAccessoryOverlap(
     host?.osMajorVersion == 18 &&
     (host?.navigationBarOptionsVersion ?? 0) >= 13;
 
-/// The measured footer and its layout invalidation belong to the Scaffold.
-class StandaloneTabOverlapScope extends InheritedWidget {
-  const StandaloneTabOverlapScope({
+/// The Scaffold owns body geometry and any measured footer overlap.
+class ScaffoldScrollScope extends InheritedWidget {
+  const ScaffoldScrollScope({
     required this.overlap,
     required this.invalidate,
     required super.child,
@@ -36,11 +36,11 @@ class StandaloneTabOverlapScope extends InheritedWidget {
   final StandaloneTabOverlap? overlap;
   final VoidCallback? invalidate;
 
-  static StandaloneTabOverlapScope? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<StandaloneTabOverlapScope>();
+  static ScaffoldScrollScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ScaffoldScrollScope>();
 
   @override
-  bool updateShouldNotify(StandaloneTabOverlapScope oldWidget) =>
+  bool updateShouldNotify(ScaffoldScrollScope oldWidget) =>
       overlap != oldWidget.overlap || invalidate != oldWidget.invalidate;
 }
 
@@ -207,8 +207,8 @@ void invalidateNativelyPrimaryScrolls(
   if (boundary == null || !boundary.isActive) return;
   if (source.isActive) {
     final scope = source
-        .getElementForInheritedWidgetOfExactType<StandaloneTabOverlapScope>();
-    (scope?.widget as StandaloneTabOverlapScope?)?.invalidate?.call();
+        .getElementForInheritedWidgetOfExactType<ScaffoldScrollScope>();
+    (scope?.widget as ScaffoldScrollScope?)?.invalidate?.call();
   }
   Element? root = boundary;
   while (root != null && root is! NativeControlRootElement) {
@@ -252,6 +252,60 @@ void invalidateNativelyPrimaryScrollOrder(Element branch) {
   branch.visitChildren(invalidateNativelyPrimaryScrollOrder);
 }
 
+bool hasManagedPrimaryScrollIn(Element body) {
+  final boundary = nativelyPrimaryScrollBoundary(body);
+  if (boundary == null) return false;
+  final selection = _routeScrollSelection(boundary);
+  return selection.first?.isActiveDescendantOf(body) ?? false;
+}
+
+({
+  _PrimaryScrollElement? first,
+  _PrimaryScrollElement? firstVertical,
+  bool managedBar,
+  bool largeTitle,
+  List<_PrimaryScrollElement> scrolls,
+})
+_routeScrollSelection(Element boundary) {
+  _PrimaryScrollElement? first;
+  _PrimaryScrollElement? firstVertical;
+  var managedBar = false;
+  var largeTitle = false;
+  var scrollDepth = 0;
+  final scrolls = <_PrimaryScrollElement>[];
+  void visit(Element element) {
+    if (!element.isActive || !isActiveIndexedStackChild(element)) return;
+    if (element is NativeControlElement && element.isPresentationRoot) return;
+    if (isManagedAppBarElement(element)) {
+      managedBar = true;
+      final bar = element.widget as AppBar;
+      largeTitle = largeTitle || bar.titleSize != AppBarTitleSize.standard;
+    }
+    if (element is _PrimaryScrollElement) {
+      final scroll = element.widget as NativelyPrimaryScroll;
+      scrolls.add(element);
+      if (scrollDepth == 0 && scroll.candidate) {
+        first ??= element;
+        if (scroll.vertical) firstVertical ??= element;
+      }
+      scrollDepth++;
+      element.visitChildren(visit);
+      scrollDepth--;
+      return;
+    }
+    element.visitChildren(visit);
+  }
+
+  boundary.visitChildren(visit);
+  return (
+    first: first,
+    firstVertical: firstVertical,
+    managedBar: managedBar,
+    largeTitle: largeTitle,
+    scrolls: scrolls,
+  );
+}
+
 class _PrimaryScrollElement extends MultiChildLayoutElement {
   _PrimaryScrollElement(NativelyPrimaryScroll super.widget);
 
@@ -262,11 +316,11 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   Element? _selectionBoundary;
   bool _nested = false;
 
-  VoidCallback? get _standaloneOverlapInvalidator {
+  VoidCallback? get _bodyGeometryInvalidator {
     if (!isActive || _nested) return null;
     final scope =
-        getElementForInheritedWidgetOfExactType<StandaloneTabOverlapScope>();
-    return (scope?.widget as StandaloneTabOverlapScope?)?.invalidate;
+        getElementForInheritedWidgetOfExactType<ScaffoldScrollScope>();
+    return (scope?.widget as ScaffoldScrollScope?)?.invalidate;
   }
 
   @override
@@ -293,7 +347,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   // still validates the large-title restriction, including lazy-mounted items.
   void _selectionChanged() {
     if (!_nested) {
-      _standaloneOverlapInvalidator?.call();
+      _bodyGeometryInvalidator?.call();
       invalidateNativelyPrimaryScrolls(_selectionBoundary ?? this);
     }
   }
@@ -317,9 +371,9 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   @override
   void deactivate() {
-    final invalidateOverlap = _standaloneOverlapInvalidator;
+    final invalidateGeometry = _bodyGeometryInvalidator;
     super.deactivate();
-    invalidateOverlap?.call();
+    invalidateGeometry?.call();
     _selectionChanged();
     _selectionBoundary = null;
   }
@@ -391,36 +445,8 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         activity != null &&
         activity.isActiveDescendantOf(boundary) &&
         (activity.widget as NavigationActivity).isTabPage;
-    _PrimaryScrollElement? first;
-    _PrimaryScrollElement? firstVertical;
-    var managedBar = false;
-    var largeTitle = false;
-    var scrollDepth = 0;
-    final scrolls = <_PrimaryScrollElement>[];
-    void visit(Element element) {
-      if (!element.isActive || !isActiveIndexedStackChild(element)) return;
-      if (element is NativeControlElement && element.isPresentationRoot) return;
-      if (isManagedAppBarElement(element)) {
-        managedBar = true;
-        final bar = element.widget as AppBar;
-        largeTitle = largeTitle || bar.titleSize != AppBarTitleSize.standard;
-      }
-      if (element is _PrimaryScrollElement) {
-        final scroll = element.widget as NativelyPrimaryScroll;
-        scrolls.add(element);
-        if (scrollDepth == 0 && scroll.candidate) {
-          first ??= element;
-          if (scroll.vertical) firstVertical ??= element;
-        }
-        scrollDepth++;
-        element.visitChildren(visit);
-        scrollDepth--;
-        return;
-      }
-      element.visitChildren(visit);
-    }
-
-    boundary.visitChildren(visit);
+    final (:first, :firstVertical, :managedBar, :largeTitle, :scrolls) =
+        _routeScrollSelection(boundary);
     if (largeTitle &&
         (scrolls.length != 1 ||
             !(scrolls.single.widget as NativelyPrimaryScroll).candidate)) {
@@ -456,7 +482,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         !_nested &&
             (visible || _standaloneBottomPadding > 0) &&
             isVerticalPrimaryScrollCandidate(this)
-        ? StandaloneTabOverlapScope.of(this)?.overlap
+        ? ScaffoldScrollScope.of(this)?.overlap
         : null;
     final hostedScroll = overlap?.hostedScroll;
     final hosted =

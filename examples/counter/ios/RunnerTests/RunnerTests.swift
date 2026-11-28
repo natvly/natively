@@ -1003,8 +1003,8 @@ final class RunnerTests: XCTestCase {
 
 
   /// Runs with `lib/managed_app_bar_body_acceptance.dart`. A non-scrolling body
-  /// beneath a managed bar, direct or extracted, receives UIKit's route safe area
-  /// as MediaQuery padding and an explicit SafeArea places content at that edge.
+  /// beneath a managed bar, direct or extracted, starts at the measured safe edge.
+  /// An explicitly extended body starts at zero and still exposes the inset.
   @MainActor
   func testManagedAppBarPlainBodyInspection() throws {
     let observer = NativeSequenceFrameObserver()
@@ -1017,6 +1017,7 @@ final class RunnerTests: XCTestCase {
     observer.onFrame = {
       let labels = NativelyIosHost.shared.registry.values.compactMap { paintLabel($0) }
       guard let safe = labels.first(where: { $0.text == "Safe top" }),
+        let bare = labels.first(where: { $0.text == "Bare top" }),
         let media = labels.first(where: { $0.text?.hasPrefix("Media top: ") == true }),
         let phaseLabel = labels.first(where: { $0.text?.hasPrefix("Phase: ") == true }),
         let wrapper = labels.first(where: { $0.text?.hasPrefix("Wrapper states: ") == true }),
@@ -1035,14 +1036,18 @@ final class RunnerTests: XCTestCase {
       let contentTop = Double(contentFrame.minY)
       let contentLeft = Double(contentFrame.minX)
       let barBottom = Double(navigation.navigationBar.convert(navigation.navigationBar.bounds, to: route.view).maxY)
-      last[phase] = "media=\(mediaTop) safe=\(safeTop) content=\(contentTop),\(contentLeft) bar=\(barBottom) \(phaseLabel.text!)"
+      let bareAllocation = textAllocation(bare)
+      let bareTop = Double(bareAllocation.convert(bareAllocation.bounds, to: route.view).minY)
+      let behind = phase == 1 || phase == 3
+      last[phase] = "media=\(mediaTop) safe=\(safeTop) bare=\(bareTop) content=\(contentTop),\(contentLeft) bar=\(barBottom) \(phaseLabel.text!)"
 
       if phase == 4 && wrapper.text == "Wrapper states: 1" { retainedWrapper = true }
       if !navigation.isNavigationBarHidden,
         navigation.navigationBar.topItem === route.navigationItem,
         route.navigationItem.title == "Plain body",
         abs(safeTop - barBottom) <= 0.5,
-        abs(mediaTop - safeTop) <= 0.5,
+        abs(mediaTop - (behind ? safeTop : 0)) <= 0.5,
+        abs(bareTop - (behind ? 0 : safeTop)) <= 0.5,
         // The fixture pads its SafeArea content by 16 on every side.
         abs(contentTop - (safeTop + 16)) <= 0.5,
         abs(contentLeft - (Double(route.view.safeAreaInsets.left) + 16)) <= 0.5

@@ -81,7 +81,7 @@ class _PlainBodyPageState extends State<_PlainBodyPage> {
   }
 }
 
-/// Reads the body's MediaQuery top padding, then consumes it with SafeArea.
+/// Compares the allocated body top with a separate SafeArea descendant.
 class _SafeBody extends StatelessWidget {
   const _SafeBody({required this.phase});
 
@@ -92,28 +92,43 @@ class _SafeBody extends StatelessWidget {
     final top = MediaQuery.of(context).padding.top;
     final configuration = _phases[phase];
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Safe top'),
-            Text('Media top: $top'),
-            Text(
-              'Phase: $phase extracted: ${configuration.extracted} '
-              'behind: ${configuration.behind}',
+    return Stack(
+      fit: StackFit.expand,
+
+      children: [
+        const Align(alignment: Alignment.topRight, child: Text('Bare top')),
+
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                const Text('Safe top'),
+
+                Text('Media top: $top'),
+
+                Text(
+                  'Phase: $phase extracted: ${configuration.extracted} '
+                  'behind: ${configuration.behind}',
+                ),
+
+                Text('Wrapper states: $_wrapperStates'),
+
+                const SizedBox(
+                  width: 280,
+
+                  child: TextField(
+                    decoration: InputDecoration(hintText: 'Keyboard editor'),
+                  ),
+                ),
+              ],
             ),
-            Text('Wrapper states: $_wrapperStates'),
-            const SizedBox(
-              width: 280,
-              child: TextField(
-                decoration: InputDecoration(hintText: 'Keyboard editor'),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

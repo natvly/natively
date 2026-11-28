@@ -762,6 +762,29 @@ retained item identity and genuine controller-managed visual/navigation behaviou
 before claiming completion. Visible-bar routes use UIKit navigation; ADR-0024's
 custom no-chrome fallback applies only while the managed bar is hidden.
 
+### Accepted amendment: resting body below an ordinary iOS AppBar
+
+Coordinating review approved the ordinary-page placement correction on
+2026-11-28. With `extendBodyBehindAppBar: false`, a Scaffold with a managed
+UIKit AppBar uses the current residual UIKit top safe inset to start the body
+below the bar when no designated automatic content scroll belongs to that body.
+This includes a scroll that opts out of the native association. The measured
+body consumes that top padding once. An explicit SafeArea can still apply its
+own top minimum and other residual edges. The AppBar itself occupies no Dart
+rectangle. With `extendBodyBehindAppBar: true` the body starts at the local top
+and the residual inset remains available for explicit use.
+
+The route's existing automatic primary scroll keeps its full viewport and
+UIKit-owned resting inset with either flag. A supported, direct unbounded
+multiline editor keeps its existing automatic adjustment when the flag is false.
+UIKit continues to own its bar, scrolling and transitions. Dart derives the
+structural body constraints and residual media through the existing measured
+slots and bounded refinement described in [ADR-0035](0035-layout-local-descendant-configuration.md#accepted-amendment--ordinary-ios-appbar-body-placement).
+This amendment covers ordinary pages. Sheet routes have their own placement
+contract. It supersedes the historical non-scroll placement described in the
+readiness inventory below. The [task record](../tasks/ios_appbar_body_rest_2026-11-28.md)
+records runtime verification.
+
 ### Accepted correction: current-generation readiness and recovery — 2026-10-13
 
 **Status: Accepted — Option C, by explicit project-owner decision on 2026-10-13.

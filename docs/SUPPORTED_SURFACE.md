@@ -99,8 +99,12 @@ platform-determined deviation). Scaffold allocates no top slot on this path;
 the selected scroll consumes top/bottom media padding without duplicating it in
 Dart. Explicit content padding remains supported. On iOS 26 and later, a
 direct paired branch page without an AppBar applies the same UIKit inset
-ownership to its first eligible vertical scroll. Non-scrolling bodies retain
-residual MediaQuery padding for explicit SafeArea. In the direct-Scaffold
+ownership to its first eligible vertical scroll. An ordinary managed AppBar
+Scaffold body without an automatic content scroll starts below the native bar
+by default. The measured body consumes the top inset once. Explicit extension
+starts the body at the local top and retains the inset in MediaQuery. See
+[ordinary iOS AppBar body placement](adr/0023-native-navigation-and-routing.md#accepted-amendment-resting-body-below-an-ordinary-ios-appbar).
+In the direct-Scaffold
 Android medium/large collapsing envelope, the primary native scroll participates in AppBarLayout nested
 scrolling and native lift-on-scroll. Standard/static AppBars do not gain that
 association; their linked scroll-under behavior remains deferred. This is not a

@@ -592,3 +592,13 @@ transform. There is no additional intrinsic layout. A body that expands
 under the offer still uses its full available height. This amendment is
 scoped to the existing presentation choice in
 [ADR-0023](0023-native-navigation-and-routing.md#content-only-android-scaffold-and-sheet-surface--approved-in-coordinating-review).
+
+## Accepted amendment — ordinary iOS AppBar body placement
+
+For the [ordinary iOS AppBar page contract](0023-native-navigation-and-routing.md#accepted-amendment-resting-body-below-an-ordinary-ios-appbar),
+the widgets adapter supplies the residual top safe inset as a measured body
+obstruction. It uses the existing route-local scroll designation and removes
+the consumed top padding from body media. If first layout mounts the designated
+scroll, the existing bounded body refinement resolves the updated top offer
+before materialisation. Scroll-selection, geometry invalidation and canonical
+commit remain with their existing owners.

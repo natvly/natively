@@ -163,16 +163,6 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     final barConstraints = BoxConstraints.tightFor(width: size.width);
     children[1].layout(barConstraints, parentUsesSize: true);
     children[2].layout(barConstraints, parentUsesSize: true);
-    final topInset = topObstruction?.call() ?? 0.0;
-    if (!topInset.isFinite || topInset < 0) {
-      throw StateError(
-        'Measured top obstruction must be finite and nonnegative.',
-      );
-    }
-    final topHeight = math.max(
-      children[1].size.height,
-      math.min(math.max(topInset, tab.top), size.height),
-    );
     final bottomHeight = children[2].size.height;
     final obstruction = math.max(bottomObstruction?.call() ?? 0.0, tab.bottom);
     if (!obstruction.isFinite || obstruction < 0) {
@@ -189,7 +179,18 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     final shrinkWrap =
         incoming.minHeight < incoming.maxHeight && fitContent?.call() == true;
     var fittedHeight = size.height;
+    var topHeight = 0.0;
     bool layoutBody() {
+      final topInset = topObstruction?.call() ?? 0.0;
+      if (!topInset.isFinite || topInset < 0) {
+        throw StateError(
+          'Measured top obstruction must be finite and nonnegative.',
+        );
+      }
+      topHeight = math.max(
+        children[1].size.height,
+        math.min(math.max(topInset, tab.top), size.height),
+      );
       final (overlapTop, bottomExtension) = configureBody(
         topHeight,
         bottomHeight,

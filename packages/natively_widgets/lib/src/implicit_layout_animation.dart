@@ -3,8 +3,13 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
 import 'align.dart';
+import 'borders.dart';
+import 'box_shadow.dart';
 import 'container.dart';
 import 'curves.dart';
+import 'decoration.dart';
+import 'decoration_image.dart';
+import 'gradients.dart';
 import 'implicit_animation_clock.dart';
 import 'media_query.dart';
 import 'padding.dart';
@@ -14,6 +19,8 @@ part 'animated_align.dart';
 part 'animated_container.dart';
 part 'animated_padding.dart';
 part 'animated_positioned.dart';
+part 'implicit_box_decoration.dart';
+part 'implicit_decoration_gradient.dart';
 
 abstract class _ImplicitLayoutWidget extends StatefulWidget {
   const _ImplicitLayoutWidget({

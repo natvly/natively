@@ -2113,6 +2113,198 @@ void main() {
       },
     );
 
+    test(
+      'rounded indicator commits width and fill in the same native frame',
+      () {
+        start();
+        const startColor = Color(0xff204060);
+        const endColor = Color(0xff6080a0);
+        const radius = BorderRadius.all(Radius.circular(4));
+        const duration = Duration(milliseconds: 500);
+
+        void show(bool selected) {
+          runApp(
+            Center(
+              child: AnimatedContainer(
+                width: selected ? 24 : 8,
+                height: 8,
+                duration: duration,
+                decoration: BoxDecoration(
+                  color: selected ? endColor : startColor,
+                  borderRadius: radius,
+                ),
+              ),
+            ),
+          );
+          adapter.drain();
+        }
+
+        show(false);
+        final original = painted(startColor.value);
+        expect(original.frame.size, const Size(8, 8));
+        expect(
+          original.properties['borderRadius'],
+          const NativeValue.double(4),
+        );
+
+        show(true);
+        display(1000);
+        final commits = bindings.batches.length;
+        display(1250);
+        expect(bindings.batches.length, commits + 1);
+        final halfway = painted(0xff406080);
+        expect(halfway.id, original.id);
+        expect(halfway.frame.size, const Size(16, 8));
+        expect(halfway.properties['borderRadius'], const NativeValue.double(4));
+        expect(
+          bindings.batches.last.mutations.whereType<SetPropertyMutation>().map(
+            (m) => m.name,
+          ),
+          equals(['backgroundColor']),
+        );
+
+        show(false);
+        expect(painted(0xff406080).frame.width, 16);
+        display(1300);
+        display(1425);
+        expect(painted(0xff385878).frame.width, 14);
+        display(1801);
+        expect(painted(startColor.value).frame.size, const Size(8, 8));
+        expect(painted(startColor.value).id, original.id);
+      },
+    );
+
+    test(
+      'decoration fields project through the original native property path',
+      () {
+        start();
+        const a = BoxDecoration(
+          color: Color(0xff204060),
+          borderRadius: BorderRadius.all(Radius.circular(4)),
+          border: Border.fromBorderSide(
+            BorderSide(width: 2, color: Color(0xff204060)),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x40204060),
+              offset: Offset(2, 4),
+              blurRadius: 2,
+            ),
+          ],
+          gradient: LinearGradient(
+            colors: [Color(0xff204060), Color(0xff6080a0)],
+          ),
+          image: DecorationImage(image: AssetImage('a.png'), opacity: 0.2),
+        );
+        const b = BoxDecoration(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          border: Border.fromBorderSide(
+            BorderSide(width: 6, color: Color(0xff6080a0)),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x806080a0),
+              offset: Offset(6, 8),
+              blurRadius: 6,
+              spreadRadius: 2,
+            ),
+          ],
+          gradient: LinearGradient(
+            colors: [Color(0xff6080a0), Color(0xff80a0c0), Color(0xffa0c0e0)],
+            stops: [0, 0.25, 1],
+            begin: Alignment.topLeft,
+          ),
+          image: DecorationImage(image: AssetImage('a.png'), opacity: 0.8),
+        );
+
+        void show(Decoration decoration) {
+          runApp(
+            Center(
+              child: AnimatedContainer(
+                width: 48,
+                height: 48,
+                duration: const Duration(milliseconds: 500),
+                decoration: decoration,
+
+                child: const SizedBox.shrink(),
+              ),
+            ),
+          );
+          adapter.drain();
+        }
+
+        show(a);
+        show(b);
+        display(1000);
+        display(1250);
+        final middle = painted(0x80204060);
+        final props = middle.properties;
+        expect(props['borderRadius'], const NativeValue.double(6));
+        expect(props['borderWidth'], const NativeValue.double(4));
+        expect(props['borderColor'], const NativeColorValue(0xff406080));
+        expect(
+          props['shadows'],
+          NativeValue.string('${0x60406080},4.0,6.0,4.0,1.0,0'),
+        );
+        expect(
+          props['gradientType'],
+          const NativeValue.string('linear,-1.0,-0.5,1.0,0.0,0'),
+        );
+        expect(
+          props['gradientStops'],
+          const NativeValue.string('0.0,0.25,1.0'),
+        );
+        expect(
+          props['gradientColors'],
+          NativeValue.string('${0xff406080},${0xff587898},${0xff80a0c0}'),
+        );
+        expect(props['imageOpacity'], const NativeValue.double(0.5));
+        final uri = props['imageUri'];
+
+        display(1501);
+        show(
+          const BoxDecoration(
+            color: Color(0xff106040),
+            shape: BoxShape.circle,
+            image: DecorationImage(image: AssetImage('b.png')),
+          ),
+        );
+        display(1600);
+        display(1849);
+        final beforeSwitch =
+            activeSessionForTesting!.engine.committedSnapshot.nodes[middle.id]!;
+        expect(beforeSwitch.properties['imageUri'], uri);
+        expect(beforeSwitch.properties['shape'], isNull);
+        display(1850);
+        final afterSwitch =
+            activeSessionForTesting!.engine.committedSnapshot.nodes[middle.id]!;
+        expect(afterSwitch.properties['imageUri'], isNot(uri));
+        expect(
+          afterSwitch.properties['shape'],
+          NativeValue.int(BoxShape.circle.index),
+        );
+        expect(afterSwitch.properties['borderRadius'], isNull);
+      },
+    );
+
+    test(
+      'AnimatedContainer follows the Container color/decoration argument contract',
+      () {
+        const color = Color(0xff204060);
+        const duration = Duration.zero;
+        final fromColor = AnimatedContainer(color: color, duration: duration);
+        expect(fromColor.decoration, const BoxDecoration(color: color));
+        expect(
+          () => AnimatedContainer(
+            color: color,
+            decoration: const BoxDecoration(),
+            duration: duration,
+          ),
+          throwsA(isA<AssertionError>()),
+        );
+      },
+    );
+
     test('older hosts still commit the endpoint before completion', () {
       start(displayFrames: false);
       var ends = 0;

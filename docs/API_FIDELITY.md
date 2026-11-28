@@ -11,6 +11,9 @@ and AnimatedPositionedDirectional. The
 initial values, retargeting, curve and duration updates, callback lifecycle,
 directional geometry and reduced-motion behavior. The task report records the
 older-host policy and Natively's post-commit completion ordering.
+The [background decoration amendment](tasks/animated_container_decoration_2026-11-28.md)
+adds the pinned `decoration` argument and field, with a field-by-field
+comparison of `BoxDecoration` and the native one-image-slot mapping.
 
 ## Native Glass surfaces · ADR-0065
 

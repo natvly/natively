@@ -9,9 +9,13 @@ committed position.
 AnimatedContainer(
   width: expanded ? 240 : 64,
   height: 52,
-  color: expanded ? const Color(0xff43895e) : const Color(0xff486ba8),
   duration: const Duration(milliseconds: 300),
   curve: Curves.easeInOut,
+
+  decoration: BoxDecoration(
+    color: expanded ? const Color(0xff43895e) : const Color(0xff486ba8),
+    borderRadius: const BorderRadius.all(Radius.circular(4)),
+  ),
 
   child: const Center(child: Text('Details')),
 )
@@ -19,7 +23,7 @@ AnimatedContainer(
 
 | Widget | Values that animate |
 | --- | --- |
-| `AnimatedContainer` | Width and height, explicit box constraints, alignment, padding, margin and solid color |
+| `AnimatedContainer` | Width and height, explicit box constraints, alignment, padding, margin and background decoration |
 | `AnimatedPadding` | Physical and directional insets |
 | `AnimatedAlign` | Physical and directional alignment, width factor and height factor |
 | `AnimatedPositioned` | A `Stack` child's left, top, right, bottom, width and height. The `fromRect` constructor sets left, top, width and height. |
@@ -42,9 +46,18 @@ percent of the configured duration when the active media environment requests
 reduced motion. Older native host binaries without display-pulse support
 commit the new values immediately and deliver completion.
 
-These APIs are experimental. AnimatedContainer's general decoration,
-foreground decoration, transform, transform alignment and clipping are
-deferred. AnimatedOpacity and AnimatedSize need separate ownership work.
+These APIs are experimental. `AnimatedContainer.decoration` accepts the
+same `Decoration?` type as `Container`. Use `color` as a shorthand or
+provide `decoration`. `BoxDecoration` interpolates color, corner radii,
+borders, normal shadows and supported gradients. Image opacity can
+animate when the image and geometry agree or one image is absent. Changes
+between different image paints switch at the midpoint, as does the box
+shape. The [decoration contract](tasks/animated_container_decoration_2026-11-28.md)
+lists the inherited native rendering limits and intentional differences.
+
+Foreground decoration, transform, transform alignment and clipping
+remain deferred for AnimatedContainer. AnimatedOpacity and AnimatedSize
+need separate ownership work.
 The [remaining surface inventory](adr/0067-implicit-layout-animation.md#deferred-api-boundaries)
 records the platform requirements for those widgets.
 

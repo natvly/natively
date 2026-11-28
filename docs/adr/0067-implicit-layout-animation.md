@@ -76,6 +76,18 @@ hosts already coalesce lazy viewport work at a display boundary through
 
 ## Existing abstractions inspected
 
+### Background decoration amendment · 2026-11-28
+
+The same display-driven transaction admits `AnimatedContainer.decoration`
+with the static `Container` type and color shorthand. Dart samples the
+existing immutable decoration values. `Container` computes border insets
+and `DecoratedBox` projects properties to the existing native drawing
+path. Equal configurations retain their values, layout and native node.
+The [amendment report](../tasks/animated_container_decoration_2026-11-28.md)
+records interpolation, midpoint switches and native limitations.
+
+### Display clock audit
+
 - Container, Padding, Align, Positioned, Stack parent data and directional
   geometry own the semantic mapping from interpolated inputs to layout.
 - RuntimeSession and FfiEventBridge own transaction and platform callback

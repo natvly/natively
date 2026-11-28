@@ -4198,3 +4198,39 @@ final class ImplicitAnimationAcceptanceTests: XCTestCase {
         return false
     }
 }
+
+final class FreshLineAnimatedDecorationAcceptanceTests: XCTestCase {
+    func testOnboardingContinueRequestsRoundedIndicatorTransition() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.example.freshline")
+        app.launch()
+        defer { app.terminate() }
+
+        let next = app.buttons["Continue"]
+        for _ in 0..<3 where !next.isHittable { app.swipeUp() }
+        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        XCTAssertTrue(next.isHittable)
+        let move = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Move it before")
+        ).firstMatch
+        let nextTitle = move.isHittable ? "Get paid when" : "Move it before"
+
+        let first = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        first.name = "Indicator before Continue"
+        first.lifetime = .keepAlways
+        add(first)
+
+        next.tap()
+        let moved = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", nextTitle)
+        ).firstMatch
+        XCTAssertTrue(moved.waitForExistence(timeout: 5))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.85))
+        XCTAssertTrue(moved.isHittable)
+
+        let second = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        second.name = "Indicator after Continue"
+        second.lifetime = .keepAlways
+        add(second)
+    }
+}

@@ -35,13 +35,21 @@ class FlexOverflowDiagnostic {
   final double availableMainAxisExtent;
   final double requiredMainAxisExtent;
 
-  String get message =>
-      'A Natively Flex overflowed by ${overflow.toStringAsFixed(1)} logical '
-      'pixels on the ${edge.name}. direction=${axis.name}, '
-      'available=${availableMainAxisExtent.toStringAsFixed(1)}, '
-      'required=${requiredMainAxisExtent.toStringAsFixed(1)}. '
-      'For a Row with wide children, consider wrapping children that should '
-      'share the available width in Flexible or Expanded.';
+  String get message {
+    final guidance = switch (axis) {
+      Axis.horizontal =>
+        'For a Row, wrap children that can shrink in Flexible or Expanded '
+            'to share the available width.',
+      Axis.vertical =>
+        'For a Column, wrap children that can shrink in Flexible or Expanded '
+            'to share the available height. Use a scrollable when the content '
+            'needs its full height.',
+    };
+    return 'A Natively Flex overflowed by ${overflow.toStringAsFixed(1)} logical '
+        'pixels on the ${edge.name}. direction=${axis.name}, '
+        'available=${availableMainAxisExtent.toStringAsFixed(1)}, '
+        'required=${requiredMainAxisExtent.toStringAsFixed(1)}. $guidance';
+  }
 
   @override
   String toString() => message;

@@ -240,12 +240,11 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
       final requiredHeight = (overlapTop ? 0.0 : topHeight) + bottomHeight;
       final overflow = requiredHeight - size.height;
       final message = overflow > 0
-          ? 'A Natively Flex overflowed by ${overflow.toStringAsFixed(1)} logical '
-                'pixels on the bottom. direction=vertical, '
+          ? 'The Scaffold bars overflowed by ${overflow.toStringAsFixed(1)} '
+                'logical pixels on the bottom. '
                 'available=${size.height.toStringAsFixed(1)}, '
                 'required=${requiredHeight.toStringAsFixed(1)}. '
-                'For a Row with wide children, consider wrapping children that should '
-                'share the available width in Flexible or Expanded.'
+                'Reduce the height of the bars or give Scaffold more vertical space.'
           : null;
       if (message != null && message != _lastOverflowMessage) {
         print('[Natively.Layout] $message');

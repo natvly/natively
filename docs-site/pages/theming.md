@@ -66,23 +66,31 @@ merge distance in logical pixels. Use `Row.spacing`, `SizedBox`, or `Padding`
 to control actual spacing and sizing. Leave the merge distance unset for the
 native default.
 
-Use `shape: GlassShape.capsule()` for a badge that rounds to its actual size.
-Use `GlassShape.rounded(...)` with a `BorderRadius` for fixed corners. The
-shape applies to the glass itself. `padding` controls how far the child sits
-inside it. Choose `GlassStyle.clear` for the clearer material, or omit `style`
-for regular glass. `tintColor` colors the glass, while the child retains its
-own colors. Set `isInteractive: true` to request visual feedback when a native
-descendant handles touch. Use the child's action callback for the actual action.
+Use `shape: GlassShape.capsule()` for a badge that rounds to its actual size,
+or `GlassShape.rounded(...)` with a `BorderRadius` for fixed corners. Shape
+affects the surface paint. Use `padding` to inset the child. `tintColor` colors
+the surface and the foreground retains its own colors. The child owns its
+action and accessibility. An empty area of the surface passes touches through.
 
-The example adds a separate clear count label above two grouped native actions. Tap
-**Toggle merge** to change the glass between separated and merged at the same
-layout positions. Tap **Count up** to verify the native button stays active.
+| Compatible host | `GlassStyle.regular` | `GlassStyle.clear` |
+| --- | --- | --- |
+| iOS and iPadOS 26+ | UIKit regular Liquid Glass | UIKit clear Liquid Glass |
+| iOS and iPadOS 16–18 | UIKit standard backdrop material | UIKit ultra-thin backdrop material |
+| Android API 24+ | Translucent Material tone, 90% opacity | Translucent Material tone, 65% opacity |
+| Earlier host binary | Ordinary child with padding | Ordinary child with padding |
 
-Glass requires iOS or iPadOS 26 or later and a compatible Natively host.
-Android, older iOS, and older hosts display the child with its normal layout
-and padding. Choose a regular `DecoratedBox` when the design needs an explicit
-background on every platform. UIKit controls the material's appearance,
-including system accessibility adaptations.
+Only Liquid Glass supports visual press feedback through `isInteractive`
+and surface merging through `GlassGroup`. The other backings paint each
+surface independently. On earlier iOS versions, Reduce Transparency uses an
+opaque system background. Android follows the system light or dark appearance.
+Increased system color contrast on API 34+ selects an opaque Material tone.
+These accessibility modes use the system tone in place of the tint.
+
+Tap **Shift backdrop** to move the sharp color boundary behind the native
+surfaces. The boundary softens under the UIKit backdrop material and retains
+its edge through the translucent Android tone. Tap **Count up** to use the
+native foreground button. On Liquid Glass, **Toggle merge** changes how the
+two surfaces join while their controls stay in place.
 
 {{example:glass_surfaces.dart}}
 

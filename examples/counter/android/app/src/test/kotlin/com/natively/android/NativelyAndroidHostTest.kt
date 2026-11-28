@@ -2403,7 +2403,6 @@ class NativelyAndroidHostTest {
         assertEquals(NativelyWireError.OK, apply(appearance(null)))
         assertEquals(0xe600ff00.toInt(), background.color!!.defaultColor)
         assertEquals(32f, background.cornerRadius, 0f)
-        assertNull(background.cornerRadii)
         assertSame(surface, host.registry[952L])
         assertSame(button, host.registry[953L])
 

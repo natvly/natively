@@ -12,6 +12,7 @@ class _GlassDemo extends StatefulWidget {
 class _GlassDemoState extends State<_GlassDemo> {
   int _count = 0;
   bool _merge = true;
+  bool _shifted = false;
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +20,18 @@ class _GlassDemoState extends State<_GlassDemo> {
       fit: StackFit.expand,
 
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xfffce4ec), Color(0xff8ad8c5), Color(0xff89a9ff)],
+              colors: const [
+                Color(0xfff8dc5b),
+                Color(0xfff8dc5b),
+                Color(0xff32469a),
+                Color(0xff32469a),
+              ],
+              stops: _shifted ? const [0, .54, .54, 1] : const [0, .46, .46, 1],
             ),
           ),
         ),
@@ -80,6 +87,14 @@ class _GlassDemoState extends State<_GlassDemo> {
                     ),
                   ],
                 ),
+              ),
+
+              const SizedBox(height: 24),
+
+              FilledButton(
+                onPressed: () => setState(() => _shifted = !_shifted),
+
+                child: const Text('Shift backdrop'),
               ),
             ],
           ),

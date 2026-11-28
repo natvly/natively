@@ -22,6 +22,7 @@ class NativeConfiguredButtonContext {
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarPaintVersion = 0,
+    this.appBarStatusIconVersion = 0,
     this.appBarSubtreeVersion = 0,
     this.circularProgressVersion = 0,
     this.nativeImageVersion = 0,
@@ -60,6 +61,7 @@ class NativeConfiguredButtonContext {
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
   final int appBarPaintVersion;
+  final int appBarStatusIconVersion;
 
   /// Independent native-slot subtree hosting capability (ADR-0045).
   final int appBarSubtreeVersion;
@@ -351,6 +353,7 @@ class NativelyMeasurementDecoder {
     int staticAppBarMeasurementVersion = 0,
     int appBarContentVersion = 0,
     int appBarPaintVersion = 0,
+    int appBarStatusIconVersion = 0,
     int appBarSubtreeVersion = 0,
     int circularProgressVersion = 0,
     int nativeImageVersion = 0,
@@ -391,6 +394,7 @@ class NativelyMeasurementDecoder {
       staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
       appBarContentVersion: appBarContentVersion,
       appBarPaintVersion: appBarPaintVersion,
+      appBarStatusIconVersion: appBarStatusIconVersion,
       appBarSubtreeVersion: appBarSubtreeVersion,
       circularProgressVersion: circularProgressVersion,
       nativeImageVersion: nativeImageVersion,

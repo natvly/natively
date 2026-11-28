@@ -20,6 +20,7 @@ import android.graphics.ImageDecoder
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -1299,10 +1300,58 @@ class NativelyAndroidHost(
         retiredNavigators[command.identity.navigator] = command to released
     }
 
+    private val appBarStatusIcons = mutableMapOf<Long, Boolean>()
+    private var currentAppBarStatusIcons: Boolean? = null
+
+    /** The Activity writes window contrast. True means dark icons, null means its current default. */
+    var onAppBarStatusIconBrightnessChanged: ((Boolean?) -> Unit)? = null
+        set(value) {
+            if (field === value) return
+            if (currentAppBarStatusIcons != null) field?.invoke(null)
+            currentAppBarStatusIcons = null
+            field = value
+            refreshAppBarStatusIcons()
+        }
+
+    internal val appBarStatusIconVersion: Int
+        get() = if (Build.VERSION.SDK_INT >= 30 && onAppBarStatusIconBrightnessChanged != null) 1 else 0
+
+    private fun refreshAppBarStatusIcons() {
+        val update = onAppBarStatusIconBrightnessChanged ?: return
+        val next = if (appBarStatusIcons.isEmpty()) null else ordinaryAppBarStatusIcons()
+        if (currentAppBarStatusIcons == next) return
+        currentAppBarStatusIcons = next
+        update(next)
+    }
+
+    private fun ordinaryAppBarStatusIcons(): Boolean? {
+        val root = rootView ?: return null
+        val owner = pageNavigators.values.singleOrNull {
+            !isStagedPublicationNode(it.navigatorNodeId) && registry[it.navigatorNodeId]?.isShown == true
+        } ?: return null
+        val route = owner.ordinaryStatusBarRoot?.let { registry[it] } ?: return null
+        val container = registry[owner.navigatorNodeId] ?: return null
+        val rootBounds = Rect()
+        val containerBounds = Rect()
+        if (!route.isShown || container.rootView !== root.rootView ||
+            !root.getGlobalVisibleRect(rootBounds) || !container.getGlobalVisibleRect(containerBounds) ||
+            containerBounds != rootBounds) return null
+
+        fun isInRoute(view: View): Boolean = view.isShown &&
+            generateSequence(view) { it.parent as? View }.any { it === route }
+
+        if (registry.values.any { it is NativelyTabShell && isInRoute(it) }) return null
+        val eligible = appBarStatusIcons.entries.singleOrNull { (id, _) ->
+            (registry[id] as? NativelyAppBar)?.toolbar?.let(::isInRoute) == true
+        }
+        return eligible?.value
+    }
+
     /** Delegate system back only when committed presentation ownership yields
      * one unambiguous deepest FragmentManager Navigator. Sibling order/focus is not policy.
      */
     internal fun refreshPrimaryNavigationOwner() {
+        refreshAppBarStatusIcons()
         val activity = context as? androidx.fragment.app.FragmentActivity ?: return
         val manager = activity.supportFragmentManager
         if (manager.isStateSaved || manager.isDestroyed) return
@@ -2849,6 +2898,7 @@ class NativelyAndroidHost(
         }
         configuredButtonProperties.clear()
         configuredButtonProperties.putAll(shadowButtonProperties)
+        refreshAppBarStatusIcons()
         for ((id, node) in platformNodes) {
             val oldOwner = node.nativeMenu?.owner
             node.nativeMenu = preparedMenus[id]
@@ -3432,10 +3482,15 @@ class NativelyAndroidHost(
         shadowEvents: Set<EventKey>,
         leadingItems: Map<Long, Long>,
     ) {
+        appBarStatusIcons.clear()
         for ((barId, orders) in itemOrders) {
             val nativeBar = registry.getValue(barId) as NativelyAppBar
             val bar = nativeBar.toolbar
             val properties = shadowButtonProperties[barId].orEmpty()
+            if (appBarStatusIconVersion == 1 && "searchNode" !in properties) {
+                val status = properties["appBarStatusBarDarkIcons"] as? NativelyValue.BoolValue
+                if (status != null) appBarStatusIcons[barId] = status.value
+            }
             val paint = NativelyAppBarPaint.from(properties)
             val foregroundChanged = paint?.foreground != nativeBar.paint?.foreground
             for ((id, order) in orders) {
@@ -4003,6 +4058,7 @@ if (entry is PlatformNode.NativeView) {
             (value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
+            "appBarStatusBarDarkIcons" -> value is NativelyValue.NullValue || value is NativelyValue.BoolValue
             "appBarElevation", "appBarScrolledUnderElevation" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0 &&
                 (value.value * density).toFloat().isFinite()
@@ -6209,6 +6265,8 @@ if (entry is PlatformNode.NativeView) {
      * Resets all host state (views, hierarchy, events, dispatcher).
      */
     fun reset() {
+        appBarStatusIcons.clear()
+        refreshAppBarStatusIcons()
         navigationArtwork = emptyMap()
         navigationArtworkSources = emptySet()
         navigationArtworkImages.clear()

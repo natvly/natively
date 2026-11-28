@@ -1728,6 +1728,13 @@ the value or the target restores the native lift policy. Neither the
 paint tuple nor NATM/NATR byte formats change. Earlier hosts receive no
 scroll-linked elevation property.
 
+The optional `natively_android_app_bar_status_icon_version` export returns
+1 only for a participating Android application root on API 30 or later.
+Capability 1 admits optional Boolean `appBarStatusBarDarkIcons` on AppBar.
+True requests dark icons and false requests light icons. Removal restores
+the existing owner. No other window appearance, measurement context bytes,
+route commands or native layout records change.
+
 ### Android AppBar padding — ADR-0042
 
 Android static AppBar capability **6** admits nullable f64 SET_PROPERTY values

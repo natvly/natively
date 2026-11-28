@@ -22,7 +22,7 @@ ownership, material, accessibility and navigation remain native.
 | `toolbarTextStyle`, `iconTheme`, `actionsIconTheme` | Experimental native defaults for hosted plain labels and projected glyphs. Icon theme admits size and color. Explicit item styles, composed content, Search and implied native Back retain their styling owners. |
 | `bottom`, `flexibleSpace` | Deferred native tab/collapsing-composition scope. Full Flutter children in those native slots need separate admission. |
 | `notificationPredicate` | Unadmitted arbitrary Dart event filtering. The existing selected primary scroll owns the native association. |
-| `systemOverlayStyle` | Deferred window appearance. The current native window controls the status bar. |
+| `systemOverlayStyle` | Unadmitted full-window overlay object. The experimental Natively `statusBarIconBrightness` preference applies only to status icons on ordinary full-window pages with participating Android roots. |
 | `leadingWidth`, `primary` | Unadmitted explicit width and inset ownership. Leading fitting belongs to the platform. The existing Scaffold and navigation controller own top insets. |
 | `automaticallyImplyActions` | Unadmitted end-drawer inference. |
 | `surfaceTintColor`, `shape`, `toolbarOpacity`, `bottomOpacity` | Unadmitted Flutter compositing and shape contracts. The stock native bar owns drawing and transitions. |

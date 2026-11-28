@@ -114,6 +114,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       staticAppBarMeasurementVersion: context.staticAppBarMeasurementVersion,
       appBarContentVersion: context.appBarContentVersion,
       appBarPaintVersion: context.appBarPaintVersion,
+      appBarStatusIconVersion: context.appBarStatusIconVersion,
       appBarSubtreeVersion: context.appBarSubtreeVersion,
       circularProgressVersion: context.circularProgressVersion,
       nativeImageVersion: context.nativeImageVersion,
@@ -353,6 +354,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                   r.context.staticAppBarMeasurementVersion,
               appBarContentVersion: r.context.appBarContentVersion,
               appBarPaintVersion: r.context.appBarPaintVersion,
+              appBarStatusIconVersion: r.context.appBarStatusIconVersion,
               appBarSubtreeVersion: r.context.appBarSubtreeVersion,
               appBarMenuVersion: r.context.appBarMenuVersion,
               passiveAppBarActionsVersion:

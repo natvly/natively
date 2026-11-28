@@ -2025,6 +2025,12 @@ for medium and large ordinary AppBars with one visible primary vertical
 scroll view. The existing Material envelope owns lift, animation and
 resting elevation. Clearing or removing the target restores the native
 style. Standard bars, Search, UIKit and earlier hosts keep their defaults.
+`statusBarIconBrightness` is an experimental foreground preference for
+one full-window ordinary page Navigator with a participating generated
+root, on Android API 30+. A retained update follows the active
+page. Clear restores the current native default. UIKit, older roots, nested and
+paired navigation, Search and modal presentations keep their native
+contrast. System backgrounds and lower-bar icons remain window-owned.
 See the [guide and runnable example](APP_BAR_THEME.md) and
 [readiness record](tasks/appbar_phase15_readiness.md).
 

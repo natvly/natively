@@ -178,3 +178,30 @@ native images and tint. A hosted prominent label recognizes supplied
 foreground as authored so its native default white does not obscure it.
 Android's native menu uses existing glyph and configured button projection.
 No native capability, measurement format, or mutation field is added.
+
+## Ordinary page status icon contrast
+
+Coordinating review approved the bounded status preference on
+28 November 2026, conditional on the ordinary route and window default
+probes. `AppBar` and `AppBarThemeData` accept `statusBarIconBrightness`.
+A bar value wins over the nearest component value. Null leaves the
+platform's current status icon contrast. The two values name the icon
+brightness on both platforms. This scope covers the foreground only.
+
+The preference is eligible for the one full-window ordinary page
+Navigator under the generated root. It follows the visible committed
+page and clears on removal or cover. A page with Search and a nested,
+paired, ambiguous or modal presentation retains the existing platform
+owner. Android keeps one Activity writer for stock system bar defaults
+and any explicit status icon override. The lower bar keeps the Activity
+default. UIKit's root delegates to the existing navigation controller,
+which delegates to the current route. Removal and Back expose the next
+native preference. Nothing is written to a different window.
+
+The Android implementation advertises optional status icon capability 1
+only after its application root opts in, on the existing API 30+
+window appearance path. UIKit admission awaits the production root run. The one optional mounted
+`appBarStatusBarDarkIcons` Boolean denotes dark icons when true. Null
+removes the opinion. Earlier SDKs, earlier generated roots, and hosts
+without the optional capability retain their prior appearance. Existing
+measurement records and navigation commands remain unchanged.

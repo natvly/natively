@@ -221,6 +221,7 @@ class ConfiguredButtonMeasurementContext {
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarPaintVersion = 0,
+    this.appBarStatusIconVersion = 0,
     this.appBarSubtreeVersion = 0,
     this.circularProgressVersion = 0,
     this.nativeImageVersion = 0,
@@ -261,6 +262,9 @@ class ConfiguredButtonMeasurementContext {
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
   final int appBarPaintVersion;
+
+  /// Route status icon contrast supported by the application root.
+  final int appBarStatusIconVersion;
 
   /// Independent native-slot subtree hosting capability (ADR-0045).
   final int appBarSubtreeVersion;
@@ -363,6 +367,7 @@ class ConfiguredButtonMeasurementContext {
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
       appBarContentVersion == other.appBarContentVersion &&
       appBarPaintVersion == other.appBarPaintVersion &&
+      appBarStatusIconVersion == other.appBarStatusIconVersion &&
       appBarSubtreeVersion == other.appBarSubtreeVersion &&
       circularProgressVersion == other.circularProgressVersion &&
       nativeImageVersion == other.nativeImageVersion &&
@@ -408,6 +413,7 @@ class ConfiguredButtonMeasurementContext {
     staticAppBarMeasurementVersion,
     appBarContentVersion,
     appBarPaintVersion,
+    appBarStatusIconVersion,
     appBarSubtreeVersion,
     circularProgressVersion,
     nativeImageVersion,

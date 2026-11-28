@@ -30,6 +30,8 @@ class MainActivity : FragmentActivity() {
 
     private var engine: FlutterEngine? = null
     private var navigationHost: NativelyAndroidHost? = null
+    private var defaultLightBars = false
+    private var darkStatusIcons: Boolean? = null
 
     private external fun nativeIngressBeginHost()
     private external fun nativeIngressEndHost()
@@ -61,6 +63,10 @@ class MainActivity : FragmentActivity() {
         applyThemeDefaults(rootLayout, resources.configuration)
 
         host.rootView = rootLayout
+        host.onAppBarStatusIconBrightnessChanged = { dark ->
+            darkStatusIcons = dark
+            applySystemBarAppearance(rootLayout)
+        }
         NativelyAndroidBridge.init(host)
 
         // Launch Flutter engine running Natively Dart entrypoint once host container has real non-zero layout bounds
@@ -161,11 +167,12 @@ class MainActivity : FragmentActivity() {
         } finally {
             background.recycle()
         }
-        applySystemBarAppearance(rootView, lightBars = !night)
+        defaultLightBars = !night
+        applySystemBarAppearance(rootView)
     }
 
     @Suppress("DEPRECATION")
-    private fun applySystemBarAppearance(rootView: View, lightBars: Boolean) {
+    private fun applySystemBarAppearance(rootView: View) {
         // WindowInsetsController depends on an attached DecorView. Calling
         // window.insetsController before setContentView() can crash on Android
         // 16 because PhoneWindow has not created its DecorView yet. Apply the
@@ -176,7 +183,11 @@ class MainActivity : FragmentActivity() {
                 val mask =
                     WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                         WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                controller.setSystemBarsAppearance(if (lightBars) mask else 0, mask)
+                val status = if (darkStatusIcons ?: defaultLightBars)
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS else 0
+                val navigation = if (defaultLightBars)
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
+                controller.setSystemBarsAppearance(status or navigation, mask)
             }
             return
         }
@@ -186,10 +197,10 @@ class MainActivity : FragmentActivity() {
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        if (lightBars && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (defaultLightBars && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             visibility = visibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         }
-        if (lightBars && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (defaultLightBars && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             visibility = visibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
         rootView.systemUiVisibility = visibility

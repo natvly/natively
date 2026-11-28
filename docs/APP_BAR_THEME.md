@@ -81,6 +81,16 @@ elevation follows the native style. Override the theme on the AppBar or
 remove both values to restore the stock lift. A standard toolbar, Search,
 UIKit, a missing primary scroll and older hosts keep their native behavior.
 
+Set `statusBarIconBrightness: Brightness.light` on an ordinary full-window
+page with a dark background. A bar-level value wins over the component
+default. Use `Brightness.dark` for dark icons, or omit both values to
+restore the current native contrast. This setting uses the participating
+generated Android API 30+ application root. Existing generated
+projects need to adopt the updated root adapter. Nested navigation, paired
+tabs, Search, UIKit and modal presentations retain their native status behavior.
+The setting leaves system bar backgrounds and navigation icons to the
+application window.
+
 On UIKit, ordinary and collapsed bars can apply background color to the
 native bar. On iOS 26 and later, an expanded large-title bar keeps the
 native scroll-edge background so the title stays visible. Title, subtitle

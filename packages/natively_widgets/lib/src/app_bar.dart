@@ -182,6 +182,7 @@ class AppBar extends NativeControl {
     this.actionsPadding,
     this.elevation,
     this.scrolledUnderElevation,
+    this.statusBarIconBrightness,
     this.backgroundColor,
     this.foregroundColor,
     this.shadowColor,
@@ -281,6 +282,12 @@ class AppBar extends NativeControl {
   /// theme or native lift style. The native AppBar owns the resting state.
   /// Standard toolbars, Search, UIKit and older hosts keep native elevation.
   final double? scrolledUnderElevation;
+
+  /// Light or dark status bar icons while this ordinary full-window page is
+  /// visible. Null follows the component theme or the current native default.
+  /// Applies with a participating Android API 30+ root. UIKit, Search, nested
+  /// navigation, paired tabs and modals retain native appearance.
+  final Brightness? statusBarIconBrightness;
 
   /// Explicit paint for the supported native background surfaces.
   /// An omitted value follows [AppBarTheme] or the platform appearance.
@@ -816,6 +823,8 @@ class _AppBarElement extends NativeControlElement {
     final elevation = bar.elevation ?? theme.elevation;
     final scrolledElevation =
         bar.scrolledUnderElevation ?? theme.scrolledUnderElevation;
+    final statusBrightness =
+        bar.statusBarIconBrightness ?? theme.statusBarIconBrightness;
     for (final (name, value) in [
       ('AppBar.elevation', elevation),
       ('AppBar.scrolledUnderElevation', scrolledElevation),
@@ -850,6 +859,12 @@ class _AppBarElement extends NativeControlElement {
           bar.search == null &&
           scrolledElevation != null)
         'appBarScrolledUnderElevation': NativeValue.double(scrolledElevation),
+      if (paddingContext?.appBarStatusIconVersion == 1 &&
+          bar.search == null &&
+          statusBrightness != null)
+        'appBarStatusBarDarkIcons': NativeValue.bool(
+          statusBrightness == Brightness.dark,
+        ),
       if (_supportsPaint && paint.any((color) => color != null))
         'appBarPaint': NativeValue.string(
           jsonEncode([1, for (final color in paint) color?.value]),

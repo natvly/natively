@@ -128,6 +128,22 @@ void main() {
     },
   );
 
+  test('AppBar status capability is independent of context and paint', () {
+    for (final version in [null, 0, 1]) {
+      final bindings = _Bindings(
+        3,
+        paintVersion: 3,
+        statusIconVersion: version,
+      );
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+      expect(context.appBarStatusIconVersion, version ?? 0);
+      expect(context.appBarPaintVersion, 3);
+      expect(bindings.observedRequests.single, _hex(_contextRequest));
+    }
+  });
+
   test('standalone persistent Search capability leaves other tiers intact', () {
     for (final version in [null, 0, 1, 2]) {
       final bindings = _Bindings(
@@ -1013,6 +1029,10 @@ class _Bindings implements NativelyFfiBindings {
       paintVersion == null ? null : () => paintVersion!;
 
   @override
+  int Function()? get appBarStatusIconVersion =>
+      statusIconVersion == null ? null : () => statusIconVersion!;
+
+  @override
   int Function()? get nativeButtonIconMetricsAbiVersion => null;
 
   @override
@@ -1023,6 +1043,7 @@ class _Bindings implements NativelyFfiBindings {
     this.version, {
     this.styledVersion,
     this.paintVersion,
+    this.statusIconVersion,
     this.contentVersion,
     this.hostingVersion,
     this.menuVersion,
@@ -1052,6 +1073,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? version;
   final int? styledVersion;
   final int? paintVersion;
+  final int? statusIconVersion;
   final int? contentVersion;
   final int? hostingVersion;
   final int? menuVersion;

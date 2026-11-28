@@ -88,6 +88,7 @@ object NativelyAndroidBridge {
     fun shutdown(host: NativelyAndroidHost = NativelyAndroidHost.shared) {
         nativeClearEventDispatcher()
         host.reset()
+        host.onAppBarStatusIconBrightnessChanged = null
         host.rootView = null
     }
 
@@ -114,6 +115,9 @@ object NativelyAndroidBridge {
     fun isHostReady(): Int {
         return if (NativelyAndroidHost.shared.isHostReady) 1 else 0
     }
+
+    @JvmStatic
+    fun appBarStatusIconVersion(): Int = NativelyAndroidHost.shared.appBarStatusIconVersion
 
     /** Invoked from C++ natively_android_get_environment. */
     @JvmStatic

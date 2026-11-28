@@ -32,13 +32,31 @@ application's root to delegate explicitly. UIKit documents this chain
 and the native appearance invalidation method in
 [TN3105](https://developer.apple.com/documentation/technotes/tn3105-customizing-uistatusbar-syle).
 
-On Pixel 9 Pro API 36, the attached activity window's status contrast
-bit changed `0 → 8 → 0` with the AndroidX controller. Other appearance
-bits and window bounds matched. Android requires a separate active
-route association to establish update and clear ownership. Existing
-Material sheet contrast belongs to its own dialog window. Status
-contrast, tab or sheet coverage, arbitrary system color, and lower-bar
-style need separate verification. [Android edge-to-edge guide](https://developer.android.com/develop/ui/views/layout/edge-to-edge).
+On Pixel 9 Pro API 36, a stock setter check changed the attached
+window's status bit `0 → 8 → 0`. Other appearance bits and window
+bounds matched. A second probe established that the generated
+Activity's existing writer must also compose the live page preference.
+An independent writer would conflict with its night-mode callback.
+
+The public API fixture on that emulator kept the same Activity, root
+route and pushed route through the following events. The lower bar bit
+followed the ordinary day/night policy throughout.
+
+| Phase | Both system bar appearance bits |
+| --- | ---: |
+| Light icons on the first page, daytime | 16 |
+| Push the page with dark icons | 24 |
+| Android changes to night | 8 |
+| Clear the retained page preference | 0 |
+| Back to the first page | 0 |
+| Android changes to day | 16 |
+
+The same Dart fixture on the previous generated Activity reported
+capability zero. Its native system bar bits stayed at 24 in day mode
+and zero at night across the same pushes, clear and Back. Existing
+Material sheet contrast belongs to its own dialog window. The test
+covered the ordinary Activity window and did not verify modal or tab
+cover behavior. [Android edge-to-edge guide](https://developer.android.com/develop/ui/views/layout/edge-to-edge).
 
 ## Android native lift
 
@@ -85,11 +103,15 @@ component would need different contracts.
 - The pinned Flutter AppBar's `flexibleSpace` covered the toolbar
   and bottom together. A stock MDC collapsing row measured 170 px
   and its sibling pinned footer measured 30 px. The parallax
-  background was confined to the 170 px row. A bounded Android
-  footer could use the existing envelope under a new measured-slot
-  contract. A Flutter-wide interactive flexible background requires
-  further composition evidence. UIKit exposes specific navigation
-  item accessories in place of a general two-slot widget host.
+  background was confined to the 170 px row. A mounted API 36
+  control drove a 318 px collapse and returned to its original
+  position with real touch. The retained footer's height stayed
+  144 px and it accepted one action in each position. The parallax
+  background stayed 510 px high and did not cover the footer. A bounded
+  Android footer could use the existing envelope under a new measured
+  slot contract. A Flutter-wide interactive flexible background
+  requires further composition evidence. UIKit exposes specific
+  navigation item accessories in place of a general two-slot widget host.
 - The Flutter preferred-size oracle resolved theme height 72 from a
   default preferred height 56. An explicit height of 68 plus a 20 pt
   bottom produced 88. A Natively AppBar cannot report a faithful

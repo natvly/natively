@@ -30,6 +30,8 @@ internal class NativelyPageNavigation(
         get() = committed.lastOrNull()?.takeIf { it.kind != 2 && committed.size > 1 }?.root
     internal val visiblePageRoot: Long?
         get() = releasedIncomingPage?.root ?: committed.lastOrNull { it.kind != 2 }?.root
+    internal val ordinaryStatusBarRoot: Long?
+        get() = committed.lastOrNull()?.takeIf { it.kind == 0 }?.root
     internal val fragmentBackRoot: Long?
         get() = releasedIncomingPage?.root ?: committedFragmentBackRoot
     internal val isIdle: Boolean get() = !closed && active == null && releasing.isEmpty()

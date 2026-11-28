@@ -45,6 +45,7 @@ final class AppBarThemeData {
     this.actionsPadding,
     this.elevation,
     this.scrolledUnderElevation,
+    this.statusBarIconBrightness,
     this.backgroundColor,
     this.foregroundColor,
     this.shadowColor,
@@ -76,6 +77,9 @@ final class AppBarThemeData {
   /// Default lifted elevation in dp for the admitted collapsing Android AppBar.
   /// Null keeps the native lift style.
   final double? scrolledUnderElevation;
+
+  /// Default status icon brightness for admitted ordinary full-window pages.
+  final Brightness? statusBarIconBrightness;
 
   /// Background of the admitted native bar surfaces.
   final Color? backgroundColor;
@@ -112,6 +116,7 @@ final class AppBarThemeData {
     EdgeInsetsGeometry? actionsPadding,
     double? elevation,
     double? scrolledUnderElevation,
+    Brightness? statusBarIconBrightness,
     Color? backgroundColor,
     Color? foregroundColor,
     Color? shadowColor,
@@ -129,6 +134,8 @@ final class AppBarThemeData {
     elevation: elevation ?? this.elevation,
     scrolledUnderElevation:
         scrolledUnderElevation ?? this.scrolledUnderElevation,
+    statusBarIconBrightness:
+        statusBarIconBrightness ?? this.statusBarIconBrightness,
     backgroundColor: backgroundColor ?? this.backgroundColor,
     foregroundColor: foregroundColor ?? this.foregroundColor,
     shadowColor: shadowColor ?? this.shadowColor,
@@ -149,6 +156,7 @@ final class AppBarThemeData {
       other.actionsPadding == actionsPadding &&
       other.elevation == elevation &&
       other.scrolledUnderElevation == scrolledUnderElevation &&
+      other.statusBarIconBrightness == statusBarIconBrightness &&
       other.backgroundColor == backgroundColor &&
       other.foregroundColor == foregroundColor &&
       other.shadowColor == shadowColor &&
@@ -167,6 +175,7 @@ final class AppBarThemeData {
     actionsPadding,
     elevation,
     scrolledUnderElevation,
+    statusBarIconBrightness,
     backgroundColor,
     foregroundColor,
     shadowColor,

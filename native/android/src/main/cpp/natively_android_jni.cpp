@@ -31,6 +31,7 @@ static jmethodID s_measure_text_mid = nullptr;
 static jmethodID s_measure_text_with_diagnostics_mid = nullptr;
 static jmethodID s_get_environment_mid = nullptr;
 static jmethodID s_get_system_color_schemes_mid = nullptr;
+static jmethodID s_app_bar_status_icon_version_mid = nullptr;
 static jmethodID s_clipboard_set_text_mid = nullptr;
 static jmethodID s_clipboard_get_text_mid = nullptr;
 static jmethodID s_clipboard_has_text_mid = nullptr;
@@ -104,6 +105,11 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "getEnvironment", "(Ljava/nio/ByteBuffer;)I");
             s_get_system_color_schemes_mid = env->GetStaticMethodID(
                 s_bridge_class, "getSystemColorSchemes", "(Ljava/nio/ByteBuffer;)I");
+            s_app_bar_status_icon_version_mid = env->GetStaticMethodID(
+                s_bridge_class, "appBarStatusIconVersion", "()I");
+            if (s_app_bar_status_icon_version_mid == nullptr && env->ExceptionCheck()) {
+                env->ExceptionClear(); // Earlier application bridges lack the opt-in.
+            }
             s_clipboard_set_text_mid = env->GetStaticMethodID(
                 s_bridge_class, "clipboardSetText", "(Ljava/lang/String;)I");
             s_clipboard_get_text_mid = env->GetStaticMethodID(
@@ -800,6 +806,25 @@ int32_t natively_android_clipboard_has_text(void) {
 } // extern "C"
 
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_paint_version(void) { return 3; }
+
+extern "C" __attribute__((visibility("default")))
+uint32_t natively_android_app_bar_status_icon_version(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return 0;
+
+    ensure_bridge_class(env);
+    int32_t result = 0;
+    if (s_bridge_class != nullptr && s_app_bar_status_icon_version_mid != nullptr) {
+        result = env->CallStaticIntMethod(s_bridge_class, s_app_bar_status_icon_version_mid);
+        if (env->ExceptionCheck()) {
+            env->ExceptionClear();
+            result = 0;
+        }
+    }
+    release_jni_env(attached);
+    return result == 1 ? 1 : 0;
+}
 
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_entry_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_bar_options_version() { return 6; }

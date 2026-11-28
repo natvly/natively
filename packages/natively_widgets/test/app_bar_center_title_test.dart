@@ -181,6 +181,7 @@ ConfiguredButtonMeasurementContext _contextFor(
   int staticVersion = 4,
   int? contentVersion,
   int paintVersion = 0,
+  int statusIconVersion = 0,
 }) => ConfiguredButtonMeasurementContext(
   platform: platform,
   mappingVersion: platform == 2 ? 3 : 9,
@@ -193,6 +194,7 @@ ConfiguredButtonMeasurementContext _contextFor(
   resourceIdentity: 'center',
   appBarContentVersion: contentVersion ?? (platform == 1 ? 3 : 1),
   appBarPaintVersion: paintVersion,
+  appBarStatusIconVersion: statusIconVersion,
   staticAppBarMeasurementVersion: staticVersion,
   appBarSubtreeVersion: 1,
   appBarButtonHostingVersion: 1,
@@ -769,6 +771,44 @@ void main() {
       expect(bar(fallback).properties, contains('appBarPaint'));
     }
   });
+
+  test(
+    'status icons use the component and explicit preference on opted-in roots',
+    () {
+      const key = 'appBarStatusBarDarkIcons';
+      const theme = AppBarThemeData(statusBarIconBrightness: Brightness.dark);
+      const inherited = AppBar(title: Text('Status'));
+      const explicit = AppBar(
+        statusBarIconBrightness: Brightness.light,
+
+        title: Text('Status'),
+      );
+      for (final platform in [1, 2]) {
+        final fixture = _Fixture(
+          const _ThemedBar(theme, bar: inherited),
+          context: _contextFor(platform, statusIconVersion: 1),
+        );
+        addTearDown(fixture.dispose);
+        final id = bar(fixture).id;
+        expect(bar(fixture).properties[key], const NativeValue.bool(true));
+        fixture.update(const _ThemedBar(theme, bar: explicit));
+        expect(bar(fixture).id, id);
+        expect(bar(fixture).properties[key], const NativeValue.bool(false));
+        fixture.update(const _ThemedBar(AppBarThemeData(), bar: inherited));
+        expect(bar(fixture).id, id);
+        expect(bar(fixture).properties, isNot(contains(key)));
+
+        for (final legacy in [0, 2]) {
+          final fallback = _Fixture(
+            const _ThemedBar(theme, bar: inherited),
+            context: _contextFor(platform, statusIconVersion: legacy),
+          );
+          addTearDown(fallback.dispose);
+          expect(bar(fallback).properties, isNot(contains(key)));
+        }
+      }
+    },
+  );
 
   test('theme toolbar height updates retained standard Android AppBar', () {
     const inherited = AppBar(title: Text('Measured'));

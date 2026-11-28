@@ -480,6 +480,12 @@ class NativelyFfiBindings {
               '${prefix}_app_bar_paint_version',
             )
           : null,
+      appBarStatusIconVersion =
+          library.providesSymbol('${prefix}_app_bar_status_icon_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_status_icon_version',
+            )
+          : null,
       staticAppBarMeasurementAbiVersion =
           library.providesSymbol(
             '${prefix}_static_appbar_measurement_abi_version',
@@ -619,6 +625,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? appBarMenuAbiVersion;
   final NativeAbiVersionFn? appBarContentAbiVersion;
   final NativeAbiVersionFn? appBarPaintVersion;
+  final NativeAbiVersionFn? appBarStatusIconVersion;
   final NativeAbiVersionFn? appBarSearchAbiVersion;
   final NativeAbiVersionFn? appBarSearchPlacementVersion;
   final NativeAbiVersionFn? appBarSearchEntryVersion;

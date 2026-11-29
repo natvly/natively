@@ -1,5 +1,33 @@
 # ADR-0042: Native AppBar large titles — staged Android mapping
 
+## iOS 27.0 interactive Back to a barless page
+
+On iOS 27.0, UIKit can reparent its expanded title for a second interactive
+pop after cancellation and position it above the title's native clipping
+boundary. Stock UIKit and FreshLine reproduced the same 46-point vertical
+shift with a full-bleed primary scroll view. Starting the primary scroll
+viewport below the measured bar kept its title intact, held the payout row
+and receiving page at their original height, and preserved UIKit's horizontal
+gesture, Back item, and vertical title collapse and expansion.
+
+For a pushed ordinary page using a controller-managed expanded title with a
+barless page immediately below it, the iOS 27.0 host may recommend a
+below-bar primary viewport. The existing Scaffold body obstruction uses the
+measured UIKit top padding for this fallback. The page and its background
+still fill the presentation. The primary scroll remains nominated to UIKit
+and receives automatic insets for its new viewport. Managed scroll content
+stops below the compact bar for this configuration. Explicit
+`extendBodyBehindAppBar: true` keeps the full viewport and UIKit's original
+behavior. UIKit owns the entire interactive pop; geometry is never switched
+as part of the gesture.
+
+The iOS host supplies the recommendation with the route metrics generation.
+An optional epoch-scoped bootstrap opt-in admits navigation metrics v4,
+whose body is identical to v1 and whose version denotes the below-bar
+recommendation. Only positive page recommendations use v4. Other route
+metrics, sheet offers, commands, Android hosts, and legacy pairings keep
+their existing bytes. Root environment packets are unchanged.
+
 - Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage-2 decisions 1–6 accepted by the owner 2026-10-24, with decisions 1–2 amended by accepted amendment C (envelope inside Scaffold, natively measured bar heights); stage 2 is implemented with retained acceptance evidence. The owner-approved MDC 1.14.0 Expressive migration is in progress; static fitting and fresh collapse acceptance remain open. Static intrinsic fitting below is owner-approved (2026-10-27); implementation acceptance remains in progress.**
 - Date: 2026-10-23
 - Scope: Phase 15 AppBar extension; neither this subphase nor Phase 15 is complete.

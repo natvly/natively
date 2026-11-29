@@ -235,6 +235,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if let route = controller.topViewController as? NativelyRouteViewController {
             applyChrome(for: route, animated: false,
                         updateVisibility: visibilityChanges.contains(route.presentation.root))
+            if active == nil, controller.transitionCoordinator == nil,
+               route.measuredBelowBarPrimaryScroll != belowBarPrimaryScroll(for: route) {
+                route.refreshEnvironment()
+            }
         }
         for sheet in sheetControllers.values {
             if let route = sheet.topViewController as? NativelyRouteViewController {
@@ -276,6 +280,27 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         route?.appBarPaint = paint
         route?.appBarTint = tint
         route?.appBarInterfaceStyle = interfaceStyle
+    }
+
+    fileprivate func belowBarPrimaryScroll(for route: NativelyRouteViewController) -> Bool {
+        guard host.acceptsBelowBarPrimaryScrollMetrics, #available(iOS 27.0, *) else { return false }
+        if #available(iOS 27.1, *) { return false }
+
+        // Keep the departing viewport through the transition. UIKit can
+        // remove that page from the stack before animation or cancellation ends.
+        if let transition = controller.transitionCoordinator,
+           transition.initiallyInteractive || transition.viewController(forKey: .from) === route {
+            return route.measuredBelowBarPrimaryScroll
+        }
+        guard route.presentation.kind == 0, route.appBarNode != nil,
+              route.navigationItem.title?.isEmpty == false,
+              route.navigationItem.largeTitleDisplayMode == .always else { return false }
+
+        let projection = active?.desired ?? committed
+        guard let index = projection.firstIndex(of: route.presentation), index > 0 else { return false }
+        let predecessor = projection[index - 1]
+        guard predecessor.kind == 0, let previous = routes[predecessor.presentation] else { return false }
+        return previous.appBarNode == nil
     }
 
     private func applyChrome(for route: NativelyRouteViewController, animated: Bool,
@@ -657,6 +682,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         shownPages = []
         for (index, presentation) in incoming.enumerated() {
             let route = NativelyRouteViewController(host: host, transaction: tx, presentation: presentation)
+            route.pageNavigation = self
             route.waitsForNextPresentation = index < incoming.count - 1
             route.prepared = { [weak self, weak route] in
                 guard let self, let route else { return }
@@ -1540,6 +1566,8 @@ private final class NativelyRouteViewController: UIViewController {
     private let transaction: NativelyNavigationTransaction
     private var measured: NativelyEnvironmentSnapshot?
     private var measuredSheetOffer: CGSize?
+    private(set) var measuredBelowBarPrimaryScroll = false
+    weak var pageNavigation: NativelyPageNavigation?
     private var sheetMaximum: CGFloat?
     private var sheetContentHeight: CGFloat?
     private var generation: UInt64 = 0
@@ -1898,14 +1926,18 @@ private final class NativelyRouteViewController: UIViewController {
 
     private func publishMetrics(_ next: NativelyEnvironmentSnapshot, force: Bool = false) {
         let offer = sheetLayoutOffer
-        guard !closed, force || next != measured || offer != measuredSheetOffer else { return }
+        let belowBar = pageNavigation?.belowBarPrimaryScroll(for: self) ?? false
+        guard !closed, force || next != measured || offer != measuredSheetOffer
+            || belowBar != measuredBelowBarPrimaryScroll else { return }
         measuredSheetOffer = offer
+        measuredBelowBarPrimaryScroll = belowBar
         measured = next; generation += 1; readyGeneration = 0
         do {
             if transaction.phase == 0 { try transaction.measured(presentation.presentation, generation: generation) }
             emit?(try NativelyNavigationEvents.metrics(transaction.identity, presentation: presentation.presentation,
                 generation: generation, environment: next,
-                layoutOffer: offer.map { (Double($0.width), Double($0.height)) }))
+                layoutOffer: offer.map { (Double($0.width), Double($0.height)) },
+                belowBarPrimaryScroll: belowBar))
         } catch { failed?("metrics generation \(generation) could not be published: \(error)") }
     }
 

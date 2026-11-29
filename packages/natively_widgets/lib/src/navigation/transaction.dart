@@ -317,6 +317,7 @@ class NavigationTransactions {
           MediaQueryData environment,
           TextDirection? direction,
           ({double width, double height})? offer,
+          bool belowBarPrimaryScroll,
         })
       >{};
   bool _scheduled = false;
@@ -329,6 +330,8 @@ class NavigationTransactions {
       _environments[presentationId]?.generation;
   TextDirection? measuredTextDirection(int presentationId) =>
       _environments[presentationId]?.direction;
+  bool measuredBelowBarPrimaryScroll(int presentationId) =>
+      _environments[presentationId]?.belowBarPrimaryScroll ?? false;
 
   NavigationTransactionIdentity? presentationOrigin(int presentationId) =>
       _presentationOrigins[presentationId];
@@ -951,6 +954,7 @@ class NavigationTransactions {
         event.generation,
         snapshotToMediaQueryData(event.metrics!),
         layoutOffer: event.layoutOffer,
+        belowBarPrimaryScroll: event.belowBarPrimaryScroll,
         textDirection: event.metrics!.textDirection == 0
             ? TextDirection.rtl
             : TextDirection.ltr,
@@ -999,6 +1003,7 @@ class NavigationTransactions {
     MediaQueryData environment, {
     TextDirection? textDirection,
     ({double width, double height})? layoutOffer,
+    bool belowBarPrimaryScroll = false,
   }) {
     if (isFaulted || id.epoch != epoch || id.navigatorId != navigatorId) {
       return false;
@@ -1056,6 +1061,7 @@ class NavigationTransactions {
       environment: environment,
       direction: textDirection ?? previous?.direction,
       offer: layoutOffer,
+      belowBarPrimaryScroll: belowBarPrimaryScroll,
     );
     final tx = _active;
     if (tx != null && tx.identity == id && tx.isPreparing) {

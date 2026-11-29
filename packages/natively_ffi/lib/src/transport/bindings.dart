@@ -588,6 +588,17 @@ class NativelyFfiBindings {
     return NativelyFfiBindings.ios(DynamicLibrary.process());
   }
 
+  /// Opts the current iOS session into the below-bar route metrics extension.
+  static void enableIosBelowBarPrimaryScrollMetrics(int epoch) {
+    if (!Platform.isIOS) return;
+    final library = DynamicLibrary.process();
+    const symbol = 'natively_ios_enable_below_bar_primary_scroll_metrics';
+    if (!library.providesSymbol(symbol)) return;
+    library.lookupFunction<Void Function(Uint64), void Function(int)>(symbol)(
+      epoch,
+    );
+  }
+
   final NativeAbiVersionFn? lazyRangePreparationAbiVersion;
   final NativeSetLazyRangePreparer? setLazyRangePreparer;
 

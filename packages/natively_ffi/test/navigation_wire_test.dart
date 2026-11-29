@@ -39,6 +39,23 @@ void main() {
       expect(legacy.length, 231);
       expect(legacy[0], 1);
       expect(NativeNavigationCodec.decodeEvent(legacy).layoutOffer, isNull);
+      expect(
+        NativeNavigationCodec.decodeEvent(legacy).belowBarPrimaryScroll,
+        isFalse,
+      );
+
+      // The only byte changed in a positive recommendation is the version.
+      final belowBar = Uint8List.fromList(legacy)..[0] = 4;
+      final belowBarEvent = NativeNavigationCodec.decodeEvent(belowBar);
+      expect(belowBarEvent.belowBarPrimaryScroll, isTrue);
+      expect(belowBarEvent.metrics!.logicalHeight, 100);
+      expect(NativeNavigationCodec.encodeEvent(belowBarEvent), belowBar);
+      expect(
+        () => NativeNavigationCodec.decodeEvent(
+          Uint8List.fromList(belowBar)..[2] = 3,
+        ),
+        throwsFormatException,
+      );
 
       // Independent v2 envelope: 240-byte body and appended doubles 300/700.
       final extended = Uint8List.fromList([

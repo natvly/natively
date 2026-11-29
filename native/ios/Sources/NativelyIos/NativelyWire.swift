@@ -984,8 +984,10 @@ public enum NativelyNavigationEvents {
     }
     public static func metrics(_ id: NativelyNavigationIdentity, presentation: UInt64, generation: UInt64,
                                environment: NativelyEnvironmentSnapshot,
-                               layoutOffer: (width: Double, height: Double)? = nil) throws -> Data {
+                               layoutOffer: (width: Double, height: Double)? = nil,
+                               belowBarPrimaryScroll: Bool = false) throws -> Data {
         try check(presentation > 0 && generation > 0 && presentation <= UInt64(Int64.max) && generation <= UInt64(Int64.max))
+        try check(!belowBarPrimaryScroll || layoutOffer == nil)
         let bytes = environment.encode()
         for offset in Array(stride(from: 8, through: 120, by: 8)) + Array(stride(from: 136, through: 168, by: 8)) {
             var bits: UInt64 = 0
@@ -1003,7 +1005,8 @@ public enum NativelyNavigationEvents {
             put(layoutOffer.width.bitPattern, into: &data)
             put(layoutOffer.height.bitPattern, into: &data)
         }
-        return try frame(id, 2, data, version: layoutOffer == nil ? 1 : 2)
+        let version: UInt16 = belowBarPrimaryScroll ? 4 : (layoutOffer == nil ? 1 : 2)
+        return try frame(id, 2, data, version: version)
     }
 }
 

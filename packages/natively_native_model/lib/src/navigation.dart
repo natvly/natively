@@ -270,6 +270,7 @@ final class NativeNavigationEvent extends _NavigationValue {
     this.generation = 0,
     this.metrics,
     this.layoutOffer,
+    this.belowBarPrimaryScroll = false,
     this.outcome,
     this.actualRevision = 0,
     this.error = 0,
@@ -294,6 +295,7 @@ final class NativeNavigationEvent extends _NavigationValue {
     int generation,
     NativeEnvironmentSnapshot metrics, {
     ({double width, double height})? layoutOffer,
+    bool belowBarPrimaryScroll = false,
   }) => NativeNavigationEvent._(
     id,
     NativeNavigationEventKind.metrics,
@@ -301,6 +303,7 @@ final class NativeNavigationEvent extends _NavigationValue {
     generation: generation,
     metrics: metrics,
     layoutOffer: layoutOffer,
+    belowBarPrimaryScroll: belowBarPrimaryScroll,
   );
   factory NativeNavigationEvent.began(NavigationTransactionIdentity id) =>
       NativeNavigationEvent._(id, NativeNavigationEventKind.began);
@@ -355,6 +358,7 @@ final class NativeNavigationEvent extends _NavigationValue {
   final int lifetimeId, presentationId, generation, actualRevision, error;
   final NativeEnvironmentSnapshot? metrics;
   final ({double width, double height})? layoutOffer;
+  final bool belowBarPrimaryScroll;
   final NavigationOutcome? outcome;
   final List<NativeNavigationPresentation> projection;
   final List<int> released;
@@ -370,6 +374,7 @@ final class NativeNavigationEvent extends _NavigationValue {
     error,
     metrics,
     layoutOffer,
+    belowBarPrimaryScroll,
     outcome,
     ...projection,
     ...released,

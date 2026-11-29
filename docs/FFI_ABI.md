@@ -871,6 +871,14 @@ presentation. The existing `NativeEnvironmentSnapshot` value moves to native_mod
 and remains re-exported by ffi; this permits platform-neutral event records without
 a widgets-to-ffi dependency or duplicate environment representation.
 
+On iOS 27.0, the optional
+`natively_ios_enable_below_bar_primary_scroll_metrics(epoch)` call enables
+tag 2 event version 4 for the current epoch. The body is identical to v1.
+Version 4 denotes a positive below-bar primary-scroll recommendation for
+a page. False recommendations keep v1, and v2 remains the sheet layout
+offer. A host starts each epoch without this opt-in. Other event kinds,
+command bytes, and environment packets are unchanged.
+
 A container keeps its original preparation identity on later metrics events,
 including after that transaction has settled/released and during another native
 interaction. Dart correlates those events to the still-owned presentation and

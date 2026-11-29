@@ -5,6 +5,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
 // Exercise the runnable fixture itself, rather than a test-only reconstruction.
@@ -46,6 +47,7 @@ class _Fixture {
   _Fixture({
     int platform = 2,
     MediaQueryData media = const MediaQueryData(size: Size(400, 800)),
+    Widget child = const AppBarCompositionExample(),
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
     root =
@@ -53,10 +55,7 @@ class _Fixture {
             measurementService: _Measurement(),
             child: Directionality(
               textDirection: TextDirection.ltr,
-              child: MediaQuery(
-                data: media,
-                child: const AppBarCompositionExample(),
-              ),
+              child: MediaQuery(data: media, child: child),
             ),
           ).createElement()
           ..assignScheduler(engine.dirtyQueue)
@@ -223,6 +222,51 @@ void main() {
     expect(scroll.frame.top, 0);
     expect(scroll.frame.height, 800);
   });
+
+  test(
+    'below-bar metrics move the primary viewport and preserve explicit underlap',
+    () {
+      for (final (reported, extended, expectedTop) in [
+        (false, false, 0.0),
+        (true, false, 116.0),
+        (true, true, 0.0),
+      ]) {
+        final fixture = _Fixture(
+          platform: 1,
+          media: const MediaQueryData(
+            size: Size(400, 800),
+            padding: EdgeInsets.only(top: 116),
+            viewPadding: EdgeInsets.only(top: 116),
+          ),
+
+          child: NavigationActivity(
+            active: true,
+            belowBarPrimaryScroll: reported,
+
+            child: Scaffold(
+              extendBodyBehindAppBar: extended,
+
+              appBar: const AppBar(
+                title: Text('Notifications'),
+                titleSize: AppBarTitleSize.large,
+              ),
+
+              body: const SingleChildScrollView(child: SizedBox(height: 1200)),
+            ),
+          ),
+        );
+        final scroll = fixture.nodes.singleWhere(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+        expect(scroll.frame.top, expectedTop);
+        expect(scroll.frame.height, 800 - expectedTop);
+        expect(
+          scroll.properties['contentScrollView'],
+          const NativeValue.bool(true),
+        );
+      }
+    },
+  );
 
   test(
     'composed title replacement restores the ordinary native title on iOS',

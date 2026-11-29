@@ -426,6 +426,8 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                       },
 
                       isSheet: entry.spec.presentation.isSheet,
+                      belowBarPrimaryScroll: navigation
+                          .measuredBelowBarPrimaryScroll(entry.presentationId),
                       fitsScaffoldContent: switch (entry.spec.presentation) {
                         NavigationPresentation(:final android)
                             when host?.platform == 2 =>

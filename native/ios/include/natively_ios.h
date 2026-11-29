@@ -85,6 +85,9 @@ uint32_t natively_ios_supports_scoped_retirement(void);
 /** Returns 1 when the host supports zero-edit navigation transactions. */
 uint32_t natively_ios_supports_zero_edit_navigation(void);
 
+/** Accept navigation metrics v4 for the current session epoch. Optional. */
+void natively_ios_enable_below_bar_primary_scroll_metrics(uint64_t epoch);
+
 /**
  * Atomically parses and applies a binary MutationBatch buffer to the native host.
  *

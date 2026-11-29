@@ -212,8 +212,14 @@ abstract final class NativeNavigationCodec {
         w.number(_phases[event.phase]!, 1);
     }
     final body = w.bytes.takeBytes();
+    final version = switch (event) {
+      NativeNavigationEvent(belowBarPrimaryScroll: true) => 4,
+      _ when configured => 3,
+      NativeNavigationEvent(layoutOffer: Object()) => 2,
+      _ => 1,
+    };
     final framed = _Writer()
-      ..number(configured ? 3 : (event.layoutOffer == null ? 1 : 2), 2)
+      ..number(version, 2)
       ..number(_events[event.kind]!, 1)
       ..number(body.length, 4);
     framed.bytes.add(body);
@@ -227,14 +233,15 @@ abstract final class NativeNavigationCodec {
     final r = _Reader(bytes);
     final version = r.number(2);
     _check(
-      version == 1 || version == 2 || version == 3,
+      version >= 1 && version <= 4,
       'Unsupported navigation event version',
     );
     final kind = _tag(_events, r.number(1));
     _check(
       version == 1 ||
           (version == 2 && kind == NativeNavigationEventKind.metrics) ||
-          (version == 3 && kind == NativeNavigationEventKind.settled),
+          (version == 3 && kind == NativeNavigationEventKind.settled) ||
+          (version == 4 && kind == NativeNavigationEventKind.metrics),
       'Invalid navigation event version/kind',
     );
     r.configured = version == 3;
@@ -262,6 +269,7 @@ abstract final class NativeNavigationCodec {
           layoutOffer: version == 2
               ? (width: r.scalar(), height: r.scalar())
               : null,
+          belowBarPrimaryScroll: version == 4,
         );
       case NativeNavigationEventKind.began:
         event = NativeNavigationEvent.began(id);
@@ -425,6 +433,10 @@ void _validateEvent(NativeNavigationEvent event) {
       _positive(event.presentationId);
       _positive(event.generation);
       if (event.layoutOffer case final offer?) {
+        _check(
+          !event.belowBarPrimaryScroll,
+          'A sheet layout offer cannot request a below-bar primary scroll',
+        );
         _check(
           offer.width.isFinite &&
               offer.width > 0 &&

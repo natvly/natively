@@ -77,7 +77,9 @@ class Scaffold extends StatelessWidget {
   /// includes its measured occupied height. With a managed iOS AppBar on an
   /// ordinary page, the body starts at the local top and keeps the residual
   /// UIKit top padding for explicit consumers. A managed primary scroll keeps
-  /// its full viewport and uses UIKit's automatic insets with either value.
+  /// its full viewport and uses UIKit's automatic insets. On iOS 27.0, a
+  /// pushed large-title page above a barless page uses a below-bar viewport
+  /// for the default value so UIKit can keep the title visible during Back.
   final bool extendBodyBehindAppBar;
 
   /// Extends the body beneath a present bottom bar when the effective keyboard
@@ -162,6 +164,11 @@ class Scaffold extends StatelessWidget {
         floatingActionButton: floatingActionButton,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
         extendBody: extendBody,
+        belowBarPrimaryScroll:
+            context
+                .dependOnInheritedWidgetOfExactType<NavigationActivity>()
+                ?.belowBarPrimaryScroll ??
+            false,
       ),
     );
     if (media != null) {
@@ -299,6 +306,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
     required this.floatingActionButton,
     required this.extendBodyBehindAppBar,
     required this.extendBody,
+    this.belowBarPrimaryScroll = false,
     this.pairedAccessoryClearance = 0,
   });
 
@@ -313,6 +321,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   final Widget? floatingActionButton;
   final bool extendBodyBehindAppBar;
   final bool extendBody;
+  final bool belowBarPrimaryScroll;
   final double pairedAccessoryClearance;
 
   @override
@@ -545,11 +554,13 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   }
 
   double _resolveManagedBodyTop() {
-    final padding = (widget as _ScaffoldSlots).media?.padding.top ?? 0.0;
+    final configuration = widget as _ScaffoldSlots;
+    final padding = configuration.media?.padding.top ?? 0.0;
     if (padding == 0 ||
         !_usesManagedBodyTop ||
         _usesManagedBodyEditor ||
-        hasManagedPrimaryScrollIn(children.first)) {
+        (!configuration.belowBarPrimaryScroll &&
+            hasManagedPrimaryScrollIn(children.first))) {
       return 0;
     }
     return padding;
@@ -605,6 +616,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         ) ||
         previous.extendBodyBehindAppBar != newWidget.extendBodyBehindAppBar ||
         previous.extendBody != newWidget.extendBody ||
+        previous.belowBarPrimaryScroll != newWidget.belowBarPrimaryScroll ||
         previous.pairedAccessoryClearance !=
             newWidget.pairedAccessoryClearance ||
         (previous.appBar == null) != (newWidget.appBar == null) ||

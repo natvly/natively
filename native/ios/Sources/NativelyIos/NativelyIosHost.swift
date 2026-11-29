@@ -55,6 +55,7 @@ public final class NativelyIosHost: NSObject {
         return lastEpoch
     }
     public private(set) var navigationEpoch = NativelyIosHost.allocateEpoch()
+    fileprivate(set) var acceptsBelowBarPrimaryScrollMetrics = false
     public static let shared = NativelyIosHost()
 
     private let runtimeFrameScheduler = NativelyRuntimeFrameScheduler()
@@ -7983,6 +7984,7 @@ public final class NativelyIosHost: NSObject {
         NativelyMeasurementHost.invalidateButtonContext()
         releasedNavigationRoots.removeAll()
         #endif
+        acceptsBelowBarPrimaryScrollMetrics = false
         navigationEpoch = 0
         for stage in publicationStages.values {
             stage.compartment?.removeFromSuperview()
@@ -8071,6 +8073,14 @@ public func natively_ios_supports_scoped_retirement() -> UInt32 {
 @_cdecl("natively_ios_supports_zero_edit_navigation")
 public func natively_ios_supports_zero_edit_navigation() -> UInt32 {
     1
+}
+
+@_cdecl("natively_ios_enable_below_bar_primary_scroll_metrics")
+public func natively_ios_enable_below_bar_primary_scroll_metrics(_ epoch: UInt64) {
+    guard Thread.isMainThread else { return }
+    let host = NativelyIosHost.shared
+    guard epoch != 0, host.navigationEpoch == epoch else { return }
+    host.acceptsBelowBarPrimaryScrollMetrics = true
 }
 
 @_cdecl("natively_ios_apply_mutations")

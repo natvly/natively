@@ -52,6 +52,7 @@ class NavigationActivity extends InheritedWidget {
     this.isSheet = false,
     this.fitsScaffoldContent = false,
     this.isTabPage = false,
+    this.belowBarPrimaryScroll = false,
     this.preparesInitialTabForAppearance = false,
     this.onContentFailure,
     this.blocksFailedLayoutRetry,
@@ -72,6 +73,10 @@ class NavigationActivity extends InheritedWidget {
 
   /// A page of the direct Navigator attached to a paired tab pane.
   final bool isTabPage;
+
+  /// Whether the native route recommends allocating its primary body below
+  /// the managed AppBar for the current metrics generation.
+  final bool belowBarPrimaryScroll;
 
   /// Allows an already-resolved initial tab request to join the enclosing
   /// UIKit page's first appearance after its pane has committed.
@@ -120,5 +125,6 @@ class NavigationActivity extends InheritedWidget {
       pageCanPop != oldWidget.pageCanPop ||
       isSheet != oldWidget.isSheet ||
       fitsScaffoldContent != oldWidget.fitsScaffoldContent ||
-      isTabPage != oldWidget.isTabPage;
+      isTabPage != oldWidget.isTabPage ||
+      belowBarPrimaryScroll != oldWidget.belowBarPrimaryScroll;
 }

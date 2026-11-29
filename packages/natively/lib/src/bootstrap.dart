@@ -672,6 +672,9 @@ void _runApp(Widget app) {
 
   resetHost();
   final navigationEpoch = lastNativeEpoch;
+  if (_testBindingsOverride == null) {
+    NativelyFfiBindings.enableIosBelowBarPrimaryScrollMetrics(navigationEpoch);
+  }
 
   // The CLI supplies the same validated source used for OS associations.
   const encodedLinks = String.fromEnvironment('NATIVELY_LINKS_BASE64');

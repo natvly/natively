@@ -2271,6 +2271,11 @@ void main() {
               builder: (_, _) => const _Leaf(),
             ),
             NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+            NativeRoute<void>(
+              path: '/rejected',
+              guard: (_) => '/missing',
+              builder: (_, _) => const _Leaf(),
+            ),
             NativeRoute<void>(path: '/other', builder: (_, _) => const _Leaf()),
           ],
         ),
@@ -2283,7 +2288,10 @@ void main() {
       var completed = false;
       unawaited(result.then((_) => completed = true));
       await h.settle(await h.nextPrepare());
-      await expectLater(h.navigator.goPath('/missing'), throwsArgumentError);
+      await expectLater(
+        h.navigator.goPath('/rejected'),
+        throwsA(isA<RouterPolicyException>()),
+      );
       expect(completed, isFalse);
       expect(h.navigator.committedLocation?.path, '/login');
 

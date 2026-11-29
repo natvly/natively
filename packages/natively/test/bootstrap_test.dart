@@ -8426,7 +8426,7 @@ void main() {
     });
 
     for (final (name, path, asynchronous) in [
-      ('unmatched', '/missing', false),
+      ('synchronous policy failure', '/protected', false),
       ('asynchronous policy failure', '/protected', true),
     ]) {
       test('$name cold URI reports once without preparing Home', () async {
@@ -8461,12 +8461,13 @@ void main() {
                   path: '/',
                   builder: (_, _) => const SizedBox(),
                 ),
-                if (asynchronous)
-                  NativeRoute<void>(
-                    path: '/protected',
-                    guard: (_) async => throw StateError('policy failed'),
-                    builder: (_, _) => const SizedBox(),
-                  ),
+                NativeRoute<void>(
+                  path: '/protected',
+                  guard: asynchronous
+                      ? (_) async => throw StateError('policy failed')
+                      : (_) => throw StateError('policy failed'),
+                  builder: (_, _) => const SizedBox(),
+                ),
               ],
             ),
           ),
@@ -9536,49 +9537,50 @@ void main() {
       expect(preparations, isEmpty);
     });
 
-    test('unmatched cold ingress does not prepare default Home', () async {
-      final bindings = _MockBindings();
-      final adapter = _FakeAdapter();
-      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
-
-      Future<void>? startup;
-      NavigatorState? navigator;
-      var rootReadyCalls = 0;
-      final router = Router(
-        defaultLocation: '/',
-        routes: [
-          NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
-        ],
+    test('unmatched cold ingress prepares only the fallback page', () async {
+      final built = <Uri>[];
+      var homeBuilds = 0;
+      const location = '/miss/caf%C3%A9?z=a%20b&t=2&z=c%2Bd#chap%2Fitre';
+      final fixture = _MountedIngressFixture(
+        Router(
+          defaultLocation: '/',
+          errorBuilder: (_, state) {
+            built.add(state.location);
+            return const Text('Custom fallback');
+          },
+          routes: [
+            NativeRoute<void>(
+              path: '/',
+              builder: (_, _) {
+                homeBuilds++;
+                return const Text('Home');
+              },
+            ),
+          ],
+        ),
+        initialUri: 'https://example.test/app$location',
       );
 
-      runApp(
-        NavigationIngressScope(
-          initialLocation: Uri.parse('/missing'),
-          onRootReady: (root, operation) {
-            rootReadyCalls++;
-            navigator = root;
-            startup = operation;
-          },
-          child: NativeApp.router(router: router),
+      final cold = await fixture.settleNext();
+      expect(cold.edits, hasLength(1));
+      expect(fixture.presentations, hasLength(1));
+      expect(built.single.toString(), location);
+      expect(homeBuilds, 0);
+      expect(fixture.ingress.acknowledged, hasLength(1));
+
+      fixture.ingress.deliver(
+        NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 2,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/miss/warm?b=2&a=1#part',
         ),
       );
-
-      adapter.drain();
-      expect(startup, isNotNull);
-      await expectLater(startup, throwsA(isA<ArgumentError>()));
-      await Future<void>.delayed(Duration.zero);
-      adapter.drain();
-      expect(rootReadyCalls, 1);
-      expect(navigator!.committedLocation, isNull);
-
-      final preparations = bindings.batches
-          .expand((batch) => batch.mutations)
-          .whereType<NavigationMutation>()
-          .where(
-            (mutation) =>
-                mutation.command.action == NativeNavigationAction.prepare,
-          );
-      expect(preparations, isEmpty);
+      await fixture.settleNext();
+      expect(fixture.presentations, hasLength(1));
+      expect(built.last.toString(), '/miss/warm?b=2&a=1#part');
+      expect(homeBuilds, 0);
+      expect(fixture.ingress.acknowledged, hasLength(2));
     });
 
     test(

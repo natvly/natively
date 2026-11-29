@@ -6,7 +6,11 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart'
     show AndroidSheetOptions, IOSSheetDetent;
 
+import '../center.dart';
 import '../native_control.dart';
+import '../scaffold.dart';
+import '../text.dart';
+import '../text_button.dart';
 import 'activity.dart';
 import 'mounted_host.dart';
 import 'transaction.dart';
@@ -1026,11 +1030,14 @@ class NavigatorState extends State<Navigator> {
     Uri location, {
     bool reevaluation = false,
   }) {
-    _validateUri(location);
-    final canonical = _location(
-      location.pathSegments,
-      _immutableQuery(location.queryParametersAll),
-    );
+    final resolvesUnmatchedLocations = widget.router is Router;
+    _validateUri(location, allowFragment: resolvesUnmatchedLocations);
+    final requested = resolvesUnmatchedLocations
+        ? location
+        : _location(
+            location.pathSegments,
+            _immutableQuery(location.queryParametersAll),
+          );
     final navigation = _navigation;
     if (!mounted || navigation == null || navigation.isRetiring) {
       throw StateError('Navigator is not mounted.');
@@ -1041,7 +1048,7 @@ class NavigatorState extends State<Navigator> {
       revision: navigation.revision,
       topLifetime: navigation.committed.lastOrNull?.lifetimeId,
       generation: navigation.newRouterIntent(),
-      intent: RouterIntent(kind, canonical),
+      intent: RouterIntent(kind, requested),
     );
   }
 
@@ -1160,13 +1167,14 @@ class NavigatorState extends State<Navigator> {
     _RouterRequest request,
     RouterConfiguration configuration,
   ) {
-    _validateUri(configuration.location);
+    final allowFragment = widget.router is Router;
+    _validateUri(configuration.location, allowFragment: allowFragment);
     if (configuration.location != configuration.hierarchy.last.location) {
       throw ArgumentError('Router hierarchy must end at its location.');
     }
     final keys = <Key>{};
     for (final page in configuration.hierarchy) {
-      _validateUri(page.location);
+      _validateUri(page.location, allowFragment: allowFragment);
       if (!keys.add(page.key)) {
         throw ArgumentError('Router hierarchy has duplicate page keys.');
       }

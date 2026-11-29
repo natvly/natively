@@ -543,8 +543,9 @@ Nested relative route definitions produce the matched ancestor hierarchy, not
 nested Navigators. No unmatched '/' page is implicitly inserted. Validate route
 names, sibling ambiguity and inherited parameter collisions up front. Use Dart
 URI encoding/decoding; expose repeated query values without silent data loss.
-Unknown or malformed locations yield deterministic routing errors and leave the
-committed configuration intact.
+Malformed locations yield deterministic routing errors and leave the committed
+configuration intact. The built-in Router's unmatched-location behavior is
+specified by [ADR-0030](0030-router-location-and-driver-contract.md).
 
 Path and named requests share one matcher and policy pipeline. Push appends the
 resolved destination suffix after its retained matched ancestors; replace performs

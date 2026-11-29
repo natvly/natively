@@ -27,16 +27,20 @@ void main() {
     expect(links.map('https://example.com/store').toString(), '/store');
   });
 
-  test('mapping preserves encoded path and repeated encoded query values', () {
+  test('mapping preserves encoded path, query values and fragment', () {
     final links = AppLinkConfiguration.parse('''
       {"version":1,"https":[{"origin":"https://example.com","pathPrefix":"/app"}]}
     ''');
 
     final location = links.map(
-      'https://example.com/app/store/caf%C3%A9?tag=a%20b&tag=c%2Bd',
+      'https://example.com/app/store/caf%C3%A9?tag=a%20b&tag=c%2Bd#chap%2Fitre',
     );
 
-    expect(location.toString(), '/store/caf%C3%A9?tag=a%20b&tag=c%2Bd');
+    expect(
+      location.toString(),
+      '/store/caf%C3%A9?tag=a%20b&tag=c%2Bd#chap%2Fitre',
+    );
+    expect(location.fragment, 'chap%2Fitre');
     expect(location.pathSegments, ['store', 'café']);
     expect(location.queryParametersAll['tag'], ['a b', 'c+d']);
   });
@@ -65,7 +69,7 @@ void main() {
       'http://example.com/app',
       'https://other.com/app',
       'https://example.com/application',
-      'https://example.com/app#fragment',
+      'https://example.com/app#%ZZ',
       'https://example.com:443/app',
       'https://user@example.com/app',
       'https://example.com/app/%GG',

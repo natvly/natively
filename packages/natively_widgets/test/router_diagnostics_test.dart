@@ -302,14 +302,12 @@ Names → full paths:
           expect(result.location, Uri.parse('/?token=hidden'));
           expect(result.redirectedFrom?.location, Uri.parse('/private/secret'));
           expect(output.join('\n'), contains('redirect /private/:id → /'));
-          expect(
-            () => router.resolve(
-              RouterIntent(.go, Uri.parse('/missing?token=secret')),
-              _empty,
-            ),
-            throwsArgumentError,
+          final fallback = await router.resolve(
+            RouterIntent(.go, Uri.parse('/missing?token=secret#hidden')),
+            _empty,
           );
-          expect(output.last, contains('resolution failed (ArgumentError)'));
+          expect(fallback.location.path, '/missing');
+          expect(output.last, contains('unmatched location (values omitted)'));
           expect(output.join(), isNot(contains('hidden')));
           expect(output.join(), isNot(contains('secret')));
           expect(output.join(), isNot(contains('committed')));

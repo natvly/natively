@@ -13,6 +13,48 @@ Future<RouterConfiguration> _resolve(Router router, String location) async =>
     );
 
 void main() {
+  test('an unmatched request passes only the Router-wide guard', () async {
+    const path = '/account/unknown?z=a%20b&a=2&z=c%2Bd#chap%2Fitre';
+    final seen = <NativeRouteState>[];
+    var signedIn = false;
+    final router = Router(
+      defaultLocation: '/',
+      guard: (state) async {
+        seen.add(state);
+        return !signedIn && state.location.path.startsWith('/account/')
+            ? '/login'
+            : null;
+      },
+      errorBuilder: (_, _) => throw StateError('Only mount calls the builder'),
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/account',
+          guard: (_) => throw StateError('Partly matched guard ran'),
+          builder: (_, _) => const Text('Account'),
+        ),
+
+        NativeRoute<void>(
+          path: '/login',
+          builder: (_, _) => const Text('Login'),
+        ),
+      ],
+    );
+
+    final redirected = await _resolve(router, path);
+    expect(redirected.location.path, '/login');
+    expect(redirected.redirectedFrom!.location.toString(), path);
+    expect(seen.first.location.toString(), path);
+    expect(seen.first.pathParameters, isEmpty);
+    expect(seen.first.queryParameters['z'], ['a b', 'c+d']);
+
+    signedIn = true;
+    final fallback = await _resolve(router, path);
+    expect(fallback.location.toString(), path);
+    expect(fallback.hierarchy, hasLength(1));
+    expect(seen, hasLength(3));
+  });
+
   test('unguarded route resolves synchronously', () {
     final router = Router(
       defaultLocation: '/',
@@ -145,7 +187,11 @@ void main() {
   test(
     'policy admits page, modal and sheet under a valid page presenter',
     () async {
-      for (final presentation in [NavigationPresentation.page, NavigationPresentation.modal, const NavigationPresentation.sheet()]) {
+      for (final presentation in [
+        NavigationPresentation.page,
+        NavigationPresentation.modal,
+        const NavigationPresentation.sheet(),
+      ]) {
         final visited = <String>[];
         final router = Router(
           defaultLocation: '/',

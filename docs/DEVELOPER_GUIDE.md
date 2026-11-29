@@ -63,6 +63,28 @@ It does not receive a mounted page context. See the
 [policy contract](adr/0031-router-policy-and-redirect-continuation.md) before
 writing a custom driver or asynchronous guard.
 
+An unmatched application path opens the built-in “Page not found” page after
+the Router-wide guard allows it. Configure `errorBuilder` on the same Router
+to customize the page and read the requested location.
+
+```dart
+errorBuilder: (context, state) {
+  return Scaffold(
+    appBar: const AppBar(title: Text('Page not found')),
+
+    body: Center(
+      child: Text('No page for ${state.location.path}'),
+    ),
+  );
+},
+```
+
+`state.location` includes query and fragment. An admitted HTTPS link first maps
+to its application path according to the configured origin and prefix. A push
+keeps the previous page available on Back. A cold link creates one fallback
+page with no previous route. Malformed locations and invalid redirect targets
+still report an error.
+
 ## Find the contract and examples
 
 | Task | Documentation | Executable examples or focused tests |

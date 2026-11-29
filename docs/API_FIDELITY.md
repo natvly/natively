@@ -55,6 +55,12 @@ or `RouteGuard`. The shared callback type and the existing route declaration
 are unchanged. The Router-wide guard uses matched leaf state and the existing
 policy and redirect contract. [Router policy decision](adr/0031-router-policy-and-redirect-continuation.md#router-wide-guard-amendment)
 
+`Router.errorBuilder` is a Natively extension. Flutter 3.47.2's core Router
+and RouterConfig have no equivalent property. The matching name in go_router
+17.5.0 is a precedent for a widget builder with route state. Natively calls
+this callback only for a valid application URI with no authored match after
+the Router-wide guard allows it. See [ADR-0030](adr/0030-router-location-and-driver-contract.md#accepted-amendment--unmatched-application-locations-29-november-2026).
+
 ## NavigationBar · ADR-0053
 
 The [complete pinned NavigationBar, NavigationDestination and theme

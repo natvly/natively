@@ -8,11 +8,10 @@ List<Uri> validatePairedSidebarLocations(
   final root = initial.patterns.single;
   final paths = <Uri>[];
   for (final (index, location) in locations.indexed) {
-    final path = _parseLocation(location);
+    final path = _parseLocation(location, allowFragment: false);
     final candidate = router._matchCandidate(path);
     final patterns = candidate.patterns;
     if (path.hasQuery ||
-        path.hasFragment ||
         (index == 0
             ? candidate.configuration.location != initial.configuration.location
             : patterns.length != 2 ||
@@ -176,7 +175,8 @@ final class NativeRouteState {
            entry.key: List<String>.unmodifiable(entry.value),
        });
 
-  /// Resolved location, including its query.
+  /// Application location, including its query and any fragment on the leaf.
+  /// For an unmatched location this is the requested URI after app-link mapping.
   final Uri location;
 
   /// Read-only decoded template captures, keyed by segment name.
@@ -384,8 +384,9 @@ final class Router implements RouterDriver {
     this.guard,
     this.refreshListenable,
     this.debugLogDiagnostics = false,
+    this.errorBuilder,
   }) : routes = List.unmodifiable(routes),
-       defaultLocation = _parseLocation(defaultLocation) {
+       defaultLocation = _parseLocation(defaultLocation, allowFragment: false) {
     if (routes.isEmpty) throw ArgumentError('Router requires routes.');
     _compile(routes, null, const []);
     // Validate the default match before the app is mounted.
@@ -400,12 +401,21 @@ final class Router implements RouterDriver {
   /// checked against this route tree when the router is created.
   final List<NativeRoute<dynamic>> routes;
 
-  /// Policy evaluated first for every matched destination, including redirects.
+  /// Policy evaluated first for every destination, including an unmatched
+  /// incoming location and any matched redirect.
   ///
   /// Receives the destination's complete [NativeRouteState]. Return null to
   /// continue with the matched [NativeRoute.guard] callbacks from root to leaf,
   /// or return a path to start policy evaluation for another destination.
   final RouteGuard? guard;
+
+  /// Builds the page for an unmatched application location after [guard] allows it.
+  ///
+  /// The state contains the requested application URI and has no path captures.
+  /// If omitted, Router uses its built-in “Page not found” page. Invalid
+  /// locations, invalid redirect targets and exceptions keep their error paths.
+  final Widget Function(BuildContext context, NativeRouteState state)?
+  errorBuilder;
 
   /// Optional caller-owned source for policy refresh. The Navigator subscribes
   /// while attached and can reevaluate a committed redirect when it changes.
@@ -514,9 +524,10 @@ final class Router implements RouterDriver {
   String _diagnosticLocation(Uri? location) {
     if (location == null) return '(no routed location)';
     try {
-      return _diagnosticText(
-        _matchCandidate(location).patterns.last.templateId,
-      );
+      final candidate = _tryMatchCandidate(location);
+      return candidate == null
+          ? '(unmatched location; values omitted)'
+          : _diagnosticText(candidate.patterns.last.templateId);
     } on ArgumentError {
       return '(unmatched location; values omitted)';
     } on FormatException {
@@ -593,12 +604,19 @@ final class Router implements RouterDriver {
     RouterSnapshot snapshot,
   ) {
     try {
-      final initial = _matchCandidate(intent.location);
-      _debugLog(
-        () =>
-            '${intent.kind.name} matched '
-            '${_diagnosticText(initial.patterns.last.templateId)} (requested)',
-      );
+      final initial =
+          _tryMatchCandidate(intent.location) ??
+          (
+            configuration: _unmatchedConfiguration(intent.location),
+            patterns: const <_RoutePattern>[],
+          );
+      _debugLog(() {
+        final pattern = initial.patterns.lastOrNull;
+        return pattern == null
+            ? '${intent.kind.name} unmatched location (values omitted)'
+            : '${intent.kind.name} matched '
+                  '${_diagnosticText(pattern.templateId)} (requested)';
+      });
       if (guard == null &&
           initial.patterns.every(
             (pattern) => pattern.definition.guard == null,
@@ -610,6 +628,36 @@ final class Router implements RouterDriver {
       _debugLog(() => 'resolution failed (${error.runtimeType})');
       rethrow;
     }
+  }
+
+  RouterConfiguration _unmatchedConfiguration(Uri location) {
+    final state = NativeRouteState(
+      location: location,
+      pathParameters: const {},
+      queryParameters: location.queryParametersAll,
+    );
+
+    return RouterConfiguration(
+      location: location,
+      hierarchy: [
+        NavigationPage<Object?>(
+          key: ValueKey((#unmatchedRoute, location.path)),
+          location: location,
+          configuration: state,
+
+          builder: (context) {
+            return errorBuilder?.call(context, state) ??
+                const Scaffold(
+                  appBar: AppBar(title: Text('Page not found')),
+
+                  body: Center(
+                    child: Text('The requested page could not be found.'),
+                  ),
+                );
+          },
+        ),
+      ],
+    );
   }
 
   Future<RouterConfiguration> _resolvePolicy(
@@ -658,10 +706,7 @@ final class Router implements RouterDriver {
           return RouterConfiguration(
             location: candidate.configuration.location,
             hierarchy: candidate.configuration.hierarchy,
-            redirectedFrom: RouterIntent(
-              intent.kind,
-              initial.configuration.location,
-            ),
+            redirectedFrom: intent,
           );
         }
 
@@ -675,7 +720,7 @@ final class Router implements RouterDriver {
 
         Uri target;
         try {
-          target = _parseLocation(redirect);
+          target = _parseLocation(redirect, allowFragment: false);
         } on ArgumentError {
           throw RouterPolicyException(
             RouterPolicyFailureReason.invalidRedirect,
@@ -687,21 +732,21 @@ final class Router implements RouterDriver {
             candidate.configuration.location,
           );
         }
-        try {
-          final previous = candidate;
-          candidate = _matchCandidate(target);
-          _debugLog(
-            () =>
-                'redirect '
-                '${_diagnosticText(previous.patterns.last.templateId)} → '
-                '${_diagnosticText(candidate.patterns.last.templateId)} (resolved)',
-          );
-        } on ArgumentError {
+        final next = _tryMatchCandidate(target);
+        if (next == null) {
           throw RouterPolicyException(
             RouterPolicyFailureReason.unmatchedRedirect,
             target,
           );
         }
+        final previous = candidate.patterns.lastOrNull;
+        _debugLog(
+          () =>
+              'redirect '
+              '${previous == null ? '(unmatched location)' : _diagnosticText(previous.templateId)} → '
+              '${_diagnosticText(next.patterns.last.templateId)} (resolved)',
+        );
+        candidate = next;
       }
     } catch (error) {
       _debugLog(() => 'resolution failed (${error.runtimeType})');
@@ -713,7 +758,12 @@ final class Router implements RouterDriver {
       _matchCandidate(location).configuration;
 
   ({RouterConfiguration configuration, List<_RoutePattern> patterns})
-  _matchCandidate(Uri location) {
+  _matchCandidate(Uri location) =>
+      _tryMatchCandidate(location) ??
+      (throw ArgumentError.value(location, 'location', 'Unmatched route'));
+
+  ({RouterConfiguration configuration, List<_RoutePattern> patterns})?
+  _tryMatchCandidate(Uri location) {
     _validateUri(location);
     final segments = location.pathSegments;
     final chain = <_RoutePattern>[];
@@ -759,9 +809,7 @@ final class Router implements RouterDriver {
       return false;
     }
 
-    if (!descend(_roots, 0)) {
-      throw ArgumentError.value(location, 'location', 'Unmatched route');
-    }
+    if (!descend(_roots, 0)) return null;
     final query = _immutableQuery(location.queryParametersAll);
     final hierarchy = <NavigationPage<dynamic>>[];
     for (final pattern in chain) {
@@ -775,6 +823,9 @@ final class Router implements RouterDriver {
               : segment,
         ),
         query,
+        fragment: pattern == chain.last && location.hasFragment
+            ? location.fragment
+            : null,
       );
       final state = NativeRouteState(
         location: prefix,
@@ -864,7 +915,7 @@ final class _RoutePattern {
   String get templateId => '/${segments.join('/')}';
 }
 
-Uri _parseLocation(String raw) {
+Uri _parseLocation(String raw, {bool allowFragment = true}) {
   if (raw.isEmpty ||
       !raw.startsWith('/') ||
       raw.startsWith('//') ||
@@ -872,14 +923,14 @@ Uri _parseLocation(String raw) {
     throw ArgumentError.value(raw, 'path', 'Expected an absolute path');
   }
   final uri = Uri.parse(raw);
-  _validateUri(uri);
+  _validateUri(uri, allowFragment: allowFragment);
   return uri;
 }
 
-void _validateUri(Uri uri) {
+void _validateUri(Uri uri, {bool allowFragment = true}) {
   if (uri.hasScheme ||
       uri.hasAuthority ||
-      uri.hasFragment ||
+      (!allowFragment && uri.hasFragment) ||
       !uri.path.startsWith('/') ||
       uri.path.startsWith('//') ||
       RegExp(r'%(?![0-9A-Fa-f]{2})').hasMatch(uri.toString())) {
@@ -893,7 +944,11 @@ Map<String, List<String>> _immutableQuery(Map<String, List<String>> query) =>
         entry.key: List<String>.unmodifiable(entry.value),
     });
 
-Uri _location(Iterable<String> segments, Map<String, List<String>> query) {
+Uri _location(
+  Iterable<String> segments,
+  Map<String, List<String>> query, {
+  String? fragment,
+}) {
   final sorted = {
     for (final key in query.keys.toList()..sort())
       key: List<String>.of(query[key]!),
@@ -903,6 +958,7 @@ Uri _location(Iterable<String> segments, Map<String, List<String>> query) {
     pathSegments: parts.isEmpty ? null : ['', ...parts],
     path: parts.isEmpty ? '/' : null,
     queryParameters: sorted.isEmpty ? null : sorted,
+    fragment: fragment,
   );
 }
 

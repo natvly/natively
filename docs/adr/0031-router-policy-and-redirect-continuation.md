@@ -44,6 +44,11 @@ that candidate and restarts the same order on the new match, regardless of
 which guard redirected. A request resolved through a Router without any
 applicable guards still returns synchronously.
 
+The [unmatched-location amendment](0030-router-location-and-driver-contract.md)
+also runs the Router-wide guard before an unmatched page can render. Its state
+has the requested URI and no path captures. Route-level guards require a full
+match, and authored redirects still require a declared destination.
+
 Default-location startup, configured incoming links, location and name
 operations, and policy refresh use this same evaluator. Constructor
 validation, named-location generation and route diagnostics may match a

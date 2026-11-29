@@ -2277,6 +2277,27 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun collapsingLabelsKeepTypographySpansWithoutOverridingNativeFadeOpacity() {
+        val envelope = mountEnvelope()
+        val collapsing = envelope.appBarLayout.getChildAt(0) as
+            com.google.android.material.appbar.CollapsingToolbarLayout
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarTitle.textColor", NativelyValue.ColorValue(0xb0142648L)),
+            NativelyCommand.SetProperty(980L, "appBarTitle.fontSize", NativelyValue.DoubleValue(24.0)),
+            NativelyCommand.SetProperty(980L, "appBarSubtitle.text", NativelyValue.StringValue("Recent")),
+            NativelyCommand.SetProperty(980L, "appBarSubtitle.textColor", NativelyValue.ColorValue(0xff56789aL)),
+            NativelyCommand.SetProperty(980L, "appBarSubtitle.fontSize", NativelyValue.DoubleValue(16.0)),
+        ))))
+
+        assertSame(collapsing, envelope.appBarLayout.getChildAt(0))
+        for (label in listOf(collapsing.title, collapsing.subtitle)) {
+            val spans = label as Spanned
+            assertEquals(0, spans.getSpans(0, spans.length, ForegroundColorSpan::class.java).size)
+            assertEquals(1, spans.getSpans(0, spans.length, AbsoluteSizeSpan::class.java).size)
+        }
+    }
+
+    @Test
     fun envelopeReattachmentKeepsTheDetachedDartFrameAndChecksBothDimensions() {
         val envelope = mountEnvelope()
         val body = host.registry.getValue(991L)

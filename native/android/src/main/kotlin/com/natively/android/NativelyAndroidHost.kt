@@ -3668,12 +3668,20 @@ class NativelyAndroidHost(
                     (properties["appBarStartPadding"] as? NativelyValue.DoubleValue)?.value,
                     (properties["appBarEndPadding"] as? NativelyValue.DoubleValue)?.value,
                     density.toDouble())
-                applyAppBarTitle(bar, properties)
-                nativeBar.configure((properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
-                    bar.title ?: "", bar.layoutDirection,
-                    appBarLabel(bar, properties, "appBarSubtitle."),
+                val size = (properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
+                val direction = if ((properties["appBarDirection"] as? NativelyValue.IntValue)?.value == 0L)
+                    View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                bar.layoutDirection = direction
+                nativeBar.configure(
+                    size,
+                    appBarLabel(bar, properties, "appBarTitle.", spanForeground = size == 0) ?: "",
+                    direction,
+                    appBarLabel(bar, properties, "appBarSubtitle.", spanForeground = size == 0),
                     (properties["appBarTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
-                    (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
+                    (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
+                    titleForeground = if (size == 0) null else appBarLabelColor(properties, "appBarTitle."),
+                    subtitleForeground = if (size == 0) null else appBarLabelColor(properties, "appBarSubtitle."),
+                )
                 val elevation = (properties["appBarElevation"] as? NativelyValue.DoubleValue)?.value
                 nativeBar.scaffoldInsets = (properties["appBarScaffoldInsets"] as? NativelyValue.StringValue)
                     ?.let { NativelyAppBar.decodeScaffoldInsets(it.value, density.toDouble()) }
@@ -4081,15 +4089,20 @@ if (entry is PlatformNode.NativeView) {
         return explicit ?: ambient
     }
 
-    private fun appBarLabel(bar: Toolbar, properties: Map<String, NativelyValue>, prefix: String): CharSequence? {
+    private fun appBarLabelColor(properties: Map<String, NativelyValue>, prefix: String): Int? =
+        (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.argb?.toInt()
+
+    private fun appBarLabel(
+        bar: Toolbar, properties: Map<String, NativelyValue>, prefix: String, spanForeground: Boolean,
+    ): CharSequence? {
         val text = (properties[prefix + "text"] as? NativelyValue.StringValue)?.value ?: return null
         val size = (properties[prefix + "fontSize"] as? NativelyValue.DoubleValue)?.value ?: 0.0
         val family = (properties[prefix + "fontFamily"] as? NativelyValue.StringValue)?.value
         val weight = (properties[prefix + "fontWeight"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
         val style = (properties[prefix + "fontStyle"] as? NativelyValue.IntValue)?.value?.toInt() ?: 255
         val label = NativelyAppBar.metricTitle(bar.context, text, size, family, weight, style)
-        (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.let { color ->
-            label.setSpan(ForegroundColorSpan(color.argb.toInt()), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (spanForeground) appBarLabelColor(properties, prefix)?.let { color ->
+            label.setSpan(ForegroundColorSpan(color), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         // An explicit title or subtitle direction applies only to its text,
         // isolated inside the bar's own layout direction.
@@ -4099,12 +4112,6 @@ if (entry is PlatformNode.NativeView) {
                 .unicodeWrap(label, if (direction == 0L) androidx.core.text.TextDirectionHeuristicsCompat.RTL
                     else androidx.core.text.TextDirectionHeuristicsCompat.LTR)
         else label
-    }
-
-    private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
-        bar.layoutDirection = if ((properties["appBarDirection"] as? NativelyValue.IntValue)?.value == 0L)
-            View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-        bar.title = appBarLabel(bar, properties, "appBarTitle.")
     }
 
     // -------------------------------------------------------------------------

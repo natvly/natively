@@ -21,6 +21,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
@@ -80,6 +81,56 @@ class CollapsingAppBarThemeTest {
         assertEquals("Chats", retained.contentDescription.toString())
         assertSame(retained, container(bar))
         assertSame(toolbar, retained.findViewById<View>(toolbar.id))
+    }
+
+    @Test fun resolvedCollapsingForegroundsUpdateAndClearWithTheRetainedLabels() {
+        val explicitTitle = Color.argb(182, 20, 50, 100)
+        val explicitSubtitle = Color.argb(211, 90, 40, 10)
+        val direction = View.LAYOUT_DIRECTION_LTR
+        val dark = theme(dark = true)
+        val light = theme(dark = false)
+        val background = Color.rgb(235, 239, 231)
+        val barPaint = NativelyAppBarPaint(null, Color.BLUE, null)
+
+        for (size in listOf(1, 2)) {
+            val bar = NativelyAppBar.create(light)
+            val toolbar = bar.toolbar
+            bar.configure(size, "Chats", direction, "Current conversations",
+                titleForeground = explicitTitle, subtitleForeground = explicitSubtitle)
+            bar.applyTheme(palette(dark = false, container = background), barPaint)
+            val initial = container(bar)
+
+            assertEquals(listOf(explicitTitle, explicitTitle), foregrounds(initial, "collapsingTitleHelper"))
+            assertEquals(listOf(explicitSubtitle, explicitSubtitle), foregrounds(initial, "collapsingSubtitleHelper"))
+
+            bar.refreshTheme(dark)
+            val refreshed = container(bar)
+            assertEquals(listOf(explicitTitle, explicitTitle), foregrounds(refreshed, "collapsingTitleHelper"))
+            assertEquals(listOf(explicitSubtitle, explicitSubtitle), foregrounds(refreshed, "collapsingSubtitleHelper"))
+
+            val replacement = Color.RED
+            bar.configure(size, "Chats", direction, "Current conversations", titleForeground = replacement)
+            bar.applyTheme(null, barPaint)
+            val defaultSubtitle = com.google.android.material.appbar.CollapsingToolbarLayout(dark, null,
+                if (size == 1) com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle
+                else com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle)
+            assertEquals(listOf(replacement, replacement), foregrounds(refreshed, "collapsingTitleHelper"))
+            assertEquals(foregrounds(defaultSubtitle, "collapsingSubtitleHelper"),
+                foregrounds(refreshed, "collapsingSubtitleHelper"))
+
+            bar.configure(size, "Chats", direction, "Current conversations")
+            bar.applyTheme(null, barPaint)
+            assertEquals(listOf(Color.BLUE, Color.BLUE), foregrounds(refreshed, "collapsingTitleHelper"))
+            assertSame(refreshed, container(bar))
+            assertSame(toolbar, refreshed.findViewById<View>(toolbar.id))
+        }
+    }
+
+    private fun foregrounds(container: CollapsingToolbarLayout, helperName: String): List<Int> {
+        val helper = ReflectionHelpers.getField<Any>(container, helperName)
+        return listOf("expandedTextColor", "collapsedTextColor").map { field ->
+            ReflectionHelpers.getField<android.content.res.ColorStateList>(helper, field).defaultColor
+        }
     }
 
     @Test fun schemeChangesOnlyTheNativeContentScrimColorAndClearingRestoresIt() {

@@ -15,6 +15,7 @@ import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.R as MaterialR
 import kotlin.math.roundToInt
 
 internal data class NativelyAppBarActionPadding(
@@ -114,14 +115,17 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         toolbar.elevation = if (requested == null) native.elevation else 0f
         val surface = appearance?.background ?: value?.roles?.get("surface")
         applySurface(native, surface, staticToolbar)
-        val onSurface = appearance?.foreground ?: value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
+        val onSurface = lastTitleForeground ?: appearance?.foreground ?: value?.roles?.get("onSurface") ?: com.google.android.material.color.MaterialColors.getColor(
             native, com.google.android.material.R.attr.colorOnSurface)
         toolbar.setTitleTextColor(onSurface)
-        val variant = appearance?.foreground ?: value?.roles?.get("onSurfaceVariant")
+        val variant = lastSubtitleForeground ?: appearance?.foreground ?: value?.roles?.get("onSurfaceVariant")
         applySubtitleTheme(native.context, variant)
         expanded?.apply {
+            // Let MDC combine the resolved foreground with its scroll-driven
+            // opacity. A ForegroundColorSpan replaces that opacity at draw time.
             setExpandedTitleColor(onSurface)
             setCollapsedTitleTextColor(onSurface)
+            if (lastSubtitle != null) applyCollapsingSubtitleForeground(this)
             val collapsedSurface = appearance?.background ?: value?.roles?.get("surfaceContainer")
             if (collapsedSurface != null) {
                 setContentScrimColor(collapsedSurface)
@@ -636,8 +640,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private var collapsingHost: AppBarLayout? = null
 
     private var lastTitle: CharSequence = ""
+    private var lastTitleForeground: Int? = null
     private var lastDirection = LAYOUT_DIRECTION_LTR
     private var lastSubtitle: CharSequence? = null
+    private var lastSubtitleForeground: Int? = null
     private var lastCompactAlignment = 0
     private var lastExpandedAlignment = 0
     private val defaultTitleCentered = (toolbar as com.google.android.material.appbar.MaterialToolbar).isTitleCentered
@@ -693,11 +699,16 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             return chrome.measuredHeight + measureSearchRow(availableWidth)
         }
 
-    fun configure(size: Int, title: CharSequence, direction: Int,
-        subtitle: CharSequence? = null, compactAlignment: Int = 0, expandedAlignment: Int = 0) {
+    fun configure(
+        size: Int, title: CharSequence, direction: Int,
+        subtitle: CharSequence? = null, compactAlignment: Int = 0, expandedAlignment: Int = 0,
+        titleForeground: Int? = null, subtitleForeground: Int? = null,
+    ) {
         lastTitle = title
+        lastTitleForeground = titleForeground
         lastDirection = direction
         lastSubtitle = subtitle
+        lastSubtitleForeground = subtitleForeground
         lastCompactAlignment = compactAlignment
         lastExpandedAlignment = expandedAlignment
         layoutDirection = direction
@@ -810,8 +821,47 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
         val size = titleSize
         titleSize = -1
-        configure(size, lastTitle, lastDirection, lastSubtitle, lastCompactAlignment, lastExpandedAlignment)
+        configure(
+            size, lastTitle, lastDirection, lastSubtitle, lastCompactAlignment, lastExpandedAlignment,
+            lastTitleForeground, lastSubtitleForeground,
+        )
         applyTheme(palette)
+    }
+
+    private fun applyCollapsingSubtitleForeground(container: CollapsingToolbarLayout) {
+        val foreground = lastSubtitleForeground
+        if (foreground != null) {
+            container.setExpandedSubtitleColor(foreground)
+            container.setCollapsedSubtitleTextColor(foreground)
+            return
+        }
+
+        // CTL has no subtitle color getters. Re-read the active component
+        // style on clear, including its state lists and appearance fallbacks.
+        val style = if (titleSize == 1) MaterialR.attr.collapsingToolbarLayoutMediumStyle
+            else MaterialR.attr.collapsingToolbarLayoutLargeStyle
+        val attributes = container.context.obtainStyledAttributes(null, intArrayOf(
+            MaterialR.attr.expandedSubtitleTextColor, MaterialR.attr.collapsedSubtitleTextColor,
+            MaterialR.attr.expandedSubtitleTextAppearance, MaterialR.attr.collapsedSubtitleTextAppearance,
+        ), style, 0)
+        try {
+            val expandedColor = attributes.getColorStateList(0)
+            val collapsedColor = attributes.getColorStateList(1)
+            if (expandedColor != null) {
+                container.setExpandedSubtitleTextColor(expandedColor)
+            } else {
+                container.setExpandedSubtitleTextAppearance(
+                    attributes.getResourceId(2, androidx.appcompat.R.style.TextAppearance_AppCompat_Headline))
+            }
+            if (collapsedColor != null) {
+                container.setCollapsedSubtitleTextColor(collapsedColor)
+            } else {
+                container.setCollapsedSubtitleTextAppearance(
+                    attributes.getResourceId(3, androidx.appcompat.R.style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle))
+            }
+        } finally {
+            attributes.recycle()
+        }
     }
 
     private fun applySubtitleTheme(theme: Context, foreground: Int?) {

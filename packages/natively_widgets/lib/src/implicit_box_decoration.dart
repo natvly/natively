@@ -5,7 +5,7 @@ Decoration _lerpDecoration(Decoration a, Decoration b, double t) {
 
   final shape = t < 0.5 ? a.shape : b.shape;
   return BoxDecoration(
-    color: _lerpPaintColor(a.color, b.color, t),
+    color: interpolateArgb(a.color, b.color, t),
     borderRadius: shape == BoxShape.rectangle
         ? _lerpBorderRadius(a.borderRadius, b.borderRadius, t)
         : null,
@@ -18,27 +18,6 @@ Decoration _lerpDecoration(Decoration a, Decoration b, double t) {
         : b.backgroundBlendMode,
     shape: shape,
   );
-}
-
-Color? _lerpPaintColor(Color? a, Color? b, double t) {
-  if (a == b) return a;
-  if (a == null) return _scaleAlpha(b!, t);
-  if (b == null) return _scaleAlpha(a, 1 - t);
-
-  int channel(int from, int to) =>
-      _lerpDouble(from.toDouble(), to.toDouble(), t).round().clamp(0, 255);
-
-  return Color(
-    (channel(a.alpha, b.alpha) << 24) |
-        (channel(a.red, b.red) << 16) |
-        (channel(a.green, b.green) << 8) |
-        channel(a.blue, b.blue),
-  );
-}
-
-Color _scaleAlpha(Color color, double factor) {
-  final alpha = (color.alpha * factor).round().clamp(0, 255);
-  return Color((alpha << 24) | (color.value & 0xffffff));
 }
 
 BorderRadius? _lerpBorderRadius(BorderRadius? a, BorderRadius? b, double t) {
@@ -82,16 +61,16 @@ BorderSide _lerpBorderSide(BorderSide? a, BorderSide? b, double t) {
   if (a.style == b.style) {
     return BorderSide(
       width: width,
-      color: _lerpPaintColor(a.color, b.color, t)!,
+      color: interpolateArgb(a.color, b.color, t)!,
       style: a.style,
     );
   }
 
   return BorderSide(
     width: width,
-    color: _lerpPaintColor(
-      a.style == BorderStyle.none ? _scaleAlpha(a.color, 0) : a.color,
-      b.style == BorderStyle.none ? _scaleAlpha(b.color, 0) : b.color,
+    color: interpolateArgb(
+      a.style == BorderStyle.none ? scaleArgbAlpha(a.color, 0) : a.color,
+      b.style == BorderStyle.none ? scaleArgbAlpha(b.color, 0) : b.color,
       t,
     )!,
   );
@@ -134,7 +113,7 @@ BoxShadow _lerpShadow(BoxShadow? a, BoxShadow? b, double t) {
   }
 
   return BoxShadow(
-    color: _lerpPaintColor(a.color, b.color, t)!,
+    color: interpolateArgb(a.color, b.color, t)!,
     offset: Offset(
       _lerpDouble(a.offset.dx, b.offset.dx, t),
       _lerpDouble(a.offset.dy, b.offset.dy, t),

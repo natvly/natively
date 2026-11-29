@@ -5,6 +5,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'align.dart';
 import 'borders.dart';
 import 'box_shadow.dart';
+import 'color_interpolation.dart';
 import 'container.dart';
 import 'curves.dart';
 import 'decoration.dart';

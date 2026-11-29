@@ -44,6 +44,8 @@ export 'src/decoration.dart';
 export 'src/decoration_image.dart';
 export 'src/default_text_style.dart';
 export 'src/directionality.dart';
+export 'src/divider.dart';
+export 'src/divider_theme.dart';
 export 'src/flex.dart';
 export 'src/focus_node.dart';
 export 'src/form.dart';

@@ -1,5 +1,14 @@
 # API Fidelity
 
+## Divider and VerticalDivider · ADR-0068
+
+The [complete divider audit](tasks/divider_2026-11-29.md#pinned-flutter-api)
+records the Flutter 3.47.2/Dart 3.13.2 constructor properties,
+`Divider.createBorderSide`, scoped and application-wide theming, and
+standalone `DividerThemeData.lerp`. Natively uses the pinned Material 3
+defaults and the existing physical border radius. Device pixel evidence
+covers both orientations and theme changes while mounted.
+
 ## Implicit layout animations · ADR-0067
 
 Verified against Flutter 3.47.2 and Dart 3.13.2 at

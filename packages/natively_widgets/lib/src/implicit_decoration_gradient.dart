@@ -21,7 +21,7 @@ Gradient? _lerpDecorationGradient(Gradient? a, Gradient? b, double t) {
 
   final colors = [
     for (final stop in stops)
-      _lerpPaintColor(
+      interpolateArgb(
         _sampleGradient(a.colors, aStops, stop),
         _sampleGradient(b.colors, bStops, stop),
         t,
@@ -32,7 +32,7 @@ Gradient? _lerpDecorationGradient(Gradient? a, Gradient? b, double t) {
 
 Gradient _fadeGradient(Gradient gradient, double factor) {
   return _projectGradient(gradient, gradient, 0, [
-    for (final color in gradient.colors) _scaleAlpha(color, factor),
+    for (final color in gradient.colors) scaleArgbAlpha(color, factor),
   ], gradient.stops);
 }
 
@@ -53,7 +53,7 @@ Color _sampleGradient(List<Color> colors, List<double> stops, double stop) {
 
   final i = stops.lastIndexWhere((value) => value <= stop);
   final fraction = (stop - stops[i]) / (stops[i + 1] - stops[i]);
-  return _lerpPaintColor(colors[i], colors[i + 1], fraction)!;
+  return interpolateArgb(colors[i], colors[i + 1], fraction)!;
 }
 
 Gradient _projectGradient(

@@ -4234,3 +4234,26 @@ final class FreshLineAnimatedDecorationAcceptanceTests: XCTestCase {
         add(second)
     }
 }
+
+final class DividerPaintAcceptanceTests: XCTestCase {
+    func testMountedDividerThemeUpdate() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        func capture(_ name: String) {
+            let result = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            result.name = name
+            result.lifetime = .keepAlways
+            add(result)
+        }
+
+        XCTAssertTrue(app.staticTexts["Divider theme"].waitForExistence(timeout: 8))
+        capture("divider-before")
+
+        app.buttons["Switch divider theme"].tap()
+        XCTAssertTrue(app.staticTexts["Updated divider theme"].waitForExistence(timeout: 6))
+        capture("divider-after")
+    }
+}

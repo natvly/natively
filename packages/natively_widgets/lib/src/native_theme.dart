@@ -8,6 +8,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'app_bar_theme.dart';
 import 'color_scheme.dart';
+import 'divider_theme.dart';
 import 'icon_button_theme.dart';
 import 'label_button_themes.dart';
 import 'navigation/navigation_bar_theme_data.dart';
@@ -38,6 +39,7 @@ enum _ThemeAspect {
   iconButtonTheme,
   navigationBarTheme,
   appBarTheme,
+  dividerTheme,
   colorScheme,
 }
 
@@ -60,6 +62,7 @@ final class ThemeData {
     this.iconButtonTheme = const IconButtonThemeData(),
     this.navigationBarTheme = const NavigationBarThemeData(),
     this.appBarTheme = const AppBarThemeData(),
+    this.dividerTheme = const DividerThemeData(),
     this.colorScheme,
     bool? useSystemColors,
   }) : useSystemColors = useSystemColors ?? false;
@@ -96,6 +99,9 @@ final class ThemeData {
 
   /// Application defaults for native AppBars. A nearer AppBarTheme can replace them.
   final AppBarThemeData appBarTheme;
+
+  /// Application defaults for horizontal and vertical dividers.
+  final DividerThemeData dividerTheme;
 
   /// Optional semantic palette. Only documented native consumers use its roles; null removes it.
   final ColorScheme? colorScheme;
@@ -135,6 +141,7 @@ final class ThemeData {
     IconButtonThemeData? iconButtonTheme,
     NavigationBarThemeData? navigationBarTheme,
     AppBarThemeData? appBarTheme,
+    DividerThemeData? dividerTheme,
     ColorScheme? colorScheme,
     bool? useSystemColors,
   }) => ThemeData(
@@ -149,6 +156,7 @@ final class ThemeData {
     iconButtonTheme: iconButtonTheme ?? this.iconButtonTheme,
     navigationBarTheme: navigationBarTheme ?? this.navigationBarTheme,
     appBarTheme: appBarTheme ?? this.appBarTheme,
+    dividerTheme: dividerTheme ?? this.dividerTheme,
     colorScheme: colorScheme ?? this.colorScheme,
     useSystemColors: useSystemColors ?? this.useSystemColors,
   );
@@ -168,6 +176,7 @@ final class ThemeData {
           other.iconButtonTheme == iconButtonTheme &&
           other.navigationBarTheme == navigationBarTheme &&
           other.appBarTheme == appBarTheme &&
+          other.dividerTheme == dividerTheme &&
           other.colorScheme == colorScheme &&
           other.useSystemColors == useSystemColors;
 
@@ -184,6 +193,7 @@ final class ThemeData {
     iconButtonTheme,
     navigationBarTheme,
     appBarTheme,
+    dividerTheme,
     colorScheme,
     useSystemColors,
   );
@@ -290,6 +300,8 @@ final class Theme extends InheritedModel<Object> {
             data.navigationBarTheme != oldWidget.data.navigationBarTheme,
           _ThemeAspect.appBarTheme =>
             data.appBarTheme != oldWidget.data.appBarTheme,
+          _ThemeAspect.dividerTheme =>
+            data.dividerTheme != oldWidget.data.dividerTheme,
           _ThemeAspect.colorScheme =>
             data.colorScheme != oldWidget.data.colorScheme,
           _ => false,
@@ -303,6 +315,31 @@ AppBarThemeData appBarThemeOf(BuildContext context) {
     aspect: _ThemeAspect.appBarTheme,
   );
   return application?.data.appBarTheme ?? const AppBarThemeData();
+}
+
+DividerThemeData dividerThemeOf(BuildContext context) {
+  final theme = InheritedModel.inheritFrom<Theme>(
+    context,
+    aspect: _ThemeAspect.dividerTheme,
+  );
+  return theme?.data.dividerTheme ?? const DividerThemeData();
+}
+
+Color dividerDefaultColorOf(BuildContext context) {
+  final scheme = InheritedModel.inheritFrom<Theme>(
+    context,
+    aspect: _ThemeAspect.colorScheme,
+  )?.data.colorScheme;
+  if (scheme != null) return scheme.outlineVariant;
+
+  final brightness = InheritedModel.inheritFrom<Theme>(
+    context,
+    aspect: _ThemeAspect.brightness,
+  )?.data.brightness;
+  return switch (brightness) {
+    Brightness.dark => const Color(0xff49454f),
+    _ => const Color(0xffcac4d0),
+  };
 }
 
 NavigationBarThemeData navigationBarThemeOf(BuildContext context) {

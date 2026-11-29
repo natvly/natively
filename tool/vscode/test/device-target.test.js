@@ -1,11 +1,26 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { connectedDevices, launchDevices, noDevices } = require('../src/device-target');
+const { connectedDevices, launchDevices, legacyDeviceScopes, noDevices, rememberedDevice } = require('../src/device-target');
 
 const android = { id: 'emulator-5562', platform: 'Android', category: 'Emulator', status: 'available' };
 const simulator = { id: 'iphone-simulator', platform: 'iOS', category: 'Simulator', status: 'Booted' };
 const phone = { id: 'iphone-device', platform: 'iOS', category: 'Physical Device', status: 'connected' };
 const connected = [android, simulator, phone];
+
+test('requires a fresh choice when old app and SDK-package picks disagree in either direction', () => {
+  const app = '/workspace/app';
+  const sdk = `${app}/natively_sdk/packages/natively_widgets`;
+  const unrelated = '/workspace/other/natively_sdk/packages/natively_widgets';
+  for (const [rootDevice, editorDevice] of [[android, simulator], [simulator, android]]) {
+    const selected = {
+      [app]: rootDevice, [sdk]: editorDevice, [unrelated]: phone,
+    };
+    assert.deepEqual(legacyDeviceScopes(selected, app), [sdk]);
+    assert.equal(rememberedDevice(selected, app), undefined);
+    assert.equal(rememberedDevice({ [sdk]: editorDevice, [unrelated]: phone }, app), editorDevice);
+    assert.equal(rememberedDevice({ ...selected, [sdk]: rootDevice }, app), rootDevice);
+  }
+});
 
 test('offers connected mobile devices from managed discovery or the CLI fallback', () => {
   assert.deepEqual(connectedDevices([

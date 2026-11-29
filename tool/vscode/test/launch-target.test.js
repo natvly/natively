@@ -33,6 +33,20 @@ test('does not claim Dart files from a separate package inside a Natively app', 
   assert.equal(await findApp(path.join(peer, 'lib', 'main.dart'), workspace), undefined);
 });
 
+test('a generated SDK asset package is not the app launched by its workspace profile', async (t) => {
+  const { app, program } = await repository(t);
+  const sdk = path.join(app, 'natively_sdk', 'packages', 'natively_widgets');
+  await fs.mkdir(path.join(sdk, 'lib'), { recursive: true });
+  await fs.writeFile(path.join(sdk, 'pubspec.yaml'),
+    'name: natively_widgets\nnatively:\n  assets:\n    - assets/NOTICE.md\n');
+  const source = path.join(sdk, 'lib', 'natively_widgets.dart');
+  await fs.writeFile(source, '');
+
+  const active = await findApp(source, app);
+  assert.equal(active, undefined);
+  assert.deepEqual(await resolveLaunchTarget(app, {}, active), { cwd: app, program });
+});
+
 test('generates three app-named configurations with only the required launch fields', async (t) => {
   const { workspace, app } = await repository(t);
   const common = { type: 'natively', request: 'launch' };
@@ -89,6 +103,8 @@ test('uses the active nested app for an inherited workspace template', async (t)
   const template = { cwd: workspace, program: path.join(workspace, 'lib', 'main.dart') };
   assert.deepEqual(await resolveLaunchTarget(workspace, template, app), { cwd: app, program });
   await fs.writeFile(path.join(workspace, 'pubspec.yaml'), 'name: root_app\nnatively:\n');
+  await fs.mkdir(path.join(workspace, 'lib'));
+  await fs.writeFile(template.program, '');
   assert.deepEqual(await resolveLaunchTarget(workspace, template, app), template);
 });
 
@@ -120,6 +136,8 @@ test('keeps the generated workspace-app profiles alongside a custom profile', as
 test('does not route an explicit profile to a different app', async (t) => {
   const { workspace, app, program } = await repository(t);
   await fs.writeFile(path.join(workspace, 'pubspec.yaml'), 'name: root_app\nnatively:\n');
+  await fs.mkdir(path.join(workspace, 'lib'));
+  await fs.writeFile(path.join(workspace, 'lib', 'main.dart'), '');
   assert.deepEqual(await resolveLaunchTarget(workspace, {}, app), {
     cwd: workspace, program: path.join(workspace, 'lib', 'main.dart'),
   });

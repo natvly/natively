@@ -2,7 +2,7 @@
   "name": "natively",
   "displayName": "Natively",
   "description": "Launch and edit Natively apps with the managed native toolchain.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "publisher": "natively",
   "private": true,
   "engines": {"vscode": "^1.96.0"},

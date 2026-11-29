@@ -1,7 +1,7 @@
 const vscode = require('vscode');
 const { DeviceInventory } = require('./device-inventory');
-const { launchDevices } = require('./device-target');
-const { appForDocument, rootWorkspaceApp, workspaceApps } = require('./workspace-apps');
+const { launchDevices, legacyDeviceScopes, rememberedDevice } = require('./device-target');
+const { appForDefaultLaunch, workspaceApps } = require('./workspace-apps');
 const { nativelyExecutable, runtimeInfo } = require('./toolchain');
 
 const selectedDeviceCommand = 'flutter.getSelectedDeviceId';
@@ -9,21 +9,24 @@ const selectDeviceCommand = 'flutter.selectDevice';
 const nativelySelectDevice = 'natively.selectDevice';
 const selectionKey = 'natively.launchDevices';
 
-async function peerCommand(command, output) {
-  const commands = await vscode.commands.getCommands();
-  if (!commands.includes(command)) return {};
+async function hasDevicePeer() {
+  const commands = await vscode.commands.getCommands(true);
+  return commands.includes(selectDeviceCommand) && commands.includes(selectedDeviceCommand);
+}
 
+async function peerCommand(command, output) {
   try {
-    return { handled: true, value: await vscode.commands.executeCommand(command) };
+    return await vscode.commands.executeCommand(command);
   } catch (error) {
     output.appendLine(`Device selection: ${error.message}`);
-    return {};
   }
 }
 
-function pickDevice(pendingInventory, mode) {
+function pickDevice(pendingInventory, mode, unavailableId) {
   const picker = vscode.window.createQuickPick();
-  const prompt = 'Select a device for Natively';
+  const prompt = unavailableId
+    ? `Device ${unavailableId} is unavailable for this launch. Select a device for Natively.`
+    : 'Select a device for Natively';
   picker.placeholder = prompt;
   picker.matchOnDetail = true;
   picker.busy = true;
@@ -71,11 +74,16 @@ function pickDevice(pendingInventory, mode) {
     });
     picker.onDidAccept(() => {
       const id = picker.selectedItems[0]?.device.id;
-      const device = inventory?.devices.find((entry) => entry.id === id);
-      if (!device) return;
+      if (!id || !inventory) return;
 
-      resolve(device);
-      picker.hide();
+      try {
+        const { device } = launchDevices(inventory.devices, { pinnedId: id, mode });
+        resolve(device);
+        picker.hide();
+      } catch (error) {
+        update();
+        picker.placeholder = error.message;
+      }
     });
 
     picker.show();
@@ -100,7 +108,7 @@ function pickDevice(pendingInventory, mode) {
 async function commandApp() {
   const document = vscode.window.activeTextEditor?.document;
   const folder = document && vscode.workspace.getWorkspaceFolder(document.uri);
-  const active = await appForDocument(folder, document);
+  const active = await appForDefaultLaunch(folder, document);
   if (active) return active;
 
   const folders = folder ? [folder] : (vscode.workspace.workspaceFolders ?? []);
@@ -129,13 +137,13 @@ function registerDevices(context, output) {
     const revision = scopeRevision;
     if (!statusApp || disposed) return;
 
-    const commands = await vscode.commands.getCommands(true);
+    const peer = await hasDevicePeer();
     if (disposed || revision !== scopeRevision) return;
 
-    if (commands.includes(selectDeviceCommand)) {
+    if (peer) {
       status.hide();
     } else {
-      status.text = `$(device-mobile) ${selected[statusApp]?.name ?? 'Select Device'}`;
+      status.text = `$(device-mobile) ${rememberedDevice(selected, statusApp)?.name ?? 'Select Device'}`;
       status.show();
     }
   }
@@ -148,9 +156,10 @@ function registerDevices(context, output) {
     const revision = ++scopeRevision;
     const document = vscode.window.activeTextEditor?.document;
     const folders = vscode.workspace.workspaceFolders ?? [];
-    const app = document
-      ? await appForDocument(vscode.workspace.getWorkspaceFolder(document.uri), document)
-      : folders.length === 1 ? await rootWorkspaceApp(folders[0]) : undefined;
+    const folder = document
+      ? vscode.workspace.getWorkspaceFolder(document.uri)
+      : folders.length === 1 ? folders[0] : undefined;
+    const app = await appForDefaultLaunch(folder, document);
     if (disposed || revision !== scopeRevision) return;
 
     statusApp = app;
@@ -171,8 +180,8 @@ function registerDevices(context, output) {
   }
 
   async function remember(app, device) {
-    if (device) selected[app] = { id: device.id, name: device.name };
-    else delete selected[app];
+    for (const legacy of legacyDeviceScopes(selected, app)) delete selected[legacy];
+    selected[app] = { id: device.id, name: device.name };
 
     checkStatus();
     await context.workspaceState.update(selectionKey, selected);
@@ -214,7 +223,10 @@ function registerDevices(context, output) {
     },
   }, vscode.commands.registerCommand(nativelySelectDevice, async () => {
     try {
-      if ((await peerCommand(selectDeviceCommand, output)).handled) return;
+      if (await hasDevicePeer()) {
+        await peerCommand(selectDeviceCommand, output);
+        return;
+      }
 
       const app = await commandApp();
       if (!app) return;
@@ -238,8 +250,10 @@ function registerDevices(context, output) {
       return launchDevices(inventory.devices, { pinnedId, mode }).device;
     }
 
-    const peer = await peerCommand(selectedDeviceCommand, output);
-    const selectedId = peer.handled ? peer.value : selected[app]?.id;
+    const peer = await hasDevicePeer();
+    const selectedId = peer
+      ? await peerCommand(selectedDeviceCommand, output)
+      : rememberedDevice(selected, app)?.id;
     if (selectedId) {
       const inventory = await available;
       await inventory.ready;
@@ -252,11 +266,10 @@ function registerDevices(context, output) {
           // The live picker can accept a suitable device when it connects.
         }
       }
-      if (!peer.handled) await remember(app);
     }
 
-    const device = await pickDevice(available, mode);
-    if (device && !peer.handled) await remember(app, device);
+    const device = await pickDevice(available, mode, selectedId);
+    if (device && !peer) await remember(app, device);
     return device;
   };
 }

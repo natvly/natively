@@ -13,7 +13,7 @@ Install the supplied VSIX in VS Code. In Extensions, open the menu and choose
 **Install from VSIX…**, or run:
 
 ```sh
-code --install-extension /path/to/natively-0.1.9.vsix
+code --install-extension /path/to/natively-0.1.10.vsix
 ```
 
 Install the Natively CLI if you have not already done so. The extension looks
@@ -36,12 +36,13 @@ selection is unavailable or incompatible, F5 offers connected devices for
 that launch. Dart extensions may omit the device service in an app-only
 workspace they recognize as Dart rather than Flutter.
 
-When Dart-Code or DartNative provides a device selector, its status item owns
-the selection. Otherwise Natively shows its own status item for the app,
-remembers the selected target in the workspace, and keeps discovery running
-after the first use. **Natively: Select Device** opens the same picker from
-the Command Palette. F5 can prepare
-that runtime and then offer the connected iOS device.
+When Dart-Code or DartNative provides both the device picker and its selection
+command, its status item owns the selection. Otherwise Natively shows its own
+status item for the app selected by the default launch. Opening a vendored
+SDK source file in that app keeps the status bar on the app's device.
+If an earlier extension version saved conflicting app and SDK picks, choose
+the device once to clear the conflict. **Natively: Select Device** opens the
+same picker from the Command Palette.
 
 Natively resolves its pinned SDK automatically and runs the actual
 `natively run` command, including asset and link preparation. Use your app's

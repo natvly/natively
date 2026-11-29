@@ -1,3 +1,5 @@
+const path = require('node:path');
+
 const noDevices = 'No Natively devices are connected. Boot an iOS simulator or Android emulator, or connect a device.';
 
 function connectedDevices(devices) {
@@ -20,4 +22,20 @@ function launchDevices(connected, { pinnedId, selectedId, mode }) {
   return { candidates, device: pinned ?? candidates.find((device) => device.id === selectedId) };
 }
 
-module.exports = { connectedDevices, launchDevices, noDevices };
+function legacyDeviceScopes(selected, app) {
+  const sdkPackages = path.join(app, 'natively_sdk', 'packages');
+  return Object.keys(selected).filter((directory) => path.dirname(directory) === sdkPackages);
+}
+
+function rememberedDevice(selected, app) {
+  const candidates = [app, ...legacyDeviceScopes(selected, app)]
+    .map((directory) => selected[directory])
+    .filter((device) => device?.id);
+  // Earlier versions could store a second choice under an SDK package. Only
+  // reuse the stored ID when all scopes agree on the target.
+  if (new Set(candidates.map((device) => device.id)).size === 1) {
+    return candidates[0];
+  }
+}
+
+module.exports = { connectedDevices, launchDevices, legacyDeviceScopes, noDevices, rememberedDevice };

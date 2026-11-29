@@ -13,6 +13,10 @@ function rootWorkspaceApp(folder) {
   return findApp(path.join(workspace, 'lib', 'main.dart'), workspace);
 }
 
+async function appForDefaultLaunch(folder, document) {
+  if (folder) return await rootWorkspaceApp(folder) ?? await appForDocument(folder, document);
+}
+
 async function workspaceApps(folder) {
   const rootApp = await rootWorkspaceApp(folder);
   if (rootApp) return [rootApp];
@@ -26,4 +30,4 @@ async function workspaceApps(folder) {
   return apps.filter(Boolean).sort();
 }
 
-module.exports = { appForDocument, rootWorkspaceApp, workspaceApps };
+module.exports = { appForDocument, appForDefaultLaunch, workspaceApps };

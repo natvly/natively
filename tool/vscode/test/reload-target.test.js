@@ -11,7 +11,9 @@ test('owns app files and resolved local package sources, including siblings outs
   t.after(() => fs.rm(root, { recursive: true }));
   const app = path.join(root, 'app');
   await fs.mkdir(path.join(app, '.dart_tool'), { recursive: true });
+  await fs.mkdir(path.join(app, 'lib'));
   await fs.writeFile(path.join(app, 'pubspec.yaml'), 'name: app\nnatively:\n');
+  await fs.writeFile(path.join(app, 'lib', 'main.dart'), '');
   const config = path.join(app, '.dart_tool', 'package_config.json');
   const absolutePackage = path.join(root, 'external library');
   await fs.writeFile(config, JSON.stringify({

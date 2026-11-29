@@ -45,6 +45,7 @@ function registerDebug(context, output) {
       customTool: cli,
       customToolReplacesArgs: 0,
       nativelyMode: mode,
+      deviceId: device.id,
       toolArgs: [...toolArgs, '-d', device.id],
       nativelyRuntime: info,
     };

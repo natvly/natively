@@ -3380,9 +3380,18 @@ class NativelyAndroidHost(
                 // fixed width retains its fitted request in the AppBar row.
                 val width = if (leading && "buttonHostedFixedWidth" !in properties)
                     ViewGroup.LayoutParams.WRAP_CONTENT else ceil(size.first * density).toInt()
-                entry.control!!.layoutParams = Toolbar.LayoutParams(
-                    width, ceil(size.second * density).toInt(),
-                    Gravity.START or Gravity.CENTER_VERTICAL)
+                val height = ceil(size.second * density).toInt()
+                val control = entry.control!!
+                val placement = control.layoutParams
+                if (placement == null) {
+                    control.layoutParams = Toolbar.LayoutParams(
+                        width, height, Gravity.START or Gravity.CENTER_VERTICAL)
+                } else if (placement.width != width || placement.height != height) {
+                    // The current parent supplies its own LayoutParams type.
+                    placement.width = width
+                    placement.height = height
+                    control.layoutParams = placement
+                }
             } else if (entry.control != null) {
                 rebindHostedEvents(id) {
                     (entry.control?.parent as? ViewGroup)?.removeView(entry.control)
@@ -3593,9 +3602,9 @@ class NativelyAndroidHost(
                         item.actionView = representation
                     }
 
-                    item.title = (shadowButtonProperties.getValue(id).getValue("hostedStatusText") as NativelyValue.StringValue).value
-                    MenuItemCompat.setContentDescription(item, item.title)
-                    item.isEnabled = false
+                    val label = (shadowButtonProperties.getValue(id).getValue("hostedStatusText") as NativelyValue.StringValue).value
+                    applyHostedAppBarItemLabel(item, label)
+                    if (item.isEnabled) item.isEnabled = false
                     item.isCheckable = false
                     item.setOnMenuItemClickListener(null)
                     continue
@@ -3610,8 +3619,7 @@ class NativelyAndroidHost(
                             (representation.parent as? ViewGroup)?.removeView(representation)
                             item.actionView = representation
                         }
-                        item.title = input.first.semanticsLabel ?: input.first.title
-                        MenuItemCompat.setContentDescription(item, item.title)
+                        applyHostedAppBarItemLabel(item, input.first.semanticsLabel ?: input.first.title)
                         item.isCheckable = true
                         item.isChecked = input.first.selected
                     } else {
@@ -3636,7 +3644,7 @@ class NativelyAndroidHost(
                     entry.tint = tintAppBarItem(item, input, paint?.foreground?.takeIf { enabled },
                         appBarDefaults(bar.context).second)
                 }
-                item.isEnabled = enabled
+                if (item.isEnabled != enabled) item.isEnabled = enabled
             }
             nativeBar.toolbar.post { bindAppBarMenuTriggers(barId, nativeBar) }
             val leading = leadingItems[barId]
@@ -4043,6 +4051,15 @@ if (entry is PlatformNode.NativeView) {
             if (node is PlatformNode.NativeItem && node.parentId == barId && node.tint == null) {
                 node.item?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(painted?.takeIf { _ -> it.isEnabled } ?: accent)) }
             }
+        }
+    }
+
+    // AppCompat rebinds the action menu and clears custom views' pressed state
+    // when these setters invalidate it, even if the submitted value is unchanged.
+    private fun applyHostedAppBarItemLabel(item: MenuItem, label: String) {
+        if (item.title != label) item.title = label
+        if (MenuItemCompat.getContentDescription(item) != label) {
+            MenuItemCompat.setContentDescription(item, label)
         }
     }
 

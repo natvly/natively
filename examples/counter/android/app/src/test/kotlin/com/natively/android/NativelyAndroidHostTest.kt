@@ -1624,6 +1624,93 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun appBarPaintUpdatesKeepTheRetainedActionPressed() {
+        val id = 981L
+        val properties = configuredButtonProperties().toMutableMap().apply {
+            this["title"] = NativelyValue.StringValue("")
+            this["semanticsLabel"] = NativelyValue.StringValue("Notifications")
+            this["buttonFamily"] = NativelyValue.IntValue(2)
+            this["buttonStyle"] = NativelyValue.IntValue(4)
+            this["buttonMappingVersion"] = NativelyValue.IntValue(3)
+            this["buttonPaddingMode"] = NativelyValue.IntValue(0)
+            for (edge in listOf("Left", "Top", "Right", "Bottom")) {
+                this["buttonPadding$edge"] = NativelyValue.DoubleValue(0.0)
+            }
+            this["buttonHostedControl"] = NativelyValue.IntValue(1)
+            this["buttonHostedFixedWidth"] = NativelyValue.DoubleValue(58.0)
+            this["buttonHostedFixedHeight"] = NativelyValue.DoubleValue(58.0)
+            this["textColor"] = NativelyValue.ColorValue(0xffedf6ecL)
+            this["buttonIconTag"] = NativelyValue.IntValue(2)
+            this["buttonIconSelector"] = NativelyValue.StringValue("")
+            this["buttonIconCodePoint"] = NativelyValue.IntValue(0)
+            this["buttonIconFontWeight"] = NativelyValue.IntValue(0)
+            this["buttonIconSize"] = NativelyValue.DoubleValue(25.0)
+            this["buttonIconGap"] = NativelyValue.DoubleValue(0.0)
+            this["buttonIconPlacement"] = NativelyValue.IntValue(0)
+            this["buttonIconMirror"] = NativelyValue.BoolValue(false)
+        }
+        val commands = listOf(
+            NativelyCommand.CreateNode(980L, "AppBar"),
+            NativelyCommand.SetFrame(980L, 0.0, 0.0, 400.0, 64.0),
+            NativelyCommand.CreateNode(id, "AppBarIconButton"),
+        ) + properties.map { NativelyCommand.SetProperty(id, it.key, it.value) } +
+            appBarItem(982L, "Neighbor") + listOf(
+                NativelyCommand.RegisterEvent(id, "onPressed"),
+                NativelyCommand.InsertChild(980L, id, 0),
+                NativelyCommand.InsertChild(980L, 982L, 1),
+            )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
+        toolbar.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(128, View.MeasureSpec.EXACTLY))
+        toolbar.layout(0, 0, 800, 128)
+
+        val item = host.nativeItem(id)!!
+        val button = item.actionView as com.google.android.material.button.MaterialButton
+        val background = button.background
+        val ripple = button.rippleColor
+        val placement = button.layoutParams
+        assertTrue(button.parent is androidx.appcompat.widget.ActionMenuView)
+        button.isPressed = true
+
+        val overlay = 0x1aedf6ecL
+        for (value in listOf(NativelyValue.ColorValue(overlay), NativelyValue.NullValue)) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(
+                listOf(NativelyCommand.SetProperty(id, "buttonOverlay", value))
+            )))
+            assertTrue("The visible action still owns the in-progress press", button.isPressed)
+            assertSame(item, host.nativeItem(id))
+            assertSame(button, item.actionView)
+            assertSame(background, button.background)
+            assertSame(placement, button.layoutParams)
+            assertEquals("Notifications", item.contentDescription)
+            assertTrue(item.isEnabled)
+            if (value is NativelyValue.ColorValue) {
+                assertEquals(overlay.toInt(), button.rippleColor!!.defaultColor)
+            } else {
+                assertEquals(ripple?.defaultColor, button.rippleColor?.defaultColor)
+            }
+        }
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(id, "buttonHostedFixedWidth", NativelyValue.DoubleValue(56.0)),
+        ))))
+        assertSame(placement, button.layoutParams)
+        toolbar.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(128, View.MeasureSpec.EXACTLY))
+        toolbar.layout(0, 0, 800, 128)
+        assertEquals(112, button.width)
+        assertTrue(button.isPressed)
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(
+            listOf(NativelyCommand.SetProperty(id, "enabled", NativelyValue.BoolValue(false)))
+        )))
+        assertFalse(item.isEnabled)
+        assertFalse(button.isEnabled)
+        assertFalse(button.isPressed)
+    }
+
+    @Test
     fun overflowRequiresCurrentPrimaryCallbackWithoutDisablingLongPressControl() {
         val values = configuredButtonProperties().toMutableMap().apply {
             this["title"] = NativelyValue.StringValue("Long press")

@@ -176,6 +176,11 @@ one mounts. Observing both sides together lets the existing publication
 owner distinguish a direct replacement from a slot that actually emptied
 and subsequently refilled.
 
+A single active layout-only branch can occupy the vacated logical slot
+without supplying a native replacement. The existing no-slot publication
+validates the completed layout reflow and promotes it on exact PUBLISHED.
+Detached presentation roots retain their separate native ownership.
+
 If mounting a replacement fails after the old layout child has been
 unmounted, the layout parent drops the retired child from its logical
 traversal. The failed build retains the last committed native projection.

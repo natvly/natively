@@ -1418,6 +1418,47 @@ class _ReloadedStackSlot extends StatelessWidget {
   }
 }
 
+class _DividerReloadFixture extends StatelessWidget {
+  const _DividerReloadFixture({
+    required this.showDivider,
+    required this.keyed,
+    required this.refill,
+  });
+
+  final bool Function() showDivider;
+  final bool keyed;
+  final bool refill;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topLeft,
+
+      child: _PublicationGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            if (showDivider())
+              Container(
+                key: keyed ? const ValueKey('divider') : null,
+                width: 150,
+                height: 8,
+                color: const Color(0xff176c42),
+              )
+            else if (refill)
+              SizedBox(key: keyed ? const ValueKey('refill') : null, height: 3),
+
+            const SizedBox(height: 12),
+
+            const _ShellCounter('Retained'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CoupledPublicationRoot extends StatefulWidget {
   const _CoupledPublicationRoot(this.onReady);
 
@@ -4325,6 +4366,98 @@ void main() {
       },
     );
   });
+  for (final (keyed, refill) in [(false, false), (true, false), (true, true)]) {
+    test(
+      'reload removes a divider with a layout-only slot (keyed=$keyed, refill=$refill)',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement(),
+        );
+
+        var visible = true;
+        runApp(
+          _DividerReloadFixture(
+            showDivider: () => visible,
+            keyed: keyed,
+            refill: refill,
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final engine = session.engine;
+        NativeNode button(String title) =>
+            engine.committedSnapshot.nodes.values.singleWhere(
+              (node) => node.properties['title'] == NativeValue.string(title),
+            );
+
+        final originalButton = button('Retained 0');
+        final buttonId = originalButton.id;
+        final parentId = originalButton.parentId!;
+        final oldDivider = engine.committedSnapshot[parentId]!.children.first;
+        bindings.dispatchNativeEvent(buttonId.value, 'onPressed', null);
+        adapter.drain();
+        final before = engine.committedSnapshot;
+
+        visible = false;
+        bindings.batches.clear();
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(reports, isEmpty);
+        expect(engine.committedSnapshot, same(before));
+        final mutations = bindings.batches.expand((batch) => batch.mutations);
+        final open = mutations.whereType<PublicationOpenMutation>().single;
+        final stage = mutations.whereType<PublicationStageMutation>().single;
+        expect(open.oldRootId, oldDivider);
+        expect(open.identity.candidateRootId.value, 0);
+        expect(stage.mutations, isEmpty);
+
+        void publicationEvent(int revision, int tag, int phase) {
+          bindings.dispatchNativeEvent(
+            open.identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(open.identity, revision, tag, phase),
+          );
+          adapter.drain();
+        }
+
+        publicationEvent(stage.stageRevision, 1, 2);
+        final publish = mutations
+            .whereType<PublicationPublishMutation>()
+            .single;
+        expect(publish.mutations.whereType<CreateNodeMutation>(), isEmpty);
+        publicationEvent(stage.stageRevision + 1, 2, 4);
+        expect(engine.committedSnapshot, same(before));
+        publicationEvent(stage.stageRevision, 2, 4);
+        expect(engine.committedSnapshot[oldDivider], isNull);
+        final after = button('Retained 1');
+        expect(after.id, buttonId);
+        expect(
+          after.dartFrame!.top,
+          originalButton.dartFrame!.top - (refill ? 5 : 8),
+        );
+
+        bindings.dispatchNativeEvent(buttonId.value, 'onPressed', null);
+        adapter.drain();
+        visible = true;
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(reports, isEmpty);
+        expect(session.rootElement.openPublicationIdentity, isNull);
+        expect(button('Retained 2').id, buttonId);
+        expect(button('Retained 2').dartFrame, originalButton.dartFrame);
+        final restored = engine.committedSnapshot[parentId]!.children.first;
+        expect(restored, isNot(oldDivider));
+        expect(restored, isNot(buttonId));
+      },
+    );
+  }
+
   test('bootstrap publishes coupled removal only after exact native proof', () {
     final bindings = _MockBindings();
     final adapter = _FakeAdapter();

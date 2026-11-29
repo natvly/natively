@@ -948,12 +948,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   // Layout-only hosts (an unclipped Stack) have no native node; both
   // traversals look through them, as materialisation does.
-  List<NativeNodeId> _immediateNativeRoots(Element branch) {
+  List<NativeNodeId> _immediateNativeRoots(
+    Element branch, {
+    bool includePresentationRoots = false,
+  }) {
     final roots = <NativeNodeId>[];
     void visit(Element element) {
       if (element is NativeHostElement &&
           element.isNativeContainer &&
-          !element.isPresentationRoot) {
+          (includePresentationRoots || !element.isPresentationRoot)) {
         roots.add(element.nativeId);
         return;
       }
@@ -1273,6 +1276,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         'The refill branch must be active under the original slot owner.',
         (branch.parent, branch.isActive),
       );
+    }
+    if (roots.isEmpty &&
+        _immediateNativeRoots(branch, includePresentationRoots: true).isEmpty) {
+      // A layout-only branch occupies no native slot. Keep the no-slot
+      // admission so coupled removal still validates the completed reflow.
+      admission.reportedRefillFailure = null;
+      return const {};
     }
     if (!openedSearchCleanup) {
       if (admission.open != null) {

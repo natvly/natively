@@ -3,6 +3,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/native_control.dart';
+import 'package:natively_widgets/src/presentation_root.dart';
 import 'package:test/test.dart';
 
 class _View extends NativeControl {
@@ -133,6 +134,37 @@ void main() {
       throwsStateError,
     );
     expect(h.root.openPublicationIdentity, open.identity);
+  });
+
+  test('an unmeasured presentation root is not a layout-only refill', () {
+    final h = _SlotHarness(refill: false);
+    addTearDown(h.dispose);
+    h.root.update(
+      h.configuration(
+        Align(
+          alignment: Alignment.topLeft,
+
+          child: NativePresentationRoot(
+            key: const ValueKey('presentation'),
+            environment: null,
+            textDirection: TextDirection.ltr,
+            content: null,
+          ),
+        ),
+      ),
+    );
+    final desired = h.materialise(h.before);
+    expect(
+      () => h.root.resolvePublicationBoundaries(h.before, desired),
+      throwsA(
+        isA<StateError>().having(
+          (error) => h.root.takeRefillFailureDiagnostic(error)?.context,
+          'publication diagnostic',
+          contains('Expected one native root in the refill branch; found 0.'),
+        ),
+      ),
+    );
+    expect(h.root.openPublicationIdentity, isNull);
   });
 
   for (final corruption in [

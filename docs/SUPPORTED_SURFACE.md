@@ -810,9 +810,13 @@ The [NavigationBar guide](NAVIGATION_BAR.md#uikit-sidebar-customization)
 describes stable identifiers and the fixed landing destination.
 Compact destination filtering remains a proposed follow-up capability.
 [Apple and Material inventory](tasks/phase_15_ios_navigation_bar_api_proposal_2026-11-20.md).
-Independent actions and accessibility elements inside destination artwork
-are outside this admission, as are paired Scaffold AppBar/FAB or body
-extension. See [ADR-0061](adr/0061-passive-navigation-destination-artwork.md).
+The paired Scaffold and its individual branch Scaffolds can each declare an
+AppBar. When both are present, the outer bar stays above the active branch's
+bar across tab switches. Android shell-level AppBars use the standard title
+size. The paired Scaffold still excludes floating actions and explicit body
+extension. Independent actions and accessibility elements inside destination
+artwork are outside admission. See [ADR-0053](adr/0053-scaffold-navigation-shell.md#appbars-in-a-paired-shell)
+and [ADR-0061](adr/0061-passive-navigation-destination-artwork.md).
 The [Flutter 3.47.2 audit](tasks/phase_15_navigation_bar_production.md#complete-pinned-flutter-api-audit)
 classifies the remaining appearance properties.
 

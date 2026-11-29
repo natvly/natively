@@ -229,6 +229,34 @@ presentation. Each branch has an ordinary Navigator. The first declared
 route identifies and opens its branch by default. Disabled destinations keep
 their mounted branch and can be selected programmatically.
 
+### AppBars in a paired NavigationShell
+
+For a title or action that belongs to every tab, set `appBar` on the
+Scaffold whose body is `shell`. For branch-specific actions or Search,
+set `appBar` on the Scaffold for that branch route. Use both to place
+the shell bar above the selected branch's bar. Either slot can be
+empty, and the shell bar and its actions are retained when tabs change.
+
+```dart
+return Scaffold(
+  appBar: const AppBar(title: Text('Workspace')),
+
+  body: shell,
+
+  bottomNavigationBar: NavigationBar(
+    selectedIndex: shell.currentIndex,
+    onDestinationSelected: shell.goBranch,
+    destinations: destinations,
+  ),
+);
+```
+
+Each bar follows its route's Back, Search and primary scroll. For
+example, scrolling a branch list affects that branch's bar without
+collapsing the shell's bar. On Android use a standard title size for
+the shell bar. A branch Scaffold can still use the existing Android
+medium or large title with an eligible vertical scroll body.
+
 ## Native appearance
 
 ### UIKit standard and scroll-edge colors

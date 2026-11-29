@@ -1488,7 +1488,9 @@ class NavigationShell extends StatelessWidget {
 
   /// Creates two through five retained branches and supplies a shell to builder.
   /// Put that shell directly in Scaffold.body with a direct NavigationBar whose
-  /// selectedIndex is shell.currentIndex. Mounted branch count, order, keys and
+  /// selectedIndex is shell.currentIndex. An outer Scaffold.appBar stays above
+  /// the active branch's own appBar, when present, and is retained across tabs.
+  /// Mounted branch count, order, keys and
   /// route-first/body form cannot change; remount for a different configuration.
   /// Supply iOS presentation policies on the paired [NavigationBar.ios].
   static Widget builder({

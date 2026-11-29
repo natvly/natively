@@ -702,6 +702,9 @@ final class NativeSelectedIconTests: XCTestCase {
         XCTAssertFalse(editor.controller.isActive)
         XCTAssertFalse(editor.awaitsTabEditorDismissal)
         XCTAssertTrue(roots[1].superview === shell.searchOwner?.view)
+        XCTAssertEqual(controller.view.backgroundColor, .clear)
+        XCTAssertEqual(roots[0].superview?.backgroundColor, .clear)
+        XCTAssertEqual(roots[1].superview?.backgroundColor, .systemBackground)
 
         shell.configure(try XCTUnwrap(NativelyTabShellView.Configuration.decode("[1,\(rows),13]")), roots: roots)
         shell.commitSelection()
@@ -1013,6 +1016,7 @@ final class NativeSelectedIconTests: XCTestCase {
         shell.commitSelection()
         let tabs = try XCTUnwrap(owner.children.compactMap { $0 as? UITabBarController }.first)
         let firstPane = try XCTUnwrap(tabs.selectedViewController)
+        XCTAssertEqual(firstPane.view.backgroundColor, .clear)
         let checkRetainedItem: () -> Void
         if #available(iOS 27.0, *) {
             let items = tabs.tabs
@@ -1039,6 +1043,7 @@ final class NativeSelectedIconTests: XCTestCase {
         shell.configure(try XCTUnwrap(NativelyTabShellView.Configuration.decode(second)), roots: roots)
         shell.commitSelection()
         checkRetainedItem()
+        XCTAssertEqual(tabs.selectedViewController?.view.backgroundColor, .clear)
         XCTAssertTrue(roots[0].superview === firstPane.view)
         shell.detach()
     }

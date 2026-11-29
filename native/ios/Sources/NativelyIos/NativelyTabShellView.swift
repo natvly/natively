@@ -1800,9 +1800,12 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
             precondition(configuration.customization == value.customization)
         }
         if panes.isEmpty {
-            panes = roots.map { _ in
+            panes = roots.indices.map { index in
                 let pane = Pane()
-                pane.view.backgroundColor = .systemBackground
+                // Before a branch route paints, expose the enclosing Scaffold.
+                // The dedicated UIKit Search pane retains its own backing.
+                let isSearchPane = value.search != nil && index == roots.count - 1
+                pane.view.backgroundColor = isSearchPane ? .systemBackground : .clear
                 pane.onViewportChange = { [weak self] in self?.scheduleViewport() }
                 return pane
             }
@@ -2067,6 +2070,7 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         guard let presenter = responder as? UIViewController else { return }
         presenter.addChild(tabs)
         tabs.view.frame = bounds
+        tabs.view.backgroundColor = .clear
         addSubview(tabs.view)
         tabs.didMove(toParent: presenter)
     }

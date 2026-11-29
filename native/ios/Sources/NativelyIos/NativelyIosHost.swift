@@ -1581,6 +1581,14 @@ public final class NativelyIosHost: NSObject {
         reconcilePublishedStandaloneScrolls()
 
         emitPublicationPublished(command)
+        for id in stagedIds {
+            guard let root = nativeView(id), let slot = root.superview as? NativelySubtreeSlot,
+                  slot.content === root else { continue }
+            // Layout can have completed under the publication hold without
+            // delivering its allocation. Offer that geometry after the ack.
+            slot.layoutIfNeeded()
+            slot.publishBounds()
+        }
         return .ok
         #else
         return .publicationPlatformUnavailable
@@ -5761,11 +5769,11 @@ public final class NativelyIosHost: NSObject {
                 append(UInt32(1).littleEndian); append(UInt32(visible ? 1 : 0).littleEndian); append(context.serial.littleEndian)
                 for size in [offer.width, offer.height, allocation.width, allocation.height] { append(Double(size).bitPattern.littleEndian) }
                 let payload = Array(data)
-                if slot.lastPayload != payload {
-                    slot.lastPayload = payload
-                    self.dispatch(nodeId: rootId, eventType: "hostedBounds", payload: payload)
-                    self.scheduleRuntimeFrame()
-                }
+                let event = EventKey(nodeId: rootId, eventType: "hostedBounds")
+                guard slot.lastPayload != payload, self.liveEventDispatcher(for: event) != nil else { return }
+                slot.lastPayload = payload
+                self.dispatch(nodeId: rootId, eventType: event.eventType, payload: payload)
+                self.scheduleRuntimeFrame()
             }
             if let item = nativeItem(id) {
                 if item.customView !== slot { rebindHostedEvents(id) { item.customView = slot } }
@@ -7724,12 +7732,15 @@ public final class NativelyIosHost: NSObject {
     }
     #endif
 
+    private func liveEventDispatcher(for key: EventKey) -> NativelyEventDispatcher? {
+        guard !isPublicationHeldNode(key.nodeId), !isStagedPublicationNode(key.nodeId),
+              registeredEvents.contains(key) else { return nil }
+        return eventDispatcher
+    }
+
     private func dispatch(nodeId: UInt64, eventType: String, payload: [UInt8]? = nil) {
         let key = EventKey(nodeId: nodeId, eventType: eventType)
-        guard !isPublicationHeldNode(nodeId), !isStagedPublicationNode(nodeId),
-              registeredEvents.contains(key), let eventDispatcher else {
-            return
-        }
+        guard let eventDispatcher = liveEventDispatcher(for: key) else { return }
         eventType.withCString { cString in
             if let payload = payload, !payload.isEmpty {
                 payload.withUnsafeBytes { rawBuffer in

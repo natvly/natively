@@ -47,6 +47,45 @@ A selected tab can accept a reselect intent. It delivers one
 `goBranch` is called with the current branch. An accepted new branch
 may be lazy. Programmatic selection never synthesizes a tap.
 
+## AppBars in a paired shell
+
+The paired Scaffold may use its ordinary `appBar` slot. A branch
+Scaffold may independently declare its own AppBar. When both are
+present, the shell's bar is above the selected branch's bar. Either
+slot may be omitted, including in a branch with no bar at all. Branch
+selection preserves the enclosing Scaffold and its native AppBar.
+
+UIKit uses the enclosing route's existing navigation item for the shell
+bar, and the selected branch Navigator's route item for the branch bar.
+Android uses the existing measured Scaffold slot for the shell bar and
+the branch Scaffold's slot or collapsing envelope for its own bar.
+Each Scaffold reserves its own occupied geometry. The paired controller
+continues to measure the selected pane in that remaining viewport,
+including its local safe area. Route-local scroll selection, Back and
+Search keep their existing owners. The branch's scrolling does not
+supply a primary scroll view to the outer AppBar. Two Search
+declarations have independent controllers and are presented by their
+respective native routes under the platform's presentation rules.
+
+Android's existing collapsing AppBar restriction with a bottom
+navigation bar applies to the paired outer Scaffold. An ordinary
+branch Scaffold can use its own eligible collapsing AppBar. The
+existing paired restrictions on floating actions and explicit body
+extension remain. This uses the existing AppBar, route and tab
+projection without an additional transport field or host capability.
+
+The ordinary iOS pane and its paired controller view use transparent
+backings, exposing the enclosing Scaffold surface while its first route
+prepares. Keep the UIKit-selected pane and the existing
+viewport and publication timing. The branch paints its own surface when
+published. The native Search pane retains its own backing.
+
+The existing iOS route-publication guard still suppresses staged and held
+events. A hosted AppBar allocation is remembered only when the existing
+event dispatcher can deliver it. After publication acknowledgement, the
+newly published hosted roots report their current native allocation once,
+including when it was measured during staging and has not changed.
+
 ## Independent NavigationBar
 
 The independent controlled selector for an ordinary Scaffold footer and

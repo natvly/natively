@@ -21,10 +21,11 @@ class _BarMeasurement extends FakeIntrinsicMeasurementService {
 }
 
 class _ApplicationThemedBar extends StatelessWidget {
-  const _ApplicationThemedBar({required this.paired, this.ios});
+  const _ApplicationThemedBar({required this.paired, this.ios, this.appBar});
 
   final bool paired;
   final IOSNavigationBarOptions? ios;
+  final AppBar? appBar;
 
   @override
   Widget build(BuildContext context) {
@@ -38,20 +39,23 @@ class _ApplicationThemedBar extends StatelessWidget {
       ],
 
       builder: (context, shell) =>
-          _ApplicationBarScaffold(shell: shell, ios: ios),
+          _ApplicationBarScaffold(shell: shell, ios: ios, appBar: appBar),
     );
   }
 }
 
 class _ApplicationBarScaffold extends StatelessWidget {
-  const _ApplicationBarScaffold({this.shell, this.ios});
+  const _ApplicationBarScaffold({this.shell, this.ios, this.appBar});
 
   final NavigationShell? shell;
   final IOSNavigationBarOptions? ios;
+  final AppBar? appBar;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: appBar,
+
       body: shell ?? const SizedBox.expand(),
 
       bottomNavigationBar: NavigationBar(
@@ -204,6 +208,82 @@ void main() {
       );
     },
   );
+
+  for (final platform in [1, 2]) {
+    test('paired shell retains its outer AppBar on platform $platform', () {
+      final scheduler = DeterministicScheduler();
+      final measurement = _BarMeasurement();
+      NativeControlRoot configuration(AppBar? appBar) {
+        return NativeControlRoot(
+          measurementService: measurement,
+
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(360, 640)),
+
+            child: _ApplicationThemedBar(paired: true, appBar: appBar),
+          ),
+        );
+      }
+
+      final root =
+          configuration(
+              AppBar(toolbarHeight: platform == 2 ? 48 : null),
+            ).createElement()
+            ..assignScheduler(scheduler)
+            ..updateMeasurementContext(
+              ConfiguredButtonMeasurementContext(
+                platform: platform,
+                mappingVersion: platform == 1 ? 4 : 3,
+                metricContextSerial: 1,
+                density: 1,
+                locale: 'en',
+                resourceIdentity: 'test',
+                navigationBarOptionsVersion: 1,
+                staticAppBarMeasurementVersion: 1,
+              ),
+            )
+            ..mount(null, null);
+      addTearDown(root.deactivate);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+
+      NativeTreeSnapshot materialize() {
+        scheduler.flush();
+        root.layoutNode.layout(
+          const BoxConstraints.tightFor(width: 360, height: 640),
+        );
+        owner.flushLayout();
+        return root.materialise(root);
+      }
+
+      final before = materialize();
+      final appBar = before.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'AppBar',
+      );
+      final shell = before.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'NavigationShell',
+      );
+      expect(appBar.hasNativeOwnedGeometry, platform == 1);
+      expect(shell.frame.top, platform == 2 ? 48 : 0);
+
+      root.dispatchEvent(
+        NativeEventDescriptor(nodeId: shell.id, eventType: 'tabIntent'),
+        Uint8List.fromList([1]),
+      );
+      final selected = materialize();
+      expect(selected[appBar.id], appBar);
+      final declaration =
+          (selected[shell.id]!.properties['navigationShell']!
+                  as NativeStringValue)
+              .value;
+      expect((jsonDecode(declaration) as List).first, 1);
+
+      root.update(configuration(null));
+      final cleared = materialize();
+      expect(cleared[appBar.id], isNull);
+      expect(cleared[shell.id]!.frame.top, 0);
+    });
+  }
 
   for (final (paired, capability) in [
     (false, 3),

@@ -48,8 +48,10 @@ class Scaffold extends StatelessWidget {
   final Widget? body;
 
   /// Top content, measured as an ordinary widget or hosted as a native [AppBar].
-  /// Null reserves no bar. Android medium/large AppBars use native collapse and
-  /// reject bottom bars, floating actions, behind-bar extension and sheet hosting.
+  /// In a paired NavigationShell, this slot is above the active branch and
+  /// stays mounted when tabs change. Each branch can have its own [AppBar].
+  /// Null reserves no bar. Android medium/large AppBars use native collapse
+  /// and reject bottom bars, floating actions, behind-bar extension and sheets.
   final Widget? appBar;
 
   /// Bottom content. Null reserves no bottom bar; a standalone [NavigationBar]
@@ -91,12 +93,12 @@ class Scaffold extends StatelessWidget {
     final media = MediaQuery.maybeOf(context);
     final pairedShell = pairNavigationShell(context, body, bottomNavigationBar);
     if (pairedShell != null &&
-        (appBar != null ||
-            floatingActionButton != null ||
+        (floatingActionButton != null ||
             extendBodyBehindAppBar ||
             extendBody)) {
       throw UnsupportedError(
-        'The paired navigation shell requires a body-only Scaffold with its NavigationBar.',
+        'A paired navigation shell does not support outer Scaffold floating '
+        'actions or explicit body extension.',
       );
     }
     final resize =

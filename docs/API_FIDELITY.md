@@ -2102,6 +2102,15 @@ UIKit chooses the native bar item shape and grouping. An isolated prominent
 system item can use an authored symbol foreground independently of its fill.
 The accepted context for `IOSButtonStyle` now excludes AppBar IconButton
 slots. Configured text and ordinary body button styling retain their contracts.
+The [29 November correction](adr/0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
+changes contextual admission on iOS in both AppBar slots. All IconButton
+constructors project an image-only system item. Glyph size, tint, enabled
+and selected state, ordinary activation, and declared state colors remain
+admitted. Shared control geometry, overlay, shape and border have no
+UIKit bar-item effect. Control-only focus, hover/long-press callbacks,
+callback-controlled menus and live composed children are outside this
+placement's admitted surface. The same pinned inventories and Android/body
+mappings still apply.
 
 The existing complete pinned Flutter 3.47.2 AppBar inventory (34 constructor
 entries) and IconButton inventories (26 entries per constructor, 26 styleFrom
@@ -2109,9 +2118,9 @@ entries) remain the baseline audit. No baseline classification changes.
 `AppBar.ios`, `IconButton.ios: IOSIconButtonConfiguration`,
 `IOSAppBarStyle.actionGroups`, `IOSBarActionGroup.keys`, and the sealed cases
 `IOSIconButtonStyle` / `IOSBarItemStyle` are intentional Natively extensions.
-All four IconButton constructors expose the same field. Standalone buttons reject IOSBarItemStyle. IOSIconButtonStyle selects configured
-hosting; IOSBarItemStyle normally selects system hosting and rejects control-only
-options. Its owner-approved prominent(fill:) case also maps text-bearing buttons
+All four IconButton constructors expose the same field. Body buttons reject
+IOSBarItemStyle. The AppBar uses IOSBarItemStyle for system-item appearance.
+Its owner-approved prominent(fill:) case also maps text-bearing buttons
 in either slot to content-only configured controls inside prominent bar items;
 UIKit owns their background and toolbar interaction.
 

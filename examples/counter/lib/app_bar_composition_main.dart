@@ -1,7 +1,22 @@
 // ignore_for_file: avoid_print
 import 'package:natively/natively.dart';
+import 'package:natively_widgets/natively_widgets.dart'
+    show NativeControlRootElement;
 
 void main() => runApp(const NativeApp(home: AppBarCompositionExample()));
+
+bool _usesSystemItems(BuildContext context) {
+  for (
+    Element? element = context as Element;
+    element != null;
+    element = element.parent
+  ) {
+    if (element is NativeControlRootElement) {
+      return element.measurementContext?.platform == 1;
+    }
+  }
+  return false;
+}
 
 /// Runnable acceptance example; these components are application composition.
 class AppBarCompositionExample extends StatefulWidget {
@@ -258,15 +273,23 @@ class _ProfileAction extends StatelessWidget {
   final void Function() onPressed;
 
   @override
-  Widget build(BuildContext context) => IconButton.filled(
-    tooltip: 'Open Alex profile${status ? ", available" : ""}',
-    onPressed: enabled ? onPressed : null,
-    isSelected: selected,
-    style: styled
-        ? IconButton.styleFrom(backgroundColor: const Color(0xFF455A64))
-        : null,
-    icon: _StatusAvatar(status: status),
-  );
+  Widget build(BuildContext context) {
+    return IconButton.filled(
+      tooltip: 'Open Alex profile${status ? ", available" : ""}',
+      onPressed: enabled ? onPressed : null,
+      isSelected: selected,
+      style: styled
+          ? IconButton.styleFrom(backgroundColor: const Color(0xFF455A64))
+          : null,
+
+      icon: _usesSystemItems(context)
+          ? const Icon.adaptive(
+              material: Icons.person,
+              sfSymbol: SFSymbols.person,
+            )
+          : _StatusAvatar(status: status),
+    );
+  }
 }
 
 class _UnreadAction extends StatelessWidget {
@@ -286,15 +309,20 @@ class _UnreadAction extends StatelessWidget {
   final void Function() onPressed;
 
   @override
-  Widget build(BuildContext context) => IconButton.filled(
-    tooltip: '$name${count == null ? "" : ", $count unread"}',
-    onPressed: enabled ? onPressed : null,
-    isSelected: selected,
-    style: styled
-        ? IconButton.styleFrom(backgroundColor: const Color(0xFF455A64))
-        : null,
-    icon: _UnreadContent(count: count, styled: styled),
-  );
+  Widget build(BuildContext context) {
+    return IconButton.filled(
+      tooltip: '$name${count == null ? "" : ", $count unread"}',
+      onPressed: enabled ? onPressed : null,
+      isSelected: selected,
+      style: styled
+          ? IconButton.styleFrom(backgroundColor: const Color(0xFF455A64))
+          : null,
+
+      icon: _usesSystemItems(context)
+          ? const Icon.adaptive(material: Icons.inbox, sfSymbol: SFSymbols.tray)
+          : _UnreadContent(count: count, styled: styled),
+    );
+  }
 }
 
 class _UnreadContent extends StatefulWidget {

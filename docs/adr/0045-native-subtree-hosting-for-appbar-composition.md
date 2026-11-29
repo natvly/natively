@@ -206,6 +206,13 @@ callback to invent here. Test real completion, failure, replace and remove paths
 
 The mappings below are implemented as **experimental**, with verified execution limited to the runtimes in the task report. Native OS behavior is separate from the new host-protocol capability. Older-runtime execution remains open.
 
+The [29 November native-item correction](0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
+requires an Icon terminal for an iOS AppBar IconButton. The historical
+AppBar IconButton rows below describe evidence for the former live
+configured-control path. The correction leaves distinct passive AppBar
+slots, body IconButton content and Android unchanged. Toolbar artwork needs
+its own decision before any passive image capture path is admitted.
+
 | Composition | UIKit iOS 16+ | Android API 24+ (existing minimum) | First-slice boundary |
 | --- | --- | --- | --- |
 | Passive leading | Item customView containing hosted root | Same retained leading sibling in corrected native chrome row; generalize its Button-only attachment to View | No button, native background, action, focus stop or accessibility announcement is invented |

@@ -24,12 +24,12 @@ they are never flattened or discarded. Existing AppBar button hosting and body
 trigger composition requirements remain independent. Unknown versions are not
 forward-compatible guesses.
 
-The [current Chat example](../examples/chat/lib/features/chat/presentation/widgets/chat_options.dart)
-uses its same ordinary single-phone IconButton and flat MenuAnchor on matched
-hosts. Its full-page action substitute has been removed. The [older availability
-example](tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/examples/availability_fallback.dart)
-and earlier query evidence remain historical; their checksums are unchanged.
-They do not establish the new action-sheet fallback. See [current capability
+For a callback-controlled menu in an iOS AppBar, use a text-bearing
+`TextButton` or `TextButton.icon` trigger. An AppBar `IconButton` is a system
+bar item, and UIKit's user-activated item menu does not supply the existing
+`MenuController` opening and completion contract. Body and Android icon
+triggers retain their existing mappings. See the [availability example](../examples/counter/lib/native_menu_availability_main.dart)
+and [current capability
 query](tasks/native_menu_capability_query_2026-11-08/README.md) and
 [action-sheet contract/evidence](tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
 

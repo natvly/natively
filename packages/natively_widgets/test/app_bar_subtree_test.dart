@@ -460,7 +460,7 @@ void main() {
     replacement.unmount();
   });
 
-  for (final platform in [1, 2]) {
+  for (final platform in [2]) {
     test(
       'reassembly replaces a hosted handset inside its retained menu ($platform)',
       () {
@@ -1078,7 +1078,7 @@ void main() {
     });
   }
 
-  for (final platform in [1, 2]) {
+  for (final platform in [2]) {
     test(
       'explicit nested icons retain native identity on platform $platform',
       () {

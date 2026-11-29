@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:natively/natively.dart';
 
 import 'chat_call_icon.dart';
@@ -18,8 +20,9 @@ class ChatOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inheritsIconDefaults = IconButton.supportsComposedIconDefaults(
-      context,
+    const phone = Icon.adaptive(
+      material: Icons.call_outlined,
+      sfSymbol: SFSymbols.phone,
     );
 
     return MenuAnchor(
@@ -35,17 +38,26 @@ class ChatOptions extends StatelessWidget {
           child: const Text('Development tools'),
         ),
       ],
-      builder: (_, controller, _) => IconButton(
-        tooltip: 'Call and chat options',
-        onPressed: controller.open,
+      builder: (context, controller, _) {
+        if (Platform.isIOS) {
+          return TextButton.icon(
+            onPressed: controller.open,
 
-        icon: inheritsIconDefaults
-            ? const ChatCallIcon()
-            : const Icon.adaptive(
-                material: Icons.call_outlined,
-                sfSymbol: SFSymbols.phone,
-              ),
-      ),
+            icon: phone,
+
+            label: const Text('Options'),
+          );
+        }
+
+        return IconButton(
+          tooltip: 'Call and chat options',
+          onPressed: controller.open,
+
+          icon: IconButton.supportsComposedIconDefaults(context)
+              ? const ChatCallIcon()
+              : phone,
+        );
+      },
     );
   }
 }

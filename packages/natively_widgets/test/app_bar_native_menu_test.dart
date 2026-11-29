@@ -10,7 +10,9 @@ import 'package:natively_widgets/natively_widgets.dart' hide VoidCallback;
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
-import '../../../docs/tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/examples/availability_fallback.dart';
+// Exercise the same application fallback that ships in the runnable example.
+// ignore: avoid_relative_lib_imports
+import '../../../examples/counter/lib/native_menu_availability_main.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
@@ -45,7 +47,7 @@ class _Consumer implements MutationConsumer {
 class _Fixture {
   _Fixture(
     Widget child, {
-    int platform = 2,
+    this.platform = 2,
     int? capability = 2,
     int subtreeCapability = 1,
     int? iosMajor,
@@ -90,6 +92,7 @@ class _Fixture {
   }
 
   final TextDirection direction;
+  final int platform;
 
   final owner = LayoutOwner();
   final measurement = _Measurement();
@@ -102,7 +105,7 @@ class _Fixture {
       textDirection: direction,
       child: MediaQuery(
         data: const MediaQueryData(size: Size(400, 800)),
-        child: child,
+        child: _MenuTestPlatform(platform: platform, child: child),
       ),
     ),
   );
@@ -131,6 +134,16 @@ class _Fixture {
     root.update(config(child));
     engine.flush();
   }
+}
+
+class _MenuTestPlatform extends InheritedWidget {
+  const _MenuTestPlatform({required this.platform, required super.child});
+
+  final int platform;
+
+  @override
+  bool updateShouldNotify(_MenuTestPlatform oldWidget) =>
+      platform != oldWidget.platform;
 }
 
 class _MenuBar extends StatelessWidget {
@@ -169,20 +182,32 @@ class _MenuBar extends StatelessWidget {
           builder: (context, controller, child) {
             expect(MenuController.maybeOf(context), same(controller));
             observations?.add(MenuController.maybeIsOpenOf(context));
+            final VoidCallback? press = enabled
+                ? () {
+                    if (!decline) controller.open();
+                  }
+                : null;
+            const symbol = Icon.adaptive(
+              material: Icons.more_vert,
+              sfSymbol: SFSymbols.ellipsis,
+            );
+            if (context
+                    .getInheritedWidgetOfExactType<_MenuTestPlatform>()!
+                    .platform ==
+                1) {
+              return TextButton.icon(
+                key: triggerKey,
+                onPressed: press,
+                label: const Text('Account'),
+                icon: symbol,
+              );
+            }
             return IconButton(
               key: triggerKey,
               tooltip: 'Account',
-              onPressed: enabled
-                  ? () {
-                      if (!decline) controller.open();
-                    }
-                  : null,
-              icon: avatar
-                  ? const _Avatar()
-                  : const Icon.adaptive(
-                      material: Icons.more_vert,
-                      sfSymbol: SFSymbols.ellipsis,
-                    ),
+              onPressed: press,
+
+              icon: avatar ? const _Avatar() : symbol,
             );
           },
         ),
@@ -367,118 +392,34 @@ class _EquivalentTrigger extends StatelessWidget {
   );
 }
 
-class _AppBarSurfaceTrigger extends StatelessWidget {
-  const _AppBarSurfaceTrigger({
-    required this.menu,
-    required this.leading,
-    required this.profile,
-    required this.ios,
-    this.avatar = false,
-  });
+class _AppBarMenuTrigger extends StatelessWidget {
+  const _AppBarMenuTrigger({required this.leading});
 
-  final bool menu;
   final bool leading;
-  final int profile;
-  final IOSButtonConfiguration? ios;
-  final bool avatar;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: leading
-          ? _AppBarSurfaceAnchor(
-              menu: menu,
-              profile: profile,
-              ios: ios,
-              avatar: avatar,
-            )
-          : null,
-      actions: [
-        if (!leading)
-          _AppBarSurfaceAnchor(
-            menu: menu,
-            profile: profile,
-            ios: ios,
-            avatar: avatar,
-          ),
-      ],
-    ),
-  );
-}
-
-class _AppBarSurfaceAnchor extends StatelessWidget {
-  const _AppBarSurfaceAnchor({
-    required this.menu,
-    required this.profile,
-    required this.ios,
-    required this.avatar,
-  });
-
-  final bool menu;
-  final int profile;
-  final IOSButtonConfiguration? ios;
-  final bool avatar;
-
-  @override
-  Widget build(BuildContext context) => menu
-      ? MenuAnchor(
-          menuChildren: const [MenuItemButton(child: Text('Unavailable'))],
-          builder: (context, controller, child) => _AppBarSurfaceIcon(
-            profile: profile,
-            ios: ios,
-            avatar: avatar,
-            onPressed: controller.open,
-          ),
-        )
-      : _AppBarSurfaceIcon(
-          profile: profile,
-          ios: ios,
-          avatar: avatar,
-          onPressed: () {},
-        );
-}
-
-class _AppBarSurfaceIcon extends StatelessWidget {
-  const _AppBarSurfaceIcon({
-    required this.profile,
-    required this.ios,
-    required this.avatar,
-    required this.onPressed,
-  });
-
-  final int profile;
-  final IOSButtonConfiguration? ios;
-  final bool avatar;
-  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final icon = avatar
-        ? const _Avatar()
-        : const Icon.adaptive(
-            material: Icons.more_horiz,
+    final menu = MenuAnchor(
+      menuChildren: const [MenuItemButton(child: Text('Unavailable'))],
+
+      builder: (context, controller, child) {
+        return IconButton(
+          onPressed: controller.open,
+          ios: const IOSBarItemStyle.standalone(),
+
+          icon: const Icon.adaptive(
+            material: Icons.more_vert,
             sfSymbol: SFSymbols.ellipsis,
-          );
-    return switch (profile) {
-      2 => IconButton.filled(
-        tooltip: 'Options',
-        onPressed: onPressed,
-        icon: icon,
-        ios: ios,
+          ),
+        );
+      },
+    );
+    return Scaffold(
+      appBar: AppBar(
+        leading: leading ? menu : null,
+        actions: leading ? const [] : [menu],
       ),
-      3 => IconButton.filledTonal(
-        tooltip: 'Options',
-        onPressed: onPressed,
-        icon: icon,
-        ios: ios,
-      ),
-      _ => IconButton(
-        tooltip: 'Options',
-        onPressed: onPressed,
-        icon: icon,
-        ios: ios,
-      ),
-    };
+    );
   }
 }
 
@@ -1669,138 +1610,26 @@ void main() {
   );
 
   test(
-    'iOS AppBar fitting inputs remain contextual in leading and actions',
+    'iOS AppBar IconButton diagnoses callback-controlled menus in both slots',
     () {
       for (final leading in [true, false]) {
-        for (final (profile, ios, configured)
-            in <(int, IOSButtonConfiguration?, bool)>[
-              (1, null, false),
-              (2, null, false),
-              (3, null, true),
-              (3, const IOSBarItemStyle.standalone(), false),
-              (3, const IOSBarItemStyle.prominent(), false),
-              (3, const IOSBarItemStyle.shared(), false),
-            ]) {
-          final ordinary = _Fixture(
-            _AppBarSurfaceTrigger(
-              menu: false,
-              leading: leading,
-              profile: profile,
-              ios: ios,
-            ),
+        expect(
+          () => _Fixture(
+            _AppBarMenuTrigger(leading: leading),
             platform: 1,
             capability: 3,
-            subtreeCapability: 2,
-          );
-          final associated = _Fixture(
-            _AppBarSurfaceTrigger(
-              menu: true,
-              leading: leading,
-              profile: profile,
-              ios: ios,
+          ),
+          throwsA(
+            isA<UnsupportedError>().having(
+              (error) => error.message,
+              'message',
+              contains('Use TextButton or TextButton.icon'),
             ),
-            platform: 1,
-            capability: 3,
-            subtreeCapability: 2,
-          );
-          final actual = associated.trigger.properties;
-          final expected = ordinary.trigger.properties;
-          final reason = 'leading=$leading profile=$profile ios=$ios';
-          expect(actual['buttonHostedControl'], const NativeValue.int(1));
-          expect(actual.containsKey('hostedSubtreeRoot'), false);
-          expect(actual.containsKey('hostedSubtreeMode'), false);
-          expect(expected.containsKey('menuAnchor'), false);
-          if (ios is IOSBarItemStyle || (ios == null && profile == 2)) {
-            expect(actual['buttonIOSAppearance'], const NativeValue.int(1));
-            expect(
-              actual.containsKey('buttonIOSNativeStyle'),
-              false,
-              reason: '$reason semantic bar content is not an explicit factory',
-            );
-          }
-          expect(
-            expected['buttonHostedControl'],
-            configured ? const NativeValue.int(1) : null,
-            reason: reason,
-          );
-          if (configured) {
-            expect(
-              {
-                for (final entry in actual.entries)
-                  if (entry.key != 'menuAnchor') entry.key: entry.value,
-              },
-              expected,
-              reason: reason,
-            );
-          } else {
-            for (final entry in expected.entries) {
-              expect(
-                actual[entry.key],
-                entry.value,
-                reason: '$reason ${entry.key}',
-              );
-            }
-          }
-        }
+          ),
+        );
       }
     },
   );
-
-  test('iOS configured avatars preserve their existing AppBar factory', () {
-    for (final leading in [true, false]) {
-      for (final ios in const [
-        IOSBarItemStyle.standalone(),
-        IOSBarItemStyle.prominent(),
-        IOSBarItemStyle.shared(),
-      ]) {
-        final ordinary = _Fixture(
-          _AppBarSurfaceTrigger(
-            menu: false,
-            leading: leading,
-            profile: 3,
-            ios: ios,
-            avatar: true,
-          ),
-          platform: 1,
-          capability: 3,
-          subtreeCapability: 2,
-        );
-        final associated = _Fixture(
-          _AppBarSurfaceTrigger(
-            menu: true,
-            leading: leading,
-            profile: 3,
-            ios: ios,
-            avatar: true,
-          ),
-          platform: 1,
-          capability: 3,
-          subtreeCapability: 2,
-        );
-        final expected = ordinary.trigger.properties;
-        final actual = associated.trigger.properties;
-        expect(expected['buttonHostedControl'], const NativeValue.int(1));
-        expect(expected['buttonIOSNativeStyle'], const NativeValue.bool(true));
-        expect(
-          actual['buttonIOSNativeStyle'],
-          expected['buttonIOSNativeStyle'],
-        );
-        expect(actual['hostedSubtreeMode'], expected['hostedSubtreeMode']);
-        expect(
-          {
-            for (final entry in actual.entries)
-              if (!{'menuAnchor', 'hostedSubtreeRoot'}.contains(entry.key))
-                entry.key: entry.value,
-          },
-          {
-            for (final entry in expected.entries)
-              if (entry.key != 'hostedSubtreeRoot') entry.key: entry.value,
-          },
-          reason: 'leading=$leading ios=$ios',
-        );
-      }
-    }
-  });
 
   test('Android menu association preserves ordinary button configuration', () {
     for (final avatar in [false, true]) {
@@ -2134,7 +1963,7 @@ void main() {
       },
     );
 
-    test('platform $platform controller replacement and retained avatar', () {
+    test('platform $platform controller replacement and retained trigger', () {
       _Avatar.mounts = 0;
       final a = MenuController(), b = MenuController();
       final f = _Fixture(_AvatarBar(controller: a), platform: platform);
@@ -2148,7 +1977,7 @@ void main() {
       expect(() => a.open(), throwsStateError);
       a.close();
       expect(f.trigger.id, id);
-      expect(_Avatar.mounts, 1);
+      expect(_Avatar.mounts, platform == 2 ? 1 : 0);
       _observe(f, true, owner: owner);
       expect(b.isOpen, false);
       f.update(const Text('Removed'));

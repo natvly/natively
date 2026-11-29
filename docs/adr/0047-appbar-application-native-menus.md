@@ -132,6 +132,13 @@ The owner subsequently clarified removal of nativeMenu from **all ordinary butto
 
 ## Public decision
 
+The [29 November native-item correction](0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
+supersedes iOS AppBar IconButton admission in this ADR. UIKit's user-activated
+item menu cannot implement the ordinary callback's authorization, the
+programmatic controller, and observation of matching dismissal. The existing
+TextButton/TextButton.icon AppBar triggers, body controls and Android paths
+retain their mappings. An explicit automatic native bar-menu API is deferred.
+
 `MenuAnchor` associates declarations with exactly one eligible existing AppBar or body button under approved E1–E4. Its ordinary callback decides whether to request opening. `IconButton`, `TextButton`, `TextButton.icon`, all IconButton variants and `Button` retain their previous contracts: **null onPressed means disabled**. Menu association never enables a button or bypasses its callback. Native long press cannot authorize unsolicited application-menu presentation.
 
 The experimental bounded surface is:

@@ -15,6 +15,9 @@ typedef MenuAnchorChildBuilder =
 /// different. UIKit 17.4+ uses the retained UIButton; automatic More keeps its
 /// separately approved edit-menu wrapper. Matched iOS16–17.3 hosts use a native action sheet for flat, unstyled,
 /// text-only MenuItemButton actions; checked items, submenus and icons reject.
+/// In an iOS AppBar use [TextButton] or [TextButton.icon] for a callback-controlled
+/// menu. An AppBar [IconButton] uses a UIKit system item. Body IconButtons
+/// retain native menu support.
 /// Check [isSupported] before declaring an anchor
 /// and provide an application alternative; unsupported declarations reject
 /// before publication. See docs/NATIVE_MENUS.md and ADR-0047.

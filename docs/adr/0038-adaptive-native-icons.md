@@ -2035,6 +2035,35 @@ property remain valid. An older OS receives the resolved foreground as
 ordinary glyph tint, with the existing fill-as-tint fallback when foreground is
 absent. Android receives its existing ButtonStyle properties.
 
+#### Owner correction — native iOS AppBar IconButton identity (2026-11-29)
+
+An IconButton in either iOS AppBar slot is a system image UIBarButtonItem.
+This includes all four constructors, non-layout wrappers, local/component
+styles and retained updates. The item has no custom view. UIKit determines
+its surface, geometry, hit area, interaction and accessibility. Explicit
+IOSBarItemStyle selects the bar appearance. Otherwise shared background can
+request native prominence, filled defaults to prominent and tonal uses a
+standalone plain item where the slot permits isolation. Outlined uses the
+plain system appearance. Before iOS 26 the existing tint fallback applies.
+
+Keep icon resource, glyph size and tint, enabled/selected state, the current
+ordinary callback, and state-resolved glyph or fill from declared widget and
+application-controlled state. UIKit owns transient press, hover and focus
+feedback. Shared padding, bounds, border, shape, overlay, alignment, density
+and control feedback configuration do not configure this item on iOS. They
+retain their existing Android and body behavior. No new wire field or host
+version is needed.
+
+An iOS AppBar IconButton that requests live composed content, a secondary
+long-press/hover callback, explicit focus control or a callback-controlled
+MenuAnchor fails with an actionable diagnostic before publication. Use an
+Icon terminal for system artwork. The existing body controls and the
+TextButton/TextButton.icon AppBar menu paths remain available. Direct
+user-activated UIKit bar menus need an explicit declaration and cannot
+substitute for MenuController's authorization and observed lifecycle.
+Passive toolbar artwork is a separate follow-up. Do not implicitly snapshot
+an existing live subtree.
+
 
 Implementation checkpoint — 2026-10-26: the approved constructor precedence is
 implemented using existing system/configured representations on both AppBar slots.

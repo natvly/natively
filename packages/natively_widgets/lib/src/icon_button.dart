@@ -290,7 +290,8 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
   int get hashCode => Object.hash(_kind, fill, foregroundColor);
 }
 
-/// A native icon control. AppBar hosts the default variant as a system item.
+/// A native icon control. On iOS, either AppBar slot uses a system bar item
+/// and requires an [Icon] terminal, optionally behind non-layout wrappers.
 /// Passive live content also works in the body when the parent supplies finite
 /// maximum width and height, for example with ConstrainedBox. Dart owns its outer
 /// frame; the existing native button fitter allocates its content. See ADR-0045.
@@ -470,8 +471,8 @@ class IconButton extends NativeControl {
   /// Normal icon content; only the documented native icon/composition subset is admitted.
   final Widget icon;
 
-  /// Explicit UIKit configuration. Use IOSBarItemStyle in AppBar slots and
-  /// IOSButtonStyle on body controls. An explicit plain bar variant leaves
+  /// Explicit UIKit configuration. Use [IOSBarItemStyle] in AppBar slots and
+  /// [IOSButtonStyle] on body controls. An explicit plain bar variant leaves
   /// shared background style to Android.
   final IOSButtonConfiguration? ios;
 
@@ -491,7 +492,9 @@ class IconButton extends NativeControl {
   /// Requests initial native focus when true; defaults false, not a repeated focus command.
   final bool autofocus;
 
-  /// Local style resolved ahead of legacy visual fields, component theme and native defaults.
+  /// Local style resolved ahead of legacy visual fields, component theme and
+  /// native defaults. An iOS AppBar item uses shared glyph styling and the
+  /// admitted prominent fill. UIKit owns its geometry and feedback.
   final ButtonStyle? style;
 
   /// Optional application-owned style-state controller. Retain and dispose it with
@@ -609,12 +612,9 @@ class IconButton extends NativeControl {
     }
   }
 
-  bool _requiresHostedControl({
-    required bool useBarItemAppearance,
-    bool useBarItemColors = false,
-  }) =>
+  bool get _requiresHostedControl =>
       _iosStyle != null ||
-      (style != null && !useBarItemColors) ||
+      style != null ||
       iconSize != null ||
       padding != null ||
       alignment != null ||
@@ -630,42 +630,10 @@ class IconButton extends NativeControl {
       focusNode != null ||
       statesController != null ||
       enableFeedback != null ||
-      (_profile != 1 && !useBarItemAppearance) ||
+      _profile != 1 ||
       autofocus ||
       (clipBehavior ?? Clip.none) != Clip.none ||
       isSemanticButton == false;
-
-  // A styleFrom foreground creates an implicit Material overlay. UIKit owns
-  // feedback for a native bar item, so only an explicit overlay needs hosting.
-  static bool _hasOnlyBarItemColors(ButtonStyle style) {
-    final overlay = style.overlayColor;
-    bool nativeColor(WidgetStateProperty<Color?>? value) =>
-        value == null ||
-        value is WidgetStatePropertyAll<Color?> ||
-        value is _ButtonStyleFromColor;
-
-    return (style.foregroundColor != null ||
-            style.backgroundColor != null ||
-            style.iconColor != null) &&
-        nativeColor(style.foregroundColor) &&
-        nativeColor(style.backgroundColor) &&
-        nativeColor(style.iconColor) &&
-        (overlay == null ||
-            (overlay is _TextButtonOverlay && overlay.derivedFromForeground)) &&
-        style.textStyle == null &&
-        style.padding == null &&
-        style.minimumSize == null &&
-        style.fixedSize == null &&
-        style.maximumSize == null &&
-        style.alignment == null &&
-        style.iconSize == null &&
-        style.iconAlignment == null &&
-        style.side == null &&
-        style.shape == null &&
-        style.visualDensity == null &&
-        style.tapTargetSize == null &&
-        style.enableFeedback == null;
-  }
 
   /// Builds a local style from ordinary values and optional state colors.
   /// The native control still determines which fields and states it admits.

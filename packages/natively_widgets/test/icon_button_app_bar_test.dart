@@ -732,7 +732,6 @@ class _BarVariant extends StatelessWidget {
     this.iosStyle,
     this.selected = false,
     this.onPressed,
-    this.onLongPress,
     this.iconSize,
   });
 
@@ -743,7 +742,6 @@ class _BarVariant extends StatelessWidget {
   final IOSButtonStyle? iosStyle;
   final bool selected;
   final VoidCallback? onPressed;
-  final VoidCallback? onLongPress;
   final double? iconSize;
 
   @override
@@ -757,7 +755,6 @@ class _BarVariant extends StatelessWidget {
     final button = constructor(
       key: const ValueKey('retained'),
       onPressed: onPressed,
-      onLongPress: onLongPress,
       iconSize: iconSize,
       ios: appearance ?? iosStyle,
       isSelected: selected,
@@ -980,7 +977,7 @@ void main() {
     );
   });
 
-  test('custom transient color resolvers retain the configured control', () {
+  test('UIKit manages press feedback with a custom color resolver', () {
     final fixture = _Fixture(
       _ColorBar(
         style: ButtonStyle(
@@ -993,10 +990,13 @@ void main() {
       ),
     );
     addTearDown(fixture.dispose);
+    final item = saveItem(fixture);
+    expect(item.properties['buttonHostedControl'], isNull);
     expect(
-      saveItem(fixture).properties['buttonHostedControl'],
-      const NativeIntValue(1),
+      item.properties['buttonIconColor'],
+      NativeColorValue(Colors.black.value),
     );
+    expect(item.eventTypes, isNot(contains('buttonPressed')));
   });
 
   test('older iOS maps foreground or fill into its single glyph tint', () {
@@ -1622,18 +1622,72 @@ void main() {
 
   for (final leading in [false, true]) {
     test(
-      'filled requested features retain configured hosting leading $leading',
+      'iOS system item diagnoses unsupported requests, leading $leading',
+      () {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        const bell = Icon.adaptive(
+          material: Icons.notifications_none,
+          sfSymbol: SFSymbols.bell,
+          size: 21,
+        );
+        for (final (button, message) in [
+          (
+            const IconButton(
+              onPressed: null,
+
+              icon: Padding(padding: EdgeInsets.zero, child: bell),
+            ),
+            'requires an Icon terminal',
+          ),
+          (
+            IconButton(onPressed: () {}, onLongPress: () {}, icon: bell),
+            'onLongPress',
+          ),
+          (
+            IconButton(onPressed: () {}, onHover: (_) {}, icon: bell),
+            'onHover',
+          ),
+          (
+            IconButton(onPressed: () {}, focusNode: focus, icon: bell),
+            'focusNode',
+          ),
+          (
+            IconButton(onPressed: () {}, autofocus: true, icon: bell),
+            'autofocus',
+          ),
+        ]) {
+          expect(
+            () => _Fixture(
+              AppBar(
+                leading: leading ? button : null,
+                actions: leading ? [] : [button],
+              ),
+            ),
+            throwsA(
+              isA<UnsupportedError>().having(
+                (error) => error.message,
+                'message',
+                contains(message),
+              ),
+            ),
+          );
+        }
+      },
+    );
+
+    test(
+      'filled style and glyph size retain the system item leading $leading',
       () {
         final fixture = _Fixture(const AppBar());
         addTearDown(fixture.dispose);
         NativeNodeId? retained;
-        var longCalls = 0;
         for (final appearance in const [
           null,
           IOSBarItemStyle.prominent(),
           null,
         ]) {
-          for (final feature in ['size', 'secondary', 'style']) {
+          for (final feature in ['size', 'style']) {
             fixture.update(
               _BarVariant(
                 2,
@@ -1641,7 +1695,6 @@ void main() {
                 leading: leading,
                 onPressed: () {},
                 iconSize: feature == 'size' ? 30 : null,
-                onLongPress: feature == 'secondary' ? () => longCalls++ : null,
                 configured: feature == 'style',
               ),
             );
@@ -1651,31 +1704,16 @@ void main() {
                 );
             retained ??= node.id;
             expect(node.id, retained);
-            expect(
-              node.properties['buttonHostedControl'],
-              const NativeValue.int(1),
-            );
+            expect(node.properties['buttonHostedControl'], isNull);
             expect(
               node.properties['buttonIOSBarProminent'],
               const NativeValue.bool(true),
             );
+            expect(node.properties['buttonIOSAppearance'], isNull);
             expect(
-              node.properties['buttonIOSAppearance'],
-              const NativeValue.int(1),
+              node.properties['buttonIconSize'],
+              NativeValue.double(feature == 'size' ? 30 : 0),
             );
-            if (feature == 'size') {
-              expect(
-                node.properties['buttonIconSize'],
-                const NativeValue.double(30),
-              );
-            } else if (feature == 'secondary') {
-              fixture.root.dispatchEvent(
-                NativeEventDescriptor(
-                  nodeId: node.id,
-                  eventType: 'onLongPress',
-                ),
-              );
-            }
           }
           fixture.update(
             _BarVariant(2, appearance, leading: leading, onPressed: () {}),
@@ -1689,7 +1727,6 @@ void main() {
             const NativeValue.double(0),
           );
         }
-        expect(longCalls, 3);
       },
     );
   }
@@ -1708,7 +1745,7 @@ void main() {
                 platform: platform,
                 staticAppBarMeasurementVersion: 2,
                 mappingVersion: platform == 1 ? 9 : 3,
-                appBarButtonHostingVersion: 1,
+                appBarButtonHostingVersion: platform == 1 ? 2 : 1,
                 osMajorVersion: 27,
                 osMinorVersion: 0,
                 osPatchVersion: 0,
@@ -1742,11 +1779,7 @@ void main() {
                     .singleWhere((n) => n.viewType.value == 'AppBarIconButton');
                 retained ??= node.id;
                 expect(node.id, retained);
-                final control =
-                    configured ||
-                    (profile != 1 &&
-                        (platform != 1 ||
-                            (appearance == null && profile != 2)));
+                final control = platform == 2 && (configured || profile != 1);
                 expect(
                   node.properties['buttonHostedControl'],
                   control ? const NativeValue.int(1) : null,
@@ -1756,12 +1789,6 @@ void main() {
                     node.properties['buttonStyle'],
                     NativeValue.int(profile),
                   );
-                  if (platform == 1 && (appearance != null || profile == 2)) {
-                    expect(
-                      node.properties['buttonIOSAppearance'],
-                      const NativeValue.int(1),
-                    );
-                  }
                 }
                 expect(
                   node.properties['buttonSelected'],
@@ -2209,7 +2236,7 @@ void main() {
             expect(item.dartFrame, isNull);
             expect(
               item.properties['buttonHostedControl'],
-              variant == 3 || (variant == 4 && platform == 1)
+              variant == 3 || (variant >= 4 && platform == 1)
                   ? isNull
                   : const NativeValue.int(1),
             );
@@ -4924,42 +4951,39 @@ void main() {
   );
 
   for (final parameter in ['style', 'padding']) {
-    test('old host rejects configured action $parameter', () {
-      expect(
-        () => _Fixture(
-          AppBar(
-            actions: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon.adaptive(
-                  material: Icons.save,
-                  sfSymbol: SFSymbols.squareAndArrowDown,
-                ),
-                style: parameter == 'style' ? const ButtonStyle() : null,
-                padding: parameter == 'padding' ? EdgeInsets.zero : null,
+    test('old host projects action $parameter as a system item', () {
+      final fixture = _Fixture(
+        AppBar(
+          actions: [
+            IconButton(
+              onPressed: () {},
+              style: parameter == 'style' ? const ButtonStyle() : null,
+              padding: parameter == 'padding' ? EdgeInsets.zero : null,
+
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
               ),
-            ],
-          ),
-          context: const ConfiguredButtonMeasurementContext(
-            platform: 1,
-            mappingVersion: 8,
-            metricContextSerial: 7,
-            density: 2,
-            locale: 'en',
-            resourceIdentity: 'old-host',
-            osMajorVersion: 27,
-            osMinorVersion: 0,
-            osPatchVersion: 0,
-          ),
+            ),
+          ],
         ),
-        throwsA(
-          isA<UnsupportedError>().having(
-            (e) => e.message,
-            'diagnostic',
-            contains('AppBar button hosting ABI v1'),
-          ),
+        context: const ConfiguredButtonMeasurementContext(
+          platform: 1,
+          mappingVersion: 8,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'old-host',
+          osMajorVersion: 27,
+          osMinorVersion: 0,
+          osPatchVersion: 0,
         ),
       );
+      addTearDown(fixture.dispose);
+      final item = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'AppBarIconButton',
+      );
+      expect(item.properties['buttonHostedControl'], isNull);
     });
   }
 

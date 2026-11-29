@@ -1482,24 +1482,23 @@ Clearing prominence restores ordinary adaptive toolbar foreground/background on
 the retained item and control. Explicit IOSButtonStyle glass/prominentGlass
 requests instead retain their configured native button factory, suppressing the
 outer bar background for all resolved glass factories (glass, clearGlass,
-prominentGlass and prominentClearGlass), including the default configured
-IconButton menu anchor. Each background-owning item is isolated in a native
+prominentGlass and prominentClearGlass) on admitted configured text-bearing
+controls. Each background-owning item is isolated in a native
 singleton group so UIKit honors hidesSharedBackground. Decorative avatar
 content remains independent; content-only plain and semantic filled toolbar
 buttons retain their bar-owned surface. See the
 [menu/background correction](tasks/app_bar_native_menu_2026-11-03/implementation/ios-background-2026-11-04/README.md).
-With no explicit iOS appearance or bar style, `IconButton.filled` resolves native
-bar prominence before selecting hosting in either slot. Simple icon-only defaults
-and explicit prominence use the same system UIBarButtonItem and native circular
-default geometry. Requested sizing, styling or secondary interactions retain
-content-only configured hosting where needed. Its default fill and requested
-background belong to the toolbar surface. Explicit button/bar appearances win;
-clearing them restores this contextual default. The bar-item identity is retained;
-a configured UIButton is retained while the representation remains configured.
-Standalone filled buttons, other constructor defaults and
-Android Material behavior are unchanged. Plain hosted controls retain shared
-toolbar backgrounds; semantic bar prominence retains its bar-owned background.
-System prominent icon items remain unchanged.
+On iOS either AppBar slot always projects an `IconButton` as a system
+UIBarButtonItem with no custom view. UIKit supplies the shape, hit area and
+feedback. `IOSBarItemStyle` selects the explicit variant. Without it,
+`IconButton.filled` requests native prominence and a shared background can
+also request prominence. Tonal selects native isolation where allowed.
+Glyph styling and current enabled, selected and app-controlled states map
+to the retained item. Shared border, geometry and overlay are Android/body
+control inputs. The iOS AppBar accepts an Icon terminal, including through
+non-layout wrappers. Composed content, callback-controlled MenuAnchor,
+explicit focus, onHover and onLongPress on that item have actionable
+diagnostics. [ADR-0038 correction](adr/0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
 Android ignores ios rendering configuration, preserving Material
 system-menu properties and shared glyph tint. Configured hosting separately admits the existing Material button profiles as action views.
 
@@ -2158,9 +2157,8 @@ extension. It reads the nearest active native host and returns true only for
 negotiated subtree capability 3. Detached and inactive contexts, missing
 snapshots and unrecognized capabilities return false. It does not subscribe
 and does not imply that a particular placement, composition or menu is supported.
-Chat uses an ordinary native phone as its explicit fallback with the same menu
-and all its actions. The matched iOS 16 path is covered by Dart fixtures, with
-native execution still open. [Compatibility matrix and tests](tasks/chat_example_2026-11-07/COMPOSED_ICON_INHERITANCE_PROPOSAL.md#older-host-compatibility)
+The iOS AppBar requires an Icon terminal. The body and Android AppBar still
+admit the existing bounded composed IconButton paths.
 
 Actionable content requires a nonempty tooltip and one primary action. Enabled,
 selected and current callback semantics use existing button/semantic native overflow
@@ -2280,6 +2278,9 @@ constrained Button content. The ordinary callback explicitly requests
 MenuController.open(). Body live IconButton content requires finite parent
 max-width and max-height: use existing ConstrainedBox/SizedBox composition. Native
 fitting supplies intrinsic whole-control size; Dart retains outer-frame ownership.
+An iOS AppBar MenuAnchor uses an admitted text-bearing trigger such as
+TextButton or TextButton.icon. An IconButton in that slot uses a UIKit system
+item and has no callback-controlled menu opener or matching lifecycle API.
 The [extension audit](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/api-audit.md)
 classifies every SubmenuButton member and style helper.
 [Runnable body/AppBar example](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/examples/body-and-appbar-menus.dart.txt)

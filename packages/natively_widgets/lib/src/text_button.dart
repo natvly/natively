@@ -674,60 +674,40 @@ class _ConfiguredButtonElement extends NativeControlElement
       (root.measurementContext?.platform != 1 ||
           (super.control as Button).ios == null);
 
+  bool get _isIOSSystemIcon =>
+      hosted &&
+      root.measurementContext?.platform == 1 &&
+      button.iconButton != null;
+
   // Constructor defaults are contextual; explicit button or bar appearances win.
   // Resolve this before selecting a representation; style resolution must not
   // depend on whether the requested features require a configured control.
   IOSBarItemStyle? get _hostedBarStyle {
     if (!hosted) return null;
     if (button._iosBarItem case final explicit?) return explicit;
-    if (root.measurementContext?.platform != 1) return null;
-    if (_usesSystemBarColors) {
-      final styleStates = _styleStates;
-      final fill =
-          button.style?.backgroundColor?.resolve(styleStates) ??
-          IconButtonTheme.of(this).style?.backgroundColor?.resolve(styleStates);
-      if (fill != null) return IOSBarItemStyle.prominent(fill: fill);
-      if (button.iconButton?._profile == 3) {
-        Element? owner = parent;
-        while (owner != null && owner is! _AppBarElement) {
-          owner = owner.parent;
-        }
-        if (owner is _AppBarElement &&
-            (owner.widget as AppBar).ios?.actionGroups == null) {
-          return const IOSBarItemStyle.standalone();
-        }
-      }
+    if (!_isIOSSystemIcon) return null;
+
+    final states = _styleStates;
+    final fill =
+        button.style?.backgroundColor?.resolve(states) ??
+        IconButtonTheme.of(this).style?.backgroundColor?.resolve(states);
+    if (fill != null || button.iconButton!._profile == 2) {
+      return IOSBarItemStyle.prominent(fill: fill);
     }
-    if (button.iconButton?._profile == 2 &&
-        button._iosStyle?.appearance == null) {
-      return const IOSBarItemStyle.prominent();
+    if (button.iconButton!._profile != 3) return null;
+
+    Element? owner = parent;
+    while (owner != null && owner is! _AppBarElement) {
+      if (owner is _AppBarSlotElement && owner.configuration.role == 0) {
+        return const IOSBarItemStyle.standalone();
+      }
+      owner = owner.parent;
+    }
+    if (owner is _AppBarElement &&
+        (owner.widget as AppBar).ios?.actionGroups == null) {
+      return const IOSBarItemStyle.standalone();
     }
     return null;
-  }
-
-  // A local color-only override must not move an image-only item into the
-  // ordinary button factory. Keep an existing configured representation when
-  // the content, theme, or interaction needs the full control contract.
-  bool get _usesSystemBarColors {
-    final icon = button.iconButton;
-    if (!hosted ||
-        root.measurementContext?.platform != 1 ||
-        icon == null ||
-        _menuAnchor != null ||
-        _composedContent != null) {
-      return false;
-    }
-    final local = icon.style;
-    final theme = IconButtonTheme.of(this).style;
-    if (local == null && (button._iosBarItem == null || theme == null)) {
-      return false;
-    }
-    return (local == null || IconButton._hasOnlyBarItemColors(local)) &&
-        (theme == null || IconButton._hasOnlyBarItemColors(theme)) &&
-        !icon._requiresHostedControl(
-          useBarItemAppearance: true,
-          useBarItemColors: true,
-        );
   }
 
   // Android menus can anchor the existing toolbar item View. Association alone
@@ -735,18 +715,14 @@ class _ConfiguredButtonElement extends NativeControlElement
   // UIKit programmatic opener currently requires a configured UIButton.
   bool get _hostedControl =>
       hosted &&
+      !_isIOSSystemIcon &&
       ((_menuAnchor != null && root.measurementContext?.platform == 1) ||
           _ordinaryRequiresHostedControl);
 
   bool get _ordinaryRequiresHostedControl {
     final icon = button.iconButton;
     if (_composedContent != null || icon == null) return true;
-    if (_usesSystemBarColors) return false;
-
-    return icon._requiresHostedControl(
-          useBarItemAppearance:
-              root.measurementContext?.platform == 1 && _hostedBarStyle != null,
-        ) ||
+    return icon._requiresHostedControl ||
         IconButtonTheme.of(this).style != null;
   }
 
@@ -835,6 +811,7 @@ class _ConfiguredButtonElement extends NativeControlElement
   @override
   bool get isEligibleForFocusTraversal =>
       isActive &&
+      !_isIOSSystemIcon &&
       button.enabled &&
       focus.canRequestFocus &&
       isIndexedStackBranchVisible(this) &&
@@ -951,6 +928,7 @@ class _ConfiguredButtonElement extends NativeControlElement
       return null;
     }
     if (button.iconButton != null) {
+      if (_isIOSSystemIcon) _rejectIOSSystemIconContent();
       Element? ancestor = parent;
       var role = 2;
       while (ancestor != null && ancestor is! _AppBarElement) {
@@ -990,6 +968,13 @@ class _ConfiguredButtonElement extends NativeControlElement
       _contentTerminal is _HostedContentElement
       ? _contentTerminal as _HostedContentElement
       : null;
+
+  Never _rejectIOSSystemIconContent() {
+    throw UnsupportedError(
+      'An iOS AppBar IconButton requires an Icon terminal. '
+      'Use a single Icon or move the composed IconButton into the body.',
+    );
+  }
 
   _ProjectedTextElement? get _source {
     final terminal = _contentTerminal;
@@ -1185,6 +1170,29 @@ class _ConfiguredButtonElement extends NativeControlElement
       }
       if (current is NativeControlElement) break;
     }
+    if (_isIOSSystemIcon) {
+      final icon = button.iconButton!;
+      if (anchor != null) {
+        throw UnsupportedError(
+          'MenuAnchor with MenuController requires a native configured trigger. '
+          'Use TextButton or TextButton.icon in the iOS AppBar, or use a body IconButton.',
+        );
+      }
+      if (_iconSource == null) _rejectIOSSystemIconContent();
+      if (icon.onLongPress != null || icon.onHover != null) {
+        final callback = icon.onLongPress != null ? 'onLongPress' : 'onHover';
+        throw UnsupportedError(
+          'An iOS AppBar IconButton does not support $callback. '
+          'Use onPressed for a toolbar action or move the IconButton into the body.',
+        );
+      }
+      if (icon.focusNode != null || icon.autofocus) {
+        throw UnsupportedError(
+          'UIKit manages focus for iOS AppBar IconButton items. '
+          'Omit focusNode and autofocus, or move the IconButton into the body.',
+        );
+      }
+    }
     if (!identical(anchor, _menuAnchor)) {
       _menuAnchor?._detachButton(this);
       _menuAnchor = anchor;
@@ -1297,9 +1305,7 @@ class _ConfiguredButtonElement extends NativeControlElement
         : null;
     final systemFill = systemProminent
         ? barStyle!.fill == null
-              ? (_usesSystemBarColors
-                    ? next.properties['buttonBackground']
-                    : null)
+              ? (_isIOSSystemIcon ? next.properties['buttonBackground'] : null)
               : NativeValue.color(barStyle.fill!.value)
         : null;
     if (prominent &&
@@ -1616,6 +1622,7 @@ class _ButtonConfiguration {
     }
     button._validatePlatformStyle();
     final iosStyle = context.platform == 1 ? button._iosStyle : null;
+    final systemIconItem = element._isIOSSystemIcon;
     // Semantic bar appearances keep configured content. UIKit's bar
     // item owns the background and toolbar interaction, not a standalone glass
     // button nested inside it. Explicit button factories remain independent.
@@ -1681,8 +1688,12 @@ class _ButtonConfiguration {
     };
     // ADR-0038 C1: platform appearance isolates shared geometry/background,
     // while admitted typography and content colors remain shared inputs.
-    final localStyle = iosStyle == null ? contentLocalStyle : null;
-    final themeStyle = iosStyle == null ? contentThemeStyle : null;
+    final localStyle = iosStyle == null && !systemIconItem
+        ? contentLocalStyle
+        : null;
+    final themeStyle = iosStyle == null && !systemIconItem
+        ? contentThemeStyle
+        : null;
     // C2 admits explicit local geometry independently of platform appearance.
     // Hosted controls retain C1's sizing and native bar ownership.
     final geometryLocal = !element.hosted ? contentLocalStyle : localStyle;
@@ -1787,7 +1798,10 @@ class _ButtonConfiguration {
     final icon = iconSource?.widget as Icon?;
     final specifiedIconSize =
         iosStyle?.symbolSize ??
-        resolve(localStyle?.iconSize, themeStyle?.iconSize) ??
+        resolve(
+          (systemIconItem ? contentLocalStyle : localStyle)?.iconSize,
+          (systemIconItem ? contentThemeStyle : themeStyle)?.iconSize,
+        ) ??
         appBarDefaults?.icon?.size;
     final controlSize = iosStyle?.controlSize;
     final iosControlSize = context.platform == 1 && controlSize != null
@@ -1894,7 +1908,10 @@ class _ButtonConfiguration {
             iconButton != null &&
             button._iosBarItem?._prominent == false
         ? null
-        : resolve(localStyle?.backgroundColor, themeStyle?.backgroundColor);
+        : resolve(
+            (systemIconItem ? contentLocalStyle : localStyle)?.backgroundColor,
+            (systemIconItem ? contentThemeStyle : themeStyle)?.backgroundColor,
+          );
     final background =
         (hostedBarControl && barStyle._prominent ? barStyle.fill : null) ??
         iosStyle?.backgroundColor ??

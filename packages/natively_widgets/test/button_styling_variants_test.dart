@@ -441,6 +441,7 @@ void main() {
   for (final platform in [1, 2]) {
     for (var profile = 1; profile <= 4; profile++) {
       for (var slot = 0; slot <= 2; slot++) {
+        final systemItem = platform == 1 && slot != 0;
         test(
           'local icon foreground beats theme icon platform=$platform profile=$profile slot=$slot',
           () {
@@ -467,40 +468,42 @@ void main() {
           },
         );
 
-        test(
-          'menu association leaves native style unchanged platform=$platform profile=$profile slot=$slot',
-          () {
-            const style = ButtonStyle(
-              foregroundColor: WidgetStatePropertyAll(Colors.red),
-              padding: WidgetStatePropertyAll(EdgeInsets.all(10)),
-              side: WidgetStatePropertyAll(
-                BorderSide(color: Colors.green, width: 2),
-              ),
-            );
-            final ordinary = _Fixture(
-              _Case(profile: profile, slot: slot, style: style),
-              platform: platform,
-              capability: 4,
-            );
-            final menu = _Fixture(
-              _Case(profile: profile, slot: slot, style: style, menu: true),
-              platform: platform,
-              capability: 4,
-            );
-            addTearDown(ordinary.dispose);
-            addTearDown(menu.dispose);
-            final properties = Map.of(menu.trigger.properties)
-              ..remove('menuAnchor');
-            expect(properties, ordinary.trigger.properties);
-            expect(menu.trigger.dartFrame, ordinary.trigger.dartFrame);
-            expect(
-              menu.trigger.hasNativeOwnedGeometry,
-              ordinary.trigger.hasNativeOwnedGeometry,
-            );
-          },
-        );
+        if (!systemItem) {
+          test(
+            'menu association leaves native style unchanged platform=$platform profile=$profile slot=$slot',
+            () {
+              const style = ButtonStyle(
+                foregroundColor: WidgetStatePropertyAll(Colors.red),
+                padding: WidgetStatePropertyAll(EdgeInsets.all(10)),
+                side: WidgetStatePropertyAll(
+                  BorderSide(color: Colors.green, width: 2),
+                ),
+              );
+              final ordinary = _Fixture(
+                _Case(profile: profile, slot: slot, style: style),
+                platform: platform,
+                capability: 4,
+              );
+              final menu = _Fixture(
+                _Case(profile: profile, slot: slot, style: style, menu: true),
+                platform: platform,
+                capability: 4,
+              );
+              addTearDown(ordinary.dispose);
+              addTearDown(menu.dispose);
+              final properties = Map.of(menu.trigger.properties)
+                ..remove('menuAnchor');
+              expect(properties, ordinary.trigger.properties);
+              expect(menu.trigger.dartFrame, ordinary.trigger.dartFrame);
+              expect(
+                menu.trigger.hasNativeOwnedGeometry,
+                ordinary.trigger.hasNativeOwnedGeometry,
+              );
+            },
+          );
+        }
 
-        for (final menu in [false, true]) {
+        for (final menu in [false, if (!systemItem) true]) {
           test(
             'retained state/style/clear platform=$platform profile=$profile slot=$slot menu=$menu',
             () {
@@ -559,9 +562,15 @@ void main() {
               );
               final id = fixture.trigger.id;
               void color(Color expected) {
+                final prominent =
+                    fixture.trigger.properties['buttonIOSBarProminent'] ==
+                    const NativeValue.bool(true);
+                final property = prominent
+                    ? 'buttonIOSBarForegroundColor'
+                    : 'buttonIconColor';
                 expect(fixture.trigger.id, id);
                 expect(
-                  fixture.trigger.properties['buttonIconColor'],
+                  fixture.trigger.properties[property],
                   NativeValue.color(expected.value),
                 );
               }
@@ -573,7 +582,7 @@ void main() {
               );
               expect(
                 fixture.trigger.properties['buttonBorderWidth'],
-                const NativeValue.double(2),
+                systemItem ? null : const NativeValue.double(2),
               );
               states.update(WidgetState.pressed, true);
               fixture.engine.flush();

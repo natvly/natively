@@ -314,31 +314,6 @@ native child and counter. The same Settings child attached on retry.
 This probe checked UIKit containment, timing and geometry with injected
 rejection. It did not exercise the framework's failure recovery.
 
-## Interactive Back to a paired workspace on iOS 27
-
-The owner approved retaining the outgoing native AppBar during a root
-interactive pop from a large-title page to a barless paired workspace.
-UIKit on iOS 27 can clip or lose the outgoing large-title glyphs on repeated
-cancellations when the framework requests animated hiding of the outer
-bar during the reveal. An independent UIKit control reproduced the
-same sequence. The accepted presentation keeps UIKit's Back control
-pinned in its navigation bar while the outgoing large title follows
-the page.
-
-The exception applies when UIKit's interactive transition identifies a
-barless destination on the root Navigator, that route owns the paired
-controller, and its selected ordinary pane has a current page with its
-own visible AppBar. Defer the outer bar configuration for that destination
-until UIKit reports the actual page in `didShow`. Cancellation keeps the
-retained outgoing bar. Completion hides the outer bar and leaves the
-selected pane's AppBar to its existing Navigator.
-
-UIKit continues to recognize, animate and settle the pop. The existing
-navigation transactions and safe-area publication receive the same
-outcome. Ordinary Back, earlier iOS, standalone destinations and panes
-without an active AppBar keep their existing behavior. The wire and Dart
-API are unchanged.
-
 ## Paired native Search amendment
 
 The owner approved a paired `UISearchTab` on iOS 26 and later. The last

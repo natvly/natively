@@ -278,30 +278,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         route?.appBarInterfaceStyle = interfaceStyle
     }
 
-    private func shouldKeepDepartingLargeTitle(revealing route: NativelyRouteViewController) -> Bool {
-        guard controller.parent === host.presentationController,
-              route.appBarNode == nil, !controller.isNavigationBarHidden,
-              let transition = controller.transitionCoordinator, transition.initiallyInteractive,
-              transition.viewController(forKey: .to) === route,
-              let departing = transition.viewController(forKey: .from) as? NativelyRouteViewController,
-              departing.appBarNode != nil, departing.navigationItem.largeTitleDisplayMode == .always,
-              let branch = NativelyTabShellView.selectedBranchNavigator(in: route),
-              !branch.isNavigationBarHidden,
-              let page = branch.topViewController as? NativelyRouteViewController else { return false }
-        return page.appBarNode != nil && !page.detachedSearchOwnsChrome
-    }
-
     private func applyChrome(for route: NativelyRouteViewController, animated: Bool,
-                             updateVisibility: Bool = true, finishingTransition: Bool = false) {
+                             updateVisibility: Bool = true) {
         let controller = sheetControllers[route.presentation.presentation] ?? self.controller
-
-        // Hiding the shared bar during this UIKit reveal can lose the outgoing
-        // large title after a cancellation. Apply the winner's chrome in didShow.
-        if #available(iOS 27.0, *), controller === self.controller, !finishingTransition,
-           shouldKeepDepartingLargeTitle(revealing: route) {
-            return
-        }
-
         controller.navigationBar.tintColor = route.appBarTint
         // Scope palette brightness to native chrome. UIKit still resolves its
         // title, materials and controls; page and presentation traits are separate.
@@ -1146,7 +1125,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         ])
         #endif
         if let route = viewController as? NativelyRouteViewController {
-            applyChrome(for: route, animated: false, finishingTransition: true)
+            applyChrome(for: route, animated: false)
             // A retained page can move back into the window without laying
             // out again. Recheck its overlap after UIKit finishes the move.
             route.refreshEnvironment()

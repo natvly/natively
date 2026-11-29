@@ -1752,18 +1752,6 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         searchOwner?.navigationItem.searchController?.delegate as? NativelyAppBarSearch
     }
 
-    /// The selected ordinary pane's attached Navigator, through native containment.
-    static func selectedBranchNavigator(in route: UIViewController) -> UINavigationController? {
-        for case let controller as UITabBarController in route.children {
-            guard let shell = controller.viewIfLoaded?.superview as? NativelyTabShellView,
-                  shell.tabs === controller,
-                  let pane = controller.selectedViewController as? Pane,
-                  pane !== shell.searchOwner else { continue }
-            return pane.children.compactMap { $0 as? UINavigationController }.first
-        }
-        return nil
-    }
-
     static func ownsSearchEditor(_ editor: UISearchController, in owner: UIViewController) -> Bool {
         owner is Pane && owner.navigationItem.searchController === editor
     }

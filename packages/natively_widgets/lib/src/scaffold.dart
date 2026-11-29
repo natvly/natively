@@ -77,9 +77,10 @@ class Scaffold extends StatelessWidget {
   /// includes its measured occupied height. With a managed iOS AppBar on an
   /// ordinary page, the body starts at the local top and keeps the residual
   /// UIKit top padding for explicit consumers. A managed primary scroll keeps
-  /// its full viewport and uses UIKit's automatic insets. On iOS 27.0, a
-  /// pushed large-title page above a barless page uses a below-bar viewport
-  /// for the default value so UIKit can keep the title visible during Back.
+  /// its full viewport and uses UIKit's automatic insets. On iOS 27.0.x and
+  /// 27.2.1, a pushed large-title page above a barless page uses a below-bar
+  /// viewport for the default value so UIKit can keep the title visible during
+  /// Back.
   final bool extendBodyBehindAppBar;
 
   /// Extends the body beneath a present bottom bar when the effective keyboard

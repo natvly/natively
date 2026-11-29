@@ -1,6 +1,6 @@
 # ADR-0042: Native AppBar large titles — staged Android mapping
 
-## iOS 27.0 interactive Back to a barless page
+## iOS 27 interactive Back to a barless page
 
 On iOS 27.0, UIKit can reparent its expanded title for a second interactive
 pop after cancellation and position it above the title's native clipping
@@ -10,8 +10,13 @@ viewport below the measured bar kept its title intact, held the payout row
 and receiving page at their original height, and preserved UIKit's horizontal
 gesture, Back item, and vertical title collapse and expansion.
 
+The same clipping was recorded after a Profile launch on an iPhone running
+iOS 27.2.1 (24B156). The iOS 27.1 iPhone Duo simulator did not reproduce it
+in its tested layout. The owner approved enabling the fallback on exactly
+27.2.1 for a device trial. The existing 27.0 range stays enabled.
+
 For a pushed ordinary page using a controller-managed expanded title with a
-barless page immediately below it, the iOS 27.0 host may recommend a
+barless page immediately below it, an affected iOS host may recommend a
 below-bar primary viewport. The existing Scaffold body obstruction uses the
 measured UIKit top padding for this fallback. The page and its background
 still fill the presentation. The primary scroll remains nominated to UIKit

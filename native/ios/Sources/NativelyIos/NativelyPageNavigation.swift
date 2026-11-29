@@ -282,9 +282,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         route?.appBarInterfaceStyle = interfaceStyle
     }
 
+    static func supportsBelowBarPrimaryScroll(on version: OperatingSystemVersion) -> Bool {
+        guard version.majorVersion == 27 else { return false }
+        return version.minorVersion == 0 || (version.minorVersion == 2 && version.patchVersion == 1)
+    }
+
     fileprivate func belowBarPrimaryScroll(for route: NativelyRouteViewController) -> Bool {
-        guard host.acceptsBelowBarPrimaryScrollMetrics, #available(iOS 27.0, *) else { return false }
-        if #available(iOS 27.1, *) { return false }
+        guard host.acceptsBelowBarPrimaryScrollMetrics,
+              Self.supportsBelowBarPrimaryScroll(on: ProcessInfo.processInfo.operatingSystemVersion) else { return false }
 
         // Keep the departing viewport through the transition. UIKit can
         // remove that page from the stack before animation or cancellation ends.

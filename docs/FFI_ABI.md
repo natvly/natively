@@ -871,7 +871,7 @@ presentation. The existing `NativeEnvironmentSnapshot` value moves to native_mod
 and remains re-exported by ffi; this permits platform-neutral event records without
 a widgets-to-ffi dependency or duplicate environment representation.
 
-On iOS 27.0, the optional
+On iOS 27.0.x and 27.2.1, the optional
 `natively_ios_enable_below_bar_primary_scroll_metrics(epoch)` call enables
 tag 2 event version 4 for the current epoch. The body is identical to v1.
 Version 4 denotes a positive below-bar primary-scroll recommendation for

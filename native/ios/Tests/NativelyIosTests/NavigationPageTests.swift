@@ -40,6 +40,26 @@ private final class HeldMenuAnimator: NSObject, UIContextMenuInteractionAnimatin
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testBelowBarPrimaryScrollRuntimeEligibility() {
+        let cases: [(major: Int, minor: Int, patch: Int, eligible: Bool)] = [
+            (26, 4, 0, false),
+            (27, 0, 0, true),
+            (27, 0, 3, true),
+            (27, 1, 0, false),
+            (27, 2, 0, false),
+            (27, 2, 1, true),
+            (27, 2, 2, false),
+            (27, 3, 0, false),
+            (28, 0, 0, false),
+        ]
+
+        for (major, minor, patch, eligible) in cases {
+            let version = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: patch)
+            XCTAssertEqual(NativelyPageNavigation.supportsBelowBarPrimaryScroll(on: version), eligible,
+                           "iOS \(major).\(minor).\(patch)")
+        }
+    }
+
     func testPrimedInitialTabPageAttachesDuringOuterAppearance() throws {
         let host = NativelyIosHost()
         let window = UIWindow(frame: UIScreen.main.bounds)

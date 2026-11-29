@@ -102,8 +102,8 @@ the viewport space under the bar even with `extendBodyBehindAppBar: false`
 The selected scroll consumes top/bottom media padding without duplicating it
 in Dart. Explicit content padding remains supported.
 
-On iOS 27.0, a pushed page with an expanded managed AppBar and a barless
-predecessor places its default primary viewport below the measured bar.
+On iOS 27.0.x and 27.2.1, a pushed page with an expanded managed AppBar and a
+barless predecessor places its default primary viewport below the measured bar.
 UIKit still collapses and expands the title and owns interactive Back.
 Explicit `extendBodyBehindAppBar: true` preserves the full viewport and the
 under-bar scroll effect. Other runtimes and unnegotiated hosts retain the

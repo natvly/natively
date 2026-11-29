@@ -628,6 +628,43 @@ final class NativeSelectedIconTests: XCTestCase {
     }
 
     @MainActor
+    func testSelectedBranchNavigatorBelongsToTheRevealedPairedPane() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let owner = UIViewController()
+        window.rootViewController = owner
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        let shell = NativelyTabShellView(frame: window.bounds)
+        shell.publicationAllowsAttachment = { true }
+        owner.view.addSubview(shell)
+        let roots = [UIView(), UIView()]
+        let destinations = #"[[11,"Overview","house",null],[12,"Account","person",null]]"#
+        let initial = try XCTUnwrap(NativelyTabShellView.Configuration.decode("[0,\(destinations)]"))
+        shell.configure(initial, roots: roots)
+        shell.commitSelection()
+
+        let navigator = UINavigationController(rootViewController: UIViewController())
+        let firstPane = try XCTUnwrap(roots[0].superview?.next as? UIViewController)
+        firstPane.addChild(navigator)
+        firstPane.view.addSubview(navigator.view)
+        navigator.didMove(toParent: firstPane)
+        XCTAssertTrue(NativelyTabShellView.selectedBranchNavigator(in: owner) === navigator)
+        XCTAssertNil(NativelyTabShellView.selectedBranchNavigator(in: firstPane))
+
+        let second = try XCTUnwrap(NativelyTabShellView.Configuration.decode("[1,\(destinations)]"))
+        shell.configure(second, roots: roots)
+        shell.commitSelection()
+        XCTAssertNil(NativelyTabShellView.selectedBranchNavigator(in: owner))
+
+        shell.configure(initial, roots: roots)
+        shell.commitSelection()
+        XCTAssertTrue(NativelyTabShellView.selectedBranchNavigator(in: owner) === navigator)
+        shell.detach()
+        XCTAssertNil(NativelyTabShellView.selectedBranchNavigator(in: owner))
+    }
+
+    @MainActor
     func testPairedAccessoryRetainsItsUIKitHostAcrossSelection() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Requires UIKit tab accessory") }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))

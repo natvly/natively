@@ -745,11 +745,44 @@ when all of these conditions are established:
 Normalize once in the existing admission/resolution path, before any native
 publication command is produced. Preserve the old root and baseline, record the
 fresh candidate branch, and construct one normal nonzero-candidate publication.
-An ordinary removal that stays empty remains a no-slot removal. Initial mounting
-without a published old branch remains an ordinary insertion. An eligible refill
+An ordinary removal that stays empty remains a no-slot removal when its
+physical boundary is stable. Initial mounting without a published old branch
+remains an ordinary insertion. An eligible refill
 is not sent as a separate delete/insert batch and does not create a successor.
 If any proof fails, preserve the current explicit rejection; do not fall back to
 an unvalidated ordinary diff or widen the boundary.
+
+#### Ordinary removal with retained ancestor reflow
+
+A single ordinary child removal may change the sizes or layout properties of
+retained ancestors above its direct native parent. A shrink-wrapped painted
+panel within a lazy scroll view demonstrates this in both normal
+reconciliation and hot reload. The direct native parent is still the ABI slot
+for a hold. The completed Dart layout may cross that slot even though there is
+no candidate awaiting readiness and the host has no state to release.
+
+After resolving any same-slot refill, the existing publication owner may
+discard a provisional no-slot admission when all of the following are true:
+
+- The ordinary reconciliation owner is still active against the same committed
+  baseline. The admission is the only pending admission. It has never
+  constructed OPEN and has no abandoned route to release, open or successor
+  publication, or native retirement lease.
+- The current materialized tree removes exactly the old ordinary subtree.
+  Retained nodes keep their native identity, type, parent and child order apart
+  from the deletion. Lazy entry and exit manifests, fresh replacements and
+  simultaneous structural edits are outside this path.
+- Application and detached presentation roots remain the same. Neither the
+  deletion nor its reflow changes a navigation owner, detached presentation
+  root, native search owner or system-managed item.
+
+The existing ordinary native commit publishes deletion, affected frames and
+layout properties together and promotes the snapshot only after success. The
+normal failed-commit retry still diffs from the last acknowledged snapshot.
+A change that fails the proof retains the physical-boundary rejection.
+Stable no-slot publications and publications that already issued OPEN keep
+their exact native PUBLISHED requirements. The wire ABI and native
+interaction owners are unchanged.
 
 #### Reuse the existing ordinary UIView candidate contract
 

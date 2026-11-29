@@ -1606,6 +1606,23 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       throw StateError('Publication boundary disappeared before OPEN.');
     }
     if (coupledRemoval) {
+      if (_removalCrossesPhysicalBoundary(boundaryId, previous, desired)) {
+        if (withheldIds.isEmpty &&
+            _canCommitOrdinaryRemoval(admission, previous, desired, oldRoot)) {
+          // No native hold was established. The ordinary commit owns both the
+          // deletion and the completed reflow, including ancestor geometry.
+          _pendingPublications.remove(boundaryId);
+          return (
+            open: null,
+            published: desired,
+            candidateIds: const {},
+            excludedIds: const {},
+          );
+        }
+        throw StateError(
+          'Coupled removal exceeds its physical publication boundary.',
+        );
+      }
       _captureCoupledRemovalGeometry(admission, previous, desired);
     } else if (oldBoundary.copyWith(children: candidateBoundary.children) !=
         candidateBoundary) {
@@ -1754,14 +1771,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     'hostedPreferredHeight',
   };
 
-  void _captureCoupledRemovalGeometry(
-    _PublicationAdmission admission,
+  bool _removalCrossesPhysicalBoundary(
+    NativeNodeId boundaryId,
     NativeTreeSnapshot previous,
     NativeTreeSnapshot desired,
   ) {
     // The direct physical parent is the existing v5 slot boundary. If layout
     // propagates beyond it, this request cannot silently acquire that owner.
-    var ancestor = previous[admission.boundaryId]?.parentId;
+    var ancestor = previous[boundaryId]?.parentId;
     while (ancestor != null) {
       final before = previous[ancestor];
       final after = desired[ancestor];
@@ -1771,12 +1788,80 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           _publicationLayoutProperties.any(
             (name) => before.properties[name] != after.properties[name],
           )) {
-        throw StateError(
-          'Coupled removal exceeds its physical publication boundary.',
-        );
+        return true;
       }
       ancestor = before.parentId;
     }
+    return false;
+  }
+
+  bool _canCommitOrdinaryRemoval(
+    _PublicationAdmission admission,
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+    NativeNode oldRoot,
+  ) {
+    final boundaryId = admission.boundaryId;
+    if (admission.open != null ||
+        admission.releaseAbandonedRoute != null ||
+        admission.removedSlotOwner?.isActive != true ||
+        !identical(admission.removalBaseline, previous) ||
+        !identical(desired, _lastDesired) ||
+        _pendingPublications.length != 1 ||
+        _pendingPublications[boundaryId] != admission ||
+        _openPublications.isNotEmpty ||
+        _successorPublications.isNotEmpty ||
+        _nativeLeases.isNotEmpty ||
+        previous.rootId != desired.rootId ||
+        !_sameSet(previous.presentationRootIds, desired.presentationRootIds)) {
+      return false;
+    }
+
+    bool isProtected(NativeNode node) =>
+        node.hasNativeOwnedGeometry ||
+        node.eventTypes.contains('navigation') ||
+        node.viewType == const NativeViewType('AppBarSearch') ||
+        previous.presentationRootIds.contains(node.id);
+
+    // Prove a single ordinary subtree was deleted. A retained row may move
+    // with the reflow, but lazy entries/exits or other structural edits need
+    // their own admission proof.
+    final removedIds = <NativeNodeId>{};
+    bool collectRemoved(NativeNode node) {
+      if (desired.contains(node.id) || isProtected(node)) return false;
+      removedIds.add(node.id);
+      return node.children.every((id) => collectRemoved(previous[id]!));
+    }
+
+    if (!collectRemoved(oldRoot) ||
+        desired.nodeCount != previous.nodeCount - removedIds.length) {
+      return false;
+    }
+
+    for (final before in previous.nodes.values) {
+      if (removedIds.contains(before.id)) continue;
+      final after = desired[before.id];
+      if (before == after) continue;
+      final children = before.id == boundaryId
+          ? before.children.where((id) => id != oldRoot.id).toList()
+          : before.children;
+      if (after == null ||
+          isProtected(before) ||
+          isProtected(after) ||
+          before.parentId != after.parentId ||
+          before.viewType != after.viewType ||
+          !_sameNativeIds(children, after.children)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _captureCoupledRemovalGeometry(
+    _PublicationAdmission admission,
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+  ) {
     final leasedIds = _leasedNativeIds();
     final exitRoots = _captureRetainedExits(
       admission,
@@ -4026,7 +4111,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
 bool _sameMap(Map<String, NativeValue> a, Map<String, NativeValue> b) =>
     a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
-bool _sameSet(Set<String> a, Set<String> b) =>
+bool _sameSet<T>(Set<T> a, Set<T> b) =>
     a.length == b.length && a.containsAll(b);
 bool _sameNativeIds(List<NativeNodeId> a, List<NativeNodeId> b) =>
     a.length == b.length &&

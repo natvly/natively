@@ -1418,6 +1418,69 @@ class _ReloadedStackSlot extends StatelessWidget {
   }
 }
 
+class _NestedRuleReloadFixture extends StatelessWidget {
+  const _NestedRuleReloadFixture(this.visible, {this.trailingHeight});
+
+  final bool Function() visible;
+  final double Function()? trailingHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topLeft,
+
+      child: SizedBox(
+        width: 300,
+        height: 350,
+
+        child: ListView(
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
+
+              child: Container(
+                decoration: const BoxDecoration(color: Color(0xffeeffee)),
+
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+
+                  children: [
+                    Container(
+                      color: const Color(0xffdddddd),
+
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+
+                        children: [
+                          if (visible())
+                            Container(
+                              key: const ValueKey('rule'),
+                              width: 150,
+                              height: 8,
+                              color: const Color(0xff176c42),
+                            ),
+
+                          const SizedBox(height: 12),
+
+                          const _ShellCounter('Retained'),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: trailingHeight?.call() ?? 16),
+                  ],
+                ),
+              ),
+            ),
+
+            const _ShellCounter('Sibling'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _DividerReloadFixture extends StatelessWidget {
   const _DividerReloadFixture({
     required this.showDivider,
@@ -4366,6 +4429,212 @@ void main() {
       },
     );
   });
+  for (final failFirstCommit in [false, true]) {
+    test('hot reload commits nested rule removal and reflow together '
+        '(failed first commit: $failFirstCommit)', () {
+      final bindings = _MockBindings()..buttonAbi = 3;
+      final adapter = _FakeAdapter();
+      final reports = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reports.add);
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        measurementService: _ButtonContextMeasurement(),
+      );
+      addTearDown(() {
+        activeSessionForTesting?.close();
+        clearBootstrapTestOverrides();
+        setFrameworkErrorObserver(null);
+      });
+
+      var visible = true;
+      runApp(_NestedRuleReloadFixture(() => visible));
+      adapter.drain();
+      final engine = activeSessionForTesting!.engine;
+
+      NativeNode nodeWith(String property, NativeValue value) => engine
+          .committedSnapshot
+          .nodes
+          .values
+          .singleWhere((node) => node.properties[property] == value);
+
+      NativeNode button(String title) =>
+          nodeWith('title', NativeValue.string(title));
+
+      final rule = nodeWith(
+        'backgroundColor',
+        const NativeColorValue(0xff176c42),
+      );
+      final parent = engine.committedSnapshot[rule.parentId!]!;
+      final outer = nodeWith(
+        'backgroundColor',
+        const NativeColorValue(0xffeeffee),
+      );
+      final scroll = engine.committedSnapshot.nodes.values.singleWhere(
+        (node) => node.viewType == const NativeViewType('UIScrollView'),
+      );
+      final retained = button('Retained 0');
+      final sibling = button('Sibling 0');
+      bindings.dispatchNativeEvent(retained.id.value, 'onPressed', null);
+      adapter.drain();
+
+      final before = engine.committedSnapshot;
+      final beforeBatches = bindings.batches.length;
+      MutationBatch? rejected;
+      var rejectCommits = failFirstCommit;
+      bindings.nativeCommitStatus = (batch) {
+        if (rejectCommits) {
+          expect(engine.committedSnapshot, same(before));
+          rejected = batch;
+          return -19;
+        }
+        return 0;
+      };
+
+      visible = false;
+      adapter.reassembleHook!();
+      adapter.drain();
+      if (failFirstCommit) {
+        expect(rejected, isNotNull);
+        expect(reports, isNotEmpty);
+        expect(reports.map((report) => report.operation).toSet(), {
+          'native commit',
+        });
+        expect(engine.committedSnapshot, same(before));
+        expect(bindings.batches, hasLength(beforeBatches));
+        rejectCommits = false;
+        reports.clear();
+        adapter.reassembleHook!();
+        adapter.drain();
+      } else {
+        expect(reports, isEmpty);
+      }
+
+      final batch = bindings.batches.skip(beforeBatches).single;
+      expect(batch.mutations.whereType<PublicationOpenMutation>(), isEmpty);
+      expect(batch.mutations.whereType<DeleteNodeMutation>().map((m) => m.id), [
+        rule.id,
+      ]);
+      final changedFrames = {
+        for (final mutation in batch.mutations.whereType<SetFrameMutation>())
+          mutation.id: mutation.frame,
+      };
+      expect(changedFrames[parent.id]!.height, parent.frame.height - 8);
+      expect(changedFrames[outer.id]!.height, outer.frame.height - 8);
+      expect(changedFrames[sibling.id]!.top, sibling.frame.top - 8);
+      final after = engine.committedSnapshot;
+      expect(after[rule.id], isNull);
+      expect(after[scroll.id]!.frame, scroll.frame);
+      final contentHeight =
+          (scroll.properties['contentHeight']! as NativeDoubleValue).value;
+      final resizedContent = NativeValue.double(contentHeight - 8);
+      expect(
+        batch.mutations.whereType<SetPropertyMutation>(),
+        contains(
+          SetPropertyMutation(
+            id: scroll.id,
+            name: 'contentHeight',
+            value: resizedContent,
+          ),
+        ),
+      );
+      expect(after[scroll.id]!.properties['contentHeight'], resizedContent);
+      expect(button('Retained 1').id, retained.id);
+
+      bindings.dispatchNativeEvent(retained.id.value, 'onPressed', null);
+      adapter.drain();
+      expect(button('Retained 2').id, retained.id);
+
+      for (var i = 0; i < 2; i++) {
+        visible = true;
+        adapter.reassembleHook!();
+        adapter.drain();
+        final restored = nodeWith(
+          'backgroundColor',
+          const NativeColorValue(0xff176c42),
+        );
+        expect(restored.id, isNot(rule.id));
+        expect(button('Retained 2').frame, retained.frame);
+        expect(button('Sibling 0').id, sibling.id);
+        if (i == 0) {
+          visible = false;
+          adapter.reassembleHook!();
+          adapter.drain();
+          expect(engine.committedSnapshot[restored.id], isNull);
+        }
+      }
+      expect(reports, isEmpty);
+    });
+  }
+
+  test('an opened removal cannot acquire a resized native ancestor', () {
+    final bindings = _MockBindings()..buttonAbi = 3;
+    final adapter = _FakeAdapter();
+    final reports = <FrameworkErrorDetails>[];
+    setFrameworkErrorObserver(reports.add);
+    setBootstrapTestOverrides(
+      bindings: bindings,
+      adapter: adapter,
+      measurementService: _ButtonContextMeasurement(),
+    );
+    addTearDown(() {
+      activeSessionForTesting?.close();
+      clearBootstrapTestOverrides();
+      setFrameworkErrorObserver(null);
+    });
+
+    var visible = true;
+    var trailingHeight = 16.0;
+    runApp(
+      _NestedRuleReloadFixture(
+        () => visible,
+        trailingHeight: () => trailingHeight,
+      ),
+    );
+    adapter.drain();
+    final engine = activeSessionForTesting!.engine;
+    final before = engine.committedSnapshot;
+
+    visible = false;
+    trailingHeight = 24;
+    adapter.reassembleHook!();
+    adapter.drain();
+    expect(reports, isEmpty);
+    final mutations = bindings.batches.expand((batch) => batch.mutations);
+    final open = mutations.whereType<PublicationOpenMutation>().single;
+    final stage = mutations.whereType<PublicationStageMutation>().single;
+    expect(engine.committedSnapshot, same(before));
+
+    trailingHeight = 25;
+    final beforeBatches = bindings.batches.length;
+    adapter.reassembleHook!();
+    adapter.drain();
+    expect(reports, isNotEmpty);
+    expect(reports.map((report) => report.exception.toString()).toSet(), {
+      'Bad state: Coupled removal exceeds its physical publication boundary.',
+    });
+    expect(bindings.batches, hasLength(beforeBatches));
+    expect(engine.committedSnapshot, same(before));
+
+    trailingHeight = 24;
+    adapter.reassembleHook!();
+    adapter.drain();
+    void acknowledge(int tag, int phase) {
+      bindings.dispatchNativeEvent(
+        open.identity.boundaryNodeId.value,
+        'publication',
+        _publicationEvent(open.identity, stage.stageRevision, tag, phase),
+      );
+      adapter.drain();
+    }
+
+    acknowledge(1, 2);
+    expect(mutations.whereType<PublicationPublishMutation>(), hasLength(1));
+    expect(engine.committedSnapshot.nodes, before.nodes);
+    acknowledge(2, 4);
+    expect(engine.committedSnapshot[open.oldRootId], isNull);
+  });
+
   for (final (keyed, refill) in [(false, false), (true, false), (true, true)]) {
     test(
       'reload removes a divider with a layout-only slot (keyed=$keyed, refill=$refill)',

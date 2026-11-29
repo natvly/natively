@@ -263,6 +263,32 @@ to Dart and mount the initial Navigator. Setting
 The platform's normal pane background may be visible during this
 short initial preparation.
 
+### Initial branch during an incoming UIKit page transition
+
+The coordinating review approved this amendment on 29 November 2026
+after the unchanged FreshLine sign-in flow and an independent UIKit
+control reproduced the gap. UIKit deferred the first route of an
+already-attached empty child navigation controller until after the
+outer animation. Populating the child's first stack before containment
+let UIKit attach that route and call its own appearance callback during
+the outer page's first appearance.
+
+For a newly appearing ordinary page with a prior committed page, the
+initial ordinary selected pane can use its real, attached viewport in
+the enclosing route's existing `viewIsAppearing` preparation. A resolved
+initial request can be admitted after the actual pane and staged
+Navigator frame commit. Populate the empty child navigation controller
+before containment, then use the ordinary route metrics, content-ready,
+publication and hosted AppBar geometry handshakes. UIKit still provides
+the first route's appearance and animates the outer transition.
+
+An unresolved branch guard still resolves on its existing schedule. No
+branch route is installed ahead of policy, and a redirect still uses
+its accepted destination. This amendment does not change later tab
+visits, initial application startup without a prior page, existing
+multi-page preparation, the dedicated Search pane or Android. The
+change uses existing event and mutation shapes.
+
 Retain the previous verified branch during first preparation. If the
 new branch's initial mount fails, cancel its unpublished preparation
 through existing publication or route recovery. Return the committed

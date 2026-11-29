@@ -9,6 +9,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private let epoch: UInt64
     private let navigator: UInt64
     private weak var container: UIView?
+    private weak var containerController: UIViewController?
+    private let primesInitialTabPage: Bool
     let controller = UINavigationController()
     private lazy var noChromeDelegate = NoChromeDelegate(owner: self)
     private var routes: [UInt64: NativelyRouteViewController] = [:]
@@ -27,6 +29,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private var preparationRollback = false
     private var restoringPreparation = false
     private var initialPageShownBeforeBegin: UInt64?
+    private var pendingPreparation: ((Bool) -> Void)?
     private var preparationPages: [NativelyRouteViewController] = []
     private var preparedPages: Set<UInt64> = []
     private var shownPages: Set<UInt64> = []
@@ -74,7 +77,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     init(host: NativelyIosHost, container: UIView,
-         epoch: UInt64, navigator: UInt64) throws {
+         epoch: UInt64, navigator: UInt64, primesInitialTabPage: Bool = false) throws {
         guard Thread.isMainThread else { throw NativelyWireError.threadViolation }
         guard let root = host.presentationController, let rootView = root.viewIfLoaded,
               container === rootView || container.isDescendant(of: rootView) else {
@@ -95,17 +98,21 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard host.pageNavigators[navigator] == nil else { throw NativelyWireError.invalidNavigation }
         self.host = host; self.epoch = epoch; self.navigator = navigator
         self.container = container
+        self.containerController = parent
+        self.primesInitialTabPage = primesInitialTabPage
         super.init()
         host.pageNavigators[navigator] = self
         controller.delegate = self
         controller.setNavigationBarHidden(true, animated: false)
-        parent.addChild(controller)
+        if !primesInitialTabPage { parent.addChild(controller) }
         controller.view.frame = container.bounds
         controller.view.semanticContentAttribute = container.effectiveUserInterfaceLayoutDirection == .rightToLeft
             ? .forceRightToLeft : .forceLeftToRight
         controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        container.addSubview(controller.view)
-        controller.didMove(toParent: parent)
+        if !primesInitialTabPage {
+            container.addSubview(controller.view)
+            controller.didMove(toParent: parent)
+        }
         setInteractiveBackEnabled(false)
         if usesNoChromeEdgeFallback {
             // The public screen-edge pan does not recognize a simulator edge
@@ -119,6 +126,25 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             controller.view.addGestureRecognizer(gesture)
             edgePopGestureRecognizer = gesture
         }
+    }
+
+    @discardableResult
+    private func attachController() -> Bool {
+        guard let container, let parent = containerController else { return false }
+        if controller.view.superview === container { return true }
+        let needsContainment = controller.parent == nil
+        if needsContainment { parent.addChild(controller) }
+        controller.view.frame = container.bounds
+        container.addSubview(controller.view)
+        if needsContainment { controller.didMove(toParent: parent) }
+        return true
+    }
+
+    func installInitialTabPage() -> Bool {
+        guard primesInitialTabPage, controller.parent == nil,
+              let pendingPreparation else { return false }
+        pendingPreparation(true)
+        return controller.parent != nil
     }
 
     var ownedRoots: Set<UInt64> {
@@ -678,16 +704,17 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if let route = preparationPages.first {
             // Preparation is admitted during a mutation commit. Consume the
             // provisional frame only after that commit and Dart flush unwind.
-            DispatchQueue.main.async { [weak self, weak route] in
+            let install: (Bool) -> Void = { [weak self, weak route] primeBeforeContainment in
                 guard let self, let route, !self.closed, !self.faulted,
-                      !self.preparationRollback, self.active === tx else { return }
+                      !self.preparationRollback, self.active === tx,
+                      self.pendingPreparation != nil else { return }
+                self.pendingPreparation = nil
                 let stage: () -> Void = { [weak self, weak route] in
                     guard let self, let route, !self.closed, !self.faulted,
                           !self.preparationRollback, self.active === tx else { return }
-                    if self.controller.view.superview == nil {
-                        guard let container = self.container else { self.fault(); return }
-                        self.controller.view.frame = container.bounds
-                        container.addSubview(self.controller.view)
+                    if !primeBeforeContainment, !self.attachController() {
+                        self.fault()
+                        return
                     }
                     if route.presentation.kind == 0 {
                         guard route.preparePageChrome(in: self.controller.view),
@@ -700,6 +727,13 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                             self.controller.pushViewController(route, animated: animated)
                         } else {
                             self.controller.setViewControllers(retained + [route], animated: animated)
+                        }
+
+                        if primeBeforeContainment {
+                            // UIKit delays a first route set on an already contained
+                            // empty navigation controller during the outer transition.
+                            guard self.attachController() else { self.fault(); return }
+                            self.controller.view.layoutIfNeeded()
                         }
 
                         // UIKit starts an animated push at the navigation controller's next
@@ -748,6 +782,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     stage()
                 }
             }
+            pendingPreparation = install
+            DispatchQueue.main.async { install(false) }
         }
     }
 
@@ -1309,6 +1345,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     func close() {
         guard !closed else { return }
         closed = true
+        pendingPreparation = nil
         initialPageShownBeforeBegin = nil
         preparationPages = []
         preparedPages = []
@@ -1770,6 +1807,12 @@ private final class NativelyRouteViewController: UIViewController {
             failed?("content was not ready when UIKit made the route appear " +
                 "(metrics generation \(generation), content ready for generation \(readyGeneration))")
             return
+        }
+        if firstAuthoritative, presentation.kind == 0,
+           transaction.before.last?.kind == 0,
+           transaction.desired.last == presentation,
+           let content = host.nativeView(presentation.root) {
+            host.prepareInitialTabShells(in: content)
         }
         transaction.contentLaidOut(presentation.presentation, generation: generation)
         if waitsForNextPresentation {

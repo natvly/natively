@@ -52,6 +52,7 @@ class NavigationActivity extends InheritedWidget {
     this.isSheet = false,
     this.fitsScaffoldContent = false,
     this.isTabPage = false,
+    this.preparesInitialTabForAppearance = false,
     this.onContentFailure,
     this.blocksFailedLayoutRetry,
     this.describeContentFailure,
@@ -71,6 +72,10 @@ class NavigationActivity extends InheritedWidget {
 
   /// A page of the direct Navigator attached to a paired tab pane.
   final bool isTabPage;
+
+  /// Allows an already-resolved initial tab request to join the enclosing
+  /// UIKit page's first appearance after its pane has committed.
+  final bool preparesInitialTabForAppearance;
 
   /// Associates a failed projection with the route's active preparation.
   final void Function(Object exception, StackTrace stack)? onContentFailure;

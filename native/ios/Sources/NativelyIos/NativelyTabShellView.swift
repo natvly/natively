@@ -2108,6 +2108,19 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
         emit?("tabAccessoryViewport", payload)
     }
 
+    func publishInitialViewport() -> UInt64? {
+        guard lastViewport == nil, let state = configuration,
+              searchOwner !== panes[state.selected] else { return nil }
+
+        mountControllerIfReady()
+        tabs.view.layoutIfNeeded()
+        panes[state.selected].view.layoutIfNeeded()
+        updateBottomTabBarAppearance()
+        placeLegacyAccessory()
+        publishViewport()
+        return lastViewport == nil ? nil : state.destinations[state.selected].root
+    }
+
     private func publishViewport() {
         mountControllerIfReady()
         guard let state = configuration, publicationAllowsAttachment?() == true else { return }

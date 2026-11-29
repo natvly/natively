@@ -49,6 +49,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
   _NavigationContainerElement? _container;
   NavigationTransactionCommit? _binding;
   void Function()? _cancelMount;
+  void Function()? _cancelInitialTabAdmission;
   final _roots = <int, int>{};
   final _content = <int, Widget>{};
   final _contentConfiguration = <int, Object?>{};
@@ -175,6 +176,17 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     );
     widget.onRetirementReady?.call(_beginRetirement);
     widget.onMounted(navigation);
+    if (widget.initialBranch != null &&
+        navigation.hasPendingTransactions &&
+        context
+                .getInheritedWidgetOfExactType<NavigationActivity>()
+                ?.preparesInitialTabForAppearance ==
+            true) {
+      _cancelInitialTabAdmission = container.root.whenNativeNodeMounted(
+        container.nativeId,
+        navigation.admitResolvedInitialTabPage,
+      );
+    }
   }
 
   Future<bool> _beginRetirement(List<Future<bool>> descendants) {
@@ -428,6 +440,17 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                           widget.initialBranch != null &&
                           entry.spec.presentation ==
                               NavigationPresentation.page,
+                      preparesInitialTabForAppearance:
+                          host?.platform == 1 &&
+                          active != null &&
+                          active.isPreparing &&
+                          active.before.isNotEmpty &&
+                          active.before.last.spec.presentation ==
+                              NavigationPresentation.page &&
+                          active.desired.lastOrNull?.presentationId ==
+                              entry.presentationId &&
+                          entry.spec.presentation ==
+                              NavigationPresentation.page,
                       pageCanPop:
                           entry.spec.presentation ==
                               NavigationPresentation.page &&
@@ -502,6 +525,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     _retirementRecovery?.cancel();
     _binding?.cancelPublicationWait();
     _cancelMount?.call();
+    _cancelInitialTabAdmission?.call();
     _container = null;
     _content.clear();
     _contentConfiguration.clear();

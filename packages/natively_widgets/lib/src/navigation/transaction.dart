@@ -793,90 +793,108 @@ class NavigationTransactions {
     }
   }
 
+  /// The committed pane may run the request already queued by its synchronous
+  /// initial route resolution. Policy that will resolve later keeps its normal
+  /// scheduling. The scheduled microtask still owns subsequent work.
+  void admitResolvedInitialTabPage() {
+    if (!_scheduled ||
+        _transaction != -1 ||
+        _active != null ||
+        _queue.isEmpty) {
+      return;
+    }
+
+    _advanceQueue();
+  }
+
   void _schedule() {
     if (_scheduled) return;
     _scheduled = true;
     scheduleMicrotask(() {
       _scheduled = false;
-      if (isFaulted || _retiring) {
-        final pending = _queue.toList();
-        _queue.clear();
-        for (final op in pending) {
-          op.fail(
-            NavigationFailure(
-              isFaulted ? 'Navigator is faulted' : 'Navigator is retiring',
-            ),
-          );
+      _advanceQueue();
+    });
+  }
+
+  void _advanceQueue() {
+    if (isFaulted || _retiring) {
+      final pending = _queue.toList();
+      _queue.clear();
+      for (final op in pending) {
+        op.fail(
+          NavigationFailure(
+            isFaulted ? 'Navigator is faulted' : 'Navigator is retiring',
+          ),
+        );
+      }
+      return;
+    }
+    if (_active != null || _queue.isEmpty) return;
+    final op = _queue.removeAt(0);
+    try {
+      if (op.routerGeneration != null &&
+          op.routerGeneration != _routerGeneration) {
+        throw const NavigationFailure('Router intent was superseded');
+      }
+      if (op.validateRequest != null && !op.validateRequest!()) {
+        throw const NavigationFailure('Router intent was superseded');
+      }
+      if (op.whenReady case final resume?) {
+        Future<void> resumed;
+        try {
+          resumed = resume();
+        } catch (error, stack) {
+          op.done.completeError(error, stack);
+          _schedule();
+          return;
         }
+        unawaited(
+          resumed.then<void>(
+            (_) => op.done.complete(),
+            onError: (Object error, StackTrace stack) =>
+                op.done.completeError(error, stack),
+          ),
+        );
+        _schedule();
         return;
       }
-      if (_active != null || _queue.isEmpty) return;
-      final op = _queue.removeAt(0);
-      try {
-        if (op.routerGeneration != null &&
-            op.routerGeneration != _routerGeneration) {
-          throw const NavigationFailure('Router intent was superseded');
-        }
-        if (op.validateRequest != null && !op.validateRequest!()) {
-          throw const NavigationFailure('Router intent was superseded');
-        }
-        if (op.whenReady case final resume?) {
-          Future<void> resumed;
-          try {
-            resumed = resume();
-          } catch (error, stack) {
-            op.done.completeError(error, stack);
-            _schedule();
-            return;
-          }
-          unawaited(
-            resumed.then<void>(
-              (_) => op.done.complete(),
-              onError: (Object error, StackTrace stack) =>
-                  op.done.completeError(error, stack),
-            ),
+      final desired = op.build!();
+      final unchanged =
+          desired.length == committed.length &&
+          Iterable<int>.generate(desired.length).every(
+            (i) =>
+                desired[i].presentationId == committed[i].presentationId &&
+                desired[i].spec.routeConfiguration ==
+                    committed[i].spec.routeConfiguration,
           );
-          _schedule();
-          return;
-        }
-        final desired = op.build!();
-        final unchanged =
-            desired.length == committed.length &&
-            Iterable<int>.generate(desired.length).every(
-              (i) =>
-                  desired[i].presentationId == committed[i].presentationId &&
-                  desired[i].spec.routeConfiguration ==
-                      committed[i].spec.routeConfiguration,
-            );
-        if (unchanged) {
-          op.done.complete();
-          _schedule();
-          return;
-        }
-        _transaction += 2;
-        final tx = NavigationTransaction._(
-          NavigationTransactionIdentity(
-            epoch,
-            navigatorId,
-            _transaction,
-            revision,
-          ),
-          committed,
-          desired,
-          op,
-        );
-        _active = tx;
-        // A throwing adapter cannot prove that native side effects did not occur.
-        try {
-          prepare(tx);
-        } catch (error, stack) {
-          fault('Preparation adapter failed', error, stack);
-        }
-      } catch (error, stack) {
-        op.fail(error, stack);
+      if (unchanged) {
+        op.done.complete();
         _schedule();
+        return;
       }
-    });
+      _transaction += 2;
+      final tx = NavigationTransaction._(
+        NavigationTransactionIdentity(
+          epoch,
+          navigatorId,
+          _transaction,
+          revision,
+        ),
+        committed,
+        desired,
+        op,
+      );
+      _active = tx;
+      // A throwing adapter cannot prove that native side effects did not occur.
+      try {
+        prepare(tx);
+      } catch (error, stack) {
+        fault('Preparation adapter failed', error, stack);
+      }
+    } catch (error, stack) {
+      op.fail(error, stack);
+      _schedule();
+    }
   }
 
   NavigationTransaction? _event(NavigationTransactionIdentity id) {

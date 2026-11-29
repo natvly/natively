@@ -26,6 +26,7 @@ import UIKit
 public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     var pageNavigators: [UInt64: NativelyPageNavigation] = [:]
+    private var preparingInitialTabPane: UInt64?
     /// Page roots whose route the host released (ADR-0023 acknowledgement) but
     /// whose nodes Dart has not deleted yet. Dart removes them after the released
     /// event; a batch sent before then still carries their subtree, and an AppBar
@@ -5150,7 +5151,10 @@ public final class NativelyIosHost: NSObject {
                     else {
                         guard let container = nativeView(command.identity.navigator) else { return .navigationFailed }
                         owner = try NativelyPageNavigation(host: self, container: container,
-                            epoch: navigationEpoch, navigator: command.identity.navigator)
+                            epoch: navigationEpoch, navigator: command.identity.navigator,
+                            primesInitialTabPage: stagingBoundary != nil &&
+                                stagingBoundary == preparingInitialTabPane &&
+                                command.edits.count == 1 && command.edits[0].incoming?.kind == 0)
                     }
                     if command.action == 1 { try owner.prepare(command) }
                     else if try !owner.control(command) { return .navigationFailed }
@@ -7753,6 +7757,42 @@ public final class NativelyIosHost: NSObject {
     }
 
     #if canImport(UIKit)
+    /// This runs from the incoming page's real appearance, after its ordinary
+    /// content-ready batch has unwound. Each frame consumes already scheduled
+    /// work from the preceding viewport, publication or navigation phase.
+    func prepareInitialTabShells(in content: UIView) {
+        guard mutationApplicationDepth == 0, preparingInitialTabPane == nil else { return }
+        if let shell = content as? NativelyTabShellView {
+            prepareInitialTabPane(in: shell)
+            return
+        }
+        for child in content.subviews {
+            prepareInitialTabShells(in: child)
+        }
+    }
+
+    private func prepareInitialTabPane(in shell: NativelyTabShellView) {
+        guard let pane = shell.publishInitialViewport() else { return }
+        preparingInitialTabPane = pane
+        defer { preparingInitialTabPane = nil }
+
+        func flushFrame() {
+            "__natively_runtime_frame__".withCString { eventDispatcher?(0, $0, nil, 0) }
+        }
+
+        flushFrame() // Commit the measured pane frame.
+        flushFrame() // Stage its first child and admit any resolved request.
+        flushFrame() // Stage the initial route's reserved content root.
+        flushFrame() // Consume PREPARE after the reserved root commits.
+        guard let branch = pageNavigators.first(where: { stagedNodeOwners[$0.key] == pane })?.value,
+              branch.installInitialTabPage() else { return }
+
+        flushFrame() // Stage content-ready under the child's actual geometry.
+        flushFrame() // Publish the drawable branch.
+        flushFrame() // Consume the published route and its hosted allocations.
+        flushFrame() // Commit content at the delivered hosted allocations.
+    }
+
     func refreshHostedSubtreeGeometry() {
         if #available(iOS 16.0, *) {
             for (id, presentation) in menuPresentations where !menuAnchorIsAvailable(id) {

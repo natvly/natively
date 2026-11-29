@@ -66,6 +66,35 @@ and the dedicated Search pane passed. The app reproduction used the
 reported direct workspace launch in a disposable copy. Its author
 subsequently restored the authentication guard in the live app source.
 
+## FreshLine authenticated transition
+
+The follow-up recording showed the genuine onboarding to sign-in to
+workspace flow. The incoming tab bar was present for 30 recorded frames,
+about 500 ms, before the dashboard appeared. The same flow reproduced
+with the existing app sources and SDK in a disposable copy on iOS 27.
+
+In the native trace, outer appearance returned with the tab controller
+mounted. The real selected pane offered its viewport 3 ms later, and
+the first branch route received its own appearance 539 ms after the
+parent returned. An independent UIKit control reproduced the delay when
+setting the first page after containing the empty child navigation
+controller. Populating that stack before containment attached the
+child in the real window and delivered its appearance within the
+parent's callback. [UIKit appearance contract](https://developer.apple.com/documentation/uikit/displaying-and-managing-views-with-a-view-controller)
+
+The final uninstrumented iOS 27 sign-in recordings showed the avatar and
+dashboard alongside incoming tab chrome as the page slid onscreen, in
+light and dark. The greeting became visible as its position entered the
+frame, and the three other tabs could be visited before returning to
+Overview. A separate public API fixture on iOS 26.4 retained a pushed
+branch page across a tab switch. The branch and outer Back buttons
+returned to their respective pages. A 1.5 s branch guard redirected to
+the approved page before exposing route content.
+
+154 focused Dart tests and 11 UIKit navigation tests passed. Coverage
+includes exactly-once first admission, pending policy, authoritative
+first child attachment and Back before previous release acknowledgement.
+
 ## Ownership
 
 The existing Scaffold slot, paired UIKit and Material tab owners, route

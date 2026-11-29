@@ -119,6 +119,54 @@ void main() {
     await operation.committed;
   }
 
+  test('a mounted initial tab admits its resolved page only once', () async {
+    final initial = nav.reconcile([route<void>('overview')]);
+    expect(preparations, isEmpty);
+
+    nav.admitResolvedInitialTabPage();
+    expect(
+      preparations.single.desired.single.spec.key,
+      const ValueKey('overview'),
+    );
+    nav.admitResolvedInitialTabPage();
+    await pump();
+    expect(preparations, hasLength(1));
+    acceptAndBegin();
+    commit();
+    await initial;
+
+    final next = nav.push(route<void>('details'));
+    nav.admitResolvedInitialTabPage();
+    expect(preparations, hasLength(1));
+    await pump();
+    expect(preparations.last.desired.last.spec.key, const ValueKey('details'));
+    acceptAndBegin();
+    commit();
+    await next.committed;
+  });
+
+  test('initial tab admission waits for pending policy to redirect', () async {
+    final redirect = Completer<String>();
+    final initial = redirect.future.then(
+      (location) => nav.reconcile([route<void>(location)]),
+    );
+
+    nav.admitResolvedInitialTabPage();
+    await pump();
+    expect(preparations, isEmpty);
+    expect(nav.committed, isEmpty);
+
+    redirect.complete('approved');
+    await pump();
+    expect(
+      preparations.single.desired.single.spec.key,
+      const ValueKey('approved'),
+    );
+    acceptAndBegin();
+    commit();
+    await initial;
+  });
+
   test(
     'routed failure admits a rebuilt presenter with stable identities',
     () async {

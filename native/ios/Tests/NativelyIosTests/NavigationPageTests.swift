@@ -8,6 +8,23 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
     navigationReceiver?(name.map { String(cString: $0) } ?? "", bytes.map { Data(bytes: $0, count: Int(count)) } ?? Data())
 }
 
+private final class PageAppearanceObserver: UIViewController {
+    var onFirstAppearance: (() -> Void)?
+    private(set) var hasAppeared = false
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        let observe = onFirstAppearance
+        onFirstAppearance = nil
+        observe?()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        hasAppeared = true
+    }
+}
+
 /// Holds the public animation completion independently of presentation admission.
 private final class HeldMenuAnimator: NSObject, UIContextMenuInteractionAnimating {
     var previewViewController: UIViewController? { nil }
@@ -23,6 +40,64 @@ private final class HeldMenuAnimator: NSObject, UIContextMenuInteractionAnimatin
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testPrimedInitialTabPageAttachesDuringOuterAppearance() throws {
+        let host = NativelyIosHost()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let source = PageAppearanceObserver()
+        let outer = UINavigationController(rootViewController: source)
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        host.rootView = outer.view
+        XCTAssertEqual(host.setPresentationController(outer), .ok)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+        wait { source.hasAppeared }
+
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        XCTAssertEqual(apply(batch([node(page.root)]), host), .ok)
+        var generation: UInt64?
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, payload in
+            if name == "navigation", payload[2] == 2 {
+                generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[47 + $1]) << ($1 * 8) }
+            } else if name == "__natively_runtime_frame__", let current = generation, current > 1 {
+                generation = nil
+                XCTAssertEqual(self.apply(self.batch([
+                    self.command(NativelyNavigationCommand(action: 2, identity: identity, presentation: 1,
+                                                           generation: current)),
+                    self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                ]), host), .ok)
+            }
+        }
+
+        let destination = PageAppearanceObserver()
+        var observed = false
+        destination.onFirstAppearance = {
+            let pane = UIView(frame: destination.view.bounds)
+            destination.view.addSubview(pane)
+            do {
+                let branch = try NativelyPageNavigation(host: host, container: pane, epoch: 1,
+                    navigator: identity.navigator, primesInitialTabPage: true)
+                try branch.prepare(NativelyNavigationCommand(action: 1, identity: identity,
+                    edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))
+                XCTAssertNil(branch.controller.parent)
+                XCTAssertTrue(branch.installInitialTabPage())
+                XCTAssertTrue(branch.controller.parent === destination)
+                let route = try XCTUnwrap(branch.controller.topViewController)
+                XCTAssertTrue(route.view.window === window)
+                XCTAssertTrue(host.registry[page.root]?.superview === route.view)
+                XCTAssertFalse(branch.installInitialTabPage(), "The queued ordinary install is consumed")
+            } catch {
+                XCTFail("Initial tab preparation failed: \(error)")
+            }
+            observed = true
+        }
+        outer.setViewControllers([destination], animated: true)
+        outer.view.layoutIfNeeded()
+        wait { observed }
+        XCTAssertTrue(observed)
+    }
+
     func testAvatarRemovalRetainsConfiguredButtonsAndMenuEventsInBothAppBarSlots() throws {
         guard #available(iOS 17.4, *) else {
             throw XCTSkip("Public UIButton opening requires iOS 17.4")

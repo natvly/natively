@@ -9584,6 +9584,62 @@ void main() {
     });
 
     test(
+      'default fallback body follows the requested application URI',
+      () async {
+        const first = '/missing/caf%C3%A9?z=a%20b&z=c%2Bd#intro';
+        const later = '/missing/caf%C3%A9?z=second#details';
+        final fixture = _MountedIngressFixture(
+          Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(
+                path: '/',
+                builder: (_, _) => const Text('Home'),
+              ),
+            ],
+          ),
+          initialUri: 'https://example.test/app$first',
+          hostBindings: _MockBindings()..buttonAbi = 3,
+          measurementService: _ButtonContextMeasurement()..platform = 2,
+        );
+
+        Iterable<NativeValue?> textProperties() => activeSessionForTesting!
+            .engine
+            .committedSnapshot
+            .nodes
+            .values
+            .map((node) => node.properties['text']);
+
+        await fixture.settleNext();
+        expect(
+          textProperties(),
+          contains(const NativeStringValue('No page was found for $first.')),
+        );
+
+        fixture.ingress.deliver(
+          NativeIngressDelivery(
+            hostIncarnation: 1,
+            sequence: 2,
+            sessionEpoch: fixture.bindings.epoch,
+            originalUri: 'https://example.test/app$later',
+          ),
+        );
+        await fixture.settleNext();
+        expect(
+          textProperties(),
+          contains(const NativeStringValue('No page was found for $later.')),
+        );
+        expect(
+          textProperties(),
+          isNot(
+            contains(const NativeStringValue('No page was found for $first.')),
+          ),
+        );
+        expect(fixture.presentations, hasLength(1));
+      },
+    );
+
+    test(
       'NativeApp.router reload retains its root and restart resolves again',
       () async {
         final bindings = _MockBindings();

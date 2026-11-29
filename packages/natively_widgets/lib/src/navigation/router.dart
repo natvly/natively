@@ -412,8 +412,9 @@ final class Router implements RouterDriver {
   /// Builds the page for an unmatched application location after [guard] allows it.
   ///
   /// The state contains the requested application URI and has no path captures.
-  /// If omitted, Router uses its built-in “Page not found” page. Invalid
-  /// locations, invalid redirect targets and exceptions keep their error paths.
+  /// If omitted, Router uses its built-in “Page not found” page and shows the
+  /// requested application URI. Invalid locations, invalid redirect targets
+  /// and exceptions keep their error paths.
   final Widget Function(BuildContext context, NativeRouteState state)?
   errorBuilder;
 
@@ -647,11 +648,23 @@ final class Router implements RouterDriver {
 
           builder: (context) {
             return errorBuilder?.call(context, state) ??
-                const Scaffold(
-                  appBar: AppBar(title: Text('Page not found')),
+                Scaffold(
+                  appBar: const AppBar(title: Text('Page not found')),
 
-                  body: Center(
-                    child: Text('The requested page could not be found.'),
+                  body: SafeArea(
+                    minimum: const EdgeInsets.all(16),
+
+                    child: Center(
+                      child: SingleChildScrollView(
+                        primary: false,
+
+                        child: DefaultTextStyle(
+                          style: DefaultTextStyle.of(context).style,
+
+                          child: Text('No page was found for $location.'),
+                        ),
+                      ),
+                    ),
                   ),
                 );
           },

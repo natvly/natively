@@ -64,8 +64,8 @@ It does not receive a mounted page context. See the
 writing a custom driver or asynchronous guard.
 
 An unmatched application path opens the built-in “Page not found” page after
-the Router-wide guard allows it. Configure `errorBuilder` on the same Router
-to customize the page and read the requested location.
+the Router-wide guard allows it. The page shows the requested application URI
+in its body. Configure `errorBuilder` on the same Router to customize the page.
 
 ```dart
 errorBuilder: (context, state) {

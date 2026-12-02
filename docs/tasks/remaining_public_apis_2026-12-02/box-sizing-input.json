@@ -1,0 +1,20 @@
+[
+  {"id":"ratio-wide","kind":"ratio","bounds":[0,200,0,200],"ratio":2,"child":[13,20]},
+  {"id":"ratio-height-limits","kind":"ratio","bounds":[0,100,0,35],"ratio":2,"child":[13,20]},
+  {"id":"ratio-unbounded-width","kind":"ratio","bounds":[0,null,0,70],"ratio":1.5,"child":[13,20]},
+  {"id":"ratio-unbounded-height","kind":"ratio","bounds":[0,96,12,null],"ratio":3,"child":[13,20]},
+  {"id":"ratio-tight","kind":"ratio","bounds":[90,90,50,50],"ratio":2,"child":[13,20]},
+  {"id":"ratio-conflicting-min-width","kind":"ratio","bounds":[90,100,0,30],"ratio":2,"child":[13,20]},
+  {"id":"ratio-conflicting-min-height","kind":"ratio","bounds":[0,100,80,90],"ratio":2,"child":[13,20]},
+  {"id":"ratio-no-child","kind":"ratio","bounds":[0,120,0,80],"ratio":2},
+  {"id":"fraction-two-axes","kind":"fraction","bounds":[0,180,0,120],"factors":[0.5,0.25],"child":[13,20]},
+  {"id":"fraction-tight-parent","kind":"fraction","bounds":[180,180,120,120],"factors":[0.5,0.25],"child":[13,20]},
+  {"id":"fraction-unchanged-axis","kind":"fraction","bounds":[70,180,47,120],"factors":[0.25,null],"child":[13,20]},
+  {"id":"fraction-unbounded-unset-axis","kind":"fraction","bounds":[0,180,11,null],"factors":[0.5,null],"child":[13,20]},
+  {"id":"fraction-null-factors","kind":"fraction","bounds":[20,180,30,120],"factors":[null,null],"child":[13,20]},
+  {"id":"fraction-zero","kind":"fraction","bounds":[36,180,38,120],"factors":[0,0],"child":[13,20]},
+  {"id":"fraction-overflow-bottom-right","kind":"fraction","bounds":[0,180,0,120],"factors":[1.5,2],"alignment":"bottomRight","child":[13,20]},
+  {"id":"fraction-overflow-start-ltr","kind":"fraction","bounds":[0,180,0,120],"factors":[1.5,null],"alignment":"topStart","child":[13,20]},
+  {"id":"fraction-overflow-start-rtl","kind":"fraction","bounds":[0,180,0,120],"factors":[1.5,null],"alignment":"topStart","rtl":true,"child":[13,20]},
+  {"id":"fraction-no-child","kind":"fraction","bounds":[36,180,38,120],"factors":[0.5,null]}
+]

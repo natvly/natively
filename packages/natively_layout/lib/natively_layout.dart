@@ -22,6 +22,7 @@ export 'package:natively_geometry/natively_geometry.dart'
         Size;
 
 export 'src/align_layout_node.dart' show AlignLayoutNode, CenterLayoutNode;
+export 'src/aspect_ratio_layout_node.dart' show AspectRatioLayoutNode;
 export 'src/box_constraints.dart' show BoxConstraints;
 export 'src/constrained_box_layout_node.dart' show ConstrainedBoxLayoutNode;
 
@@ -36,6 +37,8 @@ export 'src/flex_enums.dart'
         TextDirection,
         VerticalDirection;
 export 'src/flex_layout_node.dart' show FlexLayoutNode, FlexOverflowDiagnostic;
+export 'src/fractionally_sized_box_layout_node.dart'
+    show FractionallySizedBoxLayoutNode;
 export 'src/grid_layout_geometry.dart' show GridTileGeometry;
 export 'src/image_layout_node.dart' show ImageLayoutNode;
 export 'src/intrinsic_measurement.dart'
@@ -74,5 +77,7 @@ export 'src/scroll_layout_node.dart' show SingleChildScrollLayoutNode;
 export 'src/single_child_layout_node.dart' show SingleChildLayoutNode;
 
 export 'src/sized_box_layout_node.dart' show SizedBoxLayoutNode;
+export 'src/wrap_layout_node.dart'
+    show WrapAlignment, WrapCrossAlignment, WrapLayoutNode;
 export 'src/stack_enums.dart' show StackFit;
 export 'src/stack_layout_node.dart' show StackLayoutNode;

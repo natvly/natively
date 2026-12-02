@@ -1,5 +1,15 @@
 # API Fidelity
 
+## AspectRatio, FractionallySizedBox and Wrap
+
+The [box layout audit](tasks/remaining_public_apis_2026-12-02/README.md) records
+every parameter, alignment enum value, and deliberate boundary against
+Flutter 3.47.2 / Dart 3.13.2. The published Flutter oracle outputs cover
+constraint priority, directional offsets, overflow and conditional clipping.
+Only ordinary mounted box layout and the existing native rectangular clip
+are admitted. Flutter render-object extension points and hit testing outside
+native bounds do not form part of this structural layout contract.
+
 ## Divider and VerticalDivider · ADR-0068
 
 The [complete divider audit](tasks/divider_2026-11-29.md#pinned-flutter-api)

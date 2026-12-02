@@ -4,14 +4,13 @@
 
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
-import 'package:natively_native_model/natively_native_model.dart';
 
 import 'decoration.dart';
 import 'directionality.dart';
 import 'layout_element.dart';
 import 'multi_child_layout_widget.dart';
-import 'native_control.dart';
 import 'parent_data_widget.dart';
+import 'rect_clipped_multi_child_element.dart';
 
 /// A widget that positions its children relative to the edges of its box.
 ///
@@ -66,95 +65,12 @@ class Stack extends MultiChildLayoutWidget {
   MultiChildLayoutElement createElement() => StackElement(this);
 }
 
-/// An element that manages a [Stack] widget and its layout node, conditionally
-/// materializing a clipping native boundary when [Stack.clipBehavior] is not [Clip.none].
-class StackElement extends MultiChildLayoutElement
-    implements NativeHostElement {
-  /// Creates a [StackElement].
+/// Projects the existing optional rectangle clip for [Stack].
+class StackElement extends RectClippedMultiChildElement {
   StackElement(Stack super.widget);
 
-  NativeNodeId? _nativeId;
-  NativeControlRootElement? _root;
-
   @override
-  NativeNodeId get nativeId {
-    assert(
-      _nativeId != null,
-      'StackElement has no native node when clipBehavior == Clip.none',
-    );
-    return _nativeId!;
-  }
-
-  @override
-  NativeViewType get viewType => const NativeViewType('UIView');
-
-  @override
-  Map<String, NativeValue> get properties => {
-    'clipBehavior': NativeIntValue(
-      nativeClipBehaviorValue((widget as Stack).clipBehavior),
-    ),
-  };
-
-  @override
-  Map<String, void Function()> get callbacks => const {};
-
-  @override
-  bool get isNativeContainer => (widget as Stack).clipBehavior != Clip.none;
-
-  @override
-  bool get isPresentationRoot => false;
-
-  @override
-  bool get hasNativeOwnedGeometry => false;
-
-  @override
-  void mount(Element? parent, Object? newSlot) {
-    super.mount(parent, newSlot);
-    Element? ancestor = parent;
-    while (ancestor != null && ancestor is! NativeControlRootElement) {
-      ancestor = ancestor.parent;
-    }
-    _root = ancestor as NativeControlRootElement?;
-    if (_root != null && isNativeContainer) {
-      _nativeId = _root!.allocateId();
-      _root!.registerControl(_nativeId!, this);
-    }
-  }
-
-  @override
-  void update(MultiChildLayoutWidget newWidget) {
-    final oldStack = widget as Stack;
-    final newStack = newWidget as Stack;
-    final wasClipped = oldStack.clipBehavior != Clip.none;
-    final isClipped = newStack.clipBehavior != Clip.none;
-
-    super.update(newWidget);
-
-    if (_root != null) {
-      if (wasClipped != isClipped) {
-        if (isClipped) {
-          _nativeId = _root!.allocateId();
-          _root!.registerControl(_nativeId!, this);
-        } else {
-          if (_nativeId != null) {
-            _root!.unregisterControl(_nativeId!);
-            _nativeId = null;
-          }
-        }
-      } else if (isClipped && oldStack.clipBehavior != newStack.clipBehavior) {
-        _root!.markPropertyChanged(_nativeId!);
-      }
-    }
-  }
-
-  @override
-  void unmount() {
-    if (_root != null && _nativeId != null) {
-      _root!.unregisterControl(_nativeId!);
-      _nativeId = null;
-    }
-    super.unmount();
-  }
+  Clip get requestedClip => (widget as Stack).clipBehavior;
 }
 
 /// A widget that controls where a child of a [Stack] is positioned.

@@ -28,6 +28,7 @@ export 'package:natively_native_model/natively_native_model.dart'
         AndroidSheetStop;
 
 export 'src/align.dart';
+export 'src/aspect_ratio.dart';
 export 'src/autofill.dart';
 export 'src/borders.dart';
 export 'src/box_shadow.dart';
@@ -49,6 +50,7 @@ export 'src/divider_theme.dart';
 export 'src/flex.dart';
 export 'src/focus_node.dart';
 export 'src/form.dart';
+export 'src/fractionally_sized_box.dart';
 export 'src/glass.dart';
 export 'src/gradients.dart';
 export 'src/grid_view.dart';
@@ -146,3 +148,4 @@ export 'src/transform.dart';
 export 'src/value_listenable_builder.dart';
 
 export 'src/widget_state.dart';
+export 'src/wrap.dart';

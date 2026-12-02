@@ -1,0 +1,87 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final input = File(Platform.environment['NATIVELY_SIZING_INPUT']!);
+  final output = File(Platform.environment['NATIVELY_SIZING_OUTPUT']!);
+  final cases = (jsonDecode(input.readAsStringSync()) as List)
+      .cast<Map<String, dynamic>>();
+
+  testWidgets('records mounted boxes from Flutter', (tester) async {
+    const boxKey = ValueKey('box');
+    const childKey = ValueKey('child');
+    final results = <String, List<num>>{};
+    for (final specification in cases) {
+      final bounds = (specification['bounds'] as List).cast<num?>();
+      final dimensions = (specification['child'] as List?)?.cast<num>();
+      final child = dimensions == null
+          ? null
+          : SizedBox(
+              key: childKey,
+              width: dimensions[0].toDouble(),
+              height: dimensions[1].toDouble(),
+            );
+      final factors = (specification['factors'] as List?)?.cast<num?>();
+      final alignment = switch (specification['alignment']) {
+        'bottomRight' => Alignment.bottomRight,
+        'topStart' => AlignmentDirectional.topStart,
+        _ => Alignment.center,
+      };
+      final widget = specification['kind'] == 'ratio'
+          ? AspectRatio(
+              key: boxKey,
+              aspectRatio: (specification['ratio'] as num).toDouble(),
+
+              child: child,
+            )
+          : FractionallySizedBox(
+              key: boxKey,
+              widthFactor: factors![0]?.toDouble(),
+              heightFactor: factors[1]?.toDouble(),
+              alignment: alignment,
+
+              child: child,
+            );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: specification['rtl'] == true
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: bounds[0]!.toDouble(),
+            maxWidth: bounds[1]?.toDouble() ?? double.infinity,
+            minHeight: bounds[2]!.toDouble(),
+            maxHeight: bounds[3]?.toDouble() ?? double.infinity,
+
+            child: widget,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull, reason: specification['id']);
+
+      final box = find.byKey(boxKey);
+      final size = tester.getSize(box);
+      final measured = <num>[size.width, size.height];
+      if (child != null) {
+        final target = find.byKey(childKey);
+        final childSize = tester.getSize(target);
+        final offset = tester.getTopLeft(target) - tester.getTopLeft(box);
+        measured.addAll([
+          childSize.width,
+          childSize.height,
+          offset.dx,
+          offset.dy,
+        ]);
+      }
+      results[specification['id'] as String] = measured;
+    }
+    output.writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert(results)}\n',
+    );
+  });
+}

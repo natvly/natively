@@ -1,0 +1,90 @@
+import 'package:natively/natively.dart';
+
+void main() {
+  runApp(const NativeApp(home: _WrapProbe()));
+}
+
+class _WrapProbe extends StatefulWidget {
+  const _WrapProbe();
+
+  @override
+  State<_WrapProbe> createState() => _WrapProbeState();
+}
+
+class _WrapProbeState extends State<_WrapProbe> {
+  bool _tall = false;
+  bool _clip = true;
+  int _hits = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xfff5f5f5),
+
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+
+            children: [
+              TextButton(
+                onPressed: () => setState(() => _tall = !_tall),
+
+                child: const Text('Toggle overflow'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() => _clip = !_clip),
+
+                child: const Text('Toggle clip'),
+              ),
+
+              Text('Hits $_hits'),
+
+              const SizedBox(height: 15),
+
+              SizedBox(
+                width: 150,
+                height: 80,
+
+                child: Wrap(
+                  clipBehavior: _clip ? Clip.hardEdge : Clip.none,
+
+                  children: [
+                    const SizedBox(
+                      width: 100,
+                      height: 30,
+
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: Color(0xff2233ff)),
+                      ),
+                    ),
+
+                    SizedBox(
+                      width: 120,
+                      height: _tall ? 112 : 20,
+
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: Color(0xffff2222),
+                        ),
+
+                        child: TextButton(
+                          onPressed: () => setState(() => _hits++),
+
+                          child: const Text('Overflow target'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

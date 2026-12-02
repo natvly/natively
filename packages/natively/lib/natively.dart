@@ -87,6 +87,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         AnimatedPadding,
         AnimatedPositioned,
         AnimatedPositionedDirectional,
+        AspectRatio,
         AssetImage,
         BlendMode,
         BlurStyle,
@@ -191,6 +192,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         Flex,
         Flexible,
         FocusNode,
+        FractionallySizedBox,
         GlassContainer,
         GlassGroup,
         GlassShape,
@@ -313,7 +315,10 @@ export 'package:natively_widgets/natively_widgets.dart'
         Transform,
         TransitionBuilder,
         ValueListenableBuilder,
-        ValueWidgetBuilder;
+        ValueWidgetBuilder,
+        Wrap,
+        WrapAlignment,
+        WrapCrossAlignment;
 
 export 'src/bootstrap.dart' show runApp;
 export 'src/ffi_measurement_service.dart' show FfiMeasurementService;

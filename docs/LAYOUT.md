@@ -359,6 +359,36 @@ Center is an Align specialisation.
 
 Do not implement Center as a hard-coded device-centre calculation.
 
+## AspectRatio / FractionallySizedBox
+
+Both widgets reuse the Dart single-child layout owner from ADR-0001.
+`AspectRatio` chooses a finite parent-constrained size and gives the child tight
+constraints at that size. Parent minima and maxima take precedence when there
+is no size satisfying the requested ratio. A positive finite ratio and at least
+one bounded axis are required.
+
+`FractionallySizedBox` gives each axis with a factor a tight child size equal to
+the bounded incoming maximum multiplied by that factor. An unset factor keeps
+the full incoming constraints on its axis. The parent box constrains the child
+size and positions the child using resolved alignment. A factor greater than
+one can place child content outside the parent allocation. This structural
+widget adds no clip. A set factor requires a finite nonnegative number and a
+bounded axis. The widgets do not add intrinsic measurement or native placement.
+
+## Wrap
+
+Wrap measures each child with a loose main-axis maximum and an unbounded
+cross axis. It groups consecutive children into rows or columns while they
+fit the main-axis limit. The parent constrains the largest run extent and the
+sum of run thicknesses and gaps. Main-axis alignment, run alignment, and
+within-run cross-axis alignment use this final allocation and resolve
+directions independently. Finite negative spacing can overlap children.
+
+The default Wrap is virtual. When an application requests a supported
+rectangular clip, the existing native clip boundary stays mounted across
+layout changes and receives the clip property when the runs overflow. Dart
+layout produces the overflow fact. Native views own drawing and hit testing.
+
 ## Container
 
 `Container` should not become a monolithic layout algorithm.

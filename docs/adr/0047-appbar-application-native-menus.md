@@ -413,3 +413,27 @@ menus and configured UIButton paths retain their established behavior.
 The menu descriptor, action token and wire format are unchanged. No
 menu presentation controller, auxiliary UIButton or application navigation
 handoff is involved on capability 4.
+
+### Declarative toolbar activation
+
+`MenuAnchor.toolbar` is an additive Natively constructor for `AppBar.leading`
+and `AppBar.actions`. The declaration supplies the icon, a nonempty tooltip,
+an enabled flag, optional shared `ButtonStyle` and `IOSBarItemStyle`, and its
+menu rows. It exposes no trigger callback, controller or root lifecycle
+callbacks. The trigger uses the existing standard AppBar IconButton projection
+with the same style precedence, image support and platform constraints.
+
+UIKit opens the real system item's menu directly on AppBar button capability 4.
+On Android and admitted earlier iOS hosts the existing button activation event
+requests the associated native menu once through the current native menu intent.
+Menu presentation, dismissal, submenu navigation and selection remain native.
+The existing row admission and availability checks apply, including the flat
+action sheet on matched iOS 16–17.3 hosts and AppCompat's existing overflow
+handling. Disabled triggers and empty menus cannot open. Reconfiguration uses
+the existing retained item, descriptor and row identity and retirement rules.
+The toolbar constructor is rejected outside a hosted AppBar button slot.
+
+The ordinary MenuAnchor constructor and MenuController behavior are unchanged
+on existing body and AppBar triggers. The declarative constructor does not
+publish an inherited MenuController or an open-state observation. No change
+to a native host, capability query, event type or wire descriptor is needed.

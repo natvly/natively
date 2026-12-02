@@ -30,7 +30,12 @@ class _CheckedMenuPageState extends State<CheckedMenuPage> {
 
         actions: [
           if (_useRichMenu && MenuAnchor.isSupported(context))
-            MenuAnchor(
+            MenuAnchor.toolbar(
+              tooltip: 'Options',
+              icon: const Icon.adaptive(
+                material: Icons.more_horiz,
+                sfSymbol: SFSymbols.ellipsis,
+              ),
               menuChildren: [
                 CheckboxMenuButton(
                   value: _pinned,
@@ -52,12 +57,6 @@ class _CheckedMenuPageState extends State<CheckedMenuPage> {
                   child: const Text('Sort'),
                 ),
               ],
-              builder: (context, controller, child) {
-                return TextButton(
-                  onPressed: controller.open,
-                  child: const Text('Options'),
-                );
-              },
             ),
         ],
       ),

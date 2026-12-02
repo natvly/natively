@@ -1,10 +1,41 @@
 # Native MenuAnchor menus (experimental)
 
-Use `MenuAnchor` to open a native menu with `MenuController`. The API is
+Use `MenuAnchor.toolbar` for a toolbar menu opened by tapping its icon.
+Use `MenuAnchor` with `MenuController` for application-controlled presentation.
+The API is
 experimental on Android API 24+ and iOS 17.4+. On iOS 16–17.3, the native
 action-sheet fallback is limited to **flat, unstyled `MenuItemButton` actions**.
 Focused tests cover the fallback mapping. Execution on iOS 16–17.3 remains
 unverified.
+
+## Declare a toolbar menu
+
+Put `MenuAnchor.toolbar` in `AppBar.leading` or `AppBar.actions`. Supply the
+`icon`, a nonempty `tooltip`, and `menuChildren`. `enabled` defaults to `true`.
+Set it to `false` to disable the trigger independently of the row actions.
+`style` and `ios` follow the existing standard AppBar `IconButton` rules.
+
+```dart
+MenuAnchor.toolbar(
+  tooltip: 'Options',
+  icon: const Icon.adaptive(
+    material: Icons.more_horiz,
+    sfSymbol: SFSymbols.ellipsis,
+  ),
+  menuChildren: [
+    MenuItemButton(onPressed: archive, child: const Text('Archive')),
+  ],
+)
+```
+
+UIKit opens the actual toolbar item's menu on iOS AppBar button capability 4.
+Android and admitted capability 3 iOS hosts open their existing native menu on
+activation. Row selection invokes the current action on both platforms, including
+through the platform's supported overflow path. There is no trigger callback,
+controller or open/close observation on this constructor. The ordinary
+`MenuAnchor` constructor keeps its existing behavior.
+
+## Availability and row declarations
 
 Use `MenuAnchor.isSupported(context)` before constructing an anchor when an
 application needs an unavailable-host alternative. This experimental **Natively

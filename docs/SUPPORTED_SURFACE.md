@@ -2300,6 +2300,11 @@ system IconButton with AppBar button capability 3 or 4. Capability 4 on iOS
 17.4+ uses the item's native menu, including UIKit overflow and submenus.
 iOS 16–17.3 uses the existing flat action sheet anchored to the system
 item. Older hosts retain their negotiated mappings.
+Experimental `MenuAnchor.toolbar` is a Natively extension for leading and
+actions. It accepts an icon, tooltip, enabled flag, standard AppBar icon styles
+and the same menu declarations. Activation uses UIKit's item menu or the
+admitted Android/earlier iOS activation path. It does not expose a controller or
+root lifecycle callbacks. See the [toolbar usage and availability](NATIVE_MENUS.md#declare-a-toolbar-menu).
 The [extension audit](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/api-audit.md)
 classifies every SubmenuButton member and style helper.
 [Runnable body/AppBar example](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/examples/body-and-appbar-menus.dart.txt)

@@ -2,6 +2,12 @@
 
 Give a `MenuAnchor` a visible trigger and a list of `MenuItemButton` actions. Use a `MenuController` to open the menu from the trigger. Make an action unavailable by giving it a null callback. For example, an **Archive** action can remain visible but disabled until a document is selected.
 
+## Open a menu from the toolbar
+
+Use `MenuAnchor.toolbar` in `AppBar.leading` or `AppBar.actions`. Provide an icon, a nonempty tooltip, and the menu rows. Set `enabled: false` to disable the toolbar trigger. Optional `style` and `ios` use the standard AppBar `IconButton` styling rules.
+
+This Natively extension opens on tap and invokes the selected row's callback. On iOS with a compatible host, UIKit opens the actual toolbar item's menu. Android opens its native menu from the associated toolbar action. Use the ordinary `MenuAnchor` with a supported trigger for programmatic open and close or native lifecycle callbacks.
+
 ## Choose a fallback
 
 Call `MenuAnchor.isSupported(context)` when a menu is optional. If it returns false, offer the same actions on the screen or in a separate page.

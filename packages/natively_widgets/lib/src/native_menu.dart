@@ -10,8 +10,9 @@ typedef MenuAnchorChildBuilder =
 
 /// Associates native menu declarations with one eligible body or AppBar button.
 ///
-/// A null button callback keeps the trigger disabled. On most triggers the
-/// button callback requests opening.
+/// Use [MenuAnchor.toolbar] for an automatically opened toolbar menu. With the
+/// ordinary constructor a null button callback keeps the trigger disabled, and
+/// on controller-driven triggers the button callback requests opening.
 /// Android uses Compose Expressive; automatic AppCompat overflow can look
 /// different. UIKit 17.4+ uses the retained UIButton; automatic More keeps its
 /// separately approved edit-menu wrapper. Matched iOS16–17.3 hosts use a native action sheet for flat, unstyled,
@@ -44,6 +45,26 @@ class MenuAnchor extends StatefulWidget {
     this.builder,
     this.child,
   });
+
+  /// An automatic native menu trigger for [AppBar.leading] or [AppBar.actions].
+  ///
+  /// This Natively extension uses the standard AppBar [IconButton] projection
+  /// and styling rules. Provide a nonempty `tooltip`. A disabled trigger or an
+  /// empty menu cannot open. UIKit opens the real system item menu on supported
+  /// hosts. Android and admitted earlier iOS hosts open the associated native
+  /// menu on activation. The same row and host availability rules apply.
+  ///
+  /// Use the ordinary [MenuAnchor] with a supported trigger for application
+  /// control or root lifecycle callbacks.
+  const factory MenuAnchor.toolbar({
+    Key? key,
+    required Widget icon,
+    required String tooltip,
+    bool enabled,
+    ButtonStyle? style,
+    IOSBarItemStyle? ios,
+    required List<Widget> menuChildren,
+  }) = _ToolbarMenuAnchor;
 
   /// Optional retained controller; null lets this anchor supply an internal one.
   /// An external controller attaches to this owner and has no dispose method.
@@ -85,6 +106,24 @@ class MenuAnchor extends StatefulWidget {
 
   @override
   State<MenuAnchor> createState() => _MenuAnchorState();
+}
+
+class _ToolbarMenuAnchor extends MenuAnchor {
+  const _ToolbarMenuAnchor({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    this.enabled = true,
+    this.style,
+    this.ios,
+    required super.menuChildren,
+  });
+
+  final Widget icon;
+  final String tooltip;
+  final bool enabled;
+  final ButtonStyle? style;
+  final IOSBarItemStyle? ios;
 }
 
 /// Requests native presentation; [isOpen] reports observed native activity.
@@ -137,16 +176,18 @@ class MenuController {
   }
 
   /// Finds the nearest anchor controller without subscribing to open-state changes.
-  /// Returns null outside an anchor scope.
+  /// Returns null outside a controller-driven anchor scope and for
+  /// [MenuAnchor.toolbar].
   static MenuController? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_MenuAnchorScope>()?.controller;
 
   /// Observes the nearest anchor's open state and subscribes to scope updates.
-  /// Returns null outside an anchor scope.
+  /// Returns null outside a controller-driven anchor scope and for
+  /// [MenuAnchor.toolbar].
   static bool? maybeIsOpenOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<_MenuAnchorScope>()
       ?.controller
-      .isOpen;
+      ?.isOpen;
 }
 
 /// A native command declaration, not a standalone button or arbitrary row.
@@ -343,9 +384,11 @@ void _requireMenuCapability(
 }
 
 class _MenuAnchorState extends State<MenuAnchor> {
-  final _internal = MenuController();
+  MenuController? _internal;
 
-  MenuController get controller => widget.controller ?? _internal;
+  MenuController? get controller => widget is _ToolbarMenuAnchor
+      ? null
+      : widget.controller ?? (_internal ??= MenuController());
 
   void observed() {
     if (mounted) setState(() {});
@@ -361,7 +404,7 @@ class _MenuAnchorScope extends InheritedWidget {
     : super(child: state.widget.child ?? const Text(''));
 
   final _MenuAnchorState state;
-  final MenuController controller;
+  final MenuController? controller;
 
   @override
   bool updateShouldNotify(_MenuAnchorScope oldWidget) => true;
@@ -438,9 +481,10 @@ class _MenuAnchorScopeElement extends InheritedElement {
   MenuAnchor get anchor => scope.state.widget;
 
   void _attachController() {
-    if (identical(_controller, scope.controller)) return;
-    _retire();
     final controller = scope.controller;
+    if (identical(_controller, controller)) return;
+    _retire();
+    if (controller == null) return;
     if (controller._attachment != null) {
       throw StateError('MenuController already has an attachment.');
     }
@@ -451,10 +495,7 @@ class _MenuAnchorScopeElement extends InheritedElement {
 
   void _retire() {
     final button = _button;
-    if (button != null &&
-        button.isActive &&
-        !button._usesDirectIOSMenu &&
-        _controller != null) {
+    if (button != null && button.isActive && !button._usesDirectIOSMenu) {
       button.root.queueMutation(
         MenuActiveMutation(id: button.nativeId, owner: _owner, active: false),
       );
@@ -478,8 +519,18 @@ class _MenuAnchorScopeElement extends InheritedElement {
       }
     }
     _rows = updateChildren(_rows, List<Widget>.of(anchor.menuChildren));
+    if (anchor case final _ToolbarMenuAnchor toolbar) {
+      return IconButton(
+        tooltip: toolbar.tooltip,
+        style: toolbar.style,
+        ios: toolbar.ios,
+        onPressed: toolbar.enabled ? _openToolbarMenu : null,
+
+        icon: toolbar.icon,
+      );
+    }
     final trigger =
-        anchor.builder?.call(this, scope.controller, anchor.child) ??
+        anchor.builder?.call(this, scope.controller!, anchor.child) ??
         anchor.child;
     if (trigger == null) {
       throw ArgumentError('MenuAnchor requires a builder or child.');
@@ -489,13 +540,13 @@ class _MenuAnchorScopeElement extends InheritedElement {
 
   @override
   void performRebuild() {
-    final wasOpen = scope.controller.isOpen;
+    final wasOpen = scope.controller?.isOpen;
     super.performRebuild();
 
     // A terminal replacement is discovered during child reconciliation. Publish
     // its detached observation through the same inherited scope before returning
     // from this build, without scheduling the ancestor that is still building.
-    if (wasOpen != scope.controller.isOpen) {
+    if (wasOpen != scope.controller?.isOpen) {
       notifyClients(scope);
       super.performRebuild();
     }
@@ -527,6 +578,12 @@ class _MenuAnchorScopeElement extends InheritedElement {
   }
 
   void _attachButton(_ConfiguredButtonElement button) {
+    if (anchor is _ToolbarMenuAnchor && !button.hosted) {
+      throw UnsupportedError(
+        'MenuAnchor.toolbar requires AppBar.leading or AppBar.actions. '
+        'Use MenuAnchor for a body button.',
+      );
+    }
     if (_button != null && !identical(button, _button)) {
       throw StateError('MenuAnchor requires exactly one terminal button.');
     }
@@ -539,6 +596,10 @@ class _MenuAnchorScopeElement extends InheritedElement {
     _controller?._open = false;
     _owner = ++_nextOwner;
   }
+
+  // UIKit system items do not dispatch an ordinary activation; the other
+  // admitted toolbar hosts use the same one-shot intent as MenuController.
+  void _openToolbarMenu() => _request(true);
 
   void _request(bool active) {
     final button = _button;

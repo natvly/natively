@@ -218,6 +218,46 @@ class _MenuBar extends StatelessWidget {
   );
 }
 
+class _ToolbarMenuBar extends StatelessWidget {
+  const _ToolbarMenuBar({
+    required this.leading,
+    required this.items,
+    this.enabled = true,
+    this.style,
+    this.ios = const IOSBarItemStyle.standalone(),
+  });
+
+  final bool leading;
+  final List<Widget> items;
+  final bool enabled;
+  final ButtonStyle? style;
+  final IOSBarItemStyle ios;
+
+  @override
+  Widget build(BuildContext context) {
+    final menu = MenuAnchor.toolbar(
+      tooltip: 'Options',
+      enabled: enabled,
+      style: style,
+      ios: ios,
+      icon: const Icon.adaptive(
+        material: Icons.more_vert,
+        sfSymbol: SFSymbols.ellipsis,
+      ),
+      menuChildren: items,
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: leading ? menu : null,
+        actions: leading ? null : [menu],
+      ),
+
+      body: const Text('Body'),
+    );
+  }
+}
+
 class _DestructivePage extends StatelessWidget {
   const _DestructivePage({
     required this.body,
@@ -1745,6 +1785,127 @@ void main() {
     expect(fixture.trigger.id, id);
     fixture.select(fixture.token);
     expect(selected, 11);
+  });
+
+  test('declarative toolbar triggers reuse the admitted native menu paths', () {
+    for (final (platform, capability, itemCapability, iosMajor) in [
+      (2, 5, 1, 27),
+      (1, 5, 4, 27),
+      (1, 5, 3, 26),
+      (1, 6, 3, 16),
+    ]) {
+      for (final leading in [true, false]) {
+        var selected = 0;
+        final fixture = _Fixture(
+          _ToolbarMenuBar(
+            leading: leading,
+            items: [
+              MenuItemButton(
+                onPressed: () => selected++,
+                child: const Text('Export'),
+              ),
+            ],
+          ),
+          platform: platform,
+          capability: capability,
+          itemCapability: itemCapability,
+          iosMajor: iosMajor,
+        );
+        final trigger = fixture.trigger;
+        final token = fixture.token;
+        final direct = platform == 1 && itemCapability == 4;
+        expect(trigger.viewType.value, 'AppBarIconButton');
+        expect(trigger.eventTypes.contains('onPressed'), !direct);
+
+        _press(fixture);
+        final requests = fixture.root
+            .takePendingMutations()
+            .whereType<MenuActiveMutation>();
+        if (direct) {
+          expect(requests, isEmpty);
+        } else {
+          expect(requests.single.id, trigger.id);
+          expect(requests.single.active, true);
+        }
+        fixture.root.acknowledgePendingMutations();
+        fixture.select(token);
+        expect(selected, 1);
+
+        fixture.update(
+          _ToolbarMenuBar(
+            leading: leading,
+            enabled: false,
+            items: [
+              MenuItemButton(
+                onPressed: () => selected += 10,
+                child: const Text('Export again'),
+              ),
+            ],
+          ),
+        );
+        expect(fixture.trigger.id, trigger.id);
+        expect(fixture.token, token);
+        expect(fixture.rows.single['label'], 'Export again');
+        expect(fixture.descriptor['enabled'], false);
+        _press(fixture);
+        fixture.select(token);
+        expect(
+          fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          isEmpty,
+        );
+        expect(selected, 1);
+
+        fixture.update(_ToolbarMenuBar(leading: leading, items: const []));
+        _press(fixture);
+        fixture.select(token);
+        expect(
+          fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          isEmpty,
+        );
+        expect(selected, 1);
+      }
+    }
+  });
+
+  test('declarative toolbar menus diagnose body placement', () {
+    expect(
+      () => _Fixture(
+        const Scaffold(
+          body: MenuAnchor.toolbar(
+            icon: Icon(Icons.more_vert),
+            tooltip: 'Options',
+            menuChildren: [],
+          ),
+        ),
+      ),
+      throwsA(
+        isA<UnsupportedError>().having(
+          (error) => error.message,
+          'message',
+          contains('AppBar.leading or AppBar.actions'),
+        ),
+      ),
+    );
+  });
+
+  test('declarative menu trigger uses existing AppBar style precedence', () {
+    const menu = _ToolbarMenuBar(
+      leading: false,
+      items: [MenuItemButton(child: Text('Disabled row'))],
+      style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(Colors.red)),
+      ios: IOSBarItemStyle.standalone(foregroundColor: Colors.blue),
+    );
+    final android = _Fixture(menu, capability: 5);
+    final ios = _Fixture(menu, platform: 1, capability: 5, itemCapability: 4);
+    expect(
+      android.trigger.properties['buttonIconColor'],
+      NativeValue.color(Colors.red.value),
+    );
+    expect(
+      ios.trigger.properties['buttonIconColor'],
+      NativeValue.color(Colors.blue.value),
+    );
+    expect(ios.trigger.properties['buttonHostedControl'], isNull);
   });
 
   test('Android menu association preserves ordinary button configuration', () {

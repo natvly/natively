@@ -134,6 +134,7 @@ const options = [
   ['behavior', '/theming/#choose-a-decoration-option', 'Transform.scale Transform.translate'],
   ['try', '/forms/#edit-secrets-and-notes', 'TextField.obscureText TextField.minLines TextField.maxLines InputDecoration.border'],
   ['behavior', '/contracts/text-input/#change-selection-and-editing-values', 'TextSelection.collapsed'],
+  ['try', '/contracts/native-menus/#open-a-menu-from-the-toolbar', 'MenuAnchor.toolbar'],
   ['try', '/contracts/native-menus/#choose-a-fallback', 'MenuAnchor.isSupported'],
   ['try', '/contracts/circular-progress/#show-a-known-amount', 'CircularProgressIndicator.value CircularProgressIndicator.androidVariant CircularProgressIndicator.iosStyle'],
   ['try', '/navigation/#choose-appbar-title-and-actions', 'AppBar.titleSize AppBar.ios AppBar.android'],

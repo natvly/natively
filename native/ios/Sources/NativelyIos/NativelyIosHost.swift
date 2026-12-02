@@ -6263,6 +6263,13 @@ public final class NativelyIosHost: NSObject {
 
         if let paragraph = view as? NativelyParagraph {
             switch name {
+            case "sectionHeading":
+                if value == .boolValue(true) {
+                    paragraph.accessibilityTraits.insert(.header)
+                } else {
+                    paragraph.accessibilityTraits.remove(.header)
+                }
+                return
             case "maxLines":
                 if case .intValue(let cap) = value { paragraph.maxLines = Int(cap) }
                 else { paragraph.maxLines = 0 }

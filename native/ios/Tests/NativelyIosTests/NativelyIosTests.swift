@@ -2789,6 +2789,52 @@ final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
     @MainActor
+    func testSectionHeadingMutatesOnlyTheMountedParagraphTrait() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(natively_ios_list_section_heading_version(), 1)
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeParagraph"),
+            .setProperty(id: 1, name: "text", value: .stringValue("Section title")),
+            .setProperty(id: 1, name: "semanticsLabel", value: .stringValue("Section label")),
+            .createNode(id: 2, viewType: "UILabel"),
+        ]), .ok)
+        let paragraph = try XCTUnwrap(host.nativeView(1) as? NativelyParagraph)
+        paragraph.accessibilityTraits.insert(.updatesFrequently)
+        let baseTraits = paragraph.accessibilityTraits
+        let label = paragraph.label
+        for (value, heading) in [
+            (NativelyValue.boolValue(true), true),
+            (.boolValue(false), false),
+            (.boolValue(true), true),
+            (.nullValue, false),
+        ] {
+            XCTAssertEqual(apply([.setProperty(id: 1, name: "sectionHeading", value: value)]), .ok)
+            XCTAssertTrue(host.nativeView(1) === paragraph)
+            XCTAssertTrue(paragraph.isAccessibilityElement)
+            XCTAssertEqual(paragraph.accessibilityTraits, heading ? baseTraits.union(.header) : baseTraits)
+            XCTAssertEqual(paragraph.accessibilityLabel, "Section label")
+            XCTAssertTrue(paragraph.label === label)
+            XCTAssertFalse(label.isAccessibilityElement)
+            XCTAssertTrue(label.accessibilityElementsHidden)
+        }
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "text", value: .stringValue("Rejected label")),
+            .setProperty(id: 1, name: "sectionHeading", value: .intValue(1)),
+        ]), .invalidPropertyType)
+        XCTAssertEqual(apply([
+            .setProperty(id: 2, name: "sectionHeading", value: .boolValue(true)),
+        ]), .invalidPropertyType)
+        XCTAssertEqual(label.text, "Section title")
+
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "sectionHeading", value: .boolValue(true))]), .ok)
+        paragraph.prepareForReuse()
+        XCTAssertEqual(paragraph.accessibilityTraits, .staticText)
+    }
+
+    @MainActor
     func testNativeParagraphHostRetainsRootAndChildAndClears() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {

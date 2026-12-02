@@ -1,5 +1,6 @@
 package com.natively.android
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -15,9 +16,12 @@ import android.util.TypedValue
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -124,6 +128,51 @@ class NativeParagraphTest {
     }
 
     @Test
+    @Config(sdk = [27, 34])
+    fun sectionHeadingUpdatesTheExistingAccessibleParagraph() {
+        val host = NativelyAndroidHost(contextProvider = { context }, mainThreadChecker = { true })
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
+        val container = NativelyViewGroup(activity)
+        host.rootView = container
+        activity.setContentView(container)
+        fun apply(vararg commands: NativelyCommand) = host.applyMutations(batch(commands.toList()))
+        assertEquals(NativelyWireError.OK, apply(
+            NativelyCommand.CreateNode(1, "NativeParagraph"),
+            NativelyCommand.SetProperty(1, "text", NativelyValue.StringValue("Section title")),
+            NativelyCommand.SetProperty(1, "semanticsLabel", NativelyValue.StringValue("Section label")),
+            NativelyCommand.CreateNode(2, "UILabel"),
+        ))
+
+        val paragraph = host.registry[1L] as NativelyParagraph
+        container.addView(paragraph)
+        val label = paragraph.textView
+        for ((value, heading) in listOf(
+            NativelyValue.BoolValue(true) to true,
+            NativelyValue.BoolValue(false) to false,
+            NativelyValue.BoolValue(true) to true,
+            NativelyValue.NullValue to false,
+        )) {
+            assertEquals(NativelyWireError.OK, apply(NativelyCommand.SetProperty(1, "sectionHeading", value)))
+            val semantics = AccessibilityNodeInfoCompat.wrap(paragraph.createAccessibilityNodeInfo())
+            assertSame(paragraph, host.registry[1L])
+            assertEquals("heading view property", heading, ViewCompat.isAccessibilityHeading(paragraph))
+            assertEquals("heading accessibility node", heading, semantics.isHeading)
+            assertEquals("Section label", semantics.text.toString())
+            assertFalse(semantics.isClickable)
+            assertSame(label, paragraph.textView)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, label.importantForAccessibility)
+        }
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(
+            NativelyCommand.SetProperty(1, "text", NativelyValue.StringValue("Rejected label")),
+            NativelyCommand.SetProperty(1, "sectionHeading", NativelyValue.IntValue(1)),
+        ))
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(
+            NativelyCommand.SetProperty(2, "sectionHeading", NativelyValue.BoolValue(true)),
+        ))
+        assertEquals("Section title", label.text.toString())
+    }
+
+    @Test
     fun hostRetainsRootAndChildAcrossUpdatesAndClearing() {
         val host = NativelyAndroidHost(contextProvider = { context }, mainThreadChecker = { true })
         host.rootView = NativelyViewGroup(context)
@@ -213,6 +262,10 @@ class NativeParagraphTest {
                     payload.putLong(command.id)
                     string(command.name)
                     when (val value = command.value) {
+                        is NativelyValue.BoolValue -> {
+                            payload.put(1)
+                            payload.put(if (value.value) 1 else 0)
+                        }
                         is NativelyValue.IntValue -> {
                             payload.put(2)
                             payload.putLong(value.value)

@@ -1644,6 +1644,17 @@ behavior. Null clears page mode. Both hosts validate the property before
 effects. Page commands and progress use existing logical offsets,
 `SCROLL_TO`, `scroll` and `scrollAnimationEnd`.
 
+### Section heading capability (ADR-0069)
+
+Optional exports `natively_ios_list_section_heading_version` and
+`natively_android_list_section_heading_version` report capability 1. The
+existing typed `SET_PROPERTY` carries `sectionHeading` on `NativeParagraph`.
+True sets the native heading trait. False or null clears the trait. The
+label and other accessibility properties keep their ordinary meanings. Both
+hosts validate the type and node before effects. With a missing or unknown
+capability Dart omits the property and retains the accessible paragraph.
+Mutation framing, events and measurement records stay the same.
+
 ## AppBar native subtree hosting — ADR-0045
 
 The mutation ABI remains 8; no opcode is added. Optional

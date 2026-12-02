@@ -290,6 +290,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         ScrollView,
         ScrollViewKeyboardDismissBehavior,
         Scrollbar,
+        Section,
         SelectableText,
         SingleChildScrollView,
         SizedBox,

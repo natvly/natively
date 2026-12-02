@@ -78,6 +78,24 @@ Public API documentation and marketing must not claim more support than this fil
 | `PageView`, `PageView.builder`, `PageController` | experimental | Finite, full-viewport pages on a single route. Native paging and fractional progress, centered-page callbacks, accessible page actions and page-unit controller navigation. Builder requires a finite `itemCount`. Requires native scroll paging capability 1. [Contract and verification](tasks/page_view_2026-11-28.md). |
 | Scrollbar | experimental | Native platform scroll indicator opt-in with optional explicit `ScrollController` validation. Styling, persistent-thumb, track, notification-filtering, interaction, and orientation controls are intentionally not exposed until native semantics exist (Phase 11) |
 
+### Section (ADR-0069)
+
+`Section` and `Section.builder` are experimental Natively extensions for
+direct entries in `ListView(children: ...)`. A header, each row and a footer
+use individual slots in the existing lazy list. Fixed `itemExtent` applies
+to each slot. A builder needs a finite `itemCount` and supplies a widget for
+each local index. Use a stable Section key to retain the group when groups
+reorder and `findChildIndexCallback` when keyed builder rows reorder within
+that group. Empty groups retain any header and footer.
+
+A direct plain `Text` header uses the existing accessible paragraph with a
+heading trait on capability 1. With older or unknown native host capabilities
+it remains accessible as plain text. UIKit has a native header trait on the
+supported iOS range. Android uses AndroidX heading metadata on API 24–27 and
+the platform heading flag from API 28. A custom header or any footer uses its
+own accessibility properties. Nested sections and sections emitted by
+`ListView.builder`, `ListView.separated` or `ListView.custom` are not admitted.
+
 ### Listener builders
 
 `ListenableBuilder`, `ValueListenableBuilder<T>`, `TransitionBuilder` and

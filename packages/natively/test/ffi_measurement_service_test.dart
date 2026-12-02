@@ -111,6 +111,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get scrollPagingVersion => null;
 
   @override
+  int Function()? get listSectionHeadingVersion => null;
+
+  @override
   int Function()? get searchResultsReleasePublication => null;
 
   @override

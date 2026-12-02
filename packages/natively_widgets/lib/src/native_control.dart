@@ -468,6 +468,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     this.measurementService,
     this.navigationSessionEpoch,
     this.textScaleFactor = 1.0,
+    this.supportsSectionHeading = false,
   });
 
   /// Native process session identity, retained for this application root lifetime.
@@ -478,6 +479,8 @@ class NativeControlRoot extends SingleChildLayoutWidget {
 
   /// Current platform text scale used by intrinsic native text layout.
   final double textScaleFactor;
+
+  final bool supportsSectionHeading;
 
   @override
   LayoutNode createLayoutNode() => _NativeRootLayout();
@@ -523,7 +526,9 @@ class _NativeRootLayout extends SizedBoxLayoutNode {
 
 /// Widget-side materialisation, connected to the engine by its existing delegate.
 class NativeControlRootElement extends SingleChildLayoutElement {
-  NativeControlRootElement(NativeControlRoot widget) : super(widget) {
+  NativeControlRootElement(NativeControlRoot widget)
+    : supportsSectionHeading = widget.supportsSectionHeading,
+      super(widget) {
     navigationSessionEpoch = widget.navigationSessionEpoch;
     if (navigationSessionEpoch != null && navigationSessionEpoch! <= 0) {
       throw ArgumentError.value(
@@ -535,6 +540,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   late final int? navigationSessionEpoch;
+  final bool supportsSectionHeading;
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>

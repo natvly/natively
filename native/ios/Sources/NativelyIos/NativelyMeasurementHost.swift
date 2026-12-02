@@ -2597,6 +2597,15 @@ public func natively_ios_scroll_paging_version() -> UInt32 {
     #endif
 }
 
+@_cdecl("natively_ios_list_section_heading_version")
+public func natively_ios_list_section_heading_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
 @_cdecl("natively_ios_app_bar_subtree_abi_version")
 public func natively_ios_app_bar_subtree_abi_version() -> UInt32 {
     #if canImport(UIKit)

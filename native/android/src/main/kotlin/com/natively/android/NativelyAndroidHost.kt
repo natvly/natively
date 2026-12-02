@@ -49,6 +49,7 @@ import android.view.View
 import android.view.MenuItem
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.MenuItemCompat
+import androidx.core.view.ViewCompat
 import com.google.android.material.color.MaterialColors
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -4220,6 +4221,8 @@ if (entry is PlatformNode.NativeView) {
                     (value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 1L..Int.MAX_VALUE.toLong())
             "textSoftWrap" -> (viewType == null || viewType == "NativeParagraph" || viewType == "UITextView") &&
                     (value is NativelyValue.NullValue || value is NativelyValue.BoolValue)
+            "sectionHeading" -> viewType == "NativeParagraph" &&
+                    (value is NativelyValue.NullValue || value is NativelyValue.BoolValue)
             "textOverflow" -> (viewType == null || viewType == "NativeParagraph" || viewType == "UITextView") &&
                     (value is NativelyValue.NullValue || value is NativelyValue.IntValue && (value.value == 0L || viewType == "NativeParagraph" && value.value in 1L..3L))
             "fontSize" -> (viewType == null || isAnyTextType(viewType)) &&
@@ -4345,6 +4348,11 @@ if (entry is PlatformNode.NativeView) {
 
     private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
         if (view is NativelyParagraph) {
+            if (name == "sectionHeading") {
+                ViewCompat.setAccessibilityHeading(view, value == NativelyValue.BoolValue(true))
+                return
+            }
+
             val handled = when (name) {
                 "maxLines" -> { view.lineLimit = (value as? NativelyValue.IntValue)?.value?.toInt() ?: Int.MAX_VALUE; true }
                 "textSoftWrap" -> { view.softWrap = value != NativelyValue.BoolValue(false); true }

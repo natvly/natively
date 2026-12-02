@@ -10,6 +10,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'lazy_viewport.dart';
 import 'scroll_view.dart';
 import 'scroll_view_internal.dart';
+import 'section.dart';
 import 'sliver_child_delegate.dart';
 
 /// A scrollable, linear list of widgets that creates its children lazily.
@@ -90,7 +91,7 @@ class ListView extends BoxScrollView {
     super.cacheExtent,
     super.keyboardDismissBehavior,
     List<Widget> children = const <Widget>[],
-  }) : childrenDelegate = SliverChildListDelegate(children),
+  }) : childrenDelegate = sectionAwareListDelegate(children),
        _estimatePatternLength = 1,
        _learnPatternFromLeadingCycle = true {
     _validateListInputs();
@@ -276,10 +277,10 @@ class ListView extends BoxScrollView {
 
   /// The delegate that supplies this list's children.
   ///
-  /// The [ListView.new] constructor wraps its `children` in a
-  /// [SliverChildListDelegate]; [ListView.builder] and [ListView.separated]
-  /// create a [SliverChildBuilderDelegate]; [ListView.custom] uses the given
-  /// delegate.
+  /// [ListView.new] uses a [SliverChildListDelegate] for ordinary children.
+  /// Top-level [Section] entries are indexed into the same viewport's slots.
+  /// [ListView.builder] and [ListView.separated] create a
+  /// [SliverChildBuilderDelegate]. [ListView.custom] uses the given delegate.
   final SliverChildDelegate childrenDelegate;
 
   final int _estimatePatternLength;

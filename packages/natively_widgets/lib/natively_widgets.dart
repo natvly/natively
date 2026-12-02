@@ -112,6 +112,7 @@ export 'src/scaffold.dart' hide OrdinaryPageBody, PairedLegacyAccessoryBody;
 export 'src/scroll_controller.dart' hide NativelyPagePosition;
 export 'src/scroll_view.dart';
 export 'src/scrollbar.dart';
+export 'src/section.dart' show Section;
 export 'src/selectable_text.dart';
 export 'src/single_child_scroll_view.dart';
 export 'src/sized_box.dart';

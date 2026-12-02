@@ -6,6 +6,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'inline_span.dart';
 import 'native_control.dart';
 import 'resolved_text.dart';
+import 'section_row_scope.dart';
 import 'text_overflow.dart';
 import 'text_scaler.dart';
 import 'text_style.dart';
@@ -108,6 +109,11 @@ class Text extends NativeControl {
   Map<String, NativeValue> _properties(BuildContext? context) {
     final resolved = ResolvedText(this, context);
     final metrics = resolved.metrics;
+    final sectionHeading =
+        context is NativeControlElement &&
+        context.root.supportsSectionHeading &&
+        data != null &&
+        SectionRowScope.maybeOf(context)?.heading == true;
 
     return {
       'textDirection': NativeIntValue(
@@ -116,6 +122,7 @@ class Text extends NativeControl {
       if (resolved.nativeAlignment >= 0)
         'textAlign': NativeIntValue(resolved.nativeAlignment),
       'textSoftWrap': NativeBoolValue(resolved.softWrap),
+      if (sectionHeading) 'sectionHeading': const NativeValue.bool(true),
       'textOverflow': NativeIntValue(resolved.overflow.index),
       if (resolved.maxLines != null)
         'maxLines': NativeIntValue(resolved.maxLines!),

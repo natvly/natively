@@ -315,6 +315,11 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             return value == .nullValue
 
+        case "sectionHeading":
+            guard viewType == "NativeParagraph" else { return false }
+            if case .boolValue = value { return true }
+            return value == .nullValue
+
         case "textOverflow":
             guard viewType == nil || viewType == "NativeParagraph" || viewType == "UITextView" else { return false }
             if case .intValue(let mode) = value { return mode == 0 || viewType == "NativeParagraph" && (1...3).contains(mode) }

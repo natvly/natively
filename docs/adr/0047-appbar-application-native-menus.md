@@ -366,6 +366,16 @@ retaining or replaying a request. The existing UIButton configuration and
 overlapping completion handling continue for TextButton, body buttons and their
 previously admitted overflow paths. Android's mappings are unchanged.
 
+UIKit can expose a closing toolbar popover's transition coordinator to the
+app navigator through an ancestor. An incoming route can be prepared during
+that transition when the coordinator identifies the dismissing native toolbar
+popover as its departing controller. The existing navigation
+transaction reserves the route after normal validation and waits for UIKit's
+dismissal completion before attaching or presenting it. A cancelled dismissal
+uses the existing preparation rollback, and retirement invalidates the
+continuation. Other transition guards and menu lifecycle events retain their
+existing behavior.
+
 The existing AppBar button capability advances to 3 on iOS. Menu capability 5
 for iOS 17.4+ and capability 6 for iOS 16–17.3 retain their meanings and wire
 descriptors. On capability 6 the same accepted flat declarations use the

@@ -118,6 +118,121 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertTrue(observed)
     }
 
+    func testSheetPreparationWaitsForToolbarPopoverDismissal() throws {
+        try exerciseSheetPreparationDuringToolbarPopoverDismissal(retireNavigator: false)
+    }
+
+    func testRetiredNavigatorCannotInstallSheetAfterToolbarPopoverDismissal() throws {
+        try exerciseSheetPreparationDuringToolbarPopoverDismissal(retireNavigator: true)
+    }
+
+    private func exerciseSheetPreparationDuringToolbarPopoverDismissal(retireNavigator: Bool) throws {
+        guard #available(iOS 17.4, *) else { throw XCTSkip("Requires toolbar popover rows") }
+        guard let scene = UIApplication.shared.connectedScenes.first(where: {
+            $0.activationState == .foregroundActive
+        }) as? UIWindowScene else {
+            throw XCTSkip("Requires a foreground UIKit app scene to animate the popover")
+        }
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        let initial = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let opening = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 3, revision: 1)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        let sheet = NativelyNavigationPresentation(lifetime: 2, presentation: 2, root: 20, presenter: 1, kind: 2)
+        let prepare = command(.init(action: 1, identity: opening, edits: [.init(kind: 1, index: 1, incoming: sheet)]))
+        var identity = initial
+        var presentation = page.presentation
+        var generation: UInt64?
+        var tags: [UInt8] = []
+        var menuStates: [Bool] = []
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "nativeMenuLifecycle" {
+                menuStates.append(bytes[8] == 1)
+            } else if name == "navigation" {
+                tags.append(bytes[2])
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+            } else if name == "__natively_runtime_frame__", let measured = generation, measured > 1 {
+                generation = nil
+                XCTAssertEqual(self.apply(self.batch([
+                    self.command(.init(action: 2, identity: identity, presentation: presentation, generation: measured)),
+                    self.command(.init(action: 3, identity: identity))
+                ]), host), .ok)
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(.init(action: 1, identity: initial,
+            edits: [.init(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { tags.contains(4) }
+        XCTAssertEqual(apply(batch([command(.init(action: 4, identity: initial, outcome: 0, actualRevision: 1))]), host), .ok)
+
+        let descriptor = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Read all","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        let properties: [String: NativelyValue] = [
+            "buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+            "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+            "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+            "buttonIconMirror": .boolValue(false), "buttonSelected": .boolValue(false),
+            "textDirection": .intValue(0), "enabled": .boolValue(true), "menuAnchor": .stringValue(descriptor)
+        ]
+        XCTAssertEqual(apply(batch([
+            node(11, type: "AppBar"), insert(parent: 10, child: 11),
+            node(12, type: "AppBarIconButton"), insert(parent: 11, child: 12),
+            barProperty(11, "appBarLeadingId", .intValue(12))
+        ] + properties.map { barProperty(12, $0.key, $0.value) } + [
+            hostedEvent(12, "onPressed", registered: true),
+            hostedEvent(12, "nativeMenuSelect", registered: true),
+            hostedEvent(12, "nativeMenuLifecycle", registered: true)
+        ]), host), .ok)
+        let item = try XCTUnwrap(host.nativeItem(12))
+        XCTAssertNil(item.customView)
+        owner.controller.view.layoutIfNeeded()
+
+        host.setMenuActive(id: 12, owner: 7, active: true)
+        let popover = try XCTUnwrap(owner.controller.presentedViewController)
+        XCTAssertTrue(popover.popoverPresentationController?.sourceItem === item)
+        wait { owner.controller.transitionCoordinator?.viewController(forKey: .to) === popover }
+        XCTAssertEqual(apply(batch([node(20), prepare]), host), .invalidNavigation)
+        XCTAssertNil(host.nativeView(20), "Rejected batches must not create the sheet root")
+        wait { menuStates == [true] }
+
+        host.setMenuActive(id: 12, owner: 7, active: false)
+        wait { owner.controller.transitionCoordinator?.viewController(forKey: .from) === popover }
+        XCTAssertEqual(menuStates, [true])
+
+        identity = opening
+        presentation = sheet.presentation
+        tags.removeAll()
+        let status = apply(batch([node(20), prepare]), host)
+        XCTAssertEqual(status, .ok, "A closing toolbar popover does not conflict with route preparation")
+        guard status == .ok else { return }
+        XCTAssertNil(host.nativeView(20)?.superview, "Keep the sheet detached during popover dismissal")
+        if retireNavigator {
+            host.reset()
+            wait { popover.presentingViewController == nil && parent.presentedViewController == nil }
+            XCTAssertNil(host.nativeView(20))
+            XCTAssertFalse(tags.contains(3))
+            XCTAssertFalse(tags.contains(4))
+            return
+        }
+
+        wait { tags.contains(4) || tags.contains(6) }
+        XCTAssertEqual(menuStates, [true, false])
+        XCTAssertEqual(tags.filter { $0 == 3 }.count, 1)
+        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+        XCTAssertFalse(tags.contains(6))
+        XCTAssertTrue(owner.controller.topViewController?.presentedViewController?.presentationController is UISheetPresentationController)
+        XCTAssertEqual(apply(batch([command(.init(action: 4, identity: opening, outcome: 0, actualRevision: 2))]), host), .ok)
+    }
+
     func testAvatarRemovalRetainsConfiguredButtonsAndMenuEventsInBothAppBarSlots() throws {
         guard #available(iOS 17.4, *) else {
             throw XCTSkip("Public UIButton opening requires iOS 17.4")

@@ -7563,6 +7563,13 @@ public final class NativelyIosHost: NSObject {
         return nil
     }
 
+    func ownsToolbarMenuDismissal(_ transition: UIViewControllerTransitionCoordinator) -> Bool {
+        guard let departing = transition.viewController(forKey: .from) as? UINavigationController,
+              departing.isBeingDismissed, departing.modalPresentationStyle == .popover else { return false }
+        // The controller still identifies the menu if a batch retires its anchor.
+        return departing.viewControllers.first is NativelyToolbarMenuRows
+    }
+
     private func menuAnchorIsAvailable(_ id: UInt64) -> Bool {
         guard !isPublicationHeldNode(id), !isStagedPublicationNode(id),
               configuredButtonProperties[id]?["enabled"] == .boolValue(true) else { return false }

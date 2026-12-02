@@ -666,7 +666,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               // presenter is the preceding incoming page in this transaction.
               incoming.dropLast().allSatisfy({ $0.kind == 0 }),
               incoming.allSatisfy({ rootUnowned($0.root) }) else { throw NativelyWireError.invalidNavigation }
-        if !committed.isEmpty, let transition = controller.transitionCoordinator {
+        if !committed.isEmpty, let transition = controller.transitionCoordinator,
+           incoming.isEmpty || !host.ownsToolbarMenuDismissal(transition) {
             guard let search = removalSearch(before: committed, desired: desired),
                   search.ownsTransition(transition) else { throw NativelyWireError.invalidNavigation }
         }
@@ -691,6 +692,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         accepted[command.identity.transaction] = command
         let retainedCount = zip(committed, desired).prefix { $0 == $1 }.count
         let incoming = Array(desired.dropFirst(retainedCount))
+        let transition = tx.before.isEmpty ? nil : controller.transitionCoordinator
         preparationPages = []
         preparedPages = []
         shownPages = []
@@ -823,7 +825,35 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 }
             }
             pendingPreparation = install
-            DispatchQueue.main.async { install(false) }
+            if let transition, host.ownsToolbarMenuDismissal(transition) {
+                installAfterToolbarMenuDismissal(transition, transaction: tx) { install(false) }
+            } else {
+                DispatchQueue.main.async { install(false) }
+            }
+        }
+    }
+
+    private func installAfterToolbarMenuDismissal(_ transition: UIViewControllerTransitionCoordinator,
+                                                  transaction tx: NativelyNavigationTransaction,
+                                                  install: @escaping () -> Void) {
+        let resume: (Bool) -> Void = { [weak self] dismissed in
+            // UIKit must clear the old modal presenter before another install.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.active === tx, self.pendingPreparation != nil,
+                      !self.preparationRollback, !self.closed, !self.faulted else { return }
+                if dismissed {
+                    install()
+                } else {
+                    self.pendingPreparation = nil
+                    self.rollbackPreparation("toolbar menu dismissal before route preparation did not complete",
+                                             restoreProjection: false)
+                }
+            }
+        }
+        let registered = transition.animate(alongsideTransition: nil) { resume(!$0.isCancelled) }
+        if !registered {
+            // If registration fails, only a settled presenter is safe.
+            resume(controller.transitionCoordinator == nil)
         }
     }
 
@@ -1277,7 +1307,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         } catch { fault() }
     }
 
-    private func rollbackPreparation(_ reason: String) {
+    private func rollbackPreparation(_ reason: String, restoreProjection: Bool = true) {
         guard !closed, !faulted, let tx = active, tx.phase == 0,
               tx.identity.transaction % 2 == 1 else { fault(); return }
         guard !preparationRollback else { return }
@@ -1291,7 +1321,12 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         preparedPages = []
         shownPages = []
         if dismissingCommittedOverlayForPreparation == tx.identity.transaction { return }
-        restorePreparationProjection()
+        if restoreProjection {
+            restorePreparationProjection()
+        } else {
+            // Installation never ran. Leave UIKit's still-presented menu alone.
+            observePreparationRollback()
+        }
     }
 
     private func restorePreparationProjection() {

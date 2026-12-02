@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final (platform, adaptive) in [
+    (TargetPlatform.android, false),
+    (TargetPlatform.iOS, true),
+  ]) {
+    testWidgets('switch retains caller ownership on $platform', (tester) async {
+      final proposals = <bool>[];
+      final switchFinder = find.byType(Switch);
+
+      Future<void> rebuild(bool value, ValueChanged<bool>? onChanged) {
+        return tester.pumpWidget(
+          _SwitchCase(
+            platform: platform,
+            adaptive: adaptive,
+            value: value,
+            onChanged: onChanged,
+          ),
+        );
+      }
+
+      await rebuild(false, proposals.add);
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+      expect(proposals, [true]);
+      expect(tester.widget<Switch>(switchFinder).value, isFalse);
+
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+      expect(proposals, [true, true]);
+
+      await rebuild(true, proposals.add);
+      await tester.pumpAndSettle();
+      expect(proposals, [true, true]);
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+      expect(proposals, [true, true, false]);
+
+      await rebuild(true, null);
+      await tester.tap(switchFinder, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(proposals, [true, true, false]);
+      expect(tester.widget<Switch>(switchFinder).onChanged, isNull);
+    });
+  }
+}
+
+class _SwitchCase extends StatelessWidget {
+  const _SwitchCase({
+    required this.platform,
+    required this.adaptive,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final TargetPlatform platform;
+  final bool adaptive;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(platform: platform),
+
+      home: Scaffold(
+        body: Center(
+          child: adaptive
+              ? Switch.adaptive(value: value, onChanged: onChanged)
+              : Switch(value: value, onChanged: onChanged),
+        ),
+      ),
+    );
+  }
+}

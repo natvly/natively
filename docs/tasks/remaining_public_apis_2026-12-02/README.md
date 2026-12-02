@@ -16,7 +16,7 @@ Flutter baseline before export. See the [API audit](../../API_FIDELITY.md) and
 | `AspectRatio` | Single-child box layout and constraint fitting | Implemented and verified, experimental |
 | `FractionallySizedBox` | Single-child box layout and directional alignment | Implemented and verified, experimental |
 | `Wrap` | Existing ordered multi-child layout and native rectangular clip | Implemented and verified, experimental |
-| `Switch` | Stock UIKit switch and existing MDC dependency | Proposal under review |
+| `Switch` | Stock UIKit switch and existing MDC dependency | [Proposal under review](switch-proposal.md) |
 | `Checkbox` | Native menu checked commands exist with different semantics | Pending native control audit |
 | `Radio` | Choice behavior and selection group ownership need audit | Pending native control audit |
 | `Slider` | Native range and value control ownership need audit | Pending native control audit |
@@ -38,8 +38,8 @@ Flutter baseline before export. See the [API audit](../../API_FIDELITY.md) and
 | `ReorderableListView` | Existing lazy list layout and identity | Pending reorder ownership audit |
 | `CustomScrollView` | Existing lazy viewport and sliver delegate geometry | Pending sliver composition audit |
 | `SliverAppBar` | Existing native collapsing AppBars, with different public contract | Pending sliver and native chrome audit |
-| `AnimatedOpacity` | Existing implicit layout animation and native opacity | Pending opacity and hit-test audit |
-| `AnimatedSize` | Existing implicit layout animation lifecycle | Pending size and clipping audit |
+| `AnimatedOpacity` | [Stock paint, hit-testing and accessibility probes](animation-boundaries.md#animatedopacity) | Compositing and lifecycle proof pending |
+| `AnimatedSize` | [Pinned layout oracle and ownership proposal](animation-boundaries.md#animatedsize) | Proposal under review |
 | `AnimatedSwitcher` | Existing reconciliation and native animation lifecycle | Pending overlapping child identity audit |
 | `Hero` | Existing UIKit and Android navigation transition owners | Pending shared-element transition audit |
 | `GestureDetector` | Existing [native-first probes and withdrawn ADR](../gesture_detector_2026-11-25/README.md) | Blocked under current ownership and complete-admission decision |
@@ -53,6 +53,10 @@ child lifecycle, accessibility and selection in both native text systems.
 evidence of native selection across separate mounted controls on both platforms,
 or a separately approved change to cross-view selection ownership. Existing
 editing and selection inside individual native text controls stay independent.
+
+Initial cross-platform mapping reviews are recorded for the
+[native controls](control-preflight.md) and
+[picker and dialog routes](presentation-preflight.md).
 
 ## Box sizing audit
 

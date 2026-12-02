@@ -2619,3 +2619,15 @@ retains its existing version.
 UIKit component theme values resolve into the existing iOS badge and
 bar appearance packets with unchanged native backing and capability
 checks. See [ADR-0060](adr/0060-navigation-bar-application-theme.md).
+
+### iOS callback-controlled system bar items
+
+AppBar button capability 3 admits MenuAnchor on an iOS system AppBarIconButton.
+The menu capability and descriptor versions are unchanged. A composed toolbar
+trigger declares an exclusive passive UIView artwork source through the existing
+navigationArtwork association at index zero. Its buttonArtworkProfile integer
+is the existing IconButton profile (1 through 4), used for matching composed
+glyph fitting. Both properties clear when the trigger returns to a single
+glyph. An unnegotiated host does not receive this association. Native menu
+selection and lifecycle use the existing MenuActiveMutation and owner/token
+events.

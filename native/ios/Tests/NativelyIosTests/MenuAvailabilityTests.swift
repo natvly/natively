@@ -19,6 +19,15 @@ final class MenuAvailabilityTests: XCTestCase {
     }
 
     #if canImport(UIKit)
+    func testSystemMenuCapabilityDoesNotChangeTheMenuProtocol() {
+        XCTAssertEqual(natively_ios_app_bar_button_abi_version(), 3)
+        if #available(iOS 17.4, *) {
+            XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 5)
+        } else {
+            XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 6)
+        }
+    }
+
     func testUnavailableDescriptorsRejectWhileClearingAndOrdinaryButtonsRemainValid() {
         let host = NativelyIosHost()
         let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#

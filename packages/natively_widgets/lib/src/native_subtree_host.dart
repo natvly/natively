@@ -126,11 +126,13 @@ class _HostedContentElement extends Element {
     required this.bar,
     required this.role,
     this.button,
+    this.artwork = false,
   });
 
   final _AppBarElement? bar;
   final int role;
   final _ConfiguredButtonElement? button;
+  final bool artwork;
 
   Element? _attachment;
   _HostedRootElement? contentRoot;
@@ -191,6 +193,10 @@ class _HostedContentElement extends Element {
     // The composed component may live above this adapter. Updating its
     // structural terminal can dirty only the child's tight allocation boundary;
     // the host must also remeasure that child against the loose native offer.
+    if (artwork) {
+      final viewport = MediaQuery.sizeOf(this);
+      offer = viewport;
+    }
     contentRoot?.layoutNode.markNeedsLayout();
     contentRoot?.markNativeGeometryChanged();
     super.performRebuild();
@@ -333,14 +339,17 @@ class _HostedRoot extends NativeControl {
 
   @override
   Map<String, NativeValue> get properties => {
-    if (owner.preferred case final size?) ...{
+    if (owner.artwork) 'navigationArtwork': const NativeValue.bool(true),
+    if (owner.preferred case final size? when !owner.artwork) ...{
       'hostedPreferredWidth': NativeValue.double(size.width),
       'hostedPreferredHeight': NativeValue.double(size.height),
     },
   };
 
   @override
-  Map<String, Function> get callbacks => {'hostedBounds': owner.bounds};
+  Map<String, Function> get callbacks => {
+    if (!owner.artwork) 'hostedBounds': owner.bounds,
+  };
 
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
@@ -388,7 +397,7 @@ class _HostedRootElement extends NativeControlElement
   bool get hasIndependentPresentation => false;
 
   @override
-  bool get publishesNativeChildren => owner.hasAllocation;
+  bool get publishesNativeChildren => owner.artwork || owner.hasAllocation;
 
   @override
   void Function(Element? replacement)? prepareIncompatibleChildReplacement(
@@ -479,6 +488,10 @@ class _HostedLayoutNode extends ProxyLayoutNode {
       BoxConstraints(maxWidth: offer.width, maxHeight: offer.height),
       parentUsesSize: true,
     );
+    if (contentOwner.artwork) {
+      size = child!.size;
+      return;
+    }
     contentOwner.preferredSize(child!.size);
     final allocated = contentOwner.allocation;
     if (allocated != null) {

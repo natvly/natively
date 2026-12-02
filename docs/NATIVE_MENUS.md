@@ -24,11 +24,13 @@ they are never flattened or discarded. Existing AppBar button hosting and body
 trigger composition requirements remain independent. Unknown versions are not
 forward-compatible guesses.
 
-For a callback-controlled menu in an iOS AppBar, use a text-bearing
-`TextButton` or `TextButton.icon` trigger. An AppBar `IconButton` is a system
-bar item, and UIKit's user-activated item menu does not supply the existing
-`MenuController` opening and completion contract. Body and Android icon
-triggers retain their existing mappings. See the [availability example](../examples/counter/lib/native_menu_availability_main.dart)
+A callback-controlled iOS AppBar `IconButton` opens a vertical UIKit popover
+anchored to its system bar item on hosts with AppBar button capability 3.
+UIKit presents the authored rows on the first activation, including leading
+symbols, checked and disabled states, destructive roles, and nested Back.
+Passive composed trigger artwork becomes the item's image. An earlier host
+can use `TextButton` or `TextButton.icon`. Body and Android icon triggers
+retain their existing mappings. See the [availability example](../examples/counter/lib/native_menu_availability_main.dart)
 and [current capability
 query](tasks/native_menu_capability_query_2026-11-08/README.md) and
 [action-sheet contract/evidence](tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
@@ -53,12 +55,14 @@ visuals retain an earlier snapshot. Reopening uses current declarations.
 
 Android uses official Compose Material3 1.5.0-beta02 Expressive popups from the
 existing View anchor. Automatic AppBar overflow stays AppCompat and can differ
-visually. UIKit17.4+ opens UIMenu directly on the actual UIButton through public
-primary-action APIs, only when the ordinary callback requests it. UIKit automatic
-More is a separate source: an application menu requested there retains its approved
-edit-menu wrapper and an extra activation. Ordinary automatic overflow itself
+visually. UIKit17.4+ opens UIMenu directly on a configured UIButton through
+public primary-action APIs. A system bar item uses its own UIKit popover
+after the ordinary callback requests it. System-item overflow uses the current
+label and the same callback in UIKit More. An overflowed configured UIButton
+keeps the existing edit-menu wrapper and its extra activation. Ordinary automatic overflow itself
 remains unchanged. The older-runtime action-sheet path requires the actual
-retained visible button as its popover source; it does not add a More wrapper.
+retained button or system bar item as its popover source. Rebuild an older
+app host to enable the system item mapping.
 Native components own drawing, placement/edge avoidance, motion, focus, interaction
 and accessibility. Native snapshots may retain old labels/check decoration until
 reopening. No continuous Dart replay is used.
@@ -72,9 +76,10 @@ custom placement/focus policy and unsupported styles are not implied. Hierarchic
 menus use native submenus; closeChildren is an attached flat no-op and throws
 UnsupportedError for hierarchy. close() dismisses the complete native menu.
 
-Controller observations are native and asynchronous. A request is not an opening.
-R1/R2 allow fresh explicit requests while older native dismissals finish; matching
-configuration identity protects each current controller. No retries or delays.
+Controller observations are native and asynchronous. UIKit completion reports
+opening and closing. With a system item, UIKit can refuse a presentation while
+the same presenter is busy. R1/R2 still govern configured UIButton dismissals.
+Matching native configuration protects each current controller, with no retries.
 Android matched native keyboard evidence verifies Down/Tab focus, activation,
 Back child return and Escape root dismissal; Left/Right did not navigate children
 in either reference or Natively. The owner confirmed satisfactory manual UIKit keyboard and VoiceOver behavior

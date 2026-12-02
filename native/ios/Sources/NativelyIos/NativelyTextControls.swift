@@ -40,6 +40,7 @@ public class NativelyLabel: UILabel {
         let category: UIContentSizeCategory
         let appearance: UInt8
         let controlSize: UInt8
+        let profile: UInt16
     }
 
     var hostedGlyph: NativelyHostedSymbol? {
@@ -64,8 +65,15 @@ public class NativelyLabel: UILabel {
     }
 
     func refreshHostedGlyph(_ button: NativelyConfiguredButton) {
-        guard #available(iOS 17.0, *), let glyph = hostedGlyph,
-              let appearance = button.composedGlyphAppearance else { return }
+        guard #available(iOS 17.0, *), let appearance = button.composedGlyphAppearance else { return }
+        refreshHostedGlyph(appearance, category: button.traitCollection.preferredContentSizeCategory,
+                           tint: button.imageView?.tintColor ?? button.tintColor)
+    }
+
+    @available(iOS 17.0, *)
+    func refreshHostedGlyph(_ appearance: NativelyMeasurementHost.ButtonConfiguration,
+                            category: UIContentSizeCategory, tint: UIColor) {
+        guard let glyph = hostedGlyph else { return }
 
         let image: UIImageView
         if let current = hostedImage {
@@ -78,9 +86,8 @@ public class NativelyLabel: UILabel {
             addSubview(image)
             hostedImage = image
         }
-        let category = button.traitCollection.preferredContentSizeCategory
         let traits = GlyphTraits(category: category, appearance: appearance.effectiveIOSAppearance,
-            controlSize: appearance.iosControlSize)
+            controlSize: appearance.iosControlSize, profile: appearance.profile)
         if traits != glyphTraits {
             glyphTraits = traits
             image.image = glyph.image
@@ -97,7 +104,7 @@ public class NativelyLabel: UILabel {
         }
 
         image.tintColor = glyph.usesNativeTint
-            ? (button.imageView?.tintColor ?? button.tintColor)
+            ? tint
             : textColor
         image.frame = CGRect(x: bounds.midX - glyphSize.width / 2, y: bounds.midY - glyphSize.height / 2,
             width: glyphSize.width, height: glyphSize.height)

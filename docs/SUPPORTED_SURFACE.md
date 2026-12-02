@@ -1509,9 +1509,9 @@ also request prominence. Tonal selects native isolation where allowed.
 Glyph styling and current enabled, selected and app-controlled states map
 to the retained item. Shared border, geometry and overlay are Android/body
 control inputs. The iOS AppBar accepts an Icon terminal, including through
-non-layout wrappers. Composed content, callback-controlled MenuAnchor,
-explicit focus, onHover and onLongPress on that item have actionable
-diagnostics. [ADR-0038 correction](adr/0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
+non-layout wrappers. AppBar button capability 3 admits callback-controlled
+MenuAnchor and passive composed artwork for that trigger. Explicit focus,
+onHover and onLongPress on a system item have actionable diagnostics. [ADR-0038 correction](adr/0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
 Android ignores ios rendering configuration, preserving Material
 system-menu properties and shared glyph tint. Configured hosting separately admits the existing Material button profiles as action views.
 
@@ -2173,8 +2173,9 @@ extension. It reads the nearest active native host and returns true only for
 negotiated subtree capability 3. Detached and inactive contexts, missing
 snapshots and unrecognized capabilities return false. It does not subscribe
 and does not imply that a particular placement, composition or menu is supported.
-The iOS AppBar requires an Icon terminal. The body and Android AppBar still
-admit the existing bounded composed IconButton paths.
+The iOS AppBar accepts a single Icon or, with MenuAnchor and AppBar button
+capability 3, passive composition supplied as the retained item's image. The
+body and Android AppBar retain their bounded composed IconButton paths.
 
 Actionable content requires a nonempty tooltip and one primary action. Enabled,
 selected and current callback semantics use existing button/semantic native overflow
@@ -2294,9 +2295,11 @@ constrained Button content. The ordinary callback explicitly requests
 MenuController.open(). Body live IconButton content requires finite parent
 max-width and max-height: use existing ConstrainedBox/SizedBox composition. Native
 fitting supplies intrinsic whole-control size; Dart retains outer-frame ownership.
-An iOS AppBar MenuAnchor uses an admitted text-bearing trigger such as
-TextButton or TextButton.icon. An IconButton in that slot uses a UIKit system
-item and has no callback-controlled menu opener or matching lifecycle API.
+An iOS AppBar MenuAnchor can use TextButton or TextButton.icon, or an
+IconButton with negotiated AppBar button capability 3. UIKit presents vertical
+rows, disabled and checked state, leading artwork, destructive roles and nested
+Back from the system item. iOS 16–17.3 uses the existing flat action-sheet
+mapping anchored to the item. Earlier hosts retain the text-button mapping.
 The [extension audit](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/api-audit.md)
 classifies every SubmenuButton member and style helper.
 [Runnable body/AppBar example](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/examples/body-and-appbar-menus.dart.txt)

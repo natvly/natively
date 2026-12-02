@@ -2122,10 +2122,11 @@ changes contextual admission on iOS in both AppBar slots. All IconButton
 constructors project an image-only system item. Glyph size, tint, enabled
 and selected state, ordinary activation, and declared state colors remain
 admitted. Shared control geometry, overlay, shape and border have no
-UIKit bar-item effect. Control-only focus, hover/long-press callbacks,
-callback-controlled menus and live composed children are outside this
-placement's admitted surface. The same pinned inventories and Android/body
-mappings still apply.
+UIKit bar-item effect. Control-only focus and hover/long-press callbacks
+remain outside this placement's admitted surface. On AppBar button capability
+3, MenuAnchor programs a UIKit popover from the system item and can supply the
+image from passive composed artwork. The same pinned inventories and
+Android/body mappings still apply.
 
 The existing complete pinned Flutter 3.47.2 AppBar inventory (34 constructor
 entries) and IconButton inventories (26 entries per constructor, 26 styleFrom

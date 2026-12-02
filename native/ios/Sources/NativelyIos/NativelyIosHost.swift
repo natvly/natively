@@ -2592,6 +2592,9 @@ public final class NativelyIosHost: NSObject {
         let sources = Set(navigationArtwork.values.flatMap { $0.values })
         navigationArtworkImages = navigationArtworkImages.filter { sources.contains($0.key) }
 
+        let toolbarSources = Dictionary(uniqueKeysWithValues: navigationArtwork.compactMap { owner, images in
+            nativeItem(owner) == nil ? nil : images[0].map { ($0, owner) }
+        })
         var dirty = Set<UInt64>()
         for node in changed {
             var ancestor: UInt64? = node
@@ -2600,9 +2603,19 @@ public final class NativelyIosHost: NSObject {
                 ancestor = nodeParents[id]
             }
         }
+        for (source, owner) in toolbarSources where changed.contains(owner) {
+            dirty.insert(source)
+        }
         for source in sources where dirty.contains(source) || navigationArtworkImages[source]?.scale != scale {
             guard let view = nativeView(source), view.superview == nil else { continue }
-            if let image = NativelyTabArtwork.capture(view, scale: scale) {
+            let image: UIImage?
+            if let owner = toolbarSources[source] {
+                image = captureToolbarArtwork(view, owner: owner, scale: scale)
+                if image == nil { navigationArtworkImages.removeValue(forKey: source) }
+            } else {
+                image = NativelyTabArtwork.capture(view, scale: scale)
+            }
+            if let image {
                 navigationArtworkImages[source] = image
             }
         }
@@ -2610,8 +2623,33 @@ public final class NativelyIosHost: NSObject {
             let images = (navigationArtwork[owner] ?? [:]).mapValues { navigationArtworkImages[$0] ?? UIImage() }
             (nativeView(owner) as? NativelyNavigationBarView)?.projectArtwork(images)
             (nativeView(owner) as? NativelyTabShellView)?.projectArtwork(images)
+            if let item = nativeItem(owner), let image = images[0], item.image !== image {
+                item.image = image
+                if #available(iOS 16.0, *), item.menuRepresentation != nil {
+                    updateSystemMenuOverflowItem(owner, item: item)
+                }
+            }
         }
     }
+
+    private func captureToolbarArtwork(_ view: UIView, owner: UInt64, scale: CGFloat) -> UIImage? {
+        guard let rootView, let item = nativeItem(owner), item.customView == nil else { return nil }
+        if #available(iOS 17.0, *),
+           case .intValue(let profile)? = configuredButtonProperties[owner]?["buttonArtworkProfile"] {
+            var appearance = NativelyMeasurementHost.ButtonConfiguration(title: "", direction: 1)
+            appearance.family = 2
+            appearance.profile = UInt16(profile)
+            let category = rootView.traitCollection.preferredContentSizeCategory
+            let tint = item.tintColor ?? rootView.tintColor ?? .label
+            func resolveGlyphs(_ current: UIView) {
+                (current as? NativelyLabel)?.refreshHostedGlyph(appearance, category: category, tint: tint)
+                current.subviews.forEach(resolveGlyphs)
+            }
+            resolveGlyphs(view)
+        }
+        return NativelyTabArtwork.capture(view, scale: scale, maximum: rootView.bounds.size)
+    }
+
     #endif
 
     private func loadImage(uri: String, nodeId: UInt64) {
@@ -4915,7 +4953,9 @@ public final class NativelyIosHost: NSObject {
         for id in shadowHostedGlyphs where nodes.contains(id) {
             var root = id
             while let parent = parents[root] { root = parent }
-            guard interactiveRoots.contains(root) else { return .invalidPropertyType }
+            let toolbarArtwork = shadowArtworkSources.contains(root) &&
+                shadowArtwork.contains { owner, entries in types[owner] == "AppBarIconButton" && entries[0] == root }
+            guard interactiveRoots.contains(root) || toolbarArtwork else { return .invalidPropertyType }
         }
         var preparedMenus: [UInt64: NativelyNativeMenu] = [:]
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
@@ -4946,7 +4986,7 @@ public final class NativelyIosHost: NSObject {
                       properties["hostedSubtreeMode"] == nil,
                       let bar = parents[id],
                       shadowButtonProperties[bar]?["appBarPaint"] != configuredButtonProperties[bar]?["appBarPaint"] else { continue }
-                let input = try NativelyMeasurementHost.barItemConfiguration(properties.filter { $0.key != "menuAnchor" })
+                let input = try NativelyMeasurementHost.barItemConfiguration(properties.filter { !["menuAnchor", "navigationArtwork", "buttonArtworkProfile"].contains($0.key) })
                 let foreground = properties["enabled"] == .boolValue(true)
                     ? NativelyAppBarPaint.from(shadowButtonProperties[bar] ?? [:])?.foreground : nil
                 let tint = foreground.map(NativelyTextStyleResolver.resolveColor)
@@ -4956,7 +4996,7 @@ public final class NativelyIosHost: NSObject {
             for id in changedButtons {
 
                 guard let properties = shadowButtonProperties[id] else { return .invalidPropertyType }
-                let buttonProperties = properties.filter { $0.key != "menuAnchor" }
+                let buttonProperties = properties.filter { !["menuAnchor", "navigationArtwork", "buttonArtworkProfile"].contains($0.key) }
                 if types[id] == "AppBar" || types[id] == "UIButton" { continue }
                 if types[id] == "AppBarIconButton" {
                     if properties["hostedSubtreeMode"] == .intValue(0) {
@@ -5001,7 +5041,7 @@ public final class NativelyIosHost: NSObject {
                 preparedButtons[id] = (button, input)
             }
             for (creation, properties) in deletedButtonCreations {
-                let buttonProperties = properties.filter { $0.key != "menuAnchor" }
+                let buttonProperties = properties.filter { !["menuAnchor", "navigationArtwork", "buttonArtworkProfile"].contains($0.key) }
                 if deletedButtonTypes[creation] == "AppBar" || deletedButtonTypes[creation] == "UIButton" { continue }
                 if deletedButtonTypes[creation] == "AppBarIconButton" {
                     if properties["hostedSubtreeMode"] == .intValue(0) {
@@ -5037,7 +5077,14 @@ public final class NativelyIosHost: NSObject {
                 }
         })
         for (owner, entries) in shadowArtwork {
-            guard let count = tabDestinationCounts[owner] ??
+            let toolbarItem = types[owner] == "AppBarIconButton"
+            if toolbarItem {
+                guard entries.count == 1, entries[0] != nil, preparedMenus[owner] != nil,
+                      shadowButtonProperties[owner]?["buttonArtworkProfile"] != nil,
+                      shadowButtonProperties[owner]?["buttonHostedControl"] == nil,
+                      shadowButtonProperties[owner]?["hostedSubtreeMode"] == nil else { return .invalidPropertyType }
+            }
+            guard let count = (toolbarItem ? 1 : nil) ?? tabDestinationCounts[owner] ??
                 (nativeView(owner) as? NativelyNavigationBarView)?.configuration?.destinations.count ??
                 (nativeView(owner) as? NativelyTabShellView)?.destinationCount
             else { return .invalidParent }
@@ -7508,12 +7555,20 @@ public final class NativelyIosHost: NSObject {
         }
     }
 
+    private func menuBarController(_ id: UInt64) -> UINavigationController? {
+        guard let barId = nodeParents[id], let item = nativeAppBar(barId) else { return nil }
+        for navigation in pageNavigators.values {
+            if let controller = navigation.visibleNavigationController(for: item) { return controller }
+        }
+        return nil
+    }
+
     private func menuAnchorIsAvailable(_ id: UInt64) -> Bool {
         guard !isPublicationHeldNode(id), !isStagedPublicationNode(id),
               configuredButtonProperties[id]?["enabled"] == .boolValue(true) else { return false }
         if let item = nativeItem(id) {
-            guard item.isEnabled, let barId = nodeParents[id], let bar = nativeAppBar(barId),
-                  pageNavigators.values.contains(where: { $0.controller.navigationBar.topItem === bar && $0.controller.viewIfLoaded?.window != nil }) else { return false }
+            guard item.isEnabled, let barId = nodeParents[id],
+                  menuBarController(id) != nil else { return false }
             if case .intValue(let searchId)? = configuredButtonProperties[barId]?["searchNode"],
                let search = nativeView(UInt64(searchId)) as? NativelyAppBarSearch,
                search.needsOwnerRemovalDismissal { return false }
@@ -8644,7 +8699,7 @@ private final class NativelyMenuPresentation {
     weak var source: UIView?
     weak var button: NativelyConfiguredButton?
     let descriptor: NativelyNativeMenu
-    var actionSheet: UIAlertController?
+    var presentedController: UIViewController?
     var interaction: UIInteraction?
     var editConfiguration: NSObject?
     var buttonConfiguration: UIContextMenuConfiguration?
@@ -8663,10 +8718,24 @@ private final class NativelyMenuPresentation {
 }
 
 @available(iOS 16.0, *)
-extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentationControllerDelegate {
+extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationControllerDelegate {
     private func currentMenu(_ id: UInt64) -> NativelyNativeMenu? {
         guard case .stringValue(let encoded)? = configuredButtonProperties[id]?["menuAnchor"] else { return nil }
         return try? NativelyNativeMenu.parse(encoded)
+    }
+
+    private func updateSystemMenuOverflowItem(_ id: UInt64, item: UIBarButtonItem) {
+        let title = item.accessibilityLabel ?? item.title ?? ""
+        let enabled = item.isEnabled && registeredEvents.contains(EventKey(nodeId: id, eventType: "onPressed"))
+        let attributes: UIMenuElement.Attributes = enabled ? [] : .disabled
+        let state: UIMenuElement.State = item.isSelected ? .on : .off
+        if let existing = item.menuRepresentation as? UIAction, existing.title == title,
+           existing.image === item.image, existing.attributes == attributes, existing.state == state { return }
+        item.menuRepresentation = UIAction(title: title, image: item.image, attributes: attributes, state: state) {
+            [weak self, weak item] _ in
+            guard let self, let item, self.nativeItem(id) === item, self.menuAnchorIsAvailable(id) else { return }
+            self.dispatch(nodeId: id, eventType: "onPressed")
+        }
     }
 
     private func configureMenuAnchor(id: UInt64, item: UIBarButtonItem?, descriptor: NativelyNativeMenu?) {
@@ -8677,6 +8746,10 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
         // Ordinary primary activation stays registered. The native UIMenu is an
         // association owned by MenuAnchor, never an alternate button callback.
         item?.menu = nil
+        if let item {
+            if item.customView == nil, descriptor != nil { updateSystemMenuOverflowItem(id, item: item) }
+            else if item.menuRepresentation != nil { item.menuRepresentation = nil }
+        }
         button?.showsMenuAsPrimaryAction = false
         button?.menuRequestAllowed = descriptor == nil ? nil : { [weak self] in self?.menuPresentations[id]?.requesting == true }
         button?.menuConfigured = { [weak self] configuration in
@@ -8722,6 +8795,10 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
         }
         guard descriptor.canOpen, menuAnchorIsAvailable(id) else { return }
         let item = nativeItem(id)
+        if let item, item.customView == nil {
+            presentToolbarMenu(id: id, item: item, descriptor: descriptor)
+            return
+        }
         let button = eventView(id) as? NativelyConfiguredButton
         let visible = button?.window != nil && button?.isHidden == false
         if #unavailable(iOS 17.4) {
@@ -8733,8 +8810,7 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
         let source: UIView
         if visible { source = button! }
         else {
-            guard let barId = nodeParents[id], let bar = nativeAppBar(barId),
-                  let navigationBar = pageNavigators.values.first(where: { $0.controller.navigationBar.topItem === bar })?.controller.navigationBar else { return }
+            guard let navigationBar = menuBarController(id)?.navigationBar else { return }
             source = navigationBar
         }
         // Closing records own completion observation, not interactive admission.
@@ -8783,6 +8859,80 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
         }
     }
 
+    private func presentToolbarMenu(id: UInt64, item: UIBarButtonItem, descriptor: NativelyNativeMenu) {
+        guard let presenter = menuBarController(id), !presenter.isBeingDismissed,
+              menuPresentations.values.allSatisfy({ $0.closing }) else { return }
+        if let current = presenter.presentedViewController,
+           !menuPresentations.values.contains(where: { $0.presentedController === current }) { return }
+
+        let presentation = NativelyMenuPresentation(
+            id: id, item: item, source: presenter.navigationBar, button: nil, descriptor: descriptor)
+        let menu: UIViewController
+        if #unavailable(iOS 17.4) {
+            guard let sheet = descriptor.actionSheet(select: { [weak self, weak presentation, weak item] token in
+                guard let self, let presentation, let item, self.menuPresentations[id] === presentation else { return }
+                self.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
+                self.finishMenu(presentation)
+            }, cancel: { [weak self, weak presentation] in
+                if let presentation { self?.finishMenu(presentation) }
+            }) else { return }
+            menu = sheet
+        } else {
+            let rows = NativelyToolbarMenuRows(rows: descriptor.rows, select: { [weak self, weak presentation, weak item] token in
+                guard let self, let presentation, let item, let menu = presentation.presentedController,
+                      self.menuPresentations[id] === presentation, !presentation.closing else { return }
+                // Leave the native presentation before a selected action can push another route.
+                presentation.closing = true
+                menu.dismiss(animated: true) { [weak self] in
+                    guard let self, self.menuPresentations[id] === presentation else { return }
+                    self.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
+                    self.finishMenu(presentation)
+                }
+            }, cancel: { [weak self, weak presentation] in
+                if let presentation { self?.dismissMenuPresentation(presentation) }
+            })
+            let navigation = UINavigationController(rootViewController: rows)
+            navigation.setNavigationBarHidden(true, animated: false)
+            navigation.view.accessibilityViewIsModal = true
+            navigation.view.semanticContentAttribute = presenter.navigationBar.semanticContentAttribute
+            navigation.modalPresentationStyle = .popover
+            rows.loadViewIfNeeded()
+            navigation.preferredContentSize = rows.preferredContentSize
+            menu = navigation
+        }
+
+        guard let popover = menu.popoverPresentationController else { return }
+        popover.sourceItem = item
+        popover.delegate = self
+        presentation.presentedController = menu
+        let previous = menuPresentations[id]
+        if let previous, previous.owner == descriptor.owner, previous.item === item {
+            presentation.observed = previous.observed
+        }
+        menuPresentations[id] = presentation
+        presenter.present(menu, animated: true) { [weak self, weak presentation] in
+            guard let self, let presentation, self.menuPresentations[id] === presentation else { return }
+            if menu.presentingViewController == nil || menu.viewIfLoaded?.window == nil {
+                self.finishMenu(presentation)
+            } else if !self.menuAnchorIsAvailable(id) {
+                self.dismissMenuPresentation(presentation)
+            } else if !presentation.closing {
+                self.observeMenu(presentation, open: true)
+            }
+        }
+        if menu.presentingViewController == nil, menuPresentations[id] === presentation {
+            // UIKit declined the request. Keep any older closing observation.
+            menuPresentations[id] = previous
+        }
+    }
+
+    public func adaptivePresentationStyle(for controller: UIPresentationController,
+        traitCollection: UITraitCollection) -> UIModalPresentationStyle {
+        guard let navigation = controller.presentedViewController as? UINavigationController,
+              navigation.viewControllers.first is NativelyToolbarMenuRows else { return .automatic }
+        return .none
+    }
+
     private func presentActionSheet(id: UInt64, item: UIBarButtonItem?, button: NativelyConfiguredButton, descriptor: NativelyNativeMenu) {
         var responder: UIResponder? = button
         while responder != nil && !(responder is UIViewController) { responder = responder?.next }
@@ -8804,7 +8954,7 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
             self?.finishMenu(presentation)
         }) else { return }
 
-        presentation.actionSheet = sheet
+        presentation.presentedController = sheet
         sheet.popoverPresentationController?.sourceView = button
         sheet.popoverPresentationController?.sourceRect = button.bounds
         sheet.presentationController?.delegate = self
@@ -8817,9 +8967,15 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
         }
     }
 
+    public func presentationControllerWillDismiss(_ controller: UIPresentationController) {
+        menuPresentations.values.first {
+            $0.presentedController === controller.presentedViewController
+        }?.closing = true
+    }
+
     public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         guard let presentation = menuPresentations.values.first(where: {
-            $0.actionSheet === presentationController.presentedViewController
+            $0.presentedController === presentationController.presentedViewController
         }) else { return }
         finishMenu(presentation)
     }
@@ -8842,7 +8998,7 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIAdaptivePresentation
     private func dismissMenuPresentation(_ presentation: NativelyMenuPresentation) {
         if presentation.closing { return }
         presentation.closing = true
-        if let sheet = presentation.actionSheet {
+        if let sheet = presentation.presentedController {
             sheet.dismiss(animated: true) { [weak self] in self?.finishMenu(presentation) }
         } else if let interaction = presentation.interaction as? UIEditMenuInteraction { interaction.dismissMenu() }
         else { presentation.button?.contextMenuInteraction?.dismissMenu() }

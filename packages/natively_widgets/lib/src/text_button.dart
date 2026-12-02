@@ -928,7 +928,10 @@ class _ConfiguredButtonElement extends NativeControlElement
       return null;
     }
     if (button.iconButton != null) {
-      if (_isIOSSystemIcon) _rejectIOSSystemIconContent();
+      if (_isIOSSystemIcon && _enclosingMenuAnchor == null) {
+        _rejectIOSSystemIconContent();
+      }
+      if (_isIOSSystemIcon) _requireSystemItemMenuHost();
       Element? ancestor = parent;
       var role = 2;
       while (ancestor != null && ancestor is! _AppBarElement) {
@@ -943,6 +946,7 @@ class _ConfiguredButtonElement extends NativeControlElement
         bar: null,
         role: role,
         button: this,
+        artwork: _isIOSSystemIcon,
       );
     }
     throw UnsupportedError(
@@ -1058,6 +1062,9 @@ class _ConfiguredButtonElement extends NativeControlElement
         (active.contains(WidgetState.pressed) ? palette?.highlighted : null) ??
         (active.contains(WidgetState.selected) ? palette?.selected : null) ??
         (active.contains(WidgetState.focused) ? palette?.focused : null) ??
+        (_composedContent?.artwork == true
+            ? _hostedBarStyle?.foregroundColor
+            : null) ??
         ios?.foregroundColor ??
         local.iconColor?.resolve(active) ??
         theme?.iconColor?.resolve(active) ??
@@ -1147,8 +1154,8 @@ class _ConfiguredButtonElement extends NativeControlElement
             paddingMode: input.paddingMode,
             padding: input.padding,
             glyphFit: (
-              owner: ios && hosted ? nativeId.value : 0,
-              appearanceFlags: ios
+              owner: ios && hosted && !_isIOSSystemIcon ? nativeId.value : 0,
+              appearanceFlags: ios && !_isIOSSystemIcon
                   ? _glyphAppearanceFlags(configuration.properties)
                   : 0,
             ),
@@ -1158,27 +1165,33 @@ class _ConfiguredButtonElement extends NativeControlElement
     return ios ? Size(fit.width * scale, fit.height * scale) : fit;
   }
 
+  _MenuAnchorScopeElement? get _enclosingMenuAnchor {
+    for (Element? current = parent; current != null; current = current.parent) {
+      if (current is _MenuAnchorScopeElement) return current;
+      if (current is NativeControlElement) break;
+    }
+    return null;
+  }
+
+  void _requireSystemItemMenuHost() {
+    if (root.measurementContext?.appBarButtonHostingVersion == 3) return;
+    throw UnsupportedError(
+      'An iOS AppBar IconButton with MenuController requires AppBar button '
+      'capability 3. Rebuild the native app or use TextButton.icon.',
+    );
+  }
+
   @override
   void completeChildConfiguration() {
     final previous = _configuration;
     _ready = false;
-    _MenuAnchorScopeElement? anchor;
-    for (Element? current = parent; current != null; current = current.parent) {
-      if (current is _MenuAnchorScopeElement) {
-        anchor = current;
-        break;
-      }
-      if (current is NativeControlElement) break;
-    }
+    final anchor = _enclosingMenuAnchor;
     if (_isIOSSystemIcon) {
       final icon = button.iconButton!;
-      if (anchor != null) {
-        throw UnsupportedError(
-          'MenuAnchor with MenuController requires a native configured trigger. '
-          'Use TextButton or TextButton.icon in the iOS AppBar, or use a body IconButton.',
-        );
+      if (anchor != null) _requireSystemItemMenuHost();
+      if (_iconSource == null && _composedContent == null) {
+        _rejectIOSSystemIconContent();
       }
-      if (_iconSource == null) _rejectIOSSystemIconContent();
       if (icon.onLongPress != null || icon.onHover != null) {
         final callback = icon.onLongPress != null ? 'onLongPress' : 'onHover';
         throw UnsupportedError(
@@ -1285,7 +1298,8 @@ class _ConfiguredButtonElement extends NativeControlElement
       );
     }
     if (barStyle?.foregroundColor != null &&
-        (button.iconButton == null || _iconSource == null)) {
+        (button.iconButton == null ||
+            (_iconSource == null && _composedContent?.artwork != true))) {
       throw UnsupportedError(
         'IOSBarItemStyle.foregroundColor requires an image-only AppBar '
         'IconButton. Style configured text or composed content directly.',
@@ -1327,6 +1341,15 @@ class _ConfiguredButtonElement extends NativeControlElement
             next.request,
             Map.unmodifiable({
               if (anchor != null) 'menuAnchor': anchor._descriptor(this),
+              if (_composedContent case final artwork? when _isIOSSystemIcon)
+                'navigationArtwork': NativeValue.string(
+                  jsonEncode([
+                    1,
+                    [
+                      [0, artwork.rootId.value],
+                    ],
+                  ]),
+                ),
               if (isolated)
                 'buttonIOSBarSharesBackground': const NativeValue.bool(false),
               if (prominent)
@@ -1396,6 +1419,15 @@ class _ConfiguredButtonElement extends NativeControlElement
                         (entry.key == 'buttonIconColor' ||
                             entry.key == 'textColor')))
                   entry.key: entry.value,
+              if (_isIOSSystemIcon && _composedContent != null) ...{
+                'buttonArtworkProfile': NativeValue.int(next.request.style),
+                'buttonIconTag': const NativeValue.int(2),
+                'buttonIconSelector': const NativeValue.string(''),
+                'buttonIconCodePoint': const NativeValue.int(0),
+                'buttonIconFontWeight': const NativeValue.int(0),
+                'buttonIconSize': const NativeValue.double(0),
+                'buttonIconMirror': const NativeValue.bool(false),
+              },
             }),
             next.styleConstraints,
             next.fixedSize,

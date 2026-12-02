@@ -90,9 +90,14 @@ extension NativelyIosHost {
             return NativelyThemePalette.decode(encoded) != nil
         }
         #if canImport(UIKit)
+        if viewType == "AppBarIconButton", name == "buttonArtworkProfile" {
+            if value == .nullValue { return true }
+            guard case .intValue(let profile) = value else { return false }
+            return (1...4).contains(profile)
+        }
         if name == "navigationArtwork" {
             if viewType == "UIView" { return value == .boolValue(true) }
-            return (viewType == "NavigationBar" || viewType == "NavigationShell") &&
+            return ["NavigationBar", "NavigationShell", "AppBarIconButton"].contains(viewType ?? "") &&
                 NativelyTabArtwork.decode(value) != nil
         }
         #endif

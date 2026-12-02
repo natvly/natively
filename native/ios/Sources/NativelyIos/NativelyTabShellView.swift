@@ -29,9 +29,9 @@ enum NativelyTabArtwork {
         return number as? Int64
     }
 
-    static func capture(_ root: UIView, scale: CGFloat) -> UIImage? {
+    static func capture(_ root: UIView, scale: CGFloat, maximum: CGSize = CGSize(width: 24, height: 24)) -> UIImage? {
         let extent = root.bounds.size
-        guard extent.width > 0, extent.height > 0, extent.width <= 24.01, extent.height <= 24.01
+        guard extent.width > 0, extent.height > 0, extent.width <= maximum.width + 0.01, extent.height <= maximum.height + 0.01
             else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale

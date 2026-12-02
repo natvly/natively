@@ -173,6 +173,15 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     /// Page and sheet chrome belongs to the route's own navigation item.
     /// Full-screen overlays have no managed navigation controller.
+    func visibleNavigationController(for item: UINavigationItem) -> UINavigationController? {
+        func presentsItem(_ candidate: UINavigationController) -> Bool {
+            let bar = candidate.navigationBar
+            return bar.topItem === item && bar.window != nil && !candidate.isNavigationBarHidden
+        }
+        if presentsItem(controller) { return controller }
+        return sheetControllers.values.first(where: presentsItem)
+    }
+
     func navigationItem(forRoot root: UInt64) -> UINavigationItem? {
         guard ownedRoots.contains(root),
               let route = routes.values.first(where: { $0.presentation.root == root }),

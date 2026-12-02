@@ -285,4 +285,145 @@ final class NativelySubtreeSlot: UIView {
         boundsChanged?(offer, allocation, visible)
     }
 }
+
+// The popover is the only presentation. Its rows are ordinary UIKit list cells,
+// and submenu navigation stays inside this popover's UINavigationController.
+final class NativelyToolbarMenuRows: UITableViewController {
+    private let rows: [NativelyNativeMenu.Row]
+    private let select: (UInt64) -> Void
+    private let cancel: () -> Void
+    private let root: Bool
+
+    init(rows: [NativelyNativeMenu.Row], title: String? = nil,
+         select: @escaping (UInt64) -> Void, cancel: @escaping () -> Void) {
+        self.rows = rows
+        self.select = select
+        self.cancel = cancel
+        root = title == nil
+        super.init(style: .plain)
+        self.title = title
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "menu command")
+        tableView.backgroundColor = .clear
+        tableView.estimatedRowHeight = 44
+        tableView.allowsFocus = true
+        tableView.remembersLastFocusedIndexPath = true
+        updatePreferredSize()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        clearsSelectionOnViewWillAppear = true
+        navigationController?.setNavigationBarHidden(root, animated: animated)
+        navigationController?.preferredContentSize = preferredContentSize
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if isViewLoaded,
+           previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            updatePreferredSize()
+            tableView.reloadData()
+            navigationController?.preferredContentSize = preferredContentSize
+        }
+    }
+
+    private func updatePreferredSize() {
+        let font = rowFont
+        let labels = rows.map { ($0.label as NSString).size(withAttributes: [.font: font]).width }
+        // Leave space for the leading image, trailing check/disclosure and list
+        // margins. UIKit fits this preferred size to the visible presentation.
+        let width = min(max(ceil((labels.max() ?? 0) + 100), 240), 360)
+        let height = rows.reduce(CGFloat(root ? 0 : 44)) { total, row in
+            total + rowHeight(row, width: width)
+        }
+        preferredContentSize = CGSize(width: width, height: height)
+    }
+
+    private var rowFont: UIFont {
+        UIFont.preferredFont(forTextStyle: .body, compatibleWith: traitCollection)
+    }
+
+    private func rowHeight(_ row: NativelyNativeMenu.Row, width: CGFloat) -> CGFloat {
+        let bounds = (row.label as NSString).boundingRect(
+            with: CGSize(width: max(1, width - 92), height: .greatestFiniteMagnitude),
+            options: .usesLineFragmentOrigin, attributes: [.font: rowFont], context: nil)
+        return max(44, ceil(bounds.height) + 22)
+    }
+
+    override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        let width = tableView.bounds.width > 0 ? tableView.bounds.width : preferredContentSize.width
+        return rowHeight(rows[indexPath.row], width: width)
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        rows.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let row = rows[indexPath.row]
+        let cell = tableView.dequeueReusableCell(withIdentifier: "menu command", for: indexPath)
+        var content = UIListContentConfiguration.cell()
+        content.text = row.label
+        content.textProperties.numberOfLines = 0
+        content.textProperties.font = rowFont
+        content.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        content.image = row.image
+        content.textProperties.color = row.enabled ? (row.destructive ? .systemRed : .label) : .secondaryLabel
+        content.imageProperties.tintColor = row.enabled ? (row.destructive ? .systemRed : .label) : .secondaryLabel
+
+        cell.contentConfiguration = content
+        cell.backgroundColor = .clear
+        cell.selectionStyle = row.enabled ? .default : .none
+        cell.accessoryType = row.children != nil ? .disclosureIndicator : row.checked == true ? .checkmark : .none
+        cell.isAccessibilityElement = true
+        cell.accessibilityLabel = row.label
+        cell.accessibilityTraits = .button
+        if !row.enabled { cell.accessibilityTraits.insert(.notEnabled) }
+        if row.checked == true { cell.accessibilityTraits.insert(.selected) }
+        return cell
+    }
+
+    override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+        rows[indexPath.row].enabled ? indexPath : nil
+    }
+
+    override func tableView(_ tableView: UITableView, canFocusRowAt indexPath: IndexPath) -> Bool {
+        rows[indexPath.row].enabled
+    }
+
+    override func tableView(_ tableView: UITableView, canPerformPrimaryActionForRowAt indexPath: IndexPath) -> Bool {
+        rows[indexPath.row].enabled
+    }
+
+    override func tableView(_ tableView: UITableView, performPrimaryActionForRowAt indexPath: IndexPath) {
+        let row = rows[indexPath.row]
+        guard row.enabled else { return }
+        if let children = row.children {
+            let submenu = NativelyToolbarMenuRows(rows: children, title: row.label, select: select, cancel: cancel)
+            navigationController?.pushViewController(submenu, animated: true)
+        } else {
+            select(row.token)
+        }
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(escape))]
+    }
+
+    override func accessibilityPerformEscape() -> Bool {
+        escape()
+        return true
+    }
+
+    @objc private func escape() {
+        if root { cancel() }
+        else { navigationController?.popViewController(animated: true) }
+    }
+}
 #endif

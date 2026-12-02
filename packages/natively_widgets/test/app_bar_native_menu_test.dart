@@ -50,6 +50,7 @@ class _Fixture {
     this.platform = 2,
     int? capability = 2,
     int subtreeCapability = 1,
+    int itemCapability = 1,
     int? iosMajor,
     int iosMinor = 0,
     this.direction = TextDirection.ltr,
@@ -69,7 +70,7 @@ class _Fixture {
           locale: 'en',
           resourceIdentity: 'menu-test',
           appBarMenuVersion: capability ?? 0,
-          appBarButtonHostingVersion: 1,
+          appBarButtonHostingVersion: itemCapability,
           appBarSubtreeVersion: subtreeCapability,
           staticAppBarMeasurementVersion: 4,
           nativeButtonTypographyVersion: 1,
@@ -393,9 +394,10 @@ class _EquivalentTrigger extends StatelessWidget {
 }
 
 class _AppBarMenuTrigger extends StatelessWidget {
-  const _AppBarMenuTrigger({required this.leading});
+  const _AppBarMenuTrigger({required this.leading, this.composed = false});
 
   final bool leading;
+  final bool composed;
 
   @override
   Widget build(BuildContext context) {
@@ -405,12 +407,15 @@ class _AppBarMenuTrigger extends StatelessWidget {
       builder: (context, controller, child) {
         return IconButton(
           onPressed: controller.open,
+          tooltip: 'Account',
           ios: const IOSBarItemStyle.standalone(),
 
-          icon: const Icon.adaptive(
-            material: Icons.more_vert,
-            sfSymbol: SFSymbols.ellipsis,
-          ),
+          icon: composed
+              ? const _Avatar()
+              : const Icon.adaptive(
+                  material: Icons.more_vert,
+                  sfSymbol: SFSymbols.ellipsis,
+                ),
         );
       },
     );
@@ -1610,7 +1615,7 @@ void main() {
   );
 
   test(
-    'iOS AppBar IconButton diagnoses callback-controlled menus in both slots',
+    'old iOS AppBar hosts diagnose callback-controlled menus in both slots',
     () {
       for (final leading in [true, false]) {
         expect(
@@ -1623,13 +1628,70 @@ void main() {
             isA<UnsupportedError>().having(
               (error) => error.message,
               'message',
-              contains('Use TextButton or TextButton.icon'),
+              contains('AppBar button capability 3'),
             ),
           ),
         );
       }
     },
   );
+
+  test(
+    'iOS v3 binds both slots without a hosted control or extra input owner',
+    () {
+      for (final leading in [false, true]) {
+        for (final composed in [false, true]) {
+          final fixture = _Fixture(
+            _AppBarMenuTrigger(leading: leading, composed: composed),
+            platform: 1,
+            capability: 5,
+            itemCapability: 3,
+            subtreeCapability: 3,
+          );
+          final item = fixture.trigger;
+          expect(item.viewType.value, 'AppBarIconButton');
+          expect(item.properties['buttonHostedControl'], isNull);
+          expect(item.properties['hostedSubtreeRoot'], isNull);
+          expect(item.properties.containsKey('navigationArtwork'), composed);
+          expect(fixture.rows.single['enabled'], false);
+          _press(fixture);
+          final request = fixture.root
+              .takePendingMutations()
+              .whereType<MenuActiveMutation>()
+              .single;
+          expect(request.id, item.id);
+          expect(request.active, true);
+          fixture.update(
+            _AppBarMenuTrigger(leading: leading, composed: !composed),
+          );
+          expect(fixture.trigger.id, item.id);
+          expect(
+            fixture.trigger.properties.containsKey('navigationArtwork'),
+            !composed,
+          );
+        }
+      }
+    },
+  );
+
+  test('iOS v3 retains the admitted older action-sheet declarations', () {
+    final fixture = _Fixture(
+      const _AppBarMenuTrigger(leading: true),
+      platform: 1,
+      capability: 6,
+      itemCapability: 3,
+      iosMajor: 17,
+      iosMinor: 3,
+    );
+    expect(fixture.descriptor['version'], 3);
+    expect(fixture.rows.single['enabled'], false);
+    expect(fixture.trigger.properties['buttonHostedControl'], isNull);
+    _press(fixture);
+    expect(
+      fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+      hasLength(1),
+    );
+  });
 
   test('Android menu association preserves ordinary button configuration', () {
     for (final avatar in [false, true]) {

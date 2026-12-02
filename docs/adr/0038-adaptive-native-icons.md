@@ -2054,6 +2054,10 @@ and control feedback configuration do not configure this item on iOS. They
 retain their existing Android and body behavior. No new wire field or host
 version is needed.
 
+The 2 December toolbar artwork amendment below restores callback-controlled
+menus and their passive composed artwork on matched hosts. This paragraph
+records the original 29 November boundary.
+
 An iOS AppBar IconButton that requests live composed content, a secondary
 long-press/hover callback, explicit focus control or a callback-controlled
 MenuAnchor fails with an actionable diagnostic before publication. Use an
@@ -2245,3 +2249,21 @@ configuration is left untouched when both added insets are zero: materializing
 zero background insets changes native glass fitting, as the independent scaled
 UIButton comparison demonstrated. No transport record, public parameter or new
 interaction owner is added by this representation detail.
+
+## Retained toolbar artwork for callback-controlled menus — 2 December 2026
+
+The accepted toolbar-menu restoration in [ADR-0047](0047-appbar-application-native-menus.md)
+retains a real UIBarButtonItem in every IconButton slot. A passive composed
+IconButton inside MenuAnchor reuses detached artwork layout, existing composed
+symbol fitting and the native navigation artwork capture. The artwork paints
+the authored child in its finite route viewport. UIKit receives only that
+UIImage and continues to own fitting, style, activation and accessibility of
+the toolbar item. Its customView stays nil, and artwork descendants have no
+independent hit targets or accessibility focus.
+
+The existing detached artwork descriptor associates index zero on the
+system item with the passive source. The new association is gated by AppBar
+button capability 3. The native host validates owner, exclusive passive source,
+parentage and menu ownership before applying a batch. Existing tab artwork
+retains its 24-point contract. Selection, enablement, toolbar background,
+grouping and explicit styling continue through the existing item projection.

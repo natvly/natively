@@ -132,12 +132,11 @@ The owner subsequently clarified removal of nativeMenu from **all ordinary butto
 
 ## Public decision
 
-The [29 November native-item correction](0038-adaptive-native-icons.md#owner-correction--native-ios-appbar-iconbutton-identity-2026-11-29)
-supersedes iOS AppBar IconButton admission in this ADR. UIKit's user-activated
-item menu cannot implement the ordinary callback's authorization, the
-programmatic controller, and observation of matching dismissal. The existing
-TextButton/TextButton.icon AppBar triggers, body controls and Android paths
-retain their mappings. An explicit automatic native bar-menu API is deferred.
+The accepted system-item restoration below admits callback-controlled iOS
+AppBar IconButton on matched hosts. Its programmatic popover preserves the
+real UIKit item established by the 29 November native-item correction.
+The existing TextButton/TextButton.icon AppBar triggers, body controls and
+Android paths retain their mappings.
 
 `MenuAnchor` associates declarations with exactly one eligible existing AppBar or body button under approved E1–E4. Its ordinary callback decides whether to request opening. `IconButton`, `TextButton`, `TextButton.icon`, all IconButton variants and `Button` retain their previous contracts: **null onPressed means disabled**. Menu association never enables a button or bypasses its callback. Native long press cannot authorize unsolicited application-menu presentation.
 
@@ -340,3 +339,39 @@ framework lifecycle owner. Actual16–17.3 execution remains mandatory before th
 runtime slice is claimed validated; an updated capability is not execution proof.
 
 [Contract, evidence and current availability](../tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
+
+## Accepted system-item menu restoration — 2 December 2026
+
+The owner approved a vertical UIKit popover anchored to the actual
+UIBarButtonItem. This restores the MenuAnchor combinations admitted before the
+29 November system-item correction. MenuAnchor and MenuController keep their
+existing Dart API, callback authorization and descriptor semantics. UIKit owns
+the toolbar item, popover placement and adaptation, presentation, dismissal,
+native row input and submenu navigation. Natively projects the existing
+declarations into a UIKit list. It uses a local UINavigationController for
+submenus, without adding routes to the application navigation stack. A system More menu
+uses the item's public menuRepresentation for the current label, image,
+enabled/selected state and ordinary callback. Selection from More follows
+the same MenuController path and native source-item placement.
+
+The first activation exposes the authored rows directly. The list presents
+leading symbols and supported tints, checked state, destructive emphasis,
+disabled rows and their accessibility states. Native Back navigates submenus.
+Native presentation completion observes opening. Native dismiss completion
+observes closing for outside dismissal, controller requests and selection.
+Each callback retains the existing owner and row membership checks. UIKit may
+refuse a new modal presentation while the prior one is dismissing. Fresh
+explicit requests use the current visible owner and UIKit availability, without
+retaining or replaying a request. The existing UIButton configuration and
+overlapping completion handling continue for TextButton, body buttons and their
+previously admitted overflow paths. Android's mappings are unchanged.
+
+The existing AppBar button capability advances to 3 on iOS. Menu capability 5
+for iOS 17.4+ and capability 6 for iOS 16–17.3 retain their meanings and wire
+descriptors. On capability 6 the same accepted flat declarations use the
+existing native action sheet with the actual bar item as its popover source.
+Earlier hosts receive neither the new system-item declaration nor composed
+image association. No new opcode, event, or request queue is required.
+
+The bounded artwork mapping below is part of the same approved compatibility
+restoration. See [ADR-0038](0038-adaptive-native-icons.md) for glyph ownership.

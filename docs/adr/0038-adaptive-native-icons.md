@@ -2267,3 +2267,5 @@ button capability 3. The native host validates owner, exclusive passive source,
 parentage and menu ownership before applying a batch. Existing tab artwork
 retains its 24-point contract. Selection, enablement, toolbar background,
 grouping and explicit styling continue through the existing item projection.
+AppBar button capability 4 retains the same artwork association for the
+item's direct UIKit menu under [ADR-0047](0047-appbar-application-native-menus.md).

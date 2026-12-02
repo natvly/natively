@@ -340,7 +340,7 @@ runtime slice is claimed validated; an updated capability is not execution proof
 
 [Contract, evidence and current availability](../tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
 
-## Accepted system-item menu restoration — 2 December 2026
+## Capability 3 system-item menu restoration — 2 December 2026
 
 The owner approved a vertical UIKit popover anchored to the actual
 UIBarButtonItem. This restores the MenuAnchor combinations admitted before the
@@ -361,8 +361,8 @@ Native presentation completion observes opening. Native dismiss completion
 observes closing for outside dismissal, controller requests and selection.
 Each callback retains the existing owner and row membership checks. UIKit may
 refuse a new modal presentation while the prior one is dismissing. Fresh
-explicit requests use the current visible owner and UIKit availability, without
-retaining or replaying a request. The existing UIButton configuration and
+explicit requests use the current visible owner and UIKit availability. The
+existing UIButton configuration and
 overlapping completion handling continue for TextButton, body buttons and their
 previously admitted overflow paths. Android's mappings are unchanged.
 
@@ -385,3 +385,31 @@ image association. No new opcode, event, or request queue is required.
 
 The bounded artwork mapping below is part of the same approved compatibility
 restoration. See [ADR-0038](0038-adaptive-native-icons.md) for glyph ownership.
+
+
+### Native activation on system toolbar items
+
+AppBar button capability 4 uses `UIBarButtonItem.menu` on iOS 17.4 and later.
+UIKit owns activation, overflow placement, submenu navigation and dismissal.
+The original item retains its identity and has no custom view. Natively uses
+the existing `UIMenu` projection and validates action membership against the
+current descriptor before delivering an action. The trigger's nonnull
+`onPressed` declares that the item is enabled. UIKit opens the menu
+without invoking that callback. Changes to the declaration can enable or
+disable the item and replace its next menu snapshot.
+
+UIKit exposes actions on this item and leaves root presentation state
+unobservable through public API. `MenuController.isOpen` reads false.
+`MenuAnchor.onOpen` and `onClose` receive no events. External
+`MenuController.open()` and `close()` report an actionable
+`UnsupportedError` while attached to this kind of trigger. Applications
+that require callback authorization or external control can use
+`TextButton.icon` in the AppBar or a supported body trigger. This also
+applies when UIKit moves the system item into overflow.
+
+Current Dart continues to accept capability 3 hosts with their existing
+programmatic behavior. The iOS 16–17.3 flat action-sheet path, Android
+menus and configured UIButton paths retain their established behavior.
+The menu descriptor, action token and wire format are unchanged. No
+menu presentation controller, auxiliary UIButton or application navigation
+handoff is involved on capability 4.

@@ -1,6 +1,6 @@
 part of 'text_button.dart';
 
-/// Builds an ordinary button whose callback may request a native menu.
+/// Builds the native trigger associated with this menu.
 typedef MenuAnchorChildBuilder =
     Widget Function(
       BuildContext context,
@@ -10,15 +10,20 @@ typedef MenuAnchorChildBuilder =
 
 /// Associates native menu declarations with one eligible body or AppBar button.
 ///
-/// The button's callback controls opening; a null callback keeps it disabled.
+/// A null button callback keeps the trigger disabled. On most triggers the
+/// button callback requests opening.
 /// Android uses Compose Expressive; automatic AppCompat overflow can look
 /// different. UIKit 17.4+ uses the retained UIButton; automatic More keeps its
 /// separately approved edit-menu wrapper. Matched iOS16–17.3 hosts use a native action sheet for flat, unstyled,
 /// text-only MenuItemButton actions; checked items, submenus and icons reject.
-/// On iOS, an AppBar [IconButton] uses a UIKit system item's vertical popover
-/// with AppBar button capability 3. Its flat legacy fallback uses the same
-/// item as the action-sheet source. Earlier hosts can use [TextButton] or
-/// [TextButton.icon]. Body IconButtons retain their existing menu mapping.
+/// With AppBar button capability 4 on iOS 17.4+, the system AppBar [IconButton]
+/// carries a `UIBarButtonItem.menu`, including when UIKit moves it into overflow.
+/// A nonnull `onPressed` enables the trigger. UIKit opens the menu without
+/// invoking that callback. Menu row callbacks still run.
+/// Capability 3 hosts retain their controller-driven menu. The flat legacy
+/// action sheet uses the system item as its source. Use [TextButton.icon] or
+/// a supported body trigger when the application needs to authorize, control or
+/// observe opening.
 /// Check [isSupported] before declaring an anchor
 /// and provide an application alternative; unsupported declarations reject
 /// before publication. See docs/NATIVE_MENUS.md and ADR-0047.
@@ -44,11 +49,12 @@ class MenuAnchor extends StatefulWidget {
   /// An external controller attaches to this owner and has no dispose method.
   final MenuController? controller;
 
-  /// Reports accepted native root presentation, not merely an open request.
-  /// Navigating into a submenu does not emit another root-open notification.
+  /// Reports accepted native root presentation on triggers that can observe it.
+  /// This callback is unused for a direct iOS system toolbar menu.
   final VoidCallback? onOpen;
 
-  /// Reports completed native root dismissal, not the start of its animation.
+  /// Reports completed native root dismissal on triggers that can observe it.
+  /// This callback is unused for a direct iOS system toolbar menu.
   final VoidCallback? onClose;
 
   /// Native menu declarations: command, checkbox or submenu entries, rather than
@@ -83,9 +89,9 @@ class MenuAnchor extends StatefulWidget {
 
 /// Requests native presentation; [isOpen] reports observed native activity.
 ///
-/// Opening is asynchronous. A rejected request does not call onOpen. The state
-/// remains open through native dismissal until completion. Detached open is an
-/// error; detached close is harmless. There is no pending-open replay or dispose.
+/// Opening is asynchronous. The state remains open through native dismissal
+/// until completion. Detached open throws a [StateError]. Detached close is
+/// harmless.
 /// On UIKit 17.4+, a fresh request after dismissal starts may immediately reopen
 /// the same retained button. UIKit decides acceptance. If accepted before the
 /// old completion, observation stays open without another onOpen/onClose pair.
@@ -93,6 +99,10 @@ class MenuAnchor extends StatefulWidget {
 /// is dismissing. Each controller remains open until its own matching completion;
 /// exit and entry observations may overlap. Older completions cannot close a newer
 /// presentation on either owner. An interactive menu still blocks another owner.
+/// A direct iOS system toolbar menu owns its activation and dismissal in UIKit.
+/// Its [isOpen] is always false. [open] and [close] throw [UnsupportedError]
+/// while attached to that trigger. Use [TextButton.icon] or a supported body
+/// trigger when programmatic control is required.
 class MenuController {
   _MenuAnchorScopeElement? _attachment;
   bool _open = false;
@@ -101,7 +111,7 @@ class MenuController {
   bool get isOpen => _open;
 
   /// Requests presentation on the attached trigger; detached use throws StateError.
-  /// Native rejection does not emit MenuAnchor.onOpen or queue a future replay.
+  /// [MenuAnchor.onOpen] observes native presentation.
   void open() {
     final owner = _attachment;
     if (owner == null) throw StateError('MenuController is not attached.');
@@ -441,7 +451,10 @@ class _MenuAnchorScopeElement extends InheritedElement {
 
   void _retire() {
     final button = _button;
-    if (button != null && button.isActive && _controller != null) {
+    if (button != null &&
+        button.isActive &&
+        !button._usesDirectIOSMenu &&
+        _controller != null) {
       button.root.queueMutation(
         MenuActiveMutation(id: button.nativeId, owner: _owner, active: false),
       );
@@ -530,6 +543,13 @@ class _MenuAnchorScopeElement extends InheritedElement {
   void _request(bool active) {
     final button = _button;
     if (button == null || !button.isActive || !isActive) return;
+    if (button._usesDirectIOSMenu) {
+      throw UnsupportedError(
+        'UIKit owns opening and closing this AppBar IconButton menu. '
+        'Use TextButton.icon in the AppBar or a supported body trigger for '
+        'programmatic menu control.',
+      );
+    }
     if (active &&
         (!button.button.enabled ||
             _rows.isEmpty ||

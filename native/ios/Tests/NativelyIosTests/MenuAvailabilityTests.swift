@@ -20,10 +20,11 @@ final class MenuAvailabilityTests: XCTestCase {
 
     #if canImport(UIKit)
     func testSystemMenuCapabilityDoesNotChangeTheMenuProtocol() {
-        XCTAssertEqual(natively_ios_app_bar_button_abi_version(), 3)
         if #available(iOS 17.4, *) {
+            XCTAssertEqual(natively_ios_app_bar_button_abi_version(), 4)
             XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 5)
         } else {
+            XCTAssertEqual(natively_ios_app_bar_button_abi_version(), 3)
             XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 6)
         }
     }

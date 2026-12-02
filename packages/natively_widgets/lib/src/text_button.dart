@@ -679,6 +679,10 @@ class _ConfiguredButtonElement extends NativeControlElement
       root.measurementContext?.platform == 1 &&
       button.iconButton != null;
 
+  bool get _usesDirectIOSMenu =>
+      _isIOSSystemIcon &&
+      root.measurementContext?.appBarButtonHostingVersion == 4;
+
   // Constructor defaults are contextual; explicit button or bar appearances win.
   // Resolve this before selecting a representation; style resolution must not
   // depend on whether the requested features require a configured control.
@@ -796,7 +800,7 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   @override
   Map<String, Function> get callbacks => {
-    ...button.callbacks,
+    if (_menuAnchor == null || !_usesDirectIOSMenu) ...button.callbacks,
     if (_menuAnchor != null) 'nativeMenuSelect': _menuAnchor!._select,
     if (_menuAnchor != null) 'nativeMenuLifecycle': _menuAnchor!._observe,
     if (!_genericButton && (!hosted || _hostedControl))
@@ -1174,7 +1178,8 @@ class _ConfiguredButtonElement extends NativeControlElement
   }
 
   void _requireSystemItemMenuHost() {
-    if (root.measurementContext?.appBarButtonHostingVersion == 3) return;
+    final capability = root.measurementContext?.appBarButtonHostingVersion;
+    if (capability == 3 || capability == 4) return;
     throw UnsupportedError(
       'An iOS AppBar IconButton with MenuController requires AppBar button '
       'capability 3. Rebuild the native app or use TextButton.icon.',

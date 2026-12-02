@@ -118,20 +118,12 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertTrue(observed)
     }
 
-    func testSheetPreparationWaitsForToolbarPopoverDismissal() throws {
-        try exerciseSheetPreparationDuringToolbarPopoverDismissal(retireNavigator: false)
-    }
-
-    func testRetiredNavigatorCannotInstallSheetAfterToolbarPopoverDismissal() throws {
-        try exerciseSheetPreparationDuringToolbarPopoverDismissal(retireNavigator: true)
-    }
-
-    private func exerciseSheetPreparationDuringToolbarPopoverDismissal(retireNavigator: Bool) throws {
-        guard #available(iOS 17.4, *) else { throw XCTSkip("Requires toolbar popover rows") }
+    func testDirectSystemToolbarMenuRetainsItemAndHasNoPresenter() throws {
+        guard #available(iOS 17.4, *) else { throw XCTSkip("Requires the direct system toolbar menu mapping") }
         guard let scene = UIApplication.shared.connectedScenes.first(where: {
             $0.activationState == .foregroundActive
         }) as? UIWindowScene else {
-            throw XCTSkip("Requires a foreground UIKit app scene to animate the popover")
+            throw XCTSkip("Requires a foreground UIKit app scene")
         }
         let host = NativelyIosHost()
         let parent = UIViewController()
@@ -144,12 +136,7 @@ final class NavigationPageTests: XCTestCase {
         defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
 
         let initial = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
-        let opening = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 3, revision: 1)
         let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
-        let sheet = NativelyNavigationPresentation(lifetime: 2, presentation: 2, root: 20, presenter: 1, kind: 2)
-        let prepare = command(.init(action: 1, identity: opening, edits: [.init(kind: 1, index: 1, incoming: sheet)]))
-        var identity = initial
-        var presentation = page.presentation
         var generation: UInt64?
         var tags: [UInt8] = []
         var menuStates: [Bool] = []
@@ -165,8 +152,8 @@ final class NavigationPageTests: XCTestCase {
             } else if name == "__natively_runtime_frame__", let measured = generation, measured > 1 {
                 generation = nil
                 XCTAssertEqual(self.apply(self.batch([
-                    self.command(.init(action: 2, identity: identity, presentation: presentation, generation: measured)),
-                    self.command(.init(action: 3, identity: identity))
+                    self.command(.init(action: 2, identity: initial, presentation: page.presentation, generation: measured)),
+                    self.command(.init(action: 3, identity: initial))
                 ]), host), .ok)
             }
         }
@@ -196,41 +183,47 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertNil(item.customView)
         owner.controller.view.layoutIfNeeded()
 
+        let first = try XCTUnwrap(item.menu)
+        XCTAssertNil(item.target)
+        XCTAssertNil(item.action)
+        XCTAssertEqual(first.children.map(\.title), ["Read all"])
+        XCTAssertEqual((item.menuRepresentation as? UIMenu)?.children.map(\.title), ["Read all"])
+
         host.setMenuActive(id: 12, owner: 7, active: true)
-        let popover = try XCTUnwrap(owner.controller.presentedViewController)
-        XCTAssertTrue(popover.popoverPresentationController?.sourceItem === item)
-        wait { owner.controller.transitionCoordinator?.viewController(forKey: .to) === popover }
-        XCTAssertEqual(apply(batch([node(20), prepare]), host), .invalidNavigation)
-        XCTAssertNil(host.nativeView(20), "Rejected batches must not create the sheet root")
-        wait { menuStates == [true] }
-
         host.setMenuActive(id: 12, owner: 7, active: false)
-        wait { owner.controller.transitionCoordinator?.viewController(forKey: .from) === popover }
-        XCTAssertEqual(menuStates, [true])
+        XCTAssertNil(owner.controller.presentedViewController)
+        XCTAssertTrue(menuStates.isEmpty)
+        XCTAssertFalse(owner.controller.view.subviews.contains { $0 is NativelyConfiguredButton })
 
-        identity = opening
-        presentation = sheet.presentation
-        tags.removeAll()
-        let status = apply(batch([node(20), prepare]), host)
-        XCTAssertEqual(status, .ok, "A closing toolbar popover does not conflict with route preparation")
-        guard status == .ok else { return }
-        XCTAssertNil(host.nativeView(20)?.superview, "Keep the sheet detached during popover dismissal")
-        if retireNavigator {
-            host.reset()
-            wait { popover.presentingViewController == nil && parent.presentedViewController == nil }
-            XCTAssertNil(host.nativeView(20))
-            XCTAssertFalse(tags.contains(3))
-            XCTAssertFalse(tags.contains(4))
-            return
-        }
+        XCTAssertEqual(apply(batch([node(15)]), host), .ok)
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertTrue(item.menu === first, "An unrelated batch must keep the native menu snapshot")
 
-        wait { tags.contains(4) || tags.contains(6) }
-        XCTAssertEqual(menuStates, [true, false])
-        XCTAssertEqual(tags.filter { $0 == 3 }.count, 1)
-        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
-        XCTAssertFalse(tags.contains(6))
-        XCTAssertTrue(owner.controller.topViewController?.presentedViewController?.presentationController is UISheetPresentationController)
-        XCTAssertEqual(apply(batch([command(.init(action: 4, identity: opening, outcome: 0, actualRevision: 2))]), host), .ok)
+        let refreshed = descriptor.replacingOccurrences(of: "Read all", with: "Mark read")
+        XCTAssertEqual(apply(batch([barProperty(12, "menuAnchor", .stringValue(refreshed))]), host), .ok)
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertEqual(item.menu?.children.map(\.title), ["Mark read"])
+        XCTAssertFalse(item.menu === first)
+
+        let disabled = refreshed.replacingOccurrences(of: #""enabled":true"#, with: #""enabled":false"#)
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "menuAnchor", .stringValue(disabled)),
+            barProperty(12, "enabled", .boolValue(false))
+        ]), host), .ok)
+        XCTAssertFalse(item.isEnabled)
+        XCTAssertNil(item.menu)
+
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "menuAnchor", .nullValue),
+            barProperty(12, "enabled", .boolValue(true)),
+            hostedEvent(12, "nativeMenuSelect", registered: false),
+            hostedEvent(12, "nativeMenuLifecycle", registered: false)
+        ]), host), .ok)
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertTrue(item.isEnabled)
+        XCTAssertNil(item.menu)
+        XCTAssertTrue(item.target === host)
+        XCTAssertNotNil(item.action)
     }
 
     func testAvatarRemovalRetainsConfiguredButtonsAndMenuEventsInBothAppBarSlots() throws {

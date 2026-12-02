@@ -2295,11 +2295,11 @@ constrained Button content. The ordinary callback explicitly requests
 MenuController.open(). Body live IconButton content requires finite parent
 max-width and max-height: use existing ConstrainedBox/SizedBox composition. Native
 fitting supplies intrinsic whole-control size; Dart retains outer-frame ownership.
-An iOS AppBar MenuAnchor can use TextButton or TextButton.icon, or an
-IconButton with negotiated AppBar button capability 3. UIKit presents vertical
-rows, disabled and checked state, leading artwork, destructive roles and nested
-Back from the system item. iOS 16–17.3 uses the existing flat action-sheet
-mapping anchored to the item. Earlier hosts retain the text-button mapping.
+An iOS AppBar MenuAnchor can use TextButton, TextButton.icon or a
+system IconButton with AppBar button capability 3 or 4. Capability 4 on iOS
+17.4+ uses the item's native menu, including UIKit overflow and submenus.
+iOS 16–17.3 uses the existing flat action sheet anchored to the system
+item. Older hosts retain their negotiated mappings.
 The [extension audit](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/api-audit.md)
 classifies every SubmenuButton member and style helper.
 [Runnable body/AppBar example](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/examples/body-and-appbar-menus.dart.txt)
@@ -2349,7 +2349,11 @@ activity continuous and ignores older configuration completions. Approved R2 als
 lets a fresh request on another current visible button reach UIKit when every
 earlier modern button presentation is dismissing. Each controller closes only at
 its own matching completion; exit/entry observations may overlap. An interactive
-menu still blocks another owner. Nothing is delayed, retried or replayed.
+menu still blocks another owner. With AppBar button capability 4, UIKit
+opens and dismisses the system item's menu. A nonnull trigger callback
+enables the item without being invoked. Action callbacks still run. The
+controller reports false for `isOpen`, emits no root lifecycle callbacks, and
+throws `UnsupportedError` on attached `open()` or `close()`.
 [Rapid/tonal correction evidence](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-tonal-2026-11-04/README.md)
 records the bounded implementation and remaining runtime/input gaps.
 [Rapid-reopening evidence](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-reopen-2026-11-04/README.md)

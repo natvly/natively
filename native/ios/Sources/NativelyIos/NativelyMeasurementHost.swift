@@ -2492,6 +2492,7 @@ public func natively_ios_content_button_measurement_abi_version() -> UInt32 {
 
 @_cdecl("natively_ios_app_bar_button_abi_version")
 public func natively_ios_app_bar_button_abi_version() -> UInt32 {
+    if #available(iOS 17.4, *) { return 4 }
     if #available(iOS 16.0, *) { return 3 }
     return 0
 }

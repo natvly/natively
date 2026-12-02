@@ -2620,7 +2620,7 @@ UIKit component theme values resolve into the existing iOS badge and
 bar appearance packets with unchanged native backing and capability
 checks. See [ADR-0060](adr/0060-navigation-bar-application-theme.md).
 
-### iOS callback-controlled system bar items
+### iOS system bar item menus
 
 AppBar button capability 3 admits MenuAnchor on an iOS system AppBarIconButton.
 The menu capability and descriptor versions are unchanged. A composed toolbar
@@ -2630,4 +2630,8 @@ is the existing IconButton profile (1 through 4), used for matching composed
 glyph fitting. Both properties clear when the trigger returns to a single
 glyph. An unnegotiated host does not receive this association. Native menu
 selection and lifecycle use the existing MenuActiveMutation and owner/token
-events.
+events. AppBar button capability 4 supplies `UIBarButtonItem.menu` on iOS
+17.4+. The same menu descriptor and selection token carry row semantics.
+Dart sends no imperative requests for this trigger, and UIKit emits no root
+lifecycle event. The export still reports 3 on iOS 16–17.3. Updated Dart
+accepts capabilities 3 and 4, and should ship alongside a capability 4 host.

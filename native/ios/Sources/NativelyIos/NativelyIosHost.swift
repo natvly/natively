@@ -5862,7 +5862,8 @@ public final class NativelyIosHost: NSObject {
             let item: UIBarButtonItem?
             if case .item(let value) = node { item = value } else { item = nil }
             if #available(iOS 16.0, *), item != nil || eventView(id) is NativelyConfiguredButton {
-                configureMenuAnchor(id: id, item: item, descriptor: preparedMenus[id])
+                configureMenuAnchor(id: id, item: item, descriptor: preparedMenus[id],
+                    descriptorChanged: configuredButtonProperties[id]?["menuAnchor"] != shadowButtonProperties[id]?["menuAnchor"])
             }
         }
         for id in changedAppBars {
@@ -5887,6 +5888,7 @@ public final class NativelyIosHost: NSObject {
             let actions = (childrenMap[id] ?? []).filter { $0 != leadingItems[id] }.compactMap(nativeItem)
             if #available(iOS 16.0, *), actions.contains(where: { $0.customView != nil }) || leading?.customView != nil {
                 func menuAction(_ action: UIBarButtonItem) -> UIMenuElement {
+                    if let menu = action.menuRepresentation as? UIMenu { return menu }
                     let actionId = platformNodes.first { entry in
                         if case .item(let candidate) = entry.value { return candidate === action }
                         return false
@@ -7563,13 +7565,6 @@ public final class NativelyIosHost: NSObject {
         return nil
     }
 
-    func ownsToolbarMenuDismissal(_ transition: UIViewControllerTransitionCoordinator) -> Bool {
-        guard let departing = transition.viewController(forKey: .from) as? UINavigationController,
-              departing.isBeingDismissed, departing.modalPresentationStyle == .popover else { return false }
-        // The controller still identifies the menu if a batch retires its anchor.
-        return departing.viewControllers.first is NativelyToolbarMenuRows
-    }
-
     private func menuAnchorIsAvailable(_ id: UInt64) -> Bool {
         guard !isPublicationHeldNode(id), !isStagedPublicationNode(id),
               configuredButtonProperties[id]?["enabled"] == .boolValue(true) else { return false }
@@ -7707,6 +7702,7 @@ public final class NativelyIosHost: NSObject {
     private func unregisterEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
         registeredEvents.remove(key)
+        if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
         if eventType == "tabHostedScroll" {
             (nativeView(id) as? NativelyNavigationBarView)?.retireHostedScrollReporting()
@@ -7761,7 +7757,7 @@ public final class NativelyIosHost: NSObject {
         guard let pair = platformNodes.first(where: { entry in
             if case .item(let item) = entry.value { return item === sender }
             return false
-        }), sender.isEnabled else { return }
+        }), sender.isEnabled, sender.menu == nil else { return }
         dispatch(nodeId: pair.key, eventType: "onPressed")
     }
 
@@ -8088,7 +8084,7 @@ public final class NativelyIosHost: NSObject {
         #endif
         #if canImport(UIKit)
         if #available(iOS 16.0, *) {
-            for presentation in menuPresentations.values { dismissMenuPresentation(presentation) }
+            for presentation in Array(menuPresentations.values) { dismissMenuPresentation(presentation) }
         }
         menuPresentations.removeAll()
         #endif
@@ -8697,8 +8693,7 @@ final class NativelyCircularProgress: UIActivityIndicatorView {
 #endif
 
 #if canImport(UIKit)
-/// One retained native presentation identity. This stores native delegate context,
-/// not application intent; commands are never replayed after native dismissal.
+/// One retained native presentation identity for controller-driven menus.
 private final class NativelyMenuPresentation {
     let id: UInt64
     let owner: UInt64
@@ -8733,6 +8728,13 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationC
 
     private func updateSystemMenuOverflowItem(_ id: UInt64, item: UIBarButtonItem) {
         let title = item.accessibilityLabel ?? item.title ?? ""
+        if let menu = item.menu {
+            if let existing = item.menuRepresentation as? UIMenu,
+               existing.title == title, existing.image === item.image,
+               existing.children.elementsEqual(menu.children, by: { $0 === $1 }) { return }
+            item.menuRepresentation = UIMenu(title: title, image: item.image, children: menu.children)
+            return
+        }
         let enabled = item.isEnabled && registeredEvents.contains(EventKey(nodeId: id, eventType: "onPressed"))
         let attributes: UIMenuElement.Attributes = enabled ? [] : .disabled
         let state: UIMenuElement.State = item.isSelected ? .on : .off
@@ -8745,15 +8747,38 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationC
         }
     }
 
-    private func configureMenuAnchor(id: UInt64, item: UIBarButtonItem?, descriptor: NativelyNativeMenu?) {
+    private func configureMenuAnchor(id: UInt64, item: UIBarButtonItem?, descriptor: NativelyNativeMenu?,
+                                     descriptorChanged: Bool) {
         let button = eventView(id) as? NativelyConfiguredButton
         if let presentation = menuPresentations[id], descriptor?.owner != presentation.owner || descriptor?.canOpen != true {
             dismissMenuPresentation(presentation)
         }
-        // Ordinary primary activation stays registered. The native UIMenu is an
-        // association owned by MenuAnchor, never an alternate button callback.
-        item?.menu = nil
+        if #available(iOS 17.4, *), let item, item.customView == nil, let descriptor {
+            item.target = nil
+            item.action = nil
+            if item.isEnabled != descriptor.canOpen { item.isEnabled = descriptor.canOpen }
+            guard descriptor.canOpen else {
+                item.menu = nil
+                item.menuRepresentation = nil
+                return
+            }
+            if descriptorChanged || item.menu == nil {
+                item.menu = descriptor.menu { [weak self, weak item] token in
+                    guard let item else { return }
+                    self?.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
+                }
+                item.preferredMenuElementOrder = .fixed
+            }
+            updateSystemMenuOverflowItem(id, item: item)
+            return
+        }
         if let item {
+            item.menu = nil
+            if descriptorChanged, item.customView == nil,
+               registeredEvents.contains(EventKey(nodeId: id, eventType: "onPressed")) {
+                item.target = self
+                item.action = #selector(handleBarItemTap(_:))
+            }
             if item.customView == nil, descriptor != nil { updateSystemMenuOverflowItem(id, item: item) }
             else if item.menuRepresentation != nil { item.menuRepresentation = nil }
         }
@@ -8797,13 +8822,15 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationC
     func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {
         guard let descriptor = currentMenu(id), descriptor.owner == owner else { return }
         if !active {
-            if let presentation = menuPresentations[id], presentation.owner == owner { dismissMenuPresentation(presentation) }
+            if let presentation = menuPresentations[id], presentation.owner == owner {
+                dismissMenuPresentation(presentation)
+            }
             return
         }
         guard descriptor.canOpen, menuAnchorIsAvailable(id) else { return }
         let item = nativeItem(id)
         if let item, item.customView == nil {
-            presentToolbarMenu(id: id, item: item, descriptor: descriptor)
+            if #unavailable(iOS 17.4) { presentToolbarMenu(id: id, item: item, descriptor: descriptor) }
             return
         }
         let button = eventView(id) as? NativelyConfiguredButton
@@ -8874,39 +8901,13 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationC
 
         let presentation = NativelyMenuPresentation(
             id: id, item: item, source: presenter.navigationBar, button: nil, descriptor: descriptor)
-        let menu: UIViewController
-        if #unavailable(iOS 17.4) {
-            guard let sheet = descriptor.actionSheet(select: { [weak self, weak presentation, weak item] token in
-                guard let self, let presentation, let item, self.menuPresentations[id] === presentation else { return }
-                self.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
-                self.finishMenu(presentation)
-            }, cancel: { [weak self, weak presentation] in
-                if let presentation { self?.finishMenu(presentation) }
-            }) else { return }
-            menu = sheet
-        } else {
-            let rows = NativelyToolbarMenuRows(rows: descriptor.rows, select: { [weak self, weak presentation, weak item] token in
-                guard let self, let presentation, let item, let menu = presentation.presentedController,
-                      self.menuPresentations[id] === presentation, !presentation.closing else { return }
-                // Leave the native presentation before a selected action can push another route.
-                presentation.closing = true
-                menu.dismiss(animated: true) { [weak self] in
-                    guard let self, self.menuPresentations[id] === presentation else { return }
-                    self.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
-                    self.finishMenu(presentation)
-                }
-            }, cancel: { [weak self, weak presentation] in
-                if let presentation { self?.dismissMenuPresentation(presentation) }
-            })
-            let navigation = UINavigationController(rootViewController: rows)
-            navigation.setNavigationBarHidden(true, animated: false)
-            navigation.view.accessibilityViewIsModal = true
-            navigation.view.semanticContentAttribute = presenter.navigationBar.semanticContentAttribute
-            navigation.modalPresentationStyle = .popover
-            rows.loadViewIfNeeded()
-            navigation.preferredContentSize = rows.preferredContentSize
-            menu = navigation
-        }
+        guard let menu = descriptor.actionSheet(select: { [weak self, weak presentation, weak item] token in
+            guard let self, let presentation, let item, self.menuPresentations[id] === presentation else { return }
+            self.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
+            self.finishMenu(presentation)
+        }, cancel: { [weak self, weak presentation] in
+            if let presentation { self?.finishMenu(presentation) }
+        }) else { return }
 
         guard let popover = menu.popoverPresentationController else { return }
         popover.sourceItem = item
@@ -8931,13 +8932,6 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationC
             // UIKit declined the request. Keep any older closing observation.
             menuPresentations[id] = previous
         }
-    }
-
-    public func adaptivePresentationStyle(for controller: UIPresentationController,
-        traitCollection: UITraitCollection) -> UIModalPresentationStyle {
-        guard let navigation = controller.presentedViewController as? UINavigationController,
-              navigation.viewControllers.first is NativelyToolbarMenuRows else { return .automatic }
-        return .none
     }
 
     private func presentActionSheet(id: UInt64, item: UIBarButtonItem?, button: NativelyConfiguredButton, descriptor: NativelyNativeMenu) {

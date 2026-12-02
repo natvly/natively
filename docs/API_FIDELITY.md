@@ -2477,6 +2477,14 @@ Expressive. Initial iOS availability is17.4+;16–17.3 reports capability0 and
 requires an application alternative before constructing an anchor. This does not
 claim Flutter runtime parity or change the framework minimum OS. See
 [the current public availability contract](NATIVE_MENUS.md).
+
+AppBar button capability 4 uses the system item's own UIKit menu. The
+existing `MenuAnchor` constructor and row parameters keep their admitted
+mapping. On this trigger a nonnull `onPressed` enables user activation,
+and native menu rows dispatch their current callbacks. The trigger callback
+and root lifecycle callbacks are unused, `isOpen` stays false, and attached
+`open()` and `close()` throw `UnsupportedError`. Controller-driven
+triggers keep their existing contract.
 A bounded 8 November amendment adds experimental
 `static bool MenuAnchor.isSupported(BuildContext context)`. This is explicitly a
 **Natively extension**, absent from the pinned Flutter MenuAnchor and

@@ -394,15 +394,30 @@ class _EquivalentTrigger extends StatelessWidget {
 }
 
 class _AppBarMenuTrigger extends StatelessWidget {
-  const _AppBarMenuTrigger({required this.leading, this.composed = false});
+  const _AppBarMenuTrigger({
+    required this.leading,
+    this.composed = false,
+    this.controller,
+    this.onSelected,
+  });
 
   final bool leading;
   final bool composed;
+  final MenuController? controller;
+  final VoidCallback? onSelected;
 
   @override
   Widget build(BuildContext context) {
     final menu = MenuAnchor(
-      menuChildren: const [MenuItemButton(child: Text('Unavailable'))],
+      controller: controller,
+
+      menuChildren: [
+        MenuItemButton(
+          onPressed: onSelected,
+
+          child: Text(onSelected == null ? 'Unavailable' : 'Command'),
+        ),
+      ],
 
       builder: (context, controller, child) {
         return IconButton(
@@ -1691,6 +1706,45 @@ void main() {
       fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
       hasLength(1),
     );
+  });
+
+  test('iOS v4 keeps toolbar menu actions and explains controller limits', () {
+    final controller = MenuController();
+    var selected = 0;
+    final fixture = _Fixture(
+      _AppBarMenuTrigger(
+        leading: true,
+        controller: controller,
+        onSelected: () => selected++,
+      ),
+      platform: 1,
+      capability: 5,
+      itemCapability: 4,
+    );
+    expect(fixture.trigger.viewType.value, 'AppBarIconButton');
+    expect(fixture.trigger.properties['buttonHostedControl'], isNull);
+    expect(controller.isOpen, false);
+    expect(controller.open, throwsUnsupportedError);
+    expect(controller.close, throwsUnsupportedError);
+    _press(fixture);
+    expect(
+      fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+      isEmpty,
+    );
+    fixture.select(fixture.token);
+    expect(selected, 1);
+
+    final id = fixture.trigger.id;
+    fixture.update(
+      _AppBarMenuTrigger(
+        leading: true,
+        controller: controller,
+        onSelected: () => selected += 10,
+      ),
+    );
+    expect(fixture.trigger.id, id);
+    fixture.select(fixture.token);
+    expect(selected, 11);
   });
 
   test('Android menu association preserves ordinary button configuration', () {

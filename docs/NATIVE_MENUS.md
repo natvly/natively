@@ -24,13 +24,13 @@ they are never flattened or discarded. Existing AppBar button hosting and body
 trigger composition requirements remain independent. Unknown versions are not
 forward-compatible guesses.
 
-A callback-controlled iOS AppBar `IconButton` opens a vertical UIKit popover
-anchored to its system bar item on hosts with AppBar button capability 3.
-UIKit presents the authored rows on the first activation, including leading
-symbols, checked and disabled states, destructive roles, and nested Back.
-Passive composed trigger artwork becomes the item's image. An earlier host
-can use `TextButton` or `TextButton.icon`. Body and Android icon triggers
-retain their existing mappings. See the [availability example](../examples/counter/lib/native_menu_availability_main.dart)
+On iOS 17.4+ with AppBar button capability 4, an AppBar `IconButton` carries
+`UIBarButtonItem.menu`. UIKit presents the authored rows from the actual
+toolbar item, including leading symbols, checked and disabled states,
+destructive roles, and native submenus. Passive composed trigger artwork
+becomes the item's image. Capability 3 hosts retain the controller-driven
+mapping. Body and Android icon triggers retain their existing mappings.
+See the [availability example](../examples/counter/lib/native_menu_availability_main.dart)
 and [current capability
 query](tasks/native_menu_capability_query_2026-11-08/README.md) and
 [action-sheet contract/evidence](tasks/native_menu_capability_query_2026-11-08/FALLBACK_DECISION.md).
@@ -45,9 +45,11 @@ controller keeps existing semantics: `isOpen == false`, `open()` and
 unavailable anchor and expect an inert menu or an ordinary-button fallback.
 
 Ordinary buttons have **no nativeMenu argument or internal button configuration**.
-Null onPressed disables the whole trigger. Enabled onPressed is an ordinary
-callback: it may call controller.open(), close(), or decline opening. MenuAnchor
-owns association with the same retained native button; there is no input overlay.
+Null `onPressed` disables the whole trigger. On controller-driven triggers,
+`onPressed` can call `controller.open()`, `close()`, or decline opening.
+On direct iOS system toolbar menus a nonnull `onPressed` enables the
+item. UIKit opens the menu without invoking it. Change the enabled
+declaration ahead of time to gate native activation.
 An item callback being null disables that row independently. Checked values remain
 application state; selection calls the current callback once. Removed/disabled
 rows and disabled/removed owners cannot invoke stale actions, even when native
@@ -55,10 +57,9 @@ visuals retain an earlier snapshot. Reopening uses current declarations.
 
 Android uses official Compose Material3 1.5.0-beta02 Expressive popups from the
 existing View anchor. Automatic AppBar overflow stays AppCompat and can differ
-visually. UIKit17.4+ opens UIMenu directly on a configured UIButton through
-public primary-action APIs. A system bar item uses its own UIKit popover
-after the ordinary callback requests it. System-item overflow uses the current
-label and the same callback in UIKit More. An overflowed configured UIButton
+visually. On iOS 17.4+, configured UIButton triggers use the public
+primary-action APIs. A direct system item uses UIKit's own toolbar menu and
+overflow presentation. UIKit can expose its titled menu inside More. An overflowed configured UIButton
 keeps the existing edit-menu wrapper and its extra activation. Ordinary automatic overflow itself
 remains unchanged. The older-runtime action-sheet path requires the actual
 retained button or system bar item as its popover source. Rebuild an older
@@ -74,12 +75,16 @@ row styles follow the [complete API classification](tasks/app_bar_native_menu_20
 under the accepted ADR; arbitrary Widget rows, Flutter overlays,
 custom placement/focus policy and unsupported styles are not implied. Hierarchical
 menus use native submenus; closeChildren is an attached flat no-op and throws
-UnsupportedError for hierarchy. close() dismisses the complete native menu.
+UnsupportedError for hierarchy. `close()` dismisses the complete menu on
+controller-driven triggers.
 
-Controller observations are native and asynchronous. UIKit completion reports
-opening and closing. With a system item, UIKit can refuse a presentation while
-the same presenter is busy. R1/R2 still govern configured UIButton dismissals.
-Matching native configuration protects each current controller, with no retries.
+A direct iOS system toolbar menu has no public UIKit root presentation
+observation or programmatic control. Its `isOpen` stays false,
+`onOpen` and `onClose` receive no events, and calling `open()` or `close()`
+on the attached controller throws an actionable `UnsupportedError`. Use
+`TextButton.icon` or a supported body trigger for callback authorization,
+external control or lifecycle observations. R1/R2 continue to govern
+configured UIButton dismissals.
 Android matched native keyboard evidence verifies Down/Tab focus, activation,
 Back child return and Escape root dismissal; Left/Right did not navigate children
 in either reference or Natively. The owner confirmed satisfactory manual UIKit keyboard and VoiceOver behavior

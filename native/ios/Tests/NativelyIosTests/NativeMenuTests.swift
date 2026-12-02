@@ -5,48 +5,6 @@ import UIKit
 
 final class NativeMenuTests: XCTestCase {
     @MainActor
-    func testToolbarPopoverProjectsRichRowsAndKeepsSubmenuNavigationLocal() throws {
-        let checked = NativelyNativeMenu.Row(token: 1, label: "Selected", enabled: true, checked: true, image: nil)
-        let disabled = NativelyNativeMenu.Row(token: 2, label: "Unavailable", enabled: false, checked: nil, image: nil)
-        let image = try XCTUnwrap(UIImage(systemName: "trash"))
-        let destructive = NativelyNativeMenu.Row(token: 3, label: "Remove", enabled: true, checked: nil,
-                                                 image: image, destructive: true)
-        let submenu = NativelyNativeMenu.Row(token: 4, label: "More", enabled: true, checked: nil,
-                                             image: nil, children: [destructive])
-        var tokens: [UInt64] = []
-        let rows = NativelyToolbarMenuRows(rows: [checked, disabled, submenu],
-                                          select: { tokens.append($0) }, cancel: { XCTFail("Unexpected cancel") })
-        let navigation = UINavigationController(rootViewController: rows)
-        rows.loadViewIfNeeded()
-        let first = IndexPath(row: 0, section: 0)
-        let second = IndexPath(row: 1, section: 0)
-        let third = IndexPath(row: 2, section: 0)
-
-        let selected = rows.tableView(rows.tableView, cellForRowAt: first)
-        XCTAssertTrue(selected.accessibilityTraits.contains(.selected))
-        XCTAssertEqual(selected.accessoryType, .checkmark)
-        let unavailable = rows.tableView(rows.tableView, cellForRowAt: second)
-        XCTAssertTrue(unavailable.accessibilityTraits.contains(.notEnabled))
-        XCTAssertFalse(rows.tableView(rows.tableView, canPerformPrimaryActionForRowAt: second))
-        rows.tableView(rows.tableView, performPrimaryActionForRowAt: second)
-        XCTAssertTrue(tokens.isEmpty)
-
-        rows.tableView(rows.tableView, performPrimaryActionForRowAt: third)
-        let child = try XCTUnwrap(navigation.topViewController as? NativelyToolbarMenuRows)
-        XCTAssertFalse(child === rows)
-        XCTAssertEqual(child.title, "More")
-        child.loadViewIfNeeded()
-        let remove = child.tableView(child.tableView, cellForRowAt: first)
-        let content = try XCTUnwrap(remove.contentConfiguration as? UIListContentConfiguration)
-        XCTAssertEqual(content.textProperties.color, .systemRed)
-        XCTAssertEqual(content.image, image)
-        child.tableView(child.tableView, performPrimaryActionForRowAt: first)
-        XCTAssertEqual(tokens, [3])
-        navigation.popViewController(animated: false)
-        XCTAssertTrue(navigation.topViewController === rows)
-    }
-
-    @MainActor
     func testActionSheetKeepsFlatDisabledDestructiveAndCancelSemantics() throws {
         let rows = [
             NativelyNativeMenu.Row(token: 1, label: "Call", enabled: true, checked: nil, image: nil),

@@ -169,8 +169,8 @@ class Scaffold extends StatelessWidget {
         extendBody: extendBody,
         ordinarySafeArea:
             (host?.platform == 1 || android) &&
-            !extendBody &&
-            !extendBodyBehindAppBar &&
+            (!extendBody || bottomNavigationBar == null) &&
+            (!extendBodyBehindAppBar || appBar == null) &&
             !NavigationActivity.isSheetOf(context),
         belowBarPrimaryScroll:
             context

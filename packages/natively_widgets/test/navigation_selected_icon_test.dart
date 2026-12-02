@@ -43,10 +43,15 @@ class _StaticTabBody extends StatelessWidget {
 }
 
 class _StaticTabScaffold extends StatelessWidget {
-  const _StaticTabScaffold({required this.index, required this.bar});
+  const _StaticTabScaffold({
+    required this.index,
+    required this.bar,
+    this.extendWithoutBars = false,
+  });
 
   final int index;
-  final NavigationBar bar;
+  final NavigationBar? bar;
+  final bool extendWithoutBars;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +64,8 @@ class _StaticTabScaffold extends StatelessWidget {
 
       child: Scaffold(
         bottomNavigationBar: bar,
+        extendBody: extendWithoutBars,
+        extendBodyBehindAppBar: extendWithoutBars,
 
         body: IndexedStack(
           index: index,
@@ -882,11 +889,20 @@ void main() {
         ],
       );
       final configurations = [
-        for (final index in [0, 1, 0])
+        for (final (index, footer, extend) in [
+          (0, bar, false),
+          (1, bar, false),
+          (0, bar, false),
+          (0, null, true),
+        ])
           NativeControlRoot(
             measurementService: measurement,
 
-            child: _StaticTabScaffold(index: index, bar: bar),
+            child: _StaticTabScaffold(
+              index: index,
+              bar: footer,
+              extendWithoutBars: extend,
+            ),
           ),
       ];
       final root = configurations.first.createElement()
@@ -926,9 +942,9 @@ void main() {
           (node) =>
               node.properties['text'] == NativeValue.string('$name bottom'),
         );
-        final footer = nodes.singleWhere(
-          (node) => node.viewType.value == 'NavigationBar',
-        );
+        final footer = nodes
+            .where((node) => node.viewType.value == 'NavigationBar')
+            .firstOrNull;
         final parents = {
           for (final node in nodes)
             for (final child in node.children) child: node,
@@ -946,7 +962,10 @@ void main() {
         }
 
         expect(frameInRoot(top), const Rect.fromLTWH(9, 21, 278, 14));
-        expect(frameInRoot(bottom).bottom, frameInRoot(footer).top - 20);
+        expect(
+          frameInRoot(bottom).bottom,
+          (footer == null ? 200 - 24 : frameInRoot(footer).top) - 20,
+        );
         if (step != 1) {
           directId ??= top.id;
           expect(top.id, directId);

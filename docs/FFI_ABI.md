@@ -1233,6 +1233,13 @@ restores UIKit's contrast. The host validates the final system-item mode and
 prominence before changing the native item. Version 1 retains the existing
 single tint mapping, including the glyph fallback before iOS 26.
 
+iOS AppBar button capability 5, available on iOS 17.4 and later, adds a
+title-only system item. It sends `title` with the existing no-image tag `0`,
+zero image geometry, no symbol or selector, and ordinary button state and
+direction. It continues to use the existing menu descriptor and selection
+event. Icon items keep their earlier property set. Dart sends the new system
+title combination only to a host advertising capability 5.
+
 UIKit uses existing UIButton construction/fitting and UIBarButtonItem customView;
 Android uses existing Button/MaterialButton fitting and finite Toolbar LayoutParams.
 UIKit item groups expose current UIAction/UIMenu menuRepresentation through the same

@@ -31,11 +31,18 @@ class _CheckedMenuPageState extends State<CheckedMenuPage> {
         actions: [
           if (_useRichMenu && MenuAnchor.isSupported(context))
             MenuAnchor.toolbar(
-              tooltip: 'Options',
-              icon: const Icon.adaptive(
-                material: Icons.more_horiz,
-                sfSymbol: SFSymbols.ellipsis,
-              ),
+              builder: (context, onPressed) {
+                return IconButton.filledTonal(
+                  onPressed: onPressed,
+                  tooltip: 'Options',
+
+                  icon: const Icon.adaptive(
+                    material: Icons.more_horiz,
+                    sfSymbol: SFSymbols.ellipsis,
+                  ),
+                );
+              },
+
               menuChildren: [
                 CheckboxMenuButton(
                   value: _pinned,

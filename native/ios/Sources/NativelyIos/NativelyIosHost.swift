@@ -5716,10 +5716,11 @@ public final class NativelyIosHost: NSObject {
                 button.frame.size = button.intrinsicContentSize
                 item.target = nil
                 item.action = nil
-                item.title = input.title
             } else if item.customView != nil {
                 rebindHostedEvents(id) { item.customView = nil }
             }
+            let title = input.title.isEmpty ? nil : input.title
+            if item.title != title { item.title = title }
             if item.image != input.iconImage { item.image = input.iconImage }
             let itemTint: UIColor?
             if preparedButtons[id] != nil,

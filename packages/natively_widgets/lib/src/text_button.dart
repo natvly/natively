@@ -679,9 +679,24 @@ class _ConfiguredButtonElement extends NativeControlElement
       root.measurementContext?.platform == 1 &&
       button.iconButton != null;
 
-  bool get _usesDirectIOSMenu =>
-      _isIOSSystemIcon &&
-      root.measurementContext?.appBarButtonHostingVersion == 4;
+  bool get _isIOSSystemMenuTitle =>
+      hosted &&
+      root.measurementContext?.platform == 1 &&
+      super.control is TextButton &&
+      button.control.child is! _NativeIconTitle &&
+      button.ios == null &&
+      button.style == null &&
+      _enclosingMenuAnchor?._isToolbar == true;
+
+  bool get _usesDirectIOSMenuTitle =>
+      _isIOSSystemMenuTitle &&
+      root.measurementContext?.appBarButtonHostingVersion == 5;
+
+  bool get _usesDirectIOSMenu {
+    final capability = root.measurementContext?.appBarButtonHostingVersion;
+    return _usesDirectIOSMenuTitle ||
+        _isIOSSystemIcon && (capability == 4 || capability == 5);
+  }
 
   // Constructor defaults are contextual; explicit button or bar appearances win.
   // Resolve this before selecting a representation; style resolution must not
@@ -720,6 +735,7 @@ class _ConfiguredButtonElement extends NativeControlElement
   bool get _hostedControl =>
       hosted &&
       !_isIOSSystemIcon &&
+      !_usesDirectIOSMenuTitle &&
       ((_menuAnchor != null && root.measurementContext?.platform == 1) ||
           _ordinaryRequiresHostedControl);
 
@@ -816,6 +832,7 @@ class _ConfiguredButtonElement extends NativeControlElement
   bool get isEligibleForFocusTraversal =>
       isActive &&
       !_isIOSSystemIcon &&
+      !_usesDirectIOSMenuTitle &&
       button.enabled &&
       focus.canRequestFocus &&
       isIndexedStackBranchVisible(this) &&
@@ -1179,7 +1196,7 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   void _requireSystemItemMenuHost() {
     final capability = root.measurementContext?.appBarButtonHostingVersion;
-    if (capability == 3 || capability == 4) return;
+    if (capability == 3 || capability == 4 || capability == 5) return;
     throw UnsupportedError(
       'An iOS AppBar IconButton with MenuController requires AppBar button '
       'capability 3. Rebuild the native app or use TextButton.icon.',
@@ -1191,23 +1208,48 @@ class _ConfiguredButtonElement extends NativeControlElement
     final previous = _configuration;
     _ready = false;
     final anchor = _enclosingMenuAnchor;
+    if (hosted &&
+        root.measurementContext?.platform == 1 &&
+        anchor?._isToolbar == true &&
+        !_isIOSSystemIcon &&
+        !_isIOSSystemMenuTitle) {
+      throw UnsupportedError(
+        'On iOS MenuAnchor.toolbar supports IconButton or a plain title-only '
+        'TextButton. Use one of those triggers for the native toolbar menu.',
+      );
+    }
+    if (_isIOSSystemMenuTitle &&
+        !_usesDirectIOSMenuTitle &&
+        !_usesActionSheet(root.measurementContext)) {
+      throw UnsupportedError(
+        'A title-only iOS toolbar menu requires AppBar button capability 5. '
+        'Rebuild the native app.',
+      );
+    }
     if (_isIOSSystemIcon) {
-      final icon = button.iconButton!;
       if (anchor != null) _requireSystemItemMenuHost();
       if (_iconSource == null && _composedContent == null) {
         _rejectIOSSystemIconContent();
       }
-      if (icon.onLongPress != null || icon.onHover != null) {
-        final callback = icon.onLongPress != null ? 'onLongPress' : 'onHover';
+    }
+    if (_isIOSSystemIcon || _usesDirectIOSMenuTitle) {
+      if (button.onLongPress != null ||
+          button.onHover != null ||
+          button.onFocusChange != null) {
+        final callback = button.onLongPress != null
+            ? 'onLongPress'
+            : button.onHover != null
+            ? 'onHover'
+            : 'onFocusChange';
         throw UnsupportedError(
-          'An iOS AppBar IconButton does not support $callback. '
-          'Use onPressed for a toolbar action or move the IconButton into the body.',
+          'An iOS AppBar system item does not support $callback. '
+          'Use onPressed for a toolbar action or move the button into the body.',
         );
       }
-      if (icon.focusNode != null || icon.autofocus) {
+      if (button.focusNode != null || button.autofocus) {
         throw UnsupportedError(
-          'UIKit manages focus for iOS AppBar IconButton items. '
-          'Omit focusNode and autofocus, or move the IconButton into the body.',
+          'UIKit manages focus for iOS AppBar system items. '
+          'Omit focusNode and autofocus, or move the button into the body.',
         );
       }
     }
@@ -1277,6 +1319,13 @@ class _ConfiguredButtonElement extends NativeControlElement
       brightness,
       this,
     );
+    if (_usesDirectIOSMenuTitle &&
+        (next.request.title.trim().isEmpty ||
+            next.properties.containsKey('buttonAttributedTitle'))) {
+      throw UnsupportedError(
+        'A native iOS title-only toolbar menu requires a nonempty plain Text label.',
+      );
+    }
     if (_composedContent != null) {
       if (button.iconButton!.tooltip?.trim().isNotEmpty != true) {
         throw UnsupportedError(
@@ -1346,6 +1395,16 @@ class _ConfiguredButtonElement extends NativeControlElement
             next.request,
             Map.unmodifiable({
               if (anchor != null) 'menuAnchor': anchor._descriptor(this),
+              if (_usesDirectIOSMenuTitle) ...{
+                'title': NativeValue.string(next.request.title),
+                'buttonIconTag': const NativeValue.int(0),
+                'buttonIconSelector': const NativeValue.string(''),
+                'buttonIconCodePoint': const NativeValue.int(0),
+                'buttonIconFontWeight': const NativeValue.int(0),
+                'buttonIconSize': const NativeValue.double(0),
+                'buttonIconMirror': const NativeValue.bool(false),
+                'buttonSelected': const NativeValue.bool(false),
+              },
               if (_composedContent case final artwork? when _isIOSSystemIcon)
                 'navigationArtwork': NativeValue.string(
                   jsonEncode([

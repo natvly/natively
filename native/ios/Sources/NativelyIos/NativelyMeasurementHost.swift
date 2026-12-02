@@ -955,12 +955,12 @@ public enum NativelyMeasurementHost {
         "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
         "buttonIconSymbol", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
         "buttonSelected", "semanticsLabel", "textDirection", "buttonIOSBarSharesBackground",
-        "buttonIOSBarProminent", "buttonIOSBarForegroundColor", "nativeTheme"
+        "buttonIOSBarProminent", "buttonIOSBarForegroundColor", "nativeTheme", "title"
     ]
 
     static func barItemConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
         guard properties.keys.allSatisfy({ barItemProperties.contains($0) }),
-              case .intValue(let tag)? = properties["buttonIconTag"], (2...4).contains(tag),
+              case .intValue(let tag)? = properties["buttonIconTag"], tag == 0 || (2...4).contains(tag),
               case .stringValue(let selector)? = properties["buttonIconSelector"],
               case .intValue(let scalar)? = properties["buttonIconCodePoint"], (0...0x10ffff).contains(scalar),
               case .intValue(let weight)? = properties["buttonIconFontWeight"],
@@ -969,6 +969,18 @@ public enum NativelyMeasurementHost {
               case .boolValue? = properties["enabled"], case .boolValue? = properties["buttonSelected"],
               case .intValue(let direction)? = properties["textDirection"], (0...1).contains(direction)
         else { throw ButtonFittingError.configuration }
+        let title: String
+        if tag == 0 {
+            guard case .stringValue(let text)? = properties["title"],
+                  !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  scalar == 0, size == 0, properties["buttonIconSymbol"] == nil,
+                  properties["buttonIOSBarForegroundColor"] == nil
+            else { throw ButtonFittingError.configuration }
+            title = text
+        } else {
+            guard properties["title"] == nil else { throw ButtonFittingError.configuration }
+            title = ""
+        }
         var symbol = ""
         if tag >= 3 {
             guard tag != 4 || size == 0, selector.isEmpty, scalar == 0, !mirror, (100...900).contains(weight), weight % 100 == 0,
@@ -978,7 +990,7 @@ public enum NativelyMeasurementHost {
         } else if !selector.isEmpty || weight != 0 || scalar != 0 || mirror {
             throw ButtonFittingError.configuration
         }
-        var input = ButtonConfiguration(title: "", direction: UInt8(direction))
+        var input = ButtonConfiguration(title: title, direction: UInt8(direction))
         if case .stringValue(let encoded)? = properties["nativeTheme"] {
             guard let theme = NativelyThemePalette.decode(encoded) else { throw ButtonFittingError.configuration }
             input.nativeTheme = theme
@@ -2492,7 +2504,7 @@ public func natively_ios_content_button_measurement_abi_version() -> UInt32 {
 
 @_cdecl("natively_ios_app_bar_button_abi_version")
 public func natively_ios_app_bar_button_abi_version() -> UInt32 {
-    if #available(iOS 17.4, *) { return 4 }
+    if #available(iOS 17.4, *) { return 5 }
     if #available(iOS 16.0, *) { return 3 }
     return 0
 }

@@ -4,9 +4,13 @@ Give a `MenuAnchor` a visible trigger and a list of `MenuItemButton` actions. Us
 
 ## Open a menu from the toolbar
 
-Use `MenuAnchor.toolbar` in `AppBar.leading` or `AppBar.actions`. Provide an icon, a nonempty tooltip, and the menu rows. Set `enabled: false` to disable the toolbar trigger. Optional `style` and `ios` use the standard AppBar `IconButton` styling rules.
+Use `MenuAnchor.toolbar` in `AppBar.leading` or `AppBar.actions`. Provide `builder: (context, onPressed) => ...` and the menu rows. Return a button such as `IconButton.filledTonal` or `TextButton`. Pass `onPressed` directly to that button. The callback is null when `enabled` is false.
 
 This Natively extension opens on tap and invokes the selected row's callback. On iOS with a compatible host, UIKit opens the actual toolbar item's menu. Android opens its native menu from the associated toolbar action. Use the ordinary `MenuAnchor` with a supported trigger for programmatic open and close or native lifecycle callbacks.
+
+To migrate an earlier icon-only declaration, move `icon`, `tooltip`, `style`, and `ios` to an `IconButton` returned by `builder`. Keep `enabled` and `menuChildren` on `MenuAnchor.toolbar`.
+
+On iOS, return an `IconButton` or a plain title-only `TextButton`. An iOS title trigger needs a current native host for a direct system menu. On Android, the builder also accepts the supported label variants, including `FilledButton.tonal` and buttons that display both a label and an icon.
 
 ## Choose a fallback
 

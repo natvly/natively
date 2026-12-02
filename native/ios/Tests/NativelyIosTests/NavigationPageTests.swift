@@ -205,6 +205,31 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(item.menu?.children.map(\.title), ["Mark read"])
         XCTAssertFalse(item.menu === first)
 
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "buttonIconTag", .intValue(0)),
+            barProperty(12, "buttonIconFontWeight", .intValue(0)),
+            barProperty(12, "buttonIconSize", .doubleValue(0)),
+            barProperty(12, "buttonIconSymbol", .nullValue),
+            barProperty(12, "title", .stringValue("Options"))
+        ]), host), .ok)
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertNil(item.customView)
+        XCTAssertNil(item.image)
+        XCTAssertEqual(item.title, "Options")
+        XCTAssertEqual((item.menuRepresentation as? UIMenu)?.title, "Options")
+        XCTAssertEqual(item.menu?.children.map(\.title), ["Mark read"])
+
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "title", .nullValue),
+            barProperty(12, "buttonIconTag", .intValue(3)),
+            barProperty(12, "buttonIconFontWeight", .intValue(400)),
+            barProperty(12, "buttonIconSize", .doubleValue(18)),
+            barProperty(12, "buttonIconSymbol", .stringValue("ellipsis"))
+        ]), host), .ok)
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertNil(item.title)
+        XCTAssertNotNil(item.image)
+
         let disabled = refreshed.replacingOccurrences(of: #""enabled":true"#, with: #""enabled":false"#)
         XCTAssertEqual(apply(batch([
             barProperty(12, "menuAnchor", .stringValue(disabled)),

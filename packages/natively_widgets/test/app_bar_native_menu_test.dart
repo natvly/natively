@@ -51,6 +51,7 @@ class _Fixture {
     int? capability = 2,
     int subtreeCapability = 1,
     int itemCapability = 1,
+    int labelVariantsCapability = 1,
     int? iosMajor,
     int iosMinor = 0,
     this.direction = TextDirection.ltr,
@@ -71,6 +72,7 @@ class _Fixture {
           resourceIdentity: 'menu-test',
           appBarMenuVersion: capability ?? 0,
           appBarButtonHostingVersion: itemCapability,
+          labelButtonVariantsVersion: labelVariantsCapability,
           appBarSubtreeVersion: subtreeCapability,
           staticAppBarMeasurementVersion: 4,
           nativeButtonTypographyVersion: 1,
@@ -236,15 +238,52 @@ class _ToolbarMenuBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final menu = MenuAnchor.toolbar(
-      tooltip: 'Options',
       enabled: enabled,
-      style: style,
-      ios: ios,
-      icon: const Icon.adaptive(
-        material: Icons.more_vert,
-        sfSymbol: SFSymbols.ellipsis,
-      ),
+      builder: (context, onPressed) {
+        return IconButton(
+          onPressed: onPressed,
+          tooltip: 'Options',
+          style: style,
+          ios: ios,
+
+          icon: const Icon.adaptive(
+            material: Icons.more_vert,
+            sfSymbol: SFSymbols.ellipsis,
+          ),
+        );
+      },
+
       menuChildren: items,
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: leading ? menu : null,
+        actions: leading ? null : [menu],
+      ),
+
+      body: const Text('Body'),
+    );
+  }
+}
+
+class _ToolbarBuilderBar extends StatelessWidget {
+  const _ToolbarBuilderBar({
+    required this.leading,
+    required this.builder,
+    this.enabled = true,
+  });
+
+  final bool leading;
+  final Widget Function(BuildContext, VoidCallback?) builder;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final menu = MenuAnchor.toolbar(
+      builder: builder,
+      enabled: enabled,
+      menuChildren: const [MenuItemButton(child: Text('Export'))],
     );
 
     return Scaffold(
@@ -1870,11 +1909,16 @@ void main() {
   test('declarative toolbar menus diagnose body placement', () {
     expect(
       () => _Fixture(
-        const Scaffold(
+        Scaffold(
           body: MenuAnchor.toolbar(
-            icon: Icon(Icons.more_vert),
-            tooltip: 'Options',
-            menuChildren: [],
+            builder: (_, press) => IconButton(
+              onPressed: press,
+              tooltip: 'Options',
+
+              icon: const Icon(Icons.more_vert),
+            ),
+
+            menuChildren: const [],
           ),
         ),
       ),
@@ -1906,6 +1950,301 @@ void main() {
       NativeValue.color(Colors.blue.value),
     );
     expect(ios.trigger.properties['buttonHostedControl'], isNull);
+  });
+
+  test(
+    'Android toolbar builder preserves each admitted native button profile',
+    () {
+      const label = Text('Options');
+      const icon = Icon(Icons.more_horiz);
+      final variants = <(int, int, Widget Function(VoidCallback?))>[
+        (
+          2,
+          2,
+          (press) => IconButton.filled(
+            onPressed: press,
+            icon: icon,
+            tooltip: 'Options',
+          ),
+        ),
+        (
+          2,
+          3,
+          (press) => IconButton.filledTonal(
+            onPressed: press,
+            icon: icon,
+            tooltip: 'Options',
+          ),
+        ),
+        (
+          2,
+          4,
+          (press) => IconButton.outlined(
+            onPressed: press,
+            icon: icon,
+            tooltip: 'Options',
+          ),
+        ),
+        (1, 1, (press) => TextButton(onPressed: press, child: label)),
+        (
+          1,
+          1,
+          (press) =>
+              TextButton.icon(onPressed: press, icon: icon, label: label),
+        ),
+        (1, 2, (press) => FilledButton(onPressed: press, child: label)),
+        (
+          1,
+          2,
+          (press) =>
+              FilledButton.icon(onPressed: press, icon: icon, label: label),
+        ),
+        (1, 3, (press) => FilledButton.tonal(onPressed: press, child: label)),
+        (
+          1,
+          3,
+          (press) => FilledButton.tonalIcon(
+            onPressed: press,
+            icon: icon,
+            label: label,
+          ),
+        ),
+        (1, 4, (press) => OutlinedButton(onPressed: press, child: label)),
+        (
+          1,
+          4,
+          (press) =>
+              OutlinedButton.icon(onPressed: press, icon: icon, label: label),
+        ),
+        (1, 5, (press) => ElevatedButton(onPressed: press, child: label)),
+        (
+          1,
+          5,
+          (press) =>
+              ElevatedButton.icon(onPressed: press, icon: icon, label: label),
+        ),
+      ];
+      for (final leading in [false, true]) {
+        for (final (family, profile, makeButton) in variants) {
+          Widget builder(BuildContext context, VoidCallback? press) =>
+              makeButton(press);
+          final fixture = _Fixture(
+            _ToolbarBuilderBar(leading: leading, builder: builder),
+            capability: 5,
+          );
+          final id = fixture.trigger.id;
+          expect(
+            fixture.trigger.properties['buttonHostedControl'],
+            const NativeValue.int(1),
+          );
+          expect(
+            fixture.trigger.properties['buttonFamily'],
+            NativeValue.int(family),
+          );
+          expect(
+            fixture.trigger.properties['buttonStyle'],
+            NativeValue.int(profile),
+          );
+          if (family == 1) {
+            expect(
+              fixture.trigger.properties['title'],
+              const NativeValue.string('Options'),
+            );
+          }
+          _press(fixture);
+          expect(
+            fixture.root
+                .takePendingMutations()
+                .whereType<MenuActiveMutation>()
+                .single
+                .active,
+            true,
+          );
+          fixture.root.acknowledgePendingMutations();
+          fixture.update(
+            _ToolbarBuilderBar(
+              leading: leading,
+              builder: builder,
+              enabled: false,
+            ),
+          );
+          expect(fixture.trigger.id, id);
+          expect(fixture.descriptor['enabled'], false);
+          expect(fixture.trigger.eventTypes, isNot(contains('onPressed')));
+        }
+      }
+    },
+  );
+
+  test('toolbar builder preserves framework activation ownership', () {
+    expect(
+      () => _Fixture(
+        _ToolbarBuilderBar(
+          leading: true,
+          builder: (_, press) =>
+              TextButton(onPressed: () {}, child: const Text('Options')),
+        ),
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => _Fixture(
+        _ToolbarBuilderBar(
+          leading: true,
+          enabled: false,
+          builder: (_, press) => TextButton(
+            onPressed: press,
+            onLongPress: () {},
+
+            child: const Text('Options'),
+          ),
+        ),
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('toolbar builder retains compatible variant and row identity', () {
+    const label = Text('Options');
+    final fixture = _Fixture(
+      _ToolbarBuilderBar(
+        leading: true,
+        builder: (_, press) =>
+            FilledButton.tonal(onPressed: press, child: label),
+      ),
+      capability: 5,
+    );
+    final item = fixture.trigger.id;
+    final owner = fixture.descriptor['owner'];
+    final row = fixture.token;
+
+    fixture.update(
+      _ToolbarBuilderBar(
+        leading: true,
+        builder: (_, press) => FilledButton(onPressed: press, child: label),
+      ),
+    );
+    expect(fixture.trigger.id, item);
+    expect(fixture.trigger.properties['buttonStyle'], const NativeValue.int(2));
+    expect(fixture.descriptor['owner'], owner);
+    expect(fixture.token, row);
+
+    fixture.update(
+      _ToolbarBuilderBar(
+        leading: true,
+        builder: (_, press) => OutlinedButton(onPressed: press, child: label),
+      ),
+    );
+    expect(fixture.trigger.id, isNot(item));
+    expect(fixture.descriptor['owner'], isNot(owner));
+    expect(fixture.token, row);
+    _press(fixture);
+    expect(
+      fixture.root
+          .takePendingMutations()
+          .whereType<MenuActiveMutation>()
+          .single
+          .id,
+      fixture.trigger.id,
+    );
+  });
+
+  test('iOS toolbar builder uses a system title item on capable hosts', () {
+    for (final leading in [false, true]) {
+      final menu = _ToolbarBuilderBar(
+        leading: leading,
+        builder: (_, press) => TextButton(
+          onPressed: press,
+
+          child: const Text('Options', semanticsLabel: 'Menu options'),
+        ),
+      );
+      final fixture = _Fixture(
+        menu,
+        platform: 1,
+        capability: 5,
+        itemCapability: 5,
+      );
+      final id = fixture.trigger.id;
+      expect(fixture.trigger.properties['buttonHostedControl'], isNull);
+      expect(
+        fixture.trigger.properties['buttonIconTag'],
+        const NativeValue.int(0),
+      );
+      expect(
+        fixture.trigger.properties['title'],
+        const NativeValue.string('Options'),
+      );
+      expect(
+        fixture.trigger.properties['semanticsLabel'],
+        const NativeValue.string('Menu options'),
+      );
+      expect(fixture.trigger.eventTypes, isNot(contains('onPressed')));
+      _press(fixture);
+      expect(
+        fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+        isEmpty,
+      );
+
+      fixture.update(
+        _ToolbarBuilderBar(
+          leading: leading,
+          enabled: false,
+          builder: (_, press) =>
+              TextButton(onPressed: press, child: const Text('New options')),
+        ),
+      );
+      expect(fixture.trigger.id, id);
+      expect(
+        fixture.trigger.properties['title'],
+        const NativeValue.string('New options'),
+      );
+      expect(fixture.descriptor['enabled'], false);
+
+      expect(
+        () => _Fixture(menu, platform: 1, capability: 5, itemCapability: 4),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            contains('capability 5'),
+          ),
+        ),
+      );
+    }
+  });
+
+  test('iOS toolbar builders reject triggers requiring configured labels', () {
+    const icon = Icon.adaptive(
+      sfSymbol: SFSymbols.ellipsis,
+      material: Icons.more_horiz,
+    );
+    for (final builder in <Widget Function(BuildContext, VoidCallback?)>[
+      (_, press) => TextButton.icon(
+        onPressed: press,
+
+        icon: icon,
+        label: const Text('Options'),
+      ),
+      (_, press) =>
+          FilledButton.tonal(onPressed: press, child: const Text('Options')),
+    ]) {
+      expect(
+        () => _Fixture(
+          _ToolbarBuilderBar(leading: true, builder: builder),
+          platform: 1,
+          capability: 5,
+          itemCapability: 5,
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            contains('plain title-only TextButton'),
+          ),
+        ),
+      );
+    }
   });
 
   test('Android menu association preserves ordinary button configuration', () {

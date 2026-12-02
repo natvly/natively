@@ -2487,11 +2487,14 @@ and root lifecycle callbacks are unused, `isOpen` stays false, and attached
 triggers keep their existing contract.
 
 `MenuAnchor.toolbar` is a Natively-only additive constructor, absent from the
-pinned Flutter class. Its `key`, `icon`, `tooltip`, `enabled`, `style`, `ios` and
-`menuChildren` parameters are admitted through the existing standard AppBar
-IconButton and native menu projections. It offers no builder, trigger callback
-or external menu lifecycle. The existing 19-parameter Flutter constructor
-audit and the controller, row and IconButton classifications remain unchanged.
+pinned Flutter class. It accepts `key`, required `builder`, `enabled` and
+required `menuChildren`. The builder receives a nullable activation callback
+and configures the trigger through the returned `IconButton`, `TextButton`,
+`FilledButton`, `OutlinedButton`, or `ElevatedButton` through its native AppBar
+mapping. The callback is null when disabled. The builder is distinct from the
+ordinary Flutter-shaped `MenuAnchor.builder`, which receives a controller and
+child. The existing 19-parameter Flutter constructor audit and the controller,
+row and button classifications remain unchanged.
 
 A bounded 8 November amendment adds experimental
 `static bool MenuAnchor.isSupported(BuildContext context)`. This is explicitly a

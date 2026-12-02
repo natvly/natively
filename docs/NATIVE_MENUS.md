@@ -1,6 +1,6 @@
 # Native MenuAnchor menus (experimental)
 
-Use `MenuAnchor.toolbar` for a toolbar menu opened by tapping its icon.
+Use `MenuAnchor.toolbar` for a menu opened from an AppBar button.
 Use `MenuAnchor` with `MenuController` for application-controlled presentation.
 The API is
 experimental on Android API 24+ and iOS 17.4+. On iOS 16–17.3, the native
@@ -10,30 +10,62 @@ unverified.
 
 ## Declare a toolbar menu
 
-Put `MenuAnchor.toolbar` in `AppBar.leading` or `AppBar.actions`. Supply the
-`icon`, a nonempty `tooltip`, and `menuChildren`. `enabled` defaults to `true`.
-Set it to `false` to disable the trigger independently of the row actions.
-`style` and `ios` follow the existing standard AppBar `IconButton` rules.
+Put `MenuAnchor.toolbar` in `AppBar.leading` or `AppBar.actions`. Supply
+`builder` and `menuChildren`. `enabled` defaults to `true`. When it is `false`,
+the builder receives a null `onPressed`. Pass the callback directly to the
+button you return.
+
+To migrate an earlier icon-only declaration, move `icon`, `tooltip`, `style`,
+and `ios` into an `IconButton` returned by the builder. Keep the existing
+`enabled` and `menuChildren` on `MenuAnchor.toolbar`.
 
 ```dart
 MenuAnchor.toolbar(
-  tooltip: 'Options',
-  icon: const Icon.adaptive(
-    material: Icons.more_horiz,
-    sfSymbol: SFSymbols.ellipsis,
-  ),
+  builder: (context, onPressed) {
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: 'Options',
+      ios: const IOSBarItemStyle.standalone(),
+
+      icon: const Icon.adaptive(
+        material: Icons.more_horiz,
+        sfSymbol: SFSymbols.ellipsis,
+      ),
+    );
+  },
+
   menuChildren: [
     MenuItemButton(onPressed: archive, child: const Text('Archive')),
   ],
 )
 ```
 
-UIKit opens the actual toolbar item's menu on iOS AppBar button capability 4.
+UIKit opens the actual icon item's menu on iOS AppBar button capability 4 or 5.
 Android and admitted capability 3 iOS hosts open their existing native menu on
 activation. Row selection invokes the current action on both platforms, including
-through the platform's supported overflow path. There is no trigger callback,
-controller or open/close observation on this constructor. The ordinary
+through the platform's supported overflow path. The constructor provides its own
+activation callback. The ordinary
 `MenuAnchor` constructor keeps its existing behavior.
+
+Return a title-only `TextButton` to show a text trigger. On iOS 17.4 and later,
+this uses the direct system item on hosts with AppBar button capability 5.
+Android also supports `TextButton.icon`, `FilledButton` and its tonal variants,
+`OutlinedButton`, and `ElevatedButton` through their existing button profiles.
+On iOS, choose an `IconButton` or a plain title-only `TextButton` for this
+constructor. Configured label variants and label-plus-icon triggers are
+unavailable on that platform's declarative toolbar path.
+
+```dart
+MenuAnchor.toolbar(
+  builder: (context, onPressed) => TextButton(
+    onPressed: onPressed,
+    child: const Text('Options'),
+  ),
+  menuChildren: [
+    MenuItemButton(onPressed: archive, child: const Text('Archive')),
+  ],
+)
+```
 
 ## Availability and row declarations
 

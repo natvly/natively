@@ -17,7 +17,7 @@ typedef MenuAnchorChildBuilder =
 /// different. UIKit 17.4+ uses the retained UIButton; automatic More keeps its
 /// separately approved edit-menu wrapper. Matched iOS16–17.3 hosts use a native action sheet for flat, unstyled,
 /// text-only MenuItemButton actions; checked items, submenus and icons reject.
-/// With AppBar button capability 4 on iOS 17.4+, the system AppBar [IconButton]
+/// With AppBar button capability 4 or 5 on iOS 17.4+, the system AppBar [IconButton]
 /// carries a `UIBarButtonItem.menu`, including when UIKit moves it into overflow.
 /// A nonnull `onPressed` enables the trigger. UIKit opens the menu without
 /// invoking that callback. Menu row callbacks still run.
@@ -48,21 +48,22 @@ class MenuAnchor extends StatefulWidget {
 
   /// An automatic native menu trigger for [AppBar.leading] or [AppBar.actions].
   ///
-  /// This Natively extension uses the standard AppBar [IconButton] projection
-  /// and styling rules. Provide a nonempty `tooltip`. A disabled trigger or an
-  /// empty menu cannot open. UIKit opens the real system item menu on supported
-  /// hosts. Android and admitted earlier iOS hosts open the associated native
-  /// menu on activation. The same row and host availability rules apply.
+  /// Return a supported button from `builder` and pass the supplied
+  /// `onPressed` directly to it. The callback is null when `enabled` is false.
+  /// Set the icon, tooltip and styling on the returned button. An icon-only
+  /// [IconButton] requires a nonempty tooltip. Disabled and empty menus cannot
+  /// open. The trigger does not support an independent long-press action.
+  ///
+  /// iOS admits [IconButton] and a plain, title-only [TextButton]. Android also
+  /// admits the label variants and buttons with both a label and an icon.
   ///
   /// Use the ordinary [MenuAnchor] with a supported trigger for application
   /// control or root lifecycle callbacks.
   const factory MenuAnchor.toolbar({
     Key? key,
-    required Widget icon,
-    required String tooltip,
+    required Widget Function(BuildContext context, VoidCallback? onPressed)
+    builder,
     bool enabled,
-    ButtonStyle? style,
-    IOSBarItemStyle? ios,
     required List<Widget> menuChildren,
   }) = _ToolbarMenuAnchor;
 
@@ -111,19 +112,15 @@ class MenuAnchor extends StatefulWidget {
 class _ToolbarMenuAnchor extends MenuAnchor {
   const _ToolbarMenuAnchor({
     super.key,
-    required this.icon,
-    required this.tooltip,
+    required Widget Function(BuildContext context, VoidCallback? onPressed)
+    builder,
     this.enabled = true,
-    this.style,
-    this.ios,
     required super.menuChildren,
-  });
+  }) : _toolbarBuilder = builder;
 
-  final Widget icon;
-  final String tooltip;
+  final Widget Function(BuildContext context, VoidCallback? onPressed)
+  _toolbarBuilder;
   final bool enabled;
-  final ButtonStyle? style;
-  final IOSBarItemStyle? ios;
 }
 
 /// Requests native presentation; [isOpen] reports observed native activity.
@@ -480,6 +477,8 @@ class _MenuAnchorScopeElement extends InheritedElement {
   _MenuAnchorScope get scope => widget as _MenuAnchorScope;
   MenuAnchor get anchor => scope.state.widget;
 
+  bool get _isToolbar => anchor is _ToolbarMenuAnchor;
+
   void _attachController() {
     final controller = scope.controller;
     if (identical(_controller, controller)) return;
@@ -520,14 +519,8 @@ class _MenuAnchorScopeElement extends InheritedElement {
     }
     _rows = updateChildren(_rows, List<Widget>.of(anchor.menuChildren));
     if (anchor case final _ToolbarMenuAnchor toolbar) {
-      return IconButton(
-        tooltip: toolbar.tooltip,
-        style: toolbar.style,
-        ios: toolbar.ios,
-        onPressed: toolbar.enabled ? _openToolbarMenu : null,
-
-        icon: toolbar.icon,
-      );
+      final onPressed = toolbar.enabled ? _openToolbarMenu : null;
+      return toolbar._toolbarBuilder(this, onPressed);
     }
     final trigger =
         anchor.builder?.call(this, scope.controller!, anchor.child) ??
@@ -566,6 +559,15 @@ class _MenuAnchorScopeElement extends InheritedElement {
     if (_isMenuDeclaration(candidate)) {
       return candidate.createElement();
     }
+    if (_isToolbar && candidate is _LabelButton && candidate is! TextButton) {
+      Element? ancestor = parent;
+      while (ancestor is ComponentElement) {
+        ancestor = ancestor.parent;
+      }
+      if (ancestor is _AppBarSlotElement && ancestor.configuration.role != 1) {
+        return _ConfiguredButtonElement(candidate, hosted: true);
+      }
+    }
     return super.scopedChildElement(candidate);
   }
 
@@ -578,11 +580,28 @@ class _MenuAnchorScopeElement extends InheritedElement {
   }
 
   void _attachButton(_ConfiguredButtonElement button) {
-    if (anchor is _ToolbarMenuAnchor && !button.hosted) {
-      throw UnsupportedError(
-        'MenuAnchor.toolbar requires AppBar.leading or AppBar.actions. '
-        'Use MenuAnchor for a body button.',
-      );
+    if (anchor case final _ToolbarMenuAnchor toolbar) {
+      if (!button.hosted) {
+        throw UnsupportedError(
+          'MenuAnchor.toolbar requires AppBar.leading or AppBar.actions. '
+          'Use MenuAnchor for a body button.',
+        );
+      }
+      if (button.button.iconButton == null &&
+          button.button.control is! _LabelButton) {
+        throw UnsupportedError(
+          'MenuAnchor.toolbar builder requires an IconButton, TextButton, '
+          'FilledButton, OutlinedButton, or ElevatedButton.',
+        );
+      }
+      final onPressed = toolbar.enabled ? _openToolbarMenu : null;
+      if (button.button.onPressed != onPressed ||
+          button.button.onLongPress != null) {
+        throw ArgumentError(
+          'Pass the toolbar builder\'s onPressed directly to the button '
+          'and omit onLongPress.',
+        );
+      }
     }
     if (_button != null && !identical(button, _button)) {
       throw StateError('MenuAnchor requires exactly one terminal button.');

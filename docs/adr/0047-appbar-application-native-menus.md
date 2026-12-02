@@ -417,11 +417,10 @@ handoff is involved on capability 4.
 ### Declarative toolbar activation
 
 `MenuAnchor.toolbar` is an additive Natively constructor for `AppBar.leading`
-and `AppBar.actions`. The declaration supplies the icon, a nonempty tooltip,
-an enabled flag, optional shared `ButtonStyle` and `IOSBarItemStyle`, and its
-menu rows. It exposes no trigger callback, controller or root lifecycle
-callbacks. The trigger uses the existing standard AppBar IconButton projection
-with the same style precedence, image support and platform constraints.
+and `AppBar.actions`. The declaration supplies the trigger builder, an enabled
+flag and its menu rows. The builder supplies the button, including its icon,
+tooltip and style when applicable. It receives the framework's activation
+callback and exposes no external controller or root lifecycle callbacks.
 
 UIKit opens the real system item's menu directly on AppBar button capability 4.
 On Android and admitted earlier iOS hosts the existing button activation event
@@ -437,3 +436,38 @@ The ordinary MenuAnchor constructor and MenuController behavior are unchanged
 on existing body and AppBar triggers. The declarative constructor does not
 publish an inherited MenuController or an open-state observation. No change
 to a native host, capability query, event type or wire descriptor is needed.
+
+### Declarative toolbar builder
+
+The toolbar constructor requires `builder(BuildContext, VoidCallback?)` as its
+sole trigger declaration. Earlier experimental icon shorthand calls migrate to
+an `IconButton` returned by the builder. Configure the trigger in its own
+button constructor and pass the provided `onPressed` directly. The supplied callback
+is null when `enabled` is false. An independent long-press action would
+conflict with the menu trigger or keep a disabled trigger active, so the
+builder path does not admit it.
+
+The builder admits the existing `IconButton` family and the `TextButton`,
+`FilledButton`, `OutlinedButton`, and `ElevatedButton` label families,
+including their icon and tonal constructors. On Android it uses the existing
+AppBar control projection and the selected button profile. AppCompat may show
+its semantic representation in More. It does not replace the visible control
+with an unstyled toolbar icon. The existing native menu intent and descriptor
+carry activation and selection. An Android host must advertise the existing
+label-button variant capability before receiving those profiles.
+
+On iOS the established `IconButton` path retains the real system item and its
+`UIBarButtonItem.menu`. A title-only TextButton that uses native toolbar
+appearance can also use the real item. AppBar button capability 5 extends its
+existing system-item properties with a plain `title` using the no-image tag.
+The item owns title fitting, accessibility and menu presentation. Dart keeps
+accepting capability 4 with its existing direct icon projection. An earlier
+host cannot receive the title-only system-item properties.
+
+On iOS 27.0, a stock item given both title and image displays its image and
+omits its visible title. The detached artwork capture displays both at standard
+size but cannot support an accessibility-sized title beyond its viewport
+bound. The builder admits icon-only and plain title-only triggers on iOS.
+Mixed content and label variants that require a configured button remain
+outside this iOS contract. The ordinary controller-driven menu retains its
+existing trigger mappings.

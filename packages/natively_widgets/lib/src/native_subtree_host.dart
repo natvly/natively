@@ -385,6 +385,9 @@ class _HostedRootElement extends NativeControlElement
   bool get isPresentationRoot => true;
 
   @override
+  bool get hasIndependentPresentation => false;
+
+  @override
   bool get publishesNativeChildren => owner.hasAllocation;
 
   @override

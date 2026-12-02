@@ -254,7 +254,7 @@ class _EditedCallIcon extends StatelessWidget {
 
 class _Fixture {
   _Fixture(
-    AppBar bar, {
+    Widget content, {
     int capability = 1,
     int contentVersion = 1,
     int menuVersion = 0,
@@ -262,7 +262,7 @@ class _Fixture {
     this.epoch,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
-    root = configuration(bar).createElement()
+    root = configuration(content).createElement()
       ..assignScheduler(engine.dirtyQueue)
       ..updateMeasurementContext(
         ConfiguredButtonMeasurementContext(
@@ -310,7 +310,7 @@ class _Fixture {
   late final NativelyEngine engine;
   late final NativeControlRootElement root;
 
-  NativeControlRoot configuration(AppBar bar) => NativeControlRoot(
+  NativeControlRoot configuration(Widget content) => NativeControlRoot(
     navigationSessionEpoch: epoch,
     measurementService: measurement,
     child: Directionality(
@@ -320,7 +320,9 @@ class _Fixture {
           size: const Size(400, 800),
           textScaleFactor: textScale,
         ),
-        child: Scaffold(appBar: bar, body: const Text('Body')),
+        child: content is AppBar
+            ? Scaffold(appBar: content, body: const Text('Body'))
+            : content,
       ),
     ),
   );
@@ -330,6 +332,7 @@ class _Fixture {
   );
 
   void bounds({
+    NativeNode? node,
     double width = 32,
     double height = 32,
     bool visible = true,
@@ -344,19 +347,107 @@ class _Fixture {
       ..setFloat64(32, width, Endian.little)
       ..setFloat64(40, height, Endian.little);
     root.dispatchEvent(
-      NativeEventDescriptor(nodeId: hosted.id, eventType: 'hostedBounds'),
+      NativeEventDescriptor(
+        nodeId: (node ?? hosted).id,
+        eventType: 'hostedBounds',
+      ),
       bytes.buffer.asUint8List(),
     );
     engine.flush();
   }
 
-  void update(AppBar bar) {
-    root.update(configuration(bar));
+  void update(Widget content) {
+    root.update(configuration(content));
     engine.flush();
   }
 }
 
 void main() {
+  for (final (platform, name) in [(1, 'iOS'), (2, 'Android')]) {
+    test('branch AppBar retains hosted title and leading on $name', () {
+      var presses = 0;
+      final workspace = Scaffold(
+        appBar: AppBar(
+          title: const _StatusHeading(status: true),
+          leading: const _Avatar(name: 'AB'),
+
+          actions: [
+            IconButton(
+              tooltip: 'Call',
+              onPressed: () => presses++,
+
+              icon: const Icon.adaptive(
+                material: Icons.call_outlined,
+                sfSymbol: SFSymbols.phone,
+              ),
+            ),
+          ],
+        ),
+
+        body: const Text('Workspace'),
+      );
+      const settings = Scaffold(
+        appBar: AppBar(title: Text('Settings')),
+
+        body: Text('Settings body'),
+      );
+      final fixture = _Fixture(
+        IndexedStack(index: 1, children: [workspace, settings]),
+        capability: 3,
+        platform: platform,
+      );
+
+      Iterable<NativeNode> nodes() =>
+          fixture.engine.committedSnapshot.nodes.values;
+      List<NativeNodeId> slotRoots() => nodes()
+          .where((node) => node.eventTypes.contains('hostedBounds'))
+          .map((node) {
+            expect(node.parentId, isNull);
+            return node.id;
+          })
+          .toList();
+      void press(NativeNodeId id) {
+        fixture.root.dispatchEvent(
+          NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+          null,
+        );
+      }
+
+      final roots = slotRoots();
+      expect(roots, hasLength(2));
+      final action = nodes()
+          .singleWhere((node) => node.eventTypes.contains('onPressed'))
+          .id;
+      press(action);
+      expect(presses, 0);
+
+      fixture.update(IndexedStack(children: [workspace, settings]));
+      expect(slotRoots(), roots);
+      for (final id in roots) {
+        fixture.bounds(node: fixture.engine.committedSnapshot[id], height: 48);
+      }
+      expect(
+        nodes().any(
+          (node) =>
+              node.properties['text'] == const NativeValue.string('Available'),
+        ),
+        isTrue,
+      );
+      press(action);
+      expect(presses, 1);
+
+      fixture.update(IndexedStack(index: 1, children: [workspace, settings]));
+      press(action);
+      expect(presses, 1);
+      fixture.update(IndexedStack(children: [workspace, settings]));
+      expect(slotRoots(), roots);
+      expect(_Avatar.mounts, 1);
+      expect(_Avatar.disposals, 0);
+      press(action);
+      expect(presses, 2);
+    });
+  }
+
   test(
     'icon lookup stops at presentation roots and follows a changed parent',
     () {

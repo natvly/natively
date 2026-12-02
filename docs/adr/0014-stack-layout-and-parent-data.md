@@ -173,6 +173,12 @@ limit actions to the selected branch. The existing hidden property carries
 branch visibility. AppBarSearch, Android collapsing AppBar envelopes, and
 separately attached native route presentations remain outside this slice.
 
+The private passive subtree root used by [ADR-0045](0045-native-subtree-hosting-for-appbar-composition.md)
+is detached for measurement and attachment to an existing native slot. It
+does not open its own platform presentation. Both visible and initially
+hidden branches may retain this content in their existing AppBar slots.
+Selection still controls each AppBar's native projection and action eligibility.
+
 ## Approved for implementation — Search owned by a branch Scaffold AppBar
 
 A retained branch can declare an ordinary Scaffold AppBar with

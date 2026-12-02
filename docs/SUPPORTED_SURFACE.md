@@ -2156,7 +2156,10 @@ admits passive native-backed leading and standard compact titles, plus passive
 leading/actions. No public Avatar/CircleAvatar or host widget is added.
 Image/initials leading, actionable avatars and Row/avatar/name/status titles use
 existing primitives, constraints, State and native descendants. Native controls
-retain placement, input and background feedback. Composed foreground keeps its
+retain placement, input and background feedback. On iOS and Android, a branch
+Scaffold in an `IndexedStack` can retain these passive AppBar slots when
+initially hidden and across selection changes. AppBar actions are available
+when that branch is active. Composed foreground keeps its
 existing native title/image fade limitation. Descendants retain explicit
 Text and decoration styling. With subtree capability 3, passive Icon leaves
 inside an existing configured IconButton inherit size and tint independently

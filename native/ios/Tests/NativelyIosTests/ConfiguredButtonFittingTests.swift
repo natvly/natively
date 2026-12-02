@@ -324,6 +324,45 @@ final class ConfiguredButtonFittingTests: XCTestCase {
         }
     }
 
+    func testConfiguredForegroundDoesNotRetintTheFactoryBackground() throws {
+        let palette = NativelyThemePalette(brightness: 1, accent: 0xff1859ae, roles: nil, surface: nil)
+        let accent = NativelyTextStyleResolver.resolveColor(0xff1859ae)
+
+        for (profile, factory) in [(UInt16(2), UIButton.Configuration.filled()), (3, .tinted())] {
+            var input = NativelyMeasurementHost.ButtonConfiguration(title: "Continue", profile: profile)
+            input.nativeTheme = palette
+            let button = NativelyMeasurementHost.makeConfiguredButton(input)
+            let identity = ObjectIdentifier(button)
+
+            for (state, brightness, foreground) in [
+                ("light", UInt8(1), UIColor.systemRed as UIColor?),
+                ("dark", 0, UIColor.systemOrange),
+                ("clear", 0, nil),
+            ] {
+                input.brightness = brightness
+                input.foreground = foreground
+                let updated = NativelyMeasurementHost.makeConfiguredButton(input)
+                let reference = UIButton(type: .system)
+                reference.tintColor = accent
+                reference.overrideUserInterfaceStyle = brightness == 0 ? .dark : .light
+                var appearance = factory
+                appearance.title = "Continue"
+                appearance.baseForegroundColor = foreground
+                appearance.titleTextAttributesTransformer = .init { attributes in
+                    var attributes = attributes
+                    attributes.font = .systemFont(ofSize: 14)
+                    return attributes
+                }
+                reference.configuration = appearance
+
+                NativelyMeasurementHost.applyConfiguredButton(button, template: updated, input: input)
+                XCTAssertEqual(ObjectIdentifier(button), identity)
+                XCTAssertEqual(button.tintColor, accent, "\(profile) \(state) retains the inherited fill tint")
+                try assertRenderedParity(button, reference, name: "foreground-\(profile)-\(state)", saveCapture: false)
+            }
+        }
+    }
+
     func testRetainedBackgroundReplacementClearingAndExplicitTransparency() throws {
         let button = NativelyMeasurementHost.makeConfiguredButton(.init(title: "Continue"))
         let identity = ObjectIdentifier(button)
@@ -399,9 +438,12 @@ final class ConfiguredButtonFittingTests: XCTestCase {
         return reference
     }
 
-    private func assertRenderedParity(_ button: UIButton, _ reference: UIButton, name: String) throws {
+    private func assertRenderedParity(_ button: UIButton, _ reference: UIButton, name: String,
+                                      saveCapture: Bool = true) throws {
         let directory = URL(fileURLWithPath: "/tmp/natively-system-fade-20261012/rendered")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if saveCapture {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 240, height: 90))
         let controller = UIViewController()
         window.rootViewController = controller
@@ -424,7 +466,9 @@ final class ConfiguredButtonFittingTests: XCTestCase {
                 let image = UIGraphicsImageRenderer(size: window.bounds.size, format: format).image { context in
                     controller.view.layer.render(in: context.cgContext)
                 }
-                try XCTUnwrap(image.pngData()).write(to: directory.appendingPathComponent("\(name)-\(surface)-\(role).png"))
+                if saveCapture {
+                    try XCTUnwrap(image.pngData()).write(to: directory.appendingPathComponent("\(name)-\(surface)-\(role).png"))
+                }
                 let data = try XCTUnwrap(image.cgImage?.dataProvider?.data) as Data
                 XCTAssertGreaterThan(Set(data).count, 4, "The capture must contain rendered content")
                 pixels.append(data)

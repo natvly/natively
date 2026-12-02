@@ -1734,9 +1734,20 @@ class _ButtonConfiguration {
         hostedBarControl &&
         (!barStyle._isolated || _iosBarItemBackgrounds(context, barStyle));
     final prominentControl = barAppearance && barStyle._prominent;
+    // Partial iOS styling on a body label button keeps its constructor's
+    // factory. Both the fitter and existing hosts consume the same appearance.
+    final labelAppearance = iosStyle == null || element.hosted
+        ? null
+        : switch (labelProfile) {
+            _LabelButton.filled => IOSButtonAppearance.filled,
+            _LabelButton.tonal => IOSButtonAppearance.tinted,
+            _LabelButton.outlined ||
+            _LabelButton.elevated => IOSButtonAppearance.bordered,
+            _ => null,
+          };
     final requested = barAppearance
         ? IOSButtonAppearance.plain
-        : iosStyle?.appearance;
+        : iosStyle?.appearance ?? labelAppearance;
     if (prominentControl) _requireIOS26(context, 'IOSBarItemStyle.prominent');
     final appearance = context.platform == 1
         ? _availableIOSAppearance(context, requested)

@@ -10,6 +10,8 @@ import 'package:natively_widgets/natively_widgets.dart' hide VoidCallback;
 import 'package:test/test.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
+  final buttonRequests = <ConfiguredButtonMeasurementRequest>[];
+
   @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(40, 20));
@@ -21,8 +23,12 @@ class _Measurement extends IntrinsicMeasurementService {
   @override
   List<MeasurementResult> measureButtonBatch(
     List<ConfiguredButtonMeasurementRequest> requests,
-  ) =>
-      requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
+  ) {
+    buttonRequests.addAll(requests);
+    return requests
+        .map((_) => const MeasurementResult(size: Size(48, 48)))
+        .toList();
+  }
 
   @override
   MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) =>
@@ -303,8 +309,112 @@ class _LabelThemeCases extends StatelessWidget {
   }
 }
 
+class _LabelAppearanceCases extends StatelessWidget {
+  const _LabelAppearanceCases({this.ios});
+
+  final IOSButtonStyle? ios;
+
+  @override
+  Widget build(BuildContext context) {
+    const icon = Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus);
+
+    return Column(
+      children: [
+        FilledButton(onPressed: null, ios: ios, child: const Text('Filled')),
+
+        FilledButton.tonalIcon(
+          onPressed: null,
+          ios: ios,
+
+          icon: icon,
+          label: const Text('Tonal'),
+        ),
+
+        OutlinedButton.icon(
+          onPressed: null,
+          ios: ios,
+
+          icon: icon,
+          label: const Text('Outlined'),
+        ),
+
+        ElevatedButton(
+          onPressed: null,
+          ios: ios,
+          child: const Text('Elevated'),
+        ),
+      ],
+    );
+  }
+}
+
 void main() {
   group('native label profiles', () {
+    for (final platform in [1, 2]) {
+      test('partial iOS styles preserve body label variants ($platform)', () {
+        final fixture = _Fixture(
+          const _LabelAppearanceCases(),
+          platform: platform,
+          labelVariantsCapability: 1,
+        );
+        addTearDown(fixture.dispose);
+
+        const factories = {
+          'Filled': IOSButtonAppearance.filled,
+          'Tonal': IOSButtonAppearance.tinted,
+          'Outlined': IOSButtonAppearance.bordered,
+          'Elevated': IOSButtonAppearance.bordered,
+        };
+        NativeNode button(String title) =>
+            fixture.engine.committedSnapshot.nodes.values.singleWhere(
+              (node) => node.properties['title'] == NativeValue.string(title),
+            );
+
+        final ids = {
+          for (final title in factories.keys) title: button(title).id,
+        };
+        for (final style in [
+          const IOSButtonStyle(
+            foregroundColor: Colors.blue,
+            controlSize: IOSControlSize.large,
+          ),
+          const IOSButtonStyle(appearance: IOSButtonAppearance.borderedTinted),
+          null,
+        ]) {
+          fixture.measurement.buttonRequests.clear();
+          fixture.update(_LabelAppearanceCases(ios: style));
+
+          for (final entry in factories.entries) {
+            final title = entry.key;
+            final expected = switch (style) {
+              null => 0,
+              _ when platform == 2 => 0,
+              _ => (style.appearance ?? entry.value).index + 1,
+            };
+            final control = button(title);
+            expect(control.id, ids[title]);
+            expect(
+              control.properties['buttonIOSAppearance'],
+              expected == 0 ? isNull : NativeValue.int(expected),
+              reason: title,
+            );
+            final requests = fixture.measurement.buttonRequests.where(
+              (request) => request.title == title,
+            );
+            if (expected != 0) expect(requests, isNotEmpty, reason: title);
+            expect(
+              requests,
+              everyElement(
+                predicate<ConfiguredButtonMeasurementRequest>(
+                  (request) => request.iosAppearance == expected,
+                ),
+              ),
+            );
+          }
+        }
+      });
+    }
+
     test(
       'component scope, local style and null fallback resolve independently',
       () {

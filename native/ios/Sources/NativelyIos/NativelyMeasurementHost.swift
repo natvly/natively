@@ -250,7 +250,10 @@ public enum NativelyMeasurementHost {
     }
 
     static func configureButton(_ button: UIButton, input: ButtonConfiguration) {
-        button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint
+        // UIButton.Configuration uses the control tint to resolve its default
+        // fill. Explicit content colors belong in the configuration.
+        button.tintColor = input.usesNativeConfiguration
+            ? input.ambientTint : (input.iconColor ?? input.foreground ?? input.ambientTint)
         (button as? NativelyConfiguredButton)?.composedGlyphAppearance = input
         defer {
             if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
@@ -572,7 +575,7 @@ public enum NativelyMeasurementHost {
             button.setImage(nil, for: .normal)
             if button.isEnabled != template.isEnabled { button.isEnabled = template.isEnabled }
             if button.isSelected != input.selected { button.isSelected = input.selected }
-            button.tintColor = input.iconColor ?? input.foreground ?? input.ambientTint
+            button.tintColor = input.ambientTint
             installStateColors(button, input: input)
             if button.contentHorizontalAlignment != template.contentHorizontalAlignment {
                 button.contentHorizontalAlignment = template.contentHorizontalAlignment

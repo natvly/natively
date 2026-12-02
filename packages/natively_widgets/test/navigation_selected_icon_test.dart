@@ -84,7 +84,6 @@ class _ApplicationBarScaffold extends StatelessWidget {
 }
 
 class _ScopedBar extends StatelessWidget {
-
   const _ScopedBar({required this.explicit, required this.maintainInset});
 
   final bool explicit;
@@ -142,11 +141,17 @@ class _StandaloneScrollScaffold extends StatelessWidget {
     required this.index,
     required this.keyboard,
     required this.footer,
+    this.innerAppBar,
+    this.scrollPadding = const EdgeInsets.only(bottom: 10),
+    this.singleChild = false,
   });
 
   final int index;
   final double keyboard;
   final Widget footer;
+  final AppBar? innerAppBar;
+  final EdgeInsets? scrollPadding;
+  final bool singleChild;
 
   @override
   Widget build(BuildContext context) {
@@ -164,13 +169,22 @@ class _StandaloneScrollScaffold extends StatelessWidget {
           alignment: Alignment.topLeft,
           children: [
             Scaffold(
+              appBar: innerAppBar,
+
               body: Scrollbar(
-                child: ListView.builder(
-                  itemCount: 20,
-                  itemExtent: 40,
-                  padding: const EdgeInsets.only(bottom: 10),
-                  itemBuilder: (context, index) => const SizedBox.expand(),
-                ),
+                child: singleChild
+                    ? SingleChildScrollView(
+                        padding: scrollPadding,
+
+                        child: const SizedBox(height: 800, width: 300),
+                      )
+                    : ListView.builder(
+                        itemCount: 20,
+                        itemExtent: 40,
+                        padding: scrollPadding,
+                        itemBuilder: (context, index) =>
+                            const SizedBox.expand(),
+                      ),
               ),
             ),
 
@@ -357,9 +371,9 @@ void main() {
               .nodes
               .values
               .singleWhere((node) => node.viewType.value == kind);
-          final payload = jsonDecode(
-            (node.properties[key]! as NativeStringValue).value,
-          ) as List;
+          final payload =
+              jsonDecode((node.properties[key]! as NativeStringValue).value)
+                  as List;
           return (
             id: node.id,
             options: (payload.last as Map).cast<String, Object?>(),
@@ -770,94 +784,113 @@ void main() {
     },
   );
 
-  test('detached Search keeps compact ordinary scroll underlap', () {
-    final controller = AppBarSearchController();
-    final scheduler = DeterministicScheduler();
-    final owner = LayoutOwner();
-    final root =
-        NativeControlRoot(
-            measurementService: _BarMeasurement(),
+  const nestedAppBar = AppBar(title: Text('Chats'), titleSize: .large);
+  const explicitPadding = EdgeInsets.only(bottom: 20);
+  for (final (innerAppBar, padding, additionalPadding, singleChild) in [
+    (null, const EdgeInsets.only(bottom: 10), 10.0, false),
+    (nestedAppBar, null, 0.0, false),
+    (nestedAppBar, explicitPadding, 20.0, false),
+    (nestedAppBar, null, 0.0, true),
+    (nestedAppBar, explicitPadding, 20.0, true),
+  ]) {
+    test('detached Search keeps compact ordinary scroll underlap with '
+        'nested AppBar=${innerAppBar != null}, single child=$singleChild and '
+        'bottom padding $padding', () {
+      final controller = AppBarSearchController();
+      final scheduler = DeterministicScheduler();
+      final owner = LayoutOwner();
+      final root =
+          NativeControlRoot(
+              measurementService: _BarMeasurement(),
 
-            child: _StandaloneScrollScaffold(
-              index: 0,
-              keyboard: 0,
-              footer: NavigationBar(
-                destinations: [
-                  const NavigationDestination(icon: ordinary, label: 'Home'),
+              child: _StandaloneScrollScaffold(
+                index: 0,
+                keyboard: 0,
+                innerAppBar: innerAppBar,
+                scrollPadding: padding,
+                singleChild: singleChild,
+                footer: NavigationBar(
+                  destinations: [
+                    const NavigationDestination(icon: ordinary, label: 'Home'),
 
-                  const NavigationDestination(icon: selected, label: 'Profile'),
-
-                  NavigationDestination.search(
-                    icon: ordinary,
-                    label: 'Search',
-                    search: AppBarSearch(
-                      controller: controller,
-                      results: const SizedBox(),
+                    const NavigationDestination(
+                      icon: selected,
+                      label: 'Profile',
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ).createElement()
-          ..assignScheduler(scheduler)
-          ..updateMeasurementContext(
-            const ConfiguredButtonMeasurementContext(
-              platform: 1,
-              osMajorVersion: 26,
-              osMinorVersion: 0,
-              osPatchVersion: 0,
-              detachedSearchVersion: 1,
-              mappingVersion: 9,
-              metricContextSerial: 1,
-              density: 1,
-              locale: 'en',
-              resourceIdentity: 'test',
-            ),
-          )
-          ..mount(null, null);
-    root.layoutNode.attach(owner);
-    root.layoutNode.layout(
-      const BoxConstraints.tightFor(width: 300, height: 200),
-    );
 
-    final snapshot = root.materialise(root);
-    final bar = snapshot.nodes.values.singleWhere(
-      (node) => node.viewType.value == 'NavigationBar',
-    );
-    final scroll = snapshot.nodes.values.singleWhere(
-      (node) => node.viewType.value == 'UIScrollView',
-    );
-    expect(controller.isAttached, isTrue);
-    final chrome = NativeEventDescriptor(
-      nodeId: bar.id,
-      eventType: 'tabChrome',
-    );
-    for (final (top, height, contentHeight) in [
-      (-1.0, 200.0, 866.0),
-      (70.0, 130.0, 810.0),
-      (-1.0, 200.0, 866.0),
-    ]) {
-      final bytes = ByteData(8)..setFloat64(0, top, Endian.little);
-      root.dispatchEvent(chrome, bytes.buffer.asUint8List());
-      scheduler.flush();
-      owner.flushLayout();
-      final updated = root.materialise(root);
-      final current = updated[scroll.id]!;
-      expect(updated[bar.id]!.frame.height, top < 0 ? 56.0 : 0.0);
-      expect(current.frame.height, height);
-      expect(
-        current.properties['contentHeight'],
-        NativeValue.double(contentHeight),
+                    NavigationDestination.search(
+                      icon: ordinary,
+                      label: 'Search',
+                      search: AppBarSearch(
+                        controller: controller,
+                        results: const SizedBox(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(scheduler)
+            ..updateMeasurementContext(
+              const ConfiguredButtonMeasurementContext(
+                platform: 1,
+                osMajorVersion: 26,
+                osMinorVersion: 0,
+                osPatchVersion: 0,
+                detachedSearchVersion: 1,
+                mappingVersion: 9,
+                metricContextSerial: 1,
+                density: 1,
+                locale: 'en',
+                resourceIdentity: 'test',
+              ),
+            )
+            ..mount(null, null);
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(
+        const BoxConstraints.tightFor(width: 300, height: 200),
+      );
+
+      final snapshot = root.materialise(root);
+      final bar = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'NavigationBar',
+      );
+      final scroll = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'UIScrollView',
       );
       expect(controller.isAttached, isTrue);
-    }
+      final chrome = NativeEventDescriptor(
+        nodeId: bar.id,
+        eventType: 'tabChrome',
+      );
+      final restingPadding = innerAppBar == null ? 56.0 : 32.0;
+      for (final (top, height, footerPadding) in [
+        (-1.0, 200.0, restingPadding),
+        (70.0, 130.0, 0.0),
+        (-1.0, 200.0, restingPadding),
+      ]) {
+        final bytes = ByteData(8)..setFloat64(0, top, Endian.little);
+        root.dispatchEvent(chrome, bytes.buffer.asUint8List());
+        scheduler.flush();
+        owner.flushLayout();
+        final updated = root.materialise(root);
+        final current = updated[scroll.id]!;
+        expect(updated[bar.id]!.frame.height, top < 0 ? 56.0 : 0.0);
+        expect(current.frame.height, height);
+        expect(
+          current.properties['contentHeight'],
+          NativeValue.double(800 + additionalPadding + footerPadding),
+        );
+        expect(controller.isAttached, isTrue);
+      }
 
-    root.update(const NativeControlRoot(child: SizedBox()));
-    expect(controller.isAttached, isFalse);
-    controller.dispose();
-    root.deactivate();
-    root.unmount();
-  });
+      root.update(const NativeControlRoot(child: SizedBox()));
+      expect(controller.isAttached, isFalse);
+      controller.dispose();
+      root.deactivate();
+      root.unmount();
+    });
+  }
 
   test(
     'standalone native Search projects the existing editor only on iOS 26',

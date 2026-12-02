@@ -152,7 +152,10 @@ The ordinary bar measures the resting obstruction. Dart translates it
 into bottom scroll content padding. UIKit retains scroll interaction and
 its existing automatic safe-area adjustment for an AppBar-owned scroll.
 Only the part of the footer above the system bottom inset is added when
-that native adjustment already includes the inset. The independent
+that native adjustment already includes the inset. A nested Scaffold
+without a footer passes this clearance to its primary scroll even when
+its managed AppBar owns top geometry. Authored scroll padding is
+additive to the measured clearance. The independent
 selector retains its app-controlled body, native tab interaction and
 transparent touch-through outside interactive tab controls.
 

@@ -752,6 +752,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         configuration.body,
         configuration.floatingActionButton,
         overlap,
+        footer == null && !legacyPaired,
         standaloneBar || _observesStandaloneScroll || _usesManagedBodyTop
             ? _invalidateBodyGeometry
             : null,
@@ -851,6 +852,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
   Widget? _body;
   Widget? _action;
   StandaloneTabOverlap? _overlap;
+  bool _inheritsFooterOverlap = false;
   VoidCallback? _invalidateGeometry;
   bool _editorAutomatic = false;
 
@@ -866,6 +868,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     Widget? body,
     Widget? action,
     StandaloneTabOverlap? overlap,
+    bool inheritsFooterOverlap,
     VoidCallback? invalidateGeometry,
     bool editorAutomatic,
   ) {
@@ -874,6 +877,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
         _actionMedia == actionMedia &&
         _actionBottom == actionBottom &&
         _overlap == overlap &&
+        _inheritsFooterOverlap == inheritsFooterOverlap &&
         _invalidateGeometry == invalidateGeometry &&
         _editorAutomatic == editorAutomatic &&
         identical(_body, body) &&
@@ -887,6 +891,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
       actionMedia: actionMedia,
       actionBottom: actionBottom,
       overlap: overlap,
+      inheritsFooterOverlap: inheritsFooterOverlap,
       invalidateGeometry: invalidateGeometry,
       editorAutomatic: editorAutomatic,
     );
@@ -903,6 +908,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     _body = body;
     _action = action;
     _overlap = overlap;
+    _inheritsFooterOverlap = inheritsFooterOverlap;
     _invalidateGeometry = invalidateGeometry;
     _editorAutomatic = editorAutomatic;
   }
@@ -915,6 +921,7 @@ class _ScaffoldBody extends StatelessWidget {
     required this.actionMedia,
     required this.actionBottom,
     required this.overlap,
+    required this.inheritsFooterOverlap,
     required this.invalidateGeometry,
     required this.editorAutomatic,
   });
@@ -924,6 +931,7 @@ class _ScaffoldBody extends StatelessWidget {
   final MediaQueryData? actionMedia;
   final double actionBottom;
   final StandaloneTabOverlap? overlap;
+  final bool inheritsFooterOverlap;
   final VoidCallback? invalidateGeometry;
   final bool editorAutomatic;
 
@@ -937,6 +945,7 @@ class _ScaffoldBody extends StatelessWidget {
       children: [
         _ScaffoldBodyContent(
           overlap: overlap,
+          inheritsFooterOverlap: inheritsFooterOverlap,
           invalidateGeometry: invalidateGeometry,
           editorAutomatic: editorAutomatic,
 
@@ -964,12 +973,14 @@ class _ScaffoldBody extends StatelessWidget {
 class _ScaffoldBodyContent extends StatelessWidget {
   const _ScaffoldBodyContent({
     required this.overlap,
+    required this.inheritsFooterOverlap,
     required this.invalidateGeometry,
     required this.editorAutomatic,
     required this.child,
   });
 
   final StandaloneTabOverlap? overlap;
+  final bool inheritsFooterOverlap;
   final VoidCallback? invalidateGeometry;
   final bool editorAutomatic;
   final Widget? child;
@@ -978,7 +989,8 @@ class _ScaffoldBodyContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final ancestor = ScaffoldScrollScope.of(context);
     return ScaffoldScrollScope(
-      overlap: invalidateGeometry == null ? ancestor?.overlap : overlap,
+      // An inner AppBar can invalidate its layout without owning footer clearance.
+      overlap: inheritsFooterOverlap ? ancestor?.overlap : overlap,
       invalidate: invalidateGeometry ?? ancestor?.invalidate,
 
       child: child is TextField

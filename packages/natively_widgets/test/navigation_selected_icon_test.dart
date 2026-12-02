@@ -20,6 +20,64 @@ class _BarMeasurement extends FakeIntrinsicMeasurementService {
   }) => 56;
 }
 
+class _StaticTabBody extends StatelessWidget {
+  const _StaticTabBody({required this.name, this.nestedSafeArea = false});
+
+  final String name;
+  final bool nestedSafeArea;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.fromLTRB(2, 3, 4, 20),
+
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+
+        children: [Text('$name top'), Text('$name bottom')],
+      ),
+    );
+    return nestedSafeArea ? SafeArea(child: content) : content;
+  }
+}
+
+class _StaticTabScaffold extends StatelessWidget {
+  const _StaticTabScaffold({required this.index, required this.bar});
+
+  final int index;
+  final NavigationBar bar;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery(
+      data: const MediaQueryData(
+        size: Size(300, 200),
+        padding: EdgeInsets.fromLTRB(7, 18, 9, 24),
+        viewPadding: EdgeInsets.fromLTRB(7, 18, 9, 24),
+      ),
+
+      child: Scaffold(
+        bottomNavigationBar: bar,
+
+        body: IndexedStack(
+          index: index,
+          alignment: Alignment.topLeft,
+          sizing: StackFit.expand,
+
+          children: const [
+            _StaticTabBody(name: 'Direct'),
+
+            Scaffold(
+              body: _StaticTabBody(name: 'Nested', nestedSafeArea: true),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ApplicationThemedBar extends StatelessWidget {
   const _ApplicationThemedBar({required this.paired, this.ios, this.appBar});
 
@@ -144,6 +202,8 @@ class _StandaloneScrollScaffold extends StatelessWidget {
     this.innerAppBar,
     this.scrollPadding = const EdgeInsets.only(bottom: 10),
     this.singleChild = false,
+    this.safeArea = const EdgeInsets.only(bottom: 24),
+    this.nestedSafeArea = false,
   });
 
   final int index;
@@ -152,14 +212,16 @@ class _StandaloneScrollScaffold extends StatelessWidget {
   final AppBar? innerAppBar;
   final EdgeInsets? scrollPadding;
   final bool singleChild;
+  final EdgeInsets safeArea;
+  final bool nestedSafeArea;
 
   @override
   Widget build(BuildContext context) {
     return MediaQuery(
       data: MediaQueryData(
         size: const Size(300, 200),
-        viewPadding: const EdgeInsets.only(bottom: 24),
-        padding: EdgeInsets.only(bottom: keyboard == 0 ? 24 : 0),
+        viewPadding: safeArea,
+        padding: keyboard == 0 ? safeArea : safeArea.copyWith(bottom: 0),
         viewInsets: EdgeInsets.only(bottom: keyboard),
       ),
 
@@ -176,14 +238,33 @@ class _StandaloneScrollScaffold extends StatelessWidget {
                     ? SingleChildScrollView(
                         padding: scrollPadding,
 
-                        child: const SizedBox(height: 800, width: 300),
+                        child: nestedSafeArea
+                            ? const SafeArea(
+                                bottom: false,
+
+                                child: SizedBox(
+                                  height: 800,
+                                  width: 300,
+
+                                  child: Text('Safe-area marker'),
+                                ),
+                              )
+                            : const SizedBox(height: 800, width: 300),
                       )
                     : ListView.builder(
                         itemCount: 20,
                         itemExtent: 40,
                         padding: scrollPadding,
-                        itemBuilder: (context, index) =>
-                            const SizedBox.expand(),
+                        itemBuilder: (context, index) {
+                          if (nestedSafeArea && index == 0) {
+                            return const SafeArea(
+                              bottom: false,
+
+                              child: Text('Safe-area marker'),
+                            );
+                          }
+                          return const SizedBox.expand();
+                        },
                       ),
               ),
             ),
@@ -784,6 +865,98 @@ void main() {
     },
   );
 
+  for (final platform in [1, 2]) {
+    test('static tab content consumes residual safe area once on platform '
+        '$platform', () {
+      final scheduler = DeterministicScheduler();
+      final owner = LayoutOwner();
+      final measurement = _BarMeasurement()
+        ..setHandler(
+          (request) => MeasurementResult(size: Size(request.maxWidth, 14)),
+        );
+      final bar = NavigationBar(
+        destinations: const [
+          NavigationDestination(icon: ordinary, label: 'Direct'),
+
+          NavigationDestination(icon: selected, label: 'Nested'),
+        ],
+      );
+      final configurations = [
+        for (final index in [0, 1, 0])
+          NativeControlRoot(
+            measurementService: measurement,
+
+            child: _StaticTabScaffold(index: index, bar: bar),
+          ),
+      ];
+      final root = configurations.first.createElement()
+        ..assignScheduler(scheduler)
+        ..updateMeasurementContext(
+          ConfiguredButtonMeasurementContext(
+            platform: platform,
+            osMajorVersion: platform == 1 ? 27 : 37,
+            osMinorVersion: 0,
+            osPatchVersion: 0,
+            mappingVersion: 9,
+            metricContextSerial: 1,
+            density: 1,
+            locale: 'en',
+            resourceIdentity: 'test',
+          ),
+        )
+        ..mount(null, null);
+      root.layoutNode.attach(owner);
+      const viewport = BoxConstraints.tightFor(width: 300, height: 200);
+
+      NativeNodeId? directId;
+      for (final (step, configuration) in configurations.indexed) {
+        if (step == 0) {
+          root.layoutNode.layout(viewport);
+        } else {
+          root.update(configuration);
+          scheduler.flush();
+          owner.flushLayout();
+        }
+        final nodes = root.materialise(root).nodes.values;
+        final name = step == 1 ? 'Nested' : 'Direct';
+        final top = nodes.singleWhere(
+          (node) => node.properties['text'] == NativeValue.string('$name top'),
+        );
+        final bottom = nodes.singleWhere(
+          (node) =>
+              node.properties['text'] == NativeValue.string('$name bottom'),
+        );
+        final footer = nodes.singleWhere(
+          (node) => node.viewType.value == 'NavigationBar',
+        );
+        final parents = {
+          for (final node in nodes)
+            for (final child in node.children) child: node,
+        };
+        Rect frameInRoot(NativeNode node) {
+          var frame = node.frame;
+          for (
+            var parent = parents[node.id];
+            parent != null;
+            parent = parents[parent.id]
+          ) {
+            frame = frame.translate(parent.frame.left, parent.frame.top);
+          }
+          return frame;
+        }
+
+        expect(frameInRoot(top), const Rect.fromLTWH(9, 21, 278, 14));
+        expect(frameInRoot(bottom).bottom, frameInRoot(footer).top - 20);
+        if (step != 1) {
+          directId ??= top.id;
+          expect(top.id, directId);
+        }
+      }
+      root.deactivate();
+      root.unmount();
+    });
+  }
+
   const nestedAppBar = AppBar(title: Text('Chats'), titleSize: .large);
   const explicitPadding = EdgeInsets.only(bottom: 20);
   for (final (innerAppBar, padding, additionalPadding, singleChild) in [
@@ -890,6 +1063,101 @@ void main() {
       root.deactivate();
       root.unmount();
     });
+  }
+
+  for (final (singleChild, nestedSafeArea) in [
+    (false, true),
+    (true, false),
+    (true, true),
+  ]) {
+    test(
+      'standalone primary scroll adds residual safe area to authored '
+      'padding (single child=$singleChild, nested SafeArea=$nestedSafeArea)',
+      () {
+        final scheduler = DeterministicScheduler();
+        final owner = LayoutOwner();
+        final measurement = _BarMeasurement()
+          ..setHandler(
+            (request) => MeasurementResult(size: Size(request.maxWidth, 14)),
+          );
+        final footer = NavigationBar(
+          destinations: const [
+            NavigationDestination(icon: ordinary, label: 'Home'),
+
+            NavigationDestination(icon: selected, label: 'Profile'),
+          ],
+        );
+        final configurations = [
+          for (final index in [1, 0, 1, 0])
+            NativeControlRoot(
+              measurementService: measurement,
+
+              child: _StandaloneScrollScaffold(
+                index: index,
+                keyboard: 0,
+                safeArea: const EdgeInsets.fromLTRB(7, 18, 9, 24),
+                scrollPadding: const EdgeInsets.fromLTRB(2, 3, 4, 20),
+                singleChild: singleChild,
+                nestedSafeArea: nestedSafeArea,
+                footer: footer,
+              ),
+            ),
+        ];
+        final root = configurations.first.createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 1,
+              osMajorVersion: 27,
+              osMinorVersion: 0,
+              osPatchVersion: 0,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+            ),
+          )
+          ..mount(null, null);
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(
+          const BoxConstraints.tightFor(width: 300, height: 200),
+        );
+
+        NativeNodeId? scrollId;
+        for (final (index, configuration) in configurations.skip(1).indexed) {
+          root.update(configuration);
+          scheduler.flush();
+          owner.flushLayout();
+          if (index == 1) continue;
+
+          final nodes = root.materialise(root).nodes.values;
+          final scroll = nodes.singleWhere(
+            (node) => node.viewType.value == 'UIScrollView',
+          );
+          scrollId ??= scroll.id;
+          expect(scroll.id, scrollId);
+          expect(scroll.frame.height, 200);
+          expect(
+            scroll.properties['contentHeight'],
+            const NativeValue.double(897),
+          );
+          if (nestedSafeArea) {
+            final marker = nodes.singleWhere(
+              (node) =>
+                  node.properties['text'] ==
+                  const NativeValue.string('Safe-area marker'),
+            );
+            expect(marker.frame.left, 9);
+            expect(marker.frame.top, 21);
+            expect(marker.frame.width, 278);
+          }
+        }
+
+        root.deactivate();
+        root.unmount();
+      },
+    );
   }
 
   test(

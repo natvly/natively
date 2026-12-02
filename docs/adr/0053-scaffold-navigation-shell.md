@@ -159,10 +159,43 @@ additive to the measured clearance. The independent
 selector retains its app-controlled body, native tab interaction and
 transparent touch-through outside interactive tab controls.
 
+An eligible standalone primary scroll without native automatic insets adds
+the remaining top, left and right body safe-area padding to its authored
+content padding. It consumes those edges for descendants so an inner
+`SafeArea` does not add them again. This uses the residual Scaffold
+`MediaQuery`, including any edges consumed by an outer `SafeArea` or
+managed chrome. The resting bottom obstruction keeps its existing owner.
+Scroll views outside this viewport retain their ordinary padding rules.
+
+When another eligible branch uses the same extended viewport, an inactive
+nonautomatic branch retains the clearance it already applied. Retention
+requires the same footer owner, measured bottom obstruction, viewport
+constraints and physical side insets. The outgoing branch keeps its already
+applied top padding while hidden because the shared route can publish the
+incoming branch's AppBar in its top inset. The current top inset is applied
+when the branch becomes visible. A change to the shared footer or viewport
+withdraws retained clearance. The inactive scroll never becomes the primary
+candidate. UIKit remains responsible for its scroll offset.
+
 The detached controller owns active Search and its results viewport.
 A measured top presentation keeps the existing top-slot obstruction.
 The paired viewport keeps its native policy. The standalone minimization
 amendment below describes its native scroll association.
+
+### Residual safe area for ordinary page content
+
+The Scaffold's measured body outlet consumes the residual safe area for
+ordinary iOS and Android bodies. The Navigator's existing route-content
+outlet provides the same policy for a bare ordinary page. A nested Scaffold,
+detached presentation or native automatic-inset scroll keeps ownership of its
+own viewport. For a static body, the outlet insets the content without moving
+the route or Scaffold background. A directly owned nonautomatic scroll adds
+the residual edges to authored content padding, preserving the scrolling
+viewport. Both paths remove only the edges they consume from descendant
+`MediaQuery`; a nested `SafeArea` therefore contributes its own minimum or
+authored padding once. Existing bar, keyboard and accessory reservations are
+measured first. Explicit Scaffold body extension and separate sheet and
+overlay policies retain their existing geometry.
 
 ## Native label policy, tooltips and paired availability
 

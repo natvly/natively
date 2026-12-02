@@ -77,25 +77,26 @@ class _BoxScrollContents extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final automatic = NativelyPrimaryScrollScope.automaticOf(context);
+    final scope = NativelyPrimaryScrollScope.of(context);
     final media = MediaQuery.maybeOf(context);
     final vertical = view.scrollDirection == Axis.vertical;
-    final automaticPadding = media == null || automatic
+    final managedPadding =
+        scope != null && (scope.automatic || scope.ordinarySafeArea != null);
+    final automaticPadding = media == null || managedPadding
         ? EdgeInsets.zero
         : vertical
         ? media.padding.copyWith(left: 0, right: 0)
         : media.padding.copyWith(top: 0, bottom: 0);
     final padding = view.padding ?? automaticPadding;
-    final standaloneBottomPadding =
-        NativelyPrimaryScrollScope.standaloneBottomPaddingOf(context);
+    final additionalPadding = scope?.additionalPadding ?? EdgeInsets.zero;
     final viewport = LazyScrollView(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
       shrinkWrap: view.shrinkWrap,
       keepsEndVisible: view.keepsEndVisible,
-      padding: standaloneBottomPadding == 0
+      padding: additionalPadding == EdgeInsets.zero
           ? padding
-          : padding + EdgeInsets.only(bottom: standaloneBottomPadding),
+          : padding + additionalPadding,
       controller: view.controller,
       cacheExtent: resolveNativelyCacheExtent(view),
       keyboardDismissBehavior:
@@ -106,8 +107,8 @@ class _BoxScrollContents extends StatelessWidget {
     );
     if (media == null) return viewport;
 
-    final remaining = automatic
-        ? media.removePadding(removeTop: true, removeBottom: true)
+    final remaining = managedPadding
+        ? scope.contentMedia(media)
         : view.padding != null
         ? media
         : media.copyWith(

@@ -108,7 +108,7 @@ export 'src/padding.dart';
 export 'src/page_view.dart';
 export 'src/parent_data_widget.dart';
 export 'src/safe_area.dart';
-export 'src/scaffold.dart' hide PairedLegacyAccessoryBody;
+export 'src/scaffold.dart' hide OrdinaryPageBody, PairedLegacyAccessoryBody;
 export 'src/scroll_controller.dart' hide NativelyPagePosition;
 export 'src/scroll_view.dart';
 export 'src/scrollbar.dart';

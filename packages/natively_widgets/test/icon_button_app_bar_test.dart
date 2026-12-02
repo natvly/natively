@@ -3821,7 +3821,7 @@ void main() {
       expect(content.frame.top, 106);
       expect(bodyMedia!.padding.top, 0);
       expect(bodyMedia!.viewPadding.top, 0);
-      expect(bodyMedia!.padding.bottom, 34);
+      expect(bodyMedia!.padding.bottom, 0);
 
       fixture.update(_ManagedScreen(body: body, behind: true));
       expect(

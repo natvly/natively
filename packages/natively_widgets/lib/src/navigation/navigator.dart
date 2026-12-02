@@ -2164,7 +2164,13 @@ class _RouteContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = route;
-    if (current is NativePageRoute<dynamic>) return current.builder(context);
-    return (current as _PageRoute<dynamic>).build(context);
+    final content = current is NativePageRoute<dynamic>
+        ? current.builder(context)
+        : (current as _PageRoute<dynamic>).build(context);
+    final activity = context
+        .getInheritedWidgetOfExactType<NavigationActivity>();
+    return activity?.isSheet == true
+        ? content
+        : OrdinaryPageBody(child: content);
   }
 }

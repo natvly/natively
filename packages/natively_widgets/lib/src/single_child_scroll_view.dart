@@ -176,29 +176,22 @@ class _SingleChildScrollContents extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final automatic = NativelyPrimaryScrollScope.automaticOf(context);
+    final scope = NativelyPrimaryScrollScope.of(context);
     final media = MediaQuery.maybeOf(context);
     final child = view.child;
-    final standaloneBottomPadding =
-        NativelyPrimaryScrollScope.standaloneBottomPaddingOf(context);
+    final additionalPadding = scope?.additionalPadding ?? EdgeInsets.zero;
     return _NativelySingleChildScrollView(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
-      padding: standaloneBottomPadding == 0
+      padding: additionalPadding == EdgeInsets.zero
           ? view.padding
-          : (view.padding ?? EdgeInsets.zero) +
-                EdgeInsets.only(bottom: standaloneBottomPadding),
+          : (view.padding ?? EdgeInsets.zero) + additionalPadding,
       controller: view.controller,
       keyboardDismissBehavior:
           view.keyboardDismissBehavior ??
           ScrollViewKeyboardDismissBehavior.manual,
       child: media != null && child != null
-          ? MediaQuery(
-              data: automatic
-                  ? media.removePadding(removeTop: true, removeBottom: true)
-                  : media,
-              child: child,
-            )
+          ? MediaQuery(data: scope?.contentMedia(media) ?? media, child: child)
           : child,
     );
   }

@@ -6365,7 +6365,7 @@ void main() {
                       decoration: BoxDecoration(color: Color(0xFF124578)),
                     ),
 
-                    if (wireVersion == 13)
+                    if (wireVersion == 10 || wireVersion == 13)
                       ListView.builder(
                         itemCount: 25,
                         itemExtent: 50,
@@ -6459,18 +6459,43 @@ void main() {
             );
             expect(
               scroll().properties['contentHeight'],
-              NativeValue.double(underlap ? 1264 : 1200),
+              NativeValue.double(underlap ? 1323 : 1259),
             );
           } else {
             expect(bar().frame.height, 139);
             expect(
               scroll().properties['contentHeight'],
-              const NativeValue.double(1339),
+              // 1200 pt of content, 59 pt of top safe area, and 139 pt
+              // of resting bar and accessory clearance in this environment.
+              const NativeValue.double(1398),
             );
+            final selectedScrollId = scroll().id;
+            NativeValue? extent(NativeNodeId id) =>
+                engine.committedSnapshot[id]!.properties['contentHeight'];
+
+            bindings.batches.clear();
+            show(withOtherScroll: true);
+            expect(extent(selectedScrollId), const NativeValue.double(1398));
+            show();
+            expect(extent(selectedScrollId), const NativeValue.double(1398));
+            expect(
+              bindings.batches
+                  .expand((batch) => batch.mutations)
+                  .whereType<ScrollToMutation>(),
+              isEmpty,
+            );
+
+            show(withOtherScroll: true);
+            allocate(1, 142);
+            expect(extent(selectedScrollId), const NativeValue.double(1259));
+            allocate(1, clearance);
+            expect(extent(selectedScrollId), const NativeValue.double(1259));
+            show();
+            expect(extent(selectedScrollId), const NativeValue.double(1398));
           }
           if (underlap) {
             final selectedScrollId = scroll().id;
-            final endpoint = 1264 - scroll().frame.height;
+            final endpoint = 1323 - scroll().frame.height;
             final offset = ByteData(8)..setFloat64(0, endpoint, Endian.little);
             bindings.dispatchNativeEvent(
               selectedScrollId.value,
@@ -6493,12 +6518,12 @@ void main() {
             expect(extent(otherScrollId), const NativeValue.double(1250));
             show(withOtherScroll: true);
             expect(scroll().frame.height, initialScroll.height);
-            expect(extent(selectedScrollId), const NativeValue.double(1264));
-            expect(extent(otherScrollId), const NativeValue.double(1314));
+            expect(extent(selectedScrollId), const NativeValue.double(1323));
+            expect(extent(otherScrollId), const NativeValue.double(1373));
 
             show();
-            expect(extent(selectedScrollId), const NativeValue.double(1264));
-            expect(extent(otherScrollId), const NativeValue.double(1314));
+            expect(extent(selectedScrollId), const NativeValue.double(1323));
+            expect(extent(otherScrollId), const NativeValue.double(1373));
 
             bindings.dispatchNativeEvent(
               0,
@@ -6509,15 +6534,15 @@ void main() {
             );
             adapter.drain();
             expect(extent(selectedScrollId), const NativeValue.double(1200));
-            expect(extent(otherScrollId), const NativeValue.double(1250));
+            expect(extent(otherScrollId), const NativeValue.double(1309));
             bindings.dispatchNativeEvent(
               0,
               '__natively_environment__',
               NativeEnvironmentCodec.encodeRoot(bindings.queryEnvironment()!),
             );
             adapter.drain();
-            expect(extent(selectedScrollId), const NativeValue.double(1264));
-            expect(extent(otherScrollId), const NativeValue.double(1250));
+            expect(extent(selectedScrollId), const NativeValue.double(1323));
+            expect(extent(otherScrollId), const NativeValue.double(1309));
             show(withOtherScroll: true);
             show();
 
@@ -6530,13 +6555,13 @@ void main() {
                       node.properties['backgroundColor'] ==
                       const NativeColorValue(0xFF124578),
                 );
-            expect(staticBody.frame.height, initialScroll.height - 64);
+            expect(staticBody.frame.height, initialScroll.height - 64 - 59);
             show();
             expect(scroll().id, selectedScrollId);
             expect(scroll().frame.height, initialScroll.height);
             expect(
               scroll().properties['contentHeight'],
-              const NativeValue.double(1264),
+              const NativeValue.double(1323),
             );
             expect(
               bindings.batches
@@ -6581,7 +6606,7 @@ void main() {
             expect(bar().frame.height, 148);
             expect(
               scroll().properties['contentHeight'],
-              const NativeValue.double(1348),
+              const NativeValue.double(1407),
             );
           }
           show(label: 'Updated');
@@ -6604,14 +6629,14 @@ void main() {
             );
             expect(
               other.properties['contentHeight'],
-              const NativeValue.double(1250),
+              const NativeValue.double(1309),
             );
           }
           expect(engine.committedSnapshot[root], isNull);
           expect(bar().eventTypes, isNot(contains('tabAccessoryViewport')));
           expect(
             scroll().properties['contentHeight'],
-            NativeValue.double(legacy ? 1200 : 1283),
+            NativeValue.double(legacy ? 1259 : 1342),
           );
           expect(scroll().frame, initialScroll);
           expect(bar().frame, initialBar);
@@ -9567,6 +9592,17 @@ void main() {
       expect(built.single.toString(), location);
       expect(homeBuilds, 0);
       expect(fixture.ingress.acknowledged, hasLength(1));
+      final fallback = activeSessionForTesting!
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .singleWhere(
+            (node) =>
+                node.properties['text'] ==
+                const NativeValue.string('Custom fallback'),
+          );
+      expect(fallback.frame.top, 59);
 
       fixture.ingress.deliver(
         NativeIngressDelivery(
@@ -11245,7 +11281,7 @@ void main() {
                 contains(
                   failInLayout
                       ? 'Layout node: _FailingLayoutNode'
-                      : '_DestinationBuildFailure ← _RouteContent',
+                      : 'Widget ancestry: _DestinationBuildFailure',
                 ),
               );
               if (canInspectRoute) {

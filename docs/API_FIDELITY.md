@@ -1474,8 +1474,13 @@ through existing ADR-0035 before layout/materialisation and one canonical commit
 The iOS 26+ standalone UIKit bar adds a native presentation exception to
 unextended body geometry. Its eligible primary scroll body fills the
 viewport behind the floating bar and retains the measured resting
-clearance. Constructor values and the complete pinned Scaffold inventory
-above keep their existing classifications. Generic and explicit
+clearance. Ordinary Natively page bodies also consume residual system safe
+area. A bounded static body is inset by its Scaffold or bare route content
+outlet. A directly owned nonautomatic scroll uses additive content padding
+and consumes the corresponding descendant media padding. This is an
+intentional deviation from Flutter's ordinary `Scaffold` body, which
+leaves those unconsumed edges to the app. Constructor values and the complete
+pinned Scaffold inventory above keep their existing classifications. Explicit
 `extendBody` behavior continues to follow the existing subset.
 [Standalone viewport check](tasks/phase_15_ios_standalone_tab_overlay.md).
 

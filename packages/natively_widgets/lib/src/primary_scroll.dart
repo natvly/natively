@@ -4,6 +4,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'indexed_stack.dart';
+import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 import 'navigation/activity.dart';
@@ -15,6 +16,7 @@ typedef StandaloneTabOverlap = ({
   double height,
   double systemBottom,
   NativeNodeId? hostedScroll,
+  ({Element scaffold, double obstruction})? modernClearanceOwner,
   bool retainsInactiveClearance,
 });
 
@@ -30,18 +32,22 @@ class ScaffoldScrollScope extends InheritedWidget {
   const ScaffoldScrollScope({
     required this.overlap,
     required this.invalidate,
+    this.ordinaryScrollInsets = false,
     required super.child,
   });
 
   final StandaloneTabOverlap? overlap;
   final VoidCallback? invalidate;
+  final bool ordinaryScrollInsets;
 
   static ScaffoldScrollScope? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ScaffoldScrollScope>();
 
   @override
   bool updateShouldNotify(ScaffoldScrollScope oldWidget) =>
-      overlap != oldWidget.overlap || invalidate != oldWidget.invalidate;
+      overlap != oldWidget.overlap ||
+      invalidate != oldWidget.invalidate ||
+      ordinaryScrollInsets != oldWidget.ordinaryScrollInsets;
 }
 
 bool isVerticalPrimaryScrollCandidate(Element element) {
@@ -122,6 +128,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
   const NativelyPrimaryScrollScope({
     required this.automatic,
     required this.standaloneBottomPadding,
+    this.ordinarySafeArea,
     this.editorAutomatic = false,
     this.materialSheet = false,
     required super.child,
@@ -129,6 +136,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
 
   final bool automatic;
   final double standaloneBottomPadding;
+  final EdgeInsets? ordinarySafeArea;
   final bool editorAutomatic;
   final bool materialSheet;
 
@@ -144,16 +152,36 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
     return scope != null && (scope.automatic || scope.materialSheet);
   }
 
+  static NativelyPrimaryScrollScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>();
+
   static double standaloneBottomPaddingOf(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>()
-          ?.standaloneBottomPadding ??
-      0;
+      of(context)?.standaloneBottomPadding ?? 0;
+
+  EdgeInsets get additionalPadding {
+    final safeArea = ordinarySafeArea ?? EdgeInsets.zero;
+    return safeArea.copyWith(bottom: safeArea.bottom + standaloneBottomPadding);
+  }
+
+  MediaQueryData contentMedia(MediaQueryData media) {
+    if (automatic) {
+      return media.removePadding(removeTop: true, removeBottom: true);
+    }
+    return ordinarySafeArea != null
+        ? media.removePadding(
+            removeLeft: true,
+            removeTop: true,
+            removeRight: true,
+            removeBottom: true,
+          )
+        : media;
+  }
 
   @override
   bool updateShouldNotify(NativelyPrimaryScrollScope oldWidget) =>
       automatic != oldWidget.automatic ||
       standaloneBottomPadding != oldWidget.standaloneBottomPadding ||
+      ordinarySafeArea != oldWidget.ordinarySafeArea ||
       editorAutomatic != oldWidget.editorAutomatic ||
       materialSheet != oldWidget.materialSheet;
 }
@@ -313,6 +341,13 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   bool _automatic = false;
   bool _materialSheet = false;
   double _standaloneBottomPadding = 0;
+  EdgeInsets? _bodySafeArea;
+  ({
+    ({Element scaffold, double obstruction}) owner,
+    BoxConstraints viewport,
+    EdgeInsets safeArea,
+  })?
+  _modernClearance;
   Element? _selectionBoundary;
   bool _nested = false;
 
@@ -333,6 +368,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         automatic: _automatic,
         materialSheet: _materialSheet,
         standaloneBottomPadding: _standaloneBottomPadding,
+        ordinarySafeArea: _bodySafeArea,
         child: content,
       );
     }
@@ -478,24 +514,55 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     final (automatic: automatic, materialSheet: materialSheet) =
         _routeOwnership();
     final visible = isIndexedStackBranchVisible(this);
+    final scope = ScaffoldScrollScope.of(this);
     final overlap =
         !_nested &&
             (visible || _standaloneBottomPadding > 0) &&
             isVerticalPrimaryScrollCandidate(this)
-        ? ScaffoldScrollScope.of(this)?.overlap
+        ? scope?.overlap
         : null;
     final hostedScroll = overlap?.hostedScroll;
     final hosted =
         automatic &&
         hostedScroll != null &&
         hostedScroll == standalonePrimaryScrollId(this);
+    final clearanceOwner = overlap?.modernClearanceOwner;
+    final residual = MediaQuery.maybeOf(this)?.padding ?? EdgeInsets.zero;
+    final clearance = !automatic && clearanceOwner != null
+        ? (
+            owner: clearanceOwner,
+            viewport: layoutNode.constraints!,
+            safeArea: residual.copyWith(bottom: 0),
+          )
+        : null;
+    final previous = _modernClearance;
+    final retainModernClearance =
+        !visible &&
+        clearance != null &&
+        previous != null &&
+        clearance.owner == previous.owner &&
+        clearance.viewport == previous.viewport &&
+        clearance.safeArea.left == previous.safeArea.left &&
+        clearance.safeArea.right == previous.safeArea.right &&
+        _standaloneBottomPadding == overlap!.height;
+    final modernClearance = visible
+        ? clearance
+        : retainModernClearance
+        ? previous
+        : null;
+    final ordinaryScroll =
+        !_nested && !automatic && scope?.ordinaryScrollInsets == true;
+    final bodySafeArea =
+        modernClearance?.safeArea ??
+        (ordinaryScroll ? (visible ? residual : _bodySafeArea) : null);
     var padding = 0.0;
     if (overlap != null && !hosted) {
       if (visible) {
         padding = (overlap.height - (automatic ? overlap.systemBottom : 0.0))
             .clamp(0.0, overlap.height);
-      } else if (overlap.retainsInactiveClearance &&
-          _standaloneBottomPadding == overlap.height) {
+      } else if (retainModernClearance ||
+          (overlap.retainsInactiveClearance &&
+              _standaloneBottomPadding == overlap.height)) {
         // Both branches still share the extended viewport. Removing the
         // resting padding here would clamp the hidden scroll's endpoint.
         padding = _standaloneBottomPadding;
@@ -504,7 +571,9 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
     if (_automatic == automatic &&
         _materialSheet == materialSheet &&
-        _standaloneBottomPadding == padding) {
+        _standaloneBottomPadding == padding &&
+        _bodySafeArea == bodySafeArea &&
+        _modernClearance == modernClearance) {
       return;
     }
 
@@ -519,6 +588,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         automatic: automatic,
         materialSheet: materialSheet,
         standaloneBottomPadding: padding,
+        ordinarySafeArea: bodySafeArea,
         child: next.content,
       );
       configureChild(0, configuration);
@@ -526,6 +596,8 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       _automatic = automatic;
       _materialSheet = materialSheet;
       _standaloneBottomPadding = padding;
+      _bodySafeArea = bodySafeArea;
+      _modernClearance = modernClearance;
     });
   }
 }

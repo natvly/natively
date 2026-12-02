@@ -478,11 +478,11 @@ void main() {
       );
       final bar = fixture.single('AppBar');
       expect(bar.frame.height, 180);
-      // 800 total - 40 status inset - 180 intrinsic content = 580 body.
+      // Exclude the 40 pt status inset, 180 pt bar, and 20 pt bottom inset.
       final body = fixture.nodes.singleWhere(
         (n) => n.properties['text'] == const NativeValue.string('Static body'),
       );
-      expect(body.frame.height, 580);
+      expect(body.frame.height, 560);
       final leading = fixture.nodes.singleWhere(
         (n) => n.properties['title'] == const NativeValue.string('Lead'),
       );
@@ -516,7 +516,7 @@ void main() {
         (n) => n.properties['text'] == const NativeValue.string('Static body'),
       );
       // The parent allocates 300 rather than the 180 intrinsic points.
-      expect(body.frame.height, 800 - 40 - 300);
+      expect(body.frame.height, 800 - 40 - 300 - 20);
     },
   );
 

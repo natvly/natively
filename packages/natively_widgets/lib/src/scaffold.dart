@@ -27,8 +27,8 @@ import 'text_field.dart';
 
 /// Optional finite screen composition with generic application-widget bars.
 ///
-/// The body retains unconsumed safe-area information. Bottom keyboard exclusion
-/// defaults to enabled for the body/action pocket. The bottom bar stays at the
+/// Ordinary page content consumes remaining system safe-area padding. Bottom
+/// keyboard exclusion defaults to enabled for the body/action pocket. The bottom bar stays at the
 /// local bottom when covered by the keyboard. Bars are generic widgets.
 class Scaffold extends StatelessWidget {
   const Scaffold({
@@ -43,8 +43,10 @@ class Scaffold extends StatelessWidget {
     this.extendBody = false,
   });
 
-  /// Main content. Null leaves the body empty; residual safe-area information
-  /// remains available to this subtree rather than becoming implicit padding.
+  /// Main content. Null leaves the body empty. Ordinary static content is
+  /// inset by the residual system safe area. An eligible primary scroll uses
+  /// content insets and keeps its viewport. Explicit extension and sheet
+  /// bodies preserve their presentation-specific bounds.
   final Widget? body;
 
   /// Top content, measured as an ordinary widget or hosted as a native [AppBar].
@@ -165,6 +167,11 @@ class Scaffold extends StatelessWidget {
         floatingActionButton: floatingActionButton,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
         extendBody: extendBody,
+        ordinarySafeArea:
+            (host?.platform == 1 || android) &&
+            !extendBody &&
+            !extendBodyBehindAppBar &&
+            !NavigationActivity.isSheetOf(context),
         belowBarPrimaryScroll:
             context
                 .dependOnInheritedWidgetOfExactType<NavigationActivity>()
@@ -309,6 +316,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
     required this.extendBody,
     this.belowBarPrimaryScroll = false,
     this.pairedAccessoryClearance = 0,
+    this.ordinarySafeArea = false,
   });
 
   final MediaQueryData? media;
@@ -324,6 +332,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   final bool extendBody;
   final bool belowBarPrimaryScroll;
   final double pairedAccessoryClearance;
+  final bool ordinarySafeArea;
 
   @override
   MultiChildLayoutElement createElement() => _ScaffoldSlotsElement(this);
@@ -415,7 +424,10 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         widget is! AppBarEnvelope &&
         widget is! IndexedStack &&
         widget is! _ScaffoldBodyBoundary &&
-        !(widget is Padding && widget.padding == EdgeInsets.zero) &&
+        !(widget is Padding &&
+            (widget.padding == EdgeInsets.zero ||
+                element.parent?.widget is _OrdinaryBodyOutlet)) &&
+        widget is! OrdinaryPageBody &&
         !scaffoldBodyStack) {
       return false;
     }
@@ -617,6 +629,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         ) ||
         previous.extendBodyBehindAppBar != newWidget.extendBodyBehindAppBar ||
         previous.extendBody != newWidget.extendBody ||
+        previous.ordinarySafeArea != newWidget.ordinarySafeArea ||
         previous.belowBarPrimaryScroll != newWidget.belowBarPrimaryScroll ||
         previous.pairedAccessoryClearance !=
             newWidget.pairedAccessoryClearance ||
@@ -691,6 +704,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
                 ? 0.0
                 : configuration.media?.viewPadding.bottom ?? 0.0,
             hostedScroll: _hostedScroll,
+            modernClearanceOwner: legacyUnderlap
+                ? null
+                : (scaffold: this, obstruction: obstruction),
             retainsInactiveClearance: legacyStandalone,
           )
         : null;
@@ -753,6 +769,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         configuration.floatingActionButton,
         overlap,
         footer == null && !legacyPaired,
+        configuration.ordinarySafeArea,
         standaloneBar || _observesStandaloneScroll || _usesManagedBodyTop
             ? _invalidateBodyGeometry
             : null,
@@ -853,6 +870,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
   Widget? _action;
   StandaloneTabOverlap? _overlap;
   bool _inheritsFooterOverlap = false;
+  bool _ordinarySafeArea = false;
   VoidCallback? _invalidateGeometry;
   bool _editorAutomatic = false;
 
@@ -869,6 +887,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     Widget? action,
     StandaloneTabOverlap? overlap,
     bool inheritsFooterOverlap,
+    bool ordinarySafeArea,
     VoidCallback? invalidateGeometry,
     bool editorAutomatic,
   ) {
@@ -878,6 +897,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
         _actionBottom == actionBottom &&
         _overlap == overlap &&
         _inheritsFooterOverlap == inheritsFooterOverlap &&
+        _ordinarySafeArea == ordinarySafeArea &&
         _invalidateGeometry == invalidateGeometry &&
         _editorAutomatic == editorAutomatic &&
         identical(_body, body) &&
@@ -892,6 +912,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
       actionBottom: actionBottom,
       overlap: overlap,
       inheritsFooterOverlap: inheritsFooterOverlap,
+      ordinarySafeArea: ordinarySafeArea,
       invalidateGeometry: invalidateGeometry,
       editorAutomatic: editorAutomatic,
     );
@@ -909,6 +930,7 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
     _action = action;
     _overlap = overlap;
     _inheritsFooterOverlap = inheritsFooterOverlap;
+    _ordinarySafeArea = ordinarySafeArea;
     _invalidateGeometry = invalidateGeometry;
     _editorAutomatic = editorAutomatic;
   }
@@ -922,6 +944,7 @@ class _ScaffoldBody extends StatelessWidget {
     required this.actionBottom,
     required this.overlap,
     required this.inheritsFooterOverlap,
+    required this.ordinarySafeArea,
     required this.invalidateGeometry,
     required this.editorAutomatic,
   });
@@ -932,6 +955,7 @@ class _ScaffoldBody extends StatelessWidget {
   final double actionBottom;
   final StandaloneTabOverlap? overlap;
   final bool inheritsFooterOverlap;
+  final bool ordinarySafeArea;
   final VoidCallback? invalidateGeometry;
   final bool editorAutomatic;
 
@@ -946,6 +970,7 @@ class _ScaffoldBody extends StatelessWidget {
         _ScaffoldBodyContent(
           overlap: overlap,
           inheritsFooterOverlap: inheritsFooterOverlap,
+          ordinarySafeArea: ordinarySafeArea,
           invalidateGeometry: invalidateGeometry,
           editorAutomatic: editorAutomatic,
 
@@ -974,6 +999,7 @@ class _ScaffoldBodyContent extends StatelessWidget {
   const _ScaffoldBodyContent({
     required this.overlap,
     required this.inheritsFooterOverlap,
+    required this.ordinarySafeArea,
     required this.invalidateGeometry,
     required this.editorAutomatic,
     required this.child,
@@ -981,6 +1007,7 @@ class _ScaffoldBodyContent extends StatelessWidget {
 
   final StandaloneTabOverlap? overlap;
   final bool inheritsFooterOverlap;
+  final bool ordinarySafeArea;
   final VoidCallback? invalidateGeometry;
   final bool editorAutomatic;
   final Widget? child;
@@ -988,10 +1015,11 @@ class _ScaffoldBodyContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ancestor = ScaffoldScrollScope.of(context);
-    return ScaffoldScrollScope(
+    return OrdinaryPageBody(
       // An inner AppBar can invalidate its layout without owning footer clearance.
       overlap: inheritsFooterOverlap ? ancestor?.overlap : overlap,
       invalidate: invalidateGeometry ?? ancestor?.invalidate,
+      enabled: ordinarySafeArea,
 
       child: child is TextField
           ? NativelyPrimaryScrollScope(
@@ -1002,6 +1030,176 @@ class _ScaffoldBodyContent extends StatelessWidget {
               child: child!,
             )
           : child ?? const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Retained content outlet shared by measured Scaffolds and bare pages.
+class OrdinaryPageBody extends MultiChildLayoutWidget {
+  const OrdinaryPageBody({
+    required this.child,
+    this.enabled = true,
+    this.overlap,
+    this.invalidate,
+  });
+
+  final Widget child;
+  final bool enabled;
+  final StandaloneTabOverlap? overlap;
+  final VoidCallback? invalidate;
+
+  @override
+  MultiChildLayoutElement createElement() => _OrdinaryPageBodyElement(this);
+
+  @override
+  LayoutNode createLayoutNode() =>
+      throw StateError('The mounted body outlet installs its layout callback.');
+
+  @override
+  void updateLayoutNode(BuildContext context, LayoutNode node) {}
+}
+
+class _OrdinaryPageBodyElement extends MultiChildLayoutElement {
+  _OrdinaryPageBodyElement(OrdinaryPageBody super.widget);
+
+  Widget? _content;
+  EdgeInsets _padding = EdgeInsets.zero;
+  bool _scrollInsets = false;
+
+  @override
+  List<Widget> get childConfigurations {
+    final body = widget as OrdinaryPageBody;
+    final current = _content;
+    if (current is! _OrdinaryBodyOutlet || !identical(current.body, body)) {
+      _content = _outlet(body, _padding, _scrollInsets);
+    }
+    return [_content!];
+  }
+
+  _OrdinaryBodyOutlet _outlet(
+    OrdinaryPageBody body,
+    EdgeInsets padding,
+    bool scrollInsets,
+  ) => _OrdinaryBodyOutlet(
+    body: body,
+    padding: padding,
+    scrollInsets: scrollInsets,
+    invalidate: _invalidate,
+  );
+
+  void _invalidate() {
+    layoutNode.markNeedsLayout();
+    (widget as OrdinaryPageBody).invalidate?.call();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    layoutNode.markNeedsLayout();
+  }
+
+  @override
+  MultiChildLayoutNode createLayoutNode() => _OrdinaryBodyLayout(_configure);
+
+  void _configure() {
+    final body = widget as OrdinaryPageBody;
+    var padding = EdgeInsets.zero;
+    var scrollInsets = false;
+    if (body.enabled) {
+      final owner = _directBodyOwner(children.single);
+      scrollInsets = owner?.widget is NativelyPrimaryScroll;
+      if (owner == null &&
+          standalonePrimaryScrollId(
+                children.single,
+                requireAutomaticInsets: true,
+              ) ==
+              null) {
+        padding = MediaQuery.maybeOf(this)?.padding ?? EdgeInsets.zero;
+      }
+    }
+    if (_padding == padding && _scrollInsets == scrollInsets) return;
+    scheduler!.runLayoutConfiguration(this, () {
+      final outlet = _outlet(body, padding, scrollInsets);
+      configureChild(0, outlet);
+      _content = outlet;
+      _padding = padding;
+      _scrollInsets = scrollInsets;
+    });
+  }
+
+  Element? _directBodyOwner(Element element) {
+    if (element.widget is Scaffold ||
+        element.widget is NativelyPrimaryScroll ||
+        element is NativeControlElement && element.isPresentationRoot) {
+      return element;
+    }
+    if (element is LayoutElement &&
+        element.parent?.widget is! _OrdinaryBodyOutlet &&
+        element.widget is! IndexedStack &&
+        element.widget is! DecoratedBox) {
+      return null;
+    }
+    final active = <Element>[];
+    element.visitChildren((child) {
+      if (child.isActive && isActiveIndexedStackChild(child)) {
+        active.add(child);
+      }
+    });
+    return active.length == 1 ? _directBodyOwner(active.single) : null;
+  }
+}
+
+class _OrdinaryBodyLayout extends MultiChildLayoutNode {
+  _OrdinaryBodyLayout(this.configure);
+
+  final VoidCallback configure;
+
+  @override
+  void performLayout() {
+    configure();
+    final child = children.single;
+    child.layout(constraints!, parentUsesSize: true);
+    (child.parentData as BoxParentData).offset = Offset.zero;
+    size = child.size;
+  }
+}
+
+class _OrdinaryBodyOutlet extends StatelessWidget {
+  const _OrdinaryBodyOutlet({
+    required this.body,
+    required this.padding,
+    required this.scrollInsets,
+    required this.invalidate,
+  });
+
+  final OrdinaryPageBody body;
+  final EdgeInsets padding;
+  final bool scrollInsets;
+  final VoidCallback invalidate;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.maybeOf(context);
+    final content = ScaffoldScrollScope(
+      overlap: body.overlap,
+      invalidate: body.enabled ? invalidate : body.invalidate,
+      ordinaryScrollInsets: scrollInsets,
+      child: body.child,
+    );
+    return Padding(
+      padding: padding,
+
+      child: media == null
+          ? content
+          : MediaQuery(
+              data: media.removePadding(
+                removeLeft: padding.left > 0,
+                removeTop: padding.top > 0,
+                removeRight: padding.right > 0,
+                removeBottom: padding.bottom > 0,
+              ),
+              child: content,
+            ),
     );
   }
 }

@@ -593,7 +593,6 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
         if let localList { return localList }
 
         var appearance = UICollectionLayoutListConfiguration(appearance: .plain)
-        appearance.showsSeparators = false
         appearance.backgroundColor = .clear
         let list = NativelyNonScrollingTileCollection(
             frame: .zero,
@@ -846,11 +845,21 @@ final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
     }
 
     init() {
+        weak var owner: NativelyPlainList?
         var appearance = UICollectionLayoutListConfiguration(appearance: .plain)
-        appearance.showsSeparators = false
         appearance.backgroundColor = .clear
+        appearance.itemSeparatorHandler = { path, inherited in
+            if owner?.rows[path.item]?.input != nil { return inherited }
+
+            // A generic row supplies its own content and decoration.
+            var separator = inherited
+            separator.topSeparatorVisibility = .hidden
+            separator.bottomSeparatorVisibility = .hidden
+            return separator
+        }
         super.init(frame: .zero,
             collectionViewLayout: UICollectionViewCompositionalLayout.list(using: appearance))
+        owner = self
 
         backgroundColor = .clear
         contentInsetAdjustmentBehavior = .never
@@ -921,8 +930,11 @@ final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
             return (path, cell)
         }
 
-        let resized = visible.contains { path, cell in
-            cell.boundRow?.allocation.size != rows[path.item]?.allocation.size
+        let layoutChanged = visible.contains { path, cell in
+            let previous = cell.boundRow
+            let next = rows[path.item]
+            return previous?.allocation.size != next?.allocation.size ||
+                (previous?.input == nil) != (next?.input == nil)
         }
         for (path, cell) in visible where cell.boundRow?.anchor !== rows[path.item]?.anchor {
             cell.bind(nil)
@@ -930,7 +942,7 @@ final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
         for (path, cell) in visible where cell.boundRow != rows[path.item] {
             bind(cell, at: path)
         }
-        if resized { collectionViewLayout.invalidateLayout() }
+        if layoutChanged { collectionViewLayout.invalidateLayout() }
     }
 
     func move(to offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8) {

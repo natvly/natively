@@ -794,3 +794,24 @@ canonical anchors publish together. The host rejects a middle role whose
 section is missing, outside the reserved IDs, or contains native rows or
 labels. Several ordinary children can share one band if they are
 contiguous in canonical order. There is no app-facing selection flag.
+
+## Plain UIKit separators and typography
+
+The plain UIKit list configuration enables separators by default.
+Standalone ListTile lets the local list use that configuration. The
+shared collection keeps the native separator configuration for committed
+ListTile rows. It hides separators owned by generic rows and unprepared
+indices, which supply their own decoration. UIKit chooses the line
+geometry, insets and adaptive paint.
+
+On iOS 26.4 the shared and managed AppBar paths match stock UIKit's
+inter-row separator positions and colors with the same 60-point leading
+view at Large and Accessibility Medium, in light and dark. The managed
+AppBar path omits the stock reference's first top boundary. UIKit owns
+the separators inside that path's individual row hosts.
+
+Plain ListTile uses adaptive stock text roles. Its public API has no
+native title role, internal margin override or per-tile separator
+configuration. `ListView.separated` can insert an authored divider.
+Flutter 3.47.2 exposes explicit title styles and minimum tile geometry.
+Those row-style fields retain the dispositions in the pinned audit.

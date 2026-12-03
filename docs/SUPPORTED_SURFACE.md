@@ -137,7 +137,9 @@ mixed rows and standard direct or lazy builders. Generic scroll ownership
 continues for horizontal, reversed, shrink-wrapped, fixed-extent, custom
 cache, end-following, managed primary/chrome and non-manual keyboard
 dismissal options. Ordinary ListTile works in those lists on compatible
-hosts. ScrollController reports UIKit metrics and an explicit cold jump
+hosts. UIKit draws its native plain separators for ListTile rows.
+Generic rows in the shared collection supply their own decoration.
+ScrollController reports UIKit metrics and an explicit cold jump
 prepares its destination before physical relocation. Existing finite count
 requirements stay in effect. Android uses its existing generic lazy
 viewport and native Material rows.

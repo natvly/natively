@@ -2791,6 +2791,21 @@ Dart sends no imperative requests for this trigger, and UIKit emits no root
 lifecycle event. The export still reports 3 on iOS 16–17.3. Updated Dart
 accepts capabilities 3 and 4, and should ship alongside a capability 4 host.
 
+### Grouped ListView automatic system insets (ADR-0069)
+
+UIKit ListTile capability 9 includes capability 8. The ordinary property
+mutation `groupedListAutomaticInsets` accepts a Boolean or null only on
+`NativeGroupedList`. True selects UIKit's `.always` system inset adjustment.
+False and null restore `.never`. Dart emits the property only for the
+negotiated direct standalone grouped viewport on iOS 26 or later.
+The existing vertical content-padding properties still carry authored
+padding and any residual footer supplement. The existing NATM 30 fit is
+unchanged and accepts capability 9. The host enables automatic adjustment on
+a retained table before applying that batch's viewport expansion. UIKit then
+adjusts from the prior safe area as the navigation chrome settles. A clear,
+mixed policy writes, or retirement uses the ordinary mutation order. There is
+no new row envelope, event, scroll command or tab association.
+
 ### Live ListTile child slots (ADR-0069)
 
 Row descriptor version 5 is the existing prefix of thirteen fields with

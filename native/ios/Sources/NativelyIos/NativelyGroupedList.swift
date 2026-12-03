@@ -364,6 +364,13 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    func setAutomaticSystemInsets(_ enabled: Bool) {
+        let behavior: UIScrollView.ContentInsetAdjustmentBehavior = enabled ? .always : .never
+        if contentInsetAdjustmentBehavior != behavior {
+            contentInsetAdjustmentBehavior = behavior
+        }
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         scheduleMetrics()

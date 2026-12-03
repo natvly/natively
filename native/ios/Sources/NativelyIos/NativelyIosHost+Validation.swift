@@ -585,6 +585,12 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
+        case "groupedListAutomaticInsets":
+            guard viewType == "NativeGroupedList" else { return false }
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+            return false
+
         case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
             if viewType == "NativeGroupedList" {
                 guard ["contentPaddingTop", "contentPaddingBottom"].contains(name) else { return false }

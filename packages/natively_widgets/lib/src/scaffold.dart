@@ -1107,8 +1107,12 @@ class _OrdinaryPageBodyElement extends MultiChildLayoutElement {
     var scrollInsets = false;
     if (body.enabled) {
       final owner = _directBodyOwner(children.single);
-      scrollInsets = owner?.widget is NativelyPrimaryScroll;
-      if (owner == null &&
+      final scroll = owner?.widget;
+      scrollInsets =
+          scroll is NativelyPrimaryScroll &&
+          (!scroll.groupedTable || body.overlap?.modernClearanceOwner != null);
+      if ((owner == null ||
+              (scroll is NativelyPrimaryScroll && !scrollInsets)) &&
           standalonePrimaryScrollId(
                 children.single,
                 requireAutomaticInsets: true,

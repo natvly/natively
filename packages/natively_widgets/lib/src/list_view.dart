@@ -372,6 +372,8 @@ class ListView extends BoxScrollView {
               padding: padding,
               bands: bands,
               hideSeparators: hideSeparators,
+              supportsAutomaticInsets: root.supportsUIKitGroupedAutomaticInsets,
+              bodyScrollCandidate: primary ?? controller == null,
             );
           }
         } else {

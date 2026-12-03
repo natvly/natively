@@ -125,6 +125,13 @@ supplementary positions. Ordinary section builders, custom section labels and
 lists with alternate viewport options use the existing lazy list path.
 Capability 3 through 5 binaries retain the original direct-only grouped contract.
 Android accepts mixed declarations in its lazy Material list.
+On iOS 26 and later with UIKit capability 9, an eligible grouped ListView
+in a standalone floating NavigationBar body draws through the system
+edges. UIKit adjusts the resting content for the safe area. Authored
+vertical padding adds to that adjustment and to the measured remainder
+of the footer clearance. This uses the existing standalone body path.
+Earlier hosts and iOS versions retain their bounded grouped table.
+[ADR-0069](adr/0069-native-list-tiles-and-sections.md#ordinary-standalone-grouped-viewport).
 On iOS capability 5, an eligible ordinary forward finite ListView uses
 one plain UIKit collection with reusable stock cells. It works with
 mixed rows and standard direct or lazy builders. Generic scroll ownership

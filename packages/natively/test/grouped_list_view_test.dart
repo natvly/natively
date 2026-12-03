@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:natively/natively.dart';
+import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart'
@@ -10,6 +11,62 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:test/test.dart';
 
 void main() {
+  for (final (version, os, edgeInsets) in [
+    (9, 27, true),
+    (8, 27, false),
+    (9, 18, false),
+  ]) {
+    test('grouped viewport follows standalone chrome on iOS $os v$version', () {
+      final measure = _Measure();
+      final (root, layout) = _mount(
+        const _GroupedScaffoldFixture(),
+        measure,
+        platform: 1,
+        capability: version,
+        osMajorVersion: os,
+      );
+      final initial = _node(root, 'NativeGroupedList');
+      final frame = edgeInsets
+          ? const Rect.fromLTWH(0, 0, 300, 400)
+          : Rect.fromLTWH(0, 0, 284, os >= 26 ? 326 : 302);
+      expect(initial.frame, frame);
+      expect(
+        initial.properties['groupedListAutomaticInsets'],
+        edgeInsets ? const NativeValue.bool(true) : null,
+      );
+      expect(
+        initial.properties['contentPaddingTop'],
+        const NativeValue.double(5),
+      );
+      expect(
+        initial.properties['contentPaddingBottom'],
+        NativeValue.double(edgeInsets ? 20 + 56 - 24 : 20),
+      );
+
+      _replace(
+        root,
+        layout,
+        const _GroupedScaffoldFixture(primary: false),
+        measure,
+        version,
+      );
+      final cleared = _node(root, 'NativeGroupedList');
+      expect(cleared.id, initial.id);
+      expect(cleared.frame, Rect.fromLTWH(0, 0, 284, os >= 26 ? 326 : 302));
+      expect(cleared.properties['groupedListAutomaticInsets'], isNull);
+      expect(
+        cleared.properties['contentPaddingBottom'],
+        const NativeValue.double(20),
+      );
+
+      _replace(root, layout, const _GroupedScaffoldFixture(), measure, version);
+      final restored = _node(root, 'NativeGroupedList');
+      expect(restored.id, initial.id);
+      expect(restored.frame, frame);
+      expect(restored.properties, initial.properties);
+    });
+  }
+
   for (final (platform, capability) in [(1, 8), (2, 7)]) {
     test(
       'host $platform measures and mounts two independently keyed slots',
@@ -1274,6 +1331,13 @@ class _Measure extends FakeIntrinsicMeasurementService {
   final requests = <ListTileMeasurementRequest>[];
 
   @override
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => 56;
+
+  @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(100, 24), baseline: 18);
 
@@ -1294,11 +1358,16 @@ class _Measure extends FakeIntrinsicMeasurementService {
   _Measure service, {
   required int platform,
   required int capability,
+  int? osMajorVersion,
 }) {
-  final root = _config(child, service, capability).createElement();
+  final root = _config(child, service, capability).createElement()
+    ..assignScheduler(DeterministicScheduler());
   root.updateMeasurementContext(
     ConfiguredButtonMeasurementContext(
       platform: platform,
+      osMajorVersion: osMajorVersion,
+      osMinorVersion: osMajorVersion == null ? null : 0,
+      osPatchVersion: osMajorVersion == null ? null : 0,
       mappingVersion: 9,
       metricContextSerial: 13,
       density: 3,
@@ -1317,6 +1386,59 @@ class _Measure extends FakeIntrinsicMeasurementService {
   );
   layout.flushLayout();
   return (root, layout);
+}
+
+class _GroupedScaffoldFixture extends StatelessWidget {
+  const _GroupedScaffoldFixture({this.primary});
+
+  final bool? primary;
+
+  @override
+  Widget build(BuildContext context) {
+    const insets = EdgeInsets.fromLTRB(7, 18, 9, 24);
+    return MediaQuery(
+      data: const MediaQueryData(
+        size: Size(300, 400),
+        viewPadding: insets,
+        padding: insets,
+      ),
+
+      child: Scaffold(
+        body: Scaffold(
+          body: ListView(
+            primary: primary,
+            padding: const EdgeInsets.only(top: 5, bottom: 20),
+
+            children: const [
+              SizedBox(height: 40),
+
+              Section(children: [ListTile(title: Text('Profile'))]),
+            ],
+          ),
+        ),
+
+        bottomNavigationBar: NavigationBar(
+          destinations: const [
+            NavigationDestination(
+              icon: Icon.adaptive(
+                material: Icons.home,
+                sfSymbol: SFSymbols.house,
+              ),
+              label: 'Home',
+            ),
+
+            NavigationDestination(
+              icon: Icon.adaptive(
+                material: Icons.star,
+                sfSymbol: SFSymbols.star,
+              ),
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 NativeControlRoot _config(Widget child, _Measure service, int version) {

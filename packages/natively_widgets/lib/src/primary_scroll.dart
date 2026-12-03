@@ -81,7 +81,8 @@ NativeNodeId? standalonePrimaryScrollId(
     if (element is _PrimaryScrollElement) {
       // A replacement can be nominated before its first local layout records
       // the inset policy. Use the mounted route to check that policy.
-      return isVerticalPrimaryScrollCandidate(element) &&
+      return !(element.widget as NativelyPrimaryScroll).groupedTable &&
+              isVerticalPrimaryScrollCandidate(element) &&
               (!requireAutomaticInsets || element._isAutomatic())
           ? scrollIn(element)
           : null;
@@ -106,11 +107,13 @@ class NativelyPrimaryScroll extends MultiChildLayoutWidget {
     required this.candidate,
     required this.vertical,
     required this.content,
+    this.groupedTable = false,
   });
 
   final bool candidate;
   final bool vertical;
   final Widget content;
+  final bool groupedTable;
 
   @override
   MultiChildLayoutElement createElement() => _PrimaryScrollElement(this);
@@ -311,6 +314,7 @@ _routeScrollSelection(Element boundary) {
     }
     if (element is _PrimaryScrollElement) {
       final scroll = element.widget as NativelyPrimaryScroll;
+      if (scroll.groupedTable) return;
       scrolls.add(element);
       if (scrollDepth == 0 && scroll.candidate) {
         first ??= element;
@@ -442,8 +446,10 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   ({bool automatic, bool materialSheet}) _routeOwnership() {
     const none = (automatic: false, materialSheet: false);
-    if (!isIndexedStackBranchVisible(this)) return none;
     final configuration = widget as NativelyPrimaryScroll;
+    if (configuration.groupedTable || !isIndexedStackBranchVisible(this)) {
+      return none;
+    }
 
     Element? boundary = parent;
     while (boundary != null && boundary is! NativeControlRootElement) {
@@ -511,24 +517,40 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   void _configure() {
     final next = widget as NativelyPrimaryScroll;
-    final (automatic: automatic, materialSheet: materialSheet) =
+    final (automatic: routeAutomatic, materialSheet: materialSheet) =
         _routeOwnership();
     final visible = isIndexedStackBranchVisible(this);
     final scope = ScaffoldScrollScope.of(this);
     final overlap =
         !_nested &&
-            (visible || _standaloneBottomPadding > 0) &&
+            (visible ||
+                _standaloneBottomPadding > 0 ||
+                (next.groupedTable && _modernClearance != null)) &&
             isVerticalPrimaryScrollCandidate(this)
         ? scope?.overlap
         : null;
     final hostedScroll = overlap?.hostedScroll;
     final hosted =
-        automatic &&
+        routeAutomatic &&
         hostedScroll != null &&
         hostedScroll == standalonePrimaryScrollId(this);
     final clearanceOwner = overlap?.modernClearanceOwner;
+    final groupedInsets =
+        next.groupedTable &&
+        clearanceOwner != null &&
+        scope?.ordinaryScrollInsets == true;
+    final paddingFromOverlap = overlap == null
+        ? 0.0
+        : (overlap.height -
+                  (routeAutomatic || groupedInsets
+                      ? overlap.systemBottom
+                      : 0.0))
+              .clamp(0.0, overlap.height);
     final residual = MediaQuery.maybeOf(this)?.padding ?? EdgeInsets.zero;
-    final clearance = !automatic && clearanceOwner != null
+    final clearance =
+        !routeAutomatic &&
+            (!next.groupedTable || groupedInsets) &&
+            clearanceOwner != null
         ? (
             owner: clearanceOwner,
             viewport: layoutNode.constraints!,
@@ -544,22 +566,24 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         clearance.viewport == previous.viewport &&
         clearance.safeArea.left == previous.safeArea.left &&
         clearance.safeArea.right == previous.safeArea.right &&
-        _standaloneBottomPadding == overlap!.height;
+        _standaloneBottomPadding == paddingFromOverlap;
     final modernClearance = visible
         ? clearance
         : retainModernClearance
         ? previous
         : null;
+    final automatic =
+        routeAutomatic || (groupedInsets && modernClearance != null);
     final ordinaryScroll =
         !_nested && !automatic && scope?.ordinaryScrollInsets == true;
-    final bodySafeArea =
-        modernClearance?.safeArea ??
-        (ordinaryScroll ? (visible ? residual : _bodySafeArea) : null);
+    final bodySafeArea = automatic
+        ? null
+        : modernClearance?.safeArea ??
+              (ordinaryScroll ? (visible ? residual : _bodySafeArea) : null);
     var padding = 0.0;
     if (overlap != null && !hosted) {
       if (visible) {
-        padding = (overlap.height - (automatic ? overlap.systemBottom : 0.0))
-            .clamp(0.0, overlap.height);
+        padding = paddingFromOverlap;
       } else if (retainModernClearance ||
           (overlap.retainsInactiveClearance &&
               _standaloneBottomPadding == overlap.height)) {

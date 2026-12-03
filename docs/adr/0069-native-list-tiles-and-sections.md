@@ -3,6 +3,29 @@
 Status: Section accepted. Direct grouped ownership and the existing ListView
 entry point are accepted for integration.
 
+## Ordinary standalone grouped viewport
+
+UIKit ListTile capability 9 includes capability 8. On iOS 26 and later,
+an eligible direct grouped ListView can use the same standalone floating
+Scaffold body viewport as an ordinary primary scroll. The grouped table
+stays in its canonical body hierarchy and outside the AppBar, paired tab,
+Search and hosted-pane scroll associations.
+
+When the grouped table takes that full body viewport, UIKit applies its
+system safe-area insets with `contentInsetAdjustmentBehavior = .always`.
+The same table keeps authored list insets. The Scaffold contributes only
+the remainder of the existing measured resting footer clearance above
+the system bottom inset. Physical system edges are consumed for grouped
+descendants without moving the grouped canvas into the safe rectangle.
+The host enables the retained table's policy before expanding its viewport.
+UIKit can then track the rest position while the outgoing AppBar's safe area
+gives way to the selected branch's safe area.
+When an inactive branch still shares that viewport and obstruction it
+keeps its prior inset mode and supplement. Retirement restores the
+existing bounded table and manual inset mode. UIKit owns physical offsets,
+clamping, bounce and selection throughout. Older runtimes and hosts keep
+the existing grouped geometry.
+
 ## Android grouped passive leading
 
 Android ListTile capability 6 includes capability 5 and accepts the

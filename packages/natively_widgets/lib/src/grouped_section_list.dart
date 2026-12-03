@@ -11,8 +11,10 @@ import 'curves.dart';
 import 'directionality.dart';
 import 'flex.dart';
 import 'list_tile.dart';
+import 'media_query.dart';
 import 'native_control.dart';
 import 'padding.dart';
+import 'primary_scroll.dart';
 import 'scroll_controller.dart'
     show
         ScrollController,
@@ -147,6 +149,8 @@ class UIKitGroupedSectionList extends StatefulWidget {
     this.padding,
     this.bands,
     this.hideSeparators = false,
+    this.supportsAutomaticInsets = false,
+    this.bodyScrollCandidate = false,
   });
 
   final List<GroupedSection> sections;
@@ -154,6 +158,8 @@ class UIKitGroupedSectionList extends StatefulWidget {
   final EdgeInsetsGeometry? padding;
   final GroupedListBands? bands;
   final bool hideSeparators;
+  final bool supportsAutomaticInsets;
+  final bool bodyScrollCandidate;
 
   @override
   State<UIKitGroupedSectionList> createState() =>
@@ -234,7 +240,8 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
     final composed =
         canCompose &&
         rows.values.any(
-          (tile) => listTileComposesLeading(tile) || listTileComposesTrailing(tile),
+          (tile) =>
+              listTileComposesLeading(tile) || listTileComposesTrailing(tile),
         );
     final anchors = <Widget>[
       if (ordinary.isNotEmpty) _UIKitGroupedBands(ordinary: ordinary),
@@ -259,30 +266,27 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
               ),
           ],
     ];
-    final padding =
-        widget.padding?.resolve(Directionality.maybeOf(context)) ??
-        EdgeInsets.zero;
-    final table = _UIKitGroupedList(
+    final viewport = _UIKitGroupedViewport(
       descriptor: encoded,
       onAction: _handleNativeAction,
       onDemand: composed ? _handleNativeDemand : null,
       controller: widget.controller,
-      contentPadding: bands == null ? null : padding,
+      padding: widget.padding,
+      usesBands: bands != null,
+      supportsAutomaticInsets: widget.supportsAutomaticInsets,
+
       child: ListTileSeparatorScope(
         hidden: widget.hideSeparators,
 
         child: ListTileSlots(children: anchors),
       ),
     );
-    if (bands == null) return SizedBox.expand(child: table);
-
-    return SizedBox.expand(
-      child: _UIKitGroupedCanvas(
-        child: Padding(
-          padding: EdgeInsets.only(left: padding.left, right: padding.right),
-          child: table,
-        ),
-      ),
+    if (!widget.supportsAutomaticInsets) return viewport;
+    return NativelyPrimaryScroll(
+      candidate: widget.bodyScrollCandidate,
+      vertical: true,
+      groupedTable: true,
+      content: viewport,
     );
   }
 
@@ -317,6 +321,75 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
     } else if (payload[0] == 1) {
       activateGroupedListAccessory(row);
     }
+  }
+}
+
+class _UIKitGroupedViewport extends StatelessWidget {
+  const _UIKitGroupedViewport({
+    required this.descriptor,
+    required this.onAction,
+    required this.onDemand,
+    required this.controller,
+    required this.padding,
+    required this.usesBands,
+    required this.supportsAutomaticInsets,
+    required this.child,
+  });
+
+  final String descriptor;
+  final void Function([Object?]) onAction;
+  final void Function([Object?])? onDemand;
+  final ScrollController? controller;
+  final EdgeInsetsGeometry? padding;
+  final bool usesBands;
+  final bool supportsAutomaticInsets;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final authored =
+        padding?.resolve(Directionality.maybeOf(context)) ?? EdgeInsets.zero;
+    final scope = supportsAutomaticInsets
+        ? NativelyPrimaryScrollScope.of(context)
+        : null;
+    final automatic = scope?.automatic == true;
+    final supplement = scope?.standaloneBottomPadding ?? 0.0;
+    final media = supportsAutomaticInsets ? MediaQuery.maybeOf(context) : null;
+    final table = _UIKitGroupedList(
+      descriptor: descriptor,
+      onAction: onAction,
+      onDemand: onDemand,
+      controller: controller,
+      automaticInsets: automatic,
+      contentPadding: usesBands
+          ? authored.copyWith(bottom: authored.bottom + supplement)
+          : null,
+
+      child: media == null
+          ? child
+          : MediaQuery(
+              data: automatic
+                  ? media.removePadding(
+                      removeLeft: true,
+                      removeTop: true,
+                      removeRight: true,
+                      removeBottom: true,
+                    )
+                  : media,
+              child: child,
+            ),
+    );
+    if (!usesBands) return SizedBox.expand(child: table);
+
+    return SizedBox.expand(
+      child: _UIKitGroupedCanvas(
+        child: Padding(
+          padding: EdgeInsets.only(left: authored.left, right: authored.right),
+
+          child: table,
+        ),
+      ),
+    );
   }
 }
 
@@ -381,6 +454,7 @@ class _UIKitGroupedList extends NativeControl {
     this.onDemand,
     this.controller,
     this.contentPadding,
+    this.automaticInsets = false,
     super.child,
   });
 
@@ -389,6 +463,7 @@ class _UIKitGroupedList extends NativeControl {
   final void Function([Object?])? onDemand;
   final ScrollController? controller;
   final EdgeInsets? contentPadding;
+  final bool automaticInsets;
 
   @override
   NativeViewType get viewType => const NativeViewType('NativeGroupedList');
@@ -396,6 +471,8 @@ class _UIKitGroupedList extends NativeControl {
   @override
   Map<String, NativeValue> get properties => {
     'groupedList': NativeValue.string(descriptor),
+    if (automaticInsets)
+      'groupedListAutomaticInsets': const NativeValue.bool(true),
     if (contentPadding case final padding?) ...{
       'contentPaddingTop': NativeValue.double(padding.top),
       'contentPaddingBottom': NativeValue.double(padding.bottom),

@@ -147,6 +147,10 @@ outer primary scroll candidate. Nested Scaffolds without their own bottom
 chrome and the selected child of an IndexedStack can carry that path.
 Non-scroll bodies and generic footers retain ordinary slot geometry.
 Explicit `extendBody` retains its existing generic slot behavior.
+The negotiated grouped UIKit table can use this ordinary viewport through
+[ADR-0069](0069-native-list-tiles-and-sections.md#ordinary-standalone-grouped-viewport).
+The table's automatic system insets and measured footer supplement are
+independent of native tab and AppBar scroll nomination.
 
 The ordinary bar measures the resting obstruction. Dart translates it
 into bottom scroll content padding. UIKit retains scroll interaction and

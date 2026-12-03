@@ -4103,6 +4103,8 @@ public final class NativelyIosHost: NSObject {
         var groupedSlots = groupedListSlots
         var groupedRowSlots = groupedListRowSlots
         var groupedConfigurations: [UInt64: NativelyGroupedListConfiguration] = [:]
+        var enablingGroupedInsets = Set<UInt64>()
+        var clearingOrRetiringGroupedInsets = Set<UInt64>()
         var plainRevealAnchors = Set<UInt64>()
         for (id, node) in platformNodes {
             if case .view(let table as NativelyGroupedList) = node {
@@ -4332,11 +4334,11 @@ public final class NativelyIosHost: NSObject {
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 case "NativeGroupedList":
-                    guard [3, 4, 5, 6, 7, 8].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (3...9).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativePlainList":
-                    guard [5, 6, 7, 8].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (5...9).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativeListTile":
-                    guard [4, 5, 6, 7, 8].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (4...9).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
@@ -4388,6 +4390,9 @@ public final class NativelyIosHost: NSObject {
                 groupedSlots.removeValue(forKey: id)
                 groupedRowSlots.removeValue(forKey: id)
                 groupedConfigurations.removeValue(forKey: id)
+                if deletedType == "NativeGroupedList" {
+                    clearingOrRetiringGroupedInsets.insert(id)
+                }
                 plainAllocations.removeValue(forKey: id)
                 #endif
                 shadowImages.removeValue(forKey: id)
@@ -4558,6 +4563,10 @@ public final class NativelyIosHost: NSObject {
                     return .invalidPropertyType
                 }
                 #if canImport(UIKit)
+                if name == "groupedListAutomaticInsets" {
+                    if value == .boolValue(true) { enablingGroupedInsets.insert(id) }
+                    else { clearingOrRetiringGroupedInsets.insert(id) }
+                }
                 if name == "navigationArtwork" {
                     if types[id] == "UIView" {
                         shadowArtworkSources.insert(id)
@@ -5372,6 +5381,11 @@ public final class NativelyIosHost: NSObject {
 
         #if canImport(UIKit)
         let hostedBars = retireAffectedHostedScrolls(commands)
+        // Establish UIKit's inset policy before the retained table expands.
+        // Its expanded frame can briefly intersect the outgoing AppBar.
+        for id in enablingGroupedInsets.subtracting(clearingOrRetiringGroupedInsets) {
+            (nativeView(id) as? NativelyGroupedList)?.setAutomaticSystemInsets(true)
+        }
         var deferredListMoves: [() -> Void] = []
         var changedGroupedConfigurations = Set<UInt64>()
         #endif
@@ -5831,6 +5845,12 @@ public final class NativelyIosHost: NSObject {
                 }
                 if let grouped = nativeView(id) as? NativelyGroupedList {
                     switch (name, value) {
+                    case ("groupedListAutomaticInsets", .boolValue(let enabled)):
+                        grouped.setAutomaticSystemInsets(enabled)
+                        continue
+                    case ("groupedListAutomaticInsets", .nullValue):
+                        grouped.setAutomaticSystemInsets(false)
+                        continue
                     case ("contentPaddingTop", .doubleValue(let amount)):
                         if grouped.contentInset.top != amount { grouped.contentInset.top = amount }
                         continue

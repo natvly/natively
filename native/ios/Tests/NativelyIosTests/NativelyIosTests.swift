@@ -3100,6 +3100,40 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testGroupedListSystemInsetPolicyUpdatesTheRetainedTable() throws {
+        let host = NativelyIosHost()
+        let property = "groupedListAutomaticInsets"
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeGroupedList"),
+            .createNode(id: 2, viewType: "UIView"),
+            .setProperty(id: 1, name: "contentPaddingTop", value: .doubleValue(5)),
+            .setProperty(id: 1, name: "contentPaddingBottom", value: .doubleValue(20)),
+        ]), .ok)
+        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
+        let authored = UIEdgeInsets(top: 5, left: 0, bottom: 20, right: 0)
+        XCTAssertEqual(table.contentInsetAdjustmentBehavior, .never)
+        XCTAssertEqual(table.contentInset, authored)
+        XCTAssertEqual(apply([.setProperty(id: 2, name: property, value: .boolValue(true))]), .invalidPropertyType)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .intValue(1))]), .invalidPropertyType)
+
+        let transitions: [(NativelyValue, UIScrollView.ContentInsetAdjustmentBehavior)] = [
+            (.boolValue(true), .always),
+            (.boolValue(false), .never),
+            (.boolValue(true), .always),
+            (.nullValue, .never),
+        ]
+        for (value, expected) in transitions {
+            XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: value)]), .ok)
+            XCTAssertTrue(host.nativeView(1) === table)
+            XCTAssertEqual(table.contentInsetAdjustmentBehavior, expected)
+            XCTAssertEqual(table.contentInset, authored)
+        }
+    }
+
+    @MainActor
     func testNativeGroupedListValidatesAndRetainsUIKitOwnedCells() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
@@ -3110,7 +3144,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 8)
+        XCTAssertEqual(natively_ios_list_tile_version(), 9)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),

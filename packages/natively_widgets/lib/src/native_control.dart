@@ -559,7 +559,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           listTileVersion == 5 ||
           listTileVersion == 6 ||
           listTileVersion == 7 ||
-          listTileVersion == 8) &&
+          listTileVersion == 8 ||
+          listTileVersion == 9) &&
       measurementContext?.platform == 1;
 
   bool get supportsStandaloneListTile =>
@@ -574,15 +575,21 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       (listTileVersion == 5 ||
           listTileVersion == 6 ||
           listTileVersion == 7 ||
-          listTileVersion == 8) &&
+          listTileVersion == 8 ||
+          listTileVersion == 9) &&
       measurementContext?.platform == 1;
 
   bool get supportsUIKitGroupedContent =>
-      (listTileVersion == 6 || listTileVersion == 7 || listTileVersion == 8) &&
+      (listTileVersion >= 6 && listTileVersion <= 9) &&
       measurementContext?.platform == 1;
 
+  bool get supportsUIKitGroupedAutomaticInsets =>
+      listTileVersion == 9 &&
+      measurementContext?.platform == 1 &&
+      (measurementContext?.osMajorVersion ?? 0) >= 26;
+
   bool get supportsListTileStyles =>
-      ((listTileVersion == 7 || listTileVersion == 8) &&
+      ((listTileVersion >= 7 && listTileVersion <= 9) &&
           measurementContext?.platform == 1) ||
       ((listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
           measurementContext?.platform == 2);
@@ -592,7 +599,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       measurementContext?.platform == 2;
 
   bool get supportsListTileChildSlots => switch (measurementContext?.platform) {
-    1 => listTileVersion == 8,
+    1 => listTileVersion == 8 || listTileVersion == 9,
     2 => listTileVersion == 7,
     _ => false,
   };

@@ -11,16 +11,48 @@ import 'native_control.dart';
 import 'section_row_scope.dart';
 import 'text.dart';
 import 'text_button.dart' show IconButton, isDefaultListTileAccessory;
+import 'text_style.dart';
+
+/// A preferred UIKit text role.
+enum IOSTextStyle { headline }
+
+/// Optional UIKit typography for a [ListTile].
+class IOSListTileStyle {
+  const IOSListTileStyle({this.titleTextRole, this.subtitleSpacing});
+
+  /// Defaults to the role supplied by the native cell. An explicit style
+  /// on the title overrides corresponding properties of this role.
+  final IOSTextStyle? titleTextRole;
+
+  /// Vertical space between the two text labels. Null uses UIKit's default.
+  final double? subtitleSpacing;
+}
+
+class ListTileSeparatorScope extends InheritedWidget {
+  const ListTileSeparatorScope({required this.hidden, required super.child});
+
+  final bool hidden;
+
+  static bool hidesSeparators(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ListTileSeparatorScope>()
+          ?.hidden ??
+      false;
+
+  @override
+  bool updateShouldNotify(ListTileSeparatorScope oldWidget) =>
+      hidden != oldWidget.hidden;
+}
 
 /// A native list row for a title, optional subtitle, icons and independent taps.
 ///
-/// Title and subtitle accept plain default-style [Text] with an optional
-/// accessibility label. Leading and trailing accept decorative default-style
+/// Title and subtitle accept plain [Text] with an optional accessibility label
+/// and explicit glyph styling on compatible hosts. Leading and trailing accept decorative default-style
 /// adaptive [Icon]s. In an ordinary row, [leading] can also be passive
 /// native-backed widget content, such as a decorated image. Trailing also
 /// accepts a standard default-style [IconButton] whose adaptive icon has a
 /// nonempty accessibility label. Projected text and icons supply native
-/// content and accept neither separate keys nor explicit styling. Composed
+/// content and have no separate keys. Composed
 /// leading widgets use normal key and layout handling.
 ///
 /// The body uses [onTap] only when [enabled]. A trailing action uses its own
@@ -38,6 +70,9 @@ class ListTile extends NativeControl {
     this.trailing,
     this.onTap,
     this.enabled = true,
+    this.minVerticalPadding,
+    this.minTileHeight,
+    this.ios,
   }) : _sectionRole = null;
 
   const ListTile._sectionLabel(Text this.title, this._sectionRole, {super.key})
@@ -45,7 +80,10 @@ class ListTile extends NativeControl {
       leading = null,
       trailing = null,
       onTap = null,
-      enabled = true;
+      enabled = true,
+      minVerticalPadding = null,
+      minTileHeight = null,
+      ios = null;
 
   final Widget? title;
   final Widget? subtitle;
@@ -53,6 +91,14 @@ class ListTile extends NativeControl {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool enabled;
+
+  /// Minimum native vertical space paired with the title and subtitle.
+  final double? minVerticalPadding;
+
+  /// A minimum fitting height within the constraints offered by the parent.
+  final double? minTileHeight;
+
+  final IOSListTileStyle? ios;
 
   final SectionLabelRole? _sectionRole;
 
@@ -66,6 +112,10 @@ class ListTile extends NativeControl {
   /// Whether this host supports ordinary rows and a composed passive leading.
   static bool isStandaloneSupported(BuildContext context) =>
       groupedSectionRootOf(context)?.supportsStandaloneListTile ?? false;
+
+  /// Whether the active host supports explicit native row styles.
+  static bool supportsNativeStyles(BuildContext context) =>
+      groupedSectionRootOf(context)?.supportsListTileStyles ?? false;
 
   bool get _hasComposedLeading =>
       leading != null &&
@@ -164,6 +214,8 @@ class ListTile extends NativeControl {
         native,
         position: position == null ? 0 : position.index + 1,
         projectLeading: grouped || !_hasComposedLeading,
+        supportsStyles: root.supportsListTileStyles,
+        hideSeparator: ListTileSeparatorScope.hidesSeparators(context),
       ),
     );
     if (utf8.encode(descriptor).length > 32768) {
@@ -192,12 +244,14 @@ List<Object?> describeGroupedListRow(
   BuildContext context,
   ConfiguredButtonMeasurementContext native, {
   int position = 0,
+  required bool supportsStyles,
 }) => _describeListTile(
   row,
   context,
   native,
   position: position,
   projectLeading: true,
+  supportsStyles: supportsStyles,
 );
 
 List<Object?> _describeListTile(
@@ -206,6 +260,8 @@ List<Object?> _describeListTile(
   ConfiguredButtonMeasurementContext native, {
   required int position,
   required bool projectLeading,
+  required bool supportsStyles,
+  bool hideSeparator = false,
 }) {
   final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
   final title = _textSlot(row.title, 'title');
@@ -225,8 +281,30 @@ List<Object?> _describeListTile(
     'trailing',
     actionable: action != null,
   );
+  final titleStyle = _styleFields(title?.style);
+  final subtitleStyle = _styleFields(subtitle?.style);
+  final padding = _rowDimension(row.minVerticalPadding, 'minVerticalPadding');
+  final height = _rowDimension(row.minTileHeight, 'minTileHeight');
+  final headline =
+      native.platform == 1 && row.ios?.titleTextRole == IOSTextStyle.headline;
+  final hide = native.platform == 1 && hideSeparator;
+  final spacing = native.platform == 1
+      ? _rowDimension(row.ios?.subtitleSpacing, 'subtitleSpacing')
+      : null;
+  final styled =
+      titleStyle != null ||
+      subtitleStyle != null ||
+      padding != null ||
+      height != null ||
+      headline ||
+      hide ||
+      spacing != null;
+  if (styled && !supportsStyles) {
+    throw UnsupportedError('ListTile styling requires a style-capable host.');
+  }
+
   return [
-    1,
+    styled ? 4 : 1,
     direction == TextDirection.rtl ? 0 : 1,
     position,
     title?.data,
@@ -239,15 +317,50 @@ List<Object?> _describeListTile(
     row.onTap != null,
     row.enabled,
     action?.onPressed != null,
+    if (styled) ...[
+      null,
+      [titleStyle, subtitleStyle, padding, height, headline, hide, spacing],
+    ],
   ];
+}
+
+double? _rowDimension(double? value, String name) {
+  if (value != null && (!value.isFinite || value < 0 || value > 65535)) {
+    throw ArgumentError.value(value, name, 'must be between 0 and 65535');
+  }
+  return value;
+}
+
+List<Object?>? _styleFields(TextStyle? style) {
+  if (style == null) return null;
+  if (style.overflow != null) {
+    throw UnsupportedError(
+      'A ListTile text style cannot set paragraph overflow.',
+    );
+  }
+  final size = _rowDimension(style.fontSize, 'fontSize');
+  final family = style.fontFamily;
+  if (size == 0 ||
+      (family != null &&
+          (family.trim().isEmpty || utf8.encode(family).length > 512))) {
+    throw ArgumentError('Invalid ListTile font size or family.');
+  }
+  final fields = [
+    style.color?.value,
+    size,
+    style.fontWeight?.value,
+    style.fontStyle == null ? null : style.fontStyle == FontStyle.italic,
+    family,
+  ];
+  return fields.any((field) => field != null) ? fields : null;
 }
 
 Text? _textSlot(Widget? child, String slot) {
   if (child == null) return null;
-  if (child is Text && child.key == null && canProjectListText(child)) {
+  if (child is Text && child.key == null && _canProjectPlainText(child)) {
     return child;
   }
-  throw UnsupportedError('ListTile $slot needs unstyled plain Text.');
+  throw UnsupportedError('ListTile $slot needs plain Text.');
 }
 
 List<Object>? _iconSlot(
@@ -296,9 +409,11 @@ class NativeSectionLabel extends ListTile {
 }
 
 bool canProjectListText(Text child) =>
+    child.style == null && _canProjectPlainText(child);
+
+bool _canProjectPlainText(Text child) =>
     child.runtimeType == Text &&
     child.data != null &&
-    child.style == null &&
     child.textAlign == null &&
     child.textDirection == null &&
     child.maxLines == null &&
@@ -406,8 +521,13 @@ class _ListTileLayoutNode extends SingleChildLayoutNode {
         parentUsesSize: true,
       );
       final fields = jsonDecode(configuration) as List<dynamic>;
-      fields[0] = 3;
-      fields.addAll([leading.size.width, leading.size.height]);
+      final size = [leading.size.width, leading.size.height];
+      if (fields[0] == 4) {
+        fields[13] = size;
+      } else {
+        fields[0] = 3;
+        fields.addAll(size);
+      }
       configuration = jsonEncode(fields);
       if (utf8.encode(configuration).length > 32768) {
         throw ArgumentError('ListTile content exceeds the native wire limit.');

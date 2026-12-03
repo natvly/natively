@@ -186,15 +186,17 @@ The rows are direct declarations in an eligible grouped ListView.
 | Disposition | Pinned arguments and members |
 | --- | --- |
 | Direct grouped rows | `key`, `title`, `subtitle`, `leading`, `trailing`, `onTap`, `enabled`. |
-| Deferred to native row style and theme | `isThreeLine`, `dense`, `visualDensity`, `shape`, `style`, `iconColor`, `textColor`, `titleTextStyle`, `subtitleTextStyle`, `leadingAndTrailingTextStyle`, `contentPadding`, `tileColor`, `horizontalTitleGap`, `minVerticalPadding`, `minLeadingWidth`, `minTileHeight`, `titleAlignment`, `divideTiles`. These require an explicit row-profile and fitting contract. |
+| Native style capability | `minVerticalPadding`, `minTileHeight`. Explicit glyph fields from a title or subtitle `Text.style` also project into the native factory. |
+| Deferred to native row style and theme | `isThreeLine`, `dense`, `visualDensity`, `shape`, `style`, `iconColor`, `textColor`, `titleTextStyle`, `subtitleTextStyle`, `leadingAndTrailingTextStyle`, `contentPadding`, `tileColor`, `horizontalTitleGap`, `minLeadingWidth`, `titleAlignment`, `divideTiles`. These require explicit row or theme mappings. |
 | Deferred to native row selection | `selected`, `selectedColor`, `selectedTileColor`. Native press and activation remain transient in this slice. |
 | Deferred to native row action, focus and feedback | `onLongPress`, `onFocusChange`, `focusNode`, `autofocus`, `enableFeedback`, `statesController`. |
 | Not admitted | `internalAddSemanticForOnTap` because the native actionable role is part of the accessibility contract. `mouseCursor`, `focusColor`, `hoverColor` and `splashColor` have no approved common mapping to comparable native feedback. |
 
-Title and subtitle would accept unstyled plain `Text` with optional
+Title and subtitle accept plain `Text` with optional
 `semanticsLabel`. The platform owns default type, direction, color, wrapping
-and scaling. An explicit `Text` style, line, scaler, direction or alignment
-override must fail before projection. Passive leading/trailing content would be a
+and scaling. On compatible hosts, the author can override glyph fields in
+`Text.style`. Explicit line, scaler, direction, overflow or alignment
+overrides remain outside this projection. Passive leading and trailing content uses a
 default-style adaptive `Icon` used decoratively. An action would be a
 standard `IconButton` with a default-style adaptive icon with a nonempty
 accessible name. Its independent `onPressed` is retained. Styles, tooltip,
@@ -823,3 +825,43 @@ native title role, internal margin override or per-tile separator
 configuration. `ListView.separated` can insert an authored divider.
 Flutter 3.47.2 exposes explicit title styles and minimum tile geometry.
 Those row-style fields retain the dispositions in the pinned audit.
+
+## Accepted row typography, fitting floors and UIKit separator policy
+
+The existing ListTile leaf and NATM 30 fit request carry explicit row
+styling along with content. The same native factory applies it for
+fitting and mounting. The known iOS capability 7 and Android capability 5
+admit these requests. Defaults omit style records. Older native binaries
+continue to render declarations that use their original surface.
+
+Plain Text titles and subtitles can use explicit color, font size, weight,
+style and family through the native text resolver. Fields that the author
+omits keep the role supplied by the platform. The optional UIKit title
+role is a native preferred headline. Explicit Text.style fields take
+precedence over that role. Its omitted weight follows the actual
+legibility trait. This matters because UIKit headline changes from
+semibold to heavy with Bold Text. An explicit semibold stays semibold.
+Android has no projection for this explicitly iOS-only option.
+UIKit also accepts an explicit subtitleSpacing through the native
+textToSecondaryTextVerticalPadding value. A null request retains the
+cell's native gap. The current plain cell default is 4 points and
+UIKit's explicit subtitle configuration uses zero.
+
+ListTile introduces the pinned minVerticalPadding and minTileHeight.
+Native content layout places and measures its text and accessories.
+minVerticalPadding changes the vertical text margins on UIKit and the
+vertical row content inset on Android. minTileHeight is a floor subject
+to the parent's sizing offer. Unspecified values leave platform fitting
+alone. Full contentPadding and arbitrary title alignment retain their
+existing deferred dispositions.
+
+ListView can explicitly hide native UIKit separators in its UIKit options.
+The default lets UIKit select separator visibility and painting.
+Standalone or shared plain row hosts consume the policy scoped by the
+nearest list. The grouped table uses the equivalent native overall
+separator style. An ordinary list still accepts authored divider
+widgets. There is no default separator decision taken by Dart layout.
+
+UIKit root content size and Bold Text legibility drive fitting through
+the existing metric context. Native owners remain authoritative for
+interaction, selection, accessory actions, scrolling and paint.

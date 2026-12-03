@@ -1158,6 +1158,7 @@ public enum NativelyMeasurementHost {
         let density: Double
         let locale: String
         let category: String
+        let legibility: Int
         let resource: String
     }
 
@@ -1181,7 +1182,8 @@ public enum NativelyMeasurementHost {
             throw ButtonWireError(code: -19)
         }
         let inputs = ButtonResourceInputs(density: density, locale: locale,
-            category: root.traitCollection.preferredContentSizeCategory.rawValue, resource: resource)
+            category: root.traitCollection.preferredContentSizeCategory.rawValue,
+            legibility: root.traitCollection.legibilityWeight.rawValue, resource: resource)
         if inputs != buttonResourceInputs {
             guard buttonContextSerial < UInt64(Int64.max) else { throw ButtonWireError(code: -19) }
             buttonContextSerial += 1
@@ -2682,7 +2684,7 @@ public func natively_ios_list_section_heading_version() -> UInt32 {
 @_cdecl("natively_ios_list_tile_version")
 public func natively_ios_list_tile_version() -> UInt32 {
     #if canImport(UIKit)
-    return 6
+    return 7
     #else
     return 0
     #endif

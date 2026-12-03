@@ -1,10 +1,13 @@
 package com.natively.android
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.view.ContextThemeWrapper
 import android.graphics.drawable.Drawable
 import android.util.JsonReader
 import android.util.JsonToken
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -39,6 +42,12 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     private var segmentedBackground = card.cardBackgroundColor
     val leadingSlot = NativelyViewGroup(context)
     private var sectionLabel: TextView? = null
+    private val defaultTopPadding = card.contentPaddingTop
+    private val defaultBottomPadding = card.contentPaddingBottom
+    private val defaultMinimumHeight = card.minimumHeight
+    private var titleDefaults = TextDefaults(title)
+    private var subtitleDefaults = TextDefaults(subtitle)
+    private var rowStyle: RowStyle? = null
 
     var onTap: (() -> Unit)? = null
     var onTrailingTap: (() -> Unit)? = null
@@ -94,6 +103,16 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
             4 -> ListItemLayout.POSITION_LAST
             else -> ListItemLayout.POSITION_SINGLE
         })
+        val previousStyle = rowStyle
+        rowStyle = input.style
+        val verticalPadding = rowStyle?.padding?.let(::dp)
+        if (previousStyle?.padding != null || verticalPadding != null) {
+            card.setContentPadding(card.contentPaddingLeft, verticalPadding ?: defaultTopPadding,
+                card.contentPaddingRight, verticalPadding ?: defaultBottomPadding)
+        }
+        if (previousStyle?.minimumHeight != null || rowStyle?.minimumHeight != null) {
+            card.minimumHeight = maxOf(defaultMinimumHeight, rowStyle?.minimumHeight?.let(::dp) ?: 0)
+        }
         val margin = if (input.position == 0) 0 else dp(16)
         val gap = if (input.position == 2 || input.position == 3) dp(2) else 0
         val params = listItem.layoutParams as LayoutParams
@@ -114,6 +133,12 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
 
         applyText(title, input.title, input.enabled)
         applyText(subtitle, input.subtitle, input.enabled)
+        if (rowStyle?.title != null || previousStyle?.title != null) {
+            applyTextStyle(title, rowStyle?.title, titleDefaults)
+        }
+        if (rowStyle?.subtitle != null || previousStyle?.subtitle != null) {
+            applyTextStyle(subtitle, rowStyle?.subtitle, subtitleDefaults)
+        }
         applyIcon(leading, input.leading, input.enabled)
         applyIcon(decoration, input.trailing.takeIf { input.trailingLabel == null }, input.enabled)
 
@@ -144,6 +169,25 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
+    private fun dp(value: Double): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    private fun applyTextStyle(view: TextView, style: RowStyle.Text?, defaults: TextDefaults) {
+        view.typeface = defaults.typeface
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, defaults.size)
+        view.setTextColor(defaults.colors)
+        if (style == null) return
+        style.color?.let(view::setTextColor)
+        style.size?.let { view.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.toFloat()) }
+        if (style.family != null || style.weight != null || style.italic != null) {
+            view.typeface = NativelyTextStyleResolver.resolveTypeface(context, style.family, style.weight ?: 0,
+                style.italic?.let { if (it) 1 else 0 } ?: -1, view.typeface)
+        }
+    }
+
+    private data class TextDefaults(val typeface: Typeface?, val size: Float, val colors: ColorStateList) {
+        constructor(view: TextView) : this(view.typeface, view.textSize, view.textColors)
+    }
+
     private fun applyText(view: TextView, value: String?, enabled: Boolean) {
         view.text = value
         view.visibility = if (value == null) GONE else VISIBLE
@@ -161,8 +205,10 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         standardBackground = reference.standardBackground
         card.setCardBackgroundColor(if (ordinary) standardBackground else segmentedBackground)
         card.rippleColor = reference.card.rippleColor
-        title.setTextColor(reference.title.textColors)
-        subtitle.setTextColor(reference.subtitle.textColors)
+        titleDefaults = reference.titleDefaults
+        subtitleDefaults = reference.subtitleDefaults
+        applyTextStyle(title, rowStyle?.title, titleDefaults)
+        applyTextStyle(subtitle, rowStyle?.subtitle, subtitleDefaults)
         leading.imageTintList = reference.leading.imageTintList
         decoration.imageTintList = reference.decoration.imageTintList
         accessory.iconTint = reference.accessory.iconTint
@@ -189,6 +235,21 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         ))
     }
 
+    internal data class RowStyle(
+        val title: Text?,
+        val subtitle: Text?,
+        val padding: Double?,
+        val minimumHeight: Double?,
+    ) {
+        data class Text(
+            val color: Int?,
+            val size: Double?,
+            val weight: Int?,
+            val italic: Boolean?,
+            val family: String?,
+        )
+    }
+
     internal data class Configuration(
         val rtl: Boolean,
         val position: Int,
@@ -203,6 +264,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         val enabled: Boolean,
         val trailingEnabled: Boolean,
         val leadingSize: Pair<Double, Double>? = null,
+        val style: RowStyle? = null,
     ) {
         companion object {
             fun decode(context: Context, descriptor: String): Configuration? = runCatching {
@@ -221,6 +283,35 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(reader.peek() == JsonToken.STRING)
                         return reader.nextString()
                     }
+                    fun dimension(): Double {
+                        require(reader.peek() == JsonToken.NUMBER)
+                        return reader.nextDouble().also { require(it in 0.0..65535.0) }
+                    }
+                    fun leadingDimensions(): Pair<Double, Double> {
+                        reader.beginArray()
+                        val size = dimension() to dimension()
+                        reader.endArray()
+                        return size
+                    }
+                    fun textStyle(): RowStyle.Text {
+                        reader.beginArray()
+                        val color = nullable {
+                            require(reader.peek() == JsonToken.NUMBER)
+                            val argb = reader.nextLong()
+                            require(argb in 0..0xffffffffL)
+                            NativelyTextStyleResolver.resolveColor(argb)
+                        }
+                        val size = nullable(::dimension)
+                        val weight = nullable(::integer)
+                        val italic = nullable(reader::nextBoolean)
+                        val family = nullable(::string)
+                        reader.endArray()
+                        require(size == null || size > 0)
+                        require(weight == null || weight in 100..900 && weight % 100 == 0)
+                        require(family == null || family.isNotBlank() && family.toByteArray(Charsets.UTF_8).size <= 512)
+                        require(color != null || size != null || weight != null || italic != null || family != null)
+                        return RowStyle.Text(color, size, weight, italic, family)
+                    }
                     fun icon(): Drawable {
                         reader.beginArray()
                         require(integer() == 2)
@@ -237,7 +328,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val version = integer()
                     val direction = integer()
                     val position = integer()
-                    require(direction in 0..1 && (version == 1 && position in 0..4 ||
+                    require(direction in 0..1 && ((version == 1 || version == 4) && position in 0..4 ||
                         version == 2 && position in 5..7 || version == 3 && position == 0))
                     val title = nullable(::string)
                     val subtitle = nullable(::string)
@@ -249,13 +340,25 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val hasAction = reader.nextBoolean()
                     val enabled = reader.nextBoolean()
                     val trailingEnabled = reader.nextBoolean()
-                    val leadingSize = if (version == 3) {
-                        require(leading == null && reader.peek() == JsonToken.NUMBER)
-                        val width = reader.nextDouble()
-                        require(reader.peek() == JsonToken.NUMBER)
-                        val height = reader.nextDouble()
-                        require(width in 0.0..65535.0 && height in 0.0..65535.0)
-                        width to height
+                    val leadingSize = when (version) {
+                        3 -> dimension() to dimension()
+                        4 -> nullable(::leadingDimensions)
+                        else -> null
+                    }
+                    require(leadingSize == null || (leading == null && position == 0))
+                    val style = if (version == 4) {
+                        reader.beginArray()
+                        val titleStyle = nullable(::textStyle)
+                        val subtitleStyle = nullable(::textStyle)
+                        val padding = nullable(::dimension)
+                        val minimum = nullable(::dimension)
+                        require(!reader.nextBoolean() && !reader.nextBoolean())
+                        reader.nextNull()
+                        reader.endArray()
+                        require(titleStyle != null || subtitleStyle != null || padding != null || minimum != null)
+                        require(title != null || titleStyle == null)
+                        require(subtitle != null || subtitleStyle == null)
+                        RowStyle(titleStyle, subtitleStyle, padding, minimum)
                     } else null
                     reader.endArray()
                     require(reader.peek() == JsonToken.END_DOCUMENT)
@@ -266,7 +369,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(title != null && subtitle == null && leading == null && trailing == null && !hasAction && enabled)
                     }
                     Configuration(direction == 0, position, title, subtitle, titleLabel, subtitleLabel,
-                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled, leadingSize)
+                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled, leadingSize, style)
                 }
             }.getOrNull()
         }

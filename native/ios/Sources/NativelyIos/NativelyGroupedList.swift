@@ -16,6 +16,25 @@ struct NativelyGroupedListConfiguration {
         let hasAction: Bool
         let enabled: Bool
         let trailingEnabled: Bool
+        let style: RowStyle?
+    }
+
+    struct RowStyle: Equatable {
+        struct Text: Equatable {
+            let color: UInt32?
+            let size: Double?
+            let weight: UInt16?
+            let italic: Bool?
+            let family: String?
+        }
+
+        let title: Text?
+        let subtitle: Text?
+        let padding: Double?
+        let minimumHeight: Double?
+        let headline: Bool
+        let hideSeparator: Bool
+        let subtitleSpacing: Double?
     }
 
     struct Section: Equatable {
@@ -27,12 +46,16 @@ struct NativelyGroupedListConfiguration {
 
     let rtl: Bool
     let sections: [Section]
+    let hideSeparators: Bool
 
     static func decode(_ encoded: String) -> Self? {
         let data = Data(encoded.utf8)
         guard data.count <= 65535,
               let envelope = try? JSONSerialization.jsonObject(with: data) as? [Any],
-              envelope.count == 3, integer(envelope[0]) == 1,
+              envelope.count >= 3,
+              let version = integer(envelope[0]),
+              (version == 1 && envelope.count == 3 ||
+               version == 2 && envelope.count == 4 && boolean(envelope[3]) == true),
               let rtl = boolean(envelope[1]),
               let groups = envelope[2] as? [[Any]] else { return nil }
 
@@ -50,13 +73,13 @@ struct NativelyGroupedListConfiguration {
             for record in records {
                 guard record.count == 2, let rowID = identifier(record[0]),
                       rowIDs.insert(rowID).inserted, let fields = record[1] as? [Any],
-                      let row = decodeRow(fields, id: rowID, rtl: rtl) else { return nil }
+                      let row = decodeRow(fields, id: rowID, rtl: rtl, grouped: true) else { return nil }
                 rows.append(row)
             }
             sections.append(Section(id: id, header: group[1] as? String,
                 footer: group[2] as? String, rows: rows))
         }
-        return Self(rtl: rtl, sections: sections)
+        return Self(rtl: rtl, sections: sections, hideSeparators: version == 2)
     }
 
     static func decodeStandalone(_ encoded: String) -> NativelyStandaloneListTile.Configuration? {
@@ -74,8 +97,12 @@ struct NativelyGroupedListConfiguration {
             leadingSize = CGSize(width: width, height: height)
             fields.removeLast(2)
             fields[0] = 1
+        } else if integer(fields[0]) == 4, fields.count == 15, !(fields[13] is NSNull) {
+            guard fields[7] is NSNull, let dimensions = fields[13] as? [Any], dimensions.count == 2,
+                  let width = dimension(dimensions[0]), let height = dimension(dimensions[1]) else { return nil }
+            leadingSize = CGSize(width: width, height: height)
         }
-        guard let row = decodeRow(fields, id: 1, rtl: direction == 0) else { return nil }
+        guard let row = decodeRow(fields, id: 1, rtl: direction == 0, grouped: false) else { return nil }
         return NativelyStandaloneListTile.Configuration(row: row, rtl: direction == 0, leadingSize: leadingSize)
     }
 
@@ -85,12 +112,20 @@ struct NativelyGroupedListConfiguration {
         return number.doubleValue
     }
 
-    private static func decodeRow(_ fields: [Any], id: UInt32, rtl: Bool) -> Row? {
-        guard fields.count == 13, integer(fields[0]) == 1,
+    private static func decodeRow(_ fields: [Any], id: UInt32, rtl: Bool, grouped: Bool) -> Row? {
+        guard !fields.isEmpty, let version = integer(fields[0]),
+              (version == 1 && fields.count == 13 || version == 4 && fields.count == 15),
               integer(fields[1]) == (rtl ? 0 : 1), integer(fields[2]) == 0,
               [3, 4, 5, 6, 9].allSatisfy({ isOptionalString(fields[$0]) }),
               let hasAction = boolean(fields[10]), let enabled = boolean(fields[11]),
               let trailingEnabled = boolean(fields[12]) else { return nil }
+        var style: RowStyle?
+        if version == 4 {
+            guard (!grouped || fields[13] is NSNull),
+                  let parsed = decodeStyle(fields[14]),
+                  !grouped || !parsed.hideSeparator else { return nil }
+            style = parsed
+        }
         let title = fields[3] as? String
         let subtitle = fields[4] as? String
         let titleLabel = fields[5] as? String
@@ -102,10 +137,46 @@ struct NativelyGroupedListConfiguration {
               (leading != nil || fields[7] is NSNull), (trailing != nil || fields[8] is NSNull),
               trailingLabel == nil || trailing != nil &&
                   trailingLabel?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
-              !trailingEnabled || trailingLabel != nil else { return nil }
+              !trailingEnabled || trailingLabel != nil,
+              title != nil || style?.title == nil, subtitle != nil || style?.subtitle == nil else { return nil }
         return Row(id: id, title: title, subtitle: subtitle, titleLabel: titleLabel, subtitleLabel: subtitleLabel,
             leading: leading, trailing: trailing, trailingLabel: trailingLabel,
-            hasAction: hasAction, enabled: enabled, trailingEnabled: trailingEnabled)
+            hasAction: hasAction, enabled: enabled, trailingEnabled: trailingEnabled, style: style)
+    }
+
+    private static func decodeStyle(_ value: Any) -> RowStyle? {
+        guard let fields = value as? [Any], fields.count == 7,
+              let headline = boolean(fields[4]), let hide = boolean(fields[5]) else { return nil }
+        let title = decodeTextStyle(fields[0])
+        let subtitle = decodeTextStyle(fields[1])
+        let padding = dimension(fields[2])
+        let minimum = dimension(fields[3])
+        let spacing = dimension(fields[6])
+        guard (fields[0] is NSNull || title != nil), (fields[1] is NSNull || subtitle != nil),
+              (fields[2] is NSNull || padding != nil), (fields[3] is NSNull || minimum != nil),
+              fields[6] is NSNull || spacing != nil,
+              title != nil || subtitle != nil || padding != nil || minimum != nil || headline || hide || spacing != nil
+        else { return nil }
+        return RowStyle(title: title, subtitle: subtitle, padding: padding, minimumHeight: minimum,
+            headline: headline, hideSeparator: hide, subtitleSpacing: spacing)
+    }
+
+    private static func decodeTextStyle(_ value: Any) -> RowStyle.Text? {
+        guard let fields = value as? [Any], fields.count == 5,
+              !fields.allSatisfy({ $0 is NSNull }) else { return nil }
+        let color = integer(fields[0]).flatMap(UInt32.init(exactly:))
+        let size = dimension(fields[1])
+        let weight = integer(fields[2]).flatMap(UInt16.init(exactly:))
+        let italic = boolean(fields[3])
+        let family = fields[4] as? String
+        guard fields[0] is NSNull || color != nil,
+              fields[1] is NSNull || (size ?? 0) > 0,
+              fields[2] is NSNull || weight.map({ (100...900).contains($0) && $0 % 100 == 0 }) == true,
+              fields[3] is NSNull || italic != nil,
+              fields[4] is NSNull || family.map({
+                  !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.utf8.count <= 512
+              }) == true else { return nil }
+        return RowStyle.Text(color: color, size: size, weight: weight, italic: italic, family: family)
     }
 
     private static func identifier(_ value: Any) -> UInt32? {
@@ -139,6 +210,50 @@ struct NativelyGroupedListConfiguration {
     }
 }
 
+private extension NativelyGroupedListConfiguration.Row {
+    func content(_ base: UIListContentConfiguration, traits: UITraitCollection) -> UIListContentConfiguration {
+        var result = base
+        result.text = title
+        result.secondaryText = subtitle
+        result.image = leading.flatMap { UIImage(systemName: $0) }
+        if let style {
+            if style.headline {
+                result.textProperties.font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits)
+            }
+            style.title?.apply(to: &result.textProperties, traits: traits)
+            style.subtitle?.apply(to: &result.secondaryTextProperties, traits: traits)
+            if let spacing = style.subtitleSpacing { result.textToSecondaryTextVerticalPadding = spacing }
+            if let padding = style.padding {
+                result.directionalLayoutMargins.top = padding
+                result.directionalLayoutMargins.bottom = padding
+            }
+        }
+        return result
+    }
+}
+
+private extension NativelyGroupedListConfiguration.RowStyle.Text {
+    func apply(to properties: inout UIListContentConfiguration.TextProperties, traits: UITraitCollection) {
+        if let color { properties.color = NativelyTextStyleResolver.resolveColor(color) }
+        let base = properties.font
+        let pointSize = size.map { UIFontMetrics.default.scaledValue(for: $0, compatibleWith: traits) } ?? base.pointSize
+        guard family != nil || weight != nil || italic != nil else {
+            if size != nil { properties.font = base.withSize(pointSize) }
+            return
+        }
+        let descriptorTraits = base.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
+        let nativeWeight = (descriptorTraits?[.weight] as? NSNumber)?.doubleValue ?? 0
+        let weights: [UInt16] = [100, 200, 300, 400, 500, 600, 700, 800, 900]
+        let resolvedWeight = weight ?? weights.min {
+            abs(NativelyTextStyleResolver.resolveFontWeight($0).rawValue - nativeWeight) <
+            abs(NativelyTextStyleResolver.resolveFontWeight($1).rawValue - nativeWeight)
+        } ?? 400
+        let isItalic = italic ?? base.fontDescriptor.symbolicTraits.contains(.traitItalic)
+        properties.font = NativelyTextStyleResolver.resolveFont(fontFamily: family,
+            fontSize: pointSize, fontWeight: resolvedWeight, fontStyle: isItalic ? 1 : 0)
+    }
+}
+
 /// The table is the sole physical owner for this list; its data source reads
 /// only descriptors already installed on the UI thread.
 final class NativelyGroupedList: UITableView, UITableViewDelegate {
@@ -168,6 +283,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     private let metricsFrame = NativelyRuntimeFrameScheduler()
     private var reportedMetrics: (offset: Double, maximum: Double)?
     private var deferredCompletion: DispatchWorkItem?
+    private lazy var nativeSeparatorStyle = separatorStyle
 
     private lazy var animator = NativelyScrollAnimator(applyOffset: { [weak self] offset in
         guard let self else { return false }
@@ -361,8 +477,13 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     }
 
     func configure(_ input: NativelyGroupedListConfiguration) {
+        let previousSeparatorPolicy = configuration?.hideSeparators ?? false
         configuration = input
         semanticContentAttribute = input.rtl ? .forceRightToLeft : .forceLeftToRight
+        if input.hideSeparators != previousSeparatorPolicy {
+            let defaultStyle = nativeSeparatorStyle
+            separatorStyle = input.hideSeparators ? .none : defaultStyle
+        }
         let oldRows = modelRows
         let oldSections = modelSections
         var snapshot = NSDiffableDataSourceSnapshot<UInt32, UInt32>()
@@ -496,6 +617,7 @@ private final class GroupedListDataSource: UITableViewDiffableDataSource<UInt32,
 
 private final class GroupedListCell: UITableViewCell {
     private var accessoryAction: (() -> Void)?
+    private var minimumRowHeight: CGFloat = 0
     private lazy var actionButton: UIButton = {
         let button = UIButton(configuration: .plain())
         button.addAction(UIAction { [weak self] _ in self?.accessoryAction?() }, for: .primaryActionTriggered)
@@ -509,12 +631,18 @@ private final class GroupedListCell: UITableViewCell {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    override func systemLayoutSizeFitting(_ targetSize: CGSize,
+        withHorizontalFittingPriority horizontal: UILayoutPriority,
+        verticalFittingPriority vertical: UILayoutPriority) -> CGSize {
+        var size = super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontal,
+            verticalFittingPriority: vertical)
+        if vertical != .required { size.height = max(size.height, minimumRowHeight) }
+        return size
+    }
+
     func configure(_ row: NativelyGroupedListConfiguration.Row, accessoryAction: @escaping () -> Void) {
-        var content = defaultContentConfiguration()
-        content.text = row.title
-        content.secondaryText = row.subtitle
-        content.image = row.leading.flatMap { UIImage(systemName: $0) }
-        contentConfiguration = content
+        minimumRowHeight = row.style?.minimumHeight ?? 0
+        contentConfiguration = row.content(defaultContentConfiguration(), traits: traitCollection)
         selectionStyle = row.enabled && row.hasAction ? .default : .none
         isUserInteractionEnabled = row.enabled || row.trailingEnabled
 
@@ -525,13 +653,15 @@ private final class GroupedListCell: UITableViewCell {
             accessibilityLabel = nil
         }
 
-        automaticallyUpdatesContentConfiguration = row.enabled
-        if row.enabled {
+        automaticallyUpdatesContentConfiguration = row.enabled && row.style == nil
+        if automaticallyUpdatesContentConfiguration {
             configurationUpdateHandler = nil
         } else {
-            configurationUpdateHandler = { cell, incoming in
+            configurationUpdateHandler = { [weak self] cell, incoming in
+                guard let self else { return }
                 var state = incoming
-                state.isDisabled = true
+                state.isDisabled = !row.enabled
+                let content = row.content(self.defaultContentConfiguration(), traits: state.traitCollection)
                 cell.contentConfiguration = content.updated(for: state)
             }
         }
@@ -594,6 +724,10 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
 
         var appearance = UICollectionLayoutListConfiguration(appearance: .plain)
         appearance.backgroundColor = .clear
+        appearance.itemSeparatorHandler = { [weak self] _, inherited in
+            guard self?.input?.row.style?.hideSeparator == true else { return inherited }
+            return inherited.hidingBoundaries()
+        }
         let list = NativelyNonScrollingTileCollection(
             frame: .zero,
             collectionViewLayout: UICollectionViewCompositionalLayout.list(using: appearance)
@@ -657,10 +791,12 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
     func fit(width: CGFloat, maxHeight: CGFloat?, traits: UITraitCollection? = nil) -> CGFloat {
         if width == 0 || maxHeight == 0 { return 0 }
         let list = requireLocalList()
-        if #available(iOS 17.0, *), let traits,
-           list.traitCollection.preferredContentSizeCategory != traits.preferredContentSizeCategory {
-            list.traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory
-            list.updateTraitsIfNeeded()
+        if #available(iOS 17.0, *), let traits {
+            let textSizeChanged = list.traitCollection.preferredContentSizeCategory != traits.preferredContentSizeCategory
+            let weightChanged = list.traitCollection.legibilityWeight != traits.legibilityWeight
+            if textSizeChanged { list.traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory }
+            if weightChanged { list.traitOverrides.legibilityWeight = traits.legibilityWeight }
+            if textSizeChanged || weightChanged { list.updateTraitsIfNeeded() }
         }
 
         // One point exposes the first item to native self-sizing. The viewport
@@ -704,6 +840,7 @@ class OrdinaryListTileCell: UICollectionViewListCell {
 
     private let trailing = UIButton(type: .system)
     private let decoration = UIImageView()
+    private var minimumRowHeight: CGFloat = 0
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -714,6 +851,7 @@ class OrdinaryListTileCell: UICollectionViewListCell {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     func clearTile() {
+        minimumRowHeight = 0
         onTrailingTap = nil
         accessories = []
         contentConfiguration = nil
@@ -729,15 +867,14 @@ class OrdinaryListTileCell: UICollectionViewListCell {
         let row = input.row
         semanticContentAttribute = input.rtl ? .forceRightToLeft : .forceLeftToRight
 
-        var content = defaultContentConfiguration()
-        content.text = row.title
-        content.secondaryText = row.subtitle
-        content.image = row.leading.flatMap { UIImage(systemName: $0) }
-        contentConfiguration = content
-        automaticallyUpdatesContentConfiguration = row.enabled
-        configurationUpdateHandler = row.enabled ? nil : { cell, incoming in
+        minimumRowHeight = row.style?.minimumHeight ?? 0
+        contentConfiguration = row.content(defaultContentConfiguration(), traits: traitCollection)
+        automaticallyUpdatesContentConfiguration = row.enabled && row.style == nil
+        configurationUpdateHandler = automaticallyUpdatesContentConfiguration ? nil : { [weak self] cell, incoming in
+            guard let self else { return }
             var state = incoming
-            state.isDisabled = true
+            state.isDisabled = !row.enabled
+            let content = row.content(self.defaultContentConfiguration(), traits: state.traitCollection)
             cell.contentConfiguration = content.updated(for: state)
         }
         setNeedsUpdateConfiguration()
@@ -784,6 +921,22 @@ class OrdinaryListTileCell: UICollectionViewListCell {
             )))
         }
         accessories = items
+    }
+
+    override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes)
+        -> UICollectionViewLayoutAttributes {
+        let fitted = super.preferredLayoutAttributesFitting(attributes)
+        fitted.size.height = max(fitted.size.height, minimumRowHeight)
+        return fitted
+    }
+}
+
+private extension UIListSeparatorConfiguration {
+    func hidingBoundaries() -> Self {
+        var configuration = self
+        configuration.topSeparatorVisibility = .hidden
+        configuration.bottomSeparatorVisibility = .hidden
+        return configuration
     }
 }
 
@@ -851,13 +1004,9 @@ final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
         var appearance = UICollectionLayoutListConfiguration(appearance: .plain)
         appearance.backgroundColor = .clear
         appearance.itemSeparatorHandler = { path, inherited in
-            if owner?.rows[path.item]?.input != nil { return inherited }
-
-            // A generic row supplies its own content and decoration.
-            var separator = inherited
-            separator.topSeparatorVisibility = .hidden
-            separator.bottomSeparatorVisibility = .hidden
-            return separator
+            guard let row = owner?.rows[path.item]?.input?.row,
+                  row.style?.hideSeparator != true else { return inherited.hidingBoundaries() }
+            return inherited
         }
         super.init(frame: .zero,
             collectionViewLayout: UICollectionViewCompositionalLayout.list(using: appearance))
@@ -936,7 +1085,8 @@ final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
             let previous = cell.boundRow
             let next = rows[path.item]
             return previous?.allocation.size != next?.allocation.size ||
-                (previous?.input == nil) != (next?.input == nil)
+                (previous?.input == nil) != (next?.input == nil) ||
+                previous?.input?.row.style?.hideSeparator != next?.input?.row.style?.hideSeparator
         }
         for (path, cell) in visible where cell.boundRow?.anchor !== rows[path.item]?.anchor {
             cell.bind(nil)

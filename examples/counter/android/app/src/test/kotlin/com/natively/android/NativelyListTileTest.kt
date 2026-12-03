@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.View
+import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.listitem.ListItemCardView
 import org.junit.Assert.*
@@ -17,6 +18,41 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class, sdk = [27, 34])
 class NativelyListTileTest {
     private val context = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun styledRowUsesNativePaddingAndHeightFloorAndClearsOnTheSameCard() {
+        val descriptor = """[4,1,0,"Member","Phone",null,null,null,null,null,true,true,false,[56,56],[[4279246896,20,700,false,null],null,7,90,false,false,null]]"""
+        val parsed = requireNotNull(NativelyListTile.Configuration.decode(context, descriptor))
+        for (invalid in listOf(
+            descriptor.replace(",7,90", ",-7,90"),
+            descriptor.replace(",700,", ",701,"),
+            descriptor.replace(",false,false,null]]", ",true,false,null]]"),
+        )) {
+            assertNull(invalid, NativelyListTile.Configuration.decode(context, invalid))
+        }
+        val row = NativelyListTile.create(context)
+        val card = row.card
+        val id = context.resources.getIdentifier("natively_list_tile_title", "id", context.packageName)
+        val title = row.findViewById<TextView>(id)
+        val defaultColor = title.currentTextColor
+        val defaultSize = title.textSize
+        val defaultPadding = card.contentPaddingTop
+        val density = context.resources.displayMetrics.density
+
+        row.configure(parsed)
+        assertEquals(0xff102030.toInt(), title.currentTextColor)
+        assertEquals((7 * density).toInt(), card.contentPaddingTop)
+        assertEquals(card.contentPaddingTop, card.contentPaddingBottom)
+        assertTrue(row.fit(400.0, -1.0, density) >= 90.0)
+        assertEquals(50.0, row.fit(400.0, 50.0, density), 0.01)
+
+        row.configure(parsed.copy(style = null))
+        assertSame(card, row.card)
+        assertEquals(defaultColor, title.currentTextColor)
+        assertEquals(defaultSize, title.textSize, 0.01f)
+        assertEquals(defaultPadding, card.contentPaddingTop)
+        assertTrue(row.fit(400.0, -1.0, density) < 90.0)
+    }
 
     @Test
     fun ordinaryComposedLeadingUsesTheStandardCardAndFixedSlot() {

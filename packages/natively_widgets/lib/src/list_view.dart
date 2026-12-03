@@ -11,11 +11,19 @@ import 'package:natively_layout/natively_layout.dart' show Axis;
 
 import 'grouped_section_list.dart';
 import 'lazy_viewport.dart';
-import 'list_tile.dart' show groupedSectionRootOf;
+import 'list_tile.dart' show ListTileSeparatorScope, groupedSectionRootOf;
 import 'scroll_view.dart';
 import 'scroll_view_internal.dart';
 import 'section.dart';
 import 'sliver_child_delegate.dart';
+
+/// UIKit-specific list presentation.
+class IOSListViewStyle {
+  const IOSListViewStyle({this.showsSeparators = true});
+
+  /// Whether UIKit may use the native separator policy for ListTile rows.
+  final bool showsSeparators;
+}
 
 /// A scrollable, linear list of widgets that creates its children lazily.
 ///
@@ -98,6 +106,7 @@ class ListView extends BoxScrollView {
     this.itemExtent,
     super.cacheExtent,
     super.keyboardDismissBehavior,
+    this.ios,
     List<Widget> children = const <Widget>[],
   }) : _directChildren = children,
        childrenDelegate = sectionAwareListDelegate(children),
@@ -144,6 +153,7 @@ class ListView extends BoxScrollView {
     ChildIndexGetter? findChildIndexCallback,
     super.cacheExtent,
     super.keyboardDismissBehavior,
+    this.ios,
   }) : _directChildren = null,
        childrenDelegate = SliverChildBuilderDelegate(
          itemBuilder,
@@ -205,6 +215,7 @@ class ListView extends BoxScrollView {
     required int itemCount,
     super.cacheExtent,
     super.keyboardDismissBehavior,
+    this.ios,
   }) : _directChildren = null,
        itemExtent = null,
        _estimatePatternLength = 2,
@@ -261,6 +272,7 @@ class ListView extends BoxScrollView {
     required this.childrenDelegate,
     super.cacheExtent,
     super.keyboardDismissBehavior,
+    this.ios,
   }) : _directChildren = null,
        _estimatePatternLength = 1,
        _learnPatternFromLeadingCycle = true {
@@ -286,6 +298,9 @@ class ListView extends BoxScrollView {
   ///
   /// Always null for [ListView.separated].
   final double? itemExtent;
+
+  /// Optional UIKit presentation. Other platforms use their own list style.
+  final IOSListViewStyle? ios;
 
   /// The delegate that supplies this list's children.
   ///
@@ -319,10 +334,16 @@ class ListView extends BoxScrollView {
 
   @override
   Widget build(BuildContext context) {
+    final root = groupedSectionRootOf(context);
+    final host = root?.measurementContext;
+    final hideSeparators = host?.platform == 1 && ios?.showsSeparators == false;
+    if (hideSeparators && root?.supportsListTileStyles != true) {
+      throw UnsupportedError(
+        'UIKit separator control requires a style-capable host.',
+      );
+    }
     var delegate = childrenDelegate;
     if (_directChildren case final children?) {
-      final root = groupedSectionRootOf(context);
-      final host = root?.measurementContext;
       final bands = root?.supportsUIKitGroupedContent == true
           ? groupedListBands(children)
           : null;
@@ -350,6 +371,7 @@ class ListView extends BoxScrollView {
               controller: controller,
               padding: padding,
               bands: bands,
+              hideSeparators: hideSeparators,
             );
           }
         } else {
@@ -366,16 +388,19 @@ class ListView extends BoxScrollView {
       }
     }
 
-    return NativelyBoxScrollView(
-      view: this,
-      childrenDelegate: delegate,
-      useUIKitPlainList:
-          itemExtent == null &&
-          groupedSectionRootOf(context)?.supportsUIKitPlainList == true,
-      strategy: ListViewportStrategy(
-        itemExtent: itemExtent,
-        estimatePatternLength: _estimatePatternLength,
-        learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
+    return ListTileSeparatorScope(
+      hidden: hideSeparators,
+
+      child: NativelyBoxScrollView(
+        view: this,
+        childrenDelegate: delegate,
+        useUIKitPlainList:
+            itemExtent == null && root?.supportsUIKitPlainList == true,
+        strategy: ListViewportStrategy(
+          itemExtent: itemExtent,
+          estimatePatternLength: _estimatePatternLength,
+          learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
+        ),
       ),
     );
   }

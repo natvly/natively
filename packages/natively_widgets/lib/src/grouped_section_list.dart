@@ -106,7 +106,13 @@ List<GroupedSection> readGroupedSections(
       }
       rows.add((
         tile: child,
-        fields: describeGroupedListRow(child, context, host),
+        fields: describeGroupedListRow(
+          child,
+          context,
+          host,
+          supportsStyles:
+              groupedSectionRootOf(context)?.supportsListTileStyles ?? false,
+        ),
       ));
     }
     sections.add((key: entry.key, header: header, footer: footer, rows: rows));
@@ -137,12 +143,14 @@ class UIKitGroupedSectionList extends StatefulWidget {
     this.controller,
     this.padding,
     this.bands,
+    this.hideSeparators = false,
   });
 
   final List<GroupedSection> sections;
   final ScrollController? controller;
   final EdgeInsetsGeometry? padding;
   final GroupedListBands? bands;
+  final bool hideSeparators;
 
   @override
   State<UIKitGroupedSectionList> createState() =>
@@ -179,7 +187,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
         const syntheticSectionBit = 0x80000000;
         final id = _bandIDs[sectionKey] ?? (syntheticSectionBit + ++lastID);
         bandIDs[sectionKey] = id;
-        sections.add([id, null, null, const []]);
+        sections.add([id, null, null, const <Object>[]]);
         ordinary.addAll(run.map((child) => (id + 1, child)));
       }
       final sectionRows = <Object>[];
@@ -197,7 +205,9 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
     }
 
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
-    final encoded = jsonEncode([1, rtl, sections]);
+    final encoded = jsonEncode(
+      widget.hideSeparators ? [2, rtl, sections, true] : [1, rtl, sections],
+    );
     final maxID = bands == null ? 0xffffffff : 0x7fffffff;
     if (lastID > maxID || utf8.encode(encoded).length > 65535) {
       throw ArgumentError(
@@ -223,7 +233,13 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
       onAction: _handleNativeAction,
       controller: widget.controller,
       contentPadding: bands == null ? null : padding,
-      child: ordinary.isEmpty ? null : _UIKitGroupedBands(ordinary: ordinary),
+      child: ordinary.isEmpty
+          ? null
+          : ListTileSeparatorScope(
+              hidden: widget.hideSeparators,
+
+              child: _UIKitGroupedBands(ordinary: ordinary),
+            ),
     );
     if (bands == null) return SizedBox.expand(child: table);
 

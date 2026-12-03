@@ -546,28 +546,35 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final bool supportsSectionHeading;
   final int listTileVersion;
   bool get supportsMaterialGroupedList =>
-      (listTileVersion == 2 || listTileVersion == 4) &&
+      (listTileVersion == 2 || listTileVersion == 4 || listTileVersion == 5) &&
       measurementContext?.platform == 2;
 
   bool get supportsUIKitGroupedList =>
       (listTileVersion == 3 ||
           listTileVersion == 4 ||
           listTileVersion == 5 ||
-          listTileVersion == 6) &&
+          listTileVersion == 6 ||
+          listTileVersion == 7) &&
       measurementContext?.platform == 1;
 
   bool get supportsStandaloneListTile =>
       (listTileVersion == 4 &&
           (measurementContext?.platform == 1 ||
               measurementContext?.platform == 2)) ||
-      supportsUIKitPlainList;
+      supportsUIKitPlainList ||
+      (listTileVersion == 5 && measurementContext?.platform == 2);
 
   bool get supportsUIKitPlainList =>
-      (listTileVersion == 5 || listTileVersion == 6) &&
+      (listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
       measurementContext?.platform == 1;
 
   bool get supportsUIKitGroupedContent =>
-      listTileVersion == 6 && measurementContext?.platform == 1;
+      (listTileVersion == 6 || listTileVersion == 7) &&
+      measurementContext?.platform == 1;
+
+  bool get supportsListTileStyles =>
+      (listTileVersion == 7 && measurementContext?.platform == 1) ||
+      (listTileVersion == 5 && measurementContext?.platform == 2);
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>

@@ -3468,9 +3468,12 @@ public final class NativelyIosHost: NSObject {
             // Observe the same view sampleEnvironment reads, without depending
             // on an incidental geometry or keyboard update to publish brightness.
             MainActor.assumeIsolated {
-                let registration = rootView.registerForTraitChanges([UITraitUserInterfaceStyle.self]) {
-                    [weak self] (_: UIView, _: UITraitCollection) in
-                    _ = self?.updateEnvironment()
+                let registration = rootView.registerForTraitChanges([
+                    UITraitUserInterfaceStyle.self, UITraitLegibilityWeight.self
+                ]) {
+                    [weak self] (view: UIView, previous: UITraitCollection) in
+                    let weightChanged = view.traitCollection.legibilityWeight != previous.legibilityWeight
+                    _ = self?.updateEnvironment(forceMeasurementContext: weightChanged)
                 }
                 environmentTraitCleanup = { [weak rootView] in
                     MainActor.assumeIsolated { rootView?.unregisterForTraitChanges(registration) }
@@ -3494,7 +3497,8 @@ public final class NativelyIosHost: NSObject {
                 [weak self] _ in _ = self?.updateEnvironment()
             })
         }
-        for name in [UIApplication.didBecomeActiveNotification, NSLocale.currentLocaleDidChangeNotification] {
+        for name in [UIApplication.didBecomeActiveNotification, NSLocale.currentLocaleDidChangeNotification,
+                     UIAccessibility.boldTextStatusDidChangeNotification] {
             environmentObservers.append(center.addObserver(forName: name, object: nil, queue: .main) {
                 [weak self] _ in _ = self?.updateEnvironment(forceMeasurementContext: true)
             })
@@ -4324,11 +4328,11 @@ public final class NativelyIosHost: NSObject {
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 case "NativeGroupedList":
-                    guard [3, 4, 5, 6].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard [3, 4, 5, 6, 7].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativePlainList":
-                    guard [5, 6].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard [5, 6, 7].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativeListTile":
-                    guard [4, 5, 6].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard [4, 5, 6, 7].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType

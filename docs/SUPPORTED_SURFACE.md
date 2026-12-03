@@ -109,8 +109,9 @@ Arbitrary styled titles, interactive leading and arbitrary trailing
 widgets are deferred.
 
 Grouped presentation uses direct rows in
-`ListView(children: [Section(children: [ListTile(...)])])`. Use
-unstyled plain Text for section labels and row titles/subtitles. Leading
+`ListView(children: [Section(children: [ListTile(...)])])`. Use plain
+Text for section labels and row titles/subtitles. Section labels remain
+unstyled. Leading
 and trailing accept decorative adaptive icons. A default IconButton can
 provide an independently enabled trailing action with an accessible name.
 `ListTile.isSupported(context)` checks the active host before the
@@ -143,6 +144,13 @@ ScrollController reports UIKit metrics and an explicit cold jump
 prepares its destination before physical relocation. Existing finite count
 requirements stay in effect. Android uses its existing generic lazy
 viewport and native Material rows.
+
+On UIKit capability 7 and Material capability 5, ListTile accepts native
+vertical padding and height minima and explicit glyph fields in a title
+or subtitle's Text.style. UIKit also accepts its preferred headline role
+and explicit subtitle spacing in IOSListTileStyle. IOSListViewStyle can
+hide native UIKit separators. Omitted style and separator fields use the
+native defaults. See the [styled row example](../examples/counter/lib/styled_list_tile_main.dart).
 
 See the [complete contract](adr/0069-native-list-tiles-and-sections.md)
 and [ordinary ListTile example](../examples/counter/lib/ordinary_list_tile_main.dart).

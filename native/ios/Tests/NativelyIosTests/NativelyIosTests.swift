@@ -2855,6 +2855,59 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testListTileStyleKeepsNativeDefaultsAndCanClearOnTheSameCell() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("View trait overrides require iOS 17") }
+        let descriptor = #"[4,1,0,"Member","Phone",null,null,null,null,null,true,true,false,[56,56],[[4279246896,null,null,null,null],null,7,90,true,false,0]]"#
+        let styled = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(descriptor))
+        for invalid in [
+            descriptor.replacingOccurrences(of: ",7,90", with: ",-7,90"),
+            descriptor.replacingOccurrences(of: "4279246896", with: "4294967296"),
+            descriptor.replacingOccurrences(of: "[56,56]", with: "[56]"),
+        ] {
+            XCTAssertNil(NativelyGroupedListConfiguration.decodeStandalone(invalid))
+        }
+        let defaultRow = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(
+            #"[3,1,0,"Member","Phone",null,null,null,null,null,true,true,false,56,56]"#))
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 800))
+        let screen = UIViewController()
+        window.rootViewController = screen
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let cell = OrdinaryListTileCell(frame: CGRect(x: 0, y: 0, width: 440, height: 100))
+        screen.view.addSubview(cell)
+        cell.traitOverrides.legibilityWeight = .bold
+        cell.updateTraitsIfNeeded()
+        let expected = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: cell.traitCollection)
+        let nativeDefault = cell.defaultContentConfiguration()
+
+        cell.configure(styled, leading: nil)
+        let configured = try XCTUnwrap(cell.contentConfiguration as? UIListContentConfiguration)
+        XCTAssertEqual(configured.textProperties.font, expected)
+        XCTAssertEqual(configured.textProperties.color, UIColor(red: 16 / 255, green: 32 / 255, blue: 48 / 255, alpha: 1))
+        XCTAssertEqual(configured.directionalLayoutMargins.top, 7)
+        XCTAssertEqual(configured.directionalLayoutMargins.bottom, 7)
+        XCTAssertEqual(configured.textToSecondaryTextVerticalPadding, 0)
+        XCTAssertEqual(configured.secondaryTextProperties.font, nativeDefault.secondaryTextProperties.font)
+
+        let fit = NativelyStandaloneListTile()
+        fit.configure(styled)
+        XCTAssertGreaterThanOrEqual(fit.fit(width: 440, maxHeight: nil), 90)
+        XCTAssertEqual(fit.fit(width: 440, maxHeight: 50), 50)
+        let spaced = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(
+            descriptor.replacingOccurrences(of: ",90,true,false,0", with: ",90,true,false,12")))
+        cell.configure(spaced, leading: nil)
+        let withSpacing = try XCTUnwrap(cell.contentConfiguration as? UIListContentConfiguration)
+        XCTAssertEqual(withSpacing.textToSecondaryTextVerticalPadding, 12)
+        cell.configure(defaultRow, leading: nil)
+        let restored = try XCTUnwrap(cell.contentConfiguration as? UIListContentConfiguration)
+        XCTAssertEqual(restored.textProperties.font, nativeDefault.textProperties.font)
+        XCTAssertEqual(restored.textProperties.color, nativeDefault.textProperties.color)
+        XCTAssertEqual(restored.directionalLayoutMargins, nativeDefault.directionalLayoutMargins)
+        XCTAssertEqual(restored.textToSecondaryTextVerticalPadding, nativeDefault.textToSecondaryTextVerticalPadding)
+    }
+
+    @MainActor
     func testOrdinaryListTileRefitsWhenTheTextSizeChangesInPlace() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("View trait overrides require iOS 17") }
         let host = NativelyIosHost.shared
@@ -2979,7 +3032,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 6)
+        XCTAssertEqual(natively_ios_list_tile_version(), 7)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),
@@ -3026,6 +3079,17 @@ final class NativelyIosTests: XCTestCase {
         accessory.sendActions(for: .primaryActionTriggered)
         XCTAssertEqual(rowHits, [4])
         XCTAssertEqual(accessoryHits, [4, 4])
+
+        let originalSeparator = table.separatorStyle
+        let styled = row.replacingOccurrences(of: "[1,1,0,", with: "[4,1,0,")
+            .replacingOccurrences(of: "true,true,true]]", with: "true,true,true,null,[null,null,7,90,true,false,0]]]")
+        XCTAssertEqual(update("[2,false,[[2,\"Settings\",null,[\(styled)]]],true]"), .ok)
+        table.layoutIfNeeded()
+        XCTAssertEqual(table.separatorStyle, .none)
+        XCTAssertGreaterThanOrEqual(table.rectForRow(at: path).height, 90)
+        XCTAssertEqual(update("[1,false,[[2,\"Settings\",null,[\(row)]]]]"), .ok)
+        table.layoutIfNeeded()
+        XCTAssertEqual(table.separatorStyle, originalSeparator)
 
         XCTAssertEqual(update("[1,false,[]]"), .ok)
         XCTAssertTrue(host.nativeView(1) === table)

@@ -1761,6 +1761,30 @@ Anchors of a given band are contiguous and use the existing bounds
 and child geometry. Their physical container is a UIKit table
 supplementary view, and group and band changes commit in one batch.
 
+#### ListTile style records
+
+iOS capability 7 and Android capability 5 retain the earlier row and fit
+records. For row descriptor version 4 the first thirteen fields follow
+the existing row record. The two following fields are a nullable
+`[width, height]` passive leading size and a seven-field style array.
+The style array is `[titleStyle, subtitleStyle, minVerticalPadding,
+minTileHeight, headline, hideSeparator, subtitleSpacing]`. The three
+dimensions are nullable finite nonnegative values. The two Boolean
+values are false on Android, and subtitleSpacing is null on Android.
+A text style is null or `[argb, fontSize, weight, italic, family]`.
+All five fields are nullable. ARGB is unsigned 32-bit, font size is positive
+and finite, weight is one of the existing 100–900 hundred-step values,
+italic is Boolean and family is a nonempty UTF-8 font family. An empty
+style array of all null fields is represented as null. The same version
+is accepted by the row host and existing NATM 30 fitting. Section label
+records stay at version 2.
+
+When a grouped UITableView hides separators, grouped envelope version 2
+is `[2, rtl, sections, true]`. Version 1 keeps the normal table policy.
+Both envelope versions accept valid grouped version 4 rows without a
+composed leading size. Style descriptors are only sent to a capable host.
+Existing geometry and event formats are unchanged.
+
 ## AppBar native subtree hosting — ADR-0045
 
 The mutation ABI remains 8; no opcode is added. Optional

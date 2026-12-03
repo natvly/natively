@@ -10,6 +10,111 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:test/test.dart';
 
 void main() {
+  test('row style and list policy share the fitted descriptor', () {
+    for (final (platform, capability) in [(1, 7), (2, 5)]) {
+      final measure = _Measure();
+      final controller = ScrollController();
+
+      ListView fixture(bool styled) => ListView(
+        controller: controller,
+        ios: IOSListViewStyle(showsSeparators: !styled),
+
+        children: [
+          ListTile(
+            key: const ValueKey('retained'),
+            minTileHeight: styled ? 70 : null,
+            minVerticalPadding: styled ? 7 : null,
+            ios: styled
+                ? const IOSListTileStyle(
+                    titleTextRole: IOSTextStyle.headline,
+                    subtitleSpacing: 0,
+                  )
+                : null,
+
+            title: Text(
+              'Contact',
+              style: styled
+                  ? const TextStyle(
+                      color: Color(0xff102030),
+                      fontWeight: FontWeight.w500,
+                    )
+                  : null,
+            ),
+
+            subtitle: const Text('Phone'),
+
+            leading: const SizedBox(width: 56, height: 56),
+          ),
+        ],
+      );
+
+      final (root, layout) = _mount(
+        fixture(true),
+        measure,
+        platform: platform,
+        capability: capability,
+      );
+      final tile = _node(root, 'NativeListTile');
+      final fields = _tileDescriptor(tile);
+      expect(fields[0], 4);
+      expect(fields[13], [56, 56]);
+      expect(fields[14], [
+        [0xff102030, null, 500, null, null],
+        null,
+        7,
+        70,
+        platform == 1,
+        platform == 1,
+        platform == 1 ? 0 : null,
+      ]);
+      expect(jsonDecode(measure.requests.last.configuration), fields);
+
+      _replace(root, layout, fixture(false), measure, capability);
+      final retained = _node(root, 'NativeListTile');
+      expect(retained.id, tile.id);
+      expect(_tileDescriptor(retained)[0], 3);
+      expect(controller.hasClients, isTrue);
+    }
+  });
+
+  test('older binaries keep default rows and reject explicit style', () {
+    final measure = _Measure();
+    expect(
+      () => _mount(
+        const ListTile(minTileHeight: 70, title: Text('Contact')),
+        measure,
+        platform: 1,
+        capability: 6,
+      ),
+      throwsUnsupportedError,
+    );
+    expect(measure.requests, isEmpty);
+  });
+
+  test('grouped separator policy also reaches ordinary bands', () {
+    final (root, _) = _mount(
+      ListView(
+        ios: const IOSListViewStyle(showsSeparators: false),
+
+        children: const [
+          ListTile(title: Text('Ordinary row')),
+
+          Section(children: [ListTile(title: Text('Grouped row'))]),
+        ],
+      ),
+      _Measure(),
+      platform: 1,
+      capability: 7,
+    );
+    final group = _node(root, 'NativeGroupedList');
+    final descriptor = group.properties['groupedList'] as NativeStringValue;
+    final envelope = jsonDecode(descriptor.value) as List<Object?>;
+    expect(envelope.first, 2);
+    expect(envelope.last, isTrue);
+    final ordinary = _tileDescriptor(_node(root, 'NativeListTile'));
+    expect(ordinary[14], [null, null, null, null, false, true, null]);
+  });
+
   test('mixed iOS sections compose ordinary anchors with additive padding', () {
     final measure = _Measure();
     final controller = ScrollController();
@@ -107,7 +212,7 @@ void main() {
     final sections = _sections(middle).toList();
     final synthetic = sections[1][0] as int;
     expect(synthetic, greaterThanOrEqualTo(0x80000000));
-    expect(sections[1].skip(1), [null, null, []]);
+    expect(sections[1].skip(1), [null, null, const <Object>[]]);
     expect([sections[0], ...sections.skip(2)], groups);
     expect(middle.children.single, ordinary.id);
     expect(

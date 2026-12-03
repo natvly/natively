@@ -28,11 +28,13 @@ class NativelyBoxScrollView extends StatelessWidget {
     required this.view,
     required this.childrenDelegate,
     required this.strategy,
+    this.useUIKitPlainList = false,
   });
 
   final BoxScrollView view;
   final SliverChildDelegate childrenDelegate;
   final LazyViewportStrategy strategy;
+  final bool useUIKitPlainList;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,7 @@ class NativelyBoxScrollView extends StatelessWidget {
         view: view,
         childrenDelegate: childrenDelegate,
         strategy: strategy,
+        useUIKitPlainList: useUIKitPlainList,
       ),
     );
   }
@@ -69,11 +72,13 @@ class _BoxScrollContents extends StatelessWidget {
     required this.view,
     required this.childrenDelegate,
     required this.strategy,
+    required this.useUIKitPlainList,
   });
 
   final BoxScrollView view;
   final SliverChildDelegate childrenDelegate;
   final LazyViewportStrategy strategy;
+  final bool useUIKitPlainList;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +94,27 @@ class _BoxScrollContents extends StatelessWidget {
         : media.padding.copyWith(top: 0, bottom: 0);
     final padding = view.padding ?? automaticPadding;
     final additionalPadding = scope?.additionalPadding ?? EdgeInsets.zero;
-    final viewport = LazyScrollView(
+    final count = childrenDelegate.estimatedChildCount;
+    final shared =
+        useUIKitPlainList &&
+        vertical &&
+        !view.reverse &&
+        !view.shrinkWrap &&
+        !view.keepsEndVisible &&
+        (view.cacheExtent == null || view.cacheExtent == 250.0) &&
+        scope?.automatic != true &&
+        scope?.materialSheet != true &&
+        (scope?.standaloneBottomPadding ?? 0) == 0 &&
+        view.primary != true &&
+        (view.keyboardDismissBehavior == null ||
+            view.keyboardDismissBehavior ==
+                ScrollViewKeyboardDismissBehavior.manual) &&
+        count != null &&
+        count <= 0xffffffff;
+    final createViewport = shared
+        ? PlainUIKitLazyScrollView.new
+        : LazyScrollView.new;
+    final viewport = createViewport(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
       shrinkWrap: view.shrinkWrap,

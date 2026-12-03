@@ -523,7 +523,7 @@ extension NativelyIosHost {
             }
 
         case "textDirection":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "NativePlainList" || viewType == "NativeParagraph" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
                 if case .nullValue = value { return true }
             }
@@ -581,7 +581,7 @@ extension NativelyIosHost {
             }
 
         case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" || viewType == "NativePlainList" {
                 if case .doubleValue(let inset) = value { return inset >= 0 }
                 if case .nullValue = value { return true }
             }

@@ -3,7 +3,9 @@ package com.natively.android
 import android.app.Application
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.view.View
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.google.android.material.listitem.ListItemCardView
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +17,36 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class, sdk = [27, 34])
 class NativelyListTileTest {
     private val context = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun ordinaryComposedLeadingUsesTheStandardCardAndFixedSlot() {
+        val descriptor = """[3,1,0,"Member","Phone",null,null,null,null,null,false,true,false,60,60]"""
+        val parsed = requireNotNull(NativelyListTile.Configuration.decode(context, descriptor))
+        for (invalid in listOf(
+            descriptor.replace(",60,60", ",60,true"),
+            descriptor.replace(",60,60", ",-1,60"),
+            descriptor.replace(",60,60", ",65536,60"),
+            descriptor.replace("[3,1,0,", "[3,1,1,"),
+        )) {
+            assertNull(invalid, NativelyListTile.Configuration.decode(context, invalid))
+        }
+
+        val row = NativelyListTile.create(context)
+        val expected = ListItemCardView(row.context).cardBackgroundColor
+        row.configure(parsed)
+        val density = context.resources.displayMetrics.density
+        val height = row.fit(400.0, -1.0, density)
+        assertTrue(height >= 60.0)
+        assertTrue(row.hasLeadingSlot)
+        assertEquals((60 * density).toInt(), row.leadingSlot.measuredWidth)
+        assertEquals((60 * density).toInt(), row.leadingSlot.measuredHeight)
+        assertEquals(expected, row.card.cardBackgroundColor)
+        assertEquals("Member, Phone", row.card.contentDescription)
+
+        row.configure(parsed.copy(leadingSize = null))
+        assertFalse(row.hasLeadingSlot)
+        assertEquals(View.GONE, row.leadingSlot.visibility)
+    }
 
     @Test
     fun validatesDescriptorAndPreservesNativeActionsAcrossUpdates() {

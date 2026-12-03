@@ -299,6 +299,400 @@ from row 799 to row 798. This is UIKit's observed behavior. Preserving a
 particular visible key across insertion would be an additional public
 scroll contract.
 
+## Ordinary row and leading composition work — 3 December 2026
+
+The ordinary `ListTile` is an independently mounted native row. It can
+appear alone, in explicit or builder lists, and below normal widget wrappers.
+Its outer geometry and keys stay in the existing Dart tree. A directly
+grouped declaration made of projected rows retains its existing UIKit
+table or segmented Material owner.
+
+On ordinary rows the first composition slice admits a live passive
+`leading` subtree. Normal Element reconciliation, inherited dependencies,
+image loading and child layout remain in their existing modules. The row
+provides finite width constraints, fits the child once for its preferred
+size and sends that size with the existing native intrinsic request. The
+platform places the slot and owns the native row's typography, enabled
+state, press and accessory actions. The child is mounted once under the
+native slot container and gets only local Dart frames. An explicitly sized
+60-point avatar retains its preferred size where it fits. Flutter's pinned
+Material render object caps the standard leading slot at 56 logical pixels.
+
+Optional `natively_<platform>_list_tile_version()` value 4 admits ordinary
+rows. iOS value 3 and Android value 2 retain the existing grouped behavior.
+The same NATM/NATR 30 envelope carries version-1 position-zero ordinary
+descriptors or version-3 descriptors with a finite leading size. The latter
+has one ordinary child edge. The old version-2 Android section label stands.
+An older host never receives ordinary placement records or a composed slot.
+`ListTile.isSupported(context)` keeps its grouped meaning. The ordinary
+capability can be queried with `ListTile.isStandaloneSupported(context)`.
+
+UIKit uses the public fixed-size `UICellAccessory.customView` on a
+`UICollectionViewListCell`. An image-layout-guide probe shrank a
+60-point image to 22 points at accessibility-extra-large. The public
+fixed-view accessory kept the 60-point geometry. The table-specific
+grouped presentation stays with its real table.
+
+### UIKit attached-row candidate under evaluation
+
+At a matched 400-point width, the detached cell placed the leading
+accessory at x=20 in LTR and x=332 in RTL. A stock cell in a plain
+collection placed it at x=16 and x=324 respectively. Matching the
+published cell margins, safe-area flags and content configuration did
+not change the detached positions. An independently scrolled stock
+collection and a single-item collection retained under an outer scroll
+view produced identical row, leading and text frames in LTR, RTL, and
+accessibility-extra-large. UIKit delivered independent selection and
+trailing actions, and a drag beginning on the row scrolled the ancestor
+without selecting the cell.
+
+The approved candidate gives each mounted ordinary UIKit tile a
+non-scrolling, one-item plain collection. Its local data source reads
+only the descriptor already committed by Dart. UIKit supplies cell
+appearance, fitting, accessible cell semantics and input. The existing
+outer viewport retains the scroll offset, pan, indicator, controller and
+lazy identity. The local collection declines accessibility-scroll
+actions so they reach the outer viewport. The live leading association,
+the native grouped table and the approved wire format are unchanged.
+
+A shared plain collection would reuse cells across all rows. Adopting it
+in the generic lazy viewport would require a new native delegate and
+ownership contract for counts, estimates, wrapped children and layout
+publication. The local collection instead allocates one native
+collection per mounted tile. Its allocation lifetime is bounded by the
+existing prepared window, and the row retains one cell during retained
+updates. Review of this candidate requires native frame and layout cost
+measurements during rapid scrolling, image reuse evidence, stock row
+appearance and input, accessibility-scroll ownership and real Chat
+validation. The evaluation does not admit the public SDK by itself.
+
+Paired simulator runs used six drags on each of two runs per variant,
+with the same viewport, 100 rows and avatar bytes. Reusing one detached
+UIKit collection for fitting cut inclusive fitting time from 196.8 to
+104.6 ms over 101 calls. In the follow-up run the prototype recorded
+40 of 1,827 moving display-link intervals above 25 ms, versus 2 of
+1,863 for the shared stock list. These are callback intervals. Peak
+mounts were 25 prototype tiles and 26 stock cells. The prototype released
+every detached tile. It created 80 and 82 image objects on the two warm
+runs, while the stock list reused one image each time. The ordinary
+UIKit candidate remains under review with these costs. This evaluation
+did not change the grouped table or ship a capability update.
+
+Removing image work did not eliminate the scroll gap. A paired solid
+60-point leading view produced 33 of 1,839 intervals above 25 ms in
+Natively and 1 of 1,858 in stock UIKit. A paired predecoded fixture
+shared one image per process and produced 34 of 1,808 versus 0 of
+1,852. The platform's bundled asset cache already shares immutable
+resources. The remote loader can reuse HTTP response bytes, then creates
+a UIImage for each native decoration state. Sharing remote images can
+reduce that work. The remaining gap calls for isolating native fitting,
+row mounting and lazy publication costs within the same framework
+viewport before attributing the difference to collection ownership.
+
+The same-viewport check used comparable ordinary Dart rows and an identical
+predecoded image in both arms. It recorded 9 of 1,813 slow moving callback
+intervals in the ordinary arm and 33 of 1,814 in the tile arm. Native insertion
+took 29.6 and 273.7 ms respectively across similar operation counts. Reusing
+the already measured cell height preserved appearance but left 266.6 ms of
+forced pre-insert child layout in the tile arm. Laying out immediately after
+attachment had a similar cost.
+
+When ordinary windowed cells used UIKit's scheduled layout, repeat totals
+for native insertion fell from 315.5 to 62.3 ms, and wire application fell
+from 668.3 to 354.5 ms. The same run still recorded 35 of 1,809 slow intervals,
+against 7 of 1,821 for the ordinary Dart rows and 0 of 1,845 for the shared
+stock collection. The platform's window traversal still had to lay out each
+local collection. The scheduling experiment remains outside production.
+It preserved the sampled stock rendering and row interactions.
+Synchronous visible-range readiness remains a separate verification
+requirement.
+
+Android uses the standard Material list card and an actual native child
+slot. The passive host and an independent native leading ImageView had
+identical row, leading and title frames in LTR and RTL. The standard and
+segmented styles share the same native fitting and pressed policies,
+with different published MDC background selectors.
+
+Interactive leading, arbitrary title/subtitle/trailing widgets, and
+live composed slots inside the existing grouped UIKit table remain
+implementation work. This amendment makes no claim that UIKit or Android
+intrinsically disallow those cases. Verified admission will identify the
+actual constraints and measurements for this slice.
+
+## Accepted shared plain UIKit owner — 3 December 2026
+
+Select a single plain `UICollectionView` internally when a finite ordinary
+`ListView` mounts in a forward, bounded vertical viewport with compatible
+scroll properties. The decision uses the viewport declaration and host
+capability before invoking any row builder. Empty, mixed, and wrapped
+rows can therefore update the same owner. No widget, constructor, Section
+or app opt-in is added. An eligible direct grouped declaration still uses
+the accepted inset-grouped table. Standalone tiles and ordinary viewports
+outside the shared mapping keep the real platform row evaluated above.
+Android keeps its existing Material and lazy-scroll owners. Ordinary
+placement will require its own verified capability on each platform.
+
+The initial shared mapping covers ordinary direct and builder viewports,
+including an explicit ScrollController, ordinary safe-area or explicit
+padding and variable extents. Fixed item extent and nondefault cache
+extent keep the generic owner until their native estimate and demand
+mappings are verified. In particular assess
+horizontal and reverse geometry, shrink-wrap, primary scroll under AppBar,
+end-following, cache settings and keyboard dismissal. Existing ordinary
+ListView input stays valid through the generic owner with an actual native
+tile. For a mounted list, changes within the shared mapping retain its
+position, viewport identity and eligible keyed rows, including count zero.
+If the declaration explicitly changes the physical owner, use the existing
+controller detach, completion and initial-offset-on-attach contract.
+
+### Extents, count and demand
+
+- **UIKit owns** the collection layout, native offset and inset mapping,
+  content extent and estimates, pan, deceleration, indicator, accessibility
+  scrolling, cell reuse, selection and cancellation. The authoritative
+  logical metrics come from this collection's offset, adjusted insets,
+  bounds and current content size, as on the grouped table. Expose those
+  metrics as they change. Expect an estimated maximum until measurements
+  settle. A visible row is located by index and actual collection layout
+  attributes. Do not translate its native offset into a Dart-estimated
+  position or replay Dart offsets during an interaction.
+- **Dart owns** the delegate, logical row indices, the finite count, widget
+  and State identity, and existing structural layout and native intrinsic
+  fitting of each built row under its current width. A fixed item extent
+  supplies the established tight constraint. Variable extents use measured
+  row allocations for committed entries, with estimated slots for unknown
+  sizes. UIKit applies those inputs to its layout. Verify that changes to
+  earlier rows, rotation, and Dynamic Type preserve or clamp the visible
+  anchor under the platform contract without a second offset owner.
+- **Natively owns** translating UIKit visible and prefetch index demand into
+  the existing lazy delegate's bounded mount and retention work, validating
+  the row snapshot and applying the ordinary acknowledged mutations. A
+  collection data-source call reads the accepted local records only. UIKit
+  prefetch is advisory and can miss an item. Include actual visible demand,
+  and fill the Dart cache according to the admitted viewport configuration.
+  Keep mounted State and focus using existing lazy retention rules. See
+  [UIKit collection prefetching](https://developer.apple.com/documentation/uikit/uicollectionviewdatasourceprefetching)
+  and [collection layout attributes](https://developer.apple.com/documentation/uikit/uicollectionviewlayout/layoutattributesforelements(in:)).
+
+The current `ListView.builder` requires an `itemCount`, and `ListView.custom`
+rejects an unknown count. Preserve that existing boundary in this slice.
+A finite delegate can return null for an individual index. Natively skips
+that row today, so represent an explicitly built empty slot distinctly
+from an index whose builder has never run. Preserve later indices and the
+existing allocation for an empty slot. The current strategy can still
+allocate an estimated or fixed extent to an index without an Element.
+Compare that case and zero-extent authored rows before admission. For a
+later unknown-count slice, Dart would own a bounded contiguous discovery
+frontier and the end-of-data decision. UIKit would own offsets and
+demand within the published frontier. Near-tail demand would extend it through ordinary
+commits until Dart observes the end. That work must establish how a
+provisional maximum, out-of-frontier jumps and animate-to-end behave
+before accepting unknown counts. The finite slice sends no fictional count
+or extent for that case.
+
+### Row ownership and reuse
+
+A tile that is the sole native root and occupies the full admitted row
+allocation can present its descriptor and live leading subtree through
+the enclosing stock collection cell. Transparent Dart wrappers and
+State remain the row's elements. An inset or painted wrapper, a native
+interaction owner, or multiple native roots requires a generic host cell
+containing the intact committed native subtree and its original local
+geometry. A tile inside such a wrapper uses its actual local UIKit row.
+Only the outer view scrolls. The probe demonstrated this distinction for
+both a transparent wrapper with a live leading view and a painted wrapper
+whose child needed the existing local row. Retain the Flutter-style
+wrapper and its hit-testing, clipping and semantics, including where a
+wrapper has no standalone native view.
+
+The existing lazy Element and key reconciliation owns logical membership.
+Reuse changes a physical cell binding, not a logical State or callback
+registration. The host clears prior content, actions, accessibility,
+highlight and leading associations before rebinding. A retained row's
+native roots and its child slot keep their canonical identities, even when
+UIKit supplies a different cell. A deleted row loses its native and action
+association with the normal removal. For keyed reorders at a retained
+count, UIKit moves the actual collection cells in a native batch. This
+keeps a retained first responder in its window while the row changes
+index, including when the row heights change. Dispatch body and trailing actions
+through the live tile's existing registrations and ensure an old binder
+cannot activate a replacement row. Test repeat selection, drag-cancel,
+keyboard and VoiceOver activation, and mixed ordinary control input.
+
+### Programmatic movement and first displayed content
+
+Reuse the existing ScrollPosition and native controller contracts. A
+`jumpTo` validates and clamps against the last published native metrics,
+cancels an outstanding animation, and updates the Dart offset and
+listeners in the same turn. Retain the established one-position lifetime.
+The pending target is controller intent until physical placement. The
+shared host uses existing `SCROLL_TO` and `scrollAnimationEnd` records,
+initial-offset semantics, the native duration and five curves, and the
+grouped table's animator target/finish hooks. Generic estimated-offset
+correction and range inference do not drive this owner.
+
+The existing ENSURE_VISIBLE wire record also accepts a live acknowledged
+row anchor directly owned by a capability-5 NativePlainList. Only in
+this case the descendant rectangle is anchor-local. Dart resolves the
+structural rectangle and measured ancestor insets. UIKit resolves the
+target anchor through the current committed index binding and uses its
+actual layout attributes when executing the request. Removed anchors
+cannot reveal an unrelated row. Keyed reorders retain the anchor and its
+current binding. The retained row anchor is never reused for a different
+logical row. Other viewport targets keep their existing wire semantics.
+This narrow alternate target was approved with the shared owner.
+
+For a ready jump, UIKit may move in the accepting batch. For a cold jump,
+use the current collection layout to query the requested clamped pixel
+rectangle while leaving the physical viewport at its current position.
+Compute demand from the index paths intersecting the destination and
+include the full physical viewport, including a translucent edge where
+applicable. Dart keeps current drawable rows and prepares the destination
+in the existing scheduled, acknowledged publication path. After each
+successful publication the host rechecks the same pixel destination
+against the refined native layout and current extent. If sizes change the
+destination index coverage, request the newly needed indices. Honor the
+same pixel target, reclamped to current bounds, once the destination is
+drawable. The definitive physical move follows the successful destination
+publication. A data-source callback never calls a Dart builder or opens a
+synchronous preparation scope.
+
+The proposed distinction is between acceptance of an existing
+`SCROLL_TO` command and executing the native jump. It is scoped to an
+programmatic target whose destination rows are not yet mounted.
+Keep at most its latest unapplied target on the current native scroll
+owner and keep the existing command supersession and completion semantics.
+Failure keeps the committed viewport drawable and follows existing
+build/native failure reporting. Verify no old intent applies after
+replacement, detachment, failure or native interaction that supersedes it.
+The proposal needs review because current generic `jumpTo` usually
+publishes its prepared children in the first command batch. It still owes
+same-turn controller observation and drawable first content at the new
+physical offset. Measure wall time from command to movement separately
+from time spent displaying an empty destination.
+
+For a native animation, prepare the opening movement and prefetch by its
+native direction, then use the existing duration/curve animator while
+continuing to publish demand. Touch cancels at the live offset. A finger
+drag or coast does not hold its physical offset for Dart. Native indicator,
+status-bar and accessibility relocation are separate interactions and
+need their own first-visible checks. The existing ADR-0043 synchronous
+pixel-range scope is approved for the specific existing owner and admitted
+interaction. This proposal does not widen it or rely on synchronous Dart
+from a UIKit data source. A target without a committed record has no stale
+content or actions. A visible empty cell in ordinary motion is still a
+release failure to investigate, as is an empty first frame after an
+explicit physical jump.
+
+### Accepted transport
+
+1. The iOS `NativePlainList` registry type requires optional ListTile
+   capability 5. It includes ordinary and grouped tile support. Value 4
+   continues
+   the ordinary row without the shared owner. Existing grouped host
+   versions and Android negotiation remain as documented above.
+2. Add two typed integer properties to the ordinary mutation stream,
+   `plainListCount` on the viewport and `plainListIndex` on a direct
+   row anchor using the existing `UIView` registry type. An anchor frame
+   uses a zero main-axis origin and carries the Dart allocation and
+   cross-axis inset. UIKit supplies its physical main-axis position.
+   The canonical child frames remain local to the row anchor. An anchor
+   groups zero, one or multiple roots using existing child links and
+   has its own canonical lifetime.
+   A prepared empty row is explicit; an omitted index is unprepared.
+   This keeps all mounted associations in the ordinary acknowledged graph
+   without a per-viewport string-length limit. The host validates the
+   complete staged graph before effects, including the integer types and
+   uint32 bounds, unique indices below count, anchor/view types, finite
+   frames and actual parent associations. A single eligible tile can
+   project its committed content into a stock cell through the anchor.
+   Mixed rows use the actual anchor as their intact native row host.
+   Evaluate the anchor's allocation and lifetime cost in the paired run.
+3. One copied native-to-Dart event, `plainListDemand`, carries a
+   version 1 payload has a version byte, reason byte (viewport or pending
+   programmatic destination), little-endian uint16 range count, and
+   sorted nonoverlapping half-open uint32 index pairs. Coalesce demand
+   outside UIKit's data-source call. Use the existing viewport event
+   lifetime and callback dispatch. Ignore detached owners; the Swift
+   owner always checks its current command and snapshot before moving.
+   Stale demand can warm rows only. Reuse the grouped two-double metrics
+   event `groupedListScroll` on this internal view type,
+   and retain the ordinary tile and scroll action notification formats.
+
+No new mutation opcode, native measurement envelope, application callback,
+generation protocol or per-cell native identity is needed for the proposed
+slice. The shared owner reuses LazyScrollViewElement, ListViewportStrategy,
+NativeControlRootElement, NativeDiffer, the grouped scroll metrics and
+native animator, with the same ADR-0026 publication boundary. The indexed
+mapping is necessary because dense native child order omits unbuilt rows
+and a native offset alone cannot identify the logical item.
+
+### Evidence and admission checks
+
+The disposable trial used a 100-row keyed Dart builder with transparent
+wrappers, ordinary controls, a painted wrapper and a live leading view.
+One real plain collection's data source read committed native rows and
+reused its own cells. Across two paired passes the shared arm had
+0 of 1,847 moving display-link intervals above 25 ms, per-tile had
+33 of 1,836, and a separate stock collection had 1 of 1,849. There was
+no unprepared demand visible during those normal drags. At an explicit
+cold item-80 jump the fixture's Dart estimate was 5,786.7 logical points
+and UIKit reached the item at 4,668.3 points. Only 21 distinct Dart rows
+had been built. The destination needed 56.3 ms from UIKit's will-display
+callback to bind its committed record. The callback timings alone do not
+establish presented frames.
+
+In three additional cold starts, a recording of the actual simulator
+screen captured three empty destination samples in each run. The first
+captured frame showing the row-80 label and avatar followed the first
+captured empty destination by 63.3, 60.0 and 60.0 ms. The closest prior
+empty samples were 35.0, 31.7 and 30.0 ms earlier. A small probe-only
+window marker kept the recording sampling through the transition.
+Native binding in these runs took 57.5, 57.3 and 52.8 ms from
+will-display. These are sampled simulator display results, with the
+actual onset between the last empty and first populated samples.
+
+Production paired drags used the same 100-row Dart builder and bundled
+leading artwork, an independent plain UIKit reference, and two
+alternating passes of six actual drags per arm. The shared owner
+recorded 4 of 1,843 moving display-link intervals above 25 ms, the
+generic list with local cells 21 of 1,852, and stock UIKit 0 of 1,885.
+The shared list's first drag starts inside its top safe padding, which
+accounts for the difference in first measured absolute offset. These
+are callback intervals. The check does not establish hardware frame
+presentation rate.
+
+In production cold runs, the first captured rows at the requested
+destination followed the command-marked old sample by 96.7, 78.3 and
+83.3 ms. Each sampled frame contained either the old or final viewport,
+including a run in which two commands were issued in order from the
+same button. The transition was bracketed only to 68–87 ms by the
+recording. Content and native action tests used the actual public
+ListView builder. Android kept its own viewport and passed the row
+action, retained-state and controller jump checks.
+
+A simulator focus fixture moved a nested editor above the software
+keyboard from a row initially at y=772 with the keyboard at y=655.
+A variable-height keyed reorder retained that same editor and active
+keyboard, and accepted further typing before keyboard dismissal.
+Native touch interrupted a 3-second ease-in-out animation at 46.0
+logical points of a 3,683.2-point target and settled the controller's
+future. The same runtime fixture retained drawable rows through a
+portrait-to-landscape rotation and return.
+The unchanged shared public path also opened a 100,000-item finite
+builder without constructing rows outside its demand window.
+
+Additional verification targets include resized geometry,
+finite count edits and empty transitions, painted or inset and mixed
+rows, retained keys and independent actions, same-turn controller
+observation and settled native metrics, cold initial offset and jump,
+duration/curves/cancellation, native relocations and fast drags through
+first-displayed content. Compare with independent stock UIKit including
+Dynamic Type, RTL and accessibility. Exercise older host negotiation,
+malformed records, large prepared windows and actual failure recovery, then
+verify the public entry and unchanged authored Chat on each platform.
+The fixed-extent trial does not constitute those checks or release approval.
+
 ## Direct ListView verification
 
 The public example is [grouped_list_main.dart](../../examples/counter/lib/grouped_list_main.dart).

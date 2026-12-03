@@ -64,7 +64,7 @@ export 'src/input_decoration.dart';
 export 'src/label_button_themes.dart';
 export 'src/layout_builder.dart';
 export 'src/layout_element.dart';
-export 'src/lazy_viewport.dart';
+export 'src/lazy_viewport.dart' hide PlainUIKitLazyScrollView;
 export 'src/list_tile.dart' show ListTile;
 export 'src/list_view.dart';
 export 'src/listenable_builder.dart';

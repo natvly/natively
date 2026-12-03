@@ -1775,6 +1775,68 @@ public enum NativelyMeasurementHost {
 
     /// Measures a batch of text requests from a binary `NATM` buffer and writes the results
     /// into a `NATR` response buffer.
+    #if canImport(UIKit)
+    // Fitting owns one unmounted collection. Each record applies its own
+    // descriptor and current traits before UIKit measures it again.
+    private static let listTileFitter = NativelyStandaloneListTile()
+
+    private static func measureListTiles(
+        _ request: UnsafeRawBufferPointer, count: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>
+    ) -> Int32 {
+        let resultLength = 16 + 32 * Int(count)
+        guard (1...4096).contains(count), responseCapacity >= UInt64(resultLength) else { return -2 }
+        guard let root = NativelyIosHost.shared.rootView,
+              let context = try? currentButtonContext() else { return -19 }
+        let tile = listTileFitter
+        var offset = 16
+        var results = [(Double, Double)]()
+        results.reserveCapacity(Int(count))
+        for index in 1...count {
+            let start = offset
+            guard let size = readUInt32LE(request, at: &offset), (33...32800).contains(size),
+                  Int(size) <= request.count - start,
+                  readUInt32LE(request, at: &offset) == index else { return -5 }
+            guard readUInt64LE(request, at: &offset) == context.serial,
+                  let width = readDoubleLE(request, at: &offset), (0...65535).contains(width),
+                  let maxHeight = readDoubleLE(request, at: &offset),
+                  maxHeight == -1 || (0...65535).contains(maxHeight) else { return -15 }
+            let end = start + Int(size)
+            guard let descriptor = String(bytes: request[offset..<end], encoding: .utf8) else { return -16 }
+            guard let row = NativelyGroupedListConfiguration.decodeStandalone(descriptor) else { return -15 }
+            offset = end
+
+            var fitted: CGFloat = 0
+            root.traitCollection.performAsCurrent {
+                tile.configure(row)
+                fitted = tile.fit(width: width, maxHeight: maxHeight == -1 ? nil : maxHeight,
+                    traits: root.traitCollection)
+            }
+            guard fitted.isFinite, fitted >= 0 else { return -106 }
+            results.append((width, Double(fitted)))
+        }
+        guard offset == request.count else { return -2 }
+
+        let response = UnsafeMutableRawBufferPointer(start: responseBytes, count: resultLength)
+        offset = 0
+        writeUInt32LE(0x5254414e, to: response, at: &offset)
+        writeUInt32LE(30, to: response, at: &offset)
+        writeUInt32LE(count, to: response, at: &offset)
+        writeUInt32LE(32 * count, to: response, at: &offset)
+        for (index, size) in results.enumerated() {
+            writeUInt32LE(UInt32(index + 1), to: response, at: &offset)
+            writeUInt32LE(0, to: response, at: &offset)
+            writeUInt32LE(UInt32(truncatingIfNeeded: context.serial), to: response, at: &offset)
+            writeUInt32LE(UInt32(context.serial >> 32), to: response, at: &offset)
+            writeDoubleLE(size.0, to: response, at: &offset)
+            writeDoubleLE(size.1, to: response, at: &offset)
+        }
+        outResponseLen.pointee = UInt64(resultLength)
+        return 0
+    }
+    #endif
+
     public static func measureBatch(
         requestBytes: UnsafePointer<UInt8>,
         requestLen: UInt64,
@@ -1828,6 +1890,11 @@ public enum NativelyMeasurementHost {
         if let admitted = scoped,
            !admitted || version != 25 || count != 1 {
             return -4 // Only detached ordinary text fits the active scope.
+        }
+        if version == 30 {
+            guard requestLen == 16 + UInt64(payloadLen), payloadLen <= 16 * 1024 * 1024 - 16 else { return -2 }
+            return measureListTiles(reqBuffer, count: count, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
         }
         if version == 27 {
             guard count == 1, payloadLen > 16, UInt64(payloadLen) <= 16 * 1024 * 1024 - 16,
@@ -2609,7 +2676,7 @@ public func natively_ios_list_section_heading_version() -> UInt32 {
 @_cdecl("natively_ios_list_tile_version")
 public func natively_ios_list_tile_version() -> UInt32 {
     #if canImport(UIKit)
-    return 3
+    return 5
     #else
     return 0
     #endif

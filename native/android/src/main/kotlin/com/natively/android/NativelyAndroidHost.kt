@@ -2088,6 +2088,7 @@ class NativelyAndroidHost(
         val shadowTypes = HashMap<Long, String>()
         val shadowHostedGlyphs = HashSet<Long>()
         val shadowProgress = LinkedHashMap<Long, MutableMap<String, NativelyValue>>()
+        val shadowTileSlots = HashMap<Long, Boolean>()
         val shadowPreferred = LinkedHashMap<Long, Array<Double?>>()
         val shadowSearch = LinkedHashMap<Long, MutableMap<String, NativelyValue>>()
         val shadowTabPanes = LinkedHashMap<Long, List<Long>>()
@@ -2114,7 +2115,10 @@ class NativelyAndroidHost(
                     else -> "UILabel"
                 }
                 is NativelyParagraph -> "NativeParagraph"
-                is NativelyListTile -> "NativeListTile"
+                is NativelyListTile -> {
+                    shadowTileSlots[id] = view.hasLeadingSlot
+                    "NativeListTile"
+                }
                 is NativelyImageView -> "UIImageView"
                 is NativelyAppBar -> "AppBar"
                 is NativelyCircularProgress -> {
@@ -2304,6 +2308,7 @@ class NativelyAndroidHost(
                     shadowPreferred.remove(cmd.id)
                     shadowTypes.remove(cmd.id)
                     shadowChildren.remove(cmd.id)
+                    shadowTileSlots.remove(cmd.id)
                     buttonCreations.remove(cmd.id)?.let { creation ->
                         shadowButtonProperties[cmd.id]?.let {
                             deletedButtonCreations[creation] = it
@@ -2326,7 +2331,7 @@ class NativelyAndroidHost(
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
                     val parentType = shadowTypes[cmd.parentId]
-                    if (parentType == null || !isContainerType(parentType)) {
+                    if (parentType == null || (!isContainerType(parentType) && parentType != "NativeListTile")) {
                         return NativelyWireError.INVALID_PARENT
                     }
                     if (shadowParents[cmd.childId] != null) {
@@ -2385,7 +2390,7 @@ class NativelyAndroidHost(
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
                     val parentType = shadowTypes[cmd.parentId]
-                    if (parentType == null || !isContainerType(parentType)) {
+                    if (parentType == null || (!isContainerType(parentType) && parentType != "NativeListTile")) {
                         return NativelyWireError.INVALID_PARENT
                     }
                     if (shadowParents[cmd.childId] != cmd.parentId) {
@@ -2420,7 +2425,15 @@ class NativelyAndroidHost(
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
                     val type = shadowTypes[cmd.id]
-                    if (!validatePropertyType(type, cmd.name, cmd.value)) {
+                    if (cmd.name == "listTile") {
+                        if (type != "NativeListTile" || cmd.value !is NativelyValue.StringValue) {
+                            return NativelyWireError.INVALID_PROPERTY_TYPE
+                        }
+                        val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
+                        val row = NativelyListTile.Configuration.decode(context, cmd.value.value)
+                            ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+                        shadowTileSlots[cmd.id] = row.leadingSize != null
+                    } else if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
                     if (cmd.name == "navigationArtwork") {
@@ -2663,6 +2676,16 @@ class NativelyAndroidHost(
             (isPassiveNativeContent(shadowTypes[id]) || id in shadowPassiveText) &&
             shadowEvents.none { it.nodeId == id && !(id == root && it.eventType == "hostedBounds") && !(it.eventType == "imageState" && shadowImages[id]?.get("imageSource") != null) } &&
             shadowChildren[id].orEmpty().all { passive(it, root) }
+        for ((id, type) in shadowTypes) {
+            if (type != "NativeListTile") continue
+            val leading = shadowChildren[id].orEmpty()
+            if (shadowTileSlots[id] == true) {
+                val slot = leading.singleOrNull() ?: return NativelyWireError.INVALID_PARENT
+                if (shadowTypes[slot] != "UIView" || !passive(slot, slot)) return NativelyWireError.INVALID_PARENT
+            } else if (leading.isNotEmpty()) {
+                return NativelyWireError.INVALID_PARENT
+            }
+        }
         for ((id, properties) in shadowButtonProperties) {
             val title = shadowTypes[id] == "AppBar"
             val root = (properties[if (title) "appBarTitleRoot" else "hostedSubtreeRoot"] as? NativelyValue.IntValue)?.value
@@ -3157,6 +3180,8 @@ class NativelyAndroidHost(
                         parent.attachResults(child)
                     } else if (parent is NativelyScrollView) {
                         parent.insertContentChild(child, cmd.index)
+                    } else if (parent is NativelyListTile) {
+                        parent.leadingSlot.addView(child, cmd.index)
                     } else if (parent is ViewGroup) {
                         parent.addView(child, cmd.index)
                     }
@@ -3170,6 +3195,8 @@ class NativelyAndroidHost(
                     val child = registry[cmd.childId]
                     if (parent is NativelyScrollView && child != null) {
                         parent.removeContentChild(child)
+                    } else if (parent is NativelyListTile && child != null) {
+                        parent.leadingSlot.removeView(child)
                     } else if (parent is ViewGroup && child != null) {
                         parent.removeView(child)
                     }
@@ -3187,6 +3214,9 @@ class NativelyAndroidHost(
                     val child = registry[cmd.childId] ?: continue
                     if (parent is NativelyScrollView) {
                         parent.moveContentChild(child, cmd.newIndex)
+                    } else if (parent is NativelyListTile) {
+                        parent.leadingSlot.removeView(child)
+                        parent.leadingSlot.addView(child, cmd.newIndex)
                     } else if (parent is ViewGroup) {
                         parent.removeView(child)
                         parent.addView(child, cmd.newIndex)
@@ -4133,10 +4163,6 @@ if (entry is PlatformNode.NativeView) {
     // -------------------------------------------------------------------------
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
-        if (name == "listTile") {
-            return viewType == "NativeListTile" && value is NativelyValue.StringValue &&
-                contextProvider()?.let { NativelyListTile.Configuration.decode(it, value.value) != null } == true
-        }
         if (name == "nativeTheme" && viewType in setOf("NavigationBar", "NavigationShell", "AppBar")) return value is NativelyValue.NullValue ||
             value is NativelyValue.StringValue && NativelyThemePalette.decode(value.value) != null
         if (name == "navigationArtwork") {

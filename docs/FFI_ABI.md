@@ -198,6 +198,14 @@ and inset values must be finite; width, height, padding, and insets must be
 non-negative. Animation flags, durations, and curve identifiers use the same
 encoding and validation as `SCROLL_TO`.
 
+On a capability-5 UIKit host, the target may also be an acknowledged
+`UIView` row anchor that is directly owned by a live `NativePlainList`.
+For that target only, the descendant rectangle uses the anchor's local
+coordinates. The host validates the anchor and resolves its current
+committed index and native collection geometry before movement. Removing
+or detaching the anchor invalidates the target. The record, insets and
+animation fields are unchanged for both target forms.
+
 While keyboard occlusion is non-zero, a host may temporarily extend only the
 native scrollable end range enough to reveal a final descendant. That range is
 not Dart content geometry. It is removed only after the platform reports that
@@ -1655,11 +1663,14 @@ hosts validate the type and node before effects. With a missing or unknown
 capability Dart omits the property and retains the accessible paragraph.
 Mutation framing, events and measurement records stay the same.
 
-### Native grouped ListTile (ADR-0069)
+### Native ListTile and shared plain UIKit ListView (ADR-0069)
 
-The optional `natively_<platform>_list_tile_version()` symbol reports 3
-for iOS and 2 for Android. The Dart adapter requires the version for the
-matching platform. Ordinary ListView and Section require neither version.
+The optional `natively_<platform>_list_tile_version()` permits grouped
+rows at iOS value 3 or Android value 2. Value 4 also permits standalone
+or ordinary rows on the matching platform. iOS value 5 includes these
+behaviors and permits the internal shared plain collection. Older and
+unrecognized hosts keep the ordinary ListView and Section fallback and
+never receive the shared view, indexed-demand registration or row anchors.
 
 On iOS, `NativeGroupedList` accepts a single UTF-8 `groupedList` string
 property in an ordinary acknowledged batch. The 65,535-byte JSON
@@ -1694,8 +1705,32 @@ NATM 30 fit requests use the existing measurement header and a length,
 request ID, uint64 metric-context serial, float64 width, float64 height
 limit (-1 unbounded) and the row or label descriptor bytes. Each NATR 30
 result contains request ID, status, serial, width and height. The host
-fits the same Material components that it mounts. iOS consumes no NATM 30
-records.
+fits the same Material components that it mounts. iOS values 4 and 5
+also use NATM 30 for ordinary-row fitting. A version-3 descriptor adds
+two finite non-negative leading slot dimensions. Its ordinary native
+child is a single passive UIView root. The slot host keeps canonical
+content frames and inserts them in the native accessory container.
+
+`NativePlainList` accepts `plainListCount` as a uint32-range integer.
+Each direct row anchor is an existing UIView with a unique
+`plainListIndex` integer below that count. Canonical ordinary child
+links are the committed association. Each anchor carries zero logical
+main-axis origin, a cross-axis inset and its allocated bounds. The
+host uses the native collection layout for the physical main-axis
+position and validates parent association, geometry and uniqueness
+before application. An explicit anchor can contain no native children.
+An absent index has not been prepared.
+
+`plainListDemand` carries a version byte (1), a reason byte (0 current
+viewport/prefetch, 1 held programmatic destination), little-endian
+uint16 range count, then pairs of little-endian uint32 indices for
+sorted nonoverlapping half-open ranges. A zero range count clears that
+demand. Demand is coalesced outside the collection data-source call.
+Metrics use the existing `groupedListScroll` payload. `SCROLL_TO`
+can accept a cold command and execute it after the needed anchor
+frames and roots have committed. `scrollAnimationEnd` retains its
+existing payload, and `ENSURE_VISIBLE` can address a live acknowledged
+anchor as described above. UIKit owns offset and touch interactions.
 
 ## AppBar native subtree hosting — ADR-0045
 

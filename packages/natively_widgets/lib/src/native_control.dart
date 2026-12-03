@@ -546,11 +546,21 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final bool supportsSectionHeading;
   final int listTileVersion;
   bool get supportsMaterialGroupedList =>
-      listTileVersion == 2 && measurementContext?.platform == 2;
+      (listTileVersion == 2 || listTileVersion == 4) &&
+      measurementContext?.platform == 2;
 
   bool get supportsUIKitGroupedList =>
-      listTileVersion == 3 && measurementContext?.platform == 1;
+      (listTileVersion == 3 || listTileVersion == 4 || listTileVersion == 5) &&
+      measurementContext?.platform == 1;
 
+  bool get supportsStandaloneListTile =>
+      (listTileVersion == 4 &&
+          (measurementContext?.platform == 1 ||
+              measurementContext?.platform == 2)) ||
+      supportsUIKitPlainList;
+
+  bool get supportsUIKitPlainList =>
+      listTileVersion == 5 && measurementContext?.platform == 1;
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>

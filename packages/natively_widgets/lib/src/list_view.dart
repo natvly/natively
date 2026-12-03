@@ -364,6 +364,9 @@ class ListView extends BoxScrollView {
     return NativelyBoxScrollView(
       view: this,
       childrenDelegate: delegate,
+      useUIKitPlainList:
+          itemExtent == null &&
+          groupedSectionRootOf(context)?.supportsUIKitPlainList == true,
       strategy: ListViewportStrategy(
         itemExtent: itemExtent,
         estimatePatternLength: _estimatePatternLength,

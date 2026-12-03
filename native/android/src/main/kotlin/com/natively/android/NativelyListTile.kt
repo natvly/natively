@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import com.google.android.material.R as MaterialR
@@ -34,13 +35,24 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     private val subtitle: TextView = listItem.findViewById(resource("subtitle", "id"))
     private val leading: ImageView = listItem.findViewById(resource("leading", "id"))
     private val decoration: ImageView = listItem.findViewById(resource("decoration", "id"))
+    private var standardBackground = ListItemCardView(context).cardBackgroundColor
+    private var segmentedBackground = card.cardBackgroundColor
+    val leadingSlot = NativelyViewGroup(context)
     private var sectionLabel: TextView? = null
 
     var onTap: (() -> Unit)? = null
     var onTrailingTap: (() -> Unit)? = null
     private var hasAction = false
+    private var ordinary = false
+    var hasLeadingSlot = false
+        private set
 
     init {
+        val stripe = leading.parent as LinearLayout
+        leadingSlot.visibility = GONE
+        leadingSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        stripe.addView(leadingSlot, stripe.indexOfChild(leading),
+            LinearLayout.LayoutParams(leading.layoutParams as LinearLayout.LayoutParams))
         addView(listItem)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         listItem.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -58,6 +70,15 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
 
     fun configure(input: Configuration) {
         layoutDirection = if (input.rtl) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
+        hasLeadingSlot = input.leadingSize != null
+        val slotParams = leadingSlot.layoutParams as LinearLayout.LayoutParams
+        input.leadingSize?.let { (width, height) ->
+            val density = resources.displayMetrics.density
+            slotParams.width = (width * density).roundToInt()
+            slotParams.height = (height * density).roundToInt()
+            leadingSlot.layoutParams = slotParams
+        }
+        leadingSlot.visibility = if (hasLeadingSlot) VISIBLE else GONE
         if (input.position >= 5) {
             listItem.visibility = GONE
             configureLabel(input)
@@ -65,6 +86,8 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         }
         sectionLabel?.visibility = GONE
         listItem.visibility = VISIBLE
+        ordinary = input.position == 0
+        card.setCardBackgroundColor(if (ordinary) standardBackground else segmentedBackground)
         listItem.updateAppearance(when (input.position) {
             2 -> ListItemLayout.POSITION_FIRST
             3 -> ListItemLayout.POSITION_MIDDLE
@@ -134,7 +157,9 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     }
 
     fun refreshAppearance(reference: NativelyListTile) {
-        card.setCardBackgroundColor(reference.card.cardBackgroundColor)
+        segmentedBackground = reference.segmentedBackground
+        standardBackground = reference.standardBackground
+        card.setCardBackgroundColor(if (ordinary) standardBackground else segmentedBackground)
         card.rippleColor = reference.card.rippleColor
         title.setTextColor(reference.title.textColors)
         subtitle.setTextColor(reference.subtitle.textColors)
@@ -177,6 +202,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         val hasAction: Boolean,
         val enabled: Boolean,
         val trailingEnabled: Boolean,
+        val leadingSize: Pair<Double, Double>? = null,
     ) {
         companion object {
             fun decode(context: Context, descriptor: String): Configuration? = runCatching {
@@ -211,7 +237,8 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val version = integer()
                     val direction = integer()
                     val position = integer()
-                    require(direction in 0..1 && (version == 1 && position in 0..4 || version == 2 && position in 5..7))
+                    require(direction in 0..1 && (version == 1 && position in 0..4 ||
+                        version == 2 && position in 5..7 || version == 3 && position == 0))
                     val title = nullable(::string)
                     val subtitle = nullable(::string)
                     val titleLabel = nullable(::string)
@@ -222,6 +249,14 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val hasAction = reader.nextBoolean()
                     val enabled = reader.nextBoolean()
                     val trailingEnabled = reader.nextBoolean()
+                    val leadingSize = if (version == 3) {
+                        require(leading == null && reader.peek() == JsonToken.NUMBER)
+                        val width = reader.nextDouble()
+                        require(reader.peek() == JsonToken.NUMBER)
+                        val height = reader.nextDouble()
+                        require(width in 0.0..65535.0 && height in 0.0..65535.0)
+                        width to height
+                    } else null
                     reader.endArray()
                     require(reader.peek() == JsonToken.END_DOCUMENT)
                     require((title != null || titleLabel == null) && (subtitle != null || subtitleLabel == null))
@@ -231,7 +266,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(title != null && subtitle == null && leading == null && trailing == null && !hasAction && enabled)
                     }
                     Configuration(direction == 0, position, title, subtitle, titleLabel, subtitleLabel,
-                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled)
+                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled, leadingSize)
                 }
             }.getOrNull()
         }

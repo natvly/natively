@@ -11,6 +11,308 @@ import 'package:test/test.dart';
 
 void main() {
   test(
+    'shared UIKit demand retains disjoint old and cold destination rows',
+    () {
+      final measure = _Measure();
+      final controller = ScrollController();
+      final built = <int>[];
+
+      Widget fixture(int count) => ListView.builder(
+        controller: controller,
+        itemCount: count,
+        findChildIndexCallback: (key) => (key as ValueKey<int>).value,
+
+        itemBuilder: (context, index) {
+          built.add(index);
+          return SizedBox(
+            key: ValueKey(index),
+            height: index.isEven ? 64 : 40,
+
+            child: _WrappedTile(index),
+          );
+        },
+      );
+
+      final (root, layout) = _mount(
+        fixture(1000),
+        measure,
+        platform: 1,
+        capability: 5,
+      );
+      final native = _node(root, 'NativePlainList');
+      final initial = _plainAnchors(root, native);
+      expect(native.properties['plainListCount'], const NativeValue.int(1000));
+      expect(initial.length, lessThan(20));
+      expect(initial.keys.first, 0);
+
+      _dispatch(root, native.id, 'groupedListScroll', [0, 50000]);
+      controller.jumpTo(32000);
+      expect(controller.offset, 32000);
+      expect(
+        (root.stagePendingMutations().single as ScrollToMutation).offset,
+        32000,
+      );
+      root.acknowledgePendingMutations(snapshot: root.materialise(root));
+
+      _indexedDemand(root, native.id, 0, [(0, 9)]);
+      _indexedDemand(root, native.id, 1, [(600, 608)]);
+      layout.flushLayout();
+      final pending = _plainAnchors(root, _node(root, 'NativePlainList'));
+      expect(pending.keys, [
+        ...Iterable<int>.generate(9),
+        for (var i = 600; i < 608; i++) i,
+      ]);
+      expect(pending[0], initial[0]);
+      expect(built.where((index) => index > 20 && index < 600), isEmpty);
+      expect(controller.offset, 32000);
+
+      _indexedDemand(root, native.id, 0, [(600, 608)]);
+      _indexedDemand(root, native.id, 1, []);
+      _dispatch(root, native.id, 'groupedListScroll', [32000, 50100]);
+      layout.flushLayout();
+      final moved = _plainAnchors(root, _node(root, 'NativePlainList'));
+      expect(moved[600], pending[600]);
+      expect(moved[0], isNull);
+      expect(controller.position.maxScrollExtent, 50100);
+
+      _replace(root, layout, fixture(0), measure, 5);
+      final empty = _node(root, 'NativePlainList');
+      expect(empty.id, native.id);
+      expect(empty.children, isEmpty);
+      expect(controller.hasClients, isTrue);
+    },
+  );
+
+  test('shared UIKit reorders retained anchors using the application keys', () {
+    final measure = _Measure();
+    final controller = ScrollController();
+
+    Widget fixture(List<int> order) => ListView.builder(
+      controller: controller,
+      itemCount: order.length,
+      findChildIndexCallback: (key) =>
+          order.indexOf((key as ValueKey<int>).value),
+
+      itemBuilder: (context, index) {
+        return Container(
+          key: ValueKey<int>(order[index]),
+          height: 48 + order[index].toDouble(),
+          color: const Color(0xff009688),
+        );
+      },
+    );
+
+    final (root, layout) = _mount(
+      fixture(List<int>.generate(20, (index) => index)),
+      measure,
+      platform: 1,
+      capability: 5,
+    );
+    final owner = _node(root, 'NativePlainList');
+    _indexedDemand(root, owner.id, 0, [(0, 8)]);
+    _dispatch(root, owner.id, 'groupedListScroll', [0, 800]);
+    _dispatch(root, owner.id, 'groupedListScroll', [64, 800]);
+    layout.flushLayout();
+    final before = _plainAnchors(root, _node(root, 'NativePlainList'));
+
+    final order = List<int>.generate(20, (index) => index);
+    order.insert(1, order.removeAt(2));
+    _replace(root, layout, fixture(order), measure, 5);
+
+    final after = _plainAnchors(root, _node(root, 'NativePlainList'));
+    expect(after[1], before[2]);
+    expect(after[2], before[1]);
+    expect(controller.offset, 64);
+    expect(root.stagePendingMutations(), isEmpty);
+  });
+
+  test(
+    'shared UIKit capability preserves alternate ordinary viewport options',
+    () {
+      for (final (capability, axis, extent, expected) in [
+        (4, Axis.vertical, null, 'UIScrollView'),
+        (5, Axis.horizontal, null, 'UIScrollView'),
+        (5, Axis.vertical, 72.0, 'UIScrollView'),
+        (5, Axis.vertical, null, 'NativePlainList'),
+      ]) {
+        final (root, _) = _mount(
+          ListView(
+            scrollDirection: axis,
+            itemExtent: extent,
+
+            children: [
+              Container(width: 300, height: 72, color: const Color(0xff008080)),
+            ],
+          ),
+          _Measure(),
+          platform: 1,
+          capability: capability,
+        );
+        expect(_node(root, expected).children, isNotEmpty);
+      }
+    },
+  );
+
+  for (final platform in [1, 2]) {
+    test(
+      'host $platform keeps an ordinary row and sizes its passive leading',
+      () {
+        final measure = _Measure();
+        final (root, layout) = _mount(
+          const ListTile(title: Text('Member')),
+          measure,
+          platform: platform,
+          capability: 4,
+        );
+        final before = _node(root, 'NativeListTile');
+        expect(_tileDescriptor(before), [
+          1,
+          1,
+          0,
+          'Member',
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          true,
+          false,
+        ]);
+
+        _replace(
+          root,
+          layout,
+          const ListTile(title: Text('Member'), leading: _FixtureAvatar(60)),
+          measure,
+          4,
+        );
+        final composed = _node(root, 'NativeListTile');
+        expect(composed.id, before.id);
+        expect(_tileDescriptor(composed).first, 3);
+        expect(_tileDescriptor(composed).sublist(13), [60, 60]);
+        expect(
+          measure.requests.last.configuration,
+          (composed.properties['listTile'] as NativeStringValue).value,
+        );
+        final slot = root.materialise(root).nodes[composed.children.single]!;
+        expect(slot.frame, const Rect.fromLTWH(0, 0, 60, 60));
+
+        _replace(
+          root,
+          layout,
+          const ListTile(title: Text('New name'), leading: _FixtureAvatar(42)),
+          measure,
+          4,
+        );
+        final resized = _node(root, 'NativeListTile');
+        expect(resized.id, before.id);
+        expect(resized.children, [slot.id]);
+        expect(_tileDescriptor(resized).sublist(13), [42, 42]);
+
+        _replace(
+          root,
+          layout,
+          const ListTile(title: Text('Member')),
+          measure,
+          4,
+        );
+        final cleared = _node(root, 'NativeListTile');
+        expect(cleared.id, before.id);
+        expect(cleared.children, isEmpty);
+        expect(_tileDescriptor(cleared).first, 1);
+      },
+    );
+
+    test(
+      'host $platform builds wrapped tile rows lazily in the ordinary list',
+      () {
+        var built = 0;
+        final measure = _Measure();
+        final (root, _) = _mount(
+          MediaQuery(
+            data: const MediaQueryData(),
+
+            child: ListView.builder(
+              itemCount: 100,
+
+              itemBuilder: (context, index) {
+                expect(ListTile.isStandaloneSupported(context), isTrue);
+                built++;
+                return SafeArea(
+                  top: false,
+                  bottom: false,
+
+                  child: _WrappedTile(index),
+                );
+              },
+            ),
+          ),
+          measure,
+          platform: platform,
+          capability: 4,
+        );
+        final nodes = root.materialise(root).nodes.values;
+        final tiles = nodes.where(
+          (node) => node.viewType.value == 'NativeListTile',
+        );
+        expect(built, inExclusiveRange(0, 100));
+        expect(_tileDescriptor(tiles.first).sublist(13), [60, 60]);
+        expect(
+          nodes.where((node) => node.viewType.value == 'UIScrollView'),
+          hasLength(1),
+        );
+        expect(
+          nodes.where((node) => node.viewType.value == 'NativeGroupedList'),
+          isEmpty,
+        );
+      },
+    );
+  }
+
+  test('older native hosts reject ordinary ListTile before fitting', () {
+    for (final (platform, capability) in [(1, 3), (2, 2)]) {
+      final measure = _Measure();
+      expect(
+        () => _mount(
+          const ListTile(title: Text('Ordinary')),
+          measure,
+          platform: platform,
+          capability: capability,
+        ),
+        throwsUnsupportedError,
+      );
+      expect(measure.requests, isEmpty);
+    }
+  });
+
+  test(
+    'passive leading admission preserves existing interaction ownership',
+    () {
+      final measure = _Measure();
+      expect(
+        () => _mount(
+          ListTile(
+            title: const Text('Member'),
+
+            leading: TextButton(
+              onPressed: () {},
+
+              child: const Text('Other action'),
+            ),
+          ),
+          measure,
+          platform: 1,
+          capability: 4,
+        ),
+        throwsUnsupportedError,
+      );
+      expect(measure.requests, isEmpty);
+    },
+  );
+
+  test(
     'UIKit reorders section-scoped IDs and routes genuine action payloads',
     () {
       final hits = <String>[];
@@ -387,6 +689,39 @@ void main() {
   );
 }
 
+Map<int, NativeNodeId> _plainAnchors(
+  NativeControlRootElement root,
+  NativeNode viewport,
+) {
+  final snapshot = root.materialise(root);
+  return {
+    for (final id in viewport.children)
+      (snapshot.nodes[id]!.properties['plainListIndex'] as NativeIntValue)
+              .value:
+          id,
+  };
+}
+
+void _indexedDemand(
+  NativeControlRootElement root,
+  NativeNodeId id,
+  int reason,
+  List<(int, int)> ranges,
+) {
+  final data = ByteData(4 + ranges.length * 8);
+  data.setUint8(0, 1);
+  data.setUint8(1, reason);
+  data.setUint16(2, ranges.length, Endian.little);
+  for (final (index, (start, end)) in ranges.indexed) {
+    data.setUint32(4 + 8 * index, start, Endian.little);
+    data.setUint32(8 + 8 * index, end, Endian.little);
+  }
+  root.dispatchEvent(
+    NativeEventDescriptor(nodeId: id, eventType: 'plainListDemand'),
+    data.buffer.asUint8List(),
+  );
+}
+
 void _dispatch(
   NativeControlRootElement root,
   NativeNodeId id,
@@ -614,3 +949,40 @@ Iterable<List<Object?>> _sections(NativeNode node) {
 
 int _firstRowID(List<Object?> section) =>
     ((section[3] as List<Object?>).first as List<Object?>).first as int;
+
+List<Object?> _tileDescriptor(NativeNode node) =>
+    jsonDecode((node.properties['listTile'] as NativeStringValue).value)
+        as List<Object?>;
+
+class _FixtureAvatar extends StatelessWidget {
+  const _FixtureAvatar(this.extent);
+
+  final double extent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: extent,
+      height: extent,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(0xFF009688),
+      ),
+    );
+  }
+}
+
+class _WrappedTile extends StatelessWidget {
+  const _WrappedTile(this.index);
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text('Member $index'),
+
+      leading: const _FixtureAvatar(60),
+    );
+  }
+}

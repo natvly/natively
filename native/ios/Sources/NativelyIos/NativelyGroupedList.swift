@@ -59,6 +59,32 @@ struct NativelyGroupedListConfiguration {
         return Self(rtl: rtl, sections: sections)
     }
 
+    static func decodeStandalone(_ encoded: String) -> NativelyStandaloneListTile.Configuration? {
+        let data = Data(encoded.utf8)
+        guard data.count <= 32768,
+              var fields = try? JSONSerialization.jsonObject(with: data) as? [Any],
+              fields.count >= 13, let direction = integer(fields[1]), (0...1).contains(direction)
+        else { return nil }
+
+        var leadingSize: CGSize?
+        if integer(fields[0]) == 3 {
+            guard fields.count == 15, fields[7] is NSNull,
+                  let width = dimension(fields[13]), let height = dimension(fields[14])
+            else { return nil }
+            leadingSize = CGSize(width: width, height: height)
+            fields.removeLast(2)
+            fields[0] = 1
+        }
+        guard let row = decodeRow(fields, id: 1, rtl: direction == 0) else { return nil }
+        return NativelyStandaloneListTile.Configuration(row: row, rtl: direction == 0, leadingSize: leadingSize)
+    }
+
+    private static func dimension(_ value: Any) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              (0...65535).contains(number.doubleValue) else { return nil }
+        return number.doubleValue
+    }
+
     private static func decodeRow(_ fields: [Any], id: UInt32, rtl: Bool) -> Row? {
         guard fields.count == 13, integer(fields[0]) == 1,
               integer(fields[1]) == (rtl ? 0 : 1), integer(fields[2]) == 0,
@@ -165,7 +191,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         contentInsetAdjustmentBehavior = .never
         register(GroupedListCell.self, forCellReuseIdentifier: "row")
         delegate = self
-        addGestureRecognizer(GroupedListTouchObserver { [weak self] in
+        addGestureRecognizer(NativelyScrollTouchObserver { [weak self] in
             guard let self, self.onAnimationEnd != nil, self.animator.cancel() else { return }
             self.completeAnimation()
         })
@@ -305,7 +331,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 }
 
 /// Reports touch-down without claiming the gesture from the table or accessory.
-private final class GroupedListTouchObserver: UIGestureRecognizer {
+final class NativelyScrollTouchObserver: UIGestureRecognizer {
     private let onTouch: () -> Void
 
     init(_ onTouch: @escaping () -> Void) {
@@ -399,6 +425,707 @@ private final class GroupedListCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         accessoryAction = nil
+    }
+}
+
+/// UIKit owns the single plain cell. The enclosing viewport owns all scrolling.
+final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
+    struct Configuration: Equatable {
+        let row: NativelyGroupedListConfiguration.Row
+        let rtl: Bool
+        let leadingSize: CGSize?
+    }
+
+    let leadingSlot = UIView()
+    private var localList: NativelyNonScrollingTileCollection?
+    private let indexPath = IndexPath(item: 0, section: 0)
+    private(set) var input: Configuration?
+
+    var onTap: (() -> Void)?
+    var onTrailingTap: (() -> Void)?
+    var hasLeadingSlot: Bool { input?.leadingSize != nil }
+
+    init() {
+        super.init(frame: .zero)
+        clipsToBounds = true
+        leadingSlot.isAccessibilityElement = false
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    private func requireLocalList() -> NativelyNonScrollingTileCollection {
+        if let localList { return localList }
+
+        var appearance = UICollectionLayoutListConfiguration(appearance: .plain)
+        appearance.showsSeparators = false
+        appearance.backgroundColor = .clear
+        let list = NativelyNonScrollingTileCollection(
+            frame: .zero,
+            collectionViewLayout: UICollectionViewCompositionalLayout.list(using: appearance)
+        )
+        list.isScrollEnabled = false
+        list.scrollsToTop = false
+        list.showsVerticalScrollIndicator = false
+        list.showsHorizontalScrollIndicator = false
+        list.contentInsetAdjustmentBehavior = .never
+        list.backgroundColor = .clear
+        list.register(OrdinaryListTileCell.self, forCellWithReuseIdentifier: OrdinaryListTileCell.identifier)
+        list.dataSource = self
+        list.delegate = self
+        localList = list
+        addSubview(list)
+        if let input { updateLocalList(list, configuration: input, initial: true) }
+        return list
+    }
+
+    func configure(_ next: Configuration) {
+        guard input != next else { return }
+        let createsRow = input == nil
+        input = next
+
+        leadingSlot.frame.size = next.leadingSize ?? .zero
+        if let localList { updateLocalList(localList, configuration: next, initial: createsRow) }
+    }
+
+    private func updateLocalList(_ list: NativelyNonScrollingTileCollection,
+                                 configuration next: Configuration, initial: Bool) {
+        list.semanticContentAttribute = next.rtl ? .forceRightToLeft : .forceLeftToRight
+        list.allowsSelection = next.row.hasAction && next.row.enabled
+        if initial {
+            list.reloadData()
+        } else if let cell = list.cellForItem(at: indexPath) as? OrdinaryListTileCell {
+            configureCell(cell, input: next)
+        }
+
+        list.collectionViewLayout.invalidateLayout()
+    }
+
+    private func configureCell(_ cell: OrdinaryListTileCell, input: Configuration) {
+        cell.configure(input, leading: hasLeadingSlot ? leadingSlot : nil)
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil {
+            _ = requireLocalList()
+            setNeedsLayout()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard window != nil || localList != nil else { return }
+        let list = requireLocalList()
+        if list.frame != bounds { list.frame = bounds }
+    }
+
+    func fit(width: CGFloat, maxHeight: CGFloat?, traits: UITraitCollection? = nil) -> CGFloat {
+        if width == 0 || maxHeight == 0 { return 0 }
+        let list = requireLocalList()
+        if #available(iOS 17.0, *), let traits {
+            list.traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory
+        }
+
+        // One point exposes the first item to native self-sizing. The viewport
+        // height cap applies to the resulting allocation rather than the cell.
+        list.frame = CGRect(x: 0, y: 0, width: width, height: 1)
+        list.layoutIfNeeded()
+        guard let cell = list.cellForItem(at: indexPath) else { return .nan }
+        let height = cell.bounds.height
+        return maxHeight.map { min($0, height) } ?? height
+    }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        input == nil ? 0 : 1
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: OrdinaryListTileCell.identifier, for: indexPath)
+            as! OrdinaryListTileCell
+        cell.onTrailingTap = { [weak self] in self?.onTrailingTap?() }
+        if let input { configureCell(cell, input: input) }
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        collectionView.deselectItem(at: indexPath, animated: true)
+        guard let row = input?.row, row.hasAction, row.enabled else { return }
+        onTap?()
+    }
+}
+
+private final class NativelyNonScrollingTileCollection: UICollectionView {
+    override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
+        // UIKit can continue the action at the enclosing viewport.
+        false
+    }
+}
+
+class OrdinaryListTileCell: UICollectionViewListCell {
+    static let identifier = "NativelyOrdinaryListTile"
+    var onTrailingTap: (() -> Void)?
+
+    private let trailing = UIButton(type: .system)
+    private let decoration = UIImageView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        decoration.isAccessibilityElement = false
+        trailing.addAction(UIAction { [weak self] _ in self?.onTrailingTap?() }, for: .primaryActionTriggered)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func clearTile() {
+        onTrailingTap = nil
+        accessories = []
+        contentConfiguration = nil
+        configurationUpdateHandler = nil
+        automaticallyUpdatesContentConfiguration = true
+        accessibilityLabel = nil
+        accessibilityTraits.remove(.notEnabled)
+        accessibilityElementsHidden = false
+        trailing.configuration = nil
+    }
+
+    func configure(_ input: NativelyStandaloneListTile.Configuration, leading: UIView?) {
+        let row = input.row
+        semanticContentAttribute = input.rtl ? .forceRightToLeft : .forceLeftToRight
+
+        var content = defaultContentConfiguration()
+        content.text = row.title
+        content.secondaryText = row.subtitle
+        content.image = row.leading.flatMap { UIImage(systemName: $0) }
+        contentConfiguration = content
+        automaticallyUpdatesContentConfiguration = row.enabled
+        configurationUpdateHandler = row.enabled ? nil : { cell, incoming in
+            var state = incoming
+            state.isDisabled = true
+            cell.contentConfiguration = content.updated(for: state)
+        }
+        setNeedsUpdateConfiguration()
+
+        accessibilityLabel = row.titleLabel == nil && row.subtitleLabel == nil ? nil :
+            [row.titleLabel ?? row.title, row.subtitleLabel ?? row.subtitle]
+                .compactMap { $0 }.joined(separator: ", ")
+        if row.hasAction && !row.enabled {
+            accessibilityTraits.insert(.notEnabled)
+        } else {
+            accessibilityTraits.remove(.notEnabled)
+        }
+
+        var items = [UICellAccessory]()
+        if let leading {
+            items.append(.customView(configuration: .init(
+                customView: leading,
+                placement: .leading(),
+                reservedLayoutWidth: .actual,
+                maintainsFixedSize: true
+            )))
+        }
+        if let name = row.trailing, let image = UIImage(systemName: name) {
+            let accessory: UIView
+            if let label = row.trailingLabel {
+                var configuration = UIButton.Configuration.plain()
+                configuration.image = image
+                trailing.configuration = configuration
+                trailing.isEnabled = row.trailingEnabled
+                trailing.accessibilityLabel = label
+                let size = trailing.sizeThatFits(UIView.layoutFittingCompressedSize)
+                trailing.frame.size = CGSize(width: max(44, size.width), height: max(44, size.height))
+                accessory = trailing
+            } else {
+                decoration.image = image
+                decoration.sizeToFit()
+                accessory = decoration
+            }
+            items.append(.customView(configuration: .init(
+                customView: accessory,
+                placement: .trailing(),
+                reservedLayoutWidth: .actual,
+                maintainsFixedSize: true
+            )))
+        }
+        accessories = items
+    }
+}
+
+// MARK: - Shared plain list
+
+/// A plain UIKit list backed by already committed native row anchors.
+final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
+    UICollectionViewDelegate, UICollectionViewDataSourcePrefetching {
+    struct Row: Equatable {
+        let anchor: UIView
+        let allocation: CGRect
+        let tile: NativelyStandaloneListTile?
+        let input: NativelyStandaloneListTile.Configuration?
+    }
+
+    private enum Destination {
+        case offset(Double)
+        case reveal(UIView, NativelyEnsureVisibleRequest)
+    }
+
+    private struct Move {
+        let destination: Destination
+        let animated: Bool
+        let durationMicros: UInt32
+        let curveId: UInt8
+    }
+
+    private typealias Metrics = (offset: Double, maximum: Double)
+    private typealias RangeDemand = [Range<UInt32>]
+
+    private(set) var declaredCount = 0
+    private var rows: [Int: Row] = [:]
+    private var pendingMove: Move?
+    private var reportedViewport: RangeDemand?
+    private var reportedDestination: RangeDemand?
+    private var reportedMetrics: Metrics?
+    private var prefetch = Set<Int>()
+    private var animationCompletion: DispatchWorkItem?
+    private var reportsAnimationEnd = false
+    private var baseBottomInset: CGFloat = 0
+    private var keyboardExtra: CGFloat = 0
+
+    private let observer = NativelyRuntimeFrameScheduler()
+    private lazy var animator = NativelyScrollAnimator(applyOffset: { [weak self] point in
+        guard let self else { return false }
+        let range = self.physicalRange
+        self.setContentOffset(CGPoint(x: 0, y: min(max(range.lowerBound, point.y), range.upperBound)),
+            animated: false)
+        return true
+    }, finish: { [weak self] in self?.completeAnimation() })
+
+    var onMetrics: ((Double, Double) -> Void)?
+    var onAnimationEnd: ((Double) -> Void)?
+    var onDemand: (([UInt8]) -> Void)? {
+        didSet {
+            reportedViewport = nil
+            reportedDestination = nil
+            if onDemand == nil { observer.cancel() }
+            else { scheduleObservation() }
+        }
+    }
+
+    init() {
+        var appearance = UICollectionLayoutListConfiguration(appearance: .plain)
+        appearance.showsSeparators = false
+        appearance.backgroundColor = .clear
+        super.init(frame: .zero,
+            collectionViewLayout: UICollectionViewCompositionalLayout.list(using: appearance))
+
+        backgroundColor = .clear
+        contentInsetAdjustmentBehavior = .never
+        alwaysBounceVertical = true
+        showsVerticalScrollIndicator = false
+        showsHorizontalScrollIndicator = false
+        register(PlainListCell.self, forCellWithReuseIdentifier: PlainListCell.reuseID)
+        dataSource = self
+        delegate = self
+        prefetchDataSource = self
+        addGestureRecognizer(NativelyScrollTouchObserver { [weak self] in
+            self?.cancelMoveForNativeInput()
+        })
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func publish(count: Int, rows next: [Int: Row]) {
+        let countChanged = count != declaredCount
+        guard countChanged || rows != next else { return }
+        let old = rows
+        rows = next
+
+        if countChanged {
+            declaredCount = count
+            prefetch = prefetch.filter { $0 < count }
+            reloadData()
+        } else {
+            moveRetainedRows(from: old)
+            synchronizeVisibleCells()
+        }
+
+        scheduleObservation()
+    }
+
+    private func moveRetainedRows(from previous: [Int: Row]) {
+        let oldIndices = Dictionary(uniqueKeysWithValues: previous.map {
+            (ObjectIdentifier($0.value.anchor), $0.key)
+        })
+        var moves = rows.compactMap { index, row -> (Int, Int)? in
+            guard let old = oldIndices[ObjectIdentifier(row.anchor)], old != index else { return nil }
+            return (old, index)
+        }
+        guard !moves.isEmpty else { return }
+
+        // These are disjoint changes in a finite indexed data source. Complete
+        // open paths with the unretained slots to preserve all unaffected indices.
+        let sources = Set(moves.map { $0.0 })
+        let destinations = Set(moves.map { $0.1 })
+        moves += zip(destinations.subtracting(sources).sorted(), sources.subtracting(destinations).sorted())
+        prefetch.removeAll()
+
+        // UIKit moves its actual cells. Moving a responder's subtree between
+        // two cell content views would detach it from the window and end editing.
+        UIView.performWithoutAnimation {
+            performBatchUpdates {
+                for (source, destination) in moves {
+                    moveItem(at: IndexPath(item: source, section: 0),
+                        to: IndexPath(item: destination, section: 0))
+                }
+            }
+        }
+    }
+
+    private func synchronizeVisibleCells() {
+        let visible: [(IndexPath, PlainListCell)] = visibleCells.compactMap { element in
+            guard let cell = element as? PlainListCell, let path = indexPath(for: cell) else { return nil }
+            return (path, cell)
+        }
+
+        let resized = visible.contains { path, cell in
+            cell.boundRow?.allocation.size != rows[path.item]?.allocation.size
+        }
+        for (path, cell) in visible where cell.boundRow?.anchor !== rows[path.item]?.anchor {
+            cell.bind(nil)
+        }
+        for (path, cell) in visible where cell.boundRow != rows[path.item] {
+            bind(cell, at: path)
+        }
+        if resized { collectionViewLayout.invalidateLayout() }
+    }
+
+    func move(to offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8) {
+        animator.cancel()
+        animationCompletion?.cancel()
+        animationCompletion = nil
+        pendingMove = Move(destination: .offset(offset), animated: animated,
+            durationMicros: durationMicros, curveId: curveId)
+        reportsAnimationEnd = animated
+        reportedMetrics = nil
+        scheduleObservation()
+    }
+
+    func setBaseBottomInset(_ inset: CGFloat) {
+        baseBottomInset = inset
+        setEffectiveBottomInset()
+    }
+
+    private func setEffectiveBottomInset() {
+        let inset = baseBottomInset + keyboardExtra
+        if contentInset.bottom != inset { contentInset.bottom = inset }
+    }
+
+    func clearKeyboardRangeWhenHidden() {
+        guard keyboardExtra != 0 else { return }
+        keyboardExtra = 0
+        UIView.animate(withDuration: 0.2, animations: {
+            self.setEffectiveBottomInset()
+        })
+        scheduleObservation()
+    }
+
+    func reveal(_ anchor: UIView, request: NativelyEnsureVisibleRequest) {
+        guard !isTracking, !isDragging, !isDecelerating else { return }
+        if !request.hasKeyboardOcclusion { clearKeyboardRangeWhenHidden() }
+        guard revealOffset(for: anchor, request: request) != nil else { return }
+
+        cancelMoveForNativeInput()
+        pendingMove = Move(destination: .reveal(anchor, request), animated: request.animated,
+            durationMicros: request.durationMicros, curveId: request.curveId)
+        scheduleObservation()
+    }
+
+    private func revealOffset(for anchor: UIView, request: NativelyEnsureVisibleRequest) -> CGFloat? {
+        guard let index = rows.first(where: { $0.value.anchor === anchor })?.key,
+              let attributes = collectionViewLayout.layoutAttributesForItem(at: IndexPath(item: index, section: 0))
+        else { return nil }
+
+        let rect = request.descendantRect.offsetBy(dx: 0, dy: attributes.frame.minY)
+        let current = contentOffset.y
+        let startInset = max(adjustedContentInset.top, CGFloat(request.viewportInsets.top))
+        let endInset = max(baseBottomInset, CGFloat(request.viewportInsets.bottom))
+        let start = rect.minY - CGFloat(request.scrollPadding.top)
+        let end = rect.maxY + CGFloat(request.scrollPadding.bottom)
+
+        if start < current + startInset { return start - startInset }
+        if end > current + bounds.height - endInset { return end - bounds.height + endInset }
+        return nil
+    }
+
+    private func cancelMoveForNativeInput() {
+        let interrupted = reportsAnimationEnd
+        animator.cancel()
+        animationCompletion?.cancel()
+        animationCompletion = nil
+        pendingMove = nil
+        reportedMetrics = nil
+        if interrupted { completeAnimation() }
+        scheduleObservation()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        scheduleObservation()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil {
+            observer.cancel()
+            animator.cancel()
+            animationCompletion?.cancel()
+            animationCompletion = nil
+            pendingMove = nil
+            reportsAnimationEnd = false
+        } else {
+            scheduleObservation()
+        }
+    }
+
+    private var physicalRange: ClosedRange<CGFloat> {
+        let top = -adjustedContentInset.top
+        let bottom = contentSize.height - bounds.height + adjustedContentInset.bottom
+        return top...max(top, bottom)
+    }
+
+    private var metrics: Metrics {
+        let range = physicalRange
+        let offset = min(max(range.lowerBound, contentOffset.y), range.upperBound)
+        return (Double(offset - range.lowerBound), Double(range.upperBound - range.lowerBound))
+    }
+
+    private func publishMetrics() {
+        let current = metrics
+        guard reportedMetrics?.offset != current.offset || reportedMetrics?.maximum != current.maximum else { return }
+        reportedMetrics = current
+        onMetrics?(current.offset, current.maximum)
+    }
+
+    private func completeAnimation() {
+        animationCompletion = nil
+        publishMetrics()
+        if reportsAnimationEnd {
+            reportsAnimationEnd = false
+            onAnimationEnd?(metrics.offset)
+        }
+    }
+
+    private func scheduleObservation() {
+        guard window != nil, onDemand != nil, bounds.width > 0, bounds.height > 0 else { return }
+        observer.request { [weak self] _ in self?.observeViewport() }
+    }
+
+    private func rowIndices(at y: CGFloat, extra: CGFloat) -> Set<Int> {
+        let rect = CGRect(x: 0, y: y - extra,
+            width: bounds.width, height: bounds.height + 2 * extra)
+        let attributes = collectionViewLayout.layoutAttributesForElements(in: rect) ?? []
+        return Set(attributes.compactMap { attribute in
+            guard attribute.representedElementCategory == .cell,
+                  attribute.frame.intersects(rect), attribute.indexPath.item < declaredCount else { return nil }
+            return attribute.indexPath.item
+        })
+    }
+
+    private func observeViewport() {
+        let destination = advancePendingMove()
+        let visible = rowIndices(at: contentOffset.y, extra: 250)
+            .union(indexPathsForVisibleItems.map(\.item))
+            .union(prefetch)
+        emitDemand(visible, destination: false)
+        emitDemand(destination, destination: true)
+
+        // A cold programmatic target remains the controller's immediate
+        // intent until native movement or cancellation supplies a new sample.
+        if pendingMove == nil { publishMetrics() }
+    }
+
+    private func advancePendingMove() -> Set<Int> {
+        guard let move = pendingMove else { return [] }
+
+        let y: CGFloat
+        switch move.destination {
+        case .offset(let offset):
+            let range = physicalRange
+            y = min(range.upperBound, range.lowerBound + CGFloat(offset))
+        case .reveal(let anchor, let request):
+            guard let desired = revealOffset(for: anchor, request: request) else {
+                pendingMove = nil
+                return []
+            }
+            let normalEnd = max(physicalRange.lowerBound,
+                contentSize.height - bounds.height + baseBottomInset)
+            if request.hasKeyboardOcclusion && desired > normalEnd {
+                keyboardExtra = max(keyboardExtra, desired - normalEnd)
+                setEffectiveBottomInset()
+            }
+            let range = physicalRange
+            y = min(max(range.lowerBound, desired), range.upperBound)
+        }
+        let target = CGPoint(x: 0, y: y)
+        // Include the adjacent cache when estimated heights resolve during
+        // layout at the eventual physical destination.
+        let required = rowIndices(at: y, extra: 250)
+        if declaredCount > 0 && (required.isEmpty || required.contains(where: { rows[$0] == nil })) {
+            return required
+        }
+
+        pendingMove = nil
+        if move.animated && move.durationMicros > 0 && target != contentOffset {
+            animator.start(from: contentOffset, to: target, durationMicros: move.durationMicros, curveId: move.curveId)
+        } else {
+            setContentOffset(target, animated: false)
+            layoutIfNeeded()
+            if reportsAnimationEnd {
+                let work = DispatchWorkItem { [weak self] in self?.completeAnimation() }
+                animationCompletion = work
+                DispatchQueue.main.async(execute: work)
+            }
+        }
+        return []
+    }
+
+    private func emitDemand(_ indices: Set<Int>, destination: Bool) {
+        var ranges: RangeDemand = []
+        for index in indices.sorted().filter({ $0 >= 0 && $0 < declaredCount }) {
+            let value = UInt32(index)
+            if let last = ranges.last, last.upperBound == value {
+                ranges[ranges.count - 1] = last.lowerBound..<(value + 1)
+            } else {
+                ranges.append(value..<(value + 1))
+            }
+        }
+        let previous = destination ? reportedDestination : reportedViewport
+        guard previous != ranges, let count = UInt16(exactly: ranges.count) else { return }
+        if destination { reportedDestination = ranges }
+        else { reportedViewport = ranges }
+
+        var payload: [UInt8] = [1, destination ? 1 : 0]
+        append(count, to: &payload)
+        for range in ranges {
+            append(range.lowerBound, to: &payload)
+            append(range.upperBound, to: &payload)
+        }
+        onDemand?(payload)
+    }
+
+    private func append<Integer: FixedWidthInteger>(_ value: Integer, to bytes: inout [UInt8]) {
+        var input = value.littleEndian
+        withUnsafeBytes(of: &input) { bytes.append(contentsOf: $0) }
+    }
+
+    func numberOfSections(in collectionView: UICollectionView) -> Int { 1 }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        declaredCount
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt path: IndexPath) -> UICollectionViewCell {
+        let cell = dequeueReusableCell(withReuseIdentifier: PlainListCell.reuseID, for: path) as! PlainListCell
+        bind(cell, at: path)
+        return cell
+    }
+
+    private func bind(_ cell: PlainListCell, at path: IndexPath) {
+        let row = rows[path.item]
+        cell.bind(row)
+        cell.onTrailingTap = { [weak self, weak cell, weak anchor = row?.anchor] in
+            guard let self, let cell, let anchor,
+                  let position = self.indexPath(for: cell),
+                  let current = self.rows[position.item], current.anchor === anchor,
+                  current.input?.row.trailingEnabled == true else { return }
+            current.tile?.onTrailingTap?()
+        }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt path: IndexPath) -> Bool {
+        guard let row = rows[path.item]?.input?.row else { return false }
+        return row.enabled && row.hasAction
+    }
+
+    func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt path: IndexPath) -> Bool {
+        self.collectionView(collectionView, shouldSelectItemAt: path)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt path: IndexPath) {
+        deselectItem(at: path, animated: true)
+        guard let tile = rows[path.item]?.tile, tile.input?.row.enabled == true else { return }
+        tile.onTap?()
+    }
+
+    func collectionView(_ collectionView: UICollectionView, prefetchItemsAt paths: [IndexPath]) {
+        prefetch.formUnion(paths.map(\.item))
+        scheduleObservation()
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cancelPrefetchingForItemsAt paths: [IndexPath]) {
+        prefetch.subtract(paths.map(\.item))
+        scheduleObservation()
+    }
+
+    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt path: IndexPath) {
+        prefetch.remove(path.item)
+        scheduleObservation()
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        scheduleObservation()
+    }
+
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        cancelMoveForNativeInput()
+    }
+
+    func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+        cancelMoveForNativeInput()
+        return true
+    }
+}
+
+private final class PlainListCell: OrdinaryListTileCell {
+    static let reuseID = "NativelyPlainListRow"
+    private var row: NativelyPlainList.Row?
+    var boundRow: NativelyPlainList.Row? { row }
+
+    override var isAccessibilityElement: Bool {
+        get { row?.input != nil && super.isAccessibilityElement }
+        set { super.isAccessibilityElement = newValue }
+    }
+
+    func bind(_ next: NativelyPlainList.Row?) {
+        guard row != next else { return }
+        if let previous = row, previous.anchor !== next?.anchor {
+            if previous.anchor.superview === contentView { previous.anchor.removeFromSuperview() }
+            clearTile()
+        }
+        row = next
+
+        if let next, let input = next.input, let tile = next.tile {
+            if next.anchor.superview === contentView { next.anchor.removeFromSuperview() }
+            configure(input, leading: tile.hasLeadingSlot ? tile.leadingSlot : nil)
+        } else if let next {
+            clearTile()
+            if next.anchor.superview !== contentView { contentView.addSubview(next.anchor) }
+            next.anchor.frame = next.allocation
+        } else {
+            clearTile()
+        }
+        accessibilityElementsHidden = next == nil
+    }
+
+    override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes)
+        -> UICollectionViewLayoutAttributes {
+        guard let row else { return attributes }
+        let fitted = attributes.copy() as! UICollectionViewLayoutAttributes
+        fitted.size.height = row.allocation.height
+        return fitted
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        bind(nil)
     }
 }
 #endif

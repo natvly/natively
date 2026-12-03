@@ -23,8 +23,11 @@ import 'scroll_view.dart';
 import 'scroll_visibility.dart';
 import 'scrollbar_scope.dart';
 import 'section.dart' show drawsGroupedSections;
+import 'sized_box.dart';
 import 'sliver_child_delegate.dart';
 import 'sliver_grid_delegate.dart';
+
+part 'plain_uikit_lazy_list.dart';
 
 /// Whether [element] or any descendant is a [StatefulElement]. Lazy rows that
 /// hold State are never reused for another index (ADR-0052).
@@ -1288,6 +1291,7 @@ class LazyScrollViewElement extends NativeControlElement
         maxScrollExtent > 0.5;
     (Key key, int index, double offset)? anchor;
     if (delegateChanged &&
+        oldWidget is! PlainUIKitLazyScrollView &&
         hasIndexLookup &&
         oldWidget.strategy is ListViewportStrategy &&
         incoming.strategy is ListViewportStrategy &&
@@ -1306,7 +1310,8 @@ class LazyScrollViewElement extends NativeControlElement
       final start = retainedAnchor ?? visibleStart;
       final end = retainedAnchor ?? visibleEnd;
       for (var index = start; index <= end; index++) {
-        final key = _childElements[index]?.widget.key;
+        final row = _childElements[index]?.widget;
+        final key = row == null ? null : _rowKey(row);
         if (key == null) continue;
 
         final nextIndex = delegate.findIndexByKey(key);
@@ -1586,7 +1591,7 @@ class LazyScrollViewElement extends NativeControlElement
     for (final entry in _childElements.entries) {
       if (!identical(entry.value, node)) continue;
 
-      final key = node.widget.key;
+      final key = _rowKey(node.widget);
       final moved = key == null
           ? null
           : lazyWidget.childrenDelegate.findIndexByKey(key);
@@ -1690,31 +1695,35 @@ class LazyScrollViewElement extends NativeControlElement
     int newStart,
     int newEnd, {
     int? keepAlive,
+    Set<int>? indexedWindow,
     bool reconcileExisting = false,
     bool forceGeometry = false,
   }) {
     final oldElements = Map<int, Element>.of(_childElements);
     var structuralChanged = false;
+    final indices =
+        indexedWindow ??
+        Iterable<int>.generate(
+          max(0, newEnd - newStart + 1),
+          (i) => newStart + i,
+        );
+    bool contains(int index) =>
+        indexedWindow?.contains(index) ??
+        (index >= newStart && index <= newEnd);
 
     // A kept-alive child sits outside the contiguous range only while it holds
     // focus. It is rebuilt and positioned like any other mounted child.
     final keptAlive =
-        keepAlive != null &&
-            (keepAlive < newStart || keepAlive > newEnd) &&
-            keepAlive < _itemCount
+        keepAlive != null && !contains(keepAlive) && keepAlive < _itemCount
         ? keepAlive
         : null;
 
     if (reconcileExisting) {
       final desiredWidgets = <int, Widget>{};
-      final desiredIndices = <int>[
-        if (newStart <= newEnd)
-          for (var index = newStart; index <= newEnd; index++) index,
-        ?keptAlive,
-      ];
+      final desiredIndices = <int>[...indices, ?keptAlive];
       for (final index in desiredIndices) {
         builderCallCount++;
-        final childWidget = lazyWidget.childrenDelegate.build(this, index);
+        final childWidget = _buildRow(index);
         if (childWidget != null) {
           desiredWidgets[index] = childWidget;
         }
@@ -1723,7 +1732,7 @@ class LazyScrollViewElement extends NativeControlElement
       final unusedOld = <Element>{...oldElements.values};
       final oldByKey = <Key, Element>{};
       for (final element in oldElements.values) {
-        final key = element.widget.key;
+        final key = _rowKey(element.widget);
         if (key != null && oldByKey.containsKey(key)) {
           throw FrameworkError(
             'Duplicate sibling key $key found in mounted lazy children. '
@@ -1739,8 +1748,7 @@ class LazyScrollViewElement extends NativeControlElement
       for (final entry in oldByKey.entries) {
         final newIndex = lazyWidget.childrenDelegate.findIndexByKey(entry.key);
         if (newIndex == null ||
-            (newIndex != keptAlive &&
-                (newIndex < newStart || newIndex > newEnd))) {
+            (newIndex != keptAlive && !contains(newIndex))) {
           continue;
         }
         final existing = callbackCandidates[newIndex];
@@ -1758,7 +1766,7 @@ class LazyScrollViewElement extends NativeControlElement
       for (final entry in desiredWidgets.entries) {
         final index = entry.key;
         final childWidget = entry.value;
-        final key = childWidget.key;
+        final key = _rowKey(childWidget);
         if (key != null && !desiredKeys.add(key)) {
           throw FrameworkError(
             'Duplicate sibling key $key found in lazy child delegate output. '
@@ -1817,8 +1825,7 @@ class LazyScrollViewElement extends NativeControlElement
       // entering indexes invoke the builder; only exiting indexes are disposed.
       final next = <int, Element>{};
       for (final entry in oldElements.entries) {
-        if ((entry.key >= newStart && entry.key <= newEnd) ||
-            entry.key == keptAlive) {
+        if (contains(entry.key) || entry.key == keptAlive) {
           next[entry.key] = entry.value;
         }
       }
@@ -1830,38 +1837,36 @@ class LazyScrollViewElement extends NativeControlElement
       // reused: State belongs to one row for its whole life.
       final spare = [
         // A page can carry a live native child scroll offset without Dart State.
-        if (!isPageViewport)
+        if (!isPageViewport && indexedWindow == null)
           for (final entry in oldElements.entries)
             if (!next.containsKey(entry.key) && !_holdsState(entry.value))
               entry.value,
       ];
 
-      if (newStart <= newEnd) {
-        for (var index = newStart; index <= newEnd; index++) {
-          if (next.containsKey(index)) continue;
-          builderCallCount++;
-          final childWidget = lazyWidget.childrenDelegate.build(this, index);
-          if (childWidget == null) continue;
+      for (final index in indices) {
+        if (next.containsKey(index)) continue;
+        builderCallCount++;
+        final childWidget = _buildRow(index);
+        if (childWidget == null) continue;
 
-          Element? reused;
-          for (var i = 0; i < spare.length; i++) {
-            if (Widget.canUpdate(spare[i].widget, childWidget)) {
-              reused = spare.removeAt(i);
-              break;
-            }
+        Element? reused;
+        for (var i = 0; i < spare.length; i++) {
+          if (Widget.canUpdate(spare[i].widget, childWidget)) {
+            reused = spare.removeAt(i);
+            break;
           }
+        }
 
-          final Element? childElement;
-          _reboundRow = reused;
-          try {
-            childElement = updateChild(reused, childWidget, index);
-          } finally {
-            _reboundRow = null;
-          }
-          if (childElement != null) {
-            next[index] = childElement;
-            structuralChanged = true;
-          }
+        final Element? childElement;
+        _reboundRow = reused;
+        try {
+          childElement = updateChild(reused, childWidget, index);
+        } finally {
+          _reboundRow = null;
+        }
+        if (childElement != null) {
+          next[index] = childElement;
+          structuralChanged = true;
         }
       }
 
@@ -1885,6 +1890,11 @@ class LazyScrollViewElement extends NativeControlElement
     _positionMountedChildren(
       forceGeometry: forceGeometry || rangeChanged || structuralChanged,
     );
+
+    if (indexedWindow != null) {
+      if (structuralChanged) root.markNativeStructureChanged();
+      return structuralChanged;
+    }
 
     // Keep the soft Dart prefetch boundary well inside the hard native
     // prepared-window gate once predictive runway has grown. Scrollbar thumbs
@@ -1950,6 +1960,13 @@ class LazyScrollViewElement extends NativeControlElement
     return structuralChanged;
   }
 
+  Widget? _buildRow(int index) =>
+      lazyWidget.childrenDelegate.build(this, index);
+
+  Key? _rowKey(Widget widget) => widget.key;
+
+  Offset _rowLayoutOffset(Rect frame) => frame.topLeft;
+
   void _positionMountedChildren({required bool forceGeometry}) {
     if (!_lazyLayoutNode.hasSize) return;
     final constraints = _lazyLayoutNode.constraints!;
@@ -1975,8 +1992,9 @@ class LazyScrollViewElement extends NativeControlElement
       );
 
       final parentData = childNode.parentData;
-      if (parentData is BoxParentData && parentData.offset != frame.topLeft) {
-        parentData.offset = frame.topLeft;
+      final offset = _rowLayoutOffset(frame);
+      if (parentData is BoxParentData && parentData.offset != offset) {
+        parentData.offset = offset;
         forceGeometry = true;
       }
     }
@@ -2089,6 +2107,8 @@ class LazyScrollViewElement extends NativeControlElement
   void detachController(ScrollController controller) {
     _detachControllerInternal(controller);
   }
+
+  Map<String, NativeValue> get _plainProperties => super.properties;
 
   @override
   Map<String, NativeValue> get properties {

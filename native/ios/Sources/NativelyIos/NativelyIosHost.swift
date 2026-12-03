@@ -380,6 +380,10 @@ public final class NativelyIosHost: NSObject {
     private let decoder = NativelyWireDecoder()
     private var childrenMap: [UInt64: [UInt64]] = [:]
     #if canImport(UIKit)
+    private var plainListIndices: [UInt64: UInt32] = [:]
+    private var plainListAllocations: [UInt64: CGRect] = [:]
+    #endif
+    #if canImport(UIKit)
     private struct StandaloneAccessoryOffer {
         let footer: UInt64
         let root: UInt64
@@ -2114,6 +2118,18 @@ public final class NativelyIosHost: NSObject {
             #else
             return UIView()
             #endif
+        case "NativePlainList":
+            #if canImport(UIKit)
+            return NativelyPlainList()
+            #else
+            return UIView()
+            #endif
+        case "NativeListTile":
+            #if canImport(UIKit)
+            return NativelyStandaloneListTile()
+            #else
+            return UIView()
+            #endif
         case "UILabel":
             return NativelyLabel()
         case "UITextField":
@@ -3544,6 +3560,7 @@ public final class NativelyIosHost: NSObject {
                 for node in self.platformNodes.values {
                     guard case .view(let view) = node else { continue }
                     (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden(animated: true)
+                    (view as? NativelyPlainList)?.clearKeyboardRangeWhenHidden()
                 }
                 _ = self.updateEnvironment()
                 for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
@@ -3992,6 +4009,8 @@ public final class NativelyIosHost: NSObject {
             if view is NativelyImageView { return "UIImageView" }
             if view is NativelyParagraph { return "NativeParagraph" }
             if view is NativelyGroupedList { return "NativeGroupedList" }
+            if view is NativelyPlainList { return "NativePlainList" }
+            if view is NativelyStandaloneListTile { return "NativeListTile" }
 
 
             if view is NativelyNavigationBarView { return "NavigationBar" }
@@ -4068,8 +4087,19 @@ public final class NativelyIosHost: NSObject {
         #endif
         #if canImport(UIKit)
         var shadowProgress: [UInt64: [String: NativelyValue]] = [:]
+        var shadowTileSlots: [UInt64: Bool] = [:]
+        var plainCounts: [UInt64: UInt32] = [:]
+        var plainIndices = plainListIndices
+        var plainAllocations = plainListAllocations
+        var plainRevealAnchors = Set<UInt64>()
+        for (id, node) in platformNodes {
+            if case .view(let list as NativelyPlainList) = node {
+                plainCounts[id] = UInt32(list.declaredCount)
+            }
+        }
         for (id, node) in platformNodes {
             if case .view(let view) = node, let progress = view as? NativelyCircularProgress { shadowProgress[id] = progress.properties }
+            if case .view(let view) = node, let tile = view as? NativelyStandaloneListTile { shadowTileSlots[id] = tile.hasLeadingSlot }
         }
         #endif
         var shadowButtonProperties = configuredButtonProperties
@@ -4287,7 +4317,11 @@ public final class NativelyIosHost: NSObject {
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 case "NativeGroupedList":
-                    guard natively_ios_list_tile_version() == 3 else { return .unsupportedViewType }
+                    guard [3, 4, 5].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                case "NativePlainList":
+                    guard natively_ios_list_tile_version() == 5 else { return .unsupportedViewType }
+                case "NativeListTile":
+                    guard [4, 5].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
@@ -4332,6 +4366,10 @@ public final class NativelyIosHost: NSObject {
                 let deletedType = types[id]
                 #if canImport(UIKit)
                 hiddenViews.remove(id)
+                shadowTileSlots.removeValue(forKey: id)
+                plainCounts.removeValue(forKey: id)
+                plainIndices.removeValue(forKey: id)
+                plainAllocations.removeValue(forKey: id)
                 #endif
                 shadowImages.removeValue(forKey: id)
                 nodes.remove(id)
@@ -4427,7 +4465,10 @@ public final class NativelyIosHost: NSObject {
                 guard preservesHeldSlots(parentId, list) else { return .invalidPublication }
                 children[parentId] = list
 
-            case .setFrame(let id, _, _, let w, let h):
+            case .setFrame(let id, let x, let y, let w, let h):
+                #if canImport(UIKit)
+                plainAllocations[id] = CGRect(x: x, y: y, width: w, height: h)
+                #endif
                 shadowDecorationFrames[id] = CGSize(width: w, height: h)
                 if decorationStates[id]?.imageCenterSlice != nil { shadowDecoration[id] = decorationProperties(id) }
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
@@ -4446,6 +4487,27 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                #if canImport(UIKit)
+                if name == "plainListCount" || name == "plainListIndex" {
+                    guard case .intValue(let raw) = value, let number = UInt32(exactly: raw)
+                    else { return .invalidPropertyType }
+                    if name == "plainListCount" {
+                        guard types[id] == "NativePlainList" else { return .invalidPropertyType }
+                        plainCounts[id] = number
+                    } else {
+                        guard types[id] == "UIView" else { return .invalidPropertyType }
+                        plainIndices[id] = number
+                    }
+                    continue
+                }
+                if name == "listTile" {
+                    guard types[id] == "NativeListTile", case .stringValue(let descriptor) = value,
+                          let row = NativelyGroupedListConfiguration.decodeStandalone(descriptor)
+                    else { return .invalidPropertyType }
+                    shadowTileSlots[id] = row.leadingSize != nil
+                    continue
+                }
+                #endif
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
                 }
@@ -4535,6 +4597,19 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                if types[id] == "NativeListTile" || eventType == "onTrailingTap" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeListTile", ["onTap", "onTrailingTap"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativePlainList" || eventType == "plainListDemand" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativePlainList",
+                          ["plainListDemand", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
                 if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll"].contains(eventType) {
                     let key = EventKey(nodeId: id, eventType: eventType)
                     guard types[id] == "NativeGroupedList",
@@ -4561,6 +4636,19 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                if types[id] == "NativeListTile" || eventType == "onTrailingTap" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeListTile", ["onTap", "onTrailingTap"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativePlainList" || eventType == "plainListDemand" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativePlainList",
+                          ["plainListDemand", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
                 if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll"].contains(eventType) {
                     let key = EventKey(nodeId: id, eventType: eventType)
                     guard types[id] == "NativeGroupedList",
@@ -4584,7 +4672,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] == "UIScrollView" || types[id] == "ScrollView" || types[id] == "NativeGroupedList" else {
+                guard ["UIScrollView", "ScrollView", "NativeGroupedList", "NativePlainList"].contains(types[id] ?? "") else {
                     return .unsupportedViewType
                 }
                 guard !offset.isNaN && !offset.isInfinite && offset >= 0.0 else {
@@ -4625,9 +4713,18 @@ public final class NativelyIosHost: NSObject {
             ):
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else { return .unknownNodeId }
+                #if canImport(UIKit)
+                if plainListIndices[id] != nil,
+                   let owner = nodeParents[id], types[owner] == "NativePlainList" {
+                    plainRevealAnchors.insert(id)
+                } else if types[id] != "UIScrollView" && types[id] != "ScrollView" {
+                    return .unsupportedViewType
+                }
+                #else
                 guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
                     return .unsupportedViewType
                 }
+                #endif
                 guard width >= 0, height >= 0,
                       paddingLeft >= 0, paddingTop >= 0,
                       paddingRight >= 0, paddingBottom >= 0,
@@ -4943,6 +5040,16 @@ public final class NativelyIosHost: NSObject {
                 !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") && !($0.eventType == "imageState" && shadowImages[id]?["imageSource"] != nil) } &&
                 (children[id] ?? []).allSatisfy { passive($0, root: root) }
         }
+        for (id, type) in types where type == "NativeListTile" {
+            let leading = children[id] ?? []
+            if shadowTileSlots[id] == true {
+                guard leading.count == 1, let slot = leading.first,
+                      types[slot] == "UIView", passive(slot, root: slot)
+                else { return .invalidParent }
+            } else if !leading.isEmpty {
+                return .invalidParent
+            }
+        }
         for (id, properties) in shadowButtonProperties {
             let title = types[id] == "AppBar"
             let rootKey = title ? "appBarTitleRoot" : "hostedSubtreeRoot"
@@ -5134,10 +5241,34 @@ public final class NativelyIosHost: NSObject {
         if !changedButtons.isEmpty { return .unsupportedViewType }
         #endif
 
+        #if canImport(UIKit)
+        let plainOwners = Set(types.compactMap { id, type in type == "NativePlainList" ? id : nil })
+        for (anchor, index) in plainIndices {
+            guard let parent = parents[anchor], let count = plainCounts[parent],
+                  plainOwners.contains(parent), index < count, let frame = plainAllocations[anchor],
+                  frame.origin.x.isFinite, frame.origin.x >= 0, frame.origin.y == 0,
+                  frame.size.width.isFinite, frame.size.height.isFinite,
+                  frame.size.width >= 0, frame.size.height >= 0
+            else { return .invalidParent }
+        }
+        for anchor in plainRevealAnchors {
+            guard plainIndices[anchor] != nil, let parent = parents[anchor],
+                  plainOwners.contains(parent), parent == nodeParents[anchor]
+            else { return .invalidParent }
+        }
+        for owner in plainOwners {
+            let roots = children[owner] ?? []
+            let indices = roots.compactMap { plainIndices[$0] }
+            guard plainCounts[owner] != nil, roots.count == indices.count,
+                  Set(indices).count == roots.count else { return .invalidParent }
+        }
+        #endif
+
         if validateOnly { return .ok }
 
         #if canImport(UIKit)
         let hostedBars = retireAffectedHostedScrolls(commands)
+        var plainMoves: [() -> Void] = []
         #endif
 
         // ---------------------------------------------------------------------
@@ -5444,9 +5575,16 @@ public final class NativelyIosHost: NSObject {
                 #endif
                 let parent = nativeView(parentId)!
                 let child = nativeView(childId)!
+                #if canImport(UIKit)
+                if parent is NativelyPlainList {
+                    nodeParents[childId] = parentId
+                    childrenMap[parentId, default: []].insert(childId, at: index)
+                    continue
+                }
+                #endif
                 let insertPlatformChild = {
                     #if canImport(UIKit)
-                    child.layoutIfNeeded()
+                    if plainIndices[parentId] == nil { child.layoutIfNeeded() }
                     if let search = parent as? NativelyAppBarSearch {
                         search.results.view.insertSubview(child, at: index)
                         child.frame = search.results.view.bounds
@@ -5499,7 +5637,12 @@ public final class NativelyIosHost: NSObject {
                 #endif
                 let parent = nativeView(parentId)!
                 let child = nativeView(childId)!
-                if parent is NativelyScrollView {
+                #if canImport(UIKit)
+                let hasNativePlacement = parent is NativelyScrollView || parent is NativelyPlainList
+                #else
+                let hasNativePlacement = parent is NativelyScrollView
+                #endif
+                if hasNativePlacement {
                     // Scroll content children (lazy rows) are placed by their
                     // frames and do not overlap, so a move keeps the physical
                     // subview where it is; Natively's child order below still
@@ -5519,6 +5662,7 @@ public final class NativelyIosHost: NSObject {
             case .setFrame(let id, let x, let y, let w, let h):
                 let view = nativeView(id)!
                 #if canImport(UIKit)
+                if plainIndices[id] != nil { continue }
                 if inheritsAnimation && view.bounds.isEmpty {
                     nonanimatedApplicationIds.insert(id)
                 }
@@ -5561,7 +5705,39 @@ public final class NativelyIosHost: NSObject {
 
             case .setProperty(let id, let name, let value):
                 #if canImport(UIKit)
-                if name == "navigationArtwork" { continue }
+                if ["navigationArtwork", "plainListCount", "plainListIndex"].contains(name) { continue }
+                if let list = nativeView(id) as? NativelyPlainList {
+                    switch (name, value) {
+                    case ("contentPaddingTop", .doubleValue(let amount)):
+                        if list.contentInset.top != amount { list.contentInset.top = amount }
+                        continue
+                    case ("contentPaddingBottom", .doubleValue(let amount)):
+                        list.setBaseBottomInset(amount)
+                        continue
+                    case ("contentPaddingLeft", _), ("contentPaddingRight", _):
+                        // Dart positions each anchor across the collection width.
+                        continue
+                    case ("contentPaddingTop", .nullValue):
+                        list.contentInset.top = 0
+                        continue
+                    case ("contentPaddingBottom", .nullValue):
+                        list.setBaseBottomInset(0)
+                        continue
+                    case ("scrollbarVisible", .boolValue(let visible)):
+                        list.showsVerticalScrollIndicator = visible
+                        continue
+                    case ("scrollbarVisible", .nullValue):
+                        list.showsVerticalScrollIndicator = false
+                        continue
+                    case ("textDirection", .intValue(let direction)):
+                        list.semanticContentAttribute = direction == 0 ? .forceRightToLeft : .forceLeftToRight
+                        continue
+                    case ("textDirection", .nullValue):
+                        list.semanticContentAttribute = .unspecified
+                        continue
+                    default: break
+                    }
+                }
                 if #available(iOS 26.0, *), name == "glassSpacing",
                    let glass = nativeView(id) as? NativelyGlassView {
                     if case .doubleValue(let distance) = value { glass.applySpacing(CGFloat(distance)) }
@@ -5656,6 +5832,12 @@ public final class NativelyIosHost: NSObject {
 
             case .scrollTo(let id, let offset, let animated, let durationMicros, let curveId):
                 #if canImport(UIKit)
+                if let list = nativeView(id) as? NativelyPlainList {
+                    plainMoves.append {
+                        list.move(to: offset, animated: animated, durationMicros: durationMicros, curveId: curveId)
+                    }
+                    continue
+                }
                 if let table = nativeView(id) as? NativelyGroupedList {
                     table.move(to: offset, animated: animated, durationMicros: durationMicros, curveId: curveId)
                     continue
@@ -5693,8 +5875,7 @@ public final class NativelyIosHost: NSObject {
                 let insetLeft, let insetTop, let insetRight, let insetBottom,
                 let animated, let durationMicros, let curveId
             ):
-                (nativeView(id) as? NativelyScrollView)?.ensureVisible(
-                    NativelyEnsureVisibleRequest(
+                let request = NativelyEnsureVisibleRequest(
                         descendantRect: CGRect(x: x, y: y, width: width, height: height),
                         scrollPadding: NativelyInsets(
                             left: paddingLeft,
@@ -5711,8 +5892,15 @@ public final class NativelyIosHost: NSObject {
                         animated: animated,
                         durationMicros: durationMicros,
                         curveId: curveId
-                    )
                 )
+                #if canImport(UIKit)
+                if plainRevealAnchors.contains(id), let owner = parents[id],
+                   let list = nativeView(owner) as? NativelyPlainList, let anchor = nativeView(id) {
+                    plainMoves.append { list.reveal(anchor, request: request) }
+                    continue
+                }
+                #endif
+                (nativeView(id) as? NativelyScrollView)?.ensureVisible(request)
             }
         }
 
@@ -6210,6 +6398,16 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
         #if canImport(UIKit)
+        plainListIndices = plainIndices
+        plainListAllocations = plainAllocations.filter { plainIndices[$0.key] != nil }
+        for owner in plainOwners {
+            if let list = nativeView(owner) as? NativelyPlainList, let count = plainCounts[owner] {
+                publishPlainRows(of: owner, to: list, count: Int(count))
+            }
+        }
+
+        for applyMove in plainMoves { applyMove() }
+
         let previousArtworkOwners = Set(navigationArtwork.keys)
         navigationArtwork = shadowArtwork
         navigationArtworkSources = shadowArtworkSources
@@ -6220,8 +6418,30 @@ public final class NativelyIosHost: NSObject {
         return .ok
     }
 
+    #if canImport(UIKit)
+    private func publishPlainRows(of owner: UInt64, to list: NativelyPlainList, count: Int) {
+        var rows: [Int: NativelyPlainList.Row] = [:]
+        for id in childrenMap[owner] ?? [] {
+            guard let index = plainListIndices[id], let allocation = plainListAllocations[id],
+                  let anchor = nativeView(id) else { continue }
+            let roots = childrenMap[id] ?? []
+            var projectedTile: NativelyStandaloneListTile?
+            if roots.count == 1, let root = roots.first, allocation.minX == 0,
+               abs(allocation.width - list.bounds.width) < 0.01,
+               let tile = nativeView(root) as? NativelyStandaloneListTile,
+               tile.frame.origin == .zero, tile.frame.size == allocation.size {
+                projectedTile = tile
+            }
+            rows[Int(index)] = .init(anchor: anchor, allocation: allocation,
+                tile: projectedTile, input: projectedTile?.input)
+        }
+        list.publish(count: count, rows: rows)
+    }
+    #endif
+
     private func ordinaryChildContainer(_ parent: UIView) -> UIView {
         #if canImport(UIKit)
+        if let tile = parent as? NativelyStandaloneListTile { return tile.leadingSlot }
         if #available(iOS 26.0, *), let glass = parent as? NativelyGlassView {
             return glass.contentView
         }
@@ -6301,6 +6521,12 @@ public final class NativelyIosHost: NSObject {
            case .stringValue(let descriptor) = value,
            let input = NativelyGroupedListConfiguration.decode(descriptor) {
             table.configure(input)
+            return
+        }
+        if let tile = view as? NativelyStandaloneListTile, name == "listTile",
+           case .stringValue(let descriptor) = value,
+           let input = NativelyGroupedListConfiguration.decodeStandalone(descriptor) {
+            tile.configure(input)
             return
         }
         if let paragraph = view as? NativelyParagraph {
@@ -7678,6 +7904,31 @@ public final class NativelyIosHost: NSObject {
         guard registeredEvents.insert(key).inserted else { return }
         if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
+        if let tile = nativeView(id) as? NativelyStandaloneListTile {
+            let action: () -> Void = { [weak self] in self?.dispatch(nodeId: id, eventType: eventType) }
+            if eventType == "onTap" { tile.onTap = action }
+            if eventType == "onTrailingTap" { tile.onTrailingTap = action }
+            return
+        }
+        if let list = nativeView(id) as? NativelyPlainList {
+            switch eventType {
+            case "plainListDemand":
+                list.onDemand = { [weak self] payload in
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                    self?.scheduleRuntimeFrame()
+                }
+            case "groupedListScroll":
+                list.onMetrics = { [weak self] offset, maximum in
+                    self?.dispatchListMetrics(nodeId: id, offset: offset, maximum: maximum)
+                }
+            case "scrollAnimationEnd":
+                list.onAnimationEnd = { [weak self] offset in
+                    self?.dispatchScrollAnimationEnd(nodeId: id, offset: offset)
+                }
+            default: break
+            }
+            return
+        }
         if let table = nativeView(id) as? NativelyGroupedList {
             switch eventType {
             case "groupedListAction":
@@ -7688,12 +7939,7 @@ public final class NativelyIosHost: NSObject {
                 }
             case "groupedListScroll":
                 table.onMetrics = { [weak self] offset, maximum in
-                    var pixelBits = offset.bitPattern.littleEndian
-                    var extentBits = maximum.bitPattern.littleEndian
-                    let payload = withUnsafeBytes(of: &pixelBits) { Array($0) } +
-                        withUnsafeBytes(of: &extentBits) { Array($0) }
-                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
-                    self?.scheduleRuntimeFrame()
+                    self?.dispatchListMetrics(nodeId: id, offset: offset, maximum: maximum)
                 }
             case "scrollAnimationEnd":
                 table.onAnimationEnd = { [weak self] offset in
@@ -7774,11 +8020,34 @@ public final class NativelyIosHost: NSObject {
         recognizers[key] = tap
     }
 
+    private func dispatchListMetrics(nodeId: UInt64, offset: Double, maximum: Double) {
+        var pixelBits = offset.bitPattern.littleEndian
+        var extentBits = maximum.bitPattern.littleEndian
+        let payload = withUnsafeBytes(of: &pixelBits) { Array($0) } +
+            withUnsafeBytes(of: &extentBits) { Array($0) }
+        dispatch(nodeId: nodeId, eventType: "groupedListScroll", payload: payload)
+        scheduleRuntimeFrame()
+    }
+
     private func unregisterEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
         registeredEvents.remove(key)
         if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
+        if let tile = nativeView(id) as? NativelyStandaloneListTile {
+            if eventType == "onTap" { tile.onTap = nil }
+            if eventType == "onTrailingTap" { tile.onTrailingTap = nil }
+            return
+        }
+        if let list = nativeView(id) as? NativelyPlainList {
+            switch eventType {
+            case "plainListDemand": list.onDemand = nil
+            case "groupedListScroll": list.onMetrics = nil
+            case "scrollAnimationEnd": list.onAnimationEnd = nil
+            default: break
+            }
+            return
+        }
         if let table = nativeView(id) as? NativelyGroupedList {
             switch eventType {
             case "groupedListAction": table.onAction = nil
@@ -8104,6 +8373,10 @@ public final class NativelyIosHost: NSObject {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        #if canImport(UIKit)
+        plainListIndices.removeAll()
+        plainListAllocations.removeAll()
+        #endif
         #if canImport(UIKit)
         navigationArtwork.removeAll()
         navigationArtworkSources.removeAll()

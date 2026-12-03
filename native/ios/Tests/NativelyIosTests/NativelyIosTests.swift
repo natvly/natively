@@ -2789,6 +2789,128 @@ final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
     @MainActor
+    func testOrdinaryListTileOnlyMountsMatchedPassiveLeading() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let ordinary = #"[1,1,0,"Member","Phone",null,null,null,null,null,false,true,false]"#
+        let leading = #"[3,1,0,"Member","Phone",null,null,null,null,null,false,true,false,60,60]"#
+        func row(_ descriptor: String) -> NativelyCommand {
+            .setProperty(id: 1, name: "listTile", value: .stringValue(descriptor))
+        }
+
+        XCTAssertEqual(apply([.createNode(id: 1, viewType: "NativeListTile"), row(leading)]), .invalidParent)
+        XCTAssertNil(host.nativeView(1))
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeListTile"),
+            .createNode(id: 2, viewType: "UIView"),
+            .insertChild(parentId: 1, childId: 2, index: 0),
+            row(leading),
+            .setFrame(id: 1, x: 0, y: 0, width: 400, height: 90),
+            .setFrame(id: 2, x: 0, y: 0, width: 60, height: 60),
+        ]), .ok)
+        let tile = try XCTUnwrap(host.nativeView(1) as? NativelyStandaloneListTile)
+        let child = try XCTUnwrap(host.nativeView(2))
+        XCTAssertEqual(tile.fit(width: 400, maxHeight: 40), 40)
+        let collection = try XCTUnwrap(tile.subviews.first as? UICollectionView)
+        XCTAssertTrue(child.superview === tile.leadingSlot)
+        XCTAssertEqual(child.frame, CGRect(x: 0, y: 0, width: 60, height: 60))
+        XCTAssertFalse(collection.isScrollEnabled)
+        XCTAssertFalse(collection.scrollsToTop)
+        XCTAssertFalse(collection.showsVerticalScrollIndicator)
+        XCTAssertFalse(collection.accessibilityScroll(.down))
+        XCTAssertEqual(tile.fit(width: 400, maxHeight: 40), 40)
+        XCTAssertGreaterThanOrEqual(tile.fit(width: 400, maxHeight: nil), 60)
+        let rowPath = IndexPath(item: 0, section: 0)
+        let cell = try XCTUnwrap(collection.cellForItem(at: rowPath))
+        XCTAssertEqual(apply([row(leading.replacingOccurrences(of: "Member", with: "Updated"))]), .ok)
+        collection.layoutIfNeeded()
+        XCTAssertTrue(collection.cellForItem(at: rowPath) === cell)
+        XCTAssertEqual(apply([row(leading.replacingOccurrences(of: ",60,60", with: ",60,true"))]), .invalidPropertyType)
+        XCTAssertEqual(apply([row(leading.replacingOccurrences(of: ",60,60", with: ",60,-1"))]), .invalidPropertyType)
+        XCTAssertEqual(apply([row(ordinary)]), .invalidParent)
+        XCTAssertEqual(apply([.registerEvent(id: 2, eventType: "onTap")]), .invalidParent)
+        XCTAssertEqual(apply([
+            .removeChild(parentId: 1, childId: 2),
+            .deleteNode(id: 2),
+            row(ordinary),
+        ]), .ok)
+        XCTAssertTrue(host.nativeView(1) === tile)
+        XCTAssertFalse(tile.hasLeadingSlot)
+        XCTAssertTrue(tile.leadingSlot.subviews.isEmpty)
+
+        let fitter = NativelyStandaloneListTile()
+        let short = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(ordinary))
+        let longLabel = String(repeating: "Wide wrapping label ", count: 12)
+        let long = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(
+            ordinary.replacingOccurrences(of: "Member", with: longLabel)
+        ))
+        fitter.configure(short)
+        let shortHeight = fitter.fit(width: 240, maxHeight: nil)
+        fitter.configure(long)
+        XCTAssertGreaterThan(fitter.fit(width: 240, maxHeight: nil), shortHeight)
+        fitter.configure(short)
+        XCTAssertEqual(fitter.fit(width: 240, maxHeight: nil), shortHeight, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testPlainListRejectsIncompleteAndStaleAnchorAssociations() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        func index(_ id: UInt64, _ value: Int64) -> NativelyCommand {
+            .setProperty(id: id, name: "plainListIndex", value: .intValue(value))
+        }
+        let count = NativelyCommand.setProperty(id: 1, name: "plainListCount", value: .intValue(12))
+        let create = NativelyCommand.createNode(id: 1, viewType: "NativePlainList")
+        let anchor: [NativelyCommand] = [
+            .createNode(id: 2, viewType: "UIView"),
+            .insertChild(parentId: 1, childId: 2, index: 0),
+            .setFrame(id: 2, x: 0, y: 0, width: 320, height: 72)
+        ]
+        XCTAssertEqual(apply([create]), .invalidParent)
+        XCTAssertNil(host.nativeView(1))
+        XCTAssertEqual(apply([create, count] + anchor + [index(2, 12)]), .invalidParent)
+        XCTAssertNil(host.nativeView(2))
+        XCTAssertEqual(apply([create, count] + anchor + [index(2, 4)]), .ok)
+        let list = try XCTUnwrap(host.nativeView(1) as? NativelyPlainList)
+        let row = try XCTUnwrap(host.nativeView(2))
+        XCTAssertEqual(list.declaredCount, 12)
+        XCTAssertNil(row.superview, "The UIKit cell attaches the committed anchor on demand.")
+
+        XCTAssertEqual(apply([
+            .createNode(id: 3, viewType: "UIView"),
+            .insertChild(parentId: 1, childId: 3, index: 1),
+            .setFrame(id: 3, x: 0, y: 0, width: 320, height: 96),
+            index(3, 4)
+        ]), .invalidParent)
+        XCTAssertNil(host.nativeView(3))
+        XCTAssertEqual(apply([index(2, -1)]), .invalidPropertyType)
+
+        let reveal = NativelyCommand.ensureVisible(
+            id: 2, descendantX: 4, descendantY: 38, descendantWidth: 120, descendantHeight: 24,
+            paddingLeft: 0, paddingTop: 8, paddingRight: 0, paddingBottom: 8,
+            viewportInsetLeft: 0, viewportInsetTop: 0, viewportInsetRight: 0, viewportInsetBottom: 180,
+            animated: false, durationMicros: 0, curveId: 0
+        )
+        XCTAssertEqual(apply([index(2, 5), reveal]), .ok, "Retained row can move to its new index.")
+        XCTAssertTrue(host.nativeView(2) === row)
+        XCTAssertEqual(apply([
+            reveal,
+            .removeChild(parentId: 1, childId: 2),
+            .deleteNode(id: 2)
+        ]), .invalidParent)
+        XCTAssertTrue(host.nativeView(2) === row)
+        XCTAssertEqual(apply([
+            .removeChild(parentId: 1, childId: 2),
+            .deleteNode(id: 2)
+        ]), .ok)
+        XCTAssertEqual(apply([reveal]), .unknownNodeId)
+    }
+
+    @MainActor
     func testNativeGroupedListValidatesAndRetainsUIKitOwnedCells() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
@@ -2799,7 +2921,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 3)
+        XCTAssertEqual(natively_ios_list_tile_version(), 5)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),

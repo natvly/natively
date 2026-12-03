@@ -58,8 +58,14 @@ class FfiMeasurementTransport {
   ) {
     if (requests.isEmpty) return const [];
     final capability = bindings.listTileVersion?.call();
-    if ((capability != 1 && capability != 2) || bindings.measureText == null) {
-      throw UnsupportedError('Native ListTile capability 1 or 2 is required.');
+    if ((capability != 1 &&
+            capability != 2 &&
+            capability != 4 &&
+            capability != 5) ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'This native host does not support ListTile fitting.',
+      );
     }
     if (requests.length > 4096) {
       throw ArgumentError('Too many ListTile fit records.');

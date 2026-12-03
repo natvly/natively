@@ -96,9 +96,19 @@ the platform heading flag from API 28. A custom header or any footer uses its
 own accessibility properties. Nested sections and sections emitted by
 `ListView.builder`, `ListView.separated` or `ListView.custom` are not admitted.
 
-### Native grouped ListTile (ADR-0069)
+### Native ListTile and Section (ADR-0069)
 
-`ListTile` is experimental for direct rows in
+`ListTile` is experimental. On iOS capability 4 or 5 and on Android
+capability 4, it is available standalone and in ordinary direct and
+builder lists, including below wrappers. Title and subtitle use plain
+unstyled Text. Leading also supports a live passive native-backed child
+such as a decorated image. Trailing uses a decorative adaptive icon or
+an independently enabled default IconButton with an accessible name.
+`ListTile.isStandaloneSupported(context)` checks ordinary placement.
+Arbitrary styled titles, interactive leading and arbitrary trailing
+widgets are deferred.
+
+Grouped presentation uses direct rows in
 `ListView(children: [Section(children: [ListTile(...)])])`. Use
 unstyled plain Text for section labels and row titles/subtitles. Leading
 and trailing accept decorative adaptive icons. A default IconButton can
@@ -116,7 +126,19 @@ Grouped iOS uses UIKit sizing and
 requires default viewport layout options. Ordinary section builders and
 mixed lists remain on the existing lazy path. Combining ListTiles with
 ordinary mixed rows or builder sections is outside the direct grouped path.
-See [the complete contract and example](adr/0069-native-list-tiles-and-sections.md).
+On iOS capability 5, an eligible ordinary forward finite ListView uses
+one plain UIKit collection with reusable stock cells. It works with
+mixed rows and standard direct or lazy builders. Generic scroll ownership
+continues for horizontal, reversed, shrink-wrapped, fixed-extent, custom
+cache, end-following, managed primary/chrome and non-manual keyboard
+dismissal options. Ordinary ListTile works in those lists on compatible
+hosts. ScrollController reports UIKit metrics and an explicit cold jump
+prepares its destination before physical relocation. Existing finite count
+requirements stay in effect. Android uses its existing generic lazy
+viewport and native Material rows.
+
+See the [complete contract](adr/0069-native-list-tiles-and-sections.md)
+and [ordinary ListTile example](../examples/counter/lib/ordinary_list_tile_main.dart).
 
 ### Listener builders
 

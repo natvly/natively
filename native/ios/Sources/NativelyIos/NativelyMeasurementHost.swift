@@ -1776,9 +1776,9 @@ public enum NativelyMeasurementHost {
     /// Measures a batch of text requests from a binary `NATM` buffer and writes the results
     /// into a `NATR` response buffer.
     #if canImport(UIKit)
-    // Fitting owns one unmounted collection. Each record applies its own
-    // descriptor and current traits before UIKit measures it again.
-    private static let listTileFitter = NativelyStandaloneListTile()
+    // An unmounted collection can retain self-sizing results from the
+    // previous content size category. Reuse it within the metric context.
+    private static var listTileFitter: (serial: UInt64, view: NativelyStandaloneListTile)?
 
     private static func measureListTiles(
         _ request: UnsafeRawBufferPointer, count: UInt32,
@@ -1789,7 +1789,13 @@ public enum NativelyMeasurementHost {
         guard (1...4096).contains(count), responseCapacity >= UInt64(resultLength) else { return -2 }
         guard let root = NativelyIosHost.shared.rootView,
               let context = try? currentButtonContext() else { return -19 }
-        let tile = listTileFitter
+        let tile: NativelyStandaloneListTile
+        if let cached = listTileFitter, cached.serial == context.serial {
+            tile = cached.view
+        } else {
+            tile = NativelyStandaloneListTile()
+            listTileFitter = (context.serial, tile)
+        }
         var offset = 16
         var results = [(Double, Double)]()
         results.reserveCapacity(Int(count))

@@ -657,8 +657,10 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
     func fit(width: CGFloat, maxHeight: CGFloat?, traits: UITraitCollection? = nil) -> CGFloat {
         if width == 0 || maxHeight == 0 { return 0 }
         let list = requireLocalList()
-        if #available(iOS 17.0, *), let traits {
+        if #available(iOS 17.0, *), let traits,
+           list.traitCollection.preferredContentSizeCategory != traits.preferredContentSizeCategory {
             list.traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory
+            list.updateTraitsIfNeeded()
         }
 
         // One point exposes the first item to native self-sizing. The viewport

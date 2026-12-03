@@ -2855,6 +2855,64 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testOrdinaryListTileRefitsWhenTheTextSizeChangesInPlace() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("View trait overrides require iOS 17") }
+        let host = NativelyIosHost.shared
+        host.reset()
+        let screen = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 800))
+        window.rootViewController = screen
+        window.makeKeyAndVisible()
+        let root = try XCTUnwrap(screen.view)
+        host.rootView = root
+        defer { host.reset(); window.isHidden = true }
+
+        let descriptor = Data(#"[3,1,0,"Member","Phone",null,null,null,null,null,false,true,false,60,60]"#.utf8)
+        func fit(_ category: UIContentSizeCategory) throws -> Double {
+            root.traitOverrides.preferredContentSizeCategory = category
+            root.updateTraitsIfNeeded()
+            XCTAssertEqual(root.traitCollection.preferredContentSizeCategory, category)
+            let serial = try NativelyMeasurementHost.currentButtonContext().serial
+
+            var request = Data()
+            func append<Value: FixedWidthInteger>(_ value: Value) {
+                var encoded = value.littleEndian
+                withUnsafeBytes(of: &encoded) { request.append(contentsOf: $0) }
+            }
+            append(UInt32(0x4d54414e))
+            append(UInt32(30))
+            append(UInt32(1))
+            append(UInt32(32 + descriptor.count))
+            append(UInt32(32 + descriptor.count))
+            append(UInt32(1))
+            append(serial)
+            append(Double(440).bitPattern)
+            append(Double(-1).bitPattern)
+            request.append(descriptor)
+
+            var response = [UInt8](repeating: 0, count: 48)
+            var responseLength: UInt64 = 0
+            let status = request.withUnsafeBytes { input in
+                response.withUnsafeMutableBufferPointer { output in
+                    NativelyMeasurementHost.measureBatch(
+                        requestBytes: input.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                        requestLen: UInt64(input.count), responseBytes: output.baseAddress!,
+                        responseCapacity: UInt64(output.count), outResponseLen: &responseLength)
+                }
+            }
+            XCTAssertEqual(status, 0)
+            XCTAssertEqual(responseLength, 48)
+            return response.withUnsafeBytes {
+                Double(bitPattern: UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 40, as: UInt64.self)))
+            }
+        }
+        let regular = try fit(.large)
+        let larger = try fit(.accessibilityMedium)
+        XCTAssertGreaterThan(larger, regular + 15)
+        XCTAssertEqual(try fit(.large), regular, accuracy: 1.0 / 3)
+    }
+
+    @MainActor
     func testPlainListRejectsIncompleteAndStaleAnchorAssociations() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {

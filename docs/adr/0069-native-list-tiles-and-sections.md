@@ -807,8 +807,16 @@ geometry, insets and adaptive paint.
 On iOS 26.4 the shared and managed AppBar paths match stock UIKit's
 inter-row separator positions and colors with the same 60-point leading
 view at Large and Accessibility Medium, in light and dark. The managed
-AppBar path omits the stock reference's first top boundary. UIKit owns
-the separators inside that path's individual row hosts.
+AppBar path omits the first top boundary. UIKit does the same when an
+enclosing UIScrollView owns that edge around a non-scrolling collection.
+A plain collection that owns the edge draws the top separator itself.
+
+The offscreen collection used by NATM 30 is reused within the current
+native metric context. A new context gets a fresh collection because
+UIKit can keep cached self-sizing results after a category change.
+Trait overrides must propagate before fitting a row. The authored Chat
+screen refits its mounted rows from 72⅓ to 97⅔ points and back when
+the content size moves from Large to Accessibility Medium and back.
 
 Plain ListTile uses adaptive stock text roles. Its public API has no
 native title role, internal margin override or per-tile separator

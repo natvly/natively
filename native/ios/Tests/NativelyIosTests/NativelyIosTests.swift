@@ -2921,7 +2921,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 5)
+        XCTAssertEqual(natively_ios_list_tile_version(), 6)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),
@@ -2974,6 +2974,52 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(table.numberOfSections, 0)
         accessory.sendActions(for: .primaryActionTriggered)
         XCTAssertEqual(accessoryHits, [4, 4])
+    }
+
+    @MainActor
+    func testGroupedListOrdinaryBandRequiresTheMatchingAcknowledgedSection() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        func selectSlot(_ slot: Int64) -> NativelyCommand {
+            .setProperty(id: 2, name: "groupedListContentSlot", value: .intValue(slot))
+        }
+        func groups(_ sections: String) -> NativelyCommand {
+            .setProperty(id: 1, name: "groupedList", value: .stringValue("[1,false,\(sections)]"))
+        }
+        let plain = "[[3,null,null,[]]]"
+        let middle = "[[3,null,null,[]],[2147483648,null,null,[]],[4,null,null,[]]]"
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeGroupedList"),
+            .setFrame(id: 1, x: 0, y: 0, width: 400, height: 650),
+            groups(plain),
+            .createNode(id: 2, viewType: "UIView"),
+            .setFrame(id: 2, x: 0, y: 0, width: 400, height: 48),
+            selectSlot(0),
+            .insertChild(parentId: 1, childId: 2, index: 0),
+        ]), .ok)
+        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
+        let anchor = try XCTUnwrap(host.nativeView(2))
+        XCTAssertNotNil(table.tableHeaderView)
+        XCTAssertEqual(apply([selectSlot(2)]), .invalidParent)
+        XCTAssertEqual(apply([groups(middle)]), .invalidParent)
+        XCTAssertEqual(apply([
+            groups("[[2147483648,\"Visible group\",null,[]]]"),
+            selectSlot(2_147_483_649),
+        ]), .invalidParent)
+        XCTAssertEqual(table.numberOfSections, 1)
+        XCTAssertTrue(anchor.superview === table.tableHeaderView)
+
+        XCTAssertEqual(apply([groups(middle), selectSlot(2_147_483_649)]), .ok)
+        XCTAssertNil(table.tableHeaderView)
+        XCTAssertEqual(table.numberOfSections, 3)
+        XCTAssertEqual(table.tableView(table, heightForHeaderInSection: 1), 48)
+        XCTAssertTrue(host.nativeView(2) === anchor)
+
+        XCTAssertEqual(apply([groups(plain), selectSlot(1)]), .ok)
+        XCTAssertEqual(table.numberOfSections, 1)
+        XCTAssertTrue(anchor.superview === table.tableFooterView)
     }
 
     @MainActor

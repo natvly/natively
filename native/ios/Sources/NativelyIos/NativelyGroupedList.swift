@@ -148,6 +148,8 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 
     private var modelRows: [UInt32: NativelyGroupedListConfiguration.Row] = [:]
     private var modelSections: [UInt32: NativelyGroupedListConfiguration.Section] = [:]
+    private(set) var configuration: NativelyGroupedListConfiguration?
+    private var hostedBands: [Int: GroupedOrdinaryBand] = [:]
     var onAction: ((UInt32, Action) -> Void)?
     var onMetrics: ((Double, Double) -> Void)? {
         didSet {
@@ -235,6 +237,84 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         scheduleMetrics()
     }
 
+    struct OrdinaryAnchor: Equatable {
+        let view: UIView
+        let frame: CGRect
+    }
+
+    func publishBands(_ records: [Int: [OrdinaryAnchor]],
+                      configuration replacement: NativelyGroupedListConfiguration?) {
+        let previous = hostedBands
+        let changed = Set(previous.keys) != Set(records.keys) ||
+            records.contains { slot, anchors in previous[slot]?.anchors != anchors }
+        guard changed || replacement != nil else { return }
+
+        if changed { keepRelocatingAnchorsInWindow(from: previous, to: records) }
+
+        var next: [Int: GroupedOrdinaryBand] = [:]
+        var middleHeightChanged = false
+        for (slot, anchors) in records {
+            let band = previous[slot] ?? GroupedOrdinaryBand(supplementary: slot > 1)
+            if band.prepare(anchors) && slot > 1 { middleHeightChanged = true }
+            next[slot] = band
+        }
+        middleHeightChanged = middleHeightChanged || previous.keys.contains { $0 > 1 && next[$0] == nil }
+        hostedBands = next
+
+        let header = next[0].flatMap { $0.content.bounds.height > 0 ? $0.content : nil }
+        let footer = next[1].flatMap { $0.content.bounds.height > 0 ? $0.content : nil }
+        if tableHeaderView !== header || next[0]?.heightChanged == true { tableHeaderView = header }
+        if tableFooterView !== footer || next[1]?.heightChanged == true { tableFooterView = footer }
+
+        if let replacement {
+            configure(replacement)
+        } else if middleHeightChanged && window != nil {
+            UIView.performWithoutAnimation { beginUpdates(); endUpdates() }
+        }
+
+        if changed {
+            if window != nil { layoutIfNeeded() }
+            for band in next.values { band.install() }
+            setNeedsLayout()
+        }
+    }
+
+    private func keepRelocatingAnchorsInWindow(from previous: [Int: GroupedOrdinaryBand],
+                                               to upcoming: [Int: [OrdinaryAnchor]]) {
+        guard let window, let stagingParent = superview else { return }
+        let oldSlots = Dictionary(uniqueKeysWithValues: previous.flatMap { slot, band in
+            band.anchors.map { (ObjectIdentifier($0.view), slot) }
+        })
+        for (slot, anchors) in upcoming {
+            for anchor in anchors where anchor.view.window === window {
+                guard let old = oldSlots[ObjectIdentifier(anchor.view)], old != slot else { continue }
+
+                // Keep a canonical view in the same UIKit window while its
+                // supplementary owner is replaced during this committed batch.
+                let currentFrame = anchor.view.convert(anchor.view.bounds, to: stagingParent)
+                stagingParent.addSubview(anchor.view)
+                anchor.view.frame = currentFrame
+            }
+        }
+    }
+
+    private func ordinaryHeader(in section: Int) -> GroupedOrdinaryBand? {
+        guard let sectionID = source.sectionIdentifier(for: section) else { return nil }
+        return hostedBands[Int(sectionID) + 1]
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        ordinaryHeader(in: section)?.header
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        ordinaryHeader(in: section)?.content.bounds.height ?? UITableView.automaticDimension
+    }
+
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        ordinaryHeader(in: section) == nil ? UITableView.automaticDimension : 0
+    }
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         scheduleMetrics()
     }
@@ -281,6 +361,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     }
 
     func configure(_ input: NativelyGroupedListConfiguration) {
+        configuration = input
         semanticContentAttribute = input.rtl ? .forceRightToLeft : .forceLeftToRight
         let oldRows = modelRows
         let oldSections = modelSections
@@ -343,6 +424,61 @@ final class NativelyScrollTouchObserver: UIGestureRecognizer {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         onTouch()
         state = .failed
+    }
+}
+
+private final class GroupedOrdinaryBand {
+    let content: UIView
+    let header: GroupedOrdinaryHeader?
+    private(set) var anchors: [NativelyGroupedList.OrdinaryAnchor] = []
+    private(set) var heightChanged = false
+
+    init(supplementary: Bool) {
+        content = UIView()
+        header = supplementary ? GroupedOrdinaryHeader(content: content) : nil
+    }
+
+    @discardableResult
+    func prepare(_ next: [NativelyGroupedList.OrdinaryAnchor]) -> Bool {
+        let first = next.first?.frame.minY ?? 0
+        let height = (next.last?.frame.maxY ?? first) - first
+        let width = next.map { $0.frame.maxX }.max() ?? 0
+        heightChanged = content.bounds.height != height
+        anchors = next
+        content.frame.size = CGSize(width: width, height: height)
+        return heightChanged
+    }
+
+    func install() {
+        let top = anchors.first?.frame.minY ?? 0
+        for anchor in anchors {
+            if anchor.view.superview !== content { content.addSubview(anchor.view) }
+            anchor.view.frame = anchor.frame.offsetBy(dx: 0, dy: -top)
+        }
+        if let header {
+            // Expose the canonical children in authored order inside this section.
+            header.accessibilityElements = anchors.map(\.view)
+        }
+    }
+}
+
+/// A custom native section header. The stock label content view remains
+/// unused so the authored control occupies the header's full public bounds.
+private final class GroupedOrdinaryHeader: UITableViewHeaderFooterView {
+    private let band: UIView
+
+    init(content: UIView) {
+        band = content
+        super.init(reuseIdentifier: nil)
+        isAccessibilityElement = false
+        addSubview(content)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if band.frame != bounds { band.frame = bounds }
     }
 }
 

@@ -10,6 +10,149 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:test/test.dart';
 
 void main() {
+  test('mixed iOS sections compose ordinary anchors with additive padding', () {
+    final measure = _Measure();
+    final controller = ScrollController();
+
+    Widget fixture(double height) => ListView(
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(10, 20, 30, 40),
+
+      children: [
+        Container(
+          key: const ValueKey('ordinary before'),
+          height: height,
+          color: const Color(0xff444444),
+        ),
+
+        const SizedBox(height: 20),
+
+        const Section(
+          key: ValueKey('profile'),
+
+          children: [ListTile(title: Text('Title goes here'))],
+        ),
+
+        Container(
+          key: const ValueKey('ordinary after'),
+          height: 45,
+          color: const Color(0xff333333),
+        ),
+      ],
+    );
+
+    final (root, layout) = _mount(
+      fixture(42),
+      measure,
+      platform: 1,
+      capability: 6,
+    );
+    final owner = _node(root, 'NativeGroupedList');
+    final before = root.materialise(root);
+    expect(owner.frame, const Rect.fromLTWH(10, 0, 260, 400));
+    expect(owner.properties['contentPaddingTop'], const NativeValue.double(20));
+    expect(
+      owner.properties['contentPaddingBottom'],
+      const NativeValue.double(40),
+    );
+    final [header, spacer, footer] = [
+      for (final id in owner.children) before.nodes[id]!,
+    ];
+    expect(
+      header.properties['groupedListContentSlot'],
+      const NativeValue.int(0),
+    );
+    expect(
+      footer.properties['groupedListContentSlot'],
+      const NativeValue.int(1),
+    );
+    expect(header.frame, const Rect.fromLTWH(0, 0, 260, 42));
+    expect(spacer.frame, const Rect.fromLTWH(0, 42, 260, 20));
+    expect(footer.frame.top, 62);
+    expect(footer.frame.height, 45);
+    expect(controller.hasClients, isTrue);
+
+    _replace(root, layout, fixture(58), measure, 6);
+    final retained = _node(root, 'NativeGroupedList');
+    final after = root.materialise(root);
+    expect(retained.id, owner.id);
+    expect(retained.children, owner.children);
+    expect(after.nodes[header.id]!.frame.height, 58);
+    expect(after.nodes[spacer.id]!.frame.top, 58);
+    expect(after.nodes[footer.id]!.frame.top, 78);
+    expect(after.nodes[header.id]!.children, header.children);
+    expect(controller.hasClients, isTrue);
+  });
+
+  test('ordinary anchor and group identities survive moves between bands', () {
+    final measure = _Measure();
+    final (root, layout) = _mount(
+      const _MovingGroupBand(0),
+      measure,
+      platform: 1,
+      capability: 6,
+    );
+    final owner = _node(root, 'NativeGroupedList');
+    final groups = _sections(owner).toList();
+    final ordinary = root.materialise(root).nodes[owner.children.single]!;
+    expect(
+      ordinary.properties['groupedListContentSlot'],
+      const NativeValue.int(0),
+    );
+    expect(groups.map((group) => group[1]), ['First', 'Empty', 'Last']);
+    expect(groups[1][3], isEmpty);
+
+    _replace(root, layout, const _MovingGroupBand(1), measure, 6);
+    final middle = _node(root, 'NativeGroupedList');
+    final sections = _sections(middle).toList();
+    final synthetic = sections[1][0] as int;
+    expect(synthetic, greaterThanOrEqualTo(0x80000000));
+    expect(sections[1].skip(1), [null, null, []]);
+    expect([sections[0], ...sections.skip(2)], groups);
+    expect(middle.children.single, ordinary.id);
+    expect(
+      root
+          .materialise(root)
+          .nodes[ordinary.id]!
+          .properties['groupedListContentSlot'],
+      NativeValue.int(synthetic + 1),
+    );
+
+    _replace(root, layout, const _MovingGroupBand(2), measure, 6);
+    final suffix = _node(root, 'NativeGroupedList');
+    expect(suffix.id, owner.id);
+    expect(_sections(suffix), groups);
+    expect(suffix.children.single, ordinary.id);
+    final retained = root.materialise(root).nodes[ordinary.id]!;
+    expect(retained.children, ordinary.children);
+    expect(
+      retained.properties['groupedListContentSlot'],
+      const NativeValue.int(1),
+    );
+  });
+
+  test(
+    'mixed Android declaration keeps its existing native group delegate',
+    () {
+      final measure = _Measure();
+      final (root, _) = _mount(
+        const _PaddedProfile(),
+        measure,
+        platform: 2,
+        capability: 4,
+      );
+      final viewport = _node(root, 'UIScrollView');
+      final grouped = _node(root, 'NativeListTile');
+      expect(
+        viewport.properties['groupedSectionList'],
+        const NativeValue.bool(true),
+      );
+      expect(_tileDescriptor(grouped)[2], 1);
+      expect(grouped.frame.left, 20);
+      expect(grouped.frame.width, 260);
+    },
+  );
+
   test(
     'shared UIKit demand retains disjoint old and cold destination rows',
     () {
@@ -689,6 +832,51 @@ void main() {
   );
 }
 
+class _MovingGroupBand extends StatelessWidget {
+  const _MovingGroupBand(this.placement);
+
+  final int placement;
+
+  @override
+  Widget build(BuildContext context) {
+    const ordinary = Text('Retained control', key: ValueKey('control'));
+
+    return ListView(
+      children: [
+        if (placement == 0) ordinary,
+
+        const Section(
+          key: ValueKey('first'),
+
+          header: Text('First'),
+
+          children: [ListTile(title: Text('First row'))],
+        ),
+
+        if (placement == 1) ordinary,
+
+        const Section(
+          key: ValueKey('empty'),
+
+          header: Text('Empty'),
+
+          children: [],
+        ),
+
+        const Section(
+          key: ValueKey('last'),
+
+          header: Text('Last'),
+
+          children: [ListTile(title: Text('Last row'))],
+        ),
+
+        if (placement == 2) ordinary,
+      ],
+    );
+  }
+}
+
 Map<int, NativeNodeId> _plainAnchors(
   NativeControlRootElement root,
   NativeNode viewport,
@@ -983,6 +1171,25 @@ class _WrappedTile extends StatelessWidget {
       title: Text('Member $index'),
 
       leading: const _FixtureAvatar(60),
+    );
+  }
+}
+
+class _PaddedProfile extends StatelessWidget {
+  const _PaddedProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+
+      children: [
+        const SizedBox(height: 48),
+
+        const SizedBox(height: 20),
+
+        const Section(children: [ListTile(title: Text('Title goes here'))]),
+      ],
     );
   }
 }

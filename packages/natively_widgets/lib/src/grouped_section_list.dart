@@ -9,8 +9,10 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'curves.dart';
 import 'directionality.dart';
+import 'flex.dart';
 import 'list_tile.dart';
 import 'native_control.dart';
+import 'padding.dart';
 import 'scroll_controller.dart'
     show
         ScrollController,
@@ -26,6 +28,30 @@ typedef GroupedSection = ({
   String? footer,
   List<({ListTile tile, List<Object?> fields})> rows,
 });
+
+typedef GroupedListBands = ({
+  List<Widget> sections,
+  Map<int, List<Widget>> ordinaryRuns,
+});
+
+GroupedListBands? groupedListBands(List<Widget> entries) {
+  final groups = <Widget>[];
+  final runs = <int, List<Widget>>{};
+  for (final entry in entries) {
+    if (entry is! Section) {
+      (runs[groups.length] ??= []).add(entry);
+      continue;
+    }
+    if (!_validLabel(entry.header) ||
+        !_validLabel(entry.footer) ||
+        directSectionRows(entry)?.every((child) => child is ListTile) != true) {
+      return null;
+    }
+    groups.add(entry);
+  }
+  if (groups.isEmpty) return null;
+  return (sections: groups, ordinaryRuns: runs);
+}
 
 bool requestsGroupedSections(List<Widget> entries) {
   for (final entry in entries) {
@@ -106,10 +132,17 @@ String? _readLabel(Widget? child, String slot) {
 
 /// Retains the physical table and its scoped row identities while mounted.
 class UIKitGroupedSectionList extends StatefulWidget {
-  const UIKitGroupedSectionList({required this.sections, this.controller});
+  const UIKitGroupedSectionList({
+    required this.sections,
+    this.controller,
+    this.padding,
+    this.bands,
+  });
 
   final List<GroupedSection> sections;
   final ScrollController? controller;
+  final EdgeInsetsGeometry? padding;
+  final GroupedListBands? bands;
 
   @override
   State<UIKitGroupedSectionList> createState() =>
@@ -118,6 +151,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
 
 class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
   Map<Object, int> _sectionIDs = {};
+  Map<Object, int> _bandIDs = {};
   Map<(Object, Object), int> _rowIDs = {};
   Map<int, ListTile> _rows = {};
   int _lastID = 0;
@@ -125,13 +159,29 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
   @override
   Widget build(BuildContext context) {
     final sections = <Object>[];
+    final bands = widget.bands;
     final sectionIDs = <Object, int>{};
+    final bandIDs = <Object, int>{};
+    final ordinary = <(int, Widget)>[
+      for (final child in bands?.ordinaryRuns[0] ?? const <Widget>[])
+        (0, child),
+    ];
     final rowIDs = <(Object, Object), int>{};
     final rows = <int, ListTile>{};
     var lastID = _lastID;
 
     for (final (index, section) in widget.sections.indexed) {
       final sectionKey = section.key ?? index;
+      if ((index, bands?.ordinaryRuns[index]) case (
+        final bandIndex,
+        final run?,
+      ) when bandIndex > 0) {
+        const syntheticSectionBit = 0x80000000;
+        final id = _bandIDs[sectionKey] ?? (syntheticSectionBit + ++lastID);
+        bandIDs[sectionKey] = id;
+        sections.add([id, null, null, const []]);
+        ordinary.addAll(run.map((child) => (id + 1, child)));
+      }
       final sectionRows = <Object>[];
       for (final (localIndex, row) in section.rows.indexed) {
         final key = (sectionKey, row.tile.key ?? localIndex);
@@ -148,22 +198,41 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
 
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
     final encoded = jsonEncode([1, rtl, sections]);
-    if (lastID > 0xffffffff || utf8.encode(encoded).length > 65535) {
+    final maxID = bands == null ? 0xffffffff : 0x7fffffff;
+    if (lastID > maxID || utf8.encode(encoded).length > 65535) {
       throw ArgumentError(
         'Native grouped ListView exceeds the descriptor limit.',
       );
     }
 
     _sectionIDs = sectionIDs;
+    _bandIDs = bandIDs;
     _rowIDs = rowIDs;
     _rows = rows;
     _lastID = lastID;
 
+    if (bands?.ordinaryRuns[widget.sections.length] case final suffix?) {
+      ordinary.addAll(suffix.map((child) => (1, child)));
+    }
+
+    final padding =
+        widget.padding?.resolve(Directionality.maybeOf(context)) ??
+        EdgeInsets.zero;
+    final table = _UIKitGroupedList(
+      descriptor: encoded,
+      onAction: _handleNativeAction,
+      controller: widget.controller,
+      contentPadding: bands == null ? null : padding,
+      child: ordinary.isEmpty ? null : _UIKitGroupedBands(ordinary: ordinary),
+    );
+    if (bands == null) return SizedBox.expand(child: table);
+
     return SizedBox.expand(
-      child: _UIKitGroupedList(
-        descriptor: encoded,
-        onAction: _handleNativeAction,
-        controller: widget.controller,
+      child: _UIKitGroupedCanvas(
+        child: Padding(
+          padding: EdgeInsets.only(left: padding.left, right: padding.right),
+          child: table,
+        ),
       ),
     );
   }
@@ -182,16 +251,73 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
   }
 }
 
+class _UIKitGroupedCanvas extends NativeControl {
+  const _UIKitGroupedCanvas({required super.child});
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {
+    'groupedListCanvas': NativeValue.bool(true),
+  };
+}
+
+class _UIKitGroupedBands extends StatelessWidget {
+  const _UIKitGroupedBands({required this.ordinary});
+
+  final List<(int, Widget)> ordinary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+
+      children: [
+        for (final (slot, child) in ordinary)
+          _UIKitGroupedAnchor(
+            key: child.key == null ? null : ValueKey<Key>(child.key!),
+            slot: slot,
+
+            child: child,
+          ),
+      ],
+    );
+  }
+}
+
+class _UIKitGroupedAnchor extends NativeControl {
+  const _UIKitGroupedAnchor({
+    super.key,
+    required this.slot,
+    required super.child,
+  });
+
+  final int slot;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => {
+    'groupedListContentSlot': NativeValue.int(slot),
+  };
+}
+
 class _UIKitGroupedList extends NativeControl {
   const _UIKitGroupedList({
     required this.descriptor,
     required this.onAction,
     this.controller,
+    this.contentPadding,
+    super.child,
   });
 
   final String descriptor;
   final void Function([Object?]) onAction;
   final ScrollController? controller;
+  final EdgeInsets? contentPadding;
 
   @override
   NativeViewType get viewType => const NativeViewType('NativeGroupedList');
@@ -199,7 +325,15 @@ class _UIKitGroupedList extends NativeControl {
   @override
   Map<String, NativeValue> get properties => {
     'groupedList': NativeValue.string(descriptor),
+    if (contentPadding case final padding?) ...{
+      'contentPaddingTop': NativeValue.double(padding.top),
+      'contentPaddingBottom': NativeValue.double(padding.bottom),
+    },
   };
+
+  @override
+  LayoutNode createLayoutNode(NativeControlRootElement root) =>
+      SingleChildScrollLayoutNode();
 
   @override
   Map<String, Function> get callbacks => {'groupedListAction': onAction};

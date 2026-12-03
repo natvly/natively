@@ -580,7 +580,18 @@ extension NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "groupedListCanvas":
+            guard viewType == "UIView" else { return false }
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
         case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
+            if viewType == "NativeGroupedList" {
+                guard ["contentPaddingTop", "contentPaddingBottom"].contains(name) else { return false }
+                if case .doubleValue(let inset) = value { return inset >= 0 }
+                if case .nullValue = value { return true }
+                return false
+            }
             if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" || viewType == "NativePlainList" {
                 if case .doubleValue(let inset) = value { return inset >= 0 }
                 if case .nullValue = value { return true }

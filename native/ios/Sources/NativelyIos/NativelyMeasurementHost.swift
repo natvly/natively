@@ -2676,7 +2676,7 @@ public func natively_ios_list_section_heading_version() -> UInt32 {
 @_cdecl("natively_ios_list_tile_version")
 public func natively_ios_list_tile_version() -> UInt32 {
     #if canImport(UIKit)
-    return 5
+    return 6
     #else
     return 0
     #endif

@@ -321,15 +321,17 @@ class ListView extends BoxScrollView {
   Widget build(BuildContext context) {
     var delegate = childrenDelegate;
     if (_directChildren case final children?) {
+      final root = groupedSectionRootOf(context);
+      final host = root?.measurementContext;
+      final bands = root?.supportsUIKitGroupedContent == true
+          ? groupedListBands(children)
+          : null;
       final requestsGrouping = requestsGroupedSections(children);
       final retainsTable =
           context is StatelessElement &&
           context.child?.widget is UIKitGroupedSectionList &&
-          _allowsUIKitGrouping &&
-          canRetainEmptyGroupedSections(children);
+          canRetainEmptyGroupedSections(bands?.sections ?? children);
       if (requestsGrouping || retainsTable) {
-        final root = groupedSectionRootOf(context);
-        final host = root?.measurementContext;
         if (root == null ||
             host == null ||
             !(root.supportsUIKitGroupedList ||
@@ -339,25 +341,28 @@ class ListView extends BoxScrollView {
             'Check ListTile.isSupported(context) before declaring them.',
           );
         }
-        if (scrollDirection != Axis.vertical || reverse) {
-          throw UnsupportedError(
-            'Native grouped rows require forward vertical scrolling.',
-          );
-        }
-        if (root.supportsUIKitGroupedList && !_allowsUIKitGrouping) {
-          throw UnsupportedError(
-            'The iOS grouped ListView requires the default viewport layout.',
-          );
-        }
-
-        final sections = readGroupedSections(children, context, host);
-        if (root.supportsUIKitGroupedList) {
+        if (root.supportsMaterialGroupedList) {
+          delegate = sectionAwareListDelegate(children, materialGrouping: true);
+        } else if (root.supportsUIKitGroupedContent) {
+          if (bands != null && _allowsUIKitGrouping(allowPadding: true)) {
+            return UIKitGroupedSectionList(
+              sections: readGroupedSections(bands.sections, context, host),
+              controller: controller,
+              padding: padding,
+              bands: bands,
+            );
+          }
+        } else {
+          if (!_allowsUIKitGrouping(allowPadding: false)) {
+            throw UnsupportedError(
+              'The iOS grouped ListView requires the default viewport layout.',
+            );
+          }
           return UIKitGroupedSectionList(
-            sections: sections,
+            sections: readGroupedSections(children, context, host),
             controller: controller,
           );
         }
-        delegate = sectionAwareListDelegate(children, materialGrouping: true);
       }
     }
 
@@ -375,13 +380,13 @@ class ListView extends BoxScrollView {
     );
   }
 
-  bool get _allowsUIKitGrouping =>
+  bool _allowsUIKitGrouping({required bool allowPadding}) =>
       scrollDirection == Axis.vertical &&
       !reverse &&
       primary != true &&
       !shrinkWrap &&
       !keepsEndVisible &&
-      padding == null &&
+      (allowPadding || padding == null) &&
       itemExtent == null &&
       cacheExtent == null &&
       (keyboardDismissBehavior == null ||

@@ -550,7 +550,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       measurementContext?.platform == 2;
 
   bool get supportsUIKitGroupedList =>
-      (listTileVersion == 3 || listTileVersion == 4 || listTileVersion == 5) &&
+      (listTileVersion == 3 ||
+          listTileVersion == 4 ||
+          listTileVersion == 5 ||
+          listTileVersion == 6) &&
       measurementContext?.platform == 1;
 
   bool get supportsStandaloneListTile =>
@@ -560,7 +563,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       supportsUIKitPlainList;
 
   bool get supportsUIKitPlainList =>
-      listTileVersion == 5 && measurementContext?.platform == 1;
+      (listTileVersion == 5 || listTileVersion == 6) &&
+      measurementContext?.platform == 1;
+
+  bool get supportsUIKitGroupedContent =>
+      listTileVersion == 6 && measurementContext?.platform == 1;
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>

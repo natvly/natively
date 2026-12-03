@@ -1668,7 +1668,8 @@ Mutation framing, events and measurement records stay the same.
 The optional `natively_<platform>_list_tile_version()` permits grouped
 rows at iOS value 3 or Android value 2. Value 4 also permits standalone
 or ordinary rows on the matching platform. iOS value 5 includes these
-behaviors and permits the internal shared plain collection. Older and
+behaviors and permits the internal shared plain collection. iOS value 6
+adds ordinary content and explicit padding to the grouped table. Older and
 unrecognized hosts keep the ordinary ListView and Section fallback and
 never receive the shared view, indexed-demand registration or row anchors.
 
@@ -1705,7 +1706,7 @@ NATM 30 fit requests use the existing measurement header and a length,
 request ID, uint64 metric-context serial, float64 width, float64 height
 limit (-1 unbounded) and the row or label descriptor bytes. Each NATR 30
 result contains request ID, status, serial, width and height. The host
-fits the same Material components that it mounts. iOS values 4 and 5
+fits the same Material components that it mounts. iOS values 4 through 6
 also use NATM 30 for ordinary-row fitting. A version-3 descriptor adds
 two finite non-negative leading slot dimensions. Its ordinary native
 child is a single passive UIView root. The slot host keeps canonical
@@ -1731,6 +1732,34 @@ can accept a cold command and execute it after the needed anchor
 frames and roots have committed. `scrollAnimationEnd` retains its
 existing payload, and `ENSURE_VISIBLE` can address a live acknowledged
 anchor as described above. UIKit owns offset and touch interactions.
+
+
+### Grouped UIKit list ordinary content (ADR-0069)
+
+iOS ListTile capability 6 includes capabilities 3 through 5. A
+`NativeGroupedList` may own committed `UIView` anchors with
+`groupedListContentSlot` integer, where 0 is its native table header
+and 1 its native table footer. The host matches canonical child
+associations, validates contiguous same-role runs and finite frames,
+and uses the existing child frames for each ordinary subtree. Its
+table supplies the physical position of each run, including after
+its height changes. Existing `contentPaddingTop` and
+`contentPaddingBottom` permit a native content inset on this owner.
+The optional `groupedListCanvas` bool on the table's UIView wrapper
+selects UIKit's adaptive grouped background. Neither the grouped
+descriptor format nor existing scroll and activation events change.
+
+Capability 6 also admits middle bands. For one of these anchors,
+`groupedListContentSlot` is 1 plus the uint32 section ID and is
+encoded in the existing signed integer property. The high bit of the
+section ID is set for that synthetic ordinary-only section. Its existing
+grouped descriptor record has null header and footer strings and
+an empty row array. Authored section IDs use the low half of the uint32
+space in this mode. The native host validates the slot against its
+current descriptor or the validated replacement in the same batch.
+Anchors of a given band are contiguous and use the existing bounds
+and child geometry. Their physical container is a UIKit table
+supplementary view, and group and band changes commit in one batch.
 
 ## AppBar native subtree hosting — ADR-0045
 

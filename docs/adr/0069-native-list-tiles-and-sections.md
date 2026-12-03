@@ -725,3 +725,72 @@ running animation and attached a new position at the configured 140 pt.
 Tests in `grouped_list_view_test.dart` also cover rollback and retry,
 old events after owner retirement, and the same Android controller
 position and offset across grouping changes.
+
+## Accepted native prefix and suffix in a padded mixed list
+
+The authored ProfileTab combines ordinary controls and spacers with a
+direct group in one ListView. UIKit can keep the controls in its
+existing inset-grouped table's `tableHeaderView` or `tableFooterView`.
+A standalone inset-grouped child measured a 35-point additional
+native leading gap at the same bounds and content on iOS 26.4.
+
+Dart keeps ordinary prefix and suffix children in one reconciled
+Column. Committed UIView anchors have row-local Dart geometry.
+A capability-6 host admits those anchors as direct children of
+`NativeGroupedList`. Their integer `groupedListContentSlot` identifies the
+table header (0) or footer (1). The host validates each run and its
+frames before effects, then associates the existing views with the
+actual UIKit table header or footer. UIKit alone owns its vertical
+position, layout beside grouped rows, selection, scroll and cell reuse.
+Compatible retained anchors are updated in place. There is no nested
+scroll view or projection of ordinary controls into group descriptors.
+The current row descriptor, event payload and controller contract stay
+the same.
+
+Dart resolves directional padding and ordinary safe-area allocation
+through the existing scroll semantics. Horizontal content width is
+reduced by the resolved left and right insets before UIKit lays out its
+sections. An existing UIView viewport uses the bool
+`groupedListCanvas` to supply the same system grouped background to
+the horizontal gutters. The table applies the resolved top and
+bottom using existing `contentPaddingTop` and `contentPaddingBottom`
+properties as native content inset. UIKit retains its own section insets
+and spacing. The viewport wrapper owns no motion or user interactions.
+Older UIKit host binaries omit the new properties and anchors. Their
+existing pure grouped table behavior remains available.
+
+Android selects the existing section-aware Material delegate for mixed
+direct declarations. The segmented rows, native labels, lazy ownership
+and normal content padding all use their existing contracts.
+
+### Accepted interleaving ordinary content between groups
+
+One real inset-grouped UITableView also owns content interleaved between
+direct native groups. An ordinary run between groups contributes one
+zero-row section with a custom public UITableViewHeaderFooterView. UIKit
+owns that supplementary view's actual full-width bounds and its vertical
+position. The ordinary band mounts into the subclass's own full-width
+container. Its inherited label content view remains unused. Stock UIKit
+gave that label view a 20-point additional inset on each side in the
+matched fixture. Hosting at the header's own bounds preserves the
+ordinary width and leaves adjacent grouped cells, headings and footers
+at the stock native positions.
+
+All ordinary children share one Dart sibling order under the table. Each
+child keeps one canonical UIView anchor and row-local Dart layout.
+Canonical anchor frames give the band height and the positions of its
+children. UIKit supplies the band's position, gestures, scrolling and
+accessibility traversal. A key can retain the anchor and child State
+when the child moves among prefix, middle and suffix.
+
+The existing grouped descriptor reserves section IDs with the top uint32
+bit set for synthetic ordinary runs on capability 6. Such a section
+carries no grouped rows or labels. A direct child's
+`groupedListContentSlot` is 0 for the global header, 1 for the global
+footer, or 1 plus the reserved native section ID for a middle band.
+Existing authored sections continue to use ordinary section identities,
+including authored empty sections. The validated descriptor and
+canonical anchors publish together. The host rejects a middle role whose
+section is missing, outside the reserved IDs, or contains native rows or
+labels. Several ordinary children can share one band if they are
+contiguous in canonical order. There is no app-facing selection flag.

@@ -122,10 +122,15 @@ Material Components inside the existing lazy viewport. Both support
 table preserves its attached `ScrollPosition`. An empty table clamps
 the offset to zero. When ordinary children replace that table, the
 controller attaches to the new owner and reapplies its initial offset.
-Grouped iOS uses UIKit sizing and
-requires default viewport layout options. Ordinary section builders and
-mixed lists remain on the existing lazy path. Combining ListTiles with
-ordinary mixed rows or builder sections is outside the direct grouped path.
+On iOS ListTile capability 6, a forward vertical ListView containing direct
+Sections of ListTiles can also contain ordinary children before, between
+and after those sections. UIKit owns the table and its supplementary
+views. Explicit ListView padding is additive to the native group insets.
+Mounted keyed ordinary children keep their identity when moving between
+supplementary positions. Ordinary section builders, custom section labels and
+lists with alternate viewport options use the existing lazy list path.
+Capability 3 through 5 binaries retain the original direct-only grouped contract.
+Android accepts mixed declarations in its lazy Material list.
 On iOS capability 5, an eligible ordinary forward finite ListView uses
 one plain UIKit collection with reusable stock cells. It works with
 mixed rows and standard direct or lazy builders. Generic scroll ownership

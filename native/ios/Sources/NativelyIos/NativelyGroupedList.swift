@@ -844,11 +844,23 @@ class OrdinaryListTileCell: UICollectionViewListCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        automaticallyUpdatesBackgroundConfiguration = false
         decoration.isAccessibilityElement = false
         trailing.addAction(UIAction { [weak self] _ in self?.onTrailingTap?() }, for: .primaryActionTriggered)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override func updateConfiguration(using state: UICellConfigurationState) {
+        super.updateConfiguration(using: state)
+        var background = UIBackgroundConfiguration.listPlainCell().updated(for: state)
+        // The surrounding viewport supplies the resting surface. UIKit still
+        // resolves the native interaction backgrounds for this plain cell.
+        if !state.isHighlighted && !state.isSelected && !state.isFocused {
+            background.backgroundColor = .clear
+        }
+        backgroundConfiguration = background
+    }
 
     func clearTile() {
         minimumRowHeight = 0

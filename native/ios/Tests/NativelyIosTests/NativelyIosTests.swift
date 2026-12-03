@@ -2855,6 +2855,42 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testOrdinaryListTileUsesItsEnclosingSurfaceAtRest() {
+        let cell = OrdinaryListTileCell(frame: .zero)
+        for appearance: UIUserInterfaceStyle in [.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: appearance)
+            var state = UICellConfigurationState(traitCollection: traits)
+            let stock = UIBackgroundConfiguration.listPlainCell()
+            XCTAssertNotEqual(stock.updated(for: state).backgroundColor?.resolvedColor(with: traits), .clear)
+
+            cell.updateConfiguration(using: state)
+            XCTAssertEqual(cell.backgroundConfiguration?.backgroundColor, .clear)
+
+            state.isHighlighted = true
+            cell.updateConfiguration(using: state)
+            XCTAssertEqual(cell.backgroundConfiguration?.backgroundColor?.resolvedColor(with: traits),
+                stock.updated(for: state).backgroundColor?.resolvedColor(with: traits))
+
+            state.isHighlighted = false
+            state.isSelected = true
+            cell.updateConfiguration(using: state)
+            XCTAssertEqual(cell.backgroundConfiguration?.backgroundColor?.resolvedColor(with: traits),
+                stock.updated(for: state).backgroundColor?.resolvedColor(with: traits))
+
+            state.isSelected = false
+            state.isFocused = true
+            cell.updateConfiguration(using: state)
+            XCTAssertEqual(cell.backgroundConfiguration?.backgroundColor?.resolvedColor(with: traits),
+                stock.updated(for: state).backgroundColor?.resolvedColor(with: traits))
+
+            state.isFocused = false
+            state.isDisabled = true
+            cell.updateConfiguration(using: state)
+            XCTAssertEqual(cell.backgroundConfiguration?.backgroundColor, .clear)
+        }
+    }
+
+    @MainActor
     func testListTileStyleKeepsNativeDefaultsAndCanClearOnTheSameCell() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("View trait overrides require iOS 17") }
         let descriptor = #"[4,1,0,"Member","Phone",null,null,null,null,null,true,true,false,[56,56],[[4279246896,null,null,null,null],null,7,90,true,false,0]]"#

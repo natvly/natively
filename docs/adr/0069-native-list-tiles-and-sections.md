@@ -806,6 +806,12 @@ ListTile rows. It hides separators owned by generic rows and unprepared
 indices, which supply their own decoration. UIKit chooses the line
 geometry, insets and adaptive paint.
 
+Ordinary cells reveal the enclosing surface at rest. The shared and
+embedded plain collection paths let the Scaffold or other enclosing view
+paint that surface. UIKit's plain-cell configuration still supplies the
+highlighted, selected and focused backgrounds. The inset-grouped table
+continues to own its grouped canvas and cells.
+
 On iOS 26.4 the shared and managed AppBar paths match stock UIKit's
 inter-row separator positions and colors with the same 60-point leading
 view at Large and Accessibility Medium, in light and dark. The managed

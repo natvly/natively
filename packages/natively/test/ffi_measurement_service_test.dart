@@ -120,6 +120,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get groupedListAppBarVersion => null;
 
   @override
+  int Function()? get groupedListScrollIndicatorVersion => null;
+
+  @override
   int Function()? get searchResultsReleasePublication => null;
 
   @override

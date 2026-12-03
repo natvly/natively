@@ -2800,6 +2800,19 @@ Dart sends no imperative requests for this trigger, and UIKit emits no root
 lifecycle event. The export still reports 3 on iOS 16–17.3. Updated Dart
 accepts capabilities 3 and 4, and should ship alongside a capability 4 host.
 
+### Grouped ListView standalone scroll indicator (ADR-0069)
+
+`natively_ios_grouped_list_scroll_indicator_abi_version()` reports 1 on
+iOS 26 and later and 0 otherwise, independently of ListTile and the grouped
+AppBar capability. Only a negotiated `NativeGroupedList` accepts
+`groupedListIndicatorBottomInset`. The value is a finite nonnegative
+double in logical points above the system bottom inset. Null, omitted
+initially, or zero restores the native zero override on that edge. UIKit
+keeps automatic adjustment and all other edges. The property carries the
+measured footer supplement only, independently of authored content
+padding. The host uses the existing property mutation. Earlier hosts
+receive no new property.
+
 ### Grouped ListView standard AppBar top association (ADR-0069)
 
 `natively_ios_grouped_list_app_bar_abi_version()` reports 1 on iOS 26

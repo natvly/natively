@@ -47,6 +47,46 @@ void main() {
     expect(fixture.table.properties, selected.properties);
   });
 
+  for (final indicatorSupported in [true, false]) {
+    test(
+      'grouped indicator uses only negotiated footer clearance: $indicatorSupported',
+      () {
+        final fixture = _Fixture(
+          const _FooterPage(),
+          indicatorSupported: indicatorSupported,
+        );
+        addTearDown(fixture.dispose);
+
+        final table = fixture.table;
+        const indicator = 'groupedListIndicatorBottomInset';
+        const content = 'contentPaddingBottom';
+        final expected = indicatorSupported
+            ? const NativeValue.double(22)
+            : null;
+        expect(table.properties[indicator], expected);
+        expect(table.properties[content], const NativeValue.double(42));
+
+        fixture.update(const _FooterPage(authoredPadding: 40));
+        expect(fixture.table.id, table.id);
+        expect(fixture.table.properties[indicator], expected);
+        expect(fixture.table.properties[content], const NativeValue.double(62));
+
+        fixture.update(const _FooterPage(authoredPadding: 40, keyboard: true));
+        expect(fixture.table.id, table.id);
+        expect(fixture.table.properties[indicator], isNull);
+        expect(fixture.table.properties[content], const NativeValue.double(40));
+
+        fixture.update(const _FooterPage(authoredPadding: 40, footer: false));
+        expect(fixture.table.id, table.id);
+        expect(fixture.table.properties[indicator], isNull);
+
+        fixture.update(const _FooterPage());
+        expect(fixture.table.id, table.id);
+        expect(fixture.table.properties[indicator], expected);
+      },
+    );
+  }
+
   for (final (label, page, supported, os) in [
     ('older host', const _Page(), false, 27),
     ('older UIKit', const _Page(), true, 18),
@@ -130,10 +170,73 @@ class _Page extends StatelessWidget {
   }
 }
 
+class _FooterPage extends StatelessWidget {
+  const _FooterPage({
+    this.authoredPadding = 20,
+    this.footer = true,
+    this.keyboard = false,
+  });
+
+  final double authoredPadding;
+  final bool footer;
+  final bool keyboard;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery(
+      data: MediaQueryData(
+        size: const Size(300, 400),
+        padding: EdgeInsets.only(top: 47, bottom: keyboard ? 0 : 34),
+        viewPadding: const EdgeInsets.only(top: 47, bottom: 34),
+        viewInsets: EdgeInsets.only(bottom: keyboard ? 150 : 0),
+      ),
+
+      child: Scaffold(
+        body: ListView(
+          padding: EdgeInsets.only(bottom: authoredPadding),
+
+          children: const [
+            SizedBox(height: 40),
+
+            Section(children: [ListTile(title: Text('Profile'))]),
+          ],
+        ),
+
+        bottomNavigationBar: footer
+            ? NavigationBar(
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon.adaptive(
+                      material: Icons.home,
+                      sfSymbol: SFSymbols.house,
+                    ),
+                    label: 'Home',
+                  ),
+
+                  NavigationDestination(
+                    icon: Icon.adaptive(
+                      material: Icons.star,
+                      sfSymbol: SFSymbols.star,
+                    ),
+                    label: 'Profile',
+                  ),
+                ],
+              )
+            : null,
+      ),
+    );
+  }
+}
+
 class _Fixture {
-  _Fixture(Widget child, {this.capability = true, int os = 27}) {
+  _Fixture(
+    Widget child, {
+    this.capability = true,
+    this.indicatorSupported = false,
+    int os = 27,
+  }) {
     root = _config(child).createElement()
-      ..assignScheduler(DeterministicScheduler())
+      ..assignScheduler(scheduler)
       ..updateMeasurementContext(
         ConfiguredButtonMeasurementContext(
           platform: 1,
@@ -156,7 +259,9 @@ class _Fixture {
   }
 
   final bool capability;
+  final bool indicatorSupported;
   final layout = LayoutOwner();
+  final scheduler = DeterministicScheduler();
   late final NativeControlRootElement root;
 
   NativeNode get table => root
@@ -170,6 +275,7 @@ class _Fixture {
       measurementService: _Measure(),
       listTileVersion: 10,
       supportsGroupedListAppBar: capability,
+      supportsGroupedListScrollIndicator: indicatorSupported,
 
       child: child,
     );
@@ -177,6 +283,7 @@ class _Fixture {
 
   void update(Widget child) {
     root.update(_config(child));
+    scheduler.flush();
     layout.flushLayout();
   }
 
@@ -187,6 +294,12 @@ class _Fixture {
 }
 
 class _Measure extends FakeIntrinsicMeasurementService {
+  @override
+  double measureNavigationBar({
+    required double width,
+    required double maxHeight,
+    required String configuration,
+  }) => 56;
   @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(50, 20), baseline: 15);

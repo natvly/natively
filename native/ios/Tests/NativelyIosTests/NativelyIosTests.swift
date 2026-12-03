@@ -3199,6 +3199,38 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testGroupedIndicatorInsetPreservesUIKitAdjustmentAndOtherEdges() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Grouped indicator inset requires iOS 26") }
+        XCTAssertEqual(natively_ios_grouped_list_scroll_indicator_abi_version(), 1)
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeGroupedList"),
+            .createNode(id: 2, viewType: "UIView")
+        ]), .ok)
+        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
+        let property = "groupedListIndicatorBottomInset"
+        table.verticalScrollIndicatorInsets.top = 9
+        table.contentInset.bottom = 20
+        XCTAssertTrue(table.automaticallyAdjustsScrollIndicatorInsets)
+
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .doubleValue(49.5))]), .ok)
+        XCTAssertEqual(table.verticalScrollIndicatorInsets.bottom, 49.5)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .doubleValue(-1))]), .invalidPropertyType)
+        XCTAssertEqual(apply([.setProperty(id: 2, name: property, value: .doubleValue(49.5))]), .invalidPropertyType)
+        XCTAssertEqual(table.verticalScrollIndicatorInsets.bottom, 49.5)
+
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .nullValue)]), .ok)
+        XCTAssertTrue(host.nativeView(1) === table)
+        XCTAssertEqual(table.verticalScrollIndicatorInsets.bottom, 0)
+        XCTAssertEqual(table.verticalScrollIndicatorInsets.top, 9)
+        XCTAssertEqual(table.contentInset.bottom, 20)
+        XCTAssertTrue(table.automaticallyAdjustsScrollIndicatorInsets)
+    }
+
+    @MainActor
     func testGroupedListAppBarNominationRequiresAManagedPage() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Grouped AppBar requires iOS 26") }
         XCTAssertEqual(natively_ios_grouped_list_app_bar_abi_version(), 1)

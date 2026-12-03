@@ -70,6 +70,20 @@ the route association when it stops being the active candidate.
 UIKit ListTile version exports, row fields, indicator insets and tab
 scroll nomination are unchanged by this admission.
 
+## Standalone grouped scroll indicator
+
+The independent grouped indicator capability 1 supports the existing
+native vertical scroll indicator on iOS 26 and later. When an eligible
+standalone grouped viewport extends beneath its floating footer, UIKit's
+automatic adjustment covers the system edge. Its sibling footer is
+outside that automatic contribution. Dart sends only the existing
+measured footer supplement above the system bottom inset to
+`verticalScrollIndicatorInsets.bottom`. Authored content padding only
+changes content and keeps its existing semantics. Clearing the supplement
+restores the native zero override. UIKit owns indicator layout, travel,
+bounce, visibility and thumb interaction. Older hosts keep their
+existing track and scroll content geometry.
+
 ## Ordinary standalone grouped viewport
 
 UIKit ListTile capability 9 includes capability 8. On iOS 26 and later,

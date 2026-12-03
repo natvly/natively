@@ -375,6 +375,7 @@ class ListView extends BoxScrollView {
               supportsAutomaticInsets: root.supportsUIKitGroupedAutomaticInsets,
               bodyScrollCandidate: primary ?? controller == null,
               supportsManagedAppBar: root.supportsGroupedListAppBar,
+              supportsIndicatorInset: root.supportsGroupedListScrollIndicator,
             );
           }
         } else {

@@ -138,6 +138,10 @@ an eligible direct grouped ListView can scroll behind its standard native
 AppBar. UIKit keeps the content clear at rest. The active ordinary page
 owns the association. Paired panes, sheets, Search, medium or large titles
 and older hosts keep their existing geometry.
+With the independent iOS grouped indicator capability, UIKit's native
+vertical thumb also accounts for the extra standalone floating footer
+clearance outside the system safe-area inset. Authored list padding
+changes the content extent and leaves the separate track inset alone.
 On iOS capability 5, an eligible ordinary forward finite ListView uses
 one plain UIKit collection with reusable stock cells. It works with
 mixed rows and standard direct or lazy builders. Generic scroll ownership

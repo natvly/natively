@@ -2681,6 +2681,14 @@ public func natively_ios_list_section_heading_version() -> UInt32 {
     #endif
 }
 
+@_cdecl("natively_ios_grouped_list_scroll_indicator_abi_version")
+public func natively_ios_grouped_list_scroll_indicator_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 26.0, *) { return 1 }
+    #endif
+    return 0
+}
+
 @_cdecl("natively_ios_grouped_list_app_bar_abi_version")
 public func natively_ios_grouped_list_app_bar_abi_version() -> UInt32 {
     #if canImport(UIKit)

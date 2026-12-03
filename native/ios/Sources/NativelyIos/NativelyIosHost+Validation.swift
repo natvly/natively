@@ -599,6 +599,12 @@ extension NativelyIosHost {
             default: return false
             }
 
+        case "groupedListIndicatorBottomInset":
+            guard viewType == "NativeGroupedList",
+                  natively_ios_grouped_list_scroll_indicator_abi_version() == 1 else { return false }
+            if case .doubleValue(let amount) = value { return amount.isFinite && amount >= 0 }
+            return value == .nullValue
+
         case "groupedListAutomaticInsets":
             guard viewType == "NativeGroupedList" else { return false }
             if case .boolValue = value { return true }

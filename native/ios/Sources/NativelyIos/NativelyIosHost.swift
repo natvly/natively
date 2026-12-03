@@ -5871,6 +5871,12 @@ public final class NativelyIosHost: NSObject {
                 }
                 if let grouped = nativeView(id) as? NativelyGroupedList {
                     switch (name, value) {
+                    case ("groupedListIndicatorBottomInset", .doubleValue(let amount)):
+                        grouped.setIndicatorBottomInset(amount)
+                        continue
+                    case ("groupedListIndicatorBottomInset", .nullValue):
+                        grouped.setIndicatorBottomInset(0)
+                        continue
                     case ("groupedListAutomaticInsets", .boolValue(let enabled)):
                         grouped.setAutomaticSystemInsets(enabled)
                         continue

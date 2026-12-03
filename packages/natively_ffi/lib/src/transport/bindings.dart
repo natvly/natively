@@ -418,6 +418,14 @@ class NativelyFfiBindings {
               '${prefix}_list_section_heading_version',
             )
           : null,
+      groupedListScrollIndicatorVersion =
+          library.providesSymbol(
+            '${prefix}_grouped_list_scroll_indicator_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_grouped_list_scroll_indicator_abi_version',
+            )
+          : null,
       groupedListAppBarVersion =
           library.providesSymbol('${prefix}_grouped_list_app_bar_abi_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -697,6 +705,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? listSectionHeadingVersion;
   final NativeAbiVersionFn? listTileVersion;
   final NativeAbiVersionFn? groupedListAppBarVersion;
+  final NativeAbiVersionFn? groupedListScrollIndicatorVersion;
   final NativeAbiVersionFn? appBarSearchResultsLifecycleVersion;
   final NativeAbiVersionFn? searchResultsReleasePublication;
   final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;

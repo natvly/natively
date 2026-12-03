@@ -161,6 +161,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
     this.supportsAutomaticInsets = false,
     this.bodyScrollCandidate = false,
     this.supportsManagedAppBar = false,
+    this.supportsIndicatorInset = false,
   });
 
   final List<GroupedSection> sections;
@@ -171,6 +172,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
   final bool supportsAutomaticInsets;
   final bool bodyScrollCandidate;
   final bool supportsManagedAppBar;
+  final bool supportsIndicatorInset;
 
   @override
   State<UIKitGroupedSectionList> createState() =>
@@ -201,8 +203,10 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
 
     for (final (index, section) in widget.sections.indexed) {
       final sectionKey = section.key ?? index;
-      if ((index, bands?.ordinaryRuns[index]) case (final bandIndex, final run?)
-          when bandIndex > 0) {
+      if ((index, bands?.ordinaryRuns[index]) case (
+        final bandIndex,
+        final run?,
+      ) when bandIndex > 0) {
         const syntheticSectionBit = 0x80000000;
         final id = _bandIDs[sectionKey] ?? (syntheticSectionBit + ++lastID);
         bandIDs[sectionKey] = id;
@@ -282,6 +286,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
       padding: widget.padding,
       usesBands: bands != null,
       supportsAutomaticInsets: widget.supportsAutomaticInsets,
+      supportsIndicatorInset: widget.supportsIndicatorInset,
 
       child: ListTileSeparatorScope(
         hidden: widget.hideSeparators,
@@ -342,6 +347,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
     required this.padding,
     required this.usesBands,
     required this.supportsAutomaticInsets,
+    required this.supportsIndicatorInset,
     required this.child,
   });
 
@@ -352,6 +358,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool usesBands;
   final bool supportsAutomaticInsets;
+  final bool supportsIndicatorInset;
   final Widget child;
 
   @override
@@ -375,6 +382,10 @@ class _UIKitGroupedViewport extends StatelessWidget {
       controller: controller,
       automaticInsets: automatic,
       routeContent: scope?.groupedRouteContent == true,
+      indicatorBottomInset:
+          supportsIndicatorInset && automatic && supplement > 0
+          ? supplement
+          : null,
       canvas: background == null
           ? null
           : usesBands
@@ -482,6 +493,7 @@ class _UIKitGroupedList extends NativeControl {
     this.contentPadding,
     this.automaticInsets = false,
     this.routeContent = false,
+    this.indicatorBottomInset,
     super.child,
   });
 
@@ -493,6 +505,7 @@ class _UIKitGroupedList extends NativeControl {
   final EdgeInsets? contentPadding;
   final bool automaticInsets;
   final bool routeContent;
+  final double? indicatorBottomInset;
 
   @override
   NativeViewType get viewType => const NativeViewType('NativeGroupedList');
@@ -504,6 +517,8 @@ class _UIKitGroupedList extends NativeControl {
     if (automaticInsets)
       'groupedListAutomaticInsets': const NativeValue.bool(true),
     if (routeContent) 'contentScrollView': const NativeValue.bool(true),
+    if (indicatorBottomInset case final inset?)
+      'groupedListIndicatorBottomInset': NativeValue.double(inset),
     if (contentPadding case final padding?) ...{
       'contentPaddingTop': NativeValue.double(padding.top),
       'contentPaddingBottom': NativeValue.double(padding.bottom),

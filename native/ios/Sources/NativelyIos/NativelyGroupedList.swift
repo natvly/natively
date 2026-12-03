@@ -380,6 +380,11 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     var isRouteContentScrollView = false
     private(set) var usesAutomaticSystemInsets = false
 
+    func setIndicatorBottomInset(_ amount: CGFloat) {
+        guard verticalScrollIndicatorInsets.bottom != amount else { return }
+        verticalScrollIndicatorInsets.bottom = amount
+    }
+
     func setAutomaticSystemInsets(_ enabled: Bool) {
         usesAutomaticSystemInsets = enabled
         let behavior: UIScrollView.ContentInsetAdjustmentBehavior = enabled ? .always : .never

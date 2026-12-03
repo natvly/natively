@@ -466,6 +466,7 @@ class NativelySession {
           navigationSessionEpoch: rootElement.navigationSessionEpoch,
           textScaleFactor: data.textScaleFactor,
           supportsSectionHeading: rootElement.supportsSectionHeading,
+          listTileVersion: rootElement.listTileVersion,
 
           child: _NativelyRootScope(
             mediaQueryData: data,
@@ -813,6 +814,7 @@ void _runApp(Widget app) {
     measurementService: measurementService,
     textScaleFactor: initialMediaQuery.textScaleFactor,
     supportsSectionHeading: bindings.listSectionHeadingVersion?.call() == 1,
+    listTileVersion: bindings.listTileVersion?.call() ?? 0,
 
     child: _NativelyRootScope(
       mediaQueryData: initialMediaQuery,

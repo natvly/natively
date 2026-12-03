@@ -469,6 +469,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     this.navigationSessionEpoch,
     this.textScaleFactor = 1.0,
     this.supportsSectionHeading = false,
+    this.listTileVersion = 0,
   });
 
   /// Native process session identity, retained for this application root lifetime.
@@ -481,6 +482,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
   final double textScaleFactor;
 
   final bool supportsSectionHeading;
+  final int listTileVersion;
 
   @override
   LayoutNode createLayoutNode() => _NativeRootLayout();
@@ -528,6 +530,7 @@ class _NativeRootLayout extends SizedBoxLayoutNode {
 class NativeControlRootElement extends SingleChildLayoutElement {
   NativeControlRootElement(NativeControlRoot widget)
     : supportsSectionHeading = widget.supportsSectionHeading,
+      listTileVersion = widget.listTileVersion,
       super(widget) {
     navigationSessionEpoch = widget.navigationSessionEpoch;
     if (navigationSessionEpoch != null && navigationSessionEpoch! <= 0) {
@@ -541,6 +544,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   late final int? navigationSessionEpoch;
   final bool supportsSectionHeading;
+  final int listTileVersion;
+  bool get supportsMaterialGroupedList =>
+      listTileVersion == 2 && measurementContext?.platform == 2;
+
+  bool get supportsUIKitGroupedList =>
+      listTileVersion == 3 && measurementContext?.platform == 1;
+
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>
@@ -3661,6 +3671,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     // and branch eligibility.
     if ((descriptor.eventType == 'onPressed' ||
             descriptor.eventType == 'onTap' ||
+            descriptor.eventType == 'onTrailingTap' ||
+            descriptor.eventType == 'groupedListAction' ||
             descriptor.eventType == 'onLongPress' ||
             descriptor.eventType == 'tabIntent' ||
             descriptor.eventType == 'nativeMenuSelect') &&

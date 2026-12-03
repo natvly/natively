@@ -96,6 +96,28 @@ the platform heading flag from API 28. A custom header or any footer uses its
 own accessibility properties. Nested sections and sections emitted by
 `ListView.builder`, `ListView.separated` or `ListView.custom` are not admitted.
 
+### Native grouped ListTile (ADR-0069)
+
+`ListTile` is experimental for direct rows in
+`ListView(children: [Section(children: [ListTile(...)])])`. Use
+unstyled plain Text for section labels and row titles/subtitles. Leading
+and trailing accept decorative adaptive icons. A default IconButton can
+provide an independently enabled trailing action with an accessible name.
+`ListTile.isSupported(context)` checks the active host before the
+declaration is built.
+
+iOS uses a bounded vertical inset-grouped UIKit table. Android uses
+Material Components inside the existing lazy viewport. Both support
+`ScrollController` and native scroll input. Keeping a grouped iOS
+table preserves its attached `ScrollPosition`. An empty table clamps
+the offset to zero. When ordinary children replace that table, the
+controller attaches to the new owner and reapplies its initial offset.
+Grouped iOS uses UIKit sizing and
+requires default viewport layout options. Ordinary section builders and
+mixed lists remain on the existing lazy path. Combining ListTiles with
+ordinary mixed rows or builder sections is outside the direct grouped path.
+See [the complete contract and example](adr/0069-native-list-tiles-and-sections.md).
+
 ### Listener builders
 
 `ListenableBuilder`, `ValueListenableBuilder<T>`, `TransitionBuilder` and

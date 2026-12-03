@@ -217,6 +217,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         LimitedBox,
         LinearGradient,
         ListenableBuilder,
+        ListTile,
         ListView,
         PageController,
         PageView,

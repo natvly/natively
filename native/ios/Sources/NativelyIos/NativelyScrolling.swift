@@ -214,8 +214,9 @@ final class NativelyRuntimeFrameScheduler: NSObject {
     }
 }
 
-private final class NativelyScrollAnimator {
-    private weak var scrollView: NativelyScrollView?
+final class NativelyScrollAnimator {
+    private let applyOffset: (CGPoint) -> Bool
+    private let finish: () -> Void
     private var displayLink: CADisplayLink?
     private var startTime: CFTimeInterval = 0
     private var duration: CFTimeInterval = 0
@@ -224,8 +225,9 @@ private final class NativelyScrollAnimator {
     private var curveId: UInt8 = 0
     private(set) var isRunning: Bool = false
 
-    init(scrollView: NativelyScrollView) {
-        self.scrollView = scrollView
+    init(applyOffset: @escaping (CGPoint) -> Bool, finish: @escaping () -> Void) {
+        self.applyOffset = applyOffset
+        self.finish = finish
     }
 
     deinit {
@@ -247,7 +249,7 @@ private final class NativelyScrollAnimator {
     }
 
     @objc private func tick() {
-        guard isRunning, let scroll = scrollView else {
+        guard isRunning else {
             cancel()
             return
         }
@@ -256,14 +258,14 @@ private final class NativelyScrollAnimator {
         let progress = evaluateCurve(t, curveId: curveId)
         let currentX = startOffset.x + (targetOffset.x - startOffset.x) * CGFloat(progress)
         let currentY = startOffset.y + (targetOffset.y - startOffset.y) * CGFloat(progress)
-        #if NATIVELY_SCROLL_DIAGNOSTICS
-        scroll.diagnoseScroll(.animation, target: CGPoint(x: currentX, y: currentY))
-        #endif
-        scroll.setContentOffset(CGPoint(x: currentX, y: currentY), animated: false)
+        guard applyOffset(CGPoint(x: currentX, y: currentY)) else {
+            cancel()
+            return
+        }
 
         if t >= 1.0 {
             cancel()
-            scroll.finishAnimation()
+            finish()
         }
     }
 
@@ -442,7 +444,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         updateBounceAxes()
         delegate = self
         addSubview(contentContainer)
-        animator = NativelyScrollAnimator(scrollView: self)
+        animator = NativelyScrollAnimator(applyOffset: { [weak self] offset in
+            guard let self else { return false }
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            self.diagnoseScroll(.animation, target: offset)
+            #endif
+            self.setContentOffset(offset, animated: false)
+            return true
+        }, finish: { [weak self] in self?.finishAnimation() })
     }
 
     public override func touchesShouldCancel(in view: UIView) -> Bool {

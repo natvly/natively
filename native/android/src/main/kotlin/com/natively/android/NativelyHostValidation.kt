@@ -4,7 +4,7 @@ internal fun isScrollType(type: String): Boolean =
     type == "UIScrollView" || type == "ScrollView"
 
 internal fun isSupportedViewType(type: String): Boolean =
-    type == "NativeParagraph" || type == "UIImageView" || type == "NativeCircularProgress" ||
+    type == "NativeParagraph" || type == "NativeListTile" || type == "UIImageView" || type == "NativeCircularProgress" ||
         type in setOf("NavigationShell", "NavigationBar") || isTextType(type) || isSelectableTextType(type) ||
         isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
@@ -28,6 +28,7 @@ internal fun isContainerType(type: String): Boolean =
         type == "AppBarEnvelope" || type == "AppBarSearch" || type == "GlassContainer" || isScrollType(type)
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
+    if (type == "NativeListTile") return eventType == "onTap" || eventType == "onTrailingTap"
     if (type == "UIImageView" || type == "NativeCircularProgress" || type == "GlassContainer") return false
     if (type == "NavigationShell") return eventType in setOf("tabIntent", "tabViewport")
     if (type == "NavigationBar") return eventType == "tabIntent"

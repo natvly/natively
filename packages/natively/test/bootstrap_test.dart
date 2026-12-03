@@ -889,6 +889,9 @@ class _MockBindings implements NativelyFfiBindings {
   int Function()? get listSectionHeadingVersion => null;
 
   @override
+  int Function()? get listTileVersion => null;
+
+  @override
   int Function()? get staticAppBarMeasurementAbiVersion => null;
 
   @override

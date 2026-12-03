@@ -1,7 +1,109 @@
 # Native list tiles and sections
 
-Status: Section accepted. ListTile host representation and compatibility
-remain under review. The public shape was requested on 3 December 2026.
+Status: Section accepted. Direct grouped ownership and the existing ListView
+entry point are accepted for integration.
+
+## Accepted direct grouped entry point — 3 December 2026
+
+Use the existing `ListView(children: [Section(children: [ListTile(...)])])`
+constructor. The presence of a direct ListTile requests grouped
+presentation. Every top-level entry must then be a direct Section, each
+declared row a ListTile, and headers/footers unstyled plain Text. Builder
+sections and mixed rows remain supported in their existing generic lists.
+Mixing a ListTile with arbitrary widgets or builder sections rejects the
+declaration before replacing the mounted viewport. Keys remain scoped to
+sections, and unkeyed entries use their position.
+
+On iOS, the initial empty generic viewport can become a grouped table
+when direct rows arrive. Once grouped, an empty direct declaration keeps
+that table mounted. An intentional change to ordinary children then
+replaces the physical viewport. Native content offsets are scoped to
+the current viewport. There is no Dart replay across physical owners.
+Retained grouped rows keep their IDs across updates and the platform
+owns the numeric offset and its clamping. Android keeps the same lazy
+scroll view and toggles grouped presentation only while direct grouped
+rows are present.
+
+The grouped iOS viewport owns its scrollbar and does not enter the
+ordinary AppBar primary-scroll association. A header or footer title
+change uses UIKit's section refresh. A compatible row-only content
+change keeps the row's native cell when UIKit reconfigures it.
+
+The iOS grouped path requires a bounded, forward vertical viewport and
+admits an explicit ScrollController. Custom cache extent, content padding,
+shrink-wrap, fixed extent, reverse mode, primary opt-in, end following
+or explicit non-manual keyboard dismissal rejects a grouped declaration
+before replacement. Android keeps its controller and existing lazy scroll
+options with grouped rows, subject to forward vertical ordering and native
+row fitting. Generic lists preserve all existing options.
+
+The iOS controller attaches to the mounted table position. UIKit supplies
+the offset and maximum extent from its content size, bounds and adjusted
+content inset. The table reports those two logical doubles with the
+`groupedListScroll` event after an accepted layout or a native scroll, up to
+display cadence. The initial offset waits for native metrics. Insets and
+self-sizing estimates remain UIKit's responsibility. Programmatic movement
+uses the existing acknowledged `SCROLL_TO` record, five curves, duration
+and `scrollAnimationEnd` completion. The existing Swift display-link
+animator writes the target scroll view through callbacks. A real touch
+cancels it without replacing the recognizers that own selection or drag.
+Table data never enters the generic lazy-destination or offset-correction
+paths. Detach settles the current future. A replacement owner attaches a
+new position and applies the controller's initial offset per its existing
+contract.
+
+The platform hosts own grouped presentation and native press cancellation.
+The iOS mapping (capability class C) is one real
+`UITableView(style: .insetGrouped)` per mounted list, including its canvas,
+headers, footers, fitting, cell reuse, selection and scrolling. On Android
+(class B), use the existing lazy viewport and the Material list row and
+card owners, with the grouped presentation scoped to this entry point.
+Android retains the existing Dart layout engine for row positions and native
+fitting for the Material leaf. The capability does not activate grouped
+appearance or detached iOS rows in arbitrary `ListView` declarations.
+
+The widgets module validates viewport and slot intent. On iOS the
+application's descriptor snapshot comprises one bounded UTF-8
+`groupedList` string property on `NativeGroupedList`, through the existing
+ordinary acknowledged mutation. Its JSON envelope is
+`[1, rtl, [[sectionID, header, footer, [[rowID, fields], …]], …]]`.
+IDs are positive transport-local integers, with row IDs unique across
+the table and section IDs unique among sections. Each row carries the
+existing version-1 ListTile descriptor fields with the ungrouped position
+sentinel. Header and footer carry only plain title text. UIKit installs the
+descriptors locally; its data source never calls Dart for cells or sizes.
+UIKit supplies its own row selection, accessory placement and native
+button actions. An actionable trailing icon uses a dedicated stock UIKit
+button installed through `UITableViewCell.accessoryView` so its individual
+icon, accessible name and enabled state are retained. Decorative trailing
+icons use a passive native accessory view.
+
+There is no new opcode or iOS measurement request. The encoding limit is
+the existing native string limit of 65,535 UTF-8 bytes. The iOS host
+validates version, field types, identity uniqueness and complete descriptor
+shape before mutation effects. The existing event registration
+`groupedListAction` carries one byte for action (0 row, 1 accessory)
+and a four-byte little-endian row ID. UIKit emits on its UI thread only
+after an actual action; the ordinary event bridge copies the payload and
+contains Dart callback errors. Swift resolves the stable ID from its
+installed data source. Dart resolves callbacks for the mounted ID and
+checks the action is still enabled. Neither host replays Dart scroll
+offset or transient selection into UIKit.
+
+The existing optional `natively_<platform>_list_tile_version()` symbol
+uses value 3 for the iOS table mapping and 2 for the Android Material
+mapping (including NATM/NATR 30). The adapter checks the platform as well
+as the version, so earlier iOS prototypes advertising 1 or 2 never
+receive the new view. `ListTile.isSupported(context)` exposes
+this negotiated boundary. Earlier hosts preserve the ordinary list and
+Section path. A caller may choose a fallback up front. The framework
+does not silently drop row actions or substitute the detached prototype.
+
+Before public admission, verify descriptor validation and stable callback
+routing, an unchanged regular ListView, and the complete Dart grouped
+example against independently constructed native references on iOS and
+Android. Verify actual interaction, empty/reordered groups, viewport
+identity and current system traits. Also verify older-host negotiation.
 
 ## Accepted Section boundary — 3 December 2026
 
@@ -67,10 +169,6 @@ The same Dart fixture also ran against the previous native host sources on
 both platforms. The direct heading kept its single accessible label, the
 heading trait was absent, and the viewport still built its first visible range.
 
-## Public intent
-
-`ListTile` describes an individual row with title, subtitle, leading and trailing content, enabled state and an optional tap callback. A tile can also appear outside a list. `Section` groups a header, footer and rows in the existing ListView. Its builder form has a finite item count. Section is a Natively extension.
-
 ## Existing owners inspected
 
 - ListView and BoxScrollView already select the child delegate and physical scroll owner.
@@ -79,64 +177,15 @@ heading trait was absent, and the viewport still built its first visible range.
 - The current Android Material Components 1.14.0 artifact contains ListItemLayout and ListItemCardView. Verify their public fitting, styling and activation on the existing host before selecting the concrete view.
 - UIKit list content configurations supply native row content. Verify native highlight, activation and accessibility in the existing UIScrollView before admitting the host mapping. A content configuration by itself does not establish cell interaction.
 
-## Proposed ownership
-
-Keep one existing scroll viewport. Index headers, rows and footers individually. Supply group position to materialized rows and preserve logical section/row key identity when earlier sections change length. Structural layout provides constraints and positions. The native row measures and draws its contents and owns transient press state. Dart owns the action and enabled configuration. Add a negotiated native row representation only after the fitting and interaction probes pass. Do not create a nested native list per section.
-
-### ListTile wire and compatibility proposal
-
-The proposal uses one `NativeListTile` leaf with two possible native action
-owners inside it. A content action is a native button when `onTap` is present,
-a disabled button when the body is disabled, or static accessible content for a
-row without an action. An actionable trailing control is a native sibling of
-the iOS content button and a distinct child control of the Android card. Its
-enabled state comes from its own `IconButton.onPressed`, including in a
-non-tappable or disabled body. The card hierarchy must expose that child to
-accessibility separately. Swift and Kotlin retain these physical controls
-when the same row ID receives compatible updates. No selection state persists
-after a tap. The existing scrolling view cancels native presses during a drag.
-
-The optional `natively_<platform>_list_tile_version()` capability would
-advertise version 1. One typed string property, `listTile`, on
-`NativeListTile` would carry a strictly validated, versioned UTF-8 descriptor.
-The existing native event registry would carry independent `onTap` and
-`onTrailingTap` handlers for the tile ID. Each host would use the same native
-factory to fit and mount the row. A proposed NATM version 30 batch would carry
-the unchanged native context serial, a request ID, bounded logical width,
-height limit and that same descriptor per record. The corresponding response
-would report status, serial, width and height per ID. This follows existing
-serial-checked, versioned measurements. The Dart layout node constrains and
-positions the result. There is no batch of per-child frames, event in the
-measurement response, new mutation opcode, or change to other NATM versions.
-
-Descriptor fields would be version, direction, group position
-(`standalone/single/first/middle/last`), nullable title and subtitle strings
-with optional accessible names, nullable leading and trailing icon resources,
-nullable trailing action label, row-action presence, row enabled state and
-trailing-action enabled state. The icon resource is the existing resolved
-platform glyph or SF Symbol. Tint and size follow the native profile. The
-enclosing host uses its existing native environment and theme traits.
-
-Proposed older-binary behavior is explicit capability detection with
-`ListTile.isSupported(context)` and rejection before fit or mount if capability
-is missing or unknown. Existing text/buttons can compose a caller-provided
-fallback, but cannot provide this native row's grouped backgrounds, independent
-activation and fitting on their own. Silent action loss and mixed per-property
-fallbacks are unsuitable. On a current host, the proposed UIKit content and
-control APIs are present from the supported iOS 16 floor, while Android
-Material Components supplies the row classes on supported Android versions.
-Current runtimes have been probed. Oldest supported runtime behavior and
-grouped appearance still require verification before admission.
-
 ### Pinned Flutter ListTile audit
 
 Source is Flutter 3.47.2 at framework
 `d3b14c876900e553bc736ca19295fc09e3853e8e`, `material/list_tile.dart`.
-This is a proposed admission list. No ListTile API is currently exported.
+The rows are direct declarations in an eligible grouped ListView.
 
 | Disposition | Pinned arguments and members |
 | --- | --- |
-| Proposed, bounded | `key`, `title`, `subtitle`, `leading`, `trailing`, `onTap`, `enabled`. |
+| Direct grouped rows | `key`, `title`, `subtitle`, `leading`, `trailing`, `onTap`, `enabled`. |
 | Deferred to native row style and theme | `isThreeLine`, `dense`, `visualDensity`, `shape`, `style`, `iconColor`, `textColor`, `titleTextStyle`, `subtitleTextStyle`, `leadingAndTrailingTextStyle`, `contentPadding`, `tileColor`, `horizontalTitleGap`, `minVerticalPadding`, `minLeadingWidth`, `minTileHeight`, `titleAlignment`, `divideTiles`. These require an explicit row-profile and fitting contract. |
 | Deferred to native row selection | `selected`, `selectedColor`, `selectedTileColor`. Native press and activation remain transient in this slice. |
 | Deferred to native row action, focus and feedback | `onLongPress`, `onFocusChange`, `focusNode`, `autofocus`, `enableFeedback`, `statesController`. |
@@ -153,6 +202,26 @@ focus/long-press/hover, selected variants and other explicit customization on
 that projected button must fail before projection. Projected slot widgets are
 descriptors with no independent elements. Slot keys, arbitrary widgets and
 rich text are not admitted. The tile's own key controls row identity.
+
+### Pinned ListView compatibility
+
+The Flutter 3.47.2 `widgets/scroll_view.dart` comparison used the same
+revision. Flutter has no Section-list classification. None of ListView's
+public constructors changed here. Ordinary lists retain the existing
+semantics for key, axis, reverse, controller, primary, shrinkWrap,
+padding, itemExtent, cacheExtent, keyboard dismissal, children,
+childrenDelegate, itemBuilder, separatorBuilder and the child/item key
+lookup callbacks. Natively continues to require a finite builder
+`itemCount` and finite custom delegate. Its `keepsEndVisible` is a
+Natively extension.
+
+Flutter's physics, prototypeItem, itemExtentBuilder, addAutomaticKeepAlives,
+addRepaintBoundaries, addSemanticIndexes, scrollCacheExtent,
+semanticChildCount, dragStartBehavior, restorationId, clipBehavior and
+hitTestBehavior remain outside Natively's admitted ListView surface. The
+Flutter sliver `buildChildLayout` and diagnostic extension points do not
+define Natively's layout or native interaction contract. Grouped-view
+admission further restricts the iOS arguments specified above.
 
 ### Native comparisons to date
 
@@ -176,6 +245,89 @@ Real input delivered one body activation, one trailing activation, zero
 disabled activation, and a native cancel event on scroll without another tap.
 [Material Components list documentation](https://github.com/material-components/material-components-android/blob/1.14.0/docs/components/List.md)
 
-## Release checks
+## Why UIKit owns the grouped table
 
-Audit the pinned Flutter ListTile surface and explicitly record supported slot content and older-host behavior before export. Test standalone rows, rows in sections, disabled taps, RTL, platform text sizing, both appearances and rows with a separate trailing action. Compare visible and pressed states with independent native references. Preserve geometry and callback identity on reuse. ListTile is not released by this proposal.
+The detached iOS row could match content fitting. It could only approximate
+table-owned drawing, grouping and interactions. In a stock iOS 26.4
+`UITableView(.insetGrouped)`, the cells' default background configurations
+reported zero corner radius while the table drew a rounded outer contour
+across each section. The table adds separator geometry to its cells and owns
+the placement of the first and subsequent section headers and footers.
+The reference held press sampled RGB 209/209/214 in light appearance.
+Separately composed row controls sampled RGB 229/229/234 at the same point
+before attempting an explicit color override. Standalone configuration is
+insufficient for the required platform-owned UIKit rendering.
+
+A locally available descriptor snapshot was verified before integration.
+The data source uses stable IDs and lets UIKit create, measure and reuse
+cells. The generic Natively lazy-range preparation can prepare only a
+Dart-owned layout range. It cannot predict a UITableView's immediate
+self-sizing cell requests, and UIKit may need a cell before it calls the
+prefetch delegate. A separate data-only indexed contract could supply
+descriptors without running an arbitrary Widget builder ahead of time.
+[UIKit prefetch contract](https://developer.apple.com/documentation/uikit/uitableviewdatasourceprefetching/tableview%28_%3Aprefetchrowsat%3A%29?changes=_1)
+
+### Disposable UIKit visual comparison
+
+On the iPhone 17 Pro Max simulator with iOS 26.4, the independent table data
+source and the local-descriptor table used the same content and viewport.
+Each comparison covered 3,468,960 RGB pixels in the scroll area, including
+the space below the footer. Light appearance, a live change to dark,
+accessibility-extra-large text, RTL, and a real held press each had zero
+different pixels. Both held-press samples at the first row's center were
+RGB 209/209/214. This establishes the native ownership candidate's result
+within the measured fixtures.
+
+### Disposable UIKit interaction and reuse
+
+Native input selected and then deselected the enabled row. The accessory
+activated independently on tappable, passive and disabled bodies. A drag
+changed the first visible row without activating either action. XCTest
+found the accessory as a separate accessible control. Spoken VoiceOver
+behavior and earlier iOS versions remain unverified.
+
+The long fixture held 1,003 local row descriptors. A normal launch
+requested 11 distinct cells at the first measured frame and 32 in total
+after a native jump to row 800. The jump made row 800 hittable and left
+part of row 799 visible above it. Rows were requested immediately without
+prefetch. Full XCTest accessibility traversal exercised all 1,003
+descriptors, so the native table cannot promise a fixed number of cell
+requests for all consumers. Reconfiguring row 800 kept its physical cell
+and changed the visible title. Inserting above the viewport kept the
+normal-run offset within 0.001 pt and changed the first visible identity
+from row 799 to row 798. This is UIKit's observed behavior. Preserving a
+particular visible key across insertion would be an additional public
+scroll contract.
+
+## Direct ListView verification
+
+The public example is [grouped_list_main.dart](../../examples/counter/lib/grouped_list_main.dart).
+It declares three direct sections with native rows, independent trailing
+accessory, disabled and passive rows, and plain labels. Viewport snapshots
+were compared with separately constructed platform references at the same
+safe-area bounds. Counts include the blank canvas below the final footer.
+
+| Platform | Comparison |
+| --- | --- |
+| UIKit, iOS 26.4, iPhone 17 Pro Max simulator | Zero of 3,405,600 pixels differed in light, live dark, accessibility-extra-large, RTL and a held press. |
+| Material Components, Android 16, Pixel 9 Pro emulator | Zero of 3,358,720 pixels differed in light, live dark and a held press. |
+
+On both platforms, tapping the body and accessory updated separate Dart
+state, disabled rows stayed inactive, and landscape scrolling reached the
+final footer. The iOS XCUI case also confirmed a drag cancels row activation.
+The two native held captures differ from their idle images and match
+their corresponding reference presses.
+
+On the mounted UIKit table, a controller applied the initial 140 pt
+after native metrics and jumped to 300 pt. After delivering completion
+from the terminal tick, animations from 120 to 700 pt with the five
+supported curves finished in 605–623 ms for a 600 ms request. Native
+offsets near the quarter and midpoint followed the configured curves.
+A no-distance animation completed on the next turn in 1 ms. A real
+touch completed a separate four-second animation at 752 pt after 802 ms.
+Clearing and refilling preserved
+the same position at offset zero. Switching to ordinary rows settled a
+running animation and attached a new position at the configured 140 pt.
+Tests in `grouped_list_view_test.dart` also cover rollback and retry,
+old events after owner retirement, and the same Android controller
+position and offset across grouping changes.

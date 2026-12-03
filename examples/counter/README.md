@@ -165,3 +165,19 @@ The notes flow was inspected on iPhone 17 Pro / iOS 26 in light and dark modes.
 Android was not verified for this example. Native back-button activation works;
 the managed-AppBar edge swipe was re-verified as passing on iOS 27 (2026-10-20).
 These results do not constitute owner visual or swipe acceptance.
+
+## Native grouped list
+
+[`lib/grouped_list_main.dart`](lib/grouped_list_main.dart) uses the ordinary
+`ListView(children: ...)` with direct `Section` and `ListTile` declarations.
+Tap **Notifications** and its separate details button to update the footer.
+The **Privacy** row is disabled, and the **About** row is passive.
+
+```sh
+../../bin/natively run -d <existing-device> -t lib/grouped_list_main.dart
+```
+
+Pass a `ScrollController` to the same ListView for programmatic movement.
+Check `ListTile.isSupported(context)` before choosing a declaration for a
+previous native host. The [ADR](../../docs/adr/0069-native-list-tiles-and-sections.md)
+lists supported slots and grouped viewport constraints.

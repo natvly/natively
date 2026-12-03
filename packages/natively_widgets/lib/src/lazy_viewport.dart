@@ -22,6 +22,7 @@ import 'scroll_controller.dart';
 import 'scroll_view.dart';
 import 'scroll_visibility.dart';
 import 'scrollbar_scope.dart';
+import 'section.dart' show drawsGroupedSections;
 import 'sliver_child_delegate.dart';
 import 'sliver_grid_delegate.dart';
 
@@ -794,6 +795,10 @@ class LazyScrollView extends NativeControl {
       'reverse': NativeValue.bool(reverse),
       if (pageSnapping case final snaps?)
         'scrollPageSnapping': NativeValue.bool(snaps),
+      if (context is NativeControlElement &&
+          context.root.supportsMaterialGroupedList &&
+          drawsGroupedSections(childrenDelegate))
+        'groupedSectionList': const NativeValue.bool(true),
       'keepsEndVisible': NativeValue.bool(keepsEndVisible),
       if (context != null &&
           NativelyPrimaryScrollScope.contentScrollOf(context))

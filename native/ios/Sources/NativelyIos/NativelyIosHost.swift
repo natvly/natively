@@ -1945,6 +1945,11 @@ public final class NativelyIosHost: NSObject {
         #if canImport(UIKit)
         (nativeView(id) as? NativelyAppBarSearch)?.teardown()
         (nativeView(id) as? NativelyTabShellView)?.detach()
+        if let table = nativeView(id) as? NativelyGroupedList {
+            table.onAction = nil
+            table.onMetrics = nil
+            table.onAnimationEnd = nil
+        }
         if let bar = nativeView(id) as? NativelyNavigationBarView {
             bar.detachSearch()
             bar.setLegacyAccessory(nil)
@@ -2100,6 +2105,12 @@ public final class NativelyIosHost: NSObject {
         case "NativeCircularProgress":
             #if canImport(UIKit)
             return NativelyCircularProgress()
+            #else
+            return UIView()
+            #endif
+        case "NativeGroupedList":
+            #if canImport(UIKit)
+            return NativelyGroupedList()
             #else
             return UIView()
             #endif
@@ -3980,6 +3991,9 @@ public final class NativelyIosHost: NSObject {
             #if canImport(UIKit)
             if view is NativelyImageView { return "UIImageView" }
             if view is NativelyParagraph { return "NativeParagraph" }
+            if view is NativelyGroupedList { return "NativeGroupedList" }
+
+
             if view is NativelyNavigationBarView { return "NavigationBar" }
             if view is NativelyTabShellView { return "NavigationShell" }
             #endif
@@ -4272,6 +4286,8 @@ public final class NativelyIosHost: NSObject {
                     }
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
+                case "NativeGroupedList":
+                    guard natively_ios_list_tile_version() == 3 else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
@@ -4352,7 +4368,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
-                guard !["UIImageView", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? ""),
+                guard !["UIImageView", "NativeGroupedList", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? ""),
                       !["NavigationBar", "NavigationShell"].contains(types[parentId] ?? "") || types[childId] == "AppBarSearch"
                 else { return .invalidParent }
                 // Canonical reparenting requires RemoveChild then InsertChild.
@@ -4519,6 +4535,13 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll"].contains(eventType) {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeGroupedList",
+                          ["groupedListAction", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
                 guard types[id] != "GlassContainer", types[id] != "GlassGroup" else {
                     return .invalidPropertyType
                 }
@@ -4538,6 +4561,13 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll"].contains(eventType) {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeGroupedList",
+                          ["groupedListAction", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
                 let isTabEvent = ["tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType)
                 guard validTabEvent(type: types[id], event: eventType) else { return .invalidPropertyType }
                 guard isTabEvent || (types[id] != "AppBar" && types[id] != "UIImageView"), (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || isTabEvent || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
@@ -4554,7 +4584,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
+                guard types[id] == "UIScrollView" || types[id] == "ScrollView" || types[id] == "NativeGroupedList" else {
                     return .unsupportedViewType
                 }
                 guard !offset.isNaN && !offset.isInfinite && offset >= 0.0 else {
@@ -5625,6 +5655,12 @@ public final class NativelyIosHost: NSObject {
                 unregisterEvent(id, eventType)
 
             case .scrollTo(let id, let offset, let animated, let durationMicros, let curveId):
+                #if canImport(UIKit)
+                if let table = nativeView(id) as? NativelyGroupedList {
+                    table.move(to: offset, animated: animated, durationMicros: durationMicros, curveId: curveId)
+                    continue
+                }
+                #endif
                 if let scroll = nativeView(id) as? NativelyScrollView {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
@@ -6261,6 +6297,12 @@ public final class NativelyIosHost: NSObject {
             }
         }
 
+        if let table = view as? NativelyGroupedList, name == "groupedList",
+           case .stringValue(let descriptor) = value,
+           let input = NativelyGroupedListConfiguration.decode(descriptor) {
+            table.configure(input)
+            return
+        }
         if let paragraph = view as? NativelyParagraph {
             switch name {
             case "sectionHeading":
@@ -7636,6 +7678,31 @@ public final class NativelyIosHost: NSObject {
         guard registeredEvents.insert(key).inserted else { return }
         if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
+        if let table = nativeView(id) as? NativelyGroupedList {
+            switch eventType {
+            case "groupedListAction":
+                table.onAction = { [weak self] row, action in
+                    var wireID = row.littleEndian
+                    let payload = [action.rawValue] + withUnsafeBytes(of: &wireID) { Array($0) }
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                }
+            case "groupedListScroll":
+                table.onMetrics = { [weak self] offset, maximum in
+                    var pixelBits = offset.bitPattern.littleEndian
+                    var extentBits = maximum.bitPattern.littleEndian
+                    let payload = withUnsafeBytes(of: &pixelBits) { Array($0) } +
+                        withUnsafeBytes(of: &extentBits) { Array($0) }
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                    self?.scheduleRuntimeFrame()
+                }
+            case "scrollAnimationEnd":
+                table.onAnimationEnd = { [weak self] offset in
+                    self?.dispatchScrollAnimationEnd(nodeId: id, offset: offset)
+                }
+            default: break
+            }
+            return
+        }
         if let item = nativeItem(id), item.customView == nil {
             item.target = self
             item.action = #selector(handleBarItemTap(_:))
@@ -7712,6 +7779,15 @@ public final class NativelyIosHost: NSObject {
         registeredEvents.remove(key)
         if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
+        if let table = nativeView(id) as? NativelyGroupedList {
+            switch eventType {
+            case "groupedListAction": table.onAction = nil
+            case "groupedListScroll": table.onMetrics = nil
+            case "scrollAnimationEnd": table.onAnimationEnd = nil
+            default: break
+            }
+            return
+        }
         if eventType == "tabHostedScroll" {
             (nativeView(id) as? NativelyNavigationBarView)?.retireHostedScrollReporting()
             return

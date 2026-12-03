@@ -22,6 +22,7 @@ import android.graphics.Outline
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Handler
@@ -1477,6 +1478,8 @@ class NativelyAndroidHost(
 
     class NodeDecorationState {
         var backgroundColor: Long? = null
+        var groupedSectionList = false
+        var groupedCanvasUnderlay: Drawable? = null
         var editorVisualHeight: Double? = null
         var borderWidth: Double? = null
         var borderColor: Long? = null
@@ -1894,6 +1897,9 @@ class NativelyAndroidHost(
         }
         if (lastEnvironmentSnapshot?.platformBrightness != snapshot.platformBrightness ||
             lastEnvironmentSnapshot?.highContrast != snapshot.highContrast) {
+            val appearanceReference by lazy {
+                context?.let(NativelyListTile::create)
+            }
             registry.forEach { (id, view) ->
                 val textView = when (view) {
                     is NativelyParagraph -> view.textView
@@ -1917,6 +1923,12 @@ class NativelyAndroidHost(
                 }
                 if (view is NativelyGlassSurface) {
                     view.updateTone(glassSurfaceTone(view.context), snapshot.highContrast)
+                }
+                if (decorationStates[id]?.groupedSectionList == true) {
+                    applyDecoration(view, id)
+                }
+                if (view is NativelyListTile) {
+                    appearanceReference?.let(view::refreshAppearance)
                 }
             }
             registry.values.filterIsInstance<NativelyAppBarEnvelope>().forEach {
@@ -2102,6 +2114,7 @@ class NativelyAndroidHost(
                     else -> "UILabel"
                 }
                 is NativelyParagraph -> "NativeParagraph"
+                is NativelyListTile -> "NativeListTile"
                 is NativelyImageView -> "UIImageView"
                 is NativelyAppBar -> "AppBar"
                 is NativelyCircularProgress -> {
@@ -4120,6 +4133,10 @@ if (entry is PlatformNode.NativeView) {
     // -------------------------------------------------------------------------
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        if (name == "listTile") {
+            return viewType == "NativeListTile" && value is NativelyValue.StringValue &&
+                contextProvider()?.let { NativelyListTile.Configuration.decode(it, value.value) != null } == true
+        }
         if (name == "nativeTheme" && viewType in setOf("NavigationBar", "NavigationShell", "AppBar")) return value is NativelyValue.NullValue ||
             value is NativelyValue.StringValue && NativelyThemePalette.decode(value.value) != null
         if (name == "navigationArtwork") {
@@ -4292,7 +4309,7 @@ if (entry is PlatformNode.NativeView) {
             "keyboardDismissBehavior" -> (viewType == null || isScrollType(viewType)) &&
                 ((value is NativelyValue.IntValue && value.value in 0L..2L) || value is NativelyValue.NullValue)
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
-            "keepsEndVisible", "scrollPageSnapping" -> (viewType == null || isScrollType(viewType)) &&
+            "keepsEndVisible", "scrollPageSnapping", "groupedSectionList" -> (viewType == null || isScrollType(viewType)) &&
                 (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
             "textDirection" ->
                 (viewType == null || isScrollType(viewType) || isAnyTextType(viewType)) &&
@@ -4347,6 +4364,10 @@ if (entry is PlatformNode.NativeView) {
     }
 
     private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
+        if (view is NativelyListTile && name == "listTile" && value is NativelyValue.StringValue) {
+            NativelyListTile.Configuration.decode(view.context, value.value)?.let(view::configure)
+            return
+        }
         if (view is NativelyParagraph) {
             if (name == "sectionHeading") {
                 ViewCompat.setAccessibilityHeading(view, value == NativelyValue.BoolValue(true))
@@ -4374,6 +4395,11 @@ if (entry is PlatformNode.NativeView) {
             return
         }
         when (name) {
+            "groupedSectionList" -> {
+                val state = getOrCreateDecorationState(nodeId)
+                state.groupedSectionList = value == NativelyValue.BoolValue(true)
+                applyDecoration(view, nodeId)
+            }
             "glassAppearance" -> if (view is NativelyGlassSurface) {
                 view.applyAppearance((value as? NativelyValue.StringValue)?.value?.let(GlassAppearance::decode))
             }
@@ -5240,7 +5266,13 @@ if (entry is PlatformNode.NativeView) {
         }
         drawable.updateDensity(currentDensity)
 
-        drawable.backgroundColor = state.backgroundColor?.toInt()
+        val defaultCanvas = if (state.groupedSectionList &&
+            (state.isForeground || state.backgroundColor == null && state.gradientType == null && state.bitmap == null)
+        ) {
+            MaterialColors.getColor(liveMaterialTheme(view.context),
+                com.google.android.material.R.attr.colorSurfaceContainerLow, Color.TRANSPARENT)
+        } else null
+        drawable.backgroundColor = state.backgroundColor?.toInt() ?: defaultCanvas.takeUnless { state.isForeground }
         drawable.visibleHeight = state.editorVisualHeight?.let { (it * currentDensity).toFloat() }
         drawable.shape = state.shape
         drawable.isClipOval = state.isClipOval
@@ -5270,7 +5302,14 @@ if (entry is PlatformNode.NativeView) {
             if (view.background === drawable) {
                 view.background = null
             }
+            if (view.background == null || view.background === state.groupedCanvasUnderlay) {
+                state.groupedCanvasUnderlay = defaultCanvas?.let(::ColorDrawable)
+                if (view.background != null || state.groupedCanvasUnderlay != null) {
+                    view.background = state.groupedCanvasUnderlay
+                }
+            }
         } else {
+            state.groupedCanvasUnderlay = null
             view.background = drawable
             if (view is NativelyEditText) {
                 // When a border is omitted, retain the native stateful drawable;
@@ -6113,6 +6152,7 @@ if (entry is PlatformNode.NativeView) {
     private fun createPlatformView(context: Context, type: String, density: Float): View {
         val view: View = when {
             type == "NativeParagraph" -> NativelyParagraph(context)
+            type == "NativeListTile" -> NativelyListTile.create(context)
             type == "UIImageView" -> NativelyImageView(context).also { it.density = density }
             type == "NativeCircularProgress" -> NativelyCircularProgress(NativelyCircularProgress.themed(context, 1))
             type == "GlassContainer" -> {
@@ -6321,7 +6361,10 @@ if (entry is PlatformNode.NativeView) {
         if (!registeredEvents.add(key)) return
         val view = eventView(nodeId) ?: return
 
-        if (eventType == "scroll") {
+        if (view is NativelyListTile) {
+            if (eventType == "onTap") view.onTap = { dispatch(nodeId, eventType) }
+            if (eventType == "onTrailingTap") view.onTrailingTap = { dispatch(nodeId, eventType) }
+        } else if (eventType == "scroll") {
             if (view is NativelyScrollView) {
                 view.onScroll = { logicalOffset ->
                     dispatchScroll(nodeId, logicalOffset)
@@ -6355,7 +6398,11 @@ if (entry is PlatformNode.NativeView) {
         val key = EventKey(nodeId, eventType)
         registeredEvents.remove(key)
 
-        if (eventType == "scroll") {
+        val view = eventView(nodeId)
+        if (view is NativelyListTile) {
+            if (eventType == "onTap") view.onTap = null
+            if (eventType == "onTrailingTap") view.onTrailingTap = null
+        } else if (eventType == "scroll") {
             (eventView(nodeId) as? NativelyScrollView)?.onScroll = null
         } else if (eventType == "scrollAnimationEnd") {
             (eventView(nodeId) as? NativelyScrollView)?.onScrollAnimationEnd = null

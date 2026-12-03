@@ -1,5 +1,8 @@
 import 'package:natively_framework/natively_framework.dart';
 
+import 'list_tile.dart'
+    show NativeSectionLabel, SectionLabelRole, canProjectListText;
+import 'native_control.dart' show NativeControlElement;
 import 'section_row_scope.dart';
 import 'sliver_child_delegate.dart';
 import 'text.dart';
@@ -59,13 +62,20 @@ class Section extends StatelessWidget {
 }
 
 /// Keeps the standard delegate when there are no section entries.
-SliverChildDelegate sectionAwareListDelegate(List<Widget> children) =>
-    children.any((child) => child is Section)
-    ? _SectionListDelegate(children)
+SliverChildDelegate sectionAwareListDelegate(
+  List<Widget> children, {
+  bool materialGrouping = false,
+}) => children.any((child) => child is Section)
+    ? _SectionListDelegate(children, materialGrouping: materialGrouping)
     : SliverChildListDelegate(children);
 
+List<Widget>? directSectionRows(Section section) => section._children;
+
+bool drawsGroupedSections(SliverChildDelegate delegate) =>
+    delegate is _SectionListDelegate && delegate.materialGrouping;
+
 class _SectionListDelegate extends SliverChildDelegate {
-  _SectionListDelegate(this._children) {
+  _SectionListDelegate(this._children, {required this.materialGrouping}) {
     for (final (index, widget) in _children.indexed) {
       if (widget is Section) {
         final section = widget;
@@ -89,6 +99,7 @@ class _SectionListDelegate extends SliverChildDelegate {
   }
 
   final List<Widget> _children;
+  final bool materialGrouping;
   final List<_ListRange> _ranges = [];
   final Map<Object, _ListRange> _sections = {};
   final Map<Key, int> _ordinaryKeys = {};
@@ -99,7 +110,8 @@ class _SectionListDelegate extends SliverChildDelegate {
 
   @override
   bool shouldRebuild(covariant _SectionListDelegate oldDelegate) =>
-      !identical(oldDelegate._children, _children);
+      !identical(oldDelegate._children, _children) ||
+      oldDelegate.materialGrouping != materialGrouping;
 
   @override
   Widget? build(BuildContext context, int index) {
@@ -110,10 +122,20 @@ class _SectionListDelegate extends SliverChildDelegate {
 
     final local = index - range.start - widget._headerCount;
     if (local < 0) {
-      return _headerOrFooter(range, widget.header!, _SectionRole.header);
+      return _headerOrFooter(
+        context,
+        range,
+        widget.header!,
+        _SectionRole.header,
+      );
     }
     if (local == widget._rowCount) {
-      return _headerOrFooter(range, widget.footer!, _SectionRole.footer);
+      return _headerOrFooter(
+        context,
+        range,
+        widget.footer!,
+        _SectionRole.footer,
+      );
     }
 
     final child = range.rows!.build(context, local)!;
@@ -128,13 +150,14 @@ class _SectionListDelegate extends SliverChildDelegate {
     };
     return SectionRowScope(
       key: _SectionKey(range.scope, _SectionRole.row, child.key, local),
-      position: position,
+      position: materialGrouping ? position : null,
       heading: false,
       child: child,
     );
   }
 
   SectionRowScope _headerOrFooter(
+    BuildContext context,
     _ListRange range,
     Widget child,
     _SectionRole role,
@@ -147,7 +170,21 @@ class _SectionListDelegate extends SliverChildDelegate {
       position: null,
       heading:
           role == _SectionRole.header && child is Text && child.data != null,
-      child: child,
+      child:
+          materialGrouping &&
+              context is NativeControlElement &&
+              context.root.supportsMaterialGroupedList &&
+              child is Text &&
+              canProjectListText(child)
+          ? NativeSectionLabel(
+              child,
+              role == _SectionRole.footer
+                  ? SectionLabelRole.footer
+                  : range.start == 0
+                  ? SectionLabelRole.firstHeader
+                  : SectionLabelRole.header,
+            )
+          : child,
     );
   }
 

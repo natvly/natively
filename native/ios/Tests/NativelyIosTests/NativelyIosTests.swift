@@ -2789,6 +2789,98 @@ final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
     @MainActor
+    func testNativeGroupedListValidatesAndRetainsUIKitOwnedCells() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let row = #"[4,[1,1,0,"Alerts","Updates",null,null,[1,"bell"],[1,"info.circle"],"Details",true,true,true]]"#
+        func update(_ descriptor: String) -> NativelyWireError {
+            apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
+        }
+
+        XCTAssertEqual(natively_ios_list_tile_version(), 3)
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeGroupedList"),
+            .registerEvent(id: 1, eventType: "groupedListAction"),
+            .setFrame(id: 1, x: 0, y: 0, width: 400, height: 650),
+            .setProperty(id: 1, name: "groupedList",
+                value: .stringValue("[1,false,[[2,\"Settings\",null,[\(row)]]]]")),
+            .createNode(id: 3, viewType: "UILabel"),
+        ]), .ok)
+        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
+        XCTAssertEqual(table.style, .insetGrouped)
+        table.layoutIfNeeded()
+        let path = IndexPath(row: 0, section: 0)
+        let initial = try XCTUnwrap(table.cellForRow(at: path))
+        let accessory = try XCTUnwrap(initial.accessoryView as? UIButton)
+        XCTAssertEqual(accessory.accessibilityLabel, "Details")
+        XCTAssertEqual(table.numberOfSections, 1)
+
+        XCTAssertEqual(update("[1,false,[[2,\"Settings\",null,[\(row),\(row)]]]]"), .invalidPropertyType)
+        XCTAssertEqual(update("[1,true,[[2,\"Settings\",null,[\(row)]]]]"), .invalidPropertyType)
+        XCTAssertEqual(update("[1,false,[[2,null,null,[]],[2,null,null,[]]]]"), .invalidPropertyType)
+        XCTAssertEqual(apply([.insertChild(parentId: 1, childId: 3, index: 0)]), .invalidParent)
+        XCTAssertEqual(apply([.registerEvent(id: 3, eventType: "groupedListAction")]), .invalidPropertyType)
+        XCTAssertTrue(table.cellForRow(at: path) === initial)
+
+        var rowHits: [UInt32] = []
+        var accessoryHits: [UInt32] = []
+        table.onAction = { id, action in
+            switch action {
+            case .row: rowHits.append(id)
+            case .accessory: accessoryHits.append(id)
+            }
+        }
+        table.tableView(table, didSelectRowAt: path)
+        accessory.sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(rowHits, [4])
+        XCTAssertEqual(accessoryHits, [4])
+
+        let disabled = row.replacingOccurrences(of: "true,true,true", with: "true,false,true")
+        XCTAssertEqual(update("[1,false,[[2,\"Settings\",null,[\(disabled)]]]]"), .ok)
+        table.layoutIfNeeded()
+        XCTAssertTrue(table.cellForRow(at: path) === initial)
+        XCTAssertNil(table.tableView(table, willSelectRowAt: path))
+        table.tableView(table, didSelectRowAt: path)
+        accessory.sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(rowHits, [4])
+        XCTAssertEqual(accessoryHits, [4, 4])
+
+        XCTAssertEqual(update("[1,false,[]]"), .ok)
+        XCTAssertTrue(host.nativeView(1) === table)
+        XCTAssertEqual(table.numberOfSections, 0)
+        accessory.sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(accessoryHits, [4, 4])
+    }
+
+    @MainActor
+    func testGroupedListCompletesNoDistanceCommandAfterItsBatch() async {
+        let table = NativelyGroupedList()
+        table.onMetrics = { _, _ in }
+        var completions: [Double] = []
+        table.onAnimationEnd = { completions.append($0) }
+
+        table.move(to: 0, animated: true, durationMicros: 400_000, curveId: 2)
+        XCTAssertTrue(completions.isEmpty)
+        let completed = expectation(description: "Command settles on the next main turn")
+        DispatchQueue.main.async {
+            XCTAssertEqual(completions, [0])
+            completed.fulfill()
+        }
+        await fulfillment(of: [completed], timeout: 1)
+
+        table.move(to: 0, animated: true, durationMicros: 400_000, curveId: 2)
+        table.move(to: 0, animated: false, durationMicros: 0, curveId: 0)
+        let replaced = expectation(description: "Superseded terminal is dropped")
+        DispatchQueue.main.async {
+            XCTAssertEqual(completions, [0])
+            replaced.fulfill()
+        }
+        await fulfillment(of: [replaced], timeout: 1)
+    }
+
+    @MainActor
     func testSectionHeadingMutatesOnlyTheMountedParagraphTrait() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {

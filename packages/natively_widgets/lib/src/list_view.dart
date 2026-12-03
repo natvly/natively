@@ -7,7 +7,11 @@
 import 'dart:math';
 
 import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart' show Axis;
+
+import 'grouped_section_list.dart';
 import 'lazy_viewport.dart';
+import 'list_tile.dart' show groupedSectionRootOf;
 import 'scroll_view.dart';
 import 'scroll_view_internal.dart';
 import 'section.dart';
@@ -70,6 +74,10 @@ class ListView extends BoxScrollView {
   /// [children] defaults to an empty list. Prefer [ListView.builder] for long
   /// lists so that widgets are also created on demand.
   ///
+  /// A direct Section with ListTile rows requests native grouped
+  /// presentation. Grouped lists accept direct Sections of ListTiles and
+  /// plain Text labels. The iOS table requires the default viewport layout.
+  ///
   /// [scrollDirection], [reverse], [controller], [primary], [shrinkWrap],
   /// [keepsEndVisible], [cacheExtent] and
   /// [keyboardDismissBehavior] are described on [ScrollView]; [padding] on
@@ -91,7 +99,8 @@ class ListView extends BoxScrollView {
     super.cacheExtent,
     super.keyboardDismissBehavior,
     List<Widget> children = const <Widget>[],
-  }) : childrenDelegate = sectionAwareListDelegate(children),
+  }) : _directChildren = children,
+       childrenDelegate = sectionAwareListDelegate(children),
        _estimatePatternLength = 1,
        _learnPatternFromLeadingCycle = true {
     _validateListInputs();
@@ -135,7 +144,8 @@ class ListView extends BoxScrollView {
     ChildIndexGetter? findChildIndexCallback,
     super.cacheExtent,
     super.keyboardDismissBehavior,
-  }) : childrenDelegate = SliverChildBuilderDelegate(
+  }) : _directChildren = null,
+       childrenDelegate = SliverChildBuilderDelegate(
          itemBuilder,
          childCount: itemCount,
          findChildIndexCallback: findChildIndexCallback,
@@ -195,7 +205,8 @@ class ListView extends BoxScrollView {
     required int itemCount,
     super.cacheExtent,
     super.keyboardDismissBehavior,
-  }) : itemExtent = null,
+  }) : _directChildren = null,
+       itemExtent = null,
        _estimatePatternLength = 2,
        _learnPatternFromLeadingCycle = true,
        childrenDelegate = SliverChildBuilderDelegate(
@@ -250,7 +261,8 @@ class ListView extends BoxScrollView {
     required this.childrenDelegate,
     super.cacheExtent,
     super.keyboardDismissBehavior,
-  }) : _estimatePatternLength = 1,
+  }) : _directChildren = null,
+       _estimatePatternLength = 1,
        _learnPatternFromLeadingCycle = true {
     if (childrenDelegate.estimatedChildCount == null) {
       throw UnsupportedError(
@@ -283,6 +295,7 @@ class ListView extends BoxScrollView {
   /// [SliverChildBuilderDelegate]. [ListView.custom] uses the given delegate.
   final SliverChildDelegate childrenDelegate;
 
+  final List<Widget>? _directChildren;
   final int _estimatePatternLength;
   final bool _learnPatternFromLeadingCycle;
 
@@ -306,9 +319,51 @@ class ListView extends BoxScrollView {
 
   @override
   Widget build(BuildContext context) {
+    var delegate = childrenDelegate;
+    if (_directChildren case final children?) {
+      final requestsGrouping = requestsGroupedSections(children);
+      final retainsTable =
+          context is StatelessElement &&
+          context.child?.widget is UIKitGroupedSectionList &&
+          _allowsUIKitGrouping &&
+          canRetainEmptyGroupedSections(children);
+      if (requestsGrouping || retainsTable) {
+        final root = groupedSectionRootOf(context);
+        final host = root?.measurementContext;
+        if (root == null ||
+            host == null ||
+            !(root.supportsUIKitGroupedList ||
+                root.supportsMaterialGroupedList)) {
+          throw UnsupportedError(
+            'Native grouped rows require a compatible host. '
+            'Check ListTile.isSupported(context) before declaring them.',
+          );
+        }
+        if (scrollDirection != Axis.vertical || reverse) {
+          throw UnsupportedError(
+            'Native grouped rows require forward vertical scrolling.',
+          );
+        }
+        if (root.supportsUIKitGroupedList && !_allowsUIKitGrouping) {
+          throw UnsupportedError(
+            'The iOS grouped ListView requires the default viewport layout.',
+          );
+        }
+
+        final sections = readGroupedSections(children, context, host);
+        if (root.supportsUIKitGroupedList) {
+          return UIKitGroupedSectionList(
+            sections: sections,
+            controller: controller,
+          );
+        }
+        delegate = sectionAwareListDelegate(children, materialGrouping: true);
+      }
+    }
+
     return NativelyBoxScrollView(
       view: this,
-      childrenDelegate: childrenDelegate,
+      childrenDelegate: delegate,
       strategy: ListViewportStrategy(
         itemExtent: itemExtent,
         estimatePatternLength: _estimatePatternLength,
@@ -316,4 +371,16 @@ class ListView extends BoxScrollView {
       ),
     );
   }
+
+  bool get _allowsUIKitGrouping =>
+      scrollDirection == Axis.vertical &&
+      !reverse &&
+      primary != true &&
+      !shrinkWrap &&
+      !keepsEndVisible &&
+      padding == null &&
+      itemExtent == null &&
+      cacheExtent == null &&
+      (keyboardDismissBehavior == null ||
+          keyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.manual);
 }

@@ -1367,6 +1367,50 @@ object NativelyMeasurementHost {
         catch (_: IllegalStateException) { return -105 }
     }
 
+    private fun measureListTiles(
+        request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?,
+    ): Long {
+        if (Looper.myLooper() != Looper.getMainLooper()) return -14
+        if (context == null) return -19
+        if (count < 1 || response.remaining() < 16 + 32 * count) return -2
+        val current = runCatching { currentButtonContext(context) }.getOrNull() ?: return -19
+        val density = current.density.toFloat()
+        val tile = NativelyListTile.create(context)
+        val fits = ArrayList<Pair<Double, Double>>(count)
+
+        for (id in 1..count) {
+            val start = request.position()
+            if (request.remaining() < 33) return -5
+            val size = request.int
+            if (size !in 33..32800 || size > request.limit() - start || request.int != id) return -5
+            if (request.long != current.serial) return -15
+            val width = request.double
+            val maxHeight = request.double
+            if (width !in 0.0..65535.0 || maxHeight != -1.0 && maxHeight !in 0.0..65535.0) return -15
+
+            val utf8 = request.slice().apply { limit(size - 32) }
+            val descriptor = try {
+                Charsets.UTF_8.newDecoder().decode(utf8).toString()
+            } catch (_: CharacterCodingException) {
+                return -16
+            }
+            request.position(start + size)
+            val configuration = NativelyListTile.Configuration.decode(context, descriptor) ?: return -15
+            tile.configure(configuration)
+            val fit = tile.fit(width, maxHeight, density)
+            if (!fit.isFinite() || fit < 0) return -106
+            fits.add(width to fit)
+        }
+        if (request.hasRemaining()) return -2
+
+        response.putInt(RESPONSE_MAGIC).putInt(30).putInt(count).putInt(32 * count)
+        for ((index, fit) in fits.withIndex()) {
+            response.putInt(index + 1).putInt(0).putLong(current.serial)
+                .putDouble(fit.first).putDouble(fit.second)
+        }
+        return (16 + 32 * count).toLong()
+    }
+
     private fun measureProgress(request: ByteBuffer, response: ByteBuffer, count: Int,
         context: Context?, version: Int, diagnostic: ByteBuffer?): Long {
         if (Looper.myLooper() != Looper.getMainLooper()) return -14
@@ -1487,7 +1531,7 @@ object NativelyMeasurementHost {
 
         val version = requestBuffer.int
         if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 &&
-            version !in 12..29) {
+            version !in 12..30) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1496,6 +1540,11 @@ object NativelyMeasurementHost {
 
         if (count < 0 || count > 4096 || payloadLen < 0 || payloadLen > 16 * 1024 * 1024 - (if (version >= 12) 16 else 0) || requestBuffer.remaining() < payloadLen) {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
+        }
+
+        if (version == 30) {
+            if (requestBuffer.remaining() != payloadLen) return -2
+            return measureListTiles(requestBuffer, responseBuffer, count, context)
         }
 
         if (version == 27) {

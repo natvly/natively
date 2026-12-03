@@ -418,6 +418,11 @@ class NativelyFfiBindings {
               '${prefix}_list_section_heading_version',
             )
           : null,
+      listTileVersion = library.providesSymbol('${prefix}_list_tile_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_list_tile_version',
+            )
+          : null,
       appBarSearchEntryVersion =
           library.providesSymbol('${prefix}_app_bar_search_entry_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -684,6 +689,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? scrollKeyboardDismissalVersion;
   final NativeAbiVersionFn? scrollPagingVersion;
   final NativeAbiVersionFn? listSectionHeadingVersion;
+  final NativeAbiVersionFn? listTileVersion;
   final NativeAbiVersionFn? appBarSearchResultsLifecycleVersion;
   final NativeAbiVersionFn? searchResultsReleasePublication;
   final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;

@@ -1655,6 +1655,48 @@ hosts validate the type and node before effects. With a missing or unknown
 capability Dart omits the property and retains the accessible paragraph.
 Mutation framing, events and measurement records stay the same.
 
+### Native grouped ListTile (ADR-0069)
+
+The optional `natively_<platform>_list_tile_version()` symbol reports 3
+for iOS and 2 for Android. The Dart adapter requires the version for the
+matching platform. Ordinary ListView and Section require neither version.
+
+On iOS, `NativeGroupedList` accepts a single UTF-8 `groupedList` string
+property in an ordinary acknowledged batch. The 65,535-byte JSON
+descriptor contains version 1, a Boolean RTL flag, then section
+records. A section carries a positive uint32 ID, optional header and
+footer strings and a list of [positive uint32 row ID, row fields]
+records. Section IDs and global row IDs are independently unique.
+The row fields carry version 1, direction, a zero position, title,
+subtitle, their optional accessible labels, leading and trailing
+SF Symbol descriptors, optional accessory label and three Booleans
+for body action, body enabled and accessory enabled. The host validates
+the complete shape before applying the batch. Native table cells are
+local UIKit objects without application-tree IDs or Dart frames.
+
+`groupedListAction` contains a uint8 action (0 body, 1 accessory)
+and uint32 row ID in little-endian order. When a controller is attached,
+`groupedListScroll` carries float64 logical offset followed by float64
+maximum extent, both little-endian. Observations run after native layout
+and coalesce at display cadence. `SCROLL_TO` and `scrollAnimationEnd`
+use their existing representation for this type. Removing observation
+cancels an animation at its current native position. The table has no
+lazy-content preparation or correction-opcode contract. All group events
+use the existing UI-thread dispatcher and borrowed callback payload
+lifetime. The bridge copies the payload before returning.
+
+On Android, `NativeListTile` accepts the version-1 row descriptor, using
+native group positions and existing platform glyph selectors. Passive
+section labels use descriptor version 2. The existing scroll view uses the
+optional Boolean `groupedSectionList` for the Material viewport canvas.
+`onTap` and `onTrailingTap` are separate registrations on the mounted row.
+NATM 30 fit requests use the existing measurement header and a length,
+request ID, uint64 metric-context serial, float64 width, float64 height
+limit (-1 unbounded) and the row or label descriptor bytes. Each NATR 30
+result contains request ID, status, serial, width and height. The host
+fits the same Material components that it mounts. iOS consumes no NATM 30
+records.
+
 ## AppBar native subtree hosting — ADR-0045
 
 The mutation ABI remains 8; no opcode is added. Optional

@@ -52,6 +52,114 @@ class FfiMeasurementTransport {
 
   int get contextQueryCount => _contextQueryCount;
 
+  List<NativeMeasurementResult> measureListTileBatch(
+    List<({int serial, double width, double maxHeight, String configuration})>
+    requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final capability = bindings.listTileVersion?.call();
+    if ((capability != 1 && capability != 2) || bindings.measureText == null) {
+      throw UnsupportedError('Native ListTile capability 1 or 2 is required.');
+    }
+    if (requests.length > 4096) {
+      throw ArgumentError('Too many ListTile fit records.');
+    }
+
+    const version = 30;
+    const maxDimension = 65535.0;
+    final encoded = <List<int>>[];
+    var payloadLength = 0;
+    for (var i = 0; i < requests.length; i++) {
+      final request = requests[i];
+      final descriptor = utf8.encode(request.configuration);
+      final length = descriptor.length;
+      if (request.serial <= 0 ||
+          !request.width.isFinite ||
+          request.width < 0 ||
+          request.width > maxDimension ||
+          !(request.maxHeight == double.infinity ||
+              request.maxHeight >= 0 && request.maxHeight <= maxDimension) ||
+          length == 0 ||
+          length > 32768) {
+        throw ArgumentError('Invalid ListTile fit record ${i + 1}.');
+      }
+      if (capability == 1) {
+        final fields = jsonDecode(request.configuration);
+        if (fields is! List || fields.isEmpty || fields.first != 1) {
+          throw UnsupportedError(
+            'Native section labels require ListTile capability 2.',
+          );
+        }
+      }
+      payloadLength += 32 + length;
+      if (payloadLength > 16 * 1024 * 1024 - 16) {
+        throw ArgumentError('ListTile fit batch exceeds the wire limit.');
+      }
+      encoded.add(descriptor);
+    }
+
+    const endian = Endian.little;
+    final request = ByteData(16 + payloadLength)
+      ..setUint32(0, 0x4d54414e, endian)
+      ..setUint32(4, version, endian)
+      ..setUint32(8, requests.length, endian)
+      ..setUint32(12, payloadLength, endian);
+    final bytes = request.buffer.asUint8List();
+    var offset = 16;
+    for (var i = 0; i < requests.length; i++) {
+      final fit = requests[i];
+      final configuration = encoded[i];
+      final length = 32 + configuration.length;
+      request
+        ..setUint32(offset, length, endian)
+        ..setUint32(offset + 4, i + 1, endian)
+        ..setUint64(offset + 8, fit.serial, endian)
+        ..setFloat64(offset + 16, fit.width, endian)
+        ..setFloat64(
+          offset + 24,
+          fit.maxHeight.isFinite ? fit.maxHeight : -1,
+          endian,
+        );
+      bytes.setAll(offset + 32, configuration);
+      offset += length;
+    }
+
+    final resultLength = 16 + 32 * requests.length;
+    final response = _exchange(
+      bytes,
+      resultLength,
+      requests.length,
+      operation: 'ListTile measurement',
+    ).bytes;
+    final result = ByteData.sublistView(response);
+    if (response.length != resultLength ||
+        result.getUint32(0, endian) != 0x5254414e ||
+        result.getUint32(4, endian) != version ||
+        result.getUint32(8, endian) != requests.length ||
+        result.getUint32(12, endian) != resultLength - 16) {
+      throw const FormatException('Invalid ListTile fit response framing.');
+    }
+
+    final fits = <NativeMeasurementResult>[];
+    for (var i = 0; i < requests.length; i++) {
+      final fit = requests[i];
+      final offset = 16 + 32 * i;
+      final width = result.getFloat64(offset + 16, endian);
+      final height = result.getFloat64(offset + 24, endian);
+      if (result.getUint32(offset, endian) != i + 1 ||
+          result.getInt32(offset + 4, endian) != 0 ||
+          result.getUint64(offset + 8, endian) != fit.serial ||
+          width != fit.width ||
+          !height.isFinite ||
+          height < 0 ||
+          height > fit.maxHeight) {
+        throw FormatException('Invalid ListTile fit result ${i + 1}.');
+      }
+      fits.add(NativeMeasurementResult(width: width, height: height));
+    }
+    return fits;
+  }
+
   double measureNavigationBar({
     required double width,
     required double maxHeight,

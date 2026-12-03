@@ -25,6 +25,25 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
   void resetMetrics() => transport.resetMetrics();
 
   @override
+  List<MeasurementResult> measureListTileBatch(
+    List<ListTileMeasurementRequest> requests,
+  ) {
+    final fits = transport.measureListTileBatch([
+      for (final request in requests)
+        (
+          serial: request.serial,
+          width: request.width,
+          maxHeight: request.maxHeight,
+          configuration: request.configuration,
+        ),
+    ]);
+    return [
+      for (final fit in fits)
+        MeasurementResult(size: Size(fit.width, fit.height)),
+    ];
+  }
+
+  @override
   double measureNavigationBar({
     required double width,
     required double maxHeight,

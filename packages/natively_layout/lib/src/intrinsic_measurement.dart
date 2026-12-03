@@ -17,6 +17,35 @@ sealed class MeasurementKey {
   const MeasurementKey();
 }
 
+/// Fitted linear progress size for the active native mode and available width.
+/// Fitted slider size for a positive finite width and native metric context.
+/// Natural switch size in the active native fitting context.
+/// Intrinsic fit for a native row at the width allocated by Dart layout.
+final class ListTileMeasurementRequest extends MeasurementKey {
+  const ListTileMeasurementRequest({
+    required this.serial,
+    required this.width,
+    required this.maxHeight,
+    required this.configuration,
+  });
+
+  final int serial;
+  final double width;
+  final double maxHeight;
+  final String configuration;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListTileMeasurementRequest &&
+      serial == other.serial &&
+      width == other.width &&
+      maxHeight == other.maxHeight &&
+      configuration == other.configuration;
+
+  @override
+  int get hashCode => Object.hash(serial, width, maxHeight, configuration);
+}
+
 /// Geometry of the final line painted by the same native paragraph owner.
 class NativeParagraphMetrics {
   const NativeParagraphMetrics({
@@ -1644,6 +1673,16 @@ class MeasurementResult {
 /// measurement in production.
 abstract class IntrinsicMeasurementService {
   const IntrinsicMeasurementService();
+
+  MeasurementResult measureListTile(ListTileMeasurementRequest request) =>
+      measureListTileBatch([request]).single;
+
+  List<MeasurementResult> measureListTileBatch(
+    List<ListTileMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('Native ListTile measurement is unavailable.');
+  }
 
   MeasurementResult measureParagraph(ParagraphMeasurementRequest request) =>
       measureParagraphBatch([request]).single;

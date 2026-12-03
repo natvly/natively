@@ -689,3 +689,29 @@ class IconButton extends NativeControl {
     );
   }
 }
+
+/// Checks that native list projection preserves every explicit button option.
+bool isDefaultListTileAccessory(IconButton button) =>
+    button._profile == 1 &&
+    button.key == null &&
+    button.iconSize == null &&
+    button.ios == null &&
+    button.visualDensity == null &&
+    button.padding == null &&
+    button.alignment == null &&
+    button.constraints == null &&
+    button.color == null &&
+    button.disabledColor == null &&
+    button.focusColor == null &&
+    button.hoverColor == null &&
+    button.highlightColor == null &&
+    button.onHover == null &&
+    button.onLongPress == null &&
+    button.focusNode == null &&
+    !button.autofocus &&
+    button.tooltip == null &&
+    button.enableFeedback == null &&
+    button.style == null &&
+    button.statesController == null &&
+    button.isSelected == null &&
+    button.selectedIcon == null;

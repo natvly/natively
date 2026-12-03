@@ -320,6 +320,14 @@ extension NativelyIosHost {
             if case .boolValue = value { return true }
             return value == .nullValue
 
+        case "groupedList":
+            #if canImport(UIKit)
+            guard viewType == "NativeGroupedList", case .stringValue(let descriptor) = value else { return false }
+            return NativelyGroupedListConfiguration.decode(descriptor) != nil
+            #else
+            return false
+            #endif
+
         case "textOverflow":
             guard viewType == nil || viewType == "NativeParagraph" || viewType == "UITextView" else { return false }
             if case .intValue(let mode) = value { return mode == 0 || viewType == "NativeParagraph" && (1...3).contains(mode) }

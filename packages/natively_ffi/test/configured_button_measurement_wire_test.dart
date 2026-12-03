@@ -1064,6 +1064,9 @@ class _Bindings implements NativelyFfiBindings {
   int Function()? get listSectionHeadingVersion => null;
 
   @override
+  int Function()? get listTileVersion => null;
+
+  @override
   int Function()? get searchResultsReleasePublication =>
       releaseVersion == null ? null : () => releaseVersion!;
 

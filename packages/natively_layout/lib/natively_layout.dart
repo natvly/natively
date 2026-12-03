@@ -51,6 +51,7 @@ export 'src/intrinsic_measurement.dart'
         AppBarSubtreeSize,
         SystemSymbolMeasurementRequest,
         ProgressIndicatorMeasurementRequest,
+        ListTileMeasurementRequest,
         ConfiguredButtonMeasurementContext,
         ConfiguredButtonMeasurementRequest,
         MeasurementRequest,

@@ -131,6 +131,13 @@ final class SFSymbol {
 }
 
 /// The resource an icon renders: a font glyph (Android) or a system symbol (iOS).
+
+// Native leaves and decorative list projections share the same semantic tint.
+Color? plainIconThemeColor(BuildContext? context) =>
+    context != null && context.getInheritedWidgetOfExactType<Theme>() != null
+    ? Theme.colorSchemeOf(context)?.onSurface
+    : null;
+
 typedef IconResource = ({IconData? glyph, String? symbol});
 
 /// A native glyph leaf, or a logical image role when projected into TextButton.icon.
@@ -317,11 +324,7 @@ class Icon extends NativeControl {
     final tint =
         color ??
         defaults?.color ??
-        (host == null &&
-                context is NativeControlElement &&
-                context.getInheritedWidgetOfExactType<Theme>() != null
-            ? Theme.colorSchemeOf(context)?.onSurface
-            : null);
+        (host == null ? plainIconThemeColor(context) : null);
     final nativeTint = defaults != null && tint == null;
     final weight = fontWeight ?? defaults?.weight ?? FontWeight.normal;
     final square = resolvedSize(context, buttonSize: defaults?.size);

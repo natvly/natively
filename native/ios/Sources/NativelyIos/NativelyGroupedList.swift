@@ -4,14 +4,21 @@ import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
 struct NativelyGroupedListConfiguration {
+    struct Symbol: Equatable {
+        let name: String
+        let tint: UInt32?
+
+        var image: UIImage? { UIImage(systemName: name) }
+    }
+
     struct Row: Equatable {
         let id: UInt32
         let title: String?
         let subtitle: String?
         let titleLabel: String?
         let subtitleLabel: String?
-        let leading: String?
-        let trailing: String?
+        let leading: Symbol?
+        let trailing: Symbol?
         let trailingLabel: String?
         let hasAction: Bool
         let enabled: Bool
@@ -159,7 +166,7 @@ struct NativelyGroupedListConfiguration {
         let trailingLabel = fields[9] as? String
         guard (title != nil || titleLabel == nil), (subtitle != nil || subtitleLabel == nil),
               (leading != nil || fields[7] is NSNull), (trailing != nil || fields[8] is NSNull),
-              trailingLabel == nil || trailing != nil &&
+              trailingLabel == nil || trailing != nil && trailing?.tint == nil &&
                   trailingLabel?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
               !trailingEnabled || trailingLabel != nil,
               title != nil || style?.title == nil, subtitle != nil || style?.subtitle == nil else { return nil }
@@ -227,11 +234,13 @@ struct NativelyGroupedListConfiguration {
         value is NSNull || value is String
     }
 
-    private static func symbol(_ value: Any) -> String? {
-        guard let resource = value as? [Any], resource.count == 2, integer(resource[0]) == 1,
+    private static func symbol(_ value: Any) -> Symbol? {
+        guard let resource = value as? [Any], (2...3).contains(resource.count), integer(resource[0]) == 1,
               let name = resource[1] as? String, !name.isEmpty, name.utf8.count <= 512,
               UIImage(systemName: name) != nil else { return nil }
-        return name
+        if resource.count == 2 { return Symbol(name: name, tint: nil) }
+        guard let value = integer(resource[2]), let tint = UInt32(exactly: value) else { return nil }
+        return Symbol(name: name, tint: tint)
     }
 }
 
@@ -240,7 +249,10 @@ private extension NativelyGroupedListConfiguration.Row {
         var result = base
         result.text = title
         result.secondaryText = subtitle
-        result.image = leading.flatMap { UIImage(systemName: $0) }
+        result.image = leading?.image
+        if let tint = leading?.tint {
+            result.imageProperties.tintColor = NativelyTextStyleResolver.resolveColor(tint)
+        }
         if let style {
             if style.headline {
                 result.textProperties.font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits)
@@ -821,7 +833,7 @@ private final class GroupedListCell: UITableViewCell {
         setNeedsUpdateConfiguration()
 
         self.accessoryAction = nil
-        let image = row.trailing.flatMap { UIImage(systemName: $0) }
+        let image = row.trailing?.image
         if let trailing {
             if trailing.view.superview !== trailingHost {
                 for obsolete in trailingHost.subviews { obsolete.removeFromSuperview() }
@@ -843,7 +855,8 @@ private final class GroupedListCell: UITableViewCell {
             actionButton.sizeToFit()
             accessoryView = actionButton
         } else if let image {
-            decoration.image = image
+            decoration.image = image.withRenderingMode(.alwaysTemplate)
+            decoration.tintColor = row.trailing?.tint.map(NativelyTextStyleResolver.resolveColor)
             decoration.isAccessibilityElement = false
             decoration.sizeToFit()
             accessoryView = decoration
@@ -1109,6 +1122,7 @@ class OrdinaryListTileCell: UICollectionViewListCell {
         accessibilityTraits.remove(.notEnabled)
         accessibilityElementsHidden = false
         trailing.configuration = nil
+        decoration.tintColor = nil
     }
 
     func configure(_ input: NativelyStandaloneListTile.Configuration, leading: UIView?,
@@ -1153,7 +1167,7 @@ class OrdinaryListTileCell: UICollectionViewListCell {
                 reservedLayoutWidth: .actual,
                 maintainsFixedSize: true
             )))
-        } else if let name = row.trailing, let image = UIImage(systemName: name) {
+        } else if let symbol = row.trailing, let image = symbol.image {
             let accessory: UIView
             if let label = row.trailingLabel {
                 var configuration = UIButton.Configuration.plain()
@@ -1165,7 +1179,8 @@ class OrdinaryListTileCell: UICollectionViewListCell {
                 trailing.frame.size = CGSize(width: max(44, size.width), height: max(44, size.height))
                 accessory = trailing
             } else {
-                decoration.image = image
+                decoration.image = image.withRenderingMode(.alwaysTemplate)
+                decoration.tintColor = symbol.tint.map(NativelyTextStyleResolver.resolveColor)
                 decoration.sizeToFit()
                 accessory = decoration
             }

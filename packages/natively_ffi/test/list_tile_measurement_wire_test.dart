@@ -11,7 +11,7 @@ const _header =
 
 void main() {
   test('ListTile v30 sends exact record framing and returns fit order', () {
-    final host = _Host(9);
+    final host = _Host(11);
     final transport = FfiMeasurementTransport(bindings: host);
     final fits = transport.measureListTileBatch([
       (
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('unsupported hosts never receive unnegotiated measurement requests', () {
-    for (final version in [null, 1, 11]) {
+    for (final version in [null, 1, 12]) {
       final host = _Host(version);
       final transport = FfiMeasurementTransport(bindings: host);
       expect(

@@ -2891,6 +2891,54 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testProjectedListTileTintUsesNativeConfigurationAndClearsOnRetainedCells() throws {
+        let descriptor = #"[1,1,0,"Member",null,null,null,[1,"bell",4279246896],[1,"info.circle",4294918211],null,false,true,false]"#
+        let clear = descriptor.replacingOccurrences(of: ",4279246896", with: "")
+            .replacingOccurrences(of: ",4294918211", with: "")
+        let styled = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(descriptor))
+        let plain = try XCTUnwrap(NativelyGroupedListConfiguration.decodeStandalone(clear))
+        for invalid in ["null", "true", "-1", "3.125", "4294967296", "1,2"] {
+            let malformed = descriptor.replacingOccurrences(of: "4279246896", with: invalid)
+            XCTAssertNil(NativelyGroupedListConfiguration.decodeStandalone(malformed), invalid)
+        }
+        let actionable = descriptor.replacingOccurrences(of: "],null,false,true,false", with: "],\"Info\",false,true,true")
+        XCTAssertNil(NativelyGroupedListConfiguration.decodeStandalone(actionable))
+
+        let leading = UIColor(red: 16 / 255, green: 32 / 255, blue: 48 / 255, alpha: 1)
+        let trailing = UIColor(red: 1, green: 64 / 255, blue: 67 / 255, alpha: 1)
+        let cell = OrdinaryListTileCell(frame: CGRect(x: 0, y: 0, width: 400, height: 100))
+        let fit = NativelyStandaloneListTile()
+        fit.configure(plain)
+        let plainHeight = fit.fit(width: 400, maxHeight: nil)
+        fit.configure(styled)
+        XCTAssertEqual(fit.fit(width: 400, maxHeight: nil), plainHeight)
+        cell.configure(styled, leading: nil)
+        XCTAssertEqual((cell.contentConfiguration as? UIListContentConfiguration)?.imageProperties.tintColor, leading)
+        cell.configure(plain, leading: nil)
+        XCTAssertEqual((cell.contentConfiguration as? UIListContentConfiguration)?.imageProperties.tintColor,
+            cell.defaultContentConfiguration().imageProperties.tintColor)
+
+        let table = NativelyGroupedList()
+        table.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
+        func groups(_ row: String) throws -> NativelyGroupedListConfiguration {
+            try XCTUnwrap(NativelyGroupedListConfiguration.decode("[1,false,[[1,null,null,[[2,\(row)]]]]]"))
+        }
+        table.configure(try groups(descriptor))
+        table.layoutIfNeeded()
+        let path = IndexPath(row: 0, section: 0)
+        let grouped = try XCTUnwrap(table.cellForRow(at: path))
+        let decoration = try XCTUnwrap(grouped.accessoryView as? UIImageView)
+        XCTAssertEqual((grouped.contentConfiguration as? UIListContentConfiguration)?.imageProperties.tintColor, leading)
+        XCTAssertEqual(decoration.tintColor, trailing)
+        XCTAssertFalse(decoration.isAccessibilityElement)
+        table.configure(try groups(clear))
+        table.layoutIfNeeded()
+        XCTAssertTrue(table.cellForRow(at: path) === grouped)
+        XCTAssertTrue(grouped.accessoryView === decoration)
+        XCTAssertEqual(decoration.tintColor, decoration.superview?.tintColor)
+    }
+
+    @MainActor
     func testListTileStyleKeepsNativeDefaultsAndCanClearOnTheSameCell() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("View trait overrides require iOS 17") }
         let descriptor = #"[4,1,0,"Member","Phone",null,null,null,null,null,true,true,false,[56,56],[[4279246896,null,null,null,null],null,7,90,true,false,0]]"#
@@ -3195,7 +3243,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 10)
+        XCTAssertEqual(natively_ios_list_tile_version(), 11)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),

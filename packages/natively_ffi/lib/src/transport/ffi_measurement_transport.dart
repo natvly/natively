@@ -66,7 +66,8 @@ class FfiMeasurementTransport {
             capability != 7 &&
             capability != 8 &&
             capability != 9 &&
-            capability != 10) ||
+            capability != 10 &&
+            capability != 11) ||
         bindings.measureText == null) {
       throw UnsupportedError(
         'This native host does not support ListTile fitting.',

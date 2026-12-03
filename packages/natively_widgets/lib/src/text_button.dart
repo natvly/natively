@@ -2223,8 +2223,8 @@ class _ButtonConfiguration {
         if (iconButton != null) ...{
           'buttonSelected': NativeValue.bool(iconButton.isSelected == true),
           'buttonSelectable': NativeValue.bool(iconButton.isSelected != null),
-          if (iconButton.tooltip != null)
-            'semanticsLabel': NativeValue.string(iconButton.tooltip!),
+          if (iconButton.tooltip ?? icon?.semanticLabel case final label?)
+            'semanticsLabel': NativeValue.string(label),
         },
         'buttonMappingVersion': NativeValue.int(context.mappingVersion),
         if (context.mappingVersion >= 2) ...{

@@ -5,8 +5,10 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'button_style.dart';
 import 'directionality.dart';
 import 'icon.dart';
+import 'icon_button_theme.dart';
 import 'native_control.dart';
 import 'section_row_scope.dart';
 import 'stack.dart';
@@ -133,14 +135,16 @@ class ListTile extends NativeControl {
   };
 
   @override
-  Widget? get child {
-    if (!_hasComposedLeading && !_hasComposedTrailing) return null;
+  Widget? get child => _slotWidgets(_hasComposedTrailing);
+
+  Widget? _slotWidgets(bool trailingIsLive) {
+    if (!_hasComposedLeading && !trailingIsLive) return null;
     return ListTileSlots(
       children: [
         if (_hasComposedLeading)
           ListTileChildAnchor(side: ListTileSide.leading, child: leading!),
 
-        if (_hasComposedTrailing)
+        if (trailingIsLive)
           ListTileChildAnchor(side: ListTileSide.trailing, child: trailing!),
       ],
     );
@@ -185,18 +189,23 @@ class ListTile extends NativeControl {
     LayoutNode node,
     NativeControlRootElement root,
   ) {
-    final configuration = _descriptor(context, root);
+    final trailingIsLive = listTileComposesTrailing(this, context, root);
+    final configuration = _descriptor(context, root, trailingIsLive);
     final serial = root.measurementContext!.metricContextSerial;
     (node as _ListTileLayoutNode).configure(
       serial,
       configuration,
       leading: _hasComposedLeading,
-      trailing: _hasComposedTrailing,
+      trailing: trailingIsLive,
       taggedSlots: root.supportsListTileChildSlots,
     );
   }
 
-  String _descriptor(BuildContext context, NativeControlRootElement root) {
+  String _descriptor(
+    BuildContext context,
+    NativeControlRootElement root,
+    bool trailingIsLive,
+  ) {
     final native = root.measurementContext;
     final position = SectionRowScope.maybeOf(context)?.position;
     final role = _sectionRole;
@@ -232,7 +241,7 @@ class ListTile extends NativeControl {
       ]);
     }
 
-    if (_hasComposedTrailing && !root.supportsListTileChildSlots) {
+    if (trailingIsLive && !root.supportsListTileChildSlots) {
       throw UnsupportedError(
         'A live ListTile trailing widget requires ListTile child slots.',
       );
@@ -252,7 +261,8 @@ class ListTile extends NativeControl {
         native,
         position: position == null ? 0 : position.index + 1,
         projectLeading: !_hasComposedLeading,
-        projectTrailing: !_hasComposedTrailing,
+        projectTrailing: !trailingIsLive,
+        supportsIconColor: root.supportsListTileIconColor,
         supportsStyles: root.supportsListTileStyles,
         hideSeparator: ListTileSeparatorScope.hidesSeparators(context),
       ),
@@ -279,7 +289,19 @@ void activateGroupedListAccessory(ListTile row) => row._trailingTap?.call();
 
 bool listTileComposesLeading(ListTile row) => row._hasComposedLeading;
 
-bool listTileComposesTrailing(ListTile row) => row._hasComposedTrailing;
+bool listTileComposesTrailing(
+  ListTile row,
+  BuildContext context,
+  NativeControlRootElement? root,
+) {
+  if (row._hasComposedTrailing) return true;
+  if (row.trailing is! IconButton || root?.supportsListTileChildSlots != true) {
+    return false;
+  }
+
+  final style = IconButtonTheme.of(context).style;
+  return style != null && style != const ButtonStyle();
+}
 
 /// Shared intent for the Android leaf and the iOS committed data source.
 List<Object?> describeGroupedListRow(
@@ -289,9 +311,11 @@ List<Object?> describeGroupedListRow(
   int position = 0,
   required bool supportsStyles,
   required bool supportsLiveSlots,
+  required bool trailingIsLive,
+  required bool supportsIconColor,
 }) {
   final leading = supportsLiveSlots && row._hasComposedLeading;
-  final trailing = supportsLiveSlots && row._hasComposedTrailing;
+  final trailing = supportsLiveSlots && trailingIsLive;
   final fields = _describeListTile(
     row,
     context,
@@ -300,6 +324,7 @@ List<Object?> describeGroupedListRow(
     projectLeading: !leading,
     projectTrailing: !trailing,
     supportsStyles: supportsStyles,
+    supportsIconColor: supportsIconColor,
   );
   if (!leading && !trailing) return fields;
   final style = fields[0] == 4 ? fields[14] : null;
@@ -324,13 +349,20 @@ List<Object?> _describeListTile(
   required bool projectLeading,
   required bool projectTrailing,
   required bool supportsStyles,
+  required bool supportsIconColor,
   bool hideSeparator = false,
 }) {
   final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
   final title = _textSlot(row.title, 'title');
   final subtitle = _textSlot(row.subtitle, 'subtitle');
   final leading = projectLeading
-      ? _iconSlot(context, native, row.leading, 'leading')
+      ? _iconSlot(
+          context,
+          native,
+          row.leading,
+          'leading',
+          supportsColor: supportsIconColor,
+        )
       : null;
   final accessory = projectTrailing ? row.trailing : null;
   final action = accessory is IconButton ? accessory : null;
@@ -343,6 +375,7 @@ List<Object?> _describeListTile(
     action?.icon ?? accessory,
     'trailing',
     actionable: action != null,
+    supportsColor: supportsIconColor,
   );
   final titleStyle = _styleFields(title?.style);
   final subtitleStyle = _styleFields(subtitle?.style);
@@ -432,6 +465,7 @@ List<Object>? _iconSlot(
   Widget? child,
   String slot, {
   bool actionable = false,
+  required bool supportsColor,
 }) {
   if (child == null) return null;
   if (child is! Icon || !_canProjectListIcon(child, actionable: actionable)) {
@@ -441,13 +475,19 @@ List<Object>? _iconSlot(
     );
   }
   final resource = child.resolveResource(context, native)!;
-  if (resource.symbol case final name?) return [1, name];
+  final tint = supportsColor && !actionable
+      ? plainIconThemeColor(context)
+      : null;
+  if (resource.symbol case final name?) {
+    return [1, name, if (tint != null) tint.value];
+  }
   final glyph = resource.glyph!;
   return [
     2,
     glyph.selector(FontWeight.normal),
     glyph.codePoint,
     child.mirrored(context),
+    if (tint != null) tint.value,
   ];
 }
 
@@ -487,6 +527,48 @@ bool _canProjectPlainText(Text child) =>
 
 class _ListTileElement extends NativeControlElement {
   _ListTileElement(super.widget);
+
+  ListTile get _row => widget as ListTile;
+
+  bool get _trailingIsLive => listTileComposesTrailing(_row, this, root);
+
+  bool get _hasTrailingAnchor {
+    final slots = child?.widget;
+    return slots is ListTileSlots &&
+        slots.children.any(
+          (anchor) =>
+              anchor is ListTileChildAnchor &&
+              anchor.side == ListTileSide.trailing,
+        );
+  }
+
+  @override
+  Widget? get controlChild => _row._slotWidgets(_trailingIsLive);
+
+  @override
+  Map<String, Function> get callbacks => {
+    if (_row.onTap case final tap? when _row.enabled) 'onTap': tap,
+    if (_row._trailingTap case final tap? when !_hasTrailingAnchor)
+      'onTrailingTap': tap,
+  };
+
+  @override
+  void performRebuild() {
+    if (_hasTrailingAnchor != _trailingIsLive) {
+      reconcileControlChild();
+      root.markEventsChanged(nativeId);
+    }
+    super.performRebuild();
+  }
+
+  @override
+  void update(NativeControl newWidget) {
+    final hadTrailingAnchor = _hasTrailingAnchor;
+    super.update(newWidget);
+    if (hadTrailingAnchor != _hasTrailingAnchor) {
+      root.markEventsChanged(nativeId);
+    }
+  }
 
   @override
   void Function(Element?)? prepareIncompatibleChildReplacement(

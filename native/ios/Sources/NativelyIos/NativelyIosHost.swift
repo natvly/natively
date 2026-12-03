@@ -4334,11 +4334,11 @@ public final class NativelyIosHost: NSObject {
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 case "NativeGroupedList":
-                    guard (3...10).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (3...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativePlainList":
-                    guard (5...10).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (5...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativeListTile":
-                    guard (4...10).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (4...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType

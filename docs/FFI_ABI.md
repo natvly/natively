@@ -2852,3 +2852,16 @@ requests outside rendering callbacks. It includes visible rows, nearby
 rows, any pending programmatic destination, and the current focused
 anchor. The actual layout, attachment and target offset wait for the
 acknowledged shadow-validated row anchors.
+
+### Projected ListTile icon color (ADR-0069)
+
+UIKit capability 11 and Android capability 8 add an optional final
+unsigned 32-bit ARGB integer to their existing projected decorative
+ListTile icon tuples. UIKit accepts `[1, sfSymbol, argb]`. Android accepts
+`[2, selector, codePoint, mirror, argb]`. Omission keeps the original
+resource tuple and native tint. Null, Boolean, fractional and out-of-range
+values are invalid. A projected actionable trailing accessory cannot carry
+this field. A themed trailing IconButton instead uses the existing live
+slot on hosts that support it. Both grouped and ordinary descriptors and
+NATM 30 use the same resource encoding. All row, fit, and event envelopes
+retain their existing versions.

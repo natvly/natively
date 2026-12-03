@@ -11,6 +11,114 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:test/test.dart';
 
 void main() {
+  for (final (platform, version, supportsTint, supportsSlots) in [
+    (1, 11, true, true),
+    (2, 8, true, true),
+    (1, 10, false, true),
+    (2, 7, false, true),
+    (1, 7, false, false),
+    (2, 6, false, false),
+  ]) {
+    for (final grouped in [false, true]) {
+      test(
+        'tile icon theme retains row identity on host $platform/$version (grouped: $grouped)',
+        () {
+          const first = Color(0xff107430);
+          const changed = Color(0xffd13b52);
+          final measure = _Measure();
+          final (root, layout) = _mount(
+            _TileIconThemeFixture(grouped: grouped, foreground: first),
+            measure,
+            platform: platform,
+            capability: version,
+          );
+          final hasGroupedOwner = grouped && platform == 1;
+
+          (Object, List<Object?>, NativeNode) row() {
+            if (hasGroupedOwner) {
+              final list = _node(root, 'NativeGroupedList');
+              final section = _sections(list).single;
+              final record =
+                  (section[3] as List<Object?>).single as List<Object?>;
+              return (record[0]!, record[1] as List<Object?>, list);
+            }
+            final tile = _node(root, 'NativeListTile');
+            return (tile.id, _tileDescriptor(tile), tile);
+          }
+
+          final (rowID, initial, _) = row();
+          final originalIcon = (initial[7] as List<Object?>)
+              .take(platform == 1 ? 2 : 4)
+              .toList();
+          final originalAction = initial[8] as List<Object?>;
+          expect(originalAction, hasLength(platform == 1 ? 2 : 4));
+          expect(initial[7], [...originalIcon, if (supportsTint) first.value]);
+          expect(initial[9], 'Info');
+
+          for (final (foreground, themed, explicit) in [
+            (changed, true, null),
+            (changed, false, const Color(0xff0a54bc)),
+            (null, false, null),
+          ]) {
+            _replace(
+              root,
+              layout,
+              _TileIconThemeFixture(
+                grouped: grouped,
+                foreground: foreground,
+                themed: themed,
+                explicit: supportsSlots ? explicit : null,
+              ),
+              measure,
+              version,
+            );
+            final (retained, fields, native) = row();
+            final liveLeading = explicit != null && supportsSlots;
+            final liveTrailing = themed && supportsSlots;
+            expect(retained, rowID);
+            expect(
+              fields[7],
+              liveLeading
+                  ? null
+                  : [
+                      ...originalIcon,
+                      if (supportsTint && foreground != null) foreground.value,
+                    ],
+            );
+            expect(fields[8], liveTrailing ? null : originalAction);
+            expect(fields[9], liveTrailing ? null : 'Info');
+            if (liveLeading || liveTrailing) {
+              expect(fields.first, 5);
+              expect(fields[13] != null, liveLeading);
+              expect(fields[14] != null, liveTrailing);
+            }
+            if (!hasGroupedOwner) {
+              expect(
+                native.eventTypes.contains('onTrailingTap'),
+                isNot(liveTrailing),
+              );
+              if (liveLeading) {
+                expect(
+                  root
+                      .materialise(root)
+                      .nodes
+                      .values
+                      .any(
+                        (node) =>
+                            node.viewType.value == 'UILabel' &&
+                            node.properties['textColor'] ==
+                                NativeValue.color(explicit.value),
+                      ),
+                  isTrue,
+                );
+              }
+            }
+          }
+        },
+      );
+    }
+  }
+
   test('grouped canvas resolves and clears inherited colors on both hosts', () {
     const component = Color(0x80667788);
     const scaffold = Color(0xff334455);
@@ -1466,6 +1574,14 @@ class _Measure extends FakeIntrinsicMeasurementService {
   final requests = <ListTileMeasurementRequest>[];
 
   @override
+  MeasurementResult measureSymbol(SystemSymbolMeasurementRequest request) =>
+      const MeasurementResult(size: Size(24, 24));
+
+  @override
+  MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) =>
+      const MeasurementResult(size: Size(44, 44));
+
+  @override
   double measureNavigationBar({
     required double width,
     required double maxHeight,
@@ -1503,7 +1619,10 @@ class _Measure extends FakeIntrinsicMeasurementService {
       osMajorVersion: osMajorVersion,
       osMinorVersion: osMajorVersion == null ? null : 0,
       osPatchVersion: osMajorVersion == null ? null : 0,
-      mappingVersion: 9,
+      mappingVersion: platform == 2 ? 3 : 9,
+      nativeThemeVersion: 1,
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       metricContextSerial: 13,
       density: 3,
       locale: 'en',
@@ -1741,6 +1860,75 @@ class _PaddedProfile extends StatelessWidget {
 
         const Section(children: [ListTile(title: Text('Title goes here'))]),
       ],
+    );
+  }
+}
+
+class _TileIconThemeFixture extends StatelessWidget {
+  const _TileIconThemeFixture({
+    required this.grouped,
+    this.foreground,
+    this.themed = false,
+    this.explicit,
+  });
+
+  final bool grouped;
+  final Color? foreground;
+  final bool themed;
+  final Color? explicit;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = this.foreground;
+    final tile = ListTile(
+      key: const ValueKey('member'),
+
+      title: const Text('Member'),
+
+      leading: Icon.adaptive(
+        material: Icons.notifications,
+        sfSymbol: SFSymbols.bell,
+        color: explicit,
+      ),
+
+      trailing: IconButton(
+        onPressed: () {},
+
+        icon: const Icon.adaptive(
+          material: Icons.info,
+          sfSymbol: SFSymbols.infoCircle,
+          semanticLabel: 'Info',
+        ),
+      ),
+    );
+    return Theme(
+      data: ThemeData(
+        brightness: Brightness.light,
+        colorScheme: foreground == null
+            ? null
+            : ColorScheme.fromSeed(
+                seedColor: foreground,
+                onSurface: foreground,
+              ),
+      ),
+
+      child: IconButtonTheme(
+        data: IconButtonThemeData(
+          style: themed
+              ? const ButtonStyle(
+                  foregroundColor: WidgetStatePropertyAll(Color(0xffa02ad0)),
+                )
+              : null,
+        ),
+
+        child: grouped
+            ? ListView(
+                children: [
+                  Section(children: [tile]),
+                ],
+              )
+            : tile,
+      ),
     );
   }
 }

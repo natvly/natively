@@ -51,6 +51,10 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     private var titleDefaults = TextDefaults(title)
     private var subtitleDefaults = TextDefaults(subtitle)
     private var rowStyle: RowStyle? = null
+    private var leadingTint: Int? = null
+    private var trailingTint: Int? = null
+    private var nativeLeadingTint = leading.imageTintList
+    private var nativeTrailingTint = decoration.imageTintList
 
     var onTap: (() -> Unit)? = null
     var onTrailingTap: (() -> Unit)? = null
@@ -145,6 +149,9 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         if (rowStyle?.subtitle != null || previousStyle?.subtitle != null) {
             applyTextStyle(subtitle, rowStyle?.subtitle, subtitleDefaults)
         }
+        leadingTint = input.leadingTint
+        trailingTint = input.trailingTint
+        applyIconTints()
         applyIcon(leading, input.leading, input.enabled)
         applyIcon(decoration, input.trailing.takeIf { input.trailingLabel == null }, input.enabled)
 
@@ -215,6 +222,11 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         view.isEnabled = enabled
     }
 
+    private fun applyIconTints() {
+        leading.imageTintList = leadingTint?.let(ColorStateList::valueOf) ?: nativeLeadingTint
+        decoration.imageTintList = trailingTint?.let(ColorStateList::valueOf) ?: nativeTrailingTint
+    }
+
     fun refreshAppearance(reference: NativelyListTile) {
         segmentedBackground = reference.segmentedBackground
         standardBackground = reference.standardBackground
@@ -224,8 +236,9 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         subtitleDefaults = reference.subtitleDefaults
         applyTextStyle(title, rowStyle?.title, titleDefaults)
         applyTextStyle(subtitle, rowStyle?.subtitle, subtitleDefaults)
-        leading.imageTintList = reference.leading.imageTintList
-        decoration.imageTintList = reference.decoration.imageTintList
+        nativeLeadingTint = reference.nativeLeadingTint
+        nativeTrailingTint = reference.nativeTrailingTint
+        applyIconTints()
         accessory.iconTint = reference.accessory.iconTint
         accessory.rippleColor = reference.accessory.rippleColor
         sectionLabel?.setTextColor(MaterialColors.getColor(reference, MaterialR.attr.colorOnSurfaceVariant))
@@ -271,6 +284,8 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         val tagged: Boolean = false,
     )
 
+    private data class ProjectedIcon(val glyph: Drawable, val tint: Int?)
+
     internal data class Configuration(
         val rtl: Boolean,
         val position: Int,
@@ -288,6 +303,8 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         val style: RowStyle? = null,
         val trailingSize: Pair<Double, Double>? = null,
         val taggedSlots: Boolean = false,
+        val leadingTint: Int? = null,
+        val trailingTint: Int? = null,
     ) {
         val childSlots: ChildSlots
             get() = ChildSlots(leadingSize != null, trailingSize != null, taggedSlots)
@@ -338,16 +355,23 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(color != null || size != null || weight != null || italic != null || family != null)
                         return RowStyle.Text(color, size, weight, italic, family)
                     }
-                    fun icon(): Drawable {
+                    fun icon(): ProjectedIcon {
                         reader.beginArray()
                         require(integer() == 2)
                         val selector = string()
                         require(selector.isNotEmpty() && selector.length <= 512)
                         val codePoint = integer()
                         val mirror = reader.nextBoolean()
+                        val tint = if (reader.hasNext()) {
+                            require(reader.peek() == JsonToken.NUMBER)
+                            val argb = reader.nextString().toBigDecimal().longValueExact()
+                            require(argb in 0..0xffffffffL)
+                            NativelyTextStyleResolver.resolveColor(argb)
+                        } else null
                         reader.endArray()
-                        return NativelyTextStyleResolver.bundledGlyph(context, selector, codePoint,
+                        val glyph = NativelyTextStyleResolver.bundledGlyph(context, selector, codePoint,
                             24.0, mirror, context.resources.displayMetrics.density)
+                        return ProjectedIcon(glyph, tint)
                     }
 
                     reader.beginArray()
@@ -402,14 +426,14 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     reader.endArray()
                     require(reader.peek() == JsonToken.END_DOCUMENT)
                     require((title != null || titleLabel == null) && (subtitle != null || subtitleLabel == null))
-                    require(trailingLabel == null || trailingLabel.isNotBlank() && trailing != null)
+                    require(trailingLabel == null || trailingLabel.isNotBlank() && trailing != null && trailing.tint == null)
                     require(!trailingEnabled || trailingLabel != null)
                     if (version == 2) {
                         require(title != null && subtitle == null && leading == null && trailing == null && !hasAction && enabled)
                     }
                     Configuration(direction == 0, position, title, subtitle, titleLabel, subtitleLabel,
-                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled, leadingSize, style,
-                        trailingSize, version == 5)
+                        leading?.glyph, trailing?.glyph, trailingLabel, hasAction, enabled, trailingEnabled,
+                        leadingSize, style, trailingSize, version == 5, leading?.tint, trailing?.tint)
                 }
             }.getOrNull()
         }

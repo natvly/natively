@@ -584,11 +584,11 @@ extension NativelyIosHost {
             if viewType == "UIView" {
                 switch value {
                 case .boolValue, .nullValue: return true
-                case .colorValue: return natively_ios_list_tile_version() == 10
+                case .colorValue: return (10...11).contains(natively_ios_list_tile_version())
                 default: return false
                 }
             }
-            guard viewType == "NativeGroupedList", natively_ios_list_tile_version() == 10 else { return false }
+            guard viewType == "NativeGroupedList", (10...11).contains(natively_ios_list_tile_version()) else { return false }
             switch value {
             case .colorValue, .boolValue(false), .nullValue: return true
             default: return false

@@ -325,7 +325,7 @@ class NativeControlElement extends NativeHostElement {
       );
     }
     if (!hasNativeOwnedGeometry) attachToLayoutHost();
-    _reconcileChild();
+    reconcileControlChild();
     performRebuild();
   }
 
@@ -340,7 +340,7 @@ class NativeControlElement extends NativeHostElement {
     if (reconcileChildBeforeProperties) {
       super.update(newWidget);
       try {
-        _reconcileChild();
+        reconcileControlChild();
         performRebuild();
       } catch (_) {
         if (_child?.isActive == false) _child = null;
@@ -370,7 +370,7 @@ class NativeControlElement extends NativeHostElement {
     )) {
       _root.markEventsChanged(nativeId);
     }
-    _reconcileChild();
+    reconcileControlChild();
   }
 
   /// Updates the layout attachment when a retained native owner changes role.
@@ -398,10 +398,13 @@ class NativeControlElement extends NativeHostElement {
     }
   }
 
-  void _reconcileChild() {
-    if (control.child != null || _child != null) {
+  Widget? get controlChild => control.child;
+
+  void reconcileControlChild() {
+    final configuration = controlChild;
+    if (configuration != null || _child != null) {
       final oldChild = _child;
-      _child = updateChild(_child, control.child, null);
+      _child = updateChild(_child, configuration, null);
       if (!hasNativeOwnedGeometry &&
           (layoutNode.needsLayout || !identical(oldChild, _child))) {
         markNativeGeometryChanged();
@@ -546,68 +549,47 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final bool supportsSectionHeading;
   final int listTileVersion;
   bool get supportsMaterialGroupedList =>
-      (listTileVersion == 2 ||
-          listTileVersion == 4 ||
-          listTileVersion == 5 ||
-          listTileVersion == 6 ||
-          listTileVersion == 7) &&
-      measurementContext?.platform == 2;
+      listTileVersion == 2 && measurementContext?.platform == 2 ||
+      _hasAndroidListTileVersion(4);
 
-  bool get supportsUIKitGroupedList =>
-      (listTileVersion == 3 ||
-          listTileVersion == 4 ||
-          listTileVersion == 5 ||
-          listTileVersion == 6 ||
-          listTileVersion == 7 ||
-          listTileVersion == 8 ||
-          listTileVersion == 9 ||
-          listTileVersion == 10) &&
-      measurementContext?.platform == 1;
+  bool get supportsUIKitGroupedList => _hasUIKitListTileVersion(3);
 
   bool get supportsStandaloneListTile =>
-      (listTileVersion == 4 &&
-          (measurementContext?.platform == 1 ||
-              measurementContext?.platform == 2)) ||
+      listTileVersion == 4 && measurementContext?.platform == 1 ||
       supportsUIKitPlainList ||
-      ((listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
-          measurementContext?.platform == 2);
+      _hasAndroidListTileVersion(4);
 
-  bool get supportsUIKitPlainList =>
-      (listTileVersion == 5 ||
-          listTileVersion == 6 ||
-          listTileVersion == 7 ||
-          listTileVersion == 8 ||
-          listTileVersion == 9 ||
-          listTileVersion == 10) &&
-      measurementContext?.platform == 1;
+  bool get supportsUIKitPlainList => _hasUIKitListTileVersion(5);
 
-  bool get supportsUIKitGroupedContent =>
-      (listTileVersion >= 6 && listTileVersion <= 10) &&
-      measurementContext?.platform == 1;
+  bool get supportsUIKitGroupedContent => _hasUIKitListTileVersion(6);
 
   bool get supportsUIKitGroupedAutomaticInsets =>
-      (listTileVersion == 9 || listTileVersion == 10) &&
-      measurementContext?.platform == 1 &&
+      _hasUIKitListTileVersion(9) &&
       (measurementContext?.osMajorVersion ?? 0) >= 26;
 
-  bool get supportsUIKitGroupedCanvasColor =>
-      listTileVersion == 10 && measurementContext?.platform == 1;
+  bool get supportsUIKitGroupedCanvasColor => _hasUIKitListTileVersion(10);
 
   bool get supportsListTileStyles =>
-      ((listTileVersion >= 7 && listTileVersion <= 10) &&
-          measurementContext?.platform == 1) ||
-      ((listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
-          measurementContext?.platform == 2);
+      _hasUIKitListTileVersion(7) || _hasAndroidListTileVersion(5);
 
   bool get supportsMaterialGroupedListTileLeading =>
-      (listTileVersion == 6 || listTileVersion == 7) &&
-      measurementContext?.platform == 2;
+      _hasAndroidListTileVersion(6);
 
-  bool get supportsListTileChildSlots => switch (measurementContext?.platform) {
-    1 => listTileVersion >= 8 && listTileVersion <= 10,
-    2 => listTileVersion == 7,
-    _ => false,
-  };
+  bool get supportsListTileChildSlots =>
+      _hasUIKitListTileVersion(8) || _hasAndroidListTileVersion(7);
+
+  bool get supportsListTileIconColor =>
+      _hasUIKitListTileVersion(11) || _hasAndroidListTileVersion(8);
+
+  bool _hasUIKitListTileVersion(int first) =>
+      measurementContext?.platform == 1 &&
+      listTileVersion >= first &&
+      listTileVersion <= 11;
+
+  bool _hasAndroidListTileVersion(int first) =>
+      measurementContext?.platform == 2 &&
+      listTileVersion >= first &&
+      listTileVersion <= 8;
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>

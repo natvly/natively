@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.listitem.ListItemCardView
@@ -20,6 +21,49 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class, sdk = [27, 34])
 class NativelyListTileTest {
     private val context = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun projectedIconTintUpdatesBothRolesAndClearsOnTheSameNativeRow() {
+        val icon = """[2,"[\"natively_widgets\",\"MaterialIcons\",400,\"normal\"]",59530,false]"""
+        fun tinted(argb: String) = icon.dropLast(1) + ",$argb]"
+        fun row(leading: String, trailing: String, label: String = "null") =
+            """[1,1,1,"Member",null,null,null,$leading,$trailing,$label,false,true,false]"""
+
+        for (invalid in listOf("null", "true", "-1", "1.25", "4294967296", "1,2")) {
+            assertNull(invalid, NativelyListTile.Configuration.decode(context, row(tinted(invalid), icon)))
+        }
+        assertNull(NativelyListTile.Configuration.decode(context, row(icon, tinted("4279246896"), "\"Info\"")))
+        val plain = requireNotNull(NativelyListTile.Configuration.decode(context, row(icon, icon)))
+        val styled = requireNotNull(NativelyListTile.Configuration.decode(context,
+            row(tinted("4279246896"), tinted("4294918211"))))
+        val native = NativelyListTile.create(context)
+        fun named(role: String): ImageView = native.findViewById(context.resources.getIdentifier(
+            "natively_list_tile_$role", "id", context.packageName,
+        ))
+        val leading = named("leading")
+        val trailing = named("decoration")
+        val baselineLeading = leading.imageTintList
+        val baselineTrailing = trailing.imageTintList
+        val density = context.resources.displayMetrics.density
+        native.configure(plain)
+        val height = native.fit(400.0, -1.0, density)
+
+        native.configure(styled)
+        assertEquals(0xff102030.toInt(), leading.imageTintList?.defaultColor)
+        assertEquals(0xffff4043.toInt(), trailing.imageTintList?.defaultColor)
+        assertEquals(height, native.fit(400.0, -1.0, density), 0.01)
+        native.refreshAppearance(NativelyListTile.create(context))
+        assertEquals(0xff102030.toInt(), leading.imageTintList?.defaultColor)
+        assertEquals(0xffff4043.toInt(), trailing.imageTintList?.defaultColor)
+
+        native.configure(plain)
+        assertSame(leading, named("leading"))
+        assertSame(trailing, named("decoration"))
+        for (state in listOf(intArrayOf(android.R.attr.state_enabled), intArrayOf(-android.R.attr.state_enabled))) {
+            assertEquals(baselineLeading?.getColorForState(state, 0), leading.imageTintList?.getColorForState(state, 0))
+            assertEquals(baselineTrailing?.getColorForState(state, 0), trailing.imageTintList?.getColorForState(state, 0))
+        }
+    }
 
     @Test
     fun styledRowUsesNativePaddingAndHeightFloorAndClearsOnTheSameCard() {

@@ -25,11 +25,17 @@ import 'section.dart';
 import 'sized_box.dart';
 import 'text.dart';
 
+typedef _GroupedRow = ({
+  ListTile tile,
+  List<Object?> fields,
+  bool trailingIsLive,
+});
+
 typedef GroupedSection = ({
   Key? key,
   String? header,
   String? footer,
-  List<({ListTile tile, List<Object?> fields})> rows,
+  List<_GroupedRow> rows,
 });
 
 typedef GroupedListBands = ({
@@ -81,6 +87,7 @@ List<GroupedSection> readGroupedSections(
   ConfiguredButtonMeasurementContext host,
 ) {
   final sections = <GroupedSection>[];
+  final root = groupedSectionRootOf(context);
   for (final entry in entries) {
     if (entry is! Section || entry.runtimeType != Section) {
       throw UnsupportedError(
@@ -96,7 +103,7 @@ List<GroupedSection> readGroupedSections(
     final header = _readLabel(entry.header, 'header');
     final footer = _readLabel(entry.footer, 'footer');
     final rowKeys = <Key>{};
-    final rows = <({ListTile tile, List<Object?> fields})>[];
+    final rows = <_GroupedRow>[];
 
     for (final child in children) {
       if (child is! ListTile || child.runtimeType != ListTile) {
@@ -107,17 +114,18 @@ List<GroupedSection> readGroupedSections(
       if (child.key case final key? when !rowKeys.add(key)) {
         throw ArgumentError('Duplicate ListTile key $key in one Section.');
       }
+      final trailingIsLive = listTileComposesTrailing(child, context, root);
       rows.add((
         tile: child,
+        trailingIsLive: trailingIsLive,
         fields: describeGroupedListRow(
           child,
           context,
           host,
-          supportsStyles:
-              groupedSectionRootOf(context)?.supportsListTileStyles ?? false,
-          supportsLiveSlots:
-              groupedSectionRootOf(context)?.supportsListTileChildSlots ??
-              false,
+          supportsStyles: root?.supportsListTileStyles ?? false,
+          supportsLiveSlots: root?.supportsListTileChildSlots ?? false,
+          supportsIconColor: root?.supportsListTileIconColor ?? false,
+          trailingIsLive: trailingIsLive,
         ),
       ));
     }
@@ -171,7 +179,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
   Map<Object, int> _sectionIDs = {};
   Map<Object, int> _bandIDs = {};
   Map<(Object, Object), int> _rowIDs = {};
-  Map<int, ListTile> _rows = {};
+  Map<int, _GroupedRow> _rows = {};
   Set<int> _requested = {};
   int _lastID = 0;
 
@@ -186,7 +194,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
         (0, child),
     ];
     final rowIDs = <(Object, Object), int>{};
-    final rows = <int, ListTile>{};
+    final rows = <int, _GroupedRow>{};
     var lastID = _lastID;
 
     for (final (index, section) in widget.sections.indexed) {
@@ -206,7 +214,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
         final key = (sectionKey, row.tile.key ?? localIndex);
         final id = _rowIDs[key] ?? ++lastID;
         rowIDs[key] = id;
-        rows[id] = row.tile;
+        rows[id] = row;
         sectionRows.add([id, row.fields]);
       }
 
@@ -241,29 +249,28 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
     final composed =
         canCompose &&
         rows.values.any(
-          (tile) =>
-              listTileComposesLeading(tile) || listTileComposesTrailing(tile),
+          (row) => listTileComposesLeading(row.tile) || row.trailingIsLive,
         );
     final anchors = <Widget>[
       if (ordinary.isNotEmpty) _UIKitGroupedBands(ordinary: ordinary),
 
       if (composed)
         for (final id in _requested)
-          if (rows[id] case final tile?) ...[
-            if (listTileComposesLeading(tile))
+          if (rows[id] case final row?) ...[
+            if (listTileComposesLeading(row.tile))
               ListTileChildAnchor(
                 rowID: id,
                 side: ListTileSide.leading,
 
-                child: tile.leading!,
+                child: row.tile.leading!,
               ),
 
-            if (listTileComposesTrailing(tile))
+            if (row.trailingIsLive)
               ListTileChildAnchor(
                 rowID: id,
                 side: ListTileSide.trailing,
 
-                child: tile.trailing!,
+                child: row.tile.trailing!,
               ),
           ],
     ];
@@ -317,10 +324,10 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
     final row = _rows[id];
     if (row == null) return;
 
-    if (payload[0] == 0 && row.enabled) {
-      row.onTap?.call();
-    } else if (payload[0] == 1) {
-      activateGroupedListAccessory(row);
+    if (payload[0] == 0 && row.tile.enabled) {
+      row.tile.onTap?.call();
+    } else if (payload[0] == 1 && !row.trailingIsLive) {
+      activateGroupedListAccessory(row.tile);
     }
   }
 }

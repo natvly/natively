@@ -158,8 +158,15 @@ allocated by the native row. Each mounted child retains its own keys,
 state, enablement and actions. A keyed reorder of a retained row keeps
 those children. The existing lazy list lifecycle still applies when
 offscreen children leave the retained range. A projected default
-adaptive icon or accessible default trailing IconButton still uses the
-platform's decoration or accessory.
+adaptive icon or unstyled accessible trailing IconButton uses the platform's
+decoration or accessory. UIKit capability 11 and Material capability 8
+give projected decorative icons the same `ColorScheme.onSurface` as
+standalone `Icon.adaptive`. Without a scheme they keep native tint. Explicit
+icon properties use the live child path. A styled component
+`IconButtonTheme` uses the existing live trailing slot, where supported,
+so its own button style and accessibility label are preserved. Earlier
+hosts keep their original projected icon colors and accessory behavior
+where live slots cannot be hosted.
 
 Older compatible binaries retain passive composed leading in ordinary
 rows, plus grouped passive leading with Material capability 6. Live

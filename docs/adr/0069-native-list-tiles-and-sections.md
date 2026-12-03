@@ -3,6 +3,26 @@
 Status: Section accepted. Direct grouped ownership and the existing ListView
 entry point are accepted for integration.
 
+## Projected ListTile icon color
+
+UIKit ListTile capability 11 and Android capability 8 carry the same
+optional semantic foreground resolved by a standalone decorative Icon.
+Explicit Icon options continue through normal child composition. A
+projected plain icon resolves the enclosing ColorScheme.onSurface;
+without one UIKit or Material supplies its native tint. The row's fit and
+mount use the same descriptor. Earlier hosts receive the original icon
+records and keep their original projected tint.
+
+A trailing IconButton with an effective component style uses the existing
+live trailing child where live slots are supported. This preserves the
+button's style, native interaction, accessibility and independent action
+when component styling is applied or cleared. The canonical button uses its
+tooltip or, when omitted, the projected glyph's accessibility label.
+Unstyled default buttons keep the native accessory. Hosts without live
+slots keep the pre-existing mapping for an otherwise projectable button.
+Plain icons never
+read IconButtonTheme. A general inherited IconTheme remains separate.
+
 ## Grouped list background ownership
 
 The grouped viewport resolves `ThemeData.groupedListTheme.backgroundColor`

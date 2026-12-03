@@ -328,8 +328,11 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val version = integer()
                     val direction = integer()
                     val position = integer()
-                    require(direction in 0..1 && ((version == 1 || version == 4) && position in 0..4 ||
-                        version == 2 && position in 5..7 || version == 3 && position == 0))
+                    require(direction in 0..1 && when (version) {
+                        1, 3, 4 -> position in 0..4
+                        2 -> position in 5..7
+                        else -> false
+                    })
                     val title = nullable(::string)
                     val subtitle = nullable(::string)
                     val titleLabel = nullable(::string)
@@ -345,7 +348,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         4 -> nullable(::leadingDimensions)
                         else -> null
                     }
-                    require(leadingSize == null || (leading == null && position == 0))
+                    require(leadingSize == null || leading == null)
                     val style = if (version == 4) {
                         reader.beginArray()
                         val titleStyle = nullable(::textStyle)

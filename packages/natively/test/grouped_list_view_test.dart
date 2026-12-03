@@ -258,6 +258,68 @@ void main() {
     },
   );
 
+  test('Material grouped tile retains and refits its passive leading', () {
+    final measure = _Measure();
+    var hits = 0;
+
+    final (root, layout) = _mount(
+      _GroupedLeadingTile(extent: 56, onTap: () => hits++),
+      measure,
+      platform: 2,
+      capability: 6,
+    );
+    final tile = _node(root, 'NativeListTile');
+    final slot = tile.children.single;
+    final descriptor = _tileDescriptor(tile);
+    expect(descriptor.take(3), [3, 1, 1]);
+    expect(descriptor.skip(13), [56, 56]);
+    expect(jsonDecode(measure.requests.last.configuration), descriptor);
+    _dispatch(root, tile.id, 'onTap', []);
+
+    _replace(
+      root,
+      layout,
+      _GroupedLeadingTile(extent: 42, onTap: () => hits += 2),
+      measure,
+      6,
+    );
+    final updated = _node(root, 'NativeListTile');
+    final styled = _tileDescriptor(updated);
+    expect(updated.id, tile.id);
+    expect(updated.children, [slot]);
+    expect(styled.take(3), [4, 1, 1]);
+    expect(styled[13], [42, 42]);
+    expect(jsonDecode(measure.requests.last.configuration), styled);
+    expect(
+      root.materialise(root).nodes[slot]!.frame,
+      const Rect.fromLTWH(0, 0, 42, 42),
+    );
+    _dispatch(root, updated.id, 'onTap', []);
+    expect(hits, 3);
+  });
+
+  test('old Material host gates composition before fitting a grouped row', () {
+    final (root, _) = _mount(
+      const _GroupedLeadingTile(),
+      _Measure(),
+      platform: 2,
+      capability: 5,
+    );
+    expect(_tileDescriptor(_node(root, 'NativeListTile')).take(3), [1, 1, 1]);
+
+    final unsupported = _Measure();
+    expect(
+      () => _mount(
+        const _GroupedLeadingTile(extent: 56),
+        unsupported,
+        platform: 2,
+        capability: 5,
+      ),
+      throwsUnsupportedError,
+    );
+    expect(unsupported.requests, isEmpty);
+  });
+
   test(
     'shared UIKit demand retains disjoint old and cold destination rows',
     () {
@@ -1261,6 +1323,34 @@ class _FixtureAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         color: Color(0xFF009688),
       ),
+    );
+  }
+}
+
+class _GroupedLeadingTile extends StatelessWidget {
+  const _GroupedLeadingTile({this.extent, this.onTap});
+
+  final double? extent;
+  final void Function()? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        Section(
+          children: [
+            ListTile(
+              key: const ValueKey('retained tile'),
+              onTap: onTap,
+              minTileHeight: extent == 42 ? 70 : null,
+
+              title: const Text('Member'),
+
+              leading: extent == null ? null : _FixtureAvatar(extent!),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -145,12 +145,18 @@ prepares its destination before physical relocation. Existing finite count
 requirements stay in effect. Android uses its existing generic lazy
 viewport and native Material rows.
 
-On UIKit capability 7 and Material capability 5, ListTile accepts native
+On UIKit capability 7 and Material capability 5 or 6, ListTile accepts native
 vertical padding and height minima and explicit glyph fields in a title
 or subtitle's Text.style. UIKit also accepts its preferred headline role
 and explicit subtitle spacing in IOSListTileStyle. IOSListViewStyle can
 hide native UIKit separators. Omitted style and separator fields use the
 native defaults. See the [styled row example](../examples/counter/lib/styled_list_tile_main.dart).
+
+Material capability 6 also accepts a passive composed leading widget in a
+direct grouped row. The leading subtree keeps its own widget identity and
+supplies its measured size to the Material card. The row action and the
+existing projected trailing action still activate independently. Earlier
+Android binaries accept their existing default grouped rows.
 
 See the [complete contract](adr/0069-native-list-tiles-and-sections.md)
 and [ordinary ListTile example](../examples/counter/lib/ordinary_list_tile_main.dart).

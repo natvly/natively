@@ -48,8 +48,8 @@ class ListTileSeparatorScope extends InheritedWidget {
 ///
 /// Title and subtitle accept plain [Text] with an optional accessibility label
 /// and explicit glyph styling on compatible hosts. Leading and trailing accept decorative default-style
-/// adaptive [Icon]s. In an ordinary row, [leading] can also be passive
-/// native-backed widget content, such as a decorated image. Trailing also
+/// adaptive [Icon]s. In ordinary rows and compatible grouped Android rows,
+/// [leading] can also be passive native-backed content such as an image. Trailing
 /// accepts a standard default-style [IconButton] whose adaptive icon has a
 /// nonempty accessibility label. Projected text and icons supply native
 /// content and have no separate keys. Composed
@@ -207,13 +207,21 @@ class ListTile extends NativeControl {
       ]);
     }
 
+    if (position != null &&
+        _hasComposedLeading &&
+        !root.supportsMaterialGroupedListTileLeading) {
+      throw UnsupportedError(
+        'Composed leading in a grouped Android ListTile requires capability 6.',
+      );
+    }
+
     final descriptor = jsonEncode(
       _describeListTile(
         this,
         context,
         native,
         position: position == null ? 0 : position.index + 1,
-        projectLeading: grouped || !_hasComposedLeading,
+        projectLeading: !_hasComposedLeading,
         supportsStyles: root.supportsListTileStyles,
         hideSeparator: ListTileSeparatorScope.hidesSeparators(context),
       ),

@@ -1785,6 +1785,13 @@ Both envelope versions accept valid grouped version 4 rows without a
 composed leading size. Style descriptors are only sent to a capable host.
 Existing geometry and event formats are unchanged.
 
+Android ListTile capability 6 also accepts the existing version 3
+passive leading size and version 4 nullable size pair in grouped row
+positions 1 through 4. The explicit dimensions are mutually exclusive
+with a projected leading icon. The fitting descriptor, canonical
+child relationship and row action events are the same as for an
+ordinary Android row. Section label records still use version 2.
+
 ## AppBar native subtree hosting — ADR-0045
 
 The mutation ABI remains 8; no opcode is added. Optional

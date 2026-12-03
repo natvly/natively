@@ -2,11 +2,13 @@ package com.natively.android
 
 import android.app.Application
 import android.graphics.Color
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.listitem.ListItemCardView
+import com.google.android.material.listitem.ListItemLayout
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,7 +64,7 @@ class NativelyListTileTest {
             descriptor.replace(",60,60", ",60,true"),
             descriptor.replace(",60,60", ",-1,60"),
             descriptor.replace(",60,60", ",65536,60"),
-            descriptor.replace("[3,1,0,", "[3,1,1,"),
+            descriptor.replace("[3,1,0,", "[3,1,5,"),
         )) {
             assertNull(invalid, NativelyListTile.Configuration.decode(context, invalid))
         }
@@ -82,6 +84,44 @@ class NativelyListTileTest {
         row.configure(parsed.copy(leadingSize = null))
         assertFalse(row.hasLeadingSlot)
         assertEquals(View.GONE, row.leadingSlot.visibility)
+    }
+
+    @Test
+    fun groupedLeadingUsesStockMaterialGroupShapesAndRetainsItsHost() {
+        val cases = listOf(
+            1 to ListItemLayout.POSITION_SINGLE,
+            2 to ListItemLayout.POSITION_FIRST,
+            3 to ListItemLayout.POSITION_MIDDLE,
+            4 to ListItemLayout.POSITION_LAST,
+        )
+        val row = NativelyListTile.create(context)
+        val slot = row.leadingSlot
+        val content = View(row.context)
+        slot.addView(content)
+        val stockCard = ListItemCardView(row.context)
+        val stockGroup = ListItemLayout(row.context).apply { addView(stockCard) }
+        val density = row.resources.displayMetrics.density
+
+        for ((position, stockPosition) in cases) {
+            val record = """[3,1,$position,"Member","Phone",null,null,null,null,null,true,true,false,56,42]"""
+            val parsed = requireNotNull(NativelyListTile.Configuration.decode(row.context, record))
+            row.configure(parsed)
+            row.fit(300.0, -1.0, density)
+            stockGroup.updateAppearance(stockPosition)
+
+            assertSame(slot, row.leadingSlot)
+            assertSame(content, slot.getChildAt(0))
+            assertEquals((56 * density).toInt(), slot.measuredWidth)
+            assertEquals((42 * density).toInt(), slot.measuredHeight)
+            val bounds = RectF(0f, 0f, 300f * density, 64f * density)
+            val expected = stockCard.shapeAppearanceModel
+            val actual = row.card.shapeAppearanceModel
+            assertEquals(expected.topLeftCornerSize.getCornerSize(bounds), actual.topLeftCornerSize.getCornerSize(bounds), 0f)
+            assertEquals(expected.topRightCornerSize.getCornerSize(bounds), actual.topRightCornerSize.getCornerSize(bounds), 0f)
+            assertEquals(expected.bottomLeftCornerSize.getCornerSize(bounds), actual.bottomLeftCornerSize.getCornerSize(bounds), 0f)
+            assertEquals(expected.bottomRightCornerSize.getCornerSize(bounds), actual.bottomRightCornerSize.getCornerSize(bounds), 0f)
+            assertEquals("Member, Phone", row.card.contentDescription)
+        }
     }
 
     @Test

@@ -3,6 +3,17 @@
 Status: Section accepted. Direct grouped ownership and the existing ListView
 entry point are accepted for integration.
 
+## Android grouped passive leading
+
+Android ListTile capability 6 includes capability 5 and accepts the
+existing composed-leading size record in segment positions 1 through 4.
+Dart mounts the leading subtree under the existing keyed row and uses its
+layout size in the fit and mount descriptor. The same Material card and
+leading container own positioning, group chrome and row interaction.
+Older binaries keep their existing ordinary and grouped mappings. Dart
+checks the new feature before asking the host to fit a composed grouped
+row. The iOS table descriptor is unchanged by this amendment.
+
 ## Accepted direct grouped entry point — 3 December 2026
 
 Use the existing `ListView(children: [Section(children: [ListTile(...)])])`

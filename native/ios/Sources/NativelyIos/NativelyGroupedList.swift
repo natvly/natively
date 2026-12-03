@@ -327,6 +327,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     private var reportedMetrics: (offset: Double, maximum: Double)?
     private var deferredCompletion: DispatchWorkItem?
     private lazy var nativeSeparatorStyle = separatorStyle
+    private lazy var nativeCanvasColor = backgroundColor
 
     private lazy var animator = NativelyScrollAnimator(applyOffset: { [weak self] offset in
         guard let self else { return false }
@@ -369,6 +370,11 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         if contentInsetAdjustmentBehavior != behavior {
             contentInsetAdjustmentBehavior = behavior
         }
+    }
+
+    func setCanvasColor(_ color: UIColor?) {
+        let inheritedCanvas = nativeCanvasColor
+        backgroundColor = color ?? inheritedCanvas
     }
 
     override func layoutSubviews() {

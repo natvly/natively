@@ -3,6 +3,32 @@
 Status: Section accepted. Direct grouped ownership and the existing ListView
 entry point are accepted for integration.
 
+## Grouped list background ownership
+
+The grouped viewport resolves `ThemeData.groupedListTheme.backgroundColor`
+first, then the nearest explicitly supplied enclosing Scaffold background,
+then `ThemeData.backgroundColor` or `ColorScheme.surface`. If these are absent,
+the platform supplies its adaptive grouped background. A local Theme that
+omits the component inherits it. An explicitly empty GroupedListThemeData
+clears that inherited component and resumes normal surface resolution.
+The grouped appearance is a Natively extension.
+
+If the enclosing Scaffold has already painted the inherited translucent
+surface, the list exposes that paint through its transparent canvas.
+
+UIKit ListTile capability 10 extends the existing grouped canvas property
+to accept an ARGB value. With horizontal list padding, the existing
+viewport wrapper paints the entire canvas and the native table is
+transparent while the override is active, so translucent fills composite
+once. Without that wrapper the table paints directly. Clearing restores the
+adaptive wrapper and the table's original adaptive color. UIKit owns
+all card, separator, header, selection and inset behavior. Earlier UIKit
+binaries retain their adaptive grouped surfaces.
+
+Android projects the resolved background through the existing viewport
+color property. Its existing Material canvas supplies the fallback.
+Material continues to own cards, selection and native feedback.
+
 ## Ordinary standalone grouped viewport
 
 UIKit ListTile capability 9 includes capability 8. On iOS 26 and later,

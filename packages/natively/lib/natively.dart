@@ -228,6 +228,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         MediaQueryData,
         Theme,
         ThemeData,
+        GroupedListThemeData,
         ThemeMode,
         ColorScheme,
         DynamicSchemeVariant,

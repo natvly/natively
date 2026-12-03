@@ -13,6 +13,7 @@ import 'flex.dart';
 import 'list_tile.dart';
 import 'media_query.dart';
 import 'native_control.dart';
+import 'native_theme.dart';
 import 'padding.dart';
 import 'primary_scroll.dart';
 import 'scroll_controller.dart'
@@ -355,12 +356,21 @@ class _UIKitGroupedViewport extends StatelessWidget {
     final automatic = scope?.automatic == true;
     final supplement = scope?.standaloneBottomPadding ?? 0.0;
     final media = supportsAutomaticInsets ? MediaQuery.maybeOf(context) : null;
+    final background =
+        groupedSectionRootOf(context)?.supportsUIKitGroupedCanvasColor == true
+        ? groupedListBackgroundOf(context)
+        : null;
     final table = _UIKitGroupedList(
       descriptor: descriptor,
       onAction: onAction,
       onDemand: onDemand,
       controller: controller,
       automaticInsets: automatic,
+      canvas: background == null
+          ? null
+          : usesBands
+          ? const NativeValue.bool(false)
+          : NativeValue.color(background.value),
       contentPadding: usesBands
           ? authored.copyWith(bottom: authored.bottom + supplement)
           : null,
@@ -383,6 +393,8 @@ class _UIKitGroupedViewport extends StatelessWidget {
 
     return SizedBox.expand(
       child: _UIKitGroupedCanvas(
+        background: background,
+
         child: Padding(
           padding: EdgeInsets.only(left: authored.left, right: authored.right),
 
@@ -394,14 +406,18 @@ class _UIKitGroupedViewport extends StatelessWidget {
 }
 
 class _UIKitGroupedCanvas extends NativeControl {
-  const _UIKitGroupedCanvas({required super.child});
+  const _UIKitGroupedCanvas({required this.background, required super.child});
+
+  final Color? background;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');
 
   @override
-  Map<String, NativeValue> get properties => const {
-    'groupedListCanvas': NativeValue.bool(true),
+  Map<String, NativeValue> get properties => {
+    'groupedListCanvas': background == null
+        ? const NativeValue.bool(true)
+        : NativeValue.color(background!.value),
   };
 }
 
@@ -453,6 +469,7 @@ class _UIKitGroupedList extends NativeControl {
     required this.onAction,
     this.onDemand,
     this.controller,
+    this.canvas,
     this.contentPadding,
     this.automaticInsets = false,
     super.child,
@@ -462,6 +479,7 @@ class _UIKitGroupedList extends NativeControl {
   final void Function([Object?]) onAction;
   final void Function([Object?])? onDemand;
   final ScrollController? controller;
+  final NativeValue? canvas;
   final EdgeInsets? contentPadding;
   final bool automaticInsets;
 
@@ -471,6 +489,7 @@ class _UIKitGroupedList extends NativeControl {
   @override
   Map<String, NativeValue> get properties => {
     'groupedList': NativeValue.string(descriptor),
+    if (canvas case final value?) 'groupedListCanvas': value,
     if (automaticInsets)
       'groupedListAutomaticInsets': const NativeValue.bool(true),
     if (contentPadding case final padding?) ...{

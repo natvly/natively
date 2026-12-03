@@ -40,7 +40,29 @@ enum _ThemeAspect {
   navigationBarTheme,
   appBarTheme,
   dividerTheme,
+  groupedListTheme,
   colorScheme,
+}
+
+/// Canvas styling for a list with native grouped presentation.
+final class GroupedListThemeData {
+  const GroupedListThemeData({this.backgroundColor});
+
+  /// Paint behind sections and rows. Null uses the page or platform surface.
+  final Color? backgroundColor;
+
+  GroupedListThemeData copyWith({Color? backgroundColor}) {
+    return GroupedListThemeData(
+      backgroundColor: backgroundColor ?? this.backgroundColor,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GroupedListThemeData && other.backgroundColor == backgroundColor;
+
+  @override
+  int get hashCode => backgroundColor.hashCode;
 }
 
 /// Experimental native theme values with per-control semantic color mapping.
@@ -63,9 +85,11 @@ final class ThemeData {
     this.navigationBarTheme = const NavigationBarThemeData(),
     this.appBarTheme = const AppBarThemeData(),
     this.dividerTheme = const DividerThemeData(),
+    GroupedListThemeData? groupedListTheme,
     this.colorScheme,
     bool? useSystemColors,
-  }) : useSystemColors = useSystemColors ?? false;
+  }) : _groupedListTheme = groupedListTheme,
+       useSystemColors = useSystemColors ?? false;
 
   /// Required palette brightness; must match colorScheme.brightness when a scheme is supplied.
   final Brightness brightness;
@@ -102,6 +126,13 @@ final class ThemeData {
 
   /// Application defaults for horizontal and vertical dividers.
   final DividerThemeData dividerTheme;
+
+  final GroupedListThemeData? _groupedListTheme;
+
+  /// Canvas style supplied by this palette. An omitted component can inherit
+  /// from an outer Theme. Supply an empty value to clear that component.
+  GroupedListThemeData get groupedListTheme =>
+      _groupedListTheme ?? const GroupedListThemeData();
 
   /// Optional semantic palette. Only documented native consumers use its roles; null removes it.
   final ColorScheme? colorScheme;
@@ -142,6 +173,7 @@ final class ThemeData {
     NavigationBarThemeData? navigationBarTheme,
     AppBarThemeData? appBarTheme,
     DividerThemeData? dividerTheme,
+    GroupedListThemeData? groupedListTheme,
     ColorScheme? colorScheme,
     bool? useSystemColors,
   }) => ThemeData(
@@ -157,6 +189,7 @@ final class ThemeData {
     navigationBarTheme: navigationBarTheme ?? this.navigationBarTheme,
     appBarTheme: appBarTheme ?? this.appBarTheme,
     dividerTheme: dividerTheme ?? this.dividerTheme,
+    groupedListTheme: groupedListTheme ?? _groupedListTheme,
     colorScheme: colorScheme ?? this.colorScheme,
     useSystemColors: useSystemColors ?? this.useSystemColors,
   );
@@ -177,6 +210,7 @@ final class ThemeData {
           other.navigationBarTheme == navigationBarTheme &&
           other.appBarTheme == appBarTheme &&
           other.dividerTheme == dividerTheme &&
+          other._groupedListTheme == _groupedListTheme &&
           other.colorScheme == colorScheme &&
           other.useSystemColors == useSystemColors;
 
@@ -194,17 +228,18 @@ final class ThemeData {
     navigationBarTheme,
     appBarTheme,
     dividerTheme,
+    _groupedListTheme,
     colorScheme,
     useSystemColors,
   );
 }
 
-/// Virtual inherited scope. Local data replaces the nearest palette completely.
+/// Virtual inherited scope. Local data supplies the palette.
 /// Explicit component values take precedence over semantic color defaults.
 final class Theme extends InheritedModel<Object> {
   const Theme({super.key, required this.data, required super.child});
 
-  /// Complete local palette; it replaces rather than merges the nearest ancestor data.
+  /// Local palette. An omitted grouped-list component can inherit separately.
   final ThemeData data;
 
   void _validate() {
@@ -270,6 +305,10 @@ final class Theme extends InheritedModel<Object> {
   }
 
   @override
+  bool isSupportedAspect(Object aspect) =>
+      aspect != _ThemeAspect.groupedListTheme || data._groupedListTheme != null;
+
+  @override
   bool updateShouldNotify(Theme oldWidget) {
     _validate();
     return data != oldWidget.data;
@@ -302,11 +341,58 @@ final class Theme extends InheritedModel<Object> {
             data.appBarTheme != oldWidget.data.appBarTheme,
           _ThemeAspect.dividerTheme =>
             data.dividerTheme != oldWidget.data.dividerTheme,
+          _ThemeAspect.groupedListTheme =>
+            data._groupedListTheme != oldWidget.data._groupedListTheme,
           _ThemeAspect.colorScheme =>
             data.colorScheme != oldWidget.data.colorScheme,
           _ => false,
         },
       );
+}
+
+/// The nearest explicitly painted Scaffold surface for its content.
+class ScaffoldSurfaceScope extends InheritedWidget {
+  const ScaffoldSurfaceScope({
+    required this.explicitColor,
+    required this.paintedColor,
+    required super.child,
+  });
+
+  final Color? explicitColor;
+  final Color? paintedColor;
+
+  static ScaffoldSurfaceScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ScaffoldSurfaceScope>();
+
+  @override
+  bool updateShouldNotify(ScaffoldSurfaceScope oldWidget) =>
+      explicitColor != oldWidget.explicitColor ||
+      paintedColor != oldWidget.paintedColor;
+}
+
+Color? themedPageSurfaceOf(BuildContext context) {
+  if (context.getInheritedWidgetOfExactType<Theme>() == null) return null;
+  return Theme.backgroundColorOf(context) ??
+      Theme.colorSchemeOf(context)?.surface;
+}
+
+Color? groupedListBackgroundOf(BuildContext context) {
+  final theme = InheritedModel.inheritFrom<Theme>(
+    context,
+    aspect: _ThemeAspect.groupedListTheme,
+  );
+  final component = theme?.data.groupedListTheme.backgroundColor;
+  if (component != null) return component;
+
+  final scaffold = ScaffoldSurfaceScope.maybeOf(context);
+  final surface = scaffold?.explicitColor ?? themedPageSurfaceOf(context);
+  if (surface != null &&
+      surface.alpha < 255 &&
+      surface == scaffold?.paintedColor) {
+    // The Scaffold already composites this fill with its own backdrop.
+    return const Color(0x00000000);
+  }
+  return surface;
 }
 
 AppBarThemeData appBarThemeOf(BuildContext context) {

@@ -73,7 +73,8 @@ export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
-export 'src/native_theme.dart' show Theme, ThemeData, ThemeMode;
+export 'src/native_theme.dart'
+    show GroupedListThemeData, Theme, ThemeData, ThemeMode;
 export 'src/color_scheme.dart';
 export 'src/navigation/android_navigation_bar_appearance.dart';
 export 'src/navigation/activity.dart'

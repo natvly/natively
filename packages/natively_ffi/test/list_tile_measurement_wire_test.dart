@@ -51,7 +51,7 @@ void main() {
   });
 
   test('unsupported hosts never receive unnegotiated measurement requests', () {
-    for (final version in [null, 1, 10]) {
+    for (final version in [null, 1, 11]) {
       final host = _Host(version);
       final transport = FfiMeasurementTransport(bindings: host);
       expect(

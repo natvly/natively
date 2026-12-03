@@ -3058,6 +3058,57 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testGroupedCanvasChangesPaintWithoutChangingUIKitRowsOrInsets() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let configuration = #"[1,false,[[2,"Contacts",null,[[3,[1,1,0,"Alpha","Details",null,null,null,null,null,true,true,false]]]]]]"#
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "UIView"),
+            .setFrame(id: 1, x: 0, y: 0, width: 400, height: 650),
+            .setProperty(id: 1, name: "groupedListCanvas", value: .boolValue(true)),
+            .createNode(id: 2, viewType: "NativeGroupedList"),
+            .setFrame(id: 2, x: 12, y: 0, width: 376, height: 650),
+            .setProperty(id: 2, name: "groupedList", value: .stringValue(configuration)),
+            .insertChild(parentId: 1, childId: 2, index: 0),
+        ]), .ok)
+        let wrapper = try XCTUnwrap(host.nativeView(1))
+        let table = try XCTUnwrap(host.nativeView(2) as? NativelyGroupedList)
+        let stock = UITableView(frame: table.frame, style: .insetGrouped)
+        table.layoutIfNeeded()
+        let row = try XCTUnwrap(table.cellForRow(at: IndexPath(row: 0, section: 0)))
+        let style = table.separatorStyle
+        let inset = table.adjustedContentInset
+        let offset = table.contentOffset
+        let color: UInt32 = 0x805a72c6
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "groupedListCanvas", value: .colorValue(color)),
+            .setProperty(id: 2, name: "groupedListCanvas", value: .boolValue(false)),
+        ]), .ok)
+        XCTAssertEqual(wrapper.backgroundColor?.cgColor.alpha ?? 0, 128.0 / 255, accuracy: 0.001)
+        XCTAssertEqual(table.backgroundColor, UIColor.clear)
+        XCTAssertEqual(apply([
+            .setProperty(id: 2, name: "groupedListCanvas", value: .boolValue(true))
+        ]), .invalidPropertyType)
+        XCTAssertEqual(apply([
+            .setProperty(id: 1, name: "groupedListCanvas", value: .boolValue(true)),
+            .setProperty(id: 2, name: "groupedListCanvas", value: .nullValue),
+        ]), .ok)
+        for appearance in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: appearance)
+            XCTAssertEqual(table.backgroundColor?.resolvedColor(with: traits),
+                stock.backgroundColor?.resolvedColor(with: traits))
+            XCTAssertEqual(wrapper.backgroundColor?.resolvedColor(with: traits),
+                UIColor.systemGroupedBackground.resolvedColor(with: traits))
+        }
+        XCTAssertEqual(table.separatorStyle, style)
+        XCTAssertEqual(table.adjustedContentInset, inset)
+        XCTAssertEqual(table.contentOffset, offset)
+        XCTAssertTrue(table.cellForRow(at: IndexPath(row: 0, section: 0)) === row)
+    }
+
+    @MainActor
     func testGroupedListLiveSlotsValidateSameOwnerStableIDAndRole() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
@@ -3144,7 +3195,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 9)
+        XCTAssertEqual(natively_ios_list_tile_version(), 10)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),

@@ -17,6 +17,7 @@ import 'curves.dart';
 import 'directionality.dart';
 import 'layout_element.dart';
 import 'native_control.dart';
+import 'native_theme.dart';
 import 'primary_scroll.dart';
 import 'scroll_controller.dart';
 import 'scroll_view.dart';
@@ -791,6 +792,12 @@ class LazyScrollView extends NativeControl {
         : null;
     scrollbar?.validateForController(controller);
     final scrollbarVisible = scrollbar != null;
+    final grouped =
+        context is NativeControlElement &&
+        context.root.supportsMaterialGroupedList &&
+        drawsGroupedSections(childrenDelegate);
+    final groupedBackground = grouped ? groupedListBackgroundOf(context) : null;
+
     return {
       'scrollDirection': NativeValue.int(
         scrollDirection == Axis.vertical ? 0 : 1,
@@ -798,10 +805,9 @@ class LazyScrollView extends NativeControl {
       'reverse': NativeValue.bool(reverse),
       if (pageSnapping case final snaps?)
         'scrollPageSnapping': NativeValue.bool(snaps),
-      if (context is NativeControlElement &&
-          context.root.supportsMaterialGroupedList &&
-          drawsGroupedSections(childrenDelegate))
-        'groupedSectionList': const NativeValue.bool(true),
+      if (grouped) 'groupedSectionList': const NativeValue.bool(true),
+      if (groupedBackground case final color?)
+        'backgroundColor': NativeValue.color(color.value),
       'keepsEndVisible': NativeValue.bool(keepsEndVisible),
       if (context != null &&
           NativelyPrimaryScrollScope.contentScrollOf(context))

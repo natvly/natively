@@ -108,12 +108,7 @@ class Scaffold extends StatelessWidget {
     }
     final resize =
         (resizeToAvoidBottomInset ?? true) && pairedShell?.ownsKeyboard != true;
-    final color =
-        backgroundColor ??
-        (context.getInheritedWidgetOfExactType<Theme>() == null
-            ? null
-            : Theme.backgroundColorOf(context) ??
-                  Theme.colorSchemeOf(context)?.surface);
+    final color = backgroundColor ?? themedPageSurfaceOf(context);
 
     final bar = appBar;
     final host = _measurementContext(context);
@@ -191,7 +186,15 @@ class Scaffold extends StatelessWidget {
         padding: EdgeInsets.only(
           bottom: collapsing && resize ? media?.viewInsets.bottom ?? 0 : 0,
         ),
-        child: column,
+
+        child: ScaffoldSurfaceScope(
+          explicitColor:
+              backgroundColor ??
+              ScaffoldSurfaceScope.maybeOf(context)?.explicitColor,
+          paintedColor: color,
+
+          child: column,
+        ),
       ),
     );
   }

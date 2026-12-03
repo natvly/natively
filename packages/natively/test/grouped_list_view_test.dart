@@ -11,10 +11,145 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:test/test.dart';
 
 void main() {
+  test('grouped canvas resolves and clears inherited colors on both hosts', () {
+    const component = Color(0x80667788);
+    const scaffold = Color(0xff334455);
+    const background = Color(0xff223344);
+    const surface = Color(0xff112233);
+    final scheme = ColorScheme.fromSeed(seedColor: surface, surface: surface);
+    const app = ThemeData(
+      brightness: Brightness.light,
+      groupedListTheme: GroupedListThemeData(backgroundColor: component),
+    );
+    final local = ThemeData(
+      brightness: Brightness.light,
+      colorScheme: scheme,
+      backgroundColor: background,
+    );
+    final clear = local.copyWith(
+      groupedListTheme: const GroupedListThemeData(),
+    );
+    expect(clear, isNot(local));
+    expect(
+      app.copyWith(brightness: Brightness.dark).groupedListTheme,
+      app.groupedListTheme,
+    );
+
+    for (final (platform, version) in [(1, 10), (2, 7)]) {
+      final measure = _Measure();
+      final (root, layout) = _mount(
+        _CanvasFixture(app: app, local: local, scaffold: scaffold),
+        measure,
+        platform: platform,
+        capability: version,
+      );
+      final viewport = _node(
+        root,
+        platform == 1 ? 'NativeGroupedList' : 'UIScrollView',
+      );
+      NativeNode canvas() => platform == 1
+          ? root
+                .materialise(root)
+                .nodes
+                .values
+                .singleWhere(
+                  (node) =>
+                      node.viewType.value == 'UIView' &&
+                      node.properties.containsKey('groupedListCanvas'),
+                )
+          : _node(root, 'UIScrollView');
+
+      final canvasID = canvas().id;
+      final colorProperty = platform == 1
+          ? 'groupedListCanvas'
+          : 'backgroundColor';
+      expect(
+        canvas().properties[colorProperty],
+        const NativeValue.color(0x80667788),
+      );
+      if (platform == 1) {
+        expect(
+          viewport.properties['groupedListCanvas'],
+          const NativeValue.bool(false),
+        );
+      }
+
+      for (final (localPalette, page, expected) in [
+        (clear, scaffold, const NativeValue.color(0xff334455)),
+        (clear, const Color(0x80334455), const NativeValue.color(0)),
+        (clear, null, const NativeValue.color(0xff223344)),
+        (
+          ThemeData(
+            brightness: Brightness.light,
+            groupedListTheme: const GroupedListThemeData(),
+            colorScheme: scheme,
+          ),
+          null,
+          const NativeValue.color(0xff112233),
+        ),
+        (
+          const ThemeData(
+            brightness: Brightness.light,
+            groupedListTheme: GroupedListThemeData(),
+          ),
+          null,
+          platform == 1 ? const NativeValue.bool(true) : null,
+        ),
+      ]) {
+        _replace(
+          root,
+          layout,
+          _CanvasFixture(app: app, local: localPalette, scaffold: page),
+          measure,
+          version,
+        );
+        expect(canvas().id, canvasID);
+        expect(_node(root, viewport.viewType.value).id, viewport.id);
+        expect(canvas().properties[colorProperty], expected);
+      }
+      if (platform == 1) {
+        expect(
+          _node(root, 'NativeGroupedList').properties,
+          isNot(contains('groupedListCanvas')),
+        );
+      }
+    }
+  });
+
+  test('older UIKit hosts keep their grouped defaults with a themed app', () {
+    final (root, _) = _mount(
+      const _CanvasFixture(
+        app: ThemeData(
+          brightness: Brightness.light,
+          backgroundColor: Color(0xff112233),
+        ),
+        local: ThemeData(brightness: Brightness.light),
+        scaffold: Color(0xff445566),
+      ),
+      _Measure(),
+      platform: 1,
+      capability: 9,
+    );
+    final canvas = root
+        .materialise(root)
+        .nodes
+        .values
+        .singleWhere(
+          (node) => node.properties.containsKey('groupedListCanvas'),
+        );
+    expect(canvas.viewType.value, 'UIView');
+    expect(
+      canvas.properties['groupedListCanvas'],
+      const NativeValue.bool(true),
+    );
+  });
+
   for (final (version, os, edgeInsets) in [
+    (10, 27, true),
     (9, 27, true),
     (8, 27, false),
     (9, 18, false),
+    (10, 18, false),
   ]) {
     test('grouped viewport follows standalone chrome on iOS $os v$version', () {
       final measure = _Measure();
@@ -1493,6 +1628,39 @@ class _FixtureAvatar extends StatelessWidget {
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: Color(0xFF009688),
+      ),
+    );
+  }
+}
+
+class _CanvasFixture extends StatelessWidget {
+  const _CanvasFixture({
+    required this.app,
+    required this.local,
+    required this.scaffold,
+  });
+
+  final ThemeData app;
+  final ThemeData local;
+  final Color? scaffold;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: app,
+
+      child: Scaffold(
+        backgroundColor: scaffold,
+
+        body: Theme(
+          data: local,
+
+          child: ListView(
+            children: const [
+              Section(children: [ListTile(title: Text('Member'))]),
+            ],
+          ),
+        ),
       ),
     );
   }

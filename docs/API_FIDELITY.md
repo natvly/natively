@@ -19,6 +19,17 @@ standalone `DividerThemeData.lerp`. Natively uses the pinned Material 3
 defaults and the existing physical border radius. Device pixel evidence
 covers both orientations and theme changes while mounted.
 
+## Grouped list background · ADR-0069
+
+Pinned Flutter 3.47.2 has no grouped canvas theme on ListView or its
+ThemeData. Its ListTileThemeData color fields configure individual rows and
+row states. Natively's GroupedListThemeData exposes a single canvas
+`backgroundColor` and resolves it through the existing Theme scope.
+`ThemeData.groupedListTheme` supports construction, copy and value
+comparison. The widget and its scroll ownership stay the same as the
+color changes. Platform defaults and earlier host behavior are described
+in [ADR-0069](adr/0069-native-list-tiles-and-sections.md#grouped-list-background-ownership).
+
 ## Implicit layout animations · ADR-0067
 
 Verified against Flutter 3.47.2 and Dart 3.13.2 at

@@ -165,6 +165,18 @@ Older compatible binaries retain passive composed leading in ordinary
 rows, plus grouped passive leading with Material capability 6. Live
 trailing and interactive leading require the newer host.
 
+The app can set a canvas color for grouped lists through
+`ThemeData.groupedListTheme` with
+`GroupedListThemeData(backgroundColor: color)`. A local Theme that omits
+this component inherits it. An explicitly empty GroupedListThemeData
+clears the inherited component. In the absence of a component color,
+the list uses the nearest explicit Scaffold background, then the theme
+background or color scheme's surface. When these are absent the grouped
+canvas follows the adaptive platform default. Android uses the existing
+Material viewport paint. UIKit capability 10 supports this override and
+earlier hosts retain their native grouped background. Cards, headers,
+separators and press states keep their native appearance.
+
 See the [complete contract](adr/0069-native-list-tiles-and-sections.md)
 and [ordinary ListTile example](../examples/counter/lib/ordinary_list_tile_main.dart).
 

@@ -1749,6 +1749,15 @@ The optional `groupedListCanvas` bool on the table's UIView wrapper
 selects UIKit's adaptive grouped background. Neither the grouped
 descriptor format nor existing scroll and activation events change.
 
+UIKit ListTile capability 10 also accepts a `groupedListCanvas` ARGB
+color on this UIView. The existing Boolean and null values retain
+their meaning. On the `NativeGroupedList` itself, the same key accepts
+ARGB, false for a transparent table under an explicitly colored
+wrapper, and null to restore the native table's original adaptive
+background. This changes paint without replacing the viewport, rows
+or descriptors. Dart omits the new forms on older hosts. Android
+uses the existing grouped viewport and generic `backgroundColor`.
+
 Capability 6 also admits middle bands. For one of these anchors,
 `groupedListContentSlot` is 1 plus the uint32 section ID and is
 encoded in the existing signed integer property. The high bit of the

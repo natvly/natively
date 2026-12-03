@@ -4334,11 +4334,11 @@ public final class NativelyIosHost: NSObject {
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 case "NativeGroupedList":
-                    guard (3...9).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (3...10).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativePlainList":
-                    guard (5...9).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (5...10).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativeListTile":
-                    guard (4...9).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard (4...10).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
@@ -5840,7 +5840,17 @@ public final class NativelyIosHost: NSObject {
                     continue
                 }
                 if name == "groupedListCanvas", let canvas = nativeView(id) {
-                    canvas.backgroundColor = value == .boolValue(true) ? .systemGroupedBackground : .clear
+                    let color: UIColor?
+                    switch value {
+                    case .colorValue(let argb): color = argbToUIColor(argb)
+                    case .boolValue(let native): color = native ? .systemGroupedBackground : .clear
+                    default: color = nil
+                    }
+                    if let table = canvas as? NativelyGroupedList {
+                        table.setCanvasColor(color)
+                    } else {
+                        canvas.backgroundColor = color ?? .clear
+                    }
                     continue
                 }
                 if let grouped = nativeView(id) as? NativelyGroupedList {

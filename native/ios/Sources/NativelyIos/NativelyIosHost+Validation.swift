@@ -581,9 +581,18 @@ extension NativelyIosHost {
             }
 
         case "groupedListCanvas":
-            guard viewType == "UIView" else { return false }
-            if case .boolValue = value { return true }
-            if case .nullValue = value { return true }
+            if viewType == "UIView" {
+                switch value {
+                case .boolValue, .nullValue: return true
+                case .colorValue: return natively_ios_list_tile_version() == 10
+                default: return false
+                }
+            }
+            guard viewType == "NativeGroupedList", natively_ios_list_tile_version() == 10 else { return false }
+            switch value {
+            case .colorValue, .boolValue(false), .nullValue: return true
+            default: return false
+            }
 
         case "groupedListAutomaticInsets":
             guard viewType == "NativeGroupedList" else { return false }

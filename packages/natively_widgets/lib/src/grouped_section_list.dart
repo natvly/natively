@@ -112,6 +112,9 @@ List<GroupedSection> readGroupedSections(
           host,
           supportsStyles:
               groupedSectionRootOf(context)?.supportsListTileStyles ?? false,
+          supportsLiveSlots:
+              groupedSectionRootOf(context)?.supportsListTileChildSlots ??
+              false,
         ),
       ));
     }
@@ -162,6 +165,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
   Map<Object, int> _bandIDs = {};
   Map<(Object, Object), int> _rowIDs = {};
   Map<int, ListTile> _rows = {};
+  Set<int> _requested = {};
   int _lastID = 0;
 
   @override
@@ -225,21 +229,50 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
       ordinary.addAll(suffix.map((child) => (1, child)));
     }
 
+    final canCompose =
+        groupedSectionRootOf(context)?.supportsListTileChildSlots ?? false;
+    final composed =
+        canCompose &&
+        rows.values.any(
+          (tile) => listTileComposesLeading(tile) || listTileComposesTrailing(tile),
+        );
+    final anchors = <Widget>[
+      if (ordinary.isNotEmpty) _UIKitGroupedBands(ordinary: ordinary),
+
+      if (composed)
+        for (final id in _requested)
+          if (rows[id] case final tile?) ...[
+            if (listTileComposesLeading(tile))
+              ListTileChildAnchor(
+                rowID: id,
+                side: ListTileSide.leading,
+
+                child: tile.leading!,
+              ),
+
+            if (listTileComposesTrailing(tile))
+              ListTileChildAnchor(
+                rowID: id,
+                side: ListTileSide.trailing,
+
+                child: tile.trailing!,
+              ),
+          ],
+    ];
     final padding =
         widget.padding?.resolve(Directionality.maybeOf(context)) ??
         EdgeInsets.zero;
     final table = _UIKitGroupedList(
       descriptor: encoded,
       onAction: _handleNativeAction,
+      onDemand: composed ? _handleNativeDemand : null,
       controller: widget.controller,
       contentPadding: bands == null ? null : padding,
-      child: ordinary.isEmpty
-          ? null
-          : ListTileSeparatorScope(
-              hidden: widget.hideSeparators,
+      child: ListTileSeparatorScope(
+        hidden: widget.hideSeparators,
 
-              child: _UIKitGroupedBands(ordinary: ordinary),
-            ),
+        child: ListTileSlots(children: anchors),
+      ),
     );
     if (bands == null) return SizedBox.expand(child: table);
 
@@ -251,6 +284,26 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
         ),
       ),
     );
+  }
+
+  void _handleNativeDemand([Object? payload]) {
+    if (payload is! Uint8List || payload.length < 4) return;
+    final data = ByteData.sublistView(payload);
+    final count = data.getUint16(2, Endian.little);
+    if (payload[0] != 1 ||
+        payload[1] != 0 ||
+        count > 96 ||
+        payload.length != 4 + count * 4) {
+      return;
+    }
+    final next = <int>{
+      for (var index = 0; index < count; index++)
+        data.getUint32(4 + index * 4, Endian.little),
+    };
+    if (next.length == _requested.length && _requested.containsAll(next)) {
+      return;
+    }
+    setState(() => _requested = next);
   }
 
   void _handleNativeAction([Object? payload]) {
@@ -325,6 +378,7 @@ class _UIKitGroupedList extends NativeControl {
   const _UIKitGroupedList({
     required this.descriptor,
     required this.onAction,
+    this.onDemand,
     this.controller,
     this.contentPadding,
     super.child,
@@ -332,6 +386,7 @@ class _UIKitGroupedList extends NativeControl {
 
   final String descriptor;
   final void Function([Object?]) onAction;
+  final void Function([Object?])? onDemand;
   final ScrollController? controller;
   final EdgeInsets? contentPadding;
 
@@ -352,7 +407,10 @@ class _UIKitGroupedList extends NativeControl {
       SingleChildScrollLayoutNode();
 
   @override
-  Map<String, Function> get callbacks => {'groupedListAction': onAction};
+  Map<String, Function> get callbacks => {
+    'groupedListAction': onAction,
+    if (onDemand case final callback?) 'groupedListDemand': callback,
+  };
 
   @override
   NativeControlElement createElement() => _UIKitGroupedListElement(this);

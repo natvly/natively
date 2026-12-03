@@ -383,7 +383,9 @@ public final class NativelyIosHost: NSObject {
     private var plainListIndices: [UInt64: UInt32] = [:]
     private var plainListAllocations: [UInt64: CGRect] = [:]
     private var groupedListSlots: [UInt64: Int] = [:]
+    private var groupedListRowSlots: [UInt64: Int] = [:]
     private var groupedListAllocations: [UInt64: CGRect] = [:]
+    private var listTileChildRoles: [UInt64: Int] = [:]
     #endif
     #if canImport(UIKit)
     private struct StandaloneAccessoryOffer {
@@ -4093,11 +4095,13 @@ public final class NativelyIosHost: NSObject {
         #endif
         #if canImport(UIKit)
         var shadowProgress: [UInt64: [String: NativelyValue]] = [:]
-        var shadowTileSlots: [UInt64: Bool] = [:]
+        var shadowTileSlots: [UInt64: NativelyStandaloneListTile.Configuration] = [:]
+        var shadowTileChildRoles = listTileChildRoles
         var plainCounts: [UInt64: UInt32] = [:]
         var plainIndices = plainListIndices
         var plainAllocations = plainListAllocations.merging(groupedListAllocations) { first, _ in first }
         var groupedSlots = groupedListSlots
+        var groupedRowSlots = groupedListRowSlots
         var groupedConfigurations: [UInt64: NativelyGroupedListConfiguration] = [:]
         var plainRevealAnchors = Set<UInt64>()
         for (id, node) in platformNodes {
@@ -4110,7 +4114,7 @@ public final class NativelyIosHost: NSObject {
         }
         for (id, node) in platformNodes {
             if case .view(let view) = node, let progress = view as? NativelyCircularProgress { shadowProgress[id] = progress.properties }
-            if case .view(let view) = node, let tile = view as? NativelyStandaloneListTile { shadowTileSlots[id] = tile.hasLeadingSlot }
+            if case .view(let tile as NativelyStandaloneListTile) = node { shadowTileSlots[id] = tile.input }
         }
         #endif
         var shadowButtonProperties = configuredButtonProperties
@@ -4328,11 +4332,11 @@ public final class NativelyIosHost: NSObject {
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
                 case "NativeGroupedList":
-                    guard [3, 4, 5, 6, 7].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard [3, 4, 5, 6, 7, 8].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativePlainList":
-                    guard [5, 6, 7].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard [5, 6, 7, 8].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativeListTile":
-                    guard [4, 5, 6, 7].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                    guard [4, 5, 6, 7, 8].contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
                     guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
@@ -4378,9 +4382,11 @@ public final class NativelyIosHost: NSObject {
                 #if canImport(UIKit)
                 hiddenViews.remove(id)
                 shadowTileSlots.removeValue(forKey: id)
+                shadowTileChildRoles.removeValue(forKey: id)
                 plainCounts.removeValue(forKey: id)
                 plainIndices.removeValue(forKey: id)
                 groupedSlots.removeValue(forKey: id)
+                groupedRowSlots.removeValue(forKey: id)
                 groupedConfigurations.removeValue(forKey: id)
                 plainAllocations.removeValue(forKey: id)
                 #endif
@@ -4516,6 +4522,12 @@ public final class NativelyIosHost: NSObject {
                     groupedSlots[id] = Int(role)
                     continue
                 }
+                if name == "groupedListRowSlot" {
+                    guard types[id] == "UIView", case .intValue(let role) = value, (2...0x1ffffffff).contains(role),
+                          groupedRowSlots[id].map({ $0 == Int(role) }) ?? true else { return .invalidPropertyType }
+                    groupedRowSlots[id] = Int(role)
+                    continue
+                }
                 if name == "plainListCount" || name == "plainListIndex" {
                     guard case .intValue(let raw) = value, let number = UInt32(exactly: raw)
                     else { return .invalidPropertyType }
@@ -4528,11 +4540,17 @@ public final class NativelyIosHost: NSObject {
                     }
                     continue
                 }
+                if name == "listTileChildSlot" {
+                    guard types[id] == "UIView", case .intValue(let raw) = value, (0...1).contains(raw),
+                          shadowTileChildRoles[id].map({ $0 == Int(raw) }) ?? true else { return .invalidPropertyType }
+                    shadowTileChildRoles[id] = Int(raw)
+                    continue
+                }
                 if name == "listTile" {
                     guard types[id] == "NativeListTile", case .stringValue(let descriptor) = value,
                           let row = NativelyGroupedListConfiguration.decodeStandalone(descriptor)
                     else { return .invalidPropertyType }
-                    shadowTileSlots[id] = row.leadingSize != nil
+                    shadowTileSlots[id] = row
                     continue
                 }
                 #endif
@@ -4638,10 +4656,10 @@ public final class NativelyIosHost: NSObject {
                           shadowEvents.insert(key).inserted else { return .invalidPropertyType }
                     continue
                 }
-                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll"].contains(eventType) {
+                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll", "groupedListDemand"].contains(eventType) {
                     let key = EventKey(nodeId: id, eventType: eventType)
                     guard types[id] == "NativeGroupedList",
-                          ["groupedListAction", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          ["groupedListAction", "groupedListScroll", "groupedListDemand", "scrollAnimationEnd"].contains(eventType),
                           shadowEvents.insert(key).inserted else { return .invalidPropertyType }
                     continue
                 }
@@ -4677,10 +4695,10 @@ public final class NativelyIosHost: NSObject {
                           shadowEvents.remove(key) != nil else { return .invalidPropertyType }
                     continue
                 }
-                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll"].contains(eventType) {
+                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll", "groupedListDemand"].contains(eventType) {
                     let key = EventKey(nodeId: id, eventType: eventType)
                     guard types[id] == "NativeGroupedList",
-                          ["groupedListAction", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          ["groupedListAction", "groupedListScroll", "groupedListDemand", "scrollAnimationEnd"].contains(eventType),
                           shadowEvents.remove(key) != nil else { return .invalidPropertyType }
                     continue
                 }
@@ -5069,15 +5087,25 @@ public final class NativelyIosHost: NSObject {
                 (children[id] ?? []).allSatisfy { passive($0, root: root) }
         }
         for (id, type) in types where type == "NativeListTile" {
-            let leading = children[id] ?? []
-            if shadowTileSlots[id] == true {
-                guard leading.count == 1, let slot = leading.first,
+            let anchors = children[id] ?? []
+            let input = shadowTileSlots[id]
+            if input?.row.hasTaggedSlots == true {
+                let expected: Set<Int> = Set([input?.leadingSize != nil ? 0 : nil,
+                    input?.row.trailingSize != nil ? 1 : nil].compactMap { $0 })
+                let roles = Set(anchors.compactMap { shadowTileChildRoles[$0] })
+                guard anchors.count == expected.count, roles == expected,
+                      anchors.allSatisfy({ types[$0] == "UIView" }) else { return .invalidParent }
+            } else if input?.leadingSize != nil {
+                guard anchors.count == 1, let slot = anchors.first,
                       types[slot] == "UIView", passive(slot, root: slot)
                 else { return .invalidParent }
-            } else if !leading.isEmpty {
+            } else if !anchors.isEmpty {
                 return .invalidParent
             }
         }
+        guard shadowTileChildRoles.keys.allSatisfy({ child in
+            parents[child].flatMap { shadowTileSlots[$0] }?.row.hasTaggedSlots == true
+        }) else { return .invalidParent }
         for (id, properties) in shadowButtonProperties {
             let title = types[id] == "AppBar"
             let rootKey = title ? "appBarTitleRoot" : "hostedSubtreeRoot"
@@ -5276,12 +5304,31 @@ public final class NativelyIosHost: NSObject {
                   let frame = plainAllocations[anchor], frame.width.isFinite, frame.height.isFinite,
                   frame.width >= 0, frame.height >= 0 else { return .invalidParent }
         }
+        for (anchor, _) in groupedRowSlots {
+            guard let parent = parents[anchor], groupedOwners.contains(parent),
+                  groupedSlots[anchor] == nil, let frame = plainAllocations[anchor],
+                  frame.origin == .zero, frame.width.isFinite, frame.height.isFinite,
+                  (0...65535).contains(frame.width), (0...65535).contains(frame.height)
+            else { return .invalidParent }
+        }
         for owner in groupedOwners {
             let roots = children[owner] ?? []
+            let sections = groupedConfigurations[owner]?.sections ?? []
+            let rowSlots = roots.compactMap { groupedRowSlots[$0] }
+            let tileRows = rowSlots.isEmpty ? [:] :
+                Dictionary(uniqueKeysWithValues: sections.flatMap(\.rows).map { ($0.id, $0) })
             var roles = Set<Int>()
+            var rowRoles = Set<Int>()
             var currentRole: Int?
             var precedingEnd: CGFloat = 0
             for root in roots {
+                if let slot = groupedRowSlots[root] {
+                    guard rowRoles.insert(slot).inserted,
+                          let row = tileRows[UInt32(slot / 2)],
+                          (slot % 2 == 0 ? row.leadingSize : row.trailingSize) != nil
+                    else { return .invalidParent }
+                    continue
+                }
                 guard let role = groupedSlots[root], let frame = plainAllocations[root] else { return .invalidParent }
                 if role != currentRole {
                     guard roles.insert(role).inserted else { return .invalidParent }
@@ -5293,7 +5340,6 @@ public final class NativelyIosHost: NSObject {
             }
 
             let middle = Set(roles.filter { $0 > 1 }.map { UInt32($0 - 1) })
-            let sections = groupedConfigurations[owner]?.sections ?? []
             let reserved = sections.filter { $0.id & 0x80000000 != 0 }
             guard Set(reserved.map(\.id)) == middle,
                   reserved.allSatisfy({ $0.header == nil && $0.footer == nil && $0.rows.isEmpty })
@@ -5650,6 +5696,11 @@ public final class NativelyIosHost: NSObject {
                         search.results.view.setNeedsLayout()
                         return
                     }
+                    if let tile = parent as? NativelyStandaloneListTile {
+                        let slot = shadowTileChildRoles[childId] == 1 ? tile.trailingSlot : tile.leadingSlot
+                        slot.addSubview(child)
+                        return
+                    }
                     #endif
                     if let scroll = parent as? NativelyScrollView {
                         // Place after the preceding logical sibling: host-owned
@@ -5698,7 +5749,8 @@ public final class NativelyIosHost: NSObject {
                 let child = nativeView(childId)!
                 #if canImport(UIKit)
                 let hasNativePlacement = parent is NativelyScrollView ||
-                    parent is NativelyPlainList || parent is NativelyGroupedList
+                    parent is NativelyPlainList || parent is NativelyGroupedList ||
+                    parent is NativelyStandaloneListTile
                 #else
                 let hasNativePlacement = parent is NativelyScrollView
                 #endif
@@ -5722,7 +5774,7 @@ public final class NativelyIosHost: NSObject {
             case .setFrame(let id, let x, let y, let w, let h):
                 let view = nativeView(id)!
                 #if canImport(UIKit)
-                if plainIndices[id] != nil || groupedSlots[id] != nil { continue }
+                if plainIndices[id] != nil || groupedSlots[id] != nil || groupedRowSlots[id] != nil { continue }
                 if inheritsAnimation && view.bounds.isEmpty {
                     nonanimatedApplicationIds.insert(id)
                 }
@@ -5769,7 +5821,8 @@ public final class NativelyIosHost: NSObject {
                     changedGroupedConfigurations.insert(id)
                     continue
                 }
-                if ["navigationArtwork", "plainListCount", "plainListIndex", "groupedListContentSlot"].contains(name) {
+                if ["navigationArtwork", "plainListCount", "plainListIndex", "groupedListContentSlot",
+                    "listTileChildSlot", "groupedListRowSlot"].contains(name) {
                     continue
                 }
                 if name == "groupedListCanvas", let canvas = nativeView(id) {
@@ -6488,7 +6541,11 @@ public final class NativelyIosHost: NSObject {
         #endif
         #if canImport(UIKit)
         groupedListSlots = groupedSlots
-        groupedListAllocations = plainAllocations.filter { groupedSlots[$0.key] != nil }
+        groupedListRowSlots = groupedRowSlots
+        listTileChildRoles = shadowTileChildRoles
+        groupedListAllocations = plainAllocations.filter {
+            groupedSlots[$0.key] != nil || groupedRowSlots[$0.key] != nil
+        }
         for owner in groupedOwners {
             if let table = nativeView(owner) as? NativelyGroupedList {
                 let configuration = changedGroupedConfigurations.contains(owner) ? groupedConfigurations[owner] : nil
@@ -6520,12 +6577,18 @@ public final class NativelyIosHost: NSObject {
     private func publishGroupedListBands(of owner: UInt64, to table: NativelyGroupedList,
                                          configuration: NativelyGroupedListConfiguration?) {
         var bands: [Int: [NativelyGroupedList.OrdinaryAnchor]] = [:]
+        var slots: [UInt32: [Int: NativelyGroupedList.OrdinaryAnchor]] = [:]
         for id in childrenMap[owner] ?? [] {
-            guard let slot = groupedListSlots[id], let allocation = groupedListAllocations[id],
+            guard let allocation = groupedListAllocations[id],
                   let view = nativeView(id) else { continue }
-            bands[slot, default: []].append(.init(view: view, frame: allocation))
+            let anchor = NativelyGroupedList.OrdinaryAnchor(view: view, frame: allocation)
+            if let role = groupedListRowSlots[id] {
+                slots[UInt32(role / 2), default: [:]][role % 2] = anchor
+            } else if let band = groupedListSlots[id] {
+                bands[band, default: []].append(anchor)
+            }
         }
-        table.publishBands(bands, configuration: configuration)
+        table.publishBands(bands, slots: slots, configuration: configuration)
     }
 
     private func publishPlainRows(of owner: UInt64, to list: NativelyPlainList, count: Int) {
@@ -6550,7 +6613,6 @@ public final class NativelyIosHost: NSObject {
 
     private func ordinaryChildContainer(_ parent: UIView) -> UIView {
         #if canImport(UIKit)
-        if let tile = parent as? NativelyStandaloneListTile { return tile.leadingSlot }
         if #available(iOS 26.0, *), let glass = parent as? NativelyGlassView {
             return glass.contentView
         }
@@ -8034,6 +8096,10 @@ public final class NativelyIosHost: NSObject {
         }
         if let table = nativeView(id) as? NativelyGroupedList {
             switch eventType {
+            case "groupedListDemand":
+                table.onDemand = { [weak self] payload in
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                }
             case "groupedListAction":
                 table.onAction = { [weak self] row, action in
                     var wireID = row.littleEndian
@@ -8154,6 +8220,7 @@ public final class NativelyIosHost: NSObject {
         if let table = nativeView(id) as? NativelyGroupedList {
             switch eventType {
             case "groupedListAction": table.onAction = nil
+            case "groupedListDemand": table.onDemand = nil
             case "groupedListScroll": table.onMetrics = nil
             case "scrollAnimationEnd": table.onAnimationEnd = nil
             default: break
@@ -8480,7 +8547,9 @@ public final class NativelyIosHost: NSObject {
         plainListIndices.removeAll()
         plainListAllocations.removeAll()
         groupedListSlots.removeAll()
+        groupedListRowSlots.removeAll()
         groupedListAllocations.removeAll()
+        listTileChildRoles.removeAll()
         #endif
         #if canImport(UIKit)
         navigationArtwork.removeAll()

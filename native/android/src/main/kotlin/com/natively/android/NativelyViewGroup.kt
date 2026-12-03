@@ -24,6 +24,7 @@ open class NativelyViewGroup @JvmOverloads constructor(
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
     internal var hostedPreferredWidth: Double? = null
+    internal var listTileChildSlot: Int? = null
     internal var hostedPreferredHeight: Double? = null
 
     // Only sheet presentation wrappers return Dart content extent to Material.

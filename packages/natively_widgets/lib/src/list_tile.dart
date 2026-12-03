@@ -9,6 +9,7 @@ import 'directionality.dart';
 import 'icon.dart';
 import 'native_control.dart';
 import 'section_row_scope.dart';
+import 'stack.dart';
 import 'text.dart';
 import 'text_button.dart' show IconButton, isDefaultListTileAccessory;
 import 'text_style.dart';
@@ -44,19 +45,18 @@ class ListTileSeparatorScope extends InheritedWidget {
       hidden != oldWidget.hidden;
 }
 
-/// A native list row for a title, optional subtitle, icons and independent taps.
+/// A native list row with optional labels, leading and trailing content, and
+/// independent actions.
 ///
 /// Title and subtitle accept plain [Text] with an optional accessibility label
-/// and explicit glyph styling on compatible hosts. Leading and trailing accept decorative default-style
-/// adaptive [Icon]s. In ordinary rows and compatible grouped Android rows,
-/// [leading] can also be passive native-backed content such as an image. Trailing
-/// accepts a standard default-style [IconButton] whose adaptive icon has a
-/// nonempty accessibility label. Projected text and icons supply native
-/// content and have no separate keys. Composed
-/// leading widgets use normal key and layout handling.
+/// and explicit glyph styling on compatible hosts. The leading and trailing
+/// slots host live widgets on current iOS and Android hosts. A default
+/// decorative [Icon] or default labeled trailing [IconButton] uses the
+/// equivalent native cell decoration or accessory. Live children keep their
+/// own layout, keys, state and actions.
 ///
-/// The body uses [onTap] only when [enabled]. A trailing action uses its own
-/// enabled state and can activate independently. The platform owns text
+/// The body uses [onTap] only when [enabled]. Either child can remain enabled
+/// independently of the body. The platform owns text
 /// fitting, layout inside the row, accessibility and transient press feedback.
 ///
 /// This row can appear on its own or in a list. Grouped sections project their
@@ -121,9 +121,30 @@ class ListTile extends NativeControl {
       leading != null &&
       (leading is! Icon || !_canProjectListIcon(leading as Icon));
 
+  bool get _hasComposedTrailing => switch (trailing) {
+    null => false,
+    final Icon icon => !_canProjectListIcon(icon),
+    final IconButton button
+        when isDefaultListTileAccessory(button) &&
+            button.icon is Icon &&
+            _canProjectListIcon(button.icon as Icon, actionable: true) =>
+      false,
+    _ => true,
+  };
+
   @override
-  Widget? get child =>
-      _hasComposedLeading ? _ListTileLeadingSlot(child: leading!) : null;
+  Widget? get child {
+    if (!_hasComposedLeading && !_hasComposedTrailing) return null;
+    return ListTileSlots(
+      children: [
+        if (_hasComposedLeading)
+          ListTileChildAnchor(side: ListTileSide.leading, child: leading!),
+
+        if (_hasComposedTrailing)
+          ListTileChildAnchor(side: ListTileSide.trailing, child: trailing!),
+      ],
+    );
+  }
 
   @override
   NativeViewType get viewType => const NativeViewType('NativeListTile');
@@ -139,7 +160,9 @@ class ListTile extends NativeControl {
 
   VoidCallback? get _trailingTap {
     final accessory = trailing;
-    return accessory is IconButton ? accessory.onPressed : null;
+    return !_hasComposedTrailing && accessory is IconButton
+        ? accessory.onPressed
+        : null;
   }
 
   @override
@@ -167,7 +190,9 @@ class ListTile extends NativeControl {
     (node as _ListTileLayoutNode).configure(
       serial,
       configuration,
-      composed: _hasComposedLeading,
+      leading: _hasComposedLeading,
+      trailing: _hasComposedTrailing,
+      taggedSlots: root.supportsListTileChildSlots,
     );
   }
 
@@ -207,6 +232,11 @@ class ListTile extends NativeControl {
       ]);
     }
 
+    if (_hasComposedTrailing && !root.supportsListTileChildSlots) {
+      throw UnsupportedError(
+        'A live ListTile trailing widget requires ListTile child slots.',
+      );
+    }
     if (position != null &&
         _hasComposedLeading &&
         !root.supportsMaterialGroupedListTileLeading) {
@@ -222,6 +252,7 @@ class ListTile extends NativeControl {
         native,
         position: position == null ? 0 : position.index + 1,
         projectLeading: !_hasComposedLeading,
+        projectTrailing: !_hasComposedTrailing,
         supportsStyles: root.supportsListTileStyles,
         hideSeparator: ListTileSeparatorScope.hidesSeparators(context),
       ),
@@ -246,6 +277,10 @@ NativeControlRootElement? groupedSectionRootOf(BuildContext context) {
 
 void activateGroupedListAccessory(ListTile row) => row._trailingTap?.call();
 
+bool listTileComposesLeading(ListTile row) => row._hasComposedLeading;
+
+bool listTileComposesTrailing(ListTile row) => row._hasComposedTrailing;
+
 /// Shared intent for the Android leaf and the iOS committed data source.
 List<Object?> describeGroupedListRow(
   ListTile row,
@@ -253,14 +288,33 @@ List<Object?> describeGroupedListRow(
   ConfiguredButtonMeasurementContext native, {
   int position = 0,
   required bool supportsStyles,
-}) => _describeListTile(
-  row,
-  context,
-  native,
-  position: position,
-  projectLeading: true,
-  supportsStyles: supportsStyles,
-);
+  required bool supportsLiveSlots,
+}) {
+  final leading = supportsLiveSlots && row._hasComposedLeading;
+  final trailing = supportsLiveSlots && row._hasComposedTrailing;
+  final fields = _describeListTile(
+    row,
+    context,
+    native,
+    position: position,
+    projectLeading: !leading,
+    projectTrailing: !trailing,
+    supportsStyles: supportsStyles,
+  );
+  if (!leading && !trailing) return fields;
+  final style = fields[0] == 4 ? fields[14] : null;
+
+  // A grouped cell uses the acknowledged anchor frame. The pair declares
+  // which roles the table should request before the subtree is built.
+  return fields
+    ..[0] = 5
+    ..removeRange(13, fields.length)
+    ..addAll([
+      leading ? const [0, 0] : null,
+      trailing ? const [0, 0] : null,
+      style,
+    ]);
+}
 
 List<Object?> _describeListTile(
   ListTile row,
@@ -268,6 +322,7 @@ List<Object?> _describeListTile(
   ConfiguredButtonMeasurementContext native, {
   required int position,
   required bool projectLeading,
+  required bool projectTrailing,
   required bool supportsStyles,
   bool hideSeparator = false,
 }) {
@@ -277,7 +332,7 @@ List<Object?> _describeListTile(
   final leading = projectLeading
       ? _iconSlot(context, native, row.leading, 'leading')
       : null;
-  final accessory = row.trailing;
+  final accessory = projectTrailing ? row.trailing : null;
   final action = accessory is IconButton ? accessory : null;
   if (action != null && !isDefaultListTileAccessory(action)) {
     throw UnsupportedError('ListTile trailing needs a default IconButton.');
@@ -434,6 +489,19 @@ class _ListTileElement extends NativeControlElement {
   _ListTileElement(super.widget);
 
   @override
+  void Function(Element?)? prepareIncompatibleChildReplacement(
+    Element? oldChild,
+    Widget? newWidget,
+  ) {
+    if (newWidget == null &&
+        oldChild?.parent == this &&
+        oldChild?.widget is ListTileSlots) {
+      return null;
+    }
+    return super.prepareIncompatibleChildReplacement(oldChild, newWidget);
+  }
+
+  @override
   void mount(Element? parent, Object? slot) {
     super.mount(parent, slot);
     final owner = root;
@@ -448,8 +516,44 @@ class _ListTileElement extends NativeControlElement {
   }
 }
 
-class _ListTileLeadingSlot extends NativeControl {
-  const _ListTileLeadingSlot({required Widget super.child});
+enum ListTileSide { leading, trailing }
+
+class ListTileSlots extends Stack {
+  const ListTileSlots({required super.children})
+    : super(alignment: Alignment.topLeft);
+
+  @override
+  StackElement createElement() => _ListTileSlotsElement(this);
+}
+
+class _ListTileSlotsElement extends StackElement {
+  _ListTileSlotsElement(super.widget);
+
+  @override
+  void Function(Element?)? prepareIncompatibleChildReplacement(
+    Element? oldChild,
+    Widget? newWidget,
+  ) {
+    // The row/list owner moves or retires these anchors in its normal
+    // acknowledged batch, like the retained range of an ordinary lazy list.
+    if (newWidget == null &&
+        oldChild?.parent == this &&
+        oldChild?.widget is ListTileChildAnchor) {
+      return null;
+    }
+    return super.prepareIncompatibleChildReplacement(oldChild, newWidget);
+  }
+}
+
+class ListTileChildAnchor extends NativeControl {
+  ListTileChildAnchor({
+    required this.side,
+    required Widget super.child,
+    this.rowID,
+  }) : super(key: ValueKey((rowID, side)));
+
+  final ListTileSide side;
+  final int? rowID;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');
@@ -458,19 +562,33 @@ class _ListTileLeadingSlot extends NativeControl {
   Map<String, NativeValue> get properties => const {};
 
   @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
+    if (!(context as NativeControlElement).root.supportsListTileChildSlots) {
+      return const {};
+    }
+    return {
+      if (rowID case final id?)
+        'groupedListRowSlot': NativeValue.int(id * 2 + side.index)
+      else
+        'listTileChildSlot': NativeValue.int(side.index),
+    };
+  }
+
+  @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
       ProxyLayoutNode();
 
   @override
-  NativeControlElement createElement() => _ListTileLeadingElement(this);
+  NativeControlElement createElement() => _ListTileChildElement(this);
 }
 
-class _ListTileLeadingElement extends NativeControlElement {
-  _ListTileLeadingElement(super.widget);
+class _ListTileChildElement extends NativeControlElement {
+  _ListTileChildElement(super.widget);
 
   @override
   Element? scopedChildElement(Widget candidate) {
-    if (candidate is NativeControl &&
+    if (!root.supportsListTileChildSlots &&
+        candidate is NativeControl &&
         (!candidate.viewType.isPassiveContent ||
             candidate.callbacks.keys.any((event) => event != 'imageState'))) {
       throw UnsupportedError(
@@ -491,19 +609,31 @@ class _ListTileLayoutNode extends SingleChildLayoutNode {
   int? _serial;
   String? _configuration;
   String? _fitted;
-  bool _composed = false;
+  bool _leading = false;
+  bool _trailing = false;
+  bool _taggedSlots = false;
 
   String get fittedConfiguration => _fitted ?? _configuration!;
 
-  void configure(int serial, String configuration, {required bool composed}) {
+  void configure(
+    int serial,
+    String configuration, {
+    required bool leading,
+    required bool trailing,
+    required bool taggedSlots,
+  }) {
     if (_serial == serial &&
         _configuration == configuration &&
-        _composed == composed) {
+        _leading == leading &&
+        _trailing == trailing &&
+        _taggedSlots == taggedSlots) {
       return;
     }
     _serial = serial;
     _configuration = configuration;
-    _composed = composed;
+    _leading = leading;
+    _trailing = trailing;
+    _taggedSlots = taggedSlots;
     markNeedsLayout();
   }
 
@@ -522,19 +652,30 @@ class _ListTileLayoutNode extends SingleChildLayoutNode {
       throw StateError('ListTile requires native intrinsic measurement.');
     }
     var configuration = _configuration!;
-    if (_composed) {
-      final leading = child!;
-      leading.layout(
+    if (_leading || _trailing) {
+      final slots = child! as StackLayoutNode;
+      slots.layout(
         BoxConstraints(maxWidth: limits.maxWidth, maxHeight: limits.maxHeight),
         parentUsesSize: true,
       );
       final fields = jsonDecode(configuration) as List<dynamic>;
-      final size = [leading.size.width, leading.size.height];
-      if (fields[0] == 4) {
-        fields[13] = size;
+      List<double> dimensions(LayoutNode node) => [
+        node.size.width,
+        node.size.height,
+      ];
+      final leading = _leading ? dimensions(slots.children.first) : null;
+      final trailing = _trailing ? dimensions(slots.children.last) : null;
+      if (_taggedSlots) {
+        final style = fields[0] == 4 ? fields[14] : null;
+        fields
+          ..[0] = 5
+          ..removeRange(13, fields.length)
+          ..addAll([leading, trailing, style]);
+      } else if (fields[0] == 4) {
+        fields[13] = leading;
       } else {
         fields[0] = 3;
-        fields.addAll(size);
+        fields.addAll(leading!);
       }
       configuration = jsonEncode(fields);
       if (utf8.encode(configuration).length > 32768) {

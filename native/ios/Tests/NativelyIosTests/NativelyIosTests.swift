@@ -3058,6 +3058,48 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testGroupedListLiveSlotsValidateSameOwnerStableIDAndRole() throws {
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let twoSlots = #"[1,false,[[2,"Group",null,[[4,[5,1,0,"Member",null,null,null,null,null,null,true,true,false,[0,0],[0,0],null]]]]]]"#
+        let otherGroup = #"[1,false,[[6,"Other",null,[]]]]"#
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "NativeGroupedList"),
+            .setFrame(id: 1, x: 0, y: 0, width: 400, height: 650),
+            .setProperty(id: 1, name: "groupedList", value: .stringValue(twoSlots)),
+            .createNode(id: 2, viewType: "NativeGroupedList"),
+            .setProperty(id: 2, name: "groupedList", value: .stringValue(otherGroup)),
+        ]), .ok)
+
+        func attach(_ anchor: UInt64, to parent: UInt64, role: Int64, at index: Int) -> [NativelyCommand] {
+            [
+                .createNode(id: anchor, viewType: "UIView"),
+                .setFrame(id: anchor, x: 0, y: 0, width: 50, height: 40),
+                .setProperty(id: anchor, name: "groupedListRowSlot", value: .intValue(role)),
+                .insertChild(parentId: parent, childId: anchor, index: index),
+            ]
+        }
+        XCTAssertEqual(apply(attach(3, to: 2, role: 8, at: 0)), .invalidParent)
+        XCTAssertEqual(apply(attach(3, to: 1, role: 8, at: 0) +
+            attach(4, to: 1, role: 9, at: 1)), .ok)
+        XCTAssertEqual(apply(attach(5, to: 1, role: 9, at: 2)), .invalidParent)
+        XCTAssertNil(host.nativeView(5))
+
+        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
+        table.layoutIfNeeded()
+        let row = try XCTUnwrap(table.cellForRow(at: IndexPath(row: 0, section: 0)))
+        let leading = try XCTUnwrap(host.nativeView(3))
+        let trailing = try XCTUnwrap(host.nativeView(4))
+        XCTAssertTrue(leading.isDescendant(of: row))
+        XCTAssertTrue(trailing.isDescendant(of: row))
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(otherGroup))]), .invalidParent)
+        XCTAssertTrue(host.nativeView(3) === leading)
+        XCTAssertTrue(host.nativeView(4) === trailing)
+    }
+
+    @MainActor
     func testNativeGroupedListValidatesAndRetainsUIKitOwnedCells() throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
@@ -3068,7 +3110,7 @@ final class NativelyIosTests: XCTestCase {
             apply([.setProperty(id: 1, name: "groupedList", value: .stringValue(descriptor))])
         }
 
-        XCTAssertEqual(natively_ios_list_tile_version(), 7)
+        XCTAssertEqual(natively_ios_list_tile_version(), 8)
         XCTAssertEqual(apply([
             .createNode(id: 1, viewType: "NativeGroupedList"),
             .registerEvent(id: 1, eventType: "groupedListAction"),

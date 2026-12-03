@@ -125,6 +125,43 @@ class NativelyListTileTest {
     }
 
     @Test
+    fun liveControlsFitAndKeepIndependentActivationOnTheDisabledGroupRow() {
+        val raw = """[5,0,2,"Member","Phone",null,null,null,null,null,true,false,false,[48,42],[72,54],null]"""
+        val parsed = requireNotNull(NativelyListTile.Configuration.decode(context, raw))
+        for (invalid in listOf(
+            raw.replace("[72,54]", "[true,54]"),
+            raw.replace("[48,42],[72,54]", "null,null"),
+            raw.replace("[5,0,2", "[5,0,5"),
+        )) {
+            assertNull(invalid, NativelyListTile.Configuration.decode(context, invalid))
+        }
+        val row = NativelyListTile.create(context)
+        val toggle = android.widget.Switch(row.context)
+        val button = android.widget.Button(row.context)
+        var rowHits = 0
+        var accessoryHits = 0
+        row.onTap = { rowHits++ }
+        button.setOnClickListener { accessoryHits++ }
+        row.childContainer(0).addView(toggle)
+        row.childContainer(1).addView(button)
+
+        row.configure(parsed)
+        val density = row.resources.displayMetrics.density
+        assertTrue(row.fit(360.0, -1.0, density) >= 54.0)
+        assertEquals((48 * density).toInt(), row.childContainer(0).measuredWidth)
+        assertEquals((72 * density).toInt(), row.childContainer(1).measuredWidth)
+        assertFalse(row.card.isClickable)
+        assertTrue(toggle.isEnabled)
+        assertTrue(button.isEnabled)
+        toggle.performClick()
+        button.performClick()
+        row.card.performClick()
+        assertTrue(toggle.isChecked)
+        assertEquals(1, accessoryHits)
+        assertEquals(0, rowHits)
+    }
+
+    @Test
     fun validatesDescriptorAndPreservesNativeActionsAcrossUpdates() {
         val descriptor = """[1,1,2,"Alerts","Delivery",null,null,null,null,null,true,true,false]"""
         val parsed = requireNotNull(NativelyListTile.Configuration.decode(context, descriptor))

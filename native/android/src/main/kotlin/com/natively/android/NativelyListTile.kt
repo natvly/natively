@@ -41,6 +41,9 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     private var standardBackground = ListItemCardView(context).cardBackgroundColor
     private var segmentedBackground = card.cardBackgroundColor
     val leadingSlot = NativelyViewGroup(context)
+    private val trailingSlot by lazy {
+        NativelyViewGroup(context).apply { installSlot(this, decoration) }
+    }
     private var sectionLabel: TextView? = null
     private val defaultTopPadding = card.contentPaddingTop
     private val defaultBottomPadding = card.contentPaddingBottom
@@ -53,15 +56,15 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     var onTrailingTap: (() -> Unit)? = null
     private var hasAction = false
     private var ordinary = false
-    var hasLeadingSlot = false
+    var childSlots = ChildSlots()
         private set
+    val hasLeadingSlot: Boolean get() = childSlots.leading
+
+    fun childContainer(side: Int?): NativelyViewGroup =
+        if (side == 1) trailingSlot else leadingSlot
 
     init {
-        val stripe = leading.parent as LinearLayout
-        leadingSlot.visibility = GONE
-        leadingSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        stripe.addView(leadingSlot, stripe.indexOfChild(leading),
-            LinearLayout.LayoutParams(leading.layoutParams as LinearLayout.LayoutParams))
+        installSlot(leadingSlot, leading)
         addView(listItem)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         listItem.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -77,17 +80,20 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         }
     }
 
+    private fun installSlot(slot: NativelyViewGroup, neighbor: View) {
+        val stripe = neighbor.parent as LinearLayout
+        slot.visibility = GONE
+        slot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        stripe.addView(slot, stripe.indexOfChild(neighbor),
+            LinearLayout.LayoutParams(neighbor.layoutParams as LinearLayout.LayoutParams))
+    }
+
     fun configure(input: Configuration) {
         layoutDirection = if (input.rtl) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
-        hasLeadingSlot = input.leadingSize != null
-        val slotParams = leadingSlot.layoutParams as LinearLayout.LayoutParams
-        input.leadingSize?.let { (width, height) ->
-            val density = resources.displayMetrics.density
-            slotParams.width = (width * density).roundToInt()
-            slotParams.height = (height * density).roundToInt()
-            leadingSlot.layoutParams = slotParams
-        }
-        leadingSlot.visibility = if (hasLeadingSlot) VISIBLE else GONE
+        val usedTrailingSlot = childSlots.trailing || input.trailingSize != null
+        childSlots = input.childSlots
+        configureSlot(leadingSlot, input.leadingSize)
+        if (usedTrailingSlot) configureSlot(trailingSlot, input.trailingSize)
         if (input.position >= 5) {
             listItem.visibility = GONE
             configureLabel(input)
@@ -146,6 +152,15 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         accessory.icon = input.trailing.takeIf { input.trailingLabel != null }
         accessory.visibility = if (input.trailingLabel == null) GONE else VISIBLE
         accessory.isEnabled = input.trailingEnabled
+    }
+
+    private fun configureSlot(slot: View, size: Pair<Double, Double>?) {
+        slot.visibility = if (size == null) GONE else VISIBLE
+        if (size == null) return
+        val params = slot.layoutParams as LinearLayout.LayoutParams
+        params.width = dp(size.first)
+        params.height = dp(size.second)
+        slot.layoutParams = params
     }
 
     private fun configureLabel(input: Configuration) {
@@ -250,6 +265,12 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         )
     }
 
+    internal data class ChildSlots(
+        val leading: Boolean = false,
+        val trailing: Boolean = false,
+        val tagged: Boolean = false,
+    )
+
     internal data class Configuration(
         val rtl: Boolean,
         val position: Int,
@@ -265,7 +286,12 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         val trailingEnabled: Boolean,
         val leadingSize: Pair<Double, Double>? = null,
         val style: RowStyle? = null,
+        val trailingSize: Pair<Double, Double>? = null,
+        val taggedSlots: Boolean = false,
     ) {
+        val childSlots: ChildSlots
+            get() = ChildSlots(leadingSize != null, trailingSize != null, taggedSlots)
+
         companion object {
             fun decode(context: Context, descriptor: String): Configuration? = runCatching {
                 require(descriptor.toByteArray(Charsets.UTF_8).size <= 32768)
@@ -287,7 +313,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(reader.peek() == JsonToken.NUMBER)
                         return reader.nextDouble().also { require(it in 0.0..65535.0) }
                     }
-                    fun leadingDimensions(): Pair<Double, Double> {
+                    fun slotDimensions(): Pair<Double, Double> {
                         reader.beginArray()
                         val size = dimension() to dimension()
                         reader.endArray()
@@ -329,7 +355,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val direction = integer()
                     val position = integer()
                     require(direction in 0..1 && when (version) {
-                        1, 3, 4 -> position in 0..4
+                        1, 3, 4, 5 -> position in 0..4
                         2 -> position in 5..7
                         else -> false
                     })
@@ -345,11 +371,16 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     val trailingEnabled = reader.nextBoolean()
                     val leadingSize = when (version) {
                         3 -> dimension() to dimension()
-                        4 -> nullable(::leadingDimensions)
+                        4, 5 -> nullable(::slotDimensions)
                         else -> null
                     }
                     require(leadingSize == null || leading == null)
-                    val style = if (version == 4) {
+                    val trailingSize = if (version == 5) nullable(::slotDimensions) else null
+                    if (version == 5) {
+                        require(leadingSize != null || trailingSize != null)
+                        require(trailingSize == null || trailing == null && trailingLabel == null && !trailingEnabled)
+                    }
+                    fun rowStyle(): RowStyle {
                         reader.beginArray()
                         val titleStyle = nullable(::textStyle)
                         val subtitleStyle = nullable(::textStyle)
@@ -361,8 +392,13 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(titleStyle != null || subtitleStyle != null || padding != null || minimum != null)
                         require(title != null || titleStyle == null)
                         require(subtitle != null || subtitleStyle == null)
-                        RowStyle(titleStyle, subtitleStyle, padding, minimum)
-                    } else null
+                        return RowStyle(titleStyle, subtitleStyle, padding, minimum)
+                    }
+                    val style = when (version) {
+                        4 -> rowStyle()
+                        5 -> nullable(::rowStyle)
+                        else -> null
+                    }
                     reader.endArray()
                     require(reader.peek() == JsonToken.END_DOCUMENT)
                     require((title != null || titleLabel == null) && (subtitle != null || subtitleLabel == null))
@@ -372,7 +408,8 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         require(title != null && subtitle == null && leading == null && trailing == null && !hasAction && enabled)
                     }
                     Configuration(direction == 0, position, title, subtitle, titleLabel, subtitleLabel,
-                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled, leadingSize, style)
+                        leading, trailing, trailingLabel, hasAction, enabled, trailingEnabled, leadingSize, style,
+                        trailingSize, version == 5)
                 }
             }.getOrNull()
         }

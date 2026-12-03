@@ -549,7 +549,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       (listTileVersion == 2 ||
           listTileVersion == 4 ||
           listTileVersion == 5 ||
-          listTileVersion == 6) &&
+          listTileVersion == 6 ||
+          listTileVersion == 7) &&
       measurementContext?.platform == 2;
 
   bool get supportsUIKitGroupedList =>
@@ -557,7 +558,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           listTileVersion == 4 ||
           listTileVersion == 5 ||
           listTileVersion == 6 ||
-          listTileVersion == 7) &&
+          listTileVersion == 7 ||
+          listTileVersion == 8) &&
       measurementContext?.platform == 1;
 
   bool get supportsStandaloneListTile =>
@@ -565,24 +567,35 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           (measurementContext?.platform == 1 ||
               measurementContext?.platform == 2)) ||
       supportsUIKitPlainList ||
-      ((listTileVersion == 5 || listTileVersion == 6) &&
+      ((listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
           measurementContext?.platform == 2);
 
   bool get supportsUIKitPlainList =>
-      (listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
+      (listTileVersion == 5 ||
+          listTileVersion == 6 ||
+          listTileVersion == 7 ||
+          listTileVersion == 8) &&
       measurementContext?.platform == 1;
 
   bool get supportsUIKitGroupedContent =>
-      (listTileVersion == 6 || listTileVersion == 7) &&
+      (listTileVersion == 6 || listTileVersion == 7 || listTileVersion == 8) &&
       measurementContext?.platform == 1;
 
   bool get supportsListTileStyles =>
-      (listTileVersion == 7 && measurementContext?.platform == 1) ||
-      ((listTileVersion == 5 || listTileVersion == 6) &&
+      ((listTileVersion == 7 || listTileVersion == 8) &&
+          measurementContext?.platform == 1) ||
+      ((listTileVersion == 5 || listTileVersion == 6 || listTileVersion == 7) &&
           measurementContext?.platform == 2);
 
   bool get supportsMaterialGroupedListTileLeading =>
-      listTileVersion == 6 && measurementContext?.platform == 2;
+      (listTileVersion == 6 || listTileVersion == 7) &&
+      measurementContext?.platform == 2;
+
+  bool get supportsListTileChildSlots => switch (measurementContext?.platform) {
+    1 => listTileVersion == 8,
+    2 => listTileVersion == 7,
+    _ => false,
+  };
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>

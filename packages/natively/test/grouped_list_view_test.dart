@@ -10,6 +10,55 @@ import 'package:natively_widgets/natively_widgets.dart'
 import 'package:test/test.dart';
 
 void main() {
+  for (final (platform, capability) in [(1, 8), (2, 7)]) {
+    test(
+      'host $platform measures and mounts two independently keyed slots',
+      () {
+        final measure = _Measure();
+        final (root, layout) = _mount(
+          const _TwoTileSlots(leading: true),
+          measure,
+          platform: platform,
+          capability: capability,
+        );
+        final initial = _node(root, 'NativeListTile');
+        final [leading, trailing] = initial.children;
+        final projected = root.materialise(root).nodes;
+        expect(
+          projected[leading]!.properties['listTileChildSlot'],
+          const NativeValue.int(0),
+        );
+        expect(
+          projected[trailing]!.properties['listTileChildSlot'],
+          const NativeValue.int(1),
+        );
+        final both = _tileDescriptor(initial);
+        expect(both[0], 5);
+        expect(both.skip(13), [
+          [25, 32],
+          [45, 30],
+          null,
+        ]);
+        expect(jsonDecode(measure.requests.last.configuration), both);
+
+        _replace(
+          root,
+          layout,
+          const _TwoTileSlots(leading: false),
+          measure,
+          capability,
+        );
+        final updated = _node(root, 'NativeListTile');
+        expect(updated.children, [trailing]);
+        expect(_tileDescriptor(updated).skip(13), [
+          null,
+          [45, 30],
+          null,
+        ]);
+      },
+    );
+  }
+
   test('row style and list policy share the fitted descriptor', () {
     for (final (platform, capability) in [(1, 7), (2, 5)]) {
       final measure = _Measure();
@@ -1323,6 +1372,23 @@ class _FixtureAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         color: Color(0xFF009688),
       ),
+    );
+  }
+}
+
+class _TwoTileSlots extends StatelessWidget {
+  const _TwoTileSlots({required this.leading});
+
+  final bool leading;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: const Text('Contact'),
+
+      leading: leading ? const SizedBox(width: 25, height: 32) : null,
+
+      trailing: const SizedBox(width: 45, height: 30),
     );
   }
 }

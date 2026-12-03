@@ -882,3 +882,47 @@ widgets. There is no default separator decision taken by Dart layout.
 UIKit root content size and Bold Text legibility drive fitting through
 the existing metric context. Native owners remain authoritative for
 interaction, selection, accessory actions, scrolling and paint.
+
+## Live leading and trailing subtrees
+
+Accepted for implementation. Admission is conditional on both runtime
+and independent native verification.
+
+Dart keeps slot identity by row and side, lays out each live child under
+the constraints of the row and publishes its measured dimensions. The
+pre-existing decorated glyph and default accessible IconButton projection
+continues where it preserves all supplied fields and identity. Natively
+validates each canonical anchor against the current row in the same
+mutation batch. UIKit or Android owns placement within the native cell
+and the actual hit testing, accessibility, highlighting and selection.
+The child control and the body have independent activation and
+enablement. Use existing layout views, row descriptor, intrinsic fitting
+service and native reuse. No separate gesture synthesis is needed.
+
+Android capability 7 and UIKit capability 8 add the role-tagged ordinary
+row record. Older binaries retain the earlier admitted mappings and
+reject newly requested composition before native measurement or publication.
+On a current host, older supported OS releases use their existing Material
+card or UIKit list-cell presentation (with availability from the
+existing deployment targets).
+
+On UIKit, a real ordinary collection cell uses custom UIKit accessories.
+A real inset-grouped UITableView remains the owner for direct groups.
+The grouped cell uses the native trailing accessory and retains UIKit
+label configuration and group chrome while fitting a live leading view
+inside the cell. An anchored child is only installed when its stable
+row ID is bound to that cell. The table requests bounded sets of stable row
+IDs, coalesced outside its data-source/prepare calls. Dart materializes those
+slots inside the ordinary mutation transaction. No UIKit data-source call
+enters Dart. Cold programmatic movement waits for an acknowledged
+destination, and native touch, drag and coast remain authoritative.
+Section.builder continues its lazy path with the ordinary row slots.
+
+Demand-driven removal of canonical slot anchors uses an ordinary
+acknowledged list commit, as for lazy row retirement. A table can retire
+several anchors in one viewport update. These anchors do not open a
+separate held publication, because the table already owns their local
+placement and validates the completed relationship. The rule applies
+only to the immediate slot anchors and their structural wrapper.
+Descendants and ordinary supplementary content keep their normal
+publication behavior.

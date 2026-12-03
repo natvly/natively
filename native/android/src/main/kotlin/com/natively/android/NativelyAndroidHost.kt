@@ -2088,7 +2088,8 @@ class NativelyAndroidHost(
         val shadowTypes = HashMap<Long, String>()
         val shadowHostedGlyphs = HashSet<Long>()
         val shadowProgress = LinkedHashMap<Long, MutableMap<String, NativelyValue>>()
-        val shadowTileSlots = HashMap<Long, Boolean>()
+        val shadowTileSlots = HashMap<Long, NativelyListTile.ChildSlots>()
+        val shadowTileChildRoles = HashMap<Long, Int>()
         val shadowPreferred = LinkedHashMap<Long, Array<Double?>>()
         val shadowSearch = LinkedHashMap<Long, MutableMap<String, NativelyValue>>()
         val shadowTabPanes = LinkedHashMap<Long, List<Long>>()
@@ -2105,6 +2106,7 @@ class NativelyAndroidHost(
             if (view is NativelyLabel && view.hostedGlyph != null) shadowHostedGlyphs.add(id)
             if (view is NativelyViewGroup) {
                 shadowPreferred[id] = arrayOf(view.hostedPreferredWidth, view.hostedPreferredHeight)
+                view.listTileChildSlot?.let { shadowTileChildRoles[id] = it }
             }
 
             shadowTypes[id] = when (view) {
@@ -2116,7 +2118,7 @@ class NativelyAndroidHost(
                 }
                 is NativelyParagraph -> "NativeParagraph"
                 is NativelyListTile -> {
-                    shadowTileSlots[id] = view.hasLeadingSlot
+                    shadowTileSlots[id] = view.childSlots
                     "NativeListTile"
                 }
                 is NativelyImageView -> "UIImageView"
@@ -2309,6 +2311,7 @@ class NativelyAndroidHost(
                     shadowTypes.remove(cmd.id)
                     shadowChildren.remove(cmd.id)
                     shadowTileSlots.remove(cmd.id)
+                    shadowTileChildRoles.remove(cmd.id)
                     buttonCreations.remove(cmd.id)?.let { creation ->
                         shadowButtonProperties[cmd.id]?.let {
                             deletedButtonCreations[creation] = it
@@ -2432,7 +2435,13 @@ class NativelyAndroidHost(
                         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
                         val row = NativelyListTile.Configuration.decode(context, cmd.value.value)
                             ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-                        shadowTileSlots[cmd.id] = row.leadingSize != null
+                        shadowTileSlots[cmd.id] = row.childSlots
+                    } else if (cmd.name == "listTileChildSlot") {
+                        val role = (cmd.value as? NativelyValue.IntValue)?.value
+                        if (type != "UIView" || role == null || role !in 0L..1L) return NativelyWireError.INVALID_PROPERTY_TYPE
+                        val value = role.toInt()
+                        val previous = shadowTileChildRoles.put(cmd.id, value)
+                        if (previous != null && previous != value) return NativelyWireError.INVALID_PROPERTY_TYPE
                     } else if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
@@ -2678,13 +2687,22 @@ class NativelyAndroidHost(
             shadowChildren[id].orEmpty().all { passive(it, root) }
         for ((id, type) in shadowTypes) {
             if (type != "NativeListTile") continue
-            val leading = shadowChildren[id].orEmpty()
-            if (shadowTileSlots[id] == true) {
-                val slot = leading.singleOrNull() ?: return NativelyWireError.INVALID_PARENT
+            val children = shadowChildren[id].orEmpty()
+            val slots = shadowTileSlots[id] ?: NativelyListTile.ChildSlots()
+            if (slots.tagged) {
+                val roles = children.map { shadowTileChildRoles[it] }
+                val expected = listOfNotNull(0.takeIf { slots.leading }, 1.takeIf { slots.trailing })
+                if (roles.size != expected.size || roles.toSet() != expected.toSet() ||
+                    children.any { shadowTypes[it] != "UIView" }) return NativelyWireError.INVALID_PARENT
+            } else if (slots.leading) {
+                val slot = children.singleOrNull() ?: return NativelyWireError.INVALID_PARENT
                 if (shadowTypes[slot] != "UIView" || !passive(slot, slot)) return NativelyWireError.INVALID_PARENT
-            } else if (leading.isNotEmpty()) {
+            } else if (children.isNotEmpty()) {
                 return NativelyWireError.INVALID_PARENT
             }
+        }
+        if (shadowTileChildRoles.keys.any { shadowTileSlots[shadowParents[it]]?.tagged != true }) {
+            return NativelyWireError.INVALID_PARENT
         }
         for ((id, properties) in shadowButtonProperties) {
             val title = shadowTypes[id] == "AppBar"
@@ -2776,7 +2794,7 @@ class NativelyAndroidHost(
         val commandResult = applyCommittedCommands(
             commands, context, currentDensity, stagingBoundary,
             preparedButtons, preparedDeletedCreations, liveConfiguredButtons,
-            changedButtons, shadowTypes, shadowSearch, tabPaneOwners.keys,
+            changedButtons, shadowTypes, shadowSearch, shadowTileChildRoles, tabPaneOwners.keys,
             scrollBatchNeedsRemap, editingStateNodes, recyclePool
         )
         if (commandResult != NativelyWireError.OK) return commandResult
@@ -3047,6 +3065,7 @@ class NativelyAndroidHost(
         changedButtons: Set<Long>,
         shadowTypes: Map<Long, String>,
         shadowSearch: Map<Long, Map<String, NativelyValue>>,
+        tileChildRoles: Map<Long, Int>,
         tabPaneRoots: Set<Long>,
         scrollBatchNeedsRemap: MutableMap<Long, Boolean>,
         editingStateNodes: MutableSet<Long>,
@@ -3181,7 +3200,7 @@ class NativelyAndroidHost(
                     } else if (parent is NativelyScrollView) {
                         parent.insertContentChild(child, cmd.index)
                     } else if (parent is NativelyListTile) {
-                        parent.leadingSlot.addView(child, cmd.index)
+                        parent.childContainer(tileChildRoles[cmd.childId]).addView(child)
                     } else if (parent is ViewGroup) {
                         parent.addView(child, cmd.index)
                     }
@@ -3196,7 +3215,7 @@ class NativelyAndroidHost(
                     if (parent is NativelyScrollView && child != null) {
                         parent.removeContentChild(child)
                     } else if (parent is NativelyListTile && child != null) {
-                        parent.leadingSlot.removeView(child)
+                        (child.parent as? ViewGroup)?.removeView(child)
                     } else if (parent is ViewGroup && child != null) {
                         parent.removeView(child)
                     }
@@ -3214,10 +3233,7 @@ class NativelyAndroidHost(
                     val child = registry[cmd.childId] ?: continue
                     if (parent is NativelyScrollView) {
                         parent.moveContentChild(child, cmd.newIndex)
-                    } else if (parent is NativelyListTile) {
-                        parent.leadingSlot.removeView(child)
-                        parent.leadingSlot.addView(child, cmd.newIndex)
-                    } else if (parent is ViewGroup) {
+                    } else if (parent is ViewGroup && parent !is NativelyListTile) {
                         parent.removeView(child)
                         parent.addView(child, cmd.newIndex)
                     }
@@ -4390,6 +4406,10 @@ if (entry is PlatformNode.NativeView) {
     }
 
     private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
+        if (view is NativelyViewGroup && name == "listTileChildSlot") {
+            view.listTileChildSlot = (value as NativelyValue.IntValue).value.toInt()
+            return
+        }
         if (view is NativelyListTile && name == "listTile" && value is NativelyValue.StringValue) {
             NativelyListTile.Configuration.decode(view.context, value.value)?.let(view::configure)
             return
@@ -6143,6 +6163,7 @@ if (entry is PlatformNode.NativeView) {
 
         if (view is NativelyViewGroup) {
             view.removeAllViews()
+            view.listTileChildSlot = null
             view.clipBehavior = 0
             view.customClipPath = null
             view.childClipPaths.clear()

@@ -98,22 +98,15 @@ own accessibility properties. Nested sections and sections emitted by
 
 ### Native ListTile and Section (ADR-0069)
 
-`ListTile` is experimental. On iOS capability 4 or 5 and on Android
-capability 4, it is available standalone and in ordinary direct and
-builder lists, including below wrappers. Title and subtitle use plain
-unstyled Text. Leading also supports a live passive native-backed child
-such as a decorated image. Trailing uses a decorative adaptive icon or
-an independently enabled default IconButton with an accessible name.
-`ListTile.isStandaloneSupported(context)` checks ordinary placement.
-Arbitrary styled titles, interactive leading and arbitrary trailing
-widgets are deferred.
+`ListTile` is experimental and is available standalone or in ordinary
+direct and builder lists, including below wrappers. Title and subtitle
+use plain Text. `ListTile.isStandaloneSupported(context)` checks the
+ordinary-placement capability.
 
 Grouped presentation uses direct rows in
 `ListView(children: [Section(children: [ListTile(...)])])`. Use plain
 Text for section labels and row titles/subtitles. Section labels remain
-unstyled. Leading
-and trailing accept decorative adaptive icons. A default IconButton can
-provide an independently enabled trailing action with an accessible name.
+unstyled.
 `ListTile.isSupported(context)` checks the active host before the
 declaration is built.
 
@@ -145,18 +138,25 @@ prepares its destination before physical relocation. Existing finite count
 requirements stay in effect. Android uses its existing generic lazy
 viewport and native Material rows.
 
-On UIKit capability 7 and Material capability 5 or 6, ListTile accepts native
+Starting with UIKit capability 7 and Material capability 5, ListTile accepts native
 vertical padding and height minima and explicit glyph fields in a title
 or subtitle's Text.style. UIKit also accepts its preferred headline role
 and explicit subtitle spacing in IOSListTileStyle. IOSListViewStyle can
 hide native UIKit separators. Omitted style and separator fields use the
 native defaults. See the [styled row example](../examples/counter/lib/styled_list_tile_main.dart).
 
-Material capability 6 also accepts a passive composed leading widget in a
-direct grouped row. The leading subtree keeps its own widget identity and
-supplies its measured size to the Material card. The row action and the
-existing projected trailing action still activate independently. Earlier
-Android binaries accept their existing default grouped rows.
+UIKit capability 8 and Material capability 7 support live leading and
+trailing widgets in ordinary and grouped rows. Their measured sizes are
+allocated by the native row. Each mounted child retains its own keys,
+state, enablement and actions. A keyed reorder of a retained row keeps
+those children. The existing lazy list lifecycle still applies when
+offscreen children leave the retained range. A projected default
+adaptive icon or accessible default trailing IconButton still uses the
+platform's decoration or accessory.
+
+Older compatible binaries retain passive composed leading in ordinary
+rows, plus grouped passive leading with Material capability 6. Live
+trailing and interactive leading require the newer host.
 
 See the [complete contract](adr/0069-native-list-tiles-and-sections.md)
 and [ordinary ListTile example](../examples/counter/lib/ordinary_list_tile_main.dart).

@@ -17,6 +17,10 @@ struct NativelyGroupedListConfiguration {
         let enabled: Bool
         let trailingEnabled: Bool
         let style: RowStyle?
+        var leadingSize: CGSize? = nil
+        var trailingSize: CGSize? = nil
+
+        var hasTaggedSlots: Bool { leadingSize != nil || trailingSize != nil }
     }
 
     struct RowStyle: Equatable {
@@ -103,7 +107,8 @@ struct NativelyGroupedListConfiguration {
             leadingSize = CGSize(width: width, height: height)
         }
         guard let row = decodeRow(fields, id: 1, rtl: direction == 0, grouped: false) else { return nil }
-        return NativelyStandaloneListTile.Configuration(row: row, rtl: direction == 0, leadingSize: leadingSize)
+        return NativelyStandaloneListTile.Configuration(row: row, rtl: direction == 0,
+            leadingSize: leadingSize ?? row.leadingSize)
     }
 
     private static func dimension(_ value: Any) -> Double? {
@@ -112,19 +117,38 @@ struct NativelyGroupedListConfiguration {
         return number.doubleValue
     }
 
+    private static func slotSize(_ value: Any) -> CGSize? {
+        guard let pair = value as? [Any], pair.count == 2,
+              let width = dimension(pair[0]), let height = dimension(pair[1]) else { return nil }
+        return CGSize(width: width, height: height)
+    }
+
     private static func decodeRow(_ fields: [Any], id: UInt32, rtl: Bool, grouped: Bool) -> Row? {
         guard !fields.isEmpty, let version = integer(fields[0]),
-              (version == 1 && fields.count == 13 || version == 4 && fields.count == 15),
+              (version == 1 && fields.count == 13 || version == 4 && fields.count == 15 ||
+               version == 5 && fields.count == 16),
               integer(fields[1]) == (rtl ? 0 : 1), integer(fields[2]) == 0,
               [3, 4, 5, 6, 9].allSatisfy({ isOptionalString(fields[$0]) }),
               let hasAction = boolean(fields[10]), let enabled = boolean(fields[11]),
               let trailingEnabled = boolean(fields[12]) else { return nil }
         var style: RowStyle?
-        if version == 4 {
-            guard (!grouped || fields[13] is NSNull),
-                  let parsed = decodeStyle(fields[14]),
-                  !grouped || !parsed.hideSeparator else { return nil }
-            style = parsed
+        let styleRecord: Any = version == 5 ? fields[15] : version == 4 ? fields[14] : NSNull()
+        if version == 4 && (styleRecord is NSNull || grouped && !(fields[13] is NSNull)) { return nil }
+        style = decodeStyle(styleRecord)
+        guard styleRecord is NSNull || style != nil, !grouped || style?.hideSeparator != true else { return nil }
+
+        var leadingSize: CGSize?
+        var trailingSize: CGSize?
+        if version == 5 {
+            leadingSize = slotSize(fields[13])
+            trailingSize = slotSize(fields[14])
+            guard fields[13] is NSNull || leadingSize != nil,
+                  fields[14] is NSNull || trailingSize != nil,
+                  leadingSize != nil || trailingSize != nil,
+                  !grouped || (leadingSize ?? .zero) == .zero && (trailingSize ?? .zero) == .zero,
+                  leadingSize == nil || fields[7] is NSNull,
+                  trailingSize == nil || fields[8] is NSNull && fields[9] is NSNull && !trailingEnabled
+            else { return nil }
         }
         let title = fields[3] as? String
         let subtitle = fields[4] as? String
@@ -141,7 +165,8 @@ struct NativelyGroupedListConfiguration {
               title != nil || style?.title == nil, subtitle != nil || style?.subtitle == nil else { return nil }
         return Row(id: id, title: title, subtitle: subtitle, titleLabel: titleLabel, subtitleLabel: subtitleLabel,
             leading: leading, trailing: trailing, trailingLabel: trailingLabel,
-            hasAction: hasAction, enabled: enabled, trailingEnabled: trailingEnabled, style: style)
+            hasAction: hasAction, enabled: enabled, trailingEnabled: trailingEnabled, style: style,
+            leadingSize: leadingSize, trailingSize: trailingSize)
     }
 
     private static func decodeStyle(_ value: Any) -> RowStyle? {
@@ -265,11 +290,29 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     private var modelSections: [UInt32: NativelyGroupedListConfiguration.Section] = [:]
     private(set) var configuration: NativelyGroupedListConfiguration?
     private var hostedBands: [Int: GroupedOrdinaryBand] = [:]
+    private var hostedSlots: [UInt32: [Int: OrdinaryAnchor]] = [:]
+    private let slotFrame = NativelyRuntimeFrameScheduler()
+    private var reportedSlots: [UInt32]?
+    private struct Move {
+        let offset: Double
+        let animated: Bool
+        let durationMicros: UInt32
+        let curveID: UInt8
+    }
+    private var waitingMove: Move?
+    var onDemand: (([UInt8]) -> Void)? {
+        didSet {
+            reportedSlots = nil
+            if onDemand == nil { slotFrame.cancel() }
+            setNeedsLayout()
+        }
+    }
     var onAction: ((UInt32, Action) -> Void)?
     var onMetrics: ((Double, Double) -> Void)? {
         didSet {
             reportedMetrics = nil
             if onMetrics == nil {
+                waitingMove = nil
                 animator.cancel()
                 cancelDeferredCompletion()
                 metricsFrame.cancel()
@@ -296,7 +339,9 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     private lazy var source = GroupedListDataSource(tableView: self) { [weak self] table, path, id in
         guard let self, let row = self.modelRows[id] else { return nil }
         let cell = table.dequeueReusableCell(withIdentifier: "row", for: path) as! GroupedListCell
-        cell.configure(row) { [weak self, weak cell] in
+        let slots = self.hostedSlots[id] ?? [:]
+        cell.configure(row, leading: slots[0], trailing: slots[1],
+                       semanticDirection: self.semanticContentAttribute) { [weak self, weak cell] in
             guard let cell else { return }
             self?.activateAccessory(in: cell, id: id)
         }
@@ -310,8 +355,10 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         register(GroupedListCell.self, forCellReuseIdentifier: "row")
         delegate = self
         addGestureRecognizer(NativelyScrollTouchObserver { [weak self] in
-            guard let self, self.onAnimationEnd != nil, self.animator.cancel() else { return }
-            self.completeAnimation()
+            guard let self else { return }
+            let wasAwaiting = self.waitingMove?.animated == true
+            self.waitingMove = nil
+            if self.animator.cancel() || wasAwaiting { self.completeAnimation() }
         })
     }
 
@@ -320,6 +367,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
     override func layoutSubviews() {
         super.layoutSubviews()
         scheduleMetrics()
+        scheduleSlotDemand()
     }
 
     private var physicalScrollRange: ClosedRange<CGFloat> {
@@ -332,17 +380,31 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         animator.cancel()
         cancelDeferredCompletion()
         reportedMetrics = nil
+        waitingMove = Move(offset: offset, animated: animated, durationMicros: durationMicros, curveID: curveId)
+        applyReadyMove()
+    }
+
+    private func target(of move: Move) -> CGPoint {
+        let range = physicalScrollRange
+        return CGPoint(x: contentOffset.x, y: min(range.lowerBound + CGFloat(move.offset), range.upperBound))
+    }
+
+    private func applyReadyMove() {
+        guard let move = waitingMove else { return }
         // The current mutation may also replace the table's rows or frame.
         // UIKit settles their metrics before clamping this explicit request.
         layoutIfNeeded()
-        let range = physicalScrollRange
-        let y = min(range.lowerBound + CGFloat(offset), range.upperBound)
-        let target = CGPoint(x: contentOffset.x, y: y)
-        if animated && durationMicros > 0 && contentOffset != target {
-            animator.start(from: contentOffset, to: target, durationMicros: durationMicros, curveId: curveId)
+        let target = target(of: move)
+        if !requiredSlots(at: target, nearby: false).allSatisfy(isSlotRowReady) {
+            scheduleSlotDemand()
+            return
+        }
+        waitingMove = nil
+        if move.animated && move.durationMicros > 0 && contentOffset != target {
+            animator.start(from: contentOffset, to: target, durationMicros: move.durationMicros, curveId: move.curveID)
         } else {
             setContentOffset(target, animated: false)
-            if animated {
+            if move.animated {
                 // A no-distance move still completes after its native batch
                 // is acknowledged, even if UIKit produces no display tick.
                 let completion = DispatchWorkItem { [weak self] in self?.completeAnimation() }
@@ -353,17 +415,65 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         scheduleMetrics()
     }
 
+    private func requiredSlots(at origin: CGPoint, nearby: Bool) -> [UInt32] {
+        var area = CGRect(origin: origin, size: bounds.size)
+        if nearby { area = area.insetBy(dx: 0, dy: -area.height * 0.25) }
+        return (indexPathsForRows(in: area) ?? []).compactMap { path in
+            guard let id = source.itemIdentifier(for: path), modelRows[id]?.hasTaggedSlots == true else {
+                return nil
+            }
+            return id
+        }
+    }
+
+    private func isSlotRowReady(_ id: UInt32) -> Bool {
+        guard let row = modelRows[id] else { return true }
+        let slots = hostedSlots[id]
+        return (row.leadingSize == nil || slots?[0] != nil) &&
+            (row.trailingSize == nil || slots?[1] != nil)
+    }
+
+    private func scheduleSlotDemand() {
+        guard onDemand != nil, bounds.width > 0, bounds.height > 0 else { return }
+        slotFrame.request { [weak self] _ in self?.reportSlotDemand() }
+    }
+
+    private func reportSlotDemand() {
+        var needed = requiredSlots(at: contentOffset, nearby: true)
+        if let move = waitingMove { needed += requiredSlots(at: target(of: move), nearby: false) }
+        for (id, slots) in hostedSlots where slots.values.contains(where: { hasResponder($0.view) }) {
+            needed.append(id)
+        }
+        let ids = Set(needed.prefix(96)).sorted()
+        guard ids != reportedSlots else { return }
+        reportedSlots = ids
+        var bytes: [UInt8] = [1, 0, UInt8(ids.count), 0]
+        for id in ids {
+            var value = id.littleEndian
+            withUnsafeBytes(of: &value) { bytes.append(contentsOf: $0) }
+        }
+        onDemand?(bytes)
+    }
+
+    private func hasResponder(_ view: UIView) -> Bool {
+        view.isFirstResponder || view.subviews.contains(where: hasResponder)
+    }
+
     struct OrdinaryAnchor: Equatable {
         let view: UIView
         let frame: CGRect
     }
 
     func publishBands(_ records: [Int: [OrdinaryAnchor]],
+                      slots: [UInt32: [Int: OrdinaryAnchor]] = [:],
                       configuration replacement: NativelyGroupedListConfiguration?) {
         let previous = hostedBands
+        let previousSlots = hostedSlots
+        let changedSlots = Set(previousSlots.keys).union(slots.keys).filter { previousSlots[$0] != slots[$0] }
+        hostedSlots = slots
         let changed = Set(previous.keys) != Set(records.keys) ||
             records.contains { slot, anchors in previous[slot]?.anchors != anchors }
-        guard changed || replacement != nil else { return }
+        guard changed || replacement != nil || !changedSlots.isEmpty else { return }
 
         if changed { keepRelocatingAnchorsInWindow(from: previous, to: records) }
 
@@ -383,9 +493,16 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         if tableFooterView !== footer || next[1]?.heightChanged == true { tableFooterView = footer }
 
         if let replacement {
-            configure(replacement)
-        } else if middleHeightChanged && window != nil {
-            UIView.performWithoutAnimation { beginUpdates(); endUpdates() }
+            configure(replacement, refreshedSlots: Set(changedSlots))
+        } else {
+            if !changedSlots.isEmpty {
+                var snapshot = source.snapshot()
+                snapshot.reconfigureItems(changedSlots.filter { snapshot.indexOfItem($0) != nil })
+                source.apply(snapshot, animatingDifferences: false)
+            }
+            if middleHeightChanged && window != nil {
+                UIView.performWithoutAnimation { beginUpdates(); endUpdates() }
+            }
         }
 
         if changed {
@@ -393,6 +510,8 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
             for band in next.values { band.install() }
             setNeedsLayout()
         }
+        applyReadyMove()
+        scheduleSlotDemand()
     }
 
     private func keepRelocatingAnchorsInWindow(from previous: [Int: GroupedOrdinaryBand],
@@ -433,6 +552,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         scheduleMetrics()
+        scheduleSlotDemand()
     }
 
     private func cancelDeferredCompletion() {
@@ -476,8 +596,9 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
         onAction?(id, .accessory)
     }
 
-    func configure(_ input: NativelyGroupedListConfiguration) {
+    func configure(_ input: NativelyGroupedListConfiguration, refreshedSlots: Set<UInt32> = []) {
         let previousSeparatorPolicy = configuration?.hideSeparators ?? false
+        let directionChanged = configuration.map { $0.rtl != input.rtl } ?? false
         configuration = input
         semanticContentAttribute = input.rtl ? .forceRightToLeft : .forceLeftToRight
         if input.hideSeparators != previousSeparatorPolicy {
@@ -503,7 +624,8 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 
             for row in section.rows {
                 nextRows[row.id] = row
-                if !labelsChanged, let oldRow = oldRows[row.id], oldRow != row {
+                if !labelsChanged, let oldRow = oldRows[row.id],
+                   oldRow != row || refreshedSlots.contains(row.id) || directionChanged && row.hasTaggedSlots {
                     changedRows.append(row.id)
                 }
             }
@@ -618,6 +740,8 @@ private final class GroupedListDataSource: UITableViewDiffableDataSource<UInt32,
 private final class GroupedListCell: UITableViewCell {
     private var accessoryAction: (() -> Void)?
     private var minimumRowHeight: CGFloat = 0
+    private var composedContent: GroupedCellLeadingContent?
+    private let trailingHost = UIView()
     private lazy var actionButton: UIButton = {
         let button = UIButton(configuration: .plain())
         button.addAction(UIAction { [weak self] _ in self?.accessoryAction?() }, for: .primaryActionTriggered)
@@ -640,11 +764,27 @@ private final class GroupedListCell: UITableViewCell {
         return size
     }
 
-    func configure(_ row: NativelyGroupedListConfiguration.Row, accessoryAction: @escaping () -> Void) {
+    func configure(_ row: NativelyGroupedListConfiguration.Row,
+                   leading: NativelyGroupedList.OrdinaryAnchor?,
+                   trailing: NativelyGroupedList.OrdinaryAnchor?,
+                   semanticDirection: UISemanticContentAttribute,
+                   accessoryAction: @escaping () -> Void) {
+        semanticContentAttribute = row.hasTaggedSlots ? semanticDirection : .unspecified
         minimumRowHeight = row.style?.minimumHeight ?? 0
-        contentConfiguration = row.content(defaultContentConfiguration(), traits: traitCollection)
         selectionStyle = row.enabled && row.hasAction ? .default : .none
-        isUserInteractionEnabled = row.enabled || row.trailingEnabled
+        isUserInteractionEnabled = row.enabled || row.trailingEnabled || leading != nil || trailing != nil
+
+        if let leading {
+            if composedContent == nil {
+                contentConfiguration = nil
+                composedContent = GroupedCellLeadingContent(parent: contentView)
+            }
+            composedContent?.install(leading, direction: semanticDirection)
+        } else {
+            composedContent?.removeFromSuperview()
+            composedContent = nil
+        }
+        apply(row.content(defaultContentConfiguration(), traits: traitCollection))
 
         if row.titleLabel != nil || row.subtitleLabel != nil {
             accessibilityLabel = [row.titleLabel ?? row.title, row.subtitleLabel ?? row.subtitle]
@@ -653,23 +793,34 @@ private final class GroupedListCell: UITableViewCell {
             accessibilityLabel = nil
         }
 
-        automaticallyUpdatesContentConfiguration = row.enabled && row.style == nil
+        automaticallyUpdatesContentConfiguration = row.enabled && row.style == nil && leading == nil
         if automaticallyUpdatesContentConfiguration {
             configurationUpdateHandler = nil
         } else {
-            configurationUpdateHandler = { [weak self] cell, incoming in
+            configurationUpdateHandler = { [weak self] _, incoming in
                 guard let self else { return }
                 var state = incoming
                 state.isDisabled = !row.enabled
                 let content = row.content(self.defaultContentConfiguration(), traits: state.traitCollection)
-                cell.contentConfiguration = content.updated(for: state)
+                self.apply(content.updated(for: state))
             }
         }
         setNeedsUpdateConfiguration()
 
         self.accessoryAction = nil
         let image = row.trailing.flatMap { UIImage(systemName: $0) }
-        if let label = row.trailingLabel {
+        if let trailing {
+            if trailing.view.superview !== trailingHost {
+                for obsolete in trailingHost.subviews { obsolete.removeFromSuperview() }
+                trailingHost.addSubview(trailing.view)
+            }
+            trailing.view.frame = CGRect(origin: .zero, size: trailing.frame.size)
+            if trailingHost.frame.size != trailing.frame.size {
+                trailingHost.frame.size = trailing.frame.size
+                setNeedsLayout()
+            }
+            if accessoryView !== trailingHost { accessoryView = trailingHost }
+        } else if let label = row.trailingLabel {
             self.accessoryAction = accessoryAction
             var configuration = UIButton.Configuration.plain()
             configuration.image = image
@@ -686,11 +837,78 @@ private final class GroupedListCell: UITableViewCell {
         } else {
             accessoryView = nil
         }
+        if trailing == nil {
+            for obsolete in trailingHost.subviews { obsolete.removeFromSuperview() }
+        }
+    }
+
+    private func apply(_ configuration: UIListContentConfiguration) {
+        if let composedContent {
+            composedContent.update(configuration)
+        } else {
+            contentConfiguration = configuration
+        }
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
         accessoryAction = nil
+        composedContent?.removeFromSuperview()
+        composedContent = nil
+        if accessoryView === trailingHost { accessoryView = nil }
+        for obsolete in trailingHost.subviews { obsolete.removeFromSuperview() }
+    }
+}
+
+/// Preserves UIKit's label/button configurations while allowing the table
+/// cell to fit a real leading view. The canonical anchor measures its own
+/// subtree and keeps that identity when the cell reconfigures.
+private final class GroupedCellLeadingContent: UIStackView {
+    private let host = UIView()
+    private let labels = UIListContentView(configuration: .cell())
+    private var leadingInset: NSLayoutConstraint!
+    private var anchorWidth: NSLayoutConstraint!
+    private var anchorHeight: NSLayoutConstraint!
+
+    init(parent: UIView) {
+        super.init(frame: .zero)
+        alignment = .center
+        translatesAutoresizingMaskIntoConstraints = false
+        labels.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        addArrangedSubview(host)
+        addArrangedSubview(labels)
+        parent.addSubview(self)
+        leadingInset = leadingAnchor.constraint(equalTo: parent.leadingAnchor)
+        anchorWidth = host.widthAnchor.constraint(equalToConstant: 0)
+        anchorHeight = host.heightAnchor.constraint(equalToConstant: 0)
+        NSLayoutConstraint.activate([
+            leadingInset, trailingAnchor.constraint(equalTo: parent.trailingAnchor),
+            topAnchor.constraint(equalTo: parent.topAnchor),
+            bottomAnchor.constraint(equalTo: parent.bottomAnchor),
+            anchorWidth, anchorHeight,
+        ])
+    }
+
+    required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func install(_ anchor: NativelyGroupedList.OrdinaryAnchor, direction: UISemanticContentAttribute) {
+        semanticContentAttribute = direction
+        if anchor.view.superview !== host {
+            for obsolete in host.subviews { obsolete.removeFromSuperview() }
+            host.addSubview(anchor.view)
+        }
+        anchorWidth.constant = anchor.frame.width
+        anchorHeight.constant = anchor.frame.height
+        anchor.view.frame = CGRect(origin: .zero, size: anchor.frame.size)
+    }
+
+    func update(_ content: UIListContentConfiguration) {
+        let margins = content.directionalLayoutMargins
+        leadingInset.constant = margins.leading
+        spacing = content.imageToTextPadding
+        var adapted = content
+        adapted.directionalLayoutMargins.leading = 0
+        labels.configuration = adapted
     }
 }
 
@@ -703,6 +921,7 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
     }
 
     let leadingSlot = UIView()
+    let trailingSlot = UIView()
     private var localList: NativelyNonScrollingTileCollection?
     private let indexPath = IndexPath(item: 0, section: 0)
     private(set) var input: Configuration?
@@ -710,11 +929,13 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
     var onTap: (() -> Void)?
     var onTrailingTap: (() -> Void)?
     var hasLeadingSlot: Bool { input?.leadingSize != nil }
+    var hasTrailingSlot: Bool { input?.row.trailingSize != nil }
 
     init() {
         super.init(frame: .zero)
         clipsToBounds = true
         leadingSlot.isAccessibilityElement = false
+        trailingSlot.isAccessibilityElement = false
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -753,6 +974,7 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
         input = next
 
         leadingSlot.frame.size = next.leadingSize ?? .zero
+        trailingSlot.frame.size = next.row.trailingSize ?? .zero
         if let localList { updateLocalList(localList, configuration: next, initial: createsRow) }
     }
 
@@ -770,7 +992,8 @@ final class NativelyStandaloneListTile: UIView, UICollectionViewDataSource, UICo
     }
 
     private func configureCell(_ cell: OrdinaryListTileCell, input: Configuration) {
-        cell.configure(input, leading: hasLeadingSlot ? leadingSlot : nil)
+        cell.configure(input, leading: hasLeadingSlot ? leadingSlot : nil,
+            trailingView: hasTrailingSlot ? trailingSlot : nil)
     }
 
     override func didMoveToWindow() {
@@ -875,7 +1098,8 @@ class OrdinaryListTileCell: UICollectionViewListCell {
         trailing.configuration = nil
     }
 
-    func configure(_ input: NativelyStandaloneListTile.Configuration, leading: UIView?) {
+    func configure(_ input: NativelyStandaloneListTile.Configuration, leading: UIView?,
+                   trailingView: UIView? = nil) {
         let row = input.row
         semanticContentAttribute = input.rtl ? .forceRightToLeft : .forceLeftToRight
 
@@ -909,7 +1133,14 @@ class OrdinaryListTileCell: UICollectionViewListCell {
                 maintainsFixedSize: true
             )))
         }
-        if let name = row.trailing, let image = UIImage(systemName: name) {
+        if let trailingView {
+            items.append(.customView(configuration: .init(
+                customView: trailingView,
+                placement: .trailing(),
+                reservedLayoutWidth: .actual,
+                maintainsFixedSize: true
+            )))
+        } else if let name = row.trailing, let image = UIImage(systemName: name) {
             let accessory: UIView
             if let label = row.trailingLabel {
                 var configuration = UIButton.Configuration.plain()
@@ -1416,7 +1647,8 @@ private final class PlainListCell: OrdinaryListTileCell {
 
         if let next, let input = next.input, let tile = next.tile {
             if next.anchor.superview === contentView { next.anchor.removeFromSuperview() }
-            configure(input, leading: tile.hasLeadingSlot ? tile.leadingSlot : nil)
+            configure(input, leading: tile.hasLeadingSlot ? tile.leadingSlot : nil,
+                trailingView: tile.hasTrailingSlot ? tile.trailingSlot : nil)
         } else if let next {
             clearTile()
             if next.anchor.superview !== contentView { contentView.addSubview(next.anchor) }

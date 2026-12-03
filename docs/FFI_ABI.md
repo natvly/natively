@@ -2790,3 +2790,41 @@ events. AppBar button capability 4 supplies `UIBarButtonItem.menu` on iOS
 Dart sends no imperative requests for this trigger, and UIKit emits no root
 lifecycle event. The export still reports 3 on iOS 16–17.3. Updated Dart
 accepts capabilities 3 and 4, and should ship alongside a capability 4 host.
+
+### Live ListTile child slots (ADR-0069)
+
+Row descriptor version 5 is the existing prefix of thirteen fields with
+its version set to 5, followed by nullable leading dimensions, nullable
+trailing dimensions, and a nullable version 4 style array. At least one
+dimensions pair is present. A pair is `[width, height]` with two finite
+nonnegative numbers at most 65535. A live leading child is mutually
+exclusive with a projected leading icon. A live trailing child is
+mutually exclusive with a projected trailing icon, label and action.
+Section label records remain at version 2. The same v5 row record is used
+for ListTile's existing NATM 30 fit and displayed configuration.
+
+The host accepts v5 after negotiation of Android ListTile capability 7
+or UIKit ListTile capability 8. Ordinary row descendants are mounted
+through canonical direct UIView anchors. An anchor carries the integer
+`listTileChildSlot` (0 leading, 1 trailing). The role is unique within
+the row, is present exactly where the row declares live dimensions, and
+the child's geometry is committed with the descriptor. Host operations
+preserve the relationship through retained child geometry updates.
+
+On an iOS NativeGroupedList use the separate integer
+`groupedListRowSlot` on the direct UIView anchor, encoded as
+`stableRowID * 2 + side` (0 leading, 1 trailing). The anchor must bind
+to a declared live side of the same table's committed row ID. Old
+grouped envelopes and the supplementary band properties are independent.
+A native cell must never keep an anchor when its row binding changes.
+
+In the UIKit grouped envelope, a non-null dimensions pair is [0, 0] and
+declares a slot that the table can request. Its actual geometry comes
+from the canonical group's acknowledged slot frame. A request uses
+`groupedListDemand` with byte 0 set to 1, byte 1 set to 0, a little-endian
+uint16 count (0–96), then that number of sorted unique little-endian
+uint32 stable row IDs. It replaces the prior demand. The host coalesces
+requests outside rendering callbacks. It includes visible rows, nearby
+rows, any pending programmatic destination, and the current focused
+anchor. The actual layout, attachment and target offset wait for the
+acknowledged shadow-validated row anchors.

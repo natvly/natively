@@ -145,6 +145,15 @@ its normal keyboard and floating-action exclusions. It offers the full
 body viewport only along the active, single-body composition path to an
 outer primary scroll candidate. Nested Scaffolds without their own bottom
 chrome and the selected child of an IndexedStack can carry that path.
+When a managed standard AppBar gives a grouped tab body its full
+viewport, that same retained body can keep the viewport while inactive
+under the same standalone clearance owner, obstruction and window
+geometry. The visible branch's AppBar measures its own body only.
+Replacing the selected scroll or changing the scope restores normal
+layout. The inactive table releases the route's native top nomination;
+the existing retained-clearance rule still independently checks the
+viewport and footer obstruction. UIKit retains its scroll position
+through the shared viewport.
 Non-scroll bodies and generic footers retain ordinary slot geometry.
 Explicit `extendBody` retains its existing generic slot behavior.
 The negotiated grouped UIKit table can use this ordinary viewport through

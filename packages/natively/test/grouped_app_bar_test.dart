@@ -47,6 +47,56 @@ void main() {
     expect(fixture.table.properties, selected.properties);
   });
 
+  test(
+    'inactive grouped body keeps its own top viewport until the window changes',
+    () {
+      final fixture = _Fixture(const _Page(sharedFooter: true));
+      addTearDown(fixture.dispose);
+      final table = fixture.table;
+      const route = 'contentScrollView';
+      const automatic = 'groupedListAutomaticInsets';
+      const bottom = 'contentPaddingBottom';
+      expect(table.frame.height, 400);
+      expect(table.properties[route], const NativeValue.bool(true));
+      expect(table.properties[bottom], const NativeValue.double(42));
+
+      fixture.update(
+        const _Page(sharedFooter: true, selectedIndex: 0, measuredTop: 155),
+      );
+      final inactive = fixture.table;
+      expect(inactive.id, table.id);
+      expect(inactive.frame.height, 400);
+      expect(inactive.properties[route], isNull);
+      expect(inactive.properties[automatic], const NativeValue.bool(true));
+      expect(inactive.properties[bottom], const NativeValue.double(42));
+
+      fixture.update(
+        const _Page(
+          sharedFooter: true,
+          selectedIndex: 0,
+          measuredTop: 155,
+          size: Size(320, 400),
+        ),
+        size: const Size(320, 400),
+      );
+      final resized = fixture.table;
+      expect(resized.id, table.id);
+      expect(resized.frame.height, lessThan(400));
+      expect(resized.properties[route], isNull);
+      expect(resized.properties[bottom], const NativeValue.double(20));
+
+      fixture.update(
+        const _Page(sharedFooter: true, size: Size(320, 400)),
+        size: const Size(320, 400),
+      );
+      final restored = fixture.table;
+      expect(restored.id, table.id);
+      expect(restored.frame.height, 400);
+      expect(restored.properties[route], const NativeValue.bool(true));
+      expect(restored.properties[bottom], const NativeValue.double(42));
+    },
+  );
+
   for (final indicatorSupported in [true, false]) {
     test(
       'grouped indicator uses only negotiated footer clearance: $indicatorSupported',
@@ -115,12 +165,18 @@ class _Page extends StatelessWidget {
     this.selectedIndex = 1,
     this.tabPage = false,
     this.wrappedBody = false,
+    this.sharedFooter = false,
+    this.measuredTop = 101,
+    this.size = const Size(300, 400),
     this.titleSize = AppBarTitleSize.standard,
   });
 
   final int selectedIndex;
   final bool tabPage;
   final bool wrappedBody;
+  final bool sharedFooter;
+  final double measuredTop;
+  final Size size;
   final AppBarTitleSize titleSize;
 
   @override
@@ -134,37 +190,69 @@ class _Page extends StatelessWidget {
         Section(children: [ListTile(title: Text('Account details'))]),
       ],
     );
-    const edges = EdgeInsets.only(top: 101, bottom: 34);
+    final stack = IndexedStack(
+      index: selectedIndex,
+      alignment: Alignment.topLeft,
+
+      children: [
+        if (sharedFooter)
+          Scaffold(
+            appBar: const AppBar(
+              titleSize: AppBarTitleSize.large,
+              title: Text('Other'),
+            ),
+
+            body: ListView(
+              itemExtent: 50,
+
+              children: const [SizedBox(), SizedBox(), SizedBox()],
+            ),
+          )
+        else
+          const Scaffold(body: Text('Static')),
+
+        Scaffold(
+          appBar: AppBar(titleSize: titleSize, title: const Text('Account')),
+
+          body: wrappedBody
+              ? Padding(padding: const EdgeInsets.all(4), child: list)
+              : list,
+        ),
+      ],
+    );
+    final edges = EdgeInsets.only(top: measuredTop, bottom: 34);
     return MediaQuery(
-      data: const MediaQueryData(
-        size: Size(300, 400),
-        padding: edges,
-        viewPadding: edges,
-      ),
+      data: MediaQueryData(size: size, padding: edges, viewPadding: edges),
 
       child: NavigationActivity(
         active: true,
         isTabPage: tabPage,
 
-        child: IndexedStack(
-          index: selectedIndex,
-          alignment: Alignment.topLeft,
+        child: sharedFooter
+            ? Scaffold(
+                body: stack,
 
-          children: [
-            const Scaffold(body: Text('Static')),
+                bottomNavigationBar: NavigationBar(
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon.adaptive(
+                        material: Icons.home,
+                        sfSymbol: SFSymbols.house,
+                      ),
+                      label: 'Home',
+                    ),
 
-            Scaffold(
-              appBar: AppBar(
-                titleSize: titleSize,
-                title: const Text('Account'),
-              ),
-
-              body: wrappedBody
-                  ? Padding(padding: const EdgeInsets.all(4), child: list)
-                  : list,
-            ),
-          ],
-        ),
+                    NavigationDestination(
+                      icon: Icon.adaptive(
+                        material: Icons.star,
+                        sfSymbol: SFSymbols.star,
+                      ),
+                      label: 'Profile',
+                    ),
+                  ],
+                ),
+              )
+            : stack,
       ),
     );
   }
@@ -281,9 +369,14 @@ class _Fixture {
     );
   }
 
-  void update(Widget child) {
+  void update(Widget child, {Size? size}) {
     root.update(_config(child));
     scheduler.flush();
+    if (size != null) {
+      layout.stageRootConstraints(
+        BoxConstraints.tightFor(width: size.width, height: size.height),
+      );
+    }
     layout.flushLayout();
   }
 

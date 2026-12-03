@@ -289,11 +289,11 @@ void invalidateNativelyPrimaryScrollOrder(Element branch) {
   branch.visitChildren(invalidateNativelyPrimaryScrollOrder);
 }
 
-bool hasManagedPrimaryScrollIn(Element body) {
+Element? managedPrimaryScrollIn(Element body) {
   final boundary = nativelyPrimaryScrollBoundary(body);
-  if (boundary == null) return false;
-  final selection = _routeScrollSelection(boundary);
-  return selection.first?.isActiveDescendantOf(body) ?? false;
+  if (boundary == null) return null;
+  final first = _routeScrollSelection(boundary).first;
+  return first?.isActiveDescendantOf(body) == true ? first : null;
 }
 
 ({
@@ -595,8 +595,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
               .clamp(0.0, overlap.height);
     final residual = MediaQuery.maybeOf(this)?.padding ?? EdgeInsets.zero;
     final clearance =
-        !routeAutomatic &&
-            (!next.groupedTable || groupedInsets) &&
+        (next.groupedTable ? groupedInsets : !routeAutomatic) &&
             clearanceOwner != null
         ? (
             owner: clearanceOwner,

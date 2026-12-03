@@ -363,6 +363,12 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   bool _allowsStandaloneOverlap = false;
   bool _overlapsStandaloneBar = false;
   double _managedBodyTop = 0;
+  ({
+    Element scroll,
+    ({Element scaffold, double obstruction}) clearanceOwner,
+    Size viewport,
+  })?
+  _retainedGroupedAppBarViewport;
 
   void _invalidateBodyGeometry() => layoutNode.markNeedsLayout();
 
@@ -572,13 +578,51 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   double _resolveManagedBodyTop() {
     final configuration = widget as _ScaffoldSlots;
     final padding = configuration.media?.padding.top ?? 0.0;
-    if (padding == 0 ||
-        !_usesManagedBodyTop ||
-        _usesManagedBodyEditor ||
-        (!configuration.belowBarPrimaryScroll &&
-            hasManagedPrimaryScrollIn(children.first))) {
+    if (!_usesManagedBodyTop || _usesManagedBodyEditor) {
+      _retainedGroupedAppBarViewport = null;
       return 0;
     }
+    if (configuration.belowBarPrimaryScroll) {
+      _retainedGroupedAppBarViewport = null;
+      return padding;
+    }
+
+    final viewport = configuration.media?.size;
+    final clearanceOwner = ScaffoldScrollScope.of(
+      this,
+    )?.overlap?.modernClearanceOwner;
+    final retained = _retainedGroupedAppBarViewport;
+    final body = children.first;
+    if (isIndexedStackBranchVisible(this)) {
+      final primary = managedPrimaryScrollIn(body);
+      final scroll = primary?.widget as NativelyPrimaryScroll?;
+      _retainedGroupedAppBarViewport =
+          primary != null &&
+              scroll!.groupedTable &&
+              clearanceOwner != null &&
+              viewport != null
+          ? (
+              scroll: primary,
+              clearanceOwner: clearanceOwner,
+              viewport: viewport,
+            )
+          : null;
+      return primary == null ? padding : 0;
+    }
+
+    // The measured top obstruction belongs to the visible branch's AppBar.
+    // Keep the inactive grouped scroll's own established viewport.
+    if (retained != null &&
+        retained.clearanceOwner == clearanceOwner &&
+        retained.viewport == viewport &&
+        retained.scroll.isActive &&
+        retained.scroll.isActiveDescendantOf(body) &&
+        isVerticalPrimaryScrollCandidate(retained.scroll) &&
+        (retained.scroll.widget as NativelyPrimaryScroll)
+            .supportsGroupedAppBar) {
+      return 0;
+    }
+    _retainedGroupedAppBarViewport = null;
     return padding;
   }
 
@@ -1116,7 +1160,7 @@ class _OrdinaryPageBodyElement extends MultiChildLayoutElement {
           (!scroll.groupedTable ||
               body.overlap?.modernClearanceOwner != null ||
               (scroll.supportsGroupedAppBar &&
-                  hasManagedPrimaryScrollIn(children.single)));
+                  managedPrimaryScrollIn(children.single) == owner));
       if ((owner == null ||
               (scroll is NativelyPrimaryScroll && !scrollInsets)) &&
           standalonePrimaryScrollId(

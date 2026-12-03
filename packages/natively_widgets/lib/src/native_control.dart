@@ -473,6 +473,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     this.textScaleFactor = 1.0,
     this.supportsSectionHeading = false,
     this.listTileVersion = 0,
+    this.supportsGroupedListAppBar = false,
   });
 
   /// Native process session identity, retained for this application root lifetime.
@@ -486,6 +487,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
 
   final bool supportsSectionHeading;
   final int listTileVersion;
+  final bool supportsGroupedListAppBar;
 
   @override
   LayoutNode createLayoutNode() => _NativeRootLayout();
@@ -534,6 +536,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   NativeControlRootElement(NativeControlRoot widget)
     : supportsSectionHeading = widget.supportsSectionHeading,
       listTileVersion = widget.listTileVersion,
+      supportsGroupedListAppBar = widget.supportsGroupedListAppBar,
       super(widget) {
     navigationSessionEpoch = widget.navigationSessionEpoch;
     if (navigationSessionEpoch != null && navigationSessionEpoch! <= 0) {
@@ -548,6 +551,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   late final int? navigationSessionEpoch;
   final bool supportsSectionHeading;
   final int listTileVersion;
+  final bool supportsGroupedListAppBar;
   bool get supportsMaterialGroupedList =>
       listTileVersion == 2 && measurementContext?.platform == 2 ||
       _hasAndroidListTileVersion(4);

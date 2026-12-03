@@ -160,6 +160,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
     this.hideSeparators = false,
     this.supportsAutomaticInsets = false,
     this.bodyScrollCandidate = false,
+    this.supportsManagedAppBar = false,
   });
 
   final List<GroupedSection> sections;
@@ -169,6 +170,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
   final bool hideSeparators;
   final bool supportsAutomaticInsets;
   final bool bodyScrollCandidate;
+  final bool supportsManagedAppBar;
 
   @override
   State<UIKitGroupedSectionList> createState() =>
@@ -199,10 +201,8 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
 
     for (final (index, section) in widget.sections.indexed) {
       final sectionKey = section.key ?? index;
-      if ((index, bands?.ordinaryRuns[index]) case (
-        final bandIndex,
-        final run?,
-      ) when bandIndex > 0) {
+      if ((index, bands?.ordinaryRuns[index]) case (final bandIndex, final run?)
+          when bandIndex > 0) {
         const syntheticSectionBit = 0x80000000;
         final id = _bandIDs[sectionKey] ?? (syntheticSectionBit + ++lastID);
         bandIDs[sectionKey] = id;
@@ -294,6 +294,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
       candidate: widget.bodyScrollCandidate,
       vertical: true,
       groupedTable: true,
+      supportsGroupedAppBar: widget.supportsManagedAppBar,
       content: viewport,
     );
   }
@@ -373,6 +374,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
       onDemand: onDemand,
       controller: controller,
       automaticInsets: automatic,
+      routeContent: scope?.groupedRouteContent == true,
       canvas: background == null
           ? null
           : usesBands
@@ -479,6 +481,7 @@ class _UIKitGroupedList extends NativeControl {
     this.canvas,
     this.contentPadding,
     this.automaticInsets = false,
+    this.routeContent = false,
     super.child,
   });
 
@@ -489,6 +492,7 @@ class _UIKitGroupedList extends NativeControl {
   final NativeValue? canvas;
   final EdgeInsets? contentPadding;
   final bool automaticInsets;
+  final bool routeContent;
 
   @override
   NativeViewType get viewType => const NativeViewType('NativeGroupedList');
@@ -499,6 +503,7 @@ class _UIKitGroupedList extends NativeControl {
     if (canvas case final value?) 'groupedListCanvas': value,
     if (automaticInsets)
       'groupedListAutomaticInsets': const NativeValue.bool(true),
+    if (routeContent) 'contentScrollView': const NativeValue.bool(true),
     if (contentPadding case final padding?) ...{
       'contentPaddingTop': NativeValue.double(padding.top),
       'contentPaddingBottom': NativeValue.double(padding.bottom),

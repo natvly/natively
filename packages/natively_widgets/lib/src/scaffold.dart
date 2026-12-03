@@ -1113,7 +1113,10 @@ class _OrdinaryPageBodyElement extends MultiChildLayoutElement {
       final scroll = owner?.widget;
       scrollInsets =
           scroll is NativelyPrimaryScroll &&
-          (!scroll.groupedTable || body.overlap?.modernClearanceOwner != null);
+          (!scroll.groupedTable ||
+              body.overlap?.modernClearanceOwner != null ||
+              (scroll.supportsGroupedAppBar &&
+                  hasManagedPrimaryScrollIn(children.single)));
       if ((owner == null ||
               (scroll is NativelyPrimaryScroll && !scrollInsets)) &&
           standalonePrimaryScrollId(

@@ -4932,6 +4932,11 @@ public final class NativelyIosHost: NSObject {
         // as AppBar. No visible-controller or global-scroll association is used.
         var contentScrollIds = Set(platformNodes.compactMap { id, node -> UInt64? in
             guard case .view(let view) = node else { return nil }
+            #if canImport(UIKit)
+            if let table = view as? NativelyGroupedList {
+                return table.isRouteContentScrollView ? id : nil
+            }
+            #endif
             let nominated = (view as? NativelyScrollView)?.isRouteContentScrollView == true ||
                 (view as? NativelyTextView)?.isRouteContentScrollView == true
             return nominated ? id : nil
@@ -4950,12 +4955,15 @@ public final class NativelyIosHost: NSObject {
             return UInt64(id)
         })
         scrollScan: for id in contentScrollIds {
+            let grouped = types[id] == "NativeGroupedList"
+            var ordinaryPage = false
             var ancestor = parents[id]
             var root: UInt64?
             var tabPage = false
             while let current = ancestor {
                 // Inside a released page awaiting Dart's deletion (see AppBar above).
                 if releasedNavigationRoots.contains(current) { continue scrollScan }
+                if grouped && hiddenViews.contains(current) { continue scrollScan }
                 if detachedSearchResults.contains(current) {
                     root = current
                     tabPage = true
@@ -4965,7 +4973,9 @@ public final class NativelyIosHost: NSObject {
                 // children still belong to the current owner during validation.
                 if let (navigatorId, owner) = pageNavigators.first(where: { $0.value.ownedRoots.contains(current) }) {
                     root = current
-                    tabPage = tabPageNavigators.contains(navigatorId) && owner.ownsPageRoot(current)
+                    let isPage = owner.ownsPageRoot(current)
+                    tabPage = tabPageNavigators.contains(navigatorId) && isPage
+                    ordinaryPage = isPage && !tabPage
                     break
                 }
                 if types[current] == "ScrollView" || types[current] == "UIScrollView" ||
@@ -4975,6 +4985,12 @@ public final class NativelyIosHost: NSObject {
                 ancestor = parents[current]
             }
             guard let root else { return .invalidNavigation }
+            if grouped {
+                guard ordinaryPage,
+                      let bar = appBarOwners.first(where: { $0.value.1 == root })?.key,
+                      (shadowButtonProperties[bar]?["appBarTitleSize"] ?? .intValue(0)) == .intValue(0),
+                      shadowButtonProperties[bar]?["searchNode"] == nil else { return .invalidNavigation }
+            }
             if types[id] == "NativelyTextView" {
                 guard occupiedAppBarRoots.contains(root), editorScrollRoots[root] == nil else {
                     return .invalidNavigation
@@ -7350,12 +7366,14 @@ public final class NativelyIosHost: NSObject {
             (view as? NativelyScrollView)?.isRouteContentScrollView = selected
             #if canImport(UIKit)
             (view as? NativelyTextView)?.isRouteContentScrollView = selected
+            (view as? NativelyGroupedList)?.isRouteContentScrollView = selected
             #endif
 
         case ("contentScrollView", .nullValue):
             (view as? NativelyScrollView)?.isRouteContentScrollView = false
             #if canImport(UIKit)
             (view as? NativelyTextView)?.isRouteContentScrollView = false
+            (view as? NativelyGroupedList)?.isRouteContentScrollView = false
             #endif
 
         case ("scrollPageSnapping", .boolValue(let enabled)):

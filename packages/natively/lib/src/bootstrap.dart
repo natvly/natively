@@ -467,6 +467,7 @@ class NativelySession {
           textScaleFactor: data.textScaleFactor,
           supportsSectionHeading: rootElement.supportsSectionHeading,
           listTileVersion: rootElement.listTileVersion,
+          supportsGroupedListAppBar: rootElement.supportsGroupedListAppBar,
 
           child: _NativelyRootScope(
             mediaQueryData: data,
@@ -815,6 +816,7 @@ void _runApp(Widget app) {
     textScaleFactor: initialMediaQuery.textScaleFactor,
     supportsSectionHeading: bindings.listSectionHeadingVersion?.call() == 1,
     listTileVersion: bindings.listTileVersion?.call() ?? 0,
+    supportsGroupedListAppBar: bindings.groupedListAppBarVersion?.call() == 1,
 
     child: _NativelyRootScope(
       mediaQueryData: initialMediaQuery,

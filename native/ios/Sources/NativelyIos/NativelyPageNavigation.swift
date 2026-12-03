@@ -263,7 +263,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             let next = (route.appBarNode != nil || tabPage) ? scrolls[route.presentation.root] : nil
             let previous = route.contentScrollView(for: .top)
             if previous !== next {
-                previous?.contentInsetAdjustmentBehavior = .never
+                if let table = previous as? NativelyGroupedList {
+                    table.setAutomaticSystemInsets(table.usesAutomaticSystemInsets)
+                } else {
+                    previous?.contentInsetAdjustmentBehavior = .never
+                }
                 (previous as? NativelyTextView)?.alwaysBounceVertical = false
                 route.setContentScrollView(next, for: .top)
             }

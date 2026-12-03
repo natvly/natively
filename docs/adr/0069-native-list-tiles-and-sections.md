@@ -49,12 +49,33 @@ Android projects the resolved background through the existing viewport
 color property. Its existing Material canvas supplies the fallback.
 Material continues to own cards, selection and native feedback.
 
+## Standard AppBar top association
+
+On iOS 26 and later, the optional UIKit grouped AppBar capability 1
+admits a direct, active grouped table as the sole primary scroll of an
+ordinary page with a standard controller-managed AppBar. This includes
+the selected Scaffold in an application-owned IndexedStack. The existing
+route and its navigation item own the top edge, using the existing
+`contentScrollView` association. UIKit adjusts the resting top inset and
+owns scroll-edge interaction and motion. The table retains its native
+view, grouped content, identity, offset and indicator. Scaffold keeps
+its existing measured footer supplement when the page also has a
+standalone floating NavigationBar.
+
+Grouped table use in paired panes, sheets, detached Search results,
+AppBar Search, nonstandard titles or alongside competing scrolls keeps its
+previous geometry. The existing v9 body and inset policy applies if the
+grouped AppBar capability is absent or unrecognized. The table leaves
+the route association when it stops being the active candidate.
+UIKit ListTile version exports, row fields, indicator insets and tab
+scroll nomination are unchanged by this admission.
+
 ## Ordinary standalone grouped viewport
 
 UIKit ListTile capability 9 includes capability 8. On iOS 26 and later,
 an eligible direct grouped ListView can use the same standalone floating
 Scaffold body viewport as an ordinary primary scroll. The grouped table
-stays in its canonical body hierarchy and outside the AppBar, paired tab,
+stays in its canonical body hierarchy and outside the paired tab,
 Search and hosted-pane scroll associations.
 
 When the grouped table takes that full body viewport, UIKit applies its
@@ -104,8 +125,8 @@ owns the numeric offset and its clamping. Android keeps the same lazy
 scroll view and toggles grouped presentation only while direct grouped
 rows are present.
 
-The grouped iOS viewport owns its scrollbar and does not enter the
-ordinary AppBar primary-scroll association. A header or footer title
+The grouped iOS viewport owns its scrollbar. Standard AppBar top association
+is separately negotiated as described above. A header or footer title
 change uses UIKit's section refresh. A compatible row-only content
 change keeps the row's native cell when UIKit reconfigures it.
 

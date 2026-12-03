@@ -377,7 +377,11 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    var isRouteContentScrollView = false
+    private(set) var usesAutomaticSystemInsets = false
+
     func setAutomaticSystemInsets(_ enabled: Bool) {
+        usesAutomaticSystemInsets = enabled
         let behavior: UIScrollView.ContentInsetAdjustmentBehavior = enabled ? .always : .never
         if contentInsetAdjustmentBehavior != behavior {
             contentInsetAdjustmentBehavior = behavior

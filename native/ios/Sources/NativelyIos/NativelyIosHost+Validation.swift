@@ -500,6 +500,11 @@ extension NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "contentScrollView":
+            if viewType == "NativeGroupedList" {
+                guard natively_ios_grouped_list_app_bar_abi_version() == 1 else { return false }
+                if case .boolValue = value { return true }
+                return value == .nullValue
+            }
             if viewType == nil || viewType == "UIScrollView" ||
                 viewType == "ScrollView" || viewType == "NativelyTextView" {
                 if case .boolValue = value { return true }

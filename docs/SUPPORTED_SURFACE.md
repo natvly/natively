@@ -132,6 +132,12 @@ vertical padding adds to that adjustment and to the measured remainder
 of the footer clearance. This uses the existing standalone body path.
 Earlier hosts and iOS versions retain their bounded grouped table.
 [ADR-0069](adr/0069-native-list-tiles-and-sections.md#ordinary-standalone-grouped-viewport).
+
+On iOS 26 and later with the independent grouped AppBar host capability,
+an eligible direct grouped ListView can scroll behind its standard native
+AppBar. UIKit keeps the content clear at rest. The active ordinary page
+owns the association. Paired panes, sheets, Search, medium or large titles
+and older hosts keep their existing geometry.
 On iOS capability 5, an eligible ordinary forward finite ListView uses
 one plain UIKit collection with reusable stock cells. It works with
 mixed rows and standard direct or lazy builders. Generic scroll ownership

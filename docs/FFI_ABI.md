@@ -2800,6 +2800,18 @@ Dart sends no imperative requests for this trigger, and UIKit emits no root
 lifecycle event. The export still reports 3 on iOS 16–17.3. Updated Dart
 accepts capabilities 3 and 4, and should ship alongside a capability 4 host.
 
+### Grouped ListView standard AppBar top association (ADR-0069)
+
+`natively_ios_grouped_list_app_bar_abi_version()` reports 1 on iOS 26
+and later and 0 otherwise. This independent capability does not change
+UIKit ListTile version negotiation. With capability 1, the existing
+Boolean/null `contentScrollView` property accepts `NativeGroupedList`.
+True nominates the active table to the existing ordinary page's standard
+managed AppBar through the existing validated route owner. False/null
+clears it. The grouped table does not nominate a bottom edge, and the
+existing `groupedListAutomaticInsets` and padding properties keep their
+own meanings. Older hosts never receive this property on grouped tables.
+
 ### Grouped ListView automatic system insets (ADR-0069)
 
 UIKit ListTile capability 9 includes capability 8. The ordinary property

@@ -74,6 +74,7 @@ int32_t natively_ios_apply_standalone_accessory_frames(
 uint32_t natively_ios_abi_version(void);
 uint32_t natively_ios_list_section_heading_version(void);
 uint32_t natively_ios_list_tile_version(void);
+uint32_t natively_ios_grouped_list_app_bar_abi_version(void);
 
 /** Returns 5 for ADR-0047 flat v2, recursive v3, styled v4 and destructive v5 MenuAnchor descriptors; 0 on unavailable runtimes. */
 uint32_t natively_ios_app_bar_menu_abi_version(void);

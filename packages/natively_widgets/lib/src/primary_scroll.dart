@@ -4,6 +4,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'indexed_stack.dart';
+import 'layout_element.dart';
 import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
@@ -108,12 +109,14 @@ class NativelyPrimaryScroll extends MultiChildLayoutWidget {
     required this.vertical,
     required this.content,
     this.groupedTable = false,
+    this.supportsGroupedAppBar = false,
   });
 
   final bool candidate;
   final bool vertical;
   final Widget content;
   final bool groupedTable;
+  final bool supportsGroupedAppBar;
 
   @override
   MultiChildLayoutElement createElement() => _PrimaryScrollElement(this);
@@ -133,6 +136,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
     required this.standaloneBottomPadding,
     this.ordinarySafeArea,
     this.editorAutomatic = false,
+    this.groupedRouteContent = false,
     this.materialSheet = false,
     required super.child,
   });
@@ -141,6 +145,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
   final double standaloneBottomPadding;
   final EdgeInsets? ordinarySafeArea;
   final bool editorAutomatic;
+  final bool groupedRouteContent;
   final bool materialSheet;
 
   static bool automaticOf(BuildContext context) =>
@@ -186,6 +191,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
       standaloneBottomPadding != oldWidget.standaloneBottomPadding ||
       ordinarySafeArea != oldWidget.ordinarySafeArea ||
       editorAutomatic != oldWidget.editorAutomatic ||
+      groupedRouteContent != oldWidget.groupedRouteContent ||
       materialSheet != oldWidget.materialSheet;
 }
 
@@ -302,6 +308,8 @@ _routeScrollSelection(Element boundary) {
   _PrimaryScrollElement? firstVertical;
   var managedBar = false;
   var largeTitle = false;
+  var barHasSearch = false;
+  final grouped = <_PrimaryScrollElement>[];
   var scrollDepth = 0;
   final scrolls = <_PrimaryScrollElement>[];
   void visit(Element element) {
@@ -310,11 +318,20 @@ _routeScrollSelection(Element boundary) {
     if (isManagedAppBarElement(element)) {
       managedBar = true;
       final bar = element.widget as AppBar;
+      barHasSearch = barHasSearch || bar.search != null;
       largeTitle = largeTitle || bar.titleSize != AppBarTitleSize.standard;
     }
     if (element is _PrimaryScrollElement) {
       final scroll = element.widget as NativelyPrimaryScroll;
-      if (scroll.groupedTable) return;
+      if (scroll.groupedTable) {
+        if (scrollDepth == 0 &&
+            scroll.candidate &&
+            scroll.supportsGroupedAppBar &&
+            element._isDirectOrdinaryGroupedBody(boundary)) {
+          grouped.add(element);
+        }
+        return;
+      }
       scrolls.add(element);
       if (scrollDepth == 0 && scroll.candidate) {
         first ??= element;
@@ -329,6 +346,13 @@ _routeScrollSelection(Element boundary) {
   }
 
   boundary.visitChildren(visit);
+  if (managedBar &&
+      !largeTitle &&
+      !barHasSearch &&
+      scrolls.isEmpty &&
+      grouped.length == 1) {
+    first = grouped.single;
+  }
   return (
     first: first,
     firstVertical: firstVertical,
@@ -341,7 +365,7 @@ _routeScrollSelection(Element boundary) {
 class _PrimaryScrollElement extends MultiChildLayoutElement {
   _PrimaryScrollElement(NativelyPrimaryScroll super.widget);
 
-  Widget? _configuration;
+  NativelyPrimaryScrollScope? _configuration;
   bool _automatic = false;
   bool _materialSheet = false;
   double _standaloneBottomPadding = 0;
@@ -366,10 +390,10 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   List<Widget> get childConfigurations {
     final content = (widget as NativelyPrimaryScroll).content;
     final previous = _configuration;
-    if (previous is! NativelyPrimaryScrollScope ||
-        !identical(previous.child, content)) {
+    if (previous == null || !identical(previous.child, content)) {
       _configuration = NativelyPrimaryScrollScope(
         automatic: _automatic,
+        groupedRouteContent: previous?.groupedRouteContent ?? false,
         materialSheet: _materialSheet,
         standaloneBottomPadding: _standaloneBottomPadding,
         ordinarySafeArea: _bodySafeArea,
@@ -444,10 +468,30 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   bool _isAutomatic() => _routeOwnership().automatic;
 
+  bool _isDirectOrdinaryGroupedBody(Element boundary) {
+    final activity =
+        getElementForInheritedWidgetOfExactType<NavigationActivity>();
+    if (activity == null || !activity.isActiveDescendantOf(boundary)) {
+      return false;
+    }
+    final route = activity.widget as NavigationActivity;
+    if (route.isTabPage || route.isSheet) return false;
+
+    for (
+      var element = parent;
+      element != null && element != boundary;
+      element = element.parent
+    ) {
+      if (element.widget is ScaffoldScrollScope) return true;
+      if (element is LayoutElement) return false;
+    }
+    return false;
+  }
+
   ({bool automatic, bool materialSheet}) _routeOwnership() {
     const none = (automatic: false, materialSheet: false);
     final configuration = widget as NativelyPrimaryScroll;
-    if (configuration.groupedTable || !isIndexedStackBranchVisible(this)) {
+    if (!isIndexedStackBranchVisible(this)) {
       return none;
     }
 
@@ -489,6 +533,9 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         (activity.widget as NavigationActivity).isTabPage;
     final (:first, :firstVertical, :managedBar, :largeTitle, :scrolls) =
         _routeScrollSelection(boundary);
+    if (configuration.groupedTable) {
+      return (automatic: identical(first, this), materialSheet: false);
+    }
     if (largeTitle &&
         (scrolls.length != 1 ||
             !(scrolls.single.widget as NativelyPrimaryScroll).candidate)) {
@@ -593,7 +640,9 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       }
     }
 
+    final groupedRouteContent = next.groupedTable && routeAutomatic;
     if (_automatic == automatic &&
+        (_configuration?.groupedRouteContent ?? false) == groupedRouteContent &&
         _materialSheet == materialSheet &&
         _standaloneBottomPadding == padding &&
         _bodySafeArea == bodySafeArea &&
@@ -610,6 +659,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     currentScheduler.runLayoutConfiguration(this, () {
       final configuration = NativelyPrimaryScrollScope(
         automatic: automatic,
+        groupedRouteContent: groupedRouteContent,
         materialSheet: materialSheet,
         standaloneBottomPadding: padding,
         ordinarySafeArea: bodySafeArea,

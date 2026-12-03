@@ -3199,6 +3199,24 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testGroupedListAppBarNominationRequiresAManagedPage() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Grouped AppBar requires iOS 26") }
+        XCTAssertEqual(natively_ios_grouped_list_app_bar_abi_version(), 1)
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(apply([.createNode(id: 1, viewType: "NativeGroupedList")]), .ok)
+        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
+        let property = "contentScrollView"
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .intValue(1))]), .invalidPropertyType)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .boolValue(true))]), .invalidNavigation)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: property, value: .nullValue)]), .ok)
+        XCTAssertFalse(table.isRouteContentScrollView)
+        XCTAssertEqual(table.contentInsetAdjustmentBehavior, .never)
+    }
+
+    @MainActor
     func testGroupedListSystemInsetPolicyUpdatesTheRetainedTable() throws {
         let host = NativelyIosHost()
         let property = "groupedListAutomaticInsets"

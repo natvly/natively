@@ -1,43 +1,24 @@
 # natively_foundation
 
-Foundation primitives, diagnostics, keys, and lifecycle assertions for Natively.
+Share values and change notifications across Dart code without mounting a screen. The package includes keys, colors, text selections, app-link configuration, and listenable values.
 
-## Ownership
+## Listen for a value change
 
-Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_foundation` owns:
+Use `ValueNotifier` when one value changes independently, such as an unread count.
 
-- Keys (`Key`, `ValueKey`, etc.)
-- Diagnostic and assertion mechanisms
-- Error types and failure reporting contracts
-- Stable IDs and identity tokens
-- Small shared utility classes
-- Framework lifecycle assertions
+```dart
+import 'package:natively_foundation/natively_foundation.dart';
 
-## Non-responsibilities
+void main() {
+  final count = ValueNotifier<int>(0);
+  count.addListener(() => print('Count changed to ${count.value}'));
+  count.value++;
+  count.dispose();
+}
+```
 
-`natively_foundation` does NOT own:
+The listener prints `Count changed to 1`. Assigning an equal value does not trigger another notification. Dispose the notifier when its owner no longer needs it.
 
-- Layout or geometry algorithms
-- FFI bindings or transports
-- Widget or Element trees
-- UIKit, Android Views, Swift, Kotlin, or JNI
-- Native view types or descriptors
+## Using this package
 
-## Allowed Dependencies
-
-None (leaf foundation package).
-
-## Forbidden Dependencies
-
-- `natively_geometry`
-- `natively_framework`
-- `natively_layout`
-- `natively_native_model`
-- `natively_widgets`
-- `natively_engine`
-- `natively_runtime`
-- `natively_ffi`
-- `natively_plugins`
-- `natively_cli`
-- `dart:ffi`
-- `dart:ui`
+Add it with `dart pub add natively_foundation` in a Dart project. For a complete iOS or Android app, start with [natively](https://pub.dev/packages/natively).

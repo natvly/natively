@@ -1,37 +1,35 @@
 # natively
 
-Canonical application package and composition root for the Natively framework.
+Build native iOS and Android apps in Dart. Describe a screen with widgets, keep state in Dart, and let UIKit and Android controls handle text editing, scrolling, focus, and accessibility.
 
-## Overview
+## Create your first app
 
-`package:natively` is the single package that application code imports:
+Start on macOS with stable Dart 3.12 or later in the Dart 3 series. Follow the [SDK installation guide](https://github.com/natvly/natively/blob/main/docs/CLI.md#install-on-macos) and install Xcode for iOS or the Android SDK for Android.
+
+```sh
+natively doctor
+natively create hello
+cd hello
+natively pub get
+```
+
+Replace `lib/main.dart` with this screen.
 
 ```dart
+// Use this file as lib/main.dart in an app created with natively create.
 import 'package:natively/natively.dart';
 
 void main() {
-  runApp(const NativeApp(home: Text('Hello from Natively')));
+  runApp(const NativeApp(home: Center(child: Text('Hello from Natively'))));
 }
 ```
 
-It re-exports the experimental application surface of Natively, including:
-- Declarative widgets: `Text`, `Button`, `SizedBox`, `Padding`, `Align`, `Center`
-- Core framework abstractions: `Widget`, `StatelessWidget`, `StatefulWidget`, `State`, `BuildContext`, `Key`, `ValueKey`
-- Geometry primitives: `Size`, `Offset`, `Rect`, `EdgeInsets`, `Alignment`
-- Public application bootstrap: `void runApp(Widget app)`
+Run `natively run` with a connected device or simulator. You should see a greeting centered on the screen. The first build downloads the managed runtime.
 
-The list above is illustrative. The barrel also exposes native navigation,
-scrolling, input, images and styling APIs with feature-specific limitations.
-See `docs/DEVELOPER_GUIDE.md` in the source repository for runnable startup code,
-subsystem guides and API-reference generation. `docs/SUPPORTED_SURFACE.md` is
-authoritative for status; an export is not a promise of full Flutter
-compatibility. These paths are relative to the repository root; they are not
-pages in the generated API reference.
+## Where to go next
 
-## Architecture
+- Build a screen with `Scaffold`, `AppBar`, and `ListView`. Group rows with `Section` and `ListTile`.
+- Use `StatefulWidget` for local state and `NativeApp.router` for application-managed routes.
+- Use `natively pub add` to add a Dart dependency. The generated project already pins the framework packages that match the SDK.
 
-Per `ARCHITECTURE.md` and ADR-0008, `natively` serves as the top-level **composition root**.
-It aggregates the framework, layout, engine, runtime, and FFI transport packages:
-- Encapsulates platform discovery, dynamic library resolution, and C ABI binding negotiation.
-- Manages the `RuntimeSession` lifecycle, event dispatching, and deferred/coalesced framework flushes.
-- Connects the native content root without exposing internal FFI mechanics to application code.
+This release is experimental. See the [developer guide](https://github.com/natvly/natively/blob/main/docs/DEVELOPER_GUIDE.md) and [platform support](https://github.com/natvly/natively/blob/main/docs/SUPPORTED_SURFACE.md) before choosing an API. Adding the Dart package alone to an existing project won’t configure the native hosts.

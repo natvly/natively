@@ -1,40 +1,23 @@
 # natively_geometry
 
-Geometry primitives, vectors, rectangles, insets, and scalar math for Natively.
+Use `Offset`, `Size`, `Rect`, and `EdgeInsets` to calculate positions and bounds in Dart. These values work without a running app, so you can test geometry independently of the screen.
 
-## Ownership
+## Check whether a point falls inside a tile
 
-Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_geometry` owns:
+`Rect.fromLTWH` takes the left edge, top edge, width, and height in that order.
 
-- Scalar geometry primitives (`Size`, `Offset`, `Rect`)
-- Inset models (`EdgeInsets`)
-- Alignment representations (`Alignment`)
-- Geometric math and transformations
+```dart
+import 'package:natively_geometry/natively_geometry.dart';
 
-## Non-responsibilities
+void main() {
+  const tile = Rect.fromLTWH(20, 40, 100, 60);
+  print(tile.center);
+  print(tile.contains(const Offset(50, 55)));
+}
+```
 
-`natively_geometry` does NOT own:
+The center is `(70, 70)` and the point `(50, 55)` is inside. `contains` includes the top and left edges and excludes the bottom and right edges.
 
-- Structural layout algorithms (owned by `natively_layout`)
-- Constraints (owned by `natively_layout`)
-- Widget or Element lifecycles
-- Transport or FFI serialization
-- Platform-native conversions
+## Using this package
 
-## Allowed Dependencies
-
-- `natively_foundation`
-
-## Forbidden Dependencies
-
-- `natively_framework`
-- `natively_layout`
-- `natively_native_model`
-- `natively_widgets`
-- `natively_engine`
-- `natively_runtime`
-- `natively_ffi`
-- `natively_plugins`
-- `natively_cli`
-- `dart:ffi`
-- `dart:ui`
+Add it with `dart pub add natively_geometry` in a Dart project. For a complete iOS or Android app, start with [natively](https://pub.dev/packages/natively).

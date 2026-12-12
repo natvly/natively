@@ -1,42 +1,23 @@
 # natively_layout
 
-Structural layout engine for Natively: BoxConstraints, layout tree algorithms, parent data, and intrinsic measurement contracts.
+Compute sizes and positions for boxes, rows, columns, stacks, and wrapping layouts. Use this package directly to test layout calculations or implement a layout policy.
 
-## Ownership
+## Constrain a requested size
 
-Per `ARCHITECTURE.md`, `docs/LAYOUT.md`, and `docs/MODULE_BOUNDARIES.md`, `natively_layout` owns:
+A parent can limit width and require a minimum height independently.
 
-- Constraints models (`BoxConstraints`)
-- Layout node tree and invalidation (`LayoutNode`)
-- Parent data contracts (`BoxParentData`, `FlexParentData`, `StackParentData`)
-- Pure structural layout algorithms (Flex/Row/Column, Stack, Padding, Align, SizedBox)
-- Intrinsic measurement service interfaces
-- Geometry output (`Size`, `Offset`, `Rect`)
+```dart
+import 'package:natively_layout/natively_layout.dart';
 
-## Non-responsibilities
+void main() {
+  const bounds = BoxConstraints(maxWidth: 320, minHeight: 44);
+  const requested = Size(400, 32);
+  print(bounds.constrain(requested));
+}
+```
 
-`natively_layout` does NOT own:
+The requested size becomes `320 × 44`. For ordinary app layouts, use `Row`, `Column`, `Wrap`, or `SizedBox` through the application package.
 
-- FFI transports or C ABI bindings (owned by `natively_ffi`)
-- Engine reconciliation or diffing (owned by `natively_engine`)
-- Public widget definitions (owned by `natively_widgets`)
-- Host platform views or host measurement execution (owned by native hosts)
-- Yoga or third-party Flexbox engines (ADR-0001: layout lives in Dart, no Yoga)
+## Using this package
 
-## Allowed Dependencies
-
-- `natively_foundation`
-- `natively_geometry`
-
-## Forbidden Dependencies
-
-- `natively_framework`
-- `natively_native_model`
-- `natively_widgets`
-- `natively_engine`
-- `natively_runtime`
-- `natively_ffi`
-- `natively_plugins`
-- `natively_cli`
-- `dart:ffi`
-- `dart:ui`
+Add it with `dart pub add natively_layout` in a Dart project. For a complete iOS or Android app, start with [natively](https://pub.dev/packages/natively).

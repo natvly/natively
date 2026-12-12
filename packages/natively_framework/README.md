@@ -1,41 +1,27 @@
 # natively_framework
 
-Declarative framework layer for Natively: Widget, Element, State, BuildContext, and lifecycle contracts.
+Define reusable widgets and manage state with `StatelessWidget`, `StatefulWidget`, `State`, and `BuildContext`. Keys help keep a widget’s state attached to the right item as a list changes.
 
-## Ownership
+## Identify the same item across rebuilds
 
-Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_framework` owns:
+Use a stable data identifier for a `ValueKey`. A newly constructed key for the same invoice compares equal to the original.
 
-- Declarative configuration base types (`Widget`, `StatelessWidget`, `StatefulWidget`)
-- Persistent lifecycle nodes (`Element`, `State`)
-- Scope context (`BuildContext`)
-- Key-based identity and element reconciliation matching contracts
-- Inherited dependency mechanics
-- Dirty-element scheduling interfaces
+```dart
+import 'package:natively_framework/natively_framework.dart';
 
-## Non-responsibilities
+void main() {
+  const first = ValueKey<String>('invoice-42');
+  const rebuilt = ValueKey<String>('invoice-42');
+  const other = ValueKey<String>('invoice-43');
 
-`natively_framework` does NOT own:
+  final selection = <Key>{first};
+  print(selection.contains(rebuilt));
+  print(selection.contains(other));
+}
+```
 
-- Layout algorithms or BoxConstraints (owned by `natively_layout`)
-- Native view types or properties (owned by `natively_native_model`)
-- Concrete rendering or platform views (owned by native hosts)
-- FFI bindings or transports (owned by `natively_ffi`)
-- Runtime substrate integration (owned by `natively_runtime`)
+The example prints `true` and then `false`. Widget updates also check the widget type. A matching key alone cannot preserve state across a change of widget type.
 
-## Allowed Dependencies
+## Using this package
 
-- `natively_foundation`
-
-## Forbidden Dependencies
-
-- `natively_layout`
-- `natively_native_model`
-- `natively_widgets`
-- `natively_engine`
-- `natively_runtime`
-- `natively_ffi`
-- `natively_plugins`
-- `natively_cli`
-- `dart:ffi`
-- `dart:ui`
+Add it with `dart pub add natively_framework` in a Dart project. For a complete iOS or Android app, start with [natively](https://pub.dev/packages/natively).

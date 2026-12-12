@@ -1,43 +1,22 @@
 # natively_widgets
 
-Public widget catalogue and adapters connecting widgets to framework, layout, and native model concepts for Natively.
+Compose native screens with text, buttons, images, text fields, lists, and navigation. Use this package directly when building reusable UI components for Natively apps.
 
-## Ownership
+## Describe a text label
 
-Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_widgets` owns:
+Widget constructors describe content. You can inspect a label in a Dart test before mounting it in an application.
 
-- Implemented widget components, including `Row`, `Column`, `Padding`, `Text`, and `Button`
-- Adapters bridging declarative widgets to layout nodes
-- Adapters bridging declarative widgets to platform-neutral native descriptors
+```dart
+import 'package:natively_widgets/natively_widgets.dart';
 
-## Non-responsibilities
+void main() {
+  const greeting = Text('Hello from Natively');
+  print(greeting.data);
+}
+```
 
-Application code imports `package:natively/natively.dart`, whose explicit export
-list is narrower than this internal package barrel. A declaration here is not
-automatically an admitted application API. Consult `docs/SUPPORTED_SURFACE.md`
-for status and limitations, and `docs/DEVELOPER_GUIDE.md` for usage. These are
-repository-root paths, not pages in the generated API reference.
+The example prints `Hello from Natively`. To display it on screen, use the `Text` widget as a child of `Center` inside `NativeApp` and launch it with `runApp`. See the [app example](https://pub.dev/packages/natively/example).
 
-`natively_widgets` does NOT own:
+## Using this package
 
-- Layout algorithms or constraint solver (owned by `natively_layout`)
-- Native diffing, scheduling, or reconciliation loop (owned by `natively_engine`)
-- FFI transport or C ABI serialization (owned by `natively_ffi`)
-- Concrete native platform views (owned by native hosts)
-
-## Allowed Dependencies
-
-- `natively_foundation`
-- `natively_framework`
-- `natively_layout`
-- `natively_native_model`
-
-## Forbidden Dependencies
-
-- `natively_engine`
-- `natively_runtime`
-- `natively_ffi`
-- `natively_plugins`
-- `natively_cli`
-- `dart:ffi`
-- `dart:ui`
+Add it with `dart pub add natively_widgets` in a Dart project. For a complete iOS or Android app, start with [natively](https://pub.dev/packages/natively).

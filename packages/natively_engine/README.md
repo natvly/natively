@@ -1,45 +1,34 @@
 # natively_engine
 
-Reconciliation, lifecycle scheduling, native-state diffing, and mutation batch generation pipeline for Natively.
+Compare two descriptions of a screen and inspect the changes needed to update native views. This is useful for testing whether a rebuild reuses an existing view or creates a new one.
 
-## Ownership
+## Compare an empty screen with a single view
 
-Per `ARCHITECTURE.md`, `docs/RECONCILIATION.md`, and `docs/MODULE_BOUNDARIES.md`, `natively_engine` owns:
+The example uses [natively_native_model](https://pub.dev/packages/natively_native_model) for the snapshots. Declare it as a direct dependency when importing it in your own project.
 
-- Framework lifecycle execution loop
-- Dirty-element scheduling and build queues
-- Element tree reconciliation against widget configurations
-- Layout invocation and invalidation coordination
-- Native-state diffing between current and next logical native states
-- `MutationBatch` production (ADR-0003: single mutation pipeline)
+```dart
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_native_model/natively_native_model.dart';
 
-## Status
+void main() {
+  const id = NativeNodeId(1);
+  final next = NativeTreeSnapshot(
+    rootId: id,
+    nodes: {id: NativeNode(id: id, viewType: const NativeViewType('Text'))},
+  );
 
-Activated and implemented in Phase 3. Provides `ProductionDirtyQueue` (implementing `ElementScheduler`), `NativeDiffer` (deterministic mutation ordering per `docs/MUTATION_ORDERING.md`), `NativelyEngine` execution and flush coordination, and reentrancy/commit failure protection.
+  final batch = const NativeDiffer().diff(
+    previous: const NativeTreeSnapshot.empty(),
+    next: next,
+  );
+  for (final mutation in batch.mutations) {
+    print(mutation.runtimeType);
+  }
+}
+```
 
-## Non-responsibilities
+The first comparison produces a `CreateNodeMutation`. Pass `next` as both snapshots to see how an unchanged tree produces an empty batch.
 
-`natively_engine` does NOT own:
+## Using this package
 
-- FFI binary wire encoding or transports (owned by `natively_ffi`)
-- Platform-native UI views or hosts (owned by native hosts)
-- UIKit- or Android-specific semantics
-- Concrete widget definitions (owned by `natively_widgets`)
-- Runtime substrate adapter hooks (owned by `natively_runtime`)
-
-## Allowed Dependencies
-
-- `natively_foundation`
-- `natively_framework`
-- `natively_layout`
-- `natively_native_model`
-
-## Forbidden Dependencies
-
-- `natively_widgets`
-- `natively_ffi`
-- `natively_runtime`
-- `natively_plugins`
-- `natively_cli`
-- `dart:ffi`
-- `dart:ui`
+Add it with `dart pub add natively_engine` in a Dart project. For a complete iOS or Android app, start with [natively](https://pub.dev/packages/natively).

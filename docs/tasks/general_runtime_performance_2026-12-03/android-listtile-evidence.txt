@@ -1,0 +1,180 @@
+Constructor loop, same native context and 60 measured samples per arm:
+
+arm,count,medianUs,p95Us
+0,60,2592,3683
+1,60,1948,2655
+2,60,2274,4118
+
+Identical visible rows and origin, one Chat process with rotating arm order:
+
+repeat,arm,durationMs,sameRows,startOffset,afterOffset,rowsMoved
+0,0,800,true,0,1319,true
+0,0,250,true,0,2743,true
+0,1,800,true,0,1516,true
+0,1,250,true,0,2914,true
+0,2,800,true,0,1507,true
+0,2,250,true,0,2847,true
+1,2,800,true,0,1510,true
+1,2,250,true,0,2981,true
+1,0,800,true,0,1461,true
+1,0,250,true,0,2736,true
+1,1,800,true,0,1483,true
+1,1,250,true,0,2869,true
+2,1,800,true,0,1479,true
+2,1,250,true,0,2855,true
+2,2,800,true,0,1496,true
+2,2,250,true,0,2648,true
+2,0,800,true,0,1490,true
+2,0,250,true,0,2801,true
+
+| trial | frame_entries | presented | app_deadline_misses | dropped |
+|---|---|---|---|---|
+| ListTileTrial/0/0/250 | 81 | 80 | 3 | 0 |
+| ListTileTrial/0/0/800 | 83 | 81 | 3 | 0 |
+| ListTileTrial/0/1/250 | 82 | 79 | 5 | 0 |
+| ListTileTrial/0/1/800 | 85 | 84 | 4 | 0 |
+| ListTileTrial/0/2/250 | 81 | 80 | 3 | 0 |
+| ListTileTrial/0/2/800 | 85 | 84 | 1 | 0 |
+| ListTileTrial/1/0/250 | 78 | 76 | 8 | 0 |
+| ListTileTrial/1/0/800 | 83 | 81 | 5 | 0 |
+| ListTileTrial/1/1/250 | 80 | 79 | 9 | 0 |
+| ListTileTrial/1/1/800 | 84 | 82 | 3 | 0 |
+| ListTileTrial/1/2/250 | 81 | 80 | 4 | 0 |
+| ListTileTrial/1/2/800 | 84 | 82 | 1 | 0 |
+| ListTileTrial/2/0/250 | 80 | 78 | 4 | 0 |
+| ListTileTrial/2/0/800 | 85 | 83 | 5 | 0 |
+| ListTileTrial/2/1/250 | 81 | 80 | 4 | 0 |
+| ListTileTrial/2/1/800 | 84 | 82 | 5 | 0 |
+| ListTileTrial/2/2/250 | 81 | 79 | 5 | 0 |
+| ListTileTrial/2/2/800 | 84 | 82 | 2 | 0 |
+
+(18 rows)
+
+| trial | creation_arm | rows_created | create_total_ms | max_create_ms |
+|---|---|---|---|---|
+| ListTileTrial/0/0/250 | ListTile/Create/0 | 8 | 20.18 | 3.11 |
+| ListTileTrial/0/0/800 | ListTile/Create/0 | 6 | 18.76 | 5.93 |
+| ListTileTrial/0/1/250 | ListTile/Create/1 | 9 | 16.3 | 2.82 |
+| ListTileTrial/0/1/800 | ListTile/Create/1 | 5 | 10.55 | 2.63 |
+| ListTileTrial/0/2/250 | ListTile/Create/2 | 9 | 20.88 | 4.39 |
+| ListTileTrial/0/2/800 | ListTile/Create/2 | 6 | 21.74 | 7.94 |
+| ListTileTrial/1/0/250 | ListTile/Create/0 | 10 | 25.6 | 4.66 |
+| ListTileTrial/1/0/800 | ListTile/Create/0 | 6 | 19.2 | 7.17 |
+| ListTileTrial/1/1/250 | ListTile/Create/1 | 10 | 21.44 | 6.73 |
+| ListTileTrial/1/1/800 | ListTile/Create/1 | 6 | 9.55 | 2.28 |
+| ListTileTrial/1/2/250 | ListTile/Create/2 | 10 | 21.69 | 4.4 |
+| ListTileTrial/1/2/800 | ListTile/Create/2 | 6 | 11.21 | 2.41 |
+| ListTileTrial/2/0/250 | ListTile/Create/0 | 10 | 24.63 | 3.47 |
+| ListTileTrial/2/0/800 | ListTile/Create/0 | 6 | 13.59 | 2.81 |
+| ListTileTrial/2/1/250 | ListTile/Create/1 | 9 | 18.45 | 5.13 |
+| ListTileTrial/2/1/800 | ListTile/Create/1 | 6 | 11.01 | 2.43 |
+| ListTileTrial/2/2/250 | ListTile/Create/2 | 9 | 15.42 | 2.84 |
+| ListTileTrial/2/2/800 | ListTile/Create/2 | 6 | 10.14 | 2.01 |
+
+(18 rows)
+Combined arm (3) versus baseline (0), one Chat process with identical initial visible rows:
+
+repeat,arm,durationMs,sameRows,startOffset,afterOffset,rowsMoved
+0,0,800,true,0,1316,true
+0,0,250,true,0,2930,true
+0,3,800,true,0,1500,true
+0,3,250,true,0,2871,true
+1,3,800,true,0,1508,true
+1,3,250,true,0,2797,true
+1,0,800,true,0,1513,true
+1,0,250,true,0,2770,true
+2,0,800,true,0,1489,true
+2,0,250,true,0,2880,true
+2,3,800,true,0,1491,true
+2,3,250,true,0,2958,true
+
+| trial | frame_entries | presented | app_deadline_misses | dropped |
+|---|---|---|---|---|
+| ListTileTrial/0/0/250 | 77 | 76 | 9 | 0 |
+| ListTileTrial/0/0/800 | 87 | 85 | 9 | 0 |
+| ListTileTrial/0/3/250 | 82 | 81 | 5 | 0 |
+| ListTileTrial/0/3/800 | 84 | 83 | 9 | 0 |
+| ListTileTrial/1/0/250 | 82 | 80 | 6 | 0 |
+| ListTileTrial/1/0/800 | 85 | 84 | 7 | 0 |
+| ListTileTrial/1/3/250 | 79 | 79 | 6 | 0 |
+| ListTileTrial/1/3/800 | 85 | 84 | 7 | 0 |
+| ListTileTrial/2/0/250 | 83 | 81 | 5 | 0 |
+| ListTileTrial/2/0/800 | 82 | 81 | 7 | 0 |
+| ListTileTrial/2/3/250 | 82 | 81 | 4 | 0 |
+| ListTileTrial/2/3/800 | 83 | 81 | 4 | 0 |
+
+(12 rows)
+
+| trial | creation_arm | rows_created | create_total_ms | max_create_ms |
+|---|---|---|---|---|
+| ListTileTrial/0/0/250 | ListTile/Create/0 | 10 | 23.29 | 3.7 |
+| ListTileTrial/0/0/800 | ListTile/Create/0 | 5 | 14.95 | 6.1 |
+| ListTileTrial/0/3/250 | ListTile/Create/3 | 8 | 11.11 | 1.61 |
+| ListTileTrial/0/3/800 | ListTile/Create/3 | 5 | 6.51 | 1.71 |
+| ListTileTrial/1/0/250 | ListTile/Create/0 | 9 | 21.64 | 2.99 |
+| ListTileTrial/1/0/800 | ListTile/Create/0 | 6 | 13.8 | 3.0 |
+| ListTileTrial/1/3/250 | ListTile/Create/3 | 9 | 17.7 | 3.87 |
+| ListTileTrial/1/3/800 | ListTile/Create/3 | 6 | 8.57 | 2.04 |
+| ListTileTrial/2/0/250 | ListTile/Create/0 | 9 | 23.75 | 7.11 |
+| ListTileTrial/2/0/800 | ListTile/Create/0 | 6 | 25.11 | 13.9 |
+| ListTileTrial/2/3/250 | ListTile/Create/3 | 9 | 17.93 | 3.76 |
+| ListTileTrial/2/3/800 | ListTile/Create/3 | 5 | 8.07 | 2.69 |
+
+(12 rows)
+Focused regressions:
+NativelyListTileTest > projectedActionMountsOnDemandAndKeepsItsLatestNativeAppearance FAILED
+<testsuite name="com.natively.android.NativelyListTileTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-03T21:14:59.672Z" hostname="Bins-MBP" time="8.878">
+00:00 +0: ListTile v30 sends exact record framing and returns fit order
+00:00 +1: unsupported hosts never receive unnegotiated measurement requests
+00:00 +2: stale serial, wrong result identity and invalid dimensions fail
+00:00 +3: All tests passed!
+Production-equivalent baseline without diagnostic switches:
+51d36a9e35d4f1820d62e318ad214cf4ebec123e  /tmp/natively-listtile-ab.aDvQSv/listtile-production-baseline.apk
+cbe2751f979b6a050d9a091e9ae47c70b94fdf1b  -
+
+repeat,arm,durationMs,sameRows,startOffset,afterOffset,rowsMoved
+0,0,800,true,0,1290,true
+0,0,250,true,0,2524,true
+1,0,800,true,0,1500,true
+1,0,250,true,0,2794,true
+2,0,800,true,0,1458,true
+2,0,250,true,0,2783,true
+
+| trial | frame_entries | presented | app_deadline_misses | dropped |
+|---|---|---|---|---|
+| ListTileTrial/0/0/250 | 75 | 74 | 10 | 0 |
+| ListTileTrial/0/0/800 | 85 | 83 | 3 | 0 |
+| ListTileTrial/1/0/250 | 79 | 78 | 14 | 0 |
+| ListTileTrial/1/0/800 | 82 | 80 | 5 | 0 |
+| ListTileTrial/2/0/250 | 75 | 73 | 11 | 0 |
+| ListTileTrial/2/0/800 | 82 | 82 | 13 | 0 |
+
+Production-equivalent optimized, no constructor markers:
+d21de77e30a515d780220a5ea19cc5bbeef03a05  /tmp/natively-listtile-ab.aDvQSv/listtile-production.apk
+cbe2751f979b6a050d9a091e9ae47c70b94fdf1b  -
+
+repeat,arm,durationMs,sameRows,startOffset,afterOffset,rowsMoved
+0,0,800,true,0,1296,true
+0,0,250,true,0,2762,true
+1,0,800,true,0,1503,true
+1,0,250,true,0,2886,true
+2,0,800,true,0,1494,true
+2,0,250,true,0,2771,true
+
+| trial | frame_entries | presented | app_deadline_misses | dropped |
+|---|---|---|---|---|
+| ListTileTrial/0/0/250 | 80 | 79 | 2 | 0 |
+| ListTileTrial/0/0/800 | 83 | 81 | 5 | 0 |
+| ListTileTrial/1/0/250 | 84 | 82 | 5 | 0 |
+| ListTileTrial/1/0/800 | 86 | 84 | 4 | 0 |
+| ListTileTrial/2/0/250 | 80 | 78 | 12 | 0 |
+| ListTileTrial/2/0/800 | 85 | 84 | 4 | 0 |
+
+Optimized production APK, paced page and rapid tab smoke:
+{"name":"page-open-1","openedVerified":true,"Total frames rendered":37,"Janky frames":4,"95th percentile":81,"presented":36,"hitchGaps":2,"presentSpanMs":648.200584}
+{"name":"page-back-1","closedVerified":true,"Total frames rendered":10,"Janky frames":6,"95th percentile":150,"presented":9,"hitchGaps":4,"presentSpanMs":348.797042}
+{"name":"page-open-2","openedVerified":true,"Total frames rendered":32,"Janky frames":6,"95th percentile":57,"presented":31,"hitchGaps":14,"presentSpanMs":557.985709}
+{"name":"page-back-2","closedVerified":true,"Total frames rendered":18,"Janky frames":5,"95th percentile":48,"presented":17,"hitchGaps":4,"presentSpanMs":329.193333}
+{"name":"page-open-3","openedVerified":true,"Total frames rendered":32,"Janky frames":2,"95th percentile":44,"presented":31,"hitchGaps":1,"presentSpanMs":509.990667}
+{"name":"page-back-3","closedVerified":true,"Total frames rendered":20,"Janky frames":2,"95th percentile":48,"presented":19,"hitchGaps":2,"presentSpanMs":338.995}
+{"flow":"tabs","selected":["Updates","Calls","Communities","Chats","You","Chats","Communities","Calls","Updates","Chats"],"rowTaps":0,"scopes":["Chat"],"processSurvived":true,"returnedToChats":true,"toolbarCrash":false,"Total frames rendered":85,"Janky frames":3,"95th percentile":34}

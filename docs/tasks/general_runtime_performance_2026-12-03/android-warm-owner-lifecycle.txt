@@ -1,0 +1,97 @@
+Functional checks on the same profile APK, followed by the narrower candidate.
+The baseline ordinary-finish expectation failed because Android delayed onDestroy.
+
+baseline.functional
+{"arm":"baseline","phase":"cold","pids":["","11266"],"launchState":"COLD","androidTotalMs":1055,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"baseline","phase":"retained","pids":["11266","11266"],"launchState":"UNKNOWN (0)","androidTotalMs":null,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"baseline","phase":"clear-task-1","pids":["11266","11266"],"launchState":"WARM","androidTotalMs":92,"firstRowVisible":false,"rowActivated":false,"returned":false,"expected":false,"pass":true}
+{"arm":"baseline","phase":"clear-task-2","pids":["11266","11266"],"launchState":"WARM","androidTotalMs":71,"firstRowVisible":false,"rowActivated":false,"returned":false,"expected":false,"pass":true}
+{"arm":"baseline","phase":"finish-relaunch","pids":["11979","11979"],"launchState":"WARM","androidTotalMs":85,"firstRowVisible":false,"rowActivated":false,"returned":false,"expected":true,"pass":false}
+
+scoped.functional
+{"arm":"scoped","phase":"cold","pids":["","12266"],"launchState":"COLD","androidTotalMs":914,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","phase":"retained","pids":["12266","12266"],"launchState":"UNKNOWN (0)","androidTotalMs":null,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","phase":"clear-task-1","pids":["12266","12266"],"launchState":"WARM","androidTotalMs":70,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","phase":"clear-task-2","pids":["12266","12266"],"launchState":"WARM","androidTotalMs":69,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","phase":"finish-relaunch","pids":["13179","13179"],"launchState":"WARM","androidTotalMs":148,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+
+narrow.functional
+{"arm":"scoped","phase":"policy-cold","pids":["","14045"],"launchState":"COLD","androidTotalMs":955,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","phase":"policy-clear-task","pids":["14045","14045"],"launchState":"WARM","androidTotalMs":79,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","kind":"policy-finish-before-destroy","finishedBeforeRelaunch":false}
+{"arm":"scoped","phase":"policy-finish-before-destroy","pids":["14045","14045"],"launchState":"WARM","androidTotalMs":77,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+{"arm":"scoped","kind":"policy-finish-after-destroy","finishedBeforeRelaunch":true}
+{"arm":"scoped","phase":"policy-finish-after-destroy","pids":["14045","14045"],"launchState":"WARM","androidTotalMs":73,"firstRowVisible":true,"rowActivated":true,"returned":true,"expected":true,"pass":true}
+
+Baseline warm recreation from matched visual trial 1. The old Activity targets the successor.
+12-03 22:39:41.239  8639  8639 I NWarmOwner: create-before scoped=false activity=45126947 ownedHost=0 sharedHost=246569504 activeActivity=0 engine=0 cache=0 ownedRoot=0
+12-03 22:39:41.240  8639  8639 I NWarmOwner: ingress-begin incarnation=17869130836978808697
+12-03 22:39:41.240  8639  8639 I NWarmOwner: ingress-begin scoped=false activity=45126947 ownedHost=0 sharedHost=246569504 activeActivity=45126947 engine=0 cache=0 ownedRoot=0
+12-03 22:39:41.275  8639  8639 I NWarmOwner: receiver-register host=52248578 activity=45126947 receiver=238402893
+12-03 22:39:41.358  8639  8639 I NWarmOwner: engine-owned scoped=false activity=45126947 ownedHost=52248578 sharedHost=52248578 activeActivity=45126947 engine=181094735 cache=181094735 ownedRoot=170089038
+12-03 22:39:41.409  8639  8639 I NWarmOwner: receiver-unregister host=52248578 activity=45126947 receiver=238402893
+12-03 22:39:41.439  8639  8639 I NWarmOwner: receiver-register host=52248578 activity=45126947 receiver=220137332
+12-03 22:39:41.440  8639  8639 I NWarmOwner: dispatcher-bound=1
+12-03 22:39:48.303  8639  8639 I NWarmOwner: create-before scoped=false activity=46912569 ownedHost=0 sharedHost=52248578 activeActivity=45126947 engine=0 cache=181094735 ownedRoot=0
+12-03 22:39:48.303  8639  8639 I NWarmOwner: ingress-begin incarnation=10534501395062687062
+12-03 22:39:48.303  8639  8639 I NWarmOwner: ingress-begin scoped=false activity=46912569 ownedHost=0 sharedHost=52248578 activeActivity=46912569 engine=0 cache=181094735 ownedRoot=0
+12-03 22:39:48.314  8639  8639 I NWarmOwner: receiver-register host=165024685 activity=46912569 receiver=145604
+12-03 22:39:48.364  8639  8639 I NWarmOwner: engine-owned scoped=false activity=46912569 ownedHost=165024685 sharedHost=165024685 activeActivity=46912569 engine=131088925 cache=131088925 ownedRoot=225263017
+12-03 22:39:48.375  8639  8639 I NWarmOwner: receiver-unregister host=165024685 activity=46912569 receiver=145604
+12-03 22:39:48.377  8639  8639 I NWarmOwner: receiver-register host=165024685 activity=46912569 receiver=203406314
+12-03 22:39:48.378  8639  8639 I NWarmOwner: dispatcher-bound=1
+12-03 22:39:48.790  8639  8639 I NWarmOwner: destroy-before scoped=false activity=45126947 ownedHost=52248578 sharedHost=165024685 activeActivity=46912569 engine=181094735 cache=131088925 ownedRoot=170089038
+12-03 22:39:48.790  8639  8639 I NWarmOwner: ingress-end
+12-03 22:39:48.790  8639  8639 I NWarmOwner: bridge-shutdown target=165024685 shared=165024685
+12-03 22:39:48.802  8639  8639 I NWarmOwner: receiver-unregister host=165024685 activity=46912569 receiver=203406314
+12-03 22:39:48.818  8639  8639 I NWarmOwner: destroy-after scoped=false activity=45126947 ownedHost=0 sharedHost=165024685 activeActivity=46912569 engine=0 cache=0 ownedRoot=0
+12-03 22:39:48.827  8639  8639 E ActivityThread: Activity dev.natively.example.chat.MainActivity has leaked IntentReceiver com.natively.android.NativelyAndroidHost$ensureEnvironmentObservers$5@d1f0774 that was originally registered here. Are you missing a call to unregisterReceiver()?
+12-03 22:39:48.827  8639  8639 E ActivityThread: android.app.IntentReceiverLeaked: Activity dev.natively.example.chat.MainActivity has leaked IntentReceiver com.natively.android.NativelyAndroidHost$ensureEnvironmentObservers$5@d1f0774 that was originally registered here. Are you missing a call to unregisterReceiver()?
+12-03 22:39:49.231  8639  8639 I NWarmOwner: list-tile-reject=context-serial offered=2 current=3 host=165024685 root=0
+12-03 22:39:49.233  8639  8639 I NWarmOwner: list-tile-reject=context-serial offered=2 current=3 host=165024685 root=0
+
+Scoped warm recreation from matched visual trial 1. The existing owner closes before rebinding.
+12-03 22:40:04.071  9140  9140 I NWarmOwner: create-before scoped=true activity=45126947 ownedHost=0 sharedHost=246569504 activeActivity=0 engine=0 cache=0 ownedRoot=0
+12-03 22:40:04.072  9140  9140 I NWarmOwner: ingress-begin incarnation=1569765045256391557
+12-03 22:40:04.073  9140  9140 I NWarmOwner: ingress-begin scoped=true activity=45126947 ownedHost=0 sharedHost=246569504 activeActivity=45126947 engine=0 cache=0 ownedRoot=0
+12-03 22:40:04.105  9140  9140 I NWarmOwner: receiver-register host=52248578 activity=45126947 receiver=238402893
+12-03 22:40:04.185  9140  9140 I NWarmOwner: engine-owned scoped=true activity=45126947 ownedHost=52248578 sharedHost=52248578 activeActivity=45126947 engine=181094735 cache=181094735 ownedRoot=170089038
+12-03 22:40:04.236  9140  9140 I NWarmOwner: receiver-unregister host=52248578 activity=45126947 receiver=238402893
+12-03 22:40:04.272  9140  9140 I NWarmOwner: receiver-register host=52248578 activity=45126947 receiver=220137332
+12-03 22:40:04.275  9140  9140 I NWarmOwner: dispatcher-bound=1
+12-03 22:40:11.085  9140  9140 I NWarmOwner: create-before scoped=true activity=197584717 ownedHost=0 sharedHost=52248578 activeActivity=45126947 engine=0 cache=181094735 ownedRoot=0
+12-03 22:40:11.085  9140  9140 I NWarmOwner: handoff-scoped-close scoped=true activity=45126947 ownedHost=52248578 sharedHost=52248578 activeActivity=45126947 engine=181094735 cache=181094735 ownedRoot=170089038
+12-03 22:40:11.085  9140  9140 I NWarmOwner: ingress-end
+12-03 22:40:11.085  9140  9140 I NWarmOwner: bridge-shutdown target=52248578 shared=52248578
+12-03 22:40:11.092  9140  9140 I NWarmOwner: receiver-unregister host=52248578 activity=45126947 receiver=220137332
+12-03 22:40:11.115  9140  9140 I NWarmOwner: handoff-scoped-closed staleEvent=-1 scoped=true activity=45126947 ownedHost=52248578 sharedHost=52248578 activeActivity=0 engine=0 cache=0 ownedRoot=0
+12-03 22:40:11.115  9140  9140 I NWarmOwner: ingress-begin incarnation=5001615737292265628
+12-03 22:40:11.115  9140  9140 I NWarmOwner: ingress-begin scoped=true activity=197584717 ownedHost=0 sharedHost=52248578 activeActivity=197584717 engine=0 cache=0 ownedRoot=0
+12-03 22:40:11.132  9140  9140 I NWarmOwner: receiver-register host=136720877 activity=197584717 receiver=228780036
+12-03 22:40:11.157  9140  9140 I NWarmOwner: engine-owned scoped=true activity=197584717 ownedHost=136720877 sharedHost=136720877 activeActivity=197584717 engine=243560541 cache=243560541 ownedRoot=88145897
+12-03 22:40:11.182  9140  9140 I NWarmOwner: receiver-unregister host=136720877 activity=197584717 receiver=228780036
+12-03 22:40:11.184  9140  9140 I NWarmOwner: receiver-register host=136720877 activity=197584717 receiver=209442090
+12-03 22:40:11.184  9140  9140 I NWarmOwner: dispatcher-bound=1
+12-03 22:40:11.504  9140  9140 I NWarmOwner: destroy-before scoped=true activity=45126947 ownedHost=0 sharedHost=136720877 activeActivity=197584717 engine=0 cache=243560541 ownedRoot=0
+12-03 22:40:11.504  9140  9140 I NWarmOwner: destroy-after scoped=true activity=45126947 ownedHost=0 sharedHost=136720877 activeActivity=197584717 engine=0 cache=243560541 ownedRoot=0
+
+Narrow candidate. Same-task clear and a finishing predecessor are separately verified.
+12-03 22:44:38.207 14045 14045 I NWarmOwner: handoff-admission finishing=false previousTask=91 currentTask=91 clearedSameTask=true scoped=true activity=64599667 ownedHost=0 sharedHost=52248578 activeActivity=45126947 engine=0 cache=181094735 ownedRoot=0
+12-03 22:44:38.220 14045 14045 I NWarmOwner: handoff-scoped-closed staleEvent=-1 scoped=true activity=45126947 ownedHost=52248578 sharedHost=52248578 activeActivity=0 engine=0 cache=0 ownedRoot=0
+12-03 22:44:49.241 14045 14045 I NWarmOwner: ordinary-finish scoped=true activity=64599667 ownedHost=32581102 sharedHost=32581102 activeActivity=64599667 engine=174646942 cache=174646942 ownedRoot=13480698
+12-03 22:44:50.039 14045 14045 I NWarmOwner: handoff-admission finishing=true previousTask=91 currentTask=92 clearedSameTask=false scoped=true activity=215813198 ownedHost=0 sharedHost=32581102 activeActivity=64599667 engine=0 cache=174646942 ownedRoot=0
+12-03 22:44:50.048 14045 14045 I NWarmOwner: handoff-scoped-closed staleEvent=-1 scoped=true activity=64599667 ownedHost=32581102 sharedHost=32581102 activeActivity=0 engine=0 cache=0 ownedRoot=0
+12-03 22:45:01.110 14045 14045 I NWarmOwner: ordinary-finish scoped=true activity=215813198 ownedHost=60313794 sharedHost=60313794 activeActivity=215813198 engine=229273202 cache=229273202 ownedRoot=69121806
+12-03 22:45:02.234 14045 14045 I NWarmOwner: destroy-scoped-closed staleEvent=-1 scoped=true activity=215813198 ownedHost=60313794 sharedHost=60313794 activeActivity=0 engine=0 cache=0 ownedRoot=0
+
+Baseline ordinary finish and rapid relaunch. Activity callback ordering reproduces the same fault.
+12-03 22:42:32.270 11979 11979 I NWarmOwner: create-before scoped=false activity=45126947 ownedHost=0 sharedHost=246569504 activeActivity=0 engine=0 cache=0 ownedRoot=0
+12-03 22:42:37.917 11979 11979 I NWarmOwner: ordinary-finish scoped=false activity=45126947 ownedHost=52248578 sharedHost=52248578 activeActivity=45126947 engine=181094735 cache=181094735 ownedRoot=170089038
+12-03 22:42:38.872 11979 11979 I NWarmOwner: create-before scoped=false activity=88145897 ownedHost=0 sharedHost=52248578 activeActivity=45126947 engine=0 cache=181094735 ownedRoot=0
+12-03 22:42:39.275 11979 11979 I NWarmOwner: destroy-before scoped=false activity=45126947 ownedHost=52248578 sharedHost=243560541 activeActivity=88145897 engine=181094735 cache=48704205 ownedRoot=170089038
+12-03 22:42:39.275 11979 11979 I NWarmOwner: bridge-shutdown target=243560541 shared=243560541
+12-03 22:42:39.306 11979 11979 E ActivityThread: Activity dev.natively.example.chat.MainActivity has leaked IntentReceiver com.natively.android.NativelyAndroidHost$ensureEnvironmentObservers$5@d1f0774 that was originally registered here. Are you missing a call to unregisterReceiver()?
+12-03 22:42:39.306 11979 11979 E ActivityThread: android.app.IntentReceiverLeaked: Activity dev.natively.example.chat.MainActivity has leaked IntentReceiver com.natively.android.NativelyAndroidHost$ensureEnvironmentObservers$5@d1f0774 that was originally registered here. Are you missing a call to unregisterReceiver()?
+12-03 22:42:39.814 11979 11979 I NWarmOwner: list-tile-reject=context-serial offered=2 current=3 host=243560541 root=0
+12-03 22:42:39.816 11979 11979 I NWarmOwner: list-tile-reject=context-serial offered=2 current=3 host=243560541 root=0
+

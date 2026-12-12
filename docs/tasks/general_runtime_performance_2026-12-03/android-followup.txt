@@ -1,0 +1,36 @@
+run,kind,beforePid,afterPid,shellLowerMs,shellUpperMs,listLowerMs,listUpperMs,visibleRows
+1,cold,,25181,2164,2631,2234,2702,9
+1,warm,25181,25181,60,194,60,194,9
+2,cold,,25372,2049,2288,2314,2682,9
+2,warm,25372,25372,57,177,57,177,9
+3,cold,,25532,1843,2006,2032,2557,8
+3,warm,25532,25532,76,171,76,171,8
+4,cold,,25677,2125,2263,2289,2910,9
+4,warm,25677,25677,60,170,60,170,9
+5,cold,,25816,2122,2309,2190,2742,6
+5,warm,25816,25816,97,196,97,196,9
+
+requestedDy=180 accepted=true thumbBefore=824 thumbWhileHeld=819 beforeRows=8 afterRows=9 overlap=8
+requestedDy=-180 accepted=true thumbBefore=844 thumbWhileHeld=850 beforeRows=9 afterRows=9 overlap=6
+requestedDy=180 accepted=true thumbBefore=877 thumbWhileHeld=872 beforeRows=9 afterRows=9 overlap=7
+requestedDy=-180 accepted=true thumbBefore=898 thumbWhileHeld=903 beforeRows=9 afterRows=9 overlap=6
+
+Ordinary scroll: single two-direction trace on the unchanged fixed profile APK.
+| present_type | jank_type | frames |
+|---|---|---|
+| On-time Present | Buffer Stuffing | 105 |
+| Early Present | Prediction Error | 20 |
+| Late Present | Display HAL | 13 |
+| Unspecified Present | Non Animating | 4 |
+| Late Present | App Deadline Missed | 3 |
+| Late Present | App Deadline Missed, Non Animating | 1 |
+| On-time Present | None | 1 |
+
+| name | name | ms |
+|---|---|---|
+| Choreographer#doFrame 255272 | animation | 24.19 |
+| Choreographer#doFrame 255272 | traversal | 3.07 |
+| Choreographer#doFrame 255272 | input | 1.26 |
+| Choreographer#doFrame 255507 | animation | 20.55 |
+| Choreographer#doFrame 255507 | traversal | 3.13 |
+| Choreographer#doFrame 255507 | input | 0.51 |

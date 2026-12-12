@@ -1,0 +1,54 @@
+Android Back ownership observations
+Profile APK d21de77e30a515d780220a5ea19cc5bbeef03a05, emulator-5554, Android API 37.
+The disposable driver read the Activity FragmentManager and its nested back stack before sending a keyboard Back. A separate native-state read could delay the input from its scheduled time.
+
+stack trial 1
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,nativeStack700msLater,foregroundAfterBack,chatsRestored
+700,733,1,0,dev.natively.example.chat,true
+700,702,1,0,dev.natively.example.chat,true
+400,413,1,1,com.google.android.apps.nexuslauncher,false
+
+stack trial 2
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,nativeStack700msLater,foregroundAfterBack,chatsRestored
+700,728,1,0,dev.natively.example.chat,true
+700,700,1,0,dev.natively.example.chat,true
+400,418,1,1,com.google.android.apps.nexuslauncher,false
+
+stack trial 3
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,nativeStack700msLater,foregroundAfterBack,chatsRestored
+700,700,1,0,dev.natively.example.chat,true
+700,703,1,0,dev.natively.example.chat,true
+400,429,1,1,com.google.android.apps.nexuslauncher,false
+
+owner trial 1
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,primaryFragment,dispatcherEnabled,nativeStack700msLater,foregroundAfterBack,chatsRestored
+700,767,1,none,false,1,com.google.android.apps.nexuslauncher,false
+
+owner trial 2
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,primaryFragment,dispatcherEnabled,nativeStack700msLater,foregroundAfterBack,chatsRestored
+700,780,1,none,false,0,dev.natively.example.chat,true
+700,702,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+400,458,1,none,false,1,com.google.android.apps.nexuslauncher,false
+
+owner trial 3
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,primaryFragment,dispatcherEnabled,nativeStack700msLater,foregroundAfterBack,chatsRestored
+700,744,1,none,false,1,com.google.android.apps.nexuslauncher,false
+
+owner-control trial 1
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,primaryFragment,dispatcherEnabled,nativeStack700msLater,foregroundAfterBack,chatsRestored
+1000,1002,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+1000,1004,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+400,460,1,none,false,1,com.google.android.apps.nexuslauncher,false
+
+owner-control trial 2
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,primaryFragment,dispatcherEnabled,nativeStack700msLater,foregroundAfterBack,chatsRestored
+1000,1001,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+1000,1005,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+400,449,1,none,false,1,com.google.android.apps.nexuslauncher,false
+
+owner-control trial 3
+scheduledBackMs,actualBackMs,nativeBackStackBeforeBack,primaryFragment,dispatcherEnabled,nativeStack700msLater,foregroundAfterBack,chatsRestored
+1000,1059,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+1000,1005,1,NativelyNavigatorOwnerFragment,true,0,dev.natively.example.chat,true
+400,476,1,none,false,1,com.google.android.apps.nexuslauncher,false
+

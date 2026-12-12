@@ -1,0 +1,11 @@
+12-03 21:20:49.841 28547 28547 E AndroidRuntime: Process: dev.natively.example.chat, PID: 28547
+12-03 21:20:49.841 28547 28547 E AndroidRuntime: java.lang.ClassCastException: androidx.appcompat.widget.Toolbar$LayoutParams cannot be cast to androidx.appcompat.widget.ActionMenuView$LayoutParams
+12-03 21:20:49.841 28547 28547 E AndroidRuntime: 	at androidx.appcompat.widget.ActionMenuView.onMeasure(ActionMenuView.java:171)
+12-03 21:23:08.133 30870 30870 E AndroidRuntime: Process: dev.natively.example.chat, PID: 30870
+12-03 21:23:08.133 30870 30870 E AndroidRuntime: java.lang.ClassCastException: androidx.appcompat.widget.Toolbar$LayoutParams cannot be cast to androidx.appcompat.widget.ActionMenuView$LayoutParams
+12-03 21:23:08.133 30870 30870 E AndroidRuntime: 	at androidx.appcompat.widget.ActionMenuView.onMeasure(ActionMenuView.java:171)
+NativelyAndroidHostTest > retainedActionSubtreeKeepsItsNativeParentLayoutParams FAILED
+1 test completed, 1 failed
+NativelyAndroidHostTest > largeTitleMenuUsesAttachedChromeAndWindowHostInBothSlots FAILED
+151 tests completed, 1 failed
+  <testcase name="retainedActionSubtreeKeepsItsNativeParentLayoutParams" classname="com.natively.android.NativelyAndroidHostTest" time="0.058"/>

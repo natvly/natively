@@ -309,6 +309,13 @@ Future<void> main(List<String> args) async {
     const timeout = Duration(seconds: 60);
     ({Process process, Future<int> done, File log})? attach;
     try {
+      // Cold simulator startup precedes the app's live reload deadline.
+      await waitForOutput(
+        observer.log,
+        observer.done,
+        'The Dart VM service is listening on',
+        const Duration(minutes: 5),
+      );
       await waitForOutput(
         observer.log,
         observer.done,

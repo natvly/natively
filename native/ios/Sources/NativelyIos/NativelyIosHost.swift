@@ -3598,7 +3598,8 @@ public final class NativelyIosHost: NSObject {
             // on an incidental geometry or keyboard update to publish brightness.
             MainActor.assumeIsolated {
                 let registration = rootView.registerForTraitChanges([
-                    UITraitUserInterfaceStyle.self, UITraitLegibilityWeight.self
+                    UITraitUserInterfaceStyle.self, UITraitLegibilityWeight.self,
+                    UITraitAccessibilityContrast.self, UITraitPreferredContentSizeCategory.self
                 ]) {
                     [weak self] (view: UIView, previous: UITraitCollection) in
                     let weightChanged = view.traitCollection.legibilityWeight != previous.legibilityWeight

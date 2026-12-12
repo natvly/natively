@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -290,6 +291,43 @@ void main() {
           ).readAsStringSync(),
           sourceBootstrap,
         );
+
+        const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
+        const res = 'android/app/src/main/res';
+        final catalog = File(
+          '${cliSource.path}/examples/counter/$ios/Contents.json',
+        );
+        final contents =
+            jsonDecode(catalog.readAsStringSync()) as Map<String, dynamic>;
+        final images = (contents['images'] as List)
+            .cast<Map<String, dynamic>>();
+        final artwork = <String>[
+          '$ios/Contents.json',
+          for (final image in images) '$ios/${image['filename']}',
+          for (final density in [
+            'mdpi',
+            'hdpi',
+            'xhdpi',
+            'xxhdpi',
+            'xxxhdpi',
+          ]) ...[
+            '$res/mipmap-$density/ic_launcher.png',
+            '$res/mipmap-$density/ic_launcher_foreground.png',
+          ],
+          for (final api in [26, 33])
+            '$res/mipmap-anydpi-v$api/ic_launcher.xml',
+        ];
+
+        for (final path in artwork) {
+          final source = File('${cliSource.path}/examples/counter/$path');
+          final generated = File('${projectDir.path}/$path');
+          expect(
+            generated.readAsBytesSync(),
+            source.readAsBytesSync(),
+            reason: path,
+          );
+        }
+
         final infoPlist = File('${projectDir.path}/ios/Runner/Info.plist');
         expect(infoPlist.existsSync(), isTrue);
         final infoPlistContent = infoPlist.readAsStringSync();

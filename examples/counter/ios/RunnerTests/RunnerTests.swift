@@ -7440,6 +7440,12 @@ final class RunnerTests: XCTestCase {
       oldEditor.isFirstResponder && oldOwner.controller.transitionCoordinator == nil &&
         button("Pop A then retire")?.isEnabled == true
     }
+    // Keep UIKit's real pop in flight across the Dart round trip on slow runners.
+    let transitionLayer = oldOwner.controller.view.layer
+    let originalSpeed = transitionLayer.speed
+    transitionLayer.speed = originalSpeed * 0.2
+    defer { transitionLayer.speed = originalSpeed }
+
     try XCTUnwrap(button("Pop A then retire")).sendActions(for: .touchUpInside)
     waitUntil("Old A retires while UIKit holds its pop") {
       button("Recreate A") != nil && host.pageNavigators[oldID] === oldOwner &&
@@ -8435,7 +8441,7 @@ final class RunnerTests: XCTestCase {
   }
 
   @MainActor
-  func testPublicRouterPolicyApplicationRuntime() {
+  func testPublicRouterPolicyApplicationRuntime() throws {
     let host = NativelyIosHost.shared
 
     func button(_ title: String) -> UIButton? {
@@ -8469,6 +8475,17 @@ final class RunnerTests: XCTestCase {
           let approvePremium = button("Approve async premium") else {
       return XCTFail("Run with lib/navigation_policy_main.dart")
     }
+    func activate(_ title: String) throws {
+      // A sheet's controls can attach before UIKit finishes presenting it.
+      waitUntil("UIKit is ready for \(title)") {
+        let sheet = nav.topViewController?.presentedViewController
+        return nav.transitionCoordinator == nil && sheet?.transitionCoordinator == nil &&
+          sheet?.isBeingPresented != true && sheet?.isBeingDismissed != true &&
+          button(title)?.window != nil && button(title)?.isEnabled == true
+      }
+      try XCTUnwrap(button(title)).sendActions(for: .touchUpInside)
+    }
+
     let homeController = nav.topViewController
 
     openPremium.sendActions(for: .touchUpInside)
@@ -8484,38 +8501,38 @@ final class RunnerTests: XCTestCase {
         nav.topViewController?.presentedViewController?.sheetPresentationController != nil
     }
     let premiumController = nav.topViewController
-    button("Dismiss buy")?.sendActions(for: .touchUpInside)
+    try activate("Dismiss buy")
     waitUntil("Buy sheet releases retained Premium") {
       nav.topViewController === premiumController &&
         nav.topViewController?.presentedViewController == nil &&
         button("Open buy from premium")?.window != nil
     }
-    button("Open buy from premium")?.sendActions(for: .touchUpInside)
+    try activate("Open buy from premium")
     waitUntil("Retained Premium presents another native Buy sheet") {
       nav.topViewController === premiumController &&
         nav.topViewController?.presentedViewController?.sheetPresentationController != nil
     }
-    button("Dismiss buy")?.sendActions(for: .touchUpInside)
+    try activate("Dismiss buy")
     waitUntil("Retained Premium accepts input after second dismissal") {
       nav.topViewController === premiumController &&
         nav.topViewController?.presentedViewController == nil &&
         button("Pop premium")?.window != nil
     }
-    button("Pop premium")?.sendActions(for: .touchUpInside)
+    try activate("Pop premium")
     waitUntil("Premium releases back to retained Home") {
-      nav.viewControllers.count == 1 &&
+      nav.transitionCoordinator == nil && nav.viewControllers.count == 1 &&
         nav.topViewController === homeController &&
         openAccount.window != nil
     }
 
     openAccount.sendActions(for: .touchUpInside)
     waitUntil("Guard redirects to native Login") {
-      nav.viewControllers.count == 2 && visibleLabel("Policy login")
+      nav.transitionCoordinator == nil && nav.viewControllers.count == 2 && visibleLabel("Policy login")
     }
     XCTAssertFalse(visibleLabel("Policy account"))
     nav.popViewController(animated: true)
     waitUntil("UIKit Back dismisses redirected Login") {
-      nav.viewControllers.count == 1 &&
+      nav.transitionCoordinator == nil && nav.viewControllers.count == 1 &&
         nav.topViewController === homeController &&
         openAccount.window != nil &&
         visibleLabel("Account result: none")
@@ -8523,10 +8540,10 @@ final class RunnerTests: XCTestCase {
 
     openAccount.sendActions(for: .touchUpInside)
     waitUntil("Second redirect Login committed") {
-      nav.viewControllers.count == 2 && visibleLabel("Policy login")
+      nav.transitionCoordinator == nil && nav.viewControllers.count == 2 && visibleLabel("Policy login")
     }
     let loginController = nav.topViewController
-    button("Sign in")?.sendActions(for: .touchUpInside)
+    try activate("Sign in")
     waitUntil("Continuation replaces Login with Account") {
       nav.viewControllers.count == 2 &&
         nav.viewControllers.first === homeController &&
@@ -8535,9 +8552,9 @@ final class RunnerTests: XCTestCase {
     }
     XCTAssertFalse(visibleLabel("Policy login"))
 
-    button("Complete account")?.sendActions(for: .touchUpInside)
+    try activate("Complete account")
     waitUntil("Original typed caller receives Account result") {
-      nav.viewControllers.count == 1 &&
+      nav.transitionCoordinator == nil && nav.viewControllers.count == 1 &&
         nav.topViewController === homeController &&
         visibleLabel("Account result: approved")
     }
@@ -8546,7 +8563,7 @@ final class RunnerTests: XCTestCase {
     waitUntil("Direct Account navigation remains available") {
       nav.viewControllers.count == 2 && visibleLabel("Policy account")
     }
-    button("Sign out")?.sendActions(for: .touchUpInside)
+    try activate("Sign out")
     waitUntil("Reactive refresh redirects Account to Login") {
       visibleLabel("Policy login") && !visibleLabel("Policy account")
     }

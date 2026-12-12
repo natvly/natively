@@ -58,6 +58,16 @@ Future<void> main(List<String> args) async {
   } on FormatException catch (error) {
     _fail(error.message);
   }
+  final fixtures = environment['NATIVELY_IOS_FIXTURES'];
+  if (fixtures != null) {
+    final selected = <IosSelection>[];
+    for (final fixture in fixtures.trim().split(RegExp(r'\s+'))) {
+      final matching = groups.where((group) => group.entrypoint == fixture);
+      if (matching.isEmpty) _fail('Unknown iOS fixture: $fixture');
+      selected.addAll(matching);
+    }
+    groups = selected;
+  }
   if (only.isNotEmpty) {
     final names = {for (final group in groups) group.name};
     final unknown = only.where((name) => !names.contains(name)).toList()

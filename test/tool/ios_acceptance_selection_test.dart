@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 import '../../tool/src/ios_acceptance_selection.dart';
 
@@ -69,6 +70,33 @@ void main() {
     final source = File(
       'examples/counter/ios/RunnerTests/RunnerTests.swift',
     ).readAsStringSync();
+
+    test('hosted iOS jobs cover every active selection exactly once', () {
+      final workflow =
+          loadYaml(
+                File('.github/workflows/platform-ci.yaml').readAsStringSync(),
+              )
+              as YamlMap;
+      final jobs = workflow['jobs'] as YamlMap;
+      final job = jobs["ios-fixtures"] as YamlMap;
+      final strategy = job["strategy"] as YamlMap;
+      final matrix = strategy["matrix"] as YamlMap;
+      final shards = matrix["include"] as YamlList;
+      final groups = selectIosGroups(source);
+      final selected = <String>[];
+      for (final shard in shards.cast<YamlMap>()) {
+        final fixtures = (shard['fixtures'] as String).trim().split(
+          RegExp(r'\s+'),
+        );
+        for (final fixture in fixtures) {
+          final matching = groups.where((g) => g.entrypoint == fixture);
+          expect(matching, isNotEmpty, reason: fixture);
+          selected.addAll(matching.map((g) => g.name));
+        }
+      }
+      expect(selected, unorderedEquals(groups.map((g) => g.name)));
+      expect((jobs['ios'] as YamlMap)['needs'], 'ios-fixtures');
+    });
 
     test('AppBar acceptance tests launch the demo or their own fixtures', () {
       final groups = selectIosGroups(source);

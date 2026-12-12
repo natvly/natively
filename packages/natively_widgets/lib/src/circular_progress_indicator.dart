@@ -265,9 +265,9 @@ class _NativeCircularProgress extends NativeControl {
         'progressIOSStyle': NativeValue.string(c.iosStyle!.name),
       if (r.determinate)
         'progressValue': NativeValue.double(c.value!.clamp(0.0, 1.0)),
-      if (color != null) 'progressColor': NativeValue.color(color.value),
+      if (color != null) 'progressColor': NativeValue.fromColor(color),
       if (r.context.platform == 2 && track != null)
-        'progressTrackColor': NativeValue.color(track.value),
+        'progressTrackColor': NativeValue.fromColor(track),
       if (r.strokeWidth != null)
         'progressStrokeWidth': NativeValue.double(c.strokeWidth!),
       if (r.trackGap != null)

@@ -187,7 +187,7 @@ void main() {
       radius: BorderRadius.all(Radius.circular(4)),
     );
     const expected = DividerThemeData(
-      color: Color(0x80204060),
+      color: Color.fromRGBO(32, 64, 96, 0.5),
       space: 6,
       thickness: 4,
       indent: 2,
@@ -195,6 +195,7 @@ void main() {
       radius: BorderRadius.all(Radius.circular(2)),
     );
     final sampled = DividerThemeData.lerp(a, b, 0.5);
+    expect(sampled.color!.toARGB32(), 0x80204060);
     expect(sampled, expected);
     expect(sampled.copyWith().hashCode, expected.hashCode);
     expect(DividerThemeData.lerp(null, null, 0.5), const DividerThemeData());

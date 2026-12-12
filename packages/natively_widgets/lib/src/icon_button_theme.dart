@@ -1,6 +1,7 @@
 import 'package:natively_framework/natively_framework.dart';
 
 import 'button_style.dart';
+import 'text_button.dart' show IOSButtonStyle;
 import 'native_theme.dart';
 
 /// Optional shared [ButtonStyle] values for descendant icon buttons.
@@ -9,18 +10,26 @@ import 'native_theme.dart';
 /// still apply to the resolved style; theme inheritance does not broaden the
 /// admitted styling surface.
 class IconButtonThemeData {
-  const IconButtonThemeData({this.style});
+  const IconButtonThemeData({this.style, this.ios, this.android});
 
   /// Component fallback for style fields the icon button leaves unspecified.
   /// Null leaves the component style unset.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
+
+  /// Material configuration for Android.
+  final ButtonStyle? android;
+  final IOSButtonStyle? ios;
 
   @override
   bool operator ==(Object other) =>
-      other is IconButtonThemeData && style == other.style;
+      other is IconButtonThemeData &&
+      android == other.android &&
+      style == other.style &&
+      ios == other.ios;
 
   @override
-  int get hashCode => style.hashCode;
+  int get hashCode => Object.hash(style, ios, android);
 }
 
 /// Supplies the nearest component theme to descendant icon buttons.

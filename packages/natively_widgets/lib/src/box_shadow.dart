@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
 
@@ -61,7 +63,22 @@ class BoxShadow {
   /// Serializes this shadow into a wire-protocol representation:
   /// `colorValue,dx,dy,blurRadius,spreadRadius,blurStyleIndex`.
   String toWireString() {
-    return '${color.value},${offset.dx},${offset.dy},$blurRadius,$spreadRadius,${blurStyle.index}';
+    if (color.isLegacyColor) {
+      return '${color.toARGB32()},${offset.dx},${offset.dy},$blurRadius,$spreadRadius,${blurStyle.index}';
+    }
+    return jsonEncode([
+      1,
+      [
+        [
+          color.toColorRecord(),
+          offset.dx,
+          offset.dy,
+          blurRadius,
+          spreadRadius,
+          blurStyle.index,
+        ],
+      ],
+    ]);
   }
 
   @override

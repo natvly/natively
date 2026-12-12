@@ -58,6 +58,7 @@ class _Fixture {
     int platform = 2,
     int placementCapability = 1,
     int entryCapability = 1,
+    this.supportsSearchScrollPolicy = false,
     int appBarMeasurementCapability = 3,
     this.headings = true,
     this.branchIndex,
@@ -104,6 +105,7 @@ class _Fixture {
     engine.flush();
   }
 
+  final bool supportsSearchScrollPolicy;
   late bool headings;
   int? branchIndex;
   AppBarTitleSize titleSize;
@@ -132,6 +134,7 @@ class _Fixture {
     );
 
     return NativeControlRoot(
+      supportsSearchScrollPolicy: supportsSearchScrollPolicy,
       measurementService: measurement,
 
       child: Directionality(
@@ -475,16 +478,16 @@ void main() {
     expect(nodes('AppBar').single.hasNativeOwnedGeometry, isTrue);
     expect(nodes('AppBar').single.id, isNot(originalBarId));
 
-      state.replaceTerminal(
-        const Padding(
-          padding: EdgeInsets.zero,
+    state.replaceTerminal(
+      const Padding(
+        padding: EdgeInsets.zero,
 
-          child: AppBar(title: Text('Padded replacement'), titleSize: .large),
-        ),
-      );
-      fixture.engine.flush();
-      expect(nodes('AppBarEnvelope'), isEmpty);
-      expect(nodes('AppBar').single.hasNativeOwnedGeometry, isFalse);
+        child: AppBar(title: Text('Padded replacement'), titleSize: .large),
+      ),
+    );
+    fixture.engine.flush();
+    expect(nodes('AppBarEnvelope'), isEmpty);
+    expect(nodes('AppBar').single.hasNativeOwnedGeometry, isFalse);
   });
 
   test(
@@ -675,6 +678,39 @@ void main() {
       },
     );
   }
+
+  test('explicit field scroll policy is negotiated and clears in place', () {
+    for (final supported in [false, true]) {
+      final controller = AppBarSearchController();
+      final fixture = _Fixture(
+        AppBarSearch(
+          controller: controller,
+          entry: AppBarSearchEntry.field,
+          hidesSearchBarWhenScrolling: true,
+
+          results: const Text('Results'),
+        ),
+        platform: 1,
+        supportsSearchScrollPolicy: supported,
+      );
+      final id = fixture.search.id;
+      expect(
+        fixture.search.properties['hidesSearchBarWhenScrolling'],
+        supported ? const NativeValue.bool(true) : isNull,
+      );
+
+      fixture.update(
+        AppBarSearch(
+          controller: controller,
+          entry: AppBarSearchEntry.field,
+
+          results: const Text('Results'),
+        ),
+      );
+      expect(fixture.search.id, id);
+      expect(fixture.search.properties['hidesSearchBarWhenScrolling'], isNull);
+    }
+  });
 
   test(
     'entry defaults stay omitted and all explicit entries project independently',

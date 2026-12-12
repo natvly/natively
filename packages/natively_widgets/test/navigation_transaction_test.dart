@@ -4,6 +4,7 @@ import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/src/media_query.dart';
 import 'package:natively_widgets/src/navigation/transaction.dart';
+import 'package:natively_widgets/src/time_of_day.dart';
 import 'package:test/test.dart';
 
 NavigationRouteSpec<T> route<T>(
@@ -1062,6 +1063,105 @@ void main() {
       expect(acknowledgements.length, 3);
       expect(disposed, isEmpty);
       nav.released(identity, [2]);
+      expect(disposed, [2]);
+    },
+  );
+  test(
+    'stock picker result completes only the matching native overlay',
+    () async {
+      await seed();
+      final picker = nav.push(
+        route<TimeOfDay>(
+          'clock',
+          kind: nativeAndroidTimePickerPresentation((hour: 23, minute: 58)),
+        ),
+      );
+      await pump();
+      acceptAndBegin();
+      commit();
+      const removal = NavigationTransactionIdentity(7, 11, 2, 2);
+      expect(nav.startNative(removal, 2, 2), isTrue);
+
+      NativeNavigationEvent confirmation(NavigationTransactionIdentity id) =>
+          NativeNavigationEvent.settled(
+            id,
+            NavigationOutcome.committed,
+            3,
+            0,
+            const [
+              NativeNavigationPresentation(
+                lifetimeId: 1,
+                presentationId: 1,
+                rootNodeId: 101,
+                presenterId: 0,
+                kind: NavigationPresentation.page,
+              ),
+            ],
+            timePickerResult: (presentationId: 2, time: (hour: 23, minute: 7)),
+          );
+      nav.settleNative(
+        confirmation(const NavigationTransactionIdentity(6, 11, 2, 2)),
+        (_) => fail('Stale session attempted to read current roots'),
+      );
+      expect(nav.committed.length, 2);
+
+      nav.settleNative(
+        confirmation(removal),
+        (entry) => 100 + entry.lifetimeId,
+      );
+      nav.settleNative(
+        confirmation(removal),
+        (_) => fail('Duplicate settlement attempted to read roots'),
+      );
+      expect(await picker.result, const TimeOfDay(hour: 23, minute: 7));
+      expect(acknowledgements.length, 3);
+      nav.released(removal, [2]);
+      expect(disposed, [2]);
+    },
+  );
+  test(
+    'stock date result is converted from a signed day to local DateTime',
+    () async {
+      await seed();
+      final picker = nav.push(
+        route<DateTime>(
+          'calendar',
+          kind: nativeAndroidDatePickerPresentation((
+            firstDay: -1,
+            lastDay: -1,
+            initialDay: null,
+            openDay: -1,
+          )),
+        ),
+      );
+      await pump();
+      acceptAndBegin();
+      commit();
+      const removal = NavigationTransactionIdentity(7, 11, 2, 2);
+      expect(nav.startNative(removal, 2, 2), isTrue);
+      nav.settleNative(
+        NativeNavigationEvent.settled(
+          removal,
+          NavigationOutcome.committed,
+          3,
+          0,
+          const [
+            NativeNavigationPresentation(
+              lifetimeId: 1,
+              presentationId: 1,
+              rootNodeId: 101,
+              presenterId: 0,
+              kind: NavigationPresentation.page,
+            ),
+          ],
+          datePickerResult: (presentationId: 2, day: -1),
+        ),
+        (entry) => 100 + entry.lifetimeId,
+      );
+      final date = await picker.result;
+      expect(date, DateTime(1969, 12, 31));
+      expect(date!.isUtc, isFalse);
+      nav.released(removal, [2]);
       expect(disposed, [2]);
     },
   );

@@ -348,7 +348,64 @@ class _LabelAppearanceCases extends StatelessWidget {
   }
 }
 
+class _ThemedIOSButton extends StatelessWidget {
+  const _ThemedIOSButton(this.fill);
+
+  final Color? fill;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: ThemeData(
+        brightness: Brightness.light,
+        filledButtonTheme: FilledButtonThemeData(
+          ios: fill == null ? null : IOSButtonStyle(backgroundColor: fill),
+        ),
+      ),
+
+      child: FilledButton(
+        ios: const IOSButtonStyle(foregroundColor: Color(0xFFFFFF00)),
+        onPressed: () {},
+
+        child: const Text('Palette'),
+      ),
+    );
+  }
+}
+
 void main() {
+  test('component iOS fill updates and clears on the same native button', () {
+    final fixture = _Fixture(
+      const _ThemedIOSButton(Color(0xFF6045B8)),
+      platform: 1,
+      labelVariantsCapability: 1,
+    );
+    addTearDown(fixture.dispose);
+
+    NativeNode control() =>
+        fixture.engine.committedSnapshot.nodes.values.singleWhere(
+          (node) =>
+              node.properties['title'] == const NativeValue.string('Palette'),
+        );
+
+    final id = control().id;
+    expect(
+      control().properties['buttonBackground'],
+      const NativeValue.color(0xFF6045B8),
+    );
+    fixture.update(const _ThemedIOSButton(Color(0xFFE890D0)));
+    expect(
+      control().properties['buttonBackground'],
+      const NativeValue.color(0xFFE890D0),
+    );
+    expect(
+      control().properties['textColor'],
+      const NativeValue.color(0xFFFFFF00),
+    );
+    fixture.update(const _ThemedIOSButton(null));
+    expect(control().properties['buttonBackground'], isNull);
+    expect(control().id, id);
+  });
   group('native label profiles', () {
     for (final platform in [1, 2]) {
       test('partial iOS styles preserve body label variants ($platform)', () {
@@ -491,6 +548,65 @@ void main() {
   });
 
   group('independent native paint and touch allocations', () {
+    test('UIKit visual and target sizes resolve separately and clear live', () {
+      final fixture = _Fixture(
+        const _SizingControl(
+          ios: true,
+          themeIOS: IOSButtonStyle(minimumTapTargetSize: Size(48, 48)),
+          localIOS: IOSButtonStyle(visualSize: Size(32, 32)),
+        ),
+        platform: 1,
+      );
+      addTearDown(fixture.dispose);
+      final identity = fixture.trigger.id;
+      expect(fixture.trigger.dartFrame!.width, 48);
+      expect(
+        fixture.trigger.properties['buttonVisualInsetX'],
+        const NativeValue.double(8),
+      );
+      expect(
+        fixture.trigger.properties['buttonVisualInsetY'],
+        const NativeValue.double(8),
+      );
+
+      fixture.update(
+        const _SizingControl(
+          ios: true,
+          themeIOS: IOSButtonStyle(
+            visualSize: Size(32, 32),
+            minimumTapTargetSize: Size(48, 48),
+          ),
+          localIOS: IOSButtonStyle(minimumTapTargetSize: Size(20, 40)),
+        ),
+      );
+      expect(fixture.trigger.dartFrame!.width, 32);
+      expect(fixture.trigger.dartFrame!.height, 40);
+      expect(
+        fixture.trigger.properties['buttonVisualInsetY'],
+        const NativeValue.double(4),
+      );
+
+      fixture.update(const _SizingControl(ios: true));
+      expect(fixture.trigger.id, identity);
+      expect(fixture.trigger.dartFrame!.width, 48);
+      expect(fixture.trigger.properties['buttonVisualInsetX'], isNull);
+    });
+
+    test('Android ignores iOS visual and target sizes', () {
+      final fixture = _Fixture(
+        const _SizingControl(
+          ios: true,
+          localIOS: IOSButtonStyle(
+            visualSize: Size(24, 24),
+            minimumTapTargetSize: Size(70, 70),
+          ),
+        ),
+      );
+      addTearDown(fixture.dispose);
+      expect(fixture.trigger.dartFrame!.width, 48);
+      expect(fixture.trigger.properties['buttonVisualInsetX'], isNull);
+    });
+
     for (final platform in [1, 2]) {
       for (final ios in [false, true]) {
         test('size/target/update/clear platform=$platform ios=$ios', () {
@@ -504,6 +620,20 @@ void main() {
           );
           addTearDown(fixture.dispose);
           final identity = fixture.trigger.id;
+          if (platform == 1 && ios) {
+            expect(fixture.trigger.properties['buttonVisualInsetX'], isNull);
+            fixture.update(
+              _SizingControl(
+                ios: true,
+                fixed: const Size(32, 32),
+                target: .shrinkWrap,
+              ),
+            );
+            expect(fixture.trigger.id, identity);
+            expect(fixture.trigger.dartFrame!.width, 48);
+            expect(fixture.trigger.properties['buttonVisualInsetX'], isNull);
+            return;
+          }
           expect(fixture.trigger.dartFrame!.width, 48);
           expect(fixture.trigger.dartFrame!.height, 48);
           expect(
@@ -753,28 +883,42 @@ void main() {
 }
 
 class _SizingControl extends StatelessWidget {
-  const _SizingControl({required this.ios, this.fixed, this.target});
+  const _SizingControl({
+    required this.ios,
+    this.fixed,
+    this.target,
+    this.themeIOS,
+    this.localIOS,
+  });
 
+  final IOSButtonStyle? themeIOS;
+  final IOSButtonStyle? localIOS;
   final bool ios;
   final Size? fixed;
   final MaterialTapTargetSize? target;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      child: IconButton.filled(
-        tooltip: "Subject",
-        onPressed: () {},
-        ios: ios ? const IOSButtonStyle(appearance: .filled) : null,
-        style: IconButton.styleFrom(
-          fixedSize: fixed,
-          maximumSize: fixed,
-          tapTargetSize: target,
-        ),
+    return IconButtonTheme(
+      data: IconButtonThemeData(ios: themeIOS),
 
-        icon: const Icon.adaptive(
-          material: Icons.mic,
-          sfSymbol: SFSymbols.micFill,
+      child: Align(
+        child: IconButton.filled(
+          tooltip: "Subject",
+          onPressed: () {},
+          ios:
+              localIOS ??
+              (ios ? const IOSButtonStyle(appearance: .filled) : null),
+          style: IconButton.styleFrom(
+            fixedSize: fixed,
+            maximumSize: fixed,
+            tapTargetSize: target,
+          ),
+
+          icon: const Icon.adaptive(
+            material: Icons.mic,
+            sfSymbol: SFSymbols.micFill,
+          ),
         ),
       ),
     );

@@ -28,6 +28,7 @@ export 'package:natively_native_model/natively_native_model.dart'
         AndroidSheetStop;
 
 export 'src/align.dart';
+export 'src/animated_size.dart' show AnimatedSize;
 export 'src/aspect_ratio.dart';
 export 'src/autofill.dart';
 export 'src/borders.dart';
@@ -37,6 +38,7 @@ export 'src/button_style.dart';
 export 'src/center.dart';
 export 'src/circular_progress_indicator.dart';
 export 'src/clip_widgets.dart' hide ClipPath;
+export 'src/color_resolution.dart' show resolveColor;
 export 'src/constrained_box.dart';
 export 'src/container.dart';
 export 'src/curves.dart';
@@ -65,6 +67,7 @@ export 'src/label_button_themes.dart';
 export 'src/layout_builder.dart';
 export 'src/layout_element.dart';
 export 'src/lazy_viewport.dart' hide PlainUIKitLazyScrollView;
+export 'src/linear_progress_indicator.dart' show LinearProgressIndicator;
 export 'src/list_tile.dart' show IOSListTileStyle, IOSTextStyle, ListTile;
 export 'src/list_view.dart';
 export 'src/listenable_builder.dart';
@@ -74,7 +77,7 @@ export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
 export 'src/native_theme.dart'
-    show GroupedListThemeData, Theme, ThemeData, ThemeMode;
+    show ButtonThemeData, GroupedListThemeData, Theme, ThemeData, ThemeMode;
 export 'src/color_scheme.dart';
 export 'src/navigation/android_navigation_bar_appearance.dart';
 export 'src/navigation/activity.dart'
@@ -109,15 +112,18 @@ export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/page_view.dart';
 export 'src/parent_data_widget.dart';
+export 'src/refresh_indicator.dart' show RefreshController, RefreshIndicator;
 export 'src/safe_area.dart';
 export 'src/scaffold.dart' hide OrdinaryPageBody, PairedLegacyAccessoryBody;
 export 'src/scroll_controller.dart' hide NativelyPagePosition;
 export 'src/scroll_view.dart';
 export 'src/scrollbar.dart';
 export 'src/section.dart' show Section;
+export 'src/segmented_button.dart' show ButtonSegment, SegmentedButton;
 export 'src/selectable_text.dart';
 export 'src/single_child_scroll_view.dart';
 export 'src/sized_box.dart';
+export 'src/slider.dart' show Slider;
 export 'src/sliver_child_delegate.dart';
 export 'src/sliver_grid_delegate.dart';
 export 'src/stack.dart';
@@ -148,6 +154,7 @@ export 'src/text_input_formatter.dart';
 export 'src/text_overflow.dart';
 export 'src/text_scaler.dart' hide validatedScaledFontSize;
 export 'src/text_style.dart';
+export 'src/time_of_day.dart' show DayPeriod, TimeOfDay;
 export 'src/transform.dart';
 export 'src/value_listenable_builder.dart';
 

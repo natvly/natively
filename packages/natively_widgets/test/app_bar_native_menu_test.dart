@@ -778,9 +778,6 @@ void main() {
             padding: WidgetStatePropertyAll(EdgeInsets.all(-1)),
           ),
           const ButtonStyle(
-            overlayColor: WidgetStatePropertyAll(Color(0x100000000)),
-          ),
-          const ButtonStyle(
             textStyle: WidgetStatePropertyAll(TextStyle(fontSize: double.nan)),
           ),
           const ButtonStyle(alignment: Alignment(double.infinity, 0)),
@@ -958,9 +955,9 @@ void main() {
           final identity = fixture.trigger.id;
           expect(
             (fixture.rows.first['style'] as Map)['foregroundColor'],
-            0xffff0000,
+            0xfff44336,
           );
-          expect(fixture.rows.first['iconColor'], 0xffff0000);
+          expect(fixture.rows.first['iconColor'], 0xfff44336);
           final oldToken = fixture.token;
           fixture.select(oldToken);
           expect(calls, 1);
@@ -989,7 +986,7 @@ void main() {
             } else {
               expect(
                 (fixture.rows.first['style'] as Map)['foregroundColor'],
-                enabled ? 0xffff0000 : 0xffef9a9a,
+                enabled ? 0xfff44336 : 0xffef9a9a,
               );
               expect(
                 fixture.rows.first['iconColor'],
@@ -999,7 +996,7 @@ void main() {
                   0xff2457a6,
                   0xff9c27b0,
                   null,
-                  0xffff0000,
+                  0xfff44336,
                 ][phase],
               );
             }

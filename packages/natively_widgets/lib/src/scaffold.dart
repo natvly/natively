@@ -9,7 +9,9 @@ import 'align.dart';
 import 'app_bar_envelope.dart';
 import 'decorated_box.dart';
 import 'decoration.dart';
+import 'grouped_section_list.dart' show UIKitGroupedSectionList;
 import 'indexed_stack.dart';
+import 'layout_builder.dart';
 import 'layout_element.dart';
 import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
@@ -18,6 +20,7 @@ import 'native_theme.dart';
 import 'navigation/activity.dart';
 import 'navigation/navigation_shell.dart';
 import 'padding.dart';
+import 'presentation_root.dart' show reportSheetScaffoldSurface;
 import 'primary_scroll.dart';
 import 'safe_area.dart';
 import 'sized_box.dart';
@@ -27,7 +30,7 @@ import 'text_field.dart';
 
 /// Optional finite screen composition with generic application-widget bars.
 ///
-/// Ordinary page content consumes remaining system safe-area padding. Bottom
+/// Static content receives remaining safe-area padding through MediaQuery. Bottom
 /// keyboard exclusion defaults to enabled for the body/action pocket. The bottom bar stays at the
 /// local bottom when covered by the keyboard. Bars are generic widgets.
 class Scaffold extends StatelessWidget {
@@ -109,6 +112,10 @@ class Scaffold extends StatelessWidget {
     final resize =
         (resizeToAvoidBottomInset ?? true) && pairedShell?.ownsKeyboard != true;
     final color = backgroundColor ?? themedPageSurfaceOf(context);
+    final sheetSurface =
+        NavigationActivity.isSheetOf(context) &&
+        context is Element &&
+        reportSheetScaffoldSurface(context, color);
 
     final bar = appBar;
     final host = _measurementContext(context);
@@ -181,7 +188,7 @@ class Scaffold extends StatelessWidget {
     // Retain both ancestors across keyboard/resize updates. The measured slots
     // use full incoming constraints; only the body/action pocket excludes IME.
     return DecoratedBox(
-      decoration: BoxDecoration(color: color),
+      decoration: BoxDecoration(color: sheetSurface ? null : color),
       child: Padding(
         padding: EdgeInsets.only(
           bottom: collapsing && resize ? media?.viewInsets.bottom ?? 0 : 0,
@@ -225,6 +232,12 @@ class Scaffold extends StatelessWidget {
 
 class _ScaffoldElement extends StatelessElement {
   _ScaffoldElement(Scaffold super.widget);
+
+  @override
+  void deactivate() {
+    reportSheetScaffoldSurface(this, null);
+    super.deactivate();
+  }
 
   Widget? _reportedBar;
   bool _wrappedCollapsing = false;
@@ -370,7 +383,16 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   })?
   _retainedGroupedAppBarViewport;
 
-  void _invalidateBodyGeometry() => layoutNode.markNeedsLayout();
+  void _invalidateBodyGeometry() {
+    layoutNode.markNeedsLayout();
+    // A nested AppBar owns its top edge while its enclosing Scaffold owns
+    // the footer. Both must reconsider a loading-to-scroll transition.
+    if ((widget as _ScaffoldSlots).bottomNavigationBar == null) {
+      final scope =
+          getElementForInheritedWidgetOfExactType<ScaffoldScrollScope>();
+      (scope?.widget as ScaffoldScrollScope?)?.invalidate?.call();
+    }
+  }
 
   bool _checkBodyAfterLayout() {
     final body = children.first;
@@ -432,6 +454,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         widget is! DecoratedBox &&
         widget is! AppBarEnvelope &&
         widget is! IndexedStack &&
+        widget is! LayoutBuilder &&
         widget is! _ScaffoldBodyBoundary &&
         !(widget is Padding &&
             (widget.padding == EdgeInsets.zero ||
@@ -1161,8 +1184,9 @@ class _OrdinaryPageBodyElement extends MultiChildLayoutElement {
               body.overlap?.modernClearanceOwner != null ||
               (scroll.supportsGroupedAppBar &&
                   managedPrimaryScrollIn(children.single) == owner));
-      if ((owner == null ||
-              (scroll is NativelyPrimaryScroll && !scrollInsets)) &&
+      if ((scroll is NativelyPrimaryScroll ||
+              scroll is UIKitGroupedSectionList) &&
+          !scrollInsets &&
           standalonePrimaryScrollId(
                 children.single,
                 requireAutomaticInsets: true,
@@ -1182,8 +1206,11 @@ class _OrdinaryPageBodyElement extends MultiChildLayoutElement {
   }
 
   Element? _directBodyOwner(Element element) {
-    if (element.widget is Scaffold ||
-        element.widget is NativelyPrimaryScroll ||
+    final configuration = element.widget;
+    if (configuration is Scaffold ||
+        configuration is UIKitGroupedSectionList &&
+            !configuration.supportsAutomaticInsets ||
+        configuration is NativelyPrimaryScroll ||
         element is NativeControlElement && element.isPresentationRoot) {
       return element;
     }

@@ -780,7 +780,7 @@ class _MenuAnchorScopeElement extends InheritedElement {
       _button!.root.measurementContext,
     );
     final projection = row is MenuItemButton && row.style != null
-        ? _resolveMenuStyle(row.style!, enabled, direction)
+        ? _resolveMenuStyle(row.style!, enabled, direction, this)
         : null;
     return {
       'token': _hex(element.token),
@@ -799,7 +799,7 @@ class _MenuAnchorScopeElement extends InheritedElement {
           : resource?.symbol != null
           ? {'kind': 'symbol', 'name': resource!.symbol}
           : null,
-      'iconColor': _menuColor(icon?.color) ?? projection?.$2,
+      'iconColor': _menuColor(icon?.color, this) ?? projection?.$2,
       if (version >= 3)
         'children': row is SubmenuButton
             ? [
@@ -874,19 +874,18 @@ class _MenuAnchorScopeElement extends InheritedElement {
   }
 }
 
-int? _menuColor(Color? color) {
-  final value = color?.value;
-  if (value != null && (value < 0 || value > 0xffffffff)) {
-    throw ArgumentError('Menu style colors must be UInt32 ARGB.');
-  }
-  return value;
+Object? _menuColor(Color? color, BuildContext context) {
+  return color == null
+      ? null
+      : projectColorForHost(color, context).toColorRecord();
 }
 
 /// Resolves only observable command state, never native transient interaction.
-(Map<String, Object?>, int?) _resolveMenuStyle(
+(Map<String, Object?>, Object?) _resolveMenuStyle(
   ButtonStyle style,
   bool enabled,
   TextDirection direction,
+  BuildContext context,
 ) {
   final states = enabled ? <WidgetState>{} : {WidgetState.disabled};
   T? resolve<T>(WidgetStateProperty<T?>? property) => property?.resolve(states);
@@ -899,11 +898,11 @@ int? _menuColor(Color? color) {
     }
   }
 
-  final foreground = _menuColor(resolve(style.foregroundColor));
-  final background = _menuColor(resolve(style.backgroundColor));
-  final tint = _menuColor(resolve(style.iconColor)) ?? foreground;
+  final foreground = _menuColor(resolve(style.foregroundColor), context);
+  final background = _menuColor(resolve(style.backgroundColor), context);
+  final tint = _menuColor(resolve(style.iconColor), context) ?? foreground;
   final text = resolve(style.textStyle);
-  _menuColor(text?.color);
+  _menuColor(text?.color, context);
   nonnegative(text?.fontSize);
   final weight = text?.fontWeight?.value;
   if (weight != null && (weight < 100 || weight > 900 || weight % 100 != 0)) {
@@ -919,7 +918,7 @@ int? _menuColor(Color? color) {
 
   // Contextual no-ops still validate current resolved data, without imposing
   // ordinary button mapping restrictions or observing unavailable states.
-  _menuColor(resolve(style.overlayColor));
+  _menuColor(resolve(style.overlayColor), context);
   final minimum = resolve(style.minimumSize);
   final maximum = resolve(style.maximumSize);
   final fixed = resolve(style.fixedSize);
@@ -937,7 +936,7 @@ int? _menuColor(Color? color) {
     throw ArgumentError('Menu style alignment must be finite.');
   }
   void side(BorderSide? side) {
-    _menuColor(side?.color);
+    _menuColor(side?.color, context);
     nonnegative(side?.width);
   }
 

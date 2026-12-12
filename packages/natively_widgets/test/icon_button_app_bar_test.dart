@@ -971,10 +971,7 @@ void main() {
     );
     addTearDown(shared.dispose);
     expect(saveItem(shared).properties['buttonIOSBarProminent'], isNull);
-    expect(
-      saveItem(shared).properties['buttonIconColor'],
-      NativeColorValue(Colors.black.value),
-    );
+    expect(saveItem(shared).properties['buttonIconColor'], isNull);
   });
 
   test('UIKit manages press feedback with a custom color resolver', () {
@@ -2904,7 +2901,7 @@ void main() {
   test('standalone configurations compare by all values', () {
     const one = IOSButtonStyle(
       symbolSize: 24,
-      foregroundStateColors: IOSButtonStateColors(disabled: Colors.red),
+      foregroundStateColors: IOSButtonStateColors(disabled: Color(0xfff44336)),
     );
     final two = IOSButtonStyle(
       symbolSize: 24,
@@ -3769,7 +3766,7 @@ void main() {
       );
       expect(
         bar().properties['appBarTitle.textColor'],
-        const NativeColorValue(0xffff0000),
+        const NativeColorValue(0xfff44336),
       );
       expect(bar().properties.containsKey('appBarTitle.fontSize'), isFalse);
       fixture.update(
@@ -3821,7 +3818,7 @@ void main() {
       expect(content.frame.top, 106);
       expect(bodyMedia!.padding.top, 0);
       expect(bodyMedia!.viewPadding.top, 0);
-      expect(bodyMedia!.padding.bottom, 0);
+      expect(bodyMedia!.padding.bottom, 34);
 
       fixture.update(_ManagedScreen(body: body, behind: true));
       expect(

@@ -37,6 +37,12 @@ class NavigationTransactionCommit {
   /// Call once the staged empty roots have IDs in the shared materializer.
   void prepare(int Function(NavigationEntry entry) rootNodeId) {
     if (!_current || !transaction.needsPreparation || _prepareQueued) return;
+    for (final entry in transaction.desired) {
+      if (entry.spec.presentationSelectionError case final error?) {
+        navigation.rejected(transaction.identity, error.toString());
+        return;
+      }
+    }
     _rootNodeId = rootNodeId;
     final command = transaction.preparationCommand(
       rootNodeId,
@@ -117,7 +123,7 @@ class NavigationTransactionCommit {
     // Hosts validate content-ready and begin together against shadow state, then
     // consume them after ordinary node mutations in the same atomic batch. UIKit
     // needs both within the authoritative viewIsAppearing frame flush.
-    for (final id in transaction.incomingPresentationIds) {
+    for (final id in transaction.incomingMeasuredPresentationIds) {
       final generation = transaction.measuredGeneration(id);
       if (generation == null ||
           (!transaction.isPresentationContentReady(id) &&
@@ -126,7 +132,7 @@ class NavigationTransactionCommit {
       }
     }
     final metrics = {
-      for (final id in transaction.incomingPresentationIds)
+      for (final id in transaction.incomingMeasuredPresentationIds)
         id: transaction.measuredGeneration(id)!,
     };
     final previous = _beginMetrics;

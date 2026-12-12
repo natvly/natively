@@ -1,6 +1,7 @@
 import 'package:natively_framework/natively_framework.dart';
 
 import 'button_style.dart';
+import 'text_button.dart' show IOSButtonStyle;
 import 'native_theme.dart';
 
 /// Optional shared [ButtonStyle] values for descendant text buttons.
@@ -9,18 +10,26 @@ import 'native_theme.dart';
 /// native style subset is usable; wrapping a style in a theme does not admit
 /// additional Flutter painting or interaction behavior.
 class TextButtonThemeData {
-  const TextButtonThemeData({this.style});
+  const TextButtonThemeData({this.style, this.ios, this.android});
 
   /// Component fallback for style fields the text button leaves unspecified.
   /// Null leaves the component style unset.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
+
+  /// Material configuration for Android.
+  final ButtonStyle? android;
+  final IOSButtonStyle? ios;
 
   @override
   bool operator ==(Object other) =>
-      other is TextButtonThemeData && style == other.style;
+      other is TextButtonThemeData &&
+      android == other.android &&
+      style == other.style &&
+      ios == other.ios;
 
   @override
-  int get hashCode => style.hashCode;
+  int get hashCode => Object.hash(style, ios, android);
 }
 
 /// Supplies the nearest component theme to descendant text buttons.

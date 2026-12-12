@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:natively_foundation/natively_foundation.dart';
@@ -256,8 +257,6 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
           (row) => listTileComposesLeading(row.tile) || row.trailingIsLive,
         );
     final anchors = <Widget>[
-      if (ordinary.isNotEmpty) _UIKitGroupedBands(ordinary: ordinary),
-
       if (composed)
         for (final id in _requested)
           if (rows[id] case final row?) ...[
@@ -288,11 +287,9 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
       supportsAutomaticInsets: widget.supportsAutomaticInsets,
       supportsIndicatorInset: widget.supportsIndicatorInset,
 
-      child: ListTileSeparatorScope(
-        hidden: widget.hideSeparators,
-
-        child: ListTileSlots(children: anchors),
-      ),
+      hideSeparators: widget.hideSeparators,
+      ordinary: ordinary,
+      slots: anchors,
     );
     if (!widget.supportsAutomaticInsets) return viewport;
     return NativelyPrimaryScroll(
@@ -348,7 +345,9 @@ class _UIKitGroupedViewport extends StatelessWidget {
     required this.usesBands,
     required this.supportsAutomaticInsets,
     required this.supportsIndicatorInset,
-    required this.child,
+    required this.hideSeparators,
+    required this.ordinary,
+    required this.slots,
   });
 
   final String descriptor;
@@ -359,7 +358,29 @@ class _UIKitGroupedViewport extends StatelessWidget {
   final bool usesBands;
   final bool supportsAutomaticInsets;
   final bool supportsIndicatorInset;
-  final Widget child;
+  final bool hideSeparators;
+  final List<(int, Widget)> ordinary;
+  final List<Widget> slots;
+
+  MediaQueryData _bandMedia(
+    MediaQueryData media,
+    EdgeInsets authored,
+    bool automatic,
+  ) {
+    final content = automatic
+        ? media.removePadding(removeTop: true, removeBottom: true)
+        : media;
+    if (authored.left == 0 && authored.right == 0) return content;
+
+    EdgeInsets remaining(EdgeInsets insets) => insets.copyWith(
+      left: math.max(0, insets.left - authored.left),
+      right: math.max(0, insets.right - authored.right),
+    );
+    return content.copyWith(
+      padding: remaining(content.padding),
+      viewPadding: remaining(content.viewPadding),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -375,6 +396,27 @@ class _UIKitGroupedViewport extends StatelessWidget {
         groupedSectionRootOf(context)?.supportsUIKitGroupedCanvasColor == true
         ? groupedListBackgroundOf(context)
         : null;
+    final bands = _UIKitGroupedBands(ordinary: ordinary);
+    final children = ListTileSeparatorScope(
+      hidden: hideSeparators,
+
+      child: ListTileSlots(
+        children: [
+          if (ordinary.isNotEmpty)
+            // UIKit insets its cells horizontally. Ordinary headers and
+            // footers span the table, so their SafeAreas need the side insets.
+            media == null
+                ? bands
+                : MediaQuery(
+                    data: _bandMedia(media, authored, automatic),
+
+                    child: bands,
+                  ),
+
+          ...slots,
+        ],
+      ),
+    );
     final table = _UIKitGroupedList(
       descriptor: descriptor,
       onAction: onAction,
@@ -390,13 +432,13 @@ class _UIKitGroupedViewport extends StatelessWidget {
           ? null
           : usesBands
           ? const NativeValue.bool(false)
-          : NativeValue.color(background.value),
+          : NativeValue.fromColor(background),
       contentPadding: usesBands
           ? authored.copyWith(bottom: authored.bottom + supplement)
           : null,
 
       child: media == null
-          ? child
+          ? children
           : MediaQuery(
               data: automatic
                   ? media.removePadding(
@@ -406,7 +448,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
                       removeBottom: true,
                     )
                   : media,
-              child: child,
+              child: children,
             ),
     );
     if (!usesBands) return SizedBox.expand(child: table);
@@ -437,7 +479,7 @@ class _UIKitGroupedCanvas extends NativeControl {
   Map<String, NativeValue> get properties => {
     'groupedListCanvas': background == null
         ? const NativeValue.bool(true)
-        : NativeValue.color(background!.value),
+        : NativeValue.fromColor(background!),
   };
 }
 

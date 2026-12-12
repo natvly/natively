@@ -42,7 +42,7 @@ List<_NavigationArtworkRoot> _navigationArtworkRoots(
         if ((index == selectedIndex
                 ? destination.selectedIcon ?? destination.icon
                 : destination.icon)
-            case final icon? when !_isAdaptiveTabIcon(icon))
+            case final icon when !_isAdaptiveTabIcon(icon))
           _NavigationArtworkRoot(
             index: index,
             label: destination.label,

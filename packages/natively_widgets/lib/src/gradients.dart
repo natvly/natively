@@ -1,7 +1,16 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
+
+/// Internal canonical color list shared by decoration projection and inspection.
+String encodeGradientColors(List<Color> colors) {
+  if (colors.every((color) => color.isLegacyColor)) {
+    return colors.map((color) => color.toARGB32()).join(',');
+  }
+  return jsonEncode([1, colors.map((color) => color.toColorRecord()).toList()]);
+}
 
 /// Defines how the gradient should be extended outside its bounds.
 enum TileMode {
@@ -77,8 +86,7 @@ abstract class Gradient {
   final GradientTransform? transform;
 
   /// Comma-separated ARGB color values for wire transport.
-  String get colorsWireString =>
-      colors.map((c) => c.value.toString()).join(',');
+  String get colorsWireString => encodeGradientColors(colors);
 
   /// Comma-separated stop values for wire transport (empty if null).
   String get stopsWireString =>

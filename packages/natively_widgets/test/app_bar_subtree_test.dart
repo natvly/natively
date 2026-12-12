@@ -741,6 +741,11 @@ void main() {
       );
       expect(glyph().properties['hostedButtonGlyph'], isNull);
       expect(glyph().properties[directProperty], isNotNull);
+      final button = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) =>
+            node.properties['hostedSubtreeMode'] == const NativeValue.int(1),
+      );
+      expect(button.properties['textColor'], isNull);
       expect(glyph().properties['textColor'], NativeValue.color(red.value));
       expect(
         fixture.hosted.properties['hostedPreferredWidth'],

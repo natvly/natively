@@ -103,6 +103,7 @@ class _BoxScrollContents extends StatelessWidget {
         !view.keepsEndVisible &&
         (view.cacheExtent == null || view.cacheExtent == 250.0) &&
         scope?.automatic != true &&
+        scope?.retainsOrdinaryViewport != true &&
         scope?.materialSheet != true &&
         (scope?.standaloneBottomPadding ?? 0) == 0 &&
         view.primary != true &&

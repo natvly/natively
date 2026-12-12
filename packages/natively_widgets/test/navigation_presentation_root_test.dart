@@ -1,8 +1,10 @@
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/presentation_root.dart';
 import 'package:test/test.dart';
 
@@ -17,6 +19,250 @@ class _Content extends StatelessWidget {
 }
 
 void main() {
+  test('centered dialog fits both axes inside its independent offer', () {
+    final root = NativeControlRoot(
+      child: DetachedPresentationChildren(
+        children: [
+          NavigationPresentationRoot(
+            key: const ValueKey('dialog'),
+            environment: const MediaQueryData(size: Size(100, 80)),
+            textDirection: TextDirection.ltr,
+            layoutOffer: (width: 300, height: 700),
+            looseDialogWidth: true,
+
+            content: const SizedBox(width: 173, height: 125),
+          ),
+        ],
+      ),
+    ).createElement();
+    root.mount(null, null);
+    final owner = LayoutOwner();
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+    final snapshot = root.materialise(root);
+    final id = snapshot.presentationRootIds.single;
+    expect(snapshot[id]!.frame, const Rect.fromLTWH(0, 0, 173, 125));
+    root.deactivate();
+    root.unmount();
+  });
+  test(
+    'a custom body fills the available width even with a small intrinsic size',
+    () {
+      final root = NativeControlRoot(
+        child: DetachedPresentationChildren(
+          children: [
+            NavigationPresentationRoot(
+              key: const ValueKey('body'),
+              environment: const MediaQueryData(size: Size(100, 80)),
+              textDirection: TextDirection.ltr,
+              layoutOffer: (width: 300, height: 700),
+              looseDialogWidth: true,
+
+              content: const AlertDialog<void>.custom(
+                content: SizedBox(width: 5, height: 48),
+              ),
+            ),
+          ],
+        ),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      final snapshot = root.materialise(root);
+      final id = snapshot.presentationRootIds.single;
+      expect(snapshot[id]!.frame, const Rect.fromLTWH(0, 0, 300, 88));
+      root.deactivate();
+      root.unmount();
+    },
+  );
+
+  test('sheet root inherits Scaffold color and clears on replacement', () {
+    NativeControlRoot screen(Color? color, {bool scaffold = true}) {
+      return NativeControlRoot(
+        child: NavigationPresentationRoot(
+          key: const ValueKey('sheet'),
+          environment: const MediaQueryData(size: Size(300, 400)),
+          textDirection: TextDirection.ltr,
+
+          content: NavigationActivity(
+            active: true,
+            isSheet: true,
+
+            child: scaffold
+                ? Scaffold(backgroundColor: color, body: const SizedBox())
+                : const SizedBox(),
+          ),
+        ),
+      );
+    }
+
+    final scheduler = DeterministicScheduler();
+    final root = screen(Colors.white).createElement()
+      ..assignScheduler(scheduler)
+      ..mount(null, null);
+    final owner = LayoutOwner();
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(300, 400)));
+    var snapshot = root.materialise(root);
+    final id = snapshot.presentationRootIds.single;
+    expect(
+      snapshot[id]!.properties['backgroundColor'],
+      const NativeColorValue(0xffffffff),
+    );
+    for (final color in [Colors.black, Colors.white]) {
+      root.update(screen(color));
+      scheduler.flush();
+      owner.flushLayout();
+      snapshot = root.materialiseIncremental(snapshot);
+      expect(snapshot.presentationRootIds.single, id);
+      expect(
+        snapshot[id]!.properties['backgroundColor'],
+        NativeColorValue(color.value),
+      );
+    }
+    root.update(screen(null, scaffold: false));
+    scheduler.flush();
+    owner.flushLayout();
+    snapshot = root.materialiseIncremental(snapshot);
+    expect(snapshot[id]!.properties['backgroundColor'], isNull);
+    root.deactivate();
+    root.unmount();
+  });
+
+  test(
+    'sheet surface follows a cached subtree removal and ignores nested Scaffold',
+    () {
+      final visible = ValueNotifier(true);
+      final scheduler = DeterministicScheduler();
+      final root =
+          NativeControlRoot(
+              child: NavigationPresentationRoot(
+                key: const ValueKey('sheet'),
+                environment: const MediaQueryData(size: Size(300, 400)),
+                textDirection: TextDirection.ltr,
+
+                content: NavigationActivity(
+                  active: true,
+                  isSheet: true,
+
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: visible,
+                    builder: (context, shown, child) {
+                      return shown
+                          ? const Scaffold(
+                              backgroundColor: Color(0x80ff0000),
+
+                              body: Scaffold(
+                                backgroundColor: Colors.black,
+                                body: SizedBox(),
+                              ),
+                            )
+                          : const SizedBox();
+                    },
+                  ),
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(scheduler)
+            ..mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 400)));
+      var snapshot = root.materialise(root);
+      final id = snapshot.presentationRootIds.single;
+      expect(
+        snapshot[id]!.properties['backgroundColor'],
+        const NativeColorValue(0x80ff0000),
+      );
+      expect(
+        snapshot.nodes.values.where(
+          (node) =>
+              node.id != id &&
+              node.properties['backgroundColor'] ==
+                  const NativeColorValue(0x80ff0000),
+        ),
+        isEmpty,
+      );
+      expect(
+        snapshot.nodes.values.any(
+          (node) =>
+              node.properties['backgroundColor'] ==
+              const NativeColorValue(0xff000000),
+        ),
+        isTrue,
+      );
+
+      visible.value = false;
+      scheduler.flush();
+      owner.flushLayout();
+      snapshot = root.materialiseIncremental(snapshot);
+      expect(snapshot[id]!.properties['backgroundColor'], isNull);
+      visible.value = true;
+      scheduler.flush();
+      owner.flushLayout();
+      snapshot = root.materialiseIncremental(snapshot);
+      expect(
+        snapshot[id]!.properties['backgroundColor'],
+        const NativeColorValue(0x80ff0000),
+      );
+      root.deactivate();
+      root.unmount();
+      visible.dispose();
+    },
+  );
+
+  test('Android sheet retains the Scaffold paint read by Material', () {
+    final scheduler = DeterministicScheduler();
+    final root =
+        NativeControlRoot(
+            child: NavigationPresentationRoot(
+              key: const ValueKey('sheet'),
+              environment: const MediaQueryData(size: Size(300, 400)),
+              textDirection: TextDirection.ltr,
+
+              content: const NavigationActivity(
+                active: true,
+                isSheet: true,
+
+                child: Scaffold(
+                  backgroundColor: Color(0xff186e74),
+                  body: SizedBox(),
+                ),
+              ),
+            ),
+          ).createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 2,
+              mappingVersion: 3,
+              osMajorVersion: 36,
+              osMinorVersion: 0,
+              osPatchVersion: 0,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'Material sheet',
+            ),
+          )
+          ..mount(null, null);
+    final owner = LayoutOwner();
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(300, 400)));
+    final snapshot = root.materialise(root);
+    final presentation = snapshot[snapshot.presentationRootIds.single]!;
+    final scaffold = snapshot[presentation.children.single]!;
+    expect(presentation.properties['backgroundColor'], isNull);
+    expect(
+      scaffold.properties['backgroundColor'],
+      const NativeColorValue(0xff186e74),
+    );
+    expect(scaffold.frame, const Rect.fromLTWH(0, 0, 300, 400));
+    root.deactivate();
+    root.unmount();
+  });
+
   test(
     'sheet offer permits shrink and growth independently of visible viewport',
     () {

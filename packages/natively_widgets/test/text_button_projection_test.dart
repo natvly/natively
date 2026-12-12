@@ -405,20 +405,14 @@ void main() {
           ),
         ),
       );
-      expect(fixture.service.requests.last.fontSize, 20);
+      expect(fixture.service.requests.last.fontSize, 14);
       expect(
         fixture.button.properties['buttonFontSize'],
-        const NativeValue.double(20),
+        const NativeValue.double(14),
       );
-      expect(
-        fixture.button.properties['textColor'],
-        NativeValue.color(Colors.red.value),
-      );
+      expect(fixture.button.properties['textColor'], isNull);
       if (withIcon) {
-        expect(
-          fixture.button.properties['buttonIconColor'],
-          NativeValue.color(Colors.red.value),
-        );
+        expect(fixture.button.properties['buttonIconColor'], isNull);
       }
       expect(
         fixture.service.requests.last.padding,
@@ -468,7 +462,7 @@ void main() {
           iconColor: const Color(0xffff9800),
         ),
       );
-      expect(fixture.service.requests.last.fontSize, 20);
+      expect(fixture.service.requests.last.fontSize, 14);
       expect(
         fixture.button.properties['textColor'],
         NativeValue.color(Colors.green.value),
@@ -497,16 +491,10 @@ void main() {
           onPressed: () => currentCalls++,
         ),
       );
-      expect(fixture.service.requests.last.fontSize, 18);
-      expect(
-        fixture.button.properties['textColor'],
-        NativeValue.color(Colors.red.value),
-      );
+      expect(fixture.service.requests.last.fontSize, 14);
+      expect(fixture.button.properties['textColor'], isNull);
       if (withIcon) {
-        expect(
-          fixture.button.properties['buttonIconColor'],
-          NativeValue.color(Colors.green.value),
-        );
+        expect(fixture.button.properties['buttonIconColor'], isNull);
       }
       fixture.root.dispatchEvent(
         NativeEventDescriptor(nodeId: identity, eventType: 'onPressed'),
@@ -895,7 +883,7 @@ void main() {
           expect(request.iconMirror, direction == TextDirection.rtl);
           expect(
             fixture.button.properties['buttonIconColor'],
-            const NativeValue.color(0xffff0000),
+            const NativeValue.color(0xfff44336),
           );
           expect(
             fixture.engine.committedSnapshot.nodes.values.where(
@@ -1020,7 +1008,7 @@ void main() {
         expect(fixture.service.requests.last.iconPlacement, 0);
         expect(
           fixture.button.properties['buttonIconColor'],
-          const NativeValue.color(0xff0000ff),
+          const NativeValue.color(0xff2196f3),
         );
       },
     );

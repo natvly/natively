@@ -4,6 +4,7 @@ import 'package:natively_layout/natively_layout.dart' show EdgeInsetsGeometry;
 
 import 'native_theme.dart';
 import 'text_style.dart';
+import 'text_button.dart' show IOSBarItemStyle;
 
 /// Android-native title placement. Omission restores the themed native default.
 enum AndroidAppBarTitleAlignment {
@@ -53,6 +54,7 @@ final class AppBarThemeData {
     this.subtitleTextStyle,
     this.iconTheme,
     this.actionsIconTheme,
+    this.iosBarItemStyle,
     this.toolbarTextStyle,
     this.android,
   });
@@ -101,6 +103,7 @@ final class AppBarThemeData {
 
   /// Leading-independent defaults for the AppBar's trailing native icons.
   final IconThemeData? actionsIconTheme;
+  final IOSBarItemStyle? iosBarItemStyle;
 
   /// Typography and color of a plain native toolbar button label.
   final TextStyle? toolbarTextStyle;
@@ -124,6 +127,7 @@ final class AppBarThemeData {
     TextStyle? subtitleTextStyle,
     IconThemeData? iconTheme,
     IconThemeData? actionsIconTheme,
+    IOSBarItemStyle? iosBarItemStyle,
     TextStyle? toolbarTextStyle,
     AndroidAppBarThemeData? android,
   }) => AppBarThemeData(
@@ -142,6 +146,7 @@ final class AppBarThemeData {
     titleTextStyle: titleTextStyle ?? this.titleTextStyle,
     subtitleTextStyle: subtitleTextStyle ?? this.subtitleTextStyle,
     iconTheme: iconTheme ?? this.iconTheme,
+    iosBarItemStyle: iosBarItemStyle ?? this.iosBarItemStyle,
     actionsIconTheme: actionsIconTheme ?? this.actionsIconTheme,
     toolbarTextStyle: toolbarTextStyle ?? this.toolbarTextStyle,
     android: android ?? this.android,
@@ -150,6 +155,7 @@ final class AppBarThemeData {
   @override
   bool operator ==(Object other) =>
       other is AppBarThemeData &&
+      other.iosBarItemStyle == iosBarItemStyle &&
       other.centerTitle == centerTitle &&
       other.toolbarHeight == toolbarHeight &&
       other.titleSpacing == titleSpacing &&
@@ -183,6 +189,7 @@ final class AppBarThemeData {
     subtitleTextStyle,
     iconTheme,
     actionsIconTheme,
+    iosBarItemStyle,
     toolbarTextStyle,
     android,
   );

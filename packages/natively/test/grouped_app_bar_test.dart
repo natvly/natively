@@ -8,6 +8,27 @@ import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('grouped header SafeArea receives only the unconsumed side inset', () {
+    final fixture = _Fixture(const _Page(rightInset: 72, listRightPadding: 12));
+    addTearDown(fixture.dispose);
+
+    NativeNode header() => fixture.root
+        .materialise(fixture.root)
+        .nodes
+        .values
+        .singleWhere(
+          (node) =>
+              node.properties['text'] == const NativeValue.string('Header'),
+        );
+    final id = header().id;
+    expect(header().frame.width, 228);
+    expect(fixture.table.frame.width, 288);
+
+    fixture.update(const _Page(rightInset: 0, listRightPadding: 12));
+    expect(header().id, id);
+    expect(header().frame.width, 288);
+  });
+
   test('standard grouped AppBar nominates and clears the retained table', () {
     const initiallyHidden = _Page(selectedIndex: 0);
     final fixture = _Fixture(initiallyHidden);
@@ -97,6 +118,75 @@ void main() {
     },
   );
 
+  test('switching to a grouped tab preserves the Chats scroll view', () {
+    const chats = _Page(sharedFooter: true, selectedIndex: 0);
+    final fixture = _Fixture(chats);
+    addTearDown(fixture.dispose);
+
+    NativeNode scroll() => fixture.root
+        .materialise(fixture.root)
+        .nodes
+        .values
+        .singleWhere((node) => node.viewType.value == 'UIScrollView');
+
+    final original = scroll().id;
+    expect(scroll().frame.height, 400);
+    fixture.update(const _Page(sharedFooter: true));
+    expect(scroll().id, original);
+    expect(scroll().properties['contentScrollView'], isNull);
+
+    fixture.update(chats);
+    expect(scroll().id, original);
+    expect(scroll().frame.height, 400);
+    expect(
+      scroll().properties['contentScrollView'],
+      const NativeValue.bool(true),
+    );
+  });
+
+  test('loaded nested Chats occupies the footer area before any scroll', () {
+    late void Function() showRows;
+    final fixture = _Fixture(
+      _FooterPage(body: _LoadingChats(onReady: (show) => showRows = show)),
+    );
+    addTearDown(fixture.dispose);
+    showRows();
+    fixture.scheduler.flush();
+    fixture.layout.flushLayout();
+
+    final scroll = fixture.root
+        .materialise(fixture.root)
+        .nodes
+        .values
+        .singleWhere((node) => node.viewType.value == 'UIScrollView');
+    expect(scroll.frame.height, 400);
+  });
+
+  for (final supported in [true, false]) {
+    test('ordinary Chats indicator follows the footer: $supported', () {
+      final fixture = _Fixture(
+        const _FooterPage(ordinary: true),
+        indicatorSupported: supported,
+      );
+      addTearDown(fixture.dispose);
+      NativeNode scroll() => fixture.root
+          .materialise(fixture.root)
+          .nodes
+          .values
+          .singleWhere((n) => n.viewType.value == 'UIScrollView');
+      final id = scroll().id;
+      final expected = supported ? const NativeValue.double(22) : null;
+      expect(scroll().properties['scrollIndicatorBottomInset'], expected);
+      fixture.update(const _FooterPage(ordinary: true, authoredPadding: 40));
+      expect(scroll().properties['scrollIndicatorBottomInset'], expected);
+      fixture.update(const _FooterPage(ordinary: true, footer: false));
+      expect(scroll().properties['scrollIndicatorBottomInset'], isNull);
+      fixture.update(const _FooterPage(ordinary: true));
+      expect(scroll().properties['scrollIndicatorBottomInset'], expected);
+      expect(scroll().id, id);
+    });
+  }
+
   for (final indicatorSupported in [true, false]) {
     test(
       'grouped indicator uses only negotiated footer clearance: $indicatorSupported',
@@ -167,6 +257,8 @@ class _Page extends StatelessWidget {
     this.wrappedBody = false,
     this.sharedFooter = false,
     this.measuredTop = 101,
+    this.rightInset = 0,
+    this.listRightPadding = 0,
     this.size = const Size(300, 400),
     this.titleSize = AppBarTitleSize.standard,
   });
@@ -176,16 +268,18 @@ class _Page extends StatelessWidget {
   final bool wrappedBody;
   final bool sharedFooter;
   final double measuredTop;
+  final double rightInset;
+  final double listRightPadding;
   final Size size;
   final AppBarTitleSize titleSize;
 
   @override
   Widget build(BuildContext context) {
     final list = ListView(
-      padding: const EdgeInsets.only(top: 5, bottom: 20),
+      padding: EdgeInsets.only(top: 5, bottom: 20, right: listRightPadding),
 
       children: const [
-        SizedBox(height: 40),
+        SafeArea(child: SizedBox(height: 40, child: Text('Header'))),
 
         Section(children: [ListTile(title: Text('Account details'))]),
       ],
@@ -203,8 +297,6 @@ class _Page extends StatelessWidget {
             ),
 
             body: ListView(
-              itemExtent: 50,
-
               children: const [SizedBox(), SizedBox(), SizedBox()],
             ),
           )
@@ -220,7 +312,11 @@ class _Page extends StatelessWidget {
         ),
       ],
     );
-    final edges = EdgeInsets.only(top: measuredTop, bottom: 34);
+    final edges = EdgeInsets.only(
+      top: measuredTop,
+      bottom: 34,
+      right: rightInset,
+    );
     return MediaQuery(
       data: MediaQueryData(size: size, padding: edges, viewPadding: edges),
 
@@ -258,14 +354,53 @@ class _Page extends StatelessWidget {
   }
 }
 
+class _LoadingChats extends StatefulWidget {
+  const _LoadingChats({required this.onReady});
+
+  final void Function(void Function()) onReady;
+
+  @override
+  State<_LoadingChats> createState() => _LoadingChatsState();
+}
+
+class _LoadingChatsState extends State<_LoadingChats> {
+  bool loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onReady(() => setState(() => loaded = true));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppBar(title: Text('Chats')),
+
+      body: loaded
+          ? Scrollbar(
+              child: ListView.builder(
+                itemCount: 40,
+                itemBuilder: (_, index) => Text('Row $index'),
+              ),
+            )
+          : const SafeArea(child: Center(child: Text('Loading'))),
+    );
+  }
+}
+
 class _FooterPage extends StatelessWidget {
   const _FooterPage({
     this.authoredPadding = 20,
+    this.ordinary = false,
+    this.body,
     this.footer = true,
     this.keyboard = false,
   });
 
   final double authoredPadding;
+  final bool ordinary;
+  final Widget? body;
   final bool footer;
   final bool keyboard;
 
@@ -280,15 +415,27 @@ class _FooterPage extends StatelessWidget {
       ),
 
       child: Scaffold(
-        body: ListView(
-          padding: EdgeInsets.only(bottom: authoredPadding),
+        appBar: ordinary ? const AppBar(title: Text('Chats')) : null,
 
-          children: const [
-            SizedBox(height: 40),
+        body:
+            body ??
+            (ordinary
+                ? Scrollbar(
+                    child: ListView.builder(
+                      padding: EdgeInsets.only(bottom: authoredPadding),
+                      itemCount: 40,
+                      itemBuilder: (_, index) => Text('Row $index'),
+                    ),
+                  )
+                : ListView(
+                    padding: EdgeInsets.only(bottom: authoredPadding),
 
-            Section(children: [ListTile(title: Text('Profile'))]),
-          ],
-        ),
+                    children: const [
+                      SizedBox(height: 40),
+
+                      Section(children: [ListTile(title: Text('Profile'))]),
+                    ],
+                  )),
 
         bottomNavigationBar: footer
             ? NavigationBar(
@@ -363,6 +510,7 @@ class _Fixture {
       measurementService: _Measure(),
       listTileVersion: 10,
       supportsGroupedListAppBar: capability,
+      supportsOrdinaryScrollIndicatorInset: indicatorSupported,
       supportsGroupedListScrollIndicator: indicatorSupported,
 
       child: child,

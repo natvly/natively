@@ -134,7 +134,7 @@ class Text extends NativeControl {
       if (metrics.fontFamily != null)
         'fontFamily': NativeStringValue(metrics.fontFamily!),
       if (resolved.style.color != null)
-        'textColor': NativeColorValue(resolved.style.color!.value),
+        'textColor': NativeValue.fromColor(resolved.style.color!),
       'text': resolved.rich == null
           ? NativeStringValue(resolved.content)
           : NativeValue.attributedText(resolved.rich!.toNativeAttributedText()),

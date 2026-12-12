@@ -22,6 +22,9 @@ It re-exports the experimental application surface of Natively, including:
 
 The list above is illustrative. The barrel also exposes native navigation,
 scrolling, input, images and styling APIs with feature-specific limitations.
+See the [native dialog guide](https://github.com/natvly/natively/blob/main/packages/natively/doc/native_dialogs.md)
+for platform alerts and an example that returns a typed result. The guide
+also ships in this package at `doc/native_dialogs.md`.
 See `docs/DEVELOPER_GUIDE.md` in the source repository for runnable startup code,
 subsystem guides and API-reference generation. `docs/SUPPORTED_SURFACE.md` is
 authoritative for status; an export is not a promise of full Flutter

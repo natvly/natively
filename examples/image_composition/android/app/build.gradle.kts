@@ -85,6 +85,8 @@ flutter {
     source = "../.."
 }
 
+apply(from = "../../../../native/android/refresh-dependencies.gradle")
+
 dependencies {
     // ADR-0023: the production host uses FragmentActivity/FragmentManager.
     implementation("androidx.activity:activity:1.10.1")

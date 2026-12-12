@@ -4,7 +4,27 @@ import 'package:counter/form_page.dart';
 import 'package:natively/natively.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
+ThemeData appTheme(Brightness brightness) {
+  final dark = brightness == .dark;
+  final accentColor = const Color(0xFF00AF5A);
+
+  return ThemeData(
+    brightness: brightness,
+
+    backgroundColor: dark ? Colors.black : Colors.white,
+
+    colorScheme: ColorScheme.fromSeed(
+      brightness: brightness,
+      seedColor: accentColor,
+
+      primary: dark ? Colors.white : Colors.black,
+      onPrimary: dark ? Colors.black : Colors.white,
+    ) /* accentColor: accentColor */,
+  );
+}
+
 final router = Router(
+  debugLogDiagnostics: true,
   defaultLocation: '/',
 
   routes: [
@@ -19,14 +39,28 @@ final router = Router(
 
     NativeRoute(
       path: '/sheet',
-      presentation: .sheet(),
+      presentation: .sheet(
+        android: AndroidSheetOptions(
+          initialState: .expanded,
+          fitToContents: false,
+          expandedOffset: 1,
+          draggableOnNestedScroll: true,
+        ),
+      ),
       builder: (context, state) => const SheetPage(),
     ),
   ],
 );
 
 void main() {
-  runApp(NativeApp.router(router: router));
+  runApp(
+    NativeApp.router(
+      darkTheme: appTheme(.dark),
+      theme: appTheme(.light),
+
+      router: router,
+    ),
+  );
 }
 
 // Original scroll probe: hue steps of 1/20, saturation 0.7, brightness 0.8.
@@ -62,6 +96,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final searchController = AppBarSearchController();
+  int tabIndex = 3;
 
   @override
   void dispose() {
@@ -72,146 +107,240 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      body: IndexedStack(
+        index: tabIndex,
+        children: [
+          const Center(child: const Text('Updates Tab')),
+          const Center(child: const Text('Profile Tab')),
+          const Center(child: const Text('Settings Tab')),
 
-      appBar: AppBar(
-        title: const Text('Chats'),
-        subtitle: const Text('3 unread chats'),
-        centerTitle: false,
-        titleSize: .large,
+          Scaffold(
+            appBar: AppBar(
+              title: const Text('Chats'),
+              subtitle: const Text('3 unread chats'),
+              centerTitle: false,
+              titleSize: Platform.isIOS ? .large : .standard,
 
-        /* actions: [
-          IconButton(
-            ios: const IOSBarItemStyle.prominent(),
-            icon: const Icon.adaptive(
-              material: Icons.arrow_upward,
-              sfSymbol: SFSymbols.arrowUp,
-            ),
-            onPressed: () {},
-          ),
-        ], */
-
-        /*  search: AppBarSearch(
-          resultsBuilder: (context, query) => SearchResults(query),
-          placement: Platform.isAndroid ? .appBar : .automatic,
-          hintText: 'Search for anything',
-          controller: searchController,
-          retainResultsOnClose: true,
-        ), */
-        leading: MenuAnchor(
-          menuChildren: [
-            MenuItemButton(
-              onPressed: () => stdout.writeln('Select chats pressed'),
-              child: const Text('Select chats'),
-              leadingIcon: const Icon.adaptive(
-                sfSymbol: SFSymbols.checkmarkCircle,
-                material: Icons.check_circle_outline,
-              ),
-            ),
-
-            MenuItemButton(
-              onPressed: () => stdout.writeln('Read all pressed'),
-              child: const Text('Read all'),
-              leadingIcon: const Icon.adaptive(
-                sfSymbol: SFSymbols.checkmarkBubble,
-                material: Icons.message_outlined,
-              ),
-            ),
-          ],
-          builder: (context, controller, child) {
-            return IconButton.filledTonal(
-              onPressed: () {
-                controller.open();
-                stdout.writeln(controller.isOpen ? 'Menu Open' : 'Menu Close');
-              },
-              tooltip: 'Task options',
-
-              icon: const Icon.adaptive(
-                sfSymbol: SFSymbols.ellipsis,
-                material: Icons.more_horiz,
-              ),
-            );
-          },
-        ),
-
-        actions: [
-          IconButton.filledTonal(
-            onPressed: () => Navigator.pushPath(context, '/buttons'),
-            ios: const IOSBarItemStyle.standalone(),
-
-            icon: const Icon.adaptive(
-              sfSymbol: SFSymbols.cameraFill,
-              material: Icons.camera,
-            ),
-          ),
-
-          IconButton.filledTonal(
-            onPressed: () => Navigator.pushPath(context, '/sheet'),
-            ios: const IOSBarItemStyle.prominent(fill: const Color(0xFF00AF5A)),
-
-            icon: const Icon.adaptive(
-              sfSymbol: SFSymbols.plus,
-              material: Icons.add,
-            ),
-          ),
-        ],
-      ),
-
-      body: Scrollbar(
-        child: ListView.builder(
-          itemCount: 100000,
-
-          itemBuilder: (context, index) {
-            final color = _rowColors[index % _rowColors.length];
-
-            return Container(
-              padding: const .symmetric(horizontal: 20, vertical: 20),
-              color: color,
-
-              child: SafeArea(
-                bottom: false,
-                top: false,
-
-                child: Row(
-                  spacing: 20,
-                  children: [
-                    Container(
-                      height: 120,
-                      width: 120,
-
-                      decoration: const BoxDecoration(
-                        borderRadius: .all(.circular(20)),
-                        image: const DecorationImage(
-                          image: const AssetImage('assets/sitting 1.png'),
-                          fit: .cover,
-                        ),
-                      ),
+              leading: MenuAnchor(
+                menuChildren: [
+                  MenuItemButton(
+                    onPressed: () => stdout.writeln('Select chats pressed'),
+                    child: const Text('Select chats'),
+                    leadingIcon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.checkmarkCircle,
+                      material: Icons.check_circle_outline,
                     ),
+                  ),
 
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
+                  MenuItemButton(
+                    onPressed: () => stdout.writeln('Read all pressed'),
+                    child: const Text('Read all'),
+                    leadingIcon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.checkmarkBubble,
+                      material: Icons.message_outlined,
+                    ),
+                  ),
+                ],
+
+                builder: (context, controller, child) {
+                  return IconButton.filledTonal(
+                    onPressed: () {
+                      controller.open();
+                      stdout.writeln(
+                        controller.isOpen ? 'Menu Open' : 'Menu Close',
+                      );
+                    },
+                    tooltip: 'Task options',
+
+                    icon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.ellipsis,
+                      material: Icons.more_horiz,
+                    ),
+                  );
+                },
+              ),
+
+              actions: [
+                IconButton.filledTonal(
+                  onPressed: () => Navigator.pushPath(context, '/buttons'),
+                  ios: const IOSBarItemStyle.standalone(),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.cameraFill,
+                    material: Icons.camera,
+                  ),
+                ),
+
+                IconButton.filledTonal(
+                  onPressed: () => Navigator.pushPath(context, '/sheet'),
+                  ios: const IOSBarItemStyle.prominent(
+                    fill: const Color(0xFF00AF5A),
+                  ),
+
+                  icon: const Icon.adaptive(
+                    sfSymbol: SFSymbols.plus,
+                    material: Icons.add,
+                  ),
+                ),
+              ],
+            ),
+
+            body: Scrollbar(
+              child: ListView.builder(
+                itemCount: 1000,
+                // padding: const .only(bottom: 20),
+
+                itemBuilder: (context, index) {
+                  final color = _rowColors[index % _rowColors.length];
+
+                  return Container(
+                    padding: const .symmetric(horizontal: 20, vertical: 20),
+                    color: color,
+
+                    child: SafeArea(
+                      bottom: false,
+                      top: false,
+
+                      child: Row(
+                        spacing: 20,
                         children: [
-                          Text(
-                            'Item $index',
-                            style: const TextStyle(
-                              fontSize: 30,
-                              color: Colors.black,
+                          Container(
+                            height: 120,
+                            width: 120,
+
+                            decoration: const BoxDecoration(
+                              borderRadius: .all(.circular(20)),
+                              image: const DecorationImage(
+                                image: const AssetImage('assets/sitting 1.png'),
+                                fit: .cover,
+                              ),
                             ),
                           ),
-                          const Text(
-                            'The information and actions in the app bar should be contextual and specific to a page, but can also include global product controls, such as search or notifications.',
-                            style: TextStyle(color: Colors.black),
+
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Text(
+                                  'Item $index',
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 30,
+                                  ),
+                                ),
+
+                                const Text(
+                                  'The information and actions in the app bar should be contextual and specific to a page, but can also include global product controls, such as search or notifications.',
+                                  style: TextStyle(color: Colors.black),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
-            );
-          },
-        ),
+            ),
+          ),
+
+          const Center(child: const Text('Search Tab')),
+        ],
+      ),
+
+      bottomNavigationBar: NavigationBar(
+        onDestinationSelected: (value) => setState(() => tabIndex = value),
+        labelBehavior: .alwaysShow,
+        selectedIndex: tabIndex,
+
+        destinations: [
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.chat_bubble_outline,
+              sfSymbol: SFSymbols.circleDashed,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.circleDashedInsetFill,
+              material: Icons.chat_bubble,
+            ),
+            label: 'Updates',
+            badge: '2',
+          ),
+
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.phone_outlined,
+              sfSymbol: SFSymbols.phone,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.phoneFill,
+              material: Icons.phone,
+            ),
+            label: 'Calls',
+          ),
+
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.person_3_outlined,
+              sfSymbol: SFSymbols.person3,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.person3Fill,
+              material: Icons.person_3,
+            ),
+            label: 'Communities',
+          ),
+
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              sfSymbol: SFSymbols.bubbleLeftAndBubbleRight,
+              material: Icons.chat_bubble_outline,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.bubbleLeftAndBubbleRightFill,
+              material: Icons.chat_bubble,
+            ),
+            label: 'Chats',
+          ),
+
+          /*  NavigationDestination(
+            icon: Icon.adaptive(
+              sfSymbol: SFSymbols.magnifyingglass,
+              material: Icons.search_outlined,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.magnifyingglassCircleFill,
+              material: Icons.search,
+            ),
+            label: 'Search',
+          ),
+ */
+          NavigationDestination.search(
+            /*  icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.personCropCircle,
+              material: Icons.person_outline,
+            ),
+            selectedIcon: const Icon.adaptive(
+              sfSymbol: SFSymbols.personCropCircleFill,
+              material: Icons.person,
+            ), */
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.magnifyingglass,
+              material: Icons.search_outlined,
+            ),
+            selectedIcon: const Icon.adaptive(
+              sfSymbol: SFSymbols.magnifyingglassCircleFill,
+              material: Icons.search,
+            ),
+            label: 'Search',
+            search: AppBarSearch(
+              controller: searchController,
+              hintText: 'Search chats',
+              resultsBuilder: (context, query) => SearchResults(query),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -222,14 +351,10 @@ class SheetPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.brightnessOf(context) == .dark;
-
     return Scaffold(
-      backgroundColor: isDark ? Colors.black : Colors.white,
-
       appBar: AppBar(
         title: const Text('Sheet'),
-        titleSize: .large,
+        titleSize: Platform.isIOS ? .large : .standard,
 
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
@@ -639,7 +764,7 @@ class ButtonsPage extends StatelessWidget {
             ),
 
             const Text(
-              'Menus',
+              'Checkbox',
               style: const TextStyle(fontSize: 20, fontWeight: .w600),
             ),
 
@@ -647,110 +772,7 @@ class ButtonsPage extends StatelessWidget {
               spacing: Platform.isIOS ? 20 : 10,
               mainAxisAlignment: .center,
 
-              children: [
-                MenuAnchor(
-                  menuChildren: [
-                    MenuItemButton(
-                      onPressed: () {},
-                      child: const Text('Select chats'),
-                      leadingIcon: const Icon.adaptive(
-                        sfSymbol: SFSymbols.checkmarkCircle,
-                        material: Icons.check_circle_outline,
-                      ),
-                    ),
-
-                    MenuItemButton(
-                      onPressed: () {},
-                      child: const Text('Read all'),
-                      leadingIcon: const Icon.adaptive(
-                        sfSymbol: SFSymbols.checkmarkBubble,
-                        material: Icons.message_outlined,
-                      ),
-                    ),
-                  ],
-                  builder: (context, controller, child) {
-                    return IconButton(
-                      tooltip: 'Menu',
-                      onPressed: () {
-                        controller.open();
-                        stdout.writeln(
-                          !controller.isOpen
-                              ? 'Menu Open'
-                              : 'Menu Close ${controller.isOpen}',
-                        );
-                      },
-
-                      ios: const IOSButtonStyle(controlSize: .large),
-
-                      icon: const Icon.adaptive(
-                        material: Icons.more_horiz,
-                        sfSymbol: SFSymbols.ellipsis,
-                      ),
-                    );
-                  },
-                ),
-
-                MenuAnchor(
-                  menuChildren: [
-                    MenuItemButton(
-                      onPressed: () {},
-                      child: const Text('Select chats'),
-                      leadingIcon: const Icon.adaptive(
-                        sfSymbol: SFSymbols.checkmarkCircle,
-                        material: Icons.check_circle_outline,
-                      ),
-                    ),
-
-                    MenuItemButton(
-                      onPressed: () {},
-                      child: const Text('Read all'),
-                      leadingIcon: const Icon.adaptive(
-                        sfSymbol: SFSymbols.checkmarkBubble,
-                        material: Icons.message_outlined,
-                      ),
-                    ),
-
-                    SubmenuButton(
-                      menuChildren: [
-                        MenuItemButton(
-                          onPressed: () {},
-                          child: const Text('Select chats'),
-                          leadingIcon: const Icon.adaptive(
-                            sfSymbol: SFSymbols.checkmarkCircle,
-                            material: Icons.check_circle_outline,
-                          ),
-                        ),
-
-                        MenuItemButton(
-                          onPressed: () {},
-                          child: const Text('Read all'),
-                          leadingIcon: const Icon.adaptive(
-                            sfSymbol: SFSymbols.checkmarkBubble,
-                            material: Icons.message_outlined,
-                          ),
-                        ),
-                      ],
-
-                      leadingIcon: const Icon.adaptive(
-                        material: Icons.more_horiz,
-                        sfSymbol: SFSymbols.ellipsis,
-                      ),
-
-                      child: const Text('Submenu'),
-                    ),
-                  ],
-                  builder: (context, controller, child) {
-                    return TextButton(
-                      onPressed: () => controller.open(),
-                      ios: const IOSButtonStyle(
-                        controlSize: .large,
-                        appearance: .glass,
-                      ),
-                      child: const Text('Menu'),
-                    );
-                  },
-                ),
-              ],
+              children: [],
             ),
 
             Container(
@@ -779,7 +801,7 @@ class SearchResults extends StatefulWidget {
 
 class _SearchResultsState extends State<SearchResults> {
   final _lists = List.generate(
-    50,
+    100000,
     (index) => (
       color: _rowColors[index % _rowColors.length],
       assetImage: 'assets/sitting 1.png',
@@ -806,6 +828,26 @@ class _SearchResultsState extends State<SearchResults> {
         .where((e) => e.title.toLowerCase().contains(query))
         .toList();
 
+    if (filteredList.isEmpty) {
+      return Scaffold(
+        resizeToAvoidBottomInset: false,
+
+        body: Center(
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              Text(
+                'Nothing found for $query',
+                style: const TextStyle(fontSize: 20),
+              ),
+
+              const Text('You can try something else you know'),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
@@ -813,12 +855,12 @@ class _SearchResultsState extends State<SearchResults> {
         child: ListView.builder(
           // Doesn't work for placement .appBar, entry = .adaptive
           // padding: .only(bottom: viewInsets.bottom),
-          padding: .only(
-            bottom: viewInsets.bottom + padding.bottom,
+          /* padding: .only(
+            // bottom: viewInsets.bottom + padding.bottom,
 
             // Doesn't work for placement .appBar, entry = .adaptive
             top: padding.top,
-          ),
+          ), */
           keyboardDismissBehavior: .onDrag,
           itemCount: filteredList.length,
 

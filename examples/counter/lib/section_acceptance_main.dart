@@ -45,53 +45,52 @@ class _SectionAcceptanceState extends State<_SectionAcceptance> {
         _StatefulRow(key: ValueKey('shared row key'), label: 'Beta'),
       ],
     );
+
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            TextButton(
-              onPressed: () {
-                setState(() => _reordered = true);
-              },
+      body: Column(
+        children: [
+          TextButton(
+            onPressed: () {
+              setState(() => _reordered = true);
+            },
 
-              child: const Text('Grow and reorder'),
+            child: const Text('Grow and reorder'),
+          ),
+
+          TextButton(
+            onPressed: () {
+              _controller.jumpTo(801 * 52);
+            },
+
+            child: const Text('Jump to distant rows'),
+          ),
+
+          Expanded(
+            child: ListView(
+              controller: _controller,
+              cacheExtent: 0,
+              itemExtent: 52,
+
+              children: [
+                ...(_reordered ? [second, first] : [first, second]),
+
+                Section.builder(
+                  key: const ValueKey('long section'),
+                  header: const Text('Long heading'),
+                  itemCount: 1000,
+                  itemBuilder: (_, index) {
+                    if (_builtRows.add(index)) {
+                      print(
+                        'SECTION_BUILD index=$index count=${_builtRows.length}',
+                      );
+                    }
+                    return Text('Lazy row $index');
+                  },
+                ),
+              ],
             ),
-
-            TextButton(
-              onPressed: () {
-                _controller.jumpTo(801 * 52);
-              },
-
-              child: const Text('Jump to distant rows'),
-            ),
-
-            Expanded(
-              child: ListView(
-                controller: _controller,
-                cacheExtent: 0,
-                itemExtent: 52,
-
-                children: [
-                  ...(_reordered ? [second, first] : [first, second]),
-
-                  Section.builder(
-                    key: const ValueKey('long section'),
-                    header: const Text('Long heading'),
-                    itemCount: 1000,
-                    itemBuilder: (_, index) {
-                      if (_builtRows.add(index)) {
-                        print(
-                          'SECTION_BUILD index=$index count=${_builtRows.length}',
-                        );
-                      }
-                      return Text('Lazy row $index');
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

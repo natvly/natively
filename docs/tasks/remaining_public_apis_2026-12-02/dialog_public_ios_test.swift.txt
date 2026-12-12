@@ -1,0 +1,173 @@
+import CoreImage
+import UIKit
+import XCTest
+
+final class PublicDialogRuntimeTests: XCTestCase {
+    @MainActor
+    func testDialogResizesAndKeepsItsNativeEditorThroughKeyboardAndPop() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["--native-retained-dialog-probe", "-AppleLanguages", "(en)"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Dialog capability true"].waitForExistence(timeout: 12), app.debugDescription)
+        let open = app.buttons["Open draft editor"]
+        open.tap()
+
+        let editor = app.textFields.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8), app.debugDescription)
+        let identifier = editor.identifier
+        XCTAssertTrue(identifier.hasPrefix("retained-dialog-editor-"))
+        let viewport = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport ")).firstMatch
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        let initialHeight = height(viewport)
+        let header = app.staticTexts["Draft editor"]
+        let initialTone = panelLightness(app, header: header)
+        print("IOS_DIALOG_APPEARANCE mode=\(XCUIDevice.shared.appearance.rawValue) tone=\(initialTone) header=\(header.frame)")
+        XCTAssertGreaterThan(header.frame.minY, app.frame.midY)
+        let keyboard = app.keyboards.firstMatch
+
+        editor.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 6), app.debugDescription)
+        editor.typeText("retained draft")
+        XCTAssertEqual(editor.value as? String, "retained draft")
+        print("IOS_PUBLIC_DIALOG keyboard shown field=\(editor.frame) \(viewport.label)")
+        app.buttons["Hide keyboard"].tap()
+        XCTAssertFalse(keyboard.exists)
+        XCTAssertEqual(editor.identifier, identifier)
+        XCTAssertEqual(editor.value as? String, "retained draft")
+
+        let preview = app.buttons["Preview draft"]
+        preview.tap()
+        XCTAssertTrue(app.staticTexts["Preview count 1"].waitForExistence(timeout: 6))
+        XCTAssertTrue(waitForHeight(viewport, largerThan: initialHeight + 35), app.debugDescription)
+        let expandedHeight = height(viewport)
+        XCTAssertEqual(editor.identifier, identifier)
+        XCTAssertEqual(editor.value as? String, "retained draft")
+
+        preview.tap()
+        XCTAssertTrue(app.staticTexts["Preview count 2"].waitForExistence(timeout: 6))
+        XCTAssertTrue(waitForHeight(viewport, smallerThan: expandedHeight - 35), app.debugDescription)
+        XCTAssertEqual(editor.identifier, identifier)
+        XCTAssertEqual(editor.value as? String, "retained draft")
+        print("IOS_PUBLIC_DIALOG height \(initialHeight) -> \(expandedHeight) -> \(height(viewport))")
+
+        app.buttons["Finish editing"].tap()
+        XCTAssertTrue(app.staticTexts["Dialog result 1 2 retained draft"].waitForExistence(timeout: 8), app.debugDescription)
+
+        app.buttons["Open locked editor"].tap()
+        XCTAssertTrue(header.waitForExistence(timeout: 7))
+        XCTAssertGreaterThan(header.frame.minY, app.frame.minY + 140)
+        backdrop(app).tap()
+        XCTAssertTrue(header.exists)
+        pullDown(app, header: header)
+        XCTAssertTrue(header.exists)
+        app.buttons["Finish editing"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Dialog result 2 0")).firstMatch.waitForExistence(timeout: 8))
+
+        open.tap()
+        XCTAssertTrue(header.waitForExistence(timeout: 8))
+        XCTAssertGreaterThan(header.frame.minY, app.frame.minY + 140)
+        backdrop(app).tap()
+        XCTAssertTrue(app.staticTexts["Dialog result 3 null"].waitForExistence(timeout: 8), app.debugDescription)
+
+        open.tap()
+        XCTAssertTrue(header.waitForExistence(timeout: 8))
+        pullDown(app, header: header)
+        XCTAssertTrue(app.staticTexts["Dialog result 4 null"].waitForExistence(timeout: 8), app.debugDescription)
+    }
+
+    @MainActor
+    func testLiveAppearancePreservesOpenEditorAndPreview() {
+        let device = XCUIDevice.shared
+        let original = device.appearance
+        defer { device.appearance = original }
+        device.appearance = .light
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Dialog capability true"].waitForExistence(timeout: 12))
+        app.buttons["Open draft editor"].tap()
+        let header = app.staticTexts["Draft editor"]
+        let editor = app.textFields.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8), app.debugDescription)
+        let identifier = editor.identifier
+        editor.tap()
+        editor.typeText("live appearance")
+        app.buttons["Hide keyboard"].tap()
+        app.buttons["Preview draft"].tap()
+        XCTAssertTrue(app.staticTexts["Preview count 1"].waitForExistence(timeout: 5))
+        let light = panelLightness(app, header: header)
+        XCTAssertGreaterThan(light, 0.55)
+
+        device.appearance = .dark
+        let dark = waitForTone(app, header: header) { $0 < light - 0.2 }
+        XCTAssertLessThan(dark, light - 0.2)
+        XCTAssertEqual(editor.identifier, identifier)
+        XCTAssertEqual(editor.value as? String, "live appearance")
+        XCTAssertTrue(app.staticTexts["Preview count 1"].exists)
+
+        device.appearance = .light
+        let restored = waitForTone(app, header: header) { $0 > light - 0.15 }
+        XCTAssertGreaterThan(restored, light - 0.15)
+        XCTAssertEqual(editor.identifier, identifier)
+        XCTAssertTrue(app.buttons["Finish editing"].isHittable)
+        print("IOS_DIALOG_LIVE light=\(light) dark=\(dark) restored=\(restored) editor=\(identifier)")
+        app.buttons["Finish editing"].tap()
+        XCTAssertTrue(app.staticTexts["Dialog result 1 1 live appearance"].waitForExistence(timeout: 8))
+    }
+
+    @MainActor
+    private func waitForTone(_ app: XCUIApplication, header: XCUIElement, until: (CGFloat) -> Bool) -> CGFloat {
+        let deadline = Date().addingTimeInterval(6)
+        var tone: CGFloat = 0
+        repeat {
+            tone = panelLightness(app, header: header)
+            if until(tone) { break }
+            Thread.sleep(forTimeInterval: 0.15)
+        } while Date() < deadline
+        return tone
+    }
+
+    @MainActor
+    private func panelLightness(_ app: XCUIApplication, header: XCUIElement) -> CGFloat {
+        let screenshot = app.screenshot().image
+        let sample = CGPoint(x: app.frame.width * 0.85, y: header.frame.midY - app.frame.minY)
+        let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let pixel = UIGraphicsImageRenderer(size: unit.size, format: format).image { _ in
+            screenshot.draw(at: CGPoint(x: -sample.x, y: -sample.y))
+        }
+        let bitmap = CIImage(image: pixel)!
+        var bytes = [UInt8](repeating: 0, count: 4)
+        CIContext().render(bitmap, toBitmap: &bytes, rowBytes: 4, bounds: unit,
+                           format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+        return CGFloat(Int(bytes[0]) + Int(bytes[1]) + Int(bytes[2])) / 765
+    }
+
+    private func height(_ viewport: XCUIElement) -> Int {
+        Int(viewport.label.split(separator: "×").last?.trimmingCharacters(in: .whitespaces) ?? "") ?? 0
+    }
+
+    private func waitForHeight(_ viewport: XCUIElement, largerThan limit: Int) -> Bool {
+        let condition = NSPredicate { _, _ in self.height(viewport) > limit }
+        return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: condition, object: nil)], timeout: 7) == .completed
+    }
+
+    private func waitForHeight(_ viewport: XCUIElement, smallerThan limit: Int) -> Bool {
+        let condition = NSPredicate { _, _ in
+            let value = self.height(viewport)
+            return value > 0 && value < limit
+        }
+        return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: condition, object: nil)], timeout: 7) == .completed
+    }
+
+    private func backdrop(_ app: XCUIApplication) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.1))
+    }
+
+    private func pullDown(_ app: XCUIApplication, header: XCUIElement) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: header.frame.midX, dy: header.frame.minY - 8))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))
+        start.press(forDuration: 0.06, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+    }
+}

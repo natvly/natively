@@ -1,0 +1,75 @@
+import XCTest
+
+final class SegmentedMountedTests: XCTestCase {
+    @MainActor
+    func testNativeSelectionRejectionReorderAndDisable() {
+        let reference = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        reference.launch()
+        let stock = reference.buttons["Daily"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 10))
+        let stockFrame = stock.frame
+        reference.terminate()
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let daily = app.buttons["Daily"]
+        let weekly = app.buttons["Weekly"]
+        let monthly = app.buttons["Monthly"]
+        let initial = app.staticTexts["Selected 1 / accepted 0"]
+        guard initial.waitForExistence(timeout: 20) else {
+            XCTFail(app.debugDescription)
+            return
+        }
+        XCTAssertTrue(daily.isSelected)
+        XCTAssertFalse(monthly.isEnabled)
+        XCTAssertEqual(daily.frame.width, stockFrame.width, accuracy: 1)
+        XCTAssertEqual(daily.frame.height, stockFrame.height, accuracy: 1)
+        daily.tap()
+        XCTAssertTrue(initial.exists)
+
+        weekly.tap()
+        let accepted = app.staticTexts["Selected 2 / accepted 1"]
+        XCTAssertTrue(accepted.waitForExistence(timeout: 5))
+        XCTAssertTrue(weekly.isSelected)
+        weekly.tap()
+        XCTAssertTrue(accepted.exists)
+
+        let keep = app.buttons["Keep"]
+        let reject = app.buttons["Reject"]
+        for _ in 0..<2 {
+            reject.tap()
+            XCTAssertTrue(keep.isSelected)
+            XCTAssertFalse(reject.isSelected)
+            XCTAssertTrue(app.staticTexts["Rejected 0"].exists)
+        }
+        app.buttons["Show rejected count"].tap()
+        XCTAssertTrue(app.staticTexts["Rejected 2"].exists)
+
+        app.buttons["Reorder segments"].tap()
+        XCTAssertTrue(weekly.isSelected)
+        XCTAssertLessThan(monthly.frame.minX, daily.frame.minX)
+        daily.tap()
+        XCTAssertTrue(app.staticTexts["Selected 1 / accepted 2"].exists)
+        XCTAssertTrue(daily.isSelected)
+        app.buttons["Toggle group"].tap()
+        XCTAssertFalse(daily.isEnabled)
+        XCTAssertFalse(weekly.isEnabled)
+        XCTAssertTrue(daily.isSelected)
+        weekly.tap()
+        XCTAssertTrue(app.staticTexts["Selected 1 / accepted 2"].exists)
+        app.buttons["Select Monthly in Dart"].tap()
+        XCTAssertTrue(monthly.isSelected)
+        XCTAssertFalse(monthly.isEnabled)
+        XCTAssertTrue(app.staticTexts["Selected 3 / accepted 2"].exists)
+        app.buttons["Toggle group"].tap()
+        XCTAssertTrue(daily.isEnabled)
+        XCTAssertFalse(monthly.isEnabled)
+        app.buttons["Toggle Monthly"].tap()
+        XCTAssertTrue(monthly.isEnabled)
+        app.buttons["Flip segment direction"].tap()
+        XCTAssertLessThan(daily.frame.minX, monthly.frame.minX)
+        XCTAssertTrue(monthly.isSelected)
+        print("SEGMENTED_MOUNTED_IOS size \(daily.frame.size) / rejected 2 / accepted 2")
+        app.terminate()
+    }
+}

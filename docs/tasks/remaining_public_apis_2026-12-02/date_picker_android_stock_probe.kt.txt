@@ -1,0 +1,183 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.GridView
+import androidx.fragment.app.FragmentActivity
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.R
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.CompositeDateValidator
+import com.google.android.material.datepicker.DateValidatorPointBackward
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
+import org.junit.Assert.*
+import org.junit.Test
+import java.util.Calendar
+import java.util.GregorianCalendar
+import java.util.TimeZone
+
+class DatePickerStockProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val feb27 = day(2024, Calendar.FEBRUARY, 27)
+    private val feb28 = day(2024, Calendar.FEBRUARY, 28)
+    private val feb29 = day(2024, Calendar.FEBRUARY, 29)
+    private val mar1 = day(2024, Calendar.MARCH, 1)
+    private val mar2 = day(2024, Calendar.MARCH, 2)
+
+    @Test fun stockPickerKeepsInclusiveGregorianDaysAndOptionalSelection() {
+        val context = instrumentation.targetContext
+        context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val host = waitFor("Activity") {
+            var activity: FragmentActivity? = null
+            instrumentation.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<FragmentActivity>().firstOrNull()
+            }
+            activity
+        }
+
+        val original = TimeZone.getDefault()
+        try {
+            for (zone in listOf("America/Los_Angeles", "Pacific/Kiritimati")) {
+                TimeZone.setDefault(TimeZone.getTimeZone(zone))
+                val signals = mutableListOf<String>()
+                lateinit var picker: MaterialDatePicker<Long>
+                instrumentation.runOnMainSync {
+                    picker = show(host, null, feb28, signals)
+                    assertNull(picker.selection)
+                    assertFalse(picker.requireDialog().findViewById<View>(R.id.confirm_button).isEnabled)
+                }
+                val previous = visibleCell(picker, feb27)
+                val earliest = visibleCell(picker, feb28)
+                val leap = visibleCell(picker, feb29)
+                instrumentation.runOnMainSync {
+                    assertFalse(previous.isEnabled)
+                    assertTrue(earliest.isEnabled)
+                    assertTrue(leap.isEnabled)
+                }
+                tap(leap)
+                waitFor("native date selection") {
+                    var selected: Long? = null
+                    instrumentation.runOnMainSync { selected = picker.selection }
+                    selected?.takeIf { it == feb29 }
+                }
+                instrumentation.runOnMainSync {
+                    assertEquals(feb29, picker.selection)
+                    val confirm = picker.requireDialog().findViewById<View>(R.id.confirm_button)
+                    assertTrue(confirm.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+                }
+                awaitDismissal(signals)
+                assertEquals(listOf("positive:$feb29", "dismiss"), signals)
+
+                val last = mutableListOf<String>()
+                instrumentation.runOnMainSync { picker = show(host, mar1, mar1, last) }
+                val latest = visibleCell(picker, mar1)
+                val next = visibleCell(picker, mar2)
+                instrumentation.runOnMainSync {
+                    assertTrue(latest.isEnabled)
+                    assertFalse(next.isEnabled)
+                    assertEquals(mar1, picker.selection)
+                    assertTrue(picker.requireDialog().findViewById<View>(R.id.confirm_button).performClick())
+                }
+                awaitDismissal(last)
+                assertEquals(listOf("positive:$mar1", "dismiss"), last)
+                println("MDC_DATE_PROBE zone=$zone leap=$signals last=$last")
+            }
+        } finally {
+            TimeZone.setDefault(original)
+        }
+
+        val cancelled = mutableListOf<String>()
+        instrumentation.runOnMainSync {
+            val picker = show(host, feb28, feb28, cancelled)
+            assertTrue(picker.requireDialog().findViewById<View>(R.id.cancel_button).performClick())
+        }
+        awaitDismissal(cancelled)
+        assertEquals(listOf("negative", "dismiss"), cancelled)
+    }
+
+    private fun show(host: FragmentActivity, selection: Long?, opened: Long,
+                     signals: MutableList<String>): MaterialDatePicker<Long> {
+        val range = CalendarConstraints.Builder().setStart(feb28).setEnd(mar1)
+            .setOpenAt(opened).setValidator(CompositeDateValidator.allOf(listOf(
+                DateValidatorPointForward.from(feb28), DateValidatorPointBackward.before(mar1),
+            ))).build()
+        return MaterialDatePicker.Builder.datePicker().setSelection(selection)
+            .setCalendarConstraints(range).build().also { picker ->
+                picker.addOnPositiveButtonClickListener { signals.add("positive:$it") }
+                picker.addOnNegativeButtonClickListener { signals.add("negative") }
+                picker.addOnDismissListener { signals.add("dismiss") }
+                picker.showNow(host.supportFragmentManager, "stock-date-probe")
+            }
+    }
+
+    private fun visibleCell(picker: MaterialDatePicker<Long>, date: Long): View = waitFor("day $date") {
+        var found: View? = null
+        instrumentation.runOnMainSync {
+            val root = picker.requireDialog().window!!.decorView
+            if (root.hasWindowFocus()) found = cellIn(root, date)
+        }
+        found
+    }
+
+    private fun cellIn(view: View, date: Long): View? {
+        if (view is GridView && view.id == R.id.month_grid) {
+            val adapter = view.adapter ?: return null
+            for (index in 0 until view.childCount) {
+                val day = adapter.getItem(view.firstVisiblePosition + index)
+                val child = view.getChildAt(index)
+                if (day == date && child.getGlobalVisibleRect(Rect())) return child
+            }
+        } else if (view is ViewGroup) {
+            for (index in 0 until view.childCount) cellIn(view.getChildAt(index), date)?.let { return it }
+        }
+        return null
+    }
+
+    private fun tap(view: View) {
+        val position = IntArray(2)
+        instrumentation.runOnMainSync {
+            view.getLocationOnScreen(position)
+            position[0] += view.width / 2
+            position[1] += view.height / 2
+        }
+        val start = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                position[0].toFloat(), position[1].toFloat(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+            if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(55)
+        }
+    }
+
+    private fun awaitDismissal(signals: List<String>) {
+        waitFor("dismiss") {
+            var dismissed = false
+            instrumentation.runOnMainSync { dismissed = signals.lastOrNull() == "dismiss" }
+            Unit.takeIf { dismissed }
+        }
+    }
+
+    private fun <T> waitFor(description: String, read: () -> T?): T {
+        val deadline = SystemClock.uptimeMillis() + 8000
+        while (SystemClock.uptimeMillis() < deadline) {
+            read()?.let { return it }
+            SystemClock.sleep(80)
+        }
+        error("Timed out waiting for $description")
+    }
+
+    private fun day(year: Int, month: Int, date: Int): Long =
+        GregorianCalendar(TimeZone.getTimeZone("UTC")).apply { clear(); set(year, month, date) }.timeInMillis
+}

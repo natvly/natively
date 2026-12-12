@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('Material Slider closes a canceled drag at the last proposal', (
+    tester,
+  ) async {
+    final starts = <double>[];
+    final proposals = <double>[];
+    final ends = <double>[];
+    await tester.pumpWidget(
+      _SliderCase(starts: starts, proposals: proposals, ends: ends),
+    );
+    final slider = find.byType(Slider);
+    final rect = tester.getRect(slider);
+    final gesture = await tester.startGesture(
+      Offset(rect.left + rect.width * .28, rect.center.dy),
+    );
+    await gesture.moveBy(const Offset(50, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(55, 0));
+    await tester.pump();
+
+    expect(starts, [0.25]);
+    expect(proposals.last, greaterThan(0.5));
+    expect(ends, isEmpty);
+    final last = proposals.last;
+    final count = proposals.length;
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(proposals.length, count);
+    expect(ends, [last]);
+    expect(tester.widget<Slider>(slider).value, last);
+    print('SLIDER_ORACLE cancel before=0.25 last=$last proposals=$count');
+  });
+}
+
+class _SliderCase extends StatefulWidget {
+  const _SliderCase({
+    required this.starts,
+    required this.proposals,
+    required this.ends,
+  });
+
+  final List<double> starts;
+  final List<double> proposals;
+  final List<double> ends;
+
+  @override
+  State<_SliderCase> createState() => _SliderCaseState();
+}
+
+class _SliderCaseState extends State<_SliderCase> {
+  double _value = .25;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 300,
+
+            child: Slider(
+              value: _value,
+              onChangeStart: widget.starts.add,
+              onChanged: (value) {
+                widget.proposals.add(value);
+                setState(() => _value = value);
+              },
+              onChangeEnd: widget.ends.add,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

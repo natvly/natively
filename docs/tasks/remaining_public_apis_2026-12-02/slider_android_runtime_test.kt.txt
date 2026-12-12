@@ -1,0 +1,187 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.slider.Slider
+import org.junit.Assert.*
+import org.junit.Test
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class SliderRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation get() = instrumentation.uiAutomation
+    private var down = 0L
+
+    @Test fun nativeProposalsCancellationAndRetainedGeometry() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        await { sliderNode("Accept slider") != null && sliderNode("Reject slider") != null }
+        val accepted = mounted("Accept slider")
+        val rejected = mounted("Reject slider")
+        val acceptedEvents = record(accepted)
+        val rejectedEvents = record(rejected)
+
+        val initialWidth = accepted.width
+        instrumentation.runOnMainSync {
+            val stock = Slider(accepted.context)
+            stock.measure(View.MeasureSpec.makeMeasureSpec(initialWidth, View.MeasureSpec.EXACTLY), 0)
+            assertEquals(stock.measuredHeight, accepted.height)
+        }
+        adjust("Accept slider")
+        await { acceptedEvents.size == 1 && acceptedEvents.single().first == 2 }
+        await { value(accepted) == acceptedEvents.single().second }
+        val initial = value(accepted)
+        assertTrue(initial > .25f)
+
+        repeat(2) {
+            adjust("Reject slider")
+            await { rejectedEvents.size == it + 1 && value(rejected) == .25f }
+        }
+        assertEquals(listOf(2, 2), rejectedEvents.map { it.first })
+        assertEquals(rejectedEvents[0].second, rejectedEvents[1].second)
+
+        count(acceptedEvents) { it.clear() }
+        begin(accepted, initial)
+        touch(accepted, MotionEvent.ACTION_MOVE, .6f)
+        touch(accepted, MotionEvent.ACTION_MOVE, .8f)
+        await { acceptedEvents.any { it.first == 0 && it.second > .7f } }
+        val lastProposal = acceptedEvents.last().second
+        touch(accepted, MotionEvent.ACTION_CANCEL, .8f)
+        await { acceptedEvents.last().first == 1 && value(accepted) == lastProposal }
+        assertTrue(acceptedEvents.dropLast(1).all { it.first == 0 })
+        assertEquals(initial, acceptedEvents.last().second, .001f)
+
+        count(rejectedEvents) { it.clear() }
+        begin(rejected, .66f)
+        touch(rejected, MotionEvent.ACTION_UP, .66f)
+        await { rejectedEvents.lastOrNull()?.first == 1 && value(rejected) == .25f }
+        assertTrue(rejectedEvents.dropLast(1).any { it.first == 0 })
+
+        count(acceptedEvents) { it.clear() }
+        click("Schedule explicit value")
+        begin(accepted, value(accepted))
+        touch(accepted, MotionEvent.ACTION_MOVE, .65f)
+        await { acceptedEvents.any { it.first == 0 } }
+        val during = value(accepted)
+        await { findNode { it.text?.toString()?.startsWith("Accepted 0.375") == true } != null }
+        assertEquals(during, value(accepted))
+        touch(accepted, MotionEvent.ACTION_UP, .65f)
+        await { acceptedEvents.last().first == 1 && value(accepted) == .375f }
+        assertTrue(acceptedEvents.dropLast(1).all { it.first == 0 })
+
+        click("Resize slider")
+        await { accepted.width < initialWidth }
+        assertSame(accepted, mounted("Accept slider"))
+        click("Flip direction")
+        await { accepted.layoutDirection == View.LAYOUT_DIRECTION_RTL }
+        assertSame(accepted, mounted("Accept slider"))
+        click("Toggle enabled")
+        await {
+            var enabled = true
+            instrumentation.runOnMainSync { enabled = accepted.isEnabled }
+            !enabled
+        }
+        val scrollActions = AccessibilityNodeInfo.ACTION_SCROLL_FORWARD or
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        await { sliderNode("Accept slider")?.let { (it.actions and scrollActions) == 0 } == true }
+        val disabledThumb = sliderNode("Accept slider")!!
+        assertFalse(disabledThumb.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+        assertEquals(value(accepted), .375f)
+    }
+
+    private fun record(slider: NativelySlider): MutableList<Pair<Int, Float>> {
+        val reports = mutableListOf<Pair<Int, Float>>()
+        instrumentation.runOnMainSync {
+            val original = slider.onPositionReport!!
+            slider.onPositionReport = { payload ->
+                val buffer = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+                reports.add(buffer.get().toInt() to buffer.float)
+                original(payload)
+            }
+        }
+        return reports
+    }
+
+    private fun count(events: MutableList<Pair<Int, Float>>, action: (MutableList<Pair<Int, Float>>) -> Unit) {
+        instrumentation.runOnMainSync { action(events) }
+    }
+
+    private fun value(slider: NativelySlider): Float {
+        var value = 0f
+        instrumentation.runOnMainSync { value = slider.value }
+        return value
+    }
+
+    private fun begin(slider: NativelySlider, position: Float) {
+        down = SystemClock.uptimeMillis()
+        touch(slider, MotionEvent.ACTION_DOWN, position)
+    }
+
+    private fun touch(slider: NativelySlider, action: Int, position: Float) {
+        val frame = Rect()
+        var x = 0f
+        instrumentation.runOnMainSync {
+            slider.getGlobalVisibleRect(frame)
+            x = frame.left + slider.trackSidePadding + slider.trackWidth * position
+        }
+        val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, frame.exactCenterY(), 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.sendPointerSync(event)
+        event.recycle()
+    }
+
+    private fun mounted(label: String): NativelySlider {
+        lateinit var slider: NativelySlider
+        instrumentation.runOnMainSync {
+            slider = NativelyAndroidHost.shared.registry.values.filterIsInstance<NativelySlider>()
+                .single { it.contentDescription == label }
+        }
+        return slider
+    }
+
+    private fun adjust(label: String) {
+        val action = AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        val thumb = findNode {
+            it.className == "android.widget.SeekBar" &&
+                it.contentDescription?.contains(label) == true && (it.actions and action) != 0
+        }
+        assertNotNull(label, thumb)
+        assertTrue(label, thumb!!.performAction(action))
+    }
+
+    private fun click(label: String) {
+        assertTrue(label, findNode { it.text?.toString() == label }!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    private fun sliderNode(label: String) = findNode {
+        it.className == "android.widget.SeekBar" && it.rangeInfo != null &&
+            it.contentDescription?.contains(label) == true
+    }
+
+    private fun findNode(predicate: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        fun visit(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (predicate(node)) return node
+            for (i in 0 until node.childCount) visit(node.getChild(i))?.let { return it }
+            return null
+        }
+        return visit(automation.rootInActiveWindow)
+    }
+
+    private fun await(condition: () -> Boolean) {
+        repeat(80) {
+            instrumentation.waitForIdleSync()
+            if (condition()) return
+            SystemClock.sleep(75)
+        }
+        fail("Expected Slider state did not arrive.")
+    }
+}

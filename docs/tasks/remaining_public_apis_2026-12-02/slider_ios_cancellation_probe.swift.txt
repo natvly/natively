@@ -1,0 +1,43 @@
+// Append to the disposable Runner's SceneDelegate.swift. A test-only UIKit
+// long press cancels the slider touch while the control is still mounted.
+final class SliderCancellationProbeController: UIViewController, UIGestureRecognizerDelegate {
+    private let slider = NativelySlider(frame: CGRect(x: 40, y: 235, width: 290, height: 44))
+    private let report = UILabel(frame: CGRect(x: 16, y: 80, width: 360, height: 32))
+    private let interruption = UILabel(frame: CGRect(x: 16, y: 175, width: 360, height: 32))
+    private var phases: [UInt8] = []
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        report.text = "No slider events"
+        slider.applyPosition(0.25)
+        slider.accessibilityLabel = "Cancelable slider"
+        slider.onPositionReport = { [weak self] payload in
+            guard let self, let phase = payload.first else { return }
+            self.phases.append(phase)
+            self.report.text = "Slider phases " + self.phases.map(String.init).joined(separator: ",")
+        }
+        view.addSubview(slider)
+        view.addSubview(report)
+        view.addSubview(interruption)
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(interrupt(_:)))
+        longPress.cancelsTouchesInView = true
+        longPress.delegate = self
+        slider.addGestureRecognizer(longPress)
+        let adjust = UIButton(type: .system)
+        adjust.frame = CGRect(x: 16, y: 115, width: 300, height: 44)
+        adjust.setTitle("Invoke native accessibility increment", for: .normal)
+        adjust.addAction(UIAction { [weak self] _ in self?.slider.accessibilityIncrement() },
+                         for: .primaryActionTriggered)
+        view.addSubview(adjust)
+    }
+
+    @objc private func interrupt(_ recognizer: UILongPressGestureRecognizer) {
+        if recognizer.state == .began { interruption.text = "UIKit long press recognized" }
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+}

@@ -1,0 +1,72 @@
+import XCTest
+
+final class TimePickerRuntimeTests: XCTestCase {
+    @MainActor
+    func testDoneAtWheelPanEndReadsThePreviousCommittedValue() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB", "--time-picker-confirm-at-pan-end"]
+        app.launch()
+        let open = app.buttons["Open noon"]
+        XCTAssertTrue(open.waitForExistence(timeout: 12))
+        open.tap()
+        let wheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(wheel.waitForExistence(timeout: 8))
+        wheel.swipeUp(velocity: .fast)
+        XCTAssertTrue(app.staticTexts["Result 1 12:34"].waitForExistence(timeout: 6), app.debugDescription)
+    }
+
+    @MainActor
+    func testSheetHonorsNativeDoneCancelDismissAndProgrammaticPop() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Picker capability true"].waitForExistence(timeout: 12), app.debugDescription)
+
+        let noon = app.buttons["Open noon"]
+        let done = app.buttons["Done"]
+        noon.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Result 1 12:34"].waitForExistence(timeout: 6), app.debugDescription)
+
+        noon.tap()
+        let wheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(wheel.waitForExistence(timeout: 8))
+        let initial = wheel.value as? String
+        wheel.swipeUp(velocity: .fast)
+        XCTAssertNotEqual(wheel.value as? String, initial)
+        done.tap()
+        let picked = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Result 2 ")).firstMatch
+        XCTAssertTrue(picked.waitForExistence(timeout: 6), app.debugDescription)
+        XCTAssertNotEqual(picked.label, "Result 2 12:34")
+        XCTAssertTrue(picked.label.hasSuffix(":34"), picked.label)
+        print("IOS_TIME_PICKER_NATIVE_WHEEL \(picked.label)")
+
+        app.buttons["Open midnight"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8))
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Result 3 0:0"].waitForExistence(timeout: 6), app.debugDescription)
+
+        app.buttons["Open late"].tap()
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+        cancel.tap()
+        XCTAssertTrue(app.staticTexts["Result 4 null"].waitForExistence(timeout: 6), app.debugDescription)
+
+        noon.tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8))
+        let sheetTop = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
+        let below = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.83))
+        sheetTop.press(forDuration: 0.06, thenDragTo: below, withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(app.staticTexts["Result 5 null"].waitForExistence(timeout: 6), app.debugDescription)
+
+        app.buttons["Open then pop"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Result 6 null"].waitForExistence(timeout: 8), app.debugDescription)
+
+        app.buttons["Open late"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8))
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Result 7 23:58"].waitForExistence(timeout: 6), app.debugDescription)
+    }
+}

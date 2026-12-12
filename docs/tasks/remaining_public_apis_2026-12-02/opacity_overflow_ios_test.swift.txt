@@ -1,0 +1,38 @@
+import UIKit
+import XCTest
+
+final class OpacityOverflowStockTests: XCTestCase {
+    @MainActor
+    func testStockMaskInteriorAndOverflow() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["--opacity-overflow-probe"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Opacity stock surface"].waitForExistence(timeout: 12))
+        let image = UIImage(data: app.screenshot().pngRepresentation)!.cgImage!
+        let scale = CGFloat(image.width) / app.frame.width
+
+        for (name, y) in [("plain", 246), ("bounds mask", 346), ("expanded mask", 446)] {
+            let inside = sample(image, x: Int(120 * scale), y: Int(CGFloat(y) * scale))
+            let outside = sample(image, x: Int(180 * scale), y: Int(CGFloat(y) * scale))
+            print("IOS_OPACITY_OVERFLOW \(name) inside=\(inside) overflow=\(outside)")
+            if name == "plain" {
+                XCTAssertEqual(inside, [255, 0, 0])
+                XCTAssertEqual(outside, inside)
+            } else {
+                XCTAssertTrue((126...129).contains(inside[1]))
+            }
+        }
+    }
+
+    private func sample(_ image: CGImage, x: Int, y: Int) -> [UInt8] {
+        let region = image.cropping(to: CGRect(x: x, y: y, width: 1, height: 1))!
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        pixel.withUnsafeMutableBytes { bytes in
+            let context = CGContext(data: bytes.baseAddress, width: 1, height: 1,
+                bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            context.draw(region, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return Array(pixel.prefix(3))
+    }
+}

@@ -1,0 +1,61 @@
+import XCTest
+
+final class LinearProgressDriverTests: XCTestCase {
+    @MainActor
+    func testMatchedNativeModesAccessibilityAndLayout() throws {
+        let reference = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        reference.launch()
+        let bar = reference.descendants(matching: .any)["Reference bar"].firstMatch
+        let spinner = reference.descendants(matching: .any)["Reference spinner"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), reference.debugDescription)
+        XCTAssertTrue(spinner.exists)
+        let barSize = bar.frame.size
+        let spinnerSize = spinner.frame.size
+        let barRole = bar.elementType
+        let spinnerRole = spinner.elementType
+        let originalValue = bar.value as? String
+        let metrics = reference.staticTexts["Stock progress layout heights"].label.split(separator: ",")
+        XCTAssertEqual(metrics.count, 2)
+        let barLayoutHeight = try XCTUnwrap(Double(metrics.first ?? ""))
+        let spinnerLayoutHeight = try XCTUnwrap(Double(metrics.last ?? ""))
+        reference.terminate()
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let progress = app.descendants(matching: .any)["Import progress"].firstMatch
+        let below = app.staticTexts["Below progress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertEqual(progress.elementType, barRole)
+        XCTAssertEqual(progress.frame.width, barSize.width, accuracy: 1)
+        XCTAssertEqual(progress.frame.height, barSize.height, accuracy: 1)
+        XCTAssertEqual(progress.value as? String, originalValue)
+        XCTAssertTrue((progress.value as? String ?? "").contains("40"))
+        let first = progress.frame
+        let firstBelow = below.frame.minY
+
+        app.buttons["Unknown"].tap()
+        XCTAssertTrue(progress.exists)
+        XCTAssertEqual(progress.elementType, spinnerRole)
+        XCTAssertEqual(progress.frame.width, spinnerSize.width, accuracy: 1)
+        XCTAssertEqual(progress.frame.height, spinnerSize.height, accuracy: 1)
+        XCTAssertEqual(progress.frame.midX, first.midX, accuracy: 1)
+        XCTAssertFalse((progress.value as? String ?? "").contains("%"))
+        XCTAssertEqual(below.frame.minY - firstBelow, spinnerLayoutHeight - barLayoutHeight, accuracy: 1)
+
+        app.buttons["Hide progress"].tap()
+        XCTAssertFalse(progress.exists)
+        app.buttons["Show progress"].tap()
+        XCTAssertTrue(progress.exists)
+        XCTAssertFalse((progress.value as? String ?? "").contains("%"))
+        app.buttons["Known 65"].tap()
+        XCTAssertEqual(progress.elementType, barRole)
+        XCTAssertTrue((progress.value as? String ?? "").contains("65"))
+        XCTAssertEqual(below.frame.minY, firstBelow, accuracy: 1)
+
+        app.buttons["Resize progress"].tap()
+        XCTAssertEqual(progress.frame.width, 160, accuracy: 1)
+        XCTAssertEqual(progress.frame.height, barSize.height, accuracy: 1)
+        print("LINEAR_PROGRESS_IOS AX bar=\(barSize) spinner=\(spinnerSize) layout heights=\(barLayoutHeight),\(spinnerLayoutHeight) resized=\(progress.frame)")
+        app.terminate()
+    }
+}

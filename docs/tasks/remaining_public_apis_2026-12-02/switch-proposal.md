@@ -1,7 +1,10 @@
 # Switch native control proposal
 
-Status: awaiting review. The first layout slice is independent of this ABI
-proposal.
+The approved ownership and wire reservation are in
+[ADR-0070](../../adr/0070-stock-native-switch.md). The
+[implementation report](switch-validation.md) records verification and open
+release checks. The tables below distinguish the production candidate from
+stock-control evidence collected before implementation.
 
 ## Pinned Flutter API
 
@@ -12,12 +15,12 @@ and nullable `onChanged`. Flutter displays a disabled control when
 `onChanged` is null. The callback reports a proposal. The caller's
 next `value` remains authoritative.
 
-| Flutter parameters and public properties | Proposed disposition |
+| Flutter parameters and public properties | Disposition for the staged implementation |
 | --- | --- |
 | `key`, `value`, `onChanged` | Admit standard identity and the controlled Boolean using stock UIKit and MDC controls. |
 | `padding` | Admit from the existing directional Padding owner, outside the native control. Null preserves the current fitting. |
-| `activeTrackColor` | Admit UIKit `onTintColor` and MDC checked track tint. Clearing restores the native default. |
-| `activeColor` | Deprecated in Flutter. Do not introduce its different Material and adaptive color precedence until the full thumb/track color contract is reviewed. |
+| `activeTrackColor` | Deferred to control theming. Matched evidence for setting and clearing the override and retaining inactive and disabled appearance is still required. |
+| `activeColor` | Deferred to control theming. Flutter deprecates this alias and resolves Material and adaptive color precedence differently. |
 | `activeThumbColor`, `inactiveThumbColor`, `inactiveTrackColor`, `thumbColor`, `trackColor` | Defer to control theming. Stock APIs expose different roles and state selectors, which need default-preserving tint and disabled-state verification. |
 | `activeThumbImage`, `onActiveThumbImageError`, `inactiveThumbImage`, `onInactiveThumbImageError`, `thumbIcon` | Outside this native mapping. MDC exposes thumb icons. UIKit's documented thumb tint and deprecated track images do not establish equivalent thumb image or image-loading lifetimes. |
 | `trackOutlineColor`, `trackOutlineWidth`, `overlayColor`, `splashRadius` | No shared stock Material outline or ripple equivalent in UIKit. Do not paint a replacement control. |
@@ -26,7 +29,7 @@ next `value` remains authoritative.
 | `focusNode`, `onFocusChange`, `autofocus` | Defer to shared non-editor focus ownership. Existing text editor FocusNode association is not a switch focus mapping. |
 | `applyCupertinoTheme` (`.adaptive` only) | Outside admission. UIKit and MDC resolve their native styles and the actual OS determines the adaptive factory. |
 
-The proposal adds an explicit `semanticsLabel` Natively extension for
+The implementation adds an explicit `semanticsLabel` Natively extension for
 the native accessible name. It uses the same native label capability as
 existing controls. UIKit and Android expose switch role, enabled state
 and on/off value through the actual control. Host-created state value and
@@ -34,7 +37,7 @@ actions take precedence over application text.
 
 Most materially, the default constructor uses the platform control on
 both OSes. It does not promise Flutter's custom Material painting on iOS.
-The adaptive constructor has the same bounded platform mapping here.
+The separate adaptive constructor is intentionally omitted for this slice.
 
 ## Existing abstractions and ownership
 
@@ -54,7 +57,7 @@ The adaptive constructor has the same bounded platform mapping here.
   The required stock controls exist on the supported OS versions with the
   project's bundled MDC dependency.
 
-Dart owns the requested Boolean, label and tint. Natively owns validation,
+Dart owns the requested Boolean and label. Natively owns validation,
 node lifetime, and updating the committed diff baseline from an observed
 terminal change. UIKit `UISwitch` and Android MDC `MaterialSwitch` own
 native touch, drag, accessibility, value animation and temporarily visible

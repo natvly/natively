@@ -1,0 +1,176 @@
+import 'dart:async';
+
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _RefreshLab()));
+
+class _RefreshLab extends StatefulWidget {
+  const _RefreshLab();
+
+  @override
+  State<_RefreshLab> createState() => _RefreshLabState();
+}
+
+class _RefreshLabState extends State<_RefreshLab> {
+  final _refresh = RefreshController();
+
+  Completer<void>? _pending;
+  int _starts = 0;
+  int _finishes = 0;
+  int _failures = 0;
+  bool _attached = true;
+  bool _list = false;
+  bool _short = false;
+
+  Future<void> _onRefresh() {
+    final pending = Completer<void>();
+    setState(() {
+      _pending = pending;
+      _starts++;
+    });
+    return pending.future;
+  }
+
+  void _requestFromButton() {
+    unawaited(_refresh.refresh().then<void>(
+      (_) {
+        if (mounted) setState(() => _finishes++);
+      },
+      onError: (Object error, StackTrace stack) {
+        if (mounted) setState(() => _failures++);
+      },
+    ));
+  }
+
+  void _settle(bool fail) {
+    final pending = _pending;
+    if (pending == null || pending.isCompleted) return;
+    _pending = null;
+    if (fail) {
+      pending.completeError(StateError('Refresh fixture failure'));
+    } else {
+      pending.complete();
+    }
+  }
+
+  @override
+  void dispose() {
+    _settle(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isSupported = RefreshIndicator.isSupported(context);
+    final scroll = _list
+        ? ListView.builder(
+            key: const ValueKey('list'),
+            primary: false,
+            itemExtent: 44,
+            itemCount: 32,
+            itemBuilder: (context, index) => Text('List refresh row $index'),
+          )
+        : SingleChildScrollView(
+            key: const ValueKey('ordinary'),
+            primary: false,
+
+            child: _ScrollContents(short: _short),
+          );
+
+    return Scaffold(
+      appBar: const AppBar(title: Text('Pull to refresh')),
+
+      body: Column(
+        children: [
+          Text('Refresh support $isSupported'),
+
+          Text('Starts $_starts / finished $_finishes / errors $_failures'),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+
+            children: [
+              TextButton(
+                onPressed: isSupported && _attached ? _requestFromButton : null,
+
+                child: const Text('Refresh now'),
+              ),
+
+              TextButton(
+                onPressed: () => _settle(false),
+
+                child: const Text('Complete'),
+              ),
+
+              TextButton(
+                onPressed: () => _settle(true),
+
+                child: const Text('Fail'),
+              ),
+            ],
+          ),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+
+            children: [
+              TextButton(
+                onPressed: () => setState(() => _attached = !_attached),
+
+                child: const Text('Toggle refresh'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() => _list = !_list),
+
+                child: const Text('Toggle list'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() => _short = !_short),
+
+                child: const Text('Short content'),
+              ),
+            ],
+          ),
+
+          Expanded(
+            child: isSupported && _attached
+                ? RefreshIndicator(
+                    onRefresh: _onRefresh,
+                    controller: _refresh,
+
+                    child: scroll,
+                  )
+                : scroll,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScrollContents extends StatelessWidget {
+  const _ScrollContents({required this.short});
+
+  final bool short;
+
+  @override
+  Widget build(BuildContext context) {
+    if (short) return const Text('Short refresh body');
+
+    return const Column(
+      children: [
+        Text('Refresh scroll top'),
+
+        SizedBox(height: 420),
+
+        Text('Refresh scroll middle'),
+
+        SizedBox(height: 680),
+
+        Text('Refresh scroll bottom'),
+      ],
+    );
+  }
+}

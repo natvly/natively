@@ -1,0 +1,22 @@
+import UIKit
+
+@main
+final class ReferenceApp: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let controller = UIViewController()
+        controller.view.backgroundColor = .systemBackground
+        let control = UISwitch(frame: .zero)
+        control.accessibilityLabel = "Reference switch"
+        control.sizeToFit()
+        control.frame.origin = CGPoint(x: 100, y: 190)
+        controller.view.addSubview(control)
+        window.rootViewController = controller
+        self.window = window
+        window.makeKeyAndVisible()
+        return true
+    }
+}

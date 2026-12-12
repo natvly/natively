@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('single selection is controlled, including repeated rejection', (
+    tester,
+  ) async {
+    final proposals = <Set<String>>[];
+    await tester.pumpWidget(
+      _Fixture(selected: const {'daily'}, onChanged: proposals.add),
+    );
+
+    await tester.tap(find.text('Daily'));
+    await tester.tap(find.text('Monthly'));
+    expect(proposals, isEmpty);
+
+    await tester.tap(find.text('Weekly'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weekly'));
+    expect(proposals, [
+      {'weekly'},
+      {'weekly'},
+    ]);
+
+    await tester.pumpWidget(
+      _Fixture(selected: const {'weekly'}, onChanged: proposals.add),
+    );
+    await tester.tap(find.text('Weekly'));
+    expect(proposals, hasLength(2));
+
+    await tester.pumpWidget(const _Fixture(selected: {'monthly'}));
+    await tester.tap(find.text('Daily'));
+    expect(proposals, hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _Fixture extends StatelessWidget {
+  const _Fixture({required this.selected, this.onChanged});
+
+  final Set<String> selected;
+  final ValueChanged<Set<String>>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Center(
+        child: SegmentedButton<String>(
+          selected: selected,
+          onSelectionChanged: onChanged,
+          showSelectedIcon: false,
+
+          segments: const [
+            ButtonSegment(value: 'daily', label: Text('Daily')),
+
+            ButtonSegment(value: 'weekly', label: Text('Weekly')),
+
+            ButtonSegment(
+              value: 'monthly',
+              label: Text('Monthly'),
+              enabled: false,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

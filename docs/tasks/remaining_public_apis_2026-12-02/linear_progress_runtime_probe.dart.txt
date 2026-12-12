@@ -1,0 +1,81 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _ProgressLab()));
+
+class _ProgressLab extends StatefulWidget {
+  const _ProgressLab();
+
+  @override
+  State<_ProgressLab> createState() => _ProgressLabState();
+}
+
+class _ProgressLabState extends State<_ProgressLab> {
+  double? _value = .4;
+  bool _hidden = false;
+  bool _narrow = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppBar(title: Text('Native progress acceptance')),
+
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          Row(
+            children: [
+              TextButton(
+                onPressed: () => setState(() => _value = null),
+
+                child: const Text('Unknown'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() => _value = .65),
+
+                child: const Text('Known 65'),
+              ),
+            ],
+          ),
+
+          Row(
+            children: [
+              TextButton(
+                onPressed: () => setState(() => _hidden = !_hidden),
+
+                child: Text(_hidden ? 'Show progress' : 'Hide progress'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() => _narrow = !_narrow),
+
+                child: const Text('Resize progress'),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 32),
+
+          SizedBox(
+            width: _narrow ? 160 : 250,
+
+            child: IndexedStack(
+              index: _hidden ? 1 : 0,
+
+              children: [
+                LinearProgressIndicator(value: _value, semanticsLabel: 'Import progress'),
+
+                const SizedBox.shrink(),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Text('Below progress'),
+        ],
+      ),
+    );
+  }
+}

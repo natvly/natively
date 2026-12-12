@@ -1,0 +1,112 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _SizeLab()));
+
+class _SizeLab extends StatefulWidget {
+  const _SizeLab();
+
+  @override
+  State<_SizeLab> createState() => _SizeLabState();
+}
+
+class _SizeLabState extends State<_SizeLab> {
+  double _height = 40;
+  int _completed = 0;
+  int _hits = 0;
+  bool _clip = true;
+  bool _driveChild = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppBar(title: Text('AnimatedSize acceptance')),
+
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          Row(
+            children: [
+              TextButton(
+                onPressed: () => setState(() {
+                  _driveChild = false;
+                  _height = 200;
+                }),
+
+                child: const Text('Grow'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() {
+                  _driveChild = false;
+                  _height = 40;
+                }),
+
+                child: const Text('Shrink'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() {
+                  _driveChild = false;
+                  _height = 140;
+                }),
+
+                child: const Text('Retarget'),
+              ),
+            ],
+          ),
+
+          Row(
+            children: [
+              TextButton(
+                onPressed: () => setState(() => _clip = !_clip),
+
+                child: Text(_clip ? 'Clip set' : 'Clip clear'),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() {
+                  _driveChild = true;
+                  _height = 200;
+                }),
+
+                child: const Text('Drive child'),
+              ),
+            ],
+          ),
+
+          Text('Completions $_completed / Hits $_hits'),
+
+          const SizedBox(height: 12),
+
+          AnimatedSize(
+            duration: const Duration(seconds: 4),
+            reverseDuration: const Duration(milliseconds: 100),
+            alignment: Alignment.topLeft,
+            clipBehavior: _clip ? Clip.hardEdge : Clip.none,
+            onEnd: () => setState(() => _completed++),
+
+            child: AnimatedContainer(
+              duration: _driveChild
+                  ? const Duration(seconds: 2)
+                  : Duration.zero,
+              width: 140,
+              height: _height,
+              color: const Color(0xffff0000),
+            ),
+          ),
+
+          Align(
+            alignment: Alignment.topRight,
+
+            child: TextButton(
+              onPressed: () => setState(() => _hits++),
+
+              child: const Text('Moving sibling'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

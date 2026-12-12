@@ -109,7 +109,6 @@ AnimationController, ticker or tween type is introduced.
 | Surface | Disposition |
 | --- | --- |
 | AnimatedOpacity | Native subtree compositing and accessibility. Prove a native grouping that keeps native hit testing at zero alpha and handles alwaysIncludeSemantics separately from visual opacity. |
-| AnimatedSize | Layout lifecycle. Specify child-measurement driven retargeting, clipping and the unstable size sequence as a separate layout primitive. |
 | AnimatedFractionallySizedBox | Pinned constraints and factor interpolation conformance on the layout clock. |
 | AnimatedScale, AnimatedRotation, AnimatedSlide | Native presentation transitions. Prove native paint, hit testing and relative size semantics. Avoid mapping these to structural relocation. |
 | AnimatedDefaultTextStyle, AnimatedTheme | Text measurement and Material theme interpolation. Audit which property changes are discrete and which alter native intrinsic sizes. |
@@ -120,6 +119,39 @@ AnimationController, ticker or tween type is introduced.
 | FadeInImage | Image lifecycle follow-up. Needs native image success/error and transition ownership. |
 | AnimatedList, AnimatedGrid and sliver counterparts | Collection transition follow-up. Coordinate retained removal, sizing and recycling with native scrolling. |
 | AnimatedBuilder, AnimatedIcon, AnimatedModalBarrier, AnimatedWidget and transition widgets | Explicit animation or native presentation follow-up. These consume an animation or listenable rather than implicitly animating values. |
+
+## AnimatedSize amendment
+
+Implementation scope approved 3 December 2026. Admission follows pinned and
+two-platform verification. Reuse the existing display clock and acknowledged
+geometry commit, with no ABI change.
+
+- The retained single child receives the original parent constraints.
+  Initial layout, tight constraints and childless layout adopt their endpoint.
+  A stable child's new measured size starts a forward transition from the
+  last laid-out size. A second change before a confirming layout shows an
+  unstable sequence. The allocation follows the child immediately until a
+  layout observes the same target again. A follow-only sequence that settles
+  before an endpoint does not deliver a completion.
+- Parent layout and siblings consume the constrained, sampled size. Alignment
+  resolves against ambient directionality and positions the measured child,
+  including a negative offset when the child is larger than the allocation.
+  Baseline follows that offset. The clip participates only while the reported
+  size is smaller than its measured target on either axis. The optional native
+  boundary follows the same lifetime and rectangular clip properties as Wrap.
+- The layout policy reports internal run and overflow changes. The widget
+  element is the clock subscriber. It samples the configured curve and uses
+  standard layout and geometry invalidation. It queues the latest `onEnd` on
+  the ordinary Dart turn after the endpoint commit. A retarget, tight/empty
+  reset or unmount can retire a pending completion. A frame without a native
+  display request uses the existing immediate endpoint fallback.
+- Grow and shrink both run forward using `duration`. Flutter's pinned
+  `reverseDuration` field configures an unused reverse operation in this
+  widget. Keep the same public compatibility behavior. Zero duration and
+  the root's reduced-motion preference follow the existing clock policy.
+- Default rectangular clipping is `Clip.hardEdge`. The existing limit for
+  `Clip.antiAliasWithSaveLayer` applies. A virtual `Clip.none` boundary uses
+  ordinary native ancestor hit testing when a child visually overflows.
 
 ## Alternatives and reversal conditions
 

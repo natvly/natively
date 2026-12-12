@@ -1,0 +1,204 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.ContextThemeWrapper
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.R
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import org.junit.Assert.*
+import org.junit.Test
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class SegmentedButtonRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test fun retainedSelectionNativeInputAndStockAppearance() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        await { node("Selected 1 / accepted 0") != null }
+        val group = mounted()
+        val first = button(group, "Daily")
+        val monthly = button(group, "Monthly")
+        assertStockAppearance(group)
+
+        assertEquals("android.widget.RadioButton", node("Daily")!!.className.toString())
+        assertTrue(node("Daily")!!.isChecked)
+        assertFalse(node("Monthly")!!.isEnabled)
+        assertFalse(node("Monthly")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        tap(first)
+        assertNotNull(node("Selected 1 / accepted 0"))
+
+        tap(button(group, "Weekly"))
+        await { node("Selected 2 / accepted 1") != null && node("Weekly")?.isChecked == true }
+        click("Weekly")
+        assertNotNull(node("Selected 2 / accepted 1"))
+
+        repeat(2) {
+            click("Reject")
+            await { node("Keep")?.isChecked == true && node("Reject")?.isChecked == false }
+            assertNotNull(node("Rejected 0"))
+        }
+        click("Show rejected count")
+        await { node("Rejected 2") != null }
+
+        click("Reorder segments")
+        await { positions(group, "Monthly", "Daily").let { (left, right) -> left < right } }
+        assertSame(group, mounted())
+        assertSame(first, button(group, "Daily"))
+        assertSame(monthly, button(group, "Monthly"))
+        assertTrue(node("Weekly")!!.isChecked)
+        assertStockAppearance(group, listOf("Monthly", "Weekly", "Daily"), "Weekly")
+        click("Daily")
+        await { node("Selected 1 / accepted 2") != null }
+
+        click("Toggle group")
+        await { node("Daily")?.isEnabled == false && node("Weekly")?.isEnabled == false }
+        assertFalse(node("Weekly")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        click("Select Monthly in Dart")
+        await { node("Monthly")?.isChecked == true }
+        assertFalse(node("Monthly")!!.isEnabled)
+        assertNotNull(node("Selected 3 / accepted 2"))
+
+        click("Toggle group")
+        await { node("Daily")?.isEnabled == true }
+        assertFalse(node("Monthly")!!.isEnabled)
+        click("Toggle Monthly")
+        await { node("Monthly")?.isEnabled == true }
+        click("Flip segment direction")
+        await { positions(group, "Daily", "Monthly").let { (left, right) -> left < right } }
+        assertTrue(node("Monthly")!!.isChecked)
+        assertSame(group, mounted())
+    }
+
+    @Test fun rejectsAnInvalidSecondWireRecordWithoutWritingTheFirst() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val serial = NativelyMeasurementHost.currentButtonContext(context).serial
+            val titleBytes = "[\"Daily\",\"Weekly\"]".toByteArray(Charsets.UTF_8)
+            val length = 16 + titleBytes.size
+            val request = ByteBuffer.allocate(16 + 2 * length).order(ByteOrder.LITTLE_ENDIAN)
+            request.putInt(0x4d54414e).putInt(34).putInt(2).putInt(2 * length)
+            for (kind in listOf(10, 0x1000a)) request.putInt(length).putInt(kind).putLong(serial).put(titleBytes)
+            request.flip()
+            val sentinel = ByteArray(72) { 0x5a }
+            val output = ByteBuffer.wrap(sentinel.clone())
+            val status = NativelyMeasurementHost.measureBatch(request, output, context)
+            assertTrue(status < 0)
+            assertArrayEquals(sentinel, output.array())
+        }
+    }
+
+    private fun assertStockAppearance(
+        group: NativelySegmentedButton,
+        titles: List<String> = listOf("Daily", "Weekly", "Monthly"),
+        selected: String = "Daily",
+    ) {
+        instrumentation.runOnMainSync {
+            val theme = ContextThemeWrapper(group.context, R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+            val stock = MaterialButtonToggleGroup(theme).apply {
+                isSingleSelection = true
+                isSelectionRequired = true
+            }
+            for (title in titles) {
+                val button = MaterialButton(stock.context, null, R.attr.materialButtonOutlinedStyle)
+                button.text = title
+                stock.addView(button)
+                if (title == "Monthly") button.isEnabled = false
+                if (title == selected) stock.check(button.id)
+            }
+            val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            stock.measure(unspecified, unspecified)
+            assertEquals(stock.measuredWidth, group.width)
+            assertEquals(stock.measuredHeight, group.height)
+            stock.layout(0, 0, group.width, group.height)
+            val dimensions = group.width to group.height
+            fun pixels(view: View): IntArray {
+                val (width, height) = dimensions
+                val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(bitmap))
+                return IntArray(width * height).also {
+                    bitmap.getPixels(it, 0, width, 0, 0, width, height)
+                    bitmap.recycle()
+                }
+            }
+            val expected = pixels(stock)
+            val actual = pixels(group)
+            val differences = actual.indices.count { actual[it] != expected[it] }
+            println("SEGMENTED_ANDROID stock=$dimensions pixels=${actual.size} differences=$differences")
+            assertTrue("Different stock pixels: $differences", differences <= actual.size / 100)
+        }
+    }
+
+    private fun mounted(): NativelySegmentedButton {
+        lateinit var result: NativelySegmentedButton
+        instrumentation.runOnMainSync {
+            result = NativelyAndroidHost.shared.registry.values.filterIsInstance<NativelySegmentedButton>()
+                .single { group -> (0 until group.childCount).any { (group.getChildAt(it) as MaterialButton).text == "Daily" } }
+        }
+        return result
+    }
+
+    private fun button(group: NativelySegmentedButton, title: String): MaterialButton {
+        lateinit var result: MaterialButton
+        instrumentation.runOnMainSync {
+            result = (0 until group.childCount).map { group.getChildAt(it) as MaterialButton }
+                .single { it.text.toString() == title }
+        }
+        return result
+    }
+
+    private fun positions(group: NativelySegmentedButton, first: String, second: String): Pair<Int, Int> {
+        val a = button(group, first)
+        val b = button(group, second)
+        var positions = 0 to 0
+        instrumentation.runOnMainSync { positions = a.left to b.left }
+        return positions
+    }
+
+    private fun tap(view: View) {
+        val rect = Rect()
+        instrumentation.runOnMainSync { assertTrue(view.getGlobalVisibleRect(rect)) }
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, rect.exactCenterX(), rect.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
+        instrumentation.waitForIdleSync()
+    }
+
+    private fun click(label: String) {
+        assertTrue(label, node(label)!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    private fun node(label: String): AccessibilityNodeInfo? {
+        fun visit(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (node.text?.toString() == label) return node
+            for (index in 0 until node.childCount) visit(node.getChild(index))?.let { return it }
+            return null
+        }
+        return visit(instrumentation.uiAutomation.rootInActiveWindow)
+    }
+
+    private fun await(condition: () -> Boolean) {
+        repeat(80) {
+            instrumentation.waitForIdleSync()
+            if (condition()) return
+            SystemClock.sleep(75)
+        }
+        fail("Expected segmented control state did not arrive.")
+    }
+}

@@ -1,0 +1,139 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _DialogProbe()));
+
+// This name belongs to the disposable app. It exercises the proposed builder
+// call using the existing native route. The copied hosts choose native forms.
+Future<T?> showDialog<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext context) builder,
+  bool barrierDismissible = true,
+}) {
+  return Navigator.of(context, rootNavigator: true).push(
+    NativePageRoute<T>(
+      builder: builder,
+      settings: const RouteSettings(name: 'retained-dialog-trial'),
+      presentation: NavigationPresentation.sheet(
+        ios: IOSSheetOptions(dismissible: barrierDismissible),
+        android: AndroidSheetOptions(
+          dismissible: barrierDismissible,
+          dismissOnTouchOutside: barrierDismissible,
+        ),
+      ),
+    ),
+  );
+}
+
+class _DialogProbe extends StatefulWidget {
+  const _DialogProbe();
+
+  @override
+  State<_DialogProbe> createState() => _DialogProbeState();
+}
+
+class _DialogProbeState extends State<_DialogProbe> {
+  var _count = 0;
+  var _result = 'waiting';
+
+  Future<void> _open({required bool dismissible}) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => const DraftEditorDialog(),
+      barrierDismissible: dismissible,
+    );
+    if (!mounted) return;
+    setState(() {
+      _count++;
+      _result = result ?? 'null';
+    });
+    print('RETAINED_DIALOG_RESULT $_count $_result');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Dialog result $_count $_result'),
+
+            TextButton(
+              onPressed: () => _open(dismissible: true),
+
+              child: const Text('Open draft editor'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(dismissible: false),
+
+              child: const Text('Open locked editor'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DraftEditorDialog extends StatefulWidget {
+  const DraftEditorDialog({super.key});
+
+  @override
+  State<DraftEditorDialog> createState() => _DraftEditorDialogState();
+}
+
+class _DraftEditorDialogState extends State<DraftEditorDialog> {
+  final _editor = TextEditingController();
+  var _previews = 0;
+
+  @override
+  void dispose() {
+    _editor.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewport = MediaQuery.sizeOf(context);
+    return SingleChildScrollView(
+      primary: false,
+
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            const Text('Draft editor'),
+
+            Text('Viewport ${viewport.width.round()} × ${viewport.height.round()}'),
+
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: _editor,
+              decoration: const InputDecoration(hintText: 'Draft title'),
+            ),
+
+            Text('Preview count $_previews'),
+
+            TextButton(
+              onPressed: () => setState(() => _previews++),
+
+              child: const Text('Preview draft'),
+            ),
+
+            TextButton(
+              onPressed: () => Navigator.of(context).pop<String>('$_previews ${_editor.text}'),
+
+              child: const Text('Finish editing'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

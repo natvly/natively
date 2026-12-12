@@ -1,0 +1,144 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _DialogProbe()));
+
+class _DialogProbe extends StatefulWidget {
+  const _DialogProbe();
+
+  @override
+  State<_DialogProbe> createState() => _DialogProbeState();
+}
+
+class _DialogProbeState extends State<_DialogProbe> {
+  var _count = 0;
+  var _result = 'waiting';
+
+  Future<void> _open({bool dismissible = true}) async {
+    final Future<String?> pending;
+    try {
+      pending = showDialog<String>(
+        context: context,
+        builder: (_) => const _DraftEditorDialog(),
+        barrierDismissible: dismissible,
+        routeSettings: const RouteSettings(name: 'public-dialog-probe'),
+      );
+    } on UnsupportedError {
+      _publish('unavailable');
+      return;
+    }
+    _publish(await pending ?? 'null');
+  }
+
+  void _publish(String outcome) {
+    if (!mounted) return;
+    setState(() {
+      _count++;
+      _result = outcome;
+    });
+    print('PUBLIC_DIALOG_RESULT $_count $outcome');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Dialog capability ${isDialogSupported(context)}'),
+
+            Text('Dialog result $_count $_result'),
+
+            TextButton(
+              onPressed: _open,
+
+              child: const Text('Open draft editor'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(dismissible: false),
+
+              child: const Text('Open locked editor'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DraftEditorDialog extends StatefulWidget {
+  const _DraftEditorDialog();
+
+  @override
+  State<_DraftEditorDialog> createState() => _DraftEditorDialogState();
+}
+
+class _DraftEditorDialogState extends State<_DraftEditorDialog> {
+  final _editor = TextEditingController();
+  final _focus = FocusNode();
+  var _previews = 0;
+  var _expanded = false;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _editor.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(12),
+
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+
+        children: [
+          const Text('Draft editor'),
+
+          Text('Viewport ${media.size.width.round()} × ${media.size.height.round()}'),
+
+          SizedBox(
+            width: 220,
+
+            child: TextField(
+              controller: _editor,
+              focusNode: _focus,
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(hintText: 'Draft title'),
+            ),
+          ),
+
+          TextButton(
+            onPressed: _focus.unfocus,
+
+            child: const Text('Hide keyboard'),
+          ),
+
+          Text('Preview count $_previews'),
+
+          TextButton(
+            onPressed: () => setState(() {
+              _previews++;
+              _expanded = !_expanded;
+            }),
+
+            child: const Text('Preview draft'),
+          ),
+
+          TextButton(
+            onPressed: () => Navigator.of(context).pop<String>('$_previews ${_editor.text}'),
+
+            child: const Text('Finish editing'),
+          ),
+
+          if (_expanded) const SizedBox(height: 110),
+        ],
+      ),
+    );
+  }
+}

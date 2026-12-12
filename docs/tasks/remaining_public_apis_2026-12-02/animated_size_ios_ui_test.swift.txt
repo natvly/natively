@@ -1,0 +1,91 @@
+import CoreGraphics
+import XCTest
+
+final class AnimatedSizeDriverTests: XCTestCase {
+    @MainActor
+    func testIntermediateNativeFramesClippingAndCompletion() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let sibling = app.buttons["Moving sibling"]
+        XCTAssertTrue(sibling.waitForExistence(timeout: 30), app.debugDescription)
+        let base = sibling.frame.minY
+        let x = app.frame.minX + 20
+
+        app.buttons["Grow"].tap()
+        let growing = try intermediateY(sibling, above: base, below: base + 146)
+        let screen = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
+        let scale = CGFloat(screen.width) / app.frame.width
+        XCTAssertTrue(try red(in: screen, at: CGPoint(x: x, y: growing - 12), scale: scale))
+        XCTAssertFalse(try red(in: screen, at: CGPoint(x: x, y: growing + 32), scale: scale))
+        XCTAssertTrue(app.staticTexts["Completions 0 / Hits 0"].exists)
+        XCTAssertTrue(app.staticTexts["Completions 1 / Hits 0"].waitForExistence(timeout: 8))
+        XCTAssertEqual(sibling.frame.minY - base, 160, accuracy: 2)
+
+        app.buttons["Shrink"].tap()
+        let shrinking = try intermediateY(sibling, above: base, below: base + 160)
+        XCTAssertTrue(app.staticTexts["Completions 1 / Hits 0"].exists)
+        app.buttons["Retarget"].tap()
+        XCTAssertTrue(app.staticTexts["Completions 2 / Hits 0"].waitForExistence(timeout: 8))
+        XCTAssertEqual(sibling.frame.minY - base, 100, accuracy: 2)
+        sibling.tap()
+        XCTAssertTrue(app.staticTexts["Completions 2 / Hits 1"].exists)
+        print("ANIMATED_SIZE_IOS base=\(base) growing=\(growing) shrinking=\(shrinking) final=\(sibling.frame.minY)")
+        app.terminate()
+
+        app.launch()
+        XCTAssertTrue(sibling.waitForExistence(timeout: 15))
+        app.buttons["Clip set"].tap()
+        let unclippedBase = sibling.frame.minY
+        app.buttons["Grow"].tap()
+        let unclipped = try intermediateY(sibling, above: unclippedBase, below: unclippedBase + 111)
+        let bareImage = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
+        XCTAssertTrue(try red(in: bareImage, at: CGPoint(x: x, y: unclipped + 32), scale: scale))
+        print("ANIMATED_SIZE_IOS unclipped=\(unclipped)")
+        app.terminate()
+    }
+
+    @MainActor
+    func testUnstableChildFollowsItsNativePresentedSize() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let sibling = app.buttons["Moving sibling"]
+        XCTAssertTrue(sibling.waitForExistence(timeout: 30), app.debugDescription)
+        let base = sibling.frame.minY
+        app.buttons["Drive child"].tap()
+        let sample = try intermediateY(sibling, above: base, below: base + 160)
+        let endpoint = NSPredicate { _, _ in sibling.frame.minY >= base + 158 }
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: endpoint, object: sibling)], timeout: 3.3),
+            .completed
+        )
+        XCTAssertEqual(sibling.frame.minY - base, 160, accuracy: 2)
+        XCTAssertTrue(app.staticTexts["Completions 0 / Hits 0"].exists)
+        print("ANIMATED_SIZE_IOS child_start=\(base) child_sample=\(sample) child_end=\(sibling.frame.minY)")
+        app.terminate()
+    }
+
+    private func intermediateY(_ element: XCUIElement, above: CGFloat, below: CGFloat) throws -> CGFloat {
+        for _ in 0..<24 {
+            let y = element.frame.minY
+            if y > above + 7 && y < below - 7 { return y }
+            Thread.sleep(forTimeInterval: 0.06)
+        }
+        throw NSError(domain: "AnimatedSize native intermediate frame", code: 1,
+                      userInfo: ["last": element.frame.minY, "above": above, "below": below])
+    }
+
+    private func red(in screen: CGImage, at point: CGPoint, scale: CGFloat) throws -> Bool {
+        let sample = CGRect(x: floor(point.x * scale), y: floor(point.y * scale), width: 1, height: 1)
+        let pixel = try XCTUnwrap(screen.cropping(to: sample))
+        var rgba = [UInt8](repeating: 0, count: 4)
+        rgba.withUnsafeMutableBytes { bytes in
+            let context = CGContext(data: bytes.baseAddress, width: 1, height: 1,
+                                    bitsPerComponent: 8, bytesPerRow: 4,
+                                    space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        print("ANIMATED_SIZE_PIXEL \(point) \(rgba)")
+        return rgba[0] > 200 && rgba[1] < 90 && rgba[2] < 90
+    }
+}

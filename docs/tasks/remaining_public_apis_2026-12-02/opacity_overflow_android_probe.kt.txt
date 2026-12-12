@@ -1,0 +1,124 @@
+package com.natively.android
+
+import android.content.Intent
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.fragment.app.FragmentActivity
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import org.junit.Assert.*
+import org.junit.Test
+
+class OpacityOverflowStockProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test fun samplesNativeGroupAtItsInteriorAndOverflow() {
+        val context = instrumentation.targetContext
+        context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        var resumed: FragmentActivity? = null
+        val deadline = SystemClock.uptimeMillis() + 9000
+        while (resumed == null && SystemClock.uptimeMillis() < deadline) {
+            instrumentation.runOnMainSync {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<FragmentActivity>().firstOrNull()?.let { resumed = it }
+            }
+            SystemClock.sleep(60)
+        }
+        val activity = requireNotNull(resumed)
+        val appDeadline = SystemClock.uptimeMillis() + 8000
+        while (SystemClock.uptimeMillis() < appDeadline) {
+            val app = instrumentation.uiAutomation.rootInActiveWindow
+            if (app?.findAccessibilityNodeInfosByText("Date capability true")?.isNotEmpty() == true) break
+            SystemClock.sleep(80)
+        }
+        val density = context.resources.displayMetrics.density
+        fun px(value: Int) = (value * density).toInt()
+        lateinit var root: FrameLayout
+        val samples = mutableMapOf<String, Pair<Int, Int>>()
+        instrumentation.runOnMainSync {
+            root = FrameLayout(activity).apply { setBackgroundColor(Color.WHITE); clipChildren = false }
+            val content = activity.findViewById<ViewGroup>(android.R.id.content)
+            content.addView(root, ViewGroup.LayoutParams(-1, -1))
+            root.elevation = px(12).toFloat()
+            val rows = listOf("plain", "hardware paint", "view alpha", "canvas group", "expanded canvas group")
+            for ((index, label) in rows.withIndex()) {
+                val top = 100 + index * 100
+                val group = when (label) {
+                    "canvas group" -> CompositedGroup(activity, expanded = false)
+                    "expanded canvas group" -> CompositedGroup(activity, expanded = true)
+                    else -> FrameLayout(activity)
+                }
+                group.clipChildren = false
+                group.clipToPadding = false
+                val red = View(activity).apply { setBackgroundColor(Color.RED) }
+                group.addView(red, FrameLayout.LayoutParams(px(150), px(55)))
+                if (group is CompositedGroup) {
+                    val overlap = View(activity).apply { setBackgroundColor(Color.RED) }
+                    group.addView(overlap, FrameLayout.LayoutParams(px(45), px(55)).apply { leftMargin = px(90) })
+                }
+                root.addView(group, FrameLayout.LayoutParams(px(100), px(70)).apply {
+                    leftMargin = px(50)
+                    topMargin = px(top)
+                })
+                when (label) {
+                    "hardware paint" -> group.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { alpha = 128 })
+                    "view alpha" -> group.alpha = .5f
+                }
+                samples[label] = px(120) to px(top + 26)
+            }
+        }
+        instrumentation.waitForIdleSync()
+        val origin = IntArray(2)
+        instrumentation.runOnMainSync {
+            assertTrue(root.isHardwareAccelerated)
+            root.getLocationOnScreen(origin)
+        }
+        SystemClock.sleep(250)
+        val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+        try {
+            for ((label, point) in samples) {
+                val y = origin[1] + point.second
+                val inside = image.getPixel(origin[0] + point.first, y)
+                val outside = image.getPixel(origin[0] + px(180), y)
+                println("ANDROID_OPACITY_OVERFLOW $label inside=${rgb(inside)} overflow=${rgb(outside)}")
+                when (label) {
+                    "plain" -> {
+                        assertEquals(Color.RED, inside)
+                        assertEquals(Color.RED, outside)
+                    }
+                    "canvas group", "expanded canvas group" -> {
+                        val overlap = image.getPixel(origin[0] + px(155), y)
+                        println("ANDROID_OPACITY_OVERFLOW $label overlap=${rgb(overlap)}")
+                        if (outside != Color.WHITE) {
+                            assertEquals(inside, outside)
+                            assertEquals("group alpha applies once to overlap", inside, overlap)
+                        }
+                        assertTrue(inside != Color.RED && inside != Color.WHITE)
+                    }
+                    else -> assertTrue(inside != Color.RED && inside != Color.WHITE)
+                }
+            }
+        } finally {
+            image.recycle()
+        }
+    }
+
+    private fun rgb(color: Int) = listOf(Color.red(color), Color.green(color), Color.blue(color))
+
+    private class CompositedGroup(context: Context, private val expanded: Boolean) : FrameLayout(context) {
+        override fun dispatchDraw(canvas: Canvas) {
+            val bounds = if (expanded) RectF(0f, 0f, width * 1.5f, height.toFloat()) else null
+            val group = canvas.saveLayerAlpha(bounds, 128)
+            try { super.dispatchDraw(canvas) } finally { canvas.restoreToCount(group) }
+        }
+    }
+}

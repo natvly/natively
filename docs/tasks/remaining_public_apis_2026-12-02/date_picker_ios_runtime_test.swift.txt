@@ -1,0 +1,48 @@
+import XCTest
+
+final class DatePickerRuntimeTests: XCTestCase {
+    @MainActor
+    func testPublicDatePickerAndTimePickerShareTheSheetOwner() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Date capability true"].waitForExistence(timeout: 12), app.debugDescription)
+
+        let empty = app.buttons["Open empty"]
+        let done = app.buttons["Done"]
+        empty.tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(done.isEnabled)
+        let leap = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "February 29")).firstMatch
+        XCTAssertTrue(leap.exists, app.debugDescription)
+        leap.tap()
+        XCTAssertTrue(done.isEnabled)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Date result 1 2024-2-29 local"].waitForExistence(timeout: 6), app.debugDescription)
+
+        app.buttons["Open one day"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8), app.debugDescription)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Date result 2 2024-2-29 local"].waitForExistence(timeout: 6), app.debugDescription)
+
+        app.buttons["Open before epoch"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8))
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Date result 3 1969-12-31 local"].waitForExistence(timeout: 6), app.debugDescription)
+
+        empty.tap()
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+        cancel.tap()
+        XCTAssertTrue(app.staticTexts["Date result 4 null"].waitForExistence(timeout: 6), app.debugDescription)
+
+        app.buttons["Open then pop"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Date result 5 null"].waitForExistence(timeout: 8), app.debugDescription)
+
+        app.buttons["Open time"].tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8))
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Date result 6 time 12:34"].waitForExistence(timeout: 6), app.debugDescription)
+    }
+}

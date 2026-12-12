@@ -1,0 +1,116 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.util.Log
+import android.view.Gravity
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.slider.Slider
+import org.junit.Assert.*
+import org.junit.Test
+
+class SliderRuntimeProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val events = mutableListOf<String>()
+    private lateinit var slider: Slider
+    private lateinit var frame: Rect
+    private var down = 0L
+
+    @Test fun stockSliderTrackingProgrammaticAndAccessibleActions() {
+        val context = instrumentation.targetContext
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        repeatUntil { findNode { it.text?.toString() == "Moving sibling" } != null }
+        instrumentation.runOnMainSync {
+            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).single()
+            val theme = NativelyAndroidHost.shared.registry.values.filterIsInstance<TextView>()
+                .first { it.text.toString() == "Moving sibling" }.context
+            slider = Slider(theme).apply {
+                valueFrom = 0f
+                valueTo = 1f
+                value = .25f
+                contentDescription = "Stock slider"
+                addOnChangeListener { _, value, fromUser -> events += "value=$value:user=$fromUser" }
+                addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+                    override fun onStartTrackingTouch(slider: Slider) { events += "start=${slider.value}" }
+                    override fun onStopTrackingTouch(slider: Slider) { events += "stop=${slider.value}" }
+                })
+            }
+            val holder = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                addView(slider, 800, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            activity.setContentView(holder)
+        }
+        repeatUntil { findNode { it.contentDescription?.toString() == "Stock slider" } != null }
+        instrumentation.runOnMainSync {
+            frame = Rect().also(slider::getGlobalVisibleRect)
+        }
+        down = SystemClock.uptimeMillis()
+        send(MotionEvent.ACTION_DOWN, .25f)
+        send(MotionEvent.ACTION_MOVE, .56f)
+        instrumentation.waitForIdleSync()
+        assertTrue(events.any { it.endsWith("user=true") })
+        assertFalse(events.any { it.startsWith("stop=") })
+        instrumentation.runOnMainSync { slider.value = .42f }
+        assertEquals("value=0.42:user=false", events.last())
+        send(MotionEvent.ACTION_MOVE, .81f)
+        send(MotionEvent.ACTION_UP, .81f)
+        instrumentation.waitForIdleSync()
+        assertTrue(events.last().startsWith("stop="))
+        Log.i("SliderRuntimeProbe", "drag=$events frame=$frame")
+
+        instrumentation.runOnMainSync { events.clear() }
+        down = SystemClock.uptimeMillis()
+        send(MotionEvent.ACTION_DOWN, .80f)
+        send(MotionEvent.ACTION_MOVE, .40f)
+        send(MotionEvent.ACTION_CANCEL, .40f)
+        instrumentation.waitForIdleSync()
+        Log.i("SliderRuntimeProbe", "cancel=$events")
+
+        instrumentation.runOnMainSync { events.clear() }
+        val action = AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        val thumb = findNode { it.className == "android.widget.SeekBar" && it.actions and action != 0 }
+        assertNotNull(thumb)
+        assertTrue(thumb!!.performAction(action))
+        repeatUntil { events.any { it.endsWith("user=true") } }
+        Log.i("SliderRuntimeProbe", "accessibility=$events label=${thumb.contentDescription}")
+    }
+
+    private fun send(action: Int, fraction: Float) {
+        val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+            frame.left + fraction * frame.width(), frame.exactCenterY(), 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.sendPointerSync(event)
+        event.recycle()
+    }
+
+    private fun findNode(predicate: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        fun visit(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (predicate(node)) return node
+            for (i in 0 until node.childCount) visit(node.getChild(i))?.let { return it }
+            return null
+        }
+        return visit(instrumentation.uiAutomation.rootInActiveWindow)
+    }
+
+    private fun repeatUntil(condition: () -> Boolean) {
+        repeat(50) {
+            instrumentation.waitForIdleSync()
+            if (condition()) return
+            SystemClock.sleep(100)
+        }
+        fail("Slider probe condition did not arrive.")
+    }
+}

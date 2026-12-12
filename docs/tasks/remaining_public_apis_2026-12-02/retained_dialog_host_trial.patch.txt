@@ -1,0 +1,94 @@
+--- a/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
++++ b/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
+@@ -730,7 +730,21 @@
+             if route.presentation.kind == 2 {
+                 let sheet = UINavigationController(rootViewController: route)
+                 sheet.setNavigationBarHidden(true, animated: false)
+-                sheet.modalPresentationStyle = .pageSheet
++                if ProcessInfo.processInfo.arguments.contains("--native-retained-dialog-probe") {
++                    sheet.modalPresentationStyle = .formSheet
++                    sheet.preferredContentSize = CGSize(width: 360, height: 310)
++                    if ProcessInfo.processInfo.arguments.contains("--retained-dialog-fitted") {
++                        route.preferredContentSize = sheet.preferredContentSize
++                        if #available(iOS 17.0, *) {
++                            sheet.sheetPresentationController?.prefersPageSizing = false
++                        }
++                        if #available(iOS 16.0, *) {
++                            sheet.sheetPresentationController?.detents = [.custom { _ in 310 }]
++                        }
++                    }
++                } else {
++                    sheet.modalPresentationStyle = .pageSheet
++                }
+                 presentation.sheetOptions?.apply(to: sheet) { [weak route] maximum in
+                     route?.observeSheetMaximum(maximum)
+                 }
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -2163,6 +2163,9 @@
+             #if canImport(UIKit)
+             let tf = NativelyTextField()
+             tf.backgroundColor = .clear
++            if ProcessInfo.processInfo.arguments.contains("--native-retained-dialog-probe") {
++                tf.accessibilityIdentifier = "retained-dialog-editor-\(UUID().uuidString)"
++            }
+             return tf
+             #else
+             return NativelyTextField()
+--- a/native/android/src/main/kotlin/com/natively/android/NativelySheetFragment.kt
++++ b/native/android/src/main/kotlin/com/natively/android/NativelySheetFragment.kt
+@@ -34,6 +34,9 @@
+     var interactionStarted: (() -> Unit)? = null
+     var terminalHidden: (() -> Unit)? = null
+ 
++    private val retainedDialogTrial: Boolean
++        get() = activity?.intent?.getBooleanExtra("natively_retained_dialog_probe", false) == true
++
+     private var options: NativelySheetOptions? = null
+     private var contentId = 0
+     private var initialOptionsApplied = false
+@@ -73,6 +76,11 @@
+ 
+     override fun onCreateDialog(state: Bundle?): Dialog {
+         options?.bool(10)?.let { isCancelable = it }
++        if (retainedDialogTrial) {
++            return Dialog(requireContext(), com.google.android.material.R.style.Theme_Material3_DayNight_Dialog).apply {
++                setCanceledOnTouchOutside(options?.bool(11) ?: true)
++            }
++        }
+         return BottomSheetDialog(requireContext(), theme).apply {
+             options?.bool(11)?.let { setCanceledOnTouchOutside(it) }
+         }
+@@ -100,13 +108,22 @@
+     override fun onViewCreated(view: View, state: Bundle?) {
+         if (sessionClosed) return
+         if (options?.stops?.isNotEmpty() == true) route.prepareSheetGeometry = ::applyStopGeometry
+-        route.synchronizeSheetSurface = ::synchronizeSheetSurface
++        if (!retainedDialogTrial) route.synchronizeSheetSurface = ::synchronizeSheetSurface
+         childFragmentManager.beginTransaction().setReorderingAllowed(true)
+             .add(contentId, route).commitNow()
+     }
+ 
+     override fun onStart() {
+         super.onStart()
++        if (retainedDialogTrial) {
++            val density = resources.displayMetrics.density
++            requireDialog().window?.apply {
++                setGravity(android.view.Gravity.CENTER)
++                setLayout((328 * density).roundToInt(), (310 * density).roundToInt())
++                setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
++            }
++            return
++        }
+         applyInitialOptions()
+         val native = dialog as? BottomSheetDialog
+         val window = native?.window
+@@ -362,7 +379,7 @@
+         check(!sessionClosed && !dismissalObserved)
+         if (dismissalRequested) return
+         dismissalRequested = true
+-        (requireDialog() as BottomSheetDialog).cancel()
++        if (retainedDialogTrial) requireDialog().dismiss() else (requireDialog() as BottomSheetDialog).cancel()
+     }
+ 
+     fun publishReconciliation() {

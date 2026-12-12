@@ -44,6 +44,32 @@ void main() {
       expect(proposals, [true, true, false]);
       expect(tester.widget<Switch>(switchFinder).onChanged, isNull);
     });
+
+    testWidgets('drag uses current requested value on $platform', (tester) async {
+      final proposals = <bool>[];
+      Future<void> rebuild(bool value) {
+        return tester.pumpWidget(
+          _SwitchCase(
+            platform: platform,
+            adaptive: adaptive,
+            value: value,
+            onChanged: proposals.add,
+          ),
+        );
+      }
+
+      await rebuild(true);
+      final center = tester.getCenter(find.byType(Switch));
+      final pointer = await tester.startGesture(center + const Offset(10, 0));
+      await pointer.moveBy(const Offset(-25, 0));
+      await pointer.moveBy(const Offset(-25, 0));
+      await tester.pump();
+      await rebuild(false);
+      await pointer.up();
+      await tester.pumpAndSettle();
+
+      expect(proposals, isEmpty);
+    });
   }
 }
 

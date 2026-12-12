@@ -1,0 +1,86 @@
+package com.natively.android
+
+import android.app.Activity
+import android.content.Intent
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.core.widget.NestedScrollView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
+
+class RefreshOwnershipProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test fun compareReleaseAndCancellationWithStockAndNativelyChildren() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val activity = resumedActivity()
+        for ((name, nested) in listOf("stock" to true, "nativelyNested" to true, "nativelyDirect" to false)) {
+            val release = measure(activity, name, nested, MotionEvent.ACTION_UP)
+            val cancel = measure(activity, name, nested, MotionEvent.ACTION_CANCEL)
+            println("REFRESH_ANDROID_PROBE $name released=$release cancelled=$cancel")
+            assertEquals(1, release)
+        }
+    }
+
+    private fun measure(activity: Activity, name: String, nested: Boolean, terminal: Int): Int {
+        lateinit var swipe: SwipeRefreshLayout
+        val calls = AtomicInteger()
+        instrumentation.runOnMainSync {
+            swipe = SwipeRefreshLayout(activity)
+            swipe.setOnRefreshListener { calls.incrementAndGet() }
+            val scroll: View = if (name == "stock") {
+                NestedScrollView(activity).apply {
+                    addView(TextView(activity).apply { height = 2400; text = "Stock scroll" })
+                }
+            } else {
+                NativelyScrollView(activity).apply {
+                    contentHeight = 1200.0
+                    isNestedScrollingEnabled = nested
+                }
+            }
+            swipe.setOnChildScrollUpCallback { _, _ -> scroll.scrollY > 0 }
+            swipe.addView(scroll)
+            activity.addContentView(swipe, FrameLayout.LayoutParams(-1, -1))
+        }
+        instrumentation.waitForIdleSync()
+        val down = SystemClock.uptimeMillis()
+        fun send(action: Int, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 330f, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
+        send(MotionEvent.ACTION_DOWN, 210f)
+        for (index in 1..15) {
+            SystemClock.sleep(22)
+            send(MotionEvent.ACTION_MOVE, 210f + index * 35f)
+        }
+        send(terminal, 735f)
+        SystemClock.sleep(600)
+        instrumentation.runOnMainSync { (swipe.parent as FrameLayout).removeView(swipe) }
+        return calls.get()
+    }
+
+    private fun resumedActivity(): Activity {
+        repeat(60) {
+            var activity: Activity? = null
+            instrumentation.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull()
+            }
+            activity?.let { return it }
+            SystemClock.sleep(50)
+        }
+        error("Disposable activity never resumed.")
+    }
+}

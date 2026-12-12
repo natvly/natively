@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('null initial date opens the current month without selecting a day', (tester) async {
+    final results = <DateTime?>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(builder: (context) {
+        return TextButton(
+          onPressed: () async {
+            results.add(await showDatePicker(
+              context: context,
+              firstDate: DateTime(2024, 2, 28, 23, 59),
+              lastDate: DateTime(2024, 3, 1, 0, 1),
+              currentDate: DateTime(2024, 2, 28),
+            ));
+          },
+
+          child: const Text('Open dates'),
+        );
+      }),
+    ));
+    await tester.tap(find.text('Open dates'));
+    await tester.pumpAndSettle();
+    expect(find.text('February 2024'), findsOneWidget);
+    final ok = find.widgetWithText(TextButton, 'OK');
+    expect(tester.widget<TextButton>(ok).onPressed, isNotNull);
+    await tester.tap(ok);
+    await tester.pumpAndSettle();
+    expect(results, [null]);
+
+    await tester.tap(find.text('Open dates'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('29'));
+    await tester.pumpAndSettle();
+    await tester.tap(ok);
+    await tester.pumpAndSettle();
+    expect(results, [null, DateTime(2024, 2, 29)]);
+  });
+
+  testWidgets('UTC inputs contribute their calendar components and return local midnight', (tester) async {
+    final results = <DateTime?>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(builder: (context) {
+        return TextButton(
+          onPressed: () async {
+            results.add(await showDatePicker(
+              context: context,
+              firstDate: DateTime.utc(2024, 2, 29, 23),
+              lastDate: DateTime.utc(2024, 2, 29, 1),
+              initialDate: DateTime.utc(2024, 2, 29, 22),
+            ));
+          },
+
+          child: const Text('Open only day'),
+        );
+      }),
+    ));
+    await tester.tap(find.text('Open only day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(results.single, DateTime(2024, 2, 29));
+    expect(results.single!.isUtc, isFalse);
+  });
+}

@@ -1,6 +1,6 @@
 # Natively
 
-Natively is intended to be an open-source Dart application framework for building applications with real native platform UI.
+Natively is a Dart application framework for building applications with real native platform UI.
 
 The long-term goal is simple:
 
@@ -240,3 +240,8 @@ The initial architectural research is preserved at:
 `docs/research/natively-framework-research.md`
 
 It is informational only. Accepted ADRs and normative specifications take precedence.
+
+## Licence
+
+Natively's original code is licensed under [Apache-2.0](LICENSE).
+See [NOTICE](NOTICE) for third-party attributions and applicable terms.

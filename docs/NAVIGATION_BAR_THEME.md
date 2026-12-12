@@ -119,3 +119,12 @@ per-bar options.
 Construct a new theme with a field omitted to clear it. `copyWith`
 retains the current value for a null argument.
 [Theme decision](adr/0060-navigation-bar-application-theme.md).
+
+
+### Selected iOS destination
+
+Set `IOSNavigationBarThemeData.selectedItemColor` to tint the selected native
+tab icon and label independently of the application accent. Use different
+values in the light and dark themes. Omitting the override restores the
+bar’s inherited tint. Template icons follow the tint. Original-color artwork
+retains its own colors.

@@ -1,0 +1,38 @@
+import UIKit
+
+@main
+final class ProgressReferenceApp: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let controller = UIViewController()
+        controller.view.backgroundColor = .systemBackground
+
+        let bar = UIProgressView(progressViewStyle: .default)
+        bar.frame = CGRect(x: 40, y: 210, width: 250, height: bar.intrinsicContentSize.height)
+        bar.progress = 0.4
+        bar.accessibilityLabel = "Reference bar"
+        bar.isAccessibilityElement = true
+        controller.view.addSubview(bar)
+
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.sizeToFit()
+        spinner.frame.origin = CGPoint(x: 40, y: 300)
+        spinner.accessibilityLabel = "Reference spinner"
+        spinner.isAccessibilityElement = true
+        controller.view.addSubview(spinner)
+        spinner.startAnimating()
+
+        let metrics = UILabel(frame: CGRect(x: 40, y: 370, width: 300, height: 40))
+        metrics.accessibilityIdentifier = "Stock progress layout heights"
+        metrics.text = "\(bar.intrinsicContentSize.height),\(spinner.intrinsicContentSize.height)"
+        controller.view.addSubview(metrics)
+
+        window.rootViewController = controller
+        self.window = window
+        window.makeKeyAndVisible()
+        return true
+    }
+}

@@ -1,0 +1,147 @@
+package com.natively.android
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.util.Log
+import android.view.Gravity
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.LinearLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.checkbox.MaterialCheckBox.STATE_CHECKED
+import com.google.android.material.checkbox.MaterialCheckBox.STATE_INDETERMINATE
+import com.google.android.material.checkbox.MaterialCheckBox.STATE_UNCHECKED
+import org.junit.Assert.*
+import org.junit.Test
+
+class CheckboxRuntimeProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val stockEvents = mutableListOf<Int>()
+    private val cycleEvents = mutableListOf<Int>()
+    private lateinit var stock: MaterialCheckBox
+    private lateinit var cycle: MaterialCheckBox
+
+    @Test fun compareStockAndControlledCycles() {
+        val app = instrumentation.targetContext
+        val launch = app.packageManager.getLaunchIntentForPackage(app.packageName)!!
+        app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        waitFor { node("Accept changes") != null }
+        instrumentation.runOnMainSync {
+            val activity = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).single()
+            val theme = NativelyAndroidHost.shared.registry.values
+                .first { it.contentDescription == "Accept changes" }.context
+            stock = MaterialCheckBox(theme).apply {
+                contentDescription = "Stock checkbox"
+                addOnCheckedStateChangedListener { _, state -> stockEvents += state }
+            }
+            cycle = CyclingCheckbox(theme).apply {
+                contentDescription = "Cyclic checkbox"
+                addOnCheckedStateChangedListener { _, state -> cycleEvents += state }
+            }
+
+            val container = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                addView(stock, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                addView(cycle, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            activity.setContentView(container)
+        }
+
+        waitFor { node("Stock checkbox") != null && node("Cyclic checkbox") != null }
+        tap("Stock checkbox")
+        waitFor { stockEvents == listOf(STATE_CHECKED) }
+        tap("Stock checkbox")
+        waitFor { stockEvents == listOf(STATE_CHECKED, STATE_UNCHECKED) }
+
+        instrumentation.runOnMainSync { stock.checkedState = STATE_INDETERMINATE }
+        assertTrue(node("Stock checkbox")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        waitFor { stockEvents.size == 4 }
+        assertEquals(listOf(STATE_CHECKED, STATE_UNCHECKED, STATE_INDETERMINATE, STATE_CHECKED), stockEvents)
+
+        var originalBounds: Rect? = null
+        for ((i, expected) in listOf(STATE_CHECKED, STATE_INDETERMINATE, STATE_UNCHECKED).withIndex()) {
+            assertTrue(node("Cyclic checkbox")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            waitFor { cycleEvents.size == i + 1 && cycleEvents.last() == expected }
+            val current = node("Cyclic checkbox")!!
+            assertEquals("android.widget.CheckBox", current.className)
+            assertTrue(current.isCheckable)
+            assertEquals(expected == STATE_CHECKED, current.isChecked)
+            val bounds = Rect().also(current::getBoundsInScreen)
+            if (originalBounds == null) originalBounds = bounds
+            assertEquals(originalBounds, bounds)
+            Log.i("CheckboxRuntimeProbe", "state=$expected checked=${current.isChecked} desc=${current.contentDescription} extras=${current.extras}")
+        }
+
+        tap("Cyclic checkbox", cancel = true)
+        instrumentation.waitForIdleSync()
+        assertEquals(listOf(STATE_CHECKED, STATE_INDETERMINATE, STATE_UNCHECKED), cycleEvents)
+
+        tap("Cyclic checkbox")
+        waitFor { cycleEvents.size == 4 && cycleEvents.last() == STATE_CHECKED }
+        instrumentation.runOnMainSync { cycle.isEnabled = false }
+        waitFor { node("Cyclic checkbox")?.isEnabled == false }
+        assertFalse(node("Cyclic checkbox")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        assertEquals(4, cycleEvents.size)
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            instrumentation.runOnMainSync {
+                cycle.checkedState = STATE_INDETERMINATE
+                ViewCompat.setStateDescription(cycle, "Mixed")
+            }
+            waitFor { node("Cyclic checkbox")?.let { AccessibilityNodeInfoCompat.wrap(it).stateDescription } == "Mixed" }
+            Log.i("CheckboxRuntimeProbe", "compat=Mixed baselineChecked=${node("Cyclic checkbox")!!.isChecked}")
+        }
+        Log.i("CheckboxRuntimeProbe", "stock=$stockEvents cycle=$cycleEvents bounds=$originalBounds")
+    }
+
+    private fun tap(label: String, cancel: Boolean = false) {
+        val rect = Rect().also(node(label)!!::getBoundsInScreen)
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, if (cancel) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+                rect.exactCenterX(), rect.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
+    }
+
+    private fun node(label: String): AccessibilityNodeInfo? {
+        fun find(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (node.contentDescription?.toString() == label) return node
+            for (i in 0 until node.childCount) find(node.getChild(i))?.let { return it }
+            return null
+        }
+        return find(instrumentation.uiAutomation.rootInActiveWindow)
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        repeat(50) {
+            instrumentation.waitForIdleSync()
+            if (condition()) return
+            SystemClock.sleep(100)
+        }
+        fail("Checkbox probe state was not reached.")
+    }
+
+    private class CyclingCheckbox(context: Context) : MaterialCheckBox(context) {
+        override fun toggle() {
+            checkedState = when (checkedState) {
+                STATE_UNCHECKED -> STATE_CHECKED
+                STATE_CHECKED -> STATE_INDETERMINATE
+                else -> STATE_UNCHECKED
+            }
+        }
+    }
+}

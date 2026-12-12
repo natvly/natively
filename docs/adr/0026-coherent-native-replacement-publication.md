@@ -784,6 +784,41 @@ Stable no-slot publications and publications that already issued OPEN keep
 their exact native PUBLISHED requirements. The wire ABI and native
 interaction owners are unchanged.
 
+For a UIKit no-slot removal, the logical boundary is still the registered
+native node. The host resolves its physical child owner through the same
+container used for ordinary insertion. A Liquid Glass view hosts children
+in its public `contentView`, and an older UIKit glass material hosts them in
+its foreground view. OPEN, STAGE, drawable evidence and PUBLISH use that
+owner consistently. The logical parent, index and identity checks continue
+to apply. The rule does not admit new candidate replacements or change the
+wire.
+
+The same ordinary-removal proof applies when reassembly changes a property
+or event registration on the surviving direct parent in the frame that deletes
+its child. In that case a geometry-only hold cannot represent the completed
+update, even when all ancestors retain their frames. Before OPEN, the ordinary
+differ can deliver both changes atomically. Once OPEN exists, the native hold
+and its existing validation remain authoritative.
+
+#### Ordinary removal from a retained, non-presented subtree
+
+Approved on 4 December 2026. Before OPEN, reuse the ordinary-removal
+proof for a single ordinary subtree under an already covered retained
+page. The operation applies the deletion and completed reflow together
+against the acknowledged snapshot. It uses one optional synchronous
+guarded commit with the ordinary mutation bytes and the old subtree root
+ID. Hosts without the entry point retain existing admission behavior.
+
+The native page owner validates that the exact page is still retained
+below the committed top, physically detached, and outside a transition,
+retirement or active native interaction. A detached window alone is
+insufficient. The host checks the exact removed subtree and unchanged
+retained hierarchy before effects. Existing focus, gesture and scope
+restrictions apply. A rejected guard leaves the baseline and pending
+admission intact. The initial implementation admits the verified UIKit
+page path. Other platform and presentation owners keep existing behavior
+until they can independently prove the same conditions.
+
 #### Reuse the existing ordinary UIView candidate contract
 
 Both current native STAGE validators require the initial candidate root to be a

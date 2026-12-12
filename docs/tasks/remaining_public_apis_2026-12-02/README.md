@@ -1,10 +1,10 @@
 # Public API implementation inventory
 
-The initial inventory checks `package:natively/natively.dart` and the existing
-implementation, specifications, and ADRs. Every entry below was absent from that
-application import at intake. The 31 requested entries include each of the
-three top-level functions individually. A working native primitive, similarly
-named API, or research prototype does not establish public admission.
+The inventory follows the 33 assessed names. The 32 positive assessments are
+in scope, including `WidgetSpan` and `SelectionArea` below the table and the
+three top-level functions counted individually. `Drawer` is excluded.
+The verified count is **12 of 32**. Stock probes and pending approvals do
+not count as verified public admissions.
 
 The first slice uses the existing Dart layout owner. Subsequent slices must
 resolve native ownership questions and verify each API against the pinned
@@ -16,30 +16,30 @@ Flutter baseline before export. See the [API audit](../../API_FIDELITY.md) and
 | `AspectRatio` | Single-child box layout and constraint fitting | Implemented and verified, experimental |
 | `FractionallySizedBox` | Single-child box layout and directional alignment | Implemented and verified, experimental |
 | `Wrap` | Existing ordered multi-child layout and native rectangular clip | Implemented and verified, experimental |
-| `Switch` | Stock UIKit switch and existing MDC dependency | [Proposal under review](switch-proposal.md) |
-| `Checkbox` | Native menu checked commands exist with different semantics | Pending native control audit |
-| `Radio` | Choice behavior and selection group ownership need audit | Pending native control audit |
-| `Slider` | Native range and value control ownership need audit | Pending native control audit |
-| `RangeSlider` | Two-thumb support must be established on both platforms | Pending native control audit |
-| `SegmentedButton` | Existing native navigation selection does not cover segmented controls | Pending native control audit |
+| `Switch` | Stock UIKit switch and existing MDC dependency | [Implemented, public admission pending](switch-validation.md) |
+| `Checkbox` | Stock Android tri-state control. iOS candidate uses a native button and system symbols. | [Native representation and API review](checkbox-decision.md) |
+| `Radio` | Stock MDC direct-child mutual exclusion and native radio role | [iOS representation and Flutter group ownership pending](radio-decision.md) |
+| `Slider` | Stock UIKit and MDC continuous range controls | [Implemented and verified, experimental](slider-validation.md) |
+| `RangeSlider` | MDC has two-thumb input, iOS needs a shared native range owner | [iOS native capability decision](range-slider-decision.md) |
+| `SegmentedButton` | UIKit and MDC own stock single selection | [Implemented and verified, experimental](segmented-button-validation.md) |
 | `DropdownMenu` | Search/input and MenuAnchor exist with separate ownership | Pending native interaction audit |
-| `showDatePicker` | Existing native presentation and route lifecycle | Pending picker contract audit |
-| `showTimePicker` | Existing native presentation and route lifecycle | Pending picker contract audit |
-| `AlertDialog` | Existing navigation and sheet ownership, with native dialog evidence | Pending dialog contract audit |
-| `showDialog` | Existing navigation and presentation, including results | Pending dialog contract audit |
+| `showDatePicker` | UIKit `UICalendarView` and stock MDC date dialog | [Implemented and verified, experimental](date-picker-validation.md) |
+| `showTimePicker` | Existing UIKit sheet and a stock Android MDC dialog | [Implemented and verified, experimental](time-picker-validation.md) |
+| `AlertDialog` | Stock UIKit and MDC presentation, including resolved Material 3 Expressive in the tested app | [Implemented and verified, experimental](alert-dialog-validation.md) |
+| `showDialog` | Centered UIKit widget presentation and Material custom panel, with direct native stock alerts | [Implemented and verified, experimental](dialog-extensions-validation.md) |
 | `SnackBar` | Audit native transient presentation, action and timing | Pending native contract audit |
 | `ScaffoldMessenger` | Audit lifetime and ownership across retained routes and Scaffolds | Pending native contract audit |
-| `LinearProgressIndicator` | Existing native progress indicator subsystem | Pending linear mapping audit |
+| `LinearProgressIndicator` | UIKit determinate bar or unknown-progress spinner, MDC linear in both modes | [Implemented and verified, experimental](linear-progress-validation.md) |
 | `TabBar` | Existing navigation destinations and pager are separate public surfaces | Pending selection and indicator audit |
 | `TabBarView` | Existing PageView owns native paging | Pending pager and tab controller audit |
-| `Drawer` | Existing AppBar leading and route presentation | Pending drawer ownership audit |
-| `RefreshIndicator` | Existing native primary scroll associations | Pending scroll gesture audit |
+| `Drawer` | Existing AppBar leading and route presentation | Excluded from the 32 positive assessments |
+| `RefreshIndicator` | UIKit attachment and AndroidX direct interception on ordinary vertical scrolls | [Implemented and verified, experimental](refresh-indicator-validation.md) |
 | `Dismissible` | Existing native gesture research | Pending gesture and removal audit |
 | `ReorderableListView` | Existing lazy list layout and identity | Pending reorder ownership audit |
 | `CustomScrollView` | Existing lazy viewport and sliver delegate geometry | Pending sliver composition audit |
 | `SliverAppBar` | Existing native collapsing AppBars, with different public contract | Pending sliver and native chrome audit |
-| `AnimatedOpacity` | [Stock paint, hit-testing and accessibility probes](animation-boundaries.md#animatedopacity) | Compositing and lifecycle proof pending |
-| `AnimatedSize` | [Pinned layout oracle and ownership proposal](animation-boundaries.md#animatedsize) | Proposal under review |
+| `AnimatedOpacity` | [Stock paint, hit-testing and accessibility probes](animation-boundaries.md#animatedopacity) | [Visible overflow blocks the current compositor candidates](animation-boundaries.md#visible-overflow-comparison) |
+| `AnimatedSize` | [Pinned layout oracle and verified shared layout policy](animated-size-validation.md) | Implemented and verified, experimental |
 | `AnimatedSwitcher` | Existing reconciliation and native animation lifecycle | Pending overlapping child identity audit |
 | `Hero` | Existing UIKit and Android navigation transition owners | Pending shared-element transition audit |
 | `GestureDetector` | Existing [native-first probes and withdrawn ADR](../gesture_detector_2026-11-25/README.md) | Blocked under current ownership and complete-admission decision |
@@ -53,6 +53,8 @@ child lifecycle, accessibility and selection in both native text systems.
 evidence of native selection across separate mounted controls on both platforms,
 or a separately approved change to cross-view selection ownership. Existing
 editing and selection inside individual native text controls stay independent.
+The [text ownership review](text-selection-boundaries.md) records the attachment
+and selection capabilities needed before reconsidering either API.
 
 Initial cross-platform mapping reviews are recorded for the
 [native controls](control-preflight.md) and

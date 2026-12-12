@@ -1,0 +1,130 @@
+// Disposable fixture. Append to the managed Runner's SceneDelegate.swift.
+// After its app window is created, set TimePickerSheetProbe.shared.window.
+@MainActor
+final class TimePickerSheetProbe: NSObject, UIGestureRecognizerDelegate {
+    static let shared = TimePickerSheetProbe()
+    weak var window: UIWindow?
+
+    private weak var picker: UIDatePicker?
+    private weak var host: UIView?
+    private var lastEvent = 12 * 60 + 34
+    private var changes = 0
+    private var armed = false
+
+    private let zone = TimeZone(secondsFromGMT: 0)!
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar
+    }
+
+    func prepare(attempt: Int = 0) {
+        if attempt == 0 {
+            picker = nil
+            host = nil
+            armed = false
+            changes = 0
+            lastEvent = 12 * 60 + 34
+        }
+        guard attempt < 60 else { return }
+        guard let root = window?.rootViewController,
+              let sheet = presentedSheet(root),
+              let marker = firstView(in: sheet.view, where: { view in
+                  (view as? UILabel)?.text == "Native clock control slot"
+              }) else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                self?.prepare(attempt: attempt + 1)
+            }
+            return
+        }
+
+        let picker = UIDatePicker()
+        picker.datePickerMode = .time
+        picker.preferredDatePickerStyle = .wheels
+        picker.locale = Locale(identifier: "en_GB")
+        picker.calendar = calendar
+        picker.timeZone = zone
+        picker.date = calendar.date(from: DateComponents(year: 2001, month: 1, day: 15, hour: 12, minute: 34))!
+        picker.accessibilityIdentifier = "Native probe clock wheels"
+        picker.addTarget(self, action: #selector(changed(_:)), for: .valueChanged)
+
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(observeEdit(_:)))
+        pan.cancelsTouchesInView = false
+        pan.delegate = self
+        picker.addGestureRecognizer(pan)
+
+        let anchor = marker.convert(marker.bounds, to: sheet.view)
+        picker.frame = CGRect(x: (sheet.view.bounds.width - 312) / 2, y: anchor.midY - 100,
+                              width: 312, height: 200)
+        marker.isHidden = true
+        sheet.view.addSubview(picker)
+        self.picker = picker
+        host = sheet.view
+    }
+
+    func arm() { armed = true }
+
+    func selection() -> UInt32 {
+        guard let picker else { return UInt32.max }
+        let live = minuteOfDay(picker)
+        print("IOS_TIME_SHEET_CONFIRM current=\(live) lastEvent=\(lastEvent) changes=\(changes)")
+        return UInt32(live) | UInt32(lastEvent) << 16
+    }
+
+    @objc private func changed(_ picker: UIDatePicker) {
+        lastEvent = minuteOfDay(picker)
+        changes += 1
+    }
+
+    @objc private func observeEdit(_ pan: UIPanGestureRecognizer) {
+        guard armed, pan.state == .ended, let host else { return }
+        armed = false
+        let button = firstView(in: host) { view in
+            guard let button = view as? UIButton else { return false }
+            return button.accessibilityLabel == "Confirm clock" || button.currentTitle == "Confirm clock"
+        } as? UIButton
+        print("IOS_TIME_SHEET_IMMEDIATE confirmButton=\(button != nil)")
+        button?.sendActions(for: .primaryActionTriggered)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    private func minuteOfDay(_ picker: UIDatePicker) -> Int {
+        let parts = calendar.dateComponents([.hour, .minute], from: picker.date)
+        return parts.hour! * 60 + parts.minute!
+    }
+
+    private func presentedSheet(_ controller: UIViewController) -> UIViewController? {
+        if let presented = controller.presentedViewController {
+            if presented.presentationController is UISheetPresentationController { return presented }
+            if let sheet = presentedSheet(presented) { return sheet }
+        }
+        return controller.children.lazy.compactMap(presentedSheet).first
+    }
+
+    private func firstView(in view: UIView, where matches: (UIView) -> Bool) -> UIView? {
+        if matches(view) { return view }
+        for child in view.subviews {
+            if let match = firstView(in: child, where: matches) { return match }
+        }
+        return nil
+    }
+}
+
+@_cdecl("natively_time_probe_prepare")
+func natively_time_probe_prepare() {
+    MainActor.assumeIsolated { TimePickerSheetProbe.shared.prepare() }
+}
+
+@_cdecl("natively_time_probe_arm")
+func natively_time_probe_arm() {
+    MainActor.assumeIsolated { TimePickerSheetProbe.shared.arm() }
+}
+
+@_cdecl("natively_time_probe_selection")
+func natively_time_probe_selection() -> UInt32 {
+    MainActor.assumeIsolated { TimePickerSheetProbe.shared.selection() }
+}

@@ -1,0 +1,41 @@
+import XCTest
+
+final class DatePickerStockTests: XCTestCase {
+    @MainActor
+    func testStockCalendarSelectsLeapDayAndAcceptsTheFinalDay() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["--date-picker-stock-probe", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let open = app.buttons["Calendar without selection"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(done.isEnabled)
+        let leap = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "February 29")).firstMatch
+        XCTAssertTrue(leap.exists, app.debugDescription)
+        leap.tap()
+        XCTAssertTrue(done.isEnabled, app.debugDescription)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Result 2024-2-29"].waitForExistence(timeout: 6), app.debugDescription)
+
+        app.buttons["Calendar final day"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8))
+        XCTAssertTrue(done.isEnabled)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Result 2024-3-1"].waitForExistence(timeout: 6))
+
+        app.buttons["Inline with initial date"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout: 8))
+        XCTAssertTrue(done.isEnabled)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["Result 2024-2-29"].waitForExistence(timeout: 6))
+
+        open.tap()
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+        cancel.tap()
+        XCTAssertTrue(app.staticTexts["Result null"].waitForExistence(timeout: 6))
+    }
+}

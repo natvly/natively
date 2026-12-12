@@ -1,0 +1,65 @@
+import XCTest
+
+final class SwitchDriverTests: XCTestCase {
+    @MainActor
+    func testMountedSwitchAgainstStockAndControlledInput() {
+        let reference = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        reference.launch()
+        let stock = reference.switches["Reference switch"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 10), reference.debugDescription)
+        let stockSize = stock.frame.size
+        XCTAssertEqual(stock.value as? String, "0")
+        stock.tap()
+        XCTAssertEqual(stock.value as? String, "1")
+        reference.terminate()
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let accept = app.switches["Accept changes"]
+        let reject = app.switches["Reject changes"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(reject.exists)
+        XCTAssertEqual(accept.frame.width, stockSize.width, accuracy: 1)
+        XCTAssertEqual(accept.frame.height, stockSize.height, accuracy: 1)
+        XCTAssertEqual(accept.value as? String, "0")
+        XCTAssertTrue(accept.isEnabled)
+
+        accept.tap()
+        XCTAssertTrue(app.staticTexts["Accepted true / proposals 1"].waitForExistence(timeout: 4))
+        XCTAssertEqual(accept.value as? String, "1")
+
+        reject.tap()
+        XCTAssertEqual(reject.value as? String, "0")
+        reject.tap()
+        XCTAssertEqual(reject.value as? String, "0")
+
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(accept.isEnabled)
+        XCTAssertEqual(accept.value as? String, "1")
+        app.buttons["Toggle enabled"].tap()
+
+        app.buttons["Resize switch"].tap()
+        XCTAssertTrue(accept.exists)
+        XCTAssertEqual(accept.value as? String, "1")
+        XCTAssertGreaterThanOrEqual(accept.frame.width, stockSize.width - 1)
+        app.buttons["Resize switch"].tap()
+
+        app.buttons["Schedule explicit change"].tap()
+        let right = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
+        let left = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.24, dy: 0.5))
+        right.press(forDuration: 0.15, thenDragTo: left, withVelocity: .slow, thenHoldForDuration: 1.55)
+        XCTAssertTrue(app.staticTexts["Accepted false / proposals 1"].waitForExistence(timeout: 5))
+        XCTAssertEqual(accept.value as? String, "0")
+
+        left.press(forDuration: 0.08, thenDragTo: right)
+        XCTAssertTrue(app.staticTexts["Accepted true / proposals 2"].waitForExistence(timeout: 4))
+        XCTAssertEqual(accept.value as? String, "1")
+
+        app.buttons["Schedule rebuild / runs 0"].tap()
+        right.press(forDuration: 0.15, thenDragTo: left, withVelocity: .slow, thenHoldForDuration: 1.55)
+        XCTAssertTrue(app.buttons["Schedule rebuild / runs 1"].exists)
+        XCTAssertTrue(app.staticTexts["Accepted false / proposals 3"].waitForExistence(timeout: 4))
+        XCTAssertEqual(accept.value as? String, "0")
+        app.terminate()
+    }
+}

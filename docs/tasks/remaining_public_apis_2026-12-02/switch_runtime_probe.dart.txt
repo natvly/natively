@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:natively/natively.dart';
+// ignore: implementation_imports
+import 'package:natively_widgets/src/switch.dart';
+
+void main() => runApp(const NativeApp(home: _SwitchLab()));
+
+class _SwitchLab extends StatefulWidget {
+  const _SwitchLab();
+
+  @override
+  State<_SwitchLab> createState() => _SwitchLabState();
+}
+
+class _SwitchLabState extends State<_SwitchLab> {
+  bool _accepted = false;
+  bool _disabled = false;
+  bool _wider = false;
+  int _proposals = 0;
+  int _rebuilds = 0;
+  Timer? _pendingWrite;
+
+  void _accept(bool value) {
+    print('SWITCH_ACCEPT $value');
+    setState(() {
+      _accepted = value;
+      _proposals++;
+    });
+  }
+
+  void _reject(bool value) {
+    print('SWITCH_REJECT $value');
+  }
+
+  void _scheduleWrite() {
+    _pendingWrite?.cancel();
+    _pendingWrite = Timer(const Duration(milliseconds: 1400), () {
+      print('SWITCH_EXPLICIT_WRITE ${!_accepted}');
+      setState(() => _accepted = !_accepted);
+    });
+  }
+
+  void _scheduleRebuild() {
+    _pendingWrite?.cancel();
+    _pendingWrite = Timer(const Duration(milliseconds: 1400), () {
+      setState(() => _rebuilds++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pendingWrite?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppBar(title: Text('Switch acceptance')),
+
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Accepted $_accepted / proposals $_proposals'),
+
+            const SizedBox(height: 10),
+
+            SizedBox(
+              width: _wider ? 180 : null,
+              height: _wider ? 70 : null,
+
+              child: Switch(
+                key: const ValueKey('accepted'),
+                value: _accepted,
+                onChanged: _disabled ? null : _accept,
+                semanticsLabel: 'Accept changes',
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Switch(
+              value: false,
+              onChanged: _reject,
+              semanticsLabel: 'Reject changes',
+            ),
+
+            const SizedBox(height: 10),
+
+            TextButton(
+              onPressed: () => setState(() => _wider = !_wider),
+
+              child: const Text('Resize switch'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _disabled = !_disabled),
+
+              child: const Text('Toggle enabled'),
+            ),
+
+            TextButton(
+              onPressed: _scheduleWrite,
+
+              child: const Text('Schedule explicit change'),
+            ),
+
+            TextButton(
+              onPressed: _scheduleRebuild,
+
+              child: Text('Schedule rebuild / runs $_rebuilds'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

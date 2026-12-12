@@ -1,0 +1,127 @@
+import 'dart:async';
+
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _DateProbe()));
+
+class _DateProbe extends StatefulWidget {
+  const _DateProbe();
+
+  @override
+  State<_DateProbe> createState() => _DateProbeState();
+}
+
+class _DateProbeState extends State<_DateProbe> {
+  var _count = 0;
+  var _result = 'none';
+
+  Future<void> _open(
+    DateTime first,
+    DateTime last, {
+    DateTime? initial,
+    bool programmatic = false,
+  }) async {
+    final navigator = Navigator.of(context);
+    final Future<DateTime?> pending;
+    try {
+      pending = showDatePicker(
+        context: context,
+        firstDate: first,
+        lastDate: last,
+        initialDate: initial,
+        routeSettings: const RouteSettings(name: 'date-probe'),
+      );
+    } on UnsupportedError {
+      _publish('unavailable');
+      return;
+    }
+    if (programmatic) {
+      unawaited(Future<void>.delayed(const Duration(seconds: 2), () {
+        if (navigator.canPop()) navigator.pop<DateTime>();
+      }));
+    }
+    final result = await pending;
+    if (result == null) {
+      _publish('null');
+    } else {
+      _publish('${result.year}-${result.month}-${result.day} ${result.isUtc ? 'utc' : 'local'}');
+    }
+  }
+
+  Future<void> _openTime() async {
+    final value = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 12, minute: 34),
+    );
+    _publish('time ${value?.hour}:${value?.minute}');
+  }
+
+  void _publish(String result) {
+    if (!mounted) return;
+    setState(() {
+      _count++;
+      _result = result;
+    });
+    print('DATE_PICKER_RESULT $_count $result');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Date capability ${isDatePickerSupported(context)}'),
+
+            Text('Date result $_count $_result'),
+
+            TextButton(
+              onPressed: () => _open(DateTime(2024, 2, 28), DateTime(2024, 2, 29)),
+
+              child: const Text('Open empty'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(
+                DateTime.utc(2024, 2, 29, 23),
+                DateTime.utc(2024, 2, 29, 1),
+                initial: DateTime.utc(2024, 2, 29, 22),
+              ),
+
+              child: const Text('Open one day'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(
+                DateTime(1969, 12, 31),
+                DateTime(1970, 1, 2),
+                initial: DateTime(1969, 12, 31),
+              ),
+
+              child: const Text('Open before epoch'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(
+                DateTime(2024, 3, 1),
+                DateTime(2024, 3, 1),
+                initial: DateTime(2024, 3, 1),
+                programmatic: true,
+              ),
+
+              child: const Text('Open then pop'),
+            ),
+
+            TextButton(
+              onPressed: _openTime,
+
+              child: const Text('Open time'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

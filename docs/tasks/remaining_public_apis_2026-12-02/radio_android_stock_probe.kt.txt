@@ -1,0 +1,92 @@
+package com.natively.android
+
+import android.content.Intent
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import android.widget.RadioGroup
+import androidx.fragment.app.FragmentActivity
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.radiobutton.MaterialRadioButton
+import org.junit.Assert.*
+import org.junit.Test
+
+class RadioStockProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test fun directRadioChildrenShareNativeSelectionButNestedRadioDoesNot() {
+        val context = instrumentation.targetContext
+        context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val deadline = SystemClock.uptimeMillis() + 8000
+        var resumed: FragmentActivity? = null
+        while (resumed == null && SystemClock.uptimeMillis() < deadline) {
+            instrumentation.runOnMainSync {
+                resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<FragmentActivity>().firstOrNull()
+            }
+            SystemClock.sleep(60)
+        }
+        val activity = requireNotNull(resumed)
+        var failure: Throwable? = null
+        instrumentation.runOnMainSync {
+            failure = runCatching { verify(activity) }.exceptionOrNull()
+        }
+        failure?.let { throw it }
+    }
+
+    private fun verify(activity: FragmentActivity) {
+        val group = RadioGroup(activity)
+        val first = control(activity, "First native choice")
+        val second = control(activity, "Second native choice")
+        val nested = control(activity, "Nested native choice")
+        val disabled = control(activity, "Disabled native choice").apply { isEnabled = false }
+        val nestedContainer = FrameLayout(activity).apply { addView(nested) }
+        group.addView(first)
+        group.addView(second)
+        group.addView(disabled)
+        group.addView(nestedContainer)
+        activity.findViewById<ViewGroup>(android.R.id.content).addView(group)
+
+        val selected = mutableListOf<Int>()
+        var secondActivations = 0
+        second.setOnClickListener { secondActivations++ }
+        group.setOnCheckedChangeListener { _, id -> selected.add(id) }
+        assertTrue(activate(first))
+        assertTrue(activate(second))
+        val firstAfterSelection = first.isChecked
+        assertFalse(firstAfterSelection)
+        assertTrue(second.isChecked)
+        assertEquals(listOf(first.id, second.id), selected)
+
+        assertTrue(activate(second))
+        assertEquals(2, secondActivations)
+        assertTrue(second.isChecked)
+        assertEquals(2, selected.size)
+        val node = second.createAccessibilityNodeInfo()
+        try {
+            assertEquals("android.widget.RadioButton", node.className.toString())
+            assertTrue(node.isCheckable && node.isChecked)
+        } finally {
+            node.recycle()
+        }
+
+        assertTrue(activate(nested))
+        assertTrue(second.isChecked && nested.isChecked)
+        assertEquals(second.id, group.checkedRadioButtonId)
+        assertFalse(activate(disabled))
+        assertFalse(disabled.isChecked)
+        println("MDC_RADIO direct selection exclusive; repeat click preserved selection; nested check independent")
+    }
+
+    private fun control(activity: FragmentActivity, title: String) = MaterialRadioButton(activity).apply {
+        text = title
+        id = View.generateViewId()
+    }
+
+    private fun activate(view: View) = view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null)
+}

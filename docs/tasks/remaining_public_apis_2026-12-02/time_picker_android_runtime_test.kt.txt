@@ -1,0 +1,138 @@
+package com.natively.android
+
+import android.content.Intent
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.EditorInfo
+import android.widget.Checkable
+import android.widget.EditText
+import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.R
+import com.google.android.material.timepicker.MaterialTimePicker
+import org.junit.Assert.*
+import org.junit.Test
+
+class TimePickerRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test fun settlesOneTypedResultPerNativeDialog() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        awaitText("Picker capability true")
+        val activity = resumedActivity()
+
+        click("Open late")
+        val first = awaitPicker(activity)
+        instrumentation.runOnMainSync {
+            assertEquals(23, first.hour)
+            assertEquals(58, first.minute)
+            val dialog = first.requireDialog()
+            assertTrue(dialog.findViewById<View>(R.id.material_timepicker_mode_button).performClick())
+            val field = dialog.findViewById<ViewGroup>(R.id.material_minute_text_input)
+            (field as Checkable).isChecked = true
+            val edit = requireNotNull(editor(field))
+            edit.requestFocus()
+            edit.selectAll()
+            assertTrue(edit.onCreateInputConnection(EditorInfo())!!.setComposingText("07", 1))
+            assertEquals("07", edit.text.toString())
+            assertEquals(7, first.minute)
+            assertTrue(dialog.findViewById<View>(R.id.material_timepicker_ok_button)
+                .performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        }
+        awaitText("Result 1 23:7")
+
+        click("Open midnight")
+        val second = awaitPicker(activity)
+        instrumentation.runOnMainSync {
+            assertNotSame(first, second)
+            assertEquals(0, second.hour)
+            assertEquals(0, second.minute)
+            first.dismiss()
+            assertTrue(second.requireDialog().isShowing)
+            assertTrue(second.requireDialog().findViewById<View>(R.id.material_timepicker_cancel_button)
+                .performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        }
+        awaitText("Result 2 null")
+
+        click("Open noon")
+        val backPicker = awaitPicker(activity)
+        waitFor("dialog window focus") {
+            var focused = false
+            instrumentation.runOnMainSync { focused = backPicker.requireDialog().window?.decorView?.hasWindowFocus() == true }
+            Unit.takeIf { focused }
+        }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        awaitText("Result 3 null")
+
+        click("Open then pop")
+        awaitPicker(activity)
+        awaitText("Result 4 null")
+
+        click("Open midnight")
+        val last = awaitPicker(activity)
+        instrumentation.runOnMainSync {
+            assertTrue(last.requireDialog().findViewById<View>(R.id.material_timepicker_ok_button).performClick())
+        }
+        awaitText("Result 5 0:0")
+        println("ANDROID_TIME_PICKER_RUNTIME composing=23:07 cancel=1 back=1 pop=1 midnight=00:00")
+    }
+
+    private fun click(text: String) {
+        val node = awaitText(text)
+        val button = if (node.isClickable) node else node.parent
+        assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    private fun awaitText(text: String): AccessibilityNodeInfo = waitFor(text) {
+        instrumentation.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText(text)
+            ?.firstOrNull { it.text?.toString() == text }
+    }
+
+    private fun resumedActivity(): FragmentActivity = waitFor("resumed Activity") {
+        var activity: FragmentActivity? = null
+        instrumentation.runOnMainSync {
+            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<FragmentActivity>().firstOrNull()
+        }
+        activity
+    }
+
+    private fun awaitPicker(activity: FragmentActivity): MaterialTimePicker = waitFor("stock dialog") {
+        var shown: MaterialTimePicker? = null
+        instrumentation.runOnMainSync { shown = pickerIn(activity.supportFragmentManager) }
+        shown
+    }
+
+    private fun pickerIn(manager: FragmentManager): MaterialTimePicker? = manager.fragments.firstNotNullOfOrNull {
+        if (it is MaterialTimePicker) {
+            it.takeIf { it.isResumed && it.dialog?.isShowing == true && it.dialog?.window?.attributes?.alpha == 1f }
+        } else if (it.isAdded) {
+            pickerIn(it.childFragmentManager)
+        } else null
+    }
+
+    private fun editor(view: View): EditText? {
+        if (view is EditText) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) editor(view.getChildAt(index))?.let { return it }
+        }
+        return null
+    }
+
+    private fun <T> waitFor(description: String, read: () -> T?): T {
+        val deadline = SystemClock.uptimeMillis() + 8000
+        while (SystemClock.uptimeMillis() < deadline) {
+            read()?.let { return it }
+            SystemClock.sleep(70)
+        }
+        error("Timed out waiting for $description")
+    }
+}

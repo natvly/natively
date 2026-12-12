@@ -1,0 +1,36 @@
+import XCTest
+
+final class CheckboxProbeTests: XCTestCase {
+    @MainActor
+    func testNativeSymbolButtonsExposeDistinctValues() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        app.launch()
+        for name in ["Toggle trait checkbox", "Button trait checkbox"] {
+            let item = app.descendants(matching: .any)[name].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 8), app.debugDescription)
+            XCTAssertTrue(item.isEnabled)
+            XCTAssertEqual(item.label, name)
+            let frame = item.frame
+            let role = item.elementType
+            var observed: [String] = []
+            for expected in ["Unchecked", "Checked", "Mixed", "Unchecked"] {
+                XCTAssertEqual(item.value as? String, expected)
+                XCTAssertEqual(item.frame, frame)
+                XCTAssertEqual(item.label, name)
+                XCTAssertEqual(item.elementType, role)
+                observed.append(item.value as? String ?? "nil")
+                if observed.count < 4 { item.tap() }
+            }
+            print("CHECKBOX_PROBE \(name) type=\(role.rawValue) value=\(observed) frame=\(frame)")
+        }
+
+        let disabled = app.descendants(matching: .any)["Disabled checkbox"].firstMatch
+        XCTAssertTrue(disabled.exists)
+        XCTAssertFalse(disabled.isEnabled)
+        let point = disabled.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        point.tap()
+        XCTAssertEqual(disabled.value as? String, "Unchecked")
+        print("CHECKBOX_PROBE_TREE \(app.debugDescription)")
+        app.terminate()
+    }
+}

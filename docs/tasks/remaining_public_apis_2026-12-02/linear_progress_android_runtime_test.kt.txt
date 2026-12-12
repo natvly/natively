@@ -1,0 +1,103 @@
+package com.natively.android
+
+import android.content.Intent
+import android.os.SystemClock
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import org.junit.Assert.*
+import org.junit.Test
+
+class LinearProgressRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation get() = instrumentation.uiAutomation
+
+    @Test fun retainedModeSwitchesAndPassiveAccessibility() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        await { node("Import progress")?.rangeInfo?.current == .4f }
+        val progress = mounted()
+        val width = progress.width
+        var stockHeight = 0
+        instrumentation.runOnMainSync {
+            val stock = LinearProgressIndicator(progress.context)
+            stock.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), 0)
+            stockHeight = stock.measuredHeight
+            assertEquals(stockHeight, progress.height)
+        }
+        assertEquals("40%", state(node("Import progress")!!))
+
+        click("Unknown")
+        await {
+            val info = node("Import progress")
+            info != null && info.rangeInfo == null && state(info) == null
+        }
+        assertSame(progress, mounted())
+        assertEquals(stockHeight, progress.height)
+        await {
+            var active = false
+            instrumentation.runOnMainSync { active = progress.isIndeterminate && progress.indeterminateDrawable?.isVisible == true }
+            active
+        }
+        assertFalse(node("Import progress")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+
+        click("Hide progress")
+        await { node("Import progress") == null }
+        instrumentation.runOnMainSync { assertNotEquals(true, progress.indeterminateDrawable?.isVisible) }
+        click("Show progress")
+        await { node("Import progress") != null }
+        assertSame(progress, mounted())
+
+        click("Known 65")
+        await { node("Import progress")?.rangeInfo?.current == .65f }
+        assertEquals("65%", state(node("Import progress")!!))
+        assertSame(progress, mounted())
+        instrumentation.runOnMainSync {
+            assertFalse(progress.isIndeterminate)
+            assertNotEquals(true, progress.indeterminateDrawable?.isVisible)
+        }
+        click("Resize progress")
+        await { progress.width < width }
+        assertSame(progress, mounted())
+        assertEquals(stockHeight, progress.height)
+        println("LINEAR_PROGRESS_ANDROID known=0.4,0.65 height=$stockHeight widths=$width,${progress.width}")
+    }
+
+    private fun state(info: AccessibilityNodeInfo) =
+        AccessibilityNodeInfoCompat.wrap(info).stateDescription?.toString()
+
+    private fun mounted(): NativelyLinearProgress {
+        lateinit var progress: NativelyLinearProgress
+        instrumentation.runOnMainSync {
+            progress = NativelyAndroidHost.shared.registry.values.filterIsInstance<NativelyLinearProgress>()
+                .single { it.contentDescription == "Import progress" }
+        }
+        return progress
+    }
+
+    private fun click(label: String) {
+        assertTrue(label, node(label)!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    private fun node(label: String): AccessibilityNodeInfo? {
+        fun visit(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (node.contentDescription?.toString() == label || node.text?.toString() == label) return node
+            for (i in 0 until node.childCount) visit(node.getChild(i))?.let { return it }
+            return null
+        }
+        return visit(automation.rootInActiveWindow)
+    }
+
+    private fun await(condition: () -> Boolean) {
+        repeat(100) {
+            instrumentation.waitForIdleSync()
+            if (condition()) return
+            SystemClock.sleep(75)
+        }
+        fail("Expected native progress state did not arrive.")
+    }
+}

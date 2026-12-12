@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('opacity affects paint outside an unclipped group', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(_Surface(boundary: key, opacity: 1));
+    expect(await tester.runAsync(() => _sample(key, 120, 90)), [255, 0, 0, 255]);
+    expect(await tester.runAsync(() => _sample(key, 180, 90)), [255, 0, 0, 255]);
+
+    await tester.pumpWidget(_Surface(boundary: key, opacity: .5));
+    await tester.pumpAndSettle();
+    final inside = (await tester.runAsync(() => _sample(key, 120, 90)))!;
+    final overflow = (await tester.runAsync(() => _sample(key, 180, 90)))!;
+    expect(overflow, inside);
+    expect(inside[0], 255);
+    expect(inside[1], inInclusiveRange(126, 129));
+    expect(inside[2], inside[1]);
+  });
+}
+
+Future<List<int>> _sample(GlobalKey boundary, int x, int y) async {
+  final render = boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final image = await render.toImage();
+  try {
+    final pixels = (await image.toByteData())!;
+    final start = (image.width * y + x) * 4;
+    return [for (var index = 0; index < 4; index++) pixels.getUint8(start + index)];
+  } finally {
+    image.dispose();
+  }
+}
+
+class _Surface extends StatelessWidget {
+  const _Surface({required this.boundary, required this.opacity});
+
+  final GlobalKey boundary;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+
+      child: Align(
+        alignment: Alignment.topLeft,
+
+        child: RepaintBoundary(
+          key: boundary,
+
+          child: SizedBox(
+            width: 300,
+            height: 210,
+
+            child: ColoredBox(
+              color: Colors.white,
+
+              child: Stack(
+                clipBehavior: Clip.none,
+
+                children: [
+                  Positioned(
+                    left: 50,
+                    top: 60,
+                    width: 100,
+                    height: 80,
+
+                    child: AnimatedOpacity(
+                      opacity: opacity,
+                      duration: const Duration(milliseconds: 120),
+
+                      child: const OverflowBox(
+                        alignment: Alignment.centerLeft,
+                        minWidth: 150,
+                        maxWidth: 150,
+
+                        child: ColoredBox(color: Color(0xffff0000)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,29 @@
+import XCTest
+
+final class SegmentedStockTests: XCTestCase {
+    @MainActor
+    func testStockRequiredSelection() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        app.launch()
+        let daily = app.buttons["Daily"]
+        let weekly = app.buttons["Weekly"]
+        let monthly = app.buttons["Monthly"]
+        XCTAssertTrue(daily.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(daily.isSelected)
+        XCTAssertTrue(weekly.isEnabled)
+        XCTAssertFalse(monthly.isEnabled)
+        daily.tap()
+        XCTAssertTrue(app.staticTexts["Selected 0 / callbacks 0"].exists)
+        weekly.tap()
+        XCTAssertTrue(app.staticTexts["Selected 1 / callbacks 1"].exists)
+        XCTAssertTrue(weekly.isSelected)
+        weekly.tap()
+        XCTAssertTrue(app.staticTexts["Selected 1 / callbacks 1"].exists)
+        print("STOCK_SEGMENT_IOS frames \(daily.frame), \(weekly.frame), \(monthly.frame)")
+        app.buttons["Disable stock segments"].tap()
+        let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Stock selection")).firstMatch
+        XCTAssertTrue(report.exists)
+        print("STOCK_SEGMENT_DISABLED \(report.label) selectedTrait=\(weekly.isSelected) enabled=\(weekly.isEnabled)")
+        app.terminate()
+    }
+}

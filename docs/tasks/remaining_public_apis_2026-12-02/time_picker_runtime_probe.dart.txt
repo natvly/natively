@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:natively/natively.dart';
+
+void main() {
+  runApp(const NativeApp(home: _PickerProbe()));
+}
+
+class _PickerProbe extends StatefulWidget {
+  const _PickerProbe();
+
+  @override
+  State<_PickerProbe> createState() => _PickerProbeState();
+}
+
+class _PickerProbeState extends State<_PickerProbe> {
+  var _count = 0;
+  var _result = 'none';
+
+  Future<void> _open(TimeOfDay initialTime, {bool programmatic = false}) async {
+    final navigator = Navigator.of(context);
+    final Future<TimeOfDay?> pending;
+    try {
+      pending = showTimePicker(
+        context: context,
+        initialTime: initialTime,
+        routeSettings: const RouteSettings(name: 'time-probe'),
+      );
+    } on UnsupportedError {
+      setState(() {
+        _count++;
+        _result = 'unavailable';
+      });
+      print('TIME_PICKER_RESULT $_count unavailable');
+      return;
+    }
+    if (programmatic) {
+      unawaited(Future<void>.delayed(const Duration(seconds: 2), () {
+        if (navigator.canPop()) navigator.pop<TimeOfDay>();
+      }));
+    }
+    final result = await pending;
+    if (!mounted) return;
+    setState(() {
+      _count++;
+      _result = result == null ? 'null' : '${result.hour}:${result.minute}';
+    });
+    print('TIME_PICKER_RESULT $_count $_result');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Picker capability ${isTimePickerSupported(context)}'),
+
+            Text('Result $_count $_result'),
+
+            TextButton(
+              onPressed: () => _open(const TimeOfDay(hour: 12, minute: 34)),
+
+              child: const Text('Open noon'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(const TimeOfDay(hour: 23, minute: 58)),
+
+              child: const Text('Open late'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(const TimeOfDay(hour: 0, minute: 0)),
+
+              child: const Text('Open midnight'),
+            ),
+
+            TextButton(
+              onPressed: () => _open(
+                const TimeOfDay(hour: 7, minute: 15),
+                programmatic: true,
+              ),
+
+              child: const Text('Open then pop'),
+            ),
+
+            TextButton(
+              onPressed: () {
+                unawaited(Navigator.of(context).push(NativePageRoute<void>(
+                  builder: (_) => const _OrdinaryRoute(),
+                )));
+              },
+
+              child: const Text('Open ordinary route'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OrdinaryRoute extends StatelessWidget {
+  const _OrdinaryRoute();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+
+          child: const Text('Close ordinary route'),
+        ),
+      ),
+    );
+  }
+}

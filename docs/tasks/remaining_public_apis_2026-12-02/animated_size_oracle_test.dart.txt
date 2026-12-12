@@ -64,15 +64,85 @@ void main() {
     expect(height(), 190);
     expect(calls, 0);
   });
+
+  testWidgets('AnimatedSize retargets a running stable child transition', (
+    tester,
+  ) async {
+    var calls = 0;
+
+    Future<void> childHeight(double height) {
+      return tester.pumpWidget(_SizeCase(height: height, onEnd: () => calls++));
+    }
+
+    double height() => tester.getSize(find.byType(AnimatedSize)).height;
+
+    await childHeight(40);
+    await childHeight(120);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(height(), closeTo(60, 0.001));
+
+    await childHeight(100);
+    expect(height(), closeTo(60, 0.001));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(height(), closeTo(70, 0.001));
+    expect(calls, 0);
+    await tester.pumpAndSettle();
+    expect(height(), 100);
+    expect(calls, 1);
+  });
+
+  testWidgets('AnimatedSize aligns an oversized child inside a clipped box', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const _SizeCase(height: 40, alignment: Alignment.bottomRight),
+    );
+    await tester.pumpWidget(
+      const _SizeCase(height: 120, alignment: Alignment.bottomRight),
+    );
+    final animated = find.byType(AnimatedSize);
+    final child = find.byKey(_SizeCase.content);
+    expect(tester.getSize(animated).height, 40);
+    expect(tester.getSize(child).height, 120);
+    expect(tester.getTopLeft(child).dy, -80);
+    expect(animated, paints..clipRect(rect: const Rect.fromLTWH(0, 0, 80, 40)));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(child), tester.getTopLeft(animated));
+  });
+
+  testWidgets('AnimatedSize tracks a child with its own animation', (
+    tester,
+  ) async {
+    var calls = 0;
+    await tester.pumpWidget(const _SizeCase(height: 40, driveChild: true));
+    await tester.pumpWidget(
+      _SizeCase(height: 120, driveChild: true, onEnd: () => calls++),
+    );
+    for (var i = 0; i < 11; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(tester.getSize(find.byType(AnimatedSize)).height, 120);
+    expect(tester.getTopLeft(find.byKey(_SizeCase.sibling)).dy, 120);
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+  });
 }
 
 class _SizeCase extends StatelessWidget {
-  const _SizeCase({required this.height, required this.onEnd});
+  const _SizeCase({
+    required this.height,
+    this.onEnd,
+    this.alignment = AlignmentDirectional.topStart,
+    this.driveChild = false,
+  });
 
   static const sibling = ValueKey('sibling');
+  static const content = ValueKey('content');
 
   final double height;
-  final VoidCallback onEnd;
+  final VoidCallback? onEnd;
+  final AlignmentGeometry alignment;
+  final bool driveChild;
 
   @override
   Widget build(BuildContext context) {
@@ -88,12 +158,26 @@ class _SizeCase extends StatelessWidget {
 
           children: [
             AnimatedSize(
-              alignment: AlignmentDirectional.topStart,
+              alignment: alignment,
               duration: const Duration(seconds: 1),
               reverseDuration: const Duration(milliseconds: 100),
               onEnd: onEnd,
 
-              child: SizedBox(width: 80, height: height),
+              child: driveChild
+                  ? AnimatedContainer(
+                      key: content,
+                      duration: const Duration(milliseconds: 500),
+                      width: 80,
+                      height: height,
+                      color: const Color(0xffff0000),
+                    )
+                  : SizedBox(
+                      key: content,
+                      width: 80,
+                      height: height,
+
+                      child: const ColoredBox(color: Color(0xffff0000)),
+                    ),
             ),
 
             const SizedBox(key: sibling, width: 20, height: 20),

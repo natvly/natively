@@ -1,0 +1,59 @@
+import XCTest
+
+final class TimePickerSheetProbeTests: XCTestCase {
+    @MainActor
+    func testImmediateWheelConfirmationAndNativeDismissal() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let open = app.buttons["Open native clock sheet"]
+        guard open.waitForExistence(timeout: 15) else {
+            XCTFail(app.debugDescription)
+            return
+        }
+
+        open.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        app.buttons["Confirm clock"].tap()
+        XCTAssertTrue(app.staticTexts["Results 1"].waitForExistence(timeout: 5))
+        let initial = "Selected 754 / last native event 754"
+        XCTAssertTrue(app.staticTexts[initial].exists)
+
+        open.tap()
+        let hours = app.pickerWheels.firstMatch
+        XCTAssertTrue(hours.waitForExistence(timeout: 10))
+        app.buttons["Confirm at next edit end"].tap()
+        hours.swipeUp(velocity: .fast)
+        XCTAssertTrue(app.staticTexts["Results 2"].waitForExistence(timeout: 7), app.debugDescription)
+        let edited = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Selected")).firstMatch
+        XCTAssertTrue(edited.exists)
+        print("IOS_TIME_XCUITEST_IMMEDIATE \(edited.label)")
+
+        open.tap()
+        let settledWheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(settledWheel.waitForExistence(timeout: 10))
+        let initialWheel = settledWheel.value as? String
+        settledWheel.swipeUp(velocity: .fast)
+        XCTAssertNotEqual(settledWheel.value as? String, initialWheel)
+        app.buttons["Confirm clock"].tap()
+        XCTAssertTrue(app.staticTexts["Results 3"].waitForExistence(timeout: 5))
+        let settled = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Selected")).firstMatch
+        XCTAssertTrue(settled.exists)
+        XCTAssertNotEqual(settled.label, initial)
+        print("IOS_TIME_XCUITEST_SETTLED \(settled.label)")
+
+        open.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Cancel clock"].tap()
+        XCTAssertTrue(app.staticTexts["Results 4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Cancelled"].exists)
+
+        open.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 10))
+        let upper = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.079))
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.79))
+        upper.press(forDuration: 0.05, thenDragTo: lower)
+        XCTAssertTrue(app.staticTexts["Results 5"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Cancelled"].exists)
+        app.terminate()
+    }
+}

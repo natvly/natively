@@ -1,0 +1,162 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    for (final adaptive in [false, true]) {
+      testWidgets('$platform adaptive=$adaptive preserves callback ownership', (
+        tester,
+      ) async {
+        await _verifyRetainedAlert(tester, platform, adaptive);
+      });
+    }
+  }
+}
+
+Future<void> _verifyRetainedAlert(
+  WidgetTester tester,
+  TargetPlatform platform,
+  bool adaptive,
+) async {
+  final results = <int?>[];
+  Size? callerSize;
+  Size? builderSize;
+  NavigatorState? callerNavigator;
+  NavigatorState? builderNavigator;
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(platform: platform),
+
+      home: Builder(
+        builder: (context) {
+          return TextButton(
+            onPressed: () async {
+              callerSize = MediaQuery.sizeOf(context);
+              callerNavigator = Navigator.of(context);
+
+              results.add(
+                await showDialog<int>(
+                  context: context,
+                  builder: (dialogContext) {
+                    builderSize = MediaQuery.sizeOf(dialogContext);
+                    builderNavigator = Navigator.of(dialogContext);
+
+                    return _AlertContents(
+                      adaptive: adaptive,
+                      usesCupertino: adaptive && platform == TargetPlatform.iOS,
+                    );
+                  },
+                ),
+              );
+            },
+
+            child: const Text('Open dialog'),
+          );
+        },
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open dialog'));
+  await tester.pumpAndSettle();
+  expect(
+    find.byType(CupertinoAlertDialog),
+    adaptive && platform == TargetPlatform.iOS ? findsOneWidget : findsNothing,
+  );
+  final windowingEnabled = const String.fromEnvironment(
+    'FLUTTER_ENABLED_FEATURE_FLAGS',
+  ).split(',').contains('windowing');
+  expect(
+    builderNavigator,
+    windowingEnabled ? isNot(same(callerNavigator)) : same(callerNavigator),
+  );
+  expect(builderSize, callerSize);
+  final field = find.byKey(const ValueKey('draft'));
+  expect(tester.getSize(field).width, isNot(builderSize!.width));
+  await tester.enterText(field, 'retained');
+  await tester.tap(find.text('Update in place'));
+  await tester.pumpAndSettle();
+  expect(results, isEmpty);
+  expect(find.text('retained'), findsOneWidget);
+  expect(find.text('Count 1'), findsOneWidget);
+
+  await tester.tap(find.text('Finish'));
+  await tester.pumpAndSettle();
+  expect(results, [1]);
+
+  await tester.tap(find.text('Open dialog'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Dismiss explicitly'));
+  await tester.pumpAndSettle();
+  expect(results, [1, null]);
+}
+
+class _AlertContents extends StatefulWidget {
+  const _AlertContents({required this.adaptive, required this.usesCupertino});
+
+  final bool adaptive;
+  final bool usesCupertino;
+
+  @override
+  State<_AlertContents> createState() => _AlertContentsState();
+}
+
+class _AlertContentsState extends State<_AlertContents> {
+  var _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final createAlert = widget.adaptive
+        ? AlertDialog.adaptive
+        : AlertDialog.new;
+    final title = Text('Count $_count');
+    const fieldKey = ValueKey('draft');
+    final content = widget.usesCupertino
+        ? const CupertinoTextField(key: fieldKey)
+        : const TextField(key: fieldKey);
+    final actions = <Widget>[
+      _AlertAction(
+        usesCupertino: widget.usesCupertino,
+        onPressed: () => setState(() => _count++),
+
+        child: const Text('Update in place'),
+      ),
+
+      _AlertAction(
+        usesCupertino: widget.usesCupertino,
+        onPressed: () => Navigator.of(context).pop(_count),
+
+        child: const Text('Finish'),
+      ),
+
+      _AlertAction(
+        usesCupertino: widget.usesCupertino,
+        onPressed: () => Navigator.of(context).pop(),
+
+        child: const Text('Dismiss explicitly'),
+      ),
+    ];
+
+    return createAlert(title: title, content: content, actions: actions);
+  }
+}
+
+class _AlertAction extends StatelessWidget {
+  const _AlertAction({
+    required this.usesCupertino,
+    required this.onPressed,
+    required this.child,
+  });
+
+  final bool usesCupertino;
+  final VoidCallback onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return usesCupertino
+        ? CupertinoDialogAction(onPressed: onPressed, child: child)
+        : TextButton(onPressed: onPressed, child: child);
+  }
+}

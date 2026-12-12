@@ -115,5 +115,45 @@ An optional `natively_<platform>_glass_fallback_version` equal to 1 admits
 the existing `GlassContainer` name and `glassAppearance` record on the new
 backings. There is no new wire record or opcode. Older and unrecognized
 hosts retain the ordinary padded child when the matching capability is absent.
+
+## Foreground morph amendment · 11 December 2026
+
+`GlassGroup(transition: GlassTransition.morph)` opts into a native presentation
+transition when surfaces enter or leave a mounted group. Dart still determines
+membership, identity and the final rectangles. A retained surface starts at its
+current presentation rectangle. The host may keep a decorative UIKit glass
+surface for an outgoing view until its animation finishes. That surface is
+outside the logical registry and exposes no input or accessibility. Initial
+attachment and ordinary layout changes without a membership change settle
+directly to their canonical frames.
+
+`GlassContainer(foregroundTransition: GlassForegroundTransition.blurAndFocus)`
+opts its passive Text, Image or Icon descendants into synchronized foreground
+blur. The host captures the native foreground only. Core Image filters that
+capture and Core Animation presents the transient versions in the same glass
+surface. Existing foregrounds remain native and preserve their logical identity
+and accessibility. The presentation is cancelled on detach or host reset. A
+reversal uses visible rectangles from the interrupted transition.
+
+Image acquisition keeps its existing lifecycle. A pending image supplies no
+pixels to the transition and appears normally when its native source finishes.
+A loaded image participating in the transition blurs and refocuses using its
+native rendered pixels. Siblings outside the glass group reach their final
+allocation in the ordinary commit.
+
+This is Class B native composition owned by `natively_widgets` and the iOS
+glass host. Optional capability `natively_ios_glass_morph_version` 1 enables the
+Boolean `glassMorph` and `glassForegroundBlur` properties on the existing group
+and surface, respectively. No new mutation opcode or measurement record is
+needed. Existing glass capability 2 is unchanged. Android, pre-Liquid-Glass
+iOS, older hosts, and Reduce Motion use ordinary layout and platform backings
+with readable foregrounds. Native controls such as editors remain live and sharp.
+
+Verification covers opt-in transport, older-host behavior, opening, closing,
+interruption, widget identity, and visible blur and refocus of Text, Image and
+Icon. The icon fixture is compared with the native SwiftUI reference. The API
+is a Natively extension. The pinned Flutter baseline has no GlassGroup or
+GlassContainer counterparts.
+
 The [adaptive surface task record](../tasks/adaptive_glass_fallback_2026-11-28.md)
 describes native alternatives, verification and constraints.

@@ -176,4 +176,4 @@ dart run tool/verify.dart
 
 ## Licence status
 
-Before external contributions are accepted, complete `docs/LICENSE_DECISION.md` and establish contribution licensing terms.
+Unless explicitly stated otherwise, contributions intentionally submitted for inclusion in Natively are licensed under Apache-2.0 as described in section 5 of [LICENSE](LICENSE). Preserve existing third-party notices and identify the source and licence of any third-party material you submit.

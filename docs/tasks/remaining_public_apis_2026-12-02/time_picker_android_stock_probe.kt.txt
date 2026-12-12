@@ -1,0 +1,116 @@
+package com.natively.android
+
+import android.content.Intent
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.EditorInfo
+import android.widget.Checkable
+import android.widget.EditText
+import androidx.fragment.app.FragmentActivity
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.R
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
+import org.junit.Assert.*
+import org.junit.Test
+
+class TimePickerStockProbe {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test fun confirmsComposingMinuteAndSeparatesDismissalSignals() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val host = resumedActivity()
+        val confirmation = mutableListOf<String>()
+        instrumentation.runOnMainSync {
+            val picker = show(host, confirmation, MaterialTimePicker.INPUT_MODE_KEYBOARD)
+            val field = picker.requireDialog().findViewById<ViewGroup>(R.id.material_minute_text_input)
+            (field as Checkable).isChecked = true
+            val edit = editor(field)!!
+            edit.requestFocus()
+            edit.selectAll()
+            val connection = edit.onCreateInputConnection(EditorInfo())!!
+            assertTrue(connection.setComposingText("07", 1))
+            assertEquals("07", edit.text.toString())
+            val minuteBeforeConfirm = picker.minute
+            val confirm = picker.requireDialog().findViewById<View>(R.id.material_timepicker_ok_button)
+            assertTrue(confirm.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+            println("MDC_TIME_COMPOSING minuteBeforeConfirm=$minuteBeforeConfirm typed=${edit.text}")
+        }
+        waitForDismissal(confirmation)
+        assertEquals(listOf("confirm:23:7", "dismiss"), confirmation)
+
+        val negative = mutableListOf<String>()
+        instrumentation.runOnMainSync {
+            val picker = show(host, negative)
+            val cancel = picker.requireDialog().findViewById<View>(R.id.material_timepicker_cancel_button)
+            assertTrue(cancel.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        }
+        waitForDismissal(negative)
+        assertEquals(listOf("negative", "dismiss"), negative)
+
+        val back = mutableListOf<String>()
+        instrumentation.runOnMainSync { show(host, back) }
+        instrumentation.waitForIdleSync()
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitForDismissal(back)
+        assertEquals(listOf("cancel", "dismiss"), back)
+
+        val programmatic = mutableListOf<String>()
+        instrumentation.runOnMainSync { show(host, programmatic).dismiss() }
+        waitForDismissal(programmatic)
+        assertEquals(listOf("dismiss"), programmatic)
+        println("MDC_TIME_PICKER confirm=$confirmation negative=$negative back=$back programmatic=$programmatic")
+    }
+
+    private fun show(
+        host: FragmentActivity,
+        events: MutableList<String>,
+        mode: Int = MaterialTimePicker.INPUT_MODE_CLOCK,
+    ): MaterialTimePicker = MaterialTimePicker.Builder()
+        .setTimeFormat(TimeFormat.CLOCK_24H).setHour(23).setMinute(58)
+        .setInputMode(mode).setTheme(R.style.Theme_Material3_DayNight_Dialog).build().also { picker ->
+            picker.addOnPositiveButtonClickListener { events.add("confirm:${picker.hour}:${picker.minute}") }
+            picker.addOnNegativeButtonClickListener { events.add("negative") }
+            picker.addOnCancelListener { events.add("cancel") }
+            picker.addOnDismissListener { events.add("dismiss") }
+            picker.showNow(host.supportFragmentManager, "stock-time-probe")
+        }
+
+    private fun editor(view: View): EditText? {
+        if (view is EditText) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) editor(view.getChildAt(index))?.let { return it }
+        }
+        return null
+    }
+
+    private fun waitForDismissal(events: MutableList<String>) {
+        repeat(80) {
+            var dismissed = false
+            instrumentation.runOnMainSync { dismissed = "dismiss" in events }
+            if (dismissed) return
+            SystemClock.sleep(50)
+        }
+        fail("Stock dialog did not finish: $events")
+    }
+
+    private fun resumedActivity(): FragmentActivity {
+        repeat(100) {
+            var activity: FragmentActivity? = null
+            instrumentation.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<FragmentActivity>().firstOrNull()
+            }
+            activity?.let { return it }
+            SystemClock.sleep(50)
+        }
+        error("Disposable activity never resumed.")
+    }
+}

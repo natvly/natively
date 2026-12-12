@@ -83,6 +83,11 @@ const groups = [
     ['try', '/contracts/navigation-bar/#group-and-customize-tabs-on-ipad', 'IOSNavigationSidebarGroup IOSNavigationSidebarSection IOSNavigationBarCustomization IOSTabCustomization IOSTabCustomizationPlacement'],
   ]],
   ['Routes and sheets', 'Native navigation; Experimental native sheet configuration; Router diagnostics', [
+    ['try', '/contracts/native-dialogs/#present-a-native-alert', 'AlertDialog AlertDialogAction showDialog'],
+    ['behavior', '/contracts/native-dialogs/#configure-platform-action-roles', 'AlertDialogActionStyle AndroidAlertDialogButton IOSAlertDialogAction AndroidAlertDialogAction'],
+    ['behavior', '/contracts/native-dialogs/#native-prompts-and-choices', 'AlertDialogField AlertDialogSubmission AndroidAlertDialogOptions AndroidAlertDismissal AndroidAlertListMode'],
+    ['behavior', '/contracts/native-dialogs/#live-stock-updates', 'AlertDialogController'],
+    ['behavior', '/contracts/native-dialogs/#present-retained-content', 'isDialogSupported'],
     ['try', '/navigation/#push-a-page-and-return-a-result', 'Navigator NavigatorState Route RouteSettings NativePageRoute'],
     ['try', '/navigation/#open-a-route-by-location', 'NativeRoute NativeRouteState Router'],
     ['try', '/contracts/native-sheets/#open-a-sheet-and-return-a-result', 'NavigationPresentation'],
@@ -92,14 +97,20 @@ const groups = [
     ['behavior', '/contracts/router-policy/#inspect-route-policy-failures', 'RouterPolicyException RouterPolicyFailureReason'],
     ['extension', '/contracts/router/#observe-committed-pages-with-a-routerdriver', 'RouterDriver RouterConfiguration RouterEntry RouterSnapshot RouterIntent RouterIntentKind NavigationPage'],
   ]],
+  ['Additional framework APIs', 'Layout; Native controls; Theme foundation', [
+    ['behavior', '/api/#find-a-starting-point', 'AnimatedAlign AnimatedContainer AnimatedPadding AnimatedPositioned AnimatedPositionedDirectional AnimatedSize AspectRatio ButtonThemeData ButtonSegment Divider DividerTheme DividerThemeData VerticalDivider FractionallySizedBox GlassForegroundTransition GlassTransition LinearProgressIndicator IOSListTileStyle IOSListViewStyle IOSTextStyle ListTile PageController PageView GroupedListThemeData DayPeriod TimeOfDay isTimePickerSupported showTimePicker isDatePickerSupported showDatePicker RefreshController RefreshIndicator Section SegmentedButton Slider Wrap WrapAlignment WrapCrossAlignment'],
+  ]],
   ['Theme and colors', 'Phase 15A: theme foundation; Material 3 Expressive foundation', [
     ['try', '/theming/#supply-light-and-dark-themes', 'Theme ThemeData ThemeMode Brightness Color ColorScheme Colors'],
+    ['try', '/colors/#choose-the-native-source', 'ColorSpace IOSSystemColor AndroidSystemColor AndroidColorAppearance AndroidSystemPalette AndroidSystemShade AndroidThemeColor resolveColor ColorSwatch MaterialColor MaterialAccentColor'],
     ['behavior', '/contracts/semantic-theme/#apply-a-light-and-a-dark-palette', 'DynamicSchemeVariant'],
     ['try', '/theming/#style-a-component', 'AppBarTheme AppBarThemeData AndroidAppBarThemeData IconThemeData'],
   ]],
 ];
 
 const options = [
+  ['try', '/colors/#choose-the-native-source', 'Color.iosSystem Color.androidSystem Color.androidPalette Color.androidTheme'],
+  ['try', '/colors/#floating-point-and-wide-gamut-values', 'Color.from Color.fromARGB Color.fromRGBO Color.withValues Color.toARGB32'],
   ['try', '/contracts/router-policy/#redirect-before-opening-a-page', 'Router.guard NativeRoute.guard'],
   ['try', '/theming/#use-android-system-colors', 'ThemeData.useSystemColors'],
   ['try', '/contracts/native-sheets/#ios-options-and-versions', 'IOSSheetDetent.content Navigator.supportsIOSSheetContentDetentOf'],

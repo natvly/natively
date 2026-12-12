@@ -1,0 +1,125 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('pinned onTapMove is disconnected even alongside onTap', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    for (final includeTap in [false, true]) {
+      await tester.pumpWidget(
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: includeTap ? () => calls.add('tap') : null,
+          onTapMove: (_) => calls.add('move'),
+
+          child: const SizedBox.expand(),
+        ),
+      );
+
+      final gesture = await tester.startGesture(const Offset(100, 100));
+      await gesture.moveBy(const Offset(2, 0));
+      await gesture.up();
+    }
+
+    expect(calls, ['tap']);
+  });
+
+  testWidgets('opaque and translucent overlay differ in sibling drag routing', (
+    tester,
+  ) async {
+    final taps = <HitTestBehavior>[];
+    final drags = <HitTestBehavior>{};
+    for (final behavior in HitTestBehavior.values) {
+      await tester.pumpWidget(
+        Stack(
+          fit: StackFit.expand,
+          alignment: Alignment.topLeft,
+
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragUpdate: (_) => drags.add(behavior),
+            ),
+
+            GestureDetector(
+              behavior: behavior,
+              onTap: () => taps.add(behavior),
+            ),
+          ],
+        ),
+      );
+
+      final gesture = await tester.startGesture(const Offset(100, 100));
+      await gesture.moveBy(const Offset(48, 0));
+      await gesture.moveBy(const Offset(20, 0));
+      await gesture.up();
+      await tester.tapAt(const Offset(100, 100));
+    }
+
+    expect(taps, [HitTestBehavior.opaque, HitTestBehavior.translucent]);
+    expect(drags, {HitTestBehavior.deferToChild, HitTestBehavior.translucent});
+  });
+
+  testWidgets('both nested candidates receive down and only the inner taps', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      GestureDetector(
+        onTapDown: (_) => calls.add('outerDown'),
+        onTapCancel: () => calls.add('outerCancel'),
+        onTap: () => calls.add('outerTap'),
+
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => calls.add('innerDown'),
+          onTap: () => calls.add('innerTap'),
+
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(const Offset(100, 100));
+    await tester.pump(kPressTimeout);
+    expect(calls, ['innerDown', 'outerDown']);
+    await gesture.up();
+    expect(calls, ['innerDown', 'outerDown', 'innerTap', 'outerCancel']);
+  });
+
+  testWidgets('trackpad conversion consumes pan and applies both factor axes', (
+    tester,
+  ) async {
+    final updates = <ScaleUpdateDetails>[];
+    await tester.pumpWidget(
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
+        supportedDevices: const {PointerDeviceKind.trackpad},
+        trackpadScrollCausesScale: true,
+        trackpadScrollToScaleFactor: const Offset(0.01, -0.02),
+        onScaleUpdate: updates.add,
+
+        child: const SizedBox.expand(),
+      ),
+    );
+
+    final gesture = await tester.createGesture(
+      kind: PointerDeviceKind.trackpad,
+    );
+    await gesture.panZoomStart(const Offset(100, 100));
+    await gesture.panZoomUpdate(
+      const Offset(100, 100),
+      pan: const Offset(40, -50),
+    );
+    await gesture.panZoomEnd();
+
+    expect(updates, isNotEmpty);
+    expect(updates.last.focalPoint, const Offset(100, 100));
+    expect(updates.last.scale, closeTo(math.exp(1.4), 0.00001));
+  });
+}

@@ -1,0 +1,73 @@
+// Copy to the managed Runner's SceneDelegate.swift and install only for the
+// --alert-settlement-probe launch condition.
+@MainActor
+final class AlertSettlementStockController: UIViewController {
+    private let result = UILabel()
+    private var actions = 0
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        result.text = "No alert result"
+        let fields = UIStackView(arrangedSubviews: [
+            button("Open stock alert", #selector(open)),
+            button("Open then dismiss alert", #selector(openThenDismiss)),
+            result,
+        ])
+        fields.axis = .vertical
+        fields.spacing = 20
+        fields.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(fields)
+        NSLayoutConstraint.activate([
+            fields.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            fields.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+        ])
+    }
+
+    @objc private func open() { _ = presentStockAlert() }
+
+    @objc private func openThenDismiss() {
+        let alert = presentStockAlert()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self, weak alert] in
+            guard let alert else { return }
+            alert.dismiss(animated: true) {
+                self?.record("programmatic", alert)
+            }
+        }
+    }
+
+    private func presentStockAlert() -> UIAlertController {
+        let alert = UIAlertController(title: "Stock alert", message: "A short native alert message.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Keep item", style: .default) { [weak self, weak alert] _ in
+            guard let self, let alert else { return }
+            self.record("keep", alert)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self, weak alert] _ in
+            guard let self, let alert else { return }
+            self.record("cancel", alert)
+        })
+        present(alert, animated: true)
+        return alert
+    }
+
+    private func record(_ kind: String, _ alert: UIAlertController) {
+        actions += 1
+        let attached = alert.presentingViewController != nil
+        let inWindow = alert.viewIfLoaded?.window != nil
+        let transitioning = alert.transitionCoordinator != nil
+        result.text = "\(kind) \(actions) attached \(attached) window \(inWindow) coordinator \(transitioning)"
+        print("IOS_ALERT_ACTION \(result.text!)")
+        if let coordinator = alert.transitionCoordinator {
+            coordinator.animate(alongsideTransition: nil) { _ in
+                print("IOS_ALERT_TRANSITION detached=\(alert.presentingViewController == nil)")
+            }
+        }
+    }
+
+    private func button(_ title: String, _ action: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.addTarget(self, action: action, for: .primaryActionTriggered)
+        return button
+    }
+}

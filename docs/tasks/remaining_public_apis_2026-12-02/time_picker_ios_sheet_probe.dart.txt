@@ -1,0 +1,115 @@
+import 'dart:ffi';
+
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _TimeProbe()));
+
+final _selection = DynamicLibrary.process().lookupFunction<
+    Uint32 Function(), int Function()>('natively_time_probe_selection');
+final _arm = DynamicLibrary.process().lookupFunction<
+    Void Function(), void Function()>('natively_time_probe_arm');
+final _prepare = DynamicLibrary.process().lookupFunction<
+    Void Function(), void Function()>('natively_time_probe_prepare');
+
+typedef _ClockResult = ({int current, int lastEvent});
+
+class _TimeProbe extends StatefulWidget {
+  const _TimeProbe();
+
+  @override
+  State<_TimeProbe> createState() => _TimeProbeState();
+}
+
+class _TimeProbeState extends State<_TimeProbe> {
+  int _finished = 0;
+  String _result = 'Waiting';
+
+  Future<void> _open(BuildContext context) async {
+    _prepare();
+    final result = await Navigator.of(context).push(
+      NativePageRoute<_ClockResult>(
+        presentation: NavigationPresentation.sheet(
+          ios: IOSSheetOptions(
+            detents: const [IOSSheetDetent.large],
+            prefersGrabberVisible: true,
+          ),
+        ),
+        builder: (_) => const _TimeSheet(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _finished++;
+      _result = result == null
+          ? 'Cancelled'
+          : 'Selected ${result.current} / last native event ${result.lastEvent}';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppBar(title: Text('Typed time result probe')),
+
+      body: Column(
+        children: [
+          Text('Results $_finished'),
+
+          Text(_result),
+
+          TextButton(
+            onPressed: () => _open(context),
+
+            child: const Text('Open native clock sheet'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimeSheet extends StatelessWidget {
+  const _TimeSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+
+        children: [
+          const SizedBox(
+            height: 220,
+            width: 300,
+
+            child: Center(child: Text('Native clock control slot')),
+          ),
+
+          TextButton(
+            onPressed: () {
+              final packed = _selection();
+              Navigator.pop<_ClockResult>(context, (
+                current: packed & 0xFFFF,
+                lastEvent: packed >> 16,
+              ));
+            },
+
+            child: const Text('Confirm clock'),
+          ),
+
+          TextButton(
+            onPressed: _arm,
+
+            child: const Text('Confirm at next edit end'),
+          ),
+
+          TextButton(
+            onPressed: () => Navigator.pop<_ClockResult>(context),
+
+            child: const Text('Cancel clock'),
+          ),
+        ],
+      ),
+    );
+  }
+}

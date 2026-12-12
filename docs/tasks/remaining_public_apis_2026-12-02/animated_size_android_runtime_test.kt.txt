@@ -1,0 +1,131 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Rect
+import android.os.SystemClock
+import android.util.Log
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.TextView
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.*
+import org.junit.Test
+
+class AnimatedSizeRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation get() = instrumentation.uiAutomation
+
+    @Test fun nativeFramesClippingAndCompletion() {
+        launch()
+        val base = requireNotNull(siblingY())
+        val original = siblingView()
+        val density = instrumentation.targetContext.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        click("Grow")
+        val growing = intermediateY(base + dp(7), base + dp(106))
+        val painted = requireNotNull(automation.takeScreenshot())
+        assertTrue(red(painted.getPixel(dp(20), growing - dp(12))))
+        assertFalse(red(painted.getPixel(dp(20), growing + dp(32))))
+        painted.recycle()
+        assertNotNull(node("Completions 0 / Hits 0"))
+        await { node("Completions 1 / Hits 0") != null }
+        assertEquals(dp(160).toFloat(), (requireNotNull(siblingY()) - base).toFloat(), 2f)
+        assertSame(original, siblingView())
+
+        click("Shrink")
+        val shrinking = intermediateY(base + dp(7), base + dp(153))
+        assertNotNull(node("Completions 1 / Hits 0"))
+        click("Retarget")
+        await { node("Completions 2 / Hits 0") != null }
+        assertEquals(dp(100).toFloat(), (requireNotNull(siblingY()) - base).toFloat(), 2f)
+        assertSame(original, siblingView())
+        click("Moving sibling")
+        await { node("Completions 2 / Hits 1") != null }
+        Log.i("AnimatedSizeProbe", "base=$base growing=$growing shrinking=$shrinking final=${siblingY()}")
+
+        click("Clip set")
+        await { node("Clip clear") != null }
+        click("Shrink")
+        await { node("Completions 3 / Hits 1") != null }
+        val unclippedBase = requireNotNull(siblingY())
+        assertEquals(base, unclippedBase)
+        click("Grow")
+        val unclipped = intermediateY(unclippedBase + dp(7), unclippedBase + dp(106))
+        val bare = requireNotNull(automation.takeScreenshot())
+        assertTrue(red(bare.getPixel(dp(20), unclipped + dp(32))))
+        bare.recycle()
+        Log.i("AnimatedSizeProbe", "unclipped=$unclipped")
+    }
+
+    @Test fun movingChildReachesItsEndpointWithoutOuterCompletion() {
+        launch()
+        val base = requireNotNull(siblingY())
+        val density = instrumentation.targetContext.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        click("Drive child")
+        val sample = intermediateY(base + dp(7), base + dp(150))
+        await(3300) { (siblingY() ?: 0) >= base + dp(158) }
+        assertEquals(dp(160).toFloat(), (requireNotNull(siblingY()) - base).toFloat(), 2f)
+        assertNotNull(node("Completions 0 / Hits 0"))
+        Log.i("AnimatedSizeProbe", "child_start=$base child_sample=$sample child_end=${siblingY()}")
+    }
+
+    private fun launch() {
+        val context = instrumentation.targetContext
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        await { node("Moving sibling") != null && node("Completions 0 / Hits 0") != null }
+    }
+
+    private fun click(label: String) {
+        await(2000) { node(label)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true }
+    }
+
+    private fun red(color: Int): Boolean {
+        Log.i("AnimatedSizeProbe", "pixel=${Color.red(color)},${Color.green(color)},${Color.blue(color)}")
+        return Color.red(color) > 200 && Color.green(color) < 90 && Color.blue(color) < 90
+    }
+
+    private fun siblingY(): Int? {
+        val sibling = node("Moving sibling") ?: return null
+        return Rect().also(sibling::getBoundsInScreen).top
+    }
+
+    private fun intermediateY(minimum: Int, maximum: Int): Int {
+        var y: Int? = null
+        await {
+            y = siblingY()
+            y != null && y!! in minimum..maximum
+        }
+        return y!!
+    }
+
+    private fun siblingView(): View {
+        lateinit var result: View
+        instrumentation.runOnMainSync {
+            result = NativelyAndroidHost.shared.registry.values.filterIsInstance<TextView>()
+                .single { it.contentDescription == "Moving sibling" || it.text.toString() == "Moving sibling" }
+        }
+        return result
+    }
+
+    private fun node(label: String): AccessibilityNodeInfo? {
+        fun find(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (node.contentDescription?.toString() == label || node.text?.toString() == label) return node
+            for (i in 0 until node.childCount) find(node.getChild(i))?.let { return it }
+            return null
+        }
+        return find(automation.rootInActiveWindow)
+    }
+
+    private fun await(timeoutMs: Int = 12_000, predicate: () -> Boolean) {
+        repeat(timeoutMs / 50) {
+            if (predicate()) return
+            SystemClock.sleep(50)
+        }
+        fail("Expected AnimatedSize native state did not arrive.")
+    }
+}

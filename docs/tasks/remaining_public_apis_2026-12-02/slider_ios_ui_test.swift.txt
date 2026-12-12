@@ -1,0 +1,108 @@
+import XCTest
+
+final class SliderDriverTests: XCTestCase {
+    @MainActor
+    func testTrackTapFollowsStockUIKit() throws {
+        let reference = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        reference.launch()
+        let stock = reference.sliders["Stock slider"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 10))
+        let before = try XCTUnwrap(stock.value as? String)
+        let offset = CGVector(dx: 0.67, dy: 0.5)
+        stock.coordinate(withNormalizedOffset: offset).tap()
+        let expected = try XCTUnwrap(stock.value as? String)
+        reference.terminate()
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let accept = app.sliders["Accept slider"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 30))
+        XCTAssertEqual(accept.value as? String, before)
+        accept.coordinate(withNormalizedOffset: offset).tap()
+        let actual = try XCTUnwrap(accept.value as? String)
+        let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Accepted ")).firstMatch
+        let reports = Int(report.label.split(separator: " ").last ?? "0") ?? 0
+        XCTAssertEqual(actual == before, expected == before)
+        XCTAssertEqual(reports == 0, expected == before)
+        print("SLIDER_IOS track tap stock=\(expected) framework=\(actual) proposals=\(reports)")
+        app.terminate()
+    }
+
+    @MainActor
+    func testUIKitDeliveredCancellationAndDirectAdjustment() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments = ["--natively-slider-cancel-probe"]
+        app.launch()
+        let slider = app.sliders["Cancelable slider"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 15), app.debugDescription)
+        let from = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+        from.press(forDuration: 1.4)
+        let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Slider phases ")).firstMatch
+        XCTAssertTrue(report.exists, app.debugDescription)
+        XCTAssertTrue(app.staticTexts["UIKit long press recognized"].exists)
+        XCTAssertTrue(report.label.hasSuffix("1"), report.label)
+        let before = report.label
+        let beforeValue = slider.value as? String
+        app.buttons["Invoke native accessibility increment"].tap()
+        XCTAssertEqual(report.label, before + ",2")
+        XCTAssertNotEqual(slider.value as? String, beforeValue)
+        print("SLIDER_IOS native cancellation and direct adjustment \(report.label)")
+        app.terminate()
+    }
+
+    @MainActor
+    func testStockFittingControlledTrackingAndRuntimeChanges() {
+        let reference = XCUIApplication(bundleIdentifier: "com.natively.switchreference")
+        reference.launch()
+        let stock = reference.sliders["Stock slider"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 10))
+        let stockValue = stock.value as? String
+        let stockHeight = stock.frame.height
+        reference.terminate()
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launch()
+        let accept = app.sliders["Accept slider"]
+        let reject = app.sliders["Reject slider"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(reject.exists)
+        XCTAssertEqual(accept.value as? String, stockValue)
+        let width = accept.frame.width
+        XCTAssertEqual(width, 290, accuracy: 1)
+        XCTAssertEqual(accept.frame.height, stockHeight, accuracy: 1)
+
+        let left = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+        let right = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        let report = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Accepted ")).firstMatch
+        left.press(forDuration: 0.08, thenDragTo: right, withVelocity: .slow, thenHoldForDuration: 0.15)
+        XCTAssertNotEqual(accept.value as? String, stockValue)
+        let reports = Int(report.label.split(separator: " ").last ?? "0") ?? 0
+        XCTAssertGreaterThan(reports, 1)
+
+        let rejectStart = reject.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+        let rejectEnd = reject.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        for _ in 0..<2 {
+            rejectStart.press(forDuration: 0.08, thenDragTo: rejectEnd)
+            XCTAssertEqual(reject.value as? String, stockValue)
+        }
+
+        app.buttons["Schedule explicit value"].tap()
+        let middle = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5))
+        right.press(forDuration: 0.15, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.55)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Accepted 0.375")).firstMatch.exists,
+                      report.label)
+        XCTAssertTrue(["37%", "38%"].contains(accept.value as? String ?? ""))
+
+        app.buttons["Resize slider"].tap()
+        XCTAssertEqual(accept.frame.width, 250, accuracy: 1)
+        app.buttons["Flip direction"].tap()
+        let rtlThumb = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.625, dy: 0.5))
+        let rtlEnd = accept.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.5))
+        rtlThumb.press(forDuration: 0.08, thenDragTo: rtlEnd)
+        XCTAssertFalse(["37%", "38%"].contains(accept.value as? String ?? ""))
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(accept.isEnabled)
+        print("SLIDER_IOS samples=\(reports) initialWidth=\(width) final=\(report.label)")
+        app.terminate()
+    }
+}

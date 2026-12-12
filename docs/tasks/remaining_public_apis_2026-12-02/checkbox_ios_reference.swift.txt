@@ -1,0 +1,99 @@
+import UIKit
+
+@main
+final class ReferenceApp: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let controller = UIViewController()
+        controller.view.backgroundColor = .systemBackground
+        let control = UISwitch(frame: .zero)
+        control.accessibilityLabel = "Reference switch"
+        control.sizeToFit()
+        control.frame.origin = CGPoint(x: 100, y: 190)
+        controller.view.addSubview(control)
+        let boxes = [
+            CheckboxProbeButton(name: "Toggle trait checkbox", toggleTrait: true),
+            CheckboxProbeButton(name: "Button trait checkbox", toggleTrait: false),
+            CheckboxProbeButton(name: "Disabled checkbox", toggleTrait: true)
+        ]
+        boxes[2].isEnabled = false
+        for (index, button) in boxes.enumerated() {
+            button.sizeToFit()
+            button.frame = CGRect(x: 100, y: 260 + 90 * index, width: 50, height: 50)
+            controller.view.addSubview(button)
+        }
+        window.rootViewController = controller
+        self.window = window
+        window.makeKeyAndVisible()
+        return true
+    }
+}
+
+final class CheckboxProbeButton: UIButton {
+    private enum CheckState: CaseIterable {
+        case unchecked, checked, mixed
+
+        var symbol: String {
+            switch self {
+            case .unchecked: "square"
+            case .checked: "checkmark.square.fill"
+            case .mixed: "minus.square.fill"
+            }
+        }
+
+        var value: String {
+            switch self {
+            case .unchecked: "Unchecked"
+            case .checked: "Checked"
+            case .mixed: "Mixed"
+            }
+        }
+
+        var after: Self {
+            switch self {
+            case .unchecked: .checked
+            case .checked: .mixed
+            case .mixed: .unchecked
+            }
+        }
+    }
+
+    private var checkState = CheckState.unchecked
+
+    private let toggleTrait: Bool
+
+    override var isEnabled: Bool {
+        didSet { applyAccessibilityTraits() }
+    }
+
+    init(name: String, toggleTrait: Bool) {
+        self.toggleTrait = toggleTrait
+        super.init(frame: .zero)
+        configuration = .plain()
+        accessibilityIdentifier = name
+        accessibilityLabel = name
+        applyAccessibilityTraits()
+        addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.checkState = self.checkState.after
+            self.applyState()
+        }, for: .primaryActionTriggered)
+        applyState()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    private func applyAccessibilityTraits() {
+        if #available(iOS 17, *), toggleTrait {
+            accessibilityTraits = isEnabled ? [.toggleButton] : [.toggleButton, .notEnabled]
+        }
+    }
+
+    private func applyState() {
+        configuration?.image = UIImage(systemName: checkState.symbol)
+        accessibilityValue = checkState.value
+    }
+}

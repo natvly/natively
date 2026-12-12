@@ -1,0 +1,61 @@
+import 'dart:ui' show SemanticsRole;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets(
+    'known progress clamps its accessible value and unknown clears it',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final indicator = find.bySemanticsLabel('Import progress');
+
+      try {
+        for (final (value, description) in [
+          (0.4, '40'),
+          (null, ''),
+          (0.65, '65'),
+          (1.4, '100'),
+          (-0.4, '0'),
+        ]) {
+          await tester.pumpWidget(_ProgressCase(value));
+          await tester.pump(const Duration(milliseconds: 150));
+          final data = tester.getSemantics(indicator).getSemanticsData();
+          expect(data.value, description);
+          expect(
+            data.role,
+            value == null
+                ? SemanticsRole.loadingSpinner
+                : SemanticsRole.progressBar,
+          );
+        }
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+}
+
+class _ProgressCase extends StatelessWidget {
+  const _ProgressCase(this.value);
+
+  final double? value;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 250,
+
+            child: LinearProgressIndicator(
+              value: value,
+              semanticsLabel: 'Import progress',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

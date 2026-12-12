@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _SliderLab()));
+
+class _SliderLab extends StatefulWidget {
+  const _SliderLab();
+
+  @override
+  State<_SliderLab> createState() => _SliderLabState();
+}
+
+class _SliderLabState extends State<_SliderLab> {
+  double _accepted = .25;
+  bool _enabled = true;
+  bool _rtl = false;
+  bool _narrow = false;
+  bool _acceptSamples = true;
+  int _samples = 0;
+  Timer? _write;
+
+  void _schedule() {
+    _write?.cancel();
+    _write = Timer(const Duration(milliseconds: 1380), () {
+      print('SLIDER_EXPLICIT 0.375');
+      setState(() {
+        _accepted = .375;
+        _acceptSamples = false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _write?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const AppBar(title: Text('Slider acceptance')),
+
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Accepted ${_accepted.toStringAsFixed(3)} / samples $_samples'),
+
+            Directionality(
+              textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+
+              child: SizedBox(
+                width: _narrow ? 250 : 290,
+
+                child: Slider(
+                  value: _accepted,
+                  semanticsLabel: 'Accept slider',
+                  onChanged: _enabled
+                      ? (value) {
+                          if (!_acceptSamples) {
+                            print('SLIDER_IGNORE $value');
+                            return;
+                          }
+                          print('SLIDER_ACCEPT $value');
+                          setState(() {
+                            _accepted = value;
+                            _samples++;
+                          });
+                        }
+                      : null,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            SizedBox(
+              width: 290,
+
+              child: Slider(
+                value: .25,
+                semanticsLabel: 'Reject slider',
+                onChanged: (value) => print('SLIDER_REJECT $value'),
+              ),
+            ),
+
+            TextButton(
+              onPressed: _schedule,
+
+              child: const Text('Schedule explicit value'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _enabled = !_enabled),
+
+              child: const Text('Toggle enabled'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _rtl = !_rtl),
+
+              child: const Text('Flip direction'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() {
+                _narrow = !_narrow;
+                _acceptSamples = true;
+              }),
+
+              child: const Text('Resize slider'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

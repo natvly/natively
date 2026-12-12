@@ -1,0 +1,137 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.materialswitch.MaterialSwitch
+import org.junit.Assert.*
+import org.junit.Test
+
+class SwitchRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation get() = instrumentation.uiAutomation
+
+    @Test fun stockRoleControlledValuesAndGestureOwnership() {
+        val context = instrumentation.targetContext
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        waitFor { node("Accept changes") != null }
+        val original = mountedControl("Accept changes")
+        val natural = Rect()
+        instrumentation.runOnMainSync {
+            val stock = MaterialSwitch(original.context)
+            stock.measure(0, 0)
+            assertEquals(stock.measuredWidth, original.width)
+            assertEquals(stock.measuredHeight, original.height)
+            original.getGlobalVisibleRect(natural)
+        }
+
+        val accessible = node("Accept changes")!!
+        assertEquals("android.widget.Switch", accessible.className)
+        assertTrue(accessible.isCheckable)
+        assertTrue(accessible.isEnabled)
+        assertFalse(accessible.isChecked)
+
+        assertTrue(accessible.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        waitFor { node("Accepted true / proposals 1") != null }
+        assertTrue(node("Accept changes")!!.isChecked)
+
+        repeat(2) {
+            assertTrue(node("Reject changes")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            SystemClock.sleep(380)
+            assertFalse(node("Reject changes")!!.isChecked)
+        }
+
+        click("Toggle enabled")
+        waitFor { node("Accept changes")?.isEnabled == false }
+        assertFalse(node("Accept changes")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        assertNotNull(node("Accepted true / proposals 1"))
+        click("Toggle enabled")
+        waitFor { node("Accept changes")?.isEnabled == true }
+
+        click("Resize switch")
+        waitFor { bounds("Accept changes").width() > natural.width() }
+        assertSame(original, mountedControl("Accept changes"))
+        assertTrue(node("Accept changes")!!.isChecked)
+        click("Resize switch")
+        waitFor { bounds("Accept changes").width() == natural.width() }
+
+        click("Schedule explicit change")
+        val track = bounds("Accept changes")
+        drag(track, from = 0.73f, to = 0.18f, holdMs = 1650, cancelled = false) {
+            assertNotNull(node("Accepted false / proposals 1"))
+        }
+        waitFor { node("Accept changes")?.isChecked == false }
+        assertNotNull(node("Accepted false / proposals 1"))
+
+        drag(track, from = 0.22f, to = 0.83f, cancelled = true)
+        SystemClock.sleep(350)
+        assertFalse(node("Accept changes")!!.isChecked)
+        assertNotNull(node("Accepted false / proposals 1"))
+
+        drag(track, from = 0.22f, to = 0.83f, cancelled = false)
+        waitFor { node("Accepted true / proposals 2") != null }
+        assertSame(original, mountedControl("Accept changes"))
+    }
+
+    private fun drag(bounds: Rect, from: Float, to: Float, holdMs: Long = 75,
+                     cancelled: Boolean, during: () -> Unit = {}) {
+        val down = SystemClock.uptimeMillis()
+        val y = bounds.exactCenterY()
+        fun send(action: Int, position: Float) {
+            MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+                bounds.left + position * bounds.width(), y, 0).also { event ->
+                event.source = InputDevice.SOURCE_TOUCHSCREEN
+                instrumentation.sendPointerSync(event)
+                event.recycle()
+            }
+        }
+        send(MotionEvent.ACTION_DOWN, from)
+        for (step in 1..8) {
+            SystemClock.sleep(25)
+            send(MotionEvent.ACTION_MOVE, from + (to - from) * step / 8)
+        }
+        SystemClock.sleep(holdMs)
+        during()
+        send(if (cancelled) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP, to)
+    }
+
+    private fun click(label: String) {
+        assertTrue(label, node(label)!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
+    private fun bounds(label: String) = Rect().also { node(label)!!.getBoundsInScreen(it) }
+
+    private fun mountedControl(label: String): MaterialSwitch {
+        var found: MaterialSwitch? = null
+        instrumentation.runOnMainSync {
+            found = NativelyAndroidHost.shared.registry.values.filterIsInstance<MaterialSwitch>()
+                .single { it.contentDescription == label }
+        }
+        return found!!
+    }
+
+    private fun node(label: String): AccessibilityNodeInfo? {
+        fun find(current: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (current == null) return null
+            if (current.contentDescription == label || current.text == label) return current
+            for (index in 0 until current.childCount) {
+                find(current.getChild(index))?.let { return it }
+            }
+            return null
+        }
+        return find(automation.rootInActiveWindow)
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        repeat(60) {
+            if (condition()) return
+            SystemClock.sleep(100)
+        }
+        fail("Expected switch acceptance condition did not arrive.")
+    }
+}

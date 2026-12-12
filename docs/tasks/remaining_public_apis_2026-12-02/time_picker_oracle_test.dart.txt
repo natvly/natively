@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('time values describe local wall-clock hours and minute ordering', () {
+    const midnight = TimeOfDay(hour: 0, minute: 0);
+    const noon = TimeOfDay(hour: 12, minute: 0);
+    const late = TimeOfDay(hour: 23, minute: 58);
+    expect((midnight.period, midnight.hourOfPeriod, midnight.periodOffset),
+        (DayPeriod.am, 12, 0));
+    expect((noon.period, noon.hourOfPeriod, noon.periodOffset),
+        (DayPeriod.pm, 12, 12));
+    expect((late.period, late.hourOfPeriod, late.periodOffset),
+        (DayPeriod.pm, 11, 12));
+    expect(late.toString(), 'TimeOfDay(23:58)');
+    expect(midnight.toString(), 'TimeOfDay(00:00)');
+    expect(late.replacing(minute: 7), const TimeOfDay(hour: 23, minute: 7));
+    expect(late.isAfter(noon) && midnight.isBefore(noon), isTrue);
+    expect(late.isAtSameTimeAs(TimeOfDay.fromDateTime(DateTime.utc(2026, 12, 3, 23, 58))), isTrue);
+  });
+
+  testWidgets('picker returns typed selection or null with route metadata', (tester) async {
+    final observer = _PickerRoutes();
+    final results = <TimeOfDay?>[];
+    final token = Object();
+    await tester.pumpWidget(MaterialApp(
+      navigatorObservers: [observer],
+
+      home: Builder(builder: (context) {
+        return TextButton(
+          onPressed: () async {
+            results.add(await showTimePicker(
+              context: context,
+              initialTime: const TimeOfDay(hour: 23, minute: 58),
+              routeSettings: RouteSettings(name: 'clock', arguments: token),
+            ));
+          },
+
+          child: const Text('Open clock'),
+        );
+      }),
+    ));
+    await tester.tap(find.text('Open clock'));
+    await tester.pumpAndSettle();
+    expect(observer.picker?.settings.name, 'clock');
+    expect(observer.picker?.settings.arguments, same(token));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(results, [const TimeOfDay(hour: 23, minute: 58)]);
+
+    await tester.tap(find.text('Open clock'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(results, [const TimeOfDay(hour: 23, minute: 58), null]);
+  });
+}
+
+class _PickerRoutes extends NavigatorObserver {
+  Route<dynamic>? picker;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null) picker = route;
+  }
+}

@@ -1,8 +1,8 @@
 # Native and layout boundaries for animation follow-ups
 
-The animation work extends the owner boundaries in ADR-0067. The following
-are investigation results and proposals. These APIs remain outside the
-public package surface.
+The animation work extends the owner boundaries in ADR-0067.
+[AnimatedSize is experimental](animated-size-validation.md). AnimatedOpacity
+remains under investigation.
 
 ## AnimatedOpacity
 
@@ -21,6 +21,43 @@ before choosing a production projection. Older runtime behavior, production
 animation interruption and screen-reader actions remain unverified. These
 probes do not approve an ABI or a renderer.
 
+### Visible overflow comparison
+
+The [Flutter 3.47.2 oracle](opacity_overflow_oracle_test.dart.txt) painted a
+150-point red child through a 100-point unclipped size. The outside sample
+was red at opacity 1 and had the same composited color as the inside sample
+at opacity 0.5. Dart was 3.13.2 at framework
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, fixture schema 1,
+3 December 2026.
+
+| Platform and compositor | Inside RGB | Overflow RGB |
+| --- | --- | --- |
+| UIKit 26.4, ordinary unclipped view | 255, 0, 0 | 255, 0, 0 |
+| UIKit, mask sized to view bounds | 255, 127, 127 | 255, 255, 255 |
+| UIKit, mask expanded to the known overflow | 255, 127, 127 | 255, 127, 127 |
+| Android API 24, ordinary unclipped ViewGroup | 255, 0, 0 | 255, 0, 0 |
+| Android, hardware layer Paint alpha | 255, 127, 127 | 255, 255, 255 |
+| Android, View alpha | 255, 128, 128 | 255, 255, 255 |
+| Android, Canvas saveLayerAlpha over child drawing with default or explicit expanded bounds | 255, 127, 127 | 255, 255, 255 |
+
+The [UIKit fixture](opacity_overflow_ios_probe.swift.txt) and [pixel driver](opacity_overflow_ios_test.swift.txt)
+passed on iOS 26.4. The [Android probe](opacity_overflow_android_probe.kt.txt)
+passed on the API 24 emulator. Their ordinary unclipped controls establish
+that the outside pixel is visible before changing compositing. The Android
+data for the overlapping red target also remained white outside the group,
+including with the explicitly expanded `saveLayerAlpha` rect.
+[Core Animation mask](https://developer.apple.com/documentation/quartzcore/calayer/mask),
+[Android Canvas](https://developer.android.com/reference/android/graphics/Canvas#saveLayerAlpha(android.graphics.RectF,%20int)).
+
+The fixed mask and native Android layer candidates cannot be admitted for an
+ordinary `AnimatedOpacity` subtree with visible overflow. UIKit's expanded
+mask works for the known static extent. A shared production proposal still
+needs a native way to carry Android overflow, stable ownership of any
+extended paint bounds, and evidence that movement, resize, nested groups
+and native visual effects preserve accessibility and hits. Existing Natively
+layout bounds describe layout and explicit clipping. They supply no verified
+complete visual overflow extent for this purpose. No ABI is reserved.
+
 ## AnimatedSize
 
 The pinned Flutter 3.47.2 widget takes `key`, `child`, `alignment`,
@@ -38,14 +75,7 @@ The [Flutter oracle](animated_size_oracle_test.dart.txt) exercises
 intermediate growth and shrink geometry, moving sibling placement,
 completion and an unstable child sequence.
 
-The proposal reuses the existing genuine display clock and shared
-acknowledged layout commits. A new single-child layout policy detects
-size changes after measuring the retained child and exposes the current
-interpolated size to the parent. A frame invalidates layout through the
-current owner. No platform-size animator can place siblings coherently
-without changing the already approved ownership boundary. UIKit and
-Android still paint and clip; an opt-in rectangle uses the same
-layout-overflow and native clip division verified for Wrap. Completion is
-delivered only after the final mounted geometry or an allowed fallback
-endpoint is committed. Broader declarative animation or threading changes
-require a separate approval.
+The approved [ADR-0067 amendment](../../adr/0067-implicit-layout-animation.md#animatedsize-amendment)
+records the layout and frame lifecycle. The child measurement policy remains
+in `natively_layout`. The mounting element uses the shared clock and native
+clip projection. No change to host ABI is needed.

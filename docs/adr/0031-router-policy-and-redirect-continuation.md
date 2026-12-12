@@ -30,6 +30,34 @@ The driver method itself does not need to change.
 
 ## Decision
 
+### Builderless route declarations
+
+Owner-approved on 2026-12-04. A `NativeRoute` may omit its `builder`
+when it declares a `guard`. It remains a named or unnamed match in the
+route tree and may have child routes. It contributes no page, key,
+presentation or native Back entry. A builderless route accepts only the
+default page presentation value because it cannot present an overlay.
+The public `builder` property is nullable.
+
+A builderless guard receives the full canonical candidate location and
+its decoded path and query parameters. This lets a parent redirect its
+own URL and return null for a matched child. Existing page builders and
+route-level guards on page declarations keep their matched-prefix state.
+The Router-wide guard keeps its existing priority and full candidate
+state. If policy reaches a builderless terminal match without a
+redirect, resolution fails with `RouterPolicyFailureReason.missingRedirect`
+before a navigation transaction. A redirect-only default or named
+location is statically matched without invoking policy, then resolved
+through the existing policy evaluator when opened. Bound sidebar section
+destinations continue to require concrete page declarations.
+
+The built-in Router keeps matched states separate from the page
+configuration it returns after policy. The existing driver configuration,
+Navigator transaction, and native presentation contracts are unchanged.
+The precedent is `GoRoute`'s redirect-only behavior, verified against
+go_router 17.5.0. Natively keeps its existing `RouteGuard` signature and
+failure ownership.
+
 ### Router-wide guard amendment
 
 Owner-approved on 2026-11-28. The built-in Router accepts

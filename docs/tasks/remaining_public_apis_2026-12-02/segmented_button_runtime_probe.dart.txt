@@ -1,0 +1,112 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _SegmentedLab()));
+
+class _SegmentedLab extends StatefulWidget {
+  const _SegmentedLab();
+
+  @override
+  State<_SegmentedLab> createState() => _SegmentedLabState();
+}
+
+class _SegmentedLabState extends State<_SegmentedLab> {
+  int _selected = 1;
+  int _accepted = 0;
+  int _rejected = 0;
+  bool _reversed = false;
+  bool _monthlyEnabled = false;
+  bool _groupEnabled = true;
+  bool _rtl = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = [
+      const ButtonSegment(value: 1, label: Text('Daily')),
+      const ButtonSegment(value: 2, label: Text('Weekly')),
+      ButtonSegment(value: 3, label: const Text('Monthly'), enabled: _monthlyEnabled),
+    ];
+
+    return Scaffold(
+      appBar: const AppBar(title: Text('Segmented acceptance')),
+
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            Text('Selected $_selected / accepted $_accepted'),
+
+            Directionality(
+              textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+
+              child: SegmentedButton<int>(
+                selected: {_selected},
+                segments: _reversed ? choices.reversed.toList() : choices,
+                onSelectionChanged: _groupEnabled ? (value) {
+                  setState(() {
+                    _accepted++;
+                    _selected = value.single;
+                  });
+                } : null,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            SegmentedButton<int>(
+              selected: const {1},
+              onSelectionChanged: (value) {
+                _rejected++;
+                print('SEGMENT_REJECT $_rejected ${value.single}');
+              },
+
+              segments: const [
+                ButtonSegment(value: 1, label: Text('Keep')),
+
+                ButtonSegment(value: 2, label: Text('Reject')),
+              ],
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _reversed = !_reversed),
+
+              child: const Text('Reorder segments'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _monthlyEnabled = !_monthlyEnabled),
+
+              child: const Text('Toggle Monthly'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _groupEnabled = !_groupEnabled),
+
+              child: const Text('Toggle group'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _rtl = !_rtl),
+
+              child: const Text('Flip segment direction'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() => _selected = 3),
+
+              child: const Text('Select Monthly in Dart'),
+            ),
+
+            TextButton(
+              onPressed: () => setState(() {}),
+
+              child: const Text('Show rejected count'),
+            ),
+
+            Text('Rejected $_rejected'),
+          ],
+        ),
+      ),
+    );
+  }
+}

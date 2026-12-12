@@ -1,13 +1,12 @@
 # ADR-0057 — Coherent standalone accessory geometry during detached Search
 
-Status: bounded ABI and ownership contract approved in coordinating review.
-The cold iPhone Search motion and current-layout acknowledgement were
-verified in the [release candidate](../tasks/navigation_bar_release_candidate.md#detached-search-accessory-motion).
+Status: bounded ABI and ownership contract approved for implementation in
+coordinating review. Runtime acceptance is pending the verification below.
 
 ## Context
 
 [ADR-0045](0045-native-subtree-hosting-for-appbar-composition.md#paired-uikit-bottom-accessory)
-and the [NavigationBar contract](../NAVIGATION_BAR.md) give UIKit the accessory
+and [ADR-0053](0053-scaffold-navigation-shell.md) give UIKit the accessory
 allocation and Dart the hosted content layout. The current allocation event
 leads to an ordinary framework frame. On Search Open and Close, UIKit can
 start animating the accessory before the child frames from that frame arrive.
@@ -23,7 +22,7 @@ widths. The cold offer required a new native paragraph measurement at
 read-only probe correctly refused it. The independent action offsets
 are calculable for Chat's tight Flex, but updating them alone overlaps
 the old label frame and leaves no canonical restoration after a reversal.
-[Release evidence](../tasks/navigation_bar_release_candidate.md#detached-search-accessory-motion)
+[Release evidence](../tasks/phase_15_navigation_bar_release_checks.md#regular-accessory-motion-on-search-open-and-close)
 
 ## Approved scope
 

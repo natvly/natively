@@ -1,0 +1,39 @@
+import XCTest
+
+final class AlertSettlementStockTests: XCTestCase {
+    @MainActor
+    func testStockAlertOwnsActionDismissalAndOutsidePolicy() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["--alert-settlement-probe", "-AppleLanguages", "(en)"]
+        app.launch()
+
+        let open = app.buttons["Open stock alert"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+        let alert = app.alerts["Stock alert"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 8))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.18)).tap()
+        XCTAssertTrue(alert.exists)
+        alert.buttons["Keep item"].tap()
+        let positive = result(app, startsWith: "keep 1 attached")
+        XCTAssertTrue(positive.waitForExistence(timeout: 6), app.debugDescription)
+        print("IOS_ALERT_RUNTIME \(positive.label)")
+
+        open.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 8))
+        alert.buttons["Cancel"].tap()
+        let cancel = result(app, startsWith: "cancel 2 attached")
+        XCTAssertTrue(cancel.waitForExistence(timeout: 6), app.debugDescription)
+        print("IOS_ALERT_RUNTIME \(cancel.label)")
+
+        app.buttons["Open then dismiss alert"].tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 8))
+        let programmatic = result(app, startsWith: "programmatic 3 attached false")
+        XCTAssertTrue(programmatic.waitForExistence(timeout: 6))
+        print("IOS_ALERT_RUNTIME \(programmatic.label)")
+    }
+
+    private func result(_ app: XCUIApplication, startsWith prefix: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+}

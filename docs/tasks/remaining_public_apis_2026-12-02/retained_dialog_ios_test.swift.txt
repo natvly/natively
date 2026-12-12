@@ -1,0 +1,95 @@
+import XCTest
+
+final class RetainedDialogStockTests: XCTestCase {
+    @MainActor
+    func testStockFormSheetSizingUsesTheRetainedRouteViewport() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["--native-retained-dialog-probe", "--retained-dialog-fitted", "-AppleLanguages", "(en)"]
+        app.launch()
+        let open = app.buttons["Open draft editor"]
+        XCTAssertTrue(open.waitForExistence(timeout: 12))
+        open.tap()
+        let header = app.staticTexts["Draft editor"]
+        XCTAssertTrue(header.waitForExistence(timeout: 8), app.debugDescription)
+        let viewport = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport ")).firstMatch
+        XCTAssertTrue(viewport.exists)
+        print("IOS_RETAINED_DIALOG fitted=\(viewport.label) header=\(header.frame) app=\(app.frame)")
+        app.buttons["Finish editing"].tap()
+        XCTAssertTrue(result(app, count: 1).waitForExistence(timeout: 8), app.debugDescription)
+    }
+
+    @MainActor
+    func testNativeFormRetainsTextAndSettlesOneResult() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.switchverification")
+        app.launchArguments += ["--native-retained-dialog-probe", "-AppleLanguages", "(en)"]
+        app.launch()
+        let open = app.buttons["Open draft editor"]
+        XCTAssertTrue(open.waitForExistence(timeout: 12), app.debugDescription)
+        open.tap()
+
+        let editor = app.textFields.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8), app.debugDescription)
+        let identifier = editor.identifier
+        XCTAssertTrue(identifier.hasPrefix("retained-dialog-editor-"), editor.debugDescription)
+        let viewport = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport ")).firstMatch
+        XCTAssertTrue(viewport.exists)
+        print("IOS_RETAINED_DIALOG viewport=\(viewport.label) editor=\(editor.frame) app=\(app.frame)")
+
+        editor.tap()
+        editor.typeText("retained draft")
+        let editorPreview = app.buttons["Preview draft"]
+        XCTAssertTrue(editorPreview.isHittable, app.debugDescription)
+        editorPreview.tap()
+        XCTAssertTrue(app.staticTexts["Preview count 1"].waitForExistence(timeout: 6), app.debugDescription)
+        XCTAssertEqual(editor.identifier, identifier)
+        XCTAssertEqual(editor.value as? String, "retained draft")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Dialog result 1")).firstMatch.exists)
+
+        app.buttons["Finish editing"].tap()
+        XCTAssertTrue(app.staticTexts["Dialog result 1 1 retained draft"].waitForExistence(timeout: 8), app.debugDescription)
+
+        app.buttons["Open locked editor"].tap()
+        let header = app.staticTexts["Draft editor"]
+        XCTAssertTrue(header.waitForExistence(timeout: 8))
+        outside(app).tap()
+        XCTAssertTrue(header.exists)
+        pullDown(app, header: header)
+        XCTAssertTrue(header.exists)
+        app.buttons["Finish editing"].tap()
+        XCTAssertTrue(result(app, count: 2).waitForExistence(timeout: 8), app.debugDescription)
+
+        open.tap()
+        XCTAssertTrue(header.waitForExistence(timeout: 8))
+        outside(app).tap()
+        if header.exists {
+            print("IOS_RETAINED_DIALOG outside=retained")
+            pullDown(app, header: header)
+            if header.exists {
+                print("IOS_RETAINED_DIALOG drag=retained")
+                app.buttons["Finish editing"].tap()
+            } else {
+                print("IOS_RETAINED_DIALOG drag=dismissed")
+                XCTAssertTrue(app.staticTexts["Dialog result 3 null"].waitForExistence(timeout: 8))
+            }
+        } else {
+            print("IOS_RETAINED_DIALOG outside=dismissed")
+            XCTAssertTrue(app.staticTexts["Dialog result 3 null"].waitForExistence(timeout: 8))
+        }
+        XCTAssertTrue(result(app, count: 3).waitForExistence(timeout: 8), app.debugDescription)
+    }
+
+    private func result(_ app: XCUIApplication, count: Int) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Dialog result \(count) ")).firstMatch
+    }
+
+    private func outside(_ app: XCUIApplication) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.1))
+    }
+
+    private func pullDown(_ app: XCUIApplication, header: XCUIElement) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: header.frame.midX, dy: header.frame.minY - 12))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92))
+        start.press(forDuration: 0.06, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+    }
+}

@@ -1,0 +1,51 @@
+// Disposable driver extension. Install only in the copied managed Runner.
+// Call TimePickerRuntimePanProbe.shared.start(in: win) under a launch flag.
+@MainActor
+final class TimePickerRuntimePanProbe: NSObject, UIGestureRecognizerDelegate {
+    static let shared = TimePickerRuntimePanProbe()
+
+    private weak var leaf: NativelyTimePicker?
+    private weak var clock: UIDatePicker?
+    private var armed = false
+
+    func start(in window: UIWindow, attempt: Int = 0) {
+        guard attempt < 160 else { return }
+        guard let leaf = first(window, of: NativelyTimePicker.self),
+              let clock = first(leaf, of: UIDatePicker.self) else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self, weak window] in
+                if let window { self?.start(in: window, attempt: attempt + 1) }
+            }
+            return
+        }
+        self.leaf = leaf
+        self.clock = clock
+        armed = true
+
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(panChanged(_:)))
+        pan.delegate = self
+        pan.cancelsTouchesInView = false
+        clock.addGestureRecognizer(pan)
+    }
+
+    @objc private func panChanged(_ pan: UIPanGestureRecognizer) {
+        guard armed, pan.state == .ended, let leaf, let clock,
+              let bar = first(leaf, of: UIToolbar.self),
+              let done = bar.items?.last, let action = done.action else { return }
+        armed = false
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let current = calendar.dateComponents([.hour, .minute], from: clock.date)
+        print("IOS_TIME_PICKER_PRODUCTION_PAN_END \(current.hour!) \(current.minute!)")
+        UIApplication.shared.sendAction(action, to: done.target, from: done, for: nil)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    private func first<T: UIView>(_ parent: UIView, of type: T.Type) -> T? {
+        if let match = parent as? T { return match }
+        return parent.subviews.lazy.compactMap { self.first($0, of: type) }.first
+    }
+}

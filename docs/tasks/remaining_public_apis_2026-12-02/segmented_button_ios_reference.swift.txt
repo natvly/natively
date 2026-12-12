@@ -1,0 +1,45 @@
+import UIKit
+
+@main
+final class SegmentedReferenceApp: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    private var reports = 0
+
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let controller = UIViewController()
+        controller.view.backgroundColor = .systemBackground
+        let segmented = UISegmentedControl(items: ["Daily", "Weekly", "Monthly"])
+        segmented.sizeToFit()
+        segmented.frame.origin = CGPoint(x: 40, y: 210)
+        segmented.selectedSegmentIndex = 0
+        segmented.setEnabled(false, forSegmentAt: 2)
+
+        let report = UILabel(frame: CGRect(x: 40, y: 115, width: 300, height: 32))
+        report.text = "Selected 0 / callbacks 0"
+        segmented.addAction(UIAction { [weak self, weak segmented, weak report] _ in
+            guard let self, let segmented else { return }
+            self.reports += 1
+            report?.text = "Selected \(segmented.selectedSegmentIndex) / callbacks \(self.reports)"
+        }, for: .valueChanged)
+        controller.view.addSubview(segmented)
+        controller.view.addSubview(report)
+
+        let disable = UIButton(type: .system)
+        disable.frame = CGRect(x: 40, y: 290, width: 260, height: 44)
+        disable.setTitle("Disable stock segments", for: .normal)
+        disable.addAction(UIAction { _ in
+            let before = segmented.selectedSegmentIndex
+            segmented.isEnabled = false
+            for index in 0..<segmented.numberOfSegments {
+                segmented.setEnabled(false, forSegmentAt: index)
+            }
+            report.text = "Stock selection \(before) → \(segmented.selectedSegmentIndex)"
+        }, for: .primaryActionTriggered)
+        controller.view.addSubview(disable)
+        window.rootViewController = controller
+        self.window = window
+        window.makeKeyAndVisible()
+        return true
+    }
+}

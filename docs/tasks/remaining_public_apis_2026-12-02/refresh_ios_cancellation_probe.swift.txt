@@ -1,0 +1,51 @@
+// Disposable driver for UIKit's public pan cancellation path.
+// Append this class to the managed fixture's SceneDelegate.swift. Keep a
+// strong RefreshCancellationProbe property on SceneDelegate and initialize
+// it with the app window after startup when the process argument
+// --refresh-cancellation-probe is present.
+final class RefreshCancellationProbe: NSObject {
+    private weak var window: UIWindow?
+    private weak var scroll: UIScrollView?
+    private let report = UILabel()
+    private var checking: Timer?
+    private var scheduled = false
+
+    init(window: UIWindow) {
+        self.window = window
+        super.init()
+        report.frame = CGRect(x: 6, y: 42, width: 370, height: 25)
+        report.isUserInteractionEnabled = false
+        report.text = "Waiting for refresh scroll"
+        window.addSubview(report)
+        checking = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            self?.attachWhenAvailable()
+        }
+    }
+
+    private func attachWhenAvailable() {
+        func find(_ view: UIView) -> UIScrollView? {
+            if let scroll = view as? UIScrollView, scroll.refreshControl != nil { return scroll }
+            return view.subviews.lazy.compactMap(find).first
+        }
+        guard let window, let scroll = find(window) else { return }
+        checking?.invalidate()
+        self.scroll = scroll
+        scroll.panGestureRecognizer.addTarget(self, action: #selector(observe(_:)))
+        report.text = "Refresh cancellation driver attached"
+    }
+
+    @objc private func observe(_ pan: UIPanGestureRecognizer) {
+        guard !scheduled, let scroll, pan.state == .changed else { return }
+        let distance = -(scroll.contentOffset.y + scroll.adjustedContentInset.top)
+        guard distance >= 110 else { return }
+        scheduled = true
+        DispatchQueue.main.async { [weak self, weak pan] in
+            guard let self, let pan, pan.state == .changed else { return }
+            pan.isEnabled = false
+            let cancelled = pan.state == .cancelled
+            self.report.text = cancelled ? "UIKit refresh pan cancelled" : "UIKit pan did not report cancellation"
+            print("REFRESH_IOS_PAN_CANCEL cancelled=\(cancelled) distance=\(distance)")
+            pan.isEnabled = true
+        }
+    }
+}

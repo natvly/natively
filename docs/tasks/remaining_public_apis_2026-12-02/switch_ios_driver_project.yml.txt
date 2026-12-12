@@ -1,0 +1,34 @@
+name: SwitchDriver
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SwitchReference:
+    type: application
+    platform: iOS
+    sources: Driver
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      PRODUCT_BUNDLE_IDENTIFIER: com.natively.switchreference
+  SwitchDriverTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: UITests
+    dependencies:
+      - target: SwitchReference
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      PRODUCT_BUNDLE_IDENTIFIER: com.natively.switchreference.driver
+schemes:
+  SwitchDriver:
+    build:
+      targets:
+        SwitchReference: all
+        SwitchDriverTests: [test]
+    test:
+      targets:
+        - name: SwitchDriverTests
+          parallelizable: false
+      gatherCoverageData: false

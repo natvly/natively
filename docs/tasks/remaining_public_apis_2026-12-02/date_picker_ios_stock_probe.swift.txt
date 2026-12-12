@@ -1,0 +1,127 @@
+// Disposable fixture. Append to a copied managed Runner and use as its root
+// controller when the launch arguments contain --date-picker-stock-probe.
+@available(iOS 16.0, *)
+@MainActor
+final class DatePickerStockProbe: UIViewController, UICalendarSelectionSingleDateDelegate {
+    private let zone = TimeZone(secondsFromGMT: 0)!
+    private lazy var gregorian: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar
+    }()
+    private var calendarSelection: UICalendarSelectionSingleDate?
+    private var wheels: UIDatePicker?
+    private lazy var done = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(confirm))
+    private let result = UILabel()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        result.text = "Result none"
+        let actions = UIStackView(arrangedSubviews: [
+            button("Calendar without selection", #selector(openCalendar)),
+            button("Calendar final day", #selector(openFinalDay)),
+            button("Inline with initial date", #selector(openInline)),
+            result,
+        ])
+        actions.axis = .vertical
+        actions.spacing = 24
+        actions.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(actions)
+        NSLayoutConstraint.activate([
+            actions.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            actions.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+        ])
+    }
+
+    @objc private func openCalendar() { calendar(selected: nil) }
+    @objc private func openFinalDay() { calendar(selected: civil(2024, 3, 1)) }
+
+    private func calendar(selected: DateComponents?) {
+        wheels = nil
+        let view = UICalendarView()
+        view.calendar = gregorian
+        view.timeZone = zone
+        view.locale = Locale(identifier: "en_US")
+        view.availableDateRange = DateInterval(start: instant(2024, 2, 28),
+            end: instant(2024, 3, 2).addingTimeInterval(-1))
+        view.setVisibleDateComponents(selected ?? civil(2024, 2, 28), animated: false)
+
+        let selection = UICalendarSelectionSingleDate(delegate: self)
+        view.selectionBehavior = selection
+        selection.setSelected(selected, animated: false)
+        calendarSelection = selection
+        done.isEnabled = selection.selectedDate != nil
+        present(control: view)
+    }
+
+    @objc private func openInline() {
+        calendarSelection = nil
+        let picker = UIDatePicker()
+        picker.datePickerMode = .date
+        picker.preferredDatePickerStyle = .inline
+        picker.calendar = gregorian
+        picker.timeZone = zone
+        picker.locale = Locale(identifier: "en_US")
+        picker.minimumDate = instant(2024, 2, 28)
+        picker.maximumDate = instant(2024, 3, 2).addingTimeInterval(-1)
+        picker.setDate(instant(2024, 2, 29), animated: false)
+        wheels = picker
+        done.isEnabled = true
+        present(control: picker)
+    }
+
+    private func present(control: UIView) {
+        let sheet = UIViewController()
+        sheet.view.backgroundColor = .systemBackground
+        sheet.sheetPresentationController?.detents = [.large()]
+        let toolbar = UIToolbar()
+        toolbar.items = [UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel)),
+            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil), done]
+        let stack = UIStackView(arrangedSubviews: [toolbar, control])
+        stack.axis = .vertical
+        stack.spacing = 20
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        sheet.view.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: sheet.view.safeAreaLayoutGuide.topAnchor),
+            stack.leadingAnchor.constraint(equalTo: sheet.view.leadingAnchor, constant: 12),
+            stack.trailingAnchor.constraint(equalTo: sheet.view.trailingAnchor, constant: -12),
+        ])
+        present(sheet, animated: true)
+    }
+
+    func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate dateComponents: DateComponents?) {
+        done.isEnabled = dateComponents != nil
+    }
+
+    @objc private func confirm() {
+        let selection = calendarSelection?.selectedDate ?? wheels.map {
+            gregorian.dateComponents([.year, .month, .day], from: $0.date)
+        }
+        guard let selection, let year = selection.year, let month = selection.month, let day = selection.day else { return }
+        result.text = "Result \(year)-\(month)-\(day)"
+        print("IOS_DATE_PROBE \(result.text!)")
+        dismiss(animated: true)
+    }
+
+    @objc private func cancel() {
+        result.text = "Result null"
+        dismiss(animated: true)
+    }
+
+    private func button(_ title: String, _ action: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.addTarget(self, action: action, for: .primaryActionTriggered)
+        return button
+    }
+
+    private func civil(_ year: Int, _ month: Int, _ day: Int) -> DateComponents {
+        DateComponents(calendar: gregorian, timeZone: zone, year: year, month: month, day: day)
+    }
+
+    private func instant(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        gregorian.date(from: civil(year, month, day))!
+    }
+}

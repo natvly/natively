@@ -1,7 +1,7 @@
 name: natively_runtime
 description: Runtime substrate adapter, bootstrap, and hot reload/restart coordination for Natively.
 version: 0.1.0
-publish_to: none
+repository: https://github.com/natvly/natively
 
 environment:
   sdk: ^3.12.0

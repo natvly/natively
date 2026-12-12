@@ -405,12 +405,22 @@ void _checkPackageMetadata(
       );
     } else {
       final content = pubspec.readAsStringSync();
-      if (!content.contains('publish_to: none')) {
+      final private =
+          pkgName == 'natively_cli' || pkgName == 'natively_plugins';
+      final valid = private
+          ? content.contains('publish_to: none')
+          : !content.contains('publish_to:') &&
+                content.contains(
+                  'repository: https://github.com/natvly/natively',
+                );
+      if (!valid) {
         violations.add(
           HygieneViolation(
             check: 'Package metadata',
             target: pubspec.path,
-            details: 'Package "$pkgName" must have "publish_to: none".',
+            details: private
+                ? 'Package "$pkgName" must have "publish_to: none".'
+                : 'Package "$pkgName" needs its repository URL and no publish_to.',
           ),
         );
       }

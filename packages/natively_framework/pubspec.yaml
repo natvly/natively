@@ -1,7 +1,7 @@
 name: natively_framework
 description: Core declarative framework contracts, Widget, Element, State, and BuildContext for Natively.
 version: 0.1.0
-publish_to: none
+repository: https://github.com/natvly/natively
 
 environment:
   sdk: ^3.12.0

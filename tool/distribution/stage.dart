@@ -31,7 +31,11 @@ void main(List<String> args) {
     }
     manifest.remove('resolution');
     manifest.remove('dev_dependencies');
-    if (license.existsSync()) manifest.remove('publish_to');
+    if (manifest.containsKey('publish_to') ||
+        manifest['repository'] != 'https://github.com/natvly/natively') {
+      throw StateError('Missing hosted repository metadata for $name.');
+    }
+    if (!license.existsSync()) manifest['publish_to'] = 'none';
     final deps = manifest['dependencies'] as Map<String, dynamic>?;
     for (final dep in deps?.keys.toList() ?? <String>[]) {
       if (dep.startsWith('natively_')) {
@@ -58,7 +62,7 @@ void main(List<String> args) {
             .whereType<File>()) {
       final path = file.path.substring(source.path.length + 1);
       if (!RegExp(
-        r'^(lib/|assets/|README\.md$|CHANGELOG\.md$|LICENSE|NOTICE|THIRD_PARTY|FLUTTER_LICENSE)',
+        r'^(lib/|example/example\.dart$|assets/|README\.md$|CHANGELOG\.md$|LICENSE|NOTICE|THIRD_PARTY|FLUTTER_LICENSE)',
       ).hasMatch(path)) {
         continue;
       }
@@ -71,18 +75,12 @@ void main(List<String> args) {
     final notice = File("${root.path}/NOTICE");
     if (notice.existsSync()) notice.copySync("${target.path}/NOTICE");
     final deps = entry.value['dependencies'] as Map<String, dynamic>?;
-    const repository = "https://github.com/natvly/natively";
-    entry.value["repository"] = repository;
     final yaml = File('${source.path}/pubspec.yaml')
         .readAsStringSync()
         .replaceFirst('resolution: workspace\n', '')
         .replaceFirst(
           RegExp(r'^dev_dependencies:\n(?:  .*\n)*', multiLine: true),
           '',
-        )
-        .replaceFirst(
-          'publish_to: none\n',
-          license.existsSync() ? '' : 'publish_to: none\n',
         )
         .replaceAllMapped(
           RegExp(
@@ -91,7 +89,9 @@ void main(List<String> args) {
           ),
           (m) => '  ${m[1]}: ${deps![m[1]]}',
         );
-    final release = "${yaml.trimRight()}\n\nrepository: $repository\n";
+    final release = license.existsSync()
+        ? yaml
+        : "${yaml.trimRight()}\npublish_to: none\n";
     if (jsonEncode(loadYaml(release)) != jsonEncode(entry.value)) {
       throw StateError('Unexpected manifest structure in ${entry.key}');
     }
@@ -102,6 +102,9 @@ void main(List<String> args) {
       File('${target.path}/analysis_options.yaml').writeAsStringSync(
         'analyzer:\n  exclude:\n    - lib/src/hot_restart_real.dart\n',
       );
+    }
+    if (!File("${target.path}/example/example.dart").existsSync()) {
+      throw StateError("Missing hosted example for ${entry.key}");
     }
     final changes = File("${target.path}/CHANGELOG.md");
     if (!changes.existsSync() && entry.value["version"] == "0.1.0") {

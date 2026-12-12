@@ -8,7 +8,9 @@ Stage the runtime dependency closure of natively from one workspace revision.
 Use compatible hosted ranges and check all resolved versions against the SDK before combining framework
 layers. Publish dependencies first. Exclude development packages and keep
 third-party notices and bundled assets. Test using an isolated hosted resolver.
-Keep workspace manifests private to avoid inadvertent publication.
+The ten hosted workspace manifests declare their public repository and omit
+`publish_to` so pub.dev can verify them against the default branch. Keep the
+CLI and plugin skeleton private. Release archives include runnable examples.
 
 Distribute the CLI, platform hosts, templates and pinned runtime manifest as a
 matched release. Preserve ADR-0009 provisioning and ADR-0011 atomic activation.

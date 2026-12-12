@@ -35,8 +35,8 @@ bash tool/distribution/archive.sh "$out/release"
 
 Review package contents and notices, the staged SDK, installer, checksum and
 source revision together. Publish in the order listed in `order`. Allow each
-version to resolve on pub.dev before publishing dependants. The workspace
-manifests stay private. Publish the three files `install.dart`,
+version to resolve on pub.dev before publishing dependants. The ten hosted workspace
+manifests must match the public repository metadata. Publish the three files `install.dart`,
 `natively-sdk.tar.gz` and `natively-sdk.tar.gz.sha256` together on the
 corresponding stable GitHub release. Do not upload the staging tree.
 

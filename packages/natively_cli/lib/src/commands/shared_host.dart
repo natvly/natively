@@ -36,8 +36,12 @@ Future<void> bindSharedHost(Directory project) async {
       config.uri.resolve(entry['rootUri'] as String),
     );
     final lines = File('${root.path}/pubspec.yaml').readAsLinesSync();
-    if (lines.where((line) => line.startsWith('version:')).singleOrNull !=
-        'version: $version') {
+    final resolved = lines
+        .where((line) => line.startsWith('version:'))
+        .singleOrNull;
+    // This specific patch changed documentation without changing the host ABI.
+    final priorPatch = version == '0.1.1' && resolved == 'version: 0.1.0';
+    if (resolved != 'version: $version' && !priorPatch) {
       throw StateError(
         'The installed host requires $name $version. Check pubspec.yaml and run natively pub get.',
       );

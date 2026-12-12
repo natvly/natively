@@ -7,8 +7,10 @@ import 'dart:convert';
 final class AppLinkConfiguration {
   AppLinkConfiguration._(this.https);
 
+  /// HTTPS origins and path prefixes accepted by [map].
   final List<AppLinkOrigin> https;
 
+  /// Parses a version 1 natively_links.json document and rejects overlapping prefixes.
   static AppLinkConfiguration parse(String source) {
     final Object? decoded = jsonDecode(source);
     if (decoded is! Map<String, Object?> ||
@@ -122,7 +124,10 @@ final class AppLinkConfiguration {
 final class AppLinkOrigin {
   const AppLinkOrigin._(this.host, this.pathPrefix);
 
+  /// DNS host without the HTTPS scheme or a port.
   final String host;
+
+  /// Path prefix required for a link to match this origin.
   final String pathPrefix;
 }
 

@@ -22,6 +22,10 @@ to the new version, update both `natively` and `natively_widgets` in the app's
 pubspec to match the SDK, run `natively pub get` and rebuild. Use
 `natively pub upgrade` to refresh dependencies within their current constraints.
 
+For an app created with 0.1.0, keep `pubspec.lock` and run `natively upgrade`
+before refreshing dependencies. The 0.1.1 SDK accepts both 0.1.0 and 0.1.1
+packages. The 0.1.0 SDK rejects even a transitive dependency on 0.1.1.
+
 ## Create, resolve, run and build
 
 ```sh

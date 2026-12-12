@@ -1,6 +1,6 @@
 name: natively_widgets
-description: Adaptive and convenience widgets for Natively.
-version: 0.1.0
+description: Compose native iOS and Android screens in Dart using Natively widgets for text, input, buttons, lists, layout, and navigation.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

@@ -29,6 +29,12 @@ void main(List<String> args) {
     if (manifest['name'] != name || manifest['version'] == null) {
       throw StateError('Invalid package $name');
     }
+    final description = manifest['description'];
+    if (description is! String ||
+        description.trim().length < 50 ||
+        description.trim().length > 180) {
+      throw StateError('$name needs a description of 50 to 180 characters.');
+    }
     manifest.remove('resolution');
     manifest.remove('dev_dependencies');
     if (manifest.containsKey('publish_to') ||
@@ -106,11 +112,10 @@ void main(List<String> args) {
     if (!File("${target.path}/example/example.dart").existsSync()) {
       throw StateError("Missing hosted example for ${entry.key}");
     }
-    final changes = File("${target.path}/CHANGELOG.md");
-    if (!changes.existsSync() && entry.value["version"] == "0.1.0") {
-      changes.writeAsStringSync(
-        "## 0.1.0\n\nInitial hosted distribution of ${entry.key}.\n",
-      );
+    final changes = File('${target.path}/CHANGELOG.md');
+    if (!changes.existsSync() ||
+        !changes.readAsLinesSync().contains('## ${entry.value["version"]}')) {
+      throw StateError('Missing changelog entry for ${entry.key}.');
     }
     stdout.writeln(entry.key);
   }

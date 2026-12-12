@@ -84,7 +84,7 @@ name: hosted_consumer
 environment:
   sdk: ^3.12.0
 dependencies:
-  natively: ^0.1.0
+  natively: ^0.1.1
 ''');
     File('${temp.path}/main.dart').writeAsStringSync("""
 import 'package:natively/natively.dart';
@@ -258,7 +258,7 @@ void main() {
     final framework = Directory('${temp.path}/cache/hosted')
         .listSync(recursive: true)
         .whereType<Directory>()
-        .singleWhere((d) => d.path.endsWith('/natively-0.1.0'));
+        .singleWhere((d) => d.path.endsWith('/natively-0.1.1'));
     File(
       '${framework.path}/pubspec.yaml',
     ).writeAsStringSync('{"version":"9.9.9"}');

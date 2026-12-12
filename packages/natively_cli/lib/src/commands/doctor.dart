@@ -189,7 +189,7 @@ class DoctorCommand extends NativelyCommand {
       title: 'Natively CLI',
       status: DoctorStatus.ready,
       details: [
-        'Version 0.1.0',
+        'Version ${manifest.nativelyVersion}',
         'Pinned runtime: ${manifest.runtimeId}',
         'Pinned Flutter Zero revision: ${manifest.flutterZeroRevision.substring(0, 10)}',
       ],

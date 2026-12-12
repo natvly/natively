@@ -43,6 +43,7 @@ final class AndroidNavigationBarExpandedIndicatorWidth {
 /// Use it in `NavigationBarThemeData.android`. Null fields use the corresponding
 /// component or app theme defaults.
 final class AndroidNavigationBarAppearance {
+  /// Configures the Material navigation bar. Omit a value to inherit its native style.
   const AndroidNavigationBarAppearance({
     this.indicatorShape,
     this.mirrorIndicatorShapeInRtl = false,
@@ -78,11 +79,16 @@ final class AndroidNavigationBarAppearance {
   /// and ordinary items. Null results inherit the corresponding native color.
   final WidgetStateProperty<Color?>? rippleColor;
 
+  /// Material text size category used for the selected destination.
   final AndroidNavigationBarLabelStyle? activeLabelStyle;
+
+  /// Material text size category used for unselected destinations.
   final AndroidNavigationBarLabelStyle? inactiveLabelStyle;
 
   /// Tint resolved separately for disabled, selected and ordinary items.
   final WidgetStateProperty<Color?>? labelColor;
+
+  /// Icon tint for each destination state. A null result keeps its native tint.
   final WidgetStateProperty<Color?>? iconColor;
 
   /// One logical size for icons in every state.
@@ -111,6 +117,8 @@ final class AndroidNavigationBarAppearance {
 
   /// Minimum indicator height and horizontal edge margin in logical units.
   final double? expandedIndicatorHeight;
+
+  /// Horizontal inset in logical units when the icon sits beside the label.
   final double? expandedIndicatorHorizontalMargin;
 
   /// Whether Material draws the selected item’s active indicator.

@@ -1,6 +1,6 @@
 name: natively_native_model
-description: Platform-neutral native nodes, properties, and events for Natively.
-version: 0.1.0
+description: Represent native view trees, properties, events, and ordered UI updates as Dart values for testing and host integrations.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

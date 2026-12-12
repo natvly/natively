@@ -30,7 +30,7 @@ class VersionCommand extends NativelyCommand {
     final out = onOut ?? print;
     final activeManifest = manifest ?? RuntimeManifest.canonical;
 
-    out('Natively CLI version 0.1.0');
+    out('Natively CLI version ${RuntimeManifest.canonical.nativelyVersion}');
     out('Natively framework version: ${activeManifest.nativelyVersion}');
     out('Pinned Flutter Zero revision: ${activeManifest.flutterZeroRevision}');
     out(

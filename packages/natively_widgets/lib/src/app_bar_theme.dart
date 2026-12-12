@@ -192,6 +192,7 @@ final class AppBarThemeData {
 ///
 /// A bar can override each setting separately. iOS ignores this value.
 final class AndroidAppBarThemeData {
+  /// Overrides Android toolbar alignment and padding. Omitted values inherit the native defaults.
   const AndroidAppBarThemeData({
     this.titleAlignment,
     this.expandedTitleAlignment,

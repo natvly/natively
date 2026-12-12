@@ -1,6 +1,6 @@
 name: natively_layout
-description: BoxConstraints, layout tree nodes, and pure structural layout algorithms for Natively.
-version: 0.1.0
+description: Measure and position boxes, rows, columns, stacks, grids, and wrapping content using constraint-based layout in Dart.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

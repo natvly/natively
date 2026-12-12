@@ -37,3 +37,13 @@ Dart prerequisite, HTTPS GitHub Releases and a matching SHA-256 sidecar.
 Checksums detect corruption, not a compromised release account. Activate only
 after a successful CLI smoke test, keeping the prior generation available.
 Use the same installer for first installation and natively upgrade.
+
+### Documentation patch compatibility
+
+The 0.1.1 distribution admits 0.1.0 and 0.1.1 framework packages together.
+The patch changes package metadata, examples and Dartdoc only in the ten
+hosted libraries. No native signature, dependency direction or host behavior
+changes. Reject other versions before building. Existing 0.1.0 installations
+must upgrade the CLI before resolving newer transitive packages. Retain
+pubspec.lock on existing apps. Verify the documented pair with real package
+manifests and a mismatched version before releasing.

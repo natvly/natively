@@ -1,6 +1,6 @@
 name: natively
-description: Canonical Dart application framework for building cross-platform applications with real native UI.
-version: 0.1.0
+description: Build iOS and Android apps in Dart with declarative widgets, native UIKit and Android controls, navigation, and state management.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

@@ -1,6 +1,6 @@
 name: natively_ffi
-description: Stable C ABI bindings, binary wire encoding, and FFI transport for Natively.
-version: 0.1.0
+description: Encode and decode Natively view updates in Dart and connect them to compatible iOS and Android hosts through FFI.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

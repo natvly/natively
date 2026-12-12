@@ -1,6 +1,6 @@
 name: natively_foundation
-description: Foundation types, keys, diagnostics, and error models for Natively.
-version: 0.1.0
+description: Share observable values, change notifications, keys, colors, and text selections across Dart applications and Natively components.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

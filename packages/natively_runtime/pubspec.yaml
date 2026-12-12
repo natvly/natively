@@ -1,6 +1,6 @@
 name: natively_runtime
-description: Runtime substrate adapter, bootstrap, and hot reload/restart coordination for Natively.
-version: 0.1.0
+description: Connect Natively apps to a Dart runtime with deferred scheduling, session cleanup, hot reload, and restart callbacks.
+version: 0.1.1
 repository: https://github.com/natvly/natively
 
 environment:

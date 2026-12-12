@@ -12,11 +12,12 @@ Declare a root page and a path with a parameter. Use `pushPath` when Back should
 
 A guard can allow a page to open or send the user to another location first. See [route guards](/contracts/router-policy/) for sign-in redirects and [route parameters](/contracts/router/) for reading values out of a path.
 
-## Add tabs or a modal sheet
+## Add tabs or a modal
 
 Follow [Navigation tabs](/tabs/) to build a standalone bar and see when a routed shell earns its place. For screens that require a policy check before they open, try the [signed-out route example](/contracts/router-policy/#try-the-signed-out-flow).
 
 - Use `NavigationBar` with `Scaffold.bottomNavigationBar` for tabs whose body your app controls. Use `IndexedStack` to keep tab content mounted, or `NavigationShell` when each tab needs its own navigation stack. [Read the navigation bar guide](/contracts/navigation-bar/).
+- Return `AlertDialog` directly from `showDialog` for a stock alert with native actions and typed results. [Read the native dialog guide](/contracts/native-dialogs/).
 - Use `NavigationPresentation.sheet()` for a native modal sheet with platform defaults. Supply `IOSSheetOptions` or `AndroidSheetOptions` only when you need their native behaviors. Options are applied at presentation time. [Read the native sheet guide](/contracts/native-sheets/).
 
 If a tab uses a large Android `AppBar`, check [when it can collapse](/contracts/supported-surface/#navigation-and-sheets).

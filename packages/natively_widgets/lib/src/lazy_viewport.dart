@@ -792,6 +792,13 @@ class LazyScrollView extends NativeControl {
         : null;
     scrollbar?.validateForController(controller);
     final scrollbarVisible = scrollbar != null;
+    final indicatorInset =
+        scrollbarVisible &&
+            scrollDirection == Axis.vertical &&
+            context is NativeControlElement &&
+            context.root.supportsOrdinaryScrollIndicatorInset
+        ? NativelyPrimaryScrollScope.standaloneBottomPaddingOf(context)
+        : 0.0;
     final grouped =
         context is NativeControlElement &&
         context.root.supportsMaterialGroupedList &&
@@ -807,11 +814,13 @@ class LazyScrollView extends NativeControl {
         'scrollPageSnapping': NativeValue.bool(snaps),
       if (grouped) 'groupedSectionList': const NativeValue.bool(true),
       if (groupedBackground case final color?)
-        'backgroundColor': NativeValue.color(color.value),
+        'backgroundColor': NativeValue.fromColor(color),
       'keepsEndVisible': NativeValue.bool(keepsEndVisible),
       if (context != null &&
           NativelyPrimaryScrollScope.contentScrollOf(context))
         'contentScrollView': const NativeValue.bool(true),
+      if (indicatorInset > 0)
+        'scrollIndicatorBottomInset': NativeValue.double(indicatorInset),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
       'keyboardDismissBehavior': NativeValue.int(
         switch (keyboardDismissBehavior) {

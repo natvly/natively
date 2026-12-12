@@ -1,5 +1,11 @@
 # natively
 
+**0.2.0-beta.1 is a preview for iOS and Android.** To try it, download
+`install.dart` from the matching [GitHub prerelease](https://github.com/natvly/natively/releases)
+and run `dart install.dart` on macOS. Pin both `natively` and `natively_widgets`
+to `0.2.0-beta.1` in your app and run `natively pub get`. The stable installer
+stays on the stable channel. The beta installer follows beta releases.
+
 Build native iOS and Android apps in Dart. Describe a screen with widgets, keep state in Dart, and let UIKit and Android controls handle text editing, scrolling, focus, and accessibility.
 
 ## Create your first app

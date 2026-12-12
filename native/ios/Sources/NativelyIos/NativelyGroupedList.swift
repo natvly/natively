@@ -6,7 +6,7 @@ import UIKit.UIGestureRecognizerSubclass
 struct NativelyGroupedListConfiguration {
     struct Symbol: Equatable {
         let name: String
-        let tint: UInt32?
+        let tint: NativelyColor?
 
         var image: UIImage? { UIImage(systemName: name) }
     }
@@ -32,7 +32,7 @@ struct NativelyGroupedListConfiguration {
 
     struct RowStyle: Equatable {
         struct Text: Equatable {
-            let color: UInt32?
+            let color: NativelyColor?
             let size: Double?
             let weight: UInt16?
             let italic: Bool?
@@ -196,7 +196,7 @@ struct NativelyGroupedListConfiguration {
     private static func decodeTextStyle(_ value: Any) -> RowStyle.Text? {
         guard let fields = value as? [Any], fields.count == 5,
               !fields.allSatisfy({ $0 is NSNull }) else { return nil }
-        let color = integer(fields[0]).flatMap(UInt32.init(exactly:))
+        let color = try? NativelyColor.decodeRecord(fields[0])
         let size = dimension(fields[1])
         let weight = integer(fields[2]).flatMap(UInt16.init(exactly:))
         let italic = boolean(fields[3])
@@ -239,7 +239,7 @@ struct NativelyGroupedListConfiguration {
               let name = resource[1] as? String, !name.isEmpty, name.utf8.count <= 512,
               UIImage(systemName: name) != nil else { return nil }
         if resource.count == 2 { return Symbol(name: name, tint: nil) }
-        guard let value = integer(resource[2]), let tint = UInt32(exactly: value) else { return nil }
+        guard let tint = try? NativelyColor.decodeRecord(resource[2]) else { return nil }
         return Symbol(name: name, tint: tint)
     }
 }

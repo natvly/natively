@@ -359,7 +359,7 @@ internal data class NativelyThemePalette(
             "inversePrimary", "surfaceTint",
         )
 
-        fun decode(encoded: String): NativelyThemePalette? = try {
+        fun decode(encoded: String, context: android.content.Context? = NativelyAndroidHost.shared.context): NativelyThemePalette? = try {
             fun integer(value: Any): Long {
                 require(value is Number)
                 val number = value.toDouble()
@@ -367,16 +367,20 @@ internal data class NativelyThemePalette(
                 return number.toLong()
             }
             val values = JSONArray(encoded)
-            require(values.length() in 4..5 && integer(values.get(0)) == 1L)
+            require(values.length() in 4..5)
+            val version = integer(values.get(0)).also { require(it in 1..2) }
+            fun color(value: Any) = if (version == 1L) integer(value).toInt() else NativelyColor.decodeRecord(value).toArgb(context)
             val brightness = integer(values.get(1)).also { require(it <= 1) }.toInt()
-            val accent = if (values.isNull(2)) null else integer(values.get(2)).toInt()
+            val accent = if (values.isNull(2)) null else color(values.get(2))
             val roles = if (values.isNull(3)) null else {
                 val raw = values.getJSONObject(3)
                 require(raw.keys().asSequence().toSet() == roleNames)
-                roleNames.associateWith { integer(raw.get(it)).toInt() }
+                roleNames.associateWith { color(raw.get(it)) }
             }
-            NativelyThemePalette(brightness, accent, roles, if (values.length() == 5) integer(values.get(4)).toInt() else null)
+            NativelyThemePalette(brightness, accent, roles, if (values.length() == 5) color(values.get(4)) else null)
         } catch (_: IllegalArgumentException) {
+            null
+        } catch (_: IllegalStateException) {
             null
         } catch (_: org.json.JSONException) {
             null

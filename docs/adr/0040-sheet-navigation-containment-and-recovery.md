@@ -396,3 +396,26 @@ recovery gate is closed under option 2 for the tested iOS 27.0 scope, with the
 iOS 16–26 exception recorded above. The missing-completion risk is accepted as
 untested on iOS 16–26, not resolved. This does not complete the subphase or
 Phase 15. Android is unchanged.
+
+## Root Scaffold surface inheritance (owner approved, 11 December 2026)
+
+A sheet containing a root Scaffold uses that Scaffold's resolved background
+on its existing UIKit route and enclosing navigation-controller surface.
+The root Scaffold reports its color through the existing presentation root's
+backgroundColor property. Nested Scaffold bodies do not own the sheet surface.
+Removing the root Scaffold clears this value and restores the native material.
+Theme and local background updates retain the controllers and their gestures.
+The outer controller paints the fill once; the root Scaffold and detached
+content plane are transparent, preserving alpha semantics.
+There is currently no explicit sheet-background field in the public sheet
+options. An explicit override API is outside this change.
+
+Existing abstractions inspected: NativePresentationRoot, Scaffold, NavigationActivity,
+NativelyRouteViewController and the existing backgroundColor property.
+Reason a new abstraction is necessary: no new native view or wire field is needed.
+Dart owns color resolution; Natively associates it with the existing presentation
+root; UIKit owns painting the presented controller, stretching and dismissal.
+
+Android retains the root Scaffold decoration. The existing Material route
+bridge reads that opaque solid surface and applies it to its native shape.
+The UIKit-only backing path must not suppress that Android decoration.

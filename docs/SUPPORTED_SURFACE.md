@@ -18,6 +18,16 @@ Public API documentation and marketing must not claim more support than this fil
 | Flutter Zero feasibility spike | passed with accepted limitations | Verified on iOS/Android (spikes/flutter_zero/RESULTS.md) |
 | Licence selection | decision pending | Required before public release/contributions |
 
+## Color values
+
+| Feature | Status | Contract and verification |
+|---|---|---|
+| `Color`, `ColorSpace` | experimental | Complete admitted constructor/method/property surface, floating components, sRGB/extended sRGB/Display P3, conversion, luminance, interpolation and source-over. Numeric sRGB arithmetic is checked against pinned Flutter 3.47.2 source execution; extensions and native conversion limits are explicit in the [API audit](tasks/color_model_2026-12-11/API.md). |
+| `Colors`, `ColorSwatch<T>`, `MaterialColor`, `MaterialAccentColor` | experimental | Full pinned palette and shade data, lookup, interpolation, equality/hash and diagnostic members. Material red/green/blue replace the previous pure-RGB constants. Every primary/shade entry is checked against an independent pinned-source fixture. |
+| `Color.iosSystem`, `IOSSystemColor` | experimental | All 54 admitted UIKit colors remain native on iOS; Android uses the required authored fallback. Supported transformations remain adaptive. No guessed palette or private UIKit hierarchy. Self-referential view-tint transforms are diagnosed; native alpha-only tint transforms remain supported. |
+| `Color.androidSystem`, `Color.androidPalette`, `Color.androidTheme` and Android color catalogs | experimental | Native OS roles, exact palette shades and native theme/overlay attributes with required iOS/availability fallback. Adaptive transformations retain sources; native state and paint owners remain authoritative. Android color capability2; UIKit-selected fallbacks continue on capability1. API24/34 native checks and actual API36/iOS27 light-dark-light public runs are recorded in the [Android color report](tasks/android_native_colors_2026-12-11/README.md). [Complete API and availability](../packages/natively/doc/android_colors.md). |
+| `resolveColor(context, color)` | experimental | Explicit scheduled numeric snapshot of the nearest committed native ancestor, without crossing an uncommitted detached presentation. Removed contexts and unavailable owners fail clearly. Other-platform declarations select authored fallbacks; matching native declarations resolve against the registered destination. Capability1 admits UIKit sources and capability2 adds Android sources and its native snapshot function. [User guide](../packages/natively/doc/colors.md), [ownership](adr/0078-color-values-and-native-resolution.md), [verification](tasks/color_model_2026-12-11/README.md). |
+
 ## Core framework
 
 | Feature | Status | Required before supported |
@@ -142,6 +152,9 @@ With the independent iOS grouped indicator capability, UIKit's native
 vertical thumb also accounts for the extra standalone floating footer
 clearance outside the system safe-area inset. Authored list padding
 changes the content extent and leaves the separate track inset alone.
+With the independent ordinary scroll indicator capability, a vertical lazy
+list using the ordinary scroll host also applies its standalone footer
+clearance to the native thumb when wrapped in `Scrollbar`.
 On iOS capability 5, an eligible ordinary forward finite ListView uses
 one plain UIKit collection with reusable stock cells. It works with
 mixed rows and standard direct or lazy builders. Generic scroll ownership
@@ -264,7 +277,8 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | gradients / shadows / decoration images | experimental | Clamp LinearGradient/RadialGradient/full-turn SweepGradient; normal BoxShadow; DecorationImage with Network/Asset/File/Memory ImageProviders (Phase 9) |
 | Transform | experimental | Transform.rotate, Transform.translate, Transform.scale with finite 2D matrix storage and proxy layout (Phase 9) |
 | Clipping | experimental | ClipRect, ClipRRect, ClipOval, Container decoration clipping, Stack.clipBehavior; arbitrary ClipPath deferred (Phase 9) |
-| `GlassContainer` / `GlassGroup` | experimental | Compatible hosts use Liquid Glass on iOS and iPadOS 26+, native UIKit backdrop materials on earlier iOS and iPadOS, and a translucent Material tone on Android API 24+. Shaping and tint affect the surface. Padding and child interaction apply on every host. Held feedback and merging are Liquid Glass features. The other backings paint independently and older host binaries retain transparent child presentation. [Contract](adr/0065-native-glass-surfaces.md) |
+| `GlassContainer` / `GlassGroup` | experimental | Compatible hosts use Liquid Glass on iOS and iPadOS 26+, native UIKit backdrop materials on earlier iOS and iPadOS, and a translucent Material tone on Android API 24+. Shaping and tint affect the surface. Padding and child interaction apply on every host. `GlassContainer.symbol` centers an Icon in a requested square on all hosts and defaults to foreground blur during a supported group morph. Held feedback and merging are Liquid Glass features. The other backings paint independently and older host binaries retain transparent child presentation. [Contract](adr/0065-native-glass-surfaces.md) |
+| `GlassTransition.morph` / `GlassForegroundTransition.blurAndFocus` | experimental | On capable iOS and iPadOS 26+ hosts, surface insertion and removal animate with UIKit glass. Passive Text, loaded Image and Icon foregrounds can opt into blur and refocus. Live controls remain sharp. Android, earlier iOS and iPadOS, older host binaries, and Reduce Motion apply the final layout immediately. [Contract](adr/0065-native-glass-surfaces.md#foreground-morph-amendment--11-december-2026) |
 
 ## Environment and display
 
@@ -294,6 +308,8 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | Clipboard | experimental | UIPasteboard via C ABI `natively_ios_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) | ClipboardManager via C ABI `natively_android_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) |
 | TextField | experimental | One retained directly decorated UITextField (single-line) / UITextView (fixed or unbounded multiline with native overflow scrolling); native focus, selection, composition, secure entry and IME traits; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) | One retained directly decorated EditText configured single-line or fixed/unbounded multiline with native overflow scrolling; native focus, selection/composing spans, secure entry and IME flags; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) |
 | Switch | planned | UISwitch | native switch |
+| showDialog | experimental | The direct `AlertDialog` root uses the stock alert. Widget content and AlertDialog.custom use a centered UIKit custom presentation with floating dialog capability 1. Older sheet-only hosts report unavailable. | The direct `AlertDialog` root uses the stock Material alert. `MaterialAlertDialogBuilder.setView` hosts arbitrary retained content in the native custom panel. Both routes keep explicit typed pop. Host 5 admits Android application bindings for a native title, keys and buttons around the widget body. [Current verification](tasks/remaining_public_apis_2026-12-02/dialog-extensions-validation.md). |
+| AlertDialog | experimental | `UIAlertController(.alert)` owns stock presentation, action styles and dismissal. Capability 3 applies the Dart color scheme's brightness. Version 4 adds native fields, submit and live text, enabled and preferred updates. | `MaterialAlertDialogBuilder` owns the Material surface and up to three button slots. Capability 3 applies the caller's Dart color roles while retaining explicit native component colors. Version 4 adds native fields, submit, choices, XML resources, dismissal options and live text and enabled updates. Android version 5 accepts native adapter, cursor and listener bindings through `NativelyDialogProvider` and `NativelyDialogBinding`. Both support widget composition via `AlertDialog.custom`. On either platform, capability 1 requires an action, and capability 2 or later permits an empty list. [Developer guide](../packages/natively/doc/native_dialogs.md) · [Verification](tasks/remaining_public_apis_2026-12-02/alert-dialog-validation.md). |
 | Image | experimental | Native source proxy + UIImageView | Native source proxy + ImageView |
 | SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, active-axis bounce for long and short content, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); platform EdgeEffect edge overscroll (stretch on Android 12+) and Android touch-slop drag start (Phase 15, verified on the Fold) |
 
@@ -1208,7 +1224,7 @@ separately unresolved; current native acceptance is simulator/API 36 evidence.
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
 | `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true), `bool extendBodyBehindAppBar = false`, `bool extendBody = false`. The nullable entries default to null. Later approved extension slices are specified below. |
-| Body / slot media | experimental | A present generic appBar consumes body top padding and a present bottomNavigationBar consumes body bottom padding. Ordinary static Scaffold bodies and bare pages then inset their content by the residual safe area. Direct nonautomatic scrolls add that padding to their content. Managed native insets, explicit body extension, sheets and overlays keep their own policy. Generic bottom children still receive media with only top padding removed. With resize=false and a positive bottom viewInset, the generic bar restores bottom padding from viewPadding. See [ADR-0053](adr/0053-scaffold-navigation-shell.md#residual-safe-area-for-ordinary-page-content). |
+| Body / slot media | experimental | A present generic appBar consumes body top padding and a present bottomNavigationBar consumes body bottom padding. Static Scaffold bodies and bare pages fill the allocated slot. Residual insets remain available through MediaQuery for an explicit SafeArea. Direct nonautomatic scrolls add that padding to their content. Managed native insets, explicit body extension, sheets and overlays keep their own policy. Generic bottom children still receive media with only top padding removed. With resize=false and a positive bottom viewInset, the generic bar restores bottom padding from viewPadding. See [ADR-0053](adr/0053-scaffold-navigation-shell.md#residual-safe-area-for-ordinary-page-content). |
 | Keyboard / layout | experimental | BottomNavigationBar stays at local [H−D,H], potentially covered by the real keyboard. Unextended body/action content end is max(0,H−max(K,D)), K=local bottom viewInset when effective resize=true, otherwise 0; exclusion occurs once. The 15E body extension is specified below. Focused-field reveal uses existing presentation-space/native scroll owners. Colour-only changes and compatible updates preserve native identity. |
 | Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
 
@@ -2233,7 +2249,11 @@ Android uses the MDC 1.14.0 Expressive connected SearchBar/contained SearchView 
 adaptive/field, and a native IF_ROOM search item or application trigger with the
 same standalone contained SearchView for icon/none. UIKit icon uses managed
 integratedButton on 26+, with an ordinary item/direct presentation below 26.
-UIKit field is a pinned managed row for both placements: the former appBar+field
+UIKit field defaults to a pinned managed row for both placements.
+Set `AppBarSearch.hidesSearchBarWhenScrolling: true` to let UIKit collapse and
+reveal the field while scrolling. The option updates on the existing editor.
+Earlier host binaries keep the field pinned. Android and other entry types
+retain their existing behavior. For placement history, the former appBar+field
 title-view entry was retired on 2026-11-01 (ADR-0044 amendment), so appBar+field
 does not guarantee inline placement on iOS and admits titles and subtitles.
 None directly presents the retained UISearchController without installing a
@@ -2620,6 +2640,16 @@ Omitted/empty options preserve native defaults; `.sheet` call sites migrate to
 retain identity; changed options fail before native work. UIKit/Material owns
 live resizing, keyboard behavior, accessibility actions and dismissal.
 
+For an iOS sheet whose root content is a Scaffold, its resolved background
+color paints the existing native sheet controller across its full surface,
+including native stretching. Theme and local color updates retain the
+controllers. A nested Scaffold paints its own region. Removing the root
+Scaffold restores the captured UIKit backing. Alpha is composited once.
+Android keeps the Scaffold decoration used by its existing Material sheet
+shape-fill bridge. Existing sheet options have no explicit background-color
+field. UIKit interaction is verified on iOS 27.0 Simulator; older-runtime
+interaction remains unverified.
+
 IOSSheetOptions/IOSSheetDetent and AndroidSheetOptions/AndroidSheetState are
 experimental. iOS 15 maps custom detents to native large; iOS 16+ admits native
 fixed/fraction detents; page sizing uses the native iOS 15–16 presentation-style
@@ -2678,3 +2708,44 @@ configured links and path/name operations. An omitted guard preserves the
 existing route-only behavior and synchronous unguarded path. Direct imperative
 routes and native Back or dismissal do not perform location resolution.
 [Accepted decision](adr/0031-router-policy-and-redirect-continuation.md#router-wide-guard-amendment)
+
+### Builderless native routes
+
+`NativeRoute` can omit `builder` when it supplies `guard` and keeps the
+default `presentation`. This experimental API can alias a URL or group child
+routes without contributing a page on iOS or Android. The guard receives the
+full resolved candidate URI and can return null for a matched child. A terminal
+builderless match requires a redirect and reports `missingRedirect` if policy
+supplies none. Route diagnostics display builderless declarations as `redirect`.
+[Accepted decision](adr/0031-router-policy-and-redirect-continuation.md#builderless-route-declarations)
+
+
+### iOS component theme overrides (experimental)
+
+The `ios` field on `ButtonThemeData`, `TextButtonThemeData`,
+`FilledButtonThemeData`, `OutlinedButtonThemeData`, `ElevatedButtonThemeData`
+and `IconButtonThemeData` accepts the existing `IOSButtonStyle`. Set each on
+its corresponding `ThemeData` component. Widget overrides take precedence for
+the fields they supply. UIKit uses the same appearance availability and native
+control states as for a widget-local style. AppBar items use the separate
+`AppBarThemeData.iosBarItemStyle` and existing bar-item style contract.
+`IOSNavigationBarThemeData.selectedItemColor` sets the selected native tab
+tint on the bar. These iOS-specific fields have no effect on Android.
+
+### Platform-specific button styles (experimental)
+
+TextButton, FilledButton (including tonal), OutlinedButton, ElevatedButton,
+IconButton and their component themes accept `android: ButtonStyle(...)` and
+their existing `ios:` configuration. Local platform fields override the
+component's platform fields. Supplying an active branch at either level excludes
+legacy `style:` at both levels on that platform. If neither level specifies
+the active branch, the deprecated shared style keeps its legacy behavior.
+An omitted iOS contentInsets preserves the UIKit controlSize preset. An Android
+branch uses the existing admitted Material styles, including their shape rules.
+
+On standalone configured buttons, `IOSButtonStyle.visualSize` requests the
+visible size in logical points. `minimumTapTargetSize` sets a floor on the
+native button frame around that centered surface. Both are optional finite,
+nonnegative `Size` values. Parent constraints still apply. Each value can be
+set on the button or inherited independently from its iOS component theme.
+UIKit retains control of hosted bar item geometry.

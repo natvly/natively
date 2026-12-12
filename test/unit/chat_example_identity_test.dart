@@ -586,7 +586,7 @@ void main() {
 
       fixture.safePadding(const EdgeInsets.only(left: 24, right: 7, top: 18));
 
-      // Scaffold consumes the safe edges for this ordinary body. The list
+      // The explicit SafeArea consumes the remaining side insets. The list
       // contributes 16 more points on each side in its own coordinates.
       final nodes = fixture.engine.committedSnapshot.nodes;
       final scroll = nodes.values.singleWhere(

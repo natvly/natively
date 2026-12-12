@@ -26,11 +26,13 @@ open class NativelyViewGroup @JvmOverloads constructor(
     internal var hostedPreferredWidth: Double? = null
     internal var listTileChildSlot: Int? = null
     internal var hostedPreferredHeight: Double? = null
+    internal var stockAlertTheme: NativelyThemePalette? = null
 
     // Only sheet presentation wrappers return Dart content extent to Material.
     // The offer is captured before measuring children and never from their size.
     internal var measuresSheetContent = false
     internal var fillsSheetViewport = false
+    internal var measuresFloatingDialogContent = false
     internal var sheetMeasureOffer: Pair<Int, Int>? = null
         private set
 
@@ -151,9 +153,17 @@ open class NativelyViewGroup @JvmOverloads constructor(
      */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         if (measuresSheetContent) {
+            val heightMode = MeasureSpec.getMode(heightMeasureSpec)
             check(MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED &&
-                MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED)
-            sheetMeasureOffer = MeasureSpec.getSize(widthMeasureSpec) to MeasureSpec.getSize(heightMeasureSpec)
+                heightMode != MeasureSpec.UNSPECIFIED)
+            val measuredHeight = MeasureSpec.getSize(heightMeasureSpec)
+            // A floating Window first offers AT_MOST and then places its child
+            // at the chosen exact size. The placement pass does not change the
+            // available height for the next ordinary Dart layout.
+            val availableHeight = if (measuresFloatingDialogContent && heightMode == MeasureSpec.EXACTLY) {
+                sheetMeasureOffer?.second ?: measuredHeight
+            } else measuredHeight
+            sheetMeasureOffer = MeasureSpec.getSize(widthMeasureSpec) to availableHeight
         }
         for (i in 0 until childCount) {
             val child = getChildAt(i)

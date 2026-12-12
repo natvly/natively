@@ -127,3 +127,10 @@ Use the same [64 × 64 sample PNG and asset declaration](/text-and-images/#load-
 The second swatch passes generated PNG bytes to `MemoryImage`. Tap **Write and display local file** to store those same bytes under the app's temporary directory and load them via `FileImage`. For app data, obtain files from the sandbox or platform picker and handle read errors before building the decoration. The file and memory cases use normal fill. The experimental nine-slice option applies to managed `AssetImage` with null or fill fit and no repeat on matching iOS and Android hosts.
 
 {{example:decoration_sources.dart}}
+
+## Use explicit native color sources
+
+Choose an OS color, native theme attribute or exact system palette shade with
+`Color.androidSystem`, `Color.androidTheme` and `Color.androidPalette`. Each
+requires an iOS fallback. See [native and numeric colors](/colors/) for the
+complete catalogs, adaptive transformations and explicit snapshots.

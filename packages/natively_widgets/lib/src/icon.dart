@@ -361,7 +361,7 @@ class Icon extends NativeControl {
         ),
         'transformAlignment': const NativeValue.string('0.0,0.0'),
       },
-      if (tint != null) 'textColor': NativeValue.color(tint.value),
+      if (tint != null) 'textColor': NativeValue.fromColor(tint),
       if (semanticLabel != null)
         'semanticsLabel': NativeValue.string(semanticLabel!),
     };

@@ -40,8 +40,12 @@ void main() {
           expect(uri, isNot(startsWith('dart:')), reason: file.path);
           expect(uri, isNot(contains('../')), reason: file.path);
         } else if (file.path.contains('/data/')) {
+          // Data adapters may use the app's HTTP transport. App imports still
+          // point inward to the domain or to another file in the same layer.
           expect(
-            uri.startsWith('../domain/') || !uri.contains('/'),
+            uri.startsWith('../domain/') ||
+                !uri.contains('/') ||
+                uri == 'package:nitro_http/nitro_http.dart',
             isTrue,
             reason: '${file.path} imports $uri',
           );

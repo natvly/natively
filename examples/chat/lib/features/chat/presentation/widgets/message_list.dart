@@ -84,63 +84,6 @@ class MessageList extends StatelessWidget {
           },
         ),
       ),
-
-      // A short conversation reads top to bottom: the reversed list sizes to its
-      // messages and sits at the top. Longer history fills the space, scrolls,
-      // and keeps the newest message at the bottom.
-      /* child: Align(
-        alignment: Alignment.topCenter,
-
-        child: Scrollbar(
-          child: ListView.builder(
-            // shrinkWrap: true,
-            padding: .only(
-              right: padding.right + 16,
-              left: padding.left + 16,
-              top: padding.top,
-              bottom: 6,
-            ),
-            keyboardDismissBehavior: .interactive,
-            key: const ValueKey('chat-history'),
-            itemCount: prepared.rows.length,
-            controller: controller,
-            primary: false,
-            reverse: true,
-
-            findChildIndexCallback: (key) => switch (key) {
-              ValueKey<String>(:final value) => prepared.indices[value],
-              ValueKey<(String, String)>(:final value) =>
-                prepared.indices[value],
-              _ => null,
-            },
-
-            itemBuilder: (context, index) {
-              final row = prepared.rows[index];
-
-              if (row.separator) {
-                return DaySeparator(
-                  key: ValueKey(('day', row.message.id)),
-                  day: row.message.day,
-                );
-              }
-
-              // Index 0 is the newest row; index - 1 is the row visually below.
-              final endsRun =
-                  index == 0 ||
-                  prepared.rows[index - 1].separator ||
-                  prepared.rows[index - 1].message.outgoing !=
-                      row.message.outgoing;
-
-              return ChatMessageRow(
-                key: ValueKey(row.message.id),
-                message: row.message,
-                hasTail: endsRun,
-                spacingBelow: endsRun && index != 0 ? 12 : 4,
-              );
-            },
-          ),
-        ),
-      ), */
     );
   }
 }

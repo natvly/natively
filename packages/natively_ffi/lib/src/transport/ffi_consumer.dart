@@ -64,10 +64,26 @@ class FfiMutationConsumer implements MutationConsumer {
 
     final result = _send(bytes, (pointer, length) {
       _commitCallCount++;
+      if (batch.detachedRemovalRoot case final oldRoot?) {
+        final guardedApply = bindings.applyDetachedOrdinaryRemoval;
+        if (guardedApply == null) {
+          throw NativelyHostException(
+            NativeHostErrorCode.errorPublicationPlatformUnavailable.code,
+            'The host does not support guarded detached removal.',
+          );
+        }
+        return guardedApply(pointer, length, oldRoot.value);
+      }
       return bindings.applyMutations(pointer, length);
     });
     if (result != NativeHostErrorCode.ok.code) {
-      throw NativelyHostException(result);
+      final oldRoot = batch.detachedRemovalRoot;
+      throw NativelyHostException(
+        result,
+        oldRoot == null
+            ? null
+            : 'Guarded detached ordinary removal for node ${oldRoot.value}.',
+      );
     }
   }
 

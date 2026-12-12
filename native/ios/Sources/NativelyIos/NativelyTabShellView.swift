@@ -2243,15 +2243,14 @@ final class NativelyTabShellView: UIView, UITabBarControllerDelegate {
     }
 }
 
-private func decodeTabPaintColor(_ raw: Any) -> UInt32? {
-    guard let number = raw as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
-    return UInt32(exactly: number.doubleValue)
+private func decodeTabPaintColor(_ raw: Any) -> NativelyColor? {
+    try? NativelyColor.decodeRecord(raw)
 }
 
 struct NativelyTabBarAppearance: Equatable {
     struct Paint: Equatable {
-        let backgroundColor: UInt32?
-        let separatorColor: UInt32?
+        let backgroundColor: NativelyColor?
+        let separatorColor: NativelyColor?
 
         static func decode(_ raw: Any) -> Self? {
             guard let colors = raw as? [String: Any], !colors.isEmpty,
@@ -2344,8 +2343,8 @@ final class NativelyTabBarStyling {
 }
 
 struct NativelyTabBadgeAppearance: Equatable {
-    let backgroundColor: UInt32?
-    let foregroundColor: UInt32?
+    let backgroundColor: NativelyColor?
+    let foregroundColor: NativelyColor?
 
     static func decode(_ raw: Any) -> Self? {
         guard let colors = raw as? [String: Any], !colors.isEmpty,

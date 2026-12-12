@@ -45,6 +45,95 @@ The [background decoration amendment](tasks/animated_container_decoration_2026-1
 adds the pinned `decoration` argument and field, with a field-by-field
 comparison of `BoxDecoration` and the native one-image-slot mapping.
 
+The [AnimatedSize amendment and audit](tasks/remaining_public_apis_2026-12-02/animated-size-validation.md)
+cover all pinned constructor arguments and fields, including
+`reverseDuration`, child-driven retargeting, the unstable-child sequence,
+native clipping and completion after the endpoint commit.
+
+## Continuous native Slider · ADR-0071
+
+The [pinned constructor audit](tasks/remaining_public_apis_2026-12-02/slider-decision.md#pinned-public-api)
+and [verification](tasks/remaining_public_apis_2026-12-02/slider-validation.md)
+cover the single native-by-default constructor and the continuous value
+contract. The platform owns interim touch values and native accessibility
+adjustments. Dart owns the requested value, which the host reconciles at the
+native terminal boundary. Give this slice a bounded width. Public editing
+boundary callbacks, discrete sliders and style overrides remain deferred.
+
+## Adaptive native LinearProgressIndicator · ADR-0072
+
+The [pinned constructor audit and platform evidence](tasks/remaining_public_apis_2026-12-02/linear-progress-validation.md)
+cover numeric clamping, unknown progress, accessible naming and fitting.
+On iOS a null value uses a centered UIKit spinner and changes the fitted
+height. On Android it uses the native indeterminate linear mode.
+
+## Stock single-selection SegmentedButton · ADR-0073
+
+The [pinned SegmentedButton and ButtonSegment audit](tasks/remaining_public_apis_2026-12-02/segmented-button-decision.md#pinned-flutter-audit)
+and [native evidence](tasks/remaining_public_apis_2026-12-02/segmented-button-validation.md)
+cover controlled single selection, retained reorder, disabled state,
+accessibility and preferred fit. Plain `Text` labels retain the Flutter
+spelling with platform typography and selection appearance. The slice
+requires one listed selection and horizontal segments.
+
+## Attached native RefreshIndicator · ADR-0074
+
+The [pinned constructor audit](tasks/remaining_public_apis_2026-12-02/refresh-indicator-decision.md#pinned-flutter-audit)
+and [native and packaging verification](tasks/remaining_public_apis_2026-12-02/refresh-indicator-validation.md)
+cover native pull, one pending `onRefresh` Future and a top-only attached
+controller extension. The admitted placement is one ordinary forward
+vertical scroll. UIKit and AndroidX cancel the tested armed pulls. The pinned
+Flutter Material oracle starts a refresh after the tested armed cancellation.
+
+## Native showTimePicker and TimeOfDay · ADR-0075
+
+Verified the Flutter 3.47.2 signatures at
+`d3b14c876900e553bc736ca19295fc09e3853e8e` and exercised the pinned
+result and value oracle. The [parameter audit](tasks/remaining_public_apis_2026-12-02/time-picker-decision.md#pinned-flutter-surface)
+classifies the full function and value surface. Admitted function arguments
+are `context`, `initialTime`, `useRootNavigator` and `routeSettings`.
+`isTimePickerSupported` is a Natively capability query.
+
+The picker uses UIKit's stock time wheels in a sheet and MDC's stock time
+dialog on Android. Done during a moving UIKit wheel can return the previous
+committed time. Cancel and programmatic dismissal return null. Older host
+builds report unavailable and reject a direct request before navigation.
+See the [independent native checks](tasks/remaining_public_apis_2026-12-02/time-picker-validation.md).
+
+## Native showDatePicker · ADR-0076
+
+Verified the Flutter 3.47.2 signatures, calendar field normalization and
+typed result at `d3b14c876900e553bc736ca19295fc09e3853e8e`. Admitted
+arguments are `context`, `initialDate`, `firstDate`, `lastDate`,
+`useRootNavigator` and `routeSettings`. Native Done stays disabled before a
+selection. A confirmed Gregorian civil day returns a local `DateTime`.
+`isDatePickerSupported` is a Natively extension. See the [full parameter audit](tasks/remaining_public_apis_2026-12-02/date-picker-decision.md#pinned-flutter-parameters)
+and [actual runtime checks](tasks/remaining_public_apis_2026-12-02/date-picker-validation.md).
+
+## Native showDialog and AlertDialog · ADR-0077
+
+The pinned Flutter 3.47.2 contract supplies an arbitrary builder and a
+typed completion after explicit pop. The admitted arguments are `context`,
+`builder`, `barrierDismissible`, `useSafeArea`, `useRootNavigator` and
+`routeSettings`. UIKit presents the custom centered panel. The adapter sizes it within
+the available region and handles backdrop taps and accessibility escape. Android Material controls the window and its custom-content
+panel, outside touch and Back. The [full audit and public-path checks](tasks/remaining_public_apis_2026-12-02/show-dialog-validation.md)
+cover retained text editing, native keyboard, resizing, lock and result.
+
+The direct builder root `AlertDialog` presents the native platform alert.
+Pinned Flutter uses Material for the ordinary constructor on iOS and
+Cupertino for the adaptive constructor. Natively admits plain Text and
+declared native dismissing actions. AlertDialog.custom admits mounted widget
+title, content and actionArea with explicit pop. It is a Natively extension. The [full parameter audit](tasks/remaining_public_apis_2026-12-02/dialog-correction-review.md)
+and [stock public verification](tasks/remaining_public_apis_2026-12-02/alert-dialog-validation.md)
+document the deliberate differences and the first-builder environment.
+The [December extension audit](tasks/remaining_public_apis_2026-12-02/dialog-extensions-validation.md)
+updates slot admission and covers controller, prompt and Material list behavior.
+Android-only `showDialog.androidBinding`, `AndroidAlertDialogOptions.binding`
+and the `requireAndroidBinding` capability check extend the pinned Flutter
+surface with application-owned native objects. The ordinary typed route
+and all other parameter classifications remain unchanged.
+
 ## Native Glass surfaces · ADR-0065
 
 `GlassContainer`, `GlassGroup`, `GlassStyle` and `GlassShape` are Natively
@@ -53,6 +142,19 @@ extensions. Flutter 3.47.2 at `d3b14c876900e553bc736ca19295fc09e3853e8e`
 `BorderRadius` supply ordinary padding and corner values. The native glass
 shape admits circular corners, and the group's merge distance is independent
 of layout spacing. See the [native surface contract](adr/0065-native-glass-surfaces.md).
+
+`GlassGroup.transition`, `GlassContainer.foregroundTransition`,
+`GlassTransition` and `GlassForegroundTransition` are Natively extensions as
+well. The Flutter Text, Image and Icon constructors are unaffected. The
+foreground option uses the existing native rendering of admitted passive
+Text, Image and Icon leaves. Existing shape, padding, spacing, style, tint,
+interactivity and child slots keep their ordinary contracts. The morph is an
+iOS presentation effect and Dart applies the final layout immediately.
+
+`GlassContainer.symbol` is a Natively convenience constructor. It composes
+the existing `SizedBox.square`, `Padding` and `Center` layout around an `Icon`.
+It defaults to a capsule and opts into the existing foreground transition.
+The ordinary `GlassContainer(child: ...)` constructor keeps its defaults.
 
 ## Router-wide policy · ADR-0031
 
@@ -72,9 +174,19 @@ Router parameters in this slice.
 Natively admits its existing `routes`, `defaultLocation`, `refreshListenable`,
 `debugLogDiagnostics` and optional `guard` as Natively-specific APIs.
 Flutter's core library has no corresponding `NativeRoute`, `NativeRouteState`
-or `RouteGuard`. The shared callback type and the existing route declaration
-are unchanged. The Router-wide guard uses matched leaf state and the existing
-policy and redirect contract. [Router policy decision](adr/0031-router-policy-and-redirect-continuation.md#router-wide-guard-amendment)
+or `RouteGuard`. The shared callback type stays unchanged. The Router-wide
+guard uses matched leaf state and the existing policy and redirect contract.
+[Router policy decision](adr/0031-router-policy-and-redirect-continuation.md#router-wide-guard-amendment)
+
+`NativeRoute` admits `path`, `name`, `presentation`, `guard`, `builder` and
+`routes` as Natively-specific parameters and properties. The builder can be
+omitted when a guard is present and presentation has the default page value.
+go_router 17.5.0 is the precedent for a redirect-only declaration that groups
+child paths without contributing a Navigator page. Natively uses the existing
+`guard` callback and supplies full destination state to builderless guards.
+Page-route guards retain their existing prefix state. No Flutter-core Router
+parameter is added, deferred or newly excluded by this change.
+[Builderless route decision](adr/0031-router-policy-and-redirect-continuation.md#builderless-route-declarations)
 
 `Router.errorBuilder` is a Natively extension. Flutter 3.47.2's core Router
 and RouterConfig have no equivalent property. The matching name in go_router
@@ -2659,3 +2771,21 @@ theme lookup and value semantics. The shared value maps directly to native
 badge paint and the UIKit value uses the existing platform appearance
 fields. The setter does not alter the app color scheme.
 [Exact API and example](NAVIGATION_BAR_THEME.md).
+
+### Label and icon button platform styles — 3 December 2026
+
+Pinned Flutter 3.47.2 exposes shared ButtonStyle. The separate nullable
+`ios` and `android` inputs are Natively extensions. This amendment supersedes
+earlier shared-content and shared-geometry precedence wherever an active
+platform branch is selected. TextButton, FilledButton (including tonal),
+OutlinedButton, ElevatedButton, IconButton, their named constructors and
+their corresponding component themes accept Android ButtonStyle. Existing
+ButtonStyle property, constructor, styleFrom and native capability inventories
+remain applicable. This changes style-source selection, not the admitted
+Material properties or native host ABI. Generic Button has a distinct native
+contract outside those Material families.
+
+The Natively-specific `IOSButtonStyle` additionally supports `Size? visualSize`
+and `Size? minimumTapTargetSize` for standalone button geometry. These fields
+reuse the configured button's existing visual insets and interactive frame.
+The pinned Flutter 3.47.2 ButtonStyle inventory and Android mapping are unchanged.

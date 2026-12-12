@@ -1863,19 +1863,22 @@ class NativelyAndroidHostTest {
         ))))
     }
 
+    // An empty icon creates no native Toolbar navigation button to anchor a menu.
+    private fun appBarMenuGlyph() = listOf<NativelyCommand>(
+        NativelyCommand.SetProperty(981L, "buttonIconTag", NativelyValue.IntValue(1L)),
+        NativelyCommand.SetProperty(981L, "buttonIconSelector", NativelyValue.StringValue("[\"natively_widgets\",\"MaterialIcons\",400,\"normal\"]")),
+        NativelyCommand.SetProperty(981L, "buttonIconCodePoint", NativelyValue.IntValue(0xe047L)),
+        NativelyCommand.SetProperty(981L, "buttonIconSize", NativelyValue.DoubleValue(24.0)),
+        NativelyCommand.SetProperty(981L, "buttonIconFontWeight", NativelyValue.IntValue(400L)),
+    )
+
     @Test
     fun appBarNavigationSlotKeepsTrailingItemsAndRoutesNativeClicks() {
         val bar = mountAppBar()
         val trailing = host.nativeItem(982L)
         val events = mutableListOf<Long>()
         host.eventDispatcher = { id, _, _ -> events.add(id) }
-        // An actual Material glyph supplies Toolbar's native navigation image.
-        val properties = listOf(
-            NativelyCommand.SetProperty(981L, "buttonIconTag", NativelyValue.IntValue(1L)),
-            NativelyCommand.SetProperty(981L, "buttonIconSelector", NativelyValue.StringValue("[\"natively_widgets\",\"MaterialIcons\",400,\"normal\"]")),
-            NativelyCommand.SetProperty(981L, "buttonIconCodePoint", NativelyValue.IntValue(0xe047L)),
-            NativelyCommand.SetProperty(981L, "buttonIconSize", NativelyValue.DoubleValue(24.0)),
-            NativelyCommand.SetProperty(981L, "buttonIconFontWeight", NativelyValue.IntValue(400L)),
+        val properties = appBarMenuGlyph() + listOf(
             NativelyCommand.SetProperty(980L, "appBarLeadingId", NativelyValue.IntValue(981L))
         )
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(properties)))
@@ -2204,7 +2207,7 @@ class NativelyAndroidHostTest {
             val toolbar = bar.toolbar
             assertFalse(bar.isAttachedToWindow)
             assertTrue(toolbar.isAttachedToWindow)
-            val commands = mutableListOf<NativelyCommand>()
+            val commands = appBarMenuGlyph().toMutableList()
             if (leading) commands += NativelyCommand.SetProperty(980L, "appBarLeadingId", NativelyValue.IntValue(981))
             commands += listOf(
                 NativelyCommand.SetProperty(981L, "menuAnchor", NativelyValue.StringValue(descriptor)),
@@ -3873,6 +3876,7 @@ class NativelyAndroidHostTest {
                     payload.putShort(nBytes.size.toShort())
                     payload.put(nBytes)
                     when (val v = cmd.value) {
+                        is NativelyValue.ExtendedColorValue -> error("Legacy test encoder requires an explicit ADR-0078 color fixture")
                         is NativelyValue.NullValue -> payload.put(0x00)
                         is NativelyValue.BoolValue -> {
                             payload.put(0x01)
@@ -4003,6 +4007,46 @@ class NativelyAndroidHostTest {
         fullBuf.put(payload)
         fullBuf.flip()
         return fullBuf
+    }
+
+    @Test
+    fun retainedActionSubtreeKeepsItsNativeParentLayoutParams() {
+        val commands = listOf(
+            NativelyCommand.CreateNode(980, "AppBar"),
+            NativelyCommand.CreateNode(981, "AppBarIconButton"),
+            NativelyCommand.CreateNode(982, "UIView"),
+            NativelyCommand.SetProperty(981, "hostedSubtreeRoot", NativelyValue.IntValue(982)),
+            NativelyCommand.SetProperty(981, "hostedSubtreeMode", NativelyValue.IntValue(0)),
+            NativelyCommand.SetProperty(981, "hostedStatusText", NativelyValue.StringValue("Status")),
+            NativelyCommand.SetProperty(982, "hostedPreferredWidth", NativelyValue.DoubleValue(32.0)),
+            NativelyCommand.SetProperty(982, "hostedPreferredHeight", NativelyValue.DoubleValue(32.0)),
+            NativelyCommand.RegisterEvent(982, "hostedBounds"),
+            NativelyCommand.InsertChild(980, 981, 0),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val bar = host.registry.getValue(980) as NativelyAppBar
+        val slot = host.nativeItem(981)!!.actionView!!
+        fun layoutBar() {
+            bar.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.AT_MOST))
+            bar.layout(0, 0, bar.measuredWidth, bar.measuredHeight)
+        }
+        layoutBar()
+        val parent = slot.parent
+        val placement = slot.layoutParams
+        assertTrue(parent is androidx.appcompat.widget.ActionMenuView)
+        assertTrue(placement is androidx.appcompat.widget.ActionMenuView.LayoutParams)
+
+        // An unrelated commit must not replace the layout contract installed
+        // by the native action-menu presenter for this retained child.
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetFrame(982, 0.0, 0.0, 32.0, 32.0),
+        ))))
+        assertSame(slot, host.nativeItem(981)!!.actionView)
+        assertSame(parent, slot.parent)
+        assertSame(placement, slot.layoutParams)
+        layoutBar()
     }
 
     @Test

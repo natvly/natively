@@ -1,5 +1,11 @@
 # Natively CLI reference
 
+**0.2.0-beta.1 is a preview for iOS and Android.** To try it, download
+`install.dart` from the matching [GitHub prerelease](https://github.com/natvly/natively/releases)
+and run `dart install.dart` on macOS. Pin both `natively` and `natively_widgets`
+to `0.2.0-beta.1` in your app and run `natively pub get`. The stable installer
+stays on the stable channel. The beta installer follows beta releases.
+
 ## Install on macOS
 
 Use stable Dart 3.12 or later in the Dart 3 series. The project verifies

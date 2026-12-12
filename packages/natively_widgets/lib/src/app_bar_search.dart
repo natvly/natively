@@ -38,6 +38,7 @@ class AppBarSearch {
     this.retainResultsOnClose = false,
     this.placement = AppBarSearchPlacement.automatic,
     this.entry = AppBarSearchEntry.adaptive,
+    this.hidesSearchBarWhenScrolling = false,
     this.hintText,
     this.queryTextStyle,
     this.onChanged,
@@ -103,6 +104,10 @@ class AppBarSearch {
   /// editor starts closed with a fresh results lifetime. A reused controller
   /// keeps its query and selection.
   final AppBarSearchEntry entry;
+
+  /// Lets UIKit collapse an explicit field on scroll. Defaults to pinned.
+  /// Android, other entries and older hosts keep their existing behavior.
+  final bool hidesSearchBarWhenScrolling;
 
   void _validateRetainedEntry(AppBarSearch next) {
     if (entry != next.entry) {
@@ -313,6 +318,10 @@ class _AppBarSearchElement extends NativeControlElement {
       'text': NativeValue.string(value.text),
       if (search.entry != AppBarSearchEntry.adaptive)
         'searchEntry': NativeValue.string(search.entry.name),
+      if (search.entry == AppBarSearchEntry.field &&
+          search.hidesSearchBarWhenScrolling &&
+          root.supportsSearchScrollPolicy)
+        'hidesSearchBarWhenScrolling': const NativeValue.bool(true),
       if (search.placement == AppBarSearchPlacement.appBar)
         'searchPlacement': const NativeValue.string('appBar'),
       'selectionBase': NativeValue.int(value.selection.baseOffset),
@@ -324,7 +333,7 @@ class _AppBarSearchElement extends NativeControlElement {
       if (_results case final NativeHostElement results)
         'resultsRoot': NativeValue.int(results.nativeId.value),
       if (style?.color != null)
-        'queryColor': NativeValue.color(style!.color!.value),
+        'queryColor': NativeValue.fromColor(style!.color!),
       if (style?.fontFamily != null)
         'queryFontFamily': NativeValue.string(style!.fontFamily!),
       if (style?.fontSize != null)

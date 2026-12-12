@@ -15,6 +15,8 @@ import 'widgets/message_list.dart';
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.controller});
 
+  static const routeName = '/chat/message';
+
   final ChatController controller;
 
   @override
@@ -94,30 +96,34 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
 
-          body: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: _conversation.narrow ? 280 : .infinity,
-            ),
+          body: SafeArea(
+            top: false,
 
-            child: Column(
-              crossAxisAlignment: .stretch,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: _conversation.narrow ? 280 : .infinity,
+              ),
 
-              children: [
-                Expanded(
-                  child: MessageList(
-                    controller: _history,
-                    prepared: _conversation.messageRows,
+              child: Column(
+                crossAxisAlignment: .stretch,
+
+                children: [
+                  Expanded(
+                    child: MessageList(
+                      controller: _history,
+                      prepared: _conversation.messageRows,
+                    ),
                   ),
-                ),
 
-                MessageComposer(
-                  key: const ValueKey('chat-composer'),
-                  reply: _conversation.reply,
-                  onCancelReply: () => _act(_conversation.cancelReply),
-                  onSend: _send,
-                  onUnavailable: _explain,
-                ),
-              ],
+                  MessageComposer(
+                    key: const ValueKey('chat-composer'),
+                    reply: _conversation.reply,
+                    onCancelReply: () => _act(_conversation.cancelReply),
+                    onSend: _send,
+                    onUnavailable: _explain,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

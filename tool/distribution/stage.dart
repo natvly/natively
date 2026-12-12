@@ -16,6 +16,13 @@ void main(List<String> args) {
   }
   final root = File.fromUri(Platform.script).parent.parent.parent;
   final license = File('${root.path}/LICENSE');
+  final runtime = File(
+    '${root.path}/packages/natively_cli/lib/src/manifest/runtime_manifest.json',
+  );
+  final version =
+      (jsonDecode(runtime.readAsStringSync())
+              as Map<String, dynamic>)['nativelyVersion']
+          as String;
   final manifests = <String, Map<String, dynamic>>{};
   final visiting = <String>{};
 
@@ -26,8 +33,15 @@ void main(List<String> args) {
     final manifest =
         jsonDecode(jsonEncode(loadYaml(source.readAsStringSync())))
             as Map<String, dynamic>;
-    if (manifest['name'] != name || manifest['version'] == null) {
-      throw StateError('Invalid package $name');
+    if (manifest['name'] != name || manifest['version'] != version) {
+      throw StateError('Expected $name at SDK version $version');
+    }
+    final platforms = manifest['platforms'];
+    if (platforms is! Map ||
+        platforms.length != 2 ||
+        !platforms.containsKey('ios') ||
+        !platforms.containsKey('android')) {
+      throw StateError('$name must declare only Android and iOS.');
     }
     final description = manifest['description'];
     if (description is! String ||

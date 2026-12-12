@@ -168,7 +168,7 @@ private data class NavigationBarOptions(
             "activeIndicatorEnabled", "labelFontScalingEnabled",
             "activeIndicatorLabelPadding", "iconLabelHorizontalSpacing")
 
-        fun decode(value: Any, count: Int, paired: Boolean, density: Float): NavigationBarOptions {
+        fun decode(value: Any, count: Int, paired: Boolean, density: Float, context: Context? = NativelyAndroidHost.shared.context): NavigationBarOptions {
             val input = value as? JSONObject ?: throw JSONException("Invalid navigation bar options")
             val fields = setOf("version", "labels", "tooltips", "backgroundColor", "indicatorColor", "elevation", "badges")
             val version = input.opt("version") as? Int
@@ -202,15 +202,7 @@ private data class NavigationBarOptions(
                 if (items.length() != count) throw JSONException("Invalid enabled count")
                 List(count) { items.get(it) as? Boolean ?: throw JSONException("Invalid tab enablement") }
             } else null
-            fun color(raw: Any): Int {
-                val value = when (raw) {
-                    is Int -> raw.toLong()
-                    is Long -> raw
-                    else -> throw JSONException("Invalid navigation color")
-                }
-                if (value !in 0..0xffffffffL) throw JSONException("Invalid navigation color")
-                return value.toInt()
-            }
+            fun color(raw: Any): Int = NativelyColor.decodeRecord(raw).toArgb(context)
             val badgeAppearance = if (version == 6) {
                 val paint = input.getJSONObject("androidBadgeAppearance")
                 if (paint.length() == 0 || paint.keys().asSequence().any {
@@ -550,7 +542,7 @@ internal class NativelyNavigationBar(
                 Destination(title, glyph, enabled, selectedGlyph)
             }
             val options = if (input.length() == 5)
-                NavigationBarOptions.decode(input.get(4), items.length(), false, context.resources.displayMetrics.density)
+                NavigationBarOptions.decode(input.get(4), items.length(), false, context.resources.displayMetrics.density, context)
                 else NavigationBarOptions()
             Configuration(selected, active, rtl, destinations, options.labels, options.tooltips,
                 options.appearance, options.badges)
@@ -745,7 +737,7 @@ internal class NativelyTabShell(
                 throw JSONException("Invalid navigation destination count or selection")
             }
             val options = if (array.length() == 3)
-                NavigationBarOptions.decode(array.get(2), items.length(), true, context.resources.displayMetrics.density)
+                NavigationBarOptions.decode(array.get(2), items.length(), true, context.resources.displayMetrics.density, context)
                 else NavigationBarOptions()
             val destinations = (0 until items.length()).map { index ->
                 val row = items.getJSONArray(index)

@@ -7,6 +7,100 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'symbol centers an adaptive icon and opts into glass foreground blur',
+    () {
+      const symbol = GlassContainer.symbol(
+        key: ValueKey('scribble'),
+        dimension: 80,
+        icon: Icon.adaptive(
+          sfSymbol: SFSymbols.scribbleVariable,
+          material: Icons.draw_outlined,
+          size: 36,
+        ),
+      );
+      final fixture = _Fixture(
+        symbol,
+        morphVersion: 1,
+        transition: GlassTransition.morph,
+        measurementService: const _SymbolMeasurement(),
+      );
+
+      final surface = fixture.nodeOfType('GlassContainer');
+      final icon = fixture.nodeOfType('UILabel');
+      expect(surface.frame.size, const Size(80, 80));
+      expect(icon.frame, const Rect.fromLTWH(20, 25, 40, 30));
+      expect(icon.properties['systemSymbol'], isA<NativeStringValue>());
+      expect(
+        surface.properties['glassAppearance'],
+        const NativeStringValue('[0,false,null,[1,null]]'),
+      );
+      expect(
+        surface.properties['glassForegroundBlur'],
+        const NativeBoolValue(true),
+      );
+
+      final ordinary = _Fixture(
+        GlassContainer(child: symbol.child),
+        morphVersion: 1,
+        transition: GlassTransition.morph,
+        measurementService: const _SymbolMeasurement(),
+      ).nodeOfType('GlassContainer');
+      expect(ordinary.frame.size, const Size(40, 30));
+      expect(ordinary.properties, isEmpty);
+    },
+  );
+
+  test('symbol centers the icon in the available space without glass', () {
+    final fixture = _Fixture(
+      const GlassContainer.symbol(
+        dimension: 140,
+        padding: EdgeInsets.only(left: 12),
+        icon: Icon(Icons.draw_outlined, size: 36),
+      ),
+      platform: 2,
+    );
+
+    expect(fixture.nodesOfType('GlassContainer'), isEmpty);
+    expect(
+      fixture.nodeOfType('UILabel').frame,
+      const Rect.fromLTWH(58, 42, 36, 36),
+    );
+  });
+
+  test('glass morph negotiation keeps older hosts on the ordinary wire', () {
+    const foreground = GlassContainer(
+      foregroundTransition: GlassForegroundTransition.blurAndFocus,
+
+      child: SizedBox.square(dimension: 60),
+    );
+
+    for (final (version, reduceMotion, enabled) in [
+      (0, false, false),
+      (1, false, true),
+      (1, true, false),
+    ]) {
+      final fixture = _Fixture(
+        foreground,
+        morphVersion: version,
+        transition: GlassTransition.morph,
+        reduceMotion: reduceMotion,
+      );
+      final group = fixture.nodeOfType('GlassGroup');
+      final surface = fixture.nodeOfType('GlassContainer');
+      expect(
+        group.properties['glassMorph'],
+        enabled ? const NativeBoolValue(true) : null,
+      );
+      expect(
+        surface.properties['glassForegroundBlur'],
+        version == 1 ? const NativeBoolValue(true) : null,
+      );
+      expect(group.frame.size, const Size(60, 60));
+      expect(surface.frame.size, const Size(60, 60));
+    }
+  });
+
   test('glass adds native composition without changing child geometry', () {
     var activations = 0;
     final child = _Pair(() => activations++);
@@ -298,7 +392,11 @@ class _Fixture {
     int os = 27,
     int version = 2,
     int fallback = 0,
+    int morphVersion = 0,
     double? spacing,
+    GlassTransition transition = GlassTransition.none,
+    bool reduceMotion = false,
+    IntrinsicMeasurementService? measurementService,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer())
       ..materializer = DelegateNativeTreeMaterializer(
@@ -306,18 +404,30 @@ class _Fixture {
       );
     root =
         NativeControlRoot(
-            child: GlassGroup(spacing: spacing, child: child),
+            measurementService: measurementService,
+
+            child: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduceMotion),
+
+              child: GlassGroup(
+                spacing: spacing,
+                transition: transition,
+
+                child: child,
+              ),
+            ),
           ).createElement()
           ..assignScheduler(engine.dirtyQueue)
           ..updateMeasurementContext(
             ConfiguredButtonMeasurementContext(
               platform: platform,
-              mappingVersion: 1,
+              mappingVersion: platform == 1 ? 4 : 1,
               metricContextSerial: 1,
               density: 2,
               locale: 'en',
               resourceIdentity: 'glass',
               iosGlassVersion: version,
+              iosGlassMorphVersion: morphVersion,
               glassFallbackVersion: fallback,
               osMajorVersion: os,
               osMinorVersion: 0,
@@ -342,7 +452,11 @@ class _Fixture {
   void update(Widget child, double? spacing) {
     root.update(
       NativeControlRoot(
-        child: GlassGroup(spacing: spacing, child: child),
+        child: MediaQuery(
+          data: const MediaQueryData(),
+
+          child: GlassGroup(spacing: spacing, child: child),
+        ),
       ),
     );
     engine.flush();
@@ -352,6 +466,22 @@ class _Fixture {
 
   Iterable<NativeNode> nodesOfType(String type) =>
       snapshot.nodes.values.where((node) => node.viewType.value == type);
+}
+
+class _SymbolMeasurement extends IntrinsicMeasurementService {
+  const _SymbolMeasurement();
+
+  @override
+  MeasurementResult measureSymbol(SystemSymbolMeasurementRequest request) =>
+      const MeasurementResult(size: Size(40, 30));
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      throw UnimplementedError();
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      throw UnimplementedError();
 }
 
 class _Consumer implements MutationConsumer {

@@ -1,25 +1,43 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:natively_foundation/natively_foundation.dart'
-    show Listenable, VoidCallback, reportFrameworkError;
+    show Listenable, TextDirection, VoidCallback, reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
-import 'package:natively_layout/natively_layout.dart' show EdgeInsets;
+import 'package:natively_layout/natively_layout.dart'
+    show EdgeInsets, EdgeInsetsDirectional;
 import 'package:natively_native_model/natively_native_model.dart'
-    show AndroidSheetOptions, IOSSheetDetent;
+    show
+        AndroidSheetOptions,
+        IOSSheetDetent,
+        NativeStockDialog,
+        NativeStockDialogAction,
+        nativeAndroidFloatingDialogPresentation,
+        nativeStockDialogPresentation;
 
 import '../center.dart';
 import '../default_text_style.dart';
+import '../directionality.dart';
+import '../flex.dart';
 import '../native_control.dart';
+import '../native_theme.dart' show Theme, ThemeData, nativeThemeProperties;
+import '../padding.dart';
+import '../presentation_root.dart'
+    show reportStockAlertTheme, reportStockAlertUpdate;
 import '../safe_area.dart';
 import '../scaffold.dart';
 import '../single_child_scroll_view.dart';
+import '../sized_box.dart';
 import '../text.dart';
 import '../text_button.dart';
+import '../text_input_configuration.dart';
 import 'activity.dart';
 import 'mounted_host.dart';
 import 'transaction.dart';
 
 part 'router.dart';
+part 'dialog.dart';
+part 'dialog_options.dart';
 
 /// Publication owns release of this never-attached staged route.
 VoidCallback? abandonFailedStagedNavigator(

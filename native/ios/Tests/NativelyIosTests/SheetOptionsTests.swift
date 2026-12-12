@@ -7,6 +7,49 @@ import UIKit
 final class SheetOptionsTests: XCTestCase {
     let payload = Data([4, 0, 1, 3, 0, 1, 0])
 
+    func testCenteredDialogPolicyIsExclusiveAndCanonical() throws {
+        for flag: UInt8 in [0, 1] {
+            let bytes = Data([0, 0, 0, 0xa0, flag])
+            let options = try NativelySheetOptions.decode(bytes, kind: 2)
+            XCTAssertEqual(options.dialogDismissible, flag == 1)
+            XCTAssertFalse(options.offersContentExtent)
+            XCTAssertThrowsError(try NativelySheetOptions.decode(bytes, kind: 1))
+            XCTAssertThrowsError(try NativelySheetOptions.decode(bytes + Data([0]), kind: 2))
+        }
+        XCTAssertThrowsError(try NativelySheetOptions.decode(Data([0, 0, 0, 0xa0, 2]), kind: 2))
+    }
+
+    func testStockAlertDecodesWithNoActions() throws {
+        let bytes = Data([0, 0, 0, 0x90, 5, 4, 0, 76, 105, 118, 101, 0, 0])
+        let dialog = try XCTUnwrap(NativelySheetOptions.decode(bytes, kind: 2).stockDialog)
+        XCTAssertNil(dialog.title)
+        XCTAssertEqual(dialog.message, "Live")
+        XCTAssertTrue(dialog.actions.isEmpty)
+
+        var malformed = bytes
+        malformed[11] = 1
+        XCTAssertThrowsError(try NativelySheetOptions.decode(malformed, kind: 2))
+    }
+
+    func testPromptRejectsInitialSecretsAndUnknownCaptureActions() throws {
+        func descriptor(value: String, index: Int) -> Data {
+            let json = """
+            {"capture":[\(index)],"fields":[{"label":"PIN","hint":"","value":"\(value)",
+            "secure":true,"keyboard":2,"signed":false,"decimal":false,"capitalization":0,"action":0}]}
+            """
+            // One enabled action labeled OK, followed by the input configuration.
+            return Data([0, 0, 0, 0x90, 8, 1, 0, 2, 0, 79, 75, 0, 1, 0,
+                         UInt8(json.utf8.count), 0]) + Data(json.utf8)
+        }
+
+        let valid = descriptor(value: "", index: 0)
+        let options = try NativelySheetOptions.decode(valid, kind: 2)
+        XCTAssertEqual(options.stockDialog?.input?.capture, [0])
+        XCTAssertThrowsError(try NativelySheetOptions.decode(descriptor(value: "x", index: 0), kind: 2))
+        XCTAssertThrowsError(try NativelySheetOptions.decode(descriptor(value: "", index: 1), kind: 2))
+        XCTAssertThrowsError(try NativelySheetOptions.decode(valid.dropLast(), kind: 2))
+    }
+
     func testIndependentPayloadAndEveryTruncatedPrefix() throws {
         _ = try NativelySheetOptions.decode(payload, kind: 2)
         for count in 0..<payload.count {

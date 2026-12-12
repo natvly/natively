@@ -145,7 +145,7 @@ class SelectableText extends NativeControl {
       }
       final color = style?.color;
       if (color != null) {
-        map['textColor'] = NativeColorValue(color.value);
+        map['textColor'] = NativeValue.fromColor(color);
       }
     }
 

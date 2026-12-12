@@ -28,7 +28,7 @@ internal class NativelyCircularProgress(context: Context) : CircularProgressIndi
         val variant = (next["progressAndroidVariant"] as? NativelyValue.StringValue)?.value
         val defaults = makeDefaults(context, brightness, variant)
         val density = context.resources.displayMetrics.density
-        fun color(name: String) = (next[name] as? NativelyValue.ColorValue)?.argb?.toInt()
+        fun color(name: String) = next[name].paintArgb(context)
         fun pixels(name: String) = (next[name] as? NativelyValue.DoubleValue)?.value?.let { (it * density).roundToInt() }
 
         val colors = color("progressColor")?.let { intArrayOf(it) } ?: defaults.indicatorColor
@@ -63,6 +63,16 @@ internal class NativelyCircularProgress(context: Context) : CircularProgressIndi
         androidx.core.view.ViewCompat.setStateDescription(this, status)
         importantForAccessibility = if (label == "") View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         properties = next.toMap()
+    }
+
+    /** Preserve the native progress/animation lifecycle during palette changes. */
+    fun refreshAdaptiveColorPaint() {
+        properties["progressColor"].paintArgb(context)?.let {
+            if (!indicatorColor.contentEquals(intArrayOf(it))) setIndicatorColor(it)
+        }
+        properties["progressTrackColor"].paintArgb(context)?.let {
+            if (trackColor != it) trackColor = it
+        }
     }
 
     companion object {
@@ -107,7 +117,7 @@ internal class NativelyCircularProgress(context: Context) : CircularProgressIndi
                 "progressMetricContextSerial" -> value is NativelyValue.IntValue && value.value > 0
                 "progressBrightness", "progressDirection" -> value is NativelyValue.IntValue && value.value in 0..1
                 "progressValue" -> value is NativelyValue.DoubleValue && value.value.isFinite() && value.value in 0.0..1.0
-                "progressColor", "progressTrackColor" -> value is NativelyValue.ColorValue
+                "progressColor", "progressTrackColor" -> value.isPaintColor
                 "progressStrokeWidth" -> value is NativelyValue.DoubleValue && value.value.isFinite() && value.value > 0
                 "progressTrackGap" -> value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0
                 "semanticsLabel", "semanticsValue" -> value is NativelyValue.StringValue

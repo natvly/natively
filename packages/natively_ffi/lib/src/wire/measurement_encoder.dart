@@ -530,6 +530,173 @@ class NativelyMeasurementEncoder {
     return bytes;
   }
 
+  Uint8List encodeSwitch(List<int> serials) {
+    if (serials.isEmpty || serials.length > 4096) {
+      throw ArgumentError('Switch batch count must be 1...4096.');
+    }
+    const length = NativelyMeasurementProtocol.switchRequestLength;
+    const endian = Endian.little;
+    const header = NativelyMeasurementProtocol.headerLength;
+    final payload = length * serials.length;
+    final data = ByteData(header + payload)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, endian)
+      ..setUint32(4, NativelyMeasurementProtocol.switchVersion, endian)
+      ..setUint32(8, serials.length, endian)
+      ..setUint32(12, payload, endian);
+
+    var offset = header;
+    for (final serial in serials) {
+      if (serial <= 0) {
+        throw ArgumentError.value(serial, 'serial', 'must be positive');
+      }
+      data
+        ..setUint32(offset, length, endian)
+        ..setUint16(
+          offset + 4,
+          NativelyMeasurementProtocol.switchRecordKind,
+          endian,
+        )
+        ..setUint64(offset + 8, serial, endian);
+      offset += length;
+    }
+    return data.buffer.asUint8List();
+  }
+
+  Uint8List encodeSlider(List<({int serial, double width})> requests) {
+    if (requests.isEmpty || requests.length > 4096) {
+      throw ArgumentError('Slider batch count must be 1...4096.');
+    }
+    const length = NativelyMeasurementProtocol.sliderRequestLength;
+    const endian = Endian.little;
+    const header = NativelyMeasurementProtocol.headerLength;
+    final payload = length * requests.length;
+    final data = ByteData(header + payload)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, endian)
+      ..setUint32(4, NativelyMeasurementProtocol.sliderVersion, endian)
+      ..setUint32(8, requests.length, endian)
+      ..setUint32(12, payload, endian);
+
+    var offset = header;
+    for (final request in requests) {
+      if (request.serial <= 0 ||
+          !request.width.isFinite ||
+          request.width <= 0) {
+        throw ArgumentError.value(
+          request,
+          'request',
+          'invalid Slider fitting offer',
+        );
+      }
+      data
+        ..setUint32(offset, length, endian)
+        ..setUint16(
+          offset + 4,
+          NativelyMeasurementProtocol.sliderRecordKind,
+          endian,
+        )
+        ..setUint64(offset + 8, request.serial, endian)
+        ..setFloat64(offset + 16, request.width, endian);
+      offset += length;
+    }
+    return data.buffer.asUint8List();
+  }
+
+  Uint8List encodeLinearProgress(
+    List<({int serial, double width, bool indeterminate})> requests,
+  ) {
+    if (requests.isEmpty || requests.length > 4096) {
+      throw ArgumentError('Linear progress batch count must be 1...4096.');
+    }
+    const length = NativelyMeasurementProtocol.linearProgressRequestLength;
+    const endian = Endian.little;
+    const header = NativelyMeasurementProtocol.headerLength;
+    final payload = length * requests.length;
+    final data = ByteData(header + payload)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, endian)
+      ..setUint32(4, NativelyMeasurementProtocol.linearProgressVersion, endian)
+      ..setUint32(8, requests.length, endian)
+      ..setUint32(12, payload, endian);
+
+    var offset = header;
+    for (final request in requests) {
+      if (request.serial <= 0 ||
+          !request.width.isFinite ||
+          request.width <= 0) {
+        throw ArgumentError.value(
+          request,
+          'request',
+          'invalid linear progress offer',
+        );
+      }
+      data
+        ..setUint32(offset, length, endian)
+        ..setUint16(
+          offset + 4,
+          NativelyMeasurementProtocol.linearProgressRecordKind,
+          endian,
+        )
+        ..setUint64(offset + 8, request.serial, endian)
+        ..setFloat64(offset + 16, request.width, endian)
+        ..setUint8(offset + 24, request.indeterminate ? 1 : 0);
+      offset += length;
+    }
+    return data.buffer.asUint8List();
+  }
+
+  Uint8List encodeSegmentedButton(
+    List<({int serial, String titles})> requests,
+  ) {
+    if (requests.isEmpty || requests.length > 4096) {
+      throw ArgumentError('SegmentedButton batch count must be 1...4096.');
+    }
+    const prefix =
+        NativelyMeasurementProtocol.segmentedButtonRecordHeaderLength;
+    final titles = <List<int>>[];
+    var payload = 0;
+    for (final request in requests) {
+      final bytes = utf8.encode(request.titles);
+      if (request.serial <= 0 ||
+          bytes.isEmpty ||
+          bytes.length >
+              NativelyMeasurementProtocol.segmentedButtonMaxTitleBytes) {
+        throw ArgumentError('Invalid SegmentedButton fitting request.');
+      }
+      titles.add(bytes);
+      payload += prefix + bytes.length;
+      if (payload >
+          16 * 1024 * 1024 - NativelyMeasurementProtocol.headerLength) {
+        throw ArgumentError(
+          'SegmentedButton measurement batch exceeds 16 MiB.',
+        );
+      }
+    }
+
+    const header = NativelyMeasurementProtocol.headerLength;
+    const endian = Endian.little;
+    final data = ByteData(header + payload)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, endian)
+      ..setUint32(4, NativelyMeasurementProtocol.segmentedButtonVersion, endian)
+      ..setUint32(8, requests.length, endian)
+      ..setUint32(12, payload, endian);
+    final buffer = data.buffer.asUint8List();
+    var offset = header;
+    for (var index = 0; index < requests.length; index++) {
+      final bytes = titles[index];
+      final length = prefix + bytes.length;
+      data
+        ..setUint32(offset, length, endian)
+        ..setUint16(
+          offset + 4,
+          NativelyMeasurementProtocol.segmentedButtonRecordKind,
+          endian,
+        )
+        ..setUint64(offset + 8, requests[index].serial, endian);
+      buffer.setRange(offset + prefix, offset + length, bytes);
+      offset += length;
+    }
+    return buffer;
+  }
+
   Uint8List encodeProgress(List<NativeProgressIndicatorRequest> requests) {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('Progress batch count must be 1...4096.');

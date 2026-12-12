@@ -28,6 +28,21 @@ Android Views (`NativelyViewGroup`, `TextView`, `Button`)
 - **Explicit startup readiness**: Dart/Natively cannot issue mutations before `rootView` is attached. Off-readiness requests return `HOST_NOT_READY` (-19).
 - **Threading enforcement**: View operations and event dispatches execute on the Android UI thread (`Looper.getMainLooper()`). Off-thread mutations are rejected with `THREAD_VIOLATION` (-14).
 
+## Source snapshot integration
+
+`natively create` vendors the SDK and matching Android integration together.
+The app module applies the SDK's `native/android/refresh-dependencies.gradle`
+alongside its shared Kotlin source set. The script pins AndroidX
+SwipeRefreshLayout 1.2.0 for `RefreshIndicator`. A project upgrading a
+previous generated snapshot should run `natively create` in a staging
+directory with the original application ID, then merge the SDK and platform
+integration from that generation. Generated Android JNI entry points include
+the app's package name. Preserve the live project's app source and app-owned
+Gradle configuration. Add the generated `apply`
+line if the project already points at its local `natively_sdk/native/android`.
+The native host capability comes from the paired binary and is independent
+of Android API level.
+
 ## Verification layers
 
 Run both Android suites from the repository root with an emulator running or a device connected:

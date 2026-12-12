@@ -40,7 +40,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
                 "text", "hintText", "queryFontFamily" -> value is NativelyValue.StringValue
                 "searchPlacement" -> value == NativelyValue.StringValue("appBar")
                 "searchEntry" -> value is NativelyValue.StringValue && value.value in setOf("icon", "field", "none")
-                "queryColor" -> value is NativelyValue.ColorValue
+                "queryColor" -> value.isPaintColor
                 "resultsRoot" -> value is NativelyValue.IntValue && value.value > 0
                 in indices -> value is NativelyValue.IntValue && value.value in -1L..Int.MAX_VALUE.toLong()
                 "queryFontSize" -> value is NativelyValue.DoubleValue && value.value.isFinite() && value.value > 0 && value.value <= 4096
@@ -375,6 +375,11 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         searchView.addView(root, FrameLayout.LayoutParams(-1, -1))
     }
 
+    /** Paint-only refresh: never replay the authored query or editor selection. */
+    fun refreshAdaptiveColorPaint() {
+        paint.apply(bar?.palette, properties["queryColor"].paintArgb(context))
+    }
+
     fun apply(next: Map<String, NativelyValue>, theme: Context = context, palette: NativelyThemePalette? = bar?.palette) {
         val previous = properties
         val oldView = searchView
@@ -382,7 +387,7 @@ internal class NativelyAppBarSearch(context: Context) : View(context) {
         var endedComposition = false
         try {
             endedComposition = refreshConstructionTheme(theme)
-            val queryColor = (next["queryColor"] as? NativelyValue.ColorValue)?.argb?.toInt()
+            val queryColor = next["queryColor"].paintArgb(context)
             if (next == previous && searchView === oldView) {
                 configureEntry()
                 paint.apply(palette, queryColor)

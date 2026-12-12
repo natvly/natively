@@ -1,10 +1,15 @@
+import 'dart:convert';
+
+import 'package:natively_foundation/natively_foundation.dart'
+    show ColorDescription;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'box_shadow.dart';
+import 'color_resolution.dart';
 import 'decoration.dart';
 import 'decoration_image.dart';
-
+import 'gradients.dart' show encodeGradientColors;
 import 'native_control.dart';
 
 /// A widget that paints a [Decoration] either before or after its child paints.
@@ -42,30 +47,48 @@ class DecoratedBox extends NativeControl {
       }
     }
 
-    return properties;
+    return _properties(context);
   }
 
   @override
-  Map<String, NativeValue> get properties {
+  Map<String, NativeValue> get properties => _properties(null);
+
+  Map<String, NativeValue> _properties(BuildContext? context) {
     final map = <String, NativeValue>{};
     final d = decoration;
     if (d is BoxDecoration) {
       validateBackgroundBlendMode(d.backgroundBlendMode);
       if (d.color != null) {
-        map['backgroundColor'] = NativeColorValue(d.color!.value);
+        map['backgroundColor'] = NativeValue.fromColor(d.color!);
       }
       if (d.border != null) {
         final b = d.border!;
         if (b.isUniform) {
           map['borderWidth'] = NativeDoubleValue(b.top.width);
-          map['borderColor'] = NativeColorValue(b.top.color.value);
+          map['borderColor'] = NativeValue.fromColor(b.top.color);
           map['borderStyle'] = NativeIntValue(b.top.style.index);
         } else {
+          final sides = [b.top, b.right, b.bottom, b.left];
+          final colors = sides
+              .map((side) => projectColorForHost(side.color, context))
+              .toList();
           map['borders'] = NativeStringValue(
-            '${b.top.width},${b.top.color.value},${b.top.style.index};'
-            '${b.right.width},${b.right.color.value},${b.right.style.index};'
-            '${b.bottom.width},${b.bottom.color.value},${b.bottom.style.index};'
-            '${b.left.width},${b.left.color.value},${b.left.style.index}',
+            colors.every((color) => color.isLegacyColor)
+                ? [
+                    for (var i = 0; i < sides.length; i++)
+                      '${sides[i].width},${colors[i].toARGB32()},${sides[i].style.index}',
+                  ].join(';')
+                : jsonEncode([
+                    1,
+                    [
+                      for (var i = 0; i < sides.length; i++)
+                        [
+                          sides[i].width,
+                          colors[i].toColorRecord(),
+                          sides[i].style.index,
+                        ],
+                    ],
+                  ]),
           );
         }
       }
@@ -88,7 +111,13 @@ class DecoratedBox extends NativeControl {
       if (d.gradient != null) {
         final g = d.gradient!;
         map['gradientType'] = NativeStringValue(g.wireDescriptor);
-        map['gradientColors'] = NativeStringValue(g.colorsWireString);
+        map['gradientColors'] = NativeStringValue(
+          encodeGradientColors(
+            g.colors
+                .map((color) => projectColorForHost(color, context))
+                .toList(),
+          ),
+        );
         map['gradientStops'] = NativeStringValue(g.stopsWireString);
       }
       if (d.boxShadow != null && d.boxShadow!.isNotEmpty) {
@@ -100,8 +129,25 @@ class DecoratedBox extends NativeControl {
             'in Phase 9 because iOS does not provide an equivalent rendering path.',
           );
         }
+        final shadows = d.boxShadow!;
+        final colors = shadows
+            .map((shadow) => projectColorForHost(shadow.color, context))
+            .toList();
+        final rows = [
+          for (var i = 0; i < shadows.length; i++)
+            [
+              colors[i].toColorRecord(),
+              shadows[i].offset.dx,
+              shadows[i].offset.dy,
+              shadows[i].blurRadius,
+              shadows[i].spreadRadius,
+              shadows[i].blurStyle.index,
+            ],
+        ];
         map['shadows'] = NativeStringValue(
-          d.boxShadow!.map((s) => s.toWireString()).join(';'),
+          colors.every((color) => color.isLegacyColor)
+              ? rows.map((row) => row.join(',')).join(';')
+              : jsonEncode([1, rows]),
         );
       }
       if (d.image != null) {

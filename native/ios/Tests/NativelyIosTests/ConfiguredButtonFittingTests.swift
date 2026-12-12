@@ -326,7 +326,7 @@ final class ConfiguredButtonFittingTests: XCTestCase {
 
     func testConfiguredForegroundDoesNotRetintTheFactoryBackground() throws {
         let palette = NativelyThemePalette(brightness: 1, accent: 0xff1859ae, roles: nil, surface: nil)
-        let accent = NativelyTextStyleResolver.resolveColor(0xff1859ae)
+        let accent = NativelyTextStyleResolver.resolveColor(UInt32(0xff1859ae))
 
         for (profile, factory) in [(UInt16(2), UIButton.Configuration.filled()), (3, .tinted())] {
             var input = NativelyMeasurementHost.ButtonConfiguration(title: "Continue", profile: profile)

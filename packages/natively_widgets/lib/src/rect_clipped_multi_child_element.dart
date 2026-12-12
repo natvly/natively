@@ -2,14 +2,19 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'decoration.dart';
+import 'layout_element.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 
 /// Projects an optional native rectangular clip around ordered layout children.
 abstract class RectClippedMultiChildElement extends MultiChildLayoutElement
-    implements NativeHostElement {
+    with RectClippedElement<MultiChildLayoutWidget> {
   RectClippedMultiChildElement(super.widget);
+}
 
+/// Retains an optional native rectangular boundary for a layout element.
+mixin RectClippedElement<W extends Widget> on LayoutElement
+    implements NativeHostElement {
   NativeNodeId? _nativeId;
   NativeControlRootElement? _root;
 
@@ -52,7 +57,7 @@ abstract class RectClippedMultiChildElement extends MultiChildLayoutElement
   }
 
   @override
-  void update(MultiChildLayoutWidget newWidget) {
+  void update(covariant W newWidget) {
     final previous = requestedClip;
     super.update(newWidget);
     final next = requestedClip;

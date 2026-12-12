@@ -7,6 +7,11 @@ import '../../packages/natively_cli/bin/install.dart' as installer;
 
 /// Exercises the real Pub client against temporary hosted package archives.
 Future<void> main(List<String> args) async {
+  final manifest = File.fromUri(
+    Platform.script.resolve('../../packages/natively/pubspec.yaml'),
+  );
+  final version =
+      (loadYaml(manifest.readAsStringSync()) as YamlMap)['version'] as String;
   final temp = Directory.systemTemp.createTempSync('natively-hosted-');
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   final url = 'http://127.0.0.1:${server.port}';
@@ -84,13 +89,14 @@ name: hosted_consumer
 environment:
   sdk: ^3.12.0
 dependencies:
-  natively: ^0.1.1
+  natively: ^$version
 ''');
     File('${temp.path}/main.dart').writeAsStringSync("""
 import 'package:natively/natively.dart';
 
 void main() {
-  print(const Text('Hosted').runtimeType);
+  print(const AlertDialog<bool>(title: Text('Hosted')).runtimeType);
+  print(showDialog<bool>.runtimeType);
 }
 """);
     await run(['pub', 'get']);
@@ -258,7 +264,7 @@ void main() {
     final framework = Directory('${temp.path}/cache/hosted')
         .listSync(recursive: true)
         .whereType<Directory>()
-        .singleWhere((d) => d.path.endsWith('/natively-0.1.1'));
+        .singleWhere((d) => d.path.endsWith('/natively-$version'));
     File(
       '${framework.path}/pubspec.yaml',
     ).writeAsStringSync('{"version":"9.9.9"}');

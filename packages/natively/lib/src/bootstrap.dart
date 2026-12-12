@@ -461,12 +461,27 @@ class NativelySession {
         NativeControlRoot(
           measurementService: measurementService,
           navigationSessionEpoch: rootElement.navigationSessionEpoch,
+          supportsDetachedOrdinaryRemoval:
+              rootElement.supportsDetachedOrdinaryRemoval,
           textScaleFactor: data.textScaleFactor,
           supportsSectionHeading: rootElement.supportsSectionHeading,
           listTileVersion: rootElement.listTileVersion,
           supportsGroupedListAppBar: rootElement.supportsGroupedListAppBar,
+          supportsSearchScrollPolicy: rootElement.supportsSearchScrollPolicy,
+          supportsOrdinaryScrollIndicatorInset:
+              rootElement.supportsOrdinaryScrollIndicatorInset,
           supportsGroupedListScrollIndicator:
               rootElement.supportsGroupedListScrollIndicator,
+          switchVersion: rootElement.switchVersion,
+          sliderVersion: rootElement.sliderVersion,
+          linearProgressVersion: rootElement.linearProgressVersion,
+          segmentedButtonVersion: rootElement.segmentedButtonVersion,
+          refreshIndicatorVersion: rootElement.refreshIndicatorVersion,
+          timePickerVersion: rootElement.timePickerVersion,
+          datePickerVersion: rootElement.datePickerVersion,
+          floatingDialogVersion: rootElement.floatingDialogVersion,
+          stockDialogVersion: rootElement.stockDialogVersion,
+          colorSnapshotService: rootElement.colorSnapshotService,
 
           child: _NativelyRootScope(
             mediaQueryData: data,
@@ -811,13 +826,28 @@ void _runApp(Widget app) {
   // 8. Mount the infrastructure shell. Only an application frame can commit it.
   final root = NativeControlRoot(
     navigationSessionEpoch: navigationEpoch,
+    supportsDetachedOrdinaryRemoval:
+        bindings.applyDetachedOrdinaryRemoval != null,
     measurementService: measurementService,
     textScaleFactor: initialMediaQuery.textScaleFactor,
     supportsSectionHeading: bindings.listSectionHeadingVersion?.call() == 1,
     listTileVersion: bindings.listTileVersion?.call() ?? 0,
     supportsGroupedListAppBar: bindings.groupedListAppBarVersion?.call() == 1,
+    supportsSearchScrollPolicy: bindings.searchScrollPolicyVersion?.call() == 1,
+    supportsOrdinaryScrollIndicatorInset:
+        bindings.ordinaryScrollIndicatorVersion?.call() == 1,
     supportsGroupedListScrollIndicator:
         bindings.groupedListScrollIndicatorVersion?.call() == 1,
+    switchVersion: bindings.switchVersion?.call() ?? 0,
+    sliderVersion: bindings.sliderVersion?.call() ?? 0,
+    linearProgressVersion: bindings.linearProgressVersion?.call() ?? 0,
+    segmentedButtonVersion: bindings.segmentedButtonVersion?.call() ?? 0,
+    refreshIndicatorVersion: bindings.refreshIndicatorVersion?.call() ?? 0,
+    timePickerVersion: bindings.timePickerVersion?.call() ?? 0,
+    datePickerVersion: bindings.datePickerVersion?.call() ?? 0,
+    floatingDialogVersion: bindings.floatingDialogVersion?.call() ?? 0,
+    stockDialogVersion: bindings.stockDialogVersion?.call() ?? 0,
+    colorSnapshotService: FfiColorSnapshotService(bindings: bindings),
 
     child: _NativelyRootScope(
       mediaQueryData: initialMediaQuery,
@@ -1087,9 +1117,18 @@ void _runApp(Widget app) {
               effect.mutations.add(mutation);
               return true;
             });
-            return MutationBatch(configuration);
+            final oldRoot = publication?.detachedRemovalRoot;
+            return oldRoot == null
+                ? MutationBatch(configuration)
+                : MutationBatch.detachedRemoval(
+                    configuration,
+                    oldRoot: oldRoot,
+                  );
           },
           onCommitSuccess: () {
+            if (publication?.detachedRemovalRoot case final oldRoot?) {
+              root.confirmDetachedOrdinaryRemoval(oldRoot);
+            }
             observations.acknowledge();
             root.acknowledgePendingMutations(snapshot: snapshot);
           },

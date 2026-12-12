@@ -52,6 +52,105 @@ class FfiMeasurementTransport {
 
   int get contextQueryCount => _contextQueryCount;
 
+  List<NativeMeasurementResult> measureSwitchBatch(List<int> serials) {
+    if (serials.isEmpty) return const [];
+    if (bindings.switchVersion?.call() != 1 || bindings.measureText == null) {
+      throw UnsupportedError(
+        'Switch requires native capability 1. Rebuild the native host.',
+      );
+    }
+    final count = serials.length;
+    final response = _exchange(
+      encoder.encodeSwitch(serials),
+      NativelyMeasurementProtocol.headerLength +
+          NativelyMeasurementProtocol.resultRecordLength * count,
+      count,
+      operation: 'Switch measurement',
+    );
+
+    return decoder.decodeSwitch(response.bytes, count);
+  }
+
+  List<NativeMeasurementResult> measureSliderBatch(
+    List<({int serial, double width})> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    if (bindings.sliderVersion?.call() != 1 || bindings.measureText == null) {
+      throw UnsupportedError(
+        'Slider requires native capability 1. Rebuild the native host.',
+      );
+    }
+    final count = requests.length;
+    final response = _exchange(
+      encoder.encodeSlider(requests),
+      NativelyMeasurementProtocol.headerLength +
+          NativelyMeasurementProtocol.resultRecordLength * count,
+      count,
+      operation: 'Slider measurement',
+    );
+
+    final fits = decoder.decodeSlider(response.bytes, count);
+    for (var index = 0; index < count; index++) {
+      if (fits[index].width != requests[index].width) {
+        throw const FormatException(
+          'Native Slider fit changed the offered width.',
+        );
+      }
+    }
+    return fits;
+  }
+
+  List<NativeMeasurementResult> measureLinearProgressBatch(
+    List<({int serial, double width, bool indeterminate})> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    if (bindings.linearProgressVersion?.call() != 1 ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'LinearProgressIndicator requires native capability 1. Rebuild the native host.',
+      );
+    }
+    final count = requests.length;
+    final response = _exchange(
+      encoder.encodeLinearProgress(requests),
+      NativelyMeasurementProtocol.headerLength +
+          NativelyMeasurementProtocol.resultRecordLength * count,
+      count,
+      operation: 'LinearProgressIndicator measurement',
+    );
+
+    final fits = decoder.decodeLinearProgress(response.bytes, count);
+    for (var index = 0; index < count; index++) {
+      if (fits[index].width != requests[index].width) {
+        throw const FormatException(
+          'Native linear progress fit changed the offered width.',
+        );
+      }
+    }
+    return fits;
+  }
+
+  List<NativeMeasurementResult> measureSegmentedButtonBatch(
+    List<({int serial, String titles})> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    if (bindings.segmentedButtonVersion?.call() != 1 ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'SegmentedButton requires native capability 1. Rebuild the native host.',
+      );
+    }
+    final count = requests.length;
+    final response = _exchange(
+      encoder.encodeSegmentedButton(requests),
+      NativelyMeasurementProtocol.headerLength +
+          NativelyMeasurementProtocol.resultRecordLength * count,
+      count,
+      operation: 'SegmentedButton measurement',
+    );
+    return decoder.decodeSegmentedButton(response.bytes, count);
+  }
+
   List<NativeMeasurementResult> measureListTileBatch(
     List<({int serial, double width, double maxHeight, String configuration})>
     requests,
@@ -348,6 +447,7 @@ class FfiMeasurementTransport {
       decorationImageStretchVersion:
           bindings.decorationImageStretchVersion?.call() ?? 0,
       iosGlassVersion: bindings.iosGlassVersion?.call() ?? 0,
+      iosGlassMorphVersion: bindings.iosGlassMorphVersion?.call() ?? 0,
       glassFallbackVersion: bindings.glassFallbackVersion?.call() ?? 0,
       passiveAppBarActionsVersion:
           bindings.passiveAppBarActionsAbiVersion?.call() ?? 0,

@@ -108,7 +108,7 @@ void main() {
         );
         expect(code, equals(0));
         final text = outLines.join('\n');
-        expect(text, contains('Natively CLI version 0.1.1'));
+        expect(text, contains('Natively CLI version 0.2.0-beta.1'));
         expect(text, contains('Pinned Flutter Zero revision:'));
         expect(text, contains('Pinned engine revision:'));
       },

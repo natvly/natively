@@ -46,6 +46,7 @@ export 'src/property.dart'
         NativeAttributedTextValue,
         NativeBoolValue,
         NativeColorValue,
+        NativeColorDescriptionValue,
         NativeDoubleValue,
         NativeIntValue,
         NativeNullValue,

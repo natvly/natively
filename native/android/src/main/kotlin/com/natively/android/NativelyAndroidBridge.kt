@@ -178,6 +178,27 @@ object NativelyAndroidBridge {
         }
     }
 
+    @Keep
+    @JvmStatic
+    fun resolveColor(nodeId: Long, encoded: String, output: ByteBuffer): Int {
+        if (output.capacity() < 36) return NativelyWireError.INVALID_LENGTH.code
+        if (Looper.myLooper() != Looper.getMainLooper()) return NativelyWireError.THREAD_VIOLATION.code
+        val view = NativelyAndroidHost.shared.registry[nodeId]
+            ?: return NativelyWireError.UNKNOWN_NODE_ID.code
+        return try {
+            val color = NativelyColor.decode(encoded).resolved(view.context)
+            output.order(java.nio.ByteOrder.nativeOrder())
+            output.putDouble(0, color.alpha)
+            output.putDouble(8, color.red)
+            output.putDouble(16, color.green)
+            output.putDouble(24, color.blue)
+            output.putInt(32, color.space)
+            NativelyWireError.OK.code
+        } catch (_: Exception) {
+            NativelyWireError.INVALID_PROPERTY_TYPE.code
+        }
+    }
+
     /** Gets the current text directly from Android ClipboardManager. */
     @JvmStatic
     fun clipboardGetText(): String? {

@@ -110,6 +110,12 @@ case "$acceptance_surface" in
     ;;
 esac
 
+# Make test reports available to the upload step even when Gradle fails.
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "NATIVELY_ACCEPTANCE_APP=$app" >> "$GITHUB_ENV"
+  echo "NATIVELY_HOME=$NATIVELY_HOME" >> "$GITHUB_ENV"
+fi
+
 cd "$app"
 "$cli" pub get
 "$cli" runtime info
@@ -133,11 +139,6 @@ if [[ "$target" == "android" ]]; then
   "$cli" build apk --release
 else
   "$cli" build ios --debug --simulator
-fi
-
-if [[ -n "${GITHUB_ENV:-}" ]]; then
-  echo "NATIVELY_ACCEPTANCE_APP=$app" >> "$GITHUB_ENV"
-  echo "NATIVELY_HOME=$NATIVELY_HOME" >> "$GITHUB_ENV"
 fi
 
 printf 'Generated acceptance mode: %s\nGenerated acceptance surface: %s\nGenerated project: %s\nManaged cache: %s\n' \

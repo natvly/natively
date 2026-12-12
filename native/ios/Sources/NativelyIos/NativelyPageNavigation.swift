@@ -4,7 +4,7 @@ import UIKit
 /// UIKit owns controller transitions and lifecycle. The no-chrome edge-pop
 /// fallback supplies only native interaction input and its interactive visual.
 /// Logical routing and committed state remain in Dart.
-final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate, UIGestureRecognizerDelegate {
+final class NativelyPageNavigation: NSObject, UIViewControllerTransitioningDelegate, UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate, UIGestureRecognizerDelegate {
     private let host: NativelyIosHost
     private let epoch: UInt64
     private let navigator: UInt64
@@ -15,6 +15,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private lazy var noChromeDelegate = NoChromeDelegate(owner: self)
     private var routes: [UInt64: NativelyRouteViewController] = [:]
     private var sheetControllers: [UInt64: UINavigationController] = [:]
+    private var stockAlerts: [UInt64: UIAlertController] = [:]
     private var committed: [NativelyNavigationPresentation] = []
     private var revision: UInt64 = 0
     private var active: NativelyNavigationTransaction?
@@ -157,12 +158,19 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         sheetControllers[route.presentation.presentation] ?? route
     }
 
+    static func sheetSurfaceChanged(_ content: UIView) {
+        (content.superview?.next as? NativelyRouteViewController)?.updateSheetSurface(content)
+    }
+
     static func sheetContentFrameChanged(_ content: UIView) {
-        (content.superview?.next as? NativelyRouteViewController)?.recordSheetContentExtent(content)
+        guard let route = content.superview?.next as? NativelyRouteViewController else { return }
+        route.updateSheetSurface(content)
+        route.recordSheetContentExtent(content)
     }
 
     private func presentedController(for identity: UInt64) -> UIViewController? {
-        routes[identity].map { presentedController(for: $0) }
+        if let alert = stockAlerts[identity] { return alert }
+        return routes[identity].map { presentedController(for: $0) }
     }
 
     private func isDetached(_ identity: UInt64) -> Bool {
@@ -196,6 +204,32 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     func ownsPageRoot(_ root: UInt64) -> Bool {
         routes.values.contains { $0.presentation.root == root && $0.presentation.kind == 0 }
+    }
+
+    func ownsSettledDetachedPage(_ root: UInt64) -> Bool {
+        guard !closed, !faulted, retirement == nil,
+              active == nil, edgeInteraction == nil,
+              controller.transitionCoordinator == nil,
+              controller.presentedViewController == nil,
+              let top = controller.topViewController as? NativelyRouteViewController,
+              top.presentedViewController == nil,
+              top.viewIfLoaded?.window?.windowScene?.activationState == .foregroundActive,
+              committed.last == top.presentation,
+              let covered = committed.dropLast().first(where: { $0.root == root && $0.kind == 0 }),
+              let route = routes[covered.presentation],
+              let view = route.viewIfLoaded,
+              view.window == nil,
+              host.nativeView(root)?.superview === view,
+              controller.viewControllers.compactMap({ ($0 as? NativelyRouteViewController)?.presentation }) == committed
+        else { return false }
+
+        let back = controller.interactivePopGestureRecognizer?.state
+        if back == .began || back == .changed { return false }
+        if #available(iOS 26.0, *) {
+            let contentBack = controller.interactiveContentPopGestureRecognizer?.state
+            if contentBack == .began || contentBack == .changed { return false }
+        }
+        return true
     }
 
     func setDetachedSearchChrome(_ ownsChrome: Bool, on page: UIViewController) {
@@ -670,6 +704,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               // presenter is the preceding incoming page in this transaction.
               incoming.dropLast().allSatisfy({ $0.kind == 0 }),
               incoming.allSatisfy({ rootUnowned($0.root) }) else { throw NativelyWireError.invalidNavigation }
+        if incoming.contains(where: { $0.sheetOptions?.stockDialog != nil }) {
+            guard incoming.count == 1, removed.isEmpty, !committed.isEmpty else {
+                throw NativelyWireError.invalidNavigation
+            }
+        }
         if !committed.isEmpty, let transition = controller.transitionCoordinator {
             guard let search = removalSearch(before: committed, desired: desired),
                   search.ownsTransition(transition) else { throw NativelyWireError.invalidNavigation }
@@ -695,6 +734,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         accepted[command.identity.transaction] = command
         let retainedCount = zip(committed, desired).prefix { $0 == $1 }.count
         let incoming = Array(desired.dropFirst(retainedCount))
+        if let route = incoming.first, let options = route.sheetOptions?.stockDialog {
+            stockAlerts[route.presentation] = makeStockAlert(route, options: options)
+            return
+        }
         preparationPages = []
         preparedPages = []
         shownPages = []
@@ -731,7 +774,27 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             routes[route.presentation.presentation] = route
             preparationPages.append(route)
             if route.presentation.kind == 1 { route.modalPresentationStyle = .fullScreen }
-            if route.presentation.kind == 2 {
+            if let dismissible = presentation.sheetOptions?.dialogDismissible {
+                route.modalPresentationStyle = .custom
+                route.modalTransitionStyle = .crossDissolve
+                route.transitioningDelegate = self
+                route.isModalInPresentation = !dismissible
+                route.view.accessibilityViewIsModal = true
+                route.view.backgroundColor = .secondarySystemBackground
+                route.view.layer.cornerCurve = .continuous
+                route.view.layer.cornerRadius = 16
+                route.view.clipsToBounds = true
+                route.onAccessibilityEscape = { [weak self, weak route] in
+                    guard dismissible, let self, let route, let panel = route.presentationController,
+                          self.active == nil, self.committed.last == presentation else { return false }
+                    self.presentationControllerWillDismiss(panel)
+                    guard self.active?.before.last == presentation else { return false }
+                    route.dismiss(animated: true) { [weak self] in
+                        self?.presentationControllerDidDismiss(panel)
+                    }
+                    return true
+                }
+            } else if route.presentation.kind == 2 {
                 let sheet = UINavigationController(rootViewController: route)
                 sheet.setNavigationBarHidden(true, animated: false)
                 sheet.modalPresentationStyle = .pageSheet
@@ -831,6 +894,123 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
     }
 
+    private func makeStockAlert(_ route: NativelyNavigationPresentation,
+                                options: NativelyStockDialogOptions) -> UIAlertController {
+        let alert = UIAlertController(title: options.title, message: options.message, preferredStyle: .alert)
+        alert.overrideUserInterfaceStyle = host.nativeView(route.root)?.overrideUserInterfaceStyle ?? .unspecified
+        for field in options.input?.fields ?? [] {
+            alert.addTextField { editor in
+                editor.accessibilityLabel = field.label
+                editor.placeholder = field.hint
+                editor.isSecureTextEntry = field.secure
+                let keyboards: [UIKeyboardType] = [
+                    .default, .default, field.signed ? .numbersAndPunctuation : field.decimal ? .decimalPad : .numberPad,
+                    .phonePad, .numbersAndPunctuation, .emailAddress, .URL, .asciiCapable,
+                    .namePhonePad, .default, .default, .webSearch, .twitter
+                ]
+                let returns: [UIReturnKeyType] = [
+                    .default, .default, .done, .go, .search, .send, .next, .default,
+                    .continue, .join, .route, .emergencyCall
+                ]
+                let caps: [UITextAutocapitalizationType] = [.words, .sentences, .allCharacters, .none]
+                editor.keyboardType = keyboards[field.keyboard]
+                if field.keyboard == 10 { editor.inputView = UIView() }
+                editor.returnKeyType = returns[field.action]
+                editor.autocapitalizationType = caps[field.capitalization]
+                editor.text = field.value
+            }
+        }
+        for (index, item) in options.actions.enumerated() {
+            let style: UIAlertAction.Style = item.style == 1 ? .cancel : item.style == 2 ? .destructive : .default
+            let action = UIAlertAction(title: item.label, style: style) { [weak self, weak alert] _ in
+                guard let self, let alert else { return }
+                var input: Data?
+                if options.input?.capture.contains(index) == true {
+                    let values = (alert.textFields ?? []).map { $0.text ?? "" }
+                    input = try? JSONEncoder().encode(values)
+                }
+                self.stockAlertSelected(alert, presentation: route.presentation, action: UInt16(index), input: input)
+            }
+            action.isEnabled = item.enabled
+            alert.addAction(action)
+            if item.preferred { alert.preferredAction = action }
+        }
+        return alert
+    }
+
+    func updateStockAlert(root: UInt64, update: NativelyAlertUpdate) {
+        let presentations = active.map { $0.before + $0.desired } ?? committed
+        guard let route = presentations.first(where: { $0.root == root }),
+              let alert = stockAlerts[route.presentation] else { return }
+        if let title = update.title, alert.title != nil { alert.title = title }
+        if let message = update.message, alert.message != nil { alert.message = message }
+        for (key, enabled) in update.enabled {
+            if let index = Int(key), alert.actions.indices.contains(index) {
+                alert.actions[index].isEnabled = enabled
+            }
+        }
+        if let preferred = update.preferred {
+            if preferred == -1 { alert.preferredAction = nil }
+            else if alert.actions.indices.contains(preferred) { alert.preferredAction = alert.actions[preferred] }
+        }
+    }
+
+    func updateStockAlertAppearance(root: UInt64, style: UIUserInterfaceStyle) {
+        let presentations = active.map { $0.before + $0.desired } ?? committed
+        guard let route = presentations.first(where: { $0.root == root }),
+              let alert = stockAlerts[route.presentation] else { return }
+        alert.overrideUserInterfaceStyle = style
+    }
+
+    private func presentStockAlert(_ alert: UIAlertController, transaction tx: NativelyNavigationTransaction) {
+        DispatchQueue.main.async { [weak self, weak alert] in
+            guard let self, let alert, !self.closed, !self.faulted, self.active === tx else { return }
+            guard let presenter = self.controller.topViewController,
+                  presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil else {
+                self.rollbackPreparation("stock alert presenter cannot present")
+                return
+            }
+            presenter.present(alert, animated: true) { [weak self, weak alert] in
+                guard let self, let alert, !self.closed, self.active === tx else { return }
+                guard presenter.presentedViewController === alert, alert.viewIfLoaded?.window != nil else {
+                    self.rollbackPreparation("UIKit did not show the prepared stock alert")
+                    return
+                }
+                do {
+                    guard let event = try tx.begin(tx.identity) else { self.fault(); return }
+                    self.emit(event)
+                    self.settleOverlay(tx, outcome: 0)
+                } catch { self.fault() }
+            }
+        }
+    }
+
+    private func stockAlertSelected(_ alert: UIAlertController, presentation: UInt64, action: UInt16, input: Data?) {
+        guard !closed, !faulted, retirement == nil, active == nil, committed.last?.presentation == presentation,
+              stockAlerts[presentation] === alert, let outgoing = committed.last,
+              nextNativeTransaction <= UInt64(Int64.max) - 2 else { return }
+        if !isDetached(presentation), let transition = alert.transitionCoordinator {
+            transition.animate(alongsideTransition: nil) { [weak self, weak alert] context in
+                guard !context.isCancelled, let alert else { return }
+                self?.stockAlertSelected(alert, presentation: presentation, action: action, input: input)
+            }
+            return
+        }
+        guard isDetached(presentation) else { fault(); return }
+
+        let id = NativelyNavigationIdentity(epoch: epoch, navigator: navigator,
+                                            transaction: nextNativeTransaction, revision: revision)
+        nextNativeTransaction += 2
+        let tx = NativelyNavigationTransaction(identity: id, before: committed, desired: Array(committed.dropLast()))
+        active = tx
+        do {
+            emit(try NativelyNavigationEvents.start(id, lifetime: outgoing.lifetime, presentation: presentation))
+            guard tx.requestBegin(id), let event = try tx.begin(id) else { fault(); return }
+            emit(event)
+            settleOverlay(tx, outcome: 0, stockResult: .init(presentation: presentation, action: action, input: input))
+        } catch { fault() }
+    }
+
     private func advancePreparation() {
         guard !closed, !faulted, let tx = active, tx.phase == 0,
               preparationPages.count > 1 else { return }
@@ -891,7 +1071,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         case 3:
             return !host.isStagedPublicationNode(navigator) &&
                 tx.acceptsBegin(command.identity) && tx.desired.filter { next in !tx.before.contains { $0.presentation == next.presentation } }
-                .allSatisfy { routes[$0.presentation]?.canBegin(readyInBatch: readyInBatch.contains($0.presentation)) == true }
+                .allSatisfy { item in
+                    stockAlerts[item.presentation] != nil ||
+                        routes[item.presentation]?.canBegin(readyInBatch: readyInBatch.contains(item.presentation)) == true
+                }
         default: return false
         }
     }
@@ -992,6 +1175,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             exits.forEach {
                 routes.removeValue(forKey: $0)?.close()
                 sheetControllers.removeValue(forKey: $0)
+                stockAlerts.removeValue(forKey: $0)
             }
             completed[command.identity.transaction] = command
             completedTransactions[command.identity.transaction] = tx
@@ -1020,6 +1204,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 return false
             }
             guard tx.requestBegin(command.identity) else { return false }
+            if let next = tx.desired.last, !tx.before.contains(next),
+               let alert = stockAlerts[next.presentation] {
+                presentStockAlert(alert, transaction: tx)
+                return true
+            }
             if tx.before == tx.desired {
                 guard let began = try tx.begin(command.identity) else { return false }
                 let settled = try tx.settle(outcome: 0, actual: committed)
@@ -1226,6 +1415,16 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         } catch { fault() }
     }
 
+    func presentationController(forPresented presented: UIViewController,
+                                presenting: UIViewController?,
+                                source: UIViewController) -> UIPresentationController? {
+        guard let route = presented as? NativelyRouteViewController,
+              route.presentation.sheetOptions?.dialogDismissible != nil else { return nil }
+        let panel = NativelyDialogPresentation(presentedViewController: route, presenting: presenting)
+        panel.host = host
+        return panel
+    }
+
     func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
         guard !closed, !faulted, retirement == nil, active == nil, committed.count > 1,
               let outgoing = committed.last, outgoing.kind != 0,
@@ -1260,7 +1459,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         settleOverlay(tx, outcome: 0)
     }
 
-    private func settleOverlay(_ tx: NativelyNavigationTransaction, outcome: UInt8) {
+    private func settleOverlay(_ tx: NativelyNavigationTransaction, outcome: UInt8,
+                               stockResult: NativelyStockDialogResult? = nil) {
         guard !closed, !faulted, active === tx, tx.phase == 1,
               let overlay = (outcome == 0 ? tx.desired : tx.before).last else { return }
         let actual = outcome == 0 ? tx.desired : tx.before
@@ -1268,7 +1468,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         let overlayIsVisible = presented === presentedController(for: overlay.presentation)
         guard overlay.kind == 0 ? presented == nil : overlayIsVisible else { fault(); return }
         do {
-            let event = try tx.settle(outcome: outcome, actual: actual)
+            let event = try tx.settle(outcome: outcome, actual: actual, stockResult: stockResult)
             #if NATIVELY_SCROLL_DIAGNOSTICS
             NativelyScrollDiagnostics.shared.record(.navigationSettled, values: [
                 Double(outcome), Double(tx.before.count), Double(actual.count), 1,
@@ -1405,7 +1605,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         controller.willMove(toParent: nil)
         controller.view.removeFromSuperview()
         controller.removeFromParent()
-        routes.removeAll(); sheetControllers.removeAll(); active = nil; releasing.removeAll()
+        routes.removeAll(); sheetControllers.removeAll(); stockAlerts.removeAll(); active = nil; releasing.removeAll()
         completedTransactions.removeAll()
         host.pageNavigators.removeValue(forKey: navigator)
     }
@@ -1575,6 +1775,87 @@ private final class NativelyInteractivePagePopAnimator: NSObject, UIViewControll
             shade.removeFromSuperview()
             CATransaction.commit()
         }
+    }
+}
+
+private final class NativelyDialogPresentation: UIPresentationController {
+    weak var host: NativelyIosHost?
+
+    private let backdrop = UIControl()
+
+    override var shouldRemovePresentersView: Bool { false }
+
+    private var available: CGRect {
+        guard let containerView else { return .zero }
+        var area = containerView.safeAreaLayoutGuide.layoutFrame
+            .intersection(containerView.layoutMarginsGuide.layoutFrame)
+        // The transition container can keep a parked keyboard guide after rotation.
+        // Use the same observed docked inset as the route environment.
+        let inset = CGFloat(host?.sampleEnvironment(in: containerView).viewInsetsBottom ?? 0)
+        let bottom = min(area.maxY, containerView.bounds.maxY - inset)
+        area.size.height = max(0, bottom - area.minY)
+        return area
+    }
+
+    var layoutOffer: CGSize? {
+        let region = available
+        return region.isEmpty ? nil : region.size
+    }
+
+    override var frameOfPresentedViewInContainerView: CGRect {
+        let area = available
+        guard !area.isEmpty else { return .zero }
+        let desired = presentedViewController.preferredContentSize
+        let width = desired.width > 0 ? min(area.width, desired.width) : area.width
+        let height = desired.height > 0 ? min(area.height, desired.height) : area.height
+        return CGRect(x: area.midX - width / 2, y: area.midY - height / 2,
+                      width: width, height: height)
+    }
+
+    override func presentationTransitionWillBegin() {
+        guard let containerView else { return }
+        backdrop.frame = containerView.bounds
+        backdrop.backgroundColor = UIColor.black.withAlphaComponent(0.32)
+        backdrop.accessibilityElementsHidden = true
+        backdrop.addAction(UIAction { [weak self] _ in
+            _ = (self?.presentedViewController as? NativelyRouteViewController)?.onAccessibilityEscape?()
+        }, for: .touchUpInside)
+        if let presentedView, presentedView.superview === containerView {
+            containerView.insertSubview(backdrop, belowSubview: presentedView)
+        } else {
+            containerView.addSubview(backdrop)
+        }
+        backdrop.alpha = 0
+        animateBackdrop(to: 1)
+    }
+
+    override func presentationTransitionDidEnd(_ completed: Bool) {
+        if !completed { backdrop.removeFromSuperview() }
+    }
+
+    override func dismissalTransitionWillBegin() { animateBackdrop(to: 0) }
+
+    override func dismissalTransitionDidEnd(_ completed: Bool) {
+        if completed { backdrop.removeFromSuperview() }
+        else { backdrop.alpha = 1 }
+    }
+
+    private func animateBackdrop(to alpha: CGFloat) {
+        if presentedViewController.transitionCoordinator?.animate(alongsideTransition: { _ in
+            self.backdrop.alpha = alpha
+        }) != true { backdrop.alpha = alpha }
+    }
+
+    override func containerViewWillLayoutSubviews() {
+        super.containerViewWillLayoutSubviews()
+        guard let containerView else { return }
+        backdrop.frame = containerView.bounds
+        presentedView?.frame = frameOfPresentedViewInContainerView
+    }
+
+    override func preferredContentSizeDidChange(forChildContentContainer container: UIContentContainer) {
+        super.preferredContentSizeDidChange(forChildContentContainer: container)
+        containerView?.setNeedsLayout()
     }
 }
 
@@ -1922,15 +2203,22 @@ private final class NativelyRouteViewController: UIViewController {
             guard presentation.kind == 0 else { return true }
 
             let transition = transitionCoordinator ?? navigationController?.transitionCoordinator
-            if let transition, transition.initiallyInteractive,
+            if let transition,
                let departing = transition.viewController(forKey: .from) as? NativelyRouteViewController,
                let revealed = transition.viewController(forKey: .to) as? NativelyRouteViewController {
                 // The preview follows the route with the active editor.
                 // UIKit can lay out both pages before moving its guide.
-                if departing === self { return !revealed.hasFocusedEditor }
-                if revealed === self {
-                    if departing.hasFocusedEditor { return false }
-                    if hasFocusedEditor { return true }
+                if transition.initiallyInteractive {
+                    if departing === self { return !revealed.hasFocusedEditor }
+                    if revealed === self {
+                        if departing.hasFocusedEditor { return false }
+                        if hasFocusedEditor { return true }
+                    }
+                } else if revealed === self, let stack = navigationController?.viewControllers,
+                   !stack.contains(where: { $0 === departing }), !hasFocusedEditor {
+                    // Back can resign the outgoing editor before its keyboard
+                    // leaves the window. That inset belongs to the outgoing page.
+                    return false
                 }
             }
             return !host.dockedKeyboardGuideIsOutsideWindow(of: viewport) || hasFocusedEditor
@@ -1960,6 +2248,10 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     private var sheetLayoutOffer: CGSize? {
+        if presentation.sheetOptions?.dialogDismissible != nil,
+           let panel = presentationController as? NativelyDialogPresentation {
+            return panel.layoutOffer
+        }
         guard #available(iOS 16.0, *), presentation.sheetOptions?.offersContentExtent == true,
               let sheetMaximum, sheetMaximum > 0, view.bounds.width > 0 else { return nil }
         return CGSize(width: view.bounds.width, height: sheetMaximum + view.safeAreaInsets.bottom)
@@ -1977,7 +2269,30 @@ private final class NativelyRouteViewController: UIViewController {
         return sheetContentHeight
     }
 
+    private var sheetSurfaceDefaults: (route: UIColor?, navigation: UIColor?)?
+
+    func updateSheetSurface(_ content: UIView) {
+        guard presentation.kind == 2, host.nativeView(presentation.root) === content,
+              let navigation = navigationController else { return }
+        if sheetSurfaceDefaults == nil {
+            sheetSurfaceDefaults = (view.backgroundColor, navigation.view.backgroundColor)
+        }
+        let color = host.getDecorationState(nodeId: presentation.root)?.backgroundColor.map(NativelyTextStyleResolver.resolveColor)
+        // Paint once at the outer controller, whose bounds UIKit stretches.
+        // The Scaffold and presentation root retain transparent content planes.
+        content.backgroundColor = .clear
+        view.backgroundColor = color == nil ? sheetSurfaceDefaults?.route : .clear
+        navigation.view.backgroundColor = color ?? sheetSurfaceDefaults?.navigation
+    }
+
     func recordSheetContentExtent(_ content: UIView) {
+        if presentation.sheetOptions?.dialogDismissible != nil,
+           host.nativeView(presentation.root) === content {
+            if preferredContentSize != content.bounds.size {
+                preferredContentSize = content.bounds.size
+            }
+            return
+        }
         guard #available(iOS 16.0, *), !closed,
               presentation.sheetOptions?.offersContentExtent == true,
               host.nativeView(presentation.root) === content,
@@ -1994,6 +2309,10 @@ private final class NativelyRouteViewController: UIViewController {
               routeView.window === window,
               transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator)
         else { return }
+        if let panel = presentationController as? NativelyDialogPresentation,
+           panel.layoutOffer != measuredSheetOffer {
+            panel.containerView?.setNeedsLayout()
+        }
         publishMetrics()
     }
 
@@ -2054,6 +2373,7 @@ private final class NativelyRouteViewController: UIViewController {
               transaction.contentReady(id, presentation: presentation.presentation, generation: generation) else { return false }
         if content.superview == nil { view.addSubview(content) }
         recordSheetContentExtent(content)
+        NativelyPageNavigation.sheetSurfaceChanged(content)
         readyGeneration = generation
         return true
     }

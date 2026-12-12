@@ -251,6 +251,67 @@ class NativelyListTileTest {
     }
 
     @Test
+    fun projectedActionMountsOnDemandAndKeepsItsLatestNativeAppearance() {
+        val raw = """[1,1,2,"Alerts","Delivery",null,null,null,null,null,true,true,false]"""
+        val plain = requireNotNull(NativelyListTile.Configuration.decode(context, raw))
+        val row = NativelyListTile.create(context)
+        val buttonId = context.resources.getIdentifier("natively_list_tile_accessory", "id", context.packageName)
+        val reference = NativelyListTile.create(context)
+        val iconTint = android.content.res.ColorStateList.valueOf(Color.MAGENTA)
+        val rippleColor = android.content.res.ColorStateList.valueOf(Color.CYAN)
+        reference.accessory.iconTint = iconTint
+        reference.accessory.rippleColor = rippleColor
+
+        row.configure(plain)
+        row.refreshAppearance(reference)
+        assertNull(row.findViewById<View>(buttonId))
+
+        var hits = 0
+        row.onTrailingTap = { hits++ }
+        val active = plain.copy(trailing = ColorDrawable(Color.BLACK), trailingLabel = "Details", trailingEnabled = true)
+        row.configure(active)
+        val button = row.accessory
+        assertSame(button, row.findViewById<View>(buttonId))
+        assertEquals("Details", button.contentDescription)
+        assertEquals(iconTint, button.iconTint)
+        assertEquals(rippleColor, button.rippleColor)
+        button.performClick()
+        assertEquals(1, hits)
+
+        row.configure(plain)
+        assertEquals(View.GONE, button.visibility)
+        assertNull(button.contentDescription)
+        row.configure(active.copy(trailingLabel = "More details"))
+        assertSame(button, row.accessory)
+        assertEquals("More details", button.contentDescription)
+        button.performClick()
+        assertEquals(2, hits)
+    }
+
+    @Test
+    fun defaultCardColorsMatchStockSelectorsWhenSwitchingGrouping() {
+        val raw = """[1,1,2,"Alerts","Delivery",null,null,null,null,null,true,true,false]"""
+        for (night in intArrayOf(android.content.res.Configuration.UI_MODE_NIGHT_NO,
+            android.content.res.Configuration.UI_MODE_NIGHT_YES)) {
+            val configuration = android.content.res.Configuration(context.resources.configuration)
+            configuration.uiMode = (configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+            val row = NativelyListTile.create(context.createConfigurationContext(configuration))
+            val grouped = requireNotNull(NativelyListTile.Configuration.decode(row.context, raw))
+            val ordinary = grouped.copy(position = 0)
+            val standardColor = ListItemCardView(row.context).cardBackgroundColor
+            val groupedColor = row.card.cardBackgroundColor
+
+            row.configure(ordinary)
+            assertEquals(standardColor, row.card.cardBackgroundColor)
+            row.configure(grouped)
+            assertEquals(groupedColor, row.card.cardBackgroundColor)
+            row.configure(ordinary)
+            assertEquals(standardColor, row.card.cardBackgroundColor)
+        }
+    }
+
+    @Test
     fun passiveLabelHasOneOwnerAndClearsHeadingOnReuse() {
         val group = requireNotNull(NativelyListTile.Configuration.decode(context,
             """[2,1,5,"Preferences",null,"Preference options",null,null,null,null,false,true,false]"""))

@@ -5,6 +5,7 @@ import 'package:natively_foundation/natively_foundation.dart'
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import '../media_query.dart';
 import '../multi_child_layout_widget.dart';
 import '../native_control.dart';
 import '../scaffold.dart';
@@ -349,6 +350,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     final navigation = _navigation;
     final active = navigation?.active;
     final host = _container?.root.measurementContext;
+    final presenting = navigation?.committed.lastOrNull?.presentationId;
     final iosContentDetent =
         host != null &&
         host.platform == 1 &&
@@ -383,19 +385,42 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
           for (final entry in entries.values)
             NavigationPresentationRoot(
               key: ValueKey(entry.presentationId),
+              looseDialogWidth:
+                  host?.platform == 1 &&
+                  entry.spec.presentation.androidFloatingDialogDismissible !=
+                      null,
               ownsMaterialSheetScroll:
                   entry.spec.presentation.android?.stops != null,
               layoutOffer: navigation!.measuredLayoutOffer(
                 entry.presentationId,
               ),
               environment: navigation.measuredEnvironment(entry.presentationId),
+              preparationEnvironment:
+                  entry.spec.selectsPresentationFromRoot &&
+                      navigation.measuredEnvironment(entry.presentationId) ==
+                          null
+                  ? (presenting == null
+                            ? null
+                            : navigation.measuredEnvironment(presenting)) ??
+                        MediaQuery.of(context)
+                  : null,
               textDirection:
                   navigation.measuredTextDirection(entry.presentationId) ??
+                  (entry.spec.selectsPresentationFromRoot && presenting != null
+                      ? navigation.measuredTextDirection(presenting)
+                      : null) ??
                   TextDirection.ltr,
               content:
-                  navigation.measuredEnvironment(entry.presentationId) == null
+                  !entry.spec.selectsPresentationFromRoot &&
+                      navigation.measuredEnvironment(entry.presentationId) ==
+                          null
                   ? null
                   : NavigationActivity(
+                      hasMeasuredViewport:
+                          navigation.measuredEnvironment(
+                            entry.presentationId,
+                          ) !=
+                          null,
                       onContentFailure: (exception, stack) =>
                           _recordContentFailure(
                             entry.presentationId,
@@ -464,6 +489,22 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                           navigation.committed.isNotEmpty &&
                           navigation.committed.last.lifetimeId ==
                               entry.lifetimeId,
+                      canRequestDetachedOrdinaryRemoval: () {
+                        if (navigation.isFaulted ||
+                            navigation.isRetiring ||
+                            navigation.hasPendingTransactions ||
+                            entry.spec.presentation.kind !=
+                                NavigationPresentation.page.kind) {
+                          return false;
+                        }
+
+                        final pages = navigation.committed;
+                        return pages.length > 1 &&
+                            pages.last.spec.presentation.kind ==
+                                NavigationPresentation.page.kind &&
+                            pages.last.presentationId != entry.presentationId &&
+                            pages.contains(entry);
+                      },
                       nativeActionEligible: () {
                         final current = _navigation;
                         if (current == null ||

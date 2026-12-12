@@ -5,19 +5,24 @@ List<Uri> validatePairedSidebarLocations(
   List<String> locations,
 ) {
   final initial = router._matchCandidate(router.defaultLocation);
-  final root = initial.patterns.single;
+  final root = initial.matches.single.pattern;
+  if (root.definition.builder == null) {
+    throw ArgumentError('The sidebar default must declare a page.');
+  }
   final paths = <Uri>[];
   for (final (index, location) in locations.indexed) {
     final path = _parseLocation(location, allowFragment: false);
     final candidate = router._matchCandidate(path);
-    final patterns = candidate.patterns;
+    final matches = candidate.matches;
+    final leaf = matches.last.pattern;
     if (path.hasQuery ||
         (index == 0
-            ? candidate.configuration.location != initial.configuration.location
-            : patterns.length != 2 ||
-                  patterns.first != root ||
-                  patterns.last.parameters.isNotEmpty ||
-                  patterns.last.definition.presentation !=
+            ? candidate.destination.location != initial.destination.location
+            : matches.length != 2 ||
+                  matches.first.pattern != root ||
+                  leaf.parameters.isNotEmpty ||
+                  leaf.definition.builder == null ||
+                  leaf.definition.presentation !=
                       NavigationPresentation.page)) {
       throw ArgumentError.value(
         location,
@@ -25,7 +30,7 @@ List<Uri> validatePairedSidebarLocations(
         'Use the branch default page followed by its concrete child pages.',
       );
     }
-    paths.add(candidate.configuration.location);
+    paths.add(candidate.destination.location);
   }
   if (paths.toSet().length != paths.length) {
     throw ArgumentError('Sidebar section locations must be distinct.');
@@ -64,6 +69,9 @@ enum RouterPolicyFailureReason {
 
   /// Resolution would exceed 16 redirects.
   redirectLimit,
+
+  /// The final match has no page builder and policy supplied no redirect.
+  missingRedirect,
 }
 
 /// A failed route-policy redirect, with its [reason] and associated [location].
@@ -74,8 +82,8 @@ enum RouterPolicyFailureReason {
 final class RouterPolicyException implements Exception {
   const RouterPolicyException(this.reason, this.location);
 
-  /// The policy failure category. Use this to distinguish an invalid target,
-  /// an unmatched target, a cycle, and the redirect limit.
+  /// The policy failure category, including a missing redirect for a route
+  /// that has no page builder.
   final RouterPolicyFailureReason reason;
 
   /// The attempted target for [RouterPolicyFailureReason.unmatchedRedirect].
@@ -120,12 +128,23 @@ abstract interface class RouterDriver {
 final class NativeRoute<T extends Object?> {
   NativeRoute({
     required this.path,
-    required this.builder,
+    this.builder,
     this.name,
     this.presentation = NavigationPresentation.page,
     this.guard,
     List<NativeRoute<dynamic>> routes = const <NativeRoute<dynamic>>[],
-  }) : routes = List.unmodifiable(routes);
+  }) : routes = List.unmodifiable(routes) {
+    if (builder == null) {
+      if (guard == null) {
+        throw ArgumentError('NativeRoute $path requires a builder or guard.');
+      }
+      if (presentation != NavigationPresentation.page) {
+        throw ArgumentError(
+          'NativeRoute $path requires a builder to present an overlay.',
+        );
+      }
+    }
+  }
 
   /// Route template. A root starts with `/`. A segment such as `:id` captures
   /// a decoded parameter for [NativeRouteState.pathParameters].
@@ -141,10 +160,16 @@ final class NativeRoute<T extends Object?> {
 
   /// Optional policy evaluated before content is presented, after [Router.guard]
   /// and any ancestor route guards. Return null to continue or a path to redirect.
+  /// On a builderless route this receives the full matched destination, including
+  /// child path parameters. If that route is the terminal match, it must redirect
+  /// unless an earlier guard already redirected. With a builder, the guard sees
+  /// this route's matched prefix and parameters.
   final RouteGuard? guard;
 
-  /// Builds the mounted page content with the decoded candidate state.
-  final Widget Function(BuildContext context, NativeRouteState state) builder;
+  /// Builds the mounted page with the decoded state for this route's match.
+  /// May be omitted when [guard] is supplied. A builderless route participates
+  /// in matching and policy without contributing a page or Back entry.
+  final Widget Function(BuildContext context, NativeRouteState state)? builder;
 
   /// Child route templates below this route. The constructor copies the list.
   final List<NativeRoute<dynamic>> routes;
@@ -159,7 +184,7 @@ final class NativeRoute<T extends Object?> {
     location: state.location,
     configuration: state,
     presentation: presentation,
-    builder: (context) => builder(context, state),
+    builder: (context) => builder!(context, state),
   );
 }
 
@@ -390,8 +415,15 @@ final class Router implements RouterDriver {
     if (routes.isEmpty) throw ArgumentError('Router requires routes.');
     _compile(routes, null, const []);
     // Validate the default match before the app is mounted.
-    final initial = _match(this.defaultLocation);
-    if (initial.hierarchy.first.presentation != NavigationPresentation.page) {
+    final initial = _matchCandidate(this.defaultLocation);
+    final leaf = initial.matches.last.pattern.definition;
+    if (leaf.builder != null &&
+        initial.matches
+                .firstWhere((match) => match.pattern.definition.builder != null)
+                .pattern
+                .definition
+                .presentation !=
+            NavigationPresentation.page) {
       throw ArgumentError('Default location requires a base page.');
     }
     _debugLogConfiguration();
@@ -458,10 +490,14 @@ final class Router implements RouterDriver {
         for (var i = 0; i < patterns.length; i++) {
           final pattern = patterns[i];
           final last = i == patterns.length - 1;
+          final definition = pattern.definition;
+          final kind = definition.builder == null
+              ? 'redirect'
+              : definition.presentation.kind.name;
           text.writeln(
             '$indent${last ? '└── ' : '├── '}'
             '${_diagnosticText(pattern.templateId)} '
-            '[${pattern.definition.presentation.kind.name}]',
+            '[$kind]',
           );
           writeTree(pattern.children, '$indent${last ? '    ' : '│   '}');
         }
@@ -528,7 +564,7 @@ final class Router implements RouterDriver {
       final candidate = _tryMatchCandidate(location);
       return candidate == null
           ? '(unmatched location; values omitted)'
-          : _diagnosticText(candidate.patterns.last.templateId);
+          : _diagnosticText(candidate.matches.last.pattern.templateId);
     } on ArgumentError {
       return '(unmatched location; values omitted)';
     } on FormatException {
@@ -608,21 +644,25 @@ final class Router implements RouterDriver {
       final initial =
           _tryMatchCandidate(intent.location) ??
           (
-            configuration: _unmatchedConfiguration(intent.location),
-            patterns: const <_RoutePattern>[],
+            destination: NativeRouteState(
+              location: intent.location,
+              pathParameters: const {},
+              queryParameters: intent.location.queryParametersAll,
+            ),
+            matches: const <_RouteMatch>[],
           );
       _debugLog(() {
-        final pattern = initial.patterns.lastOrNull;
+        final pattern = initial.matches.lastOrNull?.pattern;
         return pattern == null
             ? '${intent.kind.name} unmatched location (values omitted)'
             : '${intent.kind.name} matched '
                   '${_diagnosticText(pattern.templateId)} (requested)';
       });
       if (guard == null &&
-          initial.patterns.every(
-            (pattern) => pattern.definition.guard == null,
+          initial.matches.every(
+            (match) => match.pattern.definition.guard == null,
           )) {
-        return initial.configuration;
+        return _configurationFor(initial);
       }
       return _resolvePolicy(intent, initial);
     } catch (error) {
@@ -631,12 +671,8 @@ final class Router implements RouterDriver {
     }
   }
 
-  RouterConfiguration _unmatchedConfiguration(Uri location) {
-    final state = NativeRouteState(
-      location: location,
-      pathParameters: const {},
-      queryParameters: location.queryParametersAll,
-    );
+  RouterConfiguration _unmatchedConfiguration(NativeRouteState state) {
+    final location = state.location;
 
     return RouterConfiguration(
       location: location,
@@ -675,7 +711,7 @@ final class Router implements RouterDriver {
 
   Future<RouterConfiguration> _resolvePolicy(
     RouterIntent intent,
-    ({RouterConfiguration configuration, List<_RoutePattern> patterns}) initial,
+    _RouteCandidate initial,
   ) async {
     try {
       final routerGuard = guard;
@@ -684,49 +720,44 @@ final class Router implements RouterDriver {
       final visited = <String>{};
 
       while (true) {
-        final patterns = candidate.patterns;
+        final location = candidate.destination.location;
         final key = [
-          candidate.configuration.location.toString(),
+          location.toString(),
           intent.kind.name,
-          ...patterns.map((pattern) => pattern.templateId),
+          ...candidate.matches.map((match) => match.pattern.templateId),
         ].map(Uri.encodeComponent).join('|');
         if (!visited.add(key)) {
           throw RouterPolicyException(
             RouterPolicyFailureReason.redirectCycle,
-            candidate.configuration.location,
+            location,
           );
         }
 
         String? redirect;
         if (routerGuard != null) {
-          final state =
-              candidate.configuration.hierarchy.last.configuration
-                  as NativeRouteState;
-          redirect = await routerGuard(state);
+          redirect = await routerGuard(candidate.destination);
         }
 
-        for (var i = 0; redirect == null && i < patterns.length; i++) {
-          final routeGuard = patterns[i].definition.guard;
+        for (final match in candidate.matches) {
+          if (redirect != null) break;
+          final definition = match.pattern.definition;
+          final routeGuard = definition.guard;
           if (routeGuard == null) continue;
-          final state =
-              candidate.configuration.hierarchy[i].configuration
-                  as NativeRouteState;
+          final state = definition.builder == null
+              ? candidate.destination
+              : match.state;
           redirect = await routeGuard(state);
         }
 
         if (redirect == null) {
-          if (redirects == 0) return candidate.configuration;
-          return RouterConfiguration(
-            location: candidate.configuration.location,
-            hierarchy: candidate.configuration.hierarchy,
-            redirectedFrom: intent,
-          );
+          if (redirects == 0) return _configurationFor(candidate);
+          return _configurationFor(candidate, redirectedFrom: intent);
         }
 
         if (redirects == 16) {
           throw RouterPolicyException(
             RouterPolicyFailureReason.redirectLimit,
-            candidate.configuration.location,
+            location,
           );
         }
         redirects++;
@@ -737,12 +768,12 @@ final class Router implements RouterDriver {
         } on ArgumentError {
           throw RouterPolicyException(
             RouterPolicyFailureReason.invalidRedirect,
-            candidate.configuration.location,
+            location,
           );
         } on FormatException {
           throw RouterPolicyException(
             RouterPolicyFailureReason.invalidRedirect,
-            candidate.configuration.location,
+            location,
           );
         }
         final next = _tryMatchCandidate(target);
@@ -752,12 +783,12 @@ final class Router implements RouterDriver {
             target,
           );
         }
-        final previous = candidate.patterns.lastOrNull;
+        final previous = candidate.matches.lastOrNull?.pattern;
         _debugLog(
           () =>
               'redirect '
               '${previous == null ? '(unmatched location)' : _diagnosticText(previous.templateId)} → '
-              '${_diagnosticText(next.patterns.last.templateId)} (resolved)',
+              '${_diagnosticText(next.matches.last.pattern.templateId)} (resolved)',
         );
         candidate = next;
       }
@@ -767,16 +798,20 @@ final class Router implements RouterDriver {
     }
   }
 
-  RouterConfiguration _match(Uri location) =>
-      _matchCandidate(location).configuration;
-
-  ({RouterConfiguration configuration, List<_RoutePattern> patterns})
-  _matchCandidate(Uri location) =>
+  _RouteCandidate _matchCandidate(Uri location) =>
       _tryMatchCandidate(location) ??
       (throw ArgumentError.value(location, 'location', 'Unmatched route'));
 
-  ({RouterConfiguration configuration, List<_RoutePattern> patterns})?
-  _tryMatchCandidate(Uri location) {
+  // Sidebar reporting inspects retained concrete page locations without policy.
+  RouterConfiguration _match(Uri location) {
+    final candidate = _matchCandidate(location);
+    if (candidate.matches.last.pattern.definition.builder == null) {
+      throw ArgumentError.value(location, 'location', 'Route has no page');
+    }
+    return _configurationFor(candidate);
+  }
+
+  _RouteCandidate? _tryMatchCandidate(Uri location) {
     _validateUri(location);
     final segments = location.pathSegments;
     final chain = <_RoutePattern>[];
@@ -824,8 +859,12 @@ final class Router implements RouterDriver {
 
     if (!descend(_roots, 0)) return null;
     final query = _immutableQuery(location.queryParametersAll);
-    final hierarchy = <NavigationPage<dynamic>>[];
+    final matches = <_RouteMatch>[];
     for (final pattern in chain) {
+      if (pattern != chain.last &&
+          pattern.definition.presentation != NavigationPresentation.page) {
+        throw ArgumentError('Only a terminal route may be an overlay.');
+      }
       final matched = <String, String>{
         for (final name in pattern.parameters) name: parameters[name]!,
       };
@@ -845,21 +884,37 @@ final class Router implements RouterDriver {
         pathParameters: matched,
         queryParameters: query,
       );
-      hierarchy.add(_pageFor(pattern, state));
+      matches.add((pattern: pattern, state: state));
     }
-    return (
-      configuration: RouterConfiguration(
-        location: hierarchy.last.location,
-        hierarchy: hierarchy,
-      ),
-      patterns: List<_RoutePattern>.unmodifiable(chain),
-    );
+
+    return (destination: matches.last.state, matches: matches);
   }
 
-  NavigationPage<dynamic> _pageFor(
-    _RoutePattern pattern,
-    NativeRouteState state,
-  ) => pattern.definition._page(pattern.templateId, state);
+  RouterConfiguration _configurationFor(
+    _RouteCandidate candidate, {
+    RouterIntent? redirectedFrom,
+  }) {
+    final matches = candidate.matches;
+    if (matches.isEmpty) return _unmatchedConfiguration(candidate.destination);
+
+    final location = candidate.destination.location;
+    if (matches.last.pattern.definition.builder == null) {
+      throw RouterPolicyException(
+        RouterPolicyFailureReason.missingRedirect,
+        location,
+      );
+    }
+
+    return RouterConfiguration(
+      location: location,
+      hierarchy: [
+        for (final (:pattern, :state) in matches)
+          if (pattern.definition.builder != null)
+            pattern.definition._page(pattern.templateId, state),
+      ],
+      redirectedFrom: redirectedFrom,
+    );
+  }
 
   @override
   Uri locationForName(
@@ -892,7 +947,7 @@ final class Router implements RouterDriver {
       ),
       queryParameters,
     );
-    _match(location);
+    _matchCandidate(location);
     return location;
   }
 
@@ -917,6 +972,12 @@ int _compareSpecificity(_RoutePattern a, _RoutePattern b, int offset) {
   }
   return b.segments.length.compareTo(a.segments.length);
 }
+
+typedef _RouteMatch = ({_RoutePattern pattern, NativeRouteState state});
+typedef _RouteCandidate = ({
+  NativeRouteState destination,
+  List<_RouteMatch> matches,
+});
 
 final class _RoutePattern {
   _RoutePattern(this.definition, this.segments, this.parameters);

@@ -47,3 +47,18 @@ changes. Reject other versions before building. Existing 0.1.0 installations
 must upgrade the CLI before resolving newer transitive packages. Retain
 pubspec.lock on existing apps. Verify the documented pair with real package
 manifests and a mismatched version before releasing.
+
+### Phase 15 public release
+
+The maintainer requires PR checks before merge and automatic publication after
+the merged revision passes CI. A release updates the CLI and ten packages
+together. Version 0.2.0-beta.1 requires matching native hosts. The previous exception
+for 0.1.0 on 0.1.1 does not extend across this boundary. Android and iOS are
+the only supported application targets. The macOS SDK installation prerequisite
+does not indicate macOS app support.
+
+GitHub verifies the merged main revision, creates its version tag and dispatches
+a workflow on that tag for pub.dev OIDC. The publishing job must recheck the
+SHA and both suites before uploading. Publish dependencies first, verify the
+remote package contents, then publish the SDK assets on GitHub. A rerun can
+resume a partial upload only if the already published files match.

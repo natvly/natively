@@ -35,29 +35,32 @@ class ComposerControl extends StatelessWidget {
     final foreground = filled
         ? (colors.dark ? const Color(0xFF0A0A0A) : Colors.white)
         : colors.text;
+
     final style = IconButton.styleFrom(
       foregroundColor: imageAsset == null ? foreground : null,
       backgroundColor: filled ? colors.composerAction : null,
       minimumSize: visibleSize,
       fixedSize: visibleSize,
       maximumSize: visibleSize,
-      visualDensity: VisualDensity.standard,
-      padding: filled ? EdgeInsets.zero : contentPadding,
-      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: .standard,
+      padding: filled ? .zero : contentPadding,
+      tapTargetSize: .padded,
     );
+
     final ios = IOSButtonStyle(
       appearance: filled ? .filled : .plain,
       controlSize: .mini,
       symbolSize: imageAsset == null ? (filled ? 18 : iconSize) : null,
       foregroundColor: imageAsset == null ? foreground : null,
       backgroundColor: filled ? colors.composerAction : null,
-      contentInsets: filled ? const EdgeInsets.all(6) : contentPadding,
+      contentInsets: filled ? const .all(6) : contentPadding,
       cornerStyle: .capsule,
+      visualSize: visibleSize,
+      minimumTapTargetSize: const Size(48, 48),
     );
 
-    return SizedBox(
-      width: 48,
-      height: 48,
+    return SizedBox.square(
+      dimension: 48,
 
       child: filled
           ? IconButton.filled(

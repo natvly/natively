@@ -11,7 +11,7 @@ find "$out/.staged" -depth -delete
 git ls-files --cached --others --exclude-standard -z -- \
   packages/natively_cli/{lib,bin} packages/natively_foundation/lib \
   packages/natively_foundation/THIRD_PARTY_COLOR_LICENSE \
-  examples/counter/{android,ios,lib} native/ios/Sources native/android/{include,src/main,refresh-dependencies.gradle} \
+  examples/counter/{android,ios} examples/counter/lib/{main,counter,counter_acceptance_main,box_decoration_surface,environment_surface,scroll_surface,text_input_surface,text_selection_surface}.dart native/ios/Sources native/android/{include,src/main,refresh-dependencies.gradle} \
   tool/native_navigation_probe/shared | while IFS= read -r -d '' path; do
     [[ -f "$path" && ! -L "$path" ]] || continue
     mkdir -p "$out/$(dirname "$path")"

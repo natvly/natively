@@ -10,12 +10,29 @@ typedef _AbiVersionC = Uint32 Function();
 /// Dart signature for querying the host ABI version.
 typedef NativeAbiVersionFn = int Function();
 
+/// Caller-owned ADR-0078 color snapshot buffers. No pointer is retained.
+typedef _ResolveColorC =
+    Int32 Function(
+      Uint64,
+      Pointer<Uint8>,
+      Uint32,
+      Pointer<Double>,
+      Pointer<Uint32>,
+    );
+typedef NativeResolveColorFn =
+    int Function(int, Pointer<Uint8>, int, Pointer<Double>, Pointer<Uint32>);
+
 /// Native C function signature for applying a contiguous mutation buffer.
 /// Uses fixed-width [Uint64] length parameter.
 typedef _ApplyMutationsC = Int32 Function(Pointer<Uint8> bytes, Uint64 length);
 
 /// Dart signature for applying a contiguous mutation buffer.
 typedef NativeApplyMutationsFn = int Function(Pointer<Uint8> bytes, int length);
+
+typedef _ApplyDetachedOrdinaryRemovalC =
+    Int32 Function(Pointer<Uint8> bytes, Uint64 length, Uint64 oldRoot);
+typedef NativeApplyDetachedOrdinaryRemovalFn =
+    int Function(Pointer<Uint8> bytes, int length, int oldRoot);
 
 /// Native C callback signature for event dispatching from native host to Dart.
 /// Uses fixed-width [Uint64] payload length parameter.
@@ -211,6 +228,13 @@ class NativelyFfiBindings {
           .lookupFunction<_ApplyMutationsC, NativeApplyMutationsFn>(
             '${prefix}_apply_mutations',
           ),
+      applyDetachedOrdinaryRemoval =
+          library.providesSymbol('${prefix}_apply_detached_ordinary_removal_v1')
+          ? library.lookupFunction<
+              _ApplyDetachedOrdinaryRemovalC,
+              NativeApplyDetachedOrdinaryRemovalFn
+            >('${prefix}_apply_detached_ordinary_removal_v1')
+          : null,
       registerEventDispatcher = library
           .lookupFunction<
             _RegisterEventDispatcherC,
@@ -418,6 +442,20 @@ class NativelyFfiBindings {
               '${prefix}_list_section_heading_version',
             )
           : null,
+      searchScrollPolicyVersion =
+          library.providesSymbol('${prefix}_search_scroll_policy_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_search_scroll_policy_abi_version',
+            )
+          : null,
+      ordinaryScrollIndicatorVersion =
+          library.providesSymbol(
+            '${prefix}_ordinary_scroll_indicator_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_ordinary_scroll_indicator_abi_version',
+            )
+          : null,
       groupedListScrollIndicatorVersion =
           library.providesSymbol(
             '${prefix}_grouped_list_scroll_indicator_abi_version',
@@ -435,6 +473,68 @@ class NativelyFfiBindings {
       listTileVersion = library.providesSymbol('${prefix}_list_tile_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
               '${prefix}_list_tile_version',
+            )
+          : null,
+      switchVersion = library.providesSymbol('${prefix}_switch_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_switch_abi_version',
+            )
+          : null,
+      sliderVersion = library.providesSymbol('${prefix}_slider_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_slider_abi_version',
+            )
+          : null,
+      linearProgressVersion =
+          library.providesSymbol('${prefix}_linear_progress_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_linear_progress_abi_version',
+            )
+          : null,
+      segmentedButtonVersion =
+          library.providesSymbol('${prefix}_segmented_button_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_segmented_button_abi_version',
+            )
+          : null,
+      refreshIndicatorVersion =
+          library.providesSymbol('${prefix}_refresh_indicator_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_refresh_indicator_abi_version',
+            )
+          : null,
+      timePickerVersion =
+          library.providesSymbol('${prefix}_time_picker_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_time_picker_abi_version',
+            )
+          : null,
+      datePickerVersion =
+          library.providesSymbol('${prefix}_date_picker_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_date_picker_abi_version',
+            )
+          : null,
+      floatingDialogVersion =
+          library.providesSymbol('${prefix}_floating_dialog_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_floating_dialog_abi_version',
+            )
+          : null,
+      colorVersion = library.providesSymbol('${prefix}_color_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_color_abi_version',
+            )
+          : null,
+      resolveColor = library.providesSymbol('${prefix}_resolve_color')
+          ? library.lookupFunction<_ResolveColorC, NativeResolveColorFn>(
+              '${prefix}_resolve_color',
+            )
+          : null,
+      stockDialogVersion =
+          library.providesSymbol('${prefix}_stock_dialog_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_stock_dialog_abi_version',
             )
           : null,
       appBarSearchEntryVersion =
@@ -476,6 +576,12 @@ class NativelyFfiBindings {
       iosGlassVersion = library.providesSymbol('natively_ios_glass_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
               'natively_ios_glass_version',
+            )
+          : null,
+      iosGlassMorphVersion =
+          library.providesSymbol('natively_ios_glass_morph_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_ios_glass_morph_version',
             )
           : null,
       glassFallbackVersion =
@@ -636,6 +742,9 @@ class NativelyFfiBindings {
   /// Commits a binary mutation buffer atomically to the host.
   final NativeApplyMutationsFn applyMutations;
 
+  /// Optional guarded commit for removal from a retained, detached native page.
+  final NativeApplyDetachedOrdinaryRemovalFn? applyDetachedOrdinaryRemoval;
+
   /// Registers or unregisters the native event dispatcher callback.
   final NativeRegisterEventDispatcherFn registerEventDispatcher;
 
@@ -689,6 +798,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? textParagraphOptionsVersion;
   final NativeAbiVersionFn? decorationImageStretchVersion;
   final NativeAbiVersionFn? iosGlassVersion;
+  final NativeAbiVersionFn? iosGlassMorphVersion;
   final NativeAbiVersionFn? glassFallbackVersion;
   final NativeAbiVersionFn? passiveAppBarActionsAbiVersion;
   final NativeAbiVersionFn? appBarSubtreeAbiVersion;
@@ -705,7 +815,20 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? listSectionHeadingVersion;
   final NativeAbiVersionFn? listTileVersion;
   final NativeAbiVersionFn? groupedListAppBarVersion;
+  final NativeAbiVersionFn? searchScrollPolicyVersion;
+  final NativeAbiVersionFn? ordinaryScrollIndicatorVersion;
   final NativeAbiVersionFn? groupedListScrollIndicatorVersion;
+  final NativeAbiVersionFn? switchVersion;
+  final NativeAbiVersionFn? sliderVersion;
+  final NativeAbiVersionFn? linearProgressVersion;
+  final NativeAbiVersionFn? segmentedButtonVersion;
+  final NativeAbiVersionFn? refreshIndicatorVersion;
+  final NativeAbiVersionFn? timePickerVersion;
+  final NativeAbiVersionFn? datePickerVersion;
+  final NativeAbiVersionFn? floatingDialogVersion;
+  final NativeAbiVersionFn? stockDialogVersion;
+  final NativeAbiVersionFn? colorVersion;
+  final NativeResolveColorFn? resolveColor;
   final NativeAbiVersionFn? appBarSearchResultsLifecycleVersion;
   final NativeAbiVersionFn? searchResultsReleasePublication;
   final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;

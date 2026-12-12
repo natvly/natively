@@ -137,6 +137,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
     this.ordinarySafeArea,
     this.editorAutomatic = false,
     this.groupedRouteContent = false,
+    this.retainsOrdinaryViewport = false,
     this.materialSheet = false,
     required super.child,
   });
@@ -146,6 +147,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
   final EdgeInsets? ordinarySafeArea;
   final bool editorAutomatic;
   final bool groupedRouteContent;
+  final bool retainsOrdinaryViewport;
   final bool materialSheet;
 
   static bool automaticOf(BuildContext context) =>
@@ -191,6 +193,7 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
       standaloneBottomPadding != oldWidget.standaloneBottomPadding ||
       ordinarySafeArea != oldWidget.ordinarySafeArea ||
       editorAutomatic != oldWidget.editorAutomatic ||
+      retainsOrdinaryViewport != oldWidget.retainsOrdinaryViewport ||
       groupedRouteContent != oldWidget.groupedRouteContent ||
       materialSheet != oldWidget.materialSheet;
 }
@@ -239,6 +242,7 @@ Element? nativelyPrimaryScrollBoundary(Element element) {
 void invalidateNativelyPrimaryScrolls(
   Element source, {
   bool allRoutes = false,
+  bool indexedBranchChanged = false,
 }) {
   final boundary = nativelyPrimaryScrollBoundary(source);
   if (boundary == null || !boundary.isActive) return;
@@ -267,6 +271,9 @@ void invalidateNativelyPrimaryScrolls(
       return;
     }
     if (element is _PrimaryScrollElement) {
+      // Switching branches can change the Scaffold's top edge even when
+      // the compact bars report the same size on both tabs.
+      if (indexedBranchChanged) element._bodyGeometryInvalidator?.call();
       element.layoutNode.markNeedsLayout();
     }
     element.visitChildren(visit);
@@ -394,6 +401,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       _configuration = NativelyPrimaryScrollScope(
         automatic: _automatic,
         groupedRouteContent: previous?.groupedRouteContent ?? false,
+        retainsOrdinaryViewport: previous?.retainsOrdinaryViewport ?? false,
         materialSheet: _materialSheet,
         standaloneBottomPadding: _standaloneBottomPadding,
         ordinarySafeArea: _bodySafeArea,
@@ -639,8 +647,17 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       }
     }
 
+    // A hidden branch relinquishes the route edge while keeping its mounted
+    // viewport. Replacing that viewport would discard its native scroll offset.
+    final retainsOrdinaryViewport =
+        !visible &&
+        (_automatic ||
+            _standaloneBottomPadding > 0 ||
+            (_configuration?.retainsOrdinaryViewport ?? false));
     final groupedRouteContent = next.groupedTable && routeAutomatic;
-    if (_automatic == automatic &&
+    if ((_configuration?.retainsOrdinaryViewport ?? false) ==
+            retainsOrdinaryViewport &&
+        _automatic == automatic &&
         (_configuration?.groupedRouteContent ?? false) == groupedRouteContent &&
         _materialSheet == materialSheet &&
         _standaloneBottomPadding == padding &&
@@ -659,6 +676,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
       final configuration = NativelyPrimaryScrollScope(
         automatic: automatic,
         groupedRouteContent: groupedRouteContent,
+        retainsOrdinaryViewport: retainsOrdinaryViewport,
         materialSheet: materialSheet,
         standaloneBottomPadding: padding,
         ordinarySafeArea: bodySafeArea,

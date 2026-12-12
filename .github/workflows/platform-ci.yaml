@@ -12,7 +12,8 @@ on:
 jobs:
   ios:
     name: iOS Native Acceptance
-    runs-on: macos-latest
+    # The tab shell compiles against UIKit 27, including prominentTabIdentifier.
+    runs-on: xcode-27
 
     steps:
       - name: Checkout Natively
@@ -32,62 +33,27 @@ jobs:
       - name: Cold managed-runtime and generated iOS build acceptance
         run: ./tool/accept_generated.sh ios
 
+      - name: Rehearse hosted packages and SDK installation
+        run: dart tool/distribution/verify.dart --publish-check
+
       - name: Select and boot iOS simulator
         shell: bash
         run: |
           set -euo pipefail
 
           SIMULATOR_UDID="$(
-            xcrun simctl list devices available -j | python3 -c '
-          import json
-          import re
-          import sys
-
-          data = json.load(sys.stdin)
-          candidates = []
-
-          for runtime, devices in data.get("devices", {}).items():
-              match = re.search(r"iOS-(\d+)(?:-(\d+))?(?:-(\d+))?", runtime)
-              if not match:
-                  continue
-
-              version = tuple(int(part or 0) for part in match.groups())
-
-              for device in devices:
-                  if (
-                      device.get("isAvailable", False)
-                      and device.get("name", "").startswith("iPhone")
-                  ):
-                      candidates.append((version, device))
-
-          if not candidates:
-              raise SystemExit("No available iPhone simulator found.")
-
-          preferred = [
-              "iPhone 17 Pro",
-              "iPhone 17",
-              "iPhone 16 Pro",
-              "iPhone 16",
-          ]
-
-          # Prefer the newest installed iOS runtime, then the preferred model order.
-          candidates.sort(key=lambda item: item[0], reverse=True)
-
-          newest_version = candidates[0][0]
-          newest = [
-              device
-              for version, device in candidates
-              if version == newest_version
-          ]
-
-          for name in preferred:
-              for device in newest:
-                  if device["name"] == name:
-                      print(device["udid"])
-                      raise SystemExit(0)
-
-          print(newest[0]["udid"])
-          '
+            xcrun simctl list devices available -j | jq -er '
+              ["iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16"] as $preferred
+              | [.devices | to_entries[]
+                 | select(.key | contains(".iOS-"))
+                 | (.key | split(".iOS-")[1] | split("-") | map(tonumber)) as $version
+                 | .value[]
+                 | select(.isAvailable and (.name | startswith("iPhone")))
+                 | .name as $name
+                 | {version: $version, rank: ($preferred | index($name) // 99), udid}]
+              | group_by(.version) | last
+              | if . then min_by(.rank).udid else error("No available iPhone simulator found.") end
+            '
           )"
 
           echo "Selected iOS simulator: $SIMULATOR_UDID"

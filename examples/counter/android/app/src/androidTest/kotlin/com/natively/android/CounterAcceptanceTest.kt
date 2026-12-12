@@ -4520,6 +4520,8 @@ class CounterAcceptanceTest {
                             payload.putDouble(v.width)
                             payload.putDouble(v.height)
                         }
+                        is NativelyValue.ExtendedColorValue ->
+                            error("The legacy fixture encoder only accepts packed ARGB colors")
                         is NativelyValue.ColorValue -> {
                             payload.put(0x07)
                             payload.putInt(v.argb.toInt())

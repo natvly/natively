@@ -2,6 +2,7 @@ import 'package:natively_framework/natively_framework.dart';
 
 import 'button_style.dart';
 import 'native_theme.dart';
+import 'text_button.dart' show IOSButtonStyle;
 
 /// Optional shared [ButtonStyle] values for descendant filled and tonal buttons.
 ///
@@ -9,18 +10,26 @@ import 'native_theme.dart';
 /// native style subset is usable; wrapping a style in a theme does not admit
 /// additional Flutter painting or interaction behavior.
 class FilledButtonThemeData {
-  const FilledButtonThemeData({this.style});
+  const FilledButtonThemeData({this.style, this.ios, this.android});
 
   /// Component fallback for style fields the button leaves unspecified.
   /// Null leaves the component style unset.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
+
+  /// Material configuration for Android.
+  final ButtonStyle? android;
+  final IOSButtonStyle? ios;
 
   @override
   bool operator ==(Object other) =>
-      other is FilledButtonThemeData && style == other.style;
+      other is FilledButtonThemeData &&
+      android == other.android &&
+      style == other.style &&
+      ios == other.ios;
 
   @override
-  int get hashCode => style.hashCode;
+  int get hashCode => Object.hash(style, ios, android);
 }
 
 /// Supplies the nearest component theme to descendant filled and tonal buttons.
@@ -58,18 +67,26 @@ class FilledButtonTheme extends InheritedWidget {
 /// native style subset is usable; wrapping a style in a theme does not admit
 /// additional Flutter painting or interaction behavior.
 class OutlinedButtonThemeData {
-  const OutlinedButtonThemeData({this.style});
+  const OutlinedButtonThemeData({this.style, this.ios, this.android});
 
   /// Component fallback for style fields the button leaves unspecified.
   /// Null leaves the component style unset.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
+
+  /// Material configuration for Android.
+  final ButtonStyle? android;
+  final IOSButtonStyle? ios;
 
   @override
   bool operator ==(Object other) =>
-      other is OutlinedButtonThemeData && style == other.style;
+      other is OutlinedButtonThemeData &&
+      android == other.android &&
+      style == other.style &&
+      ios == other.ios;
 
   @override
-  int get hashCode => style.hashCode;
+  int get hashCode => Object.hash(style, ios, android);
 }
 
 /// Supplies the nearest component theme to descendant outlined buttons.
@@ -107,18 +124,26 @@ class OutlinedButtonTheme extends InheritedWidget {
 /// native style subset is usable; wrapping a style in a theme does not admit
 /// additional Flutter painting or interaction behavior.
 class ElevatedButtonThemeData {
-  const ElevatedButtonThemeData({this.style});
+  const ElevatedButtonThemeData({this.style, this.ios, this.android});
 
   /// Component fallback for style fields the button leaves unspecified.
   /// Null leaves the component style unset.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
+
+  /// Material configuration for Android.
+  final ButtonStyle? android;
+  final IOSButtonStyle? ios;
 
   @override
   bool operator ==(Object other) =>
-      other is ElevatedButtonThemeData && style == other.style;
+      other is ElevatedButtonThemeData &&
+      android == other.android &&
+      style == other.style &&
+      ios == other.ios;
 
   @override
-  int get hashCode => style.hashCode;
+  int get hashCode => Object.hash(style, ios, android);
 }
 
 /// Supplies the nearest component theme to descendant elevated buttons.

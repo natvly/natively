@@ -749,18 +749,18 @@ public enum NativelyMeasurementHost {
         }
         if case .boolValue(let value)? = properties["buttonIOSNativeStyle"] { input.iosNativeStyle = value }
         for state in ["Disabled", "Highlighted", "Selected", "Focused"] {
-            if case .colorValue(let value)? = properties["buttonIOSForeground\(state)"] {
-                input.foregroundStates[state] = NativelyTextStyleResolver.resolveColor(value)
+            if let color = properties["buttonIOSForeground\(state)"]?.uiColor {
+                input.foregroundStates[state] = color
             }
-            if case .colorValue(let value)? = properties["buttonIOSBackground\(state)"] {
-                input.backgroundStates[state] = NativelyTextStyleResolver.resolveColor(value)
+            if let color = properties["buttonIOSBackground\(state)"]?.uiColor {
+                input.backgroundStates[state] = color
             }
         }
         if family == 2 && !title.isEmpty { throw ButtonFittingError.configuration }
         if properties["buttonFontFamily"] != nil { input.fontFamily = try string("buttonFontFamily") }
         if properties["semanticsLabel"] != nil { input.semanticsLabel = try string("semanticsLabel") }
-        if case .colorValue(let argb)? = properties["textColor"] {
-            input.foreground = NativelyTextStyleResolver.resolveColor(argb)
+        if let color = properties["textColor"]?.uiColor {
+            input.foreground = color
         }
         if properties["buttonPaddingMode"] != nil {
             let mode = try integer("buttonPaddingMode")
@@ -780,8 +780,8 @@ public enum NativelyMeasurementHost {
             throw ButtonFittingError.configuration
         }
         if case .boolValue(let resolved)? = properties["buttonResolvedForeground"] { input.resolvedForeground = resolved }
-        if case .colorValue(let argb)? = properties["buttonBackground"] { input.background = NativelyTextStyleResolver.resolveColor(argb) }
-        if case .colorValue(let argb)? = properties["buttonOverlay"] { input.overlay = NativelyTextStyleResolver.resolveColor(argb) }
+        if let color = properties["buttonBackground"]?.uiColor { input.background = color }
+        if let color = properties["buttonOverlay"]?.uiColor { input.overlay = color }
         if let value = properties["buttonVerticalAlignment"] {
             guard case .doubleValue(let vertical) = value, [-1.0, 0.0, 1.0].contains(vertical) else { throw ButtonFittingError.configuration }
             input.verticalAlignment = Int(vertical)
@@ -828,13 +828,13 @@ public enum NativelyMeasurementHost {
                 guard input.iconSelector.isEmpty, weight == 0, scalar == 0, !mirror else { throw ButtonFittingError.configuration }
             }
         }
-        if case .colorValue(let argb)? = properties["buttonIconColor"] { input.iconColor = NativelyTextStyleResolver.resolveColor(argb) }
+        if let color = properties["buttonIconColor"]?.uiColor { input.iconColor = color }
         if case .doubleValue(let width)? = properties["buttonBorderWidth"] {
             guard width.isFinite, width >= 0 else { throw ButtonFittingError.configuration }
             input.borderWidth = width
             input.borderWidthSpecified = true
         }
-        if case .colorValue(let argb)? = properties["buttonBorderColor"] { input.borderColor = NativelyTextStyleResolver.resolveColor(argb) }
+        if let color = properties["buttonBorderColor"]?.uiColor { input.borderColor = color }
         if properties["buttonShape"] != nil {
             let shape = try integer("buttonShape")
             guard (1...2).contains(shape) else { throw ButtonFittingError.configuration }
@@ -1005,8 +1005,8 @@ public enum NativelyMeasurementHost {
         input.iconCodePoint = UInt32(scalar)
         input.iconSize = size
         input.iconMirror = mirror
-        if case .colorValue(let color)? = properties["buttonIconColor"] ?? properties["textColor"] {
-            input.iconColor = NativelyTextStyleResolver.resolveColor(color)
+        if let color = (properties["buttonIconColor"] ?? properties["textColor"])?.uiColor {
+            input.iconColor = color
         }
         if case .stringValue(let label)? = properties["semanticsLabel"] { input.semanticsLabel = label }
         if case .boolValue(let selected)? = properties["buttonSelected"] { input.selected = selected }
@@ -1014,19 +1014,21 @@ public enum NativelyMeasurementHost {
         if let value = properties["buttonIOSBarForegroundColor"] {
             guard #available(iOS 26.0, *),
                   properties["buttonIOSBarProminent"] == .boolValue(true),
-                  case .colorValue(let color) = value else {
+                  let color = value.uiColor else {
                 throw ButtonFittingError.configuration
             }
             // A prominent item's tint controls its fill. Supply authored ink
             // through the symbol image while UIKit keeps the toolbar surface.
             prepared.iconImage = prepared.iconImage?.withTintColor(
-                NativelyTextStyleResolver.resolveColor(color), renderingMode: .alwaysOriginal
+                color, renderingMode: .alwaysOriginal
             )
         }
         return prepared
     }
 
     static func validButtonProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        if ["textColor", "buttonIconColor"].contains(name),
+           value.colorDescription?.canBeViewTint == false { return false }
         if name == "nativeTheme" {
             if value == .nullValue { return true }
             guard case .stringValue(let encoded) = value else { return false }
@@ -1036,7 +1038,7 @@ public enum NativelyMeasurementHost {
             ["Disabled", "Highlighted", "Selected", "Focused"].contains { name == "buttonIOS\(group)\($0)" }
         }) {
             if case .nullValue = value { return true }
-            if case .colorValue = value { return true }
+            if value.isColorValue { return true }
             return false
         }
         let known = ["buttonIOSNativeStyle", "buttonIOSAppearance", "buttonIOSCornerStyle", "title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale",
@@ -1057,7 +1059,7 @@ public enum NativelyMeasurementHost {
             if case .intValue = value { return true }
         case "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVisualInsetX", "buttonVisualInsetY", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius":
             if case .doubleValue = value { return true }
-        case "textColor", "buttonBackground", "buttonOverlay", "buttonIconColor", "buttonBorderColor": if case .colorValue = value { return true }
+        case "textColor", "buttonBackground", "buttonOverlay", "buttonIconColor", "buttonBorderColor": if value.isColorValue { return true }
         case "buttonIOSNativeStyle", "enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus", "buttonIconMirror", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable": if case .boolValue = value { return true }
         case "buttonAttributedTitle": if case .attributedText = value { return true }
         default: return false
@@ -1899,6 +1901,26 @@ public enum NativelyMeasurementHost {
            !admitted || version != 25 || count != 1 {
             return -4 // Only detached ordinary text fits the active scope.
         }
+        if version == 31 {
+            guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
+            return measureSwitches(reqBuffer, count: count, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+        }
+        if version == 32 {
+            guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
+            return measureSliders(reqBuffer, count: count, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+        }
+        if version == 33 {
+            guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
+            return measureLinearProgress(reqBuffer, count: count, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+        }
+        if version == 34 {
+            guard requestLen == 16 + UInt64(payloadLen), requestLen <= 16 * 1024 * 1024 else { return -2 }
+            return measureSegmentedButtons(reqBuffer, count: count, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+        }
         if version == 30 {
             guard requestLen == 16 + UInt64(payloadLen), payloadLen <= 16 * 1024 * 1024 - 16 else { return -2 }
             return measureListTiles(reqBuffer, count: count, responseBytes: responseBytes,
@@ -2476,6 +2498,198 @@ public enum NativelyMeasurementHost {
         o += 4
     }
 
+    #if canImport(UIKit)
+    private static func measureSegmentedButtons(_ bytes: UnsafeRawBufferPointer, count: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>) -> Int32 {
+        guard (1...4096).contains(count) else { return -2 }
+        let responseSize = 16 + Int(count) * 28
+        guard responseCapacity >= UInt64(responseSize) else { return -107 }
+        guard let root = NativelyIosHost.shared.rootView,
+              let context = try? currentButtonContext() else { return -19 }
+
+        var offset = 16
+        var requests: [[String]] = []
+        for _ in 0..<count {
+            let start = offset
+            guard let length = readUInt32LE(bytes, at: &offset), (17...32784).contains(length),
+                  start + Int(length) <= bytes.count, readUInt32LE(bytes, at: &offset) == 10 else { return -103 }
+            guard readUInt64LE(bytes, at: &offset) == context.serial else { return -104 }
+            let end = start + Int(length)
+            guard let titles = (try? JSONSerialization.jsonObject(with: Data(bytes[offset..<end]))) as? [String],
+                  !titles.isEmpty, titles.allSatisfy(NativelySegmentedButton.validTitle) else { return -103 }
+            requests.append(titles)
+            offset = end
+        }
+        guard offset == bytes.count else { return -2 }
+
+        var sizes: [CGSize] = []
+        root.traitCollection.performAsCurrent {
+            sizes = requests.map { UISegmentedControl(items: $0).sizeThatFits(.zero) }
+        }
+        guard sizes.allSatisfy({ $0.width.isFinite && $0.height.isFinite && $0.width > 0 && $0.height > 0 }) else {
+            return -106
+        }
+
+        let response = UnsafeMutableRawBufferPointer(start: responseBytes, count: responseSize)
+        offset = 0
+        writeUInt32LE(0x5254414e, to: response, at: &offset)
+        writeUInt32LE(34, to: response, at: &offset)
+        writeUInt32LE(count, to: response, at: &offset)
+        writeUInt32LE(count * 28, to: response, at: &offset)
+        for size in sizes {
+            writeDoubleLE(Double(size.width), to: response, at: &offset)
+            writeDoubleLE(Double(size.height), to: response, at: &offset)
+            writeDoubleLE(-1, to: response, at: &offset)
+            writeInt32LE(0, to: response, at: &offset)
+        }
+        outResponseLen.pointee = UInt64(responseSize)
+        return 0
+    }
+
+    private static func measureLinearProgress(_ bytes: UnsafeRawBufferPointer, count: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>) -> Int32 {
+        guard (1...4096).contains(count), bytes.count == 16 + Int(count) * 32 else { return -2 }
+        let length = 16 + Int(count) * 28
+        guard responseCapacity >= UInt64(length) else { return -107 }
+        guard let root = NativelyIosHost.shared.rootView,
+              let context = try? currentButtonContext() else { return -19 }
+
+        var requests: [(width: Double, indeterminate: Bool)] = []
+        var offset = 16
+        for _ in 0..<count {
+            guard readUInt32LE(bytes, at: &offset) == 32,
+                  readUInt32LE(bytes, at: &offset) == 9 else { return -103 }
+            guard readUInt64LE(bytes, at: &offset) == context.serial else { return -104 }
+            guard let width = readDoubleLE(bytes, at: &offset), width.isFinite,
+                  width > 0, width <= Double(Int32.max),
+                  let mode = readUInt64LE(bytes, at: &offset), mode <= 1 else { return -103 }
+            requests.append((width, mode == 1))
+        }
+
+        var barSize = CGSize.zero
+        var spinnerSize = CGSize.zero
+        root.traitCollection.performAsCurrent {
+            barSize = UIProgressView(progressViewStyle: .default).intrinsicContentSize
+            spinnerSize = UIActivityIndicatorView(style: .medium).intrinsicContentSize
+        }
+        for request in requests {
+            let height = request.indeterminate ? spinnerSize.height : barSize.height
+            guard height.isFinite && height > 0 else { return -106 }
+            if request.indeterminate && request.width < spinnerSize.width { return -106 }
+        }
+
+        let response = UnsafeMutableRawBufferPointer(start: responseBytes, count: length)
+        offset = 0
+        writeUInt32LE(0x5254414e, to: response, at: &offset)
+        writeUInt32LE(33, to: response, at: &offset)
+        writeUInt32LE(count, to: response, at: &offset)
+        writeUInt32LE(count * 28, to: response, at: &offset)
+        for request in requests {
+            let height = request.indeterminate ? spinnerSize.height : barSize.height
+            writeDoubleLE(request.width, to: response, at: &offset)
+            writeDoubleLE(Double(height), to: response, at: &offset)
+            writeDoubleLE(-1, to: response, at: &offset)
+            writeInt32LE(0, to: response, at: &offset)
+        }
+        outResponseLen.pointee = UInt64(length)
+        return 0
+    }
+
+    private static func measureSliders(_ bytes: UnsafeRawBufferPointer, count: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>) -> Int32 {
+        guard (1...4096).contains(count), bytes.count == 16 + Int(count) * 24 else { return -2 }
+        let length = 16 + Int(count) * 28
+        guard responseCapacity >= UInt64(length) else { return -107 }
+        guard let root = NativelyIosHost.shared.rootView,
+              let context = try? currentButtonContext() else { return -19 }
+
+        var widths: [Double] = []
+        var offset = 16
+        for _ in 0..<count {
+            guard readUInt32LE(bytes, at: &offset) == 24,
+                  readUInt32LE(bytes, at: &offset) == 8 else { return -103 }
+            guard readUInt64LE(bytes, at: &offset) == context.serial else { return -104 }
+            guard let width = readDoubleLE(bytes, at: &offset), width.isFinite,
+                  width > 0, width <= Double(Int32.max) else { return -103 }
+            widths.append(width)
+        }
+        var fittedHeight: CGFloat?
+        root.traitCollection.performAsCurrent {
+            let control = NativelySlider(frame: .zero)
+            control.semanticContentAttribute = .forceLeftToRight
+            let height = control.intrinsicContentSize.height
+            guard height.isFinite && height > 0 else { return }
+            for width in widths {
+                let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+                control.bounds = bounds
+                let track = control.trackRect(forBounds: bounds)
+                let first = control.thumbRect(forBounds: bounds, trackRect: track, value: 0)
+                let last = control.thumbRect(forBounds: bounds, trackRect: track, value: 1)
+                guard track.width > 0, last.midX > first.midX else { return }
+            }
+            fittedHeight = height
+        }
+        guard let height = fittedHeight else { return -106 }
+
+        let response = UnsafeMutableRawBufferPointer(start: responseBytes, count: length)
+        offset = 0
+        writeUInt32LE(0x5254414e, to: response, at: &offset)
+        writeUInt32LE(32, to: response, at: &offset)
+        writeUInt32LE(count, to: response, at: &offset)
+        writeUInt32LE(count * 28, to: response, at: &offset)
+        for width in widths {
+            writeDoubleLE(width, to: response, at: &offset)
+            writeDoubleLE(Double(height), to: response, at: &offset)
+            writeDoubleLE(-1, to: response, at: &offset)
+            writeInt32LE(0, to: response, at: &offset)
+        }
+        outResponseLen.pointee = UInt64(length)
+        return 0
+    }
+
+    private static func measureSwitches(_ bytes: UnsafeRawBufferPointer, count: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>) -> Int32 {
+        guard (1...4096).contains(count), bytes.count == 16 + Int(count) * 16 else { return -2 }
+        let length = 16 + Int(count) * 28
+        guard responseCapacity >= UInt64(length) else { return -107 }
+        guard let root = NativelyIosHost.shared.rootView,
+              let context = try? currentButtonContext() else { return -19 }
+
+        var offset = 16
+        for _ in 0..<count {
+            guard readUInt32LE(bytes, at: &offset) == 16,
+                  readUInt32LE(bytes, at: &offset) == 7 else { return -103 }
+            guard readUInt64LE(bytes, at: &offset) == context.serial else { return -104 }
+        }
+        var natural = CGSize.zero
+        root.traitCollection.performAsCurrent {
+            natural = UISwitch(frame: .zero).intrinsicContentSize
+        }
+        guard natural.width.isFinite, natural.width > 0,
+              natural.height.isFinite, natural.height > 0 else { return -106 }
+
+        let response = UnsafeMutableRawBufferPointer(start: responseBytes, count: length)
+        offset = 0
+        writeUInt32LE(0x5254414e, to: response, at: &offset)
+        writeUInt32LE(31, to: response, at: &offset)
+        writeUInt32LE(count, to: response, at: &offset)
+        writeUInt32LE(count * 28, to: response, at: &offset)
+        for _ in 0..<count {
+            writeDoubleLE(Double(natural.width), to: response, at: &offset)
+            writeDoubleLE(Double(natural.height), to: response, at: &offset)
+            writeDoubleLE(-1, to: response, at: &offset)
+            writeInt32LE(0, to: response, at: &offset)
+        }
+        outResponseLen.pointee = UInt64(length)
+        return 0
+    }
+
+    #endif
+
     private static func writeInt32LE(_ value: Int32, to b: UnsafeMutableRawBufferPointer, at o: inout Int) {
         writeUInt32LE(UInt32(bitPattern: value), to: b, at: &o)
     }
@@ -2485,6 +2699,42 @@ public enum NativelyMeasurementHost {
         withUnsafeBytes(of: &le) { b[o..<(o + 8)].copyBytes(from: $0) }
         o += 8
     }
+}
+
+@_cdecl("natively_ios_switch_abi_version")
+public func natively_ios_switch_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_slider_abi_version")
+public func natively_ios_slider_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_linear_progress_abi_version")
+public func natively_ios_linear_progress_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_segmented_button_abi_version")
+public func natively_ios_segmented_button_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
 }
 
 // MARK: - C ABI Export
@@ -2681,6 +2931,23 @@ public func natively_ios_list_section_heading_version() -> UInt32 {
     #endif
 }
 
+@_cdecl("natively_ios_search_scroll_policy_abi_version")
+public func natively_ios_search_scroll_policy_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_ordinary_scroll_indicator_abi_version")
+public func natively_ios_ordinary_scroll_indicator_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 26.0, *) { return 1 }
+    #endif
+    return 0
+}
+
 @_cdecl("natively_ios_grouped_list_scroll_indicator_abi_version")
 public func natively_ios_grouped_list_scroll_indicator_abi_version() -> UInt32 {
     #if canImport(UIKit)
@@ -2786,4 +3053,12 @@ public func natively_ios_glass_fallback_version() -> UInt32 {
     #else
     return 0
     #endif
+}
+
+@_cdecl("natively_ios_glass_morph_version")
+public func natively_ios_glass_morph_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 26.0, *) { return 1 }
+    #endif
+    return 0
 }

@@ -4,9 +4,21 @@ import CoreFoundation
 /// Immutable validated paint input. Platform controls retain interaction ownership.
 struct NativelyThemePalette {
     let brightness: Int
-    let accent: UInt32?
-    let roles: [String: UInt32]?
-    let surface: UInt32?
+    let accent: NativelyColor?
+    let roles: [String: NativelyColor]?
+    let surface: NativelyColor?
+
+    init(brightness: Int, accent: UInt32?, roles: [String: UInt32]?, surface: UInt32?) {
+        self.brightness = brightness
+        self.accent = accent.map { .literal(NativelyColorComponents(argb: $0)) }
+        self.roles = roles?.mapValues { .literal(NativelyColorComponents(argb: $0)) }
+        self.surface = surface.map { .literal(NativelyColorComponents(argb: $0)) }
+    }
+
+    private init(brightness: Int, colorAccent: NativelyColor?, colorRoles: [String: NativelyColor]?, colorSurface: NativelyColor?) {
+        self.brightness = brightness; self.accent = colorAccent
+        self.roles = colorRoles; self.surface = colorSurface
+    }
 
     private static let roleNames: Set<String> = [
         "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
@@ -33,22 +45,29 @@ struct NativelyThemePalette {
             return number.uint32Value
         }
         guard let values = (try? JSONSerialization.jsonObject(with: Data(encoded.utf8))) as? [Any],
-              (4...5).contains(values.count), integer(values[0]) == 1,
+              (4...5).contains(values.count), let version = integer(values[0]), (1...2).contains(version),
               let brightness = integer(values[1]), brightness <= 1 else { return nil }
-        let accent = values[2] is NSNull ? nil : integer(values[2])
+        func color(_ value: Any) -> NativelyColor? {
+            if version == 1 { return integer(value).map { .literal(NativelyColorComponents(argb: $0)) } }
+            return try? NativelyColor.decodeRecord(value)
+        }
+        let accent = values[2] is NSNull ? nil : color(values[2])
+
         guard values[2] is NSNull || accent != nil else { return nil }
-        var roles: [String: UInt32]?
+        var roles: [String: NativelyColor]?
         if !(values[3] is NSNull) {
             guard let raw = values[3] as? [String: Any], Set(raw.keys) == roleNames else { return nil }
-            var parsed: [String: UInt32] = [:]
+            var parsed: [String: NativelyColor] = [:]
             for (name, value) in raw {
-                guard let color = integer(value) else { return nil }
+                guard let color = color(value) else { return nil }
                 parsed[name] = color
             }
             roles = parsed
         }
-        let surface = values.count == 5 ? integer(values[4]) : nil
+        let surface = values.count == 5 ? color(values[4]) : nil
         guard values.count == 4 || surface != nil else { return nil }
-        return NativelyThemePalette(brightness: Int(brightness), accent: accent, roles: roles, surface: surface)
+        guard accent?.canBeViewTint != false, roles?["primary"]?.canBeViewTint != false,
+              roles?["onSurfaceVariant"]?.canBeViewTint != false else { return nil }
+        return NativelyThemePalette(brightness: Int(brightness), colorAccent: accent, colorRoles: roles, colorSurface: surface)
     }
 }

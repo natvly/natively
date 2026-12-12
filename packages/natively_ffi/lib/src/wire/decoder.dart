@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'navigation_wire.dart';
@@ -921,7 +922,16 @@ class BinaryMutationBatchDecoder {
         final argb = byteData.getUint32(offset, Endian.little);
         return (NativeValue.color(argb), 4);
 
+      case NativeValueTag.colorValueType:
+        final (color, consumed, _) = _decodeColorRecord(
+          bytes,
+          byteData,
+          offset,
+        );
+        return (NativeValue.colorValue(color), consumed);
+
       case NativeValueTag.attributedTextType:
+      case NativeValueTag.attributedTextValueType:
         _requireRemaining(bytes, offset, 2);
         final strLen = byteData.getUint16(offset, Endian.little);
         _requireRemaining(bytes, offset + 2, strLen);
@@ -952,7 +962,17 @@ class BinaryMutationBatchDecoder {
           }
 
           int? colorArgb;
-          if (hasColor == 1) {
+          Color? colorValue;
+          if (hasColor == 1 &&
+              valueTag == NativeValueTag.attributedTextValueType) {
+            final decoded = _decodeColorRecord(bytes, byteData, curOffset);
+            if (decoded.$3) {
+              colorArgb = decoded.$1.toARGB32();
+            } else {
+              colorValue = decoded.$1;
+            }
+            curOffset += decoded.$2;
+          } else if (hasColor == 1) {
             _requireRemaining(bytes, curOffset, 4);
             colorArgb = byteData.getUint32(curOffset, Endian.little);
             curOffset += 4;
@@ -1001,6 +1021,7 @@ class BinaryMutationBatchDecoder {
               fontStyle: fontStyle,
               fontFamily: family,
               color: colorArgb,
+              colorValue: colorValue,
             ),
           );
         }
@@ -1012,6 +1033,27 @@ class BinaryMutationBatchDecoder {
           ),
           consumed,
         );
+    }
+  }
+
+  (Color, int, bool) _decodeColorRecord(
+    Uint8List bytes,
+    ByteData data,
+    int offset,
+  ) {
+    _requireRemaining(bytes, offset, 4);
+    final length = data.getUint32(offset, Endian.little);
+    _requireRemaining(bytes, offset + 4, length);
+    try {
+      final record = jsonDecode(_decodeUtf8(bytes, offset + 4, length));
+      return (decodeColorRecord(record), 4 + length, record is int);
+    } on FormatException {
+      throw NativelyWireFormatException('Invalid COLOR_VALUE record', offset);
+    } on ArgumentError {
+      throw NativelyWireFormatException(
+        'Invalid COLOR_VALUE component',
+        offset,
+      );
     }
   }
 }

@@ -4,7 +4,9 @@ internal fun isScrollType(type: String): Boolean =
     type == "UIScrollView" || type == "ScrollView"
 
 internal fun isSupportedViewType(type: String): Boolean =
-    type == "NativeParagraph" || type == "NativeListTile" || type == "UIImageView" || type == "NativeCircularProgress" ||
+    type == "NativeParagraph" || type == "NativeListTile" || type == "NativeSwitch" ||
+    type == "NativeSlider" || type == "NativeLinearProgress" || type == "NativeSegmentedButton" ||
+        type == "UIImageView" || type == "NativeCircularProgress" ||
         type in setOf("NavigationShell", "NavigationBar") || isTextType(type) || isSelectableTextType(type) ||
         isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
@@ -25,9 +27,23 @@ internal fun isButtonType(type: String): Boolean =
 
 internal fun isContainerType(type: String): Boolean =
     type == "UIView" || type == "IndexedStack" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" ||
-        type == "AppBarEnvelope" || type == "AppBarSearch" || type == "GlassContainer" || isScrollType(type)
+        type == "AppBarEnvelope" || type == "AppBarSearch" || type == "GlassContainer" ||
+        type == "NativeRefreshIndicator" || isScrollType(type)
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
+    if (type == "NativeSwitch" || eventType == "switchChanged") {
+        return type == "NativeSwitch" && eventType == "switchChanged"
+    }
+    if (type == "NativeSlider" || eventType == "sliderChanged") {
+        return type == "NativeSlider" && eventType == "sliderChanged"
+    }
+    if (type == "NativeSegmentedButton" || eventType == "segmentChanged") {
+        return type == "NativeSegmentedButton" && eventType == "segmentChanged"
+    }
+    if (type == "NativeRefreshIndicator" || eventType == "refreshRequested") {
+        return type == "NativeRefreshIndicator" && eventType == "refreshRequested"
+    }
+    if (type == "NativeLinearProgress") return false
     if (type == "NativeListTile") return eventType == "onTap" || eventType == "onTrailingTap"
     if (type == "UIImageView" || type == "NativeCircularProgress" || type == "GlassContainer") return false
     if (type == "NavigationShell") return eventType in setOf("tabIntent", "tabViewport")

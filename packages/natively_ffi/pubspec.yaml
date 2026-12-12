@@ -1,7 +1,11 @@
 name: natively_ffi
 description: Encode and decode Natively view updates in Dart and connect them to compatible iOS and Android hosts through FFI.
-version: 0.1.1
+version: 0.2.0-beta.1
 repository: https://github.com/natvly/natively
+
+platforms:
+  android:
+  ios:
 
 environment:
   sdk: ^3.12.0

@@ -771,6 +771,41 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 
 class _MockBindings implements NativelyFfiBindings {
   @override
+  int Function()? get colorVersion => null;
+
+  @override
+  NativeResolveColorFn? get resolveColor => null;
+
+  @override
+  Null get applyDetachedOrdinaryRemoval => null;
+
+  @override
+  int Function()? get switchVersion => null;
+
+  @override
+  int Function()? get sliderVersion => null;
+
+  @override
+  int Function()? get linearProgressVersion => null;
+
+  @override
+  int Function()? get segmentedButtonVersion => null;
+
+  @override
+  int Function()? get refreshIndicatorVersion => null;
+
+  @override
+  int Function()? get timePickerVersion => null;
+
+  @override
+  int Function()? get datePickerVersion => null;
+
+  @override
+  int Function()? get floatingDialogVersion => null;
+  @override
+  int Function()? get stockDialogVersion => null;
+
+  @override
   int Function()? get textParagraphOptionsVersion => null;
 
   @override
@@ -820,6 +855,9 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get iosGlassVersion => null;
+
+  @override
+  int Function()? get iosGlassMorphVersion => null;
 
   @override
   int Function()? get glassFallbackVersion => null;
@@ -893,6 +931,12 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get groupedListAppBarVersion => null;
+
+  @override
+  int Function()? get searchScrollPolicyVersion => null;
+
+  @override
+  int Function()? get ordinaryScrollIndicatorVersion => null;
 
   @override
   int Function()? get groupedListScrollIndicatorVersion => null;
@@ -1394,6 +1438,69 @@ class _OrdinaryRefillFixture extends StatelessWidget {
   }
 }
 
+class _ResponsiveFlexFixture extends StatelessWidget {
+  const _ResponsiveFlexFixture({required this.keyed});
+
+  final bool keyed;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PublicationGroup(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth > 600;
+          final summaryKey = keyed ? const ValueKey('summary') : null;
+          final actionKey = keyed ? const ValueKey('action') : null;
+
+          return Flex(
+            direction: wide ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 20,
+
+            children: [
+              if (wide)
+                SizedBox(key: summaryKey, child: const _ResponsiveSummary())
+              else
+                Expanded(key: summaryKey, child: const _ResponsiveSummary()),
+
+              if (wide)
+                TextButton(
+                  key: actionKey,
+                  onPressed: () {},
+                  child: const Text('View suppliers'),
+                )
+              else
+                Expanded(
+                  key: actionKey,
+
+                  child: TextButton(
+                    onPressed: () {},
+                    child: const Text('View suppliers'),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ResponsiveSummary extends StatelessWidget {
+  const _ResponsiveSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: [
+        Expanded(child: SizedBox(height: 30, child: _PublicationLeaf())),
+
+        Expanded(child: SizedBox(height: 30, child: _PublicationLeaf())),
+      ],
+    );
+  }
+}
+
 class _ReloadedStackSlot extends StatelessWidget {
   const _ReloadedStackSlot(this.positioned, this.buildAction, {this.invalid});
 
@@ -1431,10 +1538,15 @@ class _ReloadedStackSlot extends StatelessWidget {
 }
 
 class _NestedRuleReloadFixture extends StatelessWidget {
-  const _NestedRuleReloadFixture(this.visible, {this.trailingHeight});
+  const _NestedRuleReloadFixture(
+    this.visible, {
+    this.trailingHeight,
+    this.panelColor,
+  });
 
   final bool Function() visible;
   final double Function()? trailingHeight;
+  final Color Function()? panelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -1458,7 +1570,7 @@ class _NestedRuleReloadFixture extends StatelessWidget {
 
                   children: [
                     Container(
-                      color: const Color(0xffdddddd),
+                      color: panelColor?.call() ?? const Color(0xffdddddd),
 
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -3095,6 +3207,48 @@ void main() {
     );
   }
 
+  for (final keyed in [false, true]) {
+    test(
+      'responsive Flex replaces multiple siblings at once (keyed: $keyed)',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement(),
+        );
+
+        runApp(_ResponsiveFlexFixture(keyed: keyed));
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final environment = session.currentMediaQueryData;
+
+        NativeNode buttonIn(NativeTreeSnapshot snapshot) => snapshot
+            .nodes
+            .values
+            .singleWhere((node) => node.viewType.value == 'TextButton');
+
+        for (final width in [700.0, 393.0, 700.0]) {
+          final previous = buttonIn(session.engine.committedSnapshot);
+          session.updateEnvironment(
+            environment.copyWith(size: Size(width, 852)),
+            TextDirection.ltr,
+          );
+          adapter.drain();
+
+          expect(reports.map((error) => error.exception), isEmpty);
+          final button = buttonIn(session.engine.committedSnapshot);
+          expect(button.id, isNot(previous.id));
+          expect(button.frame.top, width > 600 ? 50.0 : 0.0);
+          expect(session.rootElement.openPublicationIdentity, isNull);
+        }
+      },
+    );
+  }
+
   test('an unchanged rejected publication refill reports once', () {
     final bindings = _MockBindings()..buttonAbi = 3;
     final adapter = _FakeAdapter();
@@ -4578,6 +4732,59 @@ void main() {
       expect(reports, isEmpty);
     });
   }
+
+  test(
+    'hot reload removes a child and updates the retained panel atomically',
+    () {
+      final bindings = _MockBindings()..buttonAbi = 3;
+      final adapter = _FakeAdapter();
+      final reports = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reports.add);
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        measurementService: _ButtonContextMeasurement(),
+      );
+      addTearDown(() {
+        activeSessionForTesting?.close();
+        clearBootstrapTestOverrides();
+        setFrameworkErrorObserver(null);
+      });
+
+      var visible = true;
+      runApp(
+        _NestedRuleReloadFixture(
+          () => visible,
+          trailingHeight: () => visible ? 16 : 24,
+          panelColor: () => visible ? Colors.white : Colors.black,
+        ),
+      );
+      adapter.drain();
+      final engine = activeSessionForTesting!.engine;
+      final rule = engine.committedSnapshot.nodes.values.singleWhere(
+        (node) =>
+            node.properties['backgroundColor'] ==
+            const NativeColorValue(0xff176c42),
+      );
+      final parentId = rule.parentId!;
+      final beforeBatches = bindings.batches.length;
+
+      visible = false;
+      adapter.reassembleHook!();
+      adapter.drain();
+      expect(reports.map((report) => report.exception.toString()), isEmpty);
+      final batch = bindings.batches.skip(beforeBatches).single;
+      expect(batch.mutations.whereType<PublicationOpenMutation>(), isEmpty);
+      expect(
+        batch.mutations.whereType<DeleteNodeMutation>().single.id,
+        rule.id,
+      );
+      expect(
+        engine.committedSnapshot[parentId]!.properties['backgroundColor'],
+        const NativeColorValue(0xff000000),
+      );
+    },
+  );
 
   test('an opened removal cannot acquire a resized native ancestor', () {
     final bindings = _MockBindings()..buttonAbi = 3;
@@ -6567,7 +6774,7 @@ void main() {
                       node.properties['backgroundColor'] ==
                       const NativeColorValue(0xFF124578),
                 );
-            expect(staticBody.frame.height, initialScroll.height - 64 - 59);
+            expect(staticBody.frame.height, initialScroll.height - 64);
             show();
             expect(scroll().id, selectedScrollId);
             expect(scroll().frame.height, initialScroll.height);
@@ -9614,7 +9821,7 @@ void main() {
                 node.properties['text'] ==
                 const NativeValue.string('Custom fallback'),
           );
-      expect(fallback.frame.top, 59);
+      expect(fallback.frame.top, 0);
 
       fixture.ingress.deliver(
         NativeIngressDelivery(

@@ -1,7 +1,11 @@
 name: natively_framework
 description: Build reusable declarative Dart components with widgets, state, inherited data, and keys that preserve identity across rebuilds.
-version: 0.1.1
+version: 0.2.0-beta.1
 repository: https://github.com/natvly/natively
+
+platforms:
+  android:
+  ios:
 
 environment:
   sdk: ^3.12.0

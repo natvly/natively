@@ -1,5 +1,10 @@
 import 'package:natively_foundation/natively_foundation.dart'
-    show objectRuntimeType;
+    show
+        Color,
+        ColorDescription,
+        ColorSnapshotService,
+        ColorSpace,
+        objectRuntimeType;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -470,15 +475,30 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     required Widget super.child,
     this.measurementService,
     this.navigationSessionEpoch,
+    this.supportsDetachedOrdinaryRemoval = false,
     this.textScaleFactor = 1.0,
     this.supportsSectionHeading = false,
     this.listTileVersion = 0,
     this.supportsGroupedListAppBar = false,
+    this.supportsSearchScrollPolicy = false,
+    this.supportsOrdinaryScrollIndicatorInset = false,
     this.supportsGroupedListScrollIndicator = false,
+    this.switchVersion = 0,
+    this.sliderVersion = 0,
+    this.linearProgressVersion = 0,
+    this.segmentedButtonVersion = 0,
+    this.refreshIndicatorVersion = 0,
+    this.timePickerVersion = 0,
+    this.datePickerVersion = 0,
+    this.floatingDialogVersion = 0,
+    this.stockDialogVersion = 0,
+    this.colorSnapshotService,
   });
 
   /// Native process session identity, retained for this application root lifetime.
   final int? navigationSessionEpoch;
+
+  final bool supportsDetachedOrdinaryRemoval;
 
   /// Optional intrinsic measurement service for native text sizing.
   final IntrinsicMeasurementService? measurementService;
@@ -489,7 +509,19 @@ class NativeControlRoot extends SingleChildLayoutWidget {
   final bool supportsSectionHeading;
   final int listTileVersion;
   final bool supportsGroupedListAppBar;
+  final bool supportsSearchScrollPolicy;
+  final bool supportsOrdinaryScrollIndicatorInset;
   final bool supportsGroupedListScrollIndicator;
+  final int switchVersion;
+  final int sliderVersion;
+  final int linearProgressVersion;
+  final int segmentedButtonVersion;
+  final int refreshIndicatorVersion;
+  final int timePickerVersion;
+  final int datePickerVersion;
+  final int floatingDialogVersion;
+  final int stockDialogVersion;
+  final ColorSnapshotService? colorSnapshotService;
 
   @override
   LayoutNode createLayoutNode() => _NativeRootLayout();
@@ -537,10 +569,24 @@ class _NativeRootLayout extends SizedBoxLayoutNode {
 class NativeControlRootElement extends SingleChildLayoutElement {
   NativeControlRootElement(NativeControlRoot widget)
     : supportsSectionHeading = widget.supportsSectionHeading,
+      supportsDetachedOrdinaryRemoval = widget.supportsDetachedOrdinaryRemoval,
       listTileVersion = widget.listTileVersion,
       supportsGroupedListAppBar = widget.supportsGroupedListAppBar,
+      supportsSearchScrollPolicy = widget.supportsSearchScrollPolicy,
+      supportsOrdinaryScrollIndicatorInset =
+          widget.supportsOrdinaryScrollIndicatorInset,
       supportsGroupedListScrollIndicator =
           widget.supportsGroupedListScrollIndicator,
+      switchVersion = widget.switchVersion,
+      sliderVersion = widget.sliderVersion,
+      linearProgressVersion = widget.linearProgressVersion,
+      segmentedButtonVersion = widget.segmentedButtonVersion,
+      refreshIndicatorVersion = widget.refreshIndicatorVersion,
+      timePickerVersion = widget.timePickerVersion,
+      datePickerVersion = widget.datePickerVersion,
+      floatingDialogVersion = widget.floatingDialogVersion,
+      stockDialogVersion = widget.stockDialogVersion,
+      colorSnapshotService = widget.colorSnapshotService,
       super(widget) {
     navigationSessionEpoch = widget.navigationSessionEpoch;
     if (navigationSessionEpoch != null && navigationSessionEpoch! <= 0) {
@@ -552,10 +598,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     nativeId = _ids.allocate();
   }
 
+  final bool supportsDetachedOrdinaryRemoval;
+
   late final int? navigationSessionEpoch;
   final bool supportsSectionHeading;
   final int listTileVersion;
   final bool supportsGroupedListAppBar;
+  final bool supportsSearchScrollPolicy;
+  final bool supportsOrdinaryScrollIndicatorInset;
   final bool supportsGroupedListScrollIndicator;
   bool get supportsMaterialGroupedList =>
       listTileVersion == 2 && measurementContext?.platform == 2 ||
@@ -563,6 +613,16 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   bool get supportsUIKitGroupedList => _hasUIKitListTileVersion(3);
 
+  final int switchVersion;
+  final int sliderVersion;
+  final int linearProgressVersion;
+  final int segmentedButtonVersion;
+  final int refreshIndicatorVersion;
+  final int timePickerVersion;
+  final int datePickerVersion;
+  final int floatingDialogVersion;
+  final int stockDialogVersion;
+  final ColorSnapshotService? colorSnapshotService;
   bool get supportsStandaloneListTile =>
       listTileVersion == 4 && measurementContext?.platform == 1 ||
       supportsUIKitPlainList ||
@@ -1110,6 +1170,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     Set<NativeNodeId> excludedIds,
     List<({NativePublicationIdentity identity, Set<NativeNodeId> candidateIds})>
     candidates,
+    NativeNodeId? detachedRemovalRoot,
   })?
   resolvePublicationBoundaries(
     NativeTreeSnapshot previous,
@@ -1121,6 +1182,28 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       ..._openPublications.keys,
     };
     if (boundaries.isEmpty) return null;
+
+    if (supportsDetachedOrdinaryRemoval &&
+        _pendingPublications.length == 1 &&
+        _openPublications.isEmpty) {
+      final admission = _pendingPublications.values.single;
+      final oldRoot = previous[admission.oldRootId];
+      final activity = admission.removedSlotOwner
+          ?.getInheritedWidgetOfExactType<NavigationActivity>();
+      if (admission.candidateRootId.value == 0 &&
+          admission.unpublishedAncestor == null &&
+          oldRoot != null &&
+          activity?.canRequestDetachedOrdinaryRemoval?.call() == true &&
+          _canCommitOrdinaryRemoval(admission, previous, desired, oldRoot)) {
+        return (
+          opens: const [],
+          published: desired,
+          excludedIds: const {},
+          candidates: const [],
+          detachedRemovalRoot: oldRoot.id,
+        );
+      }
+    }
 
     final opens = <PublicationOpenMutation>[];
     final excluded = <NativeNodeId>{};
@@ -1187,6 +1270,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       published: opens.isEmpty ? projection : previous,
       excludedIds: excluded,
       candidates: candidates,
+      detachedRemovalRoot: null,
+    );
+  }
+
+  void confirmDetachedOrdinaryRemoval(NativeNodeId oldRoot) {
+    _pendingPublications.removeWhere(
+      (_, admission) => admission.oldRootId == oldRoot,
     );
   }
 
@@ -1670,11 +1760,19 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       throw StateError('Publication boundary disappeared before OPEN.');
     }
     if (coupledRemoval) {
-      if (_removalCrossesPhysicalBoundary(boundaryId, previous, desired)) {
+      final crossesBoundary = _removalCrossesPhysicalBoundary(
+        boundaryId,
+        previous,
+        desired,
+      );
+      final boundaryChanged =
+          !_sameSet(oldBoundary.eventTypes, candidateBoundary.eventTypes) ||
+          !_sameNonLayoutProperties(oldBoundary, candidateBoundary);
+      if (crossesBoundary || boundaryChanged) {
         if (withheldIds.isEmpty &&
             _canCommitOrdinaryRemoval(admission, previous, desired, oldRoot)) {
           // No native hold was established. The ordinary commit owns both the
-          // deletion and the completed reflow, including ancestor geometry.
+          // deletion and the retained updates in the same batch.
           _pendingPublications.remove(boundaryId);
           return (
             open: null,
@@ -1683,8 +1781,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
             excludedIds: const {},
           );
         }
+        if (crossesBoundary) {
+          throw StateError(
+            'Coupled removal exceeds its physical publication boundary.',
+          );
+        }
         throw StateError(
-          'Coupled removal exceeds its physical publication boundary.',
+          'Publication boundary properties changed outside layout.',
         );
       }
       _captureCoupledRemovalGeometry(admission, previous, desired);
@@ -1835,6 +1938,20 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     'hostedPreferredHeight',
   };
 
+  bool _sameNonLayoutProperties(NativeNode before, NativeNode after) {
+    for (final entry in before.properties.entries) {
+      if (!_publicationLayoutProperties.contains(entry.key) &&
+          after.properties[entry.key] != entry.value) {
+        return false;
+      }
+    }
+    return after.properties.keys.every(
+      (name) =>
+          _publicationLayoutProperties.contains(name) ||
+          before.properties.containsKey(name),
+    );
+  }
+
   bool _removalCrossesPhysicalBoundary(
     NativeNodeId boundaryId,
     NativeTreeSnapshot previous,
@@ -1963,24 +2080,6 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         throw StateError('Coupled removal changed retained native structure.');
       }
       final boundary = id == admission.boundaryId;
-      if (boundary &&
-          (!_sameSet(before.eventTypes, after.eventTypes) ||
-              !_sameMap(
-                {
-                  for (final entry in before.properties.entries)
-                    if (!_publicationLayoutProperties.contains(entry.key))
-                      entry.key: entry.value,
-                },
-                {
-                  for (final entry in after.properties.entries)
-                    if (!_publicationLayoutProperties.contains(entry.key))
-                      entry.key: entry.value,
-                },
-              ))) {
-        throw StateError(
-          'Publication boundary properties changed outside layout.',
-        );
-      }
       final scrollOwner =
           before.viewType == const NativeViewType('UIScrollView');
       final entriesChanged = after.children.any(entryRoots.contains);
@@ -3871,8 +3970,86 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
+  /// Paint projection only: preserve original Dart values while adapting an old
+  /// host's integer-only boundary. No native read or measurement is performed.
+  Color colorForHost(Color color) {
+    final android = measurementContext?.platform == 2;
+    color = color.forColorPlatform(android: android);
+    if (color.requiresAndroidColorHost &&
+        (colorSnapshotService?.version ?? 0) < 2) {
+      throw UnsupportedError(
+        'Android native colors require color host capability 2. Rebuild the native host.',
+      );
+    }
+    if ((colorSnapshotService?.version ?? 0) >= 1) return color;
+    if (color.isAdaptiveColor && measurementContext?.platform != 2) {
+      throw UnsupportedError(
+        'Adaptive iOS colors require color host capability 1. Rebuild the native host.',
+      );
+    }
+    final numeric = color.isAdaptiveColor
+        ? color.resolveAndroidFallback()
+        : color;
+    return Color(numeric.withValues(colorSpace: ColorSpace.sRGB).toARGB32());
+  }
+
+  NativeValue _projectColorValue(NativeValue value) {
+    if (value is NativeColorDescriptionValue) {
+      return NativeValue.fromColor(colorForHost(value.value));
+    }
+    if (value is NativeAttributedTextValue &&
+        value.value.runs.any((run) => run.colorValue != null)) {
+      return NativeValue.attributedText(
+        NativeAttributedText(
+          text: value.value.text,
+          runs: [
+            for (final run in value.value.runs)
+              NativeTextRun(
+                start: run.start,
+                end: run.end,
+                fontSize: run.fontSize,
+                fontWeight: run.fontWeight,
+                fontStyle: run.fontStyle,
+                fontFamily: run.fontFamily,
+                color: run.colorValue == null
+                    ? run.color
+                    : ((colorSnapshotService?.version ?? 0) < 1
+                          ? colorForHost(run.colorValue!).toARGB32()
+                          : null),
+                colorValue:
+                    run.colorValue == null ||
+                        (colorSnapshotService?.version ?? 0) < 1
+                    ? null
+                    : colorForHost(run.colorValue!),
+              ),
+          ],
+        ),
+      );
+    }
+    return value;
+  }
+
   Map<String, NativeValue> _projectedProperties(NativeHostElement element) {
-    final properties = element.properties;
+    if (measurementContext?.platform != 2 &&
+        ['UIButton', 'AppBarIconButton'].contains(element.viewType.value)) {
+      for (final name in [
+        'textColor',
+        'buttonIconColor',
+        if (element.viewType.value == 'AppBarIconButton') 'buttonBackground',
+      ]) {
+        final value = element.properties[name];
+        if (value is NativeColorDescriptionValue &&
+            !value.value.forColorPlatform(android: false).canBeIOSViewTint) {
+          throw UnsupportedError(
+            'A transformed IOSSystemColor.tintColor cannot define a button tint that it resolves from. Resolve an explicit numeric snapshot or use an alpha-only withValues change.',
+          );
+        }
+      }
+    }
+    final properties = {
+      for (final entry in element.properties.entries)
+        entry.key: _projectColorValue(entry.value),
+    };
     if (isIndexedStackBranchVisible(element, localProjection: true)) {
       return properties;
     }

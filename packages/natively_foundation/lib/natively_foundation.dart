@@ -9,6 +9,7 @@ export 'src/app_link_configuration.dart';
 export 'src/brightness.dart';
 export 'src/clipboard.dart';
 export 'src/color.dart';
+export 'src/color_resolution.dart';
 export 'src/errors.dart';
 export 'src/font_types.dart';
 export 'src/key.dart';

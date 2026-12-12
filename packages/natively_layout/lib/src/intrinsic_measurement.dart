@@ -17,9 +17,85 @@ sealed class MeasurementKey {
   const MeasurementKey();
 }
 
+/// Preferred stock segmented control size in the active native metric context.
+final class SegmentedButtonMeasurementRequest extends MeasurementKey {
+  const SegmentedButtonMeasurementRequest(this.serial, this.titles);
+
+  final int serial;
+
+  /// Ordered titles encoded as a JSON string array for retained cache identity.
+  final String titles;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SegmentedButtonMeasurementRequest &&
+      other.serial == serial &&
+      other.titles == titles;
+
+  @override
+  int get hashCode =>
+      Object.hash(SegmentedButtonMeasurementRequest, serial, titles);
+}
+
 /// Fitted linear progress size for the active native mode and available width.
+final class LinearProgressMeasurementRequest extends MeasurementKey {
+  const LinearProgressMeasurementRequest(
+    this.serial,
+    this.width,
+    this.indeterminate,
+  );
+
+  final int serial;
+  final double width;
+  final bool indeterminate;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LinearProgressMeasurementRequest &&
+      other.serial == serial &&
+      other.width == width &&
+      other.indeterminate == indeterminate;
+
+  @override
+  int get hashCode => Object.hash(
+    LinearProgressMeasurementRequest,
+    serial,
+    width,
+    indeterminate,
+  );
+}
+
 /// Fitted slider size for a positive finite width and native metric context.
+final class SliderMeasurementRequest extends MeasurementKey {
+  const SliderMeasurementRequest(this.serial, this.width);
+
+  final int serial;
+  final double width;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SliderMeasurementRequest &&
+      other.serial == serial &&
+      other.width == width;
+
+  @override
+  int get hashCode => Object.hash(SliderMeasurementRequest, serial, width);
+}
+
 /// Natural switch size in the active native fitting context.
+final class SwitchMeasurementRequest extends MeasurementKey {
+  const SwitchMeasurementRequest(this.serial);
+
+  final int serial;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SwitchMeasurementRequest && other.serial == serial;
+
+  @override
+  int get hashCode => Object.hash(SwitchMeasurementRequest, serial);
+}
+
 /// Intrinsic fit for a native row at the width allocated by Dart layout.
 final class ListTileMeasurementRequest extends MeasurementKey {
   const ListTileMeasurementRequest({
@@ -257,6 +333,7 @@ class ConfiguredButtonMeasurementContext {
     this.nativeImageVersion = 0,
     this.decorationImageStretchVersion = 0,
     this.iosGlassVersion = 0,
+    this.iosGlassMorphVersion = 0,
     this.glassFallbackVersion = 0,
     this.paragraphMetricsVersion = 0,
     this.passiveAppBarActionsVersion = 0,
@@ -311,6 +388,7 @@ class ConfiguredButtonMeasurementContext {
   /// Independent native nine-grid decoration capability; zero means absent.
   final int decorationImageStretchVersion;
   final int iosGlassVersion;
+  final int iosGlassMorphVersion;
   final int glassFallbackVersion;
   final int paragraphMetricsVersion;
   final int passiveAppBarActionsVersion;
@@ -413,6 +491,7 @@ class ConfiguredButtonMeasurementContext {
       nativeImageVersion == other.nativeImageVersion &&
       decorationImageStretchVersion == other.decorationImageStretchVersion &&
       iosGlassVersion == other.iosGlassVersion &&
+      iosGlassMorphVersion == other.iosGlassMorphVersion &&
       glassFallbackVersion == other.glassFallbackVersion &&
       paragraphMetricsVersion == other.paragraphMetricsVersion &&
       passiveAppBarActionsVersion == other.passiveAppBarActionsVersion &&
@@ -463,6 +542,7 @@ class ConfiguredButtonMeasurementContext {
     nativeImageVersion,
     decorationImageStretchVersion,
     iosGlassVersion,
+    iosGlassMorphVersion,
     glassFallbackVersion,
     paragraphMetricsVersion,
     passiveAppBarActionsVersion,
@@ -1673,6 +1753,50 @@ class MeasurementResult {
 /// measurement in production.
 abstract class IntrinsicMeasurementService {
   const IntrinsicMeasurementService();
+
+  MeasurementResult measureSwitch(SwitchMeasurementRequest request) =>
+      measureSwitchBatch([request]).single;
+
+  MeasurementResult measureSlider(SliderMeasurementRequest request) =>
+      measureSliderBatch([request]).single;
+
+  MeasurementResult measureSegmentedButton(
+    SegmentedButtonMeasurementRequest request,
+  ) => measureSegmentedButtonBatch([request]).single;
+
+  List<MeasurementResult> measureSegmentedButtonBatch(
+    List<SegmentedButtonMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('Native SegmentedButton measurement is unavailable.');
+  }
+
+  MeasurementResult measureLinearProgress(
+    LinearProgressMeasurementRequest request,
+  ) => measureLinearProgressBatch([request]).single;
+
+  List<MeasurementResult> measureLinearProgressBatch(
+    List<LinearProgressMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError(
+      'Native linear progress measurement is unavailable.',
+    );
+  }
+
+  List<MeasurementResult> measureSliderBatch(
+    List<SliderMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('Native Slider measurement is unavailable.');
+  }
+
+  List<MeasurementResult> measureSwitchBatch(
+    List<SwitchMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('Native Switch measurement is unavailable.');
+  }
 
   MeasurementResult measureListTile(ListTileMeasurementRequest request) =>
       measureListTileBatch([request]).single;

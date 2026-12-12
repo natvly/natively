@@ -22,6 +22,8 @@ export 'package:natively_geometry/natively_geometry.dart'
         Size;
 
 export 'src/align_layout_node.dart' show AlignLayoutNode, CenterLayoutNode;
+export 'src/animated_size_layout_node.dart'
+    show AnimatedSizeLayoutNode, AnimatedSizeRunChange;
 export 'src/aspect_ratio_layout_node.dart' show AspectRatioLayoutNode;
 export 'src/box_constraints.dart' show BoxConstraints;
 export 'src/constrained_box_layout_node.dart' show ConstrainedBoxLayoutNode;
@@ -51,6 +53,10 @@ export 'src/intrinsic_measurement.dart'
         AppBarSubtreeSize,
         SystemSymbolMeasurementRequest,
         ProgressIndicatorMeasurementRequest,
+        LinearProgressMeasurementRequest,
+        SegmentedButtonMeasurementRequest,
+        SliderMeasurementRequest,
+        SwitchMeasurementRequest,
         ListTileMeasurementRequest,
         ConfiguredButtonMeasurementContext,
         ConfiguredButtonMeasurementRequest,

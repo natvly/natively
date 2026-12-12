@@ -46,7 +46,7 @@ jobs:
               ["iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16"] as $preferred
               | [.devices | to_entries[]
                  | select(.key | contains(".iOS-"))
-                 | (.key | split(".iOS-")[1] | split("-") | map(tonumber)) as $version
+                 | (.key | split(".iOS-")[1] | capture("^(?<os>[0-9]+(-[0-9]+)*)").os | split("-") | map(tonumber)) as $version
                  | .value[]
                  | select(.isAvailable and (.name | startswith("iPhone")))
                  | .name as $name

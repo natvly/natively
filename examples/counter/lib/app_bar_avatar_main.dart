@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:natively/natively.dart';
 
@@ -237,19 +238,27 @@ class _AvatarAction extends StatelessWidget {
   final void Function() onPressed;
 
   @override
-  Widget build(BuildContext context) => IconButton.filled(
-    tooltip: name,
-    onPressed: enabled ? onPressed : null,
-    isSelected: selected,
-    style: styled
-        ? IconButton.styleFrom(backgroundColor: const Color(0xFF2E7D32))
-        : null,
-    icon: _RetainedAvatar(
-      key: const ValueKey('avatar'),
-      image: image,
-      generation: generation,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return IconButton.filled(
+      tooltip: name,
+      onPressed: enabled ? onPressed : null,
+      isSelected: selected,
+      style: styled
+          ? IconButton.styleFrom(backgroundColor: const Color(0xFF2E7D32))
+          : null,
+
+      icon: Platform.isIOS
+          ? const Icon.adaptive(
+              material: Icons.person,
+              sfSymbol: SFSymbols.person,
+            )
+          : _RetainedAvatar(
+              key: const ValueKey('avatar'),
+              image: image,
+              generation: generation,
+            ),
+    );
+  }
 }
 
 class _RetainedAvatar extends StatefulWidget {

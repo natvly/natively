@@ -10832,7 +10832,11 @@ extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationC
                 item.target = self
                 item.action = #selector(handleBarItemTap(_:))
             }
-            if item.customView == nil, descriptor != nil { updateSystemMenuOverflowItem(id, item: item) }
+            // UIKit uses the title for overflow. Image-only items carry their label in accessibilityLabel.
+            let labeledImage = item.image != nil && item.title == nil && item.accessibilityLabel?.isEmpty == false
+            if item.customView == nil, descriptor != nil || labeledImage {
+                updateSystemMenuOverflowItem(id, item: item)
+            }
             else if item.menuRepresentation != nil { item.menuRepresentation = nil }
         }
         button?.showsMenuAsPrimaryAction = false

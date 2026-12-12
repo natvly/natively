@@ -6674,6 +6674,14 @@ public final class NativelyIosHost: NSObject {
             if case .intValue(let value)? = shadowButtonProperties[id]?["appBarTitleSize"] {
                 titleSize = value
             } else { titleSize = 0 }
+            // A mounted bar can switch from a composed title to its first
+            // large title. Enable UIKit's large-title layout before requesting
+            // the mode on the visible item, just as for a newly pushed page.
+            if titleSize != 0, let owner = appBarOwners[id]?.0,
+               let bar = owner.visibleNavigationController(for: item)?.navigationBar,
+               !bar.prefersLargeTitles {
+                bar.prefersLargeTitles = true
+            }
             item.largeTitleDisplayMode = titleSize == 0 ? .never : .always
             // UIKit lists trailing items from the outside inward; Dart lists
             // actions in reading order. UIKit handles the RTL flip itself.

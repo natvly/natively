@@ -481,8 +481,19 @@ final class RunnerTests: XCTestCase {
     }
     observer.onFrame = {
       let page = host.pageNavigators.values.first?.controller.topViewController
-      let current = page?.navigationItem.rightBarButtonItems?.first { $0.accessibilityLabel == "Open profile 0" }
-      let avatar = page?.navigationItem.leftBarButtonItem?.customView
+      guard let item = page?.navigationItem else { return }
+      // UIKit groups decorative leading content and trailing actions on iOS 16+.
+      let leading: [UIBarButtonItem]
+      let trailing: [UIBarButtonItem]
+      if #available(iOS 16.0, *) {
+        leading = item.leadingItemGroups.flatMap(\.barButtonItems)
+        trailing = item.trailingItemGroups.flatMap(\.barButtonItems)
+      } else {
+        leading = item.leftBarButtonItems ?? []
+        trailing = item.rightBarButtonItems ?? []
+      }
+      let current = trailing.first { $0.accessibilityLabel == "Open profile 0" }
+      let avatar = leading.compactMap { ($0.customView as? NativelySubtreeSlot)?.content }.first
       if phase == 0, let root = avatar, let control = current {
         originalRoot = root
         originalControl = control

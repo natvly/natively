@@ -262,10 +262,16 @@ final class ControlTests: XCTestCase {
         tap("Open inbox, 100 unread"); count(22)
         capture("restored")
         tap("Next title"); tap("Toggle large ordinary bar")
-        app.swipeDown(); app.swipeDown()
+        let list = try XCTUnwrap(listViewport(app, containing: "Toggle large ordinary bar"))
+        // Enter the scroll edge from a genuinely scrolled position. Pulling
+        // down on an already resting list may only produce an elastic bounce.
+        list.swipeUp()
+        list.swipeDown(velocity: .fast)
+        list.swipeDown(velocity: .fast)
+        Thread.sleep(forTimeInterval: 3)
         capture("ordinary-expanded")
         XCTAssertTrue(app.navigationBars.staticTexts["Workspace"].exists)
-        app.swipeUp()
+        list.swipeUp()
         // A screenshot during native deceleration does not establish settled collapse.
         Thread.sleep(forTimeInterval: 3)
         capture("ordinary-collapsed")

@@ -10903,7 +10903,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(attributed.string, "Styled hint")
     XCTAssertEqual(
       attributed.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
-      NativelyTextStyleResolver.resolveColor(0xFF506070)
+      NativelyTextStyleResolver.resolveColor(UInt32(0xFF506070))
     )
     guard let font = attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont else {
       return XCTFail("Styled placeholder must carry its font")
@@ -11278,6 +11278,8 @@ final class RunnerTests: XCTestCase {
           var hLE = h.bitPattern.littleEndian
           payload.append(Data(bytes: &wLE, count: 8))
           payload.append(Data(bytes: &hLE, count: 8))
+        case .extendedColorValue:
+          preconditionFailure("The legacy fixture encoder only accepts packed ARGB colors")
         case .colorValue(let c):
           payload.append(0x07)
           var cLE = c.littleEndian

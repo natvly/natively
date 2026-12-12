@@ -106,7 +106,12 @@ class NativelyThemePaletteTest {
         assertEquals(1, palette.brightness)
         assertEquals(0xff16834a.toInt(), palette.accent)
         assertNull(palette.roles)
-        for (encoded in listOf("[]", "[2,1,null,null]", "[true,1,null,null]",
+        val extended = NativelyThemePalette.decode("[2,1,null,null]")!!
+        assertEquals(1, extended.brightness)
+        assertNull(extended.accent)
+        assertNull(extended.roles)
+
+        for (encoded in listOf("[]", "[3,1,null,null]", "[2,1,[],null]", "[true,1,null,null]",
             "[1,2,null,null]", "[1,1,-1,null]", "[1,1,4294967296,null]",
             "[1,1,1.5,null]", "[1,1,null,{}]", "[1,1,null,null,0,0]")) {
             assertNull(encoded, NativelyThemePalette.decode(encoded))

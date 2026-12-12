@@ -29,6 +29,9 @@ import kotlin.math.ceil
 
 /** Runs the real Activity, Dart entrypoint, JNI bridge, and Android Views. */
 class CounterAcceptanceTest {
+    // The Dart fixtures request the Material red 500 swatch.
+    private val materialRed = 0xfff44336.toInt()
+
     private val NativelyAndroidHost.textViews: List<TextView>
         get() = registry.values.mapNotNull { view ->
             when (view) {
@@ -467,7 +470,7 @@ class CounterAcceptanceTest {
         }
         tap("Toggle enabled")
         tap("Change tint")
-        await("Foreground applied to retained icon") { main { profiles[0].iconTint?.defaultColor == Color.RED } }
+        await("Foreground applied to retained icon") { main { profiles[0].iconTint?.defaultColor == materialRed } }
         main { assertSame(moved, item("Save action")) }
         tap("Change tint")
         tap("Toggle selection")
@@ -558,7 +561,7 @@ class CounterAcceptanceTest {
         input(down, MotionEvent.ACTION_DOWN, contact.first, contact.second)
         try {
             await("Style update preserves native press") { main {
-                profiles[0].isPressed && profiles[0].iconTint?.defaultColor == Color.RED
+                profiles[0].isPressed && profiles[0].iconTint?.defaultColor == materialRed
             } }
             capture("contact-update").recycle()
         } finally { input(down, MotionEvent.ACTION_UP, contact.first, contact.second) }
@@ -723,7 +726,7 @@ class CounterAcceptanceTest {
                     target.layoutDirection == direction && target.isEnabled == enabled &&
                         (target.icon != null) == icon &&
                         (!rich || target.text is Spanned) &&
-                        (!red || !enabled || target.currentTextColor == Color.RED)
+                        (!red || !enabled || target.currentTextColor == materialRed)
                 }
             }
 
@@ -742,7 +745,7 @@ class CounterAcceptanceTest {
                     assertEquals(com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START, target.iconGravity)
                 }
                 if (rich) assertTrue(target.text is Spanned)
-                if (red && enabled) assertEquals(Color.RED, target.currentTextColor)
+                if (red && enabled) assertEquals(materialRed, target.currentTextColor)
                 val info = target.createAccessibilityNodeInfo()
                 assertEquals("android.widget.Button", info.className.toString())
                 assertEquals(0, info.childCount)
@@ -1083,7 +1086,7 @@ class CounterAcceptanceTest {
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
             assertEquals(reference.measuredWidth.toDouble(), target.width.toDouble(), 1.0)
             assertEquals(minOf((90 * host.density).toInt(), reference.measuredHeight).toDouble(), target.height.toDouble(), 1.0)
-            assertEquals(if (red && enabled) Color.RED else reference.textColors.getColorForState(
+            assertEquals(if (red && enabled) materialRed else reference.textColors.getColorForState(
                 if (enabled) intArrayOf(android.R.attr.state_enabled) else intArrayOf(-android.R.attr.state_enabled),
                 reference.textColors.defaultColor), target.currentTextColor)
             assertEquals(reference.paddingLeft, target.paddingLeft)
@@ -1364,7 +1367,7 @@ class CounterAcceptanceTest {
         sample("style", 22.0, blue)
         activate("Child colour")
         phase("child", 2, 2)
-        sample("child", 22.0, Color.RED)
+        sample("child", 22.0, materialRed)
         activate("Child colour")
         phase("child-cleared", 2, 2)
         sample("cleared", 22.0, blue)
@@ -1737,7 +1740,7 @@ class CounterAcceptanceTest {
                 screenshot("held-reference-before-style")
                 main {
                     assertTrue(reference.isPressed)
-                    reference.setTextColor(android.content.res.ColorStateList.valueOf(Color.RED))
+                    reference.setTextColor(android.content.res.ColorStateList.valueOf(materialRed))
                     reference.rippleColor = android.content.res.ColorStateList.valueOf(0x1aff0000)
                 }
                 SystemClock.sleep(250)

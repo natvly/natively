@@ -297,6 +297,9 @@ private func textAllocation(_ label: UILabel) -> UIView {
   return label
 }
 
+// The Dart fixtures request the Material red 500 swatch.
+private let materialRed = UIColor(red: 244 / 255, green: 67 / 255, blue: 54 / 255, alpha: 1)
+
 final class RunnerTests: XCTestCase {
   @MainActor
   func testNavigationBarOptionsValidateAndClearPairedEnablement() {
@@ -1441,7 +1444,7 @@ final class RunnerTests: XCTestCase {
         if #available(iOS 26, *) { XCTAssertNotNil(button.configuration) }
         if button.isHighlighted {
           pressed.insert(name)
-          if name == "Standard icon" && button.configuration?.baseForegroundColor == .red {
+          if name == "Standard icon" && button.configuration?.baseForegroundColor == materialRed {
             contactUpdate = true
           }
         }
@@ -1648,8 +1651,8 @@ final class RunnerTests: XCTestCase {
       referenceUpdate = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { _ in
         guard reference.isHighlighted else { return }
         referenceRed = true
-        reference.setTitleColor(.red, for: .normal)
-        reference.setTitleColor(.red, for: .disabled)
+        reference.setTitleColor(materialRed, for: .normal)
+        reference.setTitleColor(materialRed, for: .disabled)
       }
     }, for: .touchDown)
     reference.addAction(UIAction { _ in
@@ -1840,7 +1843,7 @@ final class RunnerTests: XCTestCase {
       let red = font == 22
       if referenceFont != font {
         reference.titleLabel?.font = UIFont.systemFont(ofSize: red ? 22 : 18)
-        reference.setTitleColor(red ? .red
+        reference.setTitleColor(red ? materialRed
           : UIColor(red: 103 / 255, green: 80 / 255, blue: 164 / 255, alpha: 1), for: .normal)
         referenceFont = font
       }
@@ -2232,7 +2235,7 @@ final class RunnerTests: XCTestCase {
       if phase == "style" { font = 22 }
       if phase == "scale" { font = 33 }
       if phase == "held-update" { font = 27 }
-      if phase == "child" { color = .red }
+      if phase == "child" { color = materialRed }
       if phase == "child-cleared" {
         color = UIColor(red: 0, green: 122 / 255, blue: 1, alpha: 1)
       }
@@ -2530,11 +2533,11 @@ final class RunnerTests: XCTestCase {
           XCTAssertEqual(button.bounds.width, preferred.width, accuracy: 1)
           XCTAssertEqual(button.bounds.height, min(90, preferred.height), accuracy: 1)
           if phase == "red" {
-            XCTAssertTrue(button.titleLabel!.textColor.isEqual(UIColor.red))
+            XCTAssertTrue(button.titleLabel!.textColor.isEqual(materialRed))
           }
           if phase == "clear" {
             XCTAssertNil(button.configuration)
-            XCTAssertFalse(button.titleLabel!.textColor.isEqual(UIColor.red))
+            XCTAssertFalse(button.titleLabel!.textColor.isEqual(materialRed))
           }
         } else {
           XCTAssertNil(button.superview)

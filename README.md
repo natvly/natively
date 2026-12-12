@@ -1,6 +1,6 @@
 # Natively
 
-Natively is intended to be an open-source Dart application framework for building applications with real native platform UI.
+Natively is a Dart application framework for building applications with real native platform UI.
 
 The long-term goal is simple:
 
@@ -8,7 +8,24 @@ The long-term goal is simple:
 
 Natively is not a web renderer, a canvas renderer, or a Flexbox wrapper. It is a declarative Dart framework that owns application structure, state, reconciliation, and layout semantics while delegating actual control rendering, platform behaviour, accessibility, input, scrolling, navigation, and compositing to the host operating system.
 
+## Getting started
+
+Follow the [macOS installation guide](docs/CLI.md#install-on-macos), then
+create your first project with the installed CLI.
+
+```sh
+natively create hello
+cd hello
+natively pub get
+natively run
+```
+
+The app uses hosted Dart packages and the shared Android and iOS hosts.
+See the [developer guide](docs/DEVELOPER_GUIDE.md) and
+[experimental API coverage](docs/SUPPORTED_SURFACE.md).
+
 ## Pre-implementation gate status
+
 
 The mandatory Flutter Zero feasibility spike in `spikes/flutter_zero/` has completed:
 
@@ -74,6 +91,8 @@ UIKit              Android Views
 ## Repository documentation
 
 The complete reading/index map is `docs/DOCUMENTATION_MAP.md`.
+For app-facing modal sheet usage, options, typed results and migration, see
+[Native modal sheets](docs/NATIVE_SHEETS.md).
 
 
 Start here:
@@ -238,3 +257,8 @@ The initial architectural research is preserved at:
 `docs/research/natively-framework-research.md`
 
 It is informational only. Accepted ADRs and normative specifications take precedence.
+
+## Licence
+
+Natively's original code is licensed under [Apache-2.0](LICENSE).
+See [NOTICE](NOTICE) for third-party attributions and applicable terms.

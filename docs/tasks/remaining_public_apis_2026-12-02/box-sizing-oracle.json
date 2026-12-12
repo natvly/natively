@@ -1,0 +1,138 @@
+{
+  "ratio-wide": [
+    200.0,
+    100.0,
+    200.0,
+    100.0,
+    0.0,
+    0.0
+  ],
+  "ratio-height-limits": [
+    70.0,
+    35.0,
+    70.0,
+    35.0,
+    0.0,
+    0.0
+  ],
+  "ratio-unbounded-width": [
+    105.0,
+    70.0,
+    105.0,
+    70.0,
+    0.0,
+    0.0
+  ],
+  "ratio-unbounded-height": [
+    96.0,
+    32.0,
+    96.0,
+    32.0,
+    0.0,
+    0.0
+  ],
+  "ratio-tight": [
+    90.0,
+    50.0,
+    90.0,
+    50.0,
+    0.0,
+    0.0
+  ],
+  "ratio-conflicting-min-width": [
+    90.0,
+    30.0,
+    90.0,
+    30.0,
+    0.0,
+    0.0
+  ],
+  "ratio-conflicting-min-height": [
+    100.0,
+    80.0,
+    100.0,
+    80.0,
+    0.0,
+    0.0
+  ],
+  "ratio-no-child": [
+    120.0,
+    60.0
+  ],
+  "fraction-two-axes": [
+    90.0,
+    30.0,
+    90.0,
+    30.0,
+    0.0,
+    0.0
+  ],
+  "fraction-tight-parent": [
+    180.0,
+    120.0,
+    90.0,
+    30.0,
+    45.0,
+    45.0
+  ],
+  "fraction-unchanged-axis": [
+    70.0,
+    47.0,
+    45.0,
+    47.0,
+    12.5,
+    0.0
+  ],
+  "fraction-unbounded-unset-axis": [
+    90.0,
+    20.0,
+    90.0,
+    20.0,
+    0.0,
+    0.0
+  ],
+  "fraction-null-factors": [
+    20.0,
+    30.0,
+    20.0,
+    30.0,
+    0.0,
+    0.0
+  ],
+  "fraction-zero": [
+    36.0,
+    38.0,
+    0.0,
+    0.0,
+    18.0,
+    19.0
+  ],
+  "fraction-overflow-bottom-right": [
+    180.0,
+    120.0,
+    270.0,
+    240.0,
+    -90.0,
+    -120.0
+  ],
+  "fraction-overflow-start-ltr": [
+    180.0,
+    20.0,
+    270.0,
+    20.0,
+    0.0,
+    0.0
+  ],
+  "fraction-overflow-start-rtl": [
+    180.0,
+    20.0,
+    270.0,
+    20.0,
+    -90.0,
+    0.0
+  ],
+  "fraction-no-child": [
+    90.0,
+    38.0
+  ]
+}

@@ -8,6 +8,15 @@
 
 **Successor note (2026-10-04):** [ADR-0028](0028-platform-native-terminal-outcomes-during-publication.md) narrows this ADR's interaction-terminal rule for ordinary view-owned interactions during real structural `PUBLISH`. This ADR's publication and ABI architecture remains authoritative; its original decision is preserved below as historical context.
 
+**Owner-approved ABI 8 amendment (2026-10-28):**
+[ADR-0026's ordinary retained-exit amendment](0026-coherent-native-replacement-publication.md#approved-amendment-ordinary-retained-exits-under-retained-scroll-descendants-2026-10-28)
+extends OPEN with an immutable additional-exit-root manifest. The historical
+49-byte OPEN table below describes the earlier ABI; ABI 8 uses exactly
+`51 + 8 * count` bytes, appending a u16 count and ascending unique positive u64
+root IDs. All other action/event layouts remain unchanged. Exact-version
+negotiation rejects incompatible ABI 7 before effects. See
+[the current wire contract](../FFI_ABI.md#adr-0026-retained-exit-open-manifest-mutation-abi-8).
+
 ## Context and feasibility finding
 
 [ADR-0026](0026-coherent-native-replacement-publication.md) is accepted, but its implementation feasibility gate failed against the current host/ABI. ABI v4 has route `prepare`, `contentReady`, `begin`, settlement acknowledgement/status and scoped retirement. It cannot (1) stage a distinct candidate at prospective geometry without publishing it, (2) leave the old pixels visible while making that old projection inert, (3) prove current-generation native drawability separately from Dart `contentReady` and route/transition settlement, or (4) publish/abort the staged replacement through the canonical mutation path. The recreated-A recording in [Phase 14B acceptance](../tasks/phase_14b_scoped_retirement_acceptance.md) remains the observed failure. `ANDROID-INITIAL-PRESENTATION` remains **PARTIAL / OPEN**.
@@ -33,6 +42,28 @@ Ownership analysis:
 Platform requirement being satisfied: native page content needs its actual owner, geometry and route-local environment before the next eligible display traversal; a valid earlier parent mutation can otherwise expose an empty replacement slot. Existing Dart event gating and native batch atomicity are insufficient because native local actions remain possible and the two valid batches can be drawn separately.
 
 ## Decision: one scope-local publication lease
+
+**Owner-approved implementation clarification (2026-10-12):** the bounded
+coupled-removal correction in [ADR-0026](0026-coherent-native-replacement-publication.md)
+uses existing no-slot PUBLISH records to apply completed-layout SET_FRAME and
+layout-derived scroll extent SET_PROPERTY changes to the retained boundary and
+compatible retained descendants. These records are validated against the actual
+physical boundary and cannot target another presentation, staged owner or held
+request. OPEN/STAGE keep the published geometry unchanged. The host rechecks
+drawability before the canonical synchronous handoff; only exact PUBLISHED
+advances Dart's scoped baseline. This adds no fields, opcodes, phases, wire
+interpretation or authority to mutate retained nodes during STAGE. Direct-child
+slot identity and unrelated/stale-change rejection remain required.
+
+The **accepted** ADR-0026 amendment (owner-approved 2026-10-18, ABI v5 kept;
+[lazy-viewport entries in coupled removal](0026-coherent-native-replacement-publication.md#proposed-amendment-lazy-viewport-entries-in-coupled-removal-2026-10-18))
+lets a no-slot scroll-boundary PUBLISH also carry unstaged ordinary records
+for newly entering lazy entry roots. All other parts of the clarification above are unchanged.
+
+No-slot scroll removal resolves the boundary's existing native content container
+through the same child-owner mapping as canonical insertion/removal. The wire
+boundary remains the scroll host ID; host identity and physical child ownership
+are both revalidated. This does not admit nonzero-candidate scroll publication.
 
 Use a **separate internal `PUBLICATION` mutation record**, not another `NAVIGATION` action. The invariant is framework-level, while the first admitted implementation is one Navigator replacement. The record names a stable publication boundary; it does not define a public widget or routing API. A route transaction may run *within* a staged candidate, but publication identity is never a route-operation `transactionId`, never advances `baseCommittedRevision`, never pushes/pops, and never settles a route result. ADR-0023 remains the only route transaction authority.
 
@@ -70,6 +101,19 @@ An interaction already accepted by UIKit, AndroidX/FragmentManager, Material or 
 
 Android maps the local barrier to host `ViewGroup` dispatch interception/consumption plus [`FOCUS_BLOCK_DESCENDANTS`](https://developer.android.com/reference/android/view/ViewGroup), `clearFocus` when safe, [`IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS`](https://developer.android.com/reference/android/view/View), and removal/disablement of old Back admission; a staged container has the same focus/accessibility exclusion. These are separate from the existing modal sheet scrim and from Material/FragmentManager gesture ownership. iOS maps it to local `UIView` hit-test exclusion ([`isUserInteractionEnabled`](https://developer.apple.com/documentation/uikit/uiview/isuserinteractionenabled) false on the inactive subtree, with a boundary shield so a touch cannot reach underneath), `accessibilityElementsHidden = true`, and safe [`resignFirstResponder`](https://developer.apple.com/documentation/uikit/uiresponder/resignfirstresponder%28%29)/navigation gesture-admission changes. The old view is neither `isHidden` nor alpha-zero. An active gesture's recognizer/controller must finish before its owner is disabled or released. Public properties enable parts of this mapping, but the exact dispatch and in-flight stream ordering must be demonstrated in the first platform proofs; these mappings are proposals, not evidence that the composition already works.
 
+The owner-approved coupled-removal repair clarifies this existing Android mapping
+for a direct, no-slot ordinary `Button` removal only. A focused button whose native
+`isPressed` state is false may enter `OPEN`: install the existing publication
+event/input barrier, make that old button nonfocusable, and use public
+[`clearFocus`](https://developer.android.google.cn/reference/android/view/View#clearFocus())
+on the UI thread. Making it nonfocusable first prevents Android's normal focus
+search from immediately selecting the held button again. Keyboard/D-pad focus
+alone does not establish an active editing or IME lifetime. The existing rejection
+remains for a pressed focused button, focused editor, focused subtree, replacement
+candidate or independently owned lifecycle. This introduces no focus tracker,
+synthetic input or force-release of an active interaction; later structural
+removal and exact publication acknowledgement remain unchanged.
+
 ### Drawability and platform boundary
 
 `DRAWABLE` means the required native owner, presentation/content roots, real geometry, attachment and **current stage revision** materialized content are established such that the next eligible native display traversal can render nonempty replacement content. It does **not** prove pixels were already displayed. For every listed route presentation, matching existing `contentReady` consumption is necessary but insufficient; route begin/settlement is not a publication proof. The host checks that the staged hierarchy remains attached to the expected scope, has nonzero valid bounds/insets, no unresolved required root, matching route metrics generation/content root, stable layout for the eligible traversal, and all nested visible dependencies ready. A change in those facts invalidates `DRAWABLE` and requires a new stage revision/proof. No screenshot, pixel/transform sample, timer, frame count, polling loop, animation duration or generic post-frame guess may authorize production publication.
@@ -87,6 +131,41 @@ The host records drawability and emits one `DRAWABLE` event for the exact curren
 `ABORT` is explicit for supersession, preparation fault or slot removal. It revokes candidate authority first, releases staged objects only when their platform owner permits, and leaves the published old projection coherent and inert. For coherent slot removal, a fresh no-slot candidate publishes the parent/coupled geometry by the same path. On B-to-C supersession behind old A, B's identity becomes permanently terminal; C uses the next publication ID and a new candidate native lifetime; late B metrics/drawability/settlement cannot publish C or reactivate A. Native failure after a publish is requested but before visibility changes retains old and reports `FAULT`; failure *after* visibility handoff must report actual published status, never claim an abort. The host caches terminal status until reset. Preparation failure never silently rolls Dart state back to old A, exposes blank new content or waits on a timer; it follows the existing explicit fault/recovery path. Full session reset invalidates all identities, gates old actions immediately and tears down staging without requiring individual normal aborts. Hot restart allocates a fresh epoch before new ownership. Compatible hot reload retains identity and does not open a lease; structural replacement may.
 
 `ABORTED` and `SUPERSEDED` terminate the candidate, not the boundary's recovery obligation. If the last coherent old projection remains visible and inert, the framework owns a bounded resolution: open and eventually publish a successor, publish a coherent no-slot/removal candidate, resolve the boundary through an explicit recovery/fault path, or remove the old projection through session teardown/reset. It must not leave inert UI visible indefinitely without a recovery owner, use a timeout as that owner, or restore the old projection's application/logical authority merely because a candidate failed.
+
+#### Failed UIKit initial-page supersession · 2026-11-18
+
+Accepted by the coordinating reviewer under the owner's delegated approval.
+This amendment covers explicit keyed replacement of an already staged
+Navigator whose only accepted initial page failed before content readiness or
+BEGIN. The exact stage owns the Navigator and presentation roots. There are
+no committed or releasing routes, subordinate publications, or native
+interactions in this slice.
+
+The Dart Navigator establishes rejection of the abandoned request when the
+app supplies that successor. It uses the independently recorded primary
+error and stack and the existing already-reported failure semantics. The
+uncommitted branch leaves logical configuration, and the publication
+admission retains its native-dependent Dart route resources. The ordinary
+failed-build barrier continues to apply to unrelated work. The publication
+owner sends its existing supersession ABORT.
+
+UIKit may release this never-ready initial page through existing stage
+disposal after terminal revocation, even though the Navigator has an
+accepted preparation. Preserve the checks for stage/route ownership,
+post-BEGIN work, first responders, presented controllers, active
+transitions, and interactive navigation. The exact publication terminal
+only revokes authority. It does not settle a route result or prove physical
+release. A distinct successor OPEN accepted at the same boundary after its
+existing pending-release guard, or a successful host reset, proves release
+for the retained Dart route resources in this slice.
+
+Rejected commands and stale evidence preserve the lease and published
+baseline. Retry admission on fresh explicit input. If a native interaction
+prevents release, the successor remains inadmissible and explicit host reset
+is the existing bounded exit. A successor that opens and later fails owns a
+new, independently recoverable preparation.
+
+[Reviewed scope and evidence](../tasks/framework_error_reporting_2026-11-18/PRE_BEGIN_RECOVERY_PROPOSAL.md)
 
 ## Exact proposed ABI v5 wire contract
 

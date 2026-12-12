@@ -20,7 +20,9 @@ class RuntimeSession {
     required this.disposeTree,
     required this.closeEvents,
     required this.resetHost,
+    this.attachContentRoot,
     this.afterFlush,
+    this.onFlushFailure,
   });
   final RuntimeAdapter adapter;
   final NativelyEngine engine;
@@ -28,12 +30,17 @@ class RuntimeSession {
   final void Function() disposeTree;
   final void Function() closeEvents;
   final void Function() resetHost;
+
+  /// Attaches the committed application root before its first readiness callback.
+  final void Function()? attachContentRoot;
   final void Function()? afterFlush;
+  final void Function(FrameworkFlushFailure)? onFlushFailure;
   bool _pending = false;
   bool _eventLoopTurnPending = false;
   bool _closed = false;
   bool _closing = false;
   bool _cleanupComplete = false;
+  bool _contentRootAttached = false;
   int _scheduleGeneration = 0;
 
   void start() {
@@ -43,12 +50,12 @@ class RuntimeSession {
       );
     }
     adapter.installLifecycleHooks(
-      reassemble: () {
+      reassemble: () => _runLifecycleCallback('hot reload', () {
         if (_closed) return;
         reassembleTree();
         requestFlush();
-      },
-      restart: close,
+      }),
+      restart: () => _close('hot restart', report: onFlushFailure),
     );
   }
 
@@ -60,7 +67,7 @@ class RuntimeSession {
       adapter.schedule(() {
         if (_closed || !_pending || generation != _scheduleGeneration) return;
         _pending = false;
-        _flushEngine();
+        _runLifecycleCallback('scheduled frame', _flushEngine);
       });
     } catch (_) {
       _pending = false;
@@ -105,16 +112,72 @@ class RuntimeSession {
     if (_closed || !_pending || engine.state != EngineState.idle) return false;
     _pending = false;
     _scheduleGeneration++;
-    _flushEngine();
-    return true;
+    return _flushEngine();
   }
 
-  void _flushEngine() {
-    engine.flush();
-    afterFlush?.call();
+  /// Lifetime gate for the engine-owned synchronous range request. Existing
+  /// pending work and coalesced listener delivery remain scheduled normally.
+  RangePreparationResult prepareVisibleRange(
+    RangePreparationResult Function() prepare,
+  ) => _closed || _closing ? RangePreparationResult.closed : prepare();
+
+  bool _flushEngine() {
+    final report = onFlushFailure;
+    var failed = false;
+    var rollbackAcknowledgementOnly = false;
+    engine.flush(
+      onRollbackAcknowledgement: () => rollbackAcknowledgementOnly = true,
+      onFlushFailure: report == null
+          ? null
+          : (failure) {
+              failed = true;
+              report(failure);
+            },
+    );
+    if (failed ||
+        rollbackAcknowledgementOnly ||
+        engine.dirtyQueue.hasUnresolvedBuildFailure) {
+      return false;
+    }
+    final attach = attachContentRoot;
+    if (attach != null && !_contentRootAttached) {
+      if (!_runLifecycleCallback('native content root attachment', attach)) {
+        return false;
+      }
+      _contentRootAttached = true;
+    }
+    return _runLifecycleCallback('completed frame callback', () {
+      afterFlush?.call();
+    });
   }
 
-  void close() {
+  @pragma('vm:notify-debugger-on-exception')
+  bool _runLifecycleCallback(String operation, void Function() callback) {
+    try {
+      callback();
+      return true;
+    } catch (error, stack) {
+      final report = onFlushFailure;
+      if (report == null) rethrow;
+      report((
+        error: error,
+        stack: stack,
+        phase: operation,
+        ancestry: const [],
+        layoutNode: null,
+      ));
+      return false;
+    }
+  }
+
+  void close({void Function(FrameworkFlushFailure)? onFailure}) =>
+      _close('runtime teardown', report: onFailure);
+
+  @pragma('vm:notify-debugger-on-exception')
+  void _close(
+    String operation, {
+    void Function(FrameworkFlushFailure)? report,
+  }) {
     if (_closing || _cleanupComplete) return;
     _closing = true;
     final firstClose = !_closed;
@@ -122,35 +185,47 @@ class RuntimeSession {
     _pending = false;
     _eventLoopTurnPending = false;
     _scheduleGeneration++;
-    final failures = <Object>[];
-    void attempt(void Function() release) {
+    final failures = <FrameworkFlushFailure>[];
+    void attempt(String stage, void Function() release) {
       try {
         release();
-      } catch (error) {
-        failures.add(error);
+      } catch (error, stack) {
+        failures.add((
+          error: error,
+          stack: stack,
+          phase: '$operation $stage',
+          ancestry: const [],
+          layoutNode: null,
+        ));
       }
     }
 
     try {
-      if (firstClose) attempt(closeEvents);
+      if (firstClose) attempt('event teardown', closeEvents);
       // Native presentations must release their content before Element disposal.
       // A failed reset leaves the stopped session's Dart resources retained;
       // explicit close may retry reset, but cannot revive scheduled work.
       var nativeReleased = false;
-      attempt(() {
+      attempt('native host reset', () {
         resetHost();
         nativeReleased = true;
       });
       if (nativeReleased) {
-        attempt(disposeTree);
-        attempt(engine.reset);
+        attempt('element disposal', disposeTree);
+        attempt('engine reset', engine.reset);
         _cleanupComplete = true;
       }
     } finally {
       _closing = false;
     }
-    if (failures.isNotEmpty) {
-      throw StateError('Runtime teardown failed: ${failures.join('; ')}');
+    if (report != null) {
+      for (final failure in failures) {
+        report(failure);
+      }
+    } else if (failures.isNotEmpty) {
+      throw StateError(
+        'Runtime teardown failed: ${failures.map((failure) => failure.error).join('; ')}',
+      );
     }
   }
 }

@@ -153,7 +153,7 @@ void main() {
             SizedBox(
               width: 100,
               height: 40,
-              child: Button(title: 'Action', onPressed: _noop),
+              child: Button(label: 'Action', onPressed: _noop),
             ),
           ],
         ),
@@ -166,12 +166,17 @@ void main() {
 
       final snapshot = root.materialise(root);
 
-      // Total NativeNodes: 1 root (UIView) + 2 Text (UILabel) + 1 Button (UIButton) = 4
+      // Total NativeNodes: 1 root (UIView) + 2 Text (NativeParagraph) + 1 Button (UIButton) = 4
       // Column, Padding, Row, Expanded MUST NOT produce NativeNodes!
       expect(snapshot.nodeCount, 4);
       final viewTypes =
           snapshot.nodes.values.map((n) => n.viewType.value).toList()..sort();
-      expect(viewTypes, ['UIButton', 'UILabel', 'UILabel', 'UIView']);
+      expect(viewTypes, [
+        'NativeParagraph',
+        'NativeParagraph',
+        'UIButton',
+        'UIView',
+      ]);
     });
 
     test(

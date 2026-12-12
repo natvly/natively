@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This document defines Natively's runtime lifecycle independent of a specific runtime implementation.
-
-Flutter Zero is the initial runtime substrate, but these semantics belong to Natively.
+This specification describes when Natively mounts widgets, handles events and
+applies updates to native views. Flutter Zero supplies the initial Dart runtime
+and tooling. Natively defines the scheduling and lifecycle described here.
 
 ## Lifecycle phases
 
@@ -41,10 +41,13 @@ Dart main()
 runApp(...)
     |
     v
-initial build/layout/native materialisation
+synchronous host/session admission
     |
     v
-initial MutationBatch commit
+ordinary runtime frame: app configuration → build → layout → materialise
+    |
+    v
+initial MutationBatch commit → native content root attachment → readiness
 ```
 
 ## Platform thread
@@ -205,6 +208,111 @@ Initial target:
 
 The exact implementation may evolve, but ordering changes require tests and potentially an ADR.
 
+### Framework error reporting
+
+The runtime reports scheduled and native-requested flush failures at the
+operation that owns the work. The diagnostic includes the original exception and
+stack. Build failures capture the innermost available widget ancestry before
+mount cleanup. Layout failures use the failing layout node and its widget owner
+when present. Synchronous native event failures include the event, node and
+available widget ancestry. Buffered events pass through the same owner and a
+failed callback does not discard the other events in that batch.
+FFI delivery enters the Dart Zone that registered the bridge. It remains
+synchronous. Errors thrown during dispatch are managed framework failures.
+An independent Future started by an application callback uses that Zone's
+ordinary uncaught-error policy.
+
+ChangeNotifier and ScrollController report a throwing listener with its
+original exception and stack, then continue the current notification.
+Malformed FFI event names and root environment snapshots report at the
+ingress boundary before invalid data affects the application tree.
+
+For a rejected ordinary publication refill, the diagnostic identifies the
+failed admission condition. A managed native debug build can also identify
+where the candidate widget was constructed. A reused widget can carry the
+position from an earlier source revision. The throw stack remains the source
+for where the rejection occurred. Other builds and widgets without creation
+metadata still report the admission condition and available ancestry.
+See [ADR-0039](adr/0039-wireless-debugger-runtime-correction.md).
+Managed native debug can also report an available build, layout or event
+owner's construction site. A rejecting native commit remains the primary
+failure when the existing cleanup handler also throws. Managed flushing
+reports both throws in order. Direct flushing propagates the primary.
+
+A failed flush does not acknowledge a successful frame or publish an invalid
+projection. Work generated during an active reconciliation or layout drain
+does not request a duplicate drain. Existing invalidation and recovery rules
+still apply. For live UIKit preparation, subsequent measurements of a failed
+candidate do not request another build while the native host restores the
+previous route. The transaction associates the failure independently of
+diagnostic formatting. The diagnostic includes the presentation and route name
+when available. Only the verified restoration acknowledgement may cross the
+failed-projection barrier, and native release still gates disposal (ADR-0035).
+
+Natively prints one diagnostic for each managed failure. Applications can
+register an isolate-local `setFrameworkErrorObserver` callback to receive
+`FrameworkErrorDetails` with the original exception and stack. The callback
+runs in its registration Zone. A synchronous throw or returned Future failure
+from the observer produces a separate diagnostic. Passing `null` clears it.
+
+This changes delivery for applications that collected managed failures through
+`runZonedGuarded` or `ZoneSpecification.handleUncaughtError`. Move collection
+of managed failures to `setFrameworkErrorObserver`. Keep Dart Zone handling
+for independent application async errors. Explicit synchronous callers can
+still catch synchronous admission errors, including `runApp` setup failure
+after cleanup. Initial and repeated app builds run in the ordinary scheduled
+frame. The latest pending root configuration is applied before other dirty
+builds and root layout. A request made during configuration is eligible in a
+following frame. The initial native root attaches only after the first
+successful application projection, and an attachment failure withholds
+readiness. A corrected request can recover on the same session. A restart
+invalidates pending frames and cancels startup before application inflation.
+Returned navigation Futures still reject if their operations fail.
+
+### Measured descendant configuration during layout
+
+[Accepted ADR-0035](adr/0035-layout-local-descendant-configuration.md) permits
+bounded descendant configuration inside the existing layout step. Generic
+Scaffold bars are measured first; its widget adapter configures actual body
+MediaQuery, completes affected active descendants through the existing dirty
+queue, then lays out the reconciled body. The transaction remains Rebuild →
+Layout → Materialise → Commit, with one transaction-wide rebuild allowance.
+
+The public `LayoutBuilder` uses that same scope at its box layout position.
+The callback reconciles its child within the scope, then the layout node
+releases the scope before laying out that child. Nested builders use successive
+scopes. Ordinary notifications can invalidate a layout callback, and the
+callback reads its constraints only during layout.
+
+Scope membership uses active Element ancestry. Existing depth/FIFO records and
+deduplication apply, including pending scoped work when media is equal. Outside
+work is retained and rejected after the current callback unwinds. Recursive queue,
+engine and LayoutOwner flushes are rejected; permissions close in finally.
+Unresolved build/layout, exhausted allowance or failure prevents materialisation
+and commit. Inherited notification finishes affected snapshot fan-out before
+rethrowing the first error; failed retained dirty descendants and failed layout
+remain unresolved until fresh affected input permits another build attempt.
+Build failure alone must not schedule another frame. Unrelated Dart updates may
+rebuild, but all native commits for this engine are withheld until recovery;
+no successful-frame callback is issued for a withheld flush. Existing native
+interactions remain platform-owned. Operations needing new Dart publication
+wait. This applies equally in debug and release (ADR-0035). Arbitrary State effects are
+not rolled back. No second scheduler, global rebuild phase, geometry cache,
+extra commit, environment channel or native interaction owner is introduced.
+
+The owner-approved ADR-0035 root handoff stages finite viewport constraints in
+the existing LayoutOwner without executing layout. Initial bootstrap attaches
+the root, stages constraints and establishes the materialiser before the ordinary
+engine flush; native mount/readiness follow its successful commit. Environment
+delivery updates root/inherited configuration before staging the latest viewport
+and requesting the existing coalesced runtime flush. The initial dirty drain
+delivers current media before measurement, including same-viewport media updates.
+First layout accepts staged constraints with no previous root constraints. Layout
+acknowledges a staged request only after successful applicable execution; failed
+work retains the latest constraints and boundary for ordinary retry, without
+native publication. Staging during active layout is rejected. No standalone
+bootstrap transaction or out-of-transaction layout permission is admitted.
+
 ## Event coalescing
 
 Multiple state changes before the next flush may coalesce into one framework pass.
@@ -307,13 +415,13 @@ application remains running, not for destruction of the entire session.
 
 ## Phase 4 implementation
 
-`RuntimeAdapter` and `RuntimeSession` in `natively_runtime` implement only deferred/coalesced scheduling and lifecycle coordination. They depend on the engine and supplied callbacks; they import neither dart:ffi nor framework/layout/widget packages. The concrete Flutter Zero adapter in `example/counter` contains `dart:ui` restart hooks and the reassemble service extension (while `spikes/flutter_zero/spike_app` remains strictly the Phase -1 feasibility spike).
+`RuntimeAdapter` and `RuntimeSession` in `natively_runtime` implement only deferred/coalesced scheduling and lifecycle coordination. They depend on the engine and supplied callbacks; they import neither dart:ffi nor framework/layout/widget packages. The concrete Flutter Zero adapter in `examples/counter` contains `dart:ui` restart hooks and the reassemble service extension (while `spikes/flutter_zero/spike_app` remains strictly the Phase -1 feasibility spike).
 
-The `example/counter` runner prepares its native platform container before engine startup, mounts a genuine Counter under the widget-side NativeControlRoot, establishes Dart layout, and connects the existing DelegateNativeTreeMaterializer. An initial batch creates the logical content node before an explicit mount call. UIButton events enter FfiEventBridge synchronously, pass through NativelyEngine.dispatchEvent, and invoke the latest Button callback. Timer scheduling defers the resulting flush until event ingress unwinds. If a non-scroll user callback reaches its first `await` before scheduling framework work, RuntimeSession also schedules a coalesced no-op Dart event-loop turn so the queued microtask continuation resumes after the synchronous native callback returns. Repeated wake/flush requests coalesce independently.
+The `examples/counter` runner prepares its native platform container before engine startup, mounts a genuine Counter under the widget-side NativeControlRoot, establishes Dart layout, and connects the existing DelegateNativeTreeMaterializer. An initial batch creates the logical content node before an explicit mount call. UIButton events enter FfiEventBridge synchronously, pass through NativelyEngine.dispatchEvent, and invoke the latest Button callback. Timer scheduling defers the resulting flush until event ingress unwinds. If a non-scroll user callback reaches its first `await` before scheduling framework work, RuntimeSession also schedules a coalesced no-op Dart event-loop turn so the queued microtask continuation resumes after the synchronous native callback returns. Repeated wake/flush requests coalesce independently.
 
 Reassemble marks the retained Element subtree for rebuilding and schedules a flush. Restart/shutdown closes native event ingress first, resets the host to release native presentation ownership, then disposes Elements and resets engine state. If the host reset callback fails, the stopped session retains Dart resources and an explicit close retries cleanup; queued work remains disabled. Queued callbacks observe the closed session and do no further work. Host reset also clears its dispatcher pointer; stale NativeCallable pointers are never intentionally retained across restart. Native changes still require rebuilding the app.
 
-This is the narrow Counter integration, not a general runApp/service/plugin system. Automatic scheduling for arbitrary external application work beyond the demonstrated event/reassemble paths is not yet promised. Runtime unit tests cover coalescing, reassembly and cancellation/reset ordering; host tests cover callback/root clearing; RunnerTests in `example/counter` covers the actual UIKit event-to-deferred-Dart-flush path. Interactive hot reload/restart and physical-device validation of this new slice have not been performed in this run.
+This is the narrow Counter integration, not a general runApp/service/plugin system. Automatic scheduling for arbitrary external application work beyond the demonstrated event/reassemble paths is not yet promised. Runtime unit tests cover coalescing, reassembly and cancellation/reset ordering; host tests cover callback/root clearing; RunnerTests in `examples/counter` covers the actual UIKit event-to-deferred-Dart-flush path. Interactive hot reload/restart and physical-device validation of this new slice have not been performed in this run.
 
 ## Transactional application bootstrap repair
 
@@ -329,3 +437,29 @@ The pinned Flutter Zero hot-restart registration is required. Missing capability
 fails loudly; the standalone VM stub reports absence. The adapter unregisters its
 exact restart listener during cleanup. The VM reassemble extension is registered
 once and dispatches through a replaceable callback cleared on teardown.
+
+
+## Status-bar synchronous visible preparation (ADR-0043)
+
+During the existing iOS status-bar scroll-to-top lifetime only, native layout may
+request a synchronous visible interval through optional capability v1. This is a
+classified range request, not ordinary application event dispatch or a full-root
+flush. RuntimeSession rejects closing/closed sessions; the engine rejects busy,
+recursive, unresolved-failure and unrelated/scope-escaping work. Geometry must
+match an already established viewport. The request borrows that viewport's visible
+interval for scoped configure/layout/materialization and the ordinary canonical
+diff/commit/acknowledgement pipeline. Complete requires all intersecting rows,
+including behind translucent chrome, acknowledged by the consumer.
+
+Cache retention remains unchanged. The physical observation updates internal
+viewport state without calling ScrollController listeners on the native layout
+stack. Native samples before and after the call replace the existing coalesced
+sample, preventing an older sample from rewinding the observed position. Listeners
+run through the ordinary scroll-event path; commit-generated application events
+remain queued until an ordinary engine drain. No extra scheduler or retry is added.
+
+Not admitted and Failed are never readiness. They retain asynchronous preparation
+and the approved status-top transient-row exception, with no native offset replay.
+Touch scrolling retains its existing asynchronous preparation and prepared-window
+protection. Native lifecycle termination, teardown and callback unregistration keep
+the existing status-top boundaries; no general synchronous touch path is admitted.

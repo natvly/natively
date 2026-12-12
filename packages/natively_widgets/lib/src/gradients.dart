@@ -87,6 +87,9 @@ abstract class Gradient {
   /// Type-specific parameter description string for wire transport.
   String get wireDescriptor;
 
+  /// Framework validation used when projecting gradients to the native host.
+  /// The decoration mapping accepts [TileMode.clamp]. Other values throw
+  /// [UnsupportedError] when the gradient is used.
   void validateSupportedTileMode(TileMode tileMode) {
     if (tileMode != TileMode.clamp) {
       throw UnsupportedError(

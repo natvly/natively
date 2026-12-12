@@ -52,10 +52,10 @@ void main() {
         ]),
       );
       final fixture =
-          File('test/fixtures/publication_stage_v5.hex').existsSync()
-          ? File('test/fixtures/publication_stage_v5.hex')
+          File('test/fixtures/publication_stage_v9.hex').existsSync()
+          ? File('test/fixtures/publication_stage_v9.hex')
           : File(
-              'packages/natively_ffi/test/fixtures/publication_stage_v5.hex',
+              'packages/natively_ffi/test/fixtures/publication_stage_v9.hex',
             );
       final literal = fixture
           .readAsStringSync()
@@ -100,10 +100,10 @@ void main() {
       () => encoder.encode(
         MutationBatch([
           stage(
-            mutations: const [
+            mutations: [
               PublicationOpenMutation(
                 identity: identity,
-                oldRootId: NativeNodeId(5),
+                oldRootId: const NativeNodeId(5),
                 scopeKind: 0,
               ),
             ],

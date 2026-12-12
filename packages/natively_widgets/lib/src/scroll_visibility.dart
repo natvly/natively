@@ -6,7 +6,44 @@
 
 import 'dart:math' as math;
 
+import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
+
+import 'layout_element.dart';
+import 'media_query.dart';
+import 'native_control.dart';
+import 'navigation/presentation_root.dart';
+
+/// The existing root geometry notification can wake its focused editor without
+/// polling, rebuilding a subtree, or adding a layout/commit phase.
+abstract interface class FocusedVisibilityClient {
+  void scheduleVisibilityCheck();
+}
+
+/// Resolves unconsumed occlusion at its measured coordinate owner. Media below
+/// that owner may already have consumed keyboard/safe regions.
+({LayoutNode node, EdgeInsets insets}) visibilityBoundary(LayoutElement host) {
+  MediaQueryData? original;
+  Element? current = host;
+  while (current != null) {
+    final widget = current.widget;
+    if (widget is NavigationPresentationRoot) {
+      return (
+        node: (current as LayoutElement).layoutNode,
+        insets: widget.environment?.viewInsets ?? EdgeInsets.zero,
+      );
+    }
+    if (widget is MediaQuery) original = widget.data;
+    if (current is NativeControlRootElement) {
+      return (
+        node: current.layoutNode,
+        insets: original?.viewInsets ?? EdgeInsets.zero,
+      );
+    }
+    current = current.parent;
+  }
+  throw StateError('Scroll visibility requires a measured native root.');
+}
 
 /// Internal contract implemented by scrollable elements that can reveal a
 /// focused descendant using their actual native physical scroll position.
@@ -50,8 +87,8 @@ EnsureVisibleGeometry? ensureVisibleGeometry({
     return null;
   }
 
-  final descendantRect = _rectInAncestor(descendant, scrollNode);
-  final viewportRect = _rectInAncestor(scrollNode, rootNode);
+  final descendantRect = rectInVisibilityAncestor(descendant, scrollNode);
+  final viewportRect = rectInVisibilityAncestor(scrollNode, rootNode);
   if (descendantRect == null || viewportRect == null) return null;
 
   final unobscuredLeft = viewInsets.left;
@@ -76,7 +113,7 @@ EnsureVisibleGeometry? ensureVisibleGeometry({
   );
 }
 
-Rect? _rectInAncestor(LayoutNode node, LayoutNode ancestor) {
+Rect? rectInVisibilityAncestor(LayoutNode node, LayoutNode ancestor) {
   var offset = Offset.zero;
   LayoutNode? current = node;
   while (current != null && current != ancestor) {

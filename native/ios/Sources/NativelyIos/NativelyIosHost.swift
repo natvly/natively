@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 import CoreGraphics
 #if canImport(CoreText)
 import CoreText
@@ -7,2330 +8,9 @@ import CoreText
 import QuartzCore
 #endif
 
-public struct NativelyInsets: Equatable {
-    public let left: Double
-    public let top: Double
-    public let right: Double
-    public let bottom: Double
-
-    public init(left: Double, top: Double, right: Double, bottom: Double) {
-        self.left = left
-        self.top = top
-        self.right = right
-        self.bottom = bottom
-    }
-}
-
-public struct NativelyEnsureVisibleRequest: Equatable {
-    public let descendantRect: CGRect
-    public let scrollPadding: NativelyInsets
-    public let viewportInsets: NativelyInsets
-    public let animated: Bool
-    public let durationMicros: UInt32
-    public let curveId: UInt8
-
-    public init(
-        descendantRect: CGRect,
-        scrollPadding: NativelyInsets,
-        viewportInsets: NativelyInsets,
-        animated: Bool,
-        durationMicros: UInt32,
-        curveId: UInt8
-    ) {
-        self.descendantRect = descendantRect
-        self.scrollPadding = scrollPadding
-        self.viewportInsets = viewportInsets
-        self.animated = animated
-        self.durationMicros = durationMicros
-        self.curveId = curveId
-    }
-
-    public var hasKeyboardOcclusion: Bool {
-        viewportInsets.top > 0 || viewportInsets.left > 0 ||
-            viewportInsets.bottom > 0 || viewportInsets.right > 0
-    }
-}
-
 #if canImport(UIKit)
 import UIKit
-
-public class NativelyLabel: UILabel {
-    public override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
-        var rect = super.textRect(forBounds: bounds, limitedToNumberOfLines: numberOfLines)
-        rect.origin.y = bounds.origin.y
-        return rect
-    }
-
-    public override func drawText(in rect: CGRect) {
-        let actualRect = textRect(forBounds: rect, limitedToNumberOfLines: numberOfLines)
-        super.drawText(in: actualRect)
-    }
-}
-
-public class NativelyTextField: UITextField, UITextFieldDelegate {
-    public var nodeId: UInt64?
-    public weak var host: NativelyIosHost?
-
-    public override var canBecomeFirstResponder: Bool {
-        guard let nodeId else { return super.canBecomeFirstResponder }
-        return host?.isPublicationHeldNode(nodeId) != true &&
-            host?.isStagedPublicationNode(nodeId) != true && super.canBecomeFirstResponder
-    }
-
-    public var isProgrammaticUpdate: Bool = false
-    public var desiredSelectionBase: Int = -1
-    public var desiredSelectionExtent: Int = -1
-    public var desiredComposingStart: Int = -1
-    public var desiredComposingEnd: Int = -1
-    public var isReadOnly = false
-    public var selectAllOnFocus = false
-    public var usesNumberKeyboard = false
-    public var numberSigned = false
-    public var numberDecimal = false
-    public var nativelyPlaceholder: String?
-    public var nativelyPlaceholderColor: UInt32?
-    public var nativelyPlaceholderFontSize: Double?
-    public var nativelyPlaceholderFontWeight: UInt16?
-    public var nativelyPlaceholderFontStyle: UInt8?
-    public var nativelyPlaceholderFontFamily: String?
-    public var nativelyContentInsets: NativelyInsets?
-    public var nativelyAutofillGroupId: String?
-    public var nativelyAutofillHints: [String] = []
-    // UIKit can temporarily transfer responder ownership to system text UI.
-    // Keep that transient lifecycle native instead of publishing it as focus.
-    private var isSystemTextInteractionTransition = false
-    private var suspendedSystemSelection: (base: Int32, extent: Int32)?
-
-    var ownsNativeEditingLifecycle: Bool {
-        isFirstResponder || isSystemTextInteractionTransition || suspendedSystemSelection != nil
-    }
-
-    public override init(frame: CGRect) {
-        super.init(frame: frame)
-        self.delegate = self
-        self.addTarget(self, action: #selector(handleEditingChanged), for: .editingChanged)
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        self.delegate = self
-        self.addTarget(self, action: #selector(handleEditingChanged), for: .editingChanged)
-    }
-
-    public func refreshAttributedPlaceholder() {
-        guard let text = nativelyPlaceholder else {
-            placeholder = nil
-            attributedPlaceholder = nil
-            return
-        }
-        placeholder = text
-        var attributes: [NSAttributedString.Key: Any] = [:]
-        if let size = nativelyPlaceholderFontSize {
-            attributes[.font] = NativelyTextStyleResolver.resolveFont(
-                fontFamily: nativelyPlaceholderFontFamily,
-                fontSize: size,
-                fontWeight: nativelyPlaceholderFontWeight ?? 400,
-                fontStyle: nativelyPlaceholderFontStyle ?? 0
-            )
-        }
-        if let color = nativelyPlaceholderColor {
-            attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
-        }
-        attributedPlaceholder = NSAttributedString(string: text, attributes: attributes)
-    }
-
-    private var nativelyUIContentInsets: UIEdgeInsets? {
-        guard let nativelyContentInsets else { return nil }
-        return UIEdgeInsets(
-            top: CGFloat(nativelyContentInsets.top),
-            left: CGFloat(nativelyContentInsets.left),
-            bottom: CGFloat(nativelyContentInsets.bottom),
-            right: CGFloat(nativelyContentInsets.right)
-        )
-    }
-
-    public override func textRect(forBounds bounds: CGRect) -> CGRect {
-        guard let insets = nativelyUIContentInsets else {
-            return super.textRect(forBounds: bounds)
-        }
-        return bounds.inset(by: insets)
-    }
-
-    public override func editingRect(forBounds bounds: CGRect) -> CGRect {
-        guard let insets = nativelyUIContentInsets else {
-            return super.editingRect(forBounds: bounds)
-        }
-        return bounds.inset(by: insets)
-    }
-
-    public override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
-        guard let insets = nativelyUIContentInsets else {
-            return super.placeholderRect(forBounds: bounds)
-        }
-        return bounds.inset(by: insets)
-    }
-
-    @objc private func handleEditingChanged() {
-        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
-        let currentText = text ?? ""
-        let (base, extent) = currentSelectionOffsets()
-        let (compStart, compEnd) = currentComposingOffsets()
-        host.dispatchTextEdit(
-            nodeId: nodeId,
-            text: currentText,
-            selectionBase: base,
-            selectionExtent: extent,
-            composingStart: compStart,
-            composingEnd: compEnd
-        )
-    }
-
-    public func textFieldDidChangeSelection(_ textField: UITextField) {
-        // UIKit owns temporary selection/responder transitions used by system
-        // text UI (Look Up, Translate, etc.). Only publish user-visible native
-        // selection while this editor actually owns first responder.
-        guard !isProgrammaticUpdate, isFirstResponder,
-              let nodeId = nodeId, let host = host else { return }
-        let currentText = text ?? ""
-        let (base, extent) = currentSelectionOffsets()
-        let (compStart, compEnd) = currentComposingOffsets()
-        host.dispatchTextEdit(
-            nodeId: nodeId,
-            text: currentText,
-            selectionBase: base,
-            selectionExtent: extent,
-            composingStart: compStart,
-            composingEnd: compEnd
-        )
-    }
-
-    @available(iOS 16.0, *)
-    public func textField(
-        _ textField: UITextField,
-        willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating
-    ) {
-        isSystemTextInteractionTransition = false
-    }
-
-    @available(iOS 16.0, *)
-    public func textField(
-        _ textField: UITextField,
-        willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating
-    ) {
-        // On a physical device UIKit may not present the destination controller
-        // until after this callback. Record the eligible menu transition here,
-        // then require actual presentation if editing subsequently ends.
-        isSystemTextInteractionTransition = canBeginSystemTextInteractionTransition
-    }
-
-    public func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        guard let nodeId = nodeId, let host = host else { return true }
-        host.dispatchTextSubmit(nodeId: nodeId, text: text ?? "")
-        return true
-    }
-
-    public func textField(
-        _ textField: UITextField,
-        shouldChangeCharactersIn range: NSRange,
-        replacementString string: String
-    ) -> Bool {
-        return !isReadOnly
-    }
-
-    public func textFieldDidBeginEditing(_ textField: UITextField) {
-        if restoreSuspendedSystemSelection() { return }
-        guard let nodeId = nodeId, let host = host else { return }
-        host.dispatchFocusChange(nodeId: nodeId, hasFocus: true)
-        if selectAllOnFocus { selectAll(nil) }
-    }
-
-    public func textFieldDidEndEditing(_ textField: UITextField) {
-        let shouldSuspend: Bool
-        if #available(iOS 16.0, *) {
-            shouldSuspend = isSystemTextInteractionTransition && hasPresentedSystemTextInteraction
-        } else {
-            shouldSuspend = hasPresentedSystemTextInteraction
-        }
-        if shouldSuspend {
-            let selection = currentSelectionOffsets()
-            suspendedSystemSelection = (selection.0, selection.1)
-            return
-        }
-        cancelSystemTextInteractionRestoration()
-        guard let nodeId = nodeId, let host = host else { return }
-        host.dispatchFocusChange(nodeId: nodeId, hasFocus: false)
-    }
-
-    func cancelSystemTextInteractionRestoration() {
-        isSystemTextInteractionTransition = false
-        suspendedSystemSelection = nil
-    }
-
-    private var hasPresentedSystemTextInteraction: Bool {
-        return canBeginSystemTextInteractionTransition &&
-            window?.rootViewController?.presentedViewController != nil
-    }
-
-    private var canBeginSystemTextInteractionTransition: Bool {
-        let selection = currentSelectionOffsets()
-        return selection.0 >= 0 && selection.1 > selection.0 &&
-            window?.isKeyWindow == true &&
-            UIApplication.shared.applicationState == .active
-    }
-
-    private func restoreSuspendedSystemSelection() -> Bool {
-        guard let selection = suspendedSystemSelection else { return false }
-        cancelSystemTextInteractionRestoration()
-
-        let length = (text ?? "").utf16.count
-        guard selection.base >= 0, selection.extent >= selection.base,
-              selection.extent <= length,
-              let start = position(from: beginningOfDocument, offset: Int(selection.base)),
-              let end = position(from: beginningOfDocument, offset: Int(selection.extent)) else {
-            return true
-        }
-
-        let wasProgrammaticUpdate = isProgrammaticUpdate
-        isProgrammaticUpdate = true
-        selectedTextRange = textRange(from: start, to: end)
-        isProgrammaticUpdate = wasProgrammaticUpdate
-        return true
-    }
-
-    public func currentSelectionOffsets() -> (Int32, Int32) {
-        if let sel = selectedTextRange {
-            let base = Int32(offset(from: beginningOfDocument, to: sel.start))
-            let extent = Int32(offset(from: beginningOfDocument, to: sel.end))
-            return (base, extent)
-        }
-        return (-1, -1)
-    }
-
-    public func currentComposingOffsets() -> (Int32, Int32) {
-        if let marked = markedTextRange {
-            let start = Int32(offset(from: beginningOfDocument, to: marked.start))
-            let end = Int32(offset(from: beginningOfDocument, to: marked.end))
-            return (start, end)
-        }
-        return (-1, -1)
-    }
-
-    public func applyDesiredSelection() {
-        applyDesiredEditingState()
-    }
-
-    public func applyDesiredEditingState() {
-        let currentText = text ?? ""
-        let length = currentText.utf16.count
-        let selectionUnset = desiredSelectionBase == -1 && desiredSelectionExtent == -1
-        let selectionValid = desiredSelectionBase >= 0 && desiredSelectionBase <= length &&
-            desiredSelectionExtent >= 0 && desiredSelectionExtent <= length
-        guard selectionUnset || selectionValid else { return }
-
-        let composingUnset = desiredComposingStart == -1 && desiredComposingEnd == -1
-        let composingValid = desiredComposingStart >= 0 &&
-            desiredComposingEnd >= desiredComposingStart && desiredComposingEnd <= length
-        guard composingUnset || composingValid else { return }
-        // UIKit's marked-text API needs a concrete selection within/around the
-        // marked range. An unset programmatic selection can still clear marked
-        // text, but cannot establish a new composing range safely.
-        guard composingUnset || selectionValid else { return }
-
-        let currentSelection = currentSelectionOffsets()
-        let currentComposing = currentComposingOffsets()
-        if (!selectionValid || currentSelection == (Int32(desiredSelectionBase), Int32(desiredSelectionExtent))) &&
-            currentComposing == (Int32(desiredComposingStart), Int32(desiredComposingEnd)) {
-            return
-        }
-
-        isProgrammaticUpdate = true
-        defer { isProgrammaticUpdate = false }
-        if composingUnset {
-            if markedTextRange != nil { unmarkText() }
-        } else if let composingStart = position(from: beginningOfDocument, offset: desiredComposingStart),
-                  let composingEnd = position(from: beginningOfDocument, offset: desiredComposingEnd) {
-            selectedTextRange = textRange(from: composingStart, to: composingEnd)
-            let markedText = (currentText as NSString).substring(
-                with: NSRange(location: desiredComposingStart, length: desiredComposingEnd - desiredComposingStart)
-            )
-            let relativeStart = max(
-                0,
-                min(
-                    desiredSelectionBase - desiredComposingStart,
-                    desiredComposingEnd - desiredComposingStart
-                )
-            )
-            let relativeEnd = max(
-                relativeStart,
-                min(
-                    desiredSelectionExtent - desiredComposingStart,
-                    desiredComposingEnd - desiredComposingStart
-                )
-            )
-            setMarkedText(
-                markedText,
-                selectedRange: NSRange(
-                    location: relativeStart,
-                    length: relativeEnd - relativeStart
-                )
-            )
-        }
-
-        guard selectionValid else { return }
-        let startOffset = min(desiredSelectionBase, desiredSelectionExtent)
-        let endOffset = max(desiredSelectionBase, desiredSelectionExtent)
-        guard let startPos = position(from: beginningOfDocument, offset: startOffset),
-              let endPos = position(from: beginningOfDocument, offset: endOffset) else {
-            return
-        }
-        selectedTextRange = textRange(from: startPos, to: endPos)
-    }
-
-    public func setupEditingHooks() {}
-}
-
-public class NativelyTextView: UITextView, UITextViewDelegate {
-    public var nativelyPlaceholder: String? {
-        didSet { refreshPlaceholder() }
-    }
-    private let placeholderLabel = UILabel()
-    public var nativelyPlaceholderStyle: [String: NativelyValue] = [:]
-
-    public override var text: String! {
-        didSet { refreshPlaceholder() }
-    }
-
-    public func refreshPlaceholder() {
-        if placeholderLabel.superview == nil {
-            placeholderLabel.isUserInteractionEnabled = false
-            placeholderLabel.isAccessibilityElement = false
-            placeholderLabel.numberOfLines = 0
-            addSubview(placeholderLabel)
-        }
-        placeholderLabel.text = nativelyPlaceholder
-        placeholderLabel.font = font
-        placeholderLabel.textColor = .placeholderText
-        if case .doubleValue(let size) = nativelyPlaceholderStyle["placeholderFontSize"] {
-            var weight: UInt16 = 400
-            var style: UInt8 = 0
-            var family: String?
-            if case .intValue(let value) = nativelyPlaceholderStyle["placeholderFontWeight"] {
-                weight = UInt16(value)
-            }
-            if case .intValue(let value) = nativelyPlaceholderStyle["placeholderFontStyle"] {
-                style = UInt8(value)
-            }
-            if case .stringValue(let value) = nativelyPlaceholderStyle["placeholderFontFamily"] {
-                family = value
-            }
-            placeholderLabel.font = NativelyTextStyleResolver.resolveFont(
-                fontFamily: family, fontSize: size, fontWeight: weight, fontStyle: style)
-        }
-        if case .colorValue(let color) = nativelyPlaceholderStyle["placeholderColor"] {
-            placeholderLabel.textColor = NativelyTextStyleResolver.resolveColor(color)
-        }
-        placeholderLabel.textAlignment = textAlignment
-        placeholderLabel.isHidden = !(text ?? "").isEmpty
-        let inset = textContainerInset
-        let padding = textContainer.lineFragmentPadding
-        let width = max(0, bounds.width - inset.left - inset.right - padding * 2)
-        let size = placeholderLabel.sizeThatFits(
-            CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
-        placeholderLabel.frame = CGRect(
-            x: inset.left + padding, y: inset.top, width: width, height: size.height)
-    }
-    public var nodeId: UInt64?
-    public weak var host: NativelyIosHost?
-
-    public override var canBecomeFirstResponder: Bool {
-        guard let nodeId else { return super.canBecomeFirstResponder }
-        return host?.isPublicationHeldNode(nodeId) != true &&
-            host?.isStagedPublicationNode(nodeId) != true && super.canBecomeFirstResponder
-    }
-
-    public var isProgrammaticUpdate: Bool = false
-    public var desiredSelectionBase: Int = -1
-    public var desiredSelectionExtent: Int = -1
-    public var desiredComposingStart: Int = -1
-    public var desiredComposingEnd: Int = -1
-    public var isReadOnly = false
-    public var submitOnReturn = false
-    public var selectAllOnFocus = false
-    public var usesNumberKeyboard = false
-    public var numberSigned = false
-    public var numberDecimal = false
-    public var nativelyContentInsets: NativelyInsets?
-    public var nativelyAutofillGroupId: String?
-    public var nativelyAutofillHints: [String] = []
-    public private(set) var nativelyDefaultTextContainerInset = UIEdgeInsets.zero
-    public private(set) var nativelyDefaultLineFragmentPadding: CGFloat = 0
-    // UIKit can temporarily transfer responder ownership to system text UI.
-    // Keep that transient lifecycle native instead of publishing it as focus.
-    private var isSystemTextInteractionTransition = false
-    private var suspendedSystemSelection: (base: Int32, extent: Int32)?
-
-    var ownsNativeEditingLifecycle: Bool {
-        isFirstResponder || isSystemTextInteractionTransition || suspendedSystemSelection != nil
-    }
-
-    public override init(frame: CGRect, textContainer: NSTextContainer?) {
-        super.init(frame: frame, textContainer: textContainer)
-        nativelyDefaultTextContainerInset = textContainerInset
-        nativelyDefaultLineFragmentPadding = self.textContainer.lineFragmentPadding
-        self.delegate = self
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        nativelyDefaultTextContainerInset = textContainerInset
-        nativelyDefaultLineFragmentPadding = textContainer.lineFragmentPadding
-        self.delegate = self
-    }
-
-    public override func layoutSubviews() {
-        super.layoutSubviews()
-        refreshPlaceholder()
-        guard let nodeId = nodeId else { return }
-        host?.anchorDecorationToViewport(view: self, nodeId: nodeId)
-    }
-
-    public func textViewDidChange(_ textView: UITextView) {
-        refreshPlaceholder()
-        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
-        let currentText = text ?? ""
-        let (base, extent) = currentSelectionOffsets()
-        let (compStart, compEnd) = currentComposingOffsets()
-        host.dispatchTextEdit(
-            nodeId: nodeId,
-            text: currentText,
-            selectionBase: base,
-            selectionExtent: extent,
-            composingStart: compStart,
-            composingEnd: compEnd
-        )
-    }
-
-    public func textViewDidChangeSelection(_ textView: UITextView) {
-        // Match UITextField: system-owned responder transitions are not a Dart
-        // selection command. UIKit remains authoritative while this view is not
-        // first responder.
-        guard !isProgrammaticUpdate, isFirstResponder,
-              let nodeId = nodeId, let host = host else { return }
-        let currentText = text ?? ""
-        let (base, extent) = currentSelectionOffsets()
-        let (compStart, compEnd) = currentComposingOffsets()
-        host.dispatchTextEdit(
-            nodeId: nodeId,
-            text: currentText,
-            selectionBase: base,
-            selectionExtent: extent,
-            composingStart: compStart,
-            composingEnd: compEnd
-        )
-    }
-
-    @available(iOS 16.0, *)
-    public func textView(
-        _ textView: UITextView,
-        willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating
-    ) {
-        isSystemTextInteractionTransition = false
-    }
-
-    @available(iOS 16.0, *)
-    public func textView(
-        _ textView: UITextView,
-        willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating
-    ) {
-        // Match UITextField's two-phase check: presentation may begin between
-        // the menu callback and didEndEditing on a physical device.
-        isSystemTextInteractionTransition = canBeginSystemTextInteractionTransition
-    }
-
-    public func textViewDidBeginEditing(_ textView: UITextView) {
-        if restoreSuspendedSystemSelection() { return }
-        guard let nodeId = nodeId, let host = host else { return }
-        host.dispatchFocusChange(nodeId: nodeId, hasFocus: true)
-        if selectAllOnFocus { selectAll(nil) }
-    }
-
-    public func textViewDidEndEditing(_ textView: UITextView) {
-        let shouldSuspend: Bool
-        if #available(iOS 16.0, *) {
-            shouldSuspend = isSystemTextInteractionTransition && hasPresentedSystemTextInteraction
-        } else {
-            shouldSuspend = hasPresentedSystemTextInteraction
-        }
-        if shouldSuspend {
-            let selection = currentSelectionOffsets()
-            suspendedSystemSelection = (selection.0, selection.1)
-            return
-        }
-        cancelSystemTextInteractionRestoration()
-        guard let nodeId = nodeId, let host = host else { return }
-        host.dispatchFocusChange(nodeId: nodeId, hasFocus: false)
-    }
-
-    func cancelSystemTextInteractionRestoration() {
-        isSystemTextInteractionTransition = false
-        suspendedSystemSelection = nil
-    }
-
-    private var hasPresentedSystemTextInteraction: Bool {
-        return canBeginSystemTextInteractionTransition &&
-            window?.rootViewController?.presentedViewController != nil
-    }
-
-    private var canBeginSystemTextInteractionTransition: Bool {
-        let selection = currentSelectionOffsets()
-        return selection.0 >= 0 && selection.1 > selection.0 &&
-            window?.isKeyWindow == true &&
-            UIApplication.shared.applicationState == .active
-    }
-
-    private func restoreSuspendedSystemSelection() -> Bool {
-        guard let selection = suspendedSystemSelection else { return false }
-        cancelSystemTextInteractionRestoration()
-
-        let length = (text ?? "").utf16.count
-        guard selection.base >= 0, selection.extent >= selection.base,
-              selection.extent <= length,
-              let start = position(from: beginningOfDocument, offset: Int(selection.base)),
-              let end = position(from: beginningOfDocument, offset: Int(selection.extent)) else {
-            return true
-        }
-
-        let wasProgrammaticUpdate = isProgrammaticUpdate
-        isProgrammaticUpdate = true
-        selectedTextRange = textRange(from: start, to: end)
-        isProgrammaticUpdate = wasProgrammaticUpdate
-        return true
-    }
-
-    public func textView(
-        _ textView: UITextView,
-        shouldChangeTextIn range: NSRange,
-        replacementText text: String
-    ) -> Bool {
-        if isReadOnly { return false }
-        if submitOnReturn && text == "\n", let nodeId, let host {
-            host.dispatchTextSubmit(nodeId: nodeId, text: self.text ?? "")
-            return false
-        }
-        return true
-    }
-
-    public func currentSelectionOffsets() -> (Int32, Int32) {
-        if let sel = selectedTextRange {
-            let base = Int32(offset(from: beginningOfDocument, to: sel.start))
-            let extent = Int32(offset(from: beginningOfDocument, to: sel.end))
-            return (base, extent)
-        }
-        return (-1, -1)
-    }
-
-    public func currentComposingOffsets() -> (Int32, Int32) {
-        if let marked = markedTextRange {
-            let start = Int32(offset(from: beginningOfDocument, to: marked.start))
-            let end = Int32(offset(from: beginningOfDocument, to: marked.end))
-            return (start, end)
-        }
-        return (-1, -1)
-    }
-
-    public func applyDesiredSelection() {
-        applyDesiredEditingState()
-    }
-
-    public func applyDesiredEditingState() {
-        let currentText = text ?? ""
-        let length = currentText.utf16.count
-        let selectionUnset = desiredSelectionBase == -1 && desiredSelectionExtent == -1
-        let selectionValid = desiredSelectionBase >= 0 && desiredSelectionBase <= length &&
-            desiredSelectionExtent >= 0 && desiredSelectionExtent <= length
-        guard selectionUnset || selectionValid else { return }
-
-        let composingUnset = desiredComposingStart == -1 && desiredComposingEnd == -1
-        let composingValid = desiredComposingStart >= 0 &&
-            desiredComposingEnd >= desiredComposingStart && desiredComposingEnd <= length
-        guard composingUnset || composingValid else { return }
-        // UIKit's marked-text API needs a concrete selection within/around the
-        // marked range. An unset programmatic selection can still clear marked
-        // text, but cannot establish a new composing range safely.
-        guard composingUnset || selectionValid else { return }
-
-        let currentSelection = currentSelectionOffsets()
-        let currentComposing = currentComposingOffsets()
-        if (!selectionValid || currentSelection == (Int32(desiredSelectionBase), Int32(desiredSelectionExtent))) &&
-            currentComposing == (Int32(desiredComposingStart), Int32(desiredComposingEnd)) {
-            return
-        }
-
-        isProgrammaticUpdate = true
-        defer { isProgrammaticUpdate = false }
-        if composingUnset {
-            if markedTextRange != nil { unmarkText() }
-        } else if let composingStart = position(from: beginningOfDocument, offset: desiredComposingStart),
-                  let composingEnd = position(from: beginningOfDocument, offset: desiredComposingEnd) {
-            selectedTextRange = textRange(from: composingStart, to: composingEnd)
-            let markedText = (currentText as NSString).substring(
-                with: NSRange(location: desiredComposingStart, length: desiredComposingEnd - desiredComposingStart)
-            )
-            let relativeStart = max(
-                0,
-                min(
-                    desiredSelectionBase - desiredComposingStart,
-                    desiredComposingEnd - desiredComposingStart
-                )
-            )
-            let relativeEnd = max(
-                relativeStart,
-                min(
-                    desiredSelectionExtent - desiredComposingStart,
-                    desiredComposingEnd - desiredComposingStart
-                )
-            )
-            setMarkedText(
-                markedText,
-                selectedRange: NSRange(
-                    location: relativeStart,
-                    length: relativeEnd - relativeStart
-                )
-            )
-        }
-
-        guard selectionValid else { return }
-        let startOffset = min(desiredSelectionBase, desiredSelectionExtent)
-        let endOffset = max(desiredSelectionBase, desiredSelectionExtent)
-        guard let startPos = position(from: beginningOfDocument, offset: startOffset),
-              let endPos = position(from: beginningOfDocument, offset: endOffset) else {
-            return
-        }
-        selectedTextRange = textRange(from: startPos, to: endPos)
-    }
-
-    public func setupEditingHooks() {}
-}
-
-private final class NativelyRuntimeFrameScheduler: NSObject {
-    private var displayLink: CADisplayLink?
-    private var callback: (() -> Void)?
-
-    func request(_ callback: @escaping () -> Void) {
-        self.callback = callback
-        guard displayLink == nil else { return }
-
-        let link = CADisplayLink(target: self, selector: #selector(tick))
-        // `.common` includes UITrackingRunLoopMode, so the runtime continues to
-        // service prepared-range work while a UIScrollView scrollbar is dragged.
-        link.add(to: .main, forMode: .common)
-        displayLink = link
-    }
-
-    func cancel() {
-        displayLink?.invalidate()
-        displayLink = nil
-        callback = nil
-    }
-
-    @objc private func tick() {
-        displayLink?.invalidate()
-        displayLink = nil
-        let pending = callback
-        callback = nil
-        pending?()
-    }
-}
-
-private final class NativelyScrollAnimator {
-    private weak var scrollView: NativelyScrollView?
-    private var displayLink: CADisplayLink?
-    private var startTime: CFTimeInterval = 0
-    private var duration: CFTimeInterval = 0
-    private var startOffset: CGPoint = .zero
-    private var targetOffset: CGPoint = .zero
-    private var curveId: UInt8 = 0
-    private var isRunning: Bool = false
-
-    init(scrollView: NativelyScrollView) {
-        self.scrollView = scrollView
-    }
-
-    deinit {
-        cancel()
-    }
-
-    func start(from start: CGPoint, to target: CGPoint, durationMicros: UInt32, curveId: UInt8) {
-        cancel()
-        self.startOffset = start
-        self.targetOffset = target
-        self.duration = max(0.001, Double(durationMicros) / 1_000_000.0)
-        self.curveId = curveId
-        self.isRunning = true
-        self.startTime = CACurrentMediaTime()
-
-        let link = CADisplayLink(target: self, selector: #selector(tick))
-        link.add(to: .main, forMode: .common)
-        self.displayLink = link
-    }
-
-    @objc private func tick() {
-        guard isRunning, let scroll = scrollView else {
-            cancel()
-            return
-        }
-        let elapsed = CACurrentMediaTime() - startTime
-        let t = min(1.0, elapsed / duration)
-        let progress = evaluateCurve(t, curveId: curveId)
-        let currentX = startOffset.x + (targetOffset.x - startOffset.x) * CGFloat(progress)
-        let currentY = startOffset.y + (targetOffset.y - startOffset.y) * CGFloat(progress)
-        scroll.setContentOffset(CGPoint(x: currentX, y: currentY), animated: false)
-
-        if t >= 1.0 {
-            cancel()
-            scroll.finishAnimation()
-        }
-    }
-
-    private func evaluateCurve(_ t: Double, curveId: UInt8) -> Double {
-        switch curveId {
-        case 0: // linear
-            return t
-        case 1: // ease
-            return cubicBezier(t, x1: 0.25, y1: 0.1, x2: 0.25, y2: 1.0)
-        case 2: // easeIn
-            return cubicBezier(t, x1: 0.42, y1: 0.0, x2: 1.0, y2: 1.0)
-        case 3: // easeOut
-            return cubicBezier(t, x1: 0.0, y1: 0.0, x2: 0.58, y2: 1.0)
-        case 4: // easeInOut
-            return cubicBezier(t, x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0)
-        default:
-            return t
-        }
-    }
-
-    private func cubicBezier(_ t: Double, x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
-        var u = t
-        for _ in 0..<8 {
-            let currentX = sampleCurve(u, p1: x1, p2: x2) - t
-            if abs(currentX) < 1e-6 { break }
-            let d = sampleCurveDerivative(u, p1: x1, p2: x2)
-            if abs(d) < 1e-6 { break }
-            u -= currentX / d
-            u = max(0.0, min(1.0, u))
-        }
-        return sampleCurve(u, p1: y1, p2: y2)
-    }
-
-    private func sampleCurve(_ u: Double, p1: Double, p2: Double) -> Double {
-        let inv = 1.0 - u
-        return 3.0 * inv * inv * u * p1 + 3.0 * inv * u * u * p2 + u * u * u
-    }
-
-    private func sampleCurveDerivative(_ u: Double, p1: Double, p2: Double) -> Double {
-        let inv = 1.0 - u
-        return 3.0 * inv * inv * p1 + 6.0 * inv * u * (p2 - p1) + 3.0 * u * u * (1.0 - p2)
-    }
-
-    @discardableResult
-    func cancel() -> Bool {
-        let wasRunning = isRunning
-        isRunning = false
-        displayLink?.invalidate()
-        displayLink = nil
-        return wasRunning
-    }
-}
-
-public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
-    public let contentContainer = UIView()
-    public var onScroll: ((Double) -> Void)?
-    public var onScrollAnimationEnd: ((Double) -> Void)?
-    public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
-        didSet {
-            updateScrollIndicatorVisibility()
-            updateBounceAxes()
-            applyEffectiveContentSize()
-        }
-    }
-    public var scrollbarVisible: Bool = false {
-        didSet { updateScrollIndicatorVisibility() }
-    }
-    public var isReverse: Bool = false
-    public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
-    public var preparedScrollMin: Double = 0.0
-    public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
-    private var pendingPreparedLogicalOffset: Double?
-    private var applyingPreparedGate = false
-    private var animator: NativelyScrollAnimator?
-    private var baseContentSize: CGSize = .zero
-    public private(set) var keyboardExtraEndRange: Double = 0.0
-    private var pendingKeyboardRangeCleanup = false
-    private var keyboardRangeCleanupAnimationActive = false
-    private var keyboardOcclusionEnded = false
-    private var keyboardRangeCleanupDurationMicros: UInt32 = 250_000
-    private var keyboardRangeCleanupCurveId: UInt8 = 4
-    private var suppressEnsureVisibleScrollDispatch = false
-    private var ensureVisibleAnimationActive = false
-
-    public override init(frame: CGRect) {
-        super.init(frame: frame)
-        setup()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setup()
-    }
-
-    deinit {
-        scrollDispatchDisplayLink?.invalidate()
-        cancelActiveAnimation()
-    }
-
-    private func setup() {
-        contentInsetAdjustmentBehavior = .never
-        clipsToBounds = true
-        showsVerticalScrollIndicator = false
-        showsHorizontalScrollIndicator = false
-        updateBounceAxes()
-        delegate = self
-        addSubview(contentContainer)
-        animator = NativelyScrollAnimator(scrollView: self)
-    }
-
-    private func updateBounceAxes() {
-        // Flutter's default iOS scroll behavior remains drag-responsive when
-        // content is shorter than the viewport. Let UIScrollView provide that
-        // elastic interaction on the configured axis; logical range and
-        // settled offsets remain unchanged.
-        alwaysBounceVertical = scrollDirection == 0
-        alwaysBounceHorizontal = scrollDirection == 1
-    }
-
-    private func updateScrollIndicatorVisibility() {
-        showsVerticalScrollIndicator = scrollbarVisible && scrollDirection == 0
-        showsHorizontalScrollIndicator = scrollbarVisible && scrollDirection == 1
-    }
-
-    public func insertContentChild(_ child: UIView, at index: Int) {
-        contentContainer.insertSubview(child, at: index)
-    }
-
-    public var currentLogical: Double = 0.0
-    private var lastViewportSize: CGSize = .zero
-    private var hostBatchDepth: Int = 0
-    private var pendingScrollLogical: Double?
-    private var scrollDispatchScheduled = false
-    private var scrollDispatchDisplayLink: CADisplayLink?
-    private var lastScrollDispatchUptime: TimeInterval = -.infinity
-
-    private func dispatchScrollCoalesced(_ logical: Double) {
-        guard onScroll != nil else {
-            pendingScrollLogical = nil
-            scrollDispatchDisplayLink?.invalidate()
-            scrollDispatchDisplayLink = nil
-            scrollDispatchScheduled = false
-            return
-        }
-
-        let now = ProcessInfo.processInfo.systemUptime
-        let minimumInterval = 1.0 / 120.0
-        if !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
-            lastScrollDispatchUptime = now
-            onScroll?(logical)
-            return
-        }
-
-        pendingScrollLogical = logical
-        guard !scrollDispatchScheduled else { return }
-        scrollDispatchScheduled = true
-
-        // A timer/GCD delay can be starved while UIScrollView is in
-        // UITrackingRunLoopMode. CADisplayLink in `.common` continues to tick
-        // during scrollbar/thumb tracking and always delivers the latest sample.
-        let link = CADisplayLink(target: self, selector: #selector(flushScrollOnDisplayLink))
-        link.add(to: .main, forMode: .common)
-        scrollDispatchDisplayLink = link
-    }
-
-    @objc private func flushScrollOnDisplayLink() {
-        scrollDispatchDisplayLink?.invalidate()
-        scrollDispatchDisplayLink = nil
-        scrollDispatchScheduled = false
-        guard let latest = pendingScrollLogical else { return }
-        pendingScrollLogical = nil
-        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
-        onScroll?(latest)
-    }
-
-    private func flushPendingScrollDispatch() {
-        scrollDispatchDisplayLink?.invalidate()
-        scrollDispatchDisplayLink = nil
-        scrollDispatchScheduled = false
-        guard let latest = pendingScrollLogical else { return }
-        pendingScrollLogical = nil
-        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
-        onScroll?(latest)
-    }
-
-    public func beginHostBatchUpdate() {
-        hostBatchDepth += 1
-    }
-
-    public func endHostBatchUpdate(applyOffset: Bool) {
-        if hostBatchDepth > 0 {
-            hostBatchDepth -= 1
-        }
-        if hostBatchDepth == 0 {
-            if applyOffset {
-                applyCurrentLogicalOffset()
-            }
-            applyPendingPreparedOffsetIfPossible()
-        }
-    }
-
-    public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
-        let size = CGSize(width: width, height: height)
-        baseContentSize = size
-        applyEffectiveContentSize()
-        contentContainer.frame = CGRect(origin: .zero, size: size)
-        if applyOffset {
-            applyCurrentLogicalOffset()
-        }
-    }
-
-    private func applyEffectiveContentSize() {
-        var effective = baseContentSize
-        if scrollDirection == 0 {
-            effective.height += CGFloat(keyboardExtraEndRange)
-        } else {
-            effective.width += CGFloat(keyboardExtraEndRange)
-        }
-        contentSize = effective
-    }
-
-    private func normalPhysicalMax() -> Double {
-        if scrollDirection == 0 {
-            return max(0.0, Double(baseContentSize.height - bounds.height))
-        }
-        return max(0.0, Double(baseContentSize.width - bounds.width))
-    }
-
-    public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
-        if request.hasKeyboardOcclusion {
-            keyboardOcclusionEnded = false
-            if keyboardRangeCleanupAnimationActive {
-                cancelActiveAnimation(notifyCompletion: false)
-            }
-            pendingKeyboardRangeCleanup = false
-        }
-        // A user-owned scroll gesture cancels reveal intent. Keyboard avoidance
-        // is a one-shot response to focus/occlusion changes, not a persistent
-        // constraint that keeps a focused editor pinned inside the viewport.
-        if isDragging || isTracking || isDecelerating {
-            return
-        }
-
-        if !request.hasKeyboardOcclusion {
-            clearKeyboardRangeWhenHidden()
-        }
-
-        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
-        let viewportExtent = scrollDirection == 0 ? Double(bounds.height) : Double(bounds.width)
-        let insetStart = scrollDirection == 0
-            ? Double(request.viewportInsets.top)
-            : Double(request.viewportInsets.left)
-        let insetEnd = scrollDirection == 0
-            ? Double(request.viewportInsets.bottom)
-            : Double(request.viewportInsets.right)
-        let targetStart = scrollDirection == 0
-            ? Double(request.descendantRect.minY) - request.scrollPadding.top
-            : Double(request.descendantRect.minX) - request.scrollPadding.left
-        let targetEnd = scrollDirection == 0
-            ? Double(request.descendantRect.maxY) + request.scrollPadding.bottom
-            : Double(request.descendantRect.maxX) + request.scrollPadding.right
-        let visibleStart = current + insetStart
-        let visibleEnd = current + viewportExtent - insetEnd
-
-        var desired = current
-        if targetStart < visibleStart {
-            desired = targetStart - insetStart
-        } else if targetEnd > visibleEnd {
-            desired = targetEnd - (viewportExtent - insetEnd)
-        } else {
-            // Minimum-scroll invariant: an already-visible target causes no
-            // range, offset, or animation side effect.
-            return
-        }
-
-        let normalMax = normalPhysicalMax()
-        if request.hasKeyboardOcclusion && desired > normalMax {
-            keyboardExtraEndRange = max(keyboardExtraEndRange, desired - normalMax)
-            applyEffectiveContentSize()
-        }
-        desired = max(0.0, min(desired, maxLogicalOffset()))
-        if abs(desired - current) <= 0.000001 { return }
-
-        let target = scrollDirection == 0
-            ? CGPoint(x: contentOffset.x, y: CGFloat(desired))
-            : CGPoint(x: CGFloat(desired), y: contentOffset.y)
-        cancelActiveAnimation(notifyCompletion: true)
-        suppressEnsureVisibleScrollDispatch = true
-        ensureVisibleAnimationActive = request.animated && request.durationMicros > 0
-        if ensureVisibleAnimationActive {
-            animator?.start(
-                from: contentOffset,
-                to: target,
-                durationMicros: request.durationMicros,
-                curveId: request.curveId
-            )
-        } else {
-            setContentOffset(target, animated: false)
-            suppressEnsureVisibleScrollDispatch = false
-            currentLogical = currentLogicalOffset()
-        }
-    }
-
-    /// Starts releasing the temporary keyboard-only scroll range in step with
-    /// the platform keyboard dismissal instead of snapping immediately back to
-    /// the normal content extent. The extra range stays alive until the native
-    /// offset reaches the normal range, so shrinking contentSize cannot clamp
-    /// the scroll view underneath the keyboard animation.
-    public func beginKeyboardRangeCleanup(durationMicros: UInt32, curveId: UInt8) {
-        keyboardRangeCleanupDurationMicros = durationMicros
-        keyboardRangeCleanupCurveId = curveId
-        pendingKeyboardRangeCleanup = true
-        startKeyboardRangeCleanupIfPossible()
-    }
-
-    public func clearKeyboardRangeWhenHidden(animated: Bool = false) {
-        keyboardOcclusionEnded = true
-
-        // Once UIKit says the keyboard is actually gone, its temporary range
-        // must stop being real scrollable content immediately. If the user's
-        // finger or native inertia still owns the viewport, preserve the exact
-        // physical offset while shrinking contentSize. That turns any portion
-        // beyond the normal maximum into ordinary UIScrollView overscroll, so
-        // native bounce physics can settle it without a snap and without a
-        // second fast drag being able to scroll through keyboard-only space.
-        if isDragging || isTracking || isDecelerating {
-            retireKeyboardRangePreservingPhysicalOffset()
-            return
-        }
-
-        if keyboardRangeCleanupAnimationActive {
-            return
-        }
-        if animated {
-            pendingKeyboardRangeCleanup = true
-            startKeyboardRangeCleanupIfPossible()
-            return
-        }
-        finalizeKeyboardRangeCleanup()
-    }
-
-    private func retireKeyboardRangePreservingPhysicalOffset() {
-        pendingKeyboardRangeCleanup = false
-        keyboardRangeCleanupAnimationActive = false
-        guard keyboardExtraEndRange != 0 else {
-            suppressEnsureVisibleScrollDispatch = false
-            return
-        }
-
-        let physicalOffset = contentOffset
-        suppressEnsureVisibleScrollDispatch = true
-        keyboardExtraEndRange = 0
-        applyEffectiveContentSize()
-
-        // UIKit is allowed to adjust contentOffset when contentSize changes.
-        // Restore the gesture-owned physical position without clamping it to
-        // the new maximum; offsets beyond that maximum are now native bounce.
-        if contentOffset != physicalOffset {
-            setContentOffset(physicalOffset, animated: false)
-        }
-        currentLogical = currentLogicalOffset()
-        suppressEnsureVisibleScrollDispatch = false
-    }
-
-    private func startKeyboardRangeCleanupIfPossible() {
-        guard pendingKeyboardRangeCleanup, keyboardExtraEndRange != 0 else {
-            pendingKeyboardRangeCleanup = false
-            return
-        }
-        guard !isDragging, !isTracking else { return }
-
-        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
-        let targetValue = max(0.0, min(current, normalPhysicalMax()))
-        guard abs(targetValue - current) > 0.000001 else {
-            finalizeKeyboardRangeCleanup()
-            return
-        }
-
-        cancelActiveAnimation(notifyCompletion: true)
-        pendingKeyboardRangeCleanup = false
-        suppressEnsureVisibleScrollDispatch = true
-
-        // A fast interactive keyboard dismissal can leave UIScrollView
-        // decelerating inside the temporary keyboard-only range after the
-        // finger is up. Stop that inertia at its current physical position
-        // before starting our range-retirement animation. Otherwise momentum
-        // can continue further into the extra range and reveal blank space.
-        if isDecelerating {
-            setContentOffset(contentOffset, animated: false)
-        }
-
-        keyboardRangeCleanupAnimationActive = true
-        let target = scrollDirection == 0
-            ? CGPoint(x: contentOffset.x, y: CGFloat(targetValue))
-            : CGPoint(x: CGFloat(targetValue), y: contentOffset.y)
-        animator?.start(
-            from: contentOffset,
-            to: target,
-            durationMicros: keyboardRangeCleanupDurationMicros,
-            curveId: keyboardRangeCleanupCurveId
-        )
-    }
-
-    private func finalizeKeyboardRangeCleanup() {
-        pendingKeyboardRangeCleanup = false
-        keyboardRangeCleanupAnimationActive = false
-        guard keyboardExtraEndRange != 0 else {
-            suppressEnsureVisibleScrollDispatch = false
-            return
-        }
-        keyboardExtraEndRange = 0
-        applyEffectiveContentSize()
-        currentLogical = currentLogicalOffset()
-        suppressEnsureVisibleScrollDispatch = false
-        applyCurrentLogicalOffset()
-    }
-
-    private func finishDeferredKeyboardWork() {
-        if pendingKeyboardRangeCleanup {
-            startKeyboardRangeCleanupIfPossible()
-            return
-        }
-    }
-
-    public func jumpTo(logicalOffset: Double, animated: Bool, durationMicros: UInt32 = 0, curveId: UInt8 = 0) {
-        cancelActiveAnimation(notifyCompletion: false)
-        let maxLogical = maxLogicalOffset()
-        let clampedLogical = max(0.0, min(logicalOffset, maxLogical))
-        currentLogical = clampedLogical
-        let target = physicalOffset(from: clampedLogical)
-
-        if animated && durationMicros > 0 {
-            if contentOffset == target {
-                flushPendingScrollDispatch()
-                onScrollAnimationEnd?(currentLogical)
-                return
-            }
-            animator?.start(from: contentOffset, to: target, durationMicros: durationMicros, curveId: curveId)
-        } else {
-            setContentOffset(target, animated: false)
-            if animated {
-                flushPendingScrollDispatch()
-                onScrollAnimationEnd?(currentLogicalOffset())
-            }
-        }
-    }
-
-    public func cancelActiveAnimation(notifyCompletion: Bool = false) {
-        guard animator?.cancel() == true else {
-            return
-        }
-        currentLogical = currentLogicalOffset()
-        let wasEnsureVisible = ensureVisibleAnimationActive
-        let wasKeyboardRangeCleanup = keyboardRangeCleanupAnimationActive
-        ensureVisibleAnimationActive = false
-        keyboardRangeCleanupAnimationActive = false
-        suppressEnsureVisibleScrollDispatch = false
-        if wasKeyboardRangeCleanup {
-            if keyboardOcclusionEnded {
-                retireKeyboardRangePreservingPhysicalOffset()
-            } else {
-                pendingKeyboardRangeCleanup = keyboardExtraEndRange != 0
-            }
-        }
-        if notifyCompletion && !wasEnsureVisible && !wasKeyboardRangeCleanup {
-            flushPendingScrollDispatch()
-            onScrollAnimationEnd?(currentLogical)
-        }
-    }
-
-    fileprivate func finishAnimation() {
-        currentLogical = currentLogicalOffset()
-        if keyboardRangeCleanupAnimationActive {
-            finalizeKeyboardRangeCleanup()
-        } else if ensureVisibleAnimationActive {
-            ensureVisibleAnimationActive = false
-            suppressEnsureVisibleScrollDispatch = false
-        } else {
-            flushPendingScrollDispatch()
-            onScrollAnimationEnd?(currentLogical)
-        }
-    }
-
-    public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        cancelActiveAnimation(notifyCompletion: true)
-        super.touchesBegan(touches, with: event)
-    }
-
-    public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
-        cancelActiveAnimation(notifyCompletion: true)
-    }
-
-    public func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
-        if !decelerate { finishDeferredKeyboardWork() }
-    }
-
-    public func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
-        finishDeferredKeyboardWork()
-    }
-
-    public func maxLogicalOffset() -> Double {
-        if scrollDirection == 0 {
-            return max(0.0, Double(contentSize.height - bounds.height))
-        } else {
-            return max(0.0, Double(contentSize.width - bounds.width))
-        }
-    }
-
-    public func applyCurrentLogicalOffset() {
-        let maxLogical = maxLogicalOffset()
-        currentLogical = max(0.0, min(currentLogical, maxLogical))
-        let offset = physicalOffset(from: currentLogical)
-        if contentOffset != offset {
-            setContentOffset(offset, animated: false)
-        }
-    }
-
-    private func preparedBounds() -> (Double, Double) {
-        let maximum = maxLogicalOffset()
-        let lower = max(0.0, min(preparedScrollMin, maximum))
-        let upper = max(lower, min(preparedScrollMax, maximum))
-        return (lower, upper)
-    }
-
-    private func applyPendingPreparedOffsetIfPossible() {
-        guard let pending = pendingPreparedLogicalOffset else { return }
-        let (lower, upper) = preparedBounds()
-        guard pending >= lower && pending <= upper else { return }
-
-        pendingPreparedLogicalOffset = nil
-        currentLogical = pending
-        let target = physicalOffset(from: pending)
-        if contentOffset != target {
-            applyingPreparedGate = true
-            setContentOffset(target, animated: false)
-            applyingPreparedGate = false
-        }
-    }
-
-    #if canImport(UIKit)
-    public override func layoutSubviews() {
-        super.layoutSubviews()
-        // UIScrollView may lay out while contentOffset changes during an active
-        // native gesture. Reapplying currentLogical on every layout pass can
-        // fight the user's physical scroll. Only remap when viewport size
-        // changes, which is when logical/physical bounds actually change.
-        if bounds.size != lastViewportSize {
-            lastViewportSize = bounds.size
-            if hostBatchDepth == 0 {
-                applyCurrentLogicalOffset()
-            }
-        }
-    }
-    #endif
-
-    public func physicalOffset(from logicalOffset: Double) -> CGPoint {
-        if scrollDirection == 0 { // vertical
-            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
-            let clamped = max(0.0, min(logicalOffset, maxOffset))
-            let y = isReverse ? (maxOffset - clamped) : clamped
-            return CGPoint(x: 0, y: CGFloat(y))
-        } else { // horizontal
-            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
-            let clamped = max(0.0, min(logicalOffset, maxOffset))
-            let isRtl = (textDirection == 0)
-            let effectiveReverse = isRtl ? !isReverse : isReverse
-            let x = effectiveReverse ? (maxOffset - clamped) : clamped
-            return CGPoint(x: CGFloat(x), y: 0)
-        }
-    }
-
-    public func currentLogicalOffset() -> Double {
-        if scrollDirection == 0 { // vertical
-            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
-            let y = Double(contentOffset.y)
-            let clamped = max(0.0, min(y, maxOffset))
-            return isReverse ? (maxOffset - clamped) : clamped
-        } else { // horizontal
-            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
-            let x = Double(contentOffset.x)
-            let clamped = max(0.0, min(x, maxOffset))
-            let isRtl = (textDirection == 0)
-            let effectiveReverse = isRtl ? !isReverse : isReverse
-            return effectiveReverse ? (maxOffset - clamped) : clamped
-        }
-    }
-
-    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if applyingPreparedGate { return }
-
-        let requested = currentLogicalOffset()
-        if suppressEnsureVisibleScrollDispatch {
-            currentLogical = requested
-            return
-        }
-        let (lower, upper) = preparedBounds()
-        if hostBatchDepth == 0 && (requested < lower || requested > upper) {
-            // The physical viewport has outrun the children committed by Dart.
-            // Keep UIKit on the nearest fully-backed offset, but report the real
-            // requested destination. Dart prepares that destination on the next
-            // platform-frame flush; endHostBatchUpdate then releases it.
-            pendingPreparedLogicalOffset = requested
-            let safeLogical = max(lower, min(requested, upper))
-            currentLogical = safeLogical
-            let safeOffset = physicalOffset(from: safeLogical)
-            if contentOffset != safeOffset {
-                applyingPreparedGate = true
-                setContentOffset(safeOffset, animated: false)
-                applyingPreparedGate = false
-            }
-            dispatchScrollCoalesced(requested)
-            return
-        }
-
-        pendingPreparedLogicalOffset = nil
-        currentLogical = requested
-        if !suppressEnsureVisibleScrollDispatch {
-            dispatchScrollCoalesced(requested)
-        }
-    }
-}
-#else
-// Non-UIKit stub types for compilation and unit testing on macOS.
-private final class NativelyRuntimeFrameScheduler {
-    private var generation: UInt64 = 0
-    private var scheduled = false
-
-    func request(_ callback: @escaping () -> Void) {
-        guard !scheduled else { return }
-        scheduled = true
-        generation &+= 1
-        let expected = generation
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.scheduled, self.generation == expected else { return }
-            self.scheduled = false
-            callback()
-        }
-    }
-
-    func cancel() {
-        generation &+= 1
-        scheduled = false
-    }
-}
-
-public class UIColor: NSObject {
-    public let red: CGFloat
-    public let green: CGFloat
-    public let blue: CGFloat
-    public let alpha: CGFloat
-    public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
-        self.red = red; self.green = green; self.blue = blue; self.alpha = alpha
-    }
-    public var cgColor: CGColor? {
-        #if canImport(CoreGraphics)
-        return CGColor(red: red, green: green, blue: blue, alpha: alpha)
-        #else
-        return nil
-        #endif
-    }
-}
-
-public struct CAGradientLayerType: RawRepresentable, Equatable {
-    public let rawValue: String
-    public init(rawValue: String) { self.rawValue = rawValue }
-    public static let axial = CAGradientLayerType(rawValue: "axial")
-    public static let radial = CAGradientLayerType(rawValue: "radial")
-    public static let conic = CAGradientLayerType(rawValue: "conic")
-}
-
-public struct CALayerContentsGravity: RawRepresentable, Equatable {
-    public let rawValue: String
-    public init(rawValue: String) { self.rawValue = rawValue }
-    public static let resize = CALayerContentsGravity(rawValue: "resize")
-    public static let resizeAspect = CALayerContentsGravity(rawValue: "resizeAspect")
-    public static let resizeAspectFill = CALayerContentsGravity(rawValue: "resizeAspectFill")
-}
-
-public class CALayer: NSObject {
-    public var borderWidth: CGFloat = 0
-    public var borderColor: CGColor?
-    public var cornerRadius: CGFloat = 0
-    public var shadowColor: CGColor?
-    public var shadowOffset: CGSize = .zero
-    public var shadowRadius: CGFloat = 0
-    public var shadowOpacity: Float = 0
-    public var masksToBounds: Bool = false
-    public var contents: Any?
-    public var contentsGravity: CALayerContentsGravity = .resize
-    public var backgroundColor: CGColor?
-    public var sublayers: [CALayer]?
-    public weak var superlayer: CALayer?
-    public var zPosition: CGFloat = 0
-    public var opacity: Float = 1.0
-    public var frame: CGRect = .zero
-    public var bounds: CGRect = .zero
-    public var mask: CALayer?
-    public var shadowPath: CGPath?
-    public var transform: CATransform3D = CATransform3DIdentity
-    public var compositingFilter: Any?
-
-    public func addSublayer(_ layer: CALayer) {
-        layer.removeFromSuperlayer()
-        layer.superlayer = self
-        if var list = sublayers {
-            list.append(layer)
-            sublayers = list
-        } else {
-            sublayers = [layer]
-        }
-    }
-    public func insertSublayer(_ layer: CALayer, at index: UInt32) {
-        layer.removeFromSuperlayer()
-        layer.superlayer = self
-        if var list = sublayers {
-            let idx = min(Int(index), list.count)
-            list.insert(layer, at: idx)
-            sublayers = list
-        } else {
-            sublayers = [layer]
-        }
-    }
-    public func removeFromSuperlayer() {
-        if var list = superlayer?.sublayers {
-            list.removeAll { $0 === self }
-            superlayer?.sublayers = list
-        }
-        superlayer = nil
-    }
-}
-
-public class CAGradientLayer: CALayer {
-    public var colors: [Any]?
-    public var locations: [NSNumber]?
-    public var startPoint: CGPoint = .zero
-    public var endPoint: CGPoint = .zero
-    public var type: CAGradientLayerType = .axial
-}
-
-public struct CAShapeLayerFillRule: RawRepresentable, Equatable {
-    public let rawValue: String
-    public init(rawValue: String) { self.rawValue = rawValue }
-
-    public static let nonZero = CAShapeLayerFillRule(rawValue: "non-zero")
-    public static let evenOdd = CAShapeLayerFillRule(rawValue: "even-odd")
-}
-
-public class CAShapeLayer: CALayer {
-    public var path: CGPath?
-    public var strokeColor: CGColor?
-    public var fillColor: CGColor?
-    public var lineWidth: CGFloat = 0
-    public var fillRule: CAShapeLayerFillRule = .nonZero
-}
-
-public class UIBezierPath: NSObject {
-    public var cgPath: CGPath
-    public init(rect: CGRect = .zero) {
-        self.cgPath = CGPath(rect: rect, transform: nil)
-    }
-    public init(ovalIn: CGRect) {
-        self.cgPath = CGPath(ellipseIn: ovalIn, transform: nil)
-    }
-    public init(roundedRect: CGRect, cornerRadius: CGFloat) {
-        self.cgPath = CGPath(roundedRect: roundedRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
-    }
-    public func move(to: CGPoint) {}
-    public func addLine(to: CGPoint) {}
-    public func addQuadCurve(to: CGPoint, controlPoint: CGPoint) {}
-    public func close() {}
-}
-
-public class UIImage: NSObject {
-    public var cgImage: CGImage?
-    public init?(data: Data) {}
-    public init?(contentsOfFile: String) {}
-    public init?(named: String) {}
-}
-
-public class UIView: NSObject {
-    public var frame: CGRect = .zero {
-        didSet { bounds = CGRect(origin: .zero, size: frame.size) }
-    }
-    public var bounds: CGRect = .zero
-    public var isHidden = false
-    public var alpha: CGFloat = 1
-    public var backgroundColor: UIColor?
-    public var isUserInteractionEnabled = true
-    public var clipsToBounds: Bool = false
-    public var accessibilityLabel: String?
-    public var layer: CALayer = CALayer()
-    public weak var superview: UIView?
-    public private(set) var subviews: [UIView] = []
-    public var safeAreaInsets: UIEdgeInsets = .zero
-    public var effectiveUserInterfaceLayoutDirection: UIUserInterfaceLayoutDirection = .leftToRight
-    public var window: UIWindow?
-    public var tintColor: UIColor?
-    public var isFirstResponder: Bool = false
-
-    public func becomeFirstResponder() -> Bool {
-        isFirstResponder = true
-        return true
-    }
-
-    public func resignFirstResponder() -> Bool {
-        isFirstResponder = false
-        return true
-    }
-
-    public func addSubview(_ view: UIView) {
-        insertSubview(view, at: subviews.count)
-    }
-
-    public func insertSubview(_ view: UIView, at index: Int) {
-        view.removeFromSuperview()
-        view.superview = self
-        subviews.insert(view, at: min(max(0, index), subviews.count))
-    }
-
-    public func removeFromSuperview() {
-        superview?.subviews.removeAll { $0 === self }
-        superview = nil
-    }
-
-    public func addGestureRecognizer(_ recognizer: UIGestureRecognizer) {
-        recognizer.view = self
-    }
-
-    public func removeGestureRecognizer(_ recognizer: UIGestureRecognizer) {
-        if recognizer.view === self {
-            recognizer.view = nil
-        }
-    }
-}
-
-public struct UIEdgeInsets: Equatable {
-    public var top: CGFloat
-    public var left: CGFloat
-    public var bottom: CGFloat
-    public var right: CGFloat
-    public init(top: CGFloat = 0, left: CGFloat = 0, bottom: CGFloat = 0, right: CGFloat = 0) {
-        self.top = top; self.left = left; self.bottom = bottom; self.right = right
-    }
-    public static let zero = UIEdgeInsets()
-}
-
-public enum UIUserInterfaceLayoutDirection: Int {
-    case leftToRight = 0
-    case rightToLeft = 1
-}
-
-public class UIScreen: NSObject {
-    public static let main = UIScreen()
-    public var scale: CGFloat = 2.0
-}
-
-public class UIWindow: UIView {
-    public var screen: UIScreen = UIScreen.main
-}
-
-public class UILabel: UIView {
-    public var text: String?
-    public var textColor: UIColor?
-    public var font: Any?
-    public var textAlignment: Int = 0
-    public var textDirection: Int = 1
-    public var attributedText: NSAttributedString?
-}
-
-public class NativelyLabel: UILabel {}
-
-public class UITextView: UIView {
-    public var text: String?
-    public var placeholder: String?
-    public var textColor: UIColor?
-    public var font: Any?
-    public var isEditable: Bool = false
-    public var isSelectable: Bool = true
-    public var isScrollEnabled: Bool = false
-    public var textAlignment: Int = 0
-    public var textDirection: Int = 1
-    public var attributedText: NSAttributedString?
-    public weak var delegate: AnyObject?
-    public var keyboardType: Int = 0
-    public var returnKeyType: Int = 0
-    public var autocapitalizationType: Int = 0
-    public var autocorrectionType: Int = 0
-    public var textContentType: String?
-}
-
-public class UIControl: UIView {}
-
-public class UIButton: UIControl {
-    public var title: String?
-
-    public func setTitle(_ title: String?, for state: Int) {
-        self.title = title
-    }
-
-    public func addTarget(_ target: Any?, action: Selector, for event: Int) {}
-    public func removeTarget(_ target: Any?, action: Selector?, for event: Int) {}
-}
-
-public class UITextField: UIControl {
-    public var text: String?
-    public var placeholder: String?
-    public var textColor: UIColor?
-    public var font: Any?
-    public var textAlignment: Int = 0
-    public var textDirection: Int = 1
-    public var isSecureTextEntry: Bool = false
-    public var isEnabled: Bool = true
-    public var keyboardType: Int = 0
-    public var returnKeyType: Int = 0
-    public var autocapitalizationType: Int = 0
-    public var autocorrectionType: Int = 0
-    public var textContentType: String?
-    public weak var delegate: AnyObject?
-}
-
-public class NativelyTextField: UITextField {
-    public var nodeId: UInt64?
-    public weak var host: NativelyIosHost?
-    public var isProgrammaticUpdate: Bool = false
-    public var desiredSelectionBase: Int = -1
-    public var desiredSelectionExtent: Int = -1
-    public var desiredComposingStart: Int = -1
-    public var desiredComposingEnd: Int = -1
-    public var isReadOnly = false
-    public var selectAllOnFocus = false
-    public var usesNumberKeyboard = false
-    public var numberSigned = false
-    public var numberDecimal = false
-    public var nativelyPlaceholder: String?
-    public var nativelyPlaceholderColor: UInt32?
-    public var nativelyPlaceholderFontSize: Double?
-    public var nativelyPlaceholderFontWeight: UInt16?
-    public var nativelyPlaceholderFontStyle: UInt8?
-    public var nativelyPlaceholderFontFamily: String?
-    public var nativelyContentInsets: NativelyInsets?
-    public var nativelyAutofillGroupId: String?
-    public var nativelyAutofillHints: [String] = []
-
-    public func refreshAttributedPlaceholder() {
-        placeholder = nativelyPlaceholder
-    }
-
-    public func setupEditingHooks() {}
-
-    public func applyDesiredSelection() {}
-    public func applyDesiredEditingState() {}
-    func cancelSystemTextInteractionRestoration() {}
-
-    public func simulateUserEdit(text: String, selectionBase: Int32 = -1, selectionExtent: Int32 = -1, composingStart: Int32 = -1, composingEnd: Int32 = -1) {
-        self.text = text
-        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
-        host.dispatchTextEdit(
-            nodeId: nodeId,
-            text: text,
-            selectionBase: selectionBase,
-            selectionExtent: selectionExtent,
-            composingStart: composingStart,
-            composingEnd: composingEnd
-        )
-    }
-
-    public func simulateSubmit() {
-        guard let nodeId = nodeId, let host = host else { return }
-        host.dispatchTextSubmit(nodeId: nodeId, text: text ?? "")
-    }
-
-    public func simulateFocusChange(hasFocus: Bool) {
-        guard let nodeId = nodeId, let host = host else { return }
-        if hasFocus {
-            _ = becomeFirstResponder()
-        } else {
-            _ = resignFirstResponder()
-        }
-        host.dispatchFocusChange(nodeId: nodeId, hasFocus: hasFocus)
-    }
-}
-
-public class NativelyTextView: UITextView {
-    public var nativelyPlaceholder: String?
-    public var nativelyPlaceholderStyle: [String: NativelyValue] = [:]
-    public func refreshPlaceholder() {}
-    public var nodeId: UInt64?
-    public weak var host: NativelyIosHost?
-    public var isProgrammaticUpdate: Bool = false
-    public var desiredSelectionBase: Int = -1
-    public var desiredSelectionExtent: Int = -1
-    public var desiredComposingStart: Int = -1
-    public var desiredComposingEnd: Int = -1
-    public var isReadOnly = false
-    public var submitOnReturn = false
-    public var selectAllOnFocus = false
-    public var usesNumberKeyboard = false
-    public var numberSigned = false
-    public var numberDecimal = false
-    public var nativelyContentInsets: NativelyInsets?
-    public var nativelyAutofillGroupId: String?
-    public var nativelyAutofillHints: [String] = []
-
-    public func setupEditingHooks() {}
-
-    public func applyDesiredSelection() {}
-    public func applyDesiredEditingState() {}
-    func cancelSystemTextInteractionRestoration() {}
-
-    public func simulateUserEdit(text: String, selectionBase: Int32 = -1, selectionExtent: Int32 = -1, composingStart: Int32 = -1, composingEnd: Int32 = -1) {
-        self.text = text
-        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
-        host.dispatchTextEdit(
-            nodeId: nodeId,
-            text: text,
-            selectionBase: selectionBase,
-            selectionExtent: selectionExtent,
-            composingStart: composingStart,
-            composingEnd: composingEnd
-        )
-    }
-
-    public func simulateSubmit() {
-        guard let nodeId = nodeId, let host = host else { return }
-        host.dispatchTextSubmit(nodeId: nodeId, text: text ?? "")
-    }
-
-    public func simulateFocusChange(hasFocus: Bool) {
-        guard let nodeId = nodeId, let host = host else { return }
-        if hasFocus {
-            _ = becomeFirstResponder()
-        } else {
-            _ = resignFirstResponder()
-        }
-        host.dispatchFocusChange(nodeId: nodeId, hasFocus: hasFocus)
-    }
-}
-
-public class UIGestureRecognizer: NSObject {
-    public weak var view: UIView?
-    public var cancelsTouchesInView: Bool = true
-    public init(target: AnyObject?, action: Selector?) {}
-}
-
-public typealias UITapGestureRecognizer = UIGestureRecognizer
-
-public protocol UIScrollViewDelegate: AnyObject {
-    func scrollViewDidScroll(_ scrollView: UIScrollView)
-}
-
-public class UIScrollView: UIView {
-    public weak var delegate: UIScrollViewDelegate?
-    public var contentOffset: CGPoint = .zero
-    public var contentSize: CGSize = .zero
-    public var isScrollEnabled: Bool = true
-    public var isDragging: Bool = false
-    public var isTracking: Bool = false
-    public var isDecelerating: Bool = false
-    public var alwaysBounceVertical: Bool = false
-    public var alwaysBounceHorizontal: Bool = false
-    public var keyboardDismissMode: Int = 0
-    public func setContentOffset(_ offset: CGPoint, animated: Bool) {
-        contentOffset = offset
-        delegate?.scrollViewDidScroll(self)
-    }
-}
-
-public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
-    public let contentContainer = UIView()
-    public var onScroll: ((Double) -> Void)?
-    public var onScrollAnimationEnd: ((Double) -> Void)?
-    public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
-        didSet {
-            updateBounceAxes()
-            applyEffectiveContentSize()
-        }
-    }
-    public var scrollbarVisible: Bool = false
-    public var isReverse: Bool = false
-    public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
-    public var preparedScrollMin: Double = 0.0
-    public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
-    private var pendingPreparedLogicalOffset: Double?
-    private var applyingPreparedGate = false
-    public var currentLogical: Double = 0.0
-    private var hostBatchDepth: Int = 0
-    private var animationActive = false
-    private var pendingScrollLogical: Double?
-    private var scrollDispatchScheduled = false
-    private var lastScrollDispatchUptime: TimeInterval = -.infinity
-    private var baseContentSize: CGSize = .zero
-    public private(set) var keyboardExtraEndRange: Double = 0.0
-    public private(set) var ensureVisibleAnimationActive = false
-    public private(set) var lastEnsureVisibleTarget: CGPoint?
-    private var pendingKeyboardRangeCleanup = false
-
-    private func dispatchScrollCoalesced(_ logical: Double) {
-        guard onScroll != nil else {
-            pendingScrollLogical = nil
-            return
-        }
-        let now = ProcessInfo.processInfo.systemUptime
-        let minimumInterval = 1.0 / 120.0
-        if !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
-            lastScrollDispatchUptime = now
-            onScroll?(logical)
-            return
-        }
-
-        pendingScrollLogical = logical
-        guard !scrollDispatchScheduled else { return }
-        scrollDispatchScheduled = true
-        let remaining = max(0.0, minimumInterval - (now - lastScrollDispatchUptime))
-        DispatchQueue.main.asyncAfter(deadline: .now() + remaining) { [weak self] in
-            guard let self else { return }
-            self.scrollDispatchScheduled = false
-            guard let latest = self.pendingScrollLogical else { return }
-            self.pendingScrollLogical = nil
-            self.lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
-            self.onScroll?(latest)
-        }
-    }
-
-    private func flushPendingScrollDispatch() {
-        guard let latest = pendingScrollLogical else { return }
-        pendingScrollLogical = nil
-        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
-        onScroll?(latest)
-    }
-
-    public func beginHostBatchUpdate() {
-        hostBatchDepth += 1
-    }
-
-    public func endHostBatchUpdate(applyOffset: Bool) {
-        if hostBatchDepth > 0 {
-            hostBatchDepth -= 1
-        }
-        if hostBatchDepth == 0 {
-            if applyOffset {
-                applyCurrentLogicalOffset()
-            }
-            applyPendingPreparedOffsetIfPossible()
-        }
-    }
-
-    public override init() {
-        super.init()
-        clipsToBounds = true
-        updateBounceAxes()
-        delegate = self
-        addSubview(contentContainer)
-    }
-
-    private func updateBounceAxes() {
-        alwaysBounceVertical = scrollDirection == 0
-        alwaysBounceHorizontal = scrollDirection == 1
-    }
-
-    public func insertContentChild(_ child: UIView, at index: Int) {
-        contentContainer.insertSubview(child, at: index)
-    }
-
-    public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
-        let size = CGSize(width: width, height: height)
-        baseContentSize = size
-        applyEffectiveContentSize()
-        contentContainer.frame = CGRect(origin: .zero, size: size)
-        if applyOffset {
-            applyCurrentLogicalOffset()
-        }
-    }
-
-    private func applyEffectiveContentSize() {
-        var effective = baseContentSize
-        if scrollDirection == 0 {
-            effective.height += CGFloat(keyboardExtraEndRange)
-        } else {
-            effective.width += CGFloat(keyboardExtraEndRange)
-        }
-        contentSize = effective
-    }
-
-    private func normalPhysicalMax() -> Double {
-        scrollDirection == 0
-            ? max(0.0, Double(baseContentSize.height - bounds.height))
-            : max(0.0, Double(baseContentSize.width - bounds.width))
-    }
-
-    public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
-        // Do not replay a reveal after a user-controlled scroll. If the user
-        // deliberately moves the focused editor off-screen, that position wins.
-        if isDragging || isTracking || isDecelerating {
-            return
-        }
-        if !request.hasKeyboardOcclusion { clearKeyboardRangeWhenHidden() }
-        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
-        let viewportExtent = scrollDirection == 0 ? Double(bounds.height) : Double(bounds.width)
-        let insetStart = scrollDirection == 0 ? Double(request.viewportInsets.top) : Double(request.viewportInsets.left)
-        let insetEnd = scrollDirection == 0 ? Double(request.viewportInsets.bottom) : Double(request.viewportInsets.right)
-        let targetStart = scrollDirection == 0
-            ? Double(request.descendantRect.minY) - request.scrollPadding.top
-            : Double(request.descendantRect.minX) - request.scrollPadding.left
-        let targetEnd = scrollDirection == 0
-            ? Double(request.descendantRect.maxY) + request.scrollPadding.bottom
-            : Double(request.descendantRect.maxX) + request.scrollPadding.right
-        var desired = current
-        if targetStart < current + insetStart {
-            desired = targetStart - insetStart
-        } else if targetEnd > current + viewportExtent - insetEnd {
-            desired = targetEnd - (viewportExtent - insetEnd)
-        } else {
-            return
-        }
-        let normalMax = normalPhysicalMax()
-        if request.hasKeyboardOcclusion && desired > normalMax {
-            keyboardExtraEndRange = max(keyboardExtraEndRange, desired - normalMax)
-            applyEffectiveContentSize()
-        }
-        desired = max(0.0, min(desired, maxLogicalOffset()))
-        guard abs(desired - current) > 0.000001 else { return }
-        let target = scrollDirection == 0
-            ? CGPoint(x: contentOffset.x, y: CGFloat(desired))
-            : CGPoint(x: CGFloat(desired), y: contentOffset.y)
-        lastEnsureVisibleTarget = target
-        ensureVisibleAnimationActive = request.animated && request.durationMicros > 0
-        if !ensureVisibleAnimationActive {
-            setContentOffset(target, animated: false)
-        }
-    }
-
-    public func clearKeyboardRangeWhenHidden() {
-        if isDragging || isTracking || isDecelerating {
-            retireKeyboardRangePreservingPhysicalOffset()
-            return
-        }
-        pendingKeyboardRangeCleanup = false
-        keyboardExtraEndRange = 0
-        applyEffectiveContentSize()
-        applyCurrentLogicalOffset()
-    }
-
-    private func retireKeyboardRangePreservingPhysicalOffset() {
-        pendingKeyboardRangeCleanup = false
-        guard keyboardExtraEndRange != 0 else { return }
-        let physicalOffset = contentOffset
-        keyboardExtraEndRange = 0
-        applyEffectiveContentSize()
-        contentOffset = physicalOffset
-        currentLogical = currentLogicalOffset()
-    }
-
-    public func finishDeferredKeyboardWorkForTesting() {
-        if pendingKeyboardRangeCleanup {
-            clearKeyboardRangeWhenHidden()
-        }
-    }
-
-    public func maxLogicalOffset() -> Double {
-        if scrollDirection == 0 {
-            return max(0.0, Double(contentSize.height - bounds.height))
-        }
-        return max(0.0, Double(contentSize.width - bounds.width))
-    }
-
-    public func applyCurrentLogicalOffset() {
-        currentLogical = max(0.0, min(currentLogical, maxLogicalOffset()))
-        let offset = physicalOffset(from: currentLogical)
-        if contentOffset != offset {
-            setContentOffset(offset, animated: false)
-        }
-    }
-
-    private func preparedBounds() -> (Double, Double) {
-        let maximum = maxLogicalOffset()
-        let lower = max(0.0, min(preparedScrollMin, maximum))
-        let upper = max(lower, min(preparedScrollMax, maximum))
-        return (lower, upper)
-    }
-
-    private func applyPendingPreparedOffsetIfPossible() {
-        guard let pending = pendingPreparedLogicalOffset else { return }
-        let (lower, upper) = preparedBounds()
-        guard pending >= lower && pending <= upper else { return }
-        pendingPreparedLogicalOffset = nil
-        currentLogical = pending
-        let target = physicalOffset(from: pending)
-        if contentOffset != target {
-            applyingPreparedGate = true
-            setContentOffset(target, animated: false)
-            applyingPreparedGate = false
-        }
-    }
-
-    public func jumpTo(logicalOffset: Double, animated: Bool, durationMicros: UInt32 = 0, curveId: UInt8 = 0) {
-        cancelActiveAnimation(notifyCompletion: false)
-        let clampedLogical = max(0.0, min(logicalOffset, maxLogicalOffset()))
-        currentLogical = clampedLogical
-        let target = physicalOffset(from: clampedLogical)
-
-        if animated && durationMicros > 0 {
-            if contentOffset == target {
-                currentLogical = currentLogicalOffset()
-                flushPendingScrollDispatch()
-                onScrollAnimationEnd?(currentLogical)
-                return
-            }
-            // The non-UIKit package-test stub has no display link. Preserve the
-            // same lifecycle semantics as the UIKit implementation: the target
-            // is pending until completion/interruption rather than being applied
-            // synchronously.
-            animationActive = true
-            return
-        }
-
-        setContentOffset(target, animated: false)
-        if animated {
-            currentLogical = currentLogicalOffset()
-            flushPendingScrollDispatch()
-            onScrollAnimationEnd?(currentLogical)
-        }
-    }
-
-    public func cancelActiveAnimation(notifyCompletion: Bool = false) {
-        guard animationActive else {
-            return
-        }
-        animationActive = false
-        currentLogical = currentLogicalOffset()
-        if notifyCompletion {
-            flushPendingScrollDispatch()
-            onScrollAnimationEnd?(currentLogical)
-        }
-    }
-
-    public func physicalOffset(from logicalOffset: Double) -> CGPoint {
-        if scrollDirection == 0 { // vertical
-            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
-            let clamped = max(0.0, min(logicalOffset, maxOffset))
-            let y = isReverse ? (maxOffset - clamped) : clamped
-            return CGPoint(x: 0, y: CGFloat(y))
-        } else { // horizontal
-            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
-            let clamped = max(0.0, min(logicalOffset, maxOffset))
-            let isRtl = (textDirection == 0)
-            let effectiveReverse = isRtl ? !isReverse : isReverse
-            let x = effectiveReverse ? (maxOffset - clamped) : clamped
-            return CGPoint(x: CGFloat(x), y: 0)
-        }
-    }
-
-    public func currentLogicalOffset() -> Double {
-        if scrollDirection == 0 { // vertical
-            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
-            let y = Double(contentOffset.y)
-            let clamped = max(0.0, min(y, maxOffset))
-            return isReverse ? (maxOffset - clamped) : clamped
-        } else { // horizontal
-            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
-            let x = Double(contentOffset.x)
-            let clamped = max(0.0, min(x, maxOffset))
-            let isRtl = (textDirection == 0)
-            let effectiveReverse = isRtl ? !isReverse : isReverse
-            return effectiveReverse ? (maxOffset - clamped) : clamped
-        }
-    }
-
-    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if applyingPreparedGate { return }
-        let requested = currentLogicalOffset()
-        let (lower, upper) = preparedBounds()
-        if hostBatchDepth == 0 && (requested < lower || requested > upper) {
-            pendingPreparedLogicalOffset = requested
-            let safeLogical = max(lower, min(requested, upper))
-            currentLogical = safeLogical
-            let safeOffset = physicalOffset(from: safeLogical)
-            if contentOffset != safeOffset {
-                applyingPreparedGate = true
-                setContentOffset(safeOffset, animated: false)
-                applyingPreparedGate = false
-            }
-            dispatchScrollCoalesced(requested)
-            return
-        }
-        pendingPreparedLogicalOffset = nil
-        currentLogical = requested
-        dispatchScrollCoalesced(requested)
-    }
-}
 #endif
-
-// MARK: - Event Dispatcher Typedef
-
-/// C callback signature invoked by the host to dispatch native events back to Dart.
-/// Uses fixed-width UInt64 payload length parameter.
-public typealias NativelyEventDispatcher = @convention(c) (
-    UInt64,
-    UnsafePointer<CChar>?,
-    UnsafePointer<UInt8>?,
-    UInt64
-) -> Void
-
-// MARK: - Tap Gesture Recognizer
-
-/// Custom gesture recognizer holding the originating logical node ID and event type.
-public final class NativelyTapGestureRecognizer: UITapGestureRecognizer {
-    public var nodeId: UInt64 = 0
-    public var eventType = ""
-}
-
-#if canImport(UIKit)
-extension NativelyTapGestureRecognizer: UIGestureRecognizerDelegate {
-    public func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
-    ) -> Bool {
-        // Selectable UITextView owns its native tap/long-press selection
-        // recognizers. An admitted onTap callback observes the tap without
-        // becoming a competing selection gesture.
-        return view is UITextView
-    }
-}
-#endif
-
-// MARK: - Environment Snapshot
-
-public struct NativelyEnvironmentSnapshot: Equatable {
-    public var logicalWidth: Double
-    public var logicalHeight: Double
-    public var devicePixelRatio: Double
-    public var paddingLeft: Double
-    public var paddingTop: Double
-    public var paddingRight: Double
-    public var paddingBottom: Double
-    public var viewPaddingLeft: Double
-    public var viewPaddingTop: Double
-    public var viewPaddingRight: Double
-    public var viewPaddingBottom: Double
-    public var viewInsetsLeft: Double
-    public var viewInsetsTop: Double
-    public var viewInsetsRight: Double
-    public var viewInsetsBottom: Double
-    public var systemGestureInsetsLeft: Double
-    public var systemGestureInsetsTop: Double
-    public var systemGestureInsetsRight: Double
-    public var systemGestureInsetsBottom: Double
-    public var textScaleFactor: Double
-    public var orientation: UInt32 // 0 = portrait, 1 = landscape
-    public var textDirection: UInt32 // 0 = rtl, 1 = ltr
-
-    public init(
-        logicalWidth: Double = 0,
-        logicalHeight: Double = 0,
-        devicePixelRatio: Double = 1,
-        paddingLeft: Double = 0,
-        paddingTop: Double = 0,
-        paddingRight: Double = 0,
-        paddingBottom: Double = 0,
-        viewPaddingLeft: Double = 0,
-        viewPaddingTop: Double = 0,
-        viewPaddingRight: Double = 0,
-        viewPaddingBottom: Double = 0,
-        viewInsetsLeft: Double = 0,
-        viewInsetsTop: Double = 0,
-        viewInsetsRight: Double = 0,
-        viewInsetsBottom: Double = 0,
-        systemGestureInsetsLeft: Double = 0,
-        systemGestureInsetsTop: Double = 0,
-        systemGestureInsetsRight: Double = 0,
-        systemGestureInsetsBottom: Double = 0,
-        textScaleFactor: Double = 1,
-        orientation: UInt32 = 0,
-        textDirection: UInt32 = 1
-    ) {
-        self.logicalWidth = logicalWidth
-        self.logicalHeight = logicalHeight
-        self.devicePixelRatio = devicePixelRatio
-        self.paddingLeft = paddingLeft
-        self.paddingTop = paddingTop
-        self.paddingRight = paddingRight
-        self.paddingBottom = paddingBottom
-        self.viewPaddingLeft = viewPaddingLeft
-        self.viewPaddingTop = viewPaddingTop
-        self.viewPaddingRight = viewPaddingRight
-        self.viewPaddingBottom = viewPaddingBottom
-        self.viewInsetsLeft = viewInsetsLeft
-        self.viewInsetsTop = viewInsetsTop
-        self.viewInsetsRight = viewInsetsRight
-        self.viewInsetsBottom = viewInsetsBottom
-        self.systemGestureInsetsLeft = systemGestureInsetsLeft
-        self.systemGestureInsetsTop = systemGestureInsetsTop
-        self.systemGestureInsetsRight = systemGestureInsetsRight
-        self.systemGestureInsetsBottom = systemGestureInsetsBottom
-        self.textScaleFactor = textScaleFactor
-        self.orientation = orientation
-        self.textDirection = textDirection
-    }
-
-    public func encode() -> [UInt8] {
-        var data = [UInt8](repeating: 0, count: 176)
-        data.withUnsafeMutableBytes { raw in
-            raw.storeBytes(of: UInt32(0x4554414E).littleEndian, toByteOffset: 0, as: UInt32.self)
-            raw.storeBytes(of: UInt32(2).littleEndian, toByteOffset: 4, as: UInt32.self)
-            raw.storeBytes(of: logicalWidth.bitPattern.littleEndian, toByteOffset: 8, as: UInt64.self)
-            raw.storeBytes(of: logicalHeight.bitPattern.littleEndian, toByteOffset: 16, as: UInt64.self)
-            raw.storeBytes(of: devicePixelRatio.bitPattern.littleEndian, toByteOffset: 24, as: UInt64.self)
-            raw.storeBytes(of: paddingLeft.bitPattern.littleEndian, toByteOffset: 32, as: UInt64.self)
-            raw.storeBytes(of: paddingTop.bitPattern.littleEndian, toByteOffset: 40, as: UInt64.self)
-            raw.storeBytes(of: paddingRight.bitPattern.littleEndian, toByteOffset: 48, as: UInt64.self)
-            raw.storeBytes(of: paddingBottom.bitPattern.littleEndian, toByteOffset: 56, as: UInt64.self)
-            raw.storeBytes(of: viewPaddingLeft.bitPattern.littleEndian, toByteOffset: 64, as: UInt64.self)
-            raw.storeBytes(of: viewPaddingTop.bitPattern.littleEndian, toByteOffset: 72, as: UInt64.self)
-            raw.storeBytes(of: viewPaddingRight.bitPattern.littleEndian, toByteOffset: 80, as: UInt64.self)
-            raw.storeBytes(of: viewPaddingBottom.bitPattern.littleEndian, toByteOffset: 88, as: UInt64.self)
-            raw.storeBytes(of: viewInsetsLeft.bitPattern.littleEndian, toByteOffset: 96, as: UInt64.self)
-            raw.storeBytes(of: viewInsetsTop.bitPattern.littleEndian, toByteOffset: 104, as: UInt64.self)
-            raw.storeBytes(of: viewInsetsRight.bitPattern.littleEndian, toByteOffset: 112, as: UInt64.self)
-            raw.storeBytes(of: viewInsetsBottom.bitPattern.littleEndian, toByteOffset: 120, as: UInt64.self)
-            raw.storeBytes(of: orientation.littleEndian, toByteOffset: 128, as: UInt32.self)
-            raw.storeBytes(of: textDirection.littleEndian, toByteOffset: 132, as: UInt32.self)
-            raw.storeBytes(of: systemGestureInsetsLeft.bitPattern.littleEndian, toByteOffset: 136, as: UInt64.self)
-            raw.storeBytes(of: systemGestureInsetsTop.bitPattern.littleEndian, toByteOffset: 144, as: UInt64.self)
-            raw.storeBytes(of: systemGestureInsetsRight.bitPattern.littleEndian, toByteOffset: 152, as: UInt64.self)
-            raw.storeBytes(of: systemGestureInsetsBottom.bitPattern.littleEndian, toByteOffset: 160, as: UInt64.self)
-            raw.storeBytes(of: textScaleFactor.bitPattern.littleEndian, toByteOffset: 168, as: UInt64.self)
-        }
-        return data
-    }
-}
-
-// MARK: - Event Key
-
-/// Compound key identifying an event registration by node ID and event name.
-public struct EventKey: Hashable {
-    public let nodeId: UInt64
-    public let eventType: String
-
-    public init(nodeId: UInt64, eventType: String) {
-        self.nodeId = nodeId
-        self.eventType = eventType
-    }
-}
 
 // MARK: - Natively iOS Host
 
@@ -2343,9 +23,15 @@ public struct EventKey: Hashable {
 ///   If any check fails, zero changes are made to the live registry.
 /// - Clean event teardown: Events must be unregistered before their owning node is deleted.
 /// - Retained identity: Retained controls preserve their underlying UIKit object instance across updates.
-public final class NativelyIosHost {
+public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     var pageNavigators: [UInt64: NativelyPageNavigation] = [:]
+    private var preparingInitialTabPane: UInt64?
+    /// Page roots whose route the host released (ADR-0023 acknowledgement) but
+    /// whose nodes Dart has not deleted yet. Dart removes them after the released
+    /// event; a batch sent before then still carries their subtree, and an AppBar
+    /// there no longer has a page to belong to.
+    var releasedNavigationRoots = Set<UInt64>()
     private var retiredNavigators: [UInt64: (command: NativelyNavigationCommand, released: [UInt64])] = [:]
 
     func rememberNavigatorRetirement(_ command: NativelyNavigationCommand, released: [UInt64]) {
@@ -2369,12 +55,49 @@ public final class NativelyIosHost {
         return lastEpoch
     }
     public private(set) var navigationEpoch = NativelyIosHost.allocateEpoch()
+    fileprivate(set) var acceptsBelowBarPrimaryScrollMetrics = false
     public static let shared = NativelyIosHost()
 
     private let runtimeFrameScheduler = NativelyRuntimeFrameScheduler()
 
-    /// Active platform view registry mapping logical NativeNodeId to live UIView instances.
-    public private(set) var registry: [UInt64: UIView] = [:]
+    private enum PlatformNode {
+        case view(UIView)
+        #if canImport(UIKit)
+        case item(UIBarButtonItem)
+        case appBar(UINavigationItem, active: Bool)
+        #endif
+    }
+
+    /// One authoritative registry; view-only clients receive a filtered projection.
+    private var platformNodes: [UInt64: PlatformNode] = [:]
+    public var registry: [UInt64: UIView] {
+        platformNodes.compactMapValues { node in
+            if case .view(let view) = node { return view }
+            return nil
+        }
+    }
+
+    /// Direct view lookup without allocating the diagnostic registry projection.
+    public func nativeView(_ id: UInt64) -> UIView? {
+        if case .view(let view)? = platformNodes[id] { return view }
+        return nil
+    }
+
+    #if canImport(UIKit)
+    public func nativeItem(_ id: UInt64) -> UIBarButtonItem? {
+        if case .item(let item)? = platformNodes[id] { return item }
+        return nil
+    }
+    public func nativeAppBar(_ id: UInt64) -> UINavigationItem? {
+        if case .appBar(let item, true)? = platformNodes[id] { return item }
+        return nil
+    }
+
+    private func isAppBarNode(_ id: UInt64) -> Bool {
+        if case .appBar? = platformNodes[id] { return true }
+        return false
+    }
+    #endif
 
     /// Number of platform views allocated during the most recent committed
     /// mutation batch. Recycled views do not contribute to this count.
@@ -2383,6 +106,17 @@ public final class NativelyIosHost {
     /// Number of platform views rebound from transaction-local recycling during
     /// the most recent committed mutation batch.
     public private(set) var lastMutationBatchReusedViewCount: Int = 0
+
+    /// Views whose presentation animations were already cleared in the batch
+    /// being applied. Clearing is recursive, so repeating it for every later
+    /// property or frame of the same view only repeats the walk.
+    private var animationsClearedThisBatch = Set<ObjectIdentifier>()
+
+    #if canImport(UIKit)
+    /// Paragraphs recycled in the batch being applied whose label reset waits
+    /// for the batch's properties (`NativelyParagraph.settleLabelReset`).
+    private var paragraphsOwingLabelReset: [NativelyParagraph] = []
+    #endif
 
     /// Last logical context action received. UIKit owns context completion and
     /// exposes no public commit/cancel API, so this is intentionally diagnostic.
@@ -2416,10 +150,13 @@ public final class NativelyIosHost {
     /// Externally owned platform container root view, held weakly.
     public weak var rootView: UIView? {
         didSet {
-            if let id = mountedContentRoot, let view = registry[id], let rootView {
+            #if canImport(UIKit)
+            disposeEnvironmentObservers()
+            #endif
+            if let id = mountedContentRoot, let view = nativeView(id), let rootView {
                 rootView.addSubview(view)
             }
-            _ = updateEnvironment()
+            _ = updateEnvironment(forceMeasurementContext: true)
         }
     }
 
@@ -2429,10 +166,15 @@ public final class NativelyIosHost {
     #if canImport(UIKit)
     private var keyboardFrameInScreen: CGRect?
     private var environmentObservers: [NSObjectProtocol] = []
+    private var environmentTraitCleanup: (() -> Void)?
+    private var keyboardObservation: NativelyKeyboardObservation?
     #endif
 
     /// Samples the current platform environment metrics from the active root view.
     public func sampleEnvironment() -> NativelyEnvironmentSnapshot {
+        #if canImport(UIKit)
+        ensureEnvironmentObservers()
+        #endif
         guard let rootView else {
             return NativelyEnvironmentSnapshot(
                 logicalWidth: 0,
@@ -2448,7 +190,22 @@ public final class NativelyIosHost {
     /// Samples a measured presentation container without changing the application
     /// root or its deduplication cache. Keyboard geometry is converted into this
     /// container's coordinates, including for a sheet smaller than the window.
-    func sampleEnvironment(in rootView: UIView) -> NativelyEnvironmentSnapshot {
+    #if canImport(UIKit)
+    /// The guide can be parked offscreen while UIKit still shows its keyboard
+    /// preview on the departing page of an interactive pop.
+    func dockedKeyboardGuideIsOutsideWindow(of viewport: UIView) -> Bool {
+        guard let window = viewport.window,
+              let guide = keyboardObservation?.dockedGuideFrame(in: window) else { return false }
+        let epsilon: CGFloat = 0.5
+        return guide.width > 0 && (
+            guide.minX >= window.bounds.maxX - epsilon ||
+            guide.maxX <= window.bounds.minX + epsilon
+        )
+    }
+    #endif
+
+    func sampleEnvironment(in rootView: UIView,
+                           includesKeyboard: () -> Bool = { true }) -> NativelyEnvironmentSnapshot {
         let bounds = rootView.bounds
         let width = Double(bounds.width)
         let height = Double(bounds.height)
@@ -2472,37 +229,43 @@ public final class NativelyIosHost {
         var textScaleFactor = 1.0
 
         #if canImport(UIKit)
-        if let keyboardFrameInScreen {
+        if let keyboardFrameInScreen, includesKeyboard() {
             let keyboardFrame = rootView.convert(keyboardFrameInScreen, from: nil)
-            let intersection = rootView.bounds.intersection(keyboardFrame)
+            let bounds = rootView.bounds
+            let intersection = bounds.intersection(keyboardFrame)
             if !intersection.isNull && !intersection.isEmpty {
                 let epsilon: CGFloat = 0.5
-                let coversFullWidth =
-                    intersection.minX <= rootView.bounds.minX + epsilon &&
-                    intersection.maxX >= rootView.bounds.maxX - epsilon
+                // A page sliding outside its window still needs its docked
+                // inset when the keyboard covers all of the exposed width.
+                let visibleBounds = rootView.window.map { window in
+                    bounds.intersection(rootView.convert(window.bounds, from: window))
+                } ?? bounds
+                let coversVisibleWidth = !visibleBounds.isEmpty &&
+                    intersection.minX <= visibleBounds.minX + epsilon &&
+                    intersection.maxX >= visibleBounds.maxX - epsilon
                 let coversFullHeight =
-                    intersection.minY <= rootView.bounds.minY + epsilon &&
-                    intersection.maxY >= rootView.bounds.maxY - epsilon
+                    intersection.minY <= bounds.minY + epsilon &&
+                    intersection.maxY >= bounds.maxY - epsilon
 
                 // Edge insets represent complete obscuration extending inward
                 // from an edge. A normal bottom keyboard spans the full width,
                 // so it contributes only a bottom inset rather than also
                 // looking like left/right obstruction.
                 if coversFullHeight &&
-                    abs(intersection.minX - rootView.bounds.minX) <= epsilon {
-                    viLeft = Double(intersection.maxX - rootView.bounds.minX)
+                    abs(intersection.minX - bounds.minX) <= epsilon {
+                    viLeft = Double(intersection.maxX - bounds.minX)
                 }
-                if coversFullWidth &&
-                    abs(intersection.minY - rootView.bounds.minY) <= epsilon {
-                    viTop = Double(intersection.maxY - rootView.bounds.minY)
+                if coversVisibleWidth &&
+                    abs(intersection.minY - bounds.minY) <= epsilon {
+                    viTop = Double(intersection.maxY - bounds.minY)
                 }
                 if coversFullHeight &&
-                    abs(intersection.maxX - rootView.bounds.maxX) <= epsilon {
-                    viRight = Double(rootView.bounds.maxX - intersection.minX)
+                    abs(intersection.maxX - bounds.maxX) <= epsilon {
+                    viRight = Double(bounds.maxX - intersection.minX)
                 }
-                if coversFullWidth &&
-                    abs(intersection.maxY - rootView.bounds.maxY) <= epsilon {
-                    viBottom = Double(rootView.bounds.maxY - intersection.minY)
+                if coversVisibleWidth &&
+                    abs(intersection.maxY - bounds.maxY) <= epsilon {
+                    viBottom = Double(bounds.maxY - intersection.minY)
                 }
             }
         }
@@ -2522,8 +285,26 @@ public final class NativelyIosHost {
         let pRight = max(0, vpRight - viRight)
         let pBottom = max(0, vpBottom - viBottom)
 
+        #if canImport(UIKit)
+        let brightness: UInt32 = rootView.traitCollection.userInterfaceStyle == .light ? 1 : 0
+        let highContrast = rootView.traitCollection.accessibilityContrast == .high
+        let disableAnimations = UIAccessibility.isReduceMotionEnabled
+        let appearanceAvailability: UInt32 =
+            (rootView.traitCollection.userInterfaceStyle == .unspecified ? 0 : 1) |
+            (rootView.traitCollection.accessibilityContrast == .unspecified ? 0 : 2) | 4
+        #else
+        let brightness: UInt32 = 0
+        let highContrast = false
+        let disableAnimations = false
+        let appearanceAvailability: UInt32 = 0
+        #endif
+
         let orientation: UInt32 = width > height ? 1 : 0
-        let textDirection: UInt32 = (rootView.effectiveUserInterfaceLayoutDirection == .rightToLeft) ? 0 : 1
+        // Route containers inherit direction that Natively forces on navigation
+        // chrome from a route's AppBar. That is output, never environment input:
+        // read the host root, which chrome direction does not reach.
+        let directionSource = self.rootView ?? rootView
+        let textDirection: UInt32 = (directionSource.effectiveUserInterfaceLayoutDirection == .rightToLeft) ? 0 : 1
 
         return NativelyEnvironmentSnapshot(
             logicalWidth: width,
@@ -2547,24 +328,43 @@ public final class NativelyIosHost {
             systemGestureInsetsBottom: 0,
             textScaleFactor: textScaleFactor,
             orientation: orientation,
-            textDirection: textDirection
+            textDirection: textDirection,
+            platformBrightness: brightness,
+            highContrast: highContrast,
+            disableAnimations: disableAnimations,
+            appearanceAvailability: appearanceAvailability
         )
     }
 
     /// Dispatches an environment update event to Dart if metrics have changed.
     @discardableResult
     public func updateEnvironment() -> Bool {
+        updateEnvironment(forceMeasurementContext: false)
+    }
+
+    @discardableResult
+    private func updateEnvironment(forceMeasurementContext: Bool) -> Bool {
         let snapshot = sampleEnvironment()
+        #if canImport(UIKit)
+        // A search presentation can keep its full-size bounds while keyboard
+        // occlusion changes. Its local environment is independent of root
+        // geometry and must refresh even when the root snapshot deduplicates.
+        for node in platformNodes.values {
+            if case .view(let view) = node, let search = view as? NativelyAppBarSearch {
+                search.refreshEnvironment()
+            }
+        }
+        #endif
         guard snapshot.logicalWidth > 0, snapshot.logicalHeight > 0 else {
             // Ignore transient unmeasured/detached states and do not cache
             // them, so the next measured environment is still dispatched.
             return false
         }
-        if let last = lastEnvironmentSnapshot, last == snapshot {
+        if !forceMeasurementContext, let last = lastEnvironmentSnapshot, last == snapshot {
             return false
         }
         lastEnvironmentSnapshot = snapshot
-        let bytes = snapshot.encode()
+        let bytes = snapshot.encodeRoot()
         bytes.withUnsafeBufferPointer { buf in
             let eventType = "__natively_environment__"
             eventType.withCString { cStr in
@@ -2579,8 +379,41 @@ public final class NativelyIosHost {
 
     private let decoder = NativelyWireDecoder()
     private var childrenMap: [UInt64: [UInt64]] = [:]
+    #if canImport(UIKit)
+    private var plainListIndices: [UInt64: UInt32] = [:]
+    private var plainListAllocations: [UInt64: CGRect] = [:]
+    private var groupedListSlots: [UInt64: Int] = [:]
+    private var groupedListRowSlots: [UInt64: Int] = [:]
+    private var groupedListAllocations: [UInt64: CGRect] = [:]
+    private var listTileChildRoles: [UInt64: Int] = [:]
+    #endif
+    #if canImport(UIKit)
+    private struct StandaloneAccessoryOffer {
+        let footer: UInt64
+        let root: UInt64
+        let rootView: UIView
+        let bounds: CGRect
+        var used = false
+        var applied = false
+    }
+
+    private var standaloneAccessoryOffer: StandaloneAccessoryOffer?
+    private var mutationApplicationDepth = 0
+
+    var admitsStandaloneAccessoryMeasurement: Bool? {
+        standaloneAccessoryOffer.map { !$0.used }
+    }
+
+    private var subtreeSlots: [UInt64: NativelySubtreeSlot] = [:]
+    private var subtreePreferred: [UInt64: [String: NativelyValue]] = [:]
+    #endif
+
+    #if canImport(UIKit)
+    private var menuPresentations: [UInt64: NativelyMenuPresentation] = [:]
+    #endif
+    private var configuredButtonProperties: [UInt64: [String: NativelyValue]] = [:]
     private var nodeParents: [UInt64: UInt64] = [:]
-    private var recognizers: [EventKey: NativelyTapGestureRecognizer] = [:]
+    private var recognizers: [EventKey: UIGestureRecognizer] = [:]
     private var registeredEvents = Set<EventKey>()
     private var mountedContentRoot: UInt64?
 
@@ -2597,12 +430,37 @@ public final class NativelyIosHost {
     }
     #endif
 
+    #if canImport(UIKit)
+    private struct SearchResultsReleaseProof {
+        let owner: NativelyAppBarSearch
+        let release: NativelyAppBarSearch.ResultsRelease
+        let root: UIView
+        let old: UIView
+        let nodes: [UInt64: UIView]
+        let parents: [UInt64: UInt64]
+        let children: [UInt64: [UInt64]]
+        let rootChildren: [UInt64]
+    }
+    #endif
+
     private struct PublicationHold {
         let command: NativelyPublicationOpen
         let oldView: UIView?
         let boundaryView: UIView
+        let childOwner: UIView
         let publishedIndex: Int
         let shield: UIView?
+        let exits: [UInt64: PublicationExitHold]
+        #if canImport(UIKit)
+        var resultsRelease: SearchResultsReleaseProof? = nil
+        #endif
+    }
+
+    private struct PublicationExitHold {
+        let view: UIView
+        let parent: UIView
+        let shield: UIView
+        let accessibilityElementsHidden: Bool
     }
 
     private struct PublicationStageState {
@@ -2669,7 +527,7 @@ public final class NativelyIosHost {
     func isPublicationHeldNode(_ nodeId: UInt64) -> Bool {
         var current: UInt64? = nodeId
         while let id = current {
-            if publicationHolds.values.contains(where: { $0.command.oldRootId == id }) {
+            if publicationHolds.values.contains(where: { ($0.command.oldRootId == id || $0.command.additionalExitRootIds.contains(id)) }) {
                 return true
             }
             current = nodeParents[id]
@@ -2688,6 +546,67 @@ public final class NativelyIosHost {
 
     /// Gate A's local UIKit hold. The shield wins only new hit tests; it does
     /// not disable an old view that UIKit has already chosen for a touch.
+    #if canImport(UIKit)
+    private func searchResultsReleaseProof(
+        _ command: NativelyPublicationOpen
+    ) -> SearchResultsReleaseProof? {
+        guard command.scopeKind == 0, command.identity.candidateRootId == 0,
+              command.additionalExitRootIds.isEmpty,
+              let root = nativeView(command.identity.boundaryNodeId),
+              let old = nativeView(command.oldRootId),
+              type(of: old) == UIView.self,
+              root.bounds.width > 0, root.bounds.height > 0 else { return nil }
+        let owners = platformNodes.keys.compactMap { nativeView($0) as? NativelyAppBarSearch }
+            .filter { $0.resultsRoot === root }
+        guard owners.count == 1, let owner = owners.first,
+              let release = owner.releaseFor(root, old: old) else { return nil }
+        var views: [UInt64: UIView] = [:]
+        var parents: [UInt64: UInt64] = [:]
+        var children: [UInt64: [UInt64]] = [:]
+        func collect(_ id: UInt64) -> Bool {
+            guard views[id] == nil, let view = nativeView(id),
+                  let parent = nodeParents[id], stagedNodeOwners[id] == nil,
+                  pageNavigators[id] == nil, !(view is NativelyAppBarSearch) else { return false }
+            views[id] = view
+            parents[id] = parent
+            children[id] = childrenMap[id] ?? []
+            return (children[id] ?? []).allSatisfy(collect)
+        }
+        guard collect(command.oldRootId) else { return nil }
+        return SearchResultsReleaseProof(owner: owner, release: release, root: root,
+                                         old: old, nodes: views, parents: parents, children: children,
+                                         rootChildren: childrenMap[command.identity.boundaryNodeId] ?? [])
+    }
+
+    private func validSearchResultsRelease(_ hold: PublicationHold) -> Bool {
+        guard let proof = hold.resultsRelease,
+              hold.command.identity.candidateRootId == 0,
+              hold.command.additionalExitRootIds.isEmpty,
+              nativeView(hold.command.identity.boundaryNodeId) === proof.root,
+              hold.boundaryView === proof.root, hold.oldView === proof.old,
+              proof.root.bounds.width > 0, proof.root.bounds.height > 0,
+              proof.owner.ownsRelease(proof.release, root: proof.root, old: proof.old),
+              platformNodes.keys.contains(where: { nativeView($0) === proof.owner }),
+              proof.old.superview === proof.root,
+              (childrenMap[hold.command.identity.boundaryNodeId] ?? []) == proof.rootChildren,
+              nodeParents[hold.command.oldRootId] == hold.command.identity.boundaryNodeId else { return false }
+        return proof.nodes.allSatisfy { id, view in
+            nativeView(id) === view && nodeParents[id] == proof.parents[id] &&
+                (childrenMap[id] ?? []) == proof.children[id]
+        }
+    }
+
+    private func isSearchResultsReleaseReady(_ state: PublicationStageState) -> Bool {
+        guard let hold = publicationHolds[state.command.identity.boundaryNodeId],
+              hold.command.identity == state.command.identity,
+              state.command.mutations.isEmpty, state.command.requirements.isEmpty,
+              state.candidate == nil, state.compartment == nil,
+              state.command.identity.expectedPublishedGeneration ==
+                (publishedGenerations[state.command.identity.boundaryNodeId] ?? 0) else { return false }
+        return validSearchResultsRelease(hold)
+    }
+    #endif
+
     @discardableResult
     public func openPublication(
         _ command: NativelyPublicationOpen,
@@ -2700,6 +619,12 @@ public final class NativelyIosHost {
         guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
             return .publicationStaleEpoch
         }
+        guard command.additionalExitRootIds.count <= 65535,
+              command.additionalExitRootIds.allSatisfy({ $0 > 0 && $0 <= UInt64(Int64.max) && $0 != command.oldRootId }),
+              zip(command.additionalExitRootIds, command.additionalExitRootIds.dropFirst()).allSatisfy({ $0 < $1 }),
+              command.additionalExitRootIds.isEmpty || (identity.candidateRootId == 0 && command.scopeKind == 0) else {
+            return .invalidPublication
+        }
         let key = publicationKey(identity)
         if let terminal = publicationTerminals[key] {
             return terminal.open == command ? .ok : .invalidPublication
@@ -2711,6 +636,7 @@ public final class NativelyIosHost {
                   (5...7).contains(terminal.phase),
                   command.oldRootId == existing.command.oldRootId,
                   command.scopeKind == existing.command.scopeKind,
+                  Set(command.additionalExitRootIds).isSuperset(of: existing.command.additionalExitRootIds),
                   !pendingPublicationReleases.contains(identity.boundaryNodeId) else {
                 return .invalidPublication
             }
@@ -2723,17 +649,46 @@ public final class NativelyIosHost {
         }
         guard command.scopeKind == 0, identity.boundaryNodeId != 0,
               command.oldRootId != identity.candidateRootId,
-              let boundary = registry[identity.boundaryNodeId],
-              identity.candidateRootId == 0 || registry[identity.candidateRootId] == nil else {
+              let boundary = nativeView(identity.boundaryNodeId),
+              identity.candidateRootId == 0 || nativeView(identity.candidateRootId) == nil else {
             return .publicationScopeMismatch
         }
-        let old = command.oldRootId == 0 ? nil : registry[command.oldRootId]
+
+        // Use the same existing content owner as canonical scroll insertion.
+        // Nonzero-candidate publication retains its existing admission.
+        let childOwner: UIView
+        if let scroll = boundary as? NativelyScrollView {
+            guard identity.candidateRootId == 0 else { return .publicationScopeMismatch }
+            childOwner = scroll.contentContainer
+        } else {
+            childOwner = boundary
+        }
+        func isDescendant(_ node: UInt64, of ancestor: UInt64) -> Bool {
+            var current: UInt64? = node
+            while let id = current {
+                if id == ancestor { return true }
+                current = nodeParents[id]
+            }
+            return false
+        }
+        let heldBars: [NativelyNavigationBarView] = command.oldRootId == 0 ? [] :
+            registeredEvents.compactMap { event in
+                guard event.eventType == "tabHostedScroll",
+                      let bar = nativeView(event.nodeId) as? NativelyNavigationBarView,
+                      let scroll = bar.hostedPrimaryScroll,
+                      isDescendant(scroll, of: command.oldRootId) ||
+                        isDescendant(event.nodeId, of: command.oldRootId) else { return nil }
+                return bar
+            }
+
+        let old = command.oldRootId == 0 ? nil : nativeView(command.oldRootId)
         let logicalIndex: Int
         if let old {
             guard nodeParents[command.oldRootId] == identity.boundaryNodeId,
-                  old.superview === boundary,
                   let index = childrenMap[identity.boundaryNodeId]?.firstIndex(of: command.oldRootId),
-                  boundary.subviews.firstIndex(of: old) == index else {
+                  childOwner.subviews.firstIndex(of: old) == index || heldBars.contains(where: {
+                      $0.hostsCanonicalScroll(command.oldRootId, in: childOwner, at: index)
+                  }) else {
                 return .publicationScopeMismatch
             }
             logicalIndex = index
@@ -2743,24 +698,105 @@ public final class NativelyIosHost {
             }
             logicalIndex = childrenMap[identity.boundaryNodeId]?.count ?? 0
         }
-        guard let window = boundary.window,
-              let scene = window.windowScene,
-              scene.activationState == .foregroundActive,
-              boundary.bounds.width > 0, boundary.bounds.height > 0 else {
-            return .publicationPlatformUnavailable
+        let resultsRelease = searchResultsReleaseProof(command)
+        if resultsRelease == nil {
+            guard let window = boundary.window,
+                  let scene = window.windowScene,
+                  scene.activationState == .foregroundActive,
+                  boundary.bounds.width > 0, boundary.bounds.height > 0 else {
+                return .publicationPlatformUnavailable
+            }
         }
+
         if let old, old.bounds.width <= 0 || old.bounds.height <= 0 ||
             old.isHidden || old.alpha < 0.01 {
             return .publicationPlatformUnavailable
         }
 
+        let exitRoots = Set(command.additionalExitRootIds)
+        var exitIds = Set<UInt64>()
+        if publicationHolds.values.contains(where: { other in
+            other.command.identity.boundaryNodeId != identity.boundaryNodeId &&
+                ([other.command.oldRootId] + other.command.additionalExitRootIds).contains {
+                    $0 != 0 && isDescendant(identity.boundaryNodeId, of: $0)
+                }
+        }) { return .publicationScopeMismatch }
+        let routeRoots = Set(pageNavigators.values.flatMap { $0.ownedRoots })
+        func ordinaryExit(_ id: UInt64) -> Bool {
+            guard exitIds.insert(id).inserted, let view = nativeView(id),
+                  stagedNodeOwners[id] == nil, pageNavigators[id] == nil, !routeRoots.contains(id),
+                  !(view is NativelyScrollView), !(view is NativelyAppBarSearch),
+                  !registeredEvents.contains(where: { $0.nodeId == id && ["navigation", "publication"].contains($0.eventType) }),
+                  !publicationHolds.values.contains(where: {
+                      $0.command.identity.boundaryNodeId != identity.boundaryNodeId &&
+                      (isDescendant(id, of: $0.command.identity.boundaryNodeId) ||
+                       isDescendant($0.command.identity.boundaryNodeId, of: id))
+                  }) else { return false }
+            if case .appBar = platformNodes[id] { return false }
+            return (childrenMap[id] ?? []).allSatisfy(ordinaryExit)
+        }
+        for root in command.additionalExitRootIds {
+            var ancestor = nodeParents[root]
+            while let id = ancestor, id != identity.boundaryNodeId {
+                if stagedNodeOwners[id] != nil || pageNavigators[id] != nil || routeRoots.contains(id) ||
+                    nativeView(id) is NativelyAppBarSearch ||
+                    registeredEvents.contains(where: { $0.nodeId == id && ["navigation", "publication"].contains($0.eventType) }) {
+                    return .publicationScopeMismatch
+                }
+                ancestor = nodeParents[id]
+            }
+            guard let parentId = nodeParents[root], parentId != identity.boundaryNodeId,
+                  let scroll = nativeView(parentId) as? NativelyScrollView,
+                  let view = nativeView(root), view.superview === scroll.contentContainer,
+                  isDescendant(parentId, of: identity.boundaryNodeId),
+                  !isDescendant(root, of: command.oldRootId), !isDescendant(command.oldRootId, of: root),
+                  !exitRoots.contains(where: { $0 != root && isDescendant(root, of: $0) }),
+                  ordinaryExit(root) else { return .publicationScopeMismatch }
+        }
+        for id in exitIds {
+            guard let view = nativeView(id) else { return .publicationScopeMismatch }
+            #if canImport(UIKit)
+            if let control = view as? UIControl, control.isTracking || control.isHighlighted {
+                return .publicationPlatformUnavailable
+            }
+            #endif
+            if view.isFirstResponder ||
+                (view as? NativelyTextField)?.ownsNativeEditingLifecycle == true ||
+                (view as? NativelyTextView)?.ownsNativeEditingLifecycle == true {
+                return .publicationPlatformUnavailable
+            }
+        }
+
         if validateOnly { return .ok }
+
+        // The existing hold shield covers the canonical projection. Place the
+        // scroll back under it before staging a replacement.
+        for bar in heldBars { bar.restoreHostedPrimaryScroll() }
+
+        func holdExits(_ previous: [UInt64: PublicationExitHold] = [:]) -> [UInt64: PublicationExitHold] {
+            var exits = previous
+            for id in command.additionalExitRootIds where exits[id] == nil {
+                let view = nativeView(id)!
+                let parent = view.superview!
+                let shield = PublicationHitShield(frame: parent.bounds)
+                shield.heldView = view
+                shield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                shield.isAccessibilityElement = false
+                shield.accessibilityElementsHidden = true
+                parent.insertSubview(shield, aboveSubview: view)
+                exits[id] = PublicationExitHold(view: view, parent: parent, shield: shield,
+                                               accessibilityElementsHidden: view.accessibilityElementsHidden)
+                view.accessibilityElementsHidden = true
+            }
+            return exits
+        }
 
         if let existing = publicationHolds[identity.boundaryNodeId] {
             publicationHolds[identity.boundaryNodeId] = PublicationHold(
                 command: command, oldView: existing.oldView,
-                boundaryView: existing.boundaryView, publishedIndex: existing.publishedIndex,
-                shield: existing.shield
+                boundaryView: existing.boundaryView, childOwner: existing.childOwner, publishedIndex: existing.publishedIndex,
+                shield: existing.shield, exits: holdExits(existing.exits),
+                resultsRelease: existing.resultsRelease ?? resultsRelease
             )
             lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
             if let ancestorBoundary = stagedNodeOwners[identity.boundaryNodeId],
@@ -2772,14 +808,14 @@ public final class NativelyIosHost {
 
         var shield: PublicationHitShield?
         if let old {
-            let hitShield = PublicationHitShield(frame: boundary.bounds)
+            let hitShield = PublicationHitShield(frame: childOwner.bounds)
             hitShield.heldView = old
             hitShield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             hitShield.backgroundColor = .clear
             hitShield.isUserInteractionEnabled = true
             hitShield.isAccessibilityElement = false
             hitShield.accessibilityElementsHidden = true
-            boundary.insertSubview(hitShield, aboveSubview: old)
+            childOwner.insertSubview(hitShield, aboveSubview: old)
             old.accessibilityElementsHidden = true
             shield = hitShield
         }
@@ -2788,8 +824,9 @@ public final class NativelyIosHost {
             command: command,
             oldView: old,
             boundaryView: boundary,
+            childOwner: childOwner,
             publishedIndex: logicalIndex,
-            shield: shield
+            shield: shield, exits: holdExits(), resultsRelease: resultsRelease
         )
         lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
         if let ancestorBoundary = stagedNodeOwners[identity.boundaryNodeId],
@@ -2850,7 +887,13 @@ public final class NativelyIosHost {
             }
             previousRequirement = key
         }
-        guard let window = hold.boundaryView.window,
+        if hold.resultsRelease != nil {
+            guard validSearchResultsRelease(hold) else { return .publicationScopeMismatch }
+        } else {
+        guard nativeView(identity.boundaryNodeId) === hold.boundaryView,
+              ((hold.boundaryView as? NativelyScrollView)?.contentContainer
+                ?? hold.boundaryView) === hold.childOwner,
+              let window = hold.boundaryView.window,
               let scene = window.windowScene,
               scene.activationState == .foregroundActive,
               hold.boundaryView.bounds.width > 0,
@@ -2859,9 +902,10 @@ public final class NativelyIosHost {
               hold.boundaryView === root || hold.boundaryView.isDescendant(of: root) else {
             return .publicationPlatformUnavailable
         }
+        }
         if let old = hold.oldView,
-           old.superview !== hold.boundaryView ||
-           hold.shield?.superview !== hold.boundaryView {
+           old.superview !== hold.childOwner ||
+           hold.shield?.superview !== hold.childOwner {
             return .publicationPlatformUnavailable
         }
         if identity.candidateRootId == 0 {
@@ -2891,7 +935,7 @@ public final class NativelyIosHost {
             guard !newIds.contains(identity.candidateRootId),
                   let priorCandidate = prior?.candidate,
                   let priorCompartment = prior?.compartment,
-                  registry[identity.candidateRootId] === priorCandidate,
+                  nativeView(identity.candidateRootId) === priorCandidate,
                   priorCandidate.superview === priorCompartment,
                   priorCompartment.superview === hold.boundaryView else {
                 return .publicationScopeMismatch
@@ -2920,7 +964,7 @@ public final class NativelyIosHost {
             case .publicationOpen, .publicationStage, .publicationPublish,
                  .publicationAbort, .publicationQueryStatus:
                 return .invalidPublication
-            case .scrollTo, .ensureVisible:
+            case .scrollTo, .ensureVisible, .correctScrollOffset, .searchActive, .menuActive:
                 return .invalidPublication
             }
             guard ids.allSatisfy(staged) else { return .invalidPublication }
@@ -2969,7 +1013,7 @@ public final class NativelyIosHost {
         guard validation == .ok else { return validation }
         let result = applyDecodedMutations(command.mutations,
                                            stagingBoundary: identity.boundaryNodeId)
-        guard result == .ok, let candidate = registry[identity.candidateRootId] else {
+        guard result == .ok, let candidate = nativeView(identity.candidateRootId) else {
             return .publicationStageFailed
         }
 
@@ -3002,8 +1046,8 @@ public final class NativelyIosHost {
         let direction: UISemanticContentAttribute =
             hold.boundaryView.effectiveUserInterfaceLayoutDirection == .rightToLeft
                 ? .forceRightToLeft : .forceLeftToRight
-        for (id, view) in registry where stagedNodeOwners[id] == identity.boundaryNodeId &&
-            type(of: view) == UIView.self {
+        for (id, node) in platformNodes where stagedNodeOwners[id] == identity.boundaryNodeId {
+            guard case .view(let view) = node, type(of: view) == UIView.self else { continue }
             view.semanticContentAttribute = direction
         }
         for (id, navigator) in pageNavigators where stagedNodeOwners[id] == identity.boundaryNodeId {
@@ -3036,6 +1080,9 @@ public final class NativelyIosHost {
         guard identity.sessionEpoch == navigationEpoch,
               let hold = publicationHolds[identity.boundaryNodeId],
               hold.command.identity == identity,
+              nativeView(identity.boundaryNodeId) === hold.boundaryView,
+              ((hold.boundaryView as? NativelyScrollView)?.contentContainer
+                ?? hold.boundaryView) === hold.childOwner,
               identity.expectedPublishedGeneration ==
                 (publishedGenerations[identity.boundaryNodeId] ?? 0),
               let window = hold.boundaryView.window,
@@ -3046,9 +1093,9 @@ public final class NativelyIosHost {
               hold.boundaryView.bounds.height > 0 else { return nil }
 
         if let old = hold.oldView {
-            guard old.superview === hold.boundaryView,
+            guard old.superview === hold.childOwner,
                   !old.isHidden, old.alpha >= 0.01,
-                  hold.shield?.superview === hold.boundaryView,
+                  hold.shield?.superview === hold.childOwner,
                   old.accessibilityElementsHidden else { return nil }
         }
         if identity.candidateRootId == 0 {
@@ -3075,7 +1122,7 @@ public final class NativelyIosHost {
               compartment.window === window,
               candidate.superview === compartment,
               candidate.window === window,
-              registry[identity.candidateRootId] === candidate,
+              nativeView(identity.candidateRootId) === candidate,
               stagedNodeOwners[identity.candidateRootId] == identity.boundaryNodeId,
               compartment.isHidden,
               !compartment.isUserInteractionEnabled,
@@ -3150,12 +1197,20 @@ public final class NativelyIosHost {
            let hold = publicationHolds[identity.boundaryNodeId] {
             guard let candidate = stage.candidate,
                   let compartment = stage.compartment,
-                  registry[identity.candidateRootId] === candidate,
+                  nativeView(identity.candidateRootId) === candidate,
                   candidate.superview === compartment,
                   compartment.superview === hold.boundaryView else {
                 faultPublication(identity, error: .publicationStageFailed)
                 return
             }
+        }
+
+        if stage.command.identity.candidateRootId == 0,
+           publicationHolds[identity.boundaryNodeId]?.resultsRelease != nil {
+            guard isSearchResultsReleaseReady(stage) else { return }
+            emitPublicationEvent(NativelyPublicationEvents.drawable(identity, revision: revision),
+                                 boundary: identity.boundaryNodeId)
+            return
         }
 
         guard let evidence = currentPublicationDrawableEvidence(stage, resolveLayout: true) else {
@@ -3234,26 +1289,30 @@ public final class NativelyIosHost {
            publicationTerminals[ancestor]?.phase != 4 {
             return .publicationNotDrawable
         }
-        guard stage.drawableEvidence != nil,
-              isPublicationDrawable(identity, revision: command.stageRevision) else {
+        let authorized = hold.resultsRelease != nil ? isSearchResultsReleaseReady(stage) :
+            (stage.drawableEvidence != nil && isPublicationDrawable(identity, revision: command.stageRevision))
+        guard authorized else {
             return .publicationNotDrawable
         }
 
         let oldId = hold.command.oldRootId
         let stagedIds = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
-        guard registry[boundaryId] === hold.boundaryView,
+        let currentChildOwner = (hold.boundaryView as? NativelyScrollView)?.contentContainer
+            ?? hold.boundaryView
+        guard nativeView(boundaryId) === hold.boundaryView,
+              currentChildOwner === hold.childOwner,
               (identity.candidateRootId == 0 && stagedIds.isEmpty && stage.candidate == nil) ||
                 (identity.candidateRootId != 0 && stagedIds.contains(identity.candidateRootId) &&
-                 registry[identity.candidateRootId] === stage.candidate &&
+                 nativeView(identity.candidateRootId) === stage.candidate &&
                  nodeParents[identity.candidateRootId] == nil) else {
             return .publicationScopeMismatch
         }
         if let old = hold.oldView {
-            guard registry[oldId] === old,
+            guard nativeView(oldId) === old,
                   nodeParents[oldId] == boundaryId,
-                  old.superview === hold.boundaryView,
-                  hold.shield?.superview === hold.boundaryView,
-                  hold.boundaryView.subviews.firstIndex(of: old) == hold.publishedIndex,
+                  old.superview === hold.childOwner,
+                  hold.shield?.superview === hold.childOwner,
+                  hold.childOwner.subviews.firstIndex(of: old) == hold.publishedIndex,
                   childrenMap[boundaryId]?.firstIndex(of: oldId) == hold.publishedIndex else {
                 return .publicationScopeMismatch
             }
@@ -3264,16 +1323,28 @@ public final class NativelyIosHost {
             }
         }
 
-        var oldIds = oldId == 0 ? Set<UInt64>() : Set<UInt64>([oldId])
-        for id in registry.keys {
+        let exitRoots = Set(hold.command.additionalExitRootIds)
+        for (id, exit) in hold.exits {
+            guard nativeView(id) === exit.view, exit.view.superview === exit.parent,
+                  exit.shield.superview === exit.parent else { return .publicationScopeMismatch }
+        }
+        let heldRoots = exitRoots.union(oldId == 0 ? [] : [oldId])
+        var oldIds = heldRoots
+        for id in platformNodes.keys {
             var parent = nodeParents[id]
             while let current = parent {
-                if current == oldId { oldIds.insert(id); break }
+                if heldRoots.contains(current) { oldIds.insert(id); break }
                 parent = nodeParents[current]
             }
         }
         for id in oldIds {
-            guard let view = registry[id] else { return .publicationScopeMismatch }
+            guard platformNodes[id] != nil else { return .publicationScopeMismatch }
+            guard let view = nativeView(id) else { continue }
+            #if canImport(UIKit)
+            if let control = view as? UIControl, control.isTracking || control.isHighlighted {
+                return .publicationPlatformUnavailable
+            }
+            #endif
             if view.isFirstResponder ||
                 (view as? NativelyTextField)?.ownsNativeEditingLifecycle == true ||
                 (view as? NativelyTextView)?.ownsNativeEditingLifecycle == true {
@@ -3285,6 +1356,21 @@ public final class NativelyIosHost {
                $0.blocksPublicationRemoval(of: oldIds, oldView: old)
            }) {
             return .publicationPlatformUnavailable
+        }
+
+        // Hidden release authority is exclusively destructive. Reuse the full
+        // canonical removal validator below after excluding all other effects.
+        if let proof = hold.resultsRelease {
+            guard oldIds == Set(proof.nodes.keys), command.mutations.allSatisfy({ mutation in
+                switch mutation {
+                case .unregisterEvent(let id, _), .deleteNode(let id):
+                    return oldIds.contains(id)
+                case .removeChild(let parent, let child):
+                    return oldIds.contains(child) && proof.parents[child] == parent
+                default:
+                    return false
+                }
+            }) else { return .publicationScopeMismatch }
         }
 
         let expectedEvents = Set(registeredEvents.filter { stagedIds.contains($0.nodeId) })
@@ -3307,14 +1393,71 @@ public final class NativelyIosHost {
         var finalInternalEdges = Set<UInt64>()
         var rootInserts = 0
         var oldRemoves = 0
+        var removedExitRoots = Set<UInt64>()
+        var deletedHeldIds = Set<UInt64>()
         var normalized: [NativelyCommand] = []
+
+        // ADR-0026: no-slot removal admits the original scroll-boundary suffix
+        // and fresh ordinary entries under retained scroll descendants. Validate
+        // the complete shadow batch before changing the published projection.
+        let admitsEntries = identity.candidateRootId == 0
+        var entryIds = Set<UInt64>()
+        var entryEdges = Set<UInt64>()
+        var boundaryChildren = childrenMap[boundaryId] ?? []
+
+        func retainedRemovalGeometry(_ id: UInt64) -> Bool {
+            guard identity.candidateRootId == 0,
+                  nativeView(id) != nil, stagedNodeOwners[id] == nil,
+                  !oldIds.contains(id), pageNavigators[id] == nil else { return false }
+            var current: UInt64? = id
+            while let node = current {
+                if pageNavigators[node] != nil || publicationHolds.values.contains(where: {
+                    $0.command.identity.boundaryNodeId != boundaryId &&
+                        ($0.command.identity.boundaryNodeId == node || $0.command.oldRootId == node)
+                }) { return false }
+                if node == boundaryId { return true }
+                current = nodeParents[node]
+            }
+            return false
+        }
 
         for mutation in command.mutations {
             switch mutation {
+            case .createNode(let id, let type) where !stagedIds.contains(id):
+                guard admitsEntries, nativeView(id) == nil, platformNodes[id] == nil,
+                      !["AppBar", "AppBarIconButton", "AppBarEnvelope", "AppBarSearch"].contains(type),
+                      entryIds.insert(id).inserted else { return .publicationScopeMismatch }
+                normalized.append(mutation)
+
             case .createNode(let id, _):
                 guard stagedIds.contains(id), !finalCreates.contains(id),
                       stage.appliedMutations.contains(mutation) else { return .invalidPublication }
                 finalCreates.insert(id)
+
+            case .setFrame(let id, _, _, _, _) where entryIds.contains(id),
+                 .setProperty(let id, _, _) where entryIds.contains(id):
+                normalized.append(mutation)
+
+            case .registerEvent(let id, let eventType) where entryIds.contains(id):
+                guard eventType != "navigation", eventType != "publication" else {
+                    return .publicationScopeMismatch
+                }
+                normalized.append(mutation)
+
+            case .insertChild(let parent, let child, let index) where entryIds.contains(child):
+                guard entryEdges.insert(child).inserted else { return .publicationScopeMismatch }
+                if parent == boundaryId {
+                    // Contiguous trailing run: each root appends after the
+                    // retained children and any earlier entry root.
+                    guard hold.boundaryView is NativelyScrollView,
+                          index == boundaryChildren.count else { return .publicationScopeMismatch }
+                    boundaryChildren.append(child)
+                } else {
+                    guard entryIds.contains(parent) ||
+                          (nativeView(parent) is NativelyScrollView && retainedRemovalGeometry(parent))
+                    else { return .publicationScopeMismatch }
+                }
+                normalized.append(mutation)
 
             case .setFrame(let id, _, _, _, _):
                 if stagedIds.contains(id) {
@@ -3327,7 +1470,8 @@ public final class NativelyIosHost {
                         return .publicationGeometryMismatch
                     }
                 } else {
-                    return .publicationScopeMismatch
+                    guard retainedRemovalGeometry(id) else { return .publicationScopeMismatch }
+                    normalized.append(mutation)
                 }
 
             case .setProperty(let id, let name, _):
@@ -3343,7 +1487,13 @@ public final class NativelyIosHost {
                         return .invalidPublication
                     }
                 } else {
-                    return .publicationScopeMismatch
+                    let scrollGeometry = (id == boundaryId || nativeView(id) is NativelyScrollView) &&
+                        ["contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name)
+                    let subtreeGeometry = id == boundaryId && subtreePreferred[id] != nil &&
+                        ["hostedPreferredWidth", "hostedPreferredHeight"].contains(name)
+                    guard retainedRemovalGeometry(id), scrollGeometry || subtreeGeometry
+                    else { return .publicationScopeMismatch }
+                    normalized.append(mutation)
                 }
 
             case .registerEvent(let id, let eventType):
@@ -3372,18 +1522,28 @@ public final class NativelyIosHost {
             case .removeChild(let parent, let child):
                 if child == oldId {
                     oldRemoves += 1
-                    guard parent == boundaryId, oldRemoves == 1 else {
+                    guard parent == boundaryId, oldRemoves == 1,
+                          entryEdges.isEmpty else {
                         return .publicationScopeMismatch
                     }
+                    boundaryChildren.removeAll { $0 == oldId }
                 } else {
-                    guard oldIds.contains(parent), oldIds.contains(child) else {
-                        return .publicationScopeMismatch
+                    if exitRoots.contains(child) {
+                        guard nodeParents[child] == parent,
+                              removedExitRoots.insert(child).inserted else { return .publicationScopeMismatch }
+                    } else {
+                        guard oldIds.contains(parent), oldIds.contains(child),
+                              nodeParents[child] == parent else { return .publicationScopeMismatch }
                     }
                 }
                 normalized.append(mutation)
 
-            case .unregisterEvent(let id, _), .deleteNode(let id):
+            case .unregisterEvent(let id, _):
                 guard oldIds.contains(id) else { return .publicationScopeMismatch }
+                normalized.append(mutation)
+
+            case .deleteNode(let id):
+                guard oldIds.contains(id), deletedHeldIds.insert(id).inserted else { return .publicationScopeMismatch }
                 normalized.append(mutation)
 
             default:
@@ -3398,7 +1558,9 @@ public final class NativelyIosHost {
               finalProperties == expectedProperties,
               finalInternalEdges == expectedEdges,
               rootInserts == (identity.candidateRootId == 0 ? 0 : 1),
+              entryEdges == entryIds,
               oldRemoves == (oldId == 0 ? 0 : 1),
+              removedExitRoots == exitRoots, deletedHeldIds == oldIds,
               (oldId == 0 || command.mutations.contains(where: { $0 == .deleteNode(id: oldId) })) else {
             return .invalidPublication
         }
@@ -3414,8 +1576,10 @@ public final class NativelyIosHost {
 
         stage.compartment?.removeFromSuperview()
         hold.shield?.removeFromSuperview()
+        for exit in hold.exits.values { exit.shield.removeFromSuperview() }
         for id in stagedIds { stagedNodeOwners.removeValue(forKey: id) }
         publicationStages.removeValue(forKey: boundaryId)
+        hold.resultsRelease?.release.consumed = true
         publicationHolds.removeValue(forKey: boundaryId)
         publishedGenerations[boundaryId] = identity.publicationId
         publishedRequests[boundaryId, default: [:]][identity.publicationId] = command
@@ -3423,8 +1587,18 @@ public final class NativelyIosHost {
             open: hold.command, revision: command.stageRevision, phase: 4, error: 0, abort: nil
         )
         publicationDependencies.removeValue(forKey: publicationKey(identity))
+        for id in stagedIds { (nativeView(id) as? NativelyTabShellView)?.setNeedsLayout() }
+        reconcilePublishedStandaloneScrolls()
 
         emitPublicationPublished(command)
+        for id in stagedIds {
+            guard let root = nativeView(id), let slot = root.superview as? NativelySubtreeSlot,
+                  slot.content === root else { continue }
+            // Layout can have completed under the publication hold without
+            // delivering its allocation. Offer that geometry after the ack.
+            slot.layoutIfNeeded()
+            slot.publishBounds()
+        }
         return .ok
         #else
         return .publicationPlatformUnavailable
@@ -3437,7 +1611,8 @@ public final class NativelyIosHost {
                              boundary: command.identity.boundaryNodeId)
     }
 
-    private func releaseTerminatedPublicationStage(_ boundaryId: UInt64) {
+    private func releaseTerminatedPublicationStage(_ boundaryId: UInt64,
+                                                   superseded: Bool) {
         guard let stage = publicationStages[boundaryId] else { return }
         let ids = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
 
@@ -3446,14 +1621,15 @@ public final class NativelyIosHost {
         // leased until a later safe host entry point.
         #if canImport(UIKit)
         let blocksNavigationRemoval = stage.candidate.map { candidate in
-            pageNavigators.values.contains {
-                $0.blocksPublicationRemoval(of: ids, oldView: candidate)
+            pageNavigators.values.contains { navigator in
+                navigator.blocksPublicationRemoval(of: ids, oldView: candidate) &&
+                    !(superseded && navigator.canDiscardStagedInitialPage(in: ids))
             }
         } ?? false
         #else
         let blocksNavigationRemoval = false
         #endif
-        if ids.contains(where: { registry[$0]?.isFirstResponder == true }) ||
+        if ids.contains(where: { nativeView($0)?.isFirstResponder == true }) ||
             blocksNavigationRemoval {
             pendingPublicationReleases.insert(boundaryId)
             return
@@ -3479,14 +1655,18 @@ public final class NativelyIosHost {
                 unregisterEvent(id, key.eventType)
             }
             cleanupNodeResources(id)
-            registry[id]?.removeFromSuperview()
-            registry.removeValue(forKey: id)
+            nativeView(id)?.removeFromSuperview()
+            platformNodes.removeValue(forKey: id)
+            configuredButtonProperties.removeValue(forKey: id)
             if let parent = nodeParents.removeValue(forKey: id) {
                 childrenMap[parent]?.removeAll(where: { $0 == id })
             }
             childrenMap.removeValue(forKey: id)
             stagedNodeOwners.removeValue(forKey: id)
         }
+        #if canImport(UIKit)
+        releaseNavigationArtwork(for: ids)
+        #endif
         stage.compartment?.removeFromSuperview()
         publicationStages.removeValue(forKey: boundaryId)
         pendingPublicationReleases.remove(boundaryId)
@@ -3512,7 +1692,9 @@ public final class NativelyIosHost {
                 abort: NativelyPublicationAbort(identity: child.identity, reason: 1))
         }
 
-        releaseTerminatedPublicationStage(identity.boundaryNodeId)
+        releaseTerminatedPublicationStage(
+            identity.boundaryNodeId, superseded: phase == 6 && abort?.reason == 1
+        )
         if emit {
             let evidence = phase == 7
                 ? NativelyPublicationEvents.fault(identity, revision: revision, error: error)
@@ -3577,7 +1759,7 @@ public final class NativelyIosHost {
            identity.candidateRootId != 0,
            let stage = publicationStages[identity.boundaryNodeId],
            let hold = publicationHolds[identity.boundaryNodeId],
-           (registry[identity.candidateRootId] !== stage.candidate ||
+           (nativeView(identity.candidateRootId) !== stage.candidate ||
             stage.candidate?.superview !== stage.compartment ||
             stage.compartment?.superview !== hold.boundaryView) {
             terminatePublication(live, phase: 7,
@@ -3635,6 +1817,29 @@ public final class NativelyIosHost {
     }
     private var labelStyles: [UInt64: LabelStyle] = [:]
 
+    #if canImport(UIKit)
+    // ADR-0038: UILabel derives accessibility from its text, and a symbol
+    // attachment is not text. Symbol leaves follow semanticsLabel explicitly;
+    // plain text uses UIKit's default unless an explicit empty semanticsLabel
+    // excludes decorative text. Clearing that override restores accessibility.
+    private var symbolAccessibilityLabels = Set<ObjectIdentifier>()
+
+    private func updateSymbolAccessibility(_ label: UILabel) {
+        let showsSymbol = label.attributedText?.attribute(.attachment, at: 0, effectiveRange: nil) != nil &&
+            label.attributedText?.length == 1
+        if showsSymbol {
+            symbolAccessibilityLabels.insert(ObjectIdentifier(label))
+            label.isAccessibilityElement = !(label.accessibilityLabel ?? "").isEmpty
+            label.accessibilityTraits.insert(.image)
+        } else {
+            if symbolAccessibilityLabels.remove(ObjectIdentifier(label)) != nil {
+                label.accessibilityTraits.remove(.image)
+            }
+            label.isAccessibilityElement = label.accessibilityLabel?.isEmpty != true
+        }
+    }
+    #endif
+
     public struct BorderSideConfig {
         public var width: Double = 0
         public var color: UInt32 = 0
@@ -3652,6 +1857,7 @@ public final class NativelyIosHost {
 
     public final class NodeDecorationState {
         public var backgroundColor: UInt32?
+        var editorVisualHeight: Double?
         public var borderWidth: Double?
         public var borderColor: UInt32?
         public var borderStyle: Int = 1
@@ -3664,6 +1870,7 @@ public final class NativelyIosHost {
         public var gradientColors: String?
         public var gradientStops: String?
         public var shadows: [ShadowConfig] = []
+        public var imageCenterSlice: CGRect?
         public var imageUri: String?
         // DecorationImage defaults to BoxFit.scaleDown when it has no centre slice.
         public var imageFit: Int = 6
@@ -3689,8 +1896,13 @@ public final class NativelyIosHost {
         public var maskLayer: CAShapeLayer?
         public var loadedImage: UIImage?
         public var imageTask: URLSessionDataTask?
+        var imageLoadIdentity = NSObject()
+        var imageSourceToken: String?
+        var imageReported = false
+        var imageErrorCode = "decode"
         public var imageError: String?
     }
+    var nativeImageProperties: [UInt64: [String: NativelyValue]] = [:]
     private var decorationStates: [UInt64: NodeDecorationState] = [:]
 
     public func getDecorationState(nodeId: UInt64) -> NodeDecorationState? {
@@ -3707,13 +1919,16 @@ public final class NativelyIosHost {
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
         #endif
-        let viewport = view.bounds
+        var viewport = view.bounds
+        if let height = state.editorVisualHeight {
+            viewport = viewport.insetBy(dx: 0, dy: max(0, (viewport.height - CGFloat(height)) / 2))
+        }
         state.backgroundLayer?.frame = viewport
         state.foregroundLayer?.frame = viewport
         state.maskLayer?.frame = viewport
     }
 
-    private func getOrCreateDecorationState(nodeId: UInt64) -> NodeDecorationState {
+    func getOrCreateDecorationState(nodeId: UInt64) -> NodeDecorationState {
         if let state = decorationStates[nodeId] {
             return state
         }
@@ -3722,26 +1937,62 @@ public final class NativelyIosHost {
         return state
     }
 
+    #if canImport(UIKit)
+    func activeDetachedSearch(in route: UIViewController) -> NativelyAppBarSearch? {
+        for node in platformNodes.values {
+            if case .view(let bar as NativelyNavigationBarView) = node,
+               let search = bar.activeSearch(in: route) {
+                return search
+            }
+        }
+        return nil
+    }
+    #endif
+
     public func cleanupNodeResources(_ id: UInt64) {
-        if let tf = registry[id] as? NativelyTextField {
+        #if canImport(UIKit)
+        (nativeView(id) as? NativelyAppBarSearch)?.teardown()
+        (nativeView(id) as? NativelyTabShellView)?.detach()
+        if let table = nativeView(id) as? NativelyGroupedList {
+            table.onAction = nil
+            table.onMetrics = nil
+            table.onAnimationEnd = nil
+        }
+        if let bar = nativeView(id) as? NativelyNavigationBarView {
+            bar.detachSearch()
+            bar.setLegacyAccessory(nil)
+        }
+        if configuredButtonProperties[id] != nil {
+            (nativeView(id) as? UIButton)?.configurationUpdateHandler = nil
+        }
+        nativeItem(id)?.target = nil
+        nativeItem(id)?.action = nil
+        #endif
+        if let tf = nativeView(id) as? NativelyTextField {
             tf.cancelSystemTextInteractionRestoration()
             tf.nodeId = nil
             tf.host = nil
             _ = tf.resignFirstResponder()
         }
-        if let tv = registry[id] as? NativelyTextView {
+        if let tv = nativeView(id) as? NativelyTextView {
             tv.cancelSystemTextInteractionRestoration()
             tv.nodeId = nil
             tv.host = nil
             _ = tv.resignFirstResponder()
         }
-        if let scroll = registry[id] as? NativelyScrollView {
+        if let scroll = nativeView(id) as? NativelyScrollView {
+            #if canImport(UIKit)
+            scroll.endStatusBarScrollToTop()
+            scroll.viewportChanged = nil
+            #endif
             scroll.cancelActiveAnimation()
             scroll.delegate = nil
             scroll.onScroll = nil
             scroll.onScrollAnimationEnd = nil
         }
+        nativeImageProperties.removeValue(forKey: id)
         guard let state = decorationStates.removeValue(forKey: id) else { return }
+        state.imageLoadIdentity = NSObject()
         state.gradientLayer?.removeFromSuperlayer()
         state.gradientLayer = nil
         state.colorLayer?.removeFromSuperlayer()
@@ -3785,6 +2036,12 @@ public final class NativelyIosHost {
         if view is NativelyTextView || view is NativelyTextField {
             return nil
         }
+        #if canImport(UIKit)
+        // Every Text is a paragraph host; recycle it like the former UILabel.
+        if view is NativelyParagraph {
+            return "NativeParagraph"
+        }
+        #endif
         if view is UITextView {
             return "UITextView"
         }
@@ -3792,6 +2049,16 @@ public final class NativelyIosHost {
             return "UIView"
         }
         return nil
+    }
+
+    /// The UILabel that paints an iOS Text paragraph (ADR-0050). The macOS
+    /// compilation stub has no paragraph label.
+    private static func isParagraphLabel(_ view: UIView) -> Bool {
+        #if canImport(UIKit)
+        return view is NativelyParagraphLabel
+        #else
+        return false
+        #endif
     }
 
     private func takeRecycledPlatformView(
@@ -3824,7 +2091,49 @@ public final class NativelyIosHost {
     }
 
     private func createPlatformView(type: String) -> UIView {
+        #if canImport(UIKit)
+        if #available(iOS 26.0, *), let kind = NativelyGlassView.Kind(rawValue: type) {
+            return NativelyGlassView(kind: kind)
+        }
+        if type == "GlassContainer" { return NativelyGlassMaterialView() }
+        #endif
         switch type {
+        case "IndexedStack", "LegacyAccessoryFooter":
+            #if canImport(UIKit)
+            return NativelyHitChildrenView(role: type)
+            #else
+            return UIView()
+            #endif
+        case "UIImageView":
+            #if canImport(UIKit)
+            let image = NativelyImageView(); image.host = self; return image
+            #else
+            return UIView()
+            #endif
+        case "NativeCircularProgress":
+            #if canImport(UIKit)
+            return NativelyCircularProgress()
+            #else
+            return UIView()
+            #endif
+        case "NativeGroupedList":
+            #if canImport(UIKit)
+            return NativelyGroupedList()
+            #else
+            return UIView()
+            #endif
+        case "NativePlainList":
+            #if canImport(UIKit)
+            return NativelyPlainList()
+            #else
+            return UIView()
+            #endif
+        case "NativeListTile":
+            #if canImport(UIKit)
+            return NativelyStandaloneListTile()
+            #else
+            return UIView()
+            #endif
         case "UILabel":
             return NativelyLabel()
         case "UITextField":
@@ -3835,9 +2144,15 @@ public final class NativelyIosHost {
             #else
             return NativelyTextField()
             #endif
+        case "NativeParagraph":
+            #if canImport(UIKit)
+            return NativelyParagraph()
+            #else
+            return UIView()
+            #endif
         case "UITextView":
             #if canImport(UIKit)
-            let tv = UITextView()
+            let tv = NativelyPassiveTextView()
             tv.isEditable = false
             tv.isSelectable = true
             tv.isScrollEnabled = false
@@ -3863,13 +2178,15 @@ public final class NativelyIosHost {
             #if canImport(UIKit)
             // Use UIKit's semantic system button so the title tint remains
             // visible and adapts to the active iOS appearance.
-            return UIButton(type: .system)
+            return NativelyConfiguredButton(type: .system)
             #else
             return UIButton()
             #endif
         case "UIScrollView", "ScrollView":
             #if canImport(UIKit)
-            return NativelyScrollView(frame: .zero)
+            let scroll = NativelyScrollView(frame: .zero)
+            scroll.viewportChanged = { [weak self] in self?.refreshHostedSubtreeGeometry() }
+            return scroll
             #else
             return NativelyScrollView()
             #endif
@@ -3878,16 +2195,17 @@ public final class NativelyIosHost {
         }
     }
 
-    /// A recycled UIKit object may still have an active presentation-layer
-    /// transition from the logical item that previously owned it. Clear those
-    /// animations recursively and suppress implicit actions while rebinding so
-    /// the old text/title can never survive into a presented frame.
-    private func performRecycledRebindWithoutAnimation(
+    /// Initial attachment has no previous visible geometry to interpolate from.
+    /// Rebinding also must not retain a former owner's presentation-layer state.
+    /// Clear those animations and suppress actions while applying initial state;
+    /// retained views continue to participate in the surrounding UIKit animation.
+    private func performInitialApplicationWithoutAnimation(
         _ view: UIView,
         _ body: () -> Void
     ) {
         #if canImport(UIKit)
         func clearAnimations(_ current: UIView) {
+            guard animationsClearedThisBatch.insert(ObjectIdentifier(current)).inserted else { return }
             current.layer.removeAllAnimations()
             for child in current.subviews {
                 clearAnimations(child)
@@ -3911,7 +2229,7 @@ public final class NativelyIosHost {
     /// only the detached platform object is scrubbed for a later compatible ID.
     private func resetRecyclableView(_ view: UIView) {
         let defaults = recyclableViewDefaults[ObjectIdentifier(view)]
-        performRecycledRebindWithoutAnimation(view) {
+        performInitialApplicationWithoutAnimation(view) {
             view.removeFromSuperview()
             view.frame = .zero
             view.isHidden = defaults?.isHidden ?? false
@@ -3940,9 +2258,20 @@ public final class NativelyIosHost {
                 }
             }
 
+            #if canImport(UIKit)
+            // The label part waits for the batch's own properties; settled at
+            // the end of the batch (`paragraphsOwingLabelReset`).
+            if let paragraph = view as? NativelyParagraph {
+                paragraph.prepareForReuse(deferringLabel: true)
+                paragraphsOwingLabelReset.append(paragraph)
+            }
+            #endif
+
             if let label = view as? UILabel {
                 label.text = nil
                 #if canImport(UIKit)
+                (label as? NativelyLabel)?.hostedGlyph = nil
+                updateSymbolAccessibility(label)
                 label.textColor = defaults?.textColor ?? .label
                 label.font = UIFont.systemFont(ofSize: 14.0, weight: .regular)
                 label.numberOfLines = 0
@@ -4069,43 +2398,14 @@ public final class NativelyIosHost {
             return CGPath(ellipseIn: rect, transform: nil)
         }
         if let corners = state.borderRadiusCorners, corners.count == 8 {
-            let path = CGMutablePath()
-            let tlX = max(0, CGFloat(corners[0]) - radiusInset)
-            let tlY = max(0, CGFloat(corners[1]) - radiusInset)
-            let trX = max(0, CGFloat(corners[2]) - radiusInset)
-            let trY = max(0, CGFloat(corners[3]) - radiusInset)
-            let brX = max(0, CGFloat(corners[4]) - radiusInset)
-            let brY = max(0, CGFloat(corners[5]) - radiusInset)
-            let blX = max(0, CGFloat(corners[6]) - radiusInset)
-            let blY = max(0, CGFloat(corners[7]) - radiusInset)
+            let radii = corners.map { max(0, CGFloat($0) - radiusInset) }
 
-            let minX = rect.minX, maxX = rect.maxX
-            let minY = rect.minY, maxY = rect.maxY
-
-            let k: CGFloat = 0.5522847498307935
-            let invK = 1.0 - k
-
-            path.move(to: CGPoint(x: minX + tlX, y: minY))
-            path.addLine(to: CGPoint(x: maxX - trX, y: minY))
-            path.addCurve(to: CGPoint(x: maxX, y: minY + trY),
-                          control1: CGPoint(x: maxX - trX * invK, y: minY),
-                          control2: CGPoint(x: maxX, y: minY + trY * invK))
-            path.addLine(to: CGPoint(x: maxX, y: maxY - brY))
-            path.addCurve(to: CGPoint(x: maxX - brX, y: maxY),
-                          control1: CGPoint(x: maxX, y: maxY - brY * invK),
-                          control2: CGPoint(x: maxX - brX * invK, y: maxY))
-            path.addLine(to: CGPoint(x: minX + blX, y: maxY))
-            path.addCurve(to: CGPoint(x: minX, y: maxY - blY),
-                          control1: CGPoint(x: minX + blX * invK, y: maxY),
-                          control2: CGPoint(x: minX, y: maxY - blY * invK))
-            path.addLine(to: CGPoint(x: minX, y: minY + tlY))
-            path.addCurve(to: CGPoint(x: minX + tlX, y: minY),
-                          control1: CGPoint(x: minX, y: minY + tlY * invK),
-                          control2: CGPoint(x: minX + tlX * invK, y: minY))
-            path.closeSubpath()
-            return path
+            return Self.asymmetricRoundedRectPath(rect: rect, radii: radii)
         } else if state.borderRadius > 0 {
-            let radius = max(0, CGFloat(state.borderRadius) - radiusInset)
+            let radius = min(
+                max(0, CGFloat(state.borderRadius) - radiusInset),
+                min(rect.width, rect.height) / 2
+            )
             return CGPath(
                 roundedRect: rect,
                 cornerWidth: radius,
@@ -4115,6 +2415,55 @@ public final class NativelyIosHost {
         } else {
             return CGPath(rect: rect, transform: nil)
         }
+    }
+
+    static func asymmetricRoundedRectPath(rect: CGRect, radii: [CGFloat]) -> CGPath {
+        func fitScale(_ extent: CGFloat, _ first: CGFloat, _ second: CGFloat) -> CGFloat {
+            let sum = first + second
+            if sum.isFinite { return sum > extent ? extent / sum : 1 }
+            let largest = max(first, second)
+            return (extent / largest) / (1 + min(first, second) / largest)
+        }
+
+        // Scale every corner by the same factor when any pair overlaps.
+        let scale = min(
+            fitScale(rect.width, radii[0], radii[2]),
+            fitScale(rect.height, radii[3], radii[5]),
+            fitScale(rect.width, radii[4], radii[6]),
+            fitScale(rect.height, radii[7], radii[1])
+        )
+
+        let path = CGMutablePath()
+        let tlX = radii[0] * scale, tlY = radii[1] * scale
+        let trX = radii[2] * scale, trY = radii[3] * scale
+        let brX = radii[4] * scale, brY = radii[5] * scale
+        let blX = radii[6] * scale, blY = radii[7] * scale
+
+        let minX = rect.minX, maxX = rect.maxX
+        let minY = rect.minY, maxY = rect.maxY
+
+        let k: CGFloat = 0.5522847498307935
+        let invK = 1.0 - k
+
+        path.move(to: CGPoint(x: minX + tlX, y: minY))
+        path.addLine(to: CGPoint(x: maxX - trX, y: minY))
+        path.addCurve(to: CGPoint(x: maxX, y: minY + trY),
+                      control1: CGPoint(x: maxX - trX * invK, y: minY),
+                      control2: CGPoint(x: maxX, y: minY + trY * invK))
+        path.addLine(to: CGPoint(x: maxX, y: maxY - brY))
+        path.addCurve(to: CGPoint(x: maxX - brX, y: maxY),
+                      control1: CGPoint(x: maxX, y: maxY - brY * invK),
+                      control2: CGPoint(x: maxX - brX * invK, y: maxY))
+        path.addLine(to: CGPoint(x: minX + blX, y: maxY))
+        path.addCurve(to: CGPoint(x: minX, y: maxY - blY),
+                      control1: CGPoint(x: minX + blX * invK, y: maxY),
+                      control2: CGPoint(x: minX, y: maxY - blY * invK))
+        path.addLine(to: CGPoint(x: minX, y: minY + tlY))
+        path.addCurve(to: CGPoint(x: minX + tlX, y: minY),
+                      control1: CGPoint(x: minX, y: minY + tlY * invK),
+                      control2: CGPoint(x: minX + tlX * invK, y: minY))
+        path.closeSubpath()
+        return path
     }
 
     private func imageLogLabel(_ uri: String) -> String {
@@ -4130,6 +2479,12 @@ public final class NativelyIosHost {
     private static let diagnosticEventType = "__natively_diagnostic__"
 
     private func emitImageDiagnostic(_ message: String, nodeId: UInt64) {
+        emitDiagnostic(message, nodeId: nodeId)
+    }
+
+    /// Developer diagnostics for native-owned stages Dart cannot observe. The
+    /// message must not contain application text or query content.
+    func emitDiagnostic(_ message: String, nodeId: UInt64) {
         // Native stdout/stderr/unified logging is not reliably forwarded by the
         // managed Flutter runtime. Prefer the already-registered native-to-Dart
         // callback so diagnostics are emitted by Dart and are therefore visible
@@ -4161,25 +2516,42 @@ public final class NativelyIosHost {
     ) -> String {
         let message = "Natively Image Error [node=\(nodeId)] \(imageLogLabel(uri)): \(reason)"
         state.imageError = message
+        if state.imageSourceToken != nil { return message }
         emitImageDiagnostic(message, nodeId: nodeId)
         return message
     }
 
-    private func bundledAssetImage(named assetName: String, nodeId: UInt64) -> UIImage? {
+    private static let managedAssetImages = NSCache<NSString, UIImage>()
+
+    func bundledAssetImage(named assetName: String, nodeId: UInt64, bundle: Bundle = .main, managedOnly: Bool = false) -> UIImage? {
         let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+
+        // Bundled resources are immutable for the process lifetime. A list
+        // showing the same asset in every row otherwise resolves the bundle
+        // and checks the file system for each row; NSCache still yields under
+        // memory pressure. Keyed by bundle and asset before any path lookup.
+        let cacheKey = "\(bundle.bundlePath)\u{0}\(normalized)" as NSString
+        if let cached = Self.managedAssetImages.object(forKey: cacheKey) {
+            return cached
+        }
 
         // Assets declared under `natively.assets` are copied into one managed
         // folder reference so their project-relative keys stay intact without
         // adding every file individually to the Xcode project.
-        if let resourceRoot = Bundle.main.resourceURL {
+        if let resourceRoot = bundle.resourceURL {
             let managedURL = resourceRoot
                 .appendingPathComponent("NativelyAssets", isDirectory: true)
                 .appendingPathComponent(normalized)
             if FileManager.default.fileExists(atPath: managedURL.path),
-               let image = UIImage(contentsOfFile: managedURL.path) {
+               // UIKit shares immutable bundled resources and evicts unused images under
+               // memory pressure. Full paths keep distinct asset keys independent.
+               let image = UIImage(named: managedURL.path, in: bundle, compatibleWith: nil) {
+                Self.managedAssetImages.setObject(image, forKey: cacheKey)
                 return image
             }
         }
+
+        if managedOnly || getDecorationState(nodeId: nodeId)?.imageSourceToken != nil { return nil }
 
         // Keep direct Runner resources working for existing Natively projects.
         var candidates: [String] = [normalized]
@@ -4201,7 +2573,7 @@ public final class NativelyIosHost {
                 return image
             }
 
-            if let resourceRoot = Bundle.main.resourceURL {
+            if let resourceRoot = bundle.resourceURL {
                 let url = resourceRoot.appendingPathComponent(candidate)
                 if FileManager.default.fileExists(atPath: url.path),
                    let image = UIImage(contentsOfFile: url.path) {
@@ -4213,11 +2585,113 @@ public final class NativelyIosHost {
         return nil
     }
 
+    func loadNativeImageSource(uri: String, nodeId: UInt64) { loadImage(uri: uri, nodeId: nodeId) }
+
+    #if canImport(UIKit)
+    private var navigationArtwork: [UInt64: [Int: UInt64]] = [:]
+    private var navigationArtworkSources = Set<UInt64>()
+    private var navigationArtworkImages: [UInt64: UIImage] = [:]
+
+    private func releaseNavigationArtwork(for removed: Set<UInt64>) {
+        guard !navigationArtworkSources.isDisjoint(with: removed) ||
+            navigationArtwork.keys.contains(where: removed.contains) else { return }
+        let previousOwners = Set(navigationArtwork.keys)
+        navigationArtworkSources.subtract(removed)
+        navigationArtwork = navigationArtwork.compactMapValues {
+            let retained = $0.filter { !removed.contains($0.value) }
+            return retained.isEmpty ? nil : retained
+        }.filter { !removed.contains($0.key) }
+        projectNavigationArtwork(changed: [], previousOwners: previousOwners)
+    }
+
+    private func artworkDirtyNodes(_ commands: [NativelyCommand]) -> Set<UInt64> {
+        Set(commands.compactMap { command in
+            switch command {
+            case .setProperty(let id, _, _), .setFrame(let id, _, _, _, _):
+                return id
+            case .insertChild(let parent, _, _), .moveChild(let parent, _, _), .removeChild(let parent, _):
+                return parent
+            default:
+                return nil
+            }
+        })
+    }
+
+    private func projectNavigationArtwork(changed: Set<UInt64>, previousOwners: Set<UInt64> = []) {
+        guard !navigationArtwork.isEmpty || !previousOwners.isEmpty else { return }
+        let scale = rootView?.window?.screen.scale ?? UIScreen.main.scale
+        let sources = Set(navigationArtwork.values.flatMap { $0.values })
+        navigationArtworkImages = navigationArtworkImages.filter { sources.contains($0.key) }
+
+        let toolbarSources = Dictionary(uniqueKeysWithValues: navigationArtwork.compactMap { owner, images in
+            nativeItem(owner) == nil ? nil : images[0].map { ($0, owner) }
+        })
+        var dirty = Set<UInt64>()
+        for node in changed {
+            var ancestor: UInt64? = node
+            while let id = ancestor {
+                if sources.contains(id) { dirty.insert(id); break }
+                ancestor = nodeParents[id]
+            }
+        }
+        for (source, owner) in toolbarSources where changed.contains(owner) {
+            dirty.insert(source)
+        }
+        for source in sources where dirty.contains(source) || navigationArtworkImages[source]?.scale != scale {
+            guard let view = nativeView(source), view.superview == nil else { continue }
+            let image: UIImage?
+            if let owner = toolbarSources[source] {
+                image = captureToolbarArtwork(view, owner: owner, scale: scale)
+                if image == nil { navigationArtworkImages.removeValue(forKey: source) }
+            } else {
+                image = NativelyTabArtwork.capture(view, scale: scale)
+            }
+            if let image {
+                navigationArtworkImages[source] = image
+            }
+        }
+        for owner in previousOwners.union(navigationArtwork.keys) {
+            let images = (navigationArtwork[owner] ?? [:]).mapValues { navigationArtworkImages[$0] ?? UIImage() }
+            (nativeView(owner) as? NativelyNavigationBarView)?.projectArtwork(images)
+            (nativeView(owner) as? NativelyTabShellView)?.projectArtwork(images)
+            if let item = nativeItem(owner), let image = images[0], item.image !== image {
+                item.image = image
+                if #available(iOS 16.0, *), item.menuRepresentation != nil {
+                    updateSystemMenuOverflowItem(owner, item: item)
+                }
+            }
+        }
+    }
+
+    private func captureToolbarArtwork(_ view: UIView, owner: UInt64, scale: CGFloat) -> UIImage? {
+        guard let rootView, let item = nativeItem(owner), item.customView == nil else { return nil }
+        if #available(iOS 17.0, *),
+           case .intValue(let profile)? = configuredButtonProperties[owner]?["buttonArtworkProfile"] {
+            var appearance = NativelyMeasurementHost.ButtonConfiguration(title: "", direction: 1)
+            appearance.family = 2
+            appearance.profile = UInt16(profile)
+            let category = rootView.traitCollection.preferredContentSizeCategory
+            let tint = item.tintColor ?? rootView.tintColor ?? .label
+            func resolveGlyphs(_ current: UIView) {
+                (current as? NativelyLabel)?.refreshHostedGlyph(appearance, category: category, tint: tint)
+                current.subviews.forEach(resolveGlyphs)
+            }
+            resolveGlyphs(view)
+        }
+        return NativelyTabArtwork.capture(view, scale: scale, maximum: rootView.bounds.size)
+    }
+
+    #endif
+
     private func loadImage(uri: String, nodeId: UInt64) {
-        guard let view = registry[nodeId] else { return }
+        guard let view = nativeView(nodeId) else { return }
         let state = getOrCreateDecorationState(nodeId: nodeId)
         state.imageTask?.cancel()
         state.imageTask = nil
+
+        let loadIdentity = NSObject()
+        state.imageLoadIdentity = loadIdentity
+        state.imageErrorCode = "decode"
 
         // A provider change must not leave stale pixels from the previous image.
         state.loadedImage = nil
@@ -4250,9 +2724,10 @@ public final class NativelyIosHost {
                 guard let self, let view else { return }
 
                 DispatchQueue.main.async {
-                    guard self.registry[nodeId] === view, state.imageUri == uri else { return }
+                    guard self.nativeView(nodeId) === view, state.imageUri == uri, state.imageLoadIdentity === loadIdentity else { return }
 
                     if let error {
+                        state.imageErrorCode = "transport"
                         self.reportImageError(
                             state: state,
                             nodeId: nodeId,
@@ -4268,6 +2743,7 @@ public final class NativelyIosHost {
                     let contentType = http?.value(forHTTPHeaderField: "Content-Type") ?? "unknown"
 
                     if let status, !(200...299).contains(status) {
+                        state.imageErrorCode = "http"
                         self.reportImageError(
                             state: state,
                             nodeId: nodeId,
@@ -4307,14 +2783,20 @@ public final class NativelyIosHost {
                     state.loadedImage = image
                     state.imageError = nil
                     self.applyDecorationLayers(view: view, nodeId: nodeId)
+                    #if canImport(UIKit)
+                    if state.imageSourceToken == nil {
+                        self.projectNavigationArtwork(changed: [nodeId])
+                    }
+                    #endif
                 }
             }
             state.imageTask = task
             task.resume()
 
         } else if uri.hasPrefix("asset://") {
+            state.imageErrorCode = "asset"
             let assetName = String(uri.dropFirst("asset://".count))
-            if let image = bundledAssetImage(named: assetName, nodeId: nodeId) {
+            if let image = bundledAssetImage(named: assetName, nodeId: nodeId, managedOnly: state.imageCenterSlice != nil) {
                 state.loadedImage = image
                 state.imageError = nil
             } else {
@@ -4475,15 +2957,23 @@ public final class NativelyIosHost {
     public func applyDecorationLayers(view: UIView, nodeId: UInt64) {
         guard let state = decorationStates[nodeId] else { return }
         #if canImport(UIKit)
+        if state.imageSourceToken != nil { notifyNativeImage(state, nodeId: nodeId); return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
         #endif
         // Only the outer planes follow UIScrollView's bounds origin. Their
         // children and paths use local coordinates or the offset is doubled.
-        let viewport = view.bounds
+        var viewport = view.bounds
+        if let height = state.editorVisualHeight {
+            viewport = viewport.insetBy(dx: 0, dy: max(0, (viewport.height - CGFloat(height)) / 2))
+        }
         let bounds = CGRect(origin: .zero, size: viewport.size)
         let path = buildAsymmetricPath(rect: bounds, state: state)
+        let hasShapedOutline = state.shape != 0 || state.isClipOval ||
+            state.borderRadius > 0 || state.borderRadiusCorners != nil
+        let needsColorLayer = hasShapedOutline || state.backgroundBlendMode != nil
+        let rectangularFill = needsColorLayer ? nil : state.backgroundColor.map { argbToUIColor($0) }
 
         // 1. Decoration paint planes.
         //
@@ -4519,11 +3009,7 @@ public final class NativelyIosHost {
 
             state.foregroundLayer?.frame = viewport
             view.backgroundColor = nil
-            if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
-                state.foregroundLayer?.backgroundColor = argbToUIColor(bg).cgColor
-            } else {
-                state.foregroundLayer?.backgroundColor = nil
-            }
+            state.foregroundLayer?.backgroundColor = rectangularFill?.cgColor
         } else {
             state.foregroundLayer?.removeFromSuperlayer()
             state.foregroundLayer = nil
@@ -4541,43 +3027,31 @@ public final class NativelyIosHost {
             }
 
             state.backgroundLayer?.frame = viewport
-            if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
-                view.backgroundColor = argbToUIColor(bg)
-            } else {
-                // Removing a decoration colour must not leave UIKit's previous
-                // UIView background behind.
-                view.backgroundColor = nil
-            }
+            let usesEditorPlane = state.editorVisualHeight != nil
+            view.backgroundColor = usesEditorPlane ? nil : rectangularFill
+            state.backgroundLayer?.backgroundColor = usesEditorPlane ? rectangularFill?.cgColor : nil
         }
 
         let hostLayer: CALayer = state.isForeground
             ? (state.foregroundLayer ?? view.layer)
             : (state.backgroundLayer ?? view.layer)
 
-        // A compositing filter must be scoped to decoration paint, rather than
-        // UIView/CALayer ownership that also contains child content.  A plain
-        // UIColor background cannot carry that filter, so it becomes a retained
-        // decoration sublayer only while a background blend mode is active.
-        if let bg = state.backgroundColor, state.backgroundBlendMode != nil {
-            let cl = state.colorLayer ?? CALayer()
-            cl.frame = bounds
-            cl.backgroundColor = argbToUIColor(bg).cgColor
-            cl.mask = {
-                let mask = CAShapeLayer()
-                mask.path = path
-                return mask
-            }()
-            if cl.superlayer !== hostLayer {
-                cl.removeFromSuperlayer()
-                hostLayer.insertSublayer(cl, at: 0)
+        // Shape and compositing belong to the fill plane. The view's mask
+        // is reserved for explicit clipping, which also affects child views.
+        if let bg = state.backgroundColor, needsColorLayer {
+            let fill = (state.colorLayer as? CAShapeLayer) ?? CAShapeLayer()
+            fill.frame = bounds
+            fill.path = path
+            fill.fillColor = argbToUIColor(bg).cgColor
+            if fill.superlayer !== hostLayer {
+                fill.removeFromSuperlayer()
+                hostLayer.insertSublayer(fill, at: 0)
             }
-            state.colorLayer = cl
+            state.colorLayer = fill
         } else {
             state.colorLayer?.removeFromSuperlayer()
             state.colorLayer = nil
         }
-
-        // 2. Background Color (applied in foreground logic above)
 
         // 3. Transform with pivot / alignment / origin
         if let s = state.rawTransformString {
@@ -4615,15 +3089,12 @@ public final class NativelyIosHost {
             view.layer.transform = CATransform3DIdentity
         }
 
-        // 4. Corner radius on the owning view.
-        //
-        // Borders are intentionally NOT rendered through view.layer.borderWidth.
+        // 4. Clear the owning view's border and corner radius.
         // CALayer's built-in border paints above subview layers, which violates
         // Flutter DecoratedBox.background ordering: a child must be able to
         // paint over a background border. All Phase 9 borders are rendered into
         // the selected background/foreground decoration plane below.
-        let isUniformRect = state.shape == 0 && state.borderRadiusCorners == nil
-        view.layer.cornerRadius = isUniformRect ? CGFloat(state.borderRadius) : 0
+        view.layer.cornerRadius = 0
         view.layer.borderWidth = 0
         view.layer.borderColor = nil
 
@@ -4738,9 +3209,15 @@ public final class NativelyIosHost {
                 }
             }
 
-            let gMask = CAShapeLayer()
-            gMask.path = path
-            gl.mask = gMask
+            if hasShapedOutline {
+                let mask = CAShapeLayer()
+                mask.path = path
+                gl.mask = mask
+            } else {
+                // A rectangular gradient already paints inside its own bounds.
+                // A destination-sized path would clip it during a native resize.
+                gl.mask = nil
+            }
 
             // The same decoration state may move between the background view
             // layer and the retained foreground layer.  A non-nil superlayer
@@ -4760,7 +3237,7 @@ public final class NativelyIosHost {
             let il = state.imageLayer ?? CALayer()
             il.sublayers?.removeAll()
             let rawSize = CGSize(width: CGFloat(img.cgImage?.width ?? 100), height: CGFloat(img.cgImage?.height ?? 100))
-            let sFactor = CGFloat(max(0.001, state.imageScale))
+            let sFactor = CGFloat(state.imageCenterSlice == nil ? max(0.001, state.imageScale) : state.imageScale)
             let logicalSize = CGSize(width: rawSize.width / sFactor, height: rawSize.height / sFactor)
             let destRect = calculateImageDestRect(bounds: bounds, imgSize: logicalSize, fit: state.imageFit, alignment: state.imageAlignment)
 
@@ -4821,6 +3298,22 @@ public final class NativelyIosHost {
                 single.frame = destRect
                 single.contents = img.cgImage
                 single.contentsGravity = .resize
+                #if canImport(UIKit)
+                if let slice = state.imageCenterSlice {
+                    // CALayer's grid uses source-pixel centers. UIKit's native
+                    // resizable image mapping includes this half-pixel inset;
+                    // using pixel edges blends cap colors across the stretch.
+                    let sourceWidth = rawSize.width
+                    let sourceHeight = rawSize.height
+                    single.contentsScale = sFactor
+                    single.contentsCenter = CGRect(
+                        x: (slice.minX * sFactor + 0.5) / sourceWidth,
+                        y: (slice.minY * sFactor + 0.5) / sourceHeight,
+                        width: max(0, slice.width * sFactor - 1) / sourceWidth,
+                        height: max(0, slice.height * sFactor - 1) / sourceHeight
+                    )
+                }
+                #endif
                 il.addSublayer(single)
             }
 
@@ -4839,8 +3332,11 @@ public final class NativelyIosHost {
         }
 
         // 8. Borders
-        for b in state.borderLayers {
-            b.removeFromSuperlayer()
+        // The inside ring is a single contour that can follow an animated
+        // resize only if it stays attached to its paint plane.
+        let retainedRing = state.perSideBorders == nil ? state.borderLayers.first as? CAShapeLayer : nil
+        for border in state.borderLayers where border !== retainedRing {
+            border.removeFromSuperlayer()
         }
         state.borderLayers.removeAll()
 
@@ -4914,14 +3410,18 @@ public final class NativelyIosHost {
                 )
             }
 
-            let bl = CAShapeLayer()
+            let bl = retainedRing ?? CAShapeLayer()
             bl.frame = bounds
             bl.path = ringPath
             bl.fillRule = .evenOdd
             bl.fillColor = argbToUIColor(argb).cgColor
             bl.strokeColor = nil
-            hostLayer.addSublayer(bl)
+            if bl.superlayer !== hostLayer {
+                hostLayer.addSublayer(bl)
+            }
             state.borderLayers.append(bl)
+        } else {
+            retainedRing?.removeFromSuperlayer()
         }
 
         // 9. Blend Mode.  The filter belongs to the decoration paint layers,
@@ -4960,9 +3460,51 @@ public final class NativelyIosHost {
         }
     }
 
-    public init() {
-        #if canImport(UIKit)
+    public override init() { super.init() }
+
+    #if canImport(UIKit)
+    private func ensureEnvironmentObservers() {
+        guard let rootView, environmentObservers.isEmpty else { return }
+        if #available(iOS 17.0, *) {
+            // Controller trait callbacks can precede the root view's new traits.
+            // Observe the same view sampleEnvironment reads, without depending
+            // on an incidental geometry or keyboard update to publish brightness.
+            MainActor.assumeIsolated {
+                let registration = rootView.registerForTraitChanges([
+                    UITraitUserInterfaceStyle.self, UITraitLegibilityWeight.self
+                ]) {
+                    [weak self] (view: UIView, previous: UITraitCollection) in
+                    let weightChanged = view.traitCollection.legibilityWeight != previous.legibilityWeight
+                    _ = self?.updateEnvironment(forceMeasurementContext: weightChanged)
+                }
+                environmentTraitCleanup = { [weak rootView] in
+                    MainActor.assumeIsolated { rootView?.unregisterForTraitChanges(registration) }
+                }
+            }
+        }
+        keyboardObservation = NativelyKeyboardObservation(in: rootView) { [weak self] frame in
+            guard let self, self.keyboardFrameInScreen != frame else { return }
+            self.keyboardFrameInScreen = frame
+            _ = self.updateEnvironment()
+            for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
+            // Environment callbacks have unwound. Offer existing pending work
+            // while UIKit's current layout/animation transaction is still open.
+            // RuntimeSession keeps the idle guard; no deferred timing is saved.
+            "__natively_runtime_frame__".withCString { self.eventDispatcher?(0, $0, nil, 0) }
+        }
         let center = NotificationCenter.default
+        for name in [UIAccessibility.reduceMotionStatusDidChangeNotification,
+                     UIAccessibility.darkerSystemColorsStatusDidChangeNotification] {
+            environmentObservers.append(center.addObserver(forName: name, object: nil, queue: .main) {
+                [weak self] _ in _ = self?.updateEnvironment()
+            })
+        }
+        for name in [UIApplication.didBecomeActiveNotification, NSLocale.currentLocaleDidChangeNotification,
+                     UIAccessibility.boldTextStatusDidChangeNotification] {
+            environmentObservers.append(center.addObserver(forName: name, object: nil, queue: .main) {
+                [weak self] _ in _ = self?.updateEnvironment(forceMeasurementContext: true)
+            })
+        }
         environmentObservers.append(
             center.addObserver(
                 forName: UIResponder.keyboardWillChangeFrameNotification,
@@ -4970,23 +3512,14 @@ public final class NativelyIosHost {
                 queue: .main
             ) { [weak self] notification in
                 guard let self else { return }
-                let previousFrame = self.keyboardFrameInScreen
-                self.keyboardFrameInScreen = notification.userInfo?[
+                let targetFrame = notification.userInfo?[
                     UIResponder.keyboardFrameEndUserInfoKey
                 ] as? CGRect
-                let snapshot = self.sampleEnvironment()
-                let stillOccluded = snapshot.viewInsetsLeft > 0 ||
-                    snapshot.viewInsetsTop > 0 ||
-                    snapshot.viewInsetsRight > 0 ||
-                    snapshot.viewInsetsBottom > 0
-                if stillOccluded {
-                    _ = self.updateEnvironment()
-                } else {
-                    // A will-change notification carries the final off-screen
-                    // frame before the dismissal animation completes. Keep the
-                    // old Dart occlusion until keyboardDidHide, but start
-                    // returning any keyboard-only scroll range to its normal
-                    // extent now so the content settles alongside the keyboard.
+                let target = targetFrame.map { rootView.convert($0, from: nil) }
+                if target == nil || target!.minY >= rootView.bounds.maxY {
+                    // Notification timing belongs only to existing native
+                    // focused-scroll cleanup. Dart receives observed guide
+                    // geometry, never this future target or duration.
                     let durationSeconds = (notification.userInfo?[
                         UIResponder.keyboardAnimationDurationUserInfoKey
                     ] as? NSNumber)?.doubleValue ?? 0.25
@@ -5007,13 +3540,13 @@ public final class NativelyIosHost {
                     default:
                         curveId = 4
                     }
-                    for view in self.registry.values {
+                    for node in self.platformNodes.values {
+                        guard case .view(let view) = node else { continue }
                         (view as? NativelyScrollView)?.beginKeyboardRangeCleanup(
                             durationMicros: durationMicros,
                             curveId: curveId
                         )
                     }
-                    self.keyboardFrameInScreen = previousFrame
                 }
             }
         )
@@ -5024,11 +3557,21 @@ public final class NativelyIosHost {
                 queue: .main
             ) { [weak self] _ in
                 guard let self else { return }
+
+                // didHide reports a past hide. Moving focus between editors can
+                // briefly start a hide that UIKit cancels; its didHide then
+                // arrives while the keyboard is back on screen. The live
+                // keyboard layout guide is authoritative.
+                if self.keyboardObservation?.visibleKeyboardFrame != nil { return }
+
                 self.keyboardFrameInScreen = nil
-                for view in self.registry.values {
+                for node in self.platformNodes.values {
+                    guard case .view(let view) = node else { continue }
                     (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden(animated: true)
+                    (view as? NativelyPlainList)?.clearKeyboardRangeWhenHidden()
                 }
                 _ = self.updateEnvironment()
+                for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
             }
         )
         environmentObservers.append(
@@ -5037,18 +3580,26 @@ public final class NativelyIosHost {
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                _ = self?.updateEnvironment()
+                _ = self?.updateEnvironment(forceMeasurementContext: true)
             }
         )
-        #endif
     }
+
+    private func disposeEnvironmentObservers() {
+        environmentTraitCleanup?()
+        environmentTraitCleanup = nil
+        keyboardObservation?.stopObserving()
+        keyboardObservation = nil
+        keyboardFrameInScreen = nil
+        let center = NotificationCenter.default
+        for observer in environmentObservers { center.removeObserver(observer) }
+        environmentObservers.removeAll()
+    }
+    #endif
 
     deinit {
         #if canImport(UIKit)
-        let center = NotificationCenter.default
-        for observer in environmentObservers {
-            center.removeObserver(observer)
-        }
+        disposeEnvironmentObservers()
         #endif
     }
 
@@ -5064,7 +3615,7 @@ public final class NativelyIosHost {
         }
         #endif
 
-        guard let view = registry[nodeId] else {
+        guard let view = nativeView(nodeId) else {
             return .unknownNodeId
         }
         guard nodeParents[nodeId] == nil else {
@@ -5079,7 +3630,7 @@ public final class NativelyIosHost {
         #endif
 
         if let previous = mountedContentRoot, previous != nodeId {
-            registry[previous]?.removeFromSuperview()
+            nativeView(previous)?.removeFromSuperview()
         }
         mountedContentRoot = nodeId
 
@@ -5092,12 +3643,199 @@ public final class NativelyIosHost {
 
     // MARK: - Mutation Application (Two-Phase Commit)
 
+    private func applyViewFrame(_ frame: CGRect, to view: UIView, nodeId: UInt64) {
+        #if canImport(UIKit)
+        let previousBounds = view.bounds
+        let decoration = decorationStates[nodeId]
+        let retainedGradient = decoration?.gradientLayer
+        let shapePaths = UIView.areAnimationsEnabled && UIView.inheritedAnimationDuration > 0 &&
+            view.frame.size != frame.size ? retainedDecorationShapes(decoration) : []
+        #endif
+
+        view.frame = frame
+        applyDecorationLayers(view: view, nodeId: nodeId)
+
+        #if canImport(UIKit)
+        let resized = view.bounds.size != previousBounds.size
+        if resized, let image = view as? NativelyImageView,
+           view.window != nil, UIView.inheritedAnimationDuration > 0 {
+            // A later layout pass can run after UIKit closes the animated
+            // resize. Resolve the pixel frame while the clip is also resizing.
+            image.setNeedsLayout()
+            image.layoutIfNeeded()
+        }
+        if resized, view.bounds.origin == previousBounds.origin {
+            let gradient = retainedGradient === decoration?.gradientLayer ? retainedGradient : nil
+            synchronizeDecorationResize(gradient, shapePaths: shapePaths, with: view)
+        }
+        #endif
+    }
+
+    #if canImport(UIKit)
+    private func retainedDecorationShapes(_ state: NodeDecorationState?) -> [(CAShapeLayer, CGPath)] {
+        guard let state else { return [] }
+
+        let ring = state.perSideBorders == nil ? state.borderLayers.first as? CAShapeLayer : nil
+        return [state.maskLayer, state.colorLayer as? CAShapeLayer, ring].compactMap { layer in
+            guard let layer, let path = layer.presentation()?.path ?? layer.path else { return nil }
+
+            return (layer, path)
+        }
+    }
+
+    private func synchronizeDecorationResize(
+        _ gradient: CAGradientLayer?, shapePaths: [(CAShapeLayer, CGPath)], with view: UIView
+    ) {
+        guard gradient != nil || !shapePaths.isEmpty,
+              UIView.areAnimationsEnabled, UIView.inheritedAnimationDuration > 0,
+              let nativeSize = view.layer.animation(forKey: "bounds.size") as? CABasicAnimation,
+              nativeSize.keyPath == "bounds.size", nativeSize.isAdditive,
+              let from = nativeSize.fromValue as? NSValue, let to = nativeSize.toValue as? NSValue,
+              let size = nativeSize.copy() as? CABasicAnimation,
+              let center = nativeSize.copy() as? CABasicAnimation else { return }
+
+        // A paint layer fills local bounds. Its center moves by half the
+        // native size delta, independent of motion of its owning UIView.
+        size.delegate = nil
+        center.delegate = nil
+        center.keyPath = "position"
+        center.fromValue = NSValue(cgPoint: CGPoint(x: from.cgSizeValue.width / 2,
+                                                   y: from.cgSizeValue.height / 2))
+        center.toValue = NSValue(cgPoint: CGPoint(x: to.cgSizeValue.width / 2,
+                                                 y: to.cgSizeValue.height / 2))
+
+        func animateFrame(_ layer: CALayer) {
+            layer.add(size, forKey: "bounds.size")
+            layer.add(center, forKey: "position")
+        }
+
+        var paintPlane: CALayer?
+        if let gradient, gradient.mask == nil, CATransform3DIsIdentity(gradient.transform),
+           let plane = gradient.superlayer, plane.superlayer === view.layer,
+           plane.bounds.size == view.bounds.size, gradient.bounds.size == view.bounds.size {
+            animateFrame(gradient)
+            paintPlane = plane
+        }
+
+        func elements(_ path: CGPath) -> [CGPathElementType] {
+            var result: [CGPathElementType] = []
+            path.applyWithBlock { result.append($0.pointee.type) }
+            return result
+        }
+
+        for (shape, previousPath) in shapePaths {
+            let plane = shape.superlayer
+            let attached = shape === view.layer.mask || plane?.superlayer === view.layer
+            guard attached, shape.bounds.size == view.bounds.size,
+                  let path = shape.path, elements(previousPath) == elements(path),
+                  let contour = nativeSize.copy() as? CABasicAnimation else { continue }
+
+            if let plane, plane.superlayer === view.layer, plane.bounds.size == view.bounds.size {
+                paintPlane = plane
+            }
+            animateFrame(shape)
+
+            // Core Animation interpolates contours with matching elements.
+            // A clipping or border topology change keeps its ordinary update.
+            contour.delegate = nil
+            contour.keyPath = "path"
+            contour.isAdditive = false
+            contour.fromValue = previousPath
+            contour.toValue = path
+            contour.byValue = nil
+            shape.add(contour, forKey: "path")
+        }
+        if let paintPlane { animateFrame(paintPlane) }
+    }
+    #endif
+
+    #if canImport(UIKit)
+    private func prepareStandaloneAccessoryFrames(
+        footer: UInt64, root: UInt64, view: UIView, environment: [UInt8]
+    ) {
+        guard Thread.isMainThread, mutationApplicationDepth == 0,
+              standaloneAccessoryOffer == nil,
+              !NativelyMeasurementHost.isMeasuring,
+              let callback = s_standaloneAccessoryLayoutPreparer,
+              let bar = nativeView(footer) as? NativelyNavigationBarView,
+              bar.configuration?.accessoryRoot == root, nativeView(root) === view,
+              registeredEvents.contains(EventKey(nodeId: footer, eventType: "tabAccessoryViewport")),
+              !isStagedPublicationNode(footer), !isPublicationHeldNode(footer),
+              !isStagedPublicationNode(root), !isPublicationHeldNode(root),
+              !(childrenMap[root] ?? []).isEmpty
+        else { return }
+
+        standaloneAccessoryOffer = StandaloneAccessoryOffer(
+            footer: footer, root: root, rootView: view, bounds: view.bounds
+        )
+        let status = environment.withUnsafeBufferPointer { bytes in
+            callback(footer, root, bytes.baseAddress, UInt64(bytes.count))
+        }
+        let applied = standaloneAccessoryOffer?.applied == true
+        standaloneAccessoryOffer = nil
+        if applied {
+            assert(status == 0, "Applied accessory frames must be acknowledged before returning.")
+            scheduleRuntimeFrame()
+        }
+    }
+
+    fileprivate func applyStandaloneAccessoryFrames(
+        footer: UInt64, root: UInt64, buffer: UnsafeRawBufferPointer
+    ) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        guard mutationApplicationDepth == 0, !NativelyMeasurementHost.isMeasuring,
+              let offer = standaloneAccessoryOffer, !offer.used,
+              offer.footer == footer, offer.root == root,
+              let bar = nativeView(footer) as? NativelyNavigationBarView,
+              bar.configuration?.accessoryRoot == root,
+              nativeView(root) === offer.rootView,
+              offer.rootView.window != nil, offer.rootView.bounds == offer.bounds,
+              !isPublicationHeldNode(footer), !isStagedPublicationNode(footer),
+              !isPublicationHeldNode(root), !isStagedPublicationNode(root)
+        else { return .invalidGeometry }
+        standaloneAccessoryOffer?.used = true
+
+        // Build the current frame-bearing set from the canonical hierarchy.
+        // UIKit-managed descendants and unrelated nodes may never be written.
+        var expected: [UInt64: UIView] = [:]
+        var parents = [(root, offer.rootView)]
+        while let (parentId, parent) = parents.popLast() {
+            for id in childrenMap[parentId] ?? [] {
+                guard id != root, id != footer, expected[id] == nil,
+                      nodeParents[id] == parentId,
+                      let child = nativeView(id), child.superview === parent,
+                      !isPublicationHeldNode(id), !isStagedPublicationNode(id)
+                else { return .invalidParent }
+                expected[id] = child
+                parents.append((id, child))
+            }
+        }
+
+        let frames: [(UInt64, CGRect)]
+        do {
+            frames = try decoder.decodeStandaloneAccessoryFrames(
+                buffer: buffer, expected: Set(expected.keys)
+            )
+        }
+        catch let error as NativelyWireError { return error }
+        catch { return .truncatedBuffer }
+
+        for (id, frame) in frames {
+            let view = expected[id]!
+            if view.frame != frame { applyViewFrame(frame, to: view, nodeId: id) }
+        }
+        standaloneAccessoryOffer?.applied = true
+        return .ok
+    }
+    #endif
+
     /// Atomically validates and applies a binary mutation buffer.
     public func applyMutations(buffer: UnsafeRawBufferPointer) -> NativelyWireError {
         #if canImport(UIKit)
         guard Thread.isMainThread else {
             return .threadViolation
         }
+        guard standaloneAccessoryOffer == nil else { return .invalidGeometry }
         #endif
 
         let commands: [NativelyCommand]
@@ -5108,7 +3846,6 @@ public final class NativelyIosHost {
         } catch {
             return .truncatedBuffer
         }
-
         if commands.count == 1 {
             switch commands[0] {
             case .publicationStage(let command): return stagePublication(command)
@@ -5130,12 +3867,129 @@ public final class NativelyIosHost {
         return applyDecodedMutations(commands)
     }
 
+#if canImport(UIKit)
+    private func reconcilePublishedStandaloneScrolls() {
+        guard #available(iOS 27.0, *) else { return }
+        for event in registeredEvents where event.eventType == "tabHostedScroll" {
+            guard let bar = nativeView(event.nodeId) as? NativelyNavigationBarView,
+                  bar.configuration?.hostsPrimaryScroll == true else { continue }
+            bar.reconcileHostedPrimaryScroll()
+        }
+    }
+
+    private func retireAffectedHostedScrolls(_ commands: [NativelyCommand]) -> [UInt64: NativelyNavigationBarView] {
+        var editedParents = Set<UInt64>()
+        var relocated = Set<UInt64>()
+        for command in commands {
+            switch command {
+            case .insertChild(let parent, let child, _), .moveChild(let parent, let child, _),
+                 .removeChild(let parent, let child):
+                editedParents.insert(parent)
+                relocated.insert(child)
+            case .deleteNode(let node):
+                relocated.insert(node)
+            default:
+                break
+            }
+        }
+
+        func relocatesAncestor(of node: UInt64) -> Bool {
+            var ancestor: UInt64? = node
+            while let current = ancestor {
+                if relocated.contains(current) { return true }
+                ancestor = nodeParents[current]
+            }
+            return false
+        }
+
+        var remaining: [UInt64: NativelyNavigationBarView] = [:]
+        for event in registeredEvents where event.eventType == "tabHostedScroll" {
+            let id = event.nodeId
+            guard let bar = nativeView(id) as? NativelyNavigationBarView,
+                  let scroll = bar.hostedPrimaryScroll else { continue }
+            // Restore before a canonical sibling index is consumed or an
+            // ancestor is released. Changes inside the scroll retain its slot.
+            if nodeParents[scroll].map(editedParents.contains) == true ||
+                relocatesAncestor(of: scroll) || relocatesAncestor(of: id) {
+                bar.restoreHostedPrimaryScroll()
+            } else {
+                remaining[scroll] = bar
+            }
+        }
+        return remaining
+    }
+
+    private func standaloneTabScrolls(
+        commands: [NativelyCommand], nodes: Set<UInt64>, types: [UInt64: String],
+        parents: [UInt64: UInt64], children: [UInt64: [UInt64]]
+    ) -> [UInt64: UInt64]? {
+        var configurations: [UInt64: NativelyNavigationBarView.Configuration] = [:]
+        for id in nodes where types[id] == "NavigationBar" {
+            configurations[id] = (nativeView(id) as? NativelyNavigationBarView)?.configuration
+        }
+        for command in commands {
+            if case .setProperty(let id, "navigationBar", .stringValue(let encoded)) = command,
+               nodes.contains(id), types[id] == "NavigationBar" {
+                configurations[id] = NativelyNavigationBarView.Configuration.decode(encoded)
+            }
+        }
+        for (bar, configuration) in configurations {
+            // The final destination is Search only when its detached editor is attached.
+            let hasSearch = children[bar]?.isEmpty == false
+            if hasSearch && configuration.prominentDestinationIndex == configuration.destinations.count - 1 {
+                return nil
+            }
+            if let customization = configuration.customization,
+               customization.entries.count != configuration.destinations.count - (hasSearch ? 1 : 0) {
+                return nil
+            }
+        }
+        let observations = configurations.compactMapValues(\.primaryScroll)
+        if observations.isEmpty { return [:] }
+
+        func isScroll(_ node: UInt64) -> Bool {
+            types[node] == "UIScrollView" || types[node] == "ScrollView"
+        }
+
+        let referenced = Set(observations.values)
+        var horizontal = Set(referenced.filter { id in
+            (nativeView(id) as? NativelyScrollView)?.scrollDirection == 1
+        })
+        for command in commands {
+            if case .setProperty(let id, "scrollDirection", let value) = command,
+               referenced.contains(id) {
+                if value == .intValue(1) { horizontal.insert(id) }
+                else { horizontal.remove(id) }
+            }
+        }
+
+        let routeRoots = Set(pageNavigators.values.flatMap(\.ownedRoots))
+        for (bar, scroll) in observations {
+            guard nodes.contains(scroll), isScroll(scroll), !horizontal.contains(scroll),
+                  let scope = parents[bar] else {
+                return nil
+            }
+            var ancestor = parents[scroll]
+            while let current = ancestor, current != scope {
+                if isScroll(current) || routeRoots.contains(current) { return nil }
+                ancestor = parents[current]
+            }
+            guard ancestor == scope else { return nil }
+        }
+        return observations
+    }
+#endif
+
     private func applyDecodedMutations(
         _ commands: [NativelyCommand],
         stagingBoundary: UInt64? = nil,
         publishingBoundary: UInt64? = nil,
         validateOnly: Bool = false
     ) -> NativelyWireError {
+        #if canImport(UIKit)
+        mutationApplicationDepth += 1
+        defer { mutationApplicationDepth -= 1 }
+        #endif
 
         let openings = commands.compactMap { command -> NativelyPublicationOpen? in
             if case .publicationOpen(let open) = command { return open }
@@ -5150,40 +4004,167 @@ public final class NativelyIosHost {
         }
 
         // Shadow state for Phase A validation.
-        var nodes = Set(registry.keys)
-        var types = registry.mapValues { view -> String in
+        var nodes = Set(platformNodes.keys)
+        var shadowPassiveText = Set(platformNodes.compactMap { id, node -> UInt64? in
+            guard case .view(let view) = node, let text = view as? UITextView,
+                  !(view is NativelyTextView), !text.isSelectable else { return nil }
+            return id
+        })
+        var shadowHostedGlyphs = Set<UInt64>()
+        var types = platformNodes.compactMapValues { node -> String? in
+            guard case .view(let view) = node else { return nil }
+            #if canImport(UIKit)
+            if view is NativelyImageView { return "UIImageView" }
+            if view is NativelyParagraph { return "NativeParagraph" }
+            if view is NativelyGroupedList { return "NativeGroupedList" }
+            if view is NativelyPlainList { return "NativePlainList" }
+            if view is NativelyStandaloneListTile { return "NativeListTile" }
+
+
+            if view is NativelyNavigationBarView { return "NavigationBar" }
+            if view is NativelyTabShellView { return "NavigationShell" }
+            #endif
             if view is NativelyTextView { return "NativelyTextView" }
             if view is UILabel { return "UILabel" }
             if view is UITextView { return "UITextView" }
             if view is UITextField { return "UITextField" }
+            #if canImport(UIKit)
+            if let container = view as? NativelyHitChildrenView { return container.role }
+            if #available(iOS 26.0, *), let glass = view as? NativelyGlassView { return glass.kind.rawValue }
+            if view is NativelyGlassMaterialView { return "GlassContainer" }
+            #endif
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
             return "UIView"
         }
+        #if canImport(UIKit)
+        for (id, node) in platformNodes {
+            if case .view(let label as NativelyLabel) = node, label.hostedGlyph != nil {
+                shadowHostedGlyphs.insert(id)
+            }
+        }
+        #endif
+
+        #if canImport(UIKit)
+        for (id, node) in platformNodes {
+            if case .item = node { types[id] = "AppBarIconButton" }
+            if case .appBar = node { types[id] = "AppBar" }
+            if case .view(let view) = node, view is NativelyAppBarSearch { types[id] = "AppBarSearch" }
+            if case .view(let view) = node, view is NativelyCircularProgress { types[id] = "NativeCircularProgress" }
+        }
+        #endif
+        for (id, properties) in configuredButtonProperties {
+            if types[id] != "AppBarIconButton" && types[id] != "AppBar" && properties["buttonFamily"] != nil {
+                types[id] = properties["buttonFamily"] == .intValue(2) ? "IconButton" : "TextButton"
+            }
+        }
+        #if canImport(UIKit)
+        var shadowPreferred = subtreePreferred
+        var hiddenViews = Set<UInt64>()
+        var shadowTabPanes: [UInt64: [UInt64]] = [:]
+        var shadowTabSearch: [UInt64: UInt64] = [:]
+        var shadowTabAccessories: [UInt64: (root: UInt64, overlapsLegacyBody: Bool)] = [:]
+        var shadowSidebarGroups: [UInt64: [String]] = [:]
+        var shadowTabCustomization: [UInt64: NativelyTabCustomization] = [:]
+        var configuredTabNodes = Set<UInt64>()
+        for (id, node) in platformNodes {
+            guard case .view(let view) = node else { continue }
+            if view.isHidden { hiddenViews.insert(id) }
+            if let shell = view as? NativelyTabShellView, !shell.paneRoots.isEmpty {
+                shadowTabPanes[id] = shell.paneRoots
+                shadowTabSearch[id] = shell.searchNode
+                shadowTabAccessories[id] = shell.accessoryRoot.map { ($0, false) }
+                shadowSidebarGroups[id] = shell.sidebarIdentity
+                shadowTabCustomization[id] = shell.customization
+                configuredTabNodes.insert(id)
+            }
+            if let bar = view as? NativelyNavigationBarView, let config = bar.configuration {
+                shadowTabAccessories[id] = config.accessoryRoot.map { ($0, config.overlapsLegacyAccessory) }
+                shadowTabCustomization[id] = config.customization
+                configuredTabNodes.insert(id)
+            }
+        }
+        let previousTabAccessories = shadowTabAccessories
+        var shadowArtwork = navigationArtwork
+        var shadowArtworkSources = navigationArtworkSources
+        var tabDestinationCounts: [UInt64: Int] = [:]
+        var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
+            if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
+            return nil
+        }
+        #endif
+        #if canImport(UIKit)
+        var shadowProgress: [UInt64: [String: NativelyValue]] = [:]
+        var shadowTileSlots: [UInt64: NativelyStandaloneListTile.Configuration] = [:]
+        var shadowTileChildRoles = listTileChildRoles
+        var plainCounts: [UInt64: UInt32] = [:]
+        var plainIndices = plainListIndices
+        var plainAllocations = plainListAllocations.merging(groupedListAllocations) { first, _ in first }
+        var groupedSlots = groupedListSlots
+        var groupedRowSlots = groupedListRowSlots
+        var groupedConfigurations: [UInt64: NativelyGroupedListConfiguration] = [:]
+        var enablingGroupedInsets = Set<UInt64>()
+        var clearingOrRetiringGroupedInsets = Set<UInt64>()
+        var plainRevealAnchors = Set<UInt64>()
+        for (id, node) in platformNodes {
+            if case .view(let table as NativelyGroupedList) = node {
+                groupedConfigurations[id] = table.configuration
+            }
+            if case .view(let list as NativelyPlainList) = node {
+                plainCounts[id] = UInt32(list.declaredCount)
+            }
+        }
+        for (id, node) in platformNodes {
+            if case .view(let view) = node, let progress = view as? NativelyCircularProgress { shadowProgress[id] = progress.properties }
+            if case .view(let tile as NativelyStandaloneListTile) = node { shadowTileSlots[id] = tile.input }
+        }
+        #endif
+        var shadowButtonProperties = configuredButtonProperties
+        var changedButtons = Set<UInt64>()
+        var buttonCreations: [UInt64: Int] = [:]
+        var deletedButtonCreations: [Int: [String: NativelyValue]] = [:]
+        var deletedButtonTypes: [Int: String] = [:]
 
         var parents = nodeParents
         var children = childrenMap
+        var shadowDecoration: [UInt64: [String: NativelyValue]] = [:]
+        func decorationProperties(_ id: UInt64) -> [String: NativelyValue] {
+            if let values = shadowDecoration[id] { return values }
+            guard let state = decorationStates[id] else { return [:] }
+            var values: [String: NativelyValue] = [
+                "imageFit": .intValue(Int64(state.imageFit)),
+                "imageRepeat": .intValue(Int64(state.imageRepeat)),
+                "imageScale": .doubleValue(state.imageScale),
+            ]
+            if let uri = state.imageUri { values["imageUri"] = .stringValue(uri) }
+            if let rect = state.imageCenterSlice {
+                values["imageCenterSlice"] = .stringValue("\(rect.minX),\(rect.minY),\(rect.maxX),\(rect.maxY)")
+            }
+            return values
+        }
+        var shadowDecorationFrames: [UInt64: CGSize] = [:]
+        var shadowImages = nativeImageProperties
         var shadowEvents = registeredEvents
 
-        let heldRoots = Set(publicationHolds.values.compactMap {
-            $0.command.identity.boundaryNodeId == publishingBoundary || $0.command.oldRootId == 0
-                ? nil : $0.command.oldRootId
-        }).union(openings.compactMap { $0.oldRootId == 0 ? nil : $0.oldRootId })
+        let retainedHolds = publicationHolds.values.filter {
+            $0.command.identity.boundaryNodeId != publishingBoundary
+        }
+        let retainedRoots: [UInt64] = retainedHolds.flatMap {
+            [$0.command.oldRootId] + $0.command.additionalExitRootIds
+        }
+        let openingRoots: [UInt64] = openings.flatMap {
+            [$0.oldRootId] + $0.additionalExitRootIds
+        }
+        let heldRoots = Set((retainedRoots + openingRoots).filter { $0 != 0 })
 
         let heldCandidates = Set(publicationHolds.values.compactMap {
             $0.command.identity.candidateRootId == 0 ? nil : $0.command.identity.candidateRootId
         }).union(openings.compactMap { $0.identity.candidateRootId == 0 ? nil : $0.identity.candidateRootId })
 
-        let heldSlots = publicationHolds.values.filter {
-            $0.command.identity.boundaryNodeId != publishingBoundary && $0.command.oldRootId != 0
-        }.map {
-            (boundary: $0.command.identity.boundaryNodeId, old: $0.command.oldRootId,
-             index: $0.publishedIndex)
-        } + openings.compactMap { open -> (boundary: UInt64, old: UInt64, index: Int)? in
-            guard open.oldRootId != 0,
-                  let index = childrenMap[open.identity.boundaryNodeId]?.firstIndex(of: open.oldRootId)
-            else { return nil }
-            return (open.identity.boundaryNodeId, open.oldRootId, index)
+        let heldSlots = heldRoots.compactMap { root -> (boundary: UInt64, old: UInt64, index: Int)? in
+            guard let parent = nodeParents[root],
+                  let index = childrenMap[parent]?.firstIndex(of: root) else { return nil }
+            return (parent, root, index)
         }
 
         func isInsideHeldBranch(_ id: UInt64) -> Bool {
@@ -5200,11 +4181,11 @@ public final class NativelyIosHost {
             // active interaction. Its retained object can finish retirement
             // after the canonical handoff removes this published branch.
             guard let publishingBoundary,
-                  let oldRoot = publicationHolds[publishingBoundary]?.command.oldRootId,
-                  oldRoot != 0 else { return false }
+                  let hold = publicationHolds[publishingBoundary] else { return false }
+            let roots = Set([hold.command.oldRootId] + hold.command.additionalExitRootIds)
             var current: UInt64? = id
             while let node = current {
-                if node == oldRoot { return true }
+                if roots.contains(node) { return true }
                 current = nodeParents[node]
             }
             return false
@@ -5236,19 +4217,22 @@ public final class NativelyIosHost {
             return nil
         })
 
-        for navigator in navigatorIds where registry[navigator] != nil {
+        for navigator in navigatorIds where nativeView(navigator) != nil {
             var node: UInt64? = navigator
             while let current = node, navigationContainers.insert(current).inserted { node = nodeParents[current] }
         }
 
         var navigationReady: [UInt64: Set<UInt64>] = [:]
         var navigationTransitions = Set<UInt64>()
+        // Acknowledgements release one settled transaction each (ADR-0023,
+        // 2026-11-17); several may share a batch with one transition command.
+        var navigationAcknowledgements = Set<[UInt64]>()
         #endif
 
         // ---------------------------------------------------------------------
         // Phase A: Validate complete semantic batch against shadow state.
         // ---------------------------------------------------------------------
-        for command in commands {
+        for (commandIndex, command) in commands.enumerated() {
             if stagingBoundary == nil {
                 let ids: [UInt64]
                 switch command {
@@ -5259,6 +4243,7 @@ public final class NativelyIosHost {
                 case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
                      .setProperty(let id, _, _), .registerEvent(let id, _),
                      .unregisterEvent(let id, _), .scrollTo(let id, _, _, _, _),
+                     .correctScrollOffset(let id, _), .searchActive(let id, _), .menuActive(let id, _, _),
                      .ensureVisible(let id, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
                     ids = [id]
                 case .insertChild(let parent, let child, _),
@@ -5288,12 +4273,14 @@ public final class NativelyIosHost {
                 let owner = pageNavigators[command.identity.navigator]
 
                 do {
-                    if [1, 3, 4, 6].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
+                    if [1, 3, 6].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
+                    if command.action == 4, !navigationAcknowledgements.insert(
+                        [command.identity.navigator, command.identity.transaction]).inserted { return .invalidNavigation }
                     if command.action == 1 {
                         if owner == nil {
                             let navigator = command.identity.navigator
                             guard let parent = presentationController, let parentView = parent.viewIfLoaded,
-                                  let container = registry[navigator], type(of: container) == UIView.self,
+                                  let container = nativeView(navigator), type(of: container) == UIView.self,
                                   container.window != nil,
                                   container === parentView || container.isDescendant(of: parentView) else { return .navigationUnavailable }
                             guard command.identity.epoch == navigationEpoch, navigationEpoch != 0,
@@ -5304,11 +4291,11 @@ public final class NativelyIosHost {
                                   desired.allSatisfy({ route in
                                 !navigationContainers.contains(route.root) &&
                                 !navigationRoots.contains(route.root) && parents[route.root] == nil &&
-                                registry[route.root]?.superview == nil
+                                nativeView(route.root)?.superview == nil
                             }) else { return .invalidNavigation }
                             navigationRoots.formUnion(desired.map(\.root))
                         } else if let desired = try owner!.projectPreparation(command, rootAvailable: { nodes.contains($0) },
-                            rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && registry[$0]?.superview == nil }) {
+                            rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && nativeView($0)?.superview == nil }) {
                             navigationRoots.formUnion(desired.map(\.root))
                         }
                     } else {
@@ -5336,15 +4323,43 @@ public final class NativelyIosHost {
                 guard !heldCandidates.contains(id) || stagingBoundary != nil || publishingBoundary != nil else {
                     return .invalidPublication
                 }
-                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
-                    return .unsupportedViewType
+                #if !canImport(UIKit)
+                if type == "NativeCircularProgress" { return .invalidPropertyType }
+                #endif
+                switch type {
+                case "GlassContainer":
+                    guard natively_ios_glass_version() == 2 || natively_ios_glass_fallback_version() == 1 else {
+                        return .unsupportedViewType
+                    }
+                case "GlassGroup":
+                    guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
+                case "NativeGroupedList":
+                    guard (3...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                case "NativePlainList":
+                    guard (5...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                case "NativeListTile":
+                    guard (4...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
+                default:
+                    guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                        return .unsupportedViewType
+                    }
                 }
                 guard !nodes.contains(id) else {
                     return .duplicateNodeId
                 }
                 nodes.insert(id)
+                shadowPassiveText.remove(id)
                 types[id] = type
                 children[id] = []
+                #if canImport(UIKit)
+                if type == "UIView" { shadowPreferred[id] = [:] }
+                if type == "AppBarSearch" { searchProperties[id] = [:] }
+                #endif
+                if ["UIButton", "TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(type) {
+                    shadowButtonProperties[id] = [:]
+                    changedButtons.insert(id)
+                    buttonCreations[id] = commandIndex
+                }
 
             case .deleteNode(let id):
                 guard !containsHeldBranch(id) else { return .invalidPublication }
@@ -5365,9 +4380,42 @@ public final class NativelyIosHost {
                 guard !shadowEvents.contains(where: { $0.nodeId == id }) else {
                     return .activeEventRegistrations
                 }
+                let deletedType = types[id]
+                #if canImport(UIKit)
+                hiddenViews.remove(id)
+                shadowTileSlots.removeValue(forKey: id)
+                shadowTileChildRoles.removeValue(forKey: id)
+                plainCounts.removeValue(forKey: id)
+                plainIndices.removeValue(forKey: id)
+                groupedSlots.removeValue(forKey: id)
+                groupedRowSlots.removeValue(forKey: id)
+                groupedConfigurations.removeValue(forKey: id)
+                if deletedType == "NativeGroupedList" {
+                    clearingOrRetiringGroupedInsets.insert(id)
+                }
+                plainAllocations.removeValue(forKey: id)
+                #endif
+                shadowImages.removeValue(forKey: id)
                 nodes.remove(id)
                 types.removeValue(forKey: id)
+                #if canImport(UIKit)
+                shadowTabPanes.removeValue(forKey: id)
+                shadowTabSearch.removeValue(forKey: id)
+                shadowTabAccessories.removeValue(forKey: id)
+                shadowArtwork.removeValue(forKey: id)
+                shadowArtworkSources.remove(id)
+                tabDestinationCounts.removeValue(forKey: id)
+                shadowTabCustomization.removeValue(forKey: id)
+                configuredTabNodes.remove(id)
+                #endif
                 children.removeValue(forKey: id)
+                if let creation = buttonCreations.removeValue(forKey: id),
+                   let properties = shadowButtonProperties[id] {
+                    deletedButtonCreations[creation] = properties
+                    deletedButtonTypes[creation] = deletedType
+                }
+                shadowButtonProperties.removeValue(forKey: id)
+                changedButtons.remove(id)
 
             case .insertChild(let parentId, let childId, let index):
                 guard !isInsideHeldBranch(parentId), !isInsideHeldBranch(childId) else {
@@ -5382,6 +4430,9 @@ public final class NativelyIosHost {
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
+                guard !["UIImageView", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? ""),
+                      !["NavigationBar", "NavigationShell"].contains(types[parentId] ?? "") || types[childId] == "AppBarSearch"
+                else { return .invalidParent }
                 // Canonical reparenting requires RemoveChild then InsertChild.
                 guard parents[childId] == nil else {
                     return .invalidParent
@@ -5438,12 +4489,17 @@ public final class NativelyIosHost {
                 guard preservesHeldSlots(parentId, list) else { return .invalidPublication }
                 children[parentId] = list
 
-            case .setFrame(let id, _, _, let w, let h):
+            case .setFrame(let id, let x, let y, let w, let h):
+                #if canImport(UIKit)
+                plainAllocations[id] = CGRect(x: x, y: y, width: w, height: h)
+                #endif
+                shadowDecorationFrames[id] = CGSize(width: w, height: h)
+                if decorationStates[id]?.imageCenterSlice != nil { shadowDecoration[id] = decorationProperties(id) }
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard w >= 0, h >= 0 else {
+                guard !["AppBarIconButton", "AppBar"].contains(types[id] ?? ""), w >= 0, h >= 0 else {
                     return .invalidGeometry
                 }
 
@@ -5455,8 +4511,140 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                #if canImport(UIKit)
+                if name == "groupedList" {
+                    guard types[id] == "NativeGroupedList",
+                          case .stringValue(let descriptor) = value,
+                          let configuration = NativelyGroupedListConfiguration.decode(descriptor)
+                    else { return .invalidPropertyType }
+                    groupedConfigurations[id] = configuration
+                    continue
+                }
+                if name == "groupedListContentSlot" {
+                    guard natively_ios_list_tile_version() >= 6, types[id] == "UIView",
+                          case .intValue(let role) = value, (0...0x100000000).contains(role)
+                    else { return .invalidPropertyType }
+                    groupedSlots[id] = Int(role)
+                    continue
+                }
+                if name == "groupedListRowSlot" {
+                    guard types[id] == "UIView", case .intValue(let role) = value, (2...0x1ffffffff).contains(role),
+                          groupedRowSlots[id].map({ $0 == Int(role) }) ?? true else { return .invalidPropertyType }
+                    groupedRowSlots[id] = Int(role)
+                    continue
+                }
+                if name == "plainListCount" || name == "plainListIndex" {
+                    guard case .intValue(let raw) = value, let number = UInt32(exactly: raw)
+                    else { return .invalidPropertyType }
+                    if name == "plainListCount" {
+                        guard types[id] == "NativePlainList" else { return .invalidPropertyType }
+                        plainCounts[id] = number
+                    } else {
+                        guard types[id] == "UIView" else { return .invalidPropertyType }
+                        plainIndices[id] = number
+                    }
+                    continue
+                }
+                if name == "listTileChildSlot" {
+                    guard types[id] == "UIView", case .intValue(let raw) = value, (0...1).contains(raw),
+                          shadowTileChildRoles[id].map({ $0 == Int(raw) }) ?? true else { return .invalidPropertyType }
+                    shadowTileChildRoles[id] = Int(raw)
+                    continue
+                }
+                if name == "listTile" {
+                    guard types[id] == "NativeListTile", case .stringValue(let descriptor) = value,
+                          let row = NativelyGroupedListConfiguration.decodeStandalone(descriptor)
+                    else { return .invalidPropertyType }
+                    shadowTileSlots[id] = row
+                    continue
+                }
+                #endif
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
+                }
+                #if canImport(UIKit)
+                if name == "groupedListAutomaticInsets" {
+                    if value == .boolValue(true) { enablingGroupedInsets.insert(id) }
+                    else { clearingOrRetiringGroupedInsets.insert(id) }
+                }
+                if name == "navigationArtwork" {
+                    if types[id] == "UIView" {
+                        shadowArtworkSources.insert(id)
+                    } else if let decoded = NativelyTabArtwork.decode(value) {
+                        shadowArtwork[id] = decoded.isEmpty ? nil : decoded
+                    }
+                }
+                if name == "navigationShell", case .stringValue(let encoded) = value {
+                    guard let config = NativelyTabShellView.Configuration.decode(encoded) else {
+                        return .invalidPropertyType
+                    }
+                    tabDestinationCounts[id] = config.destinations.count
+                    let roots = config.destinations.map(\.root)
+                    guard shadowTabPanes[id].map({ $0 == roots }) ?? true,
+                          shadowTabPanes[id] == nil || shadowTabSearch[id] == config.search,
+                          shadowTabPanes[id] == nil || shadowSidebarGroups[id] == config.sidebarGroup?.identity,
+                          !configuredTabNodes.contains(id) || shadowTabCustomization[id] == config.customization,
+                          roots.allSatisfy({ types[$0] == "UIView" && parents[$0] == nil })
+                    else { return .invalidParent }
+                    shadowTabPanes[id] = roots
+                    shadowTabSearch[id] = config.search
+                    shadowTabAccessories[id] = config.accessoryRoot.map { ($0, false) }
+                    shadowSidebarGroups[id] = config.sidebarGroup?.identity
+                    shadowTabCustomization[id] = config.customization
+                    configuredTabNodes.insert(id)
+                }
+                if name == "navigationBar", case .stringValue(let encoded) = value,
+                   let config = NativelyNavigationBarView.Configuration.decode(encoded) {
+                    tabDestinationCounts[id] = config.destinations.count
+                    guard !configuredTabNodes.contains(id) || shadowTabCustomization[id] == config.customization
+                    else { return .invalidParent }
+                    shadowTabAccessories[id] = config.accessoryRoot.map { ($0, config.overlapsLegacyAccessory) }
+                    shadowTabCustomization[id] = config.customization
+                    configuredTabNodes.insert(id)
+                }
+                #endif
+                if name == "hidden" {
+                    #if canImport(UIKit)
+                    if value == .boolValue(true) { hiddenViews.insert(id) }
+                    else { hiddenViews.remove(id) }
+                    #endif
+                    continue
+                }
+                if name == "interactiveSelectionEnabled", types[id] == "UITextView" {
+                    if value == .boolValue(false) { shadowPassiveText.insert(id) }
+                    else { shadowPassiveText.remove(id) }
+                }
+                if name == "hostedButtonGlyph" {
+                    if value == .nullValue { shadowHostedGlyphs.remove(id) }
+                    else { shadowHostedGlyphs.insert(id) }
+                }
+                #if canImport(UIKit)
+                if ["imageUri", "imageFit", "imageRepeat", "imageScale", "imageCenterSlice"].contains(name) {
+                    shadowDecoration[id] = decorationProperties(id)
+                    if value == .nullValue { shadowDecoration[id]?.removeValue(forKey: name) }
+                    else { shadowDecoration[id, default: [:]][name] = value }
+                }
+                if name == "imageSource" || name == "imageOwner" {
+                    if value == .nullValue { shadowImages[id]?.removeValue(forKey: name) }
+                    else { shadowImages[id, default: [:]][name] = value }
+                }
+                if name == "hostedPreferredWidth" || name == "hostedPreferredHeight" {
+                    if value == .nullValue { shadowPreferred[id]?.removeValue(forKey: name) }
+                    else { shadowPreferred[id]?[name] = value }
+                }
+                if types[id] == "NativeCircularProgress" {
+                    if value == .nullValue { shadowProgress[id]?.removeValue(forKey: name) }
+                    else { shadowProgress[id, default: [:]][name] = value }
+                }
+                if types[id] == "AppBarSearch" {
+                    if value == .nullValue { searchProperties[id]?.removeValue(forKey: name) }
+                    else { searchProperties[id]?[name] = value }
+                }
+                #endif
+                if ["UIButton", "TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(types[id] ?? "") {
+                    if case .nullValue = value { shadowButtonProperties[id]?.removeValue(forKey: name) }
+                    else { shadowButtonProperties[id]?[name] = value }
+                    changedButtons.insert(id)
                 }
 
             case .registerEvent(let id, let eventType):
@@ -5464,7 +4652,32 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                if types[id] == "NativeListTile" || eventType == "onTrailingTap" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeListTile", ["onTap", "onTrailingTap"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativePlainList" || eventType == "plainListDemand" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativePlainList",
+                          ["plainListDemand", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll", "groupedListDemand"].contains(eventType) {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeGroupedList",
+                          ["groupedListAction", "groupedListScroll", "groupedListDemand", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                guard types[id] != "GlassContainer", types[id] != "GlassGroup" else {
+                    return .invalidPropertyType
+                }
+                let isTabEvent = ["tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType)
+                guard validTabEvent(type: types[id], event: eventType) else { return .invalidPropertyType }
+                guard isTabEvent || (types[id] != "AppBar" && types[id] != "UIImageView"), (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || isTabEvent || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5478,7 +4691,29 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                if types[id] == "NativeListTile" || eventType == "onTrailingTap" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeListTile", ["onTap", "onTrailingTap"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativePlainList" || eventType == "plainListDemand" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativePlainList",
+                          ["plainListDemand", "groupedListScroll", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeGroupedList" || ["groupedListAction", "groupedListScroll", "groupedListDemand"].contains(eventType) {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeGroupedList",
+                          ["groupedListAction", "groupedListScroll", "groupedListDemand", "scrollAnimationEnd"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                let isTabEvent = ["tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType)
+                guard validTabEvent(type: types[id], event: eventType) else { return .invalidPropertyType }
+                guard isTabEvent || (types[id] != "AppBar" && types[id] != "UIImageView"), (["navigation", "hostedBounds", "imageState"].contains(eventType) && types[id] == "UIView") || isTabEvent || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5492,7 +4727,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
+                guard ["UIScrollView", "ScrollView", "NativeGroupedList", "NativePlainList"].contains(types[id] ?? "") else {
                     return .unsupportedViewType
                 }
                 guard !offset.isNaN && !offset.isInfinite && offset >= 0.0 else {
@@ -5500,6 +4735,29 @@ public final class NativelyIosHost {
                 }
                 if animated && curveId > 4 {
                     return .invalidPropertyType
+                }
+
+            case .menuActive(let id, let owner, _):
+                guard [5, 6].contains(natively_ios_app_bar_menu_abi_version()) else { return .unsupportedViewType }
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
+                guard nodes.contains(id) else { return .unknownNodeId }
+                guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(types[id] ?? ""), owner > 0, owner <= UInt64(Int64.max) else { return .invalidPropertyType }
+
+            case .searchActive(let id, _):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
+                guard nodes.contains(id) else { return .unknownNodeId }
+                guard types[id] == "AppBarSearch" else { return .unsupportedViewType }
+
+            case .correctScrollOffset(let id, let delta):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
+                guard nodes.contains(id) else {
+                    return .unknownNodeId
+                }
+                guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
+                    return .unsupportedViewType
+                }
+                guard delta.isFinite else {
+                    return .invalidGeometry
                 }
 
             case .ensureVisible(
@@ -5510,9 +4768,18 @@ public final class NativelyIosHost {
             ):
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else { return .unknownNodeId }
+                #if canImport(UIKit)
+                if plainListIndices[id] != nil,
+                   let owner = nodeParents[id], types[owner] == "NativePlainList" {
+                    plainRevealAnchors.insert(id)
+                } else if types[id] != "UIScrollView" && types[id] != "ScrollView" {
+                    return .unsupportedViewType
+                }
+                #else
                 guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
                     return .unsupportedViewType
                 }
+                #endif
                 guard width >= 0, height >= 0,
                       paddingLeft >= 0, paddingTop >= 0,
                       paddingRight >= 0, paddingBottom >= 0,
@@ -5524,11 +4791,633 @@ public final class NativelyIosHost {
             }
         }
 
+        for id in nodes {
+            if types[id] == "AppBarIconButton" {
+                guard let parent = parents[id], types[parent] == "AppBar",
+                      (children[id] ?? []).isEmpty else { return .invalidParent }
+            }
+            if types[id] == "AppBar" && !(children[id] ?? []).allSatisfy({ ["AppBarIconButton", "AppBarSearch"].contains(types[$0] ?? "") }) {
+                return .invalidParent
+            }
+        }
+
+        #if canImport(UIKit)
+        for id in nodes where types[id] == "NavigationBar" && !(children[id] ?? []).isEmpty {
+            guard #available(iOS 26.0, *), children[id]?.count == 1 else { return .invalidParent }
+        }
+        var tabPaneOwners: [UInt64: UInt64] = [:]
+        for (shell, panes) in shadowTabPanes {
+            if let search = shadowTabSearch[shell] {
+                guard children[shell] == [search], types[search] == "AppBarSearch" else { return .invalidParent }
+            } else if !(children[shell] ?? []).isEmpty {
+                return .invalidParent
+            }
+            for pane in panes {
+                guard types[pane] == "UIView", parents[pane] == nil,
+                      !navigationRoots.contains(pane),
+                      tabPaneOwners.updateValue(shell, forKey: pane) == nil
+                else { return .invalidParent }
+            }
+        }
+        var tabRootOwners = tabPaneOwners
+        let searchResultRoots = Set(searchProperties.values.compactMap { properties -> UInt64? in
+            guard case .intValue(let id)? = properties["resultsRoot"], id > 0 else { return nil }
+            return UInt64(id)
+        })
+        for (shell, accessory) in shadowTabAccessories {
+            let root = accessory.root
+            guard types[root] == "UIView", parents[root] == nil,
+                  !navigationRoots.contains(root),
+                  !searchResultRoots.contains(root),
+                  tabRootOwners.updateValue(shell, forKey: root) == nil
+            else { return .invalidParent }
+            if #unavailable(iOS 26.0), types[shell] == "NavigationBar" {
+                let footerType = accessory.overlapsLegacyBody ? "LegacyAccessoryFooter" : "UIView"
+                guard let footer = parents[shell], types[footer] == footerType,
+                      children[footer] == [shell] else { return .invalidParent }
+            }
+        }
+        for shell in Set(shadowTabPanes.keys).union(shadowTabAccessories.keys) {
+            var ancestry = Set<UInt64>()
+            var node: UInt64? = shell
+            while let current = node {
+                guard ancestry.insert(current).inserted else { return .invalidParent }
+                node = parents[current] ?? tabRootOwners[current]
+            }
+        }
+        let tabPageNavigators: Set<UInt64>
+        if #available(iOS 26.0, *), !tabPaneOwners.isEmpty {
+            tabPageNavigators = Set(pageNavigators.keys.filter { id in
+                if let pane = parents[id] { return tabPaneOwners[pane] != nil }
+                // Before publication the pane owns its exact staged Navigator
+                // without a canonical parent edge.
+                guard let pane = stagedNodeOwners[id], tabPaneOwners[pane] != nil else { return false }
+                return publicationHolds[pane]?.command.identity.candidateRootId == id
+            })
+        } else {
+            tabPageNavigators = []
+        }
+        for (id, properties) in shadowDecoration where nodes.contains(id) {
+            guard let value = properties["imageCenterSlice"] else { continue }
+            guard let slice = decorationCenterSlice(value),
+                  case .stringValue(let uri) = properties["imageUri"],
+                  uri.hasPrefix("asset://"),
+                  managedDecorationAssetName(String(uri.dropFirst(8))),
+                  properties["imageFit"] == .intValue(0),
+                  (properties["imageRepeat"] ?? .intValue(3)) == .intValue(3) else { return .invalidPropertyType }
+            let scale: Double
+            if case .doubleValue(let value) = properties["imageScale"] { scale = value } else { scale = 1 }
+            guard scale.isFinite, scale > 0,
+                  let image = bundledAssetImage(named: String(uri.dropFirst(8)), nodeId: id, managedOnly: true),
+                  let pixels = image.cgImage else { return .invalidPropertyType }
+            let source = CGSize(width: Double(pixels.width) / scale, height: Double(pixels.height) / scale)
+            guard slice.maxX < source.width, slice.maxY < source.height else { return .invalidPropertyType }
+            let destination = shadowDecorationFrames[id] ?? nativeView(id)?.bounds.size ?? .zero
+            guard destination.width >= source.width - slice.width,
+                  destination.height >= source.height - slice.height else { return .invalidGeometry }
+        }
+
+        // Validate every final association before touching UIKit. Resolve the
+        // nearest owned presentation root; never borrow an ancestor's bar for
+        // a bare modal or a nested Navigator's route.
+        typealias AppBarOwner = (NativelyPageNavigation, UInt64, UINavigationItem)
+        var appBarOwners: [UInt64: AppBarOwner] = [:]
+        var inactiveAppBars: [UInt64: AppBarOwner] = [:]
+        var branchAppBars = Set<UInt64>()
+        var occupiedAppBarRoots = Set<UInt64>()
+        var releasedAppBars = Set<UInt64>()
+        appBarScan: for id in nodes where types[id] == "AppBar" {
+            var ancestor = parents[id]
+            var seen = Set<UInt64>()
+            var association: AppBarOwner?
+            var hiddenBranch = false
+            var insideStack = false
+            while let current = ancestor {
+                guard seen.insert(current).inserted else { return .invalidParent }
+                // Inside a released page awaiting Dart's deletion: no bar to configure.
+                if releasedNavigationRoots.contains(current) {
+                    releasedAppBars.insert(id)
+                    continue appBarScan
+                }
+                let owners = pageNavigators.values.filter { $0.ownedRoots.contains(current) }
+                if !owners.isEmpty {
+                    guard owners.count == 1, let owner = owners.first,
+                          let item = owner.navigationItem(forRoot: current) else { return .invalidNavigation }
+                    association = (owner, current, item)
+                    break
+                }
+                if types[current] == "IndexedStack" { insideStack = true }
+                hiddenBranch = hiddenBranch || hiddenViews.contains(current)
+                ancestor = parents[current]
+            }
+            guard let association else { return .invalidNavigation }
+            if case .appBar(let existing, _)? = platformNodes[id],
+               existing !== association.2 { return .invalidNavigation }
+            if insideStack { branchAppBars.insert(id) }
+            if insideStack && hiddenBranch {
+                inactiveAppBars[id] = association
+            } else {
+                guard occupiedAppBarRoots.insert(association.1).inserted else { return .invalidNavigation }
+                appBarOwners[id] = association
+            }
+        }
+
+#if canImport(UIKit)
+        guard let standaloneScrolls = standaloneTabScrolls(
+            commands: commands, nodes: nodes, types: types, parents: parents, children: children
+        ) else { return .invalidNavigation }
+#endif
+
+        // Resolve the designated scroll through the same validated route roots
+        // as AppBar. No visible-controller or global-scroll association is used.
+        var contentScrollIds = Set(platformNodes.compactMap { id, node -> UInt64? in
+            guard case .view(let view) = node else { return nil }
+            #if canImport(UIKit)
+            if let table = view as? NativelyGroupedList {
+                return table.isRouteContentScrollView ? id : nil
+            }
+            #endif
+            let nominated = (view as? NativelyScrollView)?.isRouteContentScrollView == true ||
+                (view as? NativelyTextView)?.isRouteContentScrollView == true
+            return nominated ? id : nil
+        }).intersection(nodes)
+        for command in commands {
+            if case .setProperty(let id, "contentScrollView", let value) = command {
+                if case .boolValue(true) = value { contentScrollIds.insert(id) }
+                else { contentScrollIds.remove(id) }
+            }
+        }
+        var contentScrollRoots: [UInt64: UInt64] = [:]
+        var editorScrollRoots: [UInt64: UInt64] = [:]
+        let detachedSearchResults = Set(searchProperties.compactMap { editor, properties -> UInt64? in
+            guard let owner = parents[editor], types[owner] == "NavigationBar",
+                  case .intValue(let id)? = properties["resultsRoot"], id > 0 else { return nil }
+            return UInt64(id)
+        })
+        scrollScan: for id in contentScrollIds {
+            let grouped = types[id] == "NativeGroupedList"
+            var ordinaryPage = false
+            var ancestor = parents[id]
+            var root: UInt64?
+            var tabPage = false
+            while let current = ancestor {
+                // Inside a released page awaiting Dart's deletion (see AppBar above).
+                if releasedNavigationRoots.contains(current) { continue scrollScan }
+                if grouped && hiddenViews.contains(current) { continue scrollScan }
+                if detachedSearchResults.contains(current) {
+                    root = current
+                    tabPage = true
+                    break
+                }
+                // Acknowledgement releases routes in Phase B. Their retained
+                // children still belong to the current owner during validation.
+                if let (navigatorId, owner) = pageNavigators.first(where: { $0.value.ownedRoots.contains(current) }) {
+                    root = current
+                    let isPage = owner.ownsPageRoot(current)
+                    tabPage = tabPageNavigators.contains(navigatorId) && isPage
+                    ordinaryPage = isPage && !tabPage
+                    break
+                }
+                if types[current] == "ScrollView" || types[current] == "UIScrollView" ||
+                    types[current] == "NativelyTextView" {
+                    return .invalidParent
+                }
+                ancestor = parents[current]
+            }
+            guard let root else { return .invalidNavigation }
+            if grouped {
+                guard ordinaryPage,
+                      let bar = appBarOwners.first(where: { $0.value.1 == root })?.key,
+                      (shadowButtonProperties[bar]?["appBarTitleSize"] ?? .intValue(0)) == .intValue(0),
+                      shadowButtonProperties[bar]?["searchNode"] == nil else { return .invalidNavigation }
+            }
+            if types[id] == "NativelyTextView" {
+                guard occupiedAppBarRoots.contains(root), editorScrollRoots[root] == nil else {
+                    return .invalidNavigation
+                }
+                editorScrollRoots[root] = id
+            } else {
+                guard occupiedAppBarRoots.contains(root) || tabPage, contentScrollRoots[root] == nil else {
+                    return .invalidNavigation
+                }
+                contentScrollRoots[root] = id
+            }
+        }
+        // The existing scroll viewport remains authoritative if both a
+        // nonbody scroll and a standalone editor nominate the same route.
+        contentScrollRoots.merge(editorScrollRoots) { scroll, _ in scroll }
+
+        do {
+            for id in nodes where types[id] == "NativeCircularProgress" {
+                guard (children[id] ?? []).isEmpty, !shadowEvents.contains(where: { $0.nodeId == id }) else { return .invalidPropertyType }
+                try NativelyCircularProgress.validate(shadowProgress[id] ?? [:])
+            }
+        } catch { return .invalidPropertyType }
+
+        var leadingItems: [UInt64: UInt64] = [:]
+
+        for id in nodes where types[id] == "AppBar" {
+            if case .intValue(let value)? = shadowButtonProperties[id]?["appBarLeadingId"] {
+                guard value > 0, (children[id] ?? []).contains(UInt64(value)) else {
+                    return .invalidPropertyType
+                }
+                leadingItems[id] = UInt64(value)
+            }
+        }
+        for id in nodes where types[id] == "AppBarSearch" {
+            if let parent = parents[id], releasedAppBars.contains(parent) { continue }
+            let nextEntry = searchProperties[id]?["searchEntry"]
+            if let retained = nativeView(id) as? NativelyAppBarSearch,
+               retained.properties["searchEntry"] != nextEntry { return .invalidPropertyType }
+            guard let parent = parents[id],
+                  let p = searchProperties[id], NativelyAppBarSearch.validEditing(p),
+                  case .intValue(let root)? = p["resultsRoot"], root > 0,
+                  (children[id] ?? []).isEmpty, parents[UInt64(root)] == nil, types[UInt64(root)] == "UIView"
+            else { return .invalidPropertyType }
+            if shadowTabSearch[parent] == id || types[parent] == "NavigationBar" {
+                guard nextEntry == nil, p["searchPlacement"] == nil else { return .invalidPropertyType }
+            } else {
+                guard types[parent] == "AppBar",
+                      shadowButtonProperties[parent]?["searchNode"] == .intValue(Int64(id))
+                else { return .invalidPropertyType }
+            }
+        }
+        for id in nodes where types[id] == "AppBar" {
+            let searches = (children[id] ?? []).filter { types[$0] == "AppBarSearch" }
+            guard searches.count <= 1 else { return .invalidParent }
+            if case .intValue(let search)? = shadowButtonProperties[id]?["searchNode"] {
+                guard searches == [UInt64(search)] else { return .invalidPropertyType }
+            } else if !searches.isEmpty { return .invalidPropertyType }
+        }
+        var preparedGroups: [UInt64: [Int]] = [:]
+        for id in nodes where types[id] == "AppBar" {
+            let trailing = (children[id] ?? []).filter { $0 != leadingItems[id] && types[$0] == "AppBarIconButton" }
+            if case .stringValue(let encoded)? = shadowButtonProperties[id]?["appBarIOSActionGroups"] {
+                guard #available(iOS 26.0, *),
+                      let groups = appBarGroupLengths(encoded, count: trailing.count)
+                else { return .invalidPropertyType }
+                var offset = 0
+                for length in groups {
+                    for child in trailing[offset..<(offset + length)] where length > 1 {
+                        if case .boolValue(false)? = shadowButtonProperties[child]?["buttonIOSBarSharesBackground"] {
+                            return .invalidPropertyType
+                        }
+                        if case .boolValue(true)? = shadowButtonProperties[child]?["buttonIOSBarProminent"] {
+                            return .invalidPropertyType
+                        }
+                    }
+                    offset += length
+                }
+                preparedGroups[id] = groups
+            }
+        }
+
+        // Contextual background sharing depends on the AppBar slot/group as
+        // well as the button's own properties. Refresh retained controls when
+        // that context changes, using the existing configuration transaction.
+        for id in nodes where types[id] == "AppBarIconButton" {
+            guard let bar = parents[id] else { continue }
+            if bar != nodeParents[id] ||
+                configuredButtonProperties[bar]?["appBarIOSActionGroups"] !=
+                    shadowButtonProperties[bar]?["appBarIOSActionGroups"] ||
+                configuredButtonProperties[bar]?["appBarLeadingId"] !=
+                    shadowButtonProperties[bar]?["appBarLeadingId"] {
+                changedButtons.insert(id)
+            }
+        }
+
+        guard !shadowEvents.contains(where: { $0.eventType == "imageState" && shadowImages[$0.nodeId]?["imageSource"] == nil }) else { return .invalidPropertyType }
+        for (id, properties) in shadowImages where nodes.contains(id) {
+            if let value = properties["imageSource"] {
+                guard types[id] == "UIView", NativelyImageWire.source(value) != nil else { return .invalidPropertyType }
+            }
+            if let value = properties["imageOwner"], let binding = NativelyImageWire.owner(value) {
+                var ancestor = parents[id]
+                while ancestor != nil && ancestor != binding.id { ancestor = parents[ancestor!] }
+                guard types[id] == "UIImageView", ancestor == binding.id,
+                      let source = shadowImages[binding.id]?["imageSource"].flatMap(NativelyImageWire.source),
+                      source.token == binding.token,
+                      nativeImageProperties[binding.id]?["imageSource"] == shadowImages[binding.id]?["imageSource"],
+                      getDecorationState(nodeId: binding.id)?.loadedImage != nil else { return .invalidPropertyType }
+            }
+        }
+        var preparedButtons: [UInt64: (UIButton, NativelyMeasurementHost.ButtonConfiguration)] = [:]
+        var preparedDeletedCreations: [Int: UIButton] = [:]
+        var associations: [UInt64: (UInt64, Int64)] = [:]
+        var claimedRoots = Set<UInt64>()
+        var interactiveRoots = Set<UInt64>()
+        func passive(_ id: UInt64, root: UInt64) -> Bool {
+            (isPassiveNativeContent(types[id]) || shadowPassiveText.contains(id)) &&
+                !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") && !($0.eventType == "imageState" && shadowImages[id]?["imageSource"] != nil) } &&
+                (children[id] ?? []).allSatisfy { passive($0, root: root) }
+        }
+        for (id, type) in types where type == "NativeListTile" {
+            let anchors = children[id] ?? []
+            let input = shadowTileSlots[id]
+            if input?.row.hasTaggedSlots == true {
+                let expected: Set<Int> = Set([input?.leadingSize != nil ? 0 : nil,
+                    input?.row.trailingSize != nil ? 1 : nil].compactMap { $0 })
+                let roles = Set(anchors.compactMap { shadowTileChildRoles[$0] })
+                guard anchors.count == expected.count, roles == expected,
+                      anchors.allSatisfy({ types[$0] == "UIView" }) else { return .invalidParent }
+            } else if input?.leadingSize != nil {
+                guard anchors.count == 1, let slot = anchors.first,
+                      types[slot] == "UIView", passive(slot, root: slot)
+                else { return .invalidParent }
+            } else if !anchors.isEmpty {
+                return .invalidParent
+            }
+        }
+        guard shadowTileChildRoles.keys.allSatisfy({ child in
+            parents[child].flatMap { shadowTileSlots[$0] }?.row.hasTaggedSlots == true
+        }) else { return .invalidParent }
+        for (id, properties) in shadowButtonProperties {
+            let title = types[id] == "AppBar"
+            let rootKey = title ? "appBarTitleRoot" : "hostedSubtreeRoot"
+            let mode = title ? NativelyValue.intValue(0) : properties["hostedSubtreeMode"]
+            if !title && ((properties[rootKey] == nil) != (mode == nil)) { return .invalidPropertyType }
+            guard case .intValue(let rawRoot)? = properties[rootKey] else { continue }
+            let root = UInt64(rawRoot)
+            guard case .intValue(let mode)? = mode, types[root] == "UIView", parents[root] == nil,
+                claimedRoots.insert(root).inserted,
+                shadowEvents.contains(EventKey(nodeId: root, eventType: "hostedBounds")), passive(root, root: root),
+                !searchProperties.values.contains(where: { $0["resultsRoot"] == .intValue(rawRoot) }) else { return .invalidPropertyType }
+            let preferred = shadowPreferred[root] ?? [:]
+            guard (preferred["hostedPreferredWidth"] == nil) == (preferred["hostedPreferredHeight"] == nil) else { return .invalidPropertyType }
+            if title {
+                guard properties["appBarTitle.text"] == nil,
+                    !properties.keys.contains(where: { $0.hasPrefix("appBarSubtitle.") }),
+                    properties["appBarTitleSize"] == nil || properties["appBarTitleSize"] == .intValue(0) else { return .invalidPropertyType }
+            } else if mode == 0 {
+                let leading = parents[id].flatMap({ leadingItems[$0] }) == id
+                let status = properties["hostedStatusText"]
+                guard (leading ? status == nil : status != nil),
+                    properties.keys.allSatisfy({ ["hostedSubtreeRoot", "hostedSubtreeMode", "hostedStatusText"].contains($0) }),
+                    !shadowEvents.contains(where: { $0.nodeId == id }) else { return .invalidPropertyType }
+            } else {
+                guard mode == 1, properties["hostedStatusText"] == nil, (types[id] == "IconButton" || properties["buttonHostedControl"] == .intValue(1)),
+                    case .stringValue(let name)? = properties["semanticsLabel"], !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    properties["textColor"] == nil, properties["buttonIconColor"] == nil,
+                    !properties.keys.contains(where: { $0.hasPrefix("buttonIOSForeground") }),
+                    !shadowEvents.contains(EventKey(nodeId: id, eventType: "onLongPress")) else { return .invalidPropertyType }
+            }
+            associations[id] = (root, mode)
+            if mode == 1 { interactiveRoots.insert(root) }
+            if mode == 1 && shadowPreferred[root] != subtreePreferred[root] {
+                changedButtons.insert(id)
+            }
+        }
+        guard !shadowEvents.contains(where: { $0.eventType == "hostedBounds" && !claimedRoots.contains($0.nodeId) }) else { return .invalidPropertyType }
+        for id in shadowHostedGlyphs where nodes.contains(id) {
+            var root = id
+            while let parent = parents[root] { root = parent }
+            let toolbarArtwork = shadowArtworkSources.contains(root) &&
+                shadowArtwork.contains { owner, entries in types[owner] == "AppBarIconButton" && entries[0] == root }
+            guard interactiveRoots.contains(root) || toolbarArtwork else { return .invalidPropertyType }
+        }
+        var preparedMenus: [UInt64: NativelyNativeMenu] = [:]
+        var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
+        var retainedBarItemTints: [UInt64: UIColor?] = [:]
+        defer {
+            for (id, prepared) in preparedButtons where eventView(id) !== prepared.0 {
+                prepared.0.configurationUpdateHandler = nil
+            }
+            for button in preparedDeletedCreations.values {
+                button.configurationUpdateHandler = nil
+            }
+        }
+        do {
+            for (id, properties) in shadowButtonProperties {
+                let hasEvent = shadowEvents.contains(EventKey(nodeId: id, eventType: "nativeMenuSelect"))
+                if case .stringValue(let encoded)? = properties["menuAnchor"] {
+                    guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(types[id] ?? ""), hasEvent,
+                          shadowEvents.contains(EventKey(nodeId: id, eventType: "nativeMenuLifecycle")) else { return .invalidPropertyType }
+                    let menu = try NativelyNativeMenu.parse(encoded,
+                        minimumVersion: types[id] == "AppBarIconButton" ? 2 : 3)
+                    guard menu.owner > 0, properties["enabled"] == .boolValue(menu.enabled) else { return .invalidPropertyType }
+                    preparedMenus[id] = menu
+                } else if hasEvent { return .invalidPropertyType }
+            }
+            for (id, properties) in shadowButtonProperties where types[id] == "AppBarIconButton" {
+                guard !changedButtons.contains(id),
+                      properties["buttonHostedControl"] != .intValue(1),
+                      properties["hostedSubtreeMode"] == nil,
+                      let bar = parents[id],
+                      shadowButtonProperties[bar]?["appBarPaint"] != configuredButtonProperties[bar]?["appBarPaint"] else { continue }
+                let input = try NativelyMeasurementHost.barItemConfiguration(properties.filter { !["menuAnchor", "navigationArtwork", "buttonArtworkProfile"].contains($0.key) })
+                let foreground = properties["enabled"] == .boolValue(true)
+                    ? NativelyAppBarPaint.from(shadowButtonProperties[bar] ?? [:])?.foreground : nil
+                let tint = foreground.map(NativelyTextStyleResolver.resolveColor)
+                retainedBarItemTints.updateValue(input.iconColor ?? (tint == nil ? nil : input.foreground) ?? tint ?? input.ambientTint,
+                                                 forKey: id)
+            }
+            for id in changedButtons {
+
+                guard let properties = shadowButtonProperties[id] else { return .invalidPropertyType }
+                let buttonProperties = properties.filter { !["menuAnchor", "navigationArtwork", "buttonArtworkProfile"].contains($0.key) }
+                if types[id] == "AppBar" || types[id] == "UIButton" { continue }
+                if types[id] == "AppBarIconButton" {
+                    if properties["hostedSubtreeMode"] == .intValue(0) {
+                        guard properties["buttonIOSBarForegroundColor"] == nil else { return .invalidPropertyType }
+                        continue
+                    }
+                    if properties["buttonHostedControl"] == .intValue(1) {
+                        let contentSize: CGSize?
+                        if let (root, mode) = associations[id], mode == 1 {
+                            let preferred = shadowPreferred[root] ?? [:]
+                            let width: Double
+                            let height: Double
+                            if case .doubleValue(let value)? = preferred["hostedPreferredWidth"] { width = value }
+                            else { width = 0 }
+                            if case .doubleValue(let value)? = preferred["hostedPreferredHeight"] { height = value }
+                            else { height = 0 }
+                            contentSize = CGSize(width: width, height: height)
+                        } else { contentSize = nil }
+                        let input = try NativelyMeasurementHost.hostedButtonConfiguration(buttonProperties,
+                            contentSize: contentSize)
+                        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                        if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
+                        NativelyMeasurementHost.configureButton(button, input: input)
+                        preparedButtons[id] = (button, input)
+                        preparedItems[id] = input
+                    } else {
+                        preparedItems[id] = try NativelyMeasurementHost.barItemConfiguration(buttonProperties)
+                    }
+                    continue
+                }
+                var input = try NativelyMeasurementHost.buttonConfiguration(buttonProperties.filter { !["hostedSubtreeRoot", "hostedSubtreeMode"].contains($0.key) })
+                if let (root, mode) = associations[id], mode == 1 {
+                    let preferred = shadowPreferred[root] ?? [:]
+                    if case .doubleValue(let w)? = preferred["hostedPreferredWidth"],
+                       case .doubleValue(let h)? = preferred["hostedPreferredHeight"], w > 0, h > 0 {
+                        input.iconImage = UIGraphicsImageRenderer(size: CGSize(width: w, height: h)).image { _ in }.withRenderingMode(.alwaysOriginal)
+                    }
+                }
+                let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
+                NativelyMeasurementHost.configureButton(button, input: input)
+                preparedButtons[id] = (button, input)
+            }
+            for (creation, properties) in deletedButtonCreations {
+                let buttonProperties = properties.filter { !["menuAnchor", "navigationArtwork", "buttonArtworkProfile"].contains($0.key) }
+                if deletedButtonTypes[creation] == "AppBar" || deletedButtonTypes[creation] == "UIButton" { continue }
+                if deletedButtonTypes[creation] == "AppBarIconButton" {
+                    if properties["hostedSubtreeMode"] == .intValue(0) {
+                        guard properties["buttonIOSBarForegroundColor"] == nil else { return .invalidPropertyType }
+                        continue
+                    }
+                    if properties["buttonHostedControl"] == .intValue(1) {
+                        _ = try NativelyMeasurementHost.hostedButtonConfiguration(buttonProperties)
+                    } else { _ = try NativelyMeasurementHost.barItemConfiguration(buttonProperties) }
+                    continue
+                }
+                let input = try NativelyMeasurementHost.buttonConfiguration(properties)
+                let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
+                NativelyMeasurementHost.configureButton(button, input: input)
+                preparedDeletedCreations[creation] = button
+            }
+        } catch { return .invalidPropertyType }
+
+        // Derive projection work from this transaction, before the live tree
+        // changes. Lazy-row batches must not replace UIKit's toolbar groups or
+        // overflow menus. Event-only changes still refresh menu availability.
+        let changedEventNodes = Set(shadowEvents.symmetricDifference(registeredEvents).map(\.nodeId))
+        let newlyActiveAppBars = Set(appBarOwners.keys.filter { nativeAppBar($0) == nil })
+        let changedAppBars = Set(appBarOwners.keys.filter { id in
+            let members = children[id] ?? []
+            return newlyActiveAppBars.contains(id) ||
+                configuredButtonProperties[id] != shadowButtonProperties[id] ||
+                childrenMap[id] != children[id] ||
+                members.contains { child in
+                    configuredButtonProperties[child] != shadowButtonProperties[child] ||
+                        changedEventNodes.contains(child)
+                }
+        })
+        for (owner, entries) in shadowArtwork {
+            let toolbarItem = types[owner] == "AppBarIconButton"
+            if toolbarItem {
+                guard entries.count == 1, entries[0] != nil, preparedMenus[owner] != nil,
+                      shadowButtonProperties[owner]?["buttonArtworkProfile"] != nil,
+                      shadowButtonProperties[owner]?["buttonHostedControl"] == nil,
+                      shadowButtonProperties[owner]?["hostedSubtreeMode"] == nil else { return .invalidPropertyType }
+            }
+            guard let count = (toolbarItem ? 1 : nil) ?? tabDestinationCounts[owner] ??
+                (nativeView(owner) as? NativelyNavigationBarView)?.configuration?.destinations.count ??
+                (nativeView(owner) as? NativelyTabShellView)?.destinationCount
+            else { return .invalidParent }
+            let hasSearch = shadowTabSearch[owner] != nil ||
+                children[owner]?.contains(where: { types[$0] == "AppBarSearch" }) == true
+            for (index, source) in entries {
+                guard index < count - (hasSearch ? 1 : 0),
+                      shadowArtworkSources.contains(source), types[source] == "UIView", parents[source] == nil,
+                      source != mountedContentRoot, !navigationRoots.contains(source),
+                      !searchResultRoots.contains(source), tabRootOwners[source] == nil,
+                      !shadowEvents.contains(where: { $0.nodeId == source }),
+                      claimedRoots.insert(source).inserted, passive(source, root: source)
+                    else { return .invalidParent }
+            }
+        }
+        #else
+        if !changedButtons.isEmpty { return .unsupportedViewType }
+        #endif
+
+        #if canImport(UIKit)
+        let groupedOwners = Set(types.compactMap { id, type in type == "NativeGroupedList" ? id : nil })
+        for (anchor, _) in groupedSlots {
+            guard let parent = parents[anchor], groupedOwners.contains(parent),
+                  let frame = plainAllocations[anchor], frame.width.isFinite, frame.height.isFinite,
+                  frame.width >= 0, frame.height >= 0 else { return .invalidParent }
+        }
+        for (anchor, _) in groupedRowSlots {
+            guard let parent = parents[anchor], groupedOwners.contains(parent),
+                  groupedSlots[anchor] == nil, let frame = plainAllocations[anchor],
+                  frame.origin == .zero, frame.width.isFinite, frame.height.isFinite,
+                  (0...65535).contains(frame.width), (0...65535).contains(frame.height)
+            else { return .invalidParent }
+        }
+        for owner in groupedOwners {
+            let roots = children[owner] ?? []
+            let sections = groupedConfigurations[owner]?.sections ?? []
+            let rowSlots = roots.compactMap { groupedRowSlots[$0] }
+            let tileRows = rowSlots.isEmpty ? [:] :
+                Dictionary(uniqueKeysWithValues: sections.flatMap(\.rows).map { ($0.id, $0) })
+            var roles = Set<Int>()
+            var rowRoles = Set<Int>()
+            var currentRole: Int?
+            var precedingEnd: CGFloat = 0
+            for root in roots {
+                if let slot = groupedRowSlots[root] {
+                    guard rowRoles.insert(slot).inserted,
+                          let row = tileRows[UInt32(slot / 2)],
+                          (slot % 2 == 0 ? row.leadingSize : row.trailingSize) != nil
+                    else { return .invalidParent }
+                    continue
+                }
+                guard let role = groupedSlots[root], let frame = plainAllocations[root] else { return .invalidParent }
+                if role != currentRole {
+                    guard roles.insert(role).inserted else { return .invalidParent }
+                    currentRole = role
+                    precedingEnd = frame.minY
+                }
+                guard frame.minY >= precedingEnd else { return .invalidGeometry }
+                precedingEnd = frame.maxY
+            }
+
+            let middle = Set(roles.filter { $0 > 1 }.map { UInt32($0 - 1) })
+            let reserved = sections.filter { $0.id & 0x80000000 != 0 }
+            guard Set(reserved.map(\.id)) == middle,
+                  reserved.allSatisfy({ $0.header == nil && $0.footer == nil && $0.rows.isEmpty })
+            else { return .invalidParent }
+        }
+
+        let plainOwners = Set(types.compactMap { id, type in type == "NativePlainList" ? id : nil })
+        for (anchor, index) in plainIndices {
+            guard let parent = parents[anchor], let count = plainCounts[parent],
+                  plainOwners.contains(parent), index < count, let frame = plainAllocations[anchor],
+                  frame.origin.x.isFinite, frame.origin.x >= 0, frame.origin.y == 0,
+                  frame.size.width.isFinite, frame.size.height.isFinite,
+                  frame.size.width >= 0, frame.size.height >= 0
+            else { return .invalidParent }
+        }
+        for anchor in plainRevealAnchors {
+            guard plainIndices[anchor] != nil, let parent = parents[anchor],
+                  plainOwners.contains(parent), parent == nodeParents[anchor]
+            else { return .invalidParent }
+        }
+        for owner in plainOwners {
+            let roots = children[owner] ?? []
+            let indices = roots.compactMap { plainIndices[$0] }
+            guard plainCounts[owner] != nil, roots.count == indices.count,
+                  Set(indices).count == roots.count else { return .invalidParent }
+        }
+        #endif
+
         if validateOnly { return .ok }
+
+        #if canImport(UIKit)
+        let hostedBars = retireAffectedHostedScrolls(commands)
+        // Establish UIKit's inset policy before the retained table expands.
+        // Its expanded frame can briefly intersect the outgoing AppBar.
+        for id in enablingGroupedInsets.subtracting(clearingOrRetiringGroupedInsets) {
+            (nativeView(id) as? NativelyGroupedList)?.setAutomaticSystemInsets(true)
+        }
+        var deferredListMoves: [() -> Void] = []
+        var changedGroupedConfigurations = Set<UInt64>()
+        #endif
 
         // ---------------------------------------------------------------------
         // Phase B: Apply mutations to live UIKit views (transaction committed).
         // ---------------------------------------------------------------------
+        #if canImport(UIKit)
+        if #unavailable(iOS 26.0) {
+            // Retire the old association before any of its views can be released or reused.
+            for (owner, accessory) in previousTabAccessories where shadowTabAccessories[owner]?.root != accessory.root {
+                (nativeView(owner) as? NativelyNavigationBarView)?.setLegacyAccessory(nil)
+                (nativeView(owner) as? NativelyTabShellView)?.setLegacyAccessory(nil)
+            }
+        }
+        #endif
         // Scroll mapping/content/frame properties are applied as one logical
         // transaction. Reconcile the logical -> physical offset only after all
         // commands have been applied so intermediate property ordering cannot
@@ -5536,11 +5425,52 @@ public final class NativelyIosHost {
         var scrollBatchNeedsRemap: [UInt64: Bool] = [:]
         var editingStateNodes = Set<UInt64>()
         var recyclePool: [String: [UIView]] = [:]
-        var recycledNodeIds = Set<UInt64>()
+        var nonanimatedApplicationIds = Set<UInt64>()
+        #if canImport(UIKit)
+        let inheritsAnimation = UIView.inheritedAnimationDuration > 0
+        if inheritsAnimation {
+            // Frames can precede insertion in a batch. Identify all new and
+            // reattached views before applying any of their initial geometry.
+            for command in commands {
+                switch command {
+                case .createNode(let id, _), .insertChild(_, let id, _):
+                    nonanimatedApplicationIds.insert(id)
+                default:
+                    break
+                }
+            }
+        }
+        #endif
+        // Legacy UIButton also stores properties here for menu validation.
+        // The family field identifies configured controls.
+        var liveConfiguredButtons = Set<UInt64>()
+        for (id, properties) in configuredButtonProperties where properties["buttonFamily"] != nil {
+            liveConfiguredButtons.insert(id)
+        }
+        var navigationControls: [NativelyNavigationCommand] = []
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
+        animationsClearedThisBatch.removeAll(keepingCapacity: true)
+        defer { animationsClearedThisBatch.removeAll(keepingCapacity: true) }
 
-        for command in commands {
+        #if canImport(UIKit)
+        // However Phase B ends, every paragraph recycled in it gets the label
+        // parts its new node did not set back to fresh values before UIKit
+        // lays anything out. Paragraphs still unused in the batch's recycle
+        // pool are discarded with it and need no reset.
+        defer {
+            let discarded = Set(recyclePool.values.joined().map(ObjectIdentifier.init))
+            var settled = Set<ObjectIdentifier>()
+            for paragraph in paragraphsOwingLabelReset {
+                let id = ObjectIdentifier(paragraph)
+                guard !discarded.contains(id), settled.insert(id).inserted else { continue }
+                paragraph.settleLabelReset()
+            }
+            paragraphsOwingLabelReset.removeAll(keepingCapacity: true)
+        }
+        #endif
+
+        for (commandIndex, command) in commands.enumerated() {
             switch command {
             case .publicationOpen(let open):
                 let result = openPublication(open)
@@ -5550,6 +5480,10 @@ public final class NativelyIosHost {
                 return .invalidPublication
             case .navigation(let command):
                 #if canImport(UIKit)
+                if command.action != 1 {
+                    navigationControls.append(command)
+                    continue
+                }
                 do {
                     if let prior = retiredNavigators[command.identity.navigator],
                        pageNavigators[command.identity.navigator] == nil {
@@ -5559,9 +5493,12 @@ public final class NativelyIosHost {
                     let owner: NativelyPageNavigation
                     if let existing = pageNavigators[command.identity.navigator] { owner = existing }
                     else {
-                        guard let container = registry[command.identity.navigator] else { return .navigationFailed }
+                        guard let container = nativeView(command.identity.navigator) else { return .navigationFailed }
                         owner = try NativelyPageNavigation(host: self, container: container,
-                            epoch: navigationEpoch, navigator: command.identity.navigator)
+                            epoch: navigationEpoch, navigator: command.identity.navigator,
+                            primesInitialTabPage: stagingBoundary != nil &&
+                                stagingBoundary == preparingInitialTabPane &&
+                                command.edits.count == 1 && command.edits[0].incoming?.kind == 0)
                     }
                     if command.action == 1 { try owner.prepare(command) }
                     else if try !owner.control(command) { return .navigationFailed }
@@ -5570,26 +5507,155 @@ public final class NativelyIosHost {
                 return .navigationUnavailable
                 #endif
             case .createNode(let id, let type):
+                #if canImport(UIKit)
+                if type == "AppBar" {
+                    guard let association = appBarOwners[id] ?? inactiveAppBars[id] else { return .invalidNavigation }
+                    platformNodes[id] = .appBar(association.2, active: false)
+                    childrenMap[id] = []
+                    continue
+                }
+                if type == "AppBarIconButton" {
+                    platformNodes[id] = .item(UIBarButtonItem(image: nil, style: .plain, target: nil, action: nil))
+                    childrenMap[id] = []
+                    continue
+                }
+                #endif
                 let view: UIView
+                #if canImport(UIKit)
+                if type == "NavigationBar" {
+                    let bar = NativelyNavigationBarView(frame: .zero)
+                    bar.publicationAllowsAttachment = { [weak self] in self?.isStagedPublicationNode(id) == false }
+                    bar.hostedScrollAllowsAttachment = { [weak self] scroll in
+                        guard let self else { return false }
+                        return self.registeredEvents.contains(EventKey(nodeId: id, eventType: "tabHostedScroll")) &&
+                            !self.isStagedPublicationNode(id) && !self.isPublicationHeldNode(id) &&
+                            !self.isStagedPublicationNode(scroll) && !self.isPublicationHeldNode(scroll)
+                    }
+                    bar.onSearchChrome = { [weak self, weak bar] page, ownsChrome in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        for owner in self.pageNavigators.values {
+                            owner.setDetachedSearchChrome(ownsChrome, on: page)
+                        }
+                    }
+                    bar.onIntent = { [weak self, weak bar] index in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.dispatch(nodeId: id, eventType: "tabIntent", payload: [index])
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.onChrome = { [weak self, weak bar] top in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        var value = top.bitPattern.littleEndian
+                        let bytes = withUnsafeBytes(of: &value) { Array($0) }
+                        self.dispatch(nodeId: id, eventType: "tabChrome", payload: bytes)
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.onObstruction = { [weak self, weak bar] payload in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.dispatch(nodeId: id, eventType: "tabObstruction", payload: payload)
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    bar.onAccessoryAllocation = { [weak self, weak bar] root, view, bytes in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.prepareStandaloneAccessoryFrames(footer: id, root: root, view: view, environment: bytes)
+                    }
+                    bar.onAccessoryViewport = { [weak self, weak bar] payload in
+                        guard let self, let bar, self.nativeView(id) === bar else { return }
+                        self.dispatch(nodeId: id, eventType: "tabAccessoryViewport", payload: payload)
+                        self.scheduleRuntimeFrame()
+                    }
+                    bar.onHostedScroll = { [weak self, weak bar] scroll in
+                        let event = "tabHostedScroll"
+                        guard let self, let bar, self.nativeView(id) === bar,
+                              self.eventDispatcher != nil,
+                              !self.isStagedPublicationNode(id), !self.isPublicationHeldNode(id),
+                              self.registeredEvents.contains(EventKey(nodeId: id, eventType: event)) else {
+                            return false
+                        }
+                        var value = scroll.littleEndian
+                        self.dispatch(nodeId: id, eventType: event, payload: withUnsafeBytes(of: &value) { Array($0) })
+                        self.scheduleRuntimeFrame()
+                        return true
+                    }
+                    platformNodes[id] = .view(bar)
+                    childrenMap[id] = []
+                    continue
+                }
+                if type == "NavigationShell" {
+                    let shell = NativelyTabShellView()
+                    shell.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    shell.publicationAllowsAttachment = { [weak self] in self?.isStagedPublicationNode(id) == false }
+                    shell.emit = { [weak self, weak shell] event, bytes in
+                        guard let self, let shell, self.nativeView(id) === shell else { return }
+                        self.dispatch(nodeId: id, eventType: event, payload: bytes)
+                        self.scheduleRuntimeFrame()
+                    }
+                    platformNodes[id] = .view(shell)
+                    childrenMap[id] = []
+                    continue
+                }
+                if type == "AppBarSearch" {
+                    let search = NativelyAppBarSearch()
+                    search.emit = { [weak self, weak search] event, bytes in
+                        guard let self, let search, self.nativeView(id) === search else { return }
+                        if event == "searchResultsRequired", bytes.first == 1 { self.dismissApplicationMenus() }
+                        self.dispatch(nodeId: id, eventType: event, payload: bytes)
+                    }
+                    search.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    platformNodes[id] = .view(search)
+                    childrenMap[id] = []
+                    continue
+                }
+                #endif
+                #if canImport(UIKit)
+                if ["TextButton", "IconButton"].contains(type), let prepared = preparedDeletedCreations[commandIndex] ?? preparedButtons[id]?.0 {
+                    view = prepared
+                    liveConfiguredButtons.insert(id)
+                    lastMutationBatchCreatedViewCount += 1
+                } else if ["UIView", "UILabel", "NativeParagraph", "UITextView", "UIButton"].contains(type),
+                   let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
+                    resetRecyclableView(recycled)
+                    configurePlatformView(recycled, type: type)
+                    view = recycled
+                    nonanimatedApplicationIds.insert(id)
+                    lastMutationBatchReusedViewCount += 1
+
+                } else {
+                    view = createPlatformView(type: type)
+                    configurePlatformView(view, type: type)
+                    if ["UIView", "UILabel", "NativeParagraph", "UITextView", "UIButton"].contains(type) {
+                        captureRecyclableDefaults(view)
+                    }
+                    lastMutationBatchCreatedViewCount += 1
+                }
+                #else
                 if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
                    let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
                     resetRecyclableView(recycled)
                     configurePlatformView(recycled, type: type)
                     view = recycled
-                    recycledNodeIds.insert(id)
+                    nonanimatedApplicationIds.insert(id)
                     lastMutationBatchReusedViewCount += 1
                 } else {
                     view = createPlatformView(type: type)
                     configurePlatformView(view, type: type)
-                    if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type) {
+                    if ["UIView", "UILabel", "NativeParagraph", "UITextView", "UIButton"].contains(type) {
                         captureRecyclableDefaults(view)
                     }
                     lastMutationBatchCreatedViewCount += 1
                 }
+                #endif
 
-                registry[id] = view
+                platformNodes[id] = .view(view)
                 childrenMap[id] = []
                 if let scroll = view as? NativelyScrollView {
+                    #if canImport(UIKit)
+                    scroll.prepareVisibleRange = { [weak self, weak scroll] offset, width, height, start, end in
+                        guard let self, let scroll, self.nativeView(id) === scroll,
+                              let callback = s_lazyRangePreparer else { return 3 }
+                        return callback(Int64(id), offset, width, height, start, end)
+                    }
+                    #endif
                     scroll.beginHostBatchUpdate()
                     scrollBatchNeedsRemap[id] = true
                 }
@@ -5603,16 +5669,31 @@ public final class NativelyIosHost {
                 }
 
             case .deleteNode(let id):
+                #if canImport(UIKit)
+                let retiredMenu = menuPresentations[id]
+                let hasActiveMenu = retiredMenu != nil
+                releasedNavigationRoots.remove(id)
+                if let item = nativeItem(id) { dismissApplicationMenu(item) }
+                if #available(iOS 16.0, *), let retiredMenu { finishMenu(retiredMenu) }
+                #else
+                let hasActiveMenu = false
+                #endif
                 cleanupNodeResources(id)
-                if let view = registry[id] {
+                if let view = nativeView(id) {
                     view.removeFromSuperview()
-                    if let key = recyclingKey(for: view) {
+                    if !hasActiveMenu, !liveConfiguredButtons.contains(id),
+                       configuredButtonProperties[id]?["menuAnchor"] == nil,
+                       let key = recyclingKey(for: view) {
                         resetRecyclableView(view)
                         recyclePool[key, default: []].append(view)
+                    } else {
+                        recyclableViewDefaults.removeValue(forKey: ObjectIdentifier(view))
                     }
                 }
-                registry.removeValue(forKey: id)
-                recycledNodeIds.remove(id)
+                platformNodes.removeValue(forKey: id)
+                configuredButtonProperties.removeValue(forKey: id)
+                liveConfiguredButtons.remove(id)
+                nonanimatedApplicationIds.remove(id)
                 childrenMap.removeValue(forKey: id)
                 labelStyles.removeValue(forKey: id)
                 if mountedContentRoot == id {
@@ -5620,20 +5701,57 @@ public final class NativelyIosHost {
                 }
 
             case .insertChild(let parentId, let childId, let index):
-                let parent = registry[parentId]!
-                let child = registry[childId]!
+                #if canImport(UIKit)
+                if nativeItem(childId) != nil || isAppBarNode(childId) || nativeView(childId) is NativelyAppBarSearch {
+                    nodeParents[childId] = parentId
+                    childrenMap[parentId, default: []].insert(childId, at: index)
+                    continue
+                }
+                #endif
+                let parent = nativeView(parentId)!
+                let child = nativeView(childId)!
+                #if canImport(UIKit)
+                if parent is NativelyPlainList || parent is NativelyGroupedList {
+                    nodeParents[childId] = parentId
+                    childrenMap[parentId, default: []].insert(childId, at: index)
+                    continue
+                }
+                #endif
                 let insertPlatformChild = {
                     #if canImport(UIKit)
-                    child.layoutIfNeeded()
+                    if plainIndices[parentId] == nil { child.layoutIfNeeded() }
+                    if let search = parent as? NativelyAppBarSearch {
+                        search.results.view.insertSubview(child, at: index)
+                        child.frame = search.results.view.bounds
+                        search.results.view.setNeedsLayout()
+                        return
+                    }
+                    if let tile = parent as? NativelyStandaloneListTile {
+                        let slot = shadowTileChildRoles[childId] == 1 ? tile.trailingSlot : tile.leadingSlot
+                        slot.addSubview(child)
+                        return
+                    }
                     #endif
                     if let scroll = parent as? NativelyScrollView {
-                        scroll.insertContentChild(child, at: index)
+                        // Place after the preceding logical sibling: host-owned
+                        // overlays such as a publication hold shield share the
+                        // content container but are not logical children.
+                        let content = scroll.contentContainer
+                        let previous = (self.childrenMap[parentId] ?? []).prefix(index)
+                            .last { self.nativeView($0)?.superview === content }
+                            .flatMap { self.nativeView($0) }
+                        let physicalIndex = previous
+                            .flatMap { content.subviews.firstIndex(of: $0) }
+                            .map { $0 + 1 } ?? 0
+                        scroll.insertContentChild(child, at: physicalIndex)
                     } else {
-                        parent.insertSubview(child, at: index)
+                        let physicalIndex = (self.childrenMap[parentId] ?? []).prefix(index)
+                            .filter { self.nativeView($0) != nil }.count
+                        self.ordinaryChildContainer(parent).insertSubview(child, at: physicalIndex)
                     }
                 }
-                if recycledNodeIds.contains(childId) {
-                    performRecycledRebindWithoutAnimation(child, insertPlatformChild)
+                if nonanimatedApplicationIds.contains(childId) {
+                    performInitialApplicationWithoutAnimation(child, insertPlatformChild)
                 } else {
                     insertPlatformChild()
                 }
@@ -5643,20 +5761,40 @@ public final class NativelyIosHost {
                 childrenMap[parentId] = list
 
             case .removeChild(let parentId, let childId):
-                registry[childId]?.removeFromSuperview()
+                nativeView(childId)?.removeFromSuperview()
                 nodeParents.removeValue(forKey: childId)
                 var list = childrenMap[parentId] ?? []
                 list.removeAll { $0 == childId }
                 childrenMap[parentId] = list
 
             case .moveChild(let parentId, let childId, let newIndex):
-                let parent = registry[parentId]!
-                let child = registry[childId]!
-                child.removeFromSuperview()
-                if let scroll = parent as? NativelyScrollView {
-                    scroll.insertContentChild(child, at: newIndex)
+                #if canImport(UIKit)
+                if nativeItem(childId) != nil || isAppBarNode(childId) || nativeView(childId) is NativelyAppBarSearch {
+                    childrenMap[parentId]?.removeAll { $0 == childId }
+                    childrenMap[parentId]?.insert(childId, at: newIndex)
+                    continue
+                }
+                #endif
+                let parent = nativeView(parentId)!
+                let child = nativeView(childId)!
+                #if canImport(UIKit)
+                let hasNativePlacement = parent is NativelyScrollView ||
+                    parent is NativelyPlainList || parent is NativelyGroupedList ||
+                    parent is NativelyStandaloneListTile
+                #else
+                let hasNativePlacement = parent is NativelyScrollView
+                #endif
+                if hasNativePlacement {
+                    // Scroll content children (lazy rows) are placed by their
+                    // frames and do not overlap, so a move keeps the physical
+                    // subview where it is; Natively's child order below still
+                    // follows it. Row reuse (ADR-0052) moves reused rows on
+                    // every batch, and reinserting each one doubled tree time.
                 } else {
-                    parent.insertSubview(child, at: newIndex)
+                    child.removeFromSuperview()
+                    let siblings = (childrenMap[parentId] ?? []).filter { $0 != childId }
+                    let physicalIndex = siblings.prefix(newIndex).filter { nativeView($0) != nil }.count
+                    ordinaryChildContainer(parent).insertSubview(child, at: physicalIndex)
                 }
                 var list = childrenMap[parentId] ?? []
                 list.removeAll { $0 == childId }
@@ -5664,30 +5802,209 @@ public final class NativelyIosHost {
                 childrenMap[parentId] = list
 
             case .setFrame(let id, let x, let y, let w, let h):
-                let view = registry[id]!
+                let view = nativeView(id)!
+                #if canImport(UIKit)
+                if plainIndices[id] != nil || groupedSlots[id] != nil || groupedRowSlots[id] != nil { continue }
+                if inheritsAnimation && view.bounds.isEmpty {
+                    nonanimatedApplicationIds.insert(id)
+                }
+                #endif
                 if let scroll = view as? NativelyScrollView {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
                     }
                     scrollBatchNeedsRemap[id] = true
                 }
-                let applyFrame = {
-                    view.frame = CGRect(x: x, y: y, width: w, height: h)
-                    self.applyDecorationLayers(view: view, nodeId: id)
+                #if canImport(UIKit)
+                if let slot = view.superview as? NativelySubtreeSlot {
+                    slot.setNeedsLayout()
+                    continue
                 }
-                if recycledNodeIds.contains(id) {
-                    performRecycledRebindWithoutAnimation(view, applyFrame)
+                if let owner = tabPaneOwners[id] {
+                    nativeView(owner)?.setNeedsLayout()
+                    continue
+                }
+                if let owner = tabRootOwners[id], types[owner] == "NavigationBar" { continue }
+                #endif
+                let applyFrame = {
+                    let frame = CGRect(x: x, y: y, width: w, height: h)
+                    #if canImport(UIKit)
+                    if hostedBars[id]?.setHostedScrollFrame(frame) == true {
+                        self.applyDecorationLayers(view: view, nodeId: id)
+                        return
+                    }
+                    #endif
+                    self.applyViewFrame(frame, to: view, nodeId: id)
+                }
+                if nonanimatedApplicationIds.contains(id) {
+                    performInitialApplicationWithoutAnimation(view, applyFrame)
                 } else {
                     applyFrame()
                 }
+                #if canImport(UIKit)
+                NativelyPageNavigation.sheetContentFrameChanged(view)
+                #endif
 
             case .setProperty(let id, let name, let value):
-                let view = registry[id]!
-                let applyValue = {
-                    self.applyProperty(view, nodeId: id, name: name, value: value)
+                #if canImport(UIKit)
+                if name == "groupedList" {
+                    changedGroupedConfigurations.insert(id)
+                    continue
                 }
-                if recycledNodeIds.contains(id) {
-                    performRecycledRebindWithoutAnimation(view, applyValue)
+                if ["navigationArtwork", "plainListCount", "plainListIndex", "groupedListContentSlot",
+                    "listTileChildSlot", "groupedListRowSlot"].contains(name) {
+                    continue
+                }
+                if name == "groupedListCanvas", let canvas = nativeView(id) {
+                    let color: UIColor?
+                    switch value {
+                    case .colorValue(let argb): color = argbToUIColor(argb)
+                    case .boolValue(let native): color = native ? .systemGroupedBackground : .clear
+                    default: color = nil
+                    }
+                    if let table = canvas as? NativelyGroupedList {
+                        table.setCanvasColor(color)
+                    } else {
+                        canvas.backgroundColor = color ?? .clear
+                    }
+                    continue
+                }
+                if let grouped = nativeView(id) as? NativelyGroupedList {
+                    switch (name, value) {
+                    case ("groupedListIndicatorBottomInset", .doubleValue(let amount)):
+                        grouped.setIndicatorBottomInset(amount)
+                        continue
+                    case ("groupedListIndicatorBottomInset", .nullValue):
+                        grouped.setIndicatorBottomInset(0)
+                        continue
+                    case ("groupedListAutomaticInsets", .boolValue(let enabled)):
+                        grouped.setAutomaticSystemInsets(enabled)
+                        continue
+                    case ("groupedListAutomaticInsets", .nullValue):
+                        grouped.setAutomaticSystemInsets(false)
+                        continue
+                    case ("contentPaddingTop", .doubleValue(let amount)):
+                        if grouped.contentInset.top != amount { grouped.contentInset.top = amount }
+                        continue
+                    case ("contentPaddingBottom", .doubleValue(let amount)):
+                        if grouped.contentInset.bottom != amount { grouped.contentInset.bottom = amount }
+                        continue
+                    case ("contentPaddingTop", .nullValue):
+                        grouped.contentInset.top = 0
+                        continue
+                    case ("contentPaddingBottom", .nullValue):
+                        grouped.contentInset.bottom = 0
+                        continue
+                    default: break
+                    }
+                }
+                if let list = nativeView(id) as? NativelyPlainList {
+                    switch (name, value) {
+                    case ("contentPaddingTop", .doubleValue(let amount)):
+                        if list.contentInset.top != amount { list.contentInset.top = amount }
+                        continue
+                    case ("contentPaddingBottom", .doubleValue(let amount)):
+                        list.setBaseBottomInset(amount)
+                        continue
+                    case ("contentPaddingLeft", _), ("contentPaddingRight", _):
+                        // Dart positions each anchor across the collection width.
+                        continue
+                    case ("contentPaddingTop", .nullValue):
+                        list.contentInset.top = 0
+                        continue
+                    case ("contentPaddingBottom", .nullValue):
+                        list.setBaseBottomInset(0)
+                        continue
+                    case ("scrollbarVisible", .boolValue(let visible)):
+                        list.showsVerticalScrollIndicator = visible
+                        continue
+                    case ("scrollbarVisible", .nullValue):
+                        list.showsVerticalScrollIndicator = false
+                        continue
+                    case ("textDirection", .intValue(let direction)):
+                        list.semanticContentAttribute = direction == 0 ? .forceRightToLeft : .forceLeftToRight
+                        continue
+                    case ("textDirection", .nullValue):
+                        list.semanticContentAttribute = .unspecified
+                        continue
+                    default: break
+                    }
+                }
+                if #available(iOS 26.0, *), name == "glassSpacing",
+                   let glass = nativeView(id) as? NativelyGlassView {
+                    if case .doubleValue(let distance) = value { glass.applySpacing(CGFloat(distance)) }
+                    else { glass.applySpacing(nil) }
+                    continue
+                }
+                if name == "glassAppearance" {
+                    let appearance: NativelyGlassAppearance?
+                    if case .stringValue(let encoded) = value { appearance = NativelyGlassAppearance.decode(encoded) }
+                    else { appearance = nil }
+                    if #available(iOS 26.0, *), let glass = nativeView(id) as? NativelyGlassView {
+                        glass.applyAppearance(appearance)
+                    } else if let glass = nativeView(id) as? NativelyGlassMaterialView {
+                        glass.applyAppearance(appearance)
+                    }
+                    continue
+                }
+                if name == "nativeTheme" {
+                    let theme: NativelyThemePalette?
+                    if case .stringValue(let encoded) = value { theme = NativelyThemePalette.decode(encoded) } else { theme = nil }
+                    if let bar = nativeView(id) as? NativelyNavigationBarView { bar.applyTheme(theme); continue }
+                    if let shell = nativeView(id) as? NativelyTabShellView { shell.applyTheme(theme); continue }
+                }
+                if name == "navigationBar", let bar = nativeView(id) as? NativelyNavigationBarView,
+                   case .stringValue(let encoded) = value,
+                   let configuration = NativelyNavigationBarView.Configuration.decode(encoded) {
+                    bar.configure(configuration)
+                    continue
+                }
+                if name == "navigationShell", let shell = nativeView(id) as? NativelyTabShellView,
+                   case .stringValue(let encoded) = value,
+                   let configuration = NativelyTabShellView.Configuration.decode(encoded) {
+                    shell.configure(
+                        configuration,
+                        roots: configuration.destinations.map { nativeView($0.root)! },
+                        accessory: configuration.accessoryRoot.flatMap { nativeView($0) }
+                    )
+                    continue
+                }
+                #endif
+                if name == "hidden" {
+                    let view = nativeView(id)!
+                    let hidden = value == .boolValue(true)
+#if canImport(UIKit)
+                    if hidden { view.endEditing(true) }
+#endif
+                    view.isHidden = hidden
+                    continue
+                }
+                if name == "menuAnchor" || (types[id] != "UIButton" && (changedButtons.contains(id) || liveConfiguredButtons.contains(id))) { continue }
+                #if canImport(UIKit)
+                if nativeView(id) is NativelyAppBarSearch || name == "hostedPreferredWidth" || name == "hostedPreferredHeight" { continue }
+                #endif
+                let view = nativeView(id)!
+                let mappingScroll = (view as? NativelyScrollView).flatMap { scroll in
+                    ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight",
+                     "preparedScrollMin", "preparedScrollMax"].contains(name) ? scroll : nil
+                }
+                // Open the batch before the first mapping change so UIKit
+                // callbacks from intermediate geometry cannot redefine the
+                // logical offset; endHostBatchUpdate reapplies it once.
+                if let scroll = mappingScroll, scrollBatchNeedsRemap[id] == nil {
+                    scroll.beginHostBatchUpdate()
+                }
+                let applyValue = {
+                    if let scroll = mappingScroll {
+                        scroll.applyHostMapping {
+                            self.applyProperty(view, nodeId: id, name: name, value: value)
+                        }
+                    } else {
+                        self.applyProperty(view, nodeId: id, name: name, value: value)
+                    }
+                }
+                if nonanimatedApplicationIds.contains(id) {
+                    performInitialApplicationWithoutAnimation(view, applyValue)
                 } else {
                     applyValue()
                 }
@@ -5695,11 +6012,7 @@ public final class NativelyIosHost {
                    ["text", "selectionBase", "selectionExtent", "composingStart", "composingEnd"].contains(name) {
                     editingStateNodes.insert(id)
                 }
-                if let scroll = view as? NativelyScrollView,
-                   ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name) {
-                    if scrollBatchNeedsRemap[id] == nil {
-                        scroll.beginHostBatchUpdate()
-                    }
+                if mappingScroll != nil {
                     scrollBatchNeedsRemap[id] = true
                 }
 
@@ -5710,7 +6023,21 @@ public final class NativelyIosHost {
                 unregisterEvent(id, eventType)
 
             case .scrollTo(let id, let offset, let animated, let durationMicros, let curveId):
-                if let scroll = registry[id] as? NativelyScrollView {
+                #if canImport(UIKit)
+                if let list = nativeView(id) as? NativelyPlainList {
+                    deferredListMoves.append {
+                        list.move(to: offset, animated: animated, durationMicros: durationMicros, curveId: curveId)
+                    }
+                    continue
+                }
+                if let table = nativeView(id) as? NativelyGroupedList {
+                    deferredListMoves.append {
+                        table.move(to: offset, animated: animated, durationMicros: durationMicros, curveId: curveId)
+                    }
+                    continue
+                }
+                #endif
+                if let scroll = nativeView(id) as? NativelyScrollView {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
                     }
@@ -5721,14 +6048,28 @@ public final class NativelyIosHost {
                     scrollBatchNeedsRemap[id] = false
                 }
 
+            case .menuActive:
+                break // Applied after current MenuAnchor associations.
+
+            case .searchActive:
+                break // Applied after all associations and editor properties below.
+
+            case .correctScrollOffset(let id, let delta):
+                if let scroll = nativeView(id) as? NativelyScrollView {
+                    if scrollBatchNeedsRemap[id] == nil {
+                        scroll.beginHostBatchUpdate()
+                        scrollBatchNeedsRemap[id] = false
+                    }
+                    scroll.correctOffset(logicalDelta: delta)
+                }
+
             case .ensureVisible(
                 let id, let x, let y, let width, let height,
                 let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,
                 let insetLeft, let insetTop, let insetRight, let insetBottom,
                 let animated, let durationMicros, let curveId
             ):
-                (registry[id] as? NativelyScrollView)?.ensureVisible(
-                    NativelyEnsureVisibleRequest(
+                let request = NativelyEnsureVisibleRequest(
                         descendantRect: CGRect(x: x, y: y, width: width, height: height),
                         scrollPadding: NativelyInsets(
                             left: paddingLeft,
@@ -5745,21 +6086,485 @@ public final class NativelyIosHost {
                         animated: animated,
                         durationMicros: durationMicros,
                         curveId: curveId
-                    )
                 )
+                #if canImport(UIKit)
+                if plainRevealAnchors.contains(id), let owner = parents[id],
+                   let list = nativeView(owner) as? NativelyPlainList, let anchor = nativeView(id) {
+                    deferredListMoves.append { list.reveal(anchor, request: request) }
+                    continue
+                }
+                #endif
+                (nativeView(id) as? NativelyScrollView)?.ensureVisible(request)
             }
         }
+
+        #if canImport(UIKit)
+        for (id, (_, _, item)) in inactiveAppBars where nativeAppBar(id) != nil {
+            for buttonId in children[id] ?? [] {
+                if let button = nativeItem(buttonId) { dismissApplicationMenu(button) }
+            }
+            // The next branch must not inherit UIKit groups or custom views
+            // from the outgoing branch's projection on the same route item.
+            if #available(iOS 16.0, *) {
+                item.leadingItemGroups = []
+                item.trailingItemGroups = []
+            }
+            item.leftBarButtonItems = nil
+            item.rightBarButtonItems = nil
+            platformNodes[id] = .appBar(item, active: false)
+        }
+        for (id, (_, _, item)) in appBarOwners {
+            platformNodes[id] = .appBar(item, active: true)
+        }
+        for (id, properties) in shadowProgress { (nativeView(id) as? NativelyCircularProgress)?.configure(properties) }
+        for (id, tint) in retainedBarItemTints {
+            if let item = nativeItem(id), item.tintColor != tint { item.tintColor = tint }
+        }
+        for (id, input) in preparedItems {
+            guard let item = nativeItem(id) else { return .invalidPropertyType }
+            if let prepared = preparedButtons[id] {
+                let current = (item.customView as? NativelySubtreeSlot)?.button ?? (item.customView as? UIButton)
+                let replacing = !(current is NativelyConfiguredButton)
+                let button = current ?? prepared.0
+                if replacing {
+                    rebindHostedEvents(id) { item.customView = button }
+                }
+                (button as? NativelyConfiguredButton)?.hostedBounds = shadowButtonProperties[id]
+                button.invalidateIntrinsicContentSize()
+                button.frame.size = button.intrinsicContentSize
+                item.target = nil
+                item.action = nil
+            } else if item.customView != nil {
+                rebindHostedEvents(id) { item.customView = nil }
+            }
+            let title = input.title.isEmpty ? nil : input.title
+            if item.title != title { item.title = title }
+            if item.image != input.iconImage { item.image = input.iconImage }
+            let itemTint: UIColor?
+            if preparedButtons[id] != nil,
+               shadowButtonProperties[id]?["buttonIOSBarProminent"] == .boolValue(true) {
+                if case .colorValue(let fill)? = shadowButtonProperties[id]?["buttonBackground"] {
+                    itemTint = NativelyTextStyleResolver.resolveColor(fill)
+                } else { itemTint = input.ambientTint }
+            } else {
+                let paint = parents[id].flatMap { shadowButtonProperties[$0] }.flatMap(NativelyAppBarPaint.from)
+                if preparedButtons[id] == nil, shadowButtonProperties[id]?["enabled"] == .boolValue(true),
+                   let foreground = paint?.foreground {
+                    itemTint = input.iconColor ?? input.foreground ?? NativelyTextStyleResolver.resolveColor(foreground)
+                } else {
+                    itemTint = input.iconColor ?? input.ambientTint
+                }
+            }
+            if item.tintColor != itemTint { item.tintColor = itemTint }
+            if case .boolValue(let enabled)? = shadowButtonProperties[id]?["enabled"], item.isEnabled != enabled {
+                item.isEnabled = enabled
+            }
+            if item.isSelected != input.selected { item.isSelected = input.selected }
+            if item.accessibilityLabel != input.semanticsLabel { item.accessibilityLabel = input.semanticsLabel }
+            if #available(iOS 26.0, *) {
+                // Every resolved glass factory owns its background. Isolate these
+                // items below so UIKit honors suppression of the redundant outer
+                // surface. Content-only plain/semantic prominent items keep the bar's.
+                let hidesBackground = preparedButtons[id] != nil && (9...12).contains(input.effectiveIOSAppearance)
+                if item.hidesSharedBackground != hidesBackground { item.hidesSharedBackground = hidesBackground }
+                let shares: Bool
+                if case .boolValue(let value)? = shadowButtonProperties[id]?["buttonIOSBarSharesBackground"] {
+                    shares = value
+                } else {
+                    // Implicit tonal icons retain their UIButton, but fit as
+                    // toolbar content inside one isolated native surface (T1).
+                    // Explicit action grouping keeps its shared background.
+                    let barId = parents[id] ?? 0
+                    let explicitlyGrouped = preparedGroups[barId] != nil && leadingItems[barId] != id
+                    let isolatedTonal = input.profile == 3 && input.iosAppearance == 0 &&
+                        input.usesToolbarContentOnlyIcon && !explicitlyGrouped
+                    shares = !isolatedTonal
+                }
+                if item.sharesBackground != shares { item.sharesBackground = shares }
+                let style: UIBarButtonItem.Style
+                if case .boolValue(true)? = shadowButtonProperties[id]?["buttonIOSBarProminent"] {
+                    style = .prominent
+                } else { style = .plain }
+                if item.style != style { item.style = style }
+            }
+        }
+        for id in Array(subtreeSlots.keys) where associations[id] == nil {
+            if let slot = subtreeSlots.removeValue(forKey: id) {
+                slot.boundsChanged = nil
+                if slot.body { (slot.button as? NativelyConfiguredButton)?.hostedContentLayout = nil }
+                slot.content?.removeFromSuperview()
+                slot.removeFromSuperview()
+            }
+            if let item = nativeItem(id), let slot = item.customView as? NativelySubtreeSlot {
+                // Removing composed content does not retire its configured
+                // control. Preserve that button and rebind its existing events
+                // while removing only the now-unused content wrapper.
+                rebindHostedEvents(id) {
+                    item.customView = preparedButtons[id] != nil ? slot.button : nil
+                }
+            }
+        }
+        for (id, association) in associations {
+            let (rootId, mode) = association
+            let body = types[id] == "IconButton"
+            let button = mode == 1 ? eventView(id) as? UIButton : nil
+            let slot: NativelySubtreeSlot
+            if let current = subtreeSlots[id], current.button === button { slot = current }
+            else {
+                subtreeSlots[id]?.removeFromSuperview()
+                if !body { button?.removeFromSuperview() }
+                slot = NativelySubtreeSlot(button: button, body: body)
+                subtreeSlots[id] = slot
+            }
+            slot.properties = shadowButtonProperties[id] ?? [:]
+            slot.invalidateIntrinsicContentSize()
+            func dimension(_ name: String) -> CGFloat {
+                if case .doubleValue(let size)? = shadowPreferred[rootId]?[name] { return size }
+                return 0
+            }
+            slot.preferred = CGSize(width: dimension("hostedPreferredWidth"), height: dimension("hostedPreferredHeight"))
+            let barId = types[id] == "AppBar" ? id : parents[id] ?? 0
+            let nativeBar = appBarOwners[barId]?.0.controller.navigationBar
+            slot.containingBar = { [weak nativeBar, weak slot] in
+                var ancestor = slot?.superview
+                while let view = ancestor {
+                    if let bar = view as? UINavigationBar { return bar }
+                    ancestor = view.superview
+                }
+                return nativeBar
+            }
+            slot.boundsChanged = { [weak self, weak slot] offer, allocation, visible in
+                guard let self, let slot, let context = try? NativelyMeasurementHost.currentButtonContext() else { return }
+                var data = Data()
+                func append<T>(_ value: T) { var value = value; withUnsafeBytes(of: &value) { data.append(contentsOf: $0) } }
+                append(UInt32(1).littleEndian); append(UInt32(visible ? 1 : 0).littleEndian); append(context.serial.littleEndian)
+                for size in [offer.width, offer.height, allocation.width, allocation.height] { append(Double(size).bitPattern.littleEndian) }
+                let payload = Array(data)
+                let event = EventKey(nodeId: rootId, eventType: "hostedBounds")
+                guard slot.lastPayload != payload, self.liveEventDispatcher(for: event) != nil else { return }
+                slot.lastPayload = payload
+                self.dispatch(nodeId: rootId, eventType: event.eventType, payload: payload)
+                self.scheduleRuntimeFrame()
+            }
+            if let item = nativeItem(id) {
+                if item.customView !== slot { rebindHostedEvents(id) { item.customView = slot } }
+                if mode == 0 {
+                    item.isAccessibilityElement = false
+                    item.target = nil
+                    item.action = nil
+                    item.isEnabled = false
+                    if case .stringValue(let status)? = shadowButtonProperties[id]?["hostedStatusText"] {
+                        item.title = status
+                        item.accessibilityLabel = status
+                    }
+                    if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
+                }
+            }
+            if body, let button = button as? NativelyConfiguredButton {
+                if slot.superview !== button { button.addSubview(slot) }
+                button.hostedContentLayout = { [weak slot, weak button] in
+                    guard let slot, let button else { return }
+                    slot.frame = button.bounds
+                    slot.setNeedsLayout()
+                }
+                slot.frame = button.bounds
+            }
+            slot.attach(nativeView(rootId)!, decorative: false)
+            slot.setNeedsLayout()
+        }
+        for id in appBarOwners.keys {
+            nativeAppBar(id)?.titleView = subtreeSlots[id]
+        }
+        subtreePreferred = shadowPreferred.filter { nodes.contains($0.key) }
+        refreshHostedSubtreeGeometry()
+        for (id, node) in platformNodes {
+            let item: UIBarButtonItem?
+            if case .item(let value) = node { item = value } else { item = nil }
+            if #available(iOS 16.0, *), item != nil || eventView(id) is NativelyConfiguredButton {
+                configureMenuAnchor(id: id, item: item, descriptor: preparedMenus[id],
+                    descriptorChanged: configuredButtonProperties[id]?["menuAnchor"] != shadowButtonProperties[id]?["menuAnchor"])
+            }
+        }
+        for id in changedAppBars {
+            guard let item = nativeAppBar(id) else { return .invalidPropertyType }
+            let titleSize: Int64
+            if case .intValue(let value)? = shadowButtonProperties[id]?["appBarTitleSize"] {
+                titleSize = value
+            } else { titleSize = 0 }
+            item.largeTitleDisplayMode = titleSize == 0 ? .never : .always
+            // UIKit lists trailing items from the outside inward; Dart lists
+            // actions in reading order. UIKit handles the RTL flip itself.
+            let leading = leadingItems[id].flatMap(nativeItem)
+            if item.leftBarButtonItem !== leading {
+                item.setLeftBarButtonItems(leading.map { [$0] }, animated: false)
+            }
+            item.leftItemsSupplementBackButton = shadowButtonProperties[id]?["iosLeadingSupplementsBackButton"] == .boolValue(true)
+            if case .stringValue(let title)? = shadowButtonProperties[id]?["iosBackButtonTitle"] {
+                item.backButtonTitle = title
+            } else { item.backButtonTitle = nil }
+            let imply = shadowButtonProperties[id]?["appBarAutomaticallyImplyLeading"] != .boolValue(false)
+            item.setHidesBackButton(!imply, animated: false)
+            let actions = (childrenMap[id] ?? []).filter { $0 != leadingItems[id] }.compactMap(nativeItem)
+            if #available(iOS 16.0, *), actions.contains(where: { $0.customView != nil }) || leading?.customView != nil {
+                func menuAction(_ action: UIBarButtonItem) -> UIMenuElement {
+                    if let menu = action.menuRepresentation as? UIMenu { return menu }
+                    let actionId = platformNodes.first { entry in
+                        if case .item(let candidate) = entry.value { return candidate === action }
+                        return false
+                    }!.key
+                    return UIAction(title: action.accessibilityLabel ?? action.title ?? "",
+                        image: action.image, attributes: action.isEnabled && registeredEvents.contains(EventKey(nodeId: actionId, eventType: "onPressed")) ? [] : .disabled,
+                        state: action.isSelected ? .on : .off) { [weak self, weak action] _ in
+                            guard action?.isEnabled == true else { return }
+                            self?.dispatch(nodeId: actionId, eventType: "onPressed")
+                        }
+                }
+                func group(_ members: [UIBarButtonItem]) -> UIBarButtonItemGroup {
+                    let result = UIBarButtonItemGroup(barButtonItems: members, representativeItem: nil)
+                    result.menuRepresentation = members.count == 1 ? menuAction(members[0]) :
+                        UIMenu(options: .displayInline, children: members.map(menuAction))
+                    return result
+                }
+                item.leadingItemGroups = leading.map { leading in
+                    shadowButtonProperties[leadingItems[id] ?? 0]?["hostedSubtreeMode"] == .intValue(0) ?
+                        [UIBarButtonItemGroup(barButtonItems: [leading], representativeItem: nil)] : [group([leading])]
+                } ?? []
+                let lengths = preparedGroups[id] ?? (actions.isEmpty ? [] : [actions.count])
+                var groups: [UIBarButtonItemGroup] = []
+                var offset = 0
+                for length in lengths {
+                    var shared: [UIBarButtonItem] = []
+                    for action in actions[offset..<(offset + length)] {
+                        // A multi-item UIKit group overrides per-item background
+                        // isolation, including prominent style. Preserve those
+                        // requests when groups are needed for custom controls.
+                        let isolated: Bool
+                        if #available(iOS 26.0, *) {
+                            isolated = !action.sharesBackground || action.style == .prominent || action.hidesSharedBackground
+                        } else { isolated = false }
+                        if isolated {
+                            if !shared.isEmpty { groups.append(group(shared)); shared.removeAll() }
+                            groups.append(group([action]))
+                        } else { shared.append(action) }
+                    }
+                    if !shared.isEmpty { groups.append(group(shared)) }
+                    offset += length
+                }
+                item.trailingItemGroups = groups
+            } else {
+                // Clear custom-control overflow representations before restoring
+                // ordinary items; identity equality alone cannot detect this change.
+                if #available(iOS 16.0, *) {
+                    if item.leadingItemGroups.contains(where: { $0.menuRepresentation != nil }) {
+                        item.leadingItemGroups = []
+                        item.setLeftBarButtonItems(leading.map { [$0] }, animated: false)
+                    }
+                    if item.trailingItemGroups.contains(where: { $0.menuRepresentation != nil }) {
+                        item.trailingItemGroups = []
+                    }
+                }
+                var projection: [UIBarButtonItem?] = []
+                if let groups = preparedGroups[id] {
+                    var offset = 0
+                    for (index, length) in groups.enumerated() {
+                        if index > 0 { projection.append(nil) }
+                        projection.append(contentsOf: actions[offset..<(offset + length)].map { Optional($0) })
+                        offset += length
+                    }
+                } else { projection = actions.map { Optional($0) } }
+                projection.reverse()
+                let prior = item.rightBarButtonItems ?? []
+                let sameGroups = configuredButtonProperties[id]?["appBarIOSActionGroups"] == shadowButtonProperties[id]?["appBarIOSActionGroups"]
+                if !(sameGroups && prior.count == projection.count && zip(prior, projection).allSatisfy {
+                    $0.1 == nil || $0.0 === $0.1
+                }) {
+                    item.setRightBarButtonItems(projection.map { action in
+                        if let action { return action }
+                        if #available(iOS 26.0, *) { return UIBarButtonItem.fixedSpace() }
+                        preconditionFailure("Validated AppBar separator requires iOS 26")
+                    }, animated: false)
+                }
+            }
+            if changedButtons.contains(id) || newlyActiveAppBars.contains(id) {
+                let properties = shadowButtonProperties[id] ?? [:]
+                let titleStyle = applyAppBarTitle(item, properties: properties)
+                Self.applyAppBarSubtitle(item, properties: properties)
+                if let (owner, root, _) = appBarOwners[id] {
+                    let palette: NativelyThemePalette?
+                    if case .stringValue(let encoded)? = properties["nativeTheme"] {
+                        palette = NativelyThemePalette.decode(encoded)
+                    } else { palette = nil }
+                    let paint = NativelyAppBarPaint.from(properties)
+                    let tint = (paint?.foreground ?? palette?.accent ?? palette?.roles?["primary"])
+                        .map(NativelyTextStyleResolver.resolveColor)
+                    // An accent-only theme does not declare a page surface.
+                    // Its native chrome must keep the platform appearance.
+                    let style: UIUserInterfaceStyle
+                    if let palette, palette.roles != nil {
+                        style = palette.brightness == 0 ? .dark : .light
+                    } else { style = .unspecified }
+                    owner.configureAppBarTitle(titleStyle, forRoot: root, tint: tint, interfaceStyle: style, paint: paint)
+                }
+            }
+        }
+        for (navigatorId, owner) in pageNavigators {
+            let owned = appBarOwners.filter { $0.value.0 === owner }
+            let bars = Dictionary(uniqueKeysWithValues: owned.map { ($0.value.1, $0.key) })
+            let directions = Dictionary(uniqueKeysWithValues: owned.compactMap { entry -> (UInt64, Int64)? in
+                if case .intValue(let direction)? = shadowButtonProperties[entry.key]?["appBarDirection"] {
+                    return (entry.value.1, direction)
+                }
+                return nil
+            })
+            let indicatorTexts = Dictionary(uniqueKeysWithValues: owned.compactMap { entry -> (UInt64, String)? in
+                if case .stringValue(let text)? = shadowButtonProperties[entry.key]?["iosBackIndicatorText"] {
+                    return (entry.value.1, text)
+                }
+                return nil
+            })
+            owner.configureAppBars(bars, directions: directions, backIndicatorTexts: indicatorTexts)
+            owner.configureContentScrollViews(contentScrollRoots.compactMapValues {
+                nativeView($0) as? UIScrollView
+            }, ownsTabEdge: tabPageNavigators.contains(navigatorId))
+        }
+        for (barId, _) in inactiveAppBars {
+            guard case .intValue(let rawId)? = shadowButtonProperties[barId]?["searchNode"],
+                  let search = nativeView(UInt64(rawId)) as? NativelyAppBarSearch else { continue }
+            search.dismissForInactiveBranch { [weak self] page in
+                // The batch must finish before reading the current AppBar.
+                DispatchQueue.main.async { [weak self, weak page] in
+                    guard let self, let page else { return }
+                    self.reattachActiveBranchSearch(on: page)
+                }
+            }
+        }
+        for id in nodes where types[id] == "AppBarSearch" {
+            if let parent = parents[id], releasedAppBars.contains(parent) { continue }
+            guard let search = nativeView(id) as? NativelyAppBarSearch,
+                  let parent = parents[id] else { return .invalidNavigation }
+            let page: UIViewController
+            let matchesOwner: () -> Bool
+            search.isBranchAppBarSearch = branchAppBars.contains(parent)
+            search.apply(searchProperties[id] ?? [:])
+            if inactiveAppBars[parent] != nil { continue }
+            if #available(iOS 26.0, *), let bar = nativeView(parent) as? NativelyNavigationBarView {
+                page = bar.attachSearch(search)
+                search.attachToSearchTab(page)
+                matchesOwner = { [weak self, weak bar, weak page, weak search] in
+                    guard let self, let bar, let page, let search else { return false }
+                    return self.nativeView(parent) === bar && bar.ownsSearch(search, page: page)
+                }
+            } else if let shell = nativeView(parent) as? NativelyTabShellView, shell.searchNode == id,
+               let searchOwner = shell.searchOwner {
+                page = searchOwner
+                search.attachToSearchTab(page)
+                matchesOwner = { [weak self, weak shell, weak page] in
+                    guard let self, let shell, let page else { return false }
+                    return self.nativeView(parent) === shell && shell.searchNode == id && shell.searchOwner === page
+                }
+            } else {
+                guard let (owner, root, _) = appBarOwners[parent],
+                      let routePage = owner.viewController(forRoot: root) else { return .invalidNavigation }
+                attachAppBarSearch(search, id: id, bar: parent, page: routePage, owner: owner, root: root)
+                continue
+            }
+            if case .intValue(let result)? = searchProperties[id]?["resultsRoot"],
+               let view = nativeView(UInt64(result)) {
+                search.attachResults(view)
+                if types[parent] == "NavigationBar" {
+                    let scroll = contentScrollRoots[UInt64(result)].flatMap { nativeView($0) as? NativelyScrollView }
+                    search.results.configureDetachedScroll(scroll)
+                }
+                search.associationIsCurrent = { [weak self, weak search, weak view] in
+                    guard let self, let search, let view else { return false }
+                    return self.nativeView(id) === search && self.nodeParents[id] == parent &&
+                        matchesOwner() &&
+                        self.nativeView(UInt64(result)) === view && search.resultsRoot === view &&
+                        search.controller.searchResultsController === search.results
+                }
+            }
+        }
+        for id in nodes where types[id] == "NavigationBar" {
+            guard let bar = nativeView(id) as? NativelyNavigationBarView else { continue }
+            if #available(iOS 26.0, *) {
+                let scrollId = standaloneScrolls[id]
+                let scroll = scrollId.flatMap { nativeView($0) as? NativelyScrollView }
+                let accessory = bar.configuration?.accessoryRoot.flatMap { nativeView($0) }
+                let hostedRoot = scrollId.flatMap { scrollId -> UIView? in
+                    guard bar.configuration?.hostsPrimaryScroll == true else { return nil }
+                    var ancestor = parents[id]
+                    while let root = ancestor {
+                        if contentScrollRoots[root] == scrollId { return nativeView(root) }
+                        ancestor = parents[root]
+                    }
+                    return nil
+                }
+                bar.updateController(scroll: scroll, hasSearch: !(children[id] ?? []).isEmpty, accessory: accessory,
+                                     hostedScrollId: scrollId, hostedRouteRoot: hostedRoot)
+            } else {
+                bar.setLegacyAccessory(bar.configuration?.accessoryRoot.flatMap { nativeView($0) })
+            }
+        }
+        for id in shadowTabPanes.keys {
+            (nativeView(id) as? NativelyTabShellView)?.commitSelection()
+        }
+        for command in commands {
+            if case .searchActive(let id, let active) = command {
+                (nativeView(id) as? NativelyAppBarSearch)?.setActive(active)
+            }
+        }
+        for (id, prepared) in preparedButtons {
+            guard let button = eventView(id) as? UIButton else { return .invalidPropertyType }
+            if button !== prepared.0 {
+                let previous = configuredButtonProperties[id] ?? [:]
+                let next = shadowButtonProperties[id] ?? [:]
+                NativelyMeasurementHost.applyConfiguredButton(
+                    button, template: prepared.0, input: prepared.1,
+                    foregroundChanged: previous["nativeTheme"] != next["nativeTheme"] || previous["textColor"] != next["textColor"] ||
+                        previous["buttonResolvedForeground"] != next["buttonResolvedForeground"],
+                    iconChanged: previous["nativeTheme"] != next["nativeTheme"] || associations[id]?.1 == 1 || ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconFontWeight", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
+                        "buttonIconPlacement", "buttonIconMirror", "buttonIconColor", "textColor"].contains { previous[$0] != next[$0] }
+                )
+            }
+            let properties = shadowButtonProperties[id] ?? [:]
+            if nativeItem(id) != nil {
+                button.invalidateIntrinsicContentSize()
+                button.frame.size = button.intrinsicContentSize
+                if let slot = subtreeSlots[id] {
+                    slot.invalidateIntrinsicContentSize()
+                    slot.frame.size = slot.intrinsicContentSize
+                    slot.setNeedsLayout()
+                }
+            }
+            if case .boolValue(let allowed)? = properties["buttonCanRequestFocus"],
+               let configured = button as? NativelyConfiguredButton {
+                configured.permitsFocus = allowed
+                if !allowed && configured.isFocused { configured.requestNativeFocus(false) }
+            }
+            if case .intValue(let serial)? = properties["buttonFocusRequest"], serial > 0,
+               configuredButtonProperties[id]?["buttonFocusRequest"] != properties["buttonFocusRequest"],
+               case .boolValue(let acquire)? = properties["buttonFocusTarget"] {
+                (button as? NativelyConfiguredButton)?.requestNativeFocus(acquire)
+            }
+        }
+        #endif
+        configuredButtonProperties = shadowButtonProperties
+        #if canImport(UIKit)
+        for command in commands {
+            if case .menuActive(let id, let owner, let active) = command, #available(iOS 16.0, *) { setMenuActive(id: id, owner: owner, active: active) }
+        }
+        #endif
 
         // Selection and composing are one logical editing state. Apply them
         // once after every property in the canonical batch has landed so UIKit
         // never observes mixed old/new ranges during an active edit transaction.
         for id in editingStateNodes {
-            (registry[id] as? NativelyTextField)?.applyDesiredEditingState()
-            (registry[id] as? NativelyTextView)?.applyDesiredEditingState()
+            (nativeView(id) as? NativelyTextField)?.applyDesiredEditingState()
+            (nativeView(id) as? NativelyTextView)?.applyDesiredEditingState()
         }
 
         for (id, needsRemap) in scrollBatchNeedsRemap {
-            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(applyOffset: needsRemap)
+            (nativeView(id) as? NativelyScrollView)?.endHostBatchUpdate(applyOffset: needsRemap)
         }
 
         // Transaction-local means no detached platform objects survive merely
@@ -5769,393 +6574,106 @@ public final class NativelyIosHost {
                 recyclableViewDefaults.removeValue(forKey: ObjectIdentifier(view))
             }
         }
+        #if canImport(UIKit)
+        // Route chrome/configuration precedes content-ready and begin; their
+        // Phase A admission still requires the current authoritative geometry.
+        for command in navigationControls {
+            do {
+                if let prior = retiredNavigators[command.identity.navigator],
+                   pageNavigators[command.identity.navigator] == nil {
+                    emitNavigatorReleased(prior.command.identity, released: prior.released)
+                    continue
+                }
+                guard let owner = pageNavigators[command.identity.navigator] else { return .navigationFailed }
+                let released = command.action == 4 ? owner.releasableRoots(command) ?? [] : []
+                guard try owner.control(command) else { return .navigationFailed }
+                releasedNavigationRoots.formUnion(released)
+            } catch { return .navigationFailed }
+        }
+        #endif
+        #if canImport(UIKit)
+        groupedListSlots = groupedSlots
+        groupedListRowSlots = groupedRowSlots
+        listTileChildRoles = shadowTileChildRoles
+        groupedListAllocations = plainAllocations.filter {
+            groupedSlots[$0.key] != nil || groupedRowSlots[$0.key] != nil
+        }
+        for owner in groupedOwners {
+            if let table = nativeView(owner) as? NativelyGroupedList {
+                let configuration = changedGroupedConfigurations.contains(owner) ? groupedConfigurations[owner] : nil
+                publishGroupedListBands(of: owner, to: table, configuration: configuration)
+            }
+        }
+
+        plainListIndices = plainIndices
+        plainListAllocations = plainAllocations.filter { plainIndices[$0.key] != nil }
+        for owner in plainOwners {
+            if let list = nativeView(owner) as? NativelyPlainList, let count = plainCounts[owner] {
+                publishPlainRows(of: owner, to: list, count: Int(count))
+            }
+        }
+
+        for applyMove in deferredListMoves { applyMove() }
+
+        let previousArtworkOwners = Set(navigationArtwork.keys)
+        navigationArtwork = shadowArtwork
+        navigationArtworkSources = shadowArtworkSources
+        if !navigationArtwork.isEmpty || !previousArtworkOwners.isEmpty {
+            projectNavigationArtwork(changed: artworkDirtyNodes(commands), previousOwners: previousArtworkOwners)
+        }
+        #endif
         return .ok
     }
 
+    #if canImport(UIKit)
+    private func publishGroupedListBands(of owner: UInt64, to table: NativelyGroupedList,
+                                         configuration: NativelyGroupedListConfiguration?) {
+        var bands: [Int: [NativelyGroupedList.OrdinaryAnchor]] = [:]
+        var slots: [UInt32: [Int: NativelyGroupedList.OrdinaryAnchor]] = [:]
+        for id in childrenMap[owner] ?? [] {
+            guard let allocation = groupedListAllocations[id],
+                  let view = nativeView(id) else { continue }
+            let anchor = NativelyGroupedList.OrdinaryAnchor(view: view, frame: allocation)
+            if let role = groupedListRowSlots[id] {
+                slots[UInt32(role / 2), default: [:]][role % 2] = anchor
+            } else if let band = groupedListSlots[id] {
+                bands[band, default: []].append(anchor)
+            }
+        }
+        table.publishBands(bands, slots: slots, configuration: configuration)
+    }
+
+    private func publishPlainRows(of owner: UInt64, to list: NativelyPlainList, count: Int) {
+        var rows: [Int: NativelyPlainList.Row] = [:]
+        for id in childrenMap[owner] ?? [] {
+            guard let index = plainListIndices[id], let allocation = plainListAllocations[id],
+                  let anchor = nativeView(id) else { continue }
+            let roots = childrenMap[id] ?? []
+            var projectedTile: NativelyStandaloneListTile?
+            if roots.count == 1, let root = roots.first, allocation.minX == 0,
+               abs(allocation.width - list.bounds.width) < 0.01,
+               let tile = nativeView(root) as? NativelyStandaloneListTile,
+               tile.frame.origin == .zero, tile.frame.size == allocation.size {
+                projectedTile = tile
+            }
+            rows[Int(index)] = .init(anchor: anchor, allocation: allocation,
+                tile: projectedTile, input: projectedTile?.input)
+        }
+        list.publish(count: count, rows: rows)
+    }
+    #endif
+
+    private func ordinaryChildContainer(_ parent: UIView) -> UIView {
+        #if canImport(UIKit)
+        if #available(iOS 26.0, *), let glass = parent as? NativelyGlassView {
+            return glass.contentView
+        }
+        if let glass = parent as? NativelyGlassMaterialView { return glass.foreground }
+        #endif
+        return parent
+    }
+
     // MARK: - Property Validation & Application
-
-    /// Keeps the ABI admission contract equal to Android View's 2D transform
-    /// surface. UIKit could accept richer CATransform3D values, but admitting
-    /// them here would make the cross-platform API silently asymmetric.
-    private func isSupported2DTransform(_ serialized: String) -> Bool {
-        let values = serialized.split(separator: ",").compactMap { Double($0) }
-        guard values.count == 16, values.allSatisfy({ $0.isFinite }) else { return false }
-        let e = 1e-9
-        guard abs(values[2]) <= e, abs(values[3]) <= e,
-              abs(values[6]) <= e, abs(values[7]) <= e,
-              abs(values[8]) <= e, abs(values[9]) <= e,
-              abs(values[10] - 1) <= e, abs(values[11]) <= e,
-              abs(values[14]) <= e, abs(values[15] - 1) <= e else { return false }
-        // The two 2D basis vectors must be orthogonal; otherwise the matrix
-        // contains shear that Android View cannot represent with scale/rotate.
-        return abs(values[0] * values[4] + values[1] * values[5]) <= e
-    }
-
-    private func isSupportedGradientDescriptor(_ descriptor: String) -> Bool {
-        let p = descriptor.split(separator: ",").map(String.init)
-        func tileIsClamp(_ index: Int) -> Bool {
-            guard p.indices.contains(index), let tile = Int(p[index]) else { return false }
-            return tile == 0
-        }
-        switch p.first {
-        case "linear":
-            return (p.count == 6 || p.count == 7) && tileIsClamp(5)
-        case "radial":
-            guard (p.count == 8 || p.count == 9), tileIsClamp(7),
-                  let cx = Double(p[1]), let cy = Double(p[2]),
-                  let fx = Double(p[4]), let fy = Double(p[5]),
-                  let focalRadius = Double(p[6]) else { return false }
-            return cx == fx && cy == fy && focalRadius == 0
-        case "sweep":
-            guard (p.count == 6 || p.count == 7), tileIsClamp(5),
-                  let start = Double(p[3]), let end = Double(p[4]) else { return false }
-            return abs((end - start) - 2.0 * Double.pi) <= 1e-9
-        default:
-            return false
-        }
-    }
-
-    private func hasOnlyNormalBlurStyles(_ serialized: String) -> Bool {
-        return serialized.split(separator: ";").allSatisfy { record in
-            let fields = record.split(separator: ",")
-            guard fields.count >= 4 else { return false }
-            return fields.count < 6 || Int(fields[5]) == 0
-        }
-    }
-
-    private func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
-        switch name {
-        case "backgroundColor":
-            if case .colorValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "opacity":
-            if case .doubleValue(let d) = value { return d >= 0 && d <= 1 }
-            if case .nullValue = value { return true }
-
-        case "hidden":
-            if case .boolValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "text":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .stringValue = value { return true }
-                if case .attributedText = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "title":
-            if viewType == nil || viewType == "UIButton" {
-                if case .stringValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "textColor":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .colorValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "fontSize":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .doubleValue(let d) = value { return d > 0 }
-                if case .nullValue = value { return true }
-            }
-
-        case "fontWeight":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let w) = value { return w >= 100 && w <= 900 }
-                if case .nullValue = value { return true }
-            }
-
-        case "fontStyle":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let s) = value { return s == 0 || s == 1 }
-                if case .nullValue = value { return true }
-            }
-
-        case "fontFamily":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .stringValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "textAlign":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let a) = value { return a >= 0 && a <= 2 }
-                if case .nullValue = value { return true }
-            }
-
-        case "interactiveSelectionEnabled":
-            if viewType == nil || viewType == "UITextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "semanticsLabel":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .stringValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "borderWidth":
-            if case .doubleValue(let d) = value { return d >= 0 }
-            if case .nullValue = value { return true }
-
-        case "borderColor":
-            if case .colorValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "borderStyle":
-            if case .intValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "borders":
-            if case .stringValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "borderRadius":
-            if case .doubleValue(let d) = value { return d >= 0 }
-            if case .nullValue = value { return true }
-
-        case "borderRadiusCorners":
-            if case .stringValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "shape":
-            if case .intValue(let s) = value { return s >= 0 && s <= 2 }
-            if case .nullValue = value { return true }
-
-        case "clipOval":
-            if case .boolValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "clipBehavior":
-            if case .intValue(let c) = value { return c >= 0 && c <= 1 }
-            if case .nullValue = value { return true }
-
-        case "transform":
-            if case .stringValue(let s) = value { return isSupported2DTransform(s) }
-            if case .nullValue = value { return true }
-
-        case "transformAlignment", "transformOrigin":
-            if case .stringValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "transformHitTests":
-            if case .boolValue(let b) = value { return b }
-            if case .nullValue = value { return true }
-
-        case "gradientType":
-            if case .stringValue(let descriptor) = value { return isSupportedGradientDescriptor(descriptor) }
-            if case .nullValue = value { return true }
-
-        case "gradientColors", "gradientStops":
-            if case .stringValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "shadows":
-            if case .stringValue(let serialized) = value { return hasOnlyNormalBlurStyles(serialized) }
-            if case .nullValue = value { return true }
-
-        case "imageUri":
-            if case .stringValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "imageFit":
-            if case .intValue(let fit) = value { return fit >= 0 && fit <= 6 }
-            if case .nullValue = value { return true }
-
-        case "imageRepeat":
-            if case .intValue(let repeatMode) = value { return repeatMode >= 0 && repeatMode <= 3 }
-            if case .nullValue = value { return true }
-
-        case "imageOpacity":
-            if case .doubleValue(let d) = value { return d >= 0 && d <= 1 }
-            if case .nullValue = value { return true }
-
-        case "imageScale":
-            if case .doubleValue(let d) = value { return d > 0 }
-            if case .nullValue = value { return true }
-
-        case "imageAlignment":
-            if case .stringValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "backgroundBlendMode":
-            // Phase 9 defers background blend modes on iOS. Core Animation's
-            // compositingFilter is not an admitted iOS rendering contract here,
-            // so only property removal is accepted.
-            if case .nullValue = value { return true }
-
-        case "isForeground":
-            if case .boolValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "scrollDirection":
-            if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
-            if case .nullValue = value { return true }
-
-        case "keyboardDismissBehavior":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
-                if case .intValue(let behavior) = value { return behavior == 0 || behavior == 1 }
-                if case .nullValue = value { return true }
-            }
-
-        case "reverse":
-            if case .boolValue = value { return true }
-            if case .nullValue = value { return true }
-
-        case "textDirection":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
-                if case .nullValue = value { return true }
-            }
-
-        case "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax":
-            if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
-            if case .nullValue = value { return true }
-
-
-        case "scrollEnabled", "scrollbarVisible":
-            if case .boolValue = value { return true }
-            if case .nullValue = value { return true }
-
-        // Phase 13: Text input properties
-        case "placeholder":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .stringValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "placeholderColor":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .colorValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "placeholderFontSize":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .doubleValue(let size) = value { return size > 0 }
-                if case .nullValue = value { return true }
-            }
-
-        case "placeholderFontWeight":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let weight) = value { return weight >= 100 && weight <= 900 }
-                if case .nullValue = value { return true }
-            }
-
-        case "placeholderFontStyle":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let style) = value { return style == 0 || style == 1 }
-                if case .nullValue = value { return true }
-            }
-
-        case "placeholderFontFamily":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .stringValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .doubleValue(let inset) = value { return inset >= 0 }
-                if case .nullValue = value { return true }
-            }
-
-        case "isFocused":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "readOnly":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "obscureText":
-            if viewType == nil || viewType == "UITextField" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "autocorrect":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "enableSuggestions":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "keyboardType":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let k) = value { return k >= 0 && k <= 12 }
-                if case .nullValue = value { return true }
-            }
-
-        case "textInputAction":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                // UIKit has no Previous return-key glyph, but the neutral key
-                // can still submit action 7 for Dart-owned reverse traversal.
-                if case .intValue(let a) = value { return a >= 1 && a <= 12 }
-                if case .nullValue = value { return true }
-            }
-
-        case "textCapitalization":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let c) = value { return c >= 0 && c <= 3 }
-                if case .nullValue = value { return true }
-            }
-
-        case "selectionBase", "selectionExtent", "composingStart", "composingEnd":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let offset) = value { return offset >= -1 }
-                if case .nullValue = value { return true }
-            }
-
-        case "autofillEnabled":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "autofillHints", "autofillGroupId":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .stringValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "finishAutofillContext":
-            if viewType == nil || viewType == "UIView" {
-                if case .stringValue(let action) = value {
-                    return action == "commit" || action == "cancel"
-                }
-            }
-
-        case "enabled":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        case "numberSigned", "numberDecimal", "selectAllOnFocus":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .boolValue = value { return true }
-                if case .nullValue = value { return true }
-            }
-
-        default:
-            break
-        }
-        return false
-    }
 
     private func parseAutofillHints(_ serialized: String) -> [String] {
         guard let data = serialized.data(using: .utf8),
@@ -6210,6 +6728,80 @@ public final class NativelyIosHost {
     #endif
 
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
+        #if canImport(UIKit)
+        // Whichever of these arrives last, a read-only text view ends with the
+        // Dart direction as its paragraph base (NativelyParagraph configures its
+        // own text view; editable NativelyTextView is excluded).
+        defer {
+            if let tv = view as? UITextView, !(tv is NativelyTextView), !(tv.superview is NativelyParagraph),
+               ["text", "textDirection", "textAlign", "fontSize", "fontWeight", "fontStyle",
+                "fontFamily", "textColor"].contains(name) {
+                tv.applyExplicitBaseWritingDirection()
+            }
+        }
+
+        if let tile = view as? NativelyStandaloneListTile, name == "listTile",
+           case .stringValue(let descriptor) = value,
+           let input = NativelyGroupedListConfiguration.decodeStandalone(descriptor) {
+            tile.configure(input)
+            return
+        }
+        if let paragraph = view as? NativelyParagraph {
+            switch name {
+            case "sectionHeading":
+                if value == .boolValue(true) {
+                    paragraph.accessibilityTraits.insert(.header)
+                } else {
+                    paragraph.accessibilityTraits.remove(.header)
+                }
+                return
+            case "maxLines":
+                if case .intValue(let cap) = value { paragraph.maxLines = Int(cap) }
+                else { paragraph.maxLines = 0 }
+            case "textSoftWrap": paragraph.softWrap = value != .boolValue(false)
+            case "textOverflow":
+                if case .intValue(let mode) = value { paragraph.overflow = Int(mode) }
+                else { paragraph.overflow = 0 }
+            case "semanticsLabel":
+                if case .stringValue(let label) = value { paragraph.explicitAccessibilityLabel = label }
+                else { paragraph.explicitAccessibilityLabel = nil }
+            case "textDirection":
+                paragraph.direction = value == .intValue(0) ? 0 : 1
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                paragraph.labelReceived(.direction)
+            case "text":
+                if case .attributedText = value { paragraph.usesAttributedContent = true }
+                else { paragraph.usesAttributedContent = false }
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                paragraph.labelReceived(.text)
+            case "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily":
+                paragraph.labelReceived(name == "textColor" ? .color : .font)
+                // UIKit's whole-view setters overwrite explicit span attributes.
+                // The resolved attributed payload already contains each run style;
+                // base properties still configure plain text and fade-token metrics.
+                let attributed = paragraph.usesAttributedContent ? paragraph.label.attributedText : nil
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                if let attributed { paragraph.label.attributedText = attributed }
+            case "textAlign":
+                applyProperty(paragraph.label, nodeId: nodeId, name: name, value: value)
+                paragraph.labelReceived(.alignment)
+            default: break
+            }
+            let style = labelStyles[nodeId] ?? LabelStyle()
+            paragraph.fadeFont = NativelyTextStyleResolver.resolveFont(
+                fontFamily: style.family, fontSize: style.size, fontWeight: style.weight,
+                fontStyle: style.style, allowZeroSize: true
+            )
+            paragraph.contentDidChange()
+            if ["maxLines", "textSoftWrap", "textOverflow", "semanticsLabel", "textDirection", "text", "textColor", "fontSize", "fontWeight", "fontStyle", "fontFamily", "textAlign"].contains(name) { return }
+        }
+        #endif
+        #if canImport(UIKit)
+        if view is NativelyCircularProgress { return }
+        #endif
+        #if canImport(UIKit)
+        if applyNativeImage(view, nodeId: nodeId, name: name, value: value) { return }
+        #endif
         switch (name, value) {
         case ("backgroundColor", .colorValue(let argb)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
@@ -6227,12 +6819,6 @@ public final class NativelyIosHost {
         case ("opacity", .nullValue):
             view.alpha = 1.0
 
-        case ("hidden", .boolValue(let h)):
-            view.isHidden = h
-
-        case ("hidden", .nullValue):
-            view.isHidden = false
-
         case ("text", .stringValue(let s)):
             if let label = view as? UILabel {
                 label.text = s
@@ -6249,7 +6835,7 @@ public final class NativelyIosHost {
             }
 
         case ("text", .attributedText(let attr)):
-            let attrStr = buildAttributedString(attr)
+            let attrStr = buildAttributedString(attr, allowZeroSize: (view is UITextView && !(view is NativelyTextView)) || Self.isParagraphLabel(view))
             if let label = view as? UILabel {
                 label.attributedText = attrStr
             } else if let tv = view as? UITextView {
@@ -6296,13 +6882,45 @@ public final class NativelyIosHost {
 
         case ("textColor", .nullValue):
             if let label = view as? UILabel {
+                #if canImport(UIKit)
+                label.textColor = .label
+                #else
                 label.textColor = nil
+                #endif
             } else if let tv = view as? UITextView {
                 tv.textColor = nil
             }
             (view as? UITextField)?.textColor = nil
 
+        case ("maxLines", .intValue(let count)):
+            #if canImport(UIKit)
+            (view as? UILabel)?.numberOfLines = Int(count)
+            (view as? UITextView)?.textContainer.maximumNumberOfLines = Int(count)
+            #endif
+
+        case ("maxLines", .nullValue):
+            #if canImport(UIKit)
+            (view as? UILabel)?.numberOfLines = 0
+            (view as? UITextView)?.textContainer.maximumNumberOfLines = 0
+            #endif
+
+        case ("textSoftWrap", _):
+            #if canImport(UIKit)
+            if let textView = view as? UITextView {
+                let wrap = value != .boolValue(false)
+                textView.textContainer.widthTracksTextView = wrap
+                textView.textContainer.size = CGSize(width: wrap ? textView.bounds.width : .greatestFiniteMagnitude,
+                                                    height: .greatestFiniteMagnitude)
+            }
+            #endif
+
+        case ("textOverflow", _):
+            #if canImport(UIKit)
+            (view as? UITextView)?.textContainer.lineBreakMode = .byWordWrapping
+            #endif
+
         case ("textAlign", .intValue(let a)):
+
             #if canImport(UIKit)
             let alignment: NSTextAlignment
             switch a {
@@ -6333,15 +6951,29 @@ public final class NativelyIosHost {
 
         case ("interactiveSelectionEnabled", .boolValue(let enabled)):
             (view as? UITextView)?.isSelectable = enabled
+            #if canImport(UIKit)
+            (view as? UITextView)?.showsVerticalScrollIndicator = enabled
+            (view as? UITextView)?.showsHorizontalScrollIndicator = enabled
+            #endif
 
         case ("interactiveSelectionEnabled", .nullValue):
             (view as? UITextView)?.isSelectable = true
+            #if canImport(UIKit)
+            (view as? UITextView)?.showsVerticalScrollIndicator = true
+            (view as? UITextView)?.showsHorizontalScrollIndicator = true
+            #endif
 
         case ("semanticsLabel", .stringValue(let label)):
             view.accessibilityLabel = label
+            #if canImport(UIKit)
+            if let label = view as? UILabel { updateSymbolAccessibility(label) }
+            #endif
 
         case ("semanticsLabel", .nullValue):
             view.accessibilityLabel = nil
+            #if canImport(UIKit)
+            if let label = view as? UILabel { updateSymbolAccessibility(label) }
+            #endif
 
         case ("fontSize", .doubleValue(let d)):
             var style = labelStyles[nodeId] ?? LabelStyle()
@@ -6378,6 +7010,45 @@ public final class NativelyIosHost {
             style.style = 0
             labelStyles[nodeId] = style
             updateLabelFont(view, style: style)
+
+        case ("hostedButtonGlyph", .stringValue(let descriptor)):
+            #if canImport(UIKit)
+            (view as? NativelyLabel)?.hostedGlyph = try? NativelyHostedSymbol(descriptor)
+            #endif
+
+        case ("hostedButtonGlyph", .nullValue):
+            #if canImport(UIKit)
+            (view as? NativelyLabel)?.hostedGlyph = nil
+            #endif
+
+        case ("systemSymbol", .stringValue(let descriptor)):
+            #if canImport(UIKit)
+            // ADR-0038: a live SF Symbol attachment, tinted by the label colour.
+            // Explicit bounds keep the configured point size: without them TextKit
+            // redraws a symbol attachment at the label font's size.
+            if let label = view as? UILabel, let image = try? NativelyTextStyleResolver.systemSymbolLabel(descriptor) {
+                let attachment = NSTextAttachment(image: image)
+                attachment.bounds = CGRect(origin: .zero, size: image.size)
+                // This is an attachment-only line, not 17-point label text.
+                // A zero-size font removes unrelated text ascent/descent; the
+                // live attachment's explicit bounds own the line geometry.
+                let text = NSMutableAttributedString(attachment: attachment)
+                text.addAttribute(.font, value: UIFont.systemFont(ofSize: 0),
+                    range: NSRange(location: 0, length: text.length))
+                label.attributedText = text
+                label.textColor = label.textColor
+                label.textAlignment = .center
+                updateSymbolAccessibility(label)
+            }
+            #endif
+
+        case ("systemSymbol", .nullValue):
+            if let label = view as? UILabel {
+                label.attributedText = nil
+                #if canImport(UIKit)
+                updateSymbolAccessibility(label)
+                #endif
+            }
 
         case ("fontFamily", .stringValue(let family)):
             var style = labelStyles[nodeId] ?? LabelStyle()
@@ -6555,6 +7226,16 @@ public final class NativelyIosHost {
             state.isClipOval = false
             applyDecorationLayers(view: view, nodeId: nodeId)
 
+        case ("imageCenterSlice", .stringValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageCenterSlice = decorationCenterSlice(value)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageCenterSlice", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageCenterSlice = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
         case ("imageUri", .stringValue(let s)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.imageUri = s
@@ -6563,6 +7244,7 @@ public final class NativelyIosHost {
         case ("imageUri", .nullValue):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.imageUri = nil
+            state.imageLoadIdentity = NSObject()
             state.loadedImage = nil
             state.imageError = nil
             state.imageTask?.cancel()
@@ -6686,6 +7368,30 @@ public final class NativelyIosHost {
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.transformHitTests = true
 
+        case ("contentScrollView", .boolValue(let selected)):
+            (view as? NativelyScrollView)?.isRouteContentScrollView = selected
+            #if canImport(UIKit)
+            (view as? NativelyTextView)?.isRouteContentScrollView = selected
+            (view as? NativelyGroupedList)?.isRouteContentScrollView = selected
+            #endif
+
+        case ("contentScrollView", .nullValue):
+            (view as? NativelyScrollView)?.isRouteContentScrollView = false
+            #if canImport(UIKit)
+            (view as? NativelyTextView)?.isRouteContentScrollView = false
+            (view as? NativelyGroupedList)?.isRouteContentScrollView = false
+            #endif
+
+        case ("scrollPageSnapping", .boolValue(let enabled)):
+            #if canImport(UIKit)
+            (view as? NativelyScrollView)?.pageSnapping = enabled
+            #endif
+
+        case ("scrollPageSnapping", .nullValue):
+            #if canImport(UIKit)
+            (view as? NativelyScrollView)?.pageSnapping = nil
+            #endif
+
         case ("scrollDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {
                 scroll.scrollDirection = Int(dir)
@@ -6694,7 +7400,11 @@ public final class NativelyIosHost {
         case ("keyboardDismissBehavior", .intValue(let behavior)):
             if let scroll = view as? NativelyScrollView {
                 #if canImport(UIKit)
-                scroll.keyboardDismissMode = behavior == 1 ? .interactive : .none
+                switch behavior {
+                case 1: scroll.keyboardDismissMode = .onDrag
+                case 2: scroll.keyboardDismissMode = .interactive
+                default: scroll.keyboardDismissMode = .none
+                }
                 #else
                 scroll.keyboardDismissMode = Int(behavior)
                 #endif
@@ -6713,6 +7423,12 @@ public final class NativelyIosHost {
             if let scroll = view as? NativelyScrollView {
                 scroll.isReverse = rev
             }
+
+        case ("keepsEndVisible", .boolValue(let keeps)):
+            (view as? NativelyScrollView)?.keepsEndVisible = keeps
+
+        case ("keepsEndVisible", .nullValue):
+            (view as? NativelyScrollView)?.keepsEndVisible = false
 
         case ("textDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {
@@ -6817,6 +7533,12 @@ public final class NativelyIosHost {
                 editor.nativelyPlaceholderStyle[name] = value
                 editor.refreshPlaceholder()
             }
+
+        case ("editorVisualHeight", _):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            if case .doubleValue(let height) = value { state.editorVisualHeight = height }
+            else { state.editorVisualHeight = nil }
+            applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("contentPaddingLeft", _), ("contentPaddingTop", _),
              ("contentPaddingRight", _), ("contentPaddingBottom", _):
@@ -7050,10 +7772,12 @@ public final class NativelyIosHost {
             (view as? UITextView)?.isEditable = false
 
         case ("enabled", .boolValue(let enabled)):
+            (view as? UIButton)?.isEnabled = enabled
             (view as? UITextField)?.isEnabled = enabled
             (view as? NativelyTextView)?.isUserInteractionEnabled = enabled
 
         case ("enabled", .nullValue):
+            (view as? UIButton)?.isEnabled = true
             (view as? UITextField)?.isEnabled = true
             (view as? NativelyTextView)?.isUserInteractionEnabled = true
 
@@ -7106,7 +7830,8 @@ public final class NativelyIosHost {
             fontFamily: style.family,
             fontSize: style.size,
             fontWeight: style.weight,
-            fontStyle: style.style
+            fontStyle: style.style,
+            allowZeroSize: (view is UITextView && !(view is NativelyTextView)) || Self.isParagraphLabel(view)
         )
         if let label = view as? UILabel {
             label.font = resolvedFont
@@ -7231,7 +7956,7 @@ public final class NativelyIosHost {
         #endif
     }
 
-    private func buildAttributedString(_ attrText: NativelyAttributedText) -> NSAttributedString {
+    private func buildAttributedString(_ attrText: NativelyAttributedText, allowZeroSize: Bool = false) -> NSAttributedString {
         let result = NSMutableAttributedString(string: attrText.text)
         let utf16Length = (attrText.text as NSString).length
 
@@ -7249,7 +7974,8 @@ public final class NativelyIosHost {
                 fontFamily: run.fontFamily,
                 fontSize: run.fontSize,
                 fontWeight: run.fontWeight,
-                fontStyle: run.fontStyle
+                fontStyle: run.fontStyle,
+                allowZeroSize: allowZeroSize
             )
             attributes[.font] = font
             if let colorVal = run.color {
@@ -7272,11 +7998,187 @@ public final class NativelyIosHost {
 
     // MARK: - Event Registration & Teardown
 
+    #if canImport(UIKit)
+    private func dismissApplicationMenu(_ item: UIBarButtonItem) {
+        if let id = platformNodes.first(where: { entry in
+            if case .item(let candidate) = entry.value { return candidate === item }; return false
+        })?.key, let presentation = menuPresentations[id], #available(iOS 16.0, *) { dismissMenuPresentation(presentation) }
+        let button = (item.customView as? NativelySubtreeSlot)?.button ?? item.customView as? UIButton
+        button?.contextMenuInteraction?.dismissMenu()
+    }
+
+    private func dismissApplicationMenus() {
+        if #available(iOS 16.0, *) {
+            for presentation in menuPresentations.values { dismissMenuPresentation(presentation) }
+        }
+        for node in platformNodes.values {
+            if case .item(let item) = node { dismissApplicationMenu(item) }
+        }
+    }
+
+    private func attachAppBarSearch(
+        _ search: NativelyAppBarSearch, id: UInt64, bar: UInt64,
+        page: UIViewController, owner: NativelyPageNavigation, root: UInt64
+    ) {
+        guard !search.isDismissingBranch, case .intValue(let rawResult)? = search.properties["resultsRoot"],
+              let view = nativeView(UInt64(rawResult)) else { return }
+        if search.page !== page, platformNodes.values.contains(where: { node in
+            guard case .view(let view) = node, let outgoing = view as? NativelyAppBarSearch else { return false }
+            return outgoing.page === page && outgoing.isDismissingBranch
+        }) { return }
+        let result = UInt64(rawResult)
+        search.attach(to: page)
+        search.attachResults(view)
+        search.associationIsCurrent = { [weak self, weak search, weak view, weak owner, weak page] in
+            guard let self, let search, let view, let owner, let page else { return false }
+            return self.nativeView(id) === search && self.nodeParents[id] == bar &&
+                (self.nativeAppBar(bar) === page.navigationItem || search.isDismissingBranch) &&
+                owner.viewController(forRoot: root) === page &&
+                self.nativeView(result) === view && search.resultsRoot === view &&
+                search.controller.searchResultsController === search.results
+        }
+    }
+
+    private func reattachActiveBranchSearch(on page: UIViewController) {
+        guard let bar = platformNodes.keys.first(where: { nativeAppBar($0) === page.navigationItem }),
+              case .intValue(let rawId)? = configuredButtonProperties[bar]?["searchNode"],
+              let search = nativeView(UInt64(rawId)) as? NativelyAppBarSearch,
+              nodeParents[UInt64(rawId)] == bar else { return }
+        for owner in pageNavigators.values {
+            if let root = owner.ownedRoots.first(where: { owner.viewController(forRoot: $0) === page }) {
+                attachAppBarSearch(search, id: UInt64(rawId), bar: bar, page: page, owner: owner, root: root)
+                return
+            }
+        }
+    }
+
+    private func menuBarController(_ id: UInt64) -> UINavigationController? {
+        guard let barId = nodeParents[id], let item = nativeAppBar(barId) else { return nil }
+        for navigation in pageNavigators.values {
+            if let controller = navigation.visibleNavigationController(for: item) { return controller }
+        }
+        return nil
+    }
+
+    private func menuAnchorIsAvailable(_ id: UInt64) -> Bool {
+        guard !isPublicationHeldNode(id), !isStagedPublicationNode(id),
+              configuredButtonProperties[id]?["enabled"] == .boolValue(true) else { return false }
+        if let item = nativeItem(id) {
+            guard item.isEnabled, let barId = nodeParents[id],
+                  menuBarController(id) != nil else { return false }
+            if case .intValue(let searchId)? = configuredButtonProperties[barId]?["searchNode"],
+               let search = nativeView(UInt64(searchId)) as? NativelyAppBarSearch,
+               search.needsOwnerRemovalDismissal { return false }
+            return true
+        }
+        guard let button = eventView(id) as? UIButton, button.isEnabled, let window = button.window else { return false }
+        var visible = button.convert(button.bounds, to: window)
+        var ancestor: UIView? = button
+        while let view = ancestor {
+            if view.isHidden || view.alpha == 0 { return false }
+            if view.clipsToBounds { visible = visible.intersection(view.convert(view.bounds, to: window)) }
+            ancestor = view.superview
+        }
+        return !visible.isNull && !visible.isEmpty && visible.intersects(window.bounds)
+    }
+
+    private func selectNativeMenu(id: UInt64, owner: AnyObject, association: UInt64, token: UInt64) {
+        guard (nativeItem(id) === owner || eventView(id) === owner),
+              menuAnchorIsAvailable(id),
+              case .stringValue(let encoded)? = configuredButtonProperties[id]?["menuAnchor"],
+              let menu = try? NativelyNativeMenu.parse(encoded), menu.owner == association,
+              menu.selectable(token) else { return }
+        var value = token.littleEndian
+        let bytes = withUnsafeBytes(of: &value) { Array($0) }
+        dispatch(nodeId: id, eventType: "nativeMenuSelect", payload: bytes)
+    }
+    #endif
+
+    #if canImport(UIKit)
+    func composedGlyphCategory(_ owner: UInt64) -> UIContentSizeCategory? {
+        if owner == 0 { return rootView?.traitCollection.preferredContentSizeCategory }
+        return subtreeSlots[owner]?.glyphContentSizeCategory
+    }
+    #endif
+
+    private func eventView(_ id: UInt64) -> UIView? {
+        #if canImport(UIKit)
+        return nativeView(id) ?? (nativeItem(id)?.customView as? NativelySubtreeSlot)?.button ?? nativeItem(id)?.customView
+        #else
+        return nativeView(id)
+        #endif
+    }
+
+    #if canImport(UIKit)
+    private func rebindHostedEvents(_ id: UInt64, change: () -> Void) {
+        let events = registeredEvents.filter { $0.nodeId == id }.map { $0.eventType }
+        for event in events { unregisterEvent(id, event) }
+        change()
+        for event in events { registerEvent(id, event) }
+    }
+    #endif
+
     private func registerEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
-        guard registeredEvents.insert(key).inserted, let view = registry[id] else {
+        guard registeredEvents.insert(key).inserted else { return }
+        if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
+        #if canImport(UIKit)
+        if let tile = nativeView(id) as? NativelyStandaloneListTile {
+            let action: () -> Void = { [weak self] in self?.dispatch(nodeId: id, eventType: eventType) }
+            if eventType == "onTap" { tile.onTap = action }
+            if eventType == "onTrailingTap" { tile.onTrailingTap = action }
             return
         }
+        if let list = nativeView(id) as? NativelyPlainList {
+            switch eventType {
+            case "plainListDemand":
+                list.onDemand = { [weak self] payload in
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                    self?.scheduleRuntimeFrame()
+                }
+            case "groupedListScroll":
+                list.onMetrics = { [weak self] offset, maximum in
+                    self?.dispatchListMetrics(nodeId: id, offset: offset, maximum: maximum)
+                }
+            case "scrollAnimationEnd":
+                list.onAnimationEnd = { [weak self] offset in
+                    self?.dispatchScrollAnimationEnd(nodeId: id, offset: offset)
+                }
+            default: break
+            }
+            return
+        }
+        if let table = nativeView(id) as? NativelyGroupedList {
+            switch eventType {
+            case "groupedListDemand":
+                table.onDemand = { [weak self] payload in
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                }
+            case "groupedListAction":
+                table.onAction = { [weak self] row, action in
+                    var wireID = row.littleEndian
+                    let payload = [action.rawValue] + withUnsafeBytes(of: &wireID) { Array($0) }
+                    self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+                }
+            case "groupedListScroll":
+                table.onMetrics = { [weak self] offset, maximum in
+                    self?.dispatchListMetrics(nodeId: id, offset: offset, maximum: maximum)
+                }
+            case "scrollAnimationEnd":
+                table.onAnimationEnd = { [weak self] offset in
+                    self?.dispatchScrollAnimationEnd(nodeId: id, offset: offset)
+                }
+            default: break
+            }
+            return
+        }
+        if let item = nativeItem(id), item.customView == nil {
+            item.target = self
+            item.action = #selector(handleBarItemTap(_:))
+            return
+        }
+        #endif
+        guard let view = eventView(id) else { return }
 
         if eventType == "scroll", let scroll = view as? NativelyScrollView {
             scroll.onScroll = { [weak self] offset in
@@ -7292,17 +8194,39 @@ public final class NativelyIosHost {
             return
         }
 
-        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange", "tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent", "tabHostedScroll"].contains(eventType) {
             return
         }
 
         #if canImport(UIKit)
+        if let button = view as? NativelyConfiguredButton {
+            if ["buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) {
+                button.stateEvent = { [weak self] name, value in
+                    self?.dispatch(nodeId: id, eventType: name, payload: [value ? 1 : 0])
+                }
+                if eventType == "buttonHover" {
+                    let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleButtonHover(_:)))
+                    hover.cancelsTouchesInView = false
+                    button.addGestureRecognizer(hover)
+                    recognizers[key] = hover
+                }
+            } else if eventType == "onLongPress" {
+                let hold = UILongPressGestureRecognizer(target: self, action: #selector(handleButtonLongPress(_:)))
+                // Only a requested long press cancels the UIButton release action.
+                button.addGestureRecognizer(hold)
+                recognizers[key] = hold
+            } else {
+                button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .primaryActionTriggered)
+            }
+            return
+        }
         if let button = view as? UIButton {
             button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
             return
         }
         #endif
 
+        guard eventType == "onTap" else { return }
         let tap = NativelyTapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         tap.nodeId = id
         tap.eventType = eventType
@@ -7319,21 +8243,66 @@ public final class NativelyIosHost {
         recognizers[key] = tap
     }
 
+    private func dispatchListMetrics(nodeId: UInt64, offset: Double, maximum: Double) {
+        var pixelBits = offset.bitPattern.littleEndian
+        var extentBits = maximum.bitPattern.littleEndian
+        let payload = withUnsafeBytes(of: &pixelBits) { Array($0) } +
+            withUnsafeBytes(of: &extentBits) { Array($0) }
+        dispatch(nodeId: nodeId, eventType: "groupedListScroll", payload: payload)
+        scheduleRuntimeFrame()
+    }
+
     private func unregisterEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
         registeredEvents.remove(key)
+        if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
+        #if canImport(UIKit)
+        if let tile = nativeView(id) as? NativelyStandaloneListTile {
+            if eventType == "onTap" { tile.onTap = nil }
+            if eventType == "onTrailingTap" { tile.onTrailingTap = nil }
+            return
+        }
+        if let list = nativeView(id) as? NativelyPlainList {
+            switch eventType {
+            case "plainListDemand": list.onDemand = nil
+            case "groupedListScroll": list.onMetrics = nil
+            case "scrollAnimationEnd": list.onAnimationEnd = nil
+            default: break
+            }
+            return
+        }
+        if let table = nativeView(id) as? NativelyGroupedList {
+            switch eventType {
+            case "groupedListAction": table.onAction = nil
+            case "groupedListDemand": table.onDemand = nil
+            case "groupedListScroll": table.onMetrics = nil
+            case "scrollAnimationEnd": table.onAnimationEnd = nil
+            default: break
+            }
+            return
+        }
+        if eventType == "tabHostedScroll" {
+            (nativeView(id) as? NativelyNavigationBarView)?.retireHostedScrollReporting()
+            return
+        }
+        if let item = nativeItem(id), item.customView == nil {
+            item.target = nil
+            item.action = nil
+            return
+        }
+        #endif
 
-        if eventType == "scroll", let scroll = registry[id] as? NativelyScrollView {
+        if eventType == "scroll", let scroll = nativeView(id) as? NativelyScrollView {
             scroll.onScroll = nil
             return
         }
 
-        if eventType == "scrollAnimationEnd", let scroll = registry[id] as? NativelyScrollView {
+        if eventType == "scrollAnimationEnd", let scroll = nativeView(id) as? NativelyScrollView {
             scroll.onScrollAnimationEnd = nil
             return
         }
 
-        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange", "tabIntent", "tabViewport", "tabChrome", "tabObstruction", "tabAccessoryViewport", "tabSectionIntent"].contains(eventType) {
             return
         }
 
@@ -7342,7 +8311,14 @@ public final class NativelyIosHost {
         }
 
         #if canImport(UIKit)
-        if let button = registry[id] as? UIButton,
+        if let button = eventView(id) as? NativelyConfiguredButton {
+            if !registeredEvents.contains(where: { $0.nodeId == id && ["onPressed", "onTap"].contains($0.eventType) }) {
+                button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .primaryActionTriggered)
+            }
+            if !registeredEvents.contains(where: { $0.nodeId == id && ["buttonPressed", "buttonHover", "buttonFocus"].contains($0.eventType) }) {
+                button.stateEvent = nil
+            }
+        } else if let button = eventView(id) as? UIButton,
            !registeredEvents.contains(where: { $0.nodeId == id }) {
             button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
         }
@@ -7354,8 +8330,40 @@ public final class NativelyIosHost {
     }
 
     #if canImport(UIKit)
+    @objc private func handleBarItemTap(_ sender: UIBarButtonItem) {
+        guard let pair = platformNodes.first(where: { entry in
+            if case .item(let item) = entry.value { return item === sender }
+            return false
+        }), sender.isEnabled, sender.menu == nil else { return }
+        dispatch(nodeId: pair.key, eventType: "onPressed")
+    }
+
+    @objc private func handleButtonLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began, let button = recognizer.view as? UIButton,
+              button.isEnabled, let pair = platformNodes.first(where: {
+                  if case .view(let view) = $0.value { return view === button }
+                  if case .item(let item) = $0.value {
+                      return ((item.customView as? NativelySubtreeSlot)?.button ?? item.customView) === button
+                  }
+                  return false
+              }) else { return }
+        dispatch(nodeId: pair.key, eventType: "onLongPress")
+    }
+
+    @objc private func handleButtonHover(_ recognizer: UIHoverGestureRecognizer) {
+        guard let button = recognizer.view as? NativelyConfiguredButton else { return }
+        if recognizer.state == .began { button.stateEvent?("buttonHover", true) }
+        else if recognizer.state == .ended || recognizer.state == .cancelled { button.stateEvent?("buttonHover", false) }
+    }
+
     @objc private func handleButtonTap(_ sender: UIButton) {
-        guard let pair = registry.first(where: { $0.value === sender }) else {
+        guard let pair = platformNodes.first(where: {
+                  if case .view(let view) = $0.value { return view === sender }
+                  if case .item(let item) = $0.value {
+                      return ((item.customView as? NativelySubtreeSlot)?.button ?? item.customView) === sender
+                  }
+                  return false
+              }) else {
             return
         }
         // Button tap dispatches logical onPressed
@@ -7364,12 +8372,15 @@ public final class NativelyIosHost {
     }
     #endif
 
+    private func liveEventDispatcher(for key: EventKey) -> NativelyEventDispatcher? {
+        guard !isPublicationHeldNode(key.nodeId), !isStagedPublicationNode(key.nodeId),
+              registeredEvents.contains(key) else { return nil }
+        return eventDispatcher
+    }
+
     private func dispatch(nodeId: UInt64, eventType: String, payload: [UInt8]? = nil) {
         let key = EventKey(nodeId: nodeId, eventType: eventType)
-        guard !isPublicationHeldNode(nodeId), !isStagedPublicationNode(nodeId),
-              registeredEvents.contains(key), let eventDispatcher else {
-            return
-        }
+        guard let eventDispatcher = liveEventDispatcher(for: key) else { return }
         eventType.withCString { cString in
             if let payload = payload, !payload.isEmpty {
                 payload.withUnsafeBytes { rawBuffer in
@@ -7381,12 +8392,84 @@ public final class NativelyIosHost {
         }
     }
 
-    private func scheduleRuntimeFrame() {
-        runtimeFrameScheduler.request { [weak self] in
+    #if canImport(UIKit)
+    /// This runs from the incoming page's real appearance, after its ordinary
+    /// content-ready batch has unwound. Each frame consumes already scheduled
+    /// work from the preceding viewport, publication or navigation phase.
+    func prepareInitialTabShells(in content: UIView) {
+        guard mutationApplicationDepth == 0, preparingInitialTabPane == nil else { return }
+        if let shell = content as? NativelyTabShellView {
+            prepareInitialTabPane(in: shell)
+            return
+        }
+        for child in content.subviews {
+            prepareInitialTabShells(in: child)
+        }
+    }
+
+    private func prepareInitialTabPane(in shell: NativelyTabShellView) {
+        guard let pane = shell.publishInitialViewport() else { return }
+        preparingInitialTabPane = pane
+        defer { preparingInitialTabPane = nil }
+
+        func flushFrame() {
+            "__natively_runtime_frame__".withCString { eventDispatcher?(0, $0, nil, 0) }
+        }
+
+        flushFrame() // Commit the measured pane frame.
+        flushFrame() // Stage its first child and admit any resolved request.
+        flushFrame() // Stage the initial route's reserved content root.
+        flushFrame() // Consume PREPARE after the reserved root commits.
+        guard let branch = pageNavigators.first(where: { stagedNodeOwners[$0.key] == pane })?.value,
+              branch.installInitialTabPage() else { return }
+
+        flushFrame() // Stage content-ready under the child's actual geometry.
+        flushFrame() // Publish the drawable branch.
+        flushFrame() // Consume the published route and its hosted allocations.
+        flushFrame() // Commit content at the delivered hosted allocations.
+    }
+
+    func refreshHostedSubtreeGeometry() {
+        if #available(iOS 16.0, *) {
+            for (id, presentation) in menuPresentations where !menuAnchorIsAvailable(id) {
+                dismissMenuPresentation(presentation)
+            }
+        }
+
+        // UIKit may change ancestor visibility while retaining a hosted leaf.
+        // Consume its current state at the existing native layout boundary.
+        for case .view(let view) in platformNodes.values {
+            (view as? NativelyCircularProgress)?.updateActivity()
+        }
+
+        for slot in subtreeSlots.values {
+            // Publish the current native allocation after applying a changed
+            // preferred extent. The root's previous Dart frame is not an offer.
+            slot.layoutIfNeeded()
+            slot.publishBounds()
+        }
+    }
+    #endif
+
+    func scheduleRuntimeFrame() {
+        runtimeFrameScheduler.request { [weak self] timestamp in
             guard let eventDispatcher = self?.eventDispatcher else { return }
+            #if canImport(UIKit)
+            let micros = Int64(timestamp * 1_000_000).littleEndian
+            withUnsafeBytes(of: micros) { bytes in
+                "__natively_runtime_frame__".withCString { eventType in
+                    eventDispatcher(
+                        0, eventType,
+                        bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                        UInt64(bytes.count)
+                    )
+                }
+            }
+            #else
             "__natively_runtime_frame__".withCString { eventType in
                 eventDispatcher(0, eventType, nil, 0)
             }
+            #endif
         }
     }
 
@@ -7433,12 +8516,12 @@ public final class NativelyIosHost {
     ) {
         // Sparse corrections inherit unchanged ranges from the observed editor,
         // rather than replaying ranges from the last Dart-authored command.
-        if let editor = registry[nodeId] as? NativelyTextField {
+        if let editor = nativeView(nodeId) as? NativelyTextField {
             editor.desiredSelectionBase = Int(selectionBase)
             editor.desiredSelectionExtent = Int(selectionExtent)
             editor.desiredComposingStart = Int(composingStart)
             editor.desiredComposingEnd = Int(composingEnd)
-        } else if let editor = registry[nodeId] as? NativelyTextView {
+        } else if let editor = nativeView(nodeId) as? NativelyTextView {
             editor.desiredSelectionBase = Int(selectionBase)
             editor.desiredSelectionExtent = Int(selectionExtent)
             editor.desiredComposingStart = Int(composingStart)
@@ -7505,7 +8588,7 @@ public final class NativelyIosHost {
     /// Injects an event programmatically for testing.
     public func triggerEvent(nodeId: UInt64, eventType: String) -> Int32 {
         let key = EventKey(nodeId: nodeId, eventType: eventType)
-        guard registry[nodeId] != nil, registeredEvents.contains(key), eventDispatcher != nil else {
+        guard nativeView(nodeId) != nil, registeredEvents.contains(key), eventDispatcher != nil else {
             return -1
         }
         dispatch(nodeId: nodeId, eventType: eventType)
@@ -7514,6 +8597,37 @@ public final class NativelyIosHost {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        #if canImport(UIKit)
+        plainListIndices.removeAll()
+        plainListAllocations.removeAll()
+        groupedListSlots.removeAll()
+        groupedListRowSlots.removeAll()
+        groupedListAllocations.removeAll()
+        listTileChildRoles.removeAll()
+        #endif
+        #if canImport(UIKit)
+        navigationArtwork.removeAll()
+        navigationArtworkSources.removeAll()
+        navigationArtworkImages.removeAll()
+        #endif
+        #if canImport(UIKit)
+        for event in registeredEvents where event.eventType == "tabHostedScroll" {
+            (nativeView(event.nodeId) as? NativelyNavigationBarView)?.retireHostedScrollReporting()
+        }
+        for id in platformNodes.keys {
+            (eventView(id) as? UIButton)?.contextMenuInteraction?.dismissMenu()
+            (eventView(id) as? UIButton)?.menu = nil
+            nativeItem(id)?.menu = nil
+        }
+        #endif
+        s_lazyRangePreparer = nil
+        s_standaloneAccessoryLayoutPreparer = nil
+        #if canImport(UIKit)
+        disposeEnvironmentObservers()
+        NativelyMeasurementHost.invalidateButtonContext()
+        releasedNavigationRoots.removeAll()
+        #endif
+        acceptsBelowBarPrimaryScrollMetrics = false
         navigationEpoch = 0
         for stage in publicationStages.values {
             stage.compartment?.removeFromSuperview()
@@ -7526,12 +8640,17 @@ public final class NativelyIosHost {
         stagedNodeOwners.removeAll()
         for hold in publicationHolds.values {
             hold.shield?.removeFromSuperview()
+            for exit in hold.exits.values {
+                exit.shield.removeFromSuperview()
+                exit.view.accessibilityElementsHidden = exit.accessibilityElementsHidden
+            }
         }
         publicationHolds.removeAll()
         lastPublicationIds.removeAll()
         publishedGenerations.removeAll()
         publishedRequests.removeAll()
         #if canImport(UIKit)
+        for id in platformNodes.keys { (nativeView(id) as? NativelyAppBarSearch)?.teardown() }
         Array(pageNavigators.values).forEach { $0.close() }
         retiredNavigators.removeAll()
         #endif
@@ -7540,16 +8659,31 @@ public final class NativelyIosHost {
         for key in Array(registeredEvents) {
             unregisterEvent(key.nodeId, key.eventType)
         }
-        for id in Array(registry.keys) {
+        for id in Array(platformNodes.keys) {
             cleanupNodeResources(id)
         }
-        for view in registry.values {
+        #if canImport(UIKit)
+        subtreeSlots.values.forEach { $0.boundsChanged = nil; $0.removeFromSuperview() }
+        subtreeSlots.removeAll()
+        subtreePreferred.removeAll()
+        #endif
+        #if canImport(UIKit)
+        if #available(iOS 16.0, *) {
+            for presentation in Array(menuPresentations.values) { dismissMenuPresentation(presentation) }
+        }
+        menuPresentations.removeAll()
+        #endif
+        configuredButtonProperties.removeAll()
+        for node in platformNodes.values {
+            guard case .view(let view) = node else { continue }
             view.removeFromSuperview()
         }
-        registry.removeAll()
+        platformNodes.removeAll()
         childrenMap.removeAll()
         nodeParents.removeAll()
         labelStyles.removeAll()
+        for state in decorationStates.values { state.imageTask?.cancel(); state.imageLoadIdentity = NSObject() }
+        nativeImageProperties.removeAll()
         decorationStates.removeAll()
         recyclableViewDefaults.removeAll()
         lastMutationBatchCreatedViewCount = 0
@@ -7582,6 +8716,14 @@ public func natively_ios_supports_scoped_retirement() -> UInt32 {
 @_cdecl("natively_ios_supports_zero_edit_navigation")
 public func natively_ios_supports_zero_edit_navigation() -> UInt32 {
     1
+}
+
+@_cdecl("natively_ios_enable_below_bar_primary_scroll_metrics")
+public func natively_ios_enable_below_bar_primary_scroll_metrics(_ epoch: UInt64) {
+    guard Thread.isMainThread else { return }
+    let host = NativelyIosHost.shared
+    guard epoch != 0, host.navigationEpoch == epoch else { return }
+    host.acceptsBelowBarPrimaryScrollMetrics = true
 }
 
 @_cdecl("natively_ios_apply_mutations")
@@ -7629,7 +8771,7 @@ public func natively_ios_reset() {
 
 @_cdecl("natively_ios_get_view")
 public func natively_ios_get_view(_ nodeId: UInt64) -> UnsafeMutableRawPointer? {
-    guard let view = NativelyIosHost.shared.registry[nodeId] else {
+    guard let view = NativelyIosHost.shared.nativeView(nodeId) else {
         return nil
     }
     return Unmanaged.passUnretained(view).toOpaque()
@@ -7658,15 +8800,23 @@ public func natively_ios_is_host_ready() -> Int32 {
     return NativelyIosHost.shared.rootView == nil ? 0 : 1
 }
 
+#if canImport(UIKit)
+@_cdecl("natively_ios_request_runtime_frame")
+public func natively_ios_request_runtime_frame() {
+    precondition(Thread.isMainThread)
+    NativelyIosHost.shared.scheduleRuntimeFrame()
+}
+#endif
+
 @_cdecl("natively_ios_get_environment")
 public func natively_ios_get_environment(_ outBuffer: UnsafeMutablePointer<UInt8>?, _ bufferLen: UInt64) -> Int32 {
     guard let outBuffer else { return -1 }
-    guard bufferLen >= 176 else { return -2 }
+    guard bufferLen >= 192 else { return -2 }
     let snapshot = NativelyIosHost.shared.sampleEnvironment()
-    let bytes = snapshot.encode()
+    let bytes = snapshot.encodeRoot()
     bytes.withUnsafeBytes { raw in
         if let base = raw.baseAddress {
-            outBuffer.initialize(from: base.assumingMemoryBound(to: UInt8.self), count: 176)
+            outBuffer.initialize(from: base.assumingMemoryBound(to: UInt8.self), count: 192)
         }
     }
     return 0
@@ -7749,3 +8899,849 @@ public func natively_ios_clipboard_has_text() -> Int32 {
     return 0
     #endif
 }
+
+// Optional ADR-0043 capability; mutation and measurement ABI versions are unchanged.
+public typealias NativelyLazyRangePreparer = @convention(c) (
+    Int64, Double, Double, Double, Double, Double
+) -> Int32
+private var s_lazyRangePreparer: NativelyLazyRangePreparer?
+
+@_cdecl("natively_ios_lazy_range_preparation_abi_version")
+public func natively_ios_lazy_range_preparation_abi_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_set_lazy_range_preparer")
+public func natively_ios_set_lazy_range_preparer(_ callback: NativelyLazyRangePreparer?) {
+    s_lazyRangePreparer = callback
+}
+
+public typealias NativelyStandaloneAccessoryLayoutPreparer = @convention(c) (
+    UInt64, UInt64, UnsafePointer<UInt8>?, UInt64
+) -> Int32
+private var s_standaloneAccessoryLayoutPreparer: NativelyStandaloneAccessoryLayoutPreparer?
+
+@_cdecl("natively_ios_standalone_accessory_layout_abi_version")
+public func natively_ios_standalone_accessory_layout_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 27.0, *) { return 1 }
+    #endif
+    return 0
+}
+
+@_cdecl("natively_ios_set_standalone_accessory_layout_preparer")
+public func natively_ios_set_standalone_accessory_layout_preparer(
+    _ callback: NativelyStandaloneAccessoryLayoutPreparer?
+) {
+    guard Thread.isMainThread else { return }
+    s_standaloneAccessoryLayoutPreparer = callback
+}
+
+@_cdecl("natively_ios_apply_standalone_accessory_frames")
+public func natively_ios_apply_standalone_accessory_frames(
+    _ footer: UInt64, _ root: UInt64, _ bytes: UnsafePointer<UInt8>?, _ length: UInt64
+) -> Int32 {
+    #if canImport(UIKit)
+    guard Thread.isMainThread else { return NativelyWireError.threadViolation.rawValue }
+    guard let bytes else { return NativelyWireError.nullBuffer.rawValue }
+    guard length <= UInt64(Int.max) else { return NativelyWireError.invalidLength.rawValue }
+    return NativelyIosHost.shared.applyStandaloneAccessoryFrames(
+        footer: footer, root: root,
+        buffer: UnsafeRawBufferPointer(start: bytes, count: Int(length))
+    ).rawValue
+    #else
+    return NativelyWireError.navigationUnavailable.rawValue
+    #endif
+}
+
+#if canImport(UIKit)
+import UIKit
+
+private final class NativelyHitChildrenView: UIView {
+    let role: String
+
+    init(role: String) {
+        self.role = role
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        return hit === self ? nil : hit
+    }
+}
+
+struct NativelyGlassAppearance {
+    enum Shape {
+        case capsule(maximumRadius: CGFloat?)
+        case rounded(topLeft: CGFloat, topRight: CGFloat, bottomRight: CGFloat, bottomLeft: CGFloat)
+
+        @available(iOS 26.0, *)
+        var corners: UICornerConfiguration {
+            func fixed(_ radius: CGFloat) -> UICornerRadius? {
+                radius > 0 ? .fixed(radius) : nil
+            }
+
+            switch self {
+            case .capsule(let maximum):
+                if let maximum { return .capsule(maximumRadius: maximum) }
+                return .capsule()
+            case .rounded(let topLeft, let topRight, let bottomRight, let bottomLeft):
+                return .corners(topLeftRadius: fixed(topLeft), topRightRadius: fixed(topRight),
+                                bottomLeftRadius: fixed(bottomLeft), bottomRightRadius: fixed(bottomRight))
+            }
+        }
+
+        static func decode(_ values: [Any]) -> Self? {
+            guard let kind = values.first.flatMap(NativelyGlassAppearance.number) else { return nil }
+            switch kind {
+            case 1 where values.count == 2:
+                if values[1] is NSNull { return .capsule(maximumRadius: nil) }
+                guard let maximum = radius(values[1]) else { return nil }
+                return .capsule(maximumRadius: maximum)
+            case 2 where values.count == 5:
+                let radii = values.dropFirst().compactMap(radius)
+                guard radii.count == 4 else { return nil }
+                return .rounded(topLeft: radii[0], topRight: radii[1],
+                                bottomRight: radii[2], bottomLeft: radii[3])
+            default:
+                return nil
+            }
+        }
+
+        private static func radius(_ value: Any) -> CGFloat? {
+            guard let radius = NativelyGlassAppearance.number(value), radius >= 0 else { return nil }
+            return CGFloat(radius)
+        }
+    }
+
+    let clear: Bool
+    let interactive: Bool
+    let tint: UInt32?
+    let shape: Shape?
+
+    static func decode(_ encoded: String) -> Self? {
+        guard let values = (try? JSONSerialization.jsonObject(with: Data(encoded.utf8))) as? [Any],
+              values.count == 4,
+              let style = number(values[0]), style == 0 || style == 1,
+              let interactive = values[1] as? NSNumber,
+              CFGetTypeID(interactive) == CFBooleanGetTypeID() else { return nil }
+
+        let tint = number(values[2]).flatMap { UInt32(exactly: $0) }
+        let shape = (values[3] as? [Any]).flatMap(Shape.decode)
+        guard values[2] is NSNull || tint != nil,
+              values[3] is NSNull || shape != nil else { return nil }
+
+        return Self(clear: style == 1, interactive: interactive.boolValue,
+                    tint: tint, shape: shape)
+    }
+
+    private static func number(_ value: Any) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite else { return nil }
+        return number.doubleValue
+    }
+}
+
+@available(iOS 26.0, *)
+final class NativelyGlassView: UIVisualEffectView {
+    enum Kind: String {
+        case surface = "GlassContainer"
+        case group = "GlassGroup"
+    }
+
+    let kind: Kind
+    private lazy var stockCorners = cornerConfiguration
+
+    init(kind: Kind) {
+        self.kind = kind
+        let effect: UIVisualEffect = switch kind {
+        case .surface: UIGlassEffect(style: .regular)
+        case .group: UIGlassContainerEffect()
+        }
+        super.init(effect: effect)
+        isAccessibilityElement = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applySpacing(_ spacing: CGFloat?) {
+        let container = UIGlassContainerEffect()
+        if let spacing { container.spacing = spacing }
+        effect = container
+    }
+
+    func applyAppearance(_ appearance: NativelyGlassAppearance?) {
+        let defaults = stockCorners
+        cornerConfiguration = appearance?.shape?.corners ?? defaults
+
+        let glass = UIGlassEffect(style: appearance?.clear == true ? .clear : .regular)
+        glass.isInteractive = appearance?.interactive ?? false
+        glass.tintColor = appearance?.tint.map(NativelyTextStyleResolver.resolveColor)
+        effect = glass
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        // Leave the empty regions of either effect view transparent to touches.
+        guard let hit = super.hitTest(point, with: event),
+              hit !== contentView, hit.isDescendant(of: contentView) else {
+            return nil
+        }
+        return hit
+    }
+}
+
+/// UIKit samples the backdrop on the decorative plane only. The host attaches
+/// its ordinary children to the unmasked foreground.
+final class NativelyGlassMaterialView: UIView {
+    let foreground = UIView()
+    let material = UIVisualEffectView()
+    private var appearance: NativelyGlassAppearance?
+
+    init() {
+        super.init(frame: .zero)
+        isAccessibilityElement = false
+        material.isAccessibilityElement = false
+        material.isUserInteractionEnabled = false
+        addSubview(material)
+        addSubview(foreground)
+
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(transparencyChanged),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
+        )
+        transparencyChanged()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applyAppearance(_ appearance: NativelyGlassAppearance?) {
+        self.appearance = appearance
+        transparencyChanged()
+        setNeedsLayout()
+    }
+
+    @objc private func transparencyChanged() {
+        applyTransparencyPreference(UIAccessibility.isReduceTransparencyEnabled)
+    }
+
+    func applyTransparencyPreference(_ reduceTransparency: Bool) {
+        if reduceTransparency {
+            material.effect = nil
+            material.contentView.backgroundColor = .secondarySystemBackground
+        } else {
+            let style: UIBlurEffect.Style = appearance?.clear == true ? .systemUltraThinMaterial : .systemMaterial
+            material.effect = UIBlurEffect(style: style)
+            material.contentView.backgroundColor = appearance?.tint.map(NativelyTextStyleResolver.resolveColor)
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        foreground.frame = bounds
+        material.frame = bounds
+
+        // UIKit propagates masks assigned to the effect view. Reassign a new
+        // mask when the surface size or shape changes so its effect planes agree.
+        let rect = material.bounds
+        let mask = UIView(frame: rect)
+        let shape = CAShapeLayer()
+        shape.frame = rect
+        shape.path = paintOutline(in: rect)
+        mask.layer.addSublayer(shape)
+        material.mask = mask
+    }
+
+    private func paintOutline(in rect: CGRect) -> CGPath {
+        let halfSide = min(rect.width, rect.height) / 2
+        let radius: CGFloat
+        switch appearance?.shape {
+        case .capsule(let maximum):
+            radius = min(halfSide, maximum ?? halfSide)
+        case .rounded(let topLeft, let topRight, let bottomRight, let bottomLeft):
+            return NativelyIosHost.asymmetricRoundedRectPath(rect: rect, radii: [
+                topLeft, topLeft, topRight, topRight, bottomRight, bottomRight, bottomLeft, bottomLeft,
+            ])
+        case nil:
+            radius = min(halfSide, 16)
+        }
+        return CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard let hit = super.hitTest(point, with: event), hit !== self, hit !== foreground else {
+            return nil
+        }
+        return hit
+    }
+}
+
+/// UIKit owns animation. Only attachment and ancestor visibility determine activity.
+final class NativelyCircularProgress: UIActivityIndicatorView {
+    var properties: [String: NativelyValue] = [:]
+
+    init() {
+        super.init(style: .medium)
+        hidesWhenStopped = false
+        isUserInteractionEnabled = false
+    }
+
+    required init(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: UIWindow.didBecomeHiddenNotification, object: nil)
+        center.removeObserver(self, name: UIWindow.didBecomeVisibleNotification, object: nil)
+        if let window {
+            // Window visibility can change without attachment or child layout.
+            // UIKit delivers these notifications on the main actor.
+            for name in [UIWindow.didBecomeHiddenNotification, UIWindow.didBecomeVisibleNotification] {
+                center.addObserver(self, selector: #selector(windowVisibilityChanged), name: name, object: window)
+            }
+        }
+        updateActivity()
+    }
+
+    @objc private func windowVisibilityChanged() {
+        updateActivity()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateActivity()
+    }
+
+    func updateActivity() {
+        var ancestor: UIView? = self
+        var visible = window != nil && bounds.width > 0 && bounds.height > 0
+        while let view = ancestor {
+            visible = visible && !view.isHidden && view.alpha > 0
+            ancestor = view.superview
+        }
+        if visible && !isAnimating { startAnimating() }
+        if !visible && isAnimating { stopAnimating() }
+    }
+
+    func configure(_ next: [String: NativelyValue]) {
+        guard next != properties else {
+            updateActivity()
+            return
+        }
+        overrideUserInterfaceStyle = next["progressBrightness"] == .intValue(0) ? .dark : .light
+        semanticContentAttribute = next["progressDirection"] == .intValue(0) ? .forceRightToLeft : .forceLeftToRight
+        let selected: UIActivityIndicatorView.Style = next["progressIOSStyle"] == .stringValue("large") ? .large : .medium
+        if style != selected { style = selected }
+        let defaults = UIActivityIndicatorView(style: selected)
+        defaults.overrideUserInterfaceStyle = overrideUserInterfaceStyle
+        if case .colorValue(let argb)? = next["progressColor"] {
+            color = NativelyIosHost.shared.argbToUIColor(argb)
+        } else { color = defaults.color }
+        if case .stringValue(let label)? = next["semanticsLabel"] {
+            accessibilityLabel = label
+            isAccessibilityElement = !label.isEmpty
+            accessibilityElementsHidden = label.isEmpty
+        } else {
+            accessibilityLabel = defaults.accessibilityLabel
+            isAccessibilityElement = defaults.isAccessibilityElement
+            accessibilityElementsHidden = defaults.accessibilityElementsHidden
+        }
+        if case .stringValue(let value)? = next["semanticsValue"] { accessibilityValue = value }
+        else { accessibilityValue = defaults.accessibilityValue }
+        properties = next
+        updateActivity()
+    }
+
+    static func validProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        if value == .nullValue { return ["progressIOSStyle", "progressColor", "semanticsLabel", "semanticsValue"].contains(name) }
+        switch (name, value) {
+        case ("progressMappingVersion", .intValue(let n)): return n == 1 || n == 2
+        case ("progressIOSStyle", .stringValue(let value)): return value == "medium" || value == "large"
+        case ("progressMetricContextSerial", .intValue(let serial)): return serial > 0
+        case ("progressBrightness", .intValue(let n)), ("progressDirection", .intValue(let n)): return (0...1).contains(n)
+        case ("progressColor", .colorValue), ("semanticsLabel", .stringValue), ("semanticsValue", .stringValue): return true
+        default: return false
+        }
+    }
+
+    static func validate(_ properties: [String: NativelyValue]) throws {
+        let current = try NativelyMeasurementHost.currentButtonContext()
+        guard properties.allSatisfy({ validProperty($0.key, $0.value) }),
+              properties["progressMappingVersion"] == .intValue(properties["progressIOSStyle"] == nil || properties["progressIOSStyle"] == .nullValue ? 1 : 2),
+              properties["progressMetricContextSerial"] == .intValue(Int64(current.serial)),
+              [NativelyValue.intValue(0), .intValue(1)].contains(properties["progressBrightness"] ?? .nullValue),
+              [NativelyValue.intValue(0), .intValue(1)].contains(properties["progressDirection"] ?? .nullValue)
+        else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+    }
+}
+#endif
+
+#if canImport(UIKit)
+/// One retained native presentation identity for controller-driven menus.
+private final class NativelyMenuPresentation {
+    let id: UInt64
+    let owner: UInt64
+    weak var item: UIBarButtonItem?
+    weak var source: UIView?
+    weak var button: NativelyConfiguredButton?
+    let descriptor: NativelyNativeMenu
+    var presentedController: UIViewController?
+    var interaction: UIInteraction?
+    var editConfiguration: NSObject?
+    var buttonConfiguration: UIContextMenuConfiguration?
+    var requesting = false
+    var observed = false
+    var closing = false
+
+    init(id: UInt64, item: UIBarButtonItem?, source: UIView, button: NativelyConfiguredButton?, descriptor: NativelyNativeMenu) {
+        self.id = id
+        self.owner = descriptor.owner
+        self.item = item
+        self.source = source
+        self.button = button
+        self.descriptor = descriptor
+    }
+}
+
+@available(iOS 16.0, *)
+extension NativelyIosHost: UIEditMenuInteractionDelegate, UIPopoverPresentationControllerDelegate {
+    private func currentMenu(_ id: UInt64) -> NativelyNativeMenu? {
+        guard case .stringValue(let encoded)? = configuredButtonProperties[id]?["menuAnchor"] else { return nil }
+        return try? NativelyNativeMenu.parse(encoded)
+    }
+
+    private func updateSystemMenuOverflowItem(_ id: UInt64, item: UIBarButtonItem) {
+        let title = item.accessibilityLabel ?? item.title ?? ""
+        if let menu = item.menu {
+            if let existing = item.menuRepresentation as? UIMenu,
+               existing.title == title, existing.image === item.image,
+               existing.children.elementsEqual(menu.children, by: { $0 === $1 }) { return }
+            item.menuRepresentation = UIMenu(title: title, image: item.image, children: menu.children)
+            return
+        }
+        let enabled = item.isEnabled && registeredEvents.contains(EventKey(nodeId: id, eventType: "onPressed"))
+        let attributes: UIMenuElement.Attributes = enabled ? [] : .disabled
+        let state: UIMenuElement.State = item.isSelected ? .on : .off
+        if let existing = item.menuRepresentation as? UIAction, existing.title == title,
+           existing.image === item.image, existing.attributes == attributes, existing.state == state { return }
+        item.menuRepresentation = UIAction(title: title, image: item.image, attributes: attributes, state: state) {
+            [weak self, weak item] _ in
+            guard let self, let item, self.nativeItem(id) === item, self.menuAnchorIsAvailable(id) else { return }
+            self.dispatch(nodeId: id, eventType: "onPressed")
+        }
+    }
+
+    private func configureMenuAnchor(id: UInt64, item: UIBarButtonItem?, descriptor: NativelyNativeMenu?,
+                                     descriptorChanged: Bool) {
+        let button = eventView(id) as? NativelyConfiguredButton
+        if let presentation = menuPresentations[id], descriptor?.owner != presentation.owner || descriptor?.canOpen != true {
+            dismissMenuPresentation(presentation)
+        }
+        if #available(iOS 17.4, *), let item, item.customView == nil, let descriptor {
+            item.target = nil
+            item.action = nil
+            if item.isEnabled != descriptor.canOpen { item.isEnabled = descriptor.canOpen }
+            guard descriptor.canOpen else {
+                item.menu = nil
+                item.menuRepresentation = nil
+                return
+            }
+            if descriptorChanged || item.menu == nil {
+                item.menu = descriptor.menu { [weak self, weak item] token in
+                    guard let item else { return }
+                    self?.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
+                }
+                item.preferredMenuElementOrder = .fixed
+            }
+            updateSystemMenuOverflowItem(id, item: item)
+            return
+        }
+        if let item {
+            item.menu = nil
+            if descriptorChanged, item.customView == nil,
+               registeredEvents.contains(EventKey(nodeId: id, eventType: "onPressed")) {
+                item.target = self
+                item.action = #selector(handleBarItemTap(_:))
+            }
+            if item.customView == nil, descriptor != nil { updateSystemMenuOverflowItem(id, item: item) }
+            else if item.menuRepresentation != nil { item.menuRepresentation = nil }
+        }
+        button?.showsMenuAsPrimaryAction = false
+        button?.menuRequestAllowed = descriptor == nil ? nil : { [weak self] in self?.menuPresentations[id]?.requesting == true }
+        button?.menuConfigured = { [weak self] configuration in
+            guard let presentation = self?.menuPresentations[id], presentation.requesting else { return }
+            presentation.buttonConfiguration = configuration
+            presentation.closing = false
+        }
+        button?.menuDisplayed = { [weak self] configuration in
+            guard let self, let presentation = self.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            self.observeMenu(presentation, open: true)
+        }
+        button?.menuEnding = { [weak self] configuration in
+            guard let presentation = self?.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            #if NATIVELY_SCROLL_DIAGNOSTICS
+            NativelyScrollDiagnostics.shared.record(.menuEnding)
+            #endif
+            presentation.closing = true
+        }
+        button?.menuEnded = { [weak self] configuration in
+            guard let self, let presentation = self.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            self.finishMenu(presentation)
+        }
+        button?.menuAttachmentChanged = { [weak self, weak button] in
+            guard let self, let presentation = self.menuPresentations[id], presentation.source === button, button?.window == nil else { return }
+            self.dismissMenuPresentation(presentation)
+        }
+        // Items keep their declared order. UIKit's default (.automatic) reverses
+        // a menu that opens upward so the first item sits nearest the button.
+        button?.preferredMenuElementOrder = .fixed
+        if let descriptor, descriptor.canOpen {
+            button?.menu = descriptor.menu { [weak self, weak item, weak button] token in
+                guard let owner = (item as AnyObject?) ?? button else { return }
+                self?.selectNativeMenu(id: id, owner: owner, association: descriptor.owner, token: token)
+            }
+        } else { button?.menu = nil }
+    }
+
+    func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {
+        guard let descriptor = currentMenu(id), descriptor.owner == owner else { return }
+        if !active {
+            if let presentation = menuPresentations[id], presentation.owner == owner {
+                dismissMenuPresentation(presentation)
+            }
+            return
+        }
+        guard descriptor.canOpen, menuAnchorIsAvailable(id) else { return }
+        let item = nativeItem(id)
+        if let item, item.customView == nil {
+            if #unavailable(iOS 17.4) { presentToolbarMenu(id: id, item: item, descriptor: descriptor) }
+            return
+        }
+        let button = eventView(id) as? NativelyConfiguredButton
+        let visible = button?.window != nil && button?.isHidden == false
+        if #unavailable(iOS 17.4) {
+            guard visible, let button, descriptor.supportsActionSheet,
+                  menuPresentations.isEmpty else { return }
+            presentActionSheet(id: id, item: item, button: button, descriptor: descriptor)
+            return
+        }
+        let source: UIView
+        if visible { source = button! }
+        else {
+            guard let navigationBar = menuBarController(id)?.navigationBar else { return }
+            source = navigationBar
+        }
+        // Closing records own completion observation, not interactive admission.
+        // A fresh explicit request may reach UIKit while every older modern
+        // button menu is exiting; UIKit decides acceptance (ADR-0047 R2).
+        if !menuPresentations.isEmpty {
+            guard #available(iOS 17.4, *), visible,
+                  menuPresentations.values.allSatisfy({
+                      $0.closing && $0.interaction == nil && $0.buttonConfiguration != nil
+                  }) else { return }
+        }
+        let presentation: NativelyMenuPresentation
+        if let current = menuPresentations[id] {
+            // UIKit may accept fresh intent while the previous exit animation
+            // still owns its completion. Keep that completion authoritative until
+            // UIKit supplies a replacement configuration; never replay a refusal.
+            guard #available(iOS 17.4, *), visible, let button,
+                  current.owner == owner,
+                  current.item === item, current.button === button, current.source === button,
+                  current.interaction == nil, current.closing,
+                  current.buttonConfiguration != nil else { return }
+            presentation = current
+        } else {
+            presentation = NativelyMenuPresentation(id: id, item: item, source: source, button: button, descriptor: descriptor)
+        }
+        menuPresentations[id] = presentation
+        if visible {
+            // Visible triggers have no edit-wrapper fallback. Automatic More
+            // alone uses the separately approved navigation-bar source below.
+            guard #available(iOS 17.4, *), let button else { return }
+            presentation.requesting = true
+            button.showsMenuAsPrimaryAction = true
+            button.performPrimaryAction()
+            button.showsMenuAsPrimaryAction = false
+            presentation.requesting = false
+            // A refusal before configuration is not an observed opening.
+            if presentation.buttonConfiguration == nil { finishMenu(presentation) }
+        } else {
+            let interaction = UIEditMenuInteraction(delegate: self)
+            presentation.interaction = interaction
+            source.addInteraction(interaction)
+            let configuration = UIEditMenuConfiguration(identifier: UUID() as NSUUID,
+                sourcePoint: CGPoint(x: source.bounds.midX, y: source.bounds.maxY))
+            presentation.editConfiguration = configuration
+            interaction.presentEditMenu(with: configuration)
+        }
+    }
+
+    private func presentToolbarMenu(id: UInt64, item: UIBarButtonItem, descriptor: NativelyNativeMenu) {
+        guard let presenter = menuBarController(id), !presenter.isBeingDismissed,
+              menuPresentations.values.allSatisfy({ $0.closing }) else { return }
+        if let current = presenter.presentedViewController,
+           !menuPresentations.values.contains(where: { $0.presentedController === current }) { return }
+
+        let presentation = NativelyMenuPresentation(
+            id: id, item: item, source: presenter.navigationBar, button: nil, descriptor: descriptor)
+        guard let menu = descriptor.actionSheet(select: { [weak self, weak presentation, weak item] token in
+            guard let self, let presentation, let item, self.menuPresentations[id] === presentation else { return }
+            self.selectNativeMenu(id: id, owner: item, association: descriptor.owner, token: token)
+            self.finishMenu(presentation)
+        }, cancel: { [weak self, weak presentation] in
+            if let presentation { self?.finishMenu(presentation) }
+        }) else { return }
+
+        guard let popover = menu.popoverPresentationController else { return }
+        popover.sourceItem = item
+        popover.delegate = self
+        presentation.presentedController = menu
+        let previous = menuPresentations[id]
+        if let previous, previous.owner == descriptor.owner, previous.item === item {
+            presentation.observed = previous.observed
+        }
+        menuPresentations[id] = presentation
+        presenter.present(menu, animated: true) { [weak self, weak presentation] in
+            guard let self, let presentation, self.menuPresentations[id] === presentation else { return }
+            if menu.presentingViewController == nil || menu.viewIfLoaded?.window == nil {
+                self.finishMenu(presentation)
+            } else if !self.menuAnchorIsAvailable(id) {
+                self.dismissMenuPresentation(presentation)
+            } else if !presentation.closing {
+                self.observeMenu(presentation, open: true)
+            }
+        }
+        if menu.presentingViewController == nil, menuPresentations[id] === presentation {
+            // UIKit declined the request. Keep any older closing observation.
+            menuPresentations[id] = previous
+        }
+    }
+
+    private func presentActionSheet(id: UInt64, item: UIBarButtonItem?, button: NativelyConfiguredButton, descriptor: NativelyNativeMenu) {
+        var responder: UIResponder? = button
+        while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+        guard let presenter = responder as? UIViewController,
+              presenter.presentedViewController == nil,
+              !presenter.isBeingDismissed, presenter.viewIfLoaded?.window != nil else { return }
+
+        let presentation = NativelyMenuPresentation(id: id, item: item, source: button, button: button, descriptor: descriptor)
+        guard let sheet = descriptor.actionSheet(select: { [weak self, weak presentation] token in
+            guard let self, let presentation,
+                  self.menuPresentations[id] === presentation else { return }
+            if let owner = (presentation.item as AnyObject?) ?? presentation.button {
+                self.selectNativeMenu(id: id, owner: owner, association: presentation.owner, token: token)
+            }
+            // UIKit invokes UIAlertAction handlers after removing the sheet.
+            self.finishMenu(presentation)
+        }, cancel: { [weak self, weak presentation] in
+            guard let presentation else { return }
+            self?.finishMenu(presentation)
+        }) else { return }
+
+        presentation.presentedController = sheet
+        sheet.popoverPresentationController?.sourceView = button
+        sheet.popoverPresentationController?.sourceRect = button.bounds
+        sheet.presentationController?.delegate = self
+        menuPresentations[id] = presentation
+        presenter.present(sheet, animated: true) { [weak self, weak presentation] in
+            guard let self, let presentation else { return }
+            if sheet.presentingViewController != nil && sheet.viewIfLoaded?.window != nil {
+                self.observeMenu(presentation, open: true)
+            } else { self.finishMenu(presentation) }
+        }
+    }
+
+    public func presentationControllerWillDismiss(_ controller: UIPresentationController) {
+        menuPresentations.values.first {
+            $0.presentedController === controller.presentedViewController
+        }?.closing = true
+    }
+
+    public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        guard let presentation = menuPresentations.values.first(where: {
+            $0.presentedController === presentationController.presentedViewController
+        }) else { return }
+        finishMenu(presentation)
+    }
+
+    private func observeMenu(_ presentation: NativelyMenuPresentation, open: Bool) {
+        guard menuPresentations[presentation.id] === presentation,
+              currentMenu(presentation.id)?.owner == presentation.owner,
+              (presentation.item != nil ? nativeItem(presentation.id) === presentation.item : eventView(presentation.id) === presentation.button),
+              presentation.observed != open else { return }
+        presentation.observed = open
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        if open { NativelyScrollDiagnostics.shared.record(.menuShown) }
+        #endif
+        var owner = presentation.owner.littleEndian
+        var bytes = withUnsafeBytes(of: &owner) { Array($0) }
+        bytes.append(open ? 1 : 0)
+        dispatch(nodeId: presentation.id, eventType: "nativeMenuLifecycle", payload: bytes)
+    }
+
+    private func dismissMenuPresentation(_ presentation: NativelyMenuPresentation) {
+        if presentation.closing { return }
+        presentation.closing = true
+        if let sheet = presentation.presentedController {
+            sheet.dismiss(animated: true) { [weak self] in self?.finishMenu(presentation) }
+        } else if let interaction = presentation.interaction as? UIEditMenuInteraction { interaction.dismissMenu() }
+        else { presentation.button?.contextMenuInteraction?.dismissMenu() }
+    }
+
+    private func finishMenu(_ presentation: NativelyMenuPresentation) {
+        guard menuPresentations[presentation.id] === presentation else { return }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.menuFinished, values: [presentation.observed ? 1 : 0])
+        #endif
+        observeMenu(presentation, open: false)
+        if let interaction = presentation.interaction { interaction.view?.removeInteraction(interaction) }
+        menuPresentations.removeValue(forKey: presentation.id)
+    }
+
+    private func presentation(for interaction: UIEditMenuInteraction, configuration: UIEditMenuConfiguration) -> NativelyMenuPresentation? {
+        menuPresentations.values.first { $0.interaction === interaction && $0.editConfiguration === configuration }
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
+        suggestedActions: [UIMenuElement]) -> UIMenu? {
+        guard let presentation = presentation(for: interaction, configuration: configuration) else { return nil }
+        let item = presentation.item
+        let button = presentation.button
+        let title = item?.accessibilityLabel ?? item?.title ?? button?.accessibilityLabel ?? ""
+        let submenu = presentation.descriptor.menu(title: title) { [weak self, weak item, weak button] token in
+            guard let owner = (item as AnyObject?) ?? button else { return }
+            self?.selectNativeMenu(id: presentation.id, owner: owner, association: presentation.owner, token: token)
+        }
+        return UIMenu(children: [submenu])
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, targetRectFor configuration: UIEditMenuConfiguration) -> CGRect {
+        presentation(for: interaction, configuration: configuration)?.source?.bounds ?? .zero
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, willPresentMenuFor configuration: UIEditMenuConfiguration,
+        animator: any UIEditMenuInteractionAnimating) {
+        guard let presentation = presentation(for: interaction, configuration: configuration) else { return }
+        observeMenu(presentation, open: true)
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration,
+        animator: any UIEditMenuInteractionAnimating) {
+        guard let presentation = presentation(for: interaction, configuration: configuration) else { return }
+        #if NATIVELY_SCROLL_DIAGNOSTICS
+        NativelyScrollDiagnostics.shared.record(.menuEnding)
+        #endif
+        presentation.closing = true
+        animator.addCompletion { [weak self] in self?.finishMenu(presentation) }
+    }
+}
+#endif
+
+#if canImport(UIKit)
+
+/// Private presentation only: its image frame never sizes the structural node.
+final class NativelyImageView: UIView {
+    let pixels = UIImageView()
+    var properties: [String: NativelyValue] = [:]
+    weak var host: NativelyIosHost?
+    var image: UIImage? { didSet { pixels.image = image; setNeedsLayout() } }
+    var sourceScale: Double = 1
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        clipsToBounds = true
+        pixels.contentMode = .scaleToFill
+        pixels.isAccessibilityElement = false
+        addSubview(pixels)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    func updateSemantics() {
+        isAccessibilityElement = properties["imageExcludeSemantics"] != .boolValue(true)
+        accessibilityTraits = .image
+        if case .stringValue(let label)? = properties["imageSemanticLabel"] { accessibilityLabel = label }
+        else { accessibilityLabel = "" }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let host, let image else { pixels.frame = .zero; return }
+        let fit: Int
+        if case .intValue(let value)? = properties["imageFit"] { fit = Int(value) } else { fit = 1 }
+        var alignment = CGPoint.zero
+        if case .stringValue(let text)? = properties["imageAlignment"] {
+            let values = text.split(separator: ",").compactMap { Double($0) }
+            alignment = CGPoint(x: values[0], y: values[1])
+        }
+        let mirror = properties["imageMirror"] == .boolValue(true)
+        let intrinsic = CGSize(width: image.size.width * image.scale / sourceScale,
+                               height: image.size.height * image.scale / sourceScale)
+        var destination = host.calculateImageDestRect(bounds: bounds, imgSize: intrinsic, fit: fit, alignment: alignment)
+        if mirror { destination.origin.x = bounds.maxX - destination.maxX }
+        pixels.transform = .identity
+        pixels.frame = destination
+        pixels.transform = mirror ? CGAffineTransform(scaleX: -1, y: 1) : .identity
+    }
+}
+
+extension NativelyIosHost {
+    func applyNativeImage(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) -> Bool {
+        if name == "imageSource" {
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            if nativeImageProperties[nodeId]?[name] == value { return true }
+            nativeImageProperties[nodeId] = value == .nullValue ? nil : [name: value]
+            state.imageTask?.cancel()
+            state.imageLoadIdentity = NSObject()
+            state.loadedImage = nil
+            state.imageError = nil
+            state.imageReported = false
+            state.imageSourceToken = nil
+            for case .view(let view) in platformNodes.values {
+                guard let child = view as? NativelyImageView else { continue }
+                if let binding = child.properties["imageOwner"].flatMap(NativelyImageWire.owner), binding.id == nodeId { child.image = nil }
+            }
+            guard let source = NativelyImageWire.source(value) else { state.imageUri = nil; return true }
+            state.imageSourceToken = source.token
+            state.imageScale = source.scale
+            state.imageUri = source.uri
+            view.isAccessibilityElement = false
+            loadNativeImageSource(uri: source.uri, nodeId: nodeId)
+            return true
+        }
+        guard let image = view as? NativelyImageView else { return false }
+        if value == .nullValue { image.properties.removeValue(forKey: name) }
+        else { image.properties[name] = value }
+        nativeImageProperties[nodeId] = image.properties
+        if name == "imageOwner" {
+            if let binding = image.properties[name].flatMap(NativelyImageWire.owner),
+               let state = getDecorationState(nodeId: binding.id), state.imageSourceToken == binding.token {
+                image.sourceScale = state.imageScale
+                image.image = state.loadedImage
+            } else { image.image = nil }
+        }
+        image.updateSemantics()
+        image.setNeedsLayout()
+        return true
+    }
+
+    func notifyNativeImage(_ state: NodeDecorationState, nodeId: UInt64) {
+        guard let token = state.imageSourceToken, !state.imageReported else { return }
+        let payload: [Any]
+        if let image = state.loadedImage {
+            payload = [1, token, 1, Int((image.size.width * image.scale).rounded()),
+                       Int((image.size.height * image.scale).rounded()), NSNull()]
+        } else if state.imageError != nil {
+            payload = [1, token, 2, NSNull(), NSNull(), state.imageErrorCode]
+        } else { return }
+        state.imageReported = true
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        "imageState".withCString { name in data.withUnsafeBytes { bytes in
+            eventDispatcher?(nodeId, name, bytes.bindMemory(to: UInt8.self).baseAddress, UInt64(data.count))
+        } }
+    }
+}
+#endif

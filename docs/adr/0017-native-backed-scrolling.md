@@ -20,7 +20,7 @@ native-owned (250 ms, ease-out), is suppressed during drag/deceleration, and
 stale reveal intent is not replayed after a user-owned scroll. It does not
 enable the ordinary scroll event stream. Phase 13 also admits
 `ScrollViewKeyboardDismissBehavior.manual/onDrag`: iOS maps `onDrag` to
-interactive UIKit dismissal; Android requests IME hide only after native touch
+native immediate drag dismissal (`.onDrag`); Android requests IME hide only after native touch
 slop establishes a drag.
 
 ## Context
@@ -60,7 +60,8 @@ Native platform owns:
 - momentum & deceleration curves (OverScroller on Android)
 - platform bounce physics (iOS `UIScrollView` bounce remains drag-responsive
   on the active axis even when the content extent is smaller than the
-  viewport; Android EdgeEffect/stretch overscroll deferred)
+  viewport; Android EdgeEffect edge overscroll, stretch on Android 12+, admitted
+  24 October 2026 under the same platform ownership)
 - viewport clipping
 - native scroll animations
 ```
@@ -86,7 +87,7 @@ Constructor compatibility is intentionally capability-gated. Natively exposes
 only options whose semantics are implemented by the current Dart layout and
 real native scroll hosts. Flutter options that would require a synthetic
 physics layer, custom scrollbar painting, restoration, primary-controller
-inheritance, shrink wrapping, or other unimplemented behaviour are omitted
+inheritance, or other unimplemented behaviour are omitted
 from the public API rather than accepted and rejected later at runtime.
 
 `Scrollbar` is therefore a native-indicator opt-in with an optional explicit
@@ -145,6 +146,75 @@ The native host translates between platform physical coordinates and this logica
 Initial offset (`initialScrollOffset`) is synchronised to the native scroll view upon initial layout.
 When runtime properties that alter the mapping between logical and physical coordinates change (such as `reverse` toggles, `Directionality` flips between LTR and RTL, or viewport/content resize), the logical scroll offset is preserved and re-applied to the native view behind the platform abstraction, clamping deterministically if bounds shrink.
 
+#### Approved amendment — reversed anchoring and `shrinkWrap` (2026-11-08)
+
+The owner approved implementation in conversation on 2026-11-08 after the
+[audit and oracle record](../tasks/scroll_view_shrink_wrap_2026-11-08/README.md).
+
+- **Reversed anchoring.** A reversed main axis (`reverse`, or horizontal RTL)
+  places offset zero at the viewport's trailing edge, so content shorter than
+  the viewport sits against that edge, as in pinned Flutter 3.47.2. The Dart
+  lazy viewport owns this as structural layout: its reported main-axis content
+  extent is at least the viewport extent, so the scroll range stays zero and
+  reversed child frames land on the trailing edge inside native content bounds.
+  This replaces the earlier undocumented top-start result for short reversed
+  content. Forward lists are unchanged.
+- **`ScrollView.shrinkWrap`.** The Dart `LazyScrollLayoutNode` sizes its main
+  axis to the natural content extent clamped to its constraints, re-running the
+  retained-range/measurement loop until size and content agree. Unbounded main
+  axes measure every row, as in Flutter. A wrapping node is not a relayout
+  boundary; toggling `shrinkWrap` re-lays out the parent and keeps the native
+  host. Applications choose top-to-bottom short history with
+  `Align(alignment: Alignment.topCenter, child: ListView(reverse: true, shrinkWrap: true))`.
+- **Intentional deviation.** The iOS managed route content path fills the route
+  under native chrome, which contradicts content sizing. A shrink-wrapped view
+  never resolves an implicit `primary` to true, and `primary: true` with
+  `shrinkWrap: true` throws `ArgumentError`. Flutter has no such path.
+- **Active resize.** Because anchored short reversed content changes its extent
+  with the viewport, the active top-overscroll clarification below also accepts
+  a content-height change that is only anchoring (content equals the viewport
+  before or after, unchanged width) in both the frame setter and the content
+  size setter of a vertical reverse host. Real content edits remain excluded.
+
+#### Approved amendment — vertical reverse viewport anchoring (2026-11-07)
+
+The owner approved the bounded exception in
+[Native scroll viewport anchoring](../tasks/native_scroll_viewport_anchoring_2026-11-07/README.md).
+For an idle vertical reverse host, a height-only viewport resize preserves the
+physical reading position when the prior logical offset is greater than zero,
+clamping only to the new physical range. Logical zero continues following the
+content end. This intentionally differs from pinned Flutter 3.47.2's reverse
+resize behavior; it adds no public API.
+
+The existing native geometry batch captures the initial viewport, content extent,
+mapping, insets and physical/logical offsets. Standalone native size changes use
+the same snapshot. Only unchanged width, content, mapping, adjusted insets and
+keyboard reveal range qualify. Explicit commands, relative keyed corrections,
+content changes and mapping changes retain their prior precedence and semantics.
+The resulting logical observation uses the existing scroll event path.
+
+Native tracking, dragging, deceleration and status-bar scroll-to-top remain
+authoritative: geometry updates adopt their live physical position, never a
+snapshot from before the gesture. This amendment does not change prepared-window
+admission, N1, keyboard animation/focus ownership, forward or horizontal scrolling.
+
+#### Approved clarification — active top overscroll during allocation (2026-11-08)
+
+The owner approved the bounded [active-resize correction](../tasks/native_scroll_viewport_anchoring_2026-11-07/ACTIVE_OVERSCROLL_DECISION.md).
+For a vertical host (forward or reverse; the physical top elastic boundary is
+the same for both — extended to forward hosts on 2026-11-08 after the same
+interactive-dismissal snap reproduced in a forward form list) while UIKit is
+both tracking and dragging beyond the
+adjusted physical top, a height-only allocation preserves the immediately current
+native physical position through that synchronous size setter. An incidental
+UIKit resize clamp must not replace the finger-owned coordinate. Width, content,
+insets, mapping and keyboard reveal range must remain unchanged. Explicit commands
+and relative content corrections keep their precedence. No batch-start or Dart
+offset is replayed, and no value survives the setter. The existing mapping
+suppression hides intermediate allocation callbacks; normal observation adopts the
+resulting live position. UIKit continues owning release, bounce, reversal and
+deceleration. Idle anchoring and other axis/mapping policies remain unchanged.
+
 ### 5. Insets, Padding, and SafeArea Integration
 
 UIKit's `UIScrollView.contentInsetAdjustmentBehavior` is explicitly set to `.never`. Automatic platform inset adjustment is strictly forbidden from interfering with Dart-owned `SafeArea` and `MediaQuery` geometry. Insets are consumed solely in Dart layout.
@@ -181,3 +251,60 @@ This primitive establishes the single-child native scrolling contract. Phase 11B
 - Offscreen children in `SingleChildScrollView` are laid out and instantiated up front; lazy virtualisation is not provided by this primitive.
 - Android platform `EdgeEffect` / stretch bounce is deferred to avoid synthetic physics; pure clamped scrolling with `OverScroller` fling momentum is provided.
 - `keepScrollOffset` is deferred to future phases.
+
+
+## Accepted amendment — explicit interactive keyboard dismissal (31 October 2026)
+
+**Owner approved, 31 October 2026:** the explicit interactive option, Android
+immediate-on-drag fallback and independent property capability. Implement through
+the existing scroll, capability and transport owners; no new gesture owner.
+
+Extend `ScrollViewKeyboardDismissBehavior` with `interactive`. Flutter 3.47.2
+contains only `manual` and `onDrag`; this third value is a Natively extension,
+not a Flutter compatibility claim. Apply the same choice to ListView, GridView,
+ScrollView and SingleChildScrollView through their existing native scroll owner.
+Omission/null remains manual. Existing onDrag remains immediate native dismissal
+once dragging starts; changing it back to interactive would remove that choice.
+
+Mappings:
+
+- iOS: manual → UIScrollView.KeyboardDismissMode.none; onDrag → .onDrag;
+  interactive → .interactive. UIKit owns gesture progress, reversal, cancellation
+  and keyboard animation. Do not move the keyboard or replay inset/scroll state.
+- Android: manual and onDrag retain their existing mappings. Interactive
+  uses the **documented immediate-on-drag fallback**, not an equivalence claim.
+  The current native ViewGroup scroll host and InputMethodManager hide request do
+  not supply UIKit's reversible scroll-coupled mode. WindowInsetsController's
+  application-controlled animation API would require Natively to own gesture/
+  progress coordination; that is outside this proposal. No such mechanism is
+  added. The owner explicitly approved this platform difference.
+
+Wire contract: preserve ABI 8 framing and existing generic integer property
+`keyboardDismissBehavior`; retain 0=manual and 1=onDrag, add 2=interactive. This is
+an explicitly negotiated property semantic extension, not an unannounced ABI
+reinterpretation. Independently advertise `scrollKeyboardDismissal: 1` through
+existing Dev capability/context owners and optional FFI native capability
+exports `natively_ios_scroll_keyboard_dismissal_version` and
+`natively_android_scroll_keyboard_dismissal_version`.
+Only value 2 requires it; missing/unknown capability rejects the explicit request
+before effects. Hosts independently validate 0…2 only when implementing this
+capability. Older hosts already reject 2 during whole-batch prevalidation; do not
+infer support from OS, search or transport ABI version. No measurement record,
+new opcode, event or renderer is required. Dev/FFI behavior must agree.
+
+Focused acceptance after approval: native mappings and missing-capability
+preflight, malformed values and failed-batch recovery, retained policy changes,
+ordinary and search ListView/SingleChildScrollView. Real iOS partial downward
+keyboard drag followed by upward reversal must retain the keyboard; a completed
+drag must hide it. Compare immediate and manual under equivalent input on iOS
+26.4/27.0. Verify Android's documented immediate fallback with actual input,
+without claiming interactive cancellation. Preserve callbacks, scroll ownership,
+local keyboard environment updates, retention and default disposal.
+
+Approval recorded above covers the third public enum value, its Android fallback
+and independent capability/property-semantic extension. ABI 8 framing is unchanged.
+
+Primary references: [Flutter pinned enum](https://github.com/flutter/flutter/blob/3.47.2/packages/flutter/lib/src/widgets/scroll_view.dart),
+[UIKit interactive](https://developer.apple.com/documentation/uikit/uiscrollview/keyboarddismissmode-swift.enum/interactive),
+[Android IME hide](https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#hideSoftInputFromWindow(android.os.IBinder,int)),
+[Android controlled insets animation](https://developer.android.com/reference/android/view/WindowInsetsController#controlWindowInsetsAnimation(int,long,android.view.animation.Interpolator,android.os.CancellationSignal,android.view.WindowInsetsAnimationControlListener)).

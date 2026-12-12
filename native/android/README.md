@@ -38,12 +38,12 @@ Run both Android suites from the repository root with an emulator running or a d
 
 For a fresh run, use `./tool/test_android.sh --rerun-tasks`. The script sets the Flutter Zero artifact host unless already configured, checks device availability, and passes additional arguments to Gradle. It uses the existing local Android/Flutter Zero SDK configuration.
 
-- `cd example/counter/android && FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev ./gradlew testDebugUnitTest`:
+- `cd examples/counter/android && FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev ./gradlew testDebugUnitTest`:
   Runs the complete Kotlin host test suite on Robolectric (28 tests: `NativelyDensityTest`, `NativelyWireDecoderTest`, `NativelyAndroidHostTest`).
-- `cd example/counter/android && FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev ./gradlew assembleDebug`:
+- `cd examples/counter/android && FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev ./gradlew assembleDebug`:
   Compiles `libnatively_android.so` for arm64-v8a, armeabi-v7a, and x86_64 and packages the complete debug APK.
 - `dart test test/native_integration/android_counter_vertical_slice_test.dart`:
   Runs the platform-neutral framework fixture with an in-memory mutation consumer; this does not exercise Android or JNI.
 
-- `cd example/counter/android && FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev ./gradlew connectedDebugAndroidTest`:
+- `cd examples/counter/android && FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev ./gradlew connectedDebugAndroidTest`:
   Runs `CounterAcceptanceTest` on a connected Android emulator/device. It launches the real Counter Activity and Dart entrypoint, clicks the native Button twice, waits for Dart-driven text updates, verifies deferred native updates, and checks retained root/TextView/Button identity and density-scaled fixture geometry. No host callback or JNI endpoint is replaced. Platform CI runs this on an API 34 x86_64 emulator and uploads reports and logcat on completion or failure.

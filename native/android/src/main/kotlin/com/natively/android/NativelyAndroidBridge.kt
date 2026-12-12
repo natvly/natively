@@ -4,11 +4,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import android.os.Looper
+import androidx.annotation.Keep
 import java.nio.ByteBuffer
 
 /**
  * JNI bridge between C++ C ABI shim and Kotlin NativelyAndroidHost.
  */
+// JNI resolves the bridge and its methods by name after Android shrinking.
+@Keep
 object NativelyAndroidBridge {
     init {
         try {
@@ -43,6 +47,13 @@ object NativelyAndroidBridge {
     fun measureText(requestBuffer: ByteBuffer, responseBuffer: ByteBuffer): Long {
         return NativelyMeasurementHost.measureBatch(requestBuffer, responseBuffer)
     }
+
+    @JvmStatic
+    fun measureTextWithDiagnostics(
+        requestBuffer: ByteBuffer, responseBuffer: ByteBuffer, diagnosticBuffer: ByteBuffer
+    ): Long = NativelyMeasurementHost.measureBatch(
+        requestBuffer, responseBuffer, diagnosticBuffer = diagnosticBuffer
+    )
 
     /**
      * Invoked from C++ natively_android_mount_content_root.
@@ -81,6 +92,7 @@ object NativelyAndroidBridge {
     fun shutdown(host: NativelyAndroidHost = NativelyAndroidHost.shared) {
         nativeClearEventDispatcher()
         host.reset()
+        host.onAppBarStatusIconBrightnessChanged = null
         host.rootView = null
     }
 
@@ -108,15 +120,36 @@ object NativelyAndroidBridge {
         return if (NativelyAndroidHost.shared.isHostReady) 1 else 0
     }
 
+    @Keep
+    @JvmStatic
+    fun requestRuntimeFrame() {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        NativelyAndroidHost.shared.scheduleRuntimeFrame()
+    }
+
+    @JvmStatic
+    fun appBarStatusIconVersion(): Int = NativelyAndroidHost.shared.appBarStatusIconVersion
+
     /** Invoked from C++ natively_android_get_environment. */
     @JvmStatic
     fun getEnvironment(outBuffer: ByteBuffer): Int {
-        if (outBuffer.capacity() < 176) return -2
+        if (outBuffer.capacity() < 192) return -2
         val snapshot = NativelyAndroidHost.shared.sampleEnvironment()
-        val bytes = snapshot.encode()
+        val bytes = snapshot.encodeRoot()
         outBuffer.clear()
         outBuffer.put(bytes)
         return 0
+    }
+
+    /** Invoked from C++ natively_android_get_system_color_schemes. */
+    @JvmStatic
+    fun getSystemColorSchemes(outBuffer: ByteBuffer): Int {
+        val schemes = NativelyAndroidHost.shared.currentSystemColorSchemes() ?: return 0
+        val bytes = schemes.toByteArray(Charsets.UTF_8)
+        if (outBuffer.capacity() < bytes.size) return -2
+        outBuffer.clear()
+        outBuffer.put(bytes)
+        return bytes.size
     }
 
     /**

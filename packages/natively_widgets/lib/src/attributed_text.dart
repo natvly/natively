@@ -1,8 +1,8 @@
-import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'inline_span.dart';
+import 'text_scaler.dart';
 import 'text_style.dart';
 
 /// An intermediate resolved run of text with an effective [TextStyle].
@@ -108,17 +108,48 @@ class FlattenedText {
   /// The non-overlapping, contiguous styled runs over [plainText].
   final List<TextRun> runs;
 
+  /// Resolves each effective run size once for matching measurement and paint.
+  FlattenedText scaled(TextScaler scaler) {
+    return FlattenedText(
+      plainText: plainText,
+      runs: [
+        for (final run in runs)
+          TextRun(
+            start: run.start,
+            end: run.end,
+            style: run.style.copyWith(
+              fontSize: validatedScaledFontSize(
+                scaler,
+                run.style.metricsIdentity.fontSize,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   /// Converts this model to measurement-affecting [TextRunMetrics].
-  List<TextRunMetrics> toMetricRuns([double textScaleFactor = 1.0]) {
+  List<TextRunMetrics> toMetricRuns([
+    double textScaleFactor = 1.0,
+    bool nativeButtonTypography = false,
+  ]) {
     final metricRuns = <TextRunMetrics>[];
     for (final run in runs) {
       final metrics = run.style.metricsIdentity;
       final current = TextRunMetrics(
         start: run.start,
         end: run.end,
-        fontSize: metrics.fontSize * textScaleFactor,
-        fontWeight: metrics.fontWeight,
-        fontStyle: metrics.fontStyle,
+        fontSize:
+            (nativeButtonTypography
+                ? run.style.fontSize ?? 0
+                : metrics.fontSize) *
+            textScaleFactor,
+        fontWeight: nativeButtonTypography
+            ? run.style.fontWeight
+            : metrics.fontWeight,
+        fontStyle: nativeButtonTypography
+            ? run.style.fontStyle
+            : metrics.fontStyle,
         fontFamily: metrics.fontFamily,
       );
 
@@ -153,16 +184,27 @@ class FlattenedText {
       a.fontFamily == b.fontFamily;
 
   /// Converts this model to a [NativeAttributedText] for native view property mutations.
-  NativeAttributedText toNativeAttributedText([double textScaleFactor = 1.0]) {
+  NativeAttributedText toNativeAttributedText([
+    double textScaleFactor = 1.0,
+    bool nativeButtonTypography = false,
+  ]) {
     final nativeRuns = runs
         .map((run) {
           final metrics = run.style.metricsIdentity;
           return NativeTextRun(
             start: run.start,
             end: run.end,
-            fontSize: metrics.fontSize * textScaleFactor,
-            fontWeight: metrics.fontWeight.value,
-            fontStyle: metrics.fontStyle == FontStyle.italic ? 1 : 0,
+            fontSize:
+                (nativeButtonTypography
+                    ? run.style.fontSize ?? 0
+                    : metrics.fontSize) *
+                textScaleFactor,
+            fontWeight: nativeButtonTypography
+                ? run.style.fontWeight?.value ?? 0
+                : metrics.fontWeight.value,
+            fontStyle: nativeButtonTypography
+                ? run.style.fontStyle?.index ?? 255
+                : metrics.fontStyle.index,
             fontFamily: metrics.fontFamily,
             color: run.style.color?.value,
           );

@@ -7,6 +7,7 @@
 #include <cmath>
 #include <random>
 #include <string>
+#include <limits>
 
 #include "natively_android.h"
 #include "natively_ingress_store.h"
@@ -26,8 +27,12 @@ static bool s_reset_failed = false;
 static jmethodID s_view_count_mid = nullptr;
 static jmethodID s_trigger_event_mid = nullptr;
 static jmethodID s_is_host_ready_mid = nullptr;
+static jmethodID s_request_runtime_frame_mid = nullptr;
 static jmethodID s_measure_text_mid = nullptr;
+static jmethodID s_measure_text_with_diagnostics_mid = nullptr;
 static jmethodID s_get_environment_mid = nullptr;
+static jmethodID s_get_system_color_schemes_mid = nullptr;
+static jmethodID s_app_bar_status_icon_version_mid = nullptr;
 static jmethodID s_clipboard_set_text_mid = nullptr;
 static jmethodID s_clipboard_get_text_mid = nullptr;
 static jmethodID s_clipboard_has_text_mid = nullptr;
@@ -79,6 +84,12 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "applyMutations", "(Ljava/nio/ByteBuffer;)I");
             s_measure_text_mid = env->GetStaticMethodID(
                 s_bridge_class, "measureText", "(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)J");
+            s_measure_text_with_diagnostics_mid = env->GetStaticMethodID(
+                s_bridge_class, "measureTextWithDiagnostics",
+                "(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)J");
+            if (s_measure_text_with_diagnostics_mid == nullptr && env->ExceptionCheck()) {
+                env->ExceptionClear(); // The legacy bridge remains supported.
+            }
             s_mount_content_root_mid = env->GetStaticMethodID(
                 s_bridge_class, "mountContentRoot", "(J)I");
             s_navigation_epoch_mid = env->GetStaticMethodID(
@@ -91,8 +102,20 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "triggerEvent", "(JLjava/lang/String;)I");
             s_is_host_ready_mid = env->GetStaticMethodID(
                 s_bridge_class, "isHostReady", "()I");
+            s_request_runtime_frame_mid = env->GetStaticMethodID(
+                s_bridge_class, "requestRuntimeFrame", "()V");
+            if (s_request_runtime_frame_mid == nullptr && env->ExceptionCheck()) {
+                env->ExceptionClear();
+            }
             s_get_environment_mid = env->GetStaticMethodID(
                 s_bridge_class, "getEnvironment", "(Ljava/nio/ByteBuffer;)I");
+            s_get_system_color_schemes_mid = env->GetStaticMethodID(
+                s_bridge_class, "getSystemColorSchemes", "(Ljava/nio/ByteBuffer;)I");
+            s_app_bar_status_icon_version_mid = env->GetStaticMethodID(
+                s_bridge_class, "appBarStatusIconVersion", "()I");
+            if (s_app_bar_status_icon_version_mid == nullptr && env->ExceptionCheck()) {
+                env->ExceptionClear(); // Earlier application bridges lack the opt-in.
+            }
             s_clipboard_set_text_mid = env->GetStaticMethodID(
                 s_bridge_class, "clipboardSetText", "(Ljava/lang/String;)I");
             s_clipboard_get_text_mid = env->GetStaticMethodID(
@@ -104,6 +127,8 @@ static void ensure_bridge_class(JNIEnv* env) {
         }
     }
 }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_image_abi_version() { return 1; }
 
 extern "C" {
 
@@ -206,7 +231,7 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 5;
+    return 9;
 }
 
 __attribute__((visibility("default")))
@@ -297,17 +322,75 @@ int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length)
 }
 
 __attribute__((visibility("default")))
-int32_t natively_android_measure_text(
+uint32_t natively_android_measurement_abi_version(void) {
+    return 3;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_glass_fallback_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_static_appbar_measurement_abi_version(void) {
+    return 7;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_app_bar_content_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_app_bar_button_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_native_theme_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_label_button_variants_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_native_button_typography_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_native_button_icon_metrics_abi_version(void) {
+    return 1;
+}
+
+uint32_t natively_android_content_button_measurement_abi_version(void) {
+    return 5;
+}
+
+uint32_t natively_android_styled_button_measurement_abi_version(void) {
+    return 4;
+}
+
+static int32_t measure_text(
     const uint8_t* request_bytes,
     uint64_t request_len,
     uint8_t* response_bytes,
     uint64_t response_capacity,
-    uint64_t* out_response_len
+    uint64_t* out_response_len,
+    uint8_t* diagnostic_bytes,
+    uint64_t diagnostic_capacity,
+    uint64_t* out_diagnostic_length
 ) {
+    if (out_response_len != nullptr) *out_response_len = 0;
+    if (out_diagnostic_length != nullptr) *out_diagnostic_length = 0;
     if (request_bytes == nullptr || response_bytes == nullptr || out_response_len == nullptr) {
         return -1; // NATIVELY_ERROR_NULL_POINTER
     }
-    if (request_len < 16) {
+    if (request_len < 16 || request_len > std::numeric_limits<int32_t>::max() ||
+        response_capacity > std::numeric_limits<int32_t>::max()) {
         return -2; // NATIVELY_ERROR_INVALID_LENGTH
     }
     if (gettid() != getpid()) {
@@ -335,16 +418,66 @@ int32_t natively_android_measure_text(
         return -1;
     }
 
-    jlong result = env->CallStaticLongMethod(s_bridge_class, s_measure_text_mid, req_direct, resp_direct);
+    jobject diagnostic_direct = nullptr;
+    diagnostic_capacity = diagnostic_capacity > 256 ? 256 : diagnostic_capacity;
+    if (diagnostic_bytes != nullptr && out_diagnostic_length != nullptr &&
+        diagnostic_capacity > 16 && s_measure_text_with_diagnostics_mid != nullptr) {
+        memset(diagnostic_bytes, 0, 16);
+        diagnostic_direct = env->NewDirectByteBuffer(diagnostic_bytes, diagnostic_capacity);
+        if (diagnostic_direct == nullptr && env->ExceptionCheck()) {
+            env->ExceptionClear(); // Optional storage cannot change the measurement result.
+        }
+    }
+    jlong result = diagnostic_direct != nullptr
+        ? env->CallStaticLongMethod(s_bridge_class, s_measure_text_with_diagnostics_mid,
+                                    req_direct, resp_direct, diagnostic_direct)
+        : env->CallStaticLongMethod(s_bridge_class, s_measure_text_mid, req_direct, resp_direct);
+    const bool failed = env->ExceptionCheck();
+    if (failed) env->ExceptionClear();
+    if (diagnostic_direct != nullptr) {
+        if (!failed) {
+            const uint32_t text_length =
+                static_cast<uint32_t>(diagnostic_bytes[12]) |
+                (static_cast<uint32_t>(diagnostic_bytes[13]) << 8) |
+                (static_cast<uint32_t>(diagnostic_bytes[14]) << 16) |
+                (static_cast<uint32_t>(diagnostic_bytes[15]) << 24);
+            if (text_length > 0 && text_length <= diagnostic_capacity - 16) {
+                *out_diagnostic_length = 16 + text_length;
+            }
+        }
+        env->DeleteLocalRef(diagnostic_direct);
+    }
     env->DeleteLocalRef(req_direct);
     env->DeleteLocalRef(resp_direct);
     release_jni_env(attached);
 
+    if (failed) return -105;
     if (result < 0) {
         return (int32_t)result;
     }
+    if (static_cast<uint64_t>(result) > response_capacity) return -107;
     *out_response_len = (uint64_t)result;
     return 0; // NATIVELY_OK
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_measure_text(
+    const uint8_t* request_bytes, uint64_t request_len, uint8_t* response_bytes,
+    uint64_t response_capacity, uint64_t* out_response_len
+) {
+    return measure_text(request_bytes, request_len, response_bytes, response_capacity,
+                        out_response_len, nullptr, 0, nullptr);
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_measure_text_with_diagnostics_v1(
+    const uint8_t* request_bytes, uint64_t request_len, uint8_t* response_bytes,
+    uint64_t response_capacity, uint64_t* out_response_len, uint8_t* diagnostic_bytes,
+    uint64_t diagnostic_capacity, uint64_t* out_diagnostic_length
+) {
+    return measure_text(request_bytes, request_len, response_bytes, response_capacity,
+                        out_response_len, diagnostic_bytes, diagnostic_capacity,
+                        out_diagnostic_length);
 }
 
 __attribute__((visibility("default")))
@@ -478,16 +611,29 @@ int32_t natively_android_is_host_ready(void) {
 }
 
 __attribute__((visibility("default")))
-int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len) {
+void natively_android_request_runtime_frame(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class != nullptr && s_request_runtime_frame_mid != nullptr) {
+        env->CallStaticVoidMethod(s_bridge_class, s_request_runtime_frame_mid);
+    }
+    release_jni_env(attached);
+}
+
+static int32_t query_host_bytes(uint8_t* out_buffer, uint64_t buffer_len,
+                                uint64_t minimum, const jmethodID& method) {
     if (out_buffer == nullptr) return -1;
-    if (buffer_len < 176) return -2;
+    if (buffer_len < minimum) return -2;
 
     bool attached = false;
     JNIEnv* env = get_jni_env(&attached);
     if (env == nullptr) return -3;
 
     ensure_bridge_class(env);
-    if (s_bridge_class == nullptr || s_get_environment_mid == nullptr) {
+    if (s_bridge_class == nullptr || method == nullptr) {
         release_jni_env(attached);
         return -4;
     }
@@ -498,11 +644,21 @@ int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_le
         return -5;
     }
 
-    jint result = env->CallStaticIntMethod(s_bridge_class, s_get_environment_mid, byte_buffer);
+    jint result = env->CallStaticIntMethod(s_bridge_class, method, byte_buffer);
     env->DeleteLocalRef(byte_buffer);
     release_jni_env(attached);
 
     return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len) {
+    return query_host_bytes(out_buffer, buffer_len, 192, s_get_environment_mid);
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_get_system_color_schemes(uint8_t* out_buffer, uint64_t buffer_len) {
+    return query_host_bytes(out_buffer, buffer_len, 4096, s_get_system_color_schemes_mid);
 }
 
 __attribute__((visibility("default")))
@@ -672,3 +828,53 @@ int32_t natively_android_clipboard_has_text(void) {
 }
 
 } // extern "C"
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_paint_version(void) { return 3; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_edge_surface_version(void) { return 1; }
+
+extern "C" __attribute__((visibility("default")))
+uint32_t natively_android_app_bar_status_icon_version(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return 0;
+
+    ensure_bridge_class(env);
+    int32_t result = 0;
+    if (s_bridge_class != nullptr && s_app_bar_status_icon_version_mid != nullptr) {
+        result = env->CallStaticIntMethod(s_bridge_class, s_app_bar_status_icon_version_mid);
+        if (env->ExceptionCheck()) {
+            env->ExceptionClear();
+            result = 0;
+        }
+    }
+    release_jni_env(attached);
+    return result == 1 ? 1 : 0;
+}
+
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_entry_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_bar_options_version() { return 6; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_platform_sheet_options_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_placement_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_abi_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_results_lifecycle_version() { return 1; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_search_results_release_publication_capability() { return 1; }
+
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_scroll_keyboard_dismissal_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_scroll_paging_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_list_section_heading_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_list_tile_version() { return 8; }
+
+extern "C" __attribute__((visibility("default")))
+uint32_t natively_android_app_bar_subtree_abi_version(void) { return 3; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_circular_progress_abi_version(void) { return 2; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_passive_app_bar_actions_abi_version(void) { return 1; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_menu_abi_version(void) { return 5; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_decoration_image_stretch_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_paragraph_metrics_version(void) { return 1; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_text_paragraph_options_version(void) { return 2; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_artwork_version() { return 1; }

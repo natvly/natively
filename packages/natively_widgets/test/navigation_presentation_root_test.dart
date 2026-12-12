@@ -12,11 +12,44 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     observe(context);
-    return Button(title: 'Ready', onPressed: () {});
+    return Button(label: 'Ready', onPressed: () {});
   }
 }
 
 void main() {
+  test(
+    'sheet offer permits shrink and growth independently of visible viewport',
+    () {
+      final root = const NativeControlRoot(
+        child: _SheetLayoutFixture(200),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      var snapshot = root.materialise(root);
+      final id = snapshot.presentationRootIds.single;
+      expect(snapshot[id]!.frame.height, 200);
+
+      for (final height in [500.0, 100.0, 900.0]) {
+        root.update(NativeControlRoot(child: _SheetLayoutFixture(height)));
+        owner.flushLayout();
+        snapshot = root.materialiseIncremental(snapshot);
+        expect(snapshot.presentationRootIds.single, id);
+        expect(snapshot[id]!.frame.height, height > 700 ? 700 : height);
+        expect(snapshot[id]!.frame.width, 300);
+      }
+      root.update(
+        const NativeControlRoot(child: _SheetLayoutFixture(double.infinity)),
+      );
+      owner.flushLayout();
+      snapshot = root.materialiseIncremental(snapshot);
+      expect(snapshot[id]!.frame.height, 700);
+      root.deactivate();
+      root.unmount();
+    },
+  );
+
   test(
     'empty reservation becomes measured content without replacing its root',
     () {
@@ -125,15 +158,63 @@ void main() {
     expect(() => root.materialise(root), throwsStateError);
   });
 
-  test('measured environment without content fails explicitly', () {
-    expect(
-      () => NavigationPresentationRoot(
-        key: const ValueKey('route'),
-        environment: const MediaQueryData(size: Size(280, 320)),
-        textDirection: TextDirection.ltr,
-        content: null,
-      ),
-      throwsArgumentError,
+  test(
+    'measured empty root retains its bounds and identity without descendants',
+    () {
+      NativeControlRoot configuration(Widget? content) => NativeControlRoot(
+        child: NavigationPresentationRoot(
+          key: const ValueKey('retained'),
+          environment: const MediaQueryData(size: Size(280, 320)),
+          textDirection: TextDirection.ltr,
+          content: content,
+        ),
+      );
+      final root = configuration(
+        Button(label: 'Result', onPressed: () {}),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(280, 320)));
+      final populated = root.materialise(root);
+      final id = populated.presentationRootIds.single;
+      expect(populated[id]!.children, isNotEmpty);
+
+      root.update(configuration(null));
+      owner.flushLayout();
+      final empty = root.materialiseIncremental(populated);
+      expect(empty.presentationRootIds, {id});
+      expect(empty[id]!.frame, const Rect.fromLTWH(0, 0, 280, 320));
+      expect(empty[id]!.children, isEmpty);
+      expect(empty.nodeCount, 2);
+      expect(empty.rootNode!.children, isEmpty);
+      expect(empty, root.materialise(root));
+      root.deactivate();
+      root.unmount();
+    },
+  );
+}
+
+class _SheetLayoutFixture extends StatelessWidget {
+  const _SheetLayoutFixture(this.height);
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return DetachedPresentationChildren(
+      children: [
+        NavigationPresentationRoot(
+          key: const ValueKey('sheet'),
+          environment: const MediaQueryData(size: Size(300, 100)),
+          textDirection: TextDirection.ltr,
+          layoutOffer: (width: 300, height: 700),
+
+          content: height.isInfinite
+              ? const Column(children: [Expanded(child: SizedBox())])
+              : SizedBox(height: height),
+        ),
+      ],
     );
-  });
+  }
 }

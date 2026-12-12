@@ -29,6 +29,12 @@ jobs:
           flutter pub get
           flutter test
 
+      - name: Validate Flutter divider and implicit animation oracles
+        run: |
+          for oracle in tool/flutter_divider_oracle tool/flutter_implicit_animation_oracle; do
+            (cd "$oracle" && flutter pub get && flutter test)
+          done
+
   validate:
     name: Natively Canonical Quality Gate (Dart 3.13.2)
     runs-on: ubuntu-latest
@@ -51,7 +57,7 @@ jobs:
       - name: Verify static analysis & linting
         run: |
           # Standalone Dart CI validates only the platform-neutral Natively source.
-          # example/counter requires the Flutter Zero runtime (including dart:ui)
+          # examples/counter requires the Flutter Zero runtime (including dart:ui)
           # and is validated separately through the runtime/platform acceptance path.
           dart analyze --fatal-infos packages
           dart analyze --fatal-infos tool
@@ -102,7 +108,7 @@ jobs:
       - name: Verify static analysis & linting
         run: |
           # Standalone Dart CI validates only the platform-neutral Natively source.
-          # example/counter requires the Flutter Zero runtime (including dart:ui)
+          # examples/counter requires the Flutter Zero runtime (including dart:ui)
           # and is validated separately through the runtime/platform acceptance path.
           dart analyze --fatal-infos packages
           dart analyze --fatal-infos tool

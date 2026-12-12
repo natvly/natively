@@ -157,6 +157,16 @@ Text Element
       UILabel/TextView
 ```
 
+[ADR-0037](adr/0037-button-content-projection-and-native-fitting.md) approves a
+narrow exception for an immediate TextButton plain-Text child: the parent selects
+a configuration-only Element role before inflation. That actual Text retains
+logical identity and inherited dependencies, with no LayoutNode, native ID or
+frame. Compatible identity is preserved within the role; crossing to an ordinary
+standalone Text uses replacement. This verified experimental exception is recorded
+in the [implementation evidence](tasks/stage_2_text_button_evidence/README.md);
+ordinary Text remains the native leaf shown above. No arbitrary subtree projection
+is authorised.
+
 ### Parent-data widget
 
 ```text
@@ -322,3 +332,79 @@ snapshot removal produce deletion mutations. The existing differ creates and
 updates each subtree normally without inventing application-to-route child edges.
 The materializer must populate these declarations from its presentation boundaries;
 there is still one element tree, registry, materializer and mutation pipeline.
+
+## Hosted native slot roots — ADR-0045
+
+An AppBar composed subtree is an ordinary native presentation root, independently
+registered exactly once. It is associated by ID with a frameless leading/action
+item or compact title slot, rather than inserted as a structural AppBar child.
+The slot wrapper is private native implementation. Application Elements mount
+through ordinary reconciliation even before a native offer; native descendants
+are published after the first positive allocation. No zero-size substitute
+layout is performed for the initial reservation. The same Element/LayoutNode
+tree provides preferred and final geometry. Only final local frames materialize.
+
+Compatible keys/types preserve State, root and native control identity. Hidden
+search/overflow representation retains the tree and last valid allocation;
+explicit removal unmounts/unregisters/releases normally. Root attachment changes
+reset native bounds deduplication. No additional navigation or lifecycle owner is
+introduced. Native graph validation rejects duplicate roots, ordinary-parent
+attachment, incompatible role and interactive descendants before effects.
+See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).
+
+### Image presence (ADR-0048)
+
+Image is a stateful composition with an ordinary retained private UIView source
+proxy and an optional passive UIImageView pixels leaf. A builder can replace the
+leaf with an ordinary subtree while the source remains mounted. Immutable source
+and owner descriptors belong to native nodes; platform loader identity and decoded
+objects remain native host state. Tokens use the existing non-reusing root ID
+allocator. The pixels leaf is structurally childless and cannot register input.
+No new mutation opcode, transport, host or reconciliation identity rule is added.
+
+### Supplementary AppBar properties (approved 7 November 2026)
+
+Existing AppBar nodes admit optional `iosLeadingSupplementsBackButton: bool` and
+`iosBackButtonTitle: String` with AppBar-content capability 2. Their absence clears
+to the native default. They add no native node kind, mutation opcode or navigation
+owner. See the [bounded contract](tasks/app_bar_supplementary_content_2026-11-07/README.md).
+
+### Decorative native Back indicator (approved 7 November 2026)
+
+Existing AppBar nodes admit optional iosBackIndicatorText: String with existing
+AppBar-content capability 4, including capabilities 1–3. It belongs to the current
+route's native appearance, independently of the predecessor's title/history.
+Absence restores the owned native configuration; empty text requests arrow only.
+There is no new node, transport, mutation or navigation owner. UIKit owns fitting,
+interaction and accessibility; the text is decorative and is not announced.
+See [ADR-0041](adr/0041-appbar-leading-and-native-up-navigation.md).
+
+### Stretchable decoration image (approved bounded admission)
+
+The existing decoration node optionally carries `imageCenterSlice`, a four-double
+`left,top,right,bottom` string in source logical coordinates; absent/null retains
+ordinary image painting. Existing native decoration state owns the retained value,
+source dimensions, fixed-cap validation and nine-grid painting. It introduces no
+native node or identity boundary. The final batch configuration is validated before
+application. [Contract](tasks/stretchable_image_decoration_2026-11-07/README.md).
+
+The approved TextWithTrailing extension composes a retained read-only native text
+view body and passive trailing subtree. Its paragraph request composes the existing
+text measurement key with alignment, direction and native metric identity; cached
+results retain final-line geometry. No native node kind or mutation is added.
+Native shaping remains in the existing measurement owner; structural positions
+remain in layout. See [trailing-text contract](tasks/trailing_text_layout_2026-11-07/README.md).
+
+### Passive native paragraphs (approved 8 November 2026)
+
+Ordinary Text/Text.rich materialize one retained NativeParagraph leaf, not a
+structural container. Its bounded allocation root contains one passive native
+text child; that child is not a Dart node or an accessibility stop. The same
+Element/root/child survives plain/rich, wrapping, line caps and overflow changes.
+Resolved text/runs, alignment/direction, textSoftWrap, textOverflow (0/clip,
+1/fade,2/ellipsis,3/visible) and maxLines use existing property mutations. Removing
+an override publishes the resolved inherited/default value or the normal clear.
+Native paragraph measurement reuses NATM/NATR v25 kind6; capability2 admits all
+modes, while clip requests remain compatible with capability1. There is no new
+mutation opcode, transport or editing/scroll owner. See ADR-0012 and the
+[accepted contract](tasks/native_text_line_limits_2026-11-08/TEXT_CONTRACT_DECISION.md#c-accepted-bounded-overflow-production-amendment).

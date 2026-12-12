@@ -1,4 +1,5 @@
 import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/navigation/transaction.dart';
@@ -55,6 +56,38 @@ void main() {
     );
   }
 
+  test('iOS provisional geometry cannot publish ready or begin', () async {
+    root.updateMeasurementContext(
+      const ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 3,
+        metricContextSerial: 1,
+        density: 3,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      ),
+    );
+    final tx = await stage();
+    expect(commands().single.action, NativeNavigationAction.prepare);
+    root.acknowledgePendingMutations();
+    measure(tx, 1);
+    binding.contentReady(1, 1);
+    expect(commands(), isEmpty);
+    expect(tx.isContentReady, isFalse);
+
+    measure(tx, 2);
+    binding.contentReady(1, 1);
+    expect(commands(), isEmpty);
+    binding.contentReady(1, 2);
+    expect(commands(), [
+      NativeNavigationCommand.contentReady(tx.identity, 1, 2),
+      NativeNavigationCommand.begin(tx.identity),
+    ]);
+    root.acknowledgePendingMutations();
+    binding.contentReady(1, 2);
+    expect(commands(), isEmpty);
+  });
+
   test('content ready precedes begin in the same first-frame batch', () async {
     final tx = await stage();
     expect(commands().single.action, NativeNavigationAction.prepare);
@@ -89,10 +122,12 @@ void main() {
       ),
     ]);
     root.acknowledgePendingMutations();
-    expect(nav.active, same(tx));
+    // Settlement frees the slot; the transaction awaits release proof.
+    expect(nav.active, isNull);
+    expect(nav.isReleasing(tx), isTrue);
     expect(disposed, isEmpty);
     nav.released(tx.identity, []);
-    expect(nav.active, isNull);
+    expect(nav.isReleasing(tx), isFalse);
   });
 
   test('superseded content and begin never escape after new metrics', () async {

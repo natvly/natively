@@ -136,6 +136,66 @@ final class NativeRecyclingTests: XCTestCase {
         }
     }
 
+    #if canImport(UIKit)
+    func testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let animationsWereEnabled = UIView.areAnimationsEnabled
+        UIView.setAnimationsEnabled(true)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 900))
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            UIView.setAnimationsEnabled(animationsWereEnabled)
+            host.reset()
+        }
+
+        apply([
+            .create(1, "UIView"), .frame(1, 0, 0, 440, 900),
+            .create(2, "UIView"), .frame(2, 0, 0, 400, 80), .insert(1, 2, 0),
+            .create(3, "UILabel"), .frame(3, 0, 80, 400, 80), .insert(1, 3, 1),
+            .create(4, "UIView"), .frame(4, 0, 160, 400, 80), .insert(1, 4, 2),
+            // Created in a prior batch, but not given its first frame yet.
+            .create(5, "UIScrollView"), .insert(1, 5, 3),
+        ], host: host)
+        let root = try XCTUnwrap(host.nativeView(1))
+        window.addSubview(root)
+        window.layoutIfNeeded()
+        CATransaction.flush()
+        let retained = try XCTUnwrap(host.nativeView(2))
+        let recycled = try XCTUnwrap(host.nativeView(3))
+        let reattached = try XCTUnwrap(host.nativeView(4))
+
+        UIView.animate(withDuration: 2) {
+            XCTAssertGreaterThan(UIView.inheritedAnimationDuration, 0)
+            self.apply([
+                .frame(2, 10, 10, 800, 100),
+                .remove(1, 3), .delete(3),
+                .create(6, "UILabel"), .frame(6, 0, 100, 800, 100), .insert(1, 6, 1),
+                .create(7, "UIView"), .frame(7, 0, 200, 800, 100), .insert(1, 7, 2),
+                // A retained identity can also be detached and reattached.
+                // Frame-before-insert ordering must not animate its stale location.
+                .remove(1, 4), .frame(4, 0, 300, 800, 100), .insert(1, 4, 3),
+                .frame(5, 0, 400, 800, 100),
+            ], host: host)
+        }
+        CATransaction.flush()
+
+        XCTAssertTrue(host.nativeView(6) === recycled)
+        XCTAssertTrue(host.nativeView(4) === reattached)
+        XCTAssertTrue((retained.layer.animationKeys() ?? []).contains("position"))
+        XCTAssertTrue((retained.layer.animationKeys() ?? []).contains("bounds.size"))
+        for (id, y) in [(UInt64(6), 100.0), (7, 200.0), (4, 300.0), (5, 400.0)] {
+            let view = try XCTUnwrap(host.nativeView(id))
+            XCTAssertEqual(view.frame, CGRect(x: 0, y: y, width: 800, height: 100))
+            XCTAssertTrue((view.layer.animationKeys() ?? []).isEmpty,
+                          "New attachment \(id) inherited animations: \(view.layer.animationKeys() ?? [])")
+        }
+        print("ROTATION_MUTATION retained=\(retained.layer.animationKeys() ?? []) recycled=\(recycled.layer.animationKeys() ?? []) fresh=\(host.nativeView(7)!.layer.animationKeys() ?? []) reattached=\(reattached.layer.animationKeys() ?? [])")
+    }
+    #endif
+
+    #if canImport(UIKit)
     func testCanonicalRangeReplacementReusesAndScrubsCompatibleViews() {
         let host = NativelyIosHost.shared
         host.reset()
@@ -199,14 +259,16 @@ final class NativeRecyclingTests: XCTestCase {
         XCTAssertEqual(label.text, "fresh-label")
         XCTAssertFalse(label.isHidden)
         XCTAssertEqual(label.alpha, 1.0)
-        XCTAssertNil(label.backgroundColor)
+        // Recycling restores the fresh-view default; UIKit's own UILabel
+        // default background differs by OS release (nil or clear).
+        XCTAssertEqual(label.backgroundColor, NativelyLabel().backgroundColor)
 
         XCTAssertFalse(button.isHidden)
         XCTAssertEqual(button.alpha, 1.0)
         XCTAssertNil(button.backgroundColor)
         #if canImport(UIKit)
         XCTAssertEqual(button.title(for: .normal), "fresh-button")
-        button.sendActions(for: .touchUpInside)
+        button.invokeRegisteredActions(for: .primaryActionTriggered)
         XCTAssertEqual(recyclingEventNodeId, 5)
         XCTAssertEqual(recyclingEventType, "onPressed")
         #else
@@ -217,7 +279,90 @@ final class NativeRecyclingTests: XCTestCase {
         #endif
         XCTAssertEqual(host.triggerEvent(nodeId: 3, eventType: "onPressed"), -1)
     }
+    #endif
 
+    #if canImport(UIKit)
+    func testParagraphRecyclesAndResetsToAFreshParagraph() {
+        // Every Text is a NativeParagraph. Lazy lists replace rows constantly,
+        // so paragraphs are recycled like the former UILabel mapping, and a
+        // reused paragraph must carry nothing from its previous node.
+        let host = NativelyIosHost.shared
+        host.reset()
+
+        apply([
+            .create(30, "NativeParagraph"),
+            .stringProperty(30, "text", "A previous row with a long body of text"),
+        ], host: host)
+        guard let old = host.registry[30] as? NativelyParagraph else {
+            return XCTFail("NativeParagraph must create a NativelyParagraph")
+        }
+        old.maxLines = 2
+        old.overflow = 1
+        old.softWrap = false
+        old.direction = 0
+        old.explicitAccessibilityLabel = "previous"
+        old.label.textAlignment = .right
+        old.label.textColor = .red
+
+        apply([
+            .delete(30),
+            .create(31, "NativeParagraph"),
+        ], host: host)
+
+        XCTAssertTrue(old === host.registry[31])
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 1)
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 0)
+
+        let fresh = NativelyParagraph()
+        let reused = old
+        XCTAssertEqual(reused.maxLines, fresh.maxLines)
+        XCTAssertEqual(reused.overflow, fresh.overflow)
+        XCTAssertEqual(reused.softWrap, fresh.softWrap)
+        XCTAssertEqual(reused.direction, fresh.direction)
+        XCTAssertNil(reused.explicitAccessibilityLabel)
+        XCTAssertFalse(reused.usesAttributedContent)
+        XCTAssertEqual(reused.label.text ?? "", fresh.label.text ?? "")
+        XCTAssertEqual(reused.label.textAlignment, fresh.label.textAlignment)
+        XCTAssertEqual(reused.label.textColor, fresh.label.textColor)
+        XCTAssertEqual(reused.label.font, fresh.label.font)
+        XCTAssertNil(reused.accessibilityLabel)
+    }
+
+    func testReusedParagraphKeepsItsNewTextAndFreshDefaultsForTheRest() {
+        // The label reset of a recycled paragraph waits for the reusing batch:
+        // what the new node sets stays, everything it does not set is fresh.
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+
+        apply([
+            .create(40, "NativeParagraph"),
+            .stringProperty(40, "text", "Old row"),
+        ], host: host)
+        guard let old = host.registry[40] as? NativelyParagraph else {
+            return XCTFail("NativeParagraph must create a NativelyParagraph")
+        }
+        old.label.textColor = .red
+        old.label.textAlignment = .right
+        old.label.font = .systemFont(ofSize: 30)
+
+        apply([
+            .delete(40),
+            .create(41, "NativeParagraph"),
+            .stringProperty(41, "text", "New row"),
+        ], host: host)
+
+        XCTAssertTrue(old === host.registry[41])
+        let fresh = NativelyParagraph()
+        XCTAssertEqual(old.label.text, "New row")
+        XCTAssertEqual(old.label.textColor, fresh.label.textColor)
+        XCTAssertEqual(old.label.textAlignment, fresh.label.textAlignment)
+        XCTAssertEqual(old.label.font, fresh.label.font)
+        XCTAssertEqual(old.accessibilityLabel, "New row")
+    }
+    #endif
+
+    #if canImport(UIKit)
     func testGenericUIViewRecyclesButTypeMismatchDoesNotCrossPool() {
         let host = NativelyIosHost.shared
         host.reset()
@@ -292,6 +437,7 @@ final class NativeRecyclingTests: XCTestCase {
             currentButtonId = nextButtonId
         }
     }
+    #endif
 
     func testRecyclePoolDoesNotPersistAcrossMutationTransactions() {
         let host = NativelyIosHost.shared

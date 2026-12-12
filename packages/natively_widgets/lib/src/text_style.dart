@@ -1,6 +1,8 @@
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
 
+import 'text_overflow.dart';
+
 /// An immutable description of the style to use when painting or measuring text.
 ///
 /// Under Natively's performance and reconciliation architecture:
@@ -11,12 +13,22 @@ import 'package:natively_layout/natively_layout.dart';
 class TextStyle {
   /// Creates a text style.
   const TextStyle({
+    this.inherit = true,
+    this.overflow,
     this.color,
     this.fontSize,
     this.fontWeight,
     this.fontStyle,
     this.fontFamily,
   });
+
+  /// Whether a root Text style merges its inherited DefaultTextStyle.
+  /// False also prevents merge from adding fields from a preceding style.
+  final bool inherit;
+
+  /// Paragraph overflow preference, below Text.overflow and above the scope.
+  /// Only clip is currently admitted; clearing restores inherited/default clip.
+  final TextOverflow? overflow;
 
   // --- Render-only properties ---
 
@@ -73,7 +85,10 @@ class TextStyle {
   /// property is preserved.
   TextStyle merge(TextStyle? other) {
     if (other == null) return this;
+    if (!other.inherit) return other;
     return TextStyle(
+      inherit: inherit,
+      overflow: other.overflow ?? overflow,
       color: other.color ?? color,
       fontSize: other.fontSize ?? fontSize,
       fontWeight: other.fontWeight ?? fontWeight,
@@ -84,6 +99,8 @@ class TextStyle {
 
   /// Creates a copy of this text style with the given fields replaced.
   TextStyle copyWith({
+    bool? inherit,
+    TextOverflow? overflow,
     Color? color,
     double? fontSize,
     FontWeight? fontWeight,
@@ -91,6 +108,8 @@ class TextStyle {
     String? fontFamily,
   }) {
     return TextStyle(
+      inherit: inherit ?? this.inherit,
+      overflow: overflow ?? this.overflow,
       color: color ?? this.color,
       fontSize: fontSize ?? this.fontSize,
       fontWeight: fontWeight ?? this.fontWeight,
@@ -103,6 +122,8 @@ class TextStyle {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is TextStyle &&
+        other.inherit == inherit &&
+        other.overflow == overflow &&
         other.color == color &&
         other.fontSize == fontSize &&
         other.fontWeight == fontWeight &&
@@ -111,8 +132,15 @@ class TextStyle {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(color, fontSize, fontWeight, fontStyle, fontFamily);
+  int get hashCode => Object.hash(
+    inherit,
+    overflow,
+    color,
+    fontSize,
+    fontWeight,
+    fontStyle,
+    fontFamily,
+  );
 
   @override
   String toString() =>

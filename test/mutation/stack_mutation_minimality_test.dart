@@ -28,7 +28,7 @@ void main() {
                   child: SizedBox(
                     width: 50,
                     height: 30,
-                    child: Button(title: 'Moved', onPressed: _noop),
+                    child: Button(label: 'Moved', onPressed: _noop),
                   ),
                 ),
               ],
@@ -46,7 +46,7 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final bgId = initialSnapshot.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
         final buttonId = initialSnapshot.nodes.values
             .firstWhere((n) => n.viewType.value == 'UIButton')
@@ -66,7 +66,7 @@ void main() {
                     child: SizedBox(
                       width: 50,
                       height: 30,
-                      child: Button(title: 'Moved', onPressed: _noop),
+                      child: Button(label: 'Moved', onPressed: _noop),
                     ),
                   ),
                 ],
@@ -119,7 +119,7 @@ void main() {
                   top: 10,
                   width: 100,
                   height: 40,
-                  child: Button(title: 'Resize', onPressed: _noop),
+                  child: Button(label: 'Resize', onPressed: _noop),
                 ),
               ],
             ),
@@ -139,7 +139,7 @@ void main() {
             .firstWhere((n) => n.viewType.value == 'UIButton')
             .id;
         final baseId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
 
         // Update width: 100 -> 120
@@ -155,7 +155,7 @@ void main() {
                     top: 10,
                     width: 120,
                     height: 40,
-                    child: Button(title: 'Resize', onPressed: _noop),
+                    child: Button(label: 'Resize', onPressed: _noop),
                   ),
                 ],
               ),
@@ -195,7 +195,7 @@ void main() {
                 child: SizedBox(
                   width: 40,
                   height: 20,
-                  child: Button(title: 'Partial', onPressed: _noop),
+                  child: Button(label: 'Partial', onPressed: _noop),
                 ),
               ),
               Positioned(
@@ -203,7 +203,7 @@ void main() {
                 top: 5,
                 width: 30,
                 height: 30,
-                child: Button(title: 'FullyFixed', onPressed: _noop),
+                child: Button(label: 'FullyFixed', onPressed: _noop),
               ),
             ],
           ),
@@ -250,7 +250,7 @@ void main() {
                   child: SizedBox(
                     width: 40,
                     height: 20,
-                    child: Button(title: 'Partial', onPressed: _noop),
+                    child: Button(label: 'Partial', onPressed: _noop),
                   ),
                 ),
                 Positioned(
@@ -258,7 +258,7 @@ void main() {
                   top: 5,
                   width: 30,
                   height: 30,
-                  child: Button(title: 'FullyFixed', onPressed: _noop),
+                  child: Button(label: 'FullyFixed', onPressed: _noop),
                 ),
               ],
             ),
@@ -316,7 +316,7 @@ void main() {
           const NativeTreeSnapshot.empty(),
         );
         final textId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
         expect(before[textId]?.frame, const Rect.fromLTWH(0, 0, 50, 50));
 
@@ -366,7 +366,7 @@ void main() {
                   top: 10,
                   width: 80,
                   height: 80,
-                  child: Button(title: 'First', onPressed: _noop),
+                  child: Button(label: 'First', onPressed: _noop),
                 ),
                 Positioned(
                   key: key2,
@@ -374,7 +374,7 @@ void main() {
                   top: 30,
                   width: 80,
                   height: 80,
-                  child: Button(title: 'Second', onPressed: _noop),
+                  child: Button(label: 'Second', onPressed: _noop),
                 ),
               ],
             ),
@@ -416,7 +416,7 @@ void main() {
                     top: 30,
                     width: 80,
                     height: 80,
-                    child: Button(title: 'Second', onPressed: _noop),
+                    child: Button(label: 'Second', onPressed: _noop),
                   ),
                   Positioned(
                     key: key1,
@@ -424,7 +424,7 @@ void main() {
                     top: 10,
                     width: 80,
                     height: 80,
-                    child: Button(title: 'First', onPressed: _noop),
+                    child: Button(label: 'First', onPressed: _noop),
                   ),
                 ],
               ),
@@ -475,7 +475,7 @@ void main() {
         final stackNode =
             (root.layoutNode as SizedBoxLayoutNode).child! as StackLayoutNode;
         final textId = before.nodes.values
-            .firstWhere((n) => n.viewType.value == 'UILabel')
+            .firstWhere((n) => n.viewType.value == 'NativeParagraph')
             .id;
 
         // Update text color only (non-metric property)

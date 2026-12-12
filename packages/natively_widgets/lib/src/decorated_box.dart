@@ -1,3 +1,4 @@
+import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'box_shadow.dart';
@@ -24,6 +25,25 @@ class DecoratedBox extends NativeControl {
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
+    final image = decoration is BoxDecoration
+        ? (decoration as BoxDecoration).image
+        : null;
+    if (image?.centerSlice != null) {
+      image!.validateSupported();
+      final root = context is NativeControlElement ? context.root : null;
+      if (root?.measurementContext?.decorationImageStretchVersion != 1) {
+        throw UnsupportedError(
+          'DecorationImage.centerSlice requires native stretch capability 1; '
+          'rebuild the native host.',
+        );
+      }
+    }
+
+    return properties;
+  }
 
   @override
   Map<String, NativeValue> get properties {
@@ -91,7 +111,17 @@ class DecoratedBox extends NativeControl {
         map['imageScale'] = NativeDoubleValue(img.image.scale);
         // Flutter paints a DecorationImage without a centre slice using
         // BoxFit.scaleDown when fit is omitted.
-        map['imageFit'] = NativeIntValue((img.fit ?? BoxFit.scaleDown).index);
+        map['imageFit'] = NativeIntValue(
+          (img.fit ??
+                  (img.centerSlice == null ? BoxFit.scaleDown : BoxFit.fill))
+              .index,
+        );
+        final slice = img.centerSlice;
+        if (slice != null) {
+          map['imageCenterSlice'] = NativeStringValue(
+            '${slice.left},${slice.top},${slice.right},${slice.bottom}',
+          );
+        }
         map['imageRepeat'] = NativeIntValue(img.repeat.index);
         map['imageOpacity'] = NativeDoubleValue(img.opacity);
         map['imageAlignment'] = NativeStringValue(

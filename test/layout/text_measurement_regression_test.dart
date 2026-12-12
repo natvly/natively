@@ -14,7 +14,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
-class _CountingMeasurementService implements IntrinsicMeasurementService {
+class _CountingMeasurementService extends IntrinsicMeasurementService {
   int measureCalls = 0;
   int measureBatchCalls = 0;
   int totalLeavesMeasured = 0;
@@ -30,6 +30,11 @@ class _CountingMeasurementService implements IntrinsicMeasurementService {
       ),
     );
   }
+
+  @override
+  List<MeasurementResult> measureParagraphBatch(
+    List<ParagraphMeasurementRequest> requests,
+  ) => [for (final request in requests) measure(request.text)];
 
   @override
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {

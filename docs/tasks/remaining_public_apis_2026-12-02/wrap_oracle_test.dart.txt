@@ -1,0 +1,96 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/rendering.dart' show ClipRectLayer;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final input = File(Platform.environment['NATIVELY_WRAP_INPUT']!);
+  final output = File(Platform.environment['NATIVELY_WRAP_OUTPUT']!);
+  final cases = (jsonDecode(input.readAsStringSync()) as List)
+      .cast<Map<String, dynamic>>();
+
+  testWidgets('records run geometry and clip from Flutter', (tester) async {
+    const wrapKey = ValueKey('wrap');
+    final results = <String, Map<String, Object>>{};
+    for (final specification in cases) {
+      final bounds = (specification['bounds'] as List).cast<num?>();
+      final childSizes = (specification['children'] as List).cast<List>();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: specification['rtl'] == true
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: bounds[0]!.toDouble(),
+            maxWidth: bounds[1]?.toDouble() ?? double.infinity,
+            minHeight: bounds[2]!.toDouble(),
+            maxHeight: bounds[3]?.toDouble() ?? double.infinity,
+
+            child: Wrap(
+              key: wrapKey,
+              direction: specification['vertical'] == true
+                  ? Axis.vertical
+                  : Axis.horizontal,
+              verticalDirection: specification['up'] == true
+                  ? VerticalDirection.up
+                  : VerticalDirection.down,
+              alignment: WrapAlignment.values.byName(
+                specification['alignment'] as String? ?? 'start',
+              ),
+              runAlignment: WrapAlignment.values.byName(
+                specification['runAlignment'] as String? ?? 'start',
+              ),
+              crossAxisAlignment: WrapCrossAlignment.values.byName(
+                specification['cross'] as String? ?? 'start',
+              ),
+              spacing: (specification['spacing'] as num?)?.toDouble() ?? 0,
+              runSpacing:
+                  (specification['runSpacing'] as num?)?.toDouble() ?? 0,
+              clipBehavior: specification['clip'] == true
+                  ? Clip.hardEdge
+                  : Clip.none,
+
+              children: [
+                for (final (index, dimensions) in childSizes.indexed)
+                  RepaintBoundary(
+                    key: ValueKey(index),
+
+                    child: SizedBox(
+                      width: (dimensions[0] as num).toDouble(),
+                      height: (dimensions[1] as num).toDouble(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull, reason: specification['id']);
+
+      final wrap = find.byKey(wrapKey);
+      final size = tester.getSize(wrap);
+      final origin = tester.getTopLeft(wrap);
+      final measured = <List<num>>[];
+      for (var i = 0; i < childSizes.length; i++) {
+        final child = find.byKey(ValueKey(i));
+        final offset = tester.getTopLeft(child) - origin;
+        final childSize = tester.getSize(child);
+        measured.add([offset.dx, offset.dy, childSize.width, childSize.height]);
+      }
+      results[specification['id'] as String] = {
+        'size': [size.width, size.height],
+        'children': measured,
+        'clip': tester.layers.any((layer) => layer is ClipRectLayer),
+      };
+    }
+    expect(results['overflow-clipped']!['clip'], isTrue);
+    expect(results['no-overflow-with-clip-requested']!['clip'], isFalse);
+    output.writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert(results)}\n',
+    );
+  });
+}

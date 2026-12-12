@@ -407,10 +407,11 @@ the driver boundary. There is no second location model.
 Callers with an existing `Uri` use `uri.toString()` with these convenience
 methods. Named calls generate a `Uri` from `pathParameters` and
 `queryParameters`; the latter accepts repeated values in one list. `path`
-strings may contain a query. Empty paths, relative paths, fragments and
-unsupported URI components fail before queueing.
+strings may contain a query. The unmatched-location amendment below also
+admits fragments for incoming locations on the built-in Router. Empty paths,
+relative paths and unsupported URI components fail before queueing.
 
-Phase 14C accepts an absolute
+The original Phase 14C contract accepted an absolute
 path beginning with `/`, optional query, and no scheme, authority, user info,
 port or fragment. A path input that violates this subset fails rather than being
 silently normalized. The root is exactly `/`; it is included in a hierarchy only
@@ -430,6 +431,32 @@ namespaces. Query parameter iteration order across different names is not an
 identity guarantee; generation uses a deterministic sorted-name order while
 preserving each name's value order. A query-only change updates match data and
 location without replacing a compatible route lifetime.
+
+### Accepted amendment — unmatched application locations, 29 November 2026
+
+The built-in Router resolves a valid incoming application location without a
+matching definition to one ordinary native page. The optional
+`Router.errorBuilder` receives the same `BuildContext` and `NativeRouteState`
+as a regular builder. Its `location` is the requested application URI as
+parsed by Dart, including query and fragment. `pathParameters` is empty, and
+`queryParameters` retains repeated decoded values. Without a custom builder,
+the page shows “Page not found” and uses the ordinary native AppBar and Back.
+
+The Router-wide guard sees the fallback state before it can render. Only a
+fully matched chain supplies route-local guards. Redirect targets and the
+configured default must still match authored routes. Invalid definitions,
+invalid locations, unknown names, policy failures, and builder exceptions keep
+their error paths. Navigator owns page lifetime and results. Push appends one
+page, and go reconciles to one page, including a cold ingress with an empty
+stack. These are the existing Navigator operations.
+
+This amendment admits optional fragments in incoming locations for the
+built-in Router. Path matching ignores the fragment. A matched hierarchy keeps
+the fragment on its leaf and retains canonical query ordering. A fallback
+keeps the requested URI as supplied to the Router without regenerating its
+query. Default locations, names, sidebar section paths and guard redirect
+targets keep their authored path rules. HTTPS ingress preserves query and
+fragment after the configured origin and prefix are validated and mapped.
 
 ### Definitions, matching and generation
 
@@ -730,3 +757,16 @@ represented without a second lifetime identity; a pinned Flutter compatibility
 audit disallows an accepted public name without a clear intentional deviation;
 or an actual native capability requires a different location-to-presentation
 boundary. Do not implement a workaround that silently widens ownership.
+
+## Owner-requested opt-in diagnostics — 19 November 2026
+
+The owner's bounded `Router(debugLogDiagnostics: true)` request adds an optional
+boolean constructor parameter/readable property, default false. This is a
+Natively-specific diagnostics extension, not Flutter Router or GoRouter source
+compatibility. The existing Router compiled configuration and resolve/didCommit
+owners supply debug-only stdout diagnostics. Navigator supplies its existing
+inherited scope and actual direct shell-branch marker. No native lifecycle,
+route identity, policy, committed-state, ABI or dependency boundary changes.
+Builders/guards are not executed for discovery and requested/resolved locations
+are never reported as committed. The [bounded contract and verification](../tasks/router_diagnostics_2026-11-19/README.md)
+define privacy, per-configuration output, branch inheritance and build-mode limits.

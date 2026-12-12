@@ -30,11 +30,28 @@ class NavigationRouteSpec<T> {
 }
 
 class NavigationFailure implements Exception {
-  const NavigationFailure(this.message);
+  const NavigationFailure(this.message, {this.outcome}) : _reported = false;
+
+  const NavigationFailure._reported(this.message, {this.outcome})
+    : _reported = true;
+
   final String message;
+  final bool _reported;
+
+  /// The native settlement that ended the operation, when it ended there.
+  /// [NavigationOutcome.cancelled] is an ordinary platform cancellation;
+  /// [NavigationOutcome.rolledBack] is a failure after which the previous
+  /// navigation state was restored.
+  final NavigationOutcome? outcome;
+
+  bool get isCancellation => outcome == NavigationOutcome.cancelled;
+
   @override
   String toString() => 'NavigationFailure: $message';
 }
+
+bool isReportedNavigationFailure(Object error) =>
+    error is NavigationFailure && error._reported;
 
 class _Result<T> {
   final completer = Completer<T?>();
@@ -42,8 +59,8 @@ class _Result<T> {
     if (!completer.isCompleted) completer.complete(value as T?);
   }
 
-  void fail(NavigationFailure error) {
-    if (!completer.isCompleted) completer.completeError(error);
+  void fail(Object error, [StackTrace? stack]) {
+    if (!completer.isCompleted) completer.completeError(error, stack);
   }
 }
 
@@ -89,9 +106,9 @@ class _Operation {
   late final int operationId;
   late final int sourceRevision;
   final done = Completer<void>();
-  void fail(NavigationFailure error) {
-    if (!done.isCompleted) done.completeError(error);
-    result?.fail(error);
+  void fail(Object error, [StackTrace? stack]) {
+    if (!done.isCompleted) done.completeError(error, stack);
+    result?.fail(error, stack);
   }
 }
 
@@ -113,10 +130,21 @@ class NavigationTransaction {
   final _Operation? _operation;
   bool _accepted = false;
   bool _began = false;
+  bool _contentFailed = false;
+  bool _contentWasReady = false;
+  bool _abandonedStagedInitialPage = false;
+  ({Object exception, StackTrace stack})? _stagedContentFailure;
   NavigationOutcome? _outcome;
   bool get needsPreparation => !native && !_accepted && _outcome == null;
-  bool get isPreparing => !native && _accepted && !_began && _outcome == null;
+  bool get isPreparing =>
+      !native &&
+      _accepted &&
+      !_began &&
+      _outcome == null &&
+      !_abandonedStagedInitialPage;
   NavigationOutcome? get outcome => _outcome;
+  bool get acknowledgesFailedDestination =>
+      _contentFailed && _outcome == NavigationOutcome.rolledBack;
   final _metrics =
       <int, ({int generation, MediaQueryData environment, bool ready})>{};
   Iterable<int> get incomingPresentationIds => desired
@@ -131,14 +159,17 @@ class NavigationTransaction {
       _metrics[presentationId]?.ready ?? false;
   MediaQueryData? measuredEnvironment(int presentationId) =>
       _metrics[presentationId]?.environment;
+
   int? measuredGeneration(int presentationId) =>
       _metrics[presentationId]?.generation;
 
   /// Projects only changed ownership into the ordinary mutation batch. Root IDs
   /// are supplied by materialization; this method never allocates native nodes.
   NativeNavigationCommand preparationCommand(
-    int Function(NavigationEntry entry) rootNodeId,
-  ) {
+    int Function(NavigationEntry entry) rootNodeId, {
+    NavigationPresentation Function(NavigationPresentation)?
+    projectPresentation,
+  }) {
     if (native) {
       throw const NavigationFailure('Native interaction cannot replay prepare');
     }
@@ -172,7 +203,9 @@ class NavigationTransaction {
         presenterId: entry.spec.presentation == NavigationPresentation.page
             ? 0
             : desired[index - 1].presentationId,
-        kind: entry.spec.presentation,
+        kind:
+            projectPresentation?.call(entry.spec.presentation) ??
+            entry.spec.presentation,
       );
       edits.add(
         old == null
@@ -210,13 +243,20 @@ class NavigationTransactions {
     required this.epoch,
     required this.navigatorId,
     required this.prepare,
+    this.projectPresentation,
     required this.acknowledge,
     this.retireNavigator,
     this.queryRetirementStatus,
     this.retired,
     required this.dispose,
     required this.diagnostic,
+    this.reportRollback,
+    this.reportException,
   });
+
+  /// Removes unsupported inactive fields at the native ABI boundary.
+  final NavigationPresentation Function(NavigationPresentation)?
+  projectPresentation;
   final int epoch;
   final int navigatorId;
   final void Function(NavigationTransaction) prepare;
@@ -226,12 +266,26 @@ class NavigationTransactions {
   final void Function()? retired;
   final void Function(NavigationEntry) dispose;
   final void Function(String) diagnostic;
+  final void Function(String)? reportRollback;
+  final void Function(String, Object, StackTrace)? reportException;
   List<NavigationEntry> _committed = const [];
   List<NavigationEntry> get committed => _committed;
   int _revision = 0;
   int get revision => _revision;
   NavigationTransaction? _active;
   NavigationTransaction? get active => _active;
+
+  // Settled transactions awaiting native release proof. Settlement ends a
+  // transaction's ownership of the slot (ADR-0023, 2026-11-17): the stack is
+  // final, so the next native Back or queued operation may start; release only
+  // disposes that transaction's exits once native proof arrives.
+  final _releasing = <NavigationTransactionIdentity, NavigationTransaction>{};
+
+  /// Settled transactions whose exits still await native release proof.
+  Iterable<NavigationTransaction> get releasing => _releasing.values;
+
+  bool isReleasing(NavigationTransaction transaction) =>
+      identical(_releasing[transaction.identity], transaction);
   bool get hasPendingTransactions => _active != null || _queue.isNotEmpty;
   bool _isFaulted = false;
   bool get isFaulted => _isFaulted;
@@ -258,16 +312,127 @@ class NavigationTransactions {
   final _environments =
       <
         int,
-        ({int generation, MediaQueryData environment, TextDirection? direction})
+        ({
+          int generation,
+          MediaQueryData environment,
+          TextDirection? direction,
+          ({double width, double height})? offer,
+          bool belowBarPrimaryScroll,
+        })
       >{};
   bool _scheduled = false;
 
   MediaQueryData? measuredEnvironment(int presentationId) =>
       _environments[presentationId]?.environment;
+  ({double width, double height})? measuredLayoutOffer(int presentationId) =>
+      _environments[presentationId]?.offer;
   int? measuredGeneration(int presentationId) =>
       _environments[presentationId]?.generation;
   TextDirection? measuredTextDirection(int presentationId) =>
       _environments[presentationId]?.direction;
+  bool measuredBelowBarPrimaryScroll(int presentationId) =>
+      _environments[presentationId]?.belowBarPrimaryScroll ?? false;
+
+  NavigationTransactionIdentity? presentationOrigin(int presentationId) =>
+      _presentationOrigins[presentationId];
+
+  NativeNavigationCommand? recordContentFailure(
+    int presentationId, {
+    ({Object exception, StackTrace stack})? stagedFailure,
+    bool requestPageRollback = false,
+  }) {
+    final transaction = _active;
+    if (transaction == null ||
+        !transaction.isPreparing ||
+        !transaction.incomingPresentationIds.contains(presentationId)) {
+      return null;
+    }
+    if (requestPageRollback) {
+      final before = transaction.before;
+      final desired = transaction.desired;
+      final generation = transaction.measuredGeneration(presentationId);
+      if (stagedFailure != null ||
+          transaction._contentFailed ||
+          generation == null ||
+          before.length != 1 ||
+          desired.length != 2 ||
+          before.single.lifetimeId != desired.first.lifetimeId ||
+          before.single.presentationId != desired.first.presentationId ||
+          before.single.spec.presentation != NavigationPresentation.page ||
+          desired.last.spec.presentation != NavigationPresentation.page) {
+        return null;
+      }
+      transaction._contentFailed = true;
+      return NativeNavigationCommand.failPreparation(
+        transaction.identity,
+        presentationId,
+        generation,
+      );
+    }
+    if (stagedFailure == null) {
+      transaction._contentFailed = true;
+    } else if (!transaction._contentWasReady) {
+      transaction._stagedContentFailure ??= stagedFailure;
+    }
+    return null;
+  }
+
+  bool blocksFailedLayoutRetry(int presentationId) {
+    bool ownsFailure(NavigationTransaction tx) =>
+        tx._contentFailed &&
+        tx.incomingPresentationIds.contains(presentationId);
+
+    final active = _active;
+    return (active != null && ownsFailure(active)) ||
+        _releasing.values.any(ownsFailure);
+  }
+
+  bool abandonFailedStagedInitialPage({
+    required int navigatorId,
+    required int presentationId,
+  }) {
+    final tx = _active;
+    final failure = tx?._stagedContentFailure;
+    if (tx == null ||
+        failure == null ||
+        tx.identity.navigatorId != navigatorId ||
+        !tx.isPreparing ||
+        _isFaulted ||
+        _retiring ||
+        committed.isNotEmpty ||
+        _releasing.isNotEmpty ||
+        _queue.isNotEmpty ||
+        tx.before.isNotEmpty ||
+        tx.desired.length != 1 ||
+        tx.desired.single.spec.presentation != NavigationPresentation.page ||
+        tx.desired.single.presentationId != presentationId) {
+      return false;
+    }
+
+    _retiring = true;
+    tx._abandonedStagedInitialPage = true;
+    tx._stagedContentFailure = null;
+    _fail(
+      tx,
+      NavigationFailure._reported(
+        'The application replaced the staged initial page after a '
+        '${failure.exception.runtimeType} during preparation.',
+      ),
+      failure.stack,
+    );
+    return true;
+  }
+
+  bool hasFailedStagedInitialPage(int presentationId) {
+    final tx = _active;
+    return tx != null &&
+        tx.isPreparing &&
+        tx._stagedContentFailure != null &&
+        tx.before.isEmpty &&
+        tx.desired.length == 1 &&
+        tx.desired.single.presentationId == presentationId &&
+        tx.desired.single.spec.presentation == NavigationPresentation.page;
+  }
 
   int newRouterIntent() => ++_routerGeneration;
   int get routerGeneration => _routerGeneration;
@@ -401,6 +566,15 @@ class NavigationTransactions {
               old.spec.key == spec.key &&
               old.spec.compatibility == spec.compatibility &&
               old.spec.resultType == spec.resultType;
+          if (prefix &&
+              old.spec.presentation.isSheet &&
+              spec.presentation.isSheet &&
+              old.spec.presentation != spec.presentation) {
+            throw const NavigationFailure(
+              'Sheet options are immutable for a retained route. Remove the route '
+              'and create a new logical route to change its options.',
+            );
+          }
           if (prefix) {
             entries.add(
               NavigationEntry._(
@@ -543,8 +717,8 @@ class NavigationTransactions {
     if (identity == null || _retirementFinished || _isFaulted) return;
     try {
       queryRetirementStatus?.call(identity);
-    } catch (error) {
-      fault('Navigator retirement status recovery failed: $error');
+    } catch (error, stack) {
+      fault('Navigator retirement status recovery failed', error, stack);
     }
   }
 
@@ -553,12 +727,17 @@ class NavigationTransactions {
         !_retirementDependenciesReleased ||
         _isFaulted ||
         _active != null ||
+        _releasing.isNotEmpty ||
         _retirementRequest != null) {
       return;
     }
     if (_retirementWithoutNativeOwner) {
       _retirementFinished = true;
-      retired?.call();
+      try {
+        retired?.call();
+      } catch (error, stack) {
+        fault('Navigator retirement disposal failed', error, stack);
+      }
       return;
     }
     final send = retireNavigator;
@@ -579,8 +758,8 @@ class NavigationTransactions {
     ];
     try {
       send(id);
-    } catch (error) {
-      fault('Navigator retirement adapter failed: $error');
+    } catch (error, stack) {
+      fault('Navigator retirement adapter failed', error, stack);
     }
   }
 
@@ -612,9 +791,23 @@ class NavigationTransactions {
       _committed = const [];
       _presentationOrigins.clear();
       _environments.clear();
-    } catch (error) {
-      fault('Navigator retirement disposal failed: $error');
+    } catch (error, stack) {
+      fault('Navigator retirement disposal failed', error, stack);
     }
+  }
+
+  /// The committed pane may run the request already queued by its synchronous
+  /// initial route resolution. Policy that will resolve later keeps its normal
+  /// scheduling. The scheduled microtask still owns subsequent work.
+  void admitResolvedInitialTabPage() {
+    if (!_scheduled ||
+        _transaction != -1 ||
+        _active != null ||
+        _queue.isEmpty) {
+      return;
+    }
+
+    _advanceQueue();
   }
 
   void _schedule() {
@@ -622,85 +815,89 @@ class NavigationTransactions {
     _scheduled = true;
     scheduleMicrotask(() {
       _scheduled = false;
-      if (isFaulted || _retiring) {
-        final pending = _queue.toList();
-        _queue.clear();
-        for (final op in pending) {
-          op.fail(
-            NavigationFailure(
-              isFaulted ? 'Navigator is faulted' : 'Navigator is retiring',
-            ),
-          );
+      _advanceQueue();
+    });
+  }
+
+  void _advanceQueue() {
+    if (isFaulted || _retiring) {
+      final pending = _queue.toList();
+      _queue.clear();
+      for (final op in pending) {
+        op.fail(
+          NavigationFailure(
+            isFaulted ? 'Navigator is faulted' : 'Navigator is retiring',
+          ),
+        );
+      }
+      return;
+    }
+    if (_active != null || _queue.isEmpty) return;
+    final op = _queue.removeAt(0);
+    try {
+      if (op.routerGeneration != null &&
+          op.routerGeneration != _routerGeneration) {
+        throw const NavigationFailure('Router intent was superseded');
+      }
+      if (op.validateRequest != null && !op.validateRequest!()) {
+        throw const NavigationFailure('Router intent was superseded');
+      }
+      if (op.whenReady case final resume?) {
+        Future<void> resumed;
+        try {
+          resumed = resume();
+        } catch (error, stack) {
+          op.done.completeError(error, stack);
+          _schedule();
+          return;
         }
+        unawaited(
+          resumed.then<void>(
+            (_) => op.done.complete(),
+            onError: (Object error, StackTrace stack) =>
+                op.done.completeError(error, stack),
+          ),
+        );
+        _schedule();
         return;
       }
-      if (_active != null || _queue.isEmpty) return;
-      final op = _queue.removeAt(0);
-      try {
-        if (op.routerGeneration != null &&
-            op.routerGeneration != _routerGeneration) {
-          throw const NavigationFailure('Router intent was superseded');
-        }
-        if (op.validateRequest != null && !op.validateRequest!()) {
-          throw const NavigationFailure('Router intent was superseded');
-        }
-        if (op.whenReady case final resume?) {
-          Future<void> resumed;
-          try {
-            resumed = resume();
-          } catch (error, stack) {
-            op.done.completeError(error, stack);
-            _schedule();
-            return;
-          }
-          unawaited(
-            resumed.then<void>(
-              (_) => op.done.complete(),
-              onError: (Object error, StackTrace stack) =>
-                  op.done.completeError(error, stack),
-            ),
+      final desired = op.build!();
+      final unchanged =
+          desired.length == committed.length &&
+          Iterable<int>.generate(desired.length).every(
+            (i) =>
+                desired[i].presentationId == committed[i].presentationId &&
+                desired[i].spec.routeConfiguration ==
+                    committed[i].spec.routeConfiguration,
           );
-          _schedule();
-          return;
-        }
-        final desired = op.build!();
-        final unchanged =
-            desired.length == committed.length &&
-            Iterable<int>.generate(desired.length).every(
-              (i) =>
-                  desired[i].presentationId == committed[i].presentationId &&
-                  desired[i].spec.routeConfiguration ==
-                      committed[i].spec.routeConfiguration,
-            );
-        if (unchanged) {
-          op.done.complete();
-          _schedule();
-          return;
-        }
-        _transaction += 2;
-        final tx = NavigationTransaction._(
-          NavigationTransactionIdentity(
-            epoch,
-            navigatorId,
-            _transaction,
-            revision,
-          ),
-          committed,
-          desired,
-          op,
-        );
-        _active = tx;
-        // A throwing adapter cannot prove that native side effects did not occur.
-        try {
-          prepare(tx);
-        } catch (error) {
-          fault('Preparation adapter failed: $error');
-        }
-      } on NavigationFailure catch (error) {
-        op.fail(error);
+      if (unchanged) {
+        op.done.complete();
         _schedule();
+        return;
       }
-    });
+      _transaction += 2;
+      final tx = NavigationTransaction._(
+        NavigationTransactionIdentity(
+          epoch,
+          navigatorId,
+          _transaction,
+          revision,
+        ),
+        committed,
+        desired,
+        op,
+      );
+      _active = tx;
+      // A throwing adapter cannot prove that native side effects did not occur.
+      try {
+        prepare(tx);
+      } catch (error, stack) {
+        fault('Preparation adapter failed', error, stack);
+      }
+    } catch (error, stack) {
+      op.fail(error, stack);
+      _schedule();
+    }
   }
 
   NavigationTransaction? _event(NavigationTransactionIdentity id) {
@@ -711,17 +908,23 @@ class NavigationTransactions {
       return null;
     }
     if (_active?.identity == id) return _active;
+    final releasing = _releasing[id];
+    if (releasing != null) return releasing;
     diagnostic('Unknown navigation transaction ${id.transactionId}');
     return null;
   }
 
   /// Receives decoded observations from the existing deferred event bridge.
-  /// A true result means fresh route metrics require ordinary scheduled layout;
-  /// it does not acknowledge content or begin a transition.
+  /// A true result means fresh metrics or verified removal require ordinary
+  /// reconciliation. It does not acknowledge content or begin a transition.
   bool handleNativeEvent(
     NativeNavigationEvent event,
     int Function(NavigationEntry entry) rootNodeId,
   ) {
+    if (_active?.identity == event.identity &&
+        _active!._abandonedStagedInitialPage) {
+      return false;
+    }
     if (event.kind == NativeNavigationEventKind.navigatorReleased) {
       _navigatorReleased(event);
       return false;
@@ -750,6 +953,8 @@ class NavigationTransactions {
         event.presentationId,
         event.generation,
         snapshotToMediaQueryData(event.metrics!),
+        layoutOffer: event.layoutOffer,
+        belowBarPrimaryScroll: event.belowBarPrimaryScroll,
         textDirection: event.metrics!.textDirection == 0
             ? TextDirection.rtl
             : TextDirection.ltr,
@@ -766,7 +971,7 @@ class NavigationTransactions {
       case NativeNavigationEventKind.settled:
         settleNative(event, rootNodeId);
       case NativeNavigationEventKind.released:
-        released(event.identity, event.released);
+        return released(event.identity, event.released);
       case NativeNavigationEventKind.navigatorReleased:
         break;
       case NativeNavigationEventKind.fault:
@@ -797,8 +1002,19 @@ class NavigationTransactions {
     int generation,
     MediaQueryData environment, {
     TextDirection? textDirection,
+    ({double width, double height})? layoutOffer,
+    bool belowBarPrimaryScroll = false,
   }) {
     if (isFaulted || id.epoch != epoch || id.navigatorId != navigatorId) {
+      return false;
+    }
+    final active = _active;
+    if (active != null &&
+        active.identity == id &&
+        active._contentFailed &&
+        active.incomingPresentationIds.contains(presentationId)) {
+      // The current candidate failed. Later appearance metrics cannot make
+      // that candidate ready or remount it while native recovery is pending.
       return false;
     }
     // An accepted preparation may still need metrics while retirement waits
@@ -844,6 +1060,8 @@ class NavigationTransactions {
       generation: generation,
       environment: environment,
       direction: textDirection ?? previous?.direction,
+      offer: layoutOffer,
+      belowBarPrimaryScroll: belowBarPrimaryScroll,
     );
     final tx = _active;
     if (tx != null && tx.identity == id && tx.isPreparing) {
@@ -872,6 +1090,8 @@ class NavigationTransactions {
       environment: metrics.environment,
       ready: true,
     );
+    tx._contentWasReady = true;
+    tx._stagedContentFailure = null;
     return true;
   }
 
@@ -964,7 +1184,9 @@ class NavigationTransactions {
           actual.rootNodeId != root ||
           actual.lifetimeId != entry.lifetimeId ||
           actual.presentationId != entry.presentationId ||
-          actual.kind != entry.spec.presentation ||
+          actual.kind !=
+              (projectPresentation?.call(entry.spec.presentation) ??
+                  entry.spec.presentation) ||
           actual.presenterId != presenter) {
         fault('Native settlement ownership differs from materialized state');
         return;
@@ -977,6 +1199,7 @@ class NavigationTransactions {
       actualPresentations: event.projection
           .map((p) => p.presentationId)
           .toList(),
+      nativeError: event.error,
     );
   }
 
@@ -985,6 +1208,7 @@ class NavigationTransactions {
     NavigationOutcome outcome, {
     required int actualRevision,
     required List<int> actualPresentations,
+    int nativeError = 0,
   }) {
     final tx = _event(id);
     if (tx == null || tx._outcome != null) return;
@@ -1019,43 +1243,115 @@ class NavigationTransactions {
       }
       tx._operation?.done.complete();
     } else if (!tx.native) {
-      _fail(tx, NavigationFailure('Navigation ${outcome.name}'));
+      final message = _settlementMessage(
+        tx,
+        outcome,
+        nativeError,
+        actualRevision,
+      );
+      final contentRollback =
+          outcome == NavigationOutcome.rolledBack && tx._contentFailed;
+      final report = reportRollback;
+      if (contentRollback && report != null) {
+        final explanation =
+            '$message This followed the reported destination '
+            'failure for navigator $navigatorId.';
+        report('Natively navigation: $explanation');
+        _fail(tx, NavigationFailure._reported(explanation, outcome: outcome));
+      } else {
+        _fail(tx, NavigationFailure(message, outcome: outcome));
+      }
     }
     try {
       acknowledge(tx);
-    } catch (error) {
-      fault('Settlement acknowledgement failed: $error');
+    } catch (error, stack) {
+      fault('Settlement acknowledgement failed', error, stack);
+      return;
+    }
+
+    // The platform settled this transaction; its stack is final. A rolled-back
+    // preparation keeps the slot until release, as the native owner does.
+    if (outcome != NavigationOutcome.rolledBack && identical(_active, tx)) {
+      _releasing[tx.identity] = tx;
+      _active = null;
+      _schedule();
     }
   }
 
-  void _fail(NavigationTransaction tx, NavigationFailure error) {
-    tx._operation?.fail(error);
+  /// Structural description only: route keys and paths can carry application
+  /// data, so the message names presentation kinds and identifiers.
+  String _settlementMessage(
+    NavigationTransaction tx,
+    NavigationOutcome outcome,
+    int nativeError,
+    int restoredRevision,
+  ) {
+    final retained = tx.before.map((entry) => entry.lifetimeId).toSet();
+    final remaining = tx.desired.map((entry) => entry.lifetimeId).toSet();
+    final incoming = tx.desired.where((e) => !retained.contains(e.lifetimeId));
+    final leaving = tx.before.where((e) => !remaining.contains(e.lifetimeId));
+    final operation = tx.desired.length > tx.before.length
+        ? 'push'
+        : tx.desired.length < tx.before.length
+        ? 'pop'
+        : 'replace';
+    final involved = (incoming.isNotEmpty ? incoming : leaving)
+        .map(
+          (entry) =>
+              '${entry.spec.presentation.kind.name} presentation ${entry.presentationId}',
+        )
+        .join(', ');
+    final subject = involved.isEmpty ? operation : '$operation of $involved';
+    final transaction = 'transaction ${tx.identity.transactionId}';
+    if (outcome == NavigationOutcome.cancelled) {
+      return 'Navigation $subject was cancelled by the platform ($transaction); '
+          'navigation state is unchanged at revision $restoredRevision.';
+    }
+    return 'Navigation $subject failed during native preparation and was rolled '
+        'back ($transaction, native error $nativeError); the previous '
+        'navigation state was restored at revision $restoredRevision.';
+  }
+
+  void _fail(
+    NavigationTransaction tx,
+    NavigationFailure error, [
+    StackTrace? stack,
+  ]) {
+    tx._operation?.fail(error, stack);
     final retained = tx.before.map((e) => e.lifetimeId).toSet();
     for (final entry in tx.desired) {
-      if (!retained.contains(entry.lifetimeId)) entry._result.fail(error);
+      if (!retained.contains(entry.lifetimeId)) {
+        entry._result.fail(error, stack);
+      }
     }
   }
 
-  void released(NavigationTransactionIdentity id, List<int> presentations) {
+  bool released(NavigationTransactionIdentity id, List<int> presentations) {
     final tx = _event(id);
-    if (tx == null) return;
+    if (tx == null) return false;
     final expected = tx.releasePresentationIds;
     if (tx._outcome == null ||
         presentations.length != expected.length ||
         presentations.toSet().length != presentations.length ||
         !presentations.toSet().containsAll(expected)) {
       fault('Native release does not match retired presentations');
-      return;
+      return false;
     }
     _release(tx);
+    return presentations.isNotEmpty;
   }
 
   void _release(NavigationTransaction tx) {
-    final retiring = tx._outcome == NavigationOutcome.committed
-        ? tx.before
-        : tx.desired;
-    final retained = committed.map((e) => e.lifetimeId).toSet();
+    final committedOutcome = tx._outcome == NavigationOutcome.committed;
+    final retiring = committedOutcome ? tx.before : tx.desired;
+    // Only this transaction's exits: entries its own projection kept, or a
+    // later settlement committed again, are not disposed here.
+    final retained = {
+      for (final e in committedOutcome ? tx.desired : tx.before) e.lifetimeId,
+      for (final e in committed) e.lifetimeId,
+    };
     _finished.add(tx.identity);
+    _releasing.remove(tx.identity);
     for (final presentation in tx.releasePresentationIds) {
       _presentationOrigins.remove(presentation);
       _environments.remove(presentation);
@@ -1064,13 +1360,13 @@ class NavigationTransactions {
       if (!retained.contains(entry.lifetimeId)) {
         try {
           dispose(entry);
-        } catch (error) {
-          fault('Route disposal failed after native release: $error');
+        } catch (error, stack) {
+          fault('Route disposal failed after native release', error, stack);
           return;
         }
       }
     }
-    _active = null;
+    if (identical(_active, tx)) _active = null;
     if (_retiring) {
       _requestRetirementIfReady();
     } else {
@@ -1078,17 +1374,28 @@ class NavigationTransactions {
     }
   }
 
-  void fault(String reason) {
+  void fault(String reason, [Object? cause, StackTrace? stack]) {
     if (isFaulted) return;
     _isFaulted = true;
-    diagnostic(reason);
+    final report = reportException;
+    final context =
+        'Navigator $navigatorId revision $revision'
+        '${_active == null ? '' : ', transaction ${_active!.identity.transactionId}'}';
+    if (cause != null && stack != null && report != null) {
+      report('$context: $reason', cause, stack);
+    } else {
+      diagnostic(cause == null ? reason : '$reason: $cause');
+    }
+    final failure = NavigationFailure._reported(
+      cause == null ? '$context: $reason' : '$context: $reason: $cause',
+    );
     final tx = _active;
     if (tx != null && tx._outcome != NavigationOutcome.committed) {
-      _fail(tx, NavigationFailure(reason));
+      _fail(tx, failure, stack);
     }
     if (_retiring) {
       for (final entry in committed) {
-        entry._result.fail(NavigationFailure(reason));
+        entry._result.fail(failure, stack);
       }
     }
     _schedule();

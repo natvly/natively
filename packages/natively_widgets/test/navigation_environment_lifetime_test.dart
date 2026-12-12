@@ -202,7 +202,7 @@ void main() {
     begin();
     settle(NavigationOutcome.committed, release: false);
     expect(deliver(detail, 2, 2), isTrue);
-    final tx = nav.active!;
+    final tx = nav.releasing.single;
     nav.released(tx.identity, [2]);
     expect(nav.measuredEnvironment(2), isNull);
     expect(nav.measuredGeneration(2), isNull);
@@ -244,7 +244,7 @@ void main() {
       final lifetime = nav.committed.last.lifetimeId;
       final reconcile = nav.reconcile([
         route('home'),
-        route('detail', NavigationPresentation.sheet),
+        route('detail', const NavigationPresentation.sheet()),
       ]);
       await pump();
       final tx = nav.active!;

@@ -258,7 +258,7 @@ BenchmarkStats _benchProgrammaticJumpTo({
             SizedBox(
               width: 390,
               height: 50,
-              child: Button(title: 'Btn', onPressed: _noop),
+              child: Button(label: 'Btn', onPressed: _noop),
             ),
           ],
         ),
@@ -329,7 +329,7 @@ BenchmarkStats _benchProgrammaticAnimateTo({
             SizedBox(
               width: 390,
               height: 50,
-              child: Button(title: 'Btn', onPressed: _noop),
+              child: Button(label: 'Btn', onPressed: _noop),
             ),
           ],
         ),

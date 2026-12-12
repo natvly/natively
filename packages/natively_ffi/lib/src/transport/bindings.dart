@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
@@ -103,6 +104,30 @@ typedef NativeMeasureTextFn =
       Pointer<Uint64> outResponseLen,
     );
 
+typedef _MeasureTextWithDiagnosticsC =
+    Int32 Function(
+      Pointer<Uint8>,
+      Uint64,
+      Pointer<Uint8>,
+      Uint64,
+      Pointer<Uint64>,
+      Pointer<Uint8>,
+      Uint64,
+      Pointer<Uint64>,
+    );
+
+typedef NativeMeasureTextWithDiagnosticsFn =
+    int Function(
+      Pointer<Uint8>,
+      int,
+      Pointer<Uint8>,
+      int,
+      Pointer<Uint64>,
+      Pointer<Uint8>,
+      int,
+      Pointer<Uint64>,
+    );
+
 /// Native C function signature for querying the host environment snapshot.
 typedef _GetEnvironmentC =
     Int32 Function(Pointer<Uint8> outBuffer, Uint64 bufferLen);
@@ -141,6 +166,14 @@ typedef _ClipboardHasTextC = Int32 Function();
 /// Dart signature for checking if the system clipboard has text.
 typedef NativeClipboardHasTextFn = int Function();
 
+/// ADR-0043 optional scalar request/result capability; platform-thread only.
+typedef NativePrepareVisibleRange =
+    Int32 Function(Int64, Double, Double, Double, Double, Double);
+typedef _SetLazyRangePreparerC =
+    Void Function(Pointer<NativeFunction<NativePrepareVisibleRange>>);
+typedef NativeSetLazyRangePreparer =
+    void Function(Pointer<NativeFunction<NativePrepareVisibleRange>>);
+
 /// Direct FFI bindings to the canonical Natively C host ABI.
 ///
 /// Encapsulates all dynamic function lookups from the native host library
@@ -152,9 +185,28 @@ class NativelyFfiBindings {
   ///
   /// Uses [prefix] (defaults to `'natively_ios'`).
   NativelyFfiBindings(DynamicLibrary library, {String prefix = 'natively_ios'})
-    : abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+    : lazyRangePreparationAbiVersion =
+          library.providesSymbol('${prefix}_lazy_range_preparation_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_lazy_range_preparation_abi_version',
+            )
+          : null,
+      setLazyRangePreparer =
+          library.providesSymbol('${prefix}_set_lazy_range_preparer')
+          ? library.lookupFunction<
+              _SetLazyRangePreparerC,
+              NativeSetLazyRangePreparer
+            >('${prefix}_set_lazy_range_preparer')
+          : null,
+      abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
         '${prefix}_abi_version',
       ),
+      requestRuntimeFrame =
+          library.providesSymbol('${prefix}_request_runtime_frame')
+          ? library.lookupFunction<Void Function(), void Function()>(
+              '${prefix}_request_runtime_frame',
+            )
+          : null,
       applyMutations = library
           .lookupFunction<_ApplyMutationsC, NativeApplyMutationsFn>(
             '${prefix}_apply_mutations',
@@ -235,9 +287,290 @@ class NativelyFfiBindings {
               '${prefix}_measure_text',
             )
           : null,
+      measureTextWithDiagnostics =
+          library.providesSymbol('${prefix}_measure_text_with_diagnostics_v1')
+          ? library.lookupFunction<
+              _MeasureTextWithDiagnosticsC,
+              NativeMeasureTextWithDiagnosticsFn
+            >('${prefix}_measure_text_with_diagnostics_v1')
+          : null,
+      measurementAbiVersion =
+          library.providesSymbol('${prefix}_measurement_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_measurement_abi_version',
+            )
+          : null,
+      styledButtonMeasurementAbiVersion =
+          library.providesSymbol(
+            '${prefix}_styled_button_measurement_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_styled_button_measurement_abi_version',
+            )
+          : null,
+      navigationBarOptionsVersion =
+          library.providesSymbol('${prefix}_navigation_bar_options_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_navigation_bar_options_version',
+            )
+          : null,
+      navigationArtworkVersion =
+          library.providesSymbol('${prefix}_navigation_artwork_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_navigation_artwork_version',
+            )
+          : null,
+      platformSheetOptionsVersion =
+          library.providesSymbol('${prefix}_platform_sheet_options_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_platform_sheet_options_version',
+            )
+          : null,
+      iosNavigationBarBadgeAppearanceVersion =
+          library.providesSymbol(
+            'natively_ios_navigation_bar_badge_appearance_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_ios_navigation_bar_badge_appearance_version',
+            )
+          : null,
+      iosNavigationBarAppearanceVersion =
+          library.providesSymbol(
+            'natively_ios_navigation_bar_appearance_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_ios_navigation_bar_appearance_version',
+            )
+          : null,
+      iosStandalonePersistentSearchVersion =
+          library.providesSymbol(
+            'natively_ios_standalone_persistent_search_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_ios_standalone_persistent_search_version',
+            )
+          : null,
+      detachedSearchVersion =
+          library.providesSymbol('${prefix}_detached_search_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_detached_search_version',
+            )
+          : null,
+      nativeThemeAbiVersion =
+          library.providesSymbol('${prefix}_native_theme_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_native_theme_abi_version',
+            )
+          : null,
+      nativeButtonIconMetricsAbiVersion =
+          library.providesSymbol(
+            '${prefix}_native_button_icon_metrics_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_native_button_icon_metrics_abi_version',
+            )
+          : null,
+      labelButtonVariantsAbiVersion =
+          library.providesSymbol('${prefix}_label_button_variants_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_label_button_variants_abi_version',
+            )
+          : null,
+      nativeButtonTypographyAbiVersion =
+          library.providesSymbol(
+            '${prefix}_native_button_typography_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_native_button_typography_abi_version',
+            )
+          : null,
+      searchResultsReleasePublication =
+          library.providesSymbol(
+            'natively_search_results_release_publication_capability',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_search_results_release_publication_capability',
+            )
+          : null,
+      appBarSearchResultsLifecycleVersion =
+          library.providesSymbol(
+            '${prefix}_app_bar_search_results_lifecycle_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_results_lifecycle_version',
+            )
+          : null,
+      scrollKeyboardDismissalVersion =
+          library.providesSymbol('${prefix}_scroll_keyboard_dismissal_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_scroll_keyboard_dismissal_version',
+            )
+          : null,
+      scrollPagingVersion =
+          library.providesSymbol('${prefix}_scroll_paging_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_scroll_paging_version',
+            )
+          : null,
+      listSectionHeadingVersion =
+          library.providesSymbol('${prefix}_list_section_heading_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_list_section_heading_version',
+            )
+          : null,
+      groupedListScrollIndicatorVersion =
+          library.providesSymbol(
+            '${prefix}_grouped_list_scroll_indicator_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_grouped_list_scroll_indicator_abi_version',
+            )
+          : null,
+      groupedListAppBarVersion =
+          library.providesSymbol('${prefix}_grouped_list_app_bar_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_grouped_list_app_bar_abi_version',
+            )
+          : null,
+      listTileVersion = library.providesSymbol('${prefix}_list_tile_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_list_tile_version',
+            )
+          : null,
+      appBarSearchEntryVersion =
+          library.providesSymbol('${prefix}_app_bar_search_entry_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_entry_version',
+            )
+          : null,
+      appBarSearchPlacementVersion =
+          library.providesSymbol('${prefix}_app_bar_search_placement_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_placement_version',
+            )
+          : null,
+      appBarSearchAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_search_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_abi_version',
+            )
+          : null,
+      textParagraphOptionsVersion =
+          library.providesSymbol('${prefix}_text_paragraph_options_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_text_paragraph_options_version',
+            )
+          : null,
+      paragraphMetricsVersion =
+          library.providesSymbol('${prefix}_paragraph_metrics_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_paragraph_metrics_version',
+            )
+          : null,
+      decorationImageStretchVersion =
+          library.providesSymbol('${prefix}_decoration_image_stretch_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_decoration_image_stretch_version',
+            )
+          : null,
+      iosGlassVersion = library.providesSymbol('natively_ios_glass_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_ios_glass_version',
+            )
+          : null,
+      glassFallbackVersion =
+          library.providesSymbol('${prefix}_glass_fallback_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_glass_fallback_version',
+            )
+          : null,
+      nativeImageAbiVersion =
+          library.providesSymbol('${prefix}_image_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_image_abi_version',
+            )
+          : null,
+      circularProgressAbiVersion =
+          library.providesSymbol('${prefix}_circular_progress_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_circular_progress_abi_version',
+            )
+          : null,
+      passiveAppBarActionsAbiVersion =
+          library.providesSymbol(
+            '${prefix}_passive_app_bar_actions_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_passive_app_bar_actions_abi_version',
+            )
+          : null,
+      appBarMenuAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_menu_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_menu_abi_version',
+            )
+          : null,
+      appBarSubtreeAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_subtree_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_subtree_abi_version',
+            )
+          : null,
+      appBarContentAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_content_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_content_abi_version',
+            )
+          : null,
+      appBarPaintVersion =
+          library.providesSymbol('${prefix}_app_bar_paint_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_paint_version',
+            )
+          : null,
+      appBarEdgeSurfaceVersion =
+          library.providesSymbol('${prefix}_app_bar_edge_surface_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_edge_surface_version',
+            )
+          : null,
+      appBarStatusIconVersion =
+          library.providesSymbol('${prefix}_app_bar_status_icon_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_status_icon_version',
+            )
+          : null,
+      staticAppBarMeasurementAbiVersion =
+          library.providesSymbol(
+            '${prefix}_static_appbar_measurement_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_static_appbar_measurement_abi_version',
+            )
+          : null,
+      appBarButtonHostingAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_button_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_button_abi_version',
+            )
+          : null,
+      contentButtonMeasurementAbiVersion =
+          library.providesSymbol(
+            '${prefix}_content_button_measurement_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_content_button_measurement_abi_version',
+            )
+          : null,
       getEnvironment = library.providesSymbol('${prefix}_get_environment')
           ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
               '${prefix}_get_environment',
+            )
+          : null,
+      getSystemColorSchemes =
+          library.providesSymbol('${prefix}_get_system_color_schemes')
+          ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
+              '${prefix}_get_system_color_schemes',
             )
           : null,
       clipboardSetText = library.providesSymbol('${prefix}_clipboard_set_text')
@@ -280,8 +613,25 @@ class NativelyFfiBindings {
     return NativelyFfiBindings.ios(DynamicLibrary.process());
   }
 
+  /// Opts the current iOS session into the below-bar route metrics extension.
+  static void enableIosBelowBarPrimaryScrollMetrics(int epoch) {
+    if (!Platform.isIOS) return;
+    final library = DynamicLibrary.process();
+    const symbol = 'natively_ios_enable_below_bar_primary_scroll_metrics';
+    if (!library.providesSymbol(symbol)) return;
+    library.lookupFunction<Void Function(Uint64), void Function(int)>(symbol)(
+      epoch,
+    );
+  }
+
+  final NativeAbiVersionFn? lazyRangePreparationAbiVersion;
+  final NativeSetLazyRangePreparer? setLazyRangePreparer;
+
   /// Returns the host ABI version.
   final NativeAbiVersionFn abiVersion;
+
+  /// Requests one timestamped display pulse from the platform thread.
+  final void Function()? requestRuntimeFrame;
 
   /// Commits a binary mutation buffer atomically to the host.
   final NativeApplyMutationsFn applyMutations;
@@ -305,13 +655,13 @@ class NativelyFfiBindings {
   /// Required before admitting configuration-only navigation transactions.
   final NativeAbiVersionFn? supportsZeroEditNavigation;
 
-  /// Test inspection: retrieves a native view pointer for [nodeId].
+  /// Test inspection: retrieves a native view pointer for the supplied node ID.
   final NativeGetViewFn getView;
 
   /// Test inspection: returns the count of active registered views.
   final NativeViewCountFn viewCount;
 
-  /// Test injection: programmatically fires an event on [nodeId].
+  /// Test injection: programmatically fires an event on the supplied node ID.
   final NativeTriggerEventFn triggerEvent;
 
   /// Startup readiness inspection: queries whether the host is ready for mutations.
@@ -323,8 +673,58 @@ class NativelyFfiBindings {
   /// Native text measurement API: measures a batch of text requests on the host platform.
   final NativeMeasureTextFn? measureText;
 
+  /// Optional same-exchange measurement rejection details.
+  final NativeMeasureTextWithDiagnosticsFn? measureTextWithDiagnostics;
+
+  /// Independently negotiated capability; absent hosts remain text-only.
+  final NativeAbiVersionFn? measurementAbiVersion;
+
+  final NativeAbiVersionFn? styledButtonMeasurementAbiVersion;
+  final NativeAbiVersionFn? contentButtonMeasurementAbiVersion;
+  final NativeAbiVersionFn? appBarButtonHostingAbiVersion;
+  final NativeAbiVersionFn? staticAppBarMeasurementAbiVersion;
+  final NativeAbiVersionFn? circularProgressAbiVersion;
+  final NativeAbiVersionFn? nativeImageAbiVersion;
+  final NativeAbiVersionFn? paragraphMetricsVersion;
+  final NativeAbiVersionFn? textParagraphOptionsVersion;
+  final NativeAbiVersionFn? decorationImageStretchVersion;
+  final NativeAbiVersionFn? iosGlassVersion;
+  final NativeAbiVersionFn? glassFallbackVersion;
+  final NativeAbiVersionFn? passiveAppBarActionsAbiVersion;
+  final NativeAbiVersionFn? appBarSubtreeAbiVersion;
+  final NativeAbiVersionFn? appBarMenuAbiVersion;
+  final NativeAbiVersionFn? appBarContentAbiVersion;
+  final NativeAbiVersionFn? appBarPaintVersion;
+  final NativeAbiVersionFn? appBarEdgeSurfaceVersion;
+  final NativeAbiVersionFn? appBarStatusIconVersion;
+  final NativeAbiVersionFn? appBarSearchAbiVersion;
+  final NativeAbiVersionFn? appBarSearchPlacementVersion;
+  final NativeAbiVersionFn? appBarSearchEntryVersion;
+  final NativeAbiVersionFn? scrollKeyboardDismissalVersion;
+  final NativeAbiVersionFn? scrollPagingVersion;
+  final NativeAbiVersionFn? listSectionHeadingVersion;
+  final NativeAbiVersionFn? listTileVersion;
+  final NativeAbiVersionFn? groupedListAppBarVersion;
+  final NativeAbiVersionFn? groupedListScrollIndicatorVersion;
+  final NativeAbiVersionFn? appBarSearchResultsLifecycleVersion;
+  final NativeAbiVersionFn? searchResultsReleasePublication;
+  final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;
+  final NativeAbiVersionFn? labelButtonVariantsAbiVersion;
+  final NativeAbiVersionFn? nativeButtonIconMetricsAbiVersion;
+  final NativeAbiVersionFn? nativeThemeAbiVersion;
+  final NativeAbiVersionFn? navigationBarOptionsVersion;
+  final NativeAbiVersionFn? navigationArtworkVersion;
+  final NativeAbiVersionFn? platformSheetOptionsVersion;
+  final NativeAbiVersionFn? iosNavigationBarBadgeAppearanceVersion;
+  final NativeAbiVersionFn? iosNavigationBarAppearanceVersion;
+  final NativeAbiVersionFn? iosStandalonePersistentSearchVersion;
+  final NativeAbiVersionFn? detachedSearchVersion;
+
   /// Queries the current native environment snapshot synchronously.
   final NativeGetEnvironmentFn? getEnvironment;
+
+  /// Optional platform-thread query for the full light and dark system palettes.
+  final NativeGetEnvironmentFn? getSystemColorSchemes;
 
   /// Sets plain text on the system clipboard.
   final NativeClipboardSetTextFn? clipboardSetText;
@@ -342,17 +742,39 @@ class NativelyFfiBindings {
   NativeEnvironmentSnapshot? queryEnvironment() {
     final func = getEnvironment;
     if (func == null) return null;
-    final ptr = _malloc(NativeEnvironmentCodec.packetSize);
+    final ptr = _malloc(NativeEnvironmentCodec.rootPacketSize);
     if (ptr == nullptr) return null;
     try {
-      final res = func(ptr, NativeEnvironmentCodec.packetSize);
+      final res = func(ptr, NativeEnvironmentCodec.rootPacketSize);
       if (res != 0) return null;
-      final bytes = ptr.asTypedList(NativeEnvironmentCodec.packetSize);
-      return NativeEnvironmentCodec.decode(bytes);
+      final bytes = ptr.asTypedList(NativeEnvironmentCodec.rootPacketSize);
+      return NativeEnvironmentCodec.decodeRoot(bytes);
     } catch (_) {
       return null;
     } finally {
       _free(ptr);
+    }
+  }
+
+  /// Reads the optional platform observation and copies it before freeing it.
+  String? querySystemColorSchemes() {
+    final query = getSystemColorSchemes;
+    if (query == null) return null;
+
+    const capacity = 4096;
+    final buffer = _malloc(capacity);
+    if (buffer == nullptr) throw StateError('Cannot allocate palette buffer.');
+    try {
+      final length = query(buffer, capacity);
+      if (length == 0) return null;
+      if (length < 0 || length > capacity) {
+        throw FormatException(
+          'Invalid system color schemes byte count: $length',
+        );
+      }
+      return utf8.decode(buffer.asTypedList(length));
+    } finally {
+      _free(buffer);
     }
   }
 }

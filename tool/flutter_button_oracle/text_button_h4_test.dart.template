@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Pinned public semantics only. Native appearance and fitting are separate gates.
+void main() {
+  test('H4 style values, disabled icon and shape-side fallback', () {
+    final style = TextButton.styleFrom(
+      iconColor: Colors.red,
+      disabledIconColor: Colors.blue,
+      iconSize: 30,
+      iconAlignment: IconAlignment.end,
+      side: const BorderSide(color: Colors.green, width: 2),
+      shape: const StadiumBorder(side: BorderSide(color: Colors.red)),
+      visualDensity: VisualDensity.compact,
+      tapTargetSize: MaterialTapTargetSize.padded,
+      enableFeedback: false,
+    );
+    expect(style.iconColor!.resolve({}), Colors.red);
+    expect(style.iconColor!.resolve({WidgetState.disabled}), Colors.blue);
+    expect(style.iconSize!.resolve({}), 30);
+    expect(style.iconAlignment, IconAlignment.end);
+    expect(style.side!.resolve({})!.width, 2);
+    expect(style.shape!.resolve({}), isA<StadiumBorder>());
+    expect(style.visualDensity, VisualDensity.compact);
+    expect(style.tapTargetSize, MaterialTapTargetSize.padded);
+    expect(style.enableFeedback, false);
+  });
+
+  test('H4 density independent constraint values', () {
+    const limits = BoxConstraints(
+      minWidth: 20,
+      maxWidth: 100,
+      minHeight: 10,
+      maxHeight: 60,
+    );
+    expect(VisualDensity.standard.effectiveConstraints(limits), limits);
+    expect(VisualDensity.compact.baseSizeAdjustment, const Offset(-8, -8));
+    expect(
+      VisualDensity.compact.effectiveConstraints(limits),
+      const BoxConstraints(
+        minWidth: 12,
+        maxWidth: 100,
+        minHeight: 2,
+        maxHeight: 60,
+      ),
+    );
+    expect(
+      const VisualDensity(
+        horizontal: 4,
+        vertical: -4,
+      ).effectiveConstraints(limits),
+      const BoxConstraints(
+        minWidth: 36,
+        maxWidth: 100,
+        minHeight: 0,
+        maxHeight: 60,
+      ),
+    );
+  });
+
+  for (final scale in [1.0, 1.5, 2.0]) {
+    for (final rtl in [false, true]) {
+      testWidgets('H4 icon order and scaled gap $scale/$rtl', (tester) async {
+        await tester.pumpWidget(_OracleHost(scale: scale, rtl: rtl));
+        final row = tester.widget<Row>(
+          find.descendant(
+            of: find.byType(TextButton),
+            matching: find.byType(Row),
+          ),
+        );
+        expect(
+          row.spacing,
+          scale == 1
+              ? 8
+              : scale == 1.5
+              ? 6
+              : 4,
+        );
+        expect(row.children.first, isA<Icon>());
+        final icon = tester.getRect(find.byType(Icon));
+        final label = tester.getRect(find.text('Save'));
+        expect(rtl ? icon.left > label.right : icon.right < label.left, isTrue);
+        expect(
+          rtl ? icon.left - label.right : label.left - icon.right,
+          row.spacing,
+        );
+      });
+    }
+  }
+
+  testWidgets('H4 18-point style scales gap to 48/7', (tester) async {
+    await tester.pumpWidget(const _OracleHost(fontSize: 18));
+    final row = tester.widget<Row>(
+      find.descendant(of: find.byType(TextButton), matching: find.byType(Row)),
+    );
+    expect(row.spacing, closeTo(48 / 7, 0.000001));
+  });
+
+  testWidgets(
+    'H4 constructor order wins, explicit role and clip remain values',
+    (tester) async {
+      await tester.pumpWidget(const _OracleHost(end: true));
+      final row = tester.widget<Row>(
+        find.descendant(
+          of: find.byType(TextButton),
+          matching: find.byType(Row),
+        ),
+      );
+      expect(row.children.last, isA<Icon>());
+      const ordinary = TextButton(
+        onPressed: null,
+        clipBehavior: Clip.hardEdge,
+        isSemanticButton: false,
+        child: Text('Save'),
+      );
+      expect(ordinary.isSemanticButton, false);
+      expect(ordinary.clipBehavior, Clip.hardEdge);
+    },
+  );
+}
+
+class _OracleHost extends StatelessWidget {
+  const _OracleHost({
+    this.scale = 1,
+    this.rtl = false,
+    this.end = false,
+    this.fontSize = 14,
+  });
+
+  final double scale;
+  final bool rtl;
+  final bool end;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+      child: Directionality(
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: Center(
+          child: TextButton.icon(
+            onPressed: () {},
+            style: TextButton.styleFrom(
+              textStyle: TextStyle(fontSize: fontSize),
+            ),
+            iconAlignment: end ? IconAlignment.end : IconAlignment.start,
+            icon: const Icon(Icons.save),
+            label: const Text('Save'),
+          ),
+        ),
+      ),
+    ),
+  );
+}

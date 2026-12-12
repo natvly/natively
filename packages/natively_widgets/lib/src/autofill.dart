@@ -3,7 +3,14 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'native_control.dart';
 
-enum AutofillContextAction { commit, cancel }
+/// How the topmost autofill group finishes its native context on disposal.
+enum AutofillContextAction {
+  /// Requests the native context to finish with saving intent.
+  commit,
+
+  /// Requests cancellation without saving intent.
+  cancel,
+}
 
 /// Cross-platform autofill hints admitted by Natively's native hosts.
 abstract final class AutofillHints {
@@ -44,11 +51,19 @@ abstract final class AutofillHints {
   };
 }
 
+/// Native editor participation in an autofill group, identified by a stable ID.
+/// Registration is editor integration, not a second source of editing values.
 abstract interface class AutofillClient {
+  /// Stable registration identity for the native editor.
   String get autofillId;
+
+  /// Whether the editor currently participates in native autofill.
   bool get autofillEnabled;
 }
 
+/// Groups native autofill participants; only the topmost group finishes context.
+/// Android hint/context integration requires API 26+; iOS uses native content
+/// types. Disposal requests commit by default, without guaranteeing a save UI.
 class AutofillGroup extends StatefulWidget {
   const AutofillGroup({
     super.key,
@@ -56,12 +71,17 @@ class AutofillGroup extends StatefulWidget {
     this.onDisposeAction = AutofillContextAction.commit,
   });
 
+  /// Subtree containing participating fields and nested groups.
   final Widget child;
+
+  /// Topmost disposal action; defaults commit. Nested groups do not independently finish context.
   final AutofillContextAction onDisposeAction;
 
+  /// Finds the nearest group and subscribes to its scope; null outside a group.
   static AutofillGroupState? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_AutofillScope>()?.state;
 
+  /// Finds the nearest group; throws StateError when no ancestor exists.
   static AutofillGroupState of(BuildContext context) {
     final state = maybeOf(context);
     if (state == null) {
@@ -76,6 +96,8 @@ class AutofillGroup extends StatefulWidget {
   AutofillGroupState createState() => AutofillGroupState();
 }
 
+/// Retains registered native autofill clients for one mounted group.
+/// Client registration does not own editor/controller disposal.
 class AutofillGroupState extends State<AutofillGroup> {
   static int _nextId = 0;
   late final String autofillGroupId = 'natively-autofill-${_nextId++}';
@@ -83,17 +105,21 @@ class AutofillGroupState extends State<AutofillGroup> {
   AutofillGroupState? _parentGroup;
   NativeControlRootElement? _root;
 
+  /// Registered clients currently reporting autofillEnabled; excludes disabled participants.
   Iterable<AutofillClient> get autofillClients =>
       _clients.values.where((client) => client.autofillEnabled);
 
+  /// Registers by autofillId; an existing registration for that ID is retained.
   void register(AutofillClient client) {
     _clients.putIfAbsent(client.autofillId, () => client);
   }
 
+  /// Removes registration by ID without disposing the editor.
   void unregister(String autofillId) {
     _clients.remove(autofillId);
   }
 
+  /// Returns the registered client by ID, or null if none is registered.
   AutofillClient? getAutofillClient(String autofillId) => _clients[autofillId];
 
   @override

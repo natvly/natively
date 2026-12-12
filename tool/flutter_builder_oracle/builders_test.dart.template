@@ -1,0 +1,221 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('incoming constraints, callback timing and child size', (
+    tester,
+  ) async {
+    final calls = <BoxConstraints>[];
+    final builder = LayoutBuilder(
+      builder: (context, constraints) {
+        calls.add(constraints);
+        return SizedBox(width: constraints.maxWidth / 2, height: 24);
+      },
+    );
+    expect(calls, isEmpty);
+    await tester.pumpWidget(_Viewport(width: 320, child: builder));
+    expect(calls, [const BoxConstraints(maxWidth: 320, maxHeight: 200)]);
+    expect(tester.getSize(find.byWidget(builder)), const Size(160, 24));
+
+    await tester.pumpWidget(_Viewport(width: 320, child: builder));
+    expect(calls, hasLength(1));
+
+    await tester.pumpWidget(_Viewport(width: 240, child: builder));
+    expect(calls.last, const BoxConstraints(maxWidth: 240, maxHeight: 200));
+    expect(tester.getSize(find.byWidget(builder)), const Size(120, 24));
+  });
+
+  for (final axis in Axis.values) {
+    testWidgets('unbounded Flex main axis is forwarded for $axis', (
+      tester,
+    ) async {
+      BoxConstraints? seen;
+      await tester.pumpWidget(
+        _Viewport(
+          width: 320,
+
+          child: Flex(
+            direction: axis,
+
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  seen = constraints;
+                  return const SizedBox(width: 37, height: 23);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(seen!.hasBoundedWidth, axis == Axis.vertical);
+      expect(seen!.hasBoundedHeight, axis == Axis.horizontal);
+      expect(tester.getSize(find.byType(LayoutBuilder)), const Size(37, 23));
+    });
+  }
+
+  testWidgets('equal constraints respect the hook and dependency changes', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final child = _ProbeLayoutBuilder(
+      rerun: true,
+      builder: (context, constraints) {
+        calls.add('first ${MediaQuery.paddingOf(context).left}');
+        return const SizedBox(width: 37, height: 23);
+      },
+    );
+    final replacement = _ProbeLayoutBuilder(
+      rerun: false,
+      builder: (context, constraints) {
+        calls.add('next ${MediaQuery.paddingOf(context).left}');
+        return const SizedBox(width: 37, height: 23);
+      },
+    );
+
+    await tester.pumpWidget(_DependencyViewport(inset: 11, child: child));
+    await tester.pumpWidget(_DependencyViewport(inset: 11, child: replacement));
+    expect(calls, ['first 11.0']);
+
+    await tester.pumpWidget(_DependencyViewport(inset: 17, child: replacement));
+    expect(calls, ['first 11.0', 'next 17.0']);
+  });
+
+  testWidgets(
+    'listeners replace and dispose subscriptions and retain a shared child',
+    (tester) async {
+      final first = ValueNotifier<int?>(null);
+      final next = ValueNotifier<int?>(8);
+      const child = SizedBox(key: ValueKey('retained'), width: 10, height: 10);
+      final values = <int?>[];
+      var notifications = 0;
+      final ValueWidgetBuilder<int?> renderValue = (context, value, reuse) {
+        values.add(value);
+        expect(reuse, same(child));
+        return reuse!;
+      };
+      final TransitionBuilder renderNotification = (context, reuse) {
+        notifications++;
+        return reuse!;
+      };
+
+      await tester.pumpWidget(
+        _Listeners(
+          source: first,
+          renderValue: renderValue,
+          renderNotification: renderNotification,
+
+          child: child,
+        ),
+      );
+      final retained = tester.element(find.byWidget(child));
+      first.value = 2;
+      first.value = 5;
+      await tester.pump();
+      expect(values, [null, 5]);
+      expect(notifications, 2);
+      expect(tester.element(find.byWidget(child)), same(retained));
+
+      await tester.pumpWidget(
+        _Listeners(
+          source: next,
+          renderValue: renderValue,
+          renderNotification: renderNotification,
+
+          child: child,
+        ),
+      );
+      expect(first.hasListeners, isFalse);
+      expect(next.hasListeners, isTrue);
+      expect(values, [null, 5, 8]);
+      expect(tester.element(find.byWidget(child)), same(retained));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(next.hasListeners, isFalse);
+      first.dispose();
+      next.dispose();
+    },
+  );
+}
+
+class _Viewport extends StatelessWidget {
+  const _Viewport({required this.width, required this.child});
+
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+
+      child: Center(
+        child: SizedBox(
+          width: width,
+          height: 200,
+
+          child: Align(child: child),
+        ),
+      ),
+    );
+  }
+}
+
+class _DependencyViewport extends StatelessWidget {
+  const _DependencyViewport({required this.inset, required this.child});
+
+  final double inset;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Viewport(
+      width: 320,
+
+      child: MediaQuery(
+        data: MediaQueryData(padding: EdgeInsets.only(left: inset)),
+
+        child: child,
+      ),
+    );
+  }
+}
+
+class _ProbeLayoutBuilder extends LayoutBuilder {
+  const _ProbeLayoutBuilder({required this.rerun, required super.builder});
+
+  final bool rerun;
+
+  @override
+  bool updateShouldRebuild(covariant LayoutBuilder oldWidget) => rerun;
+}
+
+class _Listeners extends StatelessWidget {
+  const _Listeners({
+    required this.source,
+    required this.renderValue,
+    required this.renderNotification,
+    required this.child,
+  });
+
+  final ValueListenable<int?> source;
+  final ValueWidgetBuilder<int?> renderValue;
+  final TransitionBuilder renderNotification;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: source,
+      builder: renderNotification,
+
+      child: ValueListenableBuilder(
+        valueListenable: source,
+        builder: renderValue,
+
+        child: child,
+      ),
+    );
+  }
+}

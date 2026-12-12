@@ -26,6 +26,7 @@ dev_dependencies:
   natively_engine:
   natively_foundation:
   natively_framework:
+  natively_runtime:
   natively_geometry:
   natively_native_model:
   natively_layout:

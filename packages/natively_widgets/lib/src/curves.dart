@@ -13,7 +13,7 @@ abstract class Curve {
 
   /// Returns the value of the curve at point [t].
   ///
-  /// The given [t] should generally be in the range [0.0, 1.0].
+  /// The given [t] should generally be in the range 0.0–1.0.
   double transform(double t) {
     if (t == 0.0 || t == 1.0) {
       return t;

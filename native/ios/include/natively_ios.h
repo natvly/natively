@@ -8,6 +8,13 @@
 extern "C" {
 #endif
 
+/** Optional semantic native palette and selected-destination image capability. */
+uint32_t natively_ios_native_theme_abi_version(void);
+uint32_t natively_ios_label_button_variants_abi_version(void);
+/** Optional native Liquid Glass view and grouping capability. */
+uint32_t natively_ios_glass_version(void);
+uint32_t natively_ios_glass_fallback_version(void);
+
 /**
  * Function pointer callback type invoked by the native host when an interactive
  * event occurs on a registered native node.
@@ -29,18 +36,61 @@ typedef void (*NativelyEventDispatcher)(
     uint64_t payload_len
 );
 
+/** Optional synchronous visible-range capability v1 (ADR-0043).
+ * Called only on the main/isolate thread, during status-bar scroll-to-top layout.
+ * Scalars are borrowed for this call. Offsets and dimensions are logical points;
+ * start/end cover the full physical bounds, expressed in list logical order.
+ * Results: 0 complete (committed and acknowledged); 1 busy; 2 failure barrier;
+ * 3 closed; 4 invalid geometry; 5 scope escape; 6 failed. Only 0 means ready.
+ * Registration must be removed before freeing the callback; reset removes it.
+ */
+typedef int32_t (*NativelyLazyRangePreparer)(
+    int64_t node_id, double offset, double width, double height,
+    double visible_start, double visible_end
+);
+uint32_t natively_ios_lazy_range_preparation_abi_version(void);
+void natively_ios_set_lazy_range_preparer(NativelyLazyRangePreparer callback);
+
+/** Retained standalone accessory allocation (ADR-0057). Both borrowed buffers
+ * are valid only during the synchronous main/isolate-thread offer. */
+typedef int32_t (*NativelyStandaloneAccessoryLayoutPreparer)(
+    uint64_t footer_node_id, uint64_t accessory_root_node_id,
+    const uint8_t* environment_bytes, uint64_t environment_length
+);
+uint32_t natively_ios_standalone_accessory_layout_abi_version(void);
+void natively_ios_set_standalone_accessory_layout_preparer(
+    NativelyStandaloneAccessoryLayoutPreparer callback
+);
+int32_t natively_ios_apply_standalone_accessory_frames(
+    uint64_t footer_node_id, uint64_t accessory_root_node_id,
+    const uint8_t* batch_bytes, uint64_t batch_length
+);
+
 /**
  * Returns the supported binary wire protocol ABI version.
  * Callers must verify this matches their expected ABI version (currently 5)
  * before passing mutation buffers.
  */
 uint32_t natively_ios_abi_version(void);
+uint32_t natively_ios_list_section_heading_version(void);
+uint32_t natively_ios_list_tile_version(void);
+uint32_t natively_ios_grouped_list_app_bar_abi_version(void);
+uint32_t natively_ios_grouped_list_scroll_indicator_abi_version(void);
+
+/** Returns 5 for ADR-0047 flat v2, recursive v3, styled v4 and destructive v5 MenuAnchor descriptors; 0 on unavailable runtimes. */
+uint32_t natively_ios_app_bar_menu_abi_version(void);
+
+/** Returns 2 for ADR-0045 AppBar and finite-constrained body content hosting. */
+uint32_t natively_ios_app_bar_subtree_abi_version(void);
 
 /** Returns 1 when the ABI v4 host supports scoped Navigator retirement. */
 uint32_t natively_ios_supports_scoped_retirement(void);
 
 /** Returns 1 when the host supports zero-edit navigation transactions. */
 uint32_t natively_ios_supports_zero_edit_navigation(void);
+
+/** Accept navigation metrics v4 for the current session epoch. Optional. */
+void natively_ios_enable_below_bar_primary_scroll_metrics(uint64_t epoch);
 
 /**
  * Atomically parses and applies a binary MutationBatch buffer to the native host.
@@ -130,6 +180,9 @@ int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 bool natively_ios_is_main_thread(void);
 int32_t natively_ios_is_host_ready(void);
 
+/** Optional main-thread request for one timestamped display pulse. */
+void natively_ios_request_runtime_frame(void);
+
 /**
  * Measures a batch of text measurement requests.
  *
@@ -142,12 +195,30 @@ int32_t natively_ios_is_host_ready(void);
  * @return 0 (NATIVELY_OK) on success, or a negative int32_t host error code on failure.
  * Threading: Must be invoked on the iOS main UI thread.
  */
+/** Optional configured-button/context capability; exactly 3 admits ADR-0037 framing. */
+uint32_t natively_ios_measurement_abi_version(void);
+uint32_t natively_ios_styled_button_measurement_abi_version(void);
+/** v10 adds numeric OS context fields; v5-v9 records remain accepted. */
+uint32_t natively_ios_content_button_measurement_abi_version(void);
+
 int32_t natively_ios_measure_text(
     const uint8_t* request_bytes,
     uint64_t request_len,
     uint8_t* response_bytes,
     uint64_t response_capacity,
     uint64_t* out_response_len
+);
+
+/** Optional ABI v1 with a synchronous caller-owned failure diagnostic. */
+int32_t natively_ios_measure_text_with_diagnostics_v1(
+    const uint8_t* request_bytes,
+    uint64_t request_len,
+    uint8_t* response_bytes,
+    uint64_t response_capacity,
+    uint64_t* out_response_len,
+    uint8_t* diagnostic_bytes,
+    uint64_t diagnostic_capacity,
+    uint64_t* out_diagnostic_len
 );
 
 /**
@@ -199,6 +270,13 @@ int32_t natively_ios_clipboard_get_text(uint8_t* out_buffer, uint64_t capacity, 
  * @return 1 if clipboard contains text, 0 if not or on failure.
  */
 int32_t natively_ios_clipboard_has_text(void);
+
+
+/// Optional paint for a visible iOS 18 UIKit navigation bar.
+uint32_t natively_ios_navigation_bar_appearance_version(void);
+
+/// Optional persistent Search browse mode in the direct standalone navigation bar.
+uint32_t natively_ios_standalone_persistent_search_version(void);
 
 #ifdef __cplusplus
 }

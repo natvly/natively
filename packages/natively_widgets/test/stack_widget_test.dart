@@ -40,12 +40,15 @@ void main() {
 
         final snapshot = root.materialise(root);
 
-        // Total NativeNodes: 1 root (UIView) + 2 Text (UILabel) = 3
+        // Total NativeNodes: 1 root (UIView) + 2 Text (NativeParagraph) = 3
         // Stack and Positioned MUST NOT produce NativeNodes!
         expect(snapshot.nodeCount, equals(3));
         final viewTypes =
             snapshot.nodes.values.map((n) => n.viewType.value).toList()..sort();
-        expect(viewTypes, equals(['UILabel', 'UILabel', 'UIView']));
+        expect(
+          viewTypes,
+          equals(['NativeParagraph', 'NativeParagraph', 'UIView']),
+        );
       },
     );
 

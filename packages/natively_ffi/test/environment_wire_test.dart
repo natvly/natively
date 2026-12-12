@@ -2,12 +2,136 @@
 //
 // Conforms to docs/FFI_ABI.md and Phase 10 specifications.
 
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:natively_ffi/natively_ffi.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('NATE root v3', () {
+    Uint8List fixture() {
+      final candidates = [
+        File('test/fixtures/environment_root_v3.hex'),
+        File('packages/natively_ffi/test/fixtures/environment_root_v3.hex'),
+      ];
+      final hex = candidates
+          .firstWhere((file) => file.existsSync())
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s'), '');
+      return Uint8List.fromList([
+        for (var i = 0; i < hex.length; i += 2)
+          int.parse(hex.substring(i, i + 2), radix: 16),
+      ]);
+    }
+
+    test('independent 192-byte fixture and route v2 separation', () {
+      final bytes = fixture();
+      final snapshot = NativeEnvironmentCodec.decodeRoot(bytes);
+      expect(snapshot.logicalWidth, 400);
+      expect(snapshot.logicalHeight, 800);
+      expect(snapshot.textScaleFactor, 1.25);
+      expect(snapshot.platformBrightness, 1);
+      expect(snapshot.highContrast, isTrue);
+      expect(snapshot.disableAnimations, isTrue);
+      expect(snapshot.appearanceAvailability, 7);
+      expect(snapshot.hasAppearanceObservations, isTrue);
+      expect(NativeEnvironmentCodec.encodeRoot(snapshot), bytes);
+      final route = NativeEnvironmentCodec.encode(snapshot);
+      expect(route.length, 176);
+      expect(ByteData.sublistView(route).getUint32(4, Endian.little), 2);
+      expect(
+        NativeEnvironmentCodec.decode(route).hasAppearanceObservations,
+        isFalse,
+      );
+      expect(
+        () => NativeEnvironmentCodec.decodeRoot(route),
+        throwsFormatException,
+      );
+      expect(() => NativeEnvironmentCodec.decode(bytes), throwsFormatException);
+    });
+
+    test('rejects unknown bits, reserved data and unavailable values', () {
+      for (final change in <(int, int)>[
+        (4, 2),
+        (176, 2),
+        (180, 4),
+        (184, 8),
+        (188, 1),
+        (184, 6),
+        (184, 5),
+        (184, 3),
+      ]) {
+        final bytes = fixture();
+        ByteData.sublistView(
+          bytes,
+        ).setUint32(change.$1, change.$2, Endian.little);
+        expect(
+          () => NativeEnvironmentCodec.decodeRoot(bytes),
+          throwsFormatException,
+          reason: '$change',
+        );
+      }
+      expect(
+        () => NativeEnvironmentCodec.decodeRoot(fixture().sublist(0, 191)),
+        throwsFormatException,
+      );
+      expect(
+        () => NativeEnvironmentCodec.decodeRoot(Uint8List(193)),
+        throwsFormatException,
+      );
+    });
+
+    test('unavailable observations have canonical zero wire values', () {
+      final bytes = fixture();
+      for (final offset in [176, 180, 184]) {
+        ByteData.sublistView(bytes).setUint32(offset, 0, Endian.little);
+      }
+      final snapshot = NativeEnvironmentCodec.decodeRoot(bytes);
+      expect(snapshot.hasAppearanceObservations, isTrue);
+      expect(snapshot.appearanceAvailability, 0);
+      expect(snapshot.highContrast, isFalse);
+      expect(snapshot.disableAnimations, isFalse);
+      expect(NativeEnvironmentCodec.encodeRoot(snapshot), bytes);
+    });
+
+    test('encoder rejects appearance integers before uint32 truncation', () {
+      for (final fields in [
+        (-1, 7),
+        (0x100000001, 7),
+        (1, -1),
+        (1, 0x100000007),
+      ]) {
+        final snapshot = NativeEnvironmentSnapshot(
+          logicalWidth: 400,
+          logicalHeight: 800,
+          devicePixelRatio: 2,
+          paddingLeft: 0,
+          paddingTop: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+          viewPaddingLeft: 0,
+          viewPaddingTop: 0,
+          viewPaddingRight: 0,
+          viewPaddingBottom: 0,
+          viewInsetsLeft: 0,
+          viewInsetsTop: 0,
+          viewInsetsRight: 0,
+          viewInsetsBottom: 0,
+          orientation: 0,
+          textDirection: 1,
+          platformBrightness: fields.$1,
+          appearanceAvailability: fields.$2,
+        );
+        expect(
+          () => NativeEnvironmentCodec.encodeRoot(snapshot),
+          throwsFormatException,
+          reason: '$fields',
+        );
+      }
+    });
+  });
+
   group('NativeEnvironmentCodec', () {
     test('round-trips full environment snapshot with exact field values', () {
       const original = NativeEnvironmentSnapshot(

@@ -3,6 +3,9 @@ import UIKit
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
     var window: UIWindow?
+    // iOS 27 requires the scene lifecycle; the scene delegate installs these.
+    var pendingRoot: UIViewController?
+    var afterWindow: (() -> Void)?
     private var mode = "visible"
     private var customEdge: UIScreenEdgePanGestureRecognizer?
     private var capturedReference = false
@@ -64,6 +67,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
+            let reference = ManagedAppBarReferenceController()
+            pendingRoot = UINavigationController(rootViewController: reference)
+            return true
+        }
         let captureReference = ProcessInfo.processInfo.arguments.contains("-capture-interactive-reference")
         if captureReference { application.isIdleTimerDisabled = true }
         let root = UIViewController()
@@ -73,13 +81,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
         rootButton.setTitle("UIKit Control Root", for: .normal)
         rootButton.frame = CGRect(x: 80, y: 350, width: 260, height: 80)
         root.view.addSubview(rootButton)
-        let detail = UIViewController()
+        let pagingReference = ProcessInfo.processInfo.arguments.contains("-paging-reference")
+        let detail: UIViewController = pagingReference ? PagingReferenceController() : UIViewController()
         detail.title = "detail"
         detail.view.backgroundColor = .white
         let detailButton = UIButton(type: .system)
         detailButton.setTitle("UIKit Control Detail", for: .normal)
         detailButton.frame = CGRect(x: 80, y: 350, width: 260, height: 80)
-        detail.view.addSubview(detailButton)
+        if !pagingReference { detail.view.addSubview(detailButton) }
         let nav = UINavigationController(rootViewController: root)
         nav.delegate = self
         let hidden = ProcessInfo.processInfo.arguments.contains("-hidden")
@@ -128,18 +137,25 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
             nav.pushViewController(detail, animated: true)
             self?.report("afterPush", nav)
         }, for: .touchUpInside)
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = nav
-        self.window = window
-        window.makeKeyAndVisible()
+        pendingRoot = nav
         if captureReference {
-            nav.pushViewController(detail, animated: false)
-            beginInteractiveReferenceCapture(in: nav)
+            afterWindow = { [weak self] in
+                nav.pushViewController(detail, animated: false)
+                self?.beginInteractiveReferenceCapture(in: nav)
+            }
         }
         NSLog("CONTROL mode=%@ hidden=%@ count=%d bar=%@ edge=%@ content=%@", mode, String(hidden), nav.viewControllers.count,
               String(nav.isNavigationBarHidden), String(describing: nav.interactivePopGestureRecognizer?.isEnabled),
               String(describing: contentPopGesture(in: nav)?.isEnabled))
         return true
+    }
+
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = ControlSceneDelegate.self
+        return configuration
     }
 
     private func report(_ phase: String, _ nav: UINavigationController) {
@@ -171,5 +187,178 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
     func navigationController(_ navigationController: UINavigationController,
                               didShow viewController: UIViewController, animated: Bool) {
         report("didShow", navigationController)
+    }
+}
+
+
+/// Independent controller-managed UIKit reference; no Natively layout or host.
+private final class ManagedAppBarReferenceController: UIViewController {
+    private let scroll = UIScrollView()
+    private let content = UIStackView()
+    private var activations = 0
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        navigationItem.title = "Native actions"
+        navigationItem.rightBarButtonItems = [
+            makeItem("arrow.left", label: "Back action", enabled: true),
+            makeItem("checkmark", label: "Check action", enabled: false),
+            makeItem("square.and.arrow.down", label: "Save action", enabled: true)
+        ]
+        if ProcessInfo.processInfo.arguments.contains("-resolved-title-appearance") {
+            let appearance = UINavigationBarAppearance()
+            appearance.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 14), .foregroundColor: UIColor.label]
+            navigationItem.standardAppearance = appearance
+            navigationItem.scrollEdgeAppearance = appearance.copy() as? UINavigationBarAppearance
+        }
+        if ProcessInfo.processInfo.arguments.contains("-title-attributes-only") {
+            navigationController?.navigationBar.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 14), .foregroundColor: UIColor.label]
+        }
+        if ProcessInfo.processInfo.arguments.contains("-rtl-container") {
+            navigationController?.view.semanticContentAttribute = .forceRightToLeft
+        }
+        if ProcessInfo.processInfo.arguments.contains("-rtl-bar") {
+            navigationController?.navigationBar.semanticContentAttribute = .forceRightToLeft
+        }
+
+        content.axis = .vertical
+        content.spacing = 16
+        content.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(content)
+        view.addSubview(scroll)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 16),
+            content.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -16),
+            content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 16),
+            content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -16),
+            content.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32)
+        ])
+        for title in ["IconButton and AppBar", "Taps: 0 / long: 0 / callback: 0", "Rebuilds: 0"] {
+            let label = UILabel()
+            label.text = title
+            content.addArrangedSubview(label)
+        }
+        for title in ["Reorder actions", "Replace callback", "Rebuild parent", "Toggle selection", "Toggle enabled", "Change tint", "Change direction"] {
+            let button = UIButton(type: .system)
+            button.setTitle(title, for: .normal)
+            content.addArrangedSubview(button)
+        }
+        let push = UIButton(type: .system)
+        push.setTitle("Push reference page", for: .normal)
+        push.addTarget(self, action: #selector(pushReference), for: .touchUpInside)
+        content.insertArrangedSubview(push, at: 0)
+
+        let spacer = UIView()
+        spacer.heightAnchor.constraint(equalToConstant: 700).isActive = true
+        content.addArrangedSubview(spacer)
+        setContentScrollView(scroll, for: .top)
+    }
+
+    @objc private func pushReference() {
+        let detail = ManagedAppBarReferenceController()
+        detail.loadViewIfNeeded()
+        detail.navigationItem.title = "Reference detail"
+        navigationController?.pushViewController(detail, animated: true)
+    }
+
+    private func makeItem(_ symbol: String, label: String, enabled: Bool) -> UIBarButtonItem {
+        let item = UIBarButtonItem(image: UIImage(systemName: symbol), style: .plain,
+                                  target: self, action: #selector(activate))
+        item.accessibilityLabel = label
+        item.isEnabled = enabled
+        return item
+    }
+
+    @objc private func activate() {
+        activations += 1
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if ProcessInfo.processInfo.arguments.contains("-allocated-safe-viewport") {
+            scroll.contentInsetAdjustmentBehavior = .never
+            scroll.frame = view.bounds.inset(by: view.safeAreaInsets)
+        } else {
+            scroll.frame = view.bounds
+        }
+        NSLog("MANAGED_REFERENCE safe=%@ bar=%@ scroll=%@ observed=%@ adjusted=%@ offset=%@ behavior=%ld items=%ld",
+              String(describing: view.safeAreaInsets),
+              String(describing: navigationController?.navigationBar.frame), String(describing: scroll.frame),
+              String(describing: contentScrollView(for: .top)), String(describing: scroll.adjustedContentInset),
+              String(describing: scroll.contentOffset), scroll.contentInsetAdjustmentBehavior.rawValue,
+              navigationItem.rightBarButtonItems?.count ?? 0)
+    }
+}
+
+/// Creates the window for the root the app delegate prepared at launch.
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene,
+              let app = UIApplication.shared.delegate as? AppDelegate else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = app.pendingRoot
+        self.window = window
+        app.window = window
+        window.makeKeyAndVisible()
+        app.afterWindow?()
+        app.afterWindow = nil
+    }
+}
+
+private final class PagingReferenceController: UIViewController, UIScrollViewDelegate {
+    private let pager = UIScrollView()
+    private let pageLabel = UILabel()
+    private let accessibilityNext = UIButton(type: .system)
+    private let pages = (0..<4).map { _ in UIScrollView() }
+    private var positioned = false
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        pager.isPagingEnabled = true
+        pager.contentInsetAdjustmentBehavior = .never
+        pager.delegate = self
+        view.addSubview(pager)
+        view.addSubview(pageLabel)
+        accessibilityNext.setTitle("Accessibility next page", for: .normal)
+        accessibilityNext.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            let accepted = self.pager.accessibilityScroll(.left)
+            self.accessibilityNext.accessibilityValue = accepted ? "Handled" : "Unhandled"
+        }, for: .touchUpInside)
+        view.addSubview(accessibilityNext)
+        for (index, page) in pages.enumerated() {
+            page.backgroundColor = index.isMultiple(of: 2) ? .systemGreen : .systemCyan
+            page.contentInsetAdjustmentBehavior = .never
+            pager.addSubview(page)
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let top = view.safeAreaInsets.top
+        pageLabel.frame = CGRect(x: 16, y: top, width: 160, height: 32)
+        accessibilityNext.frame = CGRect(x: 160, y: top, width: 250, height: 44)
+        pager.frame = CGRect(x: 0, y: top + 82, width: view.bounds.width,
+                             height: view.bounds.height - top - 116)
+        let size = pager.bounds.size
+        pager.contentSize = CGSize(width: size.width * CGFloat(pages.count), height: size.height)
+        for (index, page) in pages.enumerated() {
+            page.frame = CGRect(x: CGFloat(index) * size.width, y: 0,
+                                width: size.width, height: size.height)
+            page.contentSize = CGSize(width: size.width, height: size.height + 400)
+        }
+        if !positioned, size.width > 0 {
+            positioned = true
+            pager.contentOffset.x = 2 * size.width
+        }
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard scrollView.bounds.width > 0 else { return }
+        pageLabel.text = String(format: "UIKit page %.3f", scrollView.contentOffset.x / scrollView.bounds.width)
     }
 }

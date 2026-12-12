@@ -2,6 +2,8 @@
 //
 // Conforms to docs/MODULE_BOUNDARIES.md, docs/API_FIDELITY.md, and the Flutter baseline.
 
+import 'errors.dart';
+
 /// Signature for callbacks that report changes without arguments.
 typedef VoidCallback = void Function();
 
@@ -61,6 +63,7 @@ mixin class ChangeNotifier implements Listenable {
   ///
   /// Call this method whenever the object changes, to notify any clients the
   /// object may have.
+  @pragma('vm:notify-debugger-on-exception')
   void notifyListeners() {
     if (_isDisposed) {
       throw StateError('Cannot notify listeners on a disposed ChangeNotifier.');
@@ -71,7 +74,16 @@ mixin class ChangeNotifier implements Listenable {
     final localListeners = List<VoidCallback>.of(_listeners);
     for (final listener in localListeners) {
       if (_listeners.contains(listener)) {
-        listener();
+        try {
+          listener();
+        } catch (error, stack) {
+          reportFrameworkError(
+            'listener notification',
+            error,
+            stack,
+            context: 'Notifier: ${Error.safeToString(this)}',
+          );
+        }
       }
     }
   }
@@ -100,6 +112,8 @@ class ValueNotifier<T> extends ChangeNotifier implements ValueListenable<T> {
   @override
   T get value => _value;
 
+  /// Replaces the value and notifies listeners only when it compares unequal
+  /// to the previous value. In-place mutations do not notify listeners.
   set value(T newValue) {
     if (_value == newValue) return;
     _value = newValue;
@@ -112,5 +126,9 @@ class ValueNotifier<T> extends ChangeNotifier implements ValueListenable<T> {
 
 /// Helper function to get an object's runtime type for toString.
 String objectRuntimeType(Object object, String fallback) {
-  return object.runtimeType.toString();
+  try {
+    return object.runtimeType.toString();
+  } catch (_) {
+    return fallback;
+  }
 }

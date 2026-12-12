@@ -6,6 +6,7 @@
 
 import 'dart:collection';
 
+import 'box_constraints.dart';
 import 'layout_node.dart';
 
 /// Coordinates layout execution and dirty-node flushing.
@@ -22,8 +23,19 @@ class LayoutOwner {
       SplayTreeMap<int, SplayTreeMap<int, LayoutNode>>();
   final Map<LayoutNode, _ScheduledLayoutNode> _scheduled = {};
   var _nextSequence = 0;
+  bool _isFlushing = false;
+  LayoutNode? _flushScope;
+  LayoutNode? _failedNode;
+
+  /// The innermost layout node that threw during the most recent drain.
+  LayoutNode? get failedNode => _failedNode;
+
+  void recordLayoutFailure(LayoutNode node) {
+    if (_isFlushing) _failedNode ??= node;
+  }
 
   LayoutNode? _rootNode;
+  BoxConstraints? _stagedRootConstraints;
 
   LayoutNode? get rootNode => _rootNode;
 
@@ -32,6 +44,7 @@ class LayoutOwner {
     if (_rootNode != null) {
       _rootNode!.detach();
     }
+    _stagedRootConstraints = null;
     _rootNode = value;
     if (_rootNode != null) {
       _rootNode!.attach(this);
@@ -40,6 +53,67 @@ class LayoutOwner {
 
   bool get hasPendingLayout => _scheduled.isNotEmpty;
   int get pendingLayoutCount => _scheduled.length;
+
+  bool hasWorkAffecting(LayoutNode scope) =>
+      _stagedRootConstraints != null ||
+      _scheduled.keys.any(
+        (node) =>
+            identical(node.owner, this) &&
+            node.needsLayout &&
+            (_inside(node, scope) || _inside(scope, node)),
+      );
+
+  /// Whether the ordinary layout drain can run without leaving [scope].
+  bool workIsConfinedTo(LayoutNode scope) =>
+      !_isFlushing &&
+      _stagedRootConstraints == null &&
+      identical(scope.owner, this) &&
+      _scheduled.keys.every(
+        (node) =>
+            node.owner != this || !node.needsLayout || _inside(node, scope),
+      );
+
+  static bool _inside(LayoutNode node, LayoutNode scope) {
+    for (
+      LayoutNode? current = node;
+      current != null;
+      current = current.parent
+    ) {
+      if (identical(current, scope)) return true;
+    }
+    return false;
+  }
+
+  /// Stages the latest finite viewport for the canonical layout step.
+  ///
+  /// First layout has no prior constraints. Failed requests remain staged until
+  /// successful root layout; staging never executes or publishes geometry.
+  void stageRootConstraints(BoxConstraints constraints) {
+    if (_isFlushing) {
+      throw StateError('Cannot stage root constraints during layout.');
+    }
+    final root = _rootNode;
+    if (root == null || root.owner != this) {
+      throw StateError('Root constraints require an attached root.');
+    }
+    if (!constraints.isNormalized ||
+        !constraints.hasBoundedWidth ||
+        !constraints.hasBoundedHeight) {
+      throw ArgumentError.value(
+        constraints,
+        'constraints',
+        'Finite root constraints required',
+      );
+    }
+    if (_stagedRootConstraints == null && root.constraints == constraints) {
+      return;
+    }
+
+    _stagedRootConstraints = constraints;
+    root.markNeedsLayout();
+    // A newly attached root is already dirty but has no relayout boundary yet.
+    scheduleLayoutFor(root);
+  }
 
   void scheduleLayoutFor(LayoutNode node) {
     assert(node.owner == this);
@@ -57,7 +131,11 @@ class LayoutOwner {
     );
     _scheduled[node] = record;
     _bucket(record.depth)[record.sequence] = node;
-    if (shouldWakeRuntime) {
+    // A normal drain consumes this record itself. Scoped preparation cannot
+    // consume escaped work, which still needs the ordinary wake-up.
+    final scope = _flushScope;
+    final escaped = scope != null && !_inside(node, scope);
+    if (escaped || (shouldWakeRuntime && !_isFlushing)) {
       onNeedsLayout?.call();
     }
   }
@@ -82,10 +160,35 @@ class LayoutOwner {
   /// Flushes dirty layout nodes in deterministic shallowest-first order.
   ///
   /// Returns the number of nodes that actually executed layout.
-  int flushLayout({int maxIterations = 1000}) {
+  int flushLayout({int maxIterations = 1000, LayoutNode? scope}) {
+    if (_isFlushing) {
+      throw StateError('LayoutOwner.flushLayout called reentrantly.');
+    }
+    _failedNode = null;
+    _isFlushing = true;
+    _flushScope = scope;
+    try {
+      return _flushLayout(maxIterations, scope);
+    } finally {
+      _isFlushing = false;
+      _flushScope = null;
+    }
+  }
+
+  int _flushLayout(int maxIterations, LayoutNode? scope) {
     var iterations = 0;
     var laidOut = 0;
     while (_scheduled.isNotEmpty) {
+      if (scope != null &&
+          (_stagedRootConstraints != null ||
+              _scheduled.keys.any(
+                (node) =>
+                    node.owner == this &&
+                    node.needsLayout &&
+                    !_inside(node, scope),
+              ))) {
+        throw StateError('Layout escaped the admitted subtree.');
+      }
       iterations++;
       if (iterations > maxIterations) {
         throw StateError(
@@ -114,12 +217,18 @@ class LayoutOwner {
       }
 
       if (node.needsLayout && node.owner == this) {
-        assert(
-          node.constraints != null,
-          'Dirty node queued for layout has null constraints: $node',
-        );
+        final staged = identical(node, _rootNode)
+            ? _stagedRootConstraints
+            : null;
+        final constraints = staged ?? node.constraints;
         try {
-          node.layout(node.constraints!, parentUsesSize: true);
+          if (constraints == null) {
+            throw StateError('Dirty layout node has no constraints: $node');
+          }
+          node.layout(constraints, parentUsesSize: true);
+          if (staged != null && identical(_stagedRootConstraints, staged)) {
+            _stagedRootConstraints = null;
+          }
           laidOut++;
         } catch (_) {
           // A failed layout is still dirty work. Restore the same scheduling

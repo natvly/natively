@@ -2,11 +2,11 @@
 //
 // Conforms to the pinned Flutter 3.47.2 / Dart 3.13.2 compatibility baseline.
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_framework/src/scheduler.dart';
-import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
-
 import 'package:test/test.dart';
 
 class SizeWatcher extends StatelessWidget {
@@ -100,7 +100,144 @@ class UntargetedWatcher extends StatelessWidget {
   }
 }
 
+class _Observe extends StatelessWidget {
+  const _Observe(this.read);
+  final void Function(BuildContext) read;
+
+  @override
+  Widget build(BuildContext context) {
+    read(context);
+    return const SizedBox();
+  }
+}
+
+MediaQueryData _routeData() => snapshotToMediaQueryData(
+  const NativeEnvironmentSnapshot(
+    logicalWidth: 320,
+    logicalHeight: 640,
+    devicePixelRatio: 2,
+    paddingLeft: 0,
+    paddingTop: 20,
+    paddingRight: 0,
+    paddingBottom: 0,
+    viewPaddingLeft: 0,
+    viewPaddingTop: 20,
+    viewPaddingRight: 0,
+    viewPaddingBottom: 0,
+    viewInsetsLeft: 0,
+    viewInsetsTop: 0,
+    viewInsetsRight: 0,
+    viewInsetsBottom: 0,
+    orientation: 0,
+    textDirection: 1,
+  ),
+);
+
 void main() {
+  group('root appearance under partial native route scopes', () {
+    test(
+      'whole and granular lookups retain local geometry and root dependencies',
+      () {
+        final scheduler = DeterministicScheduler();
+        final whole = <MediaQueryData>[];
+        final brightness = <Brightness>[];
+        final contrast = <bool>[];
+        final motion = <bool>[];
+        var sizeBuilds = 0;
+        final route = MediaQuery(
+          data: _routeData(),
+          child: Column(
+            children: [
+              _Observe((context) => whole.add(MediaQuery.of(context))),
+              _Observe(
+                (context) =>
+                    brightness.add(MediaQuery.platformBrightnessOf(context)),
+              ),
+              _Observe(
+                (context) => contrast.add(MediaQuery.highContrastOf(context)),
+              ),
+              _Observe(
+                (context) =>
+                    motion.add(MediaQuery.disableAnimationsOf(context)),
+              ),
+              _Observe((context) {
+                MediaQuery.sizeOf(context);
+                sizeBuilds++;
+              }),
+            ],
+          ),
+        );
+        const initial = MediaQueryData(size: Size(400, 800));
+        final element = MediaQuery(data: initial, child: route).createElement();
+        element.assignScheduler(scheduler);
+        element.mount(null, null);
+        element.update(
+          MediaQuery(
+            data: initial.copyWith(
+              platformBrightness: Brightness.dark,
+              highContrast: true,
+            ),
+            child: route,
+          ),
+        );
+        scheduler.flush();
+        expect(whole.last.size, const Size(320, 640));
+        expect(whole.last.padding.top, 20);
+        expect(whole.last.platformBrightness, Brightness.dark);
+        expect(whole.length, 2);
+        expect(brightness, [Brightness.light, Brightness.dark]);
+        expect(contrast, [false, true]);
+        expect(motion, [false]);
+        expect(sizeBuilds, 1);
+        element.deactivate();
+        element.unmount();
+      },
+    );
+
+    test(
+      'inset transforms preserve provenance; copyWith acquires only explicit aspects',
+      () {
+        final scheduler = DeterministicScheduler();
+        var observed = const MediaQueryData();
+        final observer = _Observe((context) {
+          observed = MediaQuery.maybeOf(context)!;
+        });
+        final partial = _routeData()
+            .removePadding(removeTop: true)
+            .removeViewPadding(removeBottom: true)
+            .removeViewInsets(removeBottom: true)
+            .copyWith(highContrast: false);
+        final route = MediaQuery(data: partial, child: observer);
+        final element = MediaQuery(
+          data: const MediaQueryData(
+            platformBrightness: Brightness.dark,
+            highContrast: true,
+            disableAnimations: true,
+          ),
+          child: route,
+        ).createElement();
+        element.assignScheduler(scheduler);
+        element.mount(null, null);
+        expect(observed.platformBrightness, Brightness.dark);
+        expect(observed.highContrast, isFalse);
+        expect(observed.disableAnimations, isTrue);
+        expect(observed.padding.top, 0);
+        // A public constructor, even with defaults, is a full local override.
+        element.update(
+          MediaQuery(
+            data: const MediaQueryData(platformBrightness: Brightness.dark),
+            child: MediaQuery(data: const MediaQueryData(), child: observer),
+          ),
+        );
+        scheduler.flush();
+        expect(observed.platformBrightness, Brightness.light);
+        expect(observed.highContrast, isFalse);
+        expect(observed.disableAnimations, isFalse);
+        element.deactivate();
+        element.unmount();
+      },
+    );
+  });
   group('MediaQueryData', () {
     test('orientation is derived correctly from size', () {
       const portrait = MediaQueryData(size: Size(390, 844));

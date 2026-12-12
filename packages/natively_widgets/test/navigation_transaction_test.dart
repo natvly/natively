@@ -17,6 +17,40 @@ NavigationRouteSpec<T> route<T>(
 );
 
 void main() {
+  test(
+    'a throwing preparation adapter faults with its original error and stack',
+    () async {
+      final error = StateError('injected preparation adapter failure');
+      final stack = StackTrace.current;
+      final reports = <(String, Object, StackTrace)>[];
+      final nav = NavigationTransactions(
+        epoch: 1,
+        navigatorId: 42,
+        prepare: (_) => Error.throwWithStackTrace(error, stack),
+        acknowledge: (_) =>
+            fail('a throwing adapter cannot acknowledge readiness'),
+        dispose: (_) => fail('faulted navigation cannot prove it may dispose'),
+        diagnostic: (message) => fail('lost original error in $message'),
+        reportException: (context, error, stack) =>
+            reports.add((context, error, stack)),
+      );
+      final operation = nav.push(route<void>('broken'));
+      await Future.wait([
+        expectLater(operation.committed, throwsA(isA<NavigationFailure>())),
+        expectLater(operation.result, throwsA(isA<NavigationFailure>())),
+      ]);
+
+      expect(nav.isFaulted, isTrue);
+      expect(nav.committed, isEmpty);
+      expect(
+        reports.single.$1,
+        contains('Navigator 42 revision 0, transaction 1'),
+      );
+      expect(reports.single.$2, same(error));
+      expect(reports.single.$3.toString(), stack.toString());
+    },
+  );
+
   late NavigationTransactions nav;
   late List<NavigationTransaction> preparations;
   late List<NavigationTransaction> acknowledgements;
@@ -85,6 +119,211 @@ void main() {
     await operation.committed;
   }
 
+  test('a mounted initial tab admits its resolved page only once', () async {
+    final initial = nav.reconcile([route<void>('overview')]);
+    expect(preparations, isEmpty);
+
+    nav.admitResolvedInitialTabPage();
+    expect(
+      preparations.single.desired.single.spec.key,
+      const ValueKey('overview'),
+    );
+    nav.admitResolvedInitialTabPage();
+    await pump();
+    expect(preparations, hasLength(1));
+    acceptAndBegin();
+    commit();
+    await initial;
+
+    final next = nav.push(route<void>('details'));
+    nav.admitResolvedInitialTabPage();
+    expect(preparations, hasLength(1));
+    await pump();
+    expect(preparations.last.desired.last.spec.key, const ValueKey('details'));
+    acceptAndBegin();
+    commit();
+    await next.committed;
+  });
+
+  test('initial tab admission waits for pending policy to redirect', () async {
+    final redirect = Completer<String>();
+    final initial = redirect.future.then(
+      (location) => nav.reconcile([route<void>(location)]),
+    );
+
+    nav.admitResolvedInitialTabPage();
+    await pump();
+    expect(preparations, isEmpty);
+    expect(nav.committed, isEmpty);
+
+    redirect.complete('approved');
+    await pump();
+    expect(
+      preparations.single.desired.single.spec.key,
+      const ValueKey('approved'),
+    );
+    acceptAndBegin();
+    commit();
+    await initial;
+  });
+
+  test(
+    'routed failure admits a rebuilt presenter with stable identities',
+    () async {
+      await seed();
+      final home = nav.committed.single;
+      final pending = nav.reconcile([
+        route<Object?>('home'),
+        route<void>('failed detail'),
+      ]);
+      final failure = expectLater(pending, throwsA(isA<NavigationFailure>()));
+      await pump();
+
+      final tx = nav.active!;
+      expect(tx.desired.first, isNot(same(home)));
+      expect(tx.desired.first.lifetimeId, home.lifetimeId);
+      expect(tx.desired.first.presentationId, home.presentationId);
+
+      nav.accepted(tx.identity);
+      final incoming = tx.desired.last.presentationId;
+      nav.measured(
+        tx.identity,
+        incoming,
+        3,
+        const MediaQueryData(size: Size(320, 480)),
+      );
+      final command = nav.recordContentFailure(
+        incoming,
+        requestPageRollback: true,
+      );
+
+      expect(
+        command,
+        NativeNavigationCommand.failPreparation(tx.identity, incoming, 3),
+      );
+      expect(
+        nav.recordContentFailure(incoming, requestPageRollback: true),
+        isNull,
+      );
+
+      nav.settle(
+        tx.identity,
+        NavigationOutcome.rolledBack,
+        actualRevision: nav.revision,
+        actualPresentations: [home.presentationId],
+        nativeError: -22,
+      );
+
+      await failure;
+      expect(acknowledgements.last.acknowledgesFailedDestination, isTrue);
+      nav.released(tx.identity, tx.releasePresentationIds);
+      expect(nav.committed.single, same(home));
+
+      final retry = nav.reconcile([
+        route<Object?>('home'),
+        route<void>('failed detail'),
+      ]);
+      await pump();
+
+      final retryTx = nav.active!;
+      nav.accepted(retryTx.identity);
+      expect(
+        nav.recordContentFailure(incoming, requestPageRollback: true),
+        isNull,
+      );
+
+      final retryPresentation = retryTx.desired.last.presentationId;
+      expect(
+        nav.recordContentFailure(retryPresentation, requestPageRollback: true),
+        isNull,
+      );
+      nav.measured(
+        retryTx.identity,
+        retryPresentation,
+        1,
+        const MediaQueryData(size: Size(320, 480)),
+      );
+      nav.contentCommitted(retryTx.identity, retryPresentation, 1);
+      nav.began(retryTx.identity);
+      commit();
+
+      await retry;
+      expect(nav.committed.first.lifetimeId, home.lifetimeId);
+      expect(nav.committed.first.presentationId, home.presentationId);
+    },
+  );
+
+  test('routed failure cannot roll back a different presenter', () async {
+    await seed();
+    final home = nav.committed.single;
+    final pending = nav.reconcile([
+      route<Object?>('other home'),
+      route<void>('detail'),
+    ]);
+    await pump();
+
+    final tx = nav.active!;
+    expect(tx.desired.first.lifetimeId, isNot(home.lifetimeId));
+    expect(tx.desired.first.presentationId, isNot(home.presentationId));
+    nav.accepted(tx.identity);
+
+    final incoming = tx.desired.last.presentationId;
+    nav.measured(
+      tx.identity,
+      incoming,
+      1,
+      const MediaQueryData(size: Size(320, 480)),
+    );
+
+    expect(
+      nav.recordContentFailure(incoming, requestPageRollback: true),
+      isNull,
+    );
+    acceptAndBegin();
+    commit();
+    await pending;
+  });
+
+  test(
+    'sheet rebuild retains identity and changed options reject before preparation',
+    () async {
+      await seed();
+      NavigationPresentation options(bool grabber) =>
+          NavigationPresentation.sheet(
+            ios: IOSSheetOptions(prefersGrabberVisible: grabber),
+          );
+      final operation = nav.push(route<int>('sheet', kind: options(true)));
+      await pump();
+      acceptAndBegin();
+      commit();
+      await operation.committed;
+      final original = nav.committed.last;
+      final count = preparations.length;
+      await nav.reconcile([
+        route<Object?>('home'),
+        route<int>('sheet', kind: options(true)),
+      ]);
+      expect(nav.committed.last.presentationId, original.presentationId);
+      expect(nav.committed.last.lifetimeId, original.lifetimeId);
+      expect(preparations.length, count);
+      await expectLater(
+        nav.reconcile([
+          route<Object?>('home'),
+          route<int>('sheet', kind: options(false)),
+        ]),
+        throwsA(isA<NavigationFailure>()),
+      );
+      expect(preparations.length, count);
+      expect(nav.committed.last.presentationId, original.presentationId);
+      final pop = nav.pop(42);
+      await pump();
+      acceptAndBegin();
+      commit();
+      await pop;
+      expect(await operation.result, 42);
+    },
+  );
+
   test('queued routed replacement revalidates the committed top', () async {
     await seed();
     final homeLifetime = nav.committed.single.lifetimeId;
@@ -142,7 +381,9 @@ void main() {
       commit(release: false);
       await pushed.committed;
       expect(retirementRequests, isEmpty);
-      nav.released(nav.active!.identity, nav.active!.releasePresentationIds);
+      // Settlement released the slot; retirement still waits for release.
+      final settled = nav.releasing.single;
+      nav.released(settled.identity, settled.releasePresentationIds);
       expect(retirementRequests, hasLength(1));
       expect(retirementRequests.single.baseRevision, nav.revision);
       expect(retirementRequests.single.transactionId.isOdd, isTrue);
@@ -467,7 +708,9 @@ void main() {
     'preparation delta inserts only the new sheet with its base presenter',
     () async {
       await seed();
-      nav.push(route<void>('sheet', kind: NavigationPresentation.sheet));
+      nav.push(
+        route<void>('sheet', kind: const NavigationPresentation.sheet()),
+      );
       await pump();
       final rootsRequested = <int>[];
       final command = nav.active!.preparationCommand((entry) {
@@ -487,7 +730,7 @@ void main() {
             presentationId: 2,
             rootNodeId: 102,
             presenterId: 1,
-            kind: NavigationPresentation.sheet,
+            kind: NavigationPresentation.sheet(),
           ),
         ),
       ]);
@@ -564,7 +807,7 @@ void main() {
       final priorPreparations = preparations.length;
       final update = nav.reconcile([
         route<Object?>('home'),
-        route<int>('details', kind: NavigationPresentation.sheet),
+        route<int>('details', kind: const NavigationPresentation.sheet()),
       ]);
       await pump();
       expect(preparations.length, priorPreparations + 1);
@@ -611,12 +854,12 @@ void main() {
       final home = nav.committed.single;
 
       final sheet = nav.push(
-        route<int>('sheet', kind: NavigationPresentation.sheet),
+        route<int>('sheet', kind: const NavigationPresentation.sheet()),
       );
       await pump();
       expect(
         nav.active!.desired.last.spec.presentation,
-        NavigationPresentation.sheet,
+        const NavigationPresentation.sheet(),
       );
       expect(
         nav.active!
@@ -639,7 +882,7 @@ void main() {
       expect(await sheet.result, 1);
 
       final standalone = nav.reconcile([
-        route<int>('standalone', kind: NavigationPresentation.sheet),
+        route<int>('standalone', kind: const NavigationPresentation.sheet()),
       ]);
       await expectLater(standalone, throwsA(isA<NavigationFailure>()));
       expect(nav.committed.single.lifetimeId, home.lifetimeId);
@@ -699,6 +942,55 @@ void main() {
     expect(preparations.length, count);
     expect(nav.committed.length, 2);
   });
+  test(
+    'a native Back after settlement and before release is adopted at once',
+    () async {
+      // ADR-0023 (2026-11-17): UIKit may accept Back as soon as a push has
+      // settled. Its native start must not wait for the push's release.
+      await seed();
+      final push = nav.push(route<void>('details'));
+      await pump();
+      acceptAndBegin();
+      final pushed = nav.active!;
+      commit(release: false);
+      await push.committed;
+      expect(nav.revision, 2);
+
+      const identity = NavigationTransactionIdentity(7, 11, 2, 2);
+      expect(nav.startNative(identity, 2, 2), isTrue);
+      nav.settleNative(
+        NativeNavigationEvent.settled(
+          identity,
+          NavigationOutcome.committed,
+          3,
+          0,
+          [
+            const NativeNavigationPresentation(
+              lifetimeId: 1,
+              presentationId: 1,
+              rootNodeId: 101,
+              presenterId: 0,
+              kind: NavigationPresentation.page,
+            ),
+          ],
+        ),
+        (entry) => 100 + entry.lifetimeId,
+      );
+      expect(nav.isFaulted, isFalse);
+      expect(nav.committed.map((e) => e.lifetimeId), [1]);
+      expect(nav.revision, 3);
+      expect(nav.releasing.length, 2);
+
+      // Each release disposes only its own exits, exactly once.
+      nav.released(pushed.identity, pushed.releasePresentationIds);
+      expect(disposed, isEmpty);
+      nav.released(identity, const [2]);
+      expect(disposed, [2]);
+      expect(nav.releasing, isEmpty);
+      expect(nav.isFaulted, isFalse);
+    },
+  );
+
   for (final mismatch in ['root', 'lifetime', 'presenter', 'kind']) {
     test(
       'native settlement rejects a mismatched $mismatch before adoption',
@@ -724,7 +1016,7 @@ void main() {
                 rootNodeId: mismatch == 'root' ? 999 : 101,
                 presenterId: mismatch == 'presenter' ? 99 : 0,
                 kind: mismatch == 'kind'
-                    ? NavigationPresentation.sheet
+                    ? const NavigationPresentation.sheet()
                     : NavigationPresentation.page,
               ),
             ],
@@ -880,8 +1172,9 @@ void main() {
     },
   );
   test(
-    'queue remains held after settlement until exact native release',
+    'queued work starts at settlement while its release is pending',
     () async {
+      // ADR-0023 (2026-11-17): settlement, not release, frees the slot.
       await seed();
       final first = nav.push(route<int>('a'));
       await pump();
@@ -891,11 +1184,12 @@ void main() {
       commit(release: false);
       await first.committed;
       await pump();
-      expect(preparations.length, 2);
-      expect(nav.active!.identity, identity);
-      nav.released(identity, const []);
-      await pump();
       expect(preparations.length, 3);
+      expect(nav.active!.identity, isNot(identity));
+      expect(nav.releasing.single.identity, identity);
+      nav.released(identity, const []);
+      expect(nav.releasing, isEmpty);
+      expect(nav.isFaulted, isFalse);
     },
   );
   test(
@@ -941,7 +1235,7 @@ void main() {
     'invalid topology is rejected before ID allocation/native work',
     () async {
       final op = nav.push(
-        route<int>('bad', kind: NavigationPresentation.sheet),
+        route<int>('bad', kind: const NavigationPresentation.sheet()),
       );
       await Future.wait([
         expectLater(op.committed, throwsA(isA<NavigationFailure>())),
@@ -991,6 +1285,84 @@ void main() {
       nav.released(tx.identity, tx.releasePresentationIds);
       await failures;
       expect(disposed, [2]);
+      expect(nav.revision, 1);
+    },
+  );
+  test(
+    'independent rollback names the operation and restored state; a later push commits',
+    () async {
+      await seed();
+      final op = nav.push(route<int>('a'));
+      NavigationFailure? failure;
+      final failed = op.committed.then<void>(
+        (_) => fail('A rolled-back push must not commit'),
+        onError: (Object error) => failure = error as NavigationFailure,
+      );
+      final resultFailed = expectLater(
+        op.result,
+        throwsA(isA<NavigationFailure>()),
+      );
+      await pump();
+      acceptAndBegin();
+      final tx = nav.active!;
+      final incoming = tx.incomingPresentationIds.single;
+      nav.settle(
+        tx.identity,
+        NavigationOutcome.rolledBack,
+        actualRevision: 1,
+        actualPresentations: [nav.committed.first.presentationId],
+        nativeError: -22,
+      );
+      nav.released(tx.identity, tx.releasePresentationIds);
+      await failed;
+      await resultFailed;
+      expect(failure!.outcome, NavigationOutcome.rolledBack);
+      expect(failure!.isCancellation, isFalse);
+      expect(
+        failure!.message,
+        allOf(
+          contains('push of page presentation $incoming'),
+          contains('transaction ${tx.identity.transactionId}'),
+          contains('native error -22'),
+          contains('restored at revision 1'),
+        ),
+      );
+
+      // Recovery restored a usable committed state.
+      final next = nav.push(route<int>('b'));
+      await pump();
+      acceptAndBegin();
+      commit();
+      await next.committed;
+      expect(nav.committed, hasLength(2));
+      expect(nav.revision, 2);
+    },
+  );
+  test(
+    'platform cancellation of a push is reported as a cancellation',
+    () async {
+      await seed();
+      final op = nav.push(route<int>('a'));
+      NavigationFailure? failure;
+      final failed = op.committed.then<void>(
+        (_) => fail('A cancelled push must not commit'),
+        onError: (Object error) => failure = error as NavigationFailure,
+      );
+      unawaited(op.result.then<void>((_) {}, onError: (_) {}));
+      await pump();
+      acceptAndBegin();
+      final tx = nav.active!;
+      nav.settle(
+        tx.identity,
+        NavigationOutcome.cancelled,
+        actualRevision: 1,
+        actualPresentations: [nav.committed.first.presentationId],
+      );
+      nav.released(tx.identity, tx.releasePresentationIds);
+      await failed;
+      expect(failure!.isCancellation, isTrue);
+      expect(failure!.message, contains('was cancelled by the platform'));
+      expect(failure!.message, isNot(contains('failed')));
       expect(nav.revision, 1);
     },
   );
@@ -1046,7 +1418,7 @@ void main() {
     acceptAndBegin();
     commit(release: false);
     await pop;
-    nav.released(nav.active!.identity, [999]);
+    nav.released(nav.releasing.single.identity, [999]);
     expect(nav.isFaulted, isTrue);
     expect(disposed, isEmpty);
   });
@@ -1162,7 +1534,7 @@ void main() {
       commit();
       final page = nav.committed.last;
       final sheet = nav.push(
-        route<int>('sheet', kind: NavigationPresentation.sheet),
+        route<int>('sheet', kind: const NavigationPresentation.sheet()),
       );
       await pump();
       acceptAndBegin();
@@ -1257,7 +1629,7 @@ void main() {
     () async {
       await seed();
       final sheet = nav.push(
-        route<int>('sheet', kind: NavigationPresentation.sheet),
+        route<int>('sheet', kind: const NavigationPresentation.sheet()),
       );
       await pump();
       final next = nav.push(route<int>('later'));
@@ -1329,11 +1701,12 @@ void main() {
       await pop;
       await pump();
       expect(next, isNotNull);
-      expect(nav.active, tx);
-      expect(preparations.length, 3);
+      // The reentrant push starts at settlement, before the pop's release.
+      expect(nav.releasing.single, same(tx));
+      expect(nav.active!.sourceRevision, 3);
       nav.released(tx.identity, tx.releasePresentationIds);
       await pump();
-      expect(nav.active!.sourceRevision, 3);
+      expect(nav.releasing, isEmpty);
       expect(nav.active!.identity.baseRevision, 3);
       acceptAndBegin();
       commit();

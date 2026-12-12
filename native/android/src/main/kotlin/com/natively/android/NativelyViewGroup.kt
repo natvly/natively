@@ -23,20 +23,41 @@ open class NativelyViewGroup @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
-    private var publicationBlockedChild: View? = null
+    internal var hostedPreferredWidth: Double? = null
+    internal var listTileChildSlot: Int? = null
+    internal var hostedPreferredHeight: Double? = null
+
+    // Only sheet presentation wrappers return Dart content extent to Material.
+    // The offer is captured before measuring children and never from their size.
+    internal var measuresSheetContent = false
+    internal var fillsSheetViewport = false
+    internal var sheetMeasureOffer: Pair<Int, Int>? = null
+        private set
+
+    private val publicationBlockedChildren = mutableSetOf<View>()
     private var consumingBlockedTouch = false
     private var inputBlocked = false
     private var consumingOwnTouch = false
+
+    // Presentation measurement supplies only the content coordinate origin.
+    // Canonical child frames and sizes remain Dart-owned.
+    internal var presentationContentOrigin = android.graphics.Point()
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
 
     /** Rejects new touch streams in one held old branch without disturbing a
      * stream already dispatched to a platform owner before publication OPEN. */
     fun blockPublishedChildInput(child: View) {
         require(child.parent === this)
-        publicationBlockedChild = child
+        publicationBlockedChildren.add(child)
     }
 
-    fun clearPublishedChildInput() {
-        publicationBlockedChild = null
+    fun clearPublishedChildInput(child: View? = null) {
+        if (child == null) publicationBlockedChildren.clear()
+        else publicationBlockedChildren.remove(child)
         consumingBlockedTouch = false
     }
 
@@ -49,10 +70,11 @@ open class NativelyViewGroup @JvmOverloads constructor(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             consumingOwnTouch = inputBlocked
-            val child = publicationBlockedChild
-            consumingBlockedTouch = child != null &&
-                event.x >= child.left && event.x < child.right &&
-                event.y >= child.top && event.y < child.bottom
+            consumingBlockedTouch = publicationBlockedChildren.any { child ->
+                child.parent === this &&
+                    event.x >= child.left && event.x < child.right &&
+                    event.y >= child.top && event.y < child.bottom
+            }
         }
         if (consumingOwnTouch || consumingBlockedTouch) {
             if (event.actionMasked == MotionEvent.ACTION_UP ||
@@ -76,6 +98,22 @@ open class NativelyViewGroup @JvmOverloads constructor(
         // applied in dispatchDraw() from clipBehavior/customClipPath below.
         clipChildren = false
         clipToPadding = false
+
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            setWindowInsetsAnimationCallback(object : android.view.WindowInsetsAnimation.Callback(
+                DISPATCH_MODE_CONTINUE_ON_SUBTREE
+            ) {
+                override fun onProgress(
+                    insets: android.view.WindowInsets,
+                    runningAnimations: MutableList<android.view.WindowInsetsAnimation>
+                ): android.view.WindowInsets {
+                    if (this@NativelyViewGroup === NativelyAndroidHost.shared.rootView) {
+                        NativelyAndroidHost.shared.onWindowInsetsChanged(insets)
+                    }
+                    return insets
+                }
+            })
+        }
     }
 
     /**
@@ -112,6 +150,11 @@ open class NativelyViewGroup @JvmOverloads constructor(
      * Measures children with exact constraints determined by Dart layout.
      */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (measuresSheetContent) {
+            check(MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED &&
+                MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED)
+            sheetMeasureOffer = MeasureSpec.getSize(widthMeasureSpec) to MeasureSpec.getSize(heightMeasureSpec)
+        }
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             if (child.visibility == GONE) continue
@@ -130,7 +173,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
         }
 
         val width = getDefaultSize(suggestedMinimumWidth, widthMeasureSpec)
-        val height = getDefaultSize(suggestedMinimumHeight, heightMeasureSpec)
+        val height = if (measuresSheetContent && !fillsSheetViewport && childCount > 0) {
+            resolveSize(getChildAt(0).measuredHeight, heightMeasureSpec)
+        } else getDefaultSize(suggestedMinimumHeight, heightMeasureSpec)
         setMeasuredDimension(width, height)
     }
 
@@ -146,7 +191,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
             if (lp?.fillsPresentationBounds == true) {
                 child.layout(0, 0, r - l, b - t)
             } else if (lp != null) {
-                child.layout(lp.x, lp.y, lp.x + lp.width, lp.y + lp.height)
+                val x = lp.x + presentationContentOrigin.x
+                val y = lp.y + presentationContentOrigin.y
+                child.layout(x, y, x + lp.width, y + lp.height)
             }
         }
         // A native container can move the viewport without resizing it.
@@ -159,6 +206,27 @@ open class NativelyViewGroup @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         if (this === NativelyAndroidHost.shared.rootView) {
             NativelyAndroidHost.shared.updateEnvironment()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.refreshMeasurementEnvironment()
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.refreshMeasurementEnvironment()
+        }
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus && this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.refreshMeasurementEnvironment()
         }
     }
 
@@ -265,6 +333,16 @@ open class NativelyViewGroup @JvmOverloads constructor(
         lp.width = width
         lp.height = height
         child.layoutParams = lp
-        child.layout(x, y, x + width, y + height)
+        val localX = x + presentationContentOrigin.x
+        val localY = y + presentationContentOrigin.y
+
+        // Measure at the committed allocation before layout. Otherwise TextView
+        // can record its previous wrapping in a display list; a later measure at
+        // unchanged bounds need not invalidate that recorded content.
+        child.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+        )
+        child.layout(localX, localY, localX + width, localY + height)
     }
 }

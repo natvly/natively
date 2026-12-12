@@ -30,6 +30,43 @@ The driver method itself does not need to change.
 
 ## Decision
 
+### Router-wide guard amendment
+
+Owner-approved on 2026-11-28. The built-in Router accepts
+`RouteGuard? guard` and exposes the same value through `Router.guard`. It uses
+the existing `FutureOr<String?> Function(NativeRouteState)` contract.
+
+After matching each candidate, Router calls its guard with the leaf's
+immutable state. The state contains the full canonical destination and all
+decoded path and query parameters. A null result continues to the candidate's
+route guards in root-to-leaf order. A redirect skips all remaining guards for
+that candidate and restarts the same order on the new match, regardless of
+which guard redirected. A request resolved through a Router without any
+applicable guards still returns synchronously.
+
+The [unmatched-location amendment](0030-router-location-and-driver-contract.md)
+also runs the Router-wide guard before an unmatched page can render. Its state
+has the requested URI and no path captures. Route-level guards require a full
+match, and authored redirects still require a declared destination.
+
+Default-location startup, configured incoming links, location and name
+operations, and policy refresh use this same evaluator. Constructor
+validation, named-location generation and route diagnostics may match a
+location without evaluating policy. A refresh retries a pending original
+intent when eligible, or evaluates the current routed location. The guard
+belongs to the Router instance, so a separately owned Router applies its own
+policy. Direct imperative pushes and replacements, and native Back or dismissal
+of an existing route, retain their existing ownership and do not go through
+location resolution.
+
+Existing abstractions inspected include `RouteGuard`, `NativeRouteState`,
+`Router._resolvePolicy`, Navigator request generations, the redirected-intent
+retry, and the refresh subscription. The built-in Router owns guard order and
+matching. Navigator keeps lifecycle, settlement and result ownership. UIKit
+and Android keep presentation and interaction ownership. This amendment adds
+one optional parameter to the existing evaluator. It needs no new abstraction,
+driver method, native capability, mutation, or refresh path.
+
 The accepted public shape, shown as a contract sketch rather than implemented code, is:
 
 ```dart
@@ -55,6 +92,7 @@ The accepted built-in Router constructor additionally admits:
 ```dart
 Router({
   // Existing parameters remain unchanged.
+  RouteGuard? guard,
   Listenable? refreshListenable,
 });
 ```
@@ -106,8 +144,8 @@ channel specified below.
    There is no public `deny()` result or `RouterPolicyFailureReason.denied`:
    ordinary access rejection redirects to an appropriate destination. A guard
    may throw an exceptional error; it is not a third normal policy outcome.
-3. Match a candidate, then run its ancestor guards root-to-leaf, one at a
-   time. A redirect rematches from the root and restarts that ordering while
+3. Match a candidate, then run the Router guard and its route guards
+   root-to-leaf, one at a time. A redirect rematches from the root and restarts that ordering while
    preserving the original operation kind. Detect a repeated `(canonical URI,
    matched-definition ancestry, original kind)` key as a cycle. Canonical URI
    uses ADR-0030's matched path spelling and sorted query-name order while

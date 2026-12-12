@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:natively_cli/natively_cli.dart';
 import 'package:test/test.dart';
@@ -44,6 +45,21 @@ void main() {
         expect(pubspecContent, contains('natively:\n  assets:\n    - assets/'));
         expect(Directory('${projectDir.path}/assets').existsSync(), isTrue);
 
+        // Vendored packages keep the files their own pubspecs declare.
+        final widgets =
+            '${projectDir.path}/natively_sdk/packages/natively_widgets';
+        final widgetsPubspec = File('$widgets/pubspec.yaml').readAsStringSync();
+        for (final match in RegExp(
+          r'^\s*-\s*(?:asset:\s*)?(assets/\S+)',
+          multiLine: true,
+        ).allMatches(widgetsPubspec)) {
+          expect(
+            File('$widgets/${match.group(1)}').existsSync(),
+            isTrue,
+            reason: '${match.group(1)} is declared but not vendored',
+          );
+        }
+
         // Check lib/main.dart
         final mainDart = File('${projectDir.path}/lib/main.dart');
         expect(mainDart.existsSync(), isTrue);
@@ -84,17 +100,103 @@ void main() {
           androidManifest.readAsStringSync(),
           contains('android:label="My Cool App"'),
         );
+        expect(
+          androidManifest.readAsStringSync(),
+          contains('android:supportsRtl="true"'),
+        );
+        expect(
+          androidManifest.readAsStringSync(),
+          contains('uiMode|assetsPaths'),
+        );
 
         final androidBuild = File(
           '${projectDir.path}/android/app/build.gradle.kts',
         ).readAsStringSync();
         expect(androidBuild, contains('namespace = "com.example.mycoolapp"'));
+        expect(androidBuild, contains('compileSdk = 37'));
+        expect(
+          androidBuild,
+          contains('id("org.jetbrains.kotlin.plugin.compose")'),
+        );
+        expect(androidBuild, contains('buildFeatures { compose = true }'));
+        expect(
+          androidBuild,
+          contains('androidx.compose.material3:material3:1.5.0-beta02'),
+        );
+        expect(
+          File(
+            '${projectDir.path}/android/settings.gradle.kts',
+          ).readAsStringSync(),
+          contains(
+            'id("org.jetbrains.kotlin.plugin.compose") version "2.4.0" apply false',
+          ),
+        );
+        expect(
+          File(
+            '${projectDir.path}/natively_sdk/native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt',
+          ).existsSync(),
+          isTrue,
+        );
+        expect(
+          File(
+            '${projectDir.path}/natively_sdk/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift',
+          ).readAsStringSync(),
+          contains('struct NativelyNativeMenu'),
+        );
+
         expect(
           androidBuild,
           contains('applicationId = "com.example.mycoolapp"'),
         );
         expect(androidBuild, isNot(contains('com.example.my_cool_app')));
         expect(androidBuild, contains('proguardFiles("proguard-rules.pro")'));
+        expect(
+          androidBuild,
+          contains('com.google.android.material:material:1.14.0'),
+        );
+        expect(
+          androidBuild,
+          contains(
+            'res.srcDir("../../natively_sdk/native/android/src/main/res")',
+          ),
+        );
+        for (final size in ['medium', 'large']) {
+          final layout = File(
+            '${projectDir.path}/natively_sdk/native/android/src/main/res/layout/natively_appbar_$size.xml',
+          ).readAsStringSync();
+          expect(
+            layout,
+            contains('app:toolbarId="@id/natively_appbar_toolbar"'),
+          );
+        }
+        expect(
+          File(
+            '${projectDir.path}/natively_sdk/native/android/src/main/res/values/natively_appbar_ids.xml',
+          ).existsSync(),
+          isTrue,
+        );
+
+        for (final qualifier in ['values', 'values-night']) {
+          final styles = File(
+            '${projectDir.path}/android/app/src/main/res/$qualifier/styles.xml',
+          ).readAsStringSync();
+          expect(
+            styles,
+            contains('Theme.Material3Expressive.DayNight.NoActionBar'),
+          );
+          expect(styles, contains('?attr/colorSurface'));
+          expect(
+            styles,
+            contains('Widget.Material3Expressive.SearchView.AppBarWithSearch'),
+          );
+          if (qualifier == 'values') {
+            expect(styles, contains('NativelyAppBarSearchTheme'));
+            expect(
+              styles,
+              contains('ThemeOverlay.Material3Expressive.AppBarWithSearch'),
+            );
+          }
+        }
 
         // Debug acceptance activities must compile outside the source checkout.
         const sharedProbePath =
@@ -121,6 +223,14 @@ void main() {
           androidKeepRules.readAsStringSync(),
           contains('com.natively.android.NativelyAndroidBridge'),
         );
+        final generatedAndroidBridge = File(
+          '${projectDir.path}/natively_sdk/native/android/src/main/kotlin/com/natively/android/NativelyAndroidBridge.kt',
+        ).readAsStringSync();
+        expect(
+          generatedAndroidBridge,
+          contains('@Keep\nobject NativelyAndroidBridge'),
+        );
+
         final generatedIngressJni = File(
           '${projectDir.path}/natively_sdk/native/android/src/main/cpp/natively_android_jni.cpp',
         ).readAsStringSync();
@@ -163,9 +273,31 @@ void main() {
           File('${projectDir.path}/ios/Runner/AppDelegate.swift').existsSync(),
           isTrue,
         );
+        // Counter's bootstrap is the generator's current source of truth. Protect the
+        // complete controller, including both root and measured-route commits
+        // during rotation, rather than maintaining another template.
+        final cliSource = File.fromUri(
+          (await Isolate.resolvePackageUri(
+            Uri.parse('package:natively_cli/natively_cli.dart'),
+          ))!,
+        ).parent.parent.parent.parent;
+        final sourceBootstrap = File(
+          '${cliSource.path}/examples/counter/ios/Runner/AppDelegate.swift',
+        ).readAsStringSync();
+        expect(
+          File(
+            '${projectDir.path}/ios/Runner/AppDelegate.swift',
+          ).readAsStringSync(),
+          sourceBootstrap,
+        );
         final infoPlist = File('${projectDir.path}/ios/Runner/Info.plist');
         expect(infoPlist.existsSync(), isTrue);
         final infoPlistContent = infoPlist.readAsStringSync();
+        // Generated apps must not opt out of the native Liquid Glass appearance.
+        expect(
+          infoPlistContent,
+          isNot(contains('UIDesignRequiresCompatibility')),
+        );
         expect(
           infoPlistContent,
           contains(
@@ -201,12 +333,13 @@ void main() {
           ).existsSync(),
           isTrue,
         );
-        for (final source in [
-          'NativelyTextStyleResolver.swift',
-          'NativelyMeasurementHost.swift',
-          'NativelyNavigationTransaction.swift',
-          'NativelyPageNavigation.swift',
-        ]) {
+        final nativeSources =
+            Directory('${cliSource.path}/native/ios/Sources/NativelyIos')
+                .listSync()
+                .whereType<File>()
+                .where((file) => file.path.endsWith('.swift'));
+        for (final file in nativeSources) {
+          final source = file.uri.pathSegments.last;
           expect(xcodeProject, contains('$source in Sources'));
           expect(
             File(
@@ -214,6 +347,23 @@ void main() {
             ).existsSync(),
             isTrue,
           );
+          // Counter is the create template; every maintained example must
+          // compile that same native host inventory without scratch insertion.
+          for (final example in [
+            'counter',
+            'chat',
+            'image_composition',
+            'scroll_parity',
+          ]) {
+            final maintainedProject = File(
+              '${cliSource.path}/examples/$example/ios/Runner.xcodeproj/project.pbxproj',
+            ).readAsStringSync();
+            expect(
+              maintainedProject,
+              contains('$source in Sources'),
+              reason: '$example omits native source $source',
+            );
+          }
         }
         final scheme = File(
           '${projectDir.path}/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme',

@@ -26,6 +26,9 @@ jobs:
       - name: Resolve CLI dependencies
         run: dart pub get
 
+      - name: Verify recorded icon catalogues
+        run: dart test test/tool/sf_symbols_availability_test.dart
+
       - name: Cold managed-runtime and generated iOS build acceptance
         run: ./tool/accept_generated.sh ios
 
@@ -100,8 +103,8 @@ jobs:
         env:
           NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results
         run: |
-          python3 tool/test_generated_ios_report.py
-          python3 tool/test_generated_ios.py
+          dart test test/tool/ios_acceptance_selection_test.dart
+          dart run tool/test_generated_ios.dart
 
       - name: Upload iOS acceptance results
         if: always()
@@ -113,7 +116,8 @@ jobs:
   android:
     name: Android Native Acceptance
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Includes one extra fixture APK build for the AppBar selection.
+    timeout-minutes: 40
 
     steps:
       - name: Checkout Natively
@@ -177,7 +181,8 @@ jobs:
           emulator-build: 16428233 # 37.2.12, as recorded in the failing run
           # API 24+ enforces a 6 GiB minimum, regardless of a smaller disk-size.
           disk-size: 6G
-          disable-animations: true
+          # Native acceptance observes Material ripple and transition feedback.
+          disable-animations: false
           working-directory: ${{ env.NATIVELY_ACCEPTANCE_APP }}/android
           script: bash "$GITHUB_WORKSPACE/tool/test_generated_android.sh"
 
@@ -194,3 +199,4 @@ jobs:
             ${{ runner.temp }}/android-acceptance-window.txt
             ${{ runner.temp }}/android-acceptance-activity.txt
             ${{ runner.temp }}/android-acceptance-outcome.json
+            ${{ runner.temp }}/android-selections/

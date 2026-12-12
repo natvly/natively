@@ -55,7 +55,7 @@ final class AppLinkConfiguration {
     return AppLinkConfiguration._(List.unmodifiable(entries));
   }
 
-  /// Maps one unmodified external URI to ADR-0030's path/query location.
+  /// Maps an external URI to an application path with its query and fragment.
   Uri map(String externalUri) {
     if (externalUri.isEmpty ||
         RegExp(r'%(?![0-9A-Fa-f]{2})').hasMatch(externalUri)) {
@@ -63,7 +63,7 @@ final class AppLinkConfiguration {
     }
 
     final match = RegExp(
-      r'^https://([^/?#]+)(/[^?#]*)?(\?[^#]*)?$',
+      r'^https://([^/?#]+)(/[^?#]*)?(\?[^#]*)?(#.*)?$',
       caseSensitive: false,
     ).firstMatch(externalUri);
     if (match == null) {
@@ -78,7 +78,6 @@ final class AppLinkConfiguration {
         authority.contains(':') ||
         uri.userInfo.isNotEmpty ||
         uri.hasPort ||
-        uri.hasFragment ||
         !_isDnsHost(uri.host)) {
       throw const FormatException('Unsupported external URI authority.');
     }
@@ -103,11 +102,10 @@ final class AppLinkConfiguration {
           ? rawPath
           : rawPath.substring(entry.pathPrefix.length);
       final location = Uri.parse(
-        '${path.isEmpty ? '/' : path}${match.group(3) ?? ''}',
+        '${path.isEmpty ? '/' : path}${match.group(3) ?? ''}${match.group(4) ?? ''}',
       );
       if (location.hasScheme ||
           location.hasAuthority ||
-          location.hasFragment ||
           !location.path.startsWith('/')) {
         throw const FormatException('Invalid mapped application location.');
       }

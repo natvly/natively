@@ -144,6 +144,28 @@ void main() {
   });
 
   group('ChangeNotifier and ValueNotifier', () {
+    test(
+      'a failed listener reports its cause and later listeners still run',
+      () {
+        final notifier = ValueNotifier<int>(0);
+        final error = StateError('reject this notification');
+        final stack = StackTrace.current;
+        final reports = <FrameworkErrorDetails>[];
+        final values = <int>[];
+        setFrameworkErrorObserver(reports.add);
+        addTearDown(() => setFrameworkErrorObserver(null));
+        notifier.addListener(() => Error.throwWithStackTrace(error, stack));
+        notifier.addListener(() => values.add(notifier.value));
+
+        notifier.value = 1;
+
+        expect(values, [1]);
+        expect(reports.single.exception, same(error));
+        expect(reports.single.stack, same(stack));
+        expect(reports.single.context, contains('ValueNotifier<int>'));
+      },
+    );
+
     test('duplicate listener registrations require matching removals', () {
       final notifier = ChangeNotifier();
       var count = 0;

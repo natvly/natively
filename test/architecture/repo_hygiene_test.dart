@@ -707,6 +707,31 @@ library;
         },
       );
 
+      test(
+        'allows deprecation metadata on exports but rejects declarations',
+        () {
+          const metadata = "@Deprecated('Use Current.')\n";
+          const target = 'packages/natively/lib/natively.dart';
+
+          expect(
+            validatePhase0BarrelContent(
+              'natively',
+              "${metadata}export 'src/current.dart' show Old;",
+              target,
+            ),
+            isEmpty,
+          );
+          expect(
+            validatePhase0BarrelContent(
+              'natively',
+              '${metadata}class Old {}',
+              target,
+            ),
+            isNotEmpty,
+          );
+        },
+      );
+
       test('accepts canonical Phase 0 layout barrel content with comments', () {
         const validBarrel = '''
 /// Natively Layout library.

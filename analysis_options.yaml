@@ -28,6 +28,21 @@ analyzer:
     # The separate Flutter package is compiled/tested by the navigation-oracle
     # CI job using the pinned Flutter SDK, not the standalone Dart SDK.
     - tool/flutter_navigation_oracle/test/**
+    - tool/flutter_divider_oracle/test/**
+    - tool/flutter_implicit_animation_oracle/test/**
+    - tool/flutter_page_view_oracle/test/**
+    # These separately packaged Flutter oracles resolve and run with Flutter.
+    - docs/tasks/**/oracle/**
+    # Standalone snapshots belong to their recorded probe applications.
+    - docs/tasks/app_bar_native_menu_2026-11-03/**/application-corrected/lib/manual_acceptance.dart
+    - docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/proposal-inputs.dart
+    - docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/examples/main.dart
+    - docs/tasks/ordinary_button_styling_2026-11-05/examples/**
+    - docs/tasks/ordinary_button_styling_2026-11-05/**/examples/**
+    # Local generated projects and scratch copies are ignored by Git.
+    - examples/navigation/**
+    - examples/sample/**
+    - tmp/**
     - build/**
     - android/**
     - ios/**

@@ -157,6 +157,23 @@ Required behaviour:
 
 The gate establishes the contracts. Concrete Phase 4 widgets will be responsible for marking the correct native invalidation when their desired host state changes.
 
+Primary-scroll selection is invalidated by its inputs, separately from native
+membership. Candidate mount/removal/candidacy and managed AppBar mount/removal or
+large-title changes invalidate the affected presentation boundary. Retained keyed
+branch reordering inspects the moved branches for selection inputs after the
+new child order is published. The boundary
+reference survives logical detachment solely to notify the surviving route on
+removal; it is not a second membership registry. Presentation roles are fixed for
+an Element lifetime, so replacing a boundary reconciles its selection inputs
+through their ordinary mount/removal events. A platform change invalidates all
+routes; a metric-only context change does not invalidate primary selection.
+
+Lazy range changes still request full native materialisation for membership
+changes, but do not invalidate unrelated primary-scroll layout. A newly mounted
+nested scroll validates the existing large-title restriction in its own first
+layout; standard chrome does not reselect the outer candidate for nested churn.
+See the [2026-10-23 measurements](tasks/stage_3_appbar_evidence/primary_scroll_invalidation_2026-10-23/README.md).
+
 ---
 
 ## 6. Structural Sharing Strategy
@@ -553,7 +570,7 @@ The local workload exercises `DelegateNativeTreeMaterializer.materialiseIncremen
 
 The native host still constructs shadow registry/hierarchy state for atomic validation; native validation therefore retains tree-size cost. The Dart local-update path is incremental, but this does not establish end-to-end O(k) UIKit performance. Representative UIKit performance and allocation profiling remain open.
 
-The real Flutter Zero Counter simulator acceptance in `example/counter` proves UIKit action ingress, deferred Dart setState, one-node materialisation, one second render commit and retained UILabel/UIButton object identity. It is a correctness test, not a representative device performance benchmark. The feasibility spike under `spikes/flutter_zero/spike_app` remains dedicated to Phase -1 feasibility and does not host Phase 4 acceptance. See `phase_4_implementation_report.md` for the exact trace and validation layers.
+The real Flutter Zero Counter simulator acceptance in `examples/counter` proves UIKit action ingress, deferred Dart setState, one-node materialisation, one second render commit and retained UILabel/UIButton object identity. It is a correctness test, not a representative device performance benchmark. The feasibility spike under `spikes/flutter_zero/spike_app` remains dedicated to Phase -1 feasibility and does not host Phase 4 acceptance. See `phase_4_implementation_report.md` for the exact trace and validation layers.
 
 ### Transport benchmark startup repair — 2026-10-07
 

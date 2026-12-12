@@ -48,7 +48,7 @@ void main() {
     expect(actual.identity, identity);
   });
 
-  test('recovery actions match the cross-language ABI-v5 fixtures', () {
+  test('recovery actions match the cross-language ABI-v9 fixtures', () {
     List<int> fixture(String name) {
       final local = File('test/fixtures/$name.hex');
       final file = local.existsSync()
@@ -80,8 +80,8 @@ void main() {
       ]),
     );
 
-    expect(abort, fixture('publication_abort_v5'));
-    expect(query, fixture('publication_query_status_v5'));
+    expect(abort, fixture('publication_abort_v9'));
+    expect(query, fixture('publication_query_status_v9'));
   });
 
   test('ABORT rejects invalid reason and mismatched body length', () {

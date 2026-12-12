@@ -896,7 +896,7 @@ Implemented surface:
 
 Deferred scope (not exposed as public constructor options until implemented):
 - `prototypeItem`, `itemExtentBuilder`, and unknown/unbounded builder child-count discovery
-- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, shrink-wrapping viewports, restoration, viewport-relative cache extents, and non-default hit-test/drag policies
+- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, restoration, viewport-relative cache extents, and non-default hit-test/drag policies
 - persistent/custom-painted scrollbar thumbs and tracks, thickness/radius styling, notification filtering, explicit scrollbar interaction/orientation, RawScrollbar/CupertinoScrollbar
 - `CustomScrollView`, `SliverList`, `SliverGrid`, `SliverAppBar`, `SliverPersistentHeader`
 - `KeepAlive` / persistent offscreen state retention
@@ -1599,7 +1599,12 @@ and the native host to pop/dismiss the same route twice.
 
 ## Phase 15: Theme and Adaptive Design Systems
 
-**Status: PLANNED; component names and signatures remain proposals.**
+**Status: IN PROGRESS.** The approved minimum theme foundation and first
+experimental Scaffold slice have completed acceptance. Remaining Stage 2 and
+Stage 3 capabilities remain proposals requiring separate approval. See the
+[theme record](tasks/phase_15a_theme_foundation_preimplementation.md),
+[rotation correction](tasks/phase_15_ios_rotation.md) and
+[final Scaffold acceptance](tasks/phase_15b_scaffold_preimplementation.md#14-approved-android-clipped-viewport-correction).
 
 One phase owns the theme foundation, optional Scaffold, Material 3 Expressive on
 Android and iOS Liquid Glass. Implement in internal stages so the common contracts
@@ -1628,7 +1633,7 @@ without requiring Scaffold. Scaffold does not own routing or a second page stack
 
 Define:
 
-- body, top-bar and bottom-bar slots
+- body, `appBar` and `bottomNavigationBar` generic application-widget slots
 - floating-action placement and page-level overlay coordination
 - safe-area consumption and keyboard-avoidance policies
 - body extension behind translucent bars and explicit content insets
@@ -1682,6 +1687,109 @@ Exit criteria:
 - platform capabilities, fallbacks and accessibility behaviour are documented/tested
 - built-in and third-party routers remain independent of visual design components
 - supported surface documentation distinguishes implemented APIs from proposals
+
+### Stage 3 follow-up: standalone SearchBar
+
+**Status: PLANNED — documentation and bounded native-mapping assessment only,
+2026-11-03. No implementation or API admission approved. Phase 15 remains open.**
+
+Allow an application-positioned search entry in ordinary content, including a
+screen without `AppBar.search` or an AppBar. Preserve every existing AppBar search
+default, placement/entry option and behavior. Reuse the current search controller,
+query events, results composition, retention/disposal and native presentation;
+do not add a search engine, results renderer, navigation coordinator or
+synchronization mechanism.
+
+The [existing AppBar composition plan](reports/appbar-widget-composition-scope-2026-11-03.md#standalone-searchbar--planning-and-native-mapping-assessment)
+contains proposed usage, entry/editor/results distinctions, ownership,
+duplicate-entry rules, platform mappings, runtime limits, bounded probes and the
+approval ledger. The [complete pinned SearchBar audit](API_FIDELITY.md#standalone-searchbar--proposed-api-audit-2026-11-03)
+classifies the Flutter surface; proposed admission is not implemented support.
+ADR-0044's [planning addendum](adr/0044-adaptive-native-appbar-search.md#standalone-searchbar-planning-addendum-2026-11-03--not-approved)
+preserves its accepted decisions, especially retirement of the iOS inline title
+field. Standalone content placement does not admit SearchBar in toolbar slots.
+
+Dependencies: Stage 1 theme/intrinsic invalidation, ordinary Dart layout and
+reconciliation, Phase 13 editing, ADR-0044 search/results/cleanup and Phase 14's
+existing route/presentation ownership. ADR-0045 hosting is relevant precedent,
+not permission to host another editor in an AppBar slot.
+
+Completion requires later approval of the exact public API, content-owner and
+entry association, capability/wire and native compatibility decisions; resolution
+of the listed narrow mapping questions; independent Flutter semantics and native
+references; actual input/accessibility, retained-update, teardown, theme and
+reload/restart evidence on both platforms and declared runtime branches. Repeat
+the complete API audit and update supported-surface status only after checks
+pass. Record deferred/not-admitted properties separately. No checkbox or Phase 15
+exit criterion is completed by this planning entry.
+
+### Separate follow-up: framework error content
+
+**Status: PLANNED; separate investigation and implementation approval required.**
+Record Option B from the
+[ADR-0023 handshake decision](adr/0023-native-navigation-and-routing.md#accepted-correction-current-generation-readiness-and-recovery--2026-10-13)
+as a framework-wide follow-up for error content on application build **and layout**
+exceptions. It is outside the accepted Option C navigation recovery correction
+and is not a prerequisite for that decision's acceptance.
+
+Define which recoverable failures can publish valid framework error content,
+how the original exception remains reported, and what happens if error-content
+layout or native commit also fails. Build-error substitution alone must not be
+claimed as layout-error recovery. Separately decide whether successfully committed
+error content permits a route transition to complete instead of rolling back;
+do not silently change Option C's failed-preparation guarantee. Preserve canonical
+publication, native interaction ownership and current-generation validation.
+No public error-widget API, production implementation or navigation-policy change
+is approved by recording this item.
+
+### Future investigation: native shape decoration and custom painting
+
+Recorded at the owner's request on 8 November 2026 for later proposal work;
+unscheduled and not an implementation or public-API admission. The motivating
+case is a rounded chat bubble with a curved tail, dynamic theme colors and real
+child widgets, without image-backed shape artwork. The owner clarified that
+historical approval wording must not be treated as approval of raster bubbles.
+
+Investigate two complementary authoring approaches together:
+
+- Declarative shapes through the existing `DecoratedBox` decoration owner.
+  Compare a bounded callout descriptor with an audited `ShapeDecoration` /
+  shape-abstraction approach before selecting names or signatures.
+- Application-defined drawing through a native-backed `CustomPaint` /
+  `CustomPainter` approach, using Core Graphics/Core Animation on iOS and
+  Android Canvas/Path rather than requiring image assets or a separate Skia
+  renderer. These names describe the investigation target, not admitted APIs.
+
+Both approaches should preserve Natively structural layout and real native child
+controls. Investigate whether reusable native geometry facilities can serve both
+without duplicate geometry/update systems or forcing existing decorations through
+a general painter. A shared foundation is a design question, not an approved
+new abstraction. Search existing decoration, shape, property transport and native
+layer/drawable owners first; justify any new abstraction and its owning module.
+
+The proposal must establish sizing and tight-constraint geometry, content padding,
+RTL/tail placement, dynamic fill updates, background/foreground ordering, clipping
+versus filling, hit testing, accessibility, repaint invalidation, retained identity,
+disposal, and development/FFI transport equivalence. Define independent geometry,
+native rendering, public-semantic and lifecycle validation on supported runtimes.
+Do not replace the image workaround with overlapping decorative fragments or
+image masks to avoid resolving the shape contract.
+
+Before implementation, complete the pinned-baseline API-fidelity audits for any
+Flutter-like surface and present the architecture/API proposal for owner review.
+The current [native capability policy](PLATFORM_CAPABILITIES.md#custom-painting)
+and [ADR-0006](adr/0006-native-first-capability-model.md) still govern: a general
+graphics surface requires its own isolated module and approved ADR. Review
+[ADR-0015](adr/0015-box-decoration-and-container-composition.md) for decoration
+extensions. This roadmap item changes neither those boundaries nor supported
+surface status, and does not authorize changing the chat implementation.
+
+Public precedent: DartNative's [native canvas example](https://github.com/DartNative/dartnative/blob/f29f38b2a01c0ddbde3ed9e0eb54d73f18694464/tutorials/native_canvas/lib/screens/custom_paint_demo.dart)
+demonstrates Dart path construction and fill/stroke operations; its
+[architecture documentation](https://github.com/DartNative/dartnative/blob/f29f38b2a01c0ddbde3ed9e0eb54d73f18694464/docs/architecture.md#custom-painting)
+describes native platform backends. This is public API/documentation precedent,
+not independently verified private engine implementation or permission to copy
+proprietary code. Recheck relevant platform contracts during the scoped proposal.
 
 ## Phase 16: Platform-Specific UI Authoring
 
@@ -1804,7 +1912,7 @@ class SettingsScreen extends Composable {
   @override
   Widget content() {
     return Scaffold(
-      topBar: TopAppBar(
+      appBar: TopAppBar(
         title: Text('Settings'),
       ),
       content: LazyColumn(
@@ -1964,3 +2072,111 @@ Exit criteria:
 - an example native plugin can integrate through Natively-owned contracts without
   importing Flutter Zero internals
 - package versioning and compatibility rules are documented and tested
+
+### Phase15 scoped update — application MenuAnchor, 4 November 2026
+
+ADR-0047 D1–D4 is implemented experimentally: Flutter-shaped bounded MenuAnchor /
+MenuController and native row declarations; ordinary-button nativeMenu removed.
+Native Android Compose Expressive and UIKit presenters/anchors/lifecycle remain the
+owners. AppCompat automatic overflow is retained. The implemented UIKit
+fallback/More wrapper adds a native activation; its earlier approval does not
+resolve the owner's latest direct-opening requirement. Visible older-runtime
+admission remains open, and F1 is rejected. D5 public size API remains unapproved.
+The [existing-owner fitting correction](tasks/app_bar_native_menu_2026-11-03/implementation/content-only-fitting-2026-11-04/README.md)
+adds fresh26.4/27.0 matched native/application evidence for implicit default and
+filled icons/live avatars, while preserving ordinary system items, direct opening,
+explicit factories and redundant-background suppression. F2 is not implemented.
+
+Current public examples, complete pinned API classification, exact inventory,
+fresh application input versus reused independent references, inspected visual/motion
+evidence and actual release costs are linked from the
+[implementation report](tasks/app_bar_native_menu_2026-11-03/implementation/README.md).
+The [approved rapid-reopening correction](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-reopen-2026-11-04/README.md)
+adds native completion-authority regressions, matched UIKit transitions, actual
+26.4/27.0 and authorized XS18.7.11 release input, plus Android keyboard, overflow
+and reload/restart evidence. Full assistive traversal, iOS16–17.3 application
+execution, fallback admission and Phase15's separate completion requirements
+remain open. The earlier
+occupied-target failure remains historical evidence. The owner subsequently made
+both modern simulators available; the [background follow-up](tasks/app_bar_native_menu_2026-11-03/implementation/ios-background-2026-11-04/README.md)
+adds fresh26.4/27.0 application/reference input and native regressions for toolbar
+background ownership, with no public API or interaction-ownership change.
+No Phase15 completion or commit-readiness claim follows from this implementation.
+
+### Phase15 scoped extension — body anchors and submenus, 4 November 2026
+
+Owner-approved ADR-0047/0045 E1–E4 is implemented experimentally through the existing
+menu, subtree and measurement owners. It adds eligible body triggers, live body
+avatars with finite constraints, recursive SubmenuButton declarations, menu3 /
+subtree2 capability negotiation and NATM/NATR23; mutation ABI8 remains unchanged.
+[Current extension report](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/implementation.md)
+separates fresh production checks from independent probes and unverified cases.
+Full runtime/accessibility/reload acceptance and actual iOS16–17.3 input remain
+open. This extension does not complete Phase15 or settle its fallback conflict.
+
+### Phase15 scoped correction — rapid switching and implicit tonal fitting
+
+Owner-approved ADR-0047 R2/T1 reuse the current menu completion authority and
+contextual AppBar button/background owners. Fresh explicit cross-button intent
+may reach UIKit after earlier button menus begin dismissal; matching completions
+remain per controller. Eligible implicit filled-tonal icons/live content use the
+existing content-only fitting and one isolated toolbar background in both slots;
+explicit factories/groups and body fitting remain intact.
+[Current focused evidence and limitations](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-tonal-2026-11-04/README.md)
+separate native tests, actual application input and independent UIKit references.
+This correction does not settle older-runtime direct opening, full accessibility
+acceptance or Phase15 completion.
+
+The owner subsequently accepted T1/R2 as the bounded baseline. The
+[rapid-navigation/menu follow-up](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-navigation-2026-11-04/README.md)
+adds actual Counter and generated-application navigation, explicit search and
+resident reload/restart evidence. A separate automatic-search destination
+preparation defect is recorded; N1 remains pending and unimplemented. Android,
+older-runtime and full accessibility gaps remain explicit. Phase15 stays open.
+
+### Phase15 scoped follow-up — menu positioning and remaining acceptance
+
+The [5 November consolidated report](tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05/README.md)
+corrects Android content-scroll contamination of the native popup anchor through
+the existing presenter; official native placement remains authoritative. It adds
+independent red/green coordinate tests, current-route callback coverage, inspected
+body/AppBar/scroll/RTL application input on Android and UIKit26.4/27.0, Android
+D-pad/TalkBack checks with restored settings, and open-update/owner-removal flows.
+The formerly unexplained rapid contact reached Dart and met existing route
+authority rejection. No navigation/public API/ABI mapping change was made.
+The [actual-input continuation](tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05/eligible-overlap-keyboard.md)
+now verifies five eligible cross-page overlap sequences, both directions and
+AppBar/body icon/live-avatar switching. Older completions leave the current menu
+intact. Matched native Android keyboard/submenu/dismissal checks pass; UIKit
+Return/Escape attempts are limited by verified driver delivery. Manual UIKit
+VoiceOver, actual hardware-keyboard checks and iOS16–17.3 execution remain open.
+The owner declines older-runtime access/download. N1 stays pending/unimplemented;
+Phase15 and complete menu acceptance remain open.
+
+### Phase15 approved initial menu availability — 5 November 2026
+
+The owner approves initial MenuAnchor/MenuController support on Android24+ and
+iOS17.4+. iOS16–17.3 reports menu capability0 without changing Natively's minimum16.
+Applications choose a meaningful alternative through the existing capability
+snapshot before declaring an unavailable anchor. The rejected visible edit-wrapper
+fallback is removed; separately approved automatic overflow remains unchanged.
+This supersedes older-runtime execution as a blocker for the initial scope, not
+its unproven mapping/execution. The [current availability report](tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/README.md)
+tracks the prepared older-runtime follow-up and distinguishes fresh checks from
+reused overlap/native evidence. Manual UIKit VoiceOver and hardware-keyboard
+acceptance were unverified at that amendment; the later owner confirmation below
+accepts them as satisfactory without inferred per-case evidence. N1 stays
+pending/unimplemented; Phase15 stays open.
+
+### Phase15 MenuItemButton styling continuation — 5 November 2026
+
+Owner-approved ADR-0047 S1–S3 adds the bounded native ButtonStyle projection and
+menu descriptor/capability4 through existing owners. The [consolidated styling report](tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/README.md)
+records the implemented per-platform mapping, defaults, no-ops and clearing,
+52 Dart / 27 transport / 8 Android / 60 UIKit passing tests, and inspected actual
+application/native-reference input and visuals. It is not an exported commit validation.
+Checkbox/Submenu styles and full Flutter menu styling remain outside admission.
+The supplemental search-group/retained-avatar fixes remain part of the baseline.
+Manual UIKit keyboard and VoiceOver are owner-confirmed; no individual results are
+invented. Initial Android24+/UIKit17.4+ availability is unchanged. N1 remains
+pending and unimplemented. This does not complete Phase15.

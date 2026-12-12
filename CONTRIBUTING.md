@@ -95,7 +95,7 @@ Natively separates its toolchain into three distinct contracts (see `docs/TOOLCH
 - **Canonical Repository / CI SDK**: `Dart 3.13.2`. Contributors should use this exact version for local formatting, analysis, and verification.
 - **Minimum Supported SDK**: `^3.12.0` (provisional lower bound). All package `pubspec.yaml` files declare compatibility with this range.
 - **Flutter Compatibility Oracle**: `Flutter 3.47.2` / `Dart 3.13.2` (`docs/COMPATIBILITY_BASELINE.md`).
-- **Flutter Zero Runtime Substrate**: Bundles `Dart 3.14.0-95.1.beta` (`spikes/flutter_zero/RESULTS.md`). Repository tooling does not depend on this pre-release beta SDK.
+- **Flutter Zero Runtime Substrate**: Bundles `Dart 3.15.0-37.0.dev` at the runtime pin in `docs/TOOLCHAIN.md` (the original gate evidence in `spikes/flutter_zero/RESULTS.md` used `3.14.0-95.1.beta`). Repository tooling does not depend on this pre-release SDK.
 
 ## Contributor Workflow
 
@@ -176,4 +176,4 @@ dart run tool/verify.dart
 
 ## Licence status
 
-Before external contributions are accepted, complete `docs/LICENSE_DECISION.md` and establish contribution licensing terms.
+Unless explicitly stated otherwise, contributions intentionally submitted for inclusion in Natively are licensed under Apache-2.0 as described in section 5 of [LICENSE](LICENSE). Preserve existing third-party notices and identify the source and licence of any third-party material you submit.

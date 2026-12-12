@@ -13,6 +13,12 @@ import 'text_input_configuration.dart';
 import 'text_input_formatter.dart';
 import 'text_style.dart';
 
+/// A retained native TextField participating in Form validation and save/reset.
+///
+/// Supply a controller or initialValue, never both. Without an external
+/// controller this widget owns one. Validation composes ordinary error text
+/// without replacing the native editor. Editor options follow TextField;
+/// form validation and onFieldSubmitted are the additional form-facing contract.
 class TextFormField extends FormField<String> {
   TextFormField({
     super.key,
@@ -72,21 +78,52 @@ class TextFormField extends FormField<String> {
          builder: _buildTextFormField,
        );
 
+  /// Application-owned editor controller. Do not also pass initialValue. Null creates an internal controller.
   final TextEditingController? controller;
+
+  /// Forwarded focus owner; retain and dispose external nodes as described by [TextField.focusNode].
   final FocusNode? focusNode;
+
+  /// Editor decoration, defaulting to an empty InputDecoration; validation adds the field error.
   final InputDecoration? decoration;
+
+  /// Native keyboard intent; see [TextField.keyboardType] for defaults and platform behavior.
   final TextInputType? keyboardType;
+
+  /// Native capitalization policy; defaults none. See [TextField.textCapitalization].
   final TextCapitalization textCapitalization;
+
+  /// Native action key policy; see [TextField.textInputAction].
   final TextInputAction? textInputAction;
+
+  /// Editor typography in the admitted native subset; see [TextField.style].
   final TextStyle? style;
+
+  /// Editor direction override; see [TextField.textDirection] for ambient fallback.
   final TextDirection? textDirection;
+
+  /// Editor paragraph alignment; defaults start, resolved against text direction.
   final TextAlign textAlign;
+
+  /// Initial focus request; defaults false. See [TextField.autofocus].
   final bool autofocus;
+
+  /// Prevents editing while retaining admitted native selection; defaults false.
   final bool readOnly;
+
+  /// Secure-entry request; defaults false and requires maxLines 1.
   final bool obscureText;
+
+  /// Native autocorrection intent; defaults true and remains keyboard-dependent.
   final bool autocorrect;
+
+  /// Native suggestion intent; defaults true, subject to platform/secure-entry policy.
   final bool enableSuggestions;
+
+  /// Maximum editor lines, initially 1; null admits unbounded multiline. See [TextField.maxLines].
   final int? maxLines;
+
+  /// Optional minimum editor lines; must be positive and no greater than non-null maxLines.
   final int? minLines;
 
   /// Ordered transformations of user edits; controller assignments bypass these.
@@ -98,13 +135,29 @@ class TextFormField extends FormField<String> {
 
   /// Composition policy for [maxLength]; null uses the native platform default.
   final MaxLengthEnforcement? maxLengthEnforcement;
+
+  /// Reports user edits after updating form state; programmatic controller changes do not synthesize it.
   final ValueChanged<String>? onChanged;
+
+  /// Native tap observation forwarded to [TextField.onTap].
   final GestureTapCallback? onTap;
+
+  /// Overrides default completion behavior; runs before onFieldSubmitted. See [TextField.onEditingComplete].
   final VoidCallback? onEditingComplete;
+
+  /// Receives native submission after editing completion; corresponds to TextField.onSubmitted.
   final ValueChanged<String>? onFieldSubmitted;
+
+  /// Focused-editor reveal margin, default 20 on every side. See [TextField.scrollPadding].
   final EdgeInsets scrollPadding;
+
+  /// Native select-all intent on focus; null uses [TextField.selectAllOnFocus] defaults.
   final bool? selectAllOnFocus;
+
+  /// Null disables autofill; empty enables inference. See [TextField.autofillHints] for platform mappings.
   final Iterable<String>? autofillHints;
+
+  /// Allows focus requests/traversal when true, initially true; see [TextField.canRequestFocus].
   final bool canRequestFocus;
 
   @override

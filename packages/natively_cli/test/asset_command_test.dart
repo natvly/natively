@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:natively_cli/natively_cli.dart';
@@ -125,6 +126,114 @@ natively:
       skip: Platform.isWindows
           ? 'The fake managed runtime uses a POSIX shell script.'
           : false,
+    );
+
+    for (final target in ['apk', 'appbundle', 'ios', 'ipa']) {
+      test(
+        '$target prepares assets/links and forwards arguments, environment and failures',
+        () async {
+          const links =
+              '{"version":1,"https":[{"origin":"https://example.com","pathPrefix":"/app"}]}';
+          File('${project.path}/natively_links.json').writeAsStringSync(links);
+          File('${project.path}/android/app/src/main/AndroidManifest.xml')
+            ..createSync(recursive: true)
+            ..writeAsStringSync('''
+<manifest><application><activity android:launchMode="singleTop">
+</activity></application></manifest>
+''');
+          File('${project.path}/ios/Runner.xcodeproj/project.pbxproj')
+            ..createSync(recursive: true)
+            ..writeAsStringSync('''
+INFOPLIST_FILE = Runner/Info.plist;
+INFOPLIST_FILE = Runner/Info.plist;
+INFOPLIST_FILE = Runner/Info.plist;
+''');
+
+          File('$runtimePath/bin/flutter').writeAsStringSync(r'''#!/bin/sh
+set -eu
+test "$(cat android/app/src/main/assets/natively_assets/assets/demo.txt)" = first
+test "$(cat ios/Runner/NativelyAssets/assets/demo.txt)" = first
+grep -q 'android:host="example.com"' android/app/src/main/AndroidManifest.xml
+grep -q 'applinks:example.com' ios/Runner/NativelyLinks.entitlements
+grep -q 'CODE_SIGN_ENTITLEMENTS' ios/Runner.xcodeproj/project.pbxproj
+printf '%s\n' "$@" > invocation.txt
+printf '%s\n' "$FLUTTER_ROOT" "$FLUTTER_STORAGE_BASE_URL" "$FLUTTER_PREBUILT_ENGINE_VERSION" "$FLUTTER_REALM" > environment.txt
+pwd > working-directory.txt
+exit 37
+''');
+
+          final extraArgs = [
+            '--release',
+            '--target',
+            'lib/release entry.dart',
+            '--flavor=production',
+            '--build-name',
+            '2.3.4',
+            '--build-number=42',
+            '--dart-define=LABEL=with spaces',
+            if (target == 'ipa') ...[
+              '--export-options-plist',
+              'distribution/export options.plist',
+            ],
+            if (target == 'appbundle') '--target-platform=android-arm64',
+            if (target == 'ios') '--simulator',
+          ];
+          final code = await BuildCommand(cache: cache).execute(
+            target: target,
+            workingDirectory: project.path,
+            extraArgs: extraArgs,
+          );
+
+          expect(code, 37);
+          expect(File('${project.path}/invocation.txt').readAsLinesSync(), [
+            'build',
+            target,
+            '--dart-define=NATIVELY_LINKS_BASE64=${base64Url.encode(utf8.encode(links))}',
+            ...extraArgs,
+          ]);
+          expect(File('${project.path}/environment.txt').readAsLinesSync(), [
+            runtimePath,
+            RuntimeManifest.canonical.flutterStorageBaseUrl,
+            RuntimeManifest.canonical.flutterEngineRevision,
+            '',
+          ]);
+          expect(
+            Directory(
+              File(
+                '${project.path}/working-directory.txt',
+              ).readAsStringSync().trim(),
+            ).resolveSymbolicLinksSync(),
+            project.resolveSymbolicLinksSync(),
+          );
+        },
+        skip: Platform.isWindows
+            ? 'The fake managed runtime uses a POSIX shell script.'
+            : false,
+      );
+    }
+
+    test(
+      'unsupported build target fails before preparing the project',
+      () async {
+        await expectLater(
+          BuildCommand(
+            cache: cache,
+          ).execute(target: 'web', workingDirectory: project.path),
+          throwsA(
+            isA<ArgumentError>().having(
+              (error) => error.message,
+              'message',
+              'Unsupported build target: web',
+            ),
+          ),
+        );
+        expect(
+          Directory(
+            '${project.path}/android/app/src/main/assets/natively_assets',
+          ).existsSync(),
+          isFalse,
+        );
+      },
     );
   });
 }

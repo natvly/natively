@@ -53,6 +53,7 @@ class BinaryMutationBatchEncoder {
         :final identity,
         :final oldRootId,
         :final scopeKind,
+        :final additionalExitRootIds,
       ):
         const maxId = 0x7FFFFFFFFFFFFFFF;
         final ids = [
@@ -72,14 +73,37 @@ class BinaryMutationBatchEncoder {
             identity.candidateRootId == oldRootId) {
           throw ArgumentError('Invalid PUBLICATION OPEN identity or scope.');
         }
-        final data = ByteData(1 + 1 + 4 + 49);
+        var priorExit = 0;
+        for (final root in additionalExitRootIds) {
+          if (root.value <= priorExit ||
+              root.value > maxId ||
+              root == oldRootId ||
+              identity.candidateRootId.value != 0 ||
+              scopeKind != 0) {
+            throw ArgumentError('Invalid PUBLICATION OPEN exit manifest.');
+          }
+          priorExit = root.value;
+        }
+        if (additionalExitRootIds.length > 0xFFFF) {
+          throw ArgumentError('Too many PUBLICATION OPEN exit roots.');
+        }
+        final bodyLength = 51 + additionalExitRootIds.length * 8;
+        final data = ByteData(1 + 1 + 4 + bodyLength);
         data.setUint8(0, NativeOpcode.publication.code);
         data.setUint8(1, 1);
-        data.setUint32(2, 49, Endian.little);
+        data.setUint32(2, bodyLength, Endian.little);
         for (var index = 0; index < 6; index++) {
           data.setUint64(6 + index * 8, ids[index], Endian.little);
         }
         data.setUint8(54, scopeKind);
+        data.setUint16(55, additionalExitRootIds.length, Endian.little);
+        for (var index = 0; index < additionalExitRootIds.length; index++) {
+          data.setUint64(
+            57 + index * 8,
+            additionalExitRootIds[index].value,
+            Endian.little,
+          );
+        }
         builder.add(data.buffer.asUint8List());
       case PublicationStageMutation(
         :final identity,
@@ -364,6 +388,34 @@ class BinaryMutationBatchEncoder {
           data.setUint8(17, 0);
           builder.add(data.buffer.asUint8List());
         }
+
+      case MenuActiveMutation(:final id, :final owner, :final active):
+        if (owner <= 0 || owner > 0x7fffffffffffffff) {
+          throw ArgumentError('Invalid menu owner.');
+        }
+        final data = ByteData(18);
+        data.setUint8(0, NativeOpcode.menuActive.code);
+        data.setUint64(1, id.value, Endian.little);
+        data.setUint64(9, owner, Endian.little);
+        data.setUint8(17, active ? 1 : 0);
+        builder.add(data.buffer.asUint8List());
+
+      case SearchActiveMutation(:final id, :final active):
+        final data = ByteData(10);
+        data.setUint8(0, NativeOpcode.searchActive.code);
+        data.setUint64(1, id.value, Endian.little);
+        data.setUint8(9, active ? 1 : 0);
+        builder.add(data.buffer.asUint8List());
+
+      case CorrectScrollOffsetMutation(:final id, :final delta):
+        if (!delta.isFinite) {
+          throw ArgumentError('Invalid scroll correction: $delta');
+        }
+        final data = ByteData(1 + 8 + 8);
+        data.setUint8(0, NativeOpcode.correctScrollOffset.code);
+        data.setUint64(1, id.value, Endian.little);
+        data.setFloat64(9, delta, Endian.little);
+        builder.add(data.buffer.asUint8List());
 
       case EnsureVisibleMutation(
         :final id,

@@ -1,18 +1,173 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart';
-import 'package:natively_framework/natively_framework.dart' show Widget;
+import 'package:natively_framework/natively_framework.dart'
+    show Element, Widget;
 import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/native_control.dart' show NativeControl;
 import 'package:natively_widgets/src/navigation/activity.dart';
+import 'package:natively_widgets/src/scroll_visibility.dart';
 import 'package:test/test.dart';
 
+class _RevealHost extends NativeControl {
+  const _RevealHost({required this.onReveal, required super.child});
+
+  final void Function(LayoutNode) onReveal;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  NativeControlElement createElement() => _RevealHostElement(this);
+}
+
+class _RevealHostElement extends NativeControlElement
+    implements ScrollVisibilityHost {
+  _RevealHostElement(super.widget);
+
+  @override
+  Axis get visibilityAxis => Axis.vertical;
+
+  @override
+  void ensureDescendantVisible(
+    LayoutNode descendant, {
+    required EdgeInsets viewInsets,
+    required EdgeInsets scrollPadding,
+  }) {
+    (widget as _RevealHost).onReveal(descendant);
+  }
+}
+
 void main() {
+  test(
+    'failed deferred reveal preserves the cause and permits a fresh check',
+    () async {
+      final focus = FocusNode();
+      final error = StateError('visibility host rejected reveal');
+      final stack = StackTrace.current;
+      final reports = <FrameworkErrorDetails>[];
+      final uncaught = <Object>[];
+      final revealed = <LayoutNode>[];
+      var attempts = 0;
+      final root = NativeControlRoot(
+        child: _RevealHost(
+          onReveal: (descendant) {
+            if (attempts++ == 0) Error.throwWithStackTrace(error, stack);
+            revealed.add(descendant);
+          },
+
+          child: TextField(focusNode: focus),
+        ),
+      ).createElement()..mount(null, null);
+      root.layoutNode.attach(LayoutOwner());
+      root.layoutNode.layout(BoxConstraints.tight(const Size(200, 80)));
+      addTearDown(() {
+        setFrameworkErrorObserver(null);
+        root.deactivate();
+        root.unmount();
+        focus.dispose();
+      });
+
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final editor = root.nativeControl(_editorNode(snapshot).id)!;
+      final visibility = editor as FocusedVisibilityClient;
+      setFrameworkErrorObserver(reports.add);
+
+      runZonedGuarded(focus.requestFocus, (error, _) => uncaught.add(error));
+      await Future<void>.delayed(Duration.zero);
+      expect(attempts, 1);
+      expect(revealed, isEmpty);
+      expect(uncaught, isEmpty);
+      expect(reports.single.exception, same(error));
+      expect(reports.single.stack, same(stack));
+      expect(reports.single.operation, 'TextField reveal');
+      expect(reports.single.context, contains('${editor.nativeId.value}'));
+      expect(focus.hasFocus, isTrue);
+
+      visibility.scheduleVisibilityCheck();
+      await Future<void>.delayed(Duration.zero);
+      expect(attempts, 2);
+      expect(revealed.single, same(editor.layoutNode));
+
+      visibility.scheduleVisibilityCheck();
+      await Future<void>.delayed(Duration.zero);
+      expect(attempts, 2);
+      expect(reports, hasLength(1));
+    },
+  );
+
+  for (final invalidation in [
+    'removed editor',
+    'replaced node',
+    'covered route',
+  ]) {
+    test('captured focus intent rejects $invalidation', () {
+      final focus = FocusNode();
+      final replacement = FocusNode();
+      final scheduler = DeterministicScheduler();
+      final root =
+          NativeControlRoot(
+              child: NavigationActivity(
+                active: true,
+
+                child: TextField(focusNode: focus),
+              ),
+            ).createElement()
+            ..assignScheduler(scheduler)
+            ..mount(null, null);
+      root.layoutNode.attach(LayoutOwner());
+      root.layoutNode.layout(BoxConstraints.tight(const Size(200, 48)));
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final id = _editorNode(snapshot).id;
+      final control = root.nativeControl(id)! as NativeControlElement;
+
+      focus.requestFocus();
+      final current = control.captureFocusIntent(const NativeBoolValue(true))!;
+      expect(current(), isTrue);
+
+      root.update(
+        NativeControlRoot(
+          child: invalidation == 'removed editor'
+              ? const SizedBox.shrink()
+              : NavigationActivity(
+                  active: invalidation != 'covered route',
+
+                  child: TextField(
+                    focusNode: invalidation == 'replaced node'
+                        ? replacement
+                        : focus,
+                  ),
+                ),
+        ),
+      );
+      scheduler.flush();
+
+      expect(current(), isFalse);
+      if (invalidation != 'removed editor') {
+        expect(root.nativeControl(id), same(control));
+      }
+
+      root.deactivate();
+      root.unmount();
+      focus.dispose();
+      replacement.dispose();
+    });
+  }
+
   test('route activity gates focus and autofill without recreating editor', () {
     final scheduler = DeterministicScheduler();
     final focus = FocusNode();
@@ -1119,7 +1274,7 @@ void main() {
         const NativeTreeSnapshot.empty(),
       );
 
-      expect(snapshot.nodeCount, 2);
+      expect(snapshot.nodeCount, 3);
       final textNode = _editorNode(snapshot);
       expect(textNode.viewType, const NativeViewType('UITextField'));
       expect(
@@ -1374,7 +1529,6 @@ void main() {
         const InputDecoration(prefixIcon: Text('prefix icon')),
         const InputDecoration(prefix: Text('prefix')),
         const InputDecoration(suffix: Text('suffix')),
-        const InputDecoration(suffixIcon: Text('suffix icon')),
       ]) {
         expect(
           () => TextField(decoration: decoration).properties,
@@ -1653,7 +1807,11 @@ void main() {
       final after = root.materialiseIncremental(before);
       final afterEditor = _editorNode(after);
 
-      expect(after.nodeCount, 2, reason: 'root plus one native editor');
+      expect(
+        after.nodeCount,
+        3,
+        reason: 'root, passive decoration and native editor',
+      );
       expect(afterEditor.id, beforeEditor.id);
       expect(afterEditor.parentId, beforeEditor.parentId);
       expect(
@@ -2005,6 +2163,16 @@ void main() {
         );
         final after = root.materialiseIncremental(before);
         expect(root.stagePendingMutations(), <NativeMutation>[
+          SetPropertyMutation(
+            id: firstEditorId,
+            name: 'isFocused',
+            value: const NativeBoolValue(false),
+          ),
+          SetPropertyMutation(
+            id: lastEditorId,
+            name: 'isFocused',
+            value: const NativeBoolValue(true),
+          ),
           SetPropertyMutation(
             id: lastEditorId,
             name: 'selectionBase',
@@ -2611,7 +2779,10 @@ void main() {
         focusNode.requestFocus();
         await Future<void>.delayed(Duration.zero);
         expect(focusNode.hasFocus, isTrue);
-        final focusRequest = root.stagePendingMutations().single;
+        final focusRequest = root
+            .stagePendingMutations()
+            .whereType<EnsureVisibleMutation>()
+            .single;
         expect(focusRequest, isA<EnsureVisibleMutation>());
         root.acknowledgePendingMutations();
 
@@ -2679,7 +2850,10 @@ void main() {
         focusNode.requestFocus();
         await Future<void>.delayed(Duration.zero);
         expect(
-          root.stagePendingMutations().single,
+          root
+              .stagePendingMutations()
+              .whereType<EnsureVisibleMutation>()
+              .single,
           isA<EnsureVisibleMutation>(),
         );
         root.acknowledgePendingMutations();
@@ -2744,7 +2918,10 @@ void main() {
         expect(focusNode.hasFocus, isTrue);
         expect(scrollController.offset, 0.0);
         expect(
-          root.stagePendingMutations().single,
+          root
+              .stagePendingMutations()
+              .whereType<EnsureVisibleMutation>()
+              .single,
           isA<EnsureVisibleMutation>(),
         );
         root.acknowledgePendingMutations();
@@ -2773,6 +2950,283 @@ void main() {
         expect(reveal.animated, isTrue);
         expect(reveal.duration, const Duration(milliseconds: 250));
         expect(reveal.curveId, 3);
+      },
+    );
+
+    test(
+      'a rebuilt autofocus editor does not retake focus after focus moved on',
+      () async {
+        final other = FocusNode();
+        late FocusNode autofocused;
+
+        NativeControlRoot buildRoot({required bool showFirst}) {
+          return NativeControlRoot(
+            child: Column(
+              children: [
+                if (showFirst)
+                  SizedBox(
+                    key: const ValueKey('autofocus'),
+                    width: 200,
+                    height: 48,
+                    child: TextField(
+                      focusNode: autofocused = FocusNode(),
+                      autofocus: true,
+                    ),
+                  ),
+
+                SizedBox(
+                  key: const ValueKey('other'),
+                  width: 200,
+                  height: 48,
+                  child: TextField(focusNode: other),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final root = buildRoot(showFirst: true).createElement();
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        void layout() {
+          root.layoutNode.layout(BoxConstraints.tight(const Size(200, 96)));
+          owner.flushLayout();
+        }
+
+        layout();
+        await Future<void>.delayed(Duration.zero);
+        expect(autofocused.hasFocus, isTrue);
+
+        // The user moves on, then dismisses the keyboard (Done): the platform
+        // ends editing and reports the loss, which releases the focus slot.
+        other.requestFocus();
+        await Future<void>.delayed(Duration.zero);
+        final editors = _editorNodes(
+          root.materialiseIncremental(const NativeTreeSnapshot.empty()),
+        );
+        root.dispatchEvent(
+          NativeEventDescriptor(
+            nodeId: editors[1].id,
+            eventType: 'focusChange',
+          ),
+          Uint8List.fromList([0]),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(other.hasFocus, isFalse);
+
+        // A lazy list disposes the autofocus editor and later rebuilds it.
+        root.update(buildRoot(showFirst: false));
+        layout();
+        root.update(buildRoot(showFirst: true));
+        layout();
+        await Future<void>.delayed(Duration.zero);
+
+        // Flutter's FocusScopeNode.autofocus applies only while the scope has
+        // no focused child; this page has already had focus.
+        expect(autofocused.hasFocus, isFalse);
+        expect(other.hasFocus, isFalse);
+      },
+    );
+
+    test(
+      'focused lazy child stays mounted while scrolled far out of range',
+      () async {
+        final focusNode = FocusNode();
+        final scrollController = ScrollController();
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+
+            child: ListView.builder(
+              controller: scrollController,
+              primary: false,
+              itemExtent: 50,
+              itemCount: 1000,
+              itemBuilder: (context, index) {
+                if (index == 0) return TextField(focusNode: focusNode);
+
+                return Text('Item $index');
+              },
+            ),
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        void layout() {
+          root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+          owner.flushLayout();
+        }
+
+        layout();
+        focusNode.requestFocus();
+        await Future<void>.delayed(Duration.zero);
+        expect(focusNode.hasFocus, isTrue);
+
+        LazyScrollViewElement viewport() {
+          LazyScrollViewElement? found;
+          void visit(Element element) {
+            if (element is LazyScrollViewElement) found = element;
+            element.visitChildren(visit);
+          }
+
+          visit(root);
+          return found!;
+        }
+
+        int mountedEditors() {
+          var count = 0;
+          void visit(Element element) {
+            if (element.widget is TextField) count++;
+            element.visitChildren(visit);
+          }
+
+          visit(root);
+          return count;
+        }
+
+        // The platform owns the first responder: removing the focused editor
+        // would end editing. Only that one row is kept, not the 600 rows
+        // between it and the viewport.
+        scrollController.jumpTo(30000);
+        layout();
+        expect(mountedEditors(), 1);
+        expect(focusNode.hasFocus, isTrue);
+        expect(viewport().mountedElementCount, lessThan(20));
+
+        // Once focus moves away the row is released on the next range sync.
+        focusNode.unfocus();
+        scrollController.jumpTo(30050);
+        layout();
+        expect(mountedEditors(), 0);
+      },
+    );
+
+    test(
+      'focused lazy child kept out of range follows its key to a new index',
+      () async {
+        final focusNode = FocusNode();
+        final scrollController = ScrollController();
+        final controller = TextEditingController();
+
+        NativeControlRoot buildRoot({required bool inserted}) {
+          final editorIndex = inserted ? 1 : 0;
+
+          return NativeControlRoot(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+
+              child: ListView.builder(
+                controller: scrollController,
+                primary: false,
+                itemExtent: 50,
+                itemCount: inserted ? 1001 : 1000,
+                findChildIndexCallback: (key) =>
+                    key == const ValueKey('editor') ? editorIndex : null,
+                itemBuilder: (context, index) {
+                  if (index == editorIndex) {
+                    return TextField(
+                      key: const ValueKey('editor'),
+                      controller: controller,
+                      focusNode: focusNode,
+                    );
+                  }
+
+                  return Text('Item $index');
+                },
+              ),
+            ),
+          );
+        }
+
+        final root = buildRoot(inserted: false).createElement();
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+
+        void layout() {
+          root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+          owner.flushLayout();
+        }
+
+        Element? editor() {
+          Element? found;
+          void visit(Element element) {
+            if (element.widget is TextField) found = element;
+            element.visitChildren(visit);
+          }
+
+          visit(root);
+          return found;
+        }
+
+        layout();
+        focusNode.requestFocus();
+        await Future<void>.delayed(Duration.zero);
+
+        // A draft with a selection inside an IME composition.
+        controller.value = const TextEditingValue(
+          text: 'Draft message',
+          selection: TextSelection(baseOffset: 6, extentOffset: 13),
+          composing: TextRange(start: 6, end: 13),
+        );
+        scrollController.jumpTo(30000);
+        layout();
+
+        final before = editor();
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final editorNode = _editorNode(snapshot).id;
+        final editingProperties = {
+          for (final name in [
+            'text',
+            'selectionBase',
+            'selectionExtent',
+            'composingStart',
+            'composingEnd',
+          ])
+            name: snapshot[editorNode]!.properties[name],
+        };
+        expect(before, isNotNull);
+        expect(focusNode.hasFocus, isTrue);
+        expect(
+          editingProperties['text'],
+          const NativeStringValue('Draft message'),
+        );
+        expect(editingProperties['composingStart'], const NativeIntValue(6));
+
+        // A keyed insertion moves the editor to index 1. Retention follows the
+        // key, as reconciliation does, so its Element, State and native editor
+        // survive and the platform keeps editing.
+        root.update(buildRoot(inserted: true));
+        layout();
+
+        expect(identical(editor(), before), isTrue);
+        expect(focusNode.hasFocus, isTrue);
+        expect(controller.value.text, 'Draft message');
+        expect(
+          controller.value.selection,
+          const TextSelection(baseOffset: 6, extentOffset: 13),
+        );
+        expect(controller.value.composing, const TextRange(start: 6, end: 13));
+
+        final next = root.materialiseIncremental(snapshot);
+        expect(_editorNode(next).id, editorNode);
+        expect(root.changeSet.removedNodeIds, isNot(contains(editorNode)));
+
+        // Nothing is replayed over the platform's live editing state.
+        expect(
+          root.changeSet.propertyChangedNodeIds,
+          isNot(contains(editorNode)),
+        );
+        for (final entry in editingProperties.entries) {
+          expect(next[editorNode]!.properties[entry.key], entry.value);
+        }
       },
     );
 
@@ -2864,7 +3318,7 @@ Uint8List _encodeSubmitPayload(String text) {
   return bytes;
 }
 
-final class _RecordingTextMeasure implements IntrinsicMeasurementService {
+final class _RecordingTextMeasure extends IntrinsicMeasurementService {
   final List<MeasurementRequest> requests = <MeasurementRequest>[];
 
   @override
@@ -2896,7 +3350,7 @@ final class _RecordingTextMeasure implements IntrinsicMeasurementService {
       requests.map(measure).toList(growable: false);
 }
 
-final class _FlutterOracleTextMeasure implements IntrinsicMeasurementService {
+final class _FlutterOracleTextMeasure extends IntrinsicMeasurementService {
   final List<MeasurementRequest> requests = <MeasurementRequest>[];
 
   @override

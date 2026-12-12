@@ -38,7 +38,10 @@ class NavigationTransactionCommit {
   void prepare(int Function(NavigationEntry entry) rootNodeId) {
     if (!_current || !transaction.needsPreparation || _prepareQueued) return;
     _rootNodeId = rootNodeId;
-    final command = transaction.preparationCommand(rootNodeId);
+    final command = transaction.preparationCommand(
+      rootNodeId,
+      projectPresentation: navigation.projectPresentation,
+    );
     _prepareQueued = true;
     root.queueMutation(
       NavigationMutation(command),
@@ -57,6 +60,7 @@ class NavigationTransactionCommit {
     bool eligible() =>
         _current &&
         transaction.isPreparing &&
+        (root.measurementContext?.platform != 1 || generation > 1) &&
         transaction.measuredGeneration(presentationId) == generation;
     if (!eligible() || !_contentQueued.add((presentationId, generation))) {
       return;
@@ -112,7 +116,7 @@ class NavigationTransactionCommit {
     _cancelPublicationWait = null;
     // Hosts validate content-ready and begin together against shadow state, then
     // consume them after ordinary node mutations in the same atomic batch. UIKit
-    // needs both within its single synchronous viewIsAppearing frame flush.
+    // needs both within the authoritative viewIsAppearing frame flush.
     for (final id in transaction.incomingPresentationIds) {
       final generation = transaction.measuredGeneration(id);
       if (generation == null ||
@@ -148,7 +152,7 @@ class NavigationTransactionCommit {
 
   void acknowledge() {
     final outcome = transaction.outcome;
-    if (!_current || outcome == null || _acknowledgeQueued) return;
+    if (navigation.isFaulted || outcome == null || _acknowledgeQueued) return;
     _acknowledgeQueued = true;
     final revision =
         transaction.identity.baseRevision +
@@ -161,10 +165,14 @@ class NavigationTransactionCommit {
           revision,
         ),
       ),
+      acknowledgesFailedDestination: transaction.acknowledgesFailedDestination,
+      // Settlement may already have moved this transaction out of the slot
+      // (ADR-0023, 2026-11-17); a later settlement may advance the revision.
       isCurrent: () =>
-          _current &&
-          transaction.outcome == outcome &&
-          navigation.revision == revision,
+          !navigation.isFaulted &&
+          (identical(navigation.active, transaction) ||
+              navigation.isReleasing(transaction)) &&
+          transaction.outcome == outcome,
     );
     // Only the correlated native released event permits resource disposal.
   }

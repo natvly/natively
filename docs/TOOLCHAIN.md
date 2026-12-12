@@ -26,10 +26,10 @@ Natively maintains three distinct version contracts that must remain conceptuall
 +-------------------------------------------------------------------------+
 | 3. FLUTTER ZERO RUNTIME SUBSTRATE                                       |
 |    Remote:   https://github.com/knopp/flutter_zero.git                  |
-|    Revision: 851a7be53b09c99a7ca52a5f32e5b627592ba1de                  |
+|    Revision: c61ae743ad8c7cf5ebd3152dd62442708f9987c7                  |
 |    Tooling:  3.48.0-0.4.pre (master)                                    |
-|    Engine:   4d75e2f08def56953383c330651a2101544b8836                  |
-|    Dart SDK: 3.14.0-95.1.beta                                           |
+|    Engine:   b62b9c7c4cbc13604b7b1dba48f9cd157e814671                  |
+|    Dart SDK: 3.15.0-37.0.dev                                            |
 |    Owns: runtime adapter substrate, AOT runtime, thread pump, hot       |
 |          reload/restart platform integration during execution.          |
 |    Spec: spikes/flutter_zero/RESULTS.md                                 |
@@ -39,7 +39,7 @@ Natively maintains three distinct version contracts that must remain conceptuall
 ### Contract Separation Invariants
 
 1. **Repository tooling does NOT depend on Flutter Zero's Dart SDK**:
-   Flutter Zero bundles a pre-release beta Dart SDK (`3.14.0-95.1.beta`). Natively's repository tooling, static analysis, linter rules, code formatting, and package constraints must never depend on or track this pre-release beta SDK.
+   Flutter Zero bundles a pre-release Dart SDK (`3.15.0-37.0.dev`). Natively's repository tooling, static analysis, linter rules, code formatting, and package constraints must never depend on or track this pre-release SDK.
 
 2. **Compatibility oracle is distinct from runtime substrate**:
    When Natively validates layout or lifecycle behaviour against Flutter, it evaluates against the pinned compatibility oracle (`Flutter 3.47.2` / `Dart 3.13.2`). The Flutter Zero substrate is an execution target, not an oracle for layout semantics.

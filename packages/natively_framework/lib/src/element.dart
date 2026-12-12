@@ -73,9 +73,50 @@ abstract class Element implements BuildContext {
   @override
   bool get mounted => _widget != null;
 
+  /// Internal scheduler membership; inactive native-leased elements are excluded.
+  bool get isActive => _lifecycleState == _ElementLifecycle.active;
+
+  /// Whether this active element belongs to the retained layout configuration scope.
+  bool isActiveDescendantOf(Element scopeRoot) {
+    if (!isActive) return false;
+    for (Element? current = this; current != null; current = current.parent) {
+      if (!current.isActive) return false;
+      if (identical(current, scopeRoot)) return true;
+    }
+    return false;
+  }
+
+  /// Failure recovery only: directly updated dirty descendants need queue records
+  /// even when markNeedsBuild's already-dirty early return would do nothing.
+  void scheduleDirtyDescendantsForRetry() {
+    if (!isActive) return;
+    if (dirty) _scheduler?.scheduleBuildFor(this);
+    visitChildren((child) => child.scheduleDirtyDescendantsForRetry());
+  }
+
   /// Whether this element has been marked as needing a rebuild.
   bool get dirty => _dirty;
   bool _dirty = true;
+
+  /// Unresolved build work waits for fresh input, not another frame.
+  bool get buildFailed => _buildFailed;
+  bool _buildFailed = false;
+
+  void retainBuildFailure() {
+    _buildFailed = true;
+    _dirty = true;
+  }
+
+  void permitBuildRecovery() {
+    _buildFailed = false;
+    visitChildren((child) => child.permitBuildRecovery());
+  }
+
+  bool get hasFailedBuildInSubtree {
+    var failed = _buildFailed;
+    visitChildren((child) => failed |= child.hasFailedBuildInSubtree);
+    return failed;
+  }
 
   /// Marks the element as dirty and schedules it for rebuild.
   void markNeedsBuild() {
@@ -86,9 +127,16 @@ abstract class Element implements BuildContext {
     if (_lifecycleState != _ElementLifecycle.active) {
       return;
     }
-    if (_dirty) {
-      return;
+    if (_dirty && !_buildFailed) {
+      // A child may already be dirty when an ancestor's build fails. Fresh
+      // input on that child must still make the retained build eligible.
+      Element? ancestor = _parent;
+      while (ancestor != null && !ancestor.buildFailed) {
+        ancestor = ancestor.parent;
+      }
+      if (ancestor == null) return;
     }
+    _buildFailed = false;
     _dirty = true;
     _scheduler?.scheduleBuildFor(this);
   }
@@ -96,6 +144,7 @@ abstract class Element implements BuildContext {
   /// Causes the element to update its configuration.
   ///
   /// Rebuilds only if [dirty] is true or [force] is true.
+  @pragma('vm:notify-debugger-on-exception')
   void rebuild({bool force = false}) {
     assert(_lifecycleState != _ElementLifecycle.initial);
     if (_lifecycleState != _ElementLifecycle.active || (!_dirty && !force)) {
@@ -103,12 +152,14 @@ abstract class Element implements BuildContext {
     }
     try {
       performRebuild();
+      _buildFailed = false;
       assert(!_dirty);
-    } catch (_) {
+    } catch (error, stack) {
+      _scheduler?.recordBuildFailure(error, stack, this);
       // Rebuild failure must not silently consume dirty work. The production
-      // scheduler restores the original queue record, and the element remains
-      // dirty so a corrected hot reload/update can retry it.
-      _dirty = true;
+      // scheduler retains it without a frame request; new affected input makes
+      // the failed work eligible again.
+      retainBuildFailure();
       rethrow;
     }
   }
@@ -305,7 +356,12 @@ abstract class Element implements BuildContext {
         if (child.slot != newSlot) {
           child.updateSlot(newSlot);
         }
-        child.update(newWidget);
+        try {
+          child.update(newWidget);
+        } catch (error, stack) {
+          _scheduler?.recordBuildFailure(error, stack, child);
+          rethrow;
+        }
         assert(child.widget == newWidget);
         newChild = child;
       } else {
@@ -330,20 +386,32 @@ abstract class Element implements BuildContext {
   }
 
   /// Inflates the given widget into a new element and mounts it as a child.
+  @pragma('vm:notify-debugger-on-exception')
   Element inflateWidget(Widget newWidget, Object? newSlot) {
-    final newChild = newWidget.createElement();
+    Element? newChild;
     try {
+      newChild = scopedChildElement(newWidget) ?? newWidget.createElement();
       newChild.mount(this, newSlot);
       return newChild;
-    } catch (_) {
+    } catch (error, stack) {
+      _scheduler?.recordBuildFailure(error, stack, this, child: newWidget);
       // The parent has not published this child yet. It still owns cleanup of
       // State created before an initial build failed.
-      if (newChild._lifecycleState == _ElementLifecycle.active) {
-        deactivateChild(newChild);
+      if (newChild?._lifecycleState == _ElementLifecycle.active) {
+        deactivateChild(newChild!);
       }
       rethrow;
     }
   }
+
+  /// Opt-in logical content selection before a native/layout leaf is registered.
+  /// Ordinary branches return null; scoped owners validate each admitted wrapper.
+  Element? scopedChildElement(Widget child) =>
+      parent?.scopedChildElement(child);
+
+  /// Completes normal component reconciliation inside an opted-in content scope.
+  /// The scope may schedule its configuration through the existing dirty queue.
+  void scopedChildReconciled() => parent?.scopedChildReconciled();
 
   /// Deactivates and permanently unmounts the child element.
   void deactivateChild(Element child) {
@@ -411,6 +479,24 @@ abstract class Element implements BuildContext {
       }
       oldChildrenBottom--;
       newChildrenBottom--;
+    }
+
+    // A single incompatible unkeyed pair between matched siblings replaces
+    // one slot. Report both sides together so the root can distinguish this
+    // from a removal followed by a separate refill.
+    if (oldChildrenTop == oldChildrenBottom &&
+        newChildrenTop == newChildrenBottom) {
+      final oldChild = oldChildren[oldChildrenTop];
+      final newWidget = newWidgets[newChildrenTop];
+      if (oldChild.widget.key == null && newWidget.key == null) {
+        newChildren[newChildrenTop] = updateChild(
+          oldChild,
+          newWidget,
+          newChildrenTop,
+        )!;
+        oldChildrenTop++;
+        newChildrenTop++;
+      }
     }
 
     // 3. Index keyed old children in the unmatched middle. Unkeyed children in

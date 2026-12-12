@@ -8,6 +8,10 @@
 extern "C" {
 #endif
 
+/** Optional semantic native palette and selected-destination image capability. */
+uint32_t natively_android_native_theme_abi_version(void);
+uint32_t natively_android_label_button_variants_abi_version(void);
+
 /**
  * Function pointer callback type invoked by the native host when an interactive
  * event occurs on a registered native node.
@@ -35,6 +39,14 @@ typedef void (*NativelyEventDispatcher)(
  * before passing mutation buffers.
  */
 uint32_t natively_android_abi_version(void);
+uint32_t natively_android_list_section_heading_version(void);
+uint32_t natively_android_list_tile_version(void);
+
+/** Returns 5 for ADR-0047 flat v2, recursive v3, styled v4 and destructive v5 MenuAnchor descriptors; 0 on unavailable runtimes. */
+uint32_t natively_android_app_bar_menu_abi_version(void);
+
+/** Returns 2 for ADR-0045 AppBar and finite-constrained body content hosting. */
+uint32_t natively_android_app_bar_subtree_abi_version(void);
 
 /** Returns 1 when the ABI v4 host supports scoped Navigator retirement. */
 uint32_t natively_android_supports_scoped_retirement(void);
@@ -70,12 +82,28 @@ int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length)
  *
  * @return 0 on success, or negative error code on failure.
  */
+uint32_t natively_android_measurement_abi_version(void);
+uint32_t natively_android_glass_fallback_version(void);
+uint32_t natively_android_styled_button_measurement_abi_version(void);
+
 int32_t natively_android_measure_text(
     const uint8_t* request_bytes,
     uint64_t request_len,
     uint8_t* response_bytes,
     uint64_t response_capacity,
     uint64_t* out_response_len
+);
+
+/** Optional ABI v1 with a synchronous caller-owned failure diagnostic. */
+int32_t natively_android_measure_text_with_diagnostics_v1(
+    const uint8_t* request_bytes,
+    uint64_t request_len,
+    uint8_t* response_bytes,
+    uint64_t response_capacity,
+    uint64_t* out_response_len,
+    uint8_t* diagnostic_bytes,
+    uint64_t diagnostic_capacity,
+    uint64_t* out_diagnostic_len
 );
 
 /**
@@ -151,6 +179,9 @@ int32_t natively_android_trigger_event(uint64_t node_id, const char* event_type)
  */
 int32_t natively_android_is_host_ready(void);
 
+/** Optional main-thread request for one timestamped display pulse. */
+void natively_android_request_runtime_frame(void);
+
 /**
  * Queries the current native environment snapshot synchronously.
  *
@@ -160,6 +191,10 @@ int32_t natively_android_is_host_ready(void);
  * @return 0 on success, or negative int32_t on failure.
  */
 int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len);
+
+// Writes the root system palettes as UTF-8 JSON to a 4096-byte buffer.
+// Returns the byte count, zero when unavailable, or a negative error.
+int32_t natively_android_get_system_color_schemes(uint8_t* out_buffer, uint64_t buffer_len);
 
 
 /**

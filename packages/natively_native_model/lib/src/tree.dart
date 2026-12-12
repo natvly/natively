@@ -50,7 +50,7 @@ class NativeTreeSnapshot {
   /// Detached content roots reserved for native presentation containers.
   ///
   /// These share the application registry and diff pipeline. Their parent edge
-  /// is owned by navigation commands, never ordinary child mutations. Declaring
+  /// is owned by native presentation associations, never ordinary child mutations. Declaring
   /// a root does not itself prepare a presentation or prove native release.
   final Set<NativeNodeId> presentationRootIds;
 
@@ -177,6 +177,8 @@ class NativeTreeSnapshot {
     for (final entry in nodes.entries) {
       final key = entry.key;
       final node = entry.value;
+
+      _validateGeometryAuthority(node, this);
 
       if (key != node.id) {
         throw StateError(
@@ -334,6 +336,8 @@ void _validateIncrementalUpdate({
     final structureChanged =
         oldNode == null ||
         oldNode.parentId != node.parentId ||
+        oldNode.viewType != node.viewType ||
+        oldNode.hasNativeOwnedGeometry != node.hasNativeOwnedGeometry ||
         !identical(oldNode.children, node.children);
     if (structureChanged) {
       _validateNodeRelationships(node, next);
@@ -405,6 +409,7 @@ void _validateIncrementalUpdate({
 }
 
 void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
+  _validateGeometryAuthority(node, snapshot);
   final rootId = snapshot.rootId;
   final nodes = snapshot.nodes;
 
@@ -450,6 +455,59 @@ void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
         'Node (${node.id}) references child $childId, but child.parentId is '
         '${child.parentId}.',
       );
+    }
+  }
+}
+
+void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
+  final type = node.viewType.value;
+  final parentType = snapshot.nodes[node.parentId]?.viewType.value;
+  final isSearch = type == 'AppBarSearch';
+  final isItemType = type == 'AppBarIconButton' || isSearch;
+  final parentIsTabBar =
+      parentType == 'NavigationShell' || parentType == 'NavigationBar';
+  if (type != 'AppBar' && isItemType != node.hasNativeOwnedGeometry) {
+    throw StateError(
+      'Node ${node.id} type ${node.viewType} has incompatible geometry authority.',
+    );
+  }
+  if (isItemType &&
+      ((parentType != 'AppBar' && !(isSearch && parentIsTabBar)) ||
+          node.children.isNotEmpty)) {
+    throw StateError(
+      'Native item ${node.id} requires a compatible parent and no children.',
+    );
+  }
+  if (node.viewType.value == 'AppBar') {
+    for (final childId in node.children) {
+      final type = snapshot[childId]?.viewType.value;
+      if (type != 'AppBarIconButton' && type != 'AppBarSearch') {
+        throw StateError(
+          'AppBar ${node.id} accepts only hosted items and search.',
+        );
+      }
+    }
+    if (node.children
+            .where((id) => snapshot[id]?.viewType.value == 'AppBarSearch')
+            .length >
+        1) {
+      throw StateError(
+        'AppBar ${node.id} accepts at most one search association.',
+      );
+    }
+  } else if (type == 'NavigationShell' || type == 'NavigationBar') {
+    if (node.children.length > 1 ||
+        node.children.any(
+          (id) => snapshot[id]?.viewType.value != 'AppBarSearch',
+        )) {
+      throw StateError('$type ${node.id} accepts one managed search item.');
+    }
+  } else {
+    for (final childId in node.children) {
+      if (snapshot[childId]?.hasNativeOwnedGeometry == true &&
+          snapshot[childId]?.viewType.value != 'AppBar') {
+        throw StateError('Native item $childId requires an AppBar parent.');
+      }
     }
   }
 }

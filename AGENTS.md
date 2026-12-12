@@ -11,16 +11,17 @@ Before modifying framework code, read:
 2.  `NATIVELY_CONTEXT.md`
 3.  `ARCHITECTURE.md`
 4.  `QUALITY_BAR.md`
-5.  `docs/MODULE_BOUNDARIES.md`
-6.  `docs/NODE_MODEL.md`
-7.  `docs/RECONCILIATION.md`
-8.  `docs/LAYOUT.md`
-9.  `docs/FFI_ABI.md`
-10. `docs/NATIVE_HOSTS.md`
-11. `docs/TESTING.md`
-12. `docs/COMPATIBILITY.md`
-13. `docs/SUPPORTED_SURFACE.md`
-14. every ADR relevant to the task
+5.  `CONTRIBUTING.md`
+6.  `docs/MODULE_BOUNDARIES.md`
+7.  `docs/NODE_MODEL.md`
+8.  `docs/RECONCILIATION.md`
+9.  `docs/LAYOUT.md`
+10. `docs/FFI_ABI.md`
+11. `docs/NATIVE_HOSTS.md`
+12. `docs/TESTING.md`
+13. `docs/COMPATIBILITY.md`
+14. `docs/SUPPORTED_SURFACE.md`
+15. every ADR relevant to the task
 
 For a scoped task, also read the task specification before editing code.
 
@@ -204,7 +205,8 @@ Never:
 -   use a second rendering path for development mode
 -   make the development bridge interpret widgets differently from the
     FFI path
--   add public widgets that silently ignore parameters
+-   add public widgets that ignore parameters without an explicit, documented
+    and tested platform/runtime compatibility contract
 -   expose a public widget before conformance tests exist
 -   claim "matches Flutter" without a conformance test
 -   hide invalid layout behind fallback sizes
@@ -497,8 +499,91 @@ A public API must be one of:
 
 The authoritative status is recorded in `docs/SUPPORTED_SURFACE.md`.
 
-Unsupported parameters must fail loudly during development. They must
-not be silently ignored.
+Every admitted public API must define its behavior on supported platforms and
+runtime versions, including versions where the preferred native API is absent.
+That behavior may be a validated native fallback or an explicitly documented
+and tested no-op. A documented no-op is a supported compatibility behavior, not
+an implementation omission or grounds for an automatic exception.
+
+Do not throw solely because the current OS lacks a newer native API. Document
+the availability boundary, what falls back or has no effect, and any resulting
+content or functional limitation. Provide capability information when callers
+need to choose an alternative. Tests must cover the declared behavior on both
+sides of the availability boundary.
+
+No-op behavior must be intentional and part of the API contract; agents must
+not invent it to hide missing implementation. In particular, do not silently
+drop actions, security guarantees or essential functionality. Invalid arguments,
+unsupported requests outside the declared compatibility contract and broken
+framework invariants must still fail clearly during development.
+
+Before classifying a feature as unsupported because a preferred API is absent,
+apply the framework-wide native-alternative assessment in
+[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md#native-alternatives-across-platforms-and-runtime-versions)
+and the admission rules in `docs/PLATFORM_CAPABILITIES.md` (ADR-0006 amendment).
+Prefer validated native fallbacks preserving essential semantics and ownership;
+an availability annotation alone is not sufficient. This does not authorize
+custom rendering, interaction emulation or unapproved architecture changes.
+The assessment must consider documented no-op behavior as well as native
+fallbacks; it must not default to rejecting older runtimes. Record the selected
+behavior in `docs/SUPPORTED_SURFACE.md` and the relevant API documentation.
+
+## Simulator and emulator creation
+
+Agents MUST obtain the owner's explicit approval before creating any new
+simulator or emulator, including temporary devices, clones, Android AVDs,
+and devices created automatically by test tooling.
+
+Authorization to implement a feature or run tests does not authorize device
+creation. Reuse existing approved devices. Configure test tooling to avoid
+automatic device creation or cloning; if a new device is necessary, explain
+why and request approval before proceeding with that creation.
+
+## Instrumentation and measurement cleanup
+
+Instruments traces, device screenshots/recordings, crash or memory dumps
+and similar measurement artifacts are large. A single Instruments trace can
+exceed several gigabytes. Agents MUST clean up after instrumentation:
+
+-   Check free disk space before starting a recording or a batch of
+    recordings, and stop rather than start one when space is low.
+-   Export only the tables or summaries the task needs, then delete each
+    raw trace (`.trace`, `.xcresult`, `.hprof`, screen recordings and
+    similar) as soon as its numbers are recorded. Never let traces
+    accumulate across runs.
+-   `xctrace`/Instruments also leaves a raw `instruments*.ktrace` copy of
+    every recording (often more than 10 GB) in the system temporary
+    directory (`$TMPDIR`), separate from the `--output` trace. Deleting the
+    `.trace` does not remove it. Delete these after each recording once no
+    `xctrace` process is running, and confirm free space recovered.
+-   Keep measurement artifacts in the session's scratch or temporary
+    directory, never in the repository, unless the owner asks for specific
+    evidence to be retained; retained evidence must be the compact export,
+    not the raw trace.
+-   Remove disposable build products created only for measurement (for
+    example, probe-only builds or test-driver projects) when the
+    measurement work ends, and report what was removed.
+-   Before handing the device to the owner, or starting a recording the
+    owner will drive, confirm that no earlier measurement, launch or UI-test
+    loop is still running against that device. Never run two measurement
+    sessions against the same device at once.
+-   If an interrupted run leaves a partial trace behind, delete it before
+    continuing.
+
+## Cross-chat communication
+
+Agents MUST obtain the owner's explicit approval before sending prompts,
+instructions, task context, handoffs, or coordination messages to another chat,
+thread, or conversation, including through automated tools or delegated agents.
+
+Authorization to work on a task, review another chat, or assess whether tasks
+can run concurrently does not authorize sending messages between chats.
+Coordination to avoid shared-file or device conflicts also requires approval.
+Approval applies only to the recipients and purpose explicitly authorized;
+do not infer blanket permission for further cross-chat communication.
+
+Without that approval, keep the work and discussion in the current chat.
+Provide any proposed follow-up prompt here for the owner to deliver themselves.
 
 ## Scope control
 
@@ -645,3 +730,124 @@ between semantic sections.
 
 When editing existing code, match or improve its surrounding visual organization
 rather than compressing declarations together.
+
+### Required widget-tree formatting
+
+These rules apply to widget composition created or modified in framework code,
+examples and tests. They are requirements, not optional style preferences:
+
+- Use a block-bodied `build()` with an explicit `return` for a multiline widget
+  tree. Do not use `=>` for a deeply nested or multiline tree. Simple one-line
+  expressions may remain compact.
+- Leave one blank line between sibling widget entries in a multiline `children`
+  list, including spacer widgets such as `SizedBox`.
+- Separate scalar/configuration properties from nested composition properties
+  (`child`, `children`, `body`, `appBar`, and similar slots) with one blank line.
+  Separate distinct multiline composition slots with one blank line as well.
+- Leave one blank line between a multiline callback and the following widget
+  property. Inside callbacks, separate distinct logical steps, such as creating
+  a controller and initiating navigation, with one blank line.
+- Keep related short configuration properties together. Do not insert blank
+  lines after opening delimiters, before closing delimiters, or between every
+  scalar argument. Use a single blank line, never repeated blank lines.
+- Put reusable widget components in their own appropriately named files within
+  the owning feature/layer. Use dedicated widget classes, not widget-returning
+  helper methods. Small private components used only by one screen may remain
+  alongside that screen when they are not independently reusable.
+- Run `dart format`, then visually inspect the resulting widget trees against
+  these rules. Formatter success alone does not satisfy the readability check.
+  Preserve meaningful spacing without disabling formatting.
+
+Avoid this packed composition:
+
+```dart
+Widget build(BuildContext context) => Scaffold(
+  appBar: const AppBar(title: Text('Local chat lab')),
+  body: Padding(
+    padding: const EdgeInsets.all(20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Garden plans'),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () {
+            final controller = createConversation();
+            openConversation(context, controller);
+          },
+          child: const Text('Open garden chat'),
+        ),
+      ],
+    ),
+  ),
+);
+```
+
+Use explicit structure and spacing instead (application helpers are illustrative):
+
+```dart
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: const AppBar(title: Text('Local chat lab')),
+
+    body: Padding(
+      padding: const EdgeInsets.all(20),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          const Text('Garden plans'),
+
+          const SizedBox(height: 12),
+
+          TextButton(
+            onPressed: () {
+              final controller = createConversation();
+
+              openConversation(context, controller);
+            },
+
+            child: const Text('Open garden chat'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```
+
+Apply this to the task's changed composition only; it does not authorize a
+repository-wide formatting or file-extraction sweep.
+
+### Widget-class composition
+
+Whenever creating or modifying widget composition in framework code, examples,
+tests or approved refactoring, agents MUST implement extracted widget subtrees
+as dedicated widget classes, not functions or methods returning widgets. This
+includes extracted reusable or semantically distinct subtrees.
+
+Prefer private `StatelessWidget` classes. Use `StatefulWidget` when the extracted
+component genuinely owns mutable state. Keep each component's responsibility
+clear, pass dependencies through its constructor rather than capturing parent-local
+state, and prefer `const` constructors wherever possible.
+
+Extraction MUST preserve keys and existing reconciliation behaviour, including
+compatible State and native identity. Keep composition readable and follow the
+source-formatting conventions above. Simple inline widget expressions do not
+require extraction or additional classes.
+
+Normal framework-required `build()` methods remain permitted. Builder callbacks
+required by framework APIs also remain permitted, but MUST NOT be used as a
+workaround for avoiding dedicated widget classes.
+
+Migrate existing widget-returning helpers only when directly relevant to an
+approved implementation or refactoring task. Do not automatically refactor the
+repository to enforce this convention.
+
+## Repository tooling language policy
+
+Do not add or retain Python scripts in this repository, including probes, evidence
+helpers, and scripts disguised as `.py.txt` files. Use existing Dart tooling or
+appropriate native/shell tooling instead. Retain compact evidence without adding
+Python dependencies or Python-based reproduction requirements.

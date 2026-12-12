@@ -1,9 +1,26 @@
 # Natively CLI reference
 
-This is an experimental, local source-distribution workflow. Use stable Dart
-`>=3.12.0 <4.0.0` to run `bin/natively`; repository verification uses exactly
-Dart 3.13.2. Public hosted Natively packages are not available. The licence and
-public-release decisions remain separate.
+## Install on macOS
+
+Use stable Dart 3.12 or later in the Dart 3 series. The project verifies
+against Dart 3.13.2. Download and inspect the installer attached to the
+[latest stable SDK release](https://github.com/natvly/natively/releases/latest).
+It downloads the matching SDK archive over HTTPS and verifies the release
+checksum before activating a new installation.
+
+```sh
+dart install.dart
+export PATH="$HOME/.natively/sdk/current/bin:$PATH"
+natively --version
+natively doctor
+```
+
+Add the PATH line to your shell profile to keep it across sessions.
+Use `natively upgrade` to update the shared SDK. It retains the previous
+installation and leaves project dependencies alone. To move a hosted app
+to the new version, update both `natively` and `natively_widgets` in the app's
+pubspec to match the SDK, run `natively pub get` and rebuild. Use
+`natively pub upgrade` to refresh dependencies within their current constraints.
 
 ## Create, resolve, run and build
 
@@ -16,15 +33,19 @@ natively pub get
 natively run -d <device-id>
 natively build apk --debug
 natively build ios --debug --simulator
+natively build appbundle --release
+natively build ipa --release
 ```
 
-`create <directory> [--output <parent>] [--org <reverse-dns>]` copies the matching
-CLI source checkout's canonical Counter platform projects and a self-contained `natively_sdk/` source
-snapshot (ADR-0010). It includes all transitive Natively packages, Gradle wrapper,
-JNI/CMake integration, Xcode project/workspace and canonical native host sources.
-Dependencies are project-local relative paths. The completed project does not
-need the original checkout. The pre-release CLI itself still runs from its source
-distribution. `--natively-path` is not supported.
+The installed CLI creates Android and iOS projects with app-specific identifiers.
+It pins the framework packages from pub.dev and shares native host sources
+through a generated `.dart_tool/natively` link. Check in `.natively-host` and
+`pubspec.lock`. Run `natively pub get` after cloning or cleaning. The CLI
+checks all resolved framework versions before linking the host.
+
+The source checkout still generates a self-contained `natively_sdk/` for
+framework development under ADR-0010. Existing vendored projects continue
+to use their local snapshot until migrated.
 
 Application identifiers default to `com.example.<appname>` for both Android and
 iOS. The app-name segment is derived from the Dart package name with underscores
@@ -39,18 +60,76 @@ This creates the Dart package `my_cool_app` with Android/iOS application identif
 reverse-DNS segments containing letters and digits, such as `com.example`,
 `com.acme`, or `ng.com.adeal`.
 
-The Counter deliberately uses the existing test-only two-slot Phase 4 fixture;
-it is not a public Row/Column implementation. Native leaf sizing and bootstrap
-viewport remain limited to the existing experimental 200 × 120 slice. General
-viewport/environment updates and intrinsic text measurement are not supported.
+The generated entry point selects the canonical Counter acceptance application.
+Its Counter composes `Center`, `Padding`, `Column`, `Text` and `Button`; the
+200-pixel button width is an example constraint, not a fixed application viewport.
+Replace the generated application content with your own public widget tree. See
+the [application guide](DEVELOPER_GUIDE.md) and
+[supported surface](SUPPORTED_SURFACE.md) for current experimental behavior and
+platform limitations.
 
 `run` and `build` resolve and verify the managed runtime before invoking it.
 They pin the engine artifact content hash and storage origin as well as the
 Flutter Zero revision. The underlying tooling generates local SDK configurations;
 the CLI does not overwrite `local.properties` or `Generated.xcconfig` with
-incomplete values. `build` accepts only `apk` and `ios`; remaining arguments are
-platform build options. An iOS simulator build produces an app, not an archive.
-Release signing and App Store distribution are not established by debug acceptance.
+incomplete values. `build` accepts `apk`, `appbundle`, `ios` and `ipa`; unsupported
+targets fail explicitly. All four targets use the same asset/link preparation,
+verified runtime, environment and exit-status handling. Remaining arguments are
+forwarded unchanged to the managed toolchain, including `--target`/`-t`,
+`--flavor`, `--build-name`, `--build-number` and platform-specific options. The
+managed toolchain validates options and the project's flavor/export configuration.
+
+`appbundle --release` produces an Android App Bundle, normally under
+`build/app/outputs/bundle/release/`. Signing uses the application's existing Gradle
+configuration; the generated baseline uses debug signing and is not configured
+for Play publication. `ios` retains its app-build behavior (including
+`--simulator`); `ipa` archives a device app and attempts an IPA export, normally
+under `build/ios/archive/` and `build/ios/ipa/`. Export requires an appropriate
+existing development team, signing identity, provisioning and distribution
+configuration. Natively does not supply or alter these settings.
+
+```sh
+natively build appbundle --release --target lib/main.dart --flavor production \
+  --build-name 1.2.3 --build-number 42 --target-platform android-arm64
+natively build ipa --release --target lib/main.dart --flavor production \
+  --build-name 1.2.3 --build-number 42 \
+  --export-options-plist /path/to/ExportOptions.plist
+# Alternatively, select a managed-toolchain export method:
+# natively build ipa --release --export-method development
+```
+
+Use only flavors and export settings already configured by the application owner.
+`ipa --no-codesign` can produce an unsigned archive for analysis; it skips IPA
+export and is not a successful distributable build. Inspect the build log and
+artifacts: some managed-toolchain export failures can return zero after a
+successful archive. Natively preserves that exit status. A simulator app, unsigned
+archive or successful debug build does not establish signing or store distribution.
+
+### Native font assets
+
+Asset synchronization reads application and dependency `flutter.fonts`
+declarations without changing them. Fonts needed only by native hosts may use
+the same block-list face syntax under `natively.fonts`; these enter Natively's
+`font_manifest.json` without asking Flutter to package another copy.
+
+Natively's built-in Material Icons use `natively.fonts`. Android loads the single
+copy at `natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf`
+through the native manifest. Its CC BY 4.0 license and font notice are alongside
+it. iOS uses SF Symbols and excludes this specific built-in font, font license
+and font notice. Both platforms retain the separate generated Dart identities
+notice and Flutter BSD license. Application and other-package fonts and notices
+are preserved, including fonts with the same family or filename.
+
+Managed directories and manifests are replaced on every synchronization. This
+runtime does not track dependency pubspecs as Flutter asset inputs. To migrate
+an incremental build, synchronization removes the exact old Material font output
+recorded by a Flutter asset stamp when its old package-family manifest entry is
+present. The missing output makes the managed asset target regenerate manifests
+and clean obsolete outputs; Gradle/Xcode then stage the updated bundle. Only
+outputs inside the project are eligible. There is no post-build archive editing. A legacy vendored
+application keeps its own SDK snapshot. It must receive the updated package
+pubspec and assets to adopt this packaging change; running a newer CLI alone
+does not update its snapshot.
 
 ## Runtime cache
 
@@ -68,6 +147,7 @@ receives the same revision and completeness checks and never bypasses validation
 | Command | Actual behavior |
 |---|---|
 | `runtime info` | Shows pinned identities, cache location and installed/verified status. |
+| `runtime info --machine [--ensure]` | Emits the SDK path, verification status and managed environment as JSON. `--ensure` uses the normal cache provisioning path and sends progress to stderr. |
 | `runtime verify` | Checks manifest metadata, actual Git HEAD and tracked-file cleanliness, engine content identity/stamps, embedded Dart version, executable tooling and required artifact files. Returns nonzero if missing or invalid. |
 | `runtime repair` | Stages and provisions a complete replacement with `precache`, writes metadata, verifies it, then activates it. |
 | `runtime list` | Lists public runtime entries; private staging/generation directories are excluded. |
@@ -127,3 +207,30 @@ runtime cache. Failed removals return nonzero. `--all` is unsupported.
 
 `version` (also `--version`/`-v`) reports CLI/framework/runtime identities.
 `--help`/`-h` displays command or runtime subcommand usage.
+
+## VS Code
+
+The [Natively extension](../tool/vscode/README.md) resolves the managed runtime
+through the CLI. F5 can launch an ordinary Natively project through
+`natively run` with the device selected in VS Code.
+
+### Android launch breakpoints
+
+Android apps created from the current template pass the embedding's
+`FlutterShellArgs.fromIntent(intent)` to their first `FlutterEngine` in
+debuggable builds. Android scaffolds created before this change need the same
+update to honor the managed runner's startup pause:
+
+1. Keep `startInitialization` in `Application.onCreate`. Remove early
+   `ensureInitializationComplete(..., null)` calls from the application and
+   activity.
+2. At the existing first engine creation, pass
+   `FlutterShellArgs.fromIntent(intent).toArray()` as the second
+   `FlutterEngine` argument only when
+   `applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE` is nonzero.
+   Use `null` in other builds. The engine completes initialization with the
+   supplied VM flags.
+
+The [canonical Android activity](../examples/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
+shows the mapping. The Dart entry point still starts after the root view is
+ready.

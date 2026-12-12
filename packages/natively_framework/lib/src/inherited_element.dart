@@ -64,9 +64,17 @@ class InheritedElement extends ComponentElement {
 
   /// Notifies all dependent elements that the widget has changed.
   void notifyClients(InheritedWidget oldWidget) {
+    Object? firstError;
+    StackTrace? firstStack;
     for (final dependent in List<Element>.from(_dependents.keys)) {
-      notifyDependent(oldWidget, dependent);
+      try {
+        notifyDependent(oldWidget, dependent);
+      } catch (error, stack) {
+        firstError ??= error;
+        firstStack ??= stack;
+      }
     }
+    if (firstError != null) Error.throwWithStackTrace(firstError, firstStack!);
   }
 
   /// Notifies a specific [dependent] element that the widget has changed.

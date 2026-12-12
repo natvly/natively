@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart'
-    show ChangeNotifier;
+    show ChangeNotifier, setFrameworkErrorObserver;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -1064,47 +1064,47 @@ void main() {
     'listener policy error reports once and retains committed route',
     () async {
       final errors = <Object>[];
-      await runZonedGuarded(() async {
-        final source = _Refresh();
-        var fail = false;
-        final router = Router(
-          defaultLocation: '/',
-          refreshListenable: source,
-          routes: [
-            NativeRoute<void>(
-              path: '/',
-              guard: (_) {
-                if (fail) throw StateError('refresh policy failed');
-                return null;
-              },
-              builder: (_, _) => const _Leaf(),
-            ),
-          ],
-        );
-        final h = _MountedRouter(router);
-        addTearDown(() {
-          h.dispose();
-          source.dispose();
-        });
-        await h.mount();
-        await h.settle(await h.nextPrepare());
-        fail = true;
+      setFrameworkErrorObserver((details) => errors.add(details.exception));
+      addTearDown(() => setFrameworkErrorObserver(null));
+      final source = _Refresh();
+      var fail = false;
+      final router = Router(
+        defaultLocation: '/',
+        refreshListenable: source,
+        routes: [
+          NativeRoute<void>(
+            path: '/',
+            guard: (_) {
+              if (fail) throw StateError('refresh policy failed');
+              return null;
+            },
+            builder: (_, _) => const _Leaf(),
+          ),
+        ],
+      );
+      final h = _MountedRouter(router);
+      addTearDown(() {
+        h.dispose();
+        source.dispose();
+      });
+      await h.mount();
+      await h.settle(await h.nextPrepare());
+      fail = true;
 
-        source.signal();
-        await h.pump();
-        await h.pump();
-        expect(errors, hasLength(1));
-        expect(errors.single, isA<StateError>());
-        expect(h.navigator.committedLocation?.path, '/');
-        expect(h.prepareCount, 1);
+      source.signal();
+      await h.pump();
+      await h.pump();
+      expect(errors, hasLength(1));
+      expect(errors.single, isA<StateError>());
+      expect(h.navigator.committedLocation?.path, '/');
+      expect(h.prepareCount, 1);
 
-        await expectLater(
-          h.navigator.reevaluateRoutes(),
-          throwsA(isA<StateError>()),
-        );
-        expect(errors, hasLength(1));
-        expect(h.navigator.committedLocation?.path, '/');
-      }, (error, _) => errors.add(error));
+      await expectLater(
+        h.navigator.reevaluateRoutes(),
+        throwsA(isA<StateError>()),
+      );
+      expect(errors, hasLength(1));
+      expect(h.navigator.committedLocation?.path, '/');
     },
   );
 
@@ -1328,6 +1328,90 @@ void main() {
   });
 
   test(
+    'router guard follows auth refresh and leaves imperative Back native',
+    () async {
+      final session = _Refresh();
+      var signedIn = false;
+      final seen = <String>[];
+      final h = _MountedRouter(
+        Router(
+          defaultLocation: '/account?from=start',
+          refreshListenable: session,
+          guard: (state) {
+            seen.add(state.location.toString());
+            return !signedIn && state.location.path == '/account'
+                ? '/login'
+                : null;
+          },
+          routes: [
+            NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+            NativeRoute<void>(
+              path: '/account',
+              name: 'account',
+              builder: (_, _) => const _Leaf(),
+            ),
+          ],
+        ),
+      );
+      addTearDown(() {
+        h.dispose();
+        session.dispose();
+      });
+
+      await h.mount();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation?.path, '/login');
+      expect(seen, ['/account?from=start', '/login']);
+
+      signedIn = true;
+      session.signal();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation, Uri.parse('/account?from=start'));
+
+      final named = h.navigator.goNamed(
+        'account',
+        queryParameters: {
+          'from': ['named'],
+        },
+      );
+      await h.settle(await h.nextPrepare());
+      await named;
+      expect(h.navigator.committedLocation, Uri.parse('/account?from=named'));
+      expect(seen, [
+        '/account?from=start',
+        '/login',
+        '/account?from=start',
+        '/account?from=named',
+      ]);
+
+      final result = h.navigator.push<void>(
+        NativePageRoute<void>(
+          builder: (_) => const _Leaf(),
+          settings: const RouteSettings(name: '/account'),
+        ),
+      );
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation, isNull);
+      session.signal();
+      await h.pump();
+      expect(seen, hasLength(4));
+      expect(h.prepareCount, 4);
+
+      await h.nativeBack(commit: true);
+      await result;
+      expect(h.navigator.committedLocation, Uri.parse('/account?from=named'));
+      expect(seen, hasLength(4));
+
+      signedIn = false;
+      session.signal();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation?.path, '/login');
+      expect(seen, hasLength(6));
+      expect(seen.skip(4), ['/account?from=named', '/login']);
+    },
+  );
+
+  test(
     'cold ingress redirect retries the original URI after refresh',
     () async {
       final source = _Refresh();
@@ -1413,65 +1497,65 @@ void main() {
     expect(h.navigator.committedLocation?.path, '/login');
   });
 
-  test('startup policy error reaches the application Zone once', () async {
+  test('startup policy error reaches the application observer once', () async {
     final errors = <Object>[];
-    await runZonedGuarded(() async {
-      final failure = StateError('initial policy failed');
-      final router = Router(
-        defaultLocation: '/',
-        routes: [
-          NativeRoute<void>(
-            path: '/',
-            guard: (_) => throw failure,
-            builder: (_, _) => const _Leaf(),
-          ),
-        ],
-      );
-      final h = _MountedRouter(router);
-      addTearDown(h.dispose);
-      await h.mount();
-      await h.pump();
-      expect(errors, [same(failure)]);
-      expect(h.prepareCount, 0);
-      expect(h.navigator.committedLocation, isNull);
-    }, (error, _) => errors.add(error));
+    setFrameworkErrorObserver((details) => errors.add(details.exception));
+    addTearDown(() => setFrameworkErrorObserver(null));
+    final failure = StateError('initial policy failed');
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(
+          path: '/',
+          guard: (_) => throw failure,
+          builder: (_, _) => const _Leaf(),
+        ),
+      ],
+    );
+    final h = _MountedRouter(router);
+    addTearDown(h.dispose);
+    await h.mount();
+    await h.pump();
+    expect(errors, [same(failure)]);
+    expect(h.prepareCount, 0);
+    expect(h.navigator.committedLocation, isNull);
   });
 
   test('superseded startup consumes a late policy error', () async {
     final errors = <Object>[];
-    await runZonedGuarded(() async {
-      final pending = Completer<String?>();
-      final source = _Refresh();
-      var latest = false;
-      final router = Router(
-        defaultLocation: '/',
-        refreshListenable: source,
-        routes: [
-          NativeRoute<void>(
-            path: '/',
-            guard: (_) => latest ? null : pending.future,
-            builder: (_, _) => const _Leaf(),
-          ),
-        ],
-      );
-      final h = _MountedRouter(router);
-      addTearDown(() {
-        h.dispose();
-        source.dispose();
-      });
-      await h.mount();
-      expect(h.prepareCount, 0);
+    setFrameworkErrorObserver((details) => errors.add(details.exception));
+    addTearDown(() => setFrameworkErrorObserver(null));
+    final pending = Completer<String?>();
+    final source = _Refresh();
+    var latest = false;
+    final router = Router(
+      defaultLocation: '/',
+      refreshListenable: source,
+      routes: [
+        NativeRoute<void>(
+          path: '/',
+          guard: (_) => latest ? null : pending.future,
+          builder: (_, _) => const _Leaf(),
+        ),
+      ],
+    );
+    final h = _MountedRouter(router);
+    addTearDown(() {
+      h.dispose();
+      source.dispose();
+    });
+    await h.mount();
+    expect(h.prepareCount, 0);
 
-      latest = true;
-      source.signal();
-      await h.settle(await h.nextPrepare());
-      expect(h.navigator.committedLocation?.path, '/');
+    latest = true;
+    source.signal();
+    await h.settle(await h.nextPrepare());
+    expect(h.navigator.committedLocation?.path, '/');
 
-      pending.completeError(StateError('stale startup failed'));
-      await h.pump();
-      expect(errors, isEmpty);
-      expect(h.prepareCount, 1);
-    }, (error, _) => errors.add(error));
+    pending.completeError(StateError('stale startup failed'));
+    await h.pump();
+    expect(errors, isEmpty);
+    expect(h.prepareCount, 1);
   });
 
   for (final commit in [false, true]) {
@@ -1788,48 +1872,48 @@ void main() {
     var mode = 0;
     final error = StateError('retry failed');
     final errors = <Object>[];
-    await runZonedGuarded(() async {
-      final h = _MountedRouter(
-        Router(
-          defaultLocation: '/',
-          refreshListenable: source,
-          routes: [
-            NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
-            NativeRoute<void>(
-              path: '/account',
-              guard: (_) {
-                if (mode == 1) throw error;
-                return mode == 2 ? null : '/login';
-              },
-              builder: (_, _) => const _Leaf(),
-            ),
-            NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
-          ],
-        ),
-      );
-      addTearDown(h.dispose);
-      await h.mount();
-      await h.settle(await h.nextPrepare());
-      final go = h.navigator.goPath('/account');
-      await h.settle(await h.nextPrepare());
-      await go;
-      final login = h.projection.single;
-      mode = 1;
+    setFrameworkErrorObserver((details) => errors.add(details.exception));
+    addTearDown(() => setFrameworkErrorObserver(null));
+    final h = _MountedRouter(
+      Router(
+        defaultLocation: '/',
+        refreshListenable: source,
+        routes: [
+          NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
+          NativeRoute<void>(
+            path: '/account',
+            guard: (_) {
+              if (mode == 1) throw error;
+              return mode == 2 ? null : '/login';
+            },
+            builder: (_, _) => const _Leaf(),
+          ),
+          NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+        ],
+      ),
+    );
+    addTearDown(h.dispose);
+    await h.mount();
+    await h.settle(await h.nextPrepare());
+    final go = h.navigator.goPath('/account');
+    await h.settle(await h.nextPrepare());
+    await go;
+    final login = h.projection.single;
+    mode = 1;
 
-      source.signal();
-      await h.pump();
-      await h.pump();
-      expect(errors, [same(error)]);
-      await expectLater(h.navigator.reevaluateRoutes(), throwsA(same(error)));
-      expect(errors, hasLength(1));
-      expect(h.projection.single, same(login));
-      expect(h.navigator.committedLocation?.path, '/login');
+    source.signal();
+    await h.pump();
+    await h.pump();
+    expect(errors, [same(error)]);
+    await expectLater(h.navigator.reevaluateRoutes(), throwsA(same(error)));
+    expect(errors, hasLength(1));
+    expect(h.projection.single, same(login));
+    expect(h.navigator.committedLocation?.path, '/login');
 
-      mode = 2;
-      source.signal();
-      await h.settle(await h.nextPrepare());
-      expect(h.navigator.committedLocation?.path, '/account');
-    }, (error, _) => errors.add(error));
+    mode = 2;
+    source.signal();
+    await h.settle(await h.nextPrepare());
+    expect(h.navigator.committedLocation?.path, '/account');
     source.dispose();
   });
 
@@ -2014,13 +2098,15 @@ void main() {
     );
 
     test(
-      'redirected ${kind.name} binds caller result only after Account commits',
+      'router guard binds ${kind.name} result only after Account commits',
       () async {
         var signedIn = false;
         final source = _Refresh();
         final router = Router(
           defaultLocation: '/',
           refreshListenable: source,
+          guard: (state) =>
+              !signedIn && state.location.path == '/account' ? '/login' : null,
           routes: [
             NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
             NativeRoute<void>(
@@ -2029,7 +2115,6 @@ void main() {
             ),
             NativeRoute<String>(
               path: '/account',
-              guard: (_) => signedIn ? null : '/login',
               builder: (_, _) => const _Leaf(),
             ),
             NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
@@ -2186,6 +2271,11 @@ void main() {
               builder: (_, _) => const _Leaf(),
             ),
             NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+            NativeRoute<void>(
+              path: '/rejected',
+              guard: (_) => '/missing',
+              builder: (_, _) => const _Leaf(),
+            ),
             NativeRoute<void>(path: '/other', builder: (_, _) => const _Leaf()),
           ],
         ),
@@ -2198,7 +2288,10 @@ void main() {
       var completed = false;
       unawaited(result.then((_) => completed = true));
       await h.settle(await h.nextPrepare());
-      await expectLater(h.navigator.goPath('/missing'), throwsArgumentError);
+      await expectLater(
+        h.navigator.goPath('/rejected'),
+        throwsA(isA<RouterPolicyException>()),
+      );
       expect(completed, isFalse);
       expect(h.navigator.committedLocation?.path, '/login');
 

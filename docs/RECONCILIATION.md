@@ -167,8 +167,27 @@ Do not store these as unrelated global maps keyed by child objects.
 ## Reconciliation and native state
 
 Phase 1 reconciliation produces and updates the logical Element tree. It stops at framework state and does not create layout or native state directly. Later phases consume that logical tree to derive layout and platform-neutral native state.
+Reconciliation does not emit transport calls directly.
 
-It does not emit transport calls directly.
+When the compatible prefix and suffix leave one incompatible unkeyed child
+on each side, reconcile that child-list slot through a single
+`updateChild(oldChild, newWidget, slot)`. The old lifetime ends before the new
+one mounts. Observing both sides together lets the existing publication
+owner distinguish a direct replacement from a slot that actually emptied
+and subsequently refilled.
+
+A single active layout-only branch can occupy the vacated logical slot
+without supplying a native replacement. The existing no-slot publication
+validates local reflow and promotes it on exact PUBLISHED. An unopened
+standalone deletion that also resizes a retained ancestor can instead use
+one acknowledged ordinary native commit after the topology and ownership
+checks in ADR-0026. Detached presentation roots retain their separate
+native ownership.
+
+If mounting a replacement fails after the old layout child has been
+unmounted, the layout parent drops the retired child from its logical
+traversal. The failed build retains the last committed native projection.
+Fresh input can mount the corrected child alongside the surviving Elements.
 
 ```text
 Widget update
@@ -205,6 +224,19 @@ Before releasing native identity:
 - remove native logical state
 - emit removal mutation
 - release handles only after the host can no longer reference them
+
+### Retained native search results roots
+
+Under ADR-0044, a measured NativePresentationRoot may retain its Element/native
+identity and environment with no application child. A child still requires a
+positive local environment. This does not relax navigation readiness/release.
+Search results reconcile to empty only after native completed dismissal; normal
+unmount invokes dispose and unregisters results-owned listeners. Reopening creates
+a fresh application lifetime even with identical keys/bounds. Cached hidden
+geometry cannot mount results. Public onActiveChanged is not a disposal-completion
+callback; application-owned controllers/data and arbitrary asynchronous work remain
+application responsibilities. ADR-0026 bounds pending replacement and hidden native
+cleanup; exact PUBLISHED, ordinary guards and native interaction ownership remain.
 
 ## Required tests
 

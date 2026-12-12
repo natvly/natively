@@ -48,7 +48,15 @@ abstract class ComponentElement extends Element {
       // build request raised from within build from scheduling a redundant pass.
       super.performRebuild();
     }
-    _child = updateChild(_child, built, slot);
+    try {
+      _child = updateChild(_child, built, slot);
+    } catch (_) {
+      // Incompatible replacement may retire the former child before the new
+      // scoped terminal is rejected. Never retain a defunct child for retry.
+      if (_child?.isActive == false) _child = null;
+      rethrow;
+    }
+    scopedChildReconciled();
   }
 
   /// Subclasses should override this method to return the widget subtree.

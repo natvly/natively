@@ -68,6 +68,51 @@ void main() {
         debugMessages.single,
         contains('overflowed by 50.0 logical pixels on the right'),
       );
+      expect(debugMessages.single, contains('available width'));
+    });
+
+    test('finite Column overflow reports vertical fitting guidance', () {
+      final flex = FlexLayoutNode(direction: Axis.vertical);
+      flex.addChild(SizedBoxLayoutNode(width: 20, height: 80));
+      flex.addChild(SizedBoxLayoutNode(width: 20, height: 70));
+
+      final debugMessages = <String>[];
+      runZoned<void>(
+        () => flex.layout(BoxConstraints.tight(const Size(40, 100))),
+        zoneSpecification: ZoneSpecification(
+          print: (self, parent, zone, line) => debugMessages.add(line),
+        ),
+      );
+
+      expect(flex.size, const Size(40, 100));
+      expect(flex.overflowDiagnostic!.overflow, 50);
+      expect(debugMessages.single, contains('available=100.0, required=150.0'));
+      expect(debugMessages.single, contains('available height'));
+      expect(debugMessages.single, isNot(contains('Row')));
+    });
+
+    test('Scaffold bar overflow identifies its measured slots', () {
+      final scaffold = MultiChildLayoutNode.measuredSlots(
+        configureBody: (_, _, _, _, _) => (false, 0),
+      );
+      final body = SizedBoxLayoutNode();
+      scaffold.addChild(body);
+      scaffold.addChild(SizedBoxLayoutNode(height: 70));
+      scaffold.addChild(SizedBoxLayoutNode(height: 65));
+
+      final debugMessages = <String>[];
+      runZoned<void>(
+        () => scaffold.layout(BoxConstraints.tight(const Size(200, 100))),
+        zoneSpecification: ZoneSpecification(
+          print: (self, parent, zone, line) => debugMessages.add(line),
+        ),
+      );
+
+      expect(body.size, const Size(200, 0));
+      expect(debugMessages.single, contains('Scaffold'));
+      expect(debugMessages.single, contains('bars'));
+      expect(debugMessages.single, contains('available=100.0, required=135.0'));
+      expect(debugMessages.single, isNot(contains('Flex')));
     });
 
     test(

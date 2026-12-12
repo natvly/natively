@@ -25,7 +25,7 @@ abstract interface class FocusClient {
 /// and to handle keyboard events.
 ///
 /// In Natively, [FocusNode] is backed by the real native focus systems:
-/// - On iOS: `becomeFirstResponder()` and `resignFirstResponder()`.
+/// - On iOS: editor responder requests, or UIKit focus-system requests for buttons.
 /// - On Android: `requestFocus()` and `clearFocus()`.
 class FocusNode with ChangeNotifier {
   /// Creates a focus node.
@@ -41,6 +41,8 @@ class FocusNode with ChangeNotifier {
   bool get canRequestFocus => _canRequestFocus;
   bool _canRequestFocus;
 
+  /// Disabling requests clears any pending request and asks a focused control
+  /// to relinquish focus. Enabling requests does not itself request focus.
   set canRequestFocus(bool value) {
     if (_canRequestFocus == value) return;
     _canRequestFocus = value;
@@ -50,6 +52,7 @@ class FocusNode with ChangeNotifier {
         unfocus();
       }
     }
+    notifyListeners();
   }
 
   bool _hasFocus = false;

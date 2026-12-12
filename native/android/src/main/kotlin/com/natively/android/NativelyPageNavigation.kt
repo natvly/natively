@@ -28,7 +28,13 @@ internal class NativelyPageNavigation(
     internal val ownerFragment: Fragment get() = owner
     internal val committedFragmentBackRoot: Long?
         get() = committed.lastOrNull()?.takeIf { it.kind != 2 && committed.size > 1 }?.root
-    internal val isIdle: Boolean get() = !closed && active == null
+    internal val visiblePageRoot: Long?
+        get() = releasedIncomingPage?.root ?: committed.lastOrNull { it.kind != 2 }?.root
+    internal val ordinaryStatusBarRoot: Long?
+        get() = committed.lastOrNull()?.takeIf { it.kind == 0 }?.root
+    internal val fragmentBackRoot: Long?
+        get() = releasedIncomingPage?.root ?: committedFragmentBackRoot
+    internal val isIdle: Boolean get() = !closed && active == null && releasing.isEmpty()
     internal val committedRouteCount: Int get() = committed.size
     internal val navigatorNodeId: Long get() = navigator
     private val fragments = linkedMapOf<Long, NativelyRouteFragment>()
@@ -37,6 +43,21 @@ internal class NativelyPageNavigation(
     private var committed = emptyList<NativelyNavigationPresentation>()
     private var revision = 0L
     private var active: NativelyNavigationTransaction? = null
+    private val releasedIncomingPage: NativelyNavigationPresentation?
+        get() {
+            val transaction = active ?: return null
+            val destination = transaction.desired.lastOrNull() ?: return null
+            return destination.takeIf {
+                transaction.phase == 1 && it.kind != 2 && committed.isNotEmpty() &&
+                    it !in transaction.before &&
+                    manager.backStackEntryCount == transaction.desired.size - 1 &&
+                    fragments[it.presentation]?.hasReleasedEntrance == true
+            }
+        }
+    /** Settled transactions awaiting Dart's acknowledgement and release proof.
+     * Settlement ends a transaction's ownership of the slot (ADR-0023,
+     * 2026-11-17): a system Back accepted meanwhile is reported at once. */
+    private val releasing = linkedMapOf<NativelyNavigationIdentity, NativelyNavigationTransaction>()
     private var reconciliationIncoming = emptyList<NativelyNavigationPresentation>()
     private var reconciliationScheduled = false
     private var reconciliationApplying = false
@@ -47,17 +68,39 @@ internal class NativelyPageNavigation(
     val ownedRoots: Set<Long>
         get() {
             val transaction = active
-            return (if (transaction == null) committed else transaction.before + transaction.desired)
-                .map { it.root }.toSet()
+            val presentations = (if (transaction == null) committed else transaction.before + transaction.desired) +
+                releasing.values.flatMap { it.before + it.desired }
+            return presentations.map { it.root }.toSet()
         }
 
     fun releasableRoots(command: NativelyNavigationCommand): Set<Long>? {
         if (!acceptsControl(command) || command.action != 4) return null
         if (completedAcknowledgements.containsKey(command.identity)) return emptySet()
-        val transaction = active ?: return null
+        val transaction = acknowledging(command) ?: return null
         val exits = transaction.acknowledge(command)?.toSet() ?: return null
         return (transaction.before + transaction.desired).filter { it.presentation in exits }
             .map { it.root }.toSet() - committed.map { it.root }.toSet()
+    }
+
+    /** The transaction an acknowledgement names: settled and awaiting release, or
+     * the active one (a rolled-back preparation keeps the slot until release). */
+    private fun acknowledging(command: NativelyNavigationCommand): NativelyNavigationTransaction? =
+        releasing[command.identity] ?: active?.takeIf { it.identity == command.identity }
+
+    /** Settlement ends this transaction's ownership of the slot (ADR-0023,
+     * 2026-11-17). The stack is final; only release remains, so the next system
+     * Back reaches FragmentManager and is reported as a new transaction. A Back
+     * gesture the guard already absorbed finishes first, as before. */
+    private fun releaseSlot(transaction: NativelyNavigationTransaction) {
+        releasing[transaction.identity] = transaction
+        if (active !== transaction) return
+        active = null
+        reconciliationIncoming = emptyList()
+        reconciliationScheduled = false
+        nativeCancellation = false
+        guardAwaitingAcknowledgement = false
+        if (!guardedInteraction) removeBackGuard()
+        host.refreshPrimaryNavigationOwner()
     }
 
     fun rootForPresentation(presentation: Long): Long? =
@@ -84,6 +127,8 @@ internal class NativelyPageNavigation(
     private var interactiveFocus: View? = null
     private var closed = false
     private var faulted = false
+    private var failedPreparation: NativelyNavigationCommand? = null
+    private var removingFailedPreparation = false
     private var retirement: NativelyNavigationCommand? = null
     private var retirementHidingSheet = false
     private var pendingNativeTeardown = false
@@ -93,6 +138,7 @@ internal class NativelyPageNavigation(
                 finishNativeTeardown()
                 return
             }
+            restoreFailedPreparation()
             drainRetirement()
         }
         override fun onDestroy(owner: LifecycleOwner) {
@@ -102,11 +148,17 @@ internal class NativelyPageNavigation(
     private var backGuard: OnBackPressedCallback? = null
     private var guardedInteraction = false
     private var guardAwaitingAcknowledgement = false
+    private var eligibleForBackGuard = true
+
+    internal fun updateBackGuardEligibility(eligible: Boolean) {
+        eligibleForBackGuard = eligible
+        if (!guardedInteraction) backGuard?.isEnabled = eligible
+    }
 
     private fun installBackGuard() {
         check(backGuard == null)
         guardAwaitingAcknowledgement = true
-        val callback = object : OnBackPressedCallback(true) {
+        val callback = object : OnBackPressedCallback(eligibleForBackGuard) {
             override fun handleOnBackStarted(backEvent: BackEventCompat) {
                 guardedInteraction = true
             }
@@ -120,6 +172,7 @@ internal class NativelyPageNavigation(
     private fun finishGuardedInteraction() {
         guardedInteraction = false
         if (!guardAwaitingAcknowledgement) removeBackGuard()
+        else backGuard?.isEnabled = eligibleForBackGuard
     }
 
     private fun removeBackGuard() {
@@ -145,6 +198,7 @@ internal class NativelyPageNavigation(
         fragments.values.forEach { it.closeSession() }
         sheets.values.forEach { it.closeSession(dismissNative = false) }
         active = null
+        failedPreparation = null
         reconciliationIncoming = emptyList()
         reconciliationScheduled = false
         reconciliationApplying = false
@@ -152,6 +206,7 @@ internal class NativelyPageNavigation(
         acceptedPreparations.clear()
         completedAcknowledgements.clear()
         completedTransactions.clear()
+        releasing.clear()
         retirement = null
         if (host.pageNavigators[navigator] === this) host.pageNavigators.remove(navigator)
         pendingNativeTeardown = true
@@ -209,11 +264,14 @@ internal class NativelyPageNavigation(
 
     private val backObserver = object : FragmentManager.OnBackStackChangedListener {
         override fun onBackStackChangeStarted(fragment: Fragment, pop: Boolean) {
-            if (closed || faulted || !pop || fragment !in fragments.values) return
+            if (closed || faulted || removingFailedPreparation || !pop || fragment !in fragments.values) return
             active?.let {
                 if (it.phase != 1) {
                     faulted = true
                     removeBackGuard()
+                    host.emitHostDiagnostic(navigator, "Natively navigation: navigator $navigator transaction " +
+                        "${it.identity.transaction} failed: a system back pop started before the transaction " +
+                        "began (phase ${it.phase}).")
                     emit(NativelyNavigationEvents.fault(it.identity, NativelyWireError.NAVIGATION_FAILED.code))
                 }
                 return
@@ -380,9 +438,8 @@ internal class NativelyPageNavigation(
                 }
                 fragments[route.presentation] = fragment
                 val sheet = NativelySheetFragment().apply {
-                    bind(fragment, stagedForReconciliation = true)
+                    bind(fragment, stagedForReconciliation = true, options = route.sheetOptions)
                     interactionStarted = ::onSheetInteractionStarted
-                    interactionCancelled = ::onSheetInteractionCancelled
                     terminalHidden = ::observeSettlement
                 }
                 sheets[route.presentation] = sheet
@@ -407,9 +464,8 @@ internal class NativelyPageNavigation(
             fragments[route.presentation] = fragment
             if (route.kind == 2) {
                 val sheet = NativelySheetFragment().apply {
-                    bind(fragment)
+                    bind(fragment, options = route.sheetOptions)
                     interactionStarted = ::onSheetInteractionStarted
-                    interactionCancelled = ::onSheetInteractionCancelled
                     terminalHidden = ::observeSettlement
                 }
                 sheets[route.presentation] = sheet
@@ -422,9 +478,8 @@ internal class NativelyPageNavigation(
                 }
                 committed.lastOrNull()?.let { previous ->
                     val retained = fragments.getValue(previous.presentation)
-                    // Keep the actual presenter drawable underneath the
-                    // incoming page or modal until native settlement.
                     retained.setCoveredByPresentation(true)
+                    if (route.kind == 0) operation.hide(retained)
                     operation.setMaxLifecycle(retained, Lifecycle.State.STARTED)
                 }
                 operation.add(routeContainerId, fragment, "natively:$epoch:$navigator:${route.presentation}")
@@ -447,7 +502,7 @@ internal class NativelyPageNavigation(
         if (command.action == 5) return true
         if (command.action == 6) {
             retirement?.let { return it == command }
-            return !faulted && active == null && command.identity.transaction > 0 &&
+            return !faulted && active == null && releasing.isEmpty() && command.identity.transaction > 0 &&
                 command.identity.transaction % 2L == 1L && command.identity.revision == revision &&
                 command.identity.transaction !in acceptedPreparations
         }
@@ -455,18 +510,92 @@ internal class NativelyPageNavigation(
         if (faulted) return false
         if (command.action == 4) {
             completedAcknowledgements[command.identity]?.let { return it == command }
-            val exits = active?.acknowledge(command) ?: return false
+            val exits = acknowledging(command)?.acknowledge(command) ?: return false
             return exits.all { fragments[it]?.view == null }
         }
         val transaction = active ?: return false
         if (command.identity != transaction.identity) return false
+        failedPreparation?.let { return it == command }
         return when (command.action) {
             2 -> fragments[command.presentation]?.acceptsContentReady(command.identity, command.generation) == true
             3 -> transaction.acceptsBegin(command.identity) && transaction.desired
                 .filter { next -> transaction.before.none { it.presentation == next.presentation } }
                 .all { fragments[it.presentation]?.acceptsBegin(command.identity, it.presentation in readyInBatch) == true }
+            7 -> transaction.phase == 0 && transaction.before.size == 1 &&
+                transaction.desired.size == 2 && transaction.desired.first() == transaction.before.single() &&
+                transaction.desired.all { it.kind == 0 } &&
+                transaction.desired.last().presentation == command.presentation &&
+                fragments[command.presentation]?.hasPreparationGeneration(command.generation) == true
             else -> false
         }
+    }
+
+    fun failPreparation(command: NativelyNavigationCommand): Boolean {
+        if (command.action != 7 || !acceptsControl(command)) return false
+        if (failedPreparation == null) {
+            failedPreparation = command
+            // A layout diagnostic can originate inside pre-draw. Let the native
+            // presentation callback unwind before changing its FragmentManager.
+            activity.window.decorView.post(::restoreFailedPreparation)
+        }
+        return true
+    }
+
+    private fun restoreFailedPreparation() {
+        val command = failedPreparation ?: return
+        val transaction = active ?: return
+        if (closed || faulted || transaction.phase != 0 ||
+            activity.supportFragmentManager.isStateSaved || manager.isStateSaved) return
+        if (manager.backStackEntryCount == 0) {
+            observePreparationRestoration(transaction, command)
+            return
+        }
+        val entry = manager.getBackStackEntryAt(manager.backStackEntryCount - 1)
+        val expected = "natively:$epoch:$navigator:${command.presentation}"
+        if (manager.backStackEntryCount != 1 || entry.name != expected ||
+            fragments[command.presentation]?.hasPreparationGeneration(command.generation) != true) {
+            faultFailedPreparation(transaction, "prepared page changed before restoration")
+            return
+        }
+        removingFailedPreparation = true
+        val removed = try {
+            manager.popBackStackImmediate(entry.id, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        } catch (error: IllegalStateException) {
+            faultFailedPreparation(transaction, error.message ?: "FragmentManager rejected restoration")
+            false
+        } finally {
+            removingFailedPreparation = false
+        }
+        if (removed) {
+            backStackEntries.remove(expected)
+            observePreparationRestoration(transaction, command)
+        } else if (!faulted) {
+            faultFailedPreparation(transaction, "prepared page entry was not removed")
+        }
+    }
+
+    private fun observePreparationRestoration(
+        transaction: NativelyNavigationTransaction,
+        command: NativelyNavigationCommand,
+    ) {
+        if (faulted || removingFailedPreparation || transaction.phase != 0 ||
+            manager.backStackEntryCount != 0 || fragments[command.presentation]?.view != null) return
+        val presenter = fragments.getValue(transaction.before.single().presentation)
+        if (!presenter.isResumed || presenter.view?.isAttachedToWindow != true) return
+        val actual = fragments.values.mapNotNull { it.observedPresentation }
+        if (actual != transaction.before) {
+            faultFailedPreparation(transaction, "the previously committed projection could not be proven")
+            return
+        }
+        presenter.setCoveredByPresentation(false)
+        emit(transaction.settle(2, actual, NativelyWireError.NAVIGATION_FAILED.code))
+        host.refreshPrimaryNavigationOwner()
+    }
+
+    private fun faultFailedPreparation(transaction: NativelyNavigationTransaction, reason: String) {
+        faulted = true
+        host.emitHostDiagnostic(navigator, "Natively navigation: Android preparation rollback failed: $reason.")
+        emit(NativelyNavigationEvents.fault(transaction.identity, NativelyWireError.NAVIGATION_FAILED.code))
     }
 
     fun contentReady(command: NativelyNavigationCommand): Boolean {
@@ -490,7 +619,9 @@ internal class NativelyPageNavigation(
         emit(began)
         if (transaction.before == transaction.desired) {
             revision = transaction.identity.revision + 1
-            emit(transaction.settle(0, committed))
+            val settled = transaction.settle(0, committed)
+            releaseSlot(transaction)
+            emit(settled)
             return true
         }
         val firstExit = transaction.before[transaction.desired.size]
@@ -517,17 +648,13 @@ internal class NativelyPageNavigation(
         emit(requireNotNull(transaction.begin(identity)))
     }
 
-    private fun onSheetInteractionCancelled() {
-        val transaction = active ?: return
-        if (transaction.identity.transaction % 2L != 0L || transaction.phase != 1 ||
-            transaction.before.lastOrNull()?.kind != 2) return
-        nativeCancellation = true
-        observeSettlement()
-    }
-
     private fun observeSettlement() {
         if (faulted) return
         val transaction = active ?: return
+        failedPreparation?.let {
+            observePreparationRestoration(transaction, it)
+            return
+        }
         if (transaction.phase != 1) return
         if (reconciliationIncoming.isNotEmpty()) {
             val outgoingSheet = transaction.before.lastOrNull()?.takeIf { it.kind == 2 &&
@@ -565,6 +692,7 @@ internal class NativelyPageNavigation(
         val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
         committed = actual.toList()
         revision = transaction.identity.revision + if (nativeCancellation) 0 else 1
+        releaseSlot(transaction)
         emit(event)
     }
 
@@ -611,6 +739,7 @@ internal class NativelyPageNavigation(
                 val operation = manager.beginTransaction().setReorderingAllowed(true)
                 previous?.let { predecessor ->
                     predecessor.setCoveredByPresentation(true)
+                    if (route.kind == 0) operation.hide(predecessor)
                     operation.setMaxLifecycle(predecessor, Lifecycle.State.STARTED)
                 }
                 operation.show(fragment)
@@ -631,6 +760,9 @@ internal class NativelyPageNavigation(
             reconciliationIncoming = emptyList()
         } catch (error: RuntimeException) {
             faulted = true
+            host.emitHostDiagnostic(navigator, "Natively navigation: navigator $navigator transaction " +
+                "${transaction.identity.transaction} failed while applying fragment changes: " +
+                "${error.javaClass.simpleName}: ${error.message}")
             emit(NativelyNavigationEvents.fault(transaction.identity,
                 NativelyWireError.NAVIGATION_FAILED.code))
             return
@@ -643,7 +775,7 @@ internal class NativelyPageNavigation(
     fun acknowledge(command: NativelyNavigationCommand): Boolean {
         if (closed || faulted) return false
         completedAcknowledgements[command.identity]?.let { return it == command }
-        val transaction = active ?: return false
+        val transaction = acknowledging(command) ?: return false
         val exits = transaction.acknowledge(command) ?: return false
         // Exit destruction is a native fact, never forced by a Dart ack.
         if (exits.any { fragments[it]?.view != null }) return false
@@ -654,13 +786,18 @@ internal class NativelyPageNavigation(
         val event = transaction.released(command, exits) ?: return false
         completedAcknowledgements[command.identity] = command
         completedTransactions[command.identity] = transaction
-        active = null
-        reconciliationIncoming = emptyList()
-        reconciliationScheduled = false
-        nativeCancellation = false
-        guardAwaitingAcknowledgement = false
-        if (!guardedInteraction) removeBackGuard()
-        host.refreshPrimaryNavigationOwner()
+        releasing.remove(command.identity)
+        if (active === transaction) {
+            // A rolled-back preparation held the slot until its release.
+            active = null
+            failedPreparation = null
+            reconciliationIncoming = emptyList()
+            reconciliationScheduled = false
+            nativeCancellation = false
+            guardAwaitingAcknowledgement = false
+            if (!guardedInteraction) removeBackGuard()
+            host.refreshPrimaryNavigationOwner()
+        }
         emit(event)
         return true
     }
@@ -674,6 +811,7 @@ internal class NativelyPageNavigation(
         }
         val transaction = when {
             active?.identity == command.identity -> active
+            command.identity in releasing -> releasing[command.identity]
             command.identity in completedAcknowledgements -> completedTransactions[command.identity]
             else -> null
         }
@@ -708,7 +846,6 @@ internal class NativelyPageNavigation(
             // Material alone moves the sheet to HIDDEN. Its terminal callback
             // resumes this same scope release without making a route pop.
             sheet.interactionStarted = null
-            sheet.interactionCancelled = null
             sheet.terminalHidden = {
                 retirementHidingSheet = false
                 activity.window.decorView.post { drainRetirement() }

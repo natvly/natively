@@ -1,0 +1,199 @@
+{
+  "cases": [
+    {
+      "name": "hidden",
+      "width": 400.0,
+      "height": 800.0,
+      "topExtend": false,
+      "bottomHeight": 48.0,
+      "body": [
+        0.0,
+        80.0,
+        400.0,
+        720.0
+      ],
+      "padding": [
+        0.0,
+        0.0,
+        0.0,
+        48.0
+      ],
+      "viewPadding": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "viewInsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bothHidden",
+      "width": 400.0,
+      "height": 800.0,
+      "topExtend": true,
+      "bottomHeight": 48.0,
+      "body": [
+        0.0,
+        0.0,
+        400.0,
+        800.0
+      ],
+      "padding": [
+        0.0,
+        80.0,
+        0.0,
+        48.0
+      ],
+      "viewPadding": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "viewInsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "nullBar",
+      "width": 400.0,
+      "height": 800.0,
+      "topExtend": false,
+      "bottomHeight": null,
+      "body": [
+        0.0,
+        80.0,
+        400.0,
+        720.0
+      ],
+      "padding": [
+        0.0,
+        0.0,
+        0.0,
+        20.0
+      ],
+      "viewPadding": [
+        0.0,
+        0.0,
+        0.0,
+        20.0
+      ],
+      "viewInsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "zeroBar",
+      "width": 400.0,
+      "height": 800.0,
+      "topExtend": false,
+      "bottomHeight": 0.0,
+      "body": [
+        0.0,
+        80.0,
+        400.0,
+        720.0
+      ],
+      "padding": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "viewPadding": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "viewInsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "sheetHidden",
+      "width": 320.0,
+      "height": 420.0,
+      "topExtend": false,
+      "bottomHeight": 48.0,
+      "body": [
+        0.0,
+        56.0,
+        320.0,
+        364.0
+      ],
+      "padding": [
+        0.0,
+        0.0,
+        0.0,
+        48.0
+      ],
+      "viewPadding": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "viewInsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "sheetBothHidden",
+      "width": 320.0,
+      "height": 420.0,
+      "topExtend": true,
+      "bottomHeight": 48.0,
+      "body": [
+        0.0,
+        0.0,
+        320.0,
+        420.0
+      ],
+      "padding": [
+        0.0,
+        56.0,
+        0.0,
+        48.0
+      ],
+      "viewPadding": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "viewInsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-10-11T08:56:03.156187Z",
+    "generator": "tool/flutter_scaffold_oracle/generate.dart"
+  }
+}

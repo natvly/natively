@@ -15,6 +15,52 @@ NativeNode _nodeWithText(NativeTreeSnapshot snapshot, String text) {
 
 void main() {
   group('ListView - Bounded Materialisation and Laziness', () {
+    test('native end-range samples do not replay the base content offset', () {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 8,
+            itemExtent: 40,
+            cacheExtent: 400,
+            itemBuilder: (_, index) =>
+                SizedBox(key: ValueKey(index), height: 40),
+          ),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      owner.flushLayout();
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final scroll = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType == const NativeViewType('UIScrollView'),
+      );
+      root.takePendingMutations();
+      root.acknowledgePendingMutations(snapshot: snapshot);
+      expect(controller.position.maxScrollExtent, 120);
+
+      // UIKit owns this temporary legal range. The content remains 320 high;
+      // neither virtualisation nor an ordinary offset sample changes geometry.
+      for (final offset in [220.0, 0.0, 220.0]) {
+        final payload = ByteData(8)..setFloat64(0, offset, Endian.little);
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: scroll.id, eventType: 'scroll'),
+          payload.buffer.asUint8List(),
+        );
+        owner.flushLayout();
+        expect(controller.offset, offset);
+        final mutations = root.takePendingMutations();
+        expect(mutations.whereType<ScrollToMutation>(), isEmpty);
+        expect(mutations.whereType<EnsureVisibleMutation>(), isEmpty);
+        root.acknowledgePendingMutations();
+      }
+    });
+
     test('overflowing TextFields materialise inside the native viewport', () {
       final controller = ScrollController();
       final root = NativeControlRoot(
@@ -422,6 +468,95 @@ void main() {
       // 5 * 40 + 4 * 10 = 240 content pixels; viewport = 100.
       expect(controller.position.maxScrollExtent, equals(140.0));
     });
+
+    test(
+      'a list opened at its start estimates unmeasured rows from the first row',
+      () {
+        final controller = ScrollController();
+
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: ListView.builder(
+              controller: controller,
+              itemCount: 10000,
+              itemBuilder: (context, index) =>
+                  SizedBox(key: ValueKey(index), width: 300, height: 112),
+            ),
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+
+        // Every row is 112 high, measured or not: 10000 * 112 - 600.
+        expect(controller.position.maxScrollExtent, equals(1119400.0));
+      },
+    );
+
+    test('a list opened away from its start keeps the fixed estimate', () {
+      final controller = ScrollController(initialScrollOffset: 280000);
+
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 10000,
+            itemBuilder: (context, index) =>
+                SizedBox(key: ValueKey(index), width: 300, height: 112),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+      final opened = controller.position.maxScrollExtent;
+
+      // Only the rows around 280000 are measured; the rest stay at 56.
+      expect(opened, lessThan(10000 * 80.0));
+
+      // Reaching row 0 later measures it, but no unmeasured row moves: the
+      // extent grows only by the newly measured rows (56 more each).
+      controller.jumpTo(0);
+      (LayoutOwner()..rootNode = root.layoutNode).flushLayout();
+      expect(controller.position.maxScrollExtent, greaterThan(opened));
+      expect(controller.position.maxScrollExtent, lessThan(opened + 40 * 56.0));
+    });
+
+    test('a rebuilt list keeps its estimate once later rows are measured', () {
+      // Each ListView build creates a new strategy that adopts the previous
+      // extent model. Its estimate must stay fixed through that adoption, so a
+      // leading row resized by a parent rebuild moves no unmeasured row.
+      final controller = ScrollController();
+
+      NativeControlRoot list(double firstRowHeight) => NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 10000,
+            itemBuilder: (context, index) => SizedBox(
+              key: ValueKey(index),
+              width: 300,
+              height: index == 0 ? firstRowHeight : 112,
+            ),
+          ),
+        ),
+      );
+
+      final root = list(112).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+      expect(controller.position.maxScrollExtent, equals(1119400.0));
+
+      root.update(list(200));
+      owner.flushLayout();
+
+      // Only row 0 changed: 200 + 9999 * 112 - 600.
+      expect(controller.position.maxScrollExtent, equals(1119488.0));
+    });
   });
 
   group('ListView.custom', () {
@@ -487,6 +622,145 @@ void main() {
       layoutOwner.flushLayout();
 
       expect(disposed, containsAll(<int>[0, 1]));
+    });
+
+    test('unkeyed rows holding State are disposed, never reused', () {
+      final disposed = <int>[];
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            itemCount: 100,
+            itemExtent: 50.0,
+            cacheExtent: 0.0,
+            itemBuilder: (context, index) => SizedBox(
+              height: 50,
+              child: _DisposeTrackingItem(
+                index: index,
+                onDispose: disposed.add,
+              ),
+            ),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 100)));
+      final layoutOwner = LayoutOwner()..rootNode = root.layoutNode;
+
+      final payload = ByteData(8)..setFloat64(0, 100.0, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      layoutOwner.flushLayout();
+
+      expect(disposed, containsAll(<int>[0, 1]));
+    });
+
+    test('a stateless row leaving the range is reused for an entering row', () {
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            itemCount: 100,
+            itemExtent: 50.0,
+            cacheExtent: 0.0,
+            itemBuilder: (context, index) => Text('Item $index'),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 100)));
+      final layoutOwner = LayoutOwner()..rootNode = root.layoutNode;
+      final before = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      root.takePendingMutations();
+      root.acknowledgePendingMutations(snapshot: before);
+      final exitingIds = {
+        _nodeWithText(before, 'Item 0').id,
+        _nodeWithText(before, 'Item 1').id,
+      };
+
+      final payload = ByteData(8)..setFloat64(0, 100.0, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      layoutOwner.flushLayout();
+      final after = root.materialiseIncremental(before);
+
+      // Items 2 and 3 enter in the native views items 0 and 1 left.
+      final enteringIds = {
+        _nodeWithText(after, 'Item 2').id,
+        _nodeWithText(after, 'Item 3').id,
+      };
+      expect(enteringIds, equals(exitingIds));
+      expect(
+        after.nodes.values.where(
+          (n) => n.properties['text'] == const NativeValue.string('Item 0'),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('reusing a row for an empty slot uses ordinary reconciliation', () {
+      final root = NativeControlRoot(
+        navigationSessionEpoch: 33,
+
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+
+          child: ListView.builder(
+            itemCount: 20,
+            itemExtent: 50,
+            cacheExtent: 0,
+            itemBuilder: (_, index) => SizedBox(
+              height: 50,
+
+              child: index == 0 ? null : Text('Item $index'),
+            ),
+          ),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 100)));
+      var snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      root.acknowledgePendingMutations(snapshot: snapshot);
+      final scroll = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType == const NativeViewType('UIScrollView'),
+      );
+
+      NativeTreeSnapshot scrollTo(double offset) {
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: scroll.id, eventType: 'scroll'),
+          offset,
+        );
+        owner.flushLayout();
+        return root.materialiseIncremental(snapshot);
+      }
+
+      snapshot = scrollTo(200);
+      root.acknowledgePendingMutations(snapshot: snapshot);
+      final leavingIds = snapshot[scroll.id]!.children.toSet();
+      final returned = scrollTo(0);
+
+      expect(root.resolvePublicationBoundaries(snapshot, returned), isNull);
+      final first = returned[scroll.id]!.children.first;
+      expect(first, _nodeWithText(returned, 'Item 1').id);
+      expect(leavingIds, contains(first));
+      expect(leavingIds.where((id) => !returned.contains(id)), isNotEmpty);
     });
 
     test(
@@ -615,6 +889,50 @@ void main() {
   });
 
   group('ListView - Keyed Reconciliation', () {
+    test('extent clamping still reconciles shifted keyed children', () {
+      final controller = ScrollController();
+      final items = List.generate(10, (index) => 'row-$index');
+
+      final root = NativeControlRoot(
+        child: _KeyedClampingList(
+          items: items,
+          extent: 50,
+          controller: controller,
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 150)));
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      controller.jumpTo(350);
+      owner.flushLayout();
+      final before = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final lastId = _nodeWithText(before, 'row-9').id;
+
+      root.update(
+        NativeControlRoot(
+          child: _KeyedClampingList(
+            items: ['new', ...items],
+            extent: 30,
+            controller: controller,
+          ),
+        ),
+      );
+      owner.flushLayout();
+      final after = root.materialiseIncremental(before);
+
+      expect(controller.offset, 180);
+      expect(_nodeWithText(after, 'row-9').id, lastId);
+      final visibleTexts = after.nodes.values
+          .map((node) => node.properties['text'])
+          .whereType<NativeStringValue>()
+          .map((value) => value.value)
+          .toList();
+      expect(visibleTexts.toSet().length, visibleTexts.length);
+    });
+
     Widget buildList(List<String> items) {
       return Directionality(
         textDirection: TextDirection.ltr,
@@ -741,6 +1059,78 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test('continuous motion grows the runway a step per update', () {
+      // A fling start must not prepare its whole predictive runway in one
+      // frame: on iPhone that burst of rows was the work before most late
+      // frames. Each update moving less than a viewport may grow the runway
+      // by at most 15% of the viewport (60 px here).
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 10000,
+            itemExtent: 50.0,
+            cacheExtent: 200.0,
+            itemBuilder: (context, index) =>
+                SizedBox(height: 50, child: Text('step-$index')),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 400)));
+      var snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+
+      double preparedMaxAfterScroll(double offset) {
+        final payload = ByteData(8)..setFloat64(0, offset, Endian.little);
+        root.dispatchEvent(
+          const NativeEventDescriptor(
+            nodeId: NativeNodeId(1),
+            eventType: 'scroll',
+          ),
+          payload.buffer.asUint8List(),
+        );
+        owner.flushLayout();
+        snapshot = root.materialiseIncremental(snapshot);
+        final scroll = snapshot.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+        return (scroll.properties['preparedScrollMax'] as NativeDoubleValue)
+            .value;
+      }
+
+      // Updates of 40 px in quick succession: a fast fling. Updates inside
+      // the prepared range lay nothing out, but the runway still grows one
+      // step each. Without the step limit the third update prepares to 2,120
+      // (more than four viewports ahead at once).
+      var previous = 200.0;
+      for (var update = 1; update <= 5; update++) {
+        final preparedMax = preparedMaxAfterScroll(40.0 * update);
+        // At most the travel so far plus one 60 px step per update, plus one
+        // row of rounding, beyond the initial 200 px.
+        expect(
+          preparedMax,
+          lessThanOrEqualTo(200.0 + update * (40.0 + 60.0) + 50.0),
+        );
+        expect(preparedMax, greaterThanOrEqualTo(previous));
+        previous = preparedMax;
+      }
+      expect(previous, greaterThan(200.0));
+
+      // A fast coast can fall back to base-cache random access before its
+      // next sample re-enters predictive range. The new viewport is backed
+      // immediately, and only the speculative runway grows in steps.
+      expect(preparedMaxAfterScroll(8000), equals(8200.0));
+      final preparedAfterReentry = preparedMaxAfterScroll(9200);
+      expect(preparedAfterReentry, greaterThan(9400.0));
+      expect(preparedAfterReentry, lessThanOrEqualTo(9460.0));
     });
   });
 
@@ -952,6 +1342,36 @@ void main() {
   });
 
   group('ListViewportStrategy - Sparse Variable Extents', () {
+    test('adopting the same strategy preserves measured extents', () {
+      final strategy = ListViewportStrategy();
+      const constraints = BoxConstraints.tightFor(width: 300, height: 400);
+
+      strategy.computeContentSize(
+        constraints: constraints,
+        itemCount: 9,
+        padding: EdgeInsets.zero,
+        scrollDirection: Axis.vertical,
+      );
+      for (var index = 0; index < 9; index++) {
+        strategy.recordMeasuredChildExtent(index, 100);
+      }
+
+      strategy.adoptStateFrom(strategy);
+
+      expect(
+        strategy
+            .computeContentSize(
+              constraints: constraints,
+              itemCount: 9,
+              padding: EdgeInsets.zero,
+              scrollDirection: Axis.vertical,
+            )
+            .height,
+        900,
+      );
+      expect(strategy.logicalOffsetForIndex(3), 300);
+    });
+
     test('million-item sparse measurements support direct offset lookup', () {
       final strategy = ListViewportStrategy();
       const constraints = BoxConstraints.tightFor(width: 300, height: 400);
@@ -994,6 +1414,43 @@ void main() {
       expect(range.$2, equals(500000));
     });
   });
+}
+
+class _KeyedClampingList extends StatelessWidget {
+  const _KeyedClampingList({
+    required this.items,
+    required this.extent,
+    required this.controller,
+  });
+
+  final List<String> items;
+  final double extent;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+
+      child: ListView.builder(
+        controller: controller,
+        itemCount: items.length,
+        itemExtent: extent,
+        cacheExtent: 0,
+        findChildIndexCallback: (key) => switch (key) {
+          ValueKey<String>(:final value) => items.indexOf(value),
+          _ => null,
+        },
+
+        itemBuilder: (context, index) => SizedBox(
+          key: ValueKey(items[index]),
+          height: extent,
+
+          child: Text(items[index]),
+        ),
+      ),
+    );
+  }
 }
 
 class _DisposeTrackingItem extends StatefulWidget {

@@ -23,7 +23,7 @@ enum FlexFit {
   loose,
 }
 
-/// How much space should be occupied along the main axis by a [Flex] layout.
+/// How much space should be occupied along the main axis by a flex layout.
 enum MainAxisSize {
   /// Minimize the amount of free space along the main axis, subject to incoming constraints.
   min,
@@ -32,7 +32,7 @@ enum MainAxisSize {
   max,
 }
 
-/// How children should be placed along the main axis in a [Flex] layout.
+/// How children should be placed along the main axis in a flex layout.
 enum MainAxisAlignment {
   /// Place the children as close to the start of the main axis as possible.
   start,
@@ -55,7 +55,7 @@ enum MainAxisAlignment {
   spaceEvenly,
 }
 
-/// How children should be aligned along the cross axis in a [Flex] layout.
+/// How children should be aligned along the cross axis in a flex layout.
 enum CrossAxisAlignment {
   /// Place the children with their start edge aligned with the start side of the cross axis.
   start,

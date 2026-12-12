@@ -1,0 +1,363 @@
+[
+  {
+    "previousPath": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/comparison_driver.py.txt",
+    "replacementCommand": "dart run tool/evidence/android.dart scaffold EMULATOR OUTPUT",
+    "previousSourceSha256": "5c3793b625664468b63345a6d92bd2b2f35f0b1d7bac4371f5cab3e43688195e",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 1,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/compare_public_measurements.py.txt",
+    "replacementCommand": "dart run tool/evidence/measurements.dart scaffold EVIDENCE_DIR OUTPUT.json",
+    "previousSourceSha256": "ddd1a998b004fd7ab1b25378981fd094a124bde168a0074a358ebcf06c709fd3",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 2,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-checker.py.txt",
+    "replacementCommand": "dart run tool/evidence/audit.dart AUDIT.json OUTPUT.json",
+    "previousSourceSha256": "4caf6eefba6a68ff1384afbc1d9b6a9c26dd66298421e16de3224dc3a1819c38",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 3,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "tool/native_navigation_probe/summarize_page_transition_probe.py",
+    "replacementCommand": "dart run tool/native_navigation_probe/summarize_page_transition_probe.dart LOG_DIR",
+    "previousSourceSha256": "ab19cb8e53a3a530e2fac671e323c2745636948668f54dbb77f177374043aafa",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 4,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/phase_15_ios_keyboard_motion_evidence/analyze.py.txt",
+    "replacementCommand": "dart run tool/evidence/measurements.dart keyboard LOG OUTPUT.json",
+    "previousSourceSha256": "5fdc68fd1ba958d433f92d1435c6f61ab487c79aef40b032a4defef0459b97d5",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 5,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/phase_15_ios_keyboard_motion_evidence/validate.py.txt",
+    "replacementCommand": "dart run tool/evidence/audit.dart AUDIT.json OUTPUT.json",
+    "previousSourceSha256": "ed8da4b6b5d72826b87ad570745f3640aca206bf6e9111e985f528cc89ff1308",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 6,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/app_bar_avatar_2026-11-03/reference/android/talkback-driver.py",
+    "replacementCommand": "dart run tool/evidence/talkback.dart EMULATOR OUTPUT avatar",
+    "previousSourceSha256": "92b62b19d15cd843f0da38f86ccb610aa8981700aa93af2e47be73b530bd48a6",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 7,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble.py",
+    "replacementCommand": "dart run tool/evidence/media.dart MEDIA.json",
+    "previousSourceSha256": null,
+    "sourceRecovered": false,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 8,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble_title_reference.py",
+    "replacementCommand": "dart run tool/evidence/media.dart MEDIA.json",
+    "previousSourceSha256": null,
+    "sourceRecovered": false,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 9,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/status_bar_scroll_to_top_2026-10-24/analyse_frames.py",
+    "replacementCommand": "dart run tool/evidence/video.dart white-rows VIDEO OUTPUT.csv START END",
+    "previousSourceSha256": "f093907a7530c0b8f551ef439f8f023ef21fd06963c0899ab0bcdb129e681b1a",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 10,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/scan_video.py",
+    "replacementCommand": "dart run tool/evidence/video.dart spine VIDEO OUTPUT.json",
+    "previousSourceSha256": "ea6342480d54b607e53fb5df99c2e5870b9edb8c254b26ac08ba7c42d27845f5",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 11,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/summarize.py",
+    "replacementCommand": "dart run tool/evidence/measurements.dart image-timings LOG_DIRECTORY OUTPUT.json",
+    "previousSourceSha256": "f55d464643143801c6611ab9ffc963f8913eade8ecc015c359c892469f58528c",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 12,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/range_only_preparation_2026-10-24/measurement_followup/analyze_video.py",
+    "replacementCommand": "dart run tool/evidence/range_video.dart CAPTURE_DIR OUTPUT.json",
+    "previousSourceSha256": "0416e740b48231048947f4a2ef78f404ff9b94aee96d2831db56128a17a425b9",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 13,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/range_only_preparation_2026-10-24/measurement_followup/run_device.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart range PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json && dart run tool/evidence/export_trace.dart CAPTURE_DIRECTORY",
+    "previousSourceSha256": "5f7979421096857c4fd965083ea330fca401ff4842391868eca6bea10ba96a74",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 14,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/range_only_preparation_2026-10-24/measurement_followup/run_sim.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart range PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "600ec47cf183809831f7edb13505865f16d25cd4009e09f51b1ddbccdef2eda8",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 15,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/range_only_preparation_2026-10-24/measurement_followup/summarize_device.py",
+    "replacementCommand": "swift tool/evidence/trace.swift CAPTURE_DIR OUTPUT.json",
+    "previousSourceSha256": "90ce88d92bad1c7766131c76f20fc21442095068b2b2fae8fe1beeb53f1d0b7a",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 16,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/range_only_preparation_2026-10-24/measurement_followup/export_device.py",
+    "replacementCommand": "dart run tool/evidence/export_trace.dart CAPTURE_DIR",
+    "previousSourceSha256": "85a3e9911fa07b9252f74bbd4effb96187f995955decb41d5efabce1e246dae1",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 17,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/SubtitleNavigationContactSheet.py.txt",
+    "replacementCommand": "dart run tool/evidence/historical_recipes.dart subtitle INPUT_DIRECTORY NEW_CONFIG_DIRECTORY NEW_MEDIA_DIRECTORY && for config in NEW_CONFIG_DIRECTORY/*.json; do dart run tool/evidence/media.dart \"$config\" || exit; done",
+    "previousSourceSha256": "a88a077716d3cc0cbcefa2c0b13cf9bb2b5ae1e71eee8ca139825a89adc92e9e",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 18,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/SubtitleNativeRemedyContactSheets.py.txt",
+    "replacementCommand": "dart run tool/evidence/historical_recipes.dart remedy INPUT_DIRECTORY NEW_CONFIG_DIRECTORY NEW_MEDIA_DIRECTORY && for config in NEW_CONFIG_DIRECTORY/*.json; do dart run tool/evidence/media.dart \"$config\" || exit; done",
+    "previousSourceSha256": "22505d222eacb6f278de8723f97c5b642cd289f6a6852b46d732d71acb36730a",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 19,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/uikit_button_comparison_2026-10-22/analyze4.py",
+    "replacementCommand": "dart run tool/evidence/button_video.dart VIDEO OUTPUT.json",
+    "previousSourceSha256": "1fa9d18e5e988e40af06c660f4b04f04e53d3233160a25a6785afb52d2004517",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 20,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/uikit_button_comparison_2026-10-22/run.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart button PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "03c38181f25c26d5137b16ccb588610be019d1c094f8cbf54f7bad051b62a456",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 21,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/measure_contrast.py",
+    "replacementCommand": "swift tool/evidence/images.swift contrast CONTRAST.json OUTPUT.json",
+    "previousSourceSha256": "7276daab1eec91ba0df1212a1052672f6b1449c2ac6462e63d23e42edf0721cb",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 22,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/presentation-dimming-capture.py.txt",
+    "replacementCommand": "dart run tool/evidence/recipes.dart foreground PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "ee5cef97e11912615eda4b1b014245405f5de9bc68231530be3d3c31c8c3672a",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 23,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/status-return-video-analysis.py.txt",
+    "replacementCommand": "dart run tool/evidence/video.dart status-return VIDEO OUTPUT.json",
+    "previousSourceSha256": "69ece554ee7e9df7d2742929cbea1037298308fafaac5efb06067e24510e815b",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 24,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/prominent-foreground-capture.py.txt",
+    "replacementCommand": "dart run tool/evidence/recipes.dart foreground PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "b06e59a193c21dad2ec5d8e345db98c3cb529c9dbfe9f9170cfcfbd0407e80ab",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 25,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/review-gap-2026-10-29/remaining-strips.py.txt",
+    "replacementCommand": "dart run tool/evidence/historical_recipes.dart strips INPUT_DIRECTORY NEW_CONFIG_DIRECTORY NEW_MEDIA_DIRECTORY && for config in NEW_CONFIG_DIRECTORY/*.json; do dart run tool/evidence/media.dart \"$config\" || exit; done",
+    "previousSourceSha256": "a49b9e2741cd2dbfcc4c3f81c2697079742771a2515d0c4979d7c4e8acf374f5",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 26,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/SearchDartAccessibilityDriver.py.txt",
+    "replacementCommand": "dart run tool/evidence/talkback.dart EMULATOR OUTPUT dart",
+    "previousSourceSha256": "f3eec164362a6e1797b85273b37e28723e9c763e8ba1a3d018f423613f62c129",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 27,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/automated-reproduction-audit-2026-10-29/capture.py.txt",
+    "replacementCommand": "dart run tool/evidence/recipes.dart search PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "bce3c75d0bac7811e793742ab25f2ccb5b45b38a45a11ebf829b39bfbda69530",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 28,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/FinalTalkBackDriver.py.txt",
+    "replacementCommand": "dart run tool/evidence/talkback.dart EMULATOR OUTPUT search",
+    "previousSourceSha256": "e356b741eba9d3ad0b6a399653dd2b614414f1e05ea483985d07c654256a390e",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 29,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/appbar-placement-2026-10-30/implementation/appearance_host.py.txt",
+    "replacementCommand": "dart run tool/evidence/appearance.dart SIMULATOR",
+    "previousSourceSha256": "fba093a2a8d2ee958f2243007653013347242781d58f8bd7012fa11a0ae6e696",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 30,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup-android-policy-check.py",
+    "replacementCommand": "dart run tool/evidence/android.dart policy EMULATOR OUTPUT",
+    "previousSourceSha256": "183cd417454f59d5e704c1e35f0eb4c08724e175e080118180009806abca627c",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 31,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/sources/android/android-extra.py",
+    "replacementCommand": "dart run tool/evidence/android.dart extra EMULATOR OUTPUT",
+    "previousSourceSha256": "8322c34cbc7421cf26de6958f785550ce1b9bcb89bc64fb51d96440c3ed04d9d",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 32,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/sources/android/android-driver.py",
+    "replacementCommand": "dart run tool/evidence/android.dart entries EMULATOR OUTPUT",
+    "previousSourceSha256": "179ff1a9566a6e5b697bc9a6c46731352a2f19f6cfee67d4fe8e08bdf9e3d9b3",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 33,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/sources/android/talkback-driver.py.txt",
+    "replacementCommand": "dart run tool/evidence/talkback.dart EMULATOR OUTPUT entry REFERENCE ENTRY PLACEMENT",
+    "previousSourceSha256": "4b14f6bf8e43f7a9f035b25b064c73abaf0aa3b3b0ecb45ac3337d05d4a0fc5f",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 34,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/record_dark.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart record PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "5e1bb236e24655c46c0c6246e9f5ed55e57e1f68f9f854fe64c46fedbe329c27",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 35,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/package_evidence.py",
+    "replacementCommand": "dart run tool/evidence/package.dart PACKAGE.json && dart run tool/evidence/media.dart MEDIA.json",
+    "previousSourceSha256": "28bcec4f67f16c16bd61943cc3555101e05693a27bc4a787b69e23ed8bfc1b1b",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 36,
+    "verification": "tool/evidence/verification.md#workflow-audit",
+    "additionalCommand": "dart run tool/evidence/native_capture.dart collect COLLECTION.json"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/run_android_capture.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart android PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "0562629d3de6050d75c04427bbdc5944e3a4b2c5468fe0eb25b4a8c31e1478d9",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 37,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/package_motion.py",
+    "replacementCommand": "dart run tool/evidence/historical_recipes.dart motion INPUT_DIRECTORY NEW_CONFIG_DIRECTORY NEW_MEDIA_DIRECTORY && for config in NEW_CONFIG_DIRECTORY/*.json; do dart run tool/evidence/media.dart \"$config\" || exit; done",
+    "previousSourceSha256": "b225b6f35e3863f8a2afa7e66dc2f838bc4be777ce9453a6ebc8dc7300e872b3",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 38,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/record_inline.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart record PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "cee5caf7cf0805e3decf2a94547a1ecdc0606d1ed174dbed5892b71b3e3a7074",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 39,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  },
+  {
+    "previousPath": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/record_other.py",
+    "replacementCommand": "dart run tool/evidence/recipes.dart record PARAMETERS.json CAPTURE.json && dart run tool/evidence/capture.dart CAPTURE.json",
+    "previousSourceSha256": "2e01786366bef1f497fb10af11f1bc2196d671171cfda32ce87a2ce3219baaa6",
+    "sourceRecovered": true,
+    "configuration": "tool/evidence/README.md",
+    "auditEntry": 40,
+    "verification": "tool/evidence/verification.md#workflow-audit"
+  }
+]

@@ -228,8 +228,10 @@ class NativeDiffer {
           CreateNodeMutation(id: id, viewType: node.viewType),
         );
 
-        if (node.frame != Rect.zero) {
-          setFrameMutations.add(SetFrameMutation(id: id, frame: node.frame));
+        if (node.dartFrame != null && node.dartFrame != Rect.zero) {
+          setFrameMutations.add(
+            SetFrameMutation(id: id, frame: node.dartFrame!),
+          );
         }
 
         for (final prop in node.properties.entries) {
@@ -253,9 +255,10 @@ class NativeDiffer {
         final nextNode = nextNodes[id];
         if (prevNode != null && nextNode != null) {
           inspectedNodes.add(id);
-          if (prevNode.frame != nextNode.frame) {
+          if (nextNode.dartFrame != null &&
+              prevNode.dartFrame != nextNode.dartFrame) {
             setFrameMutations.add(
-              SetFrameMutation(id: id, frame: nextNode.frame),
+              SetFrameMutation(id: id, frame: nextNode.dartFrame!),
             );
           }
         }
@@ -460,8 +463,8 @@ class NativeDiffer {
         CreateNodeMutation(id: id, viewType: node.viewType),
       );
 
-      if (node.frame != Rect.zero) {
-        setFrameMutations.add(SetFrameMutation(id: id, frame: node.frame));
+      if (node.dartFrame != null && node.dartFrame != Rect.zero) {
+        setFrameMutations.add(SetFrameMutation(id: id, frame: node.dartFrame!));
       }
 
       for (final prop in node.properties.entries) {
@@ -482,8 +485,11 @@ class NativeDiffer {
       final prevNode = prevNodes[id]!;
       final nextNode = nextNodes[id]!;
 
-      if (prevNode.frame != nextNode.frame) {
-        setFrameMutations.add(SetFrameMutation(id: id, frame: nextNode.frame));
+      if (nextNode.dartFrame != null &&
+          prevNode.dartFrame != nextNode.dartFrame) {
+        setFrameMutations.add(
+          SetFrameMutation(id: id, frame: nextNode.dartFrame!),
+        );
       }
 
       for (final entry in nextNode.properties.entries) {

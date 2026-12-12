@@ -109,7 +109,7 @@ void main() {
         'engine_revision': sdk['engineRevision'],
         'fixture_schema_version': 1,
         'generation_date': DateTime.now().toUtc().toIso8601String(),
-        'generator': 'tool/flutter_flex_oracle/generate.py',
+        'generator': 'tool/evidence/oracle.dart',
       };
       fixture['expected_result'] = result;
       file.writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(fixture)}\n');

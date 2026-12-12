@@ -5,6 +5,7 @@
 - **Phase**: 14A
 - **Successor to**: [ADR-0023](0023-native-navigation-and-routing.md), for the iOS interactive page-pop ownership boundary only
 - **Amendment**: content-area gesture admission accepted by explicit project-owner approval on 2026-10-01; production acceptance remains pending
+- **Phase 15 amendment**: route-scoped controller-managed AppBar ownership approved on 2026-10-13; implementation is blocked on the preparation ordering described below.
 
 ## Context
 
@@ -273,3 +274,112 @@ above apply to both admission areas. ADR-0023 remains authoritative in all
 other respects. Approval does not itself prove production content-area support,
 complete Phase 14A or start Phase 14B. Production implementation and its
 acceptance tests are separate work.
+
+## Phase 15 controller-managed chrome — approved ownership, 2026-10-13
+
+The owner has rejected the separate Scaffold-local iOS navigation bar. An eligible
+route declaring `AppBar` must configure its own `NativelyRouteViewController`
+`navigationItem` and use the existing `NativelyPageNavigation` navigation
+controller's bar. UIKit owns its geometry, safe-area contribution, transitions
+and appearance. The historical hidden-bar policy applies to routes without
+AppBar, rather than to every page. This supersedes only that blanket policy;
+the no-chrome interaction decision above remains authoritative.
+
+Bar visibility follows the actual destination controller in the existing
+`willShow`/`didShow` and cancellation/restoration lifecycle. It must not follow a
+global mounted-AppBar flag, the latest Dart build, or an unrelated controller.
+Keep per-route configuration while a controller is offscreen and release it
+through existing scoped retirement. Native back-button actions and interactive
+completion still use ADR-0023's transaction correlation, acknowledgement and
+terminal settlement. They must not independently commit the Dart stack.
+
+For visible-bar pages, verify UIKit's built-in edge and eligible content-area pop
+in the actual Natively hierarchy before selecting that path. The independent
+visible-bar evidence above is reusable platform evidence, not completed
+integration acceptance. Do not use the no-chrome custom animator to imitate
+visible-bar navigation. Routes without AppBar retain the accepted fallback and
+its native gesture-competition rules. Mixed-route push/pop, replacement and
+cancelled interactive transitions must restore both the correct bar visibility
+and the existing interaction eligibility.
+
+This amendment does not authorise another navigation controller, changes to bare
+modal/sheet presentation, a new readiness protocol, or weakened first-frame
+geometry checks. The implementation investigation found that initial AppBar
+configuration is unavailable until after the first route metrics; body mutations,
+content-ready and begin currently share one synchronous preparation batch.
+Showing the managed bar can change those measured safe areas. Resolving that
+ordering requires review before production changes, as detailed in
+[ADR-0037's ownership correction](0037-button-content-projection-and-native-fitting.md#controller-managed-ios-appbar--approved-direction-and-preparation-blocker)
+and the [AppBar record](../tasks/stage_2_native_app_bar_api_preimplementation.md#controller-managed-ios-ownership-correction--2026-10-13).
+
+Apple documents the navigation controller's ownership of its bar and the route's
+[`navigationItem`](https://developer.apple.com/documentation/uikit/uiviewcontroller/navigationitem).
+The [navigation controller contract](https://developer.apple.com/documentation/uikit/uinavigationcontroller)
+does not permit clients to change the managed bar's frame, bounds or alpha.
+The supported ownership correction is route configuration and native visibility,
+not manual bar positioning or transparent substitute chrome.
+
+
+### Approved controller-managed chrome preparation handoff — 2026-10-13
+
+The owner approved this narrow lifecycle extension and its implementation. The
+previous preparation blocker is resolved by this approval; the historical failure
+and proposed alternatives above remain evidence, not the current stop condition.
+
+`NativelyRouteViewController.viewIsAppearing` publishes a provisional first route
+measurement. One ordinary runtime frame mounts/reconciles the route and commits
+its AppBar configuration. `NativelyIosHost` validates the entire shadow tree and
+associates each frameless AppBar with exactly one eligible page root before any
+native mutation. The existing `NativelyPageNavigation` configures that route's
+`navigationItem` and destination-based managed-bar visibility. Bare presentations
+and duplicate or missing route associations fail validation.
+
+After that frame returns, UIKit completes layout of the existing navigation
+controller and route. The route controller publishes a distinct authoritative
+measurement generation, even if its environment values equal the provisional
+values. A second ordinary runtime frame lays out/materialises current content.
+`NavigationTransactionCommit` withholds iOS content-ready/begin for generation 1;
+the native route rejects that provisional generation as well. Current-generation
+and actual-geometry guards remain mandatory. Android's first-generation protocol
+is unchanged. This is bounded preparation using the existing route environment,
+not a new packet, renderer, recursive flush or polling loop.
+
+No provisional content is attached to the route. Content-ready attaches the
+retained presentation root only after authoritative layout, and begin remains
+subject to the existing transaction/publication guards. Failure follows existing
+rollback/fault handling and cannot admit provisional or stale geometry. Staged
+navigation uses the same authoritative generation before publication; subsequent
+native environment changes use the existing generation delivery and dirty queue.
+
+UIKit owns navigation-bar geometry, safe areas, transitions and appearance.
+AppBar is route configuration in the existing platform-node registry, not a
+UIView. Its retained native items remain keyed and callback-addressed as before.
+Scaffold consumes the actual aggregate native top safe inset once for normal
+body layout, or retains that occupied top region as body padding when extending
+behind the bar. No standalone bar height is allocated. Non-null iOS
+`toolbarHeight` is rejected; Android Toolbar allocation is unchanged.
+
+Verification must prove the provisional/authoritative ordering, rejection of
+stale readiness, first visible geometry, rollback/restoration, route association,
+retained item identity and genuine controller-managed visual/navigation behaviour
+before claiming completion. Visible-bar routes use UIKit navigation; ADR-0024's
+custom no-chrome fallback applies only while the managed bar is hidden.
+
+
+### Delegate selector isolation — 2026-10-13
+
+The owner-approved correction keeps the ordinary page-navigation delegate free
+of `animationControllerFor` and `interactionControllerFor` callbacks. On iOS 26,
+merely exposing the animator selector (even returning nil) prevents UIKit's
+built-in visible-bar pop gesture. A retained, weak-owner `NoChromeDelegate`
+provides those callbacks only for the hidden-bar path and forwards the existing
+`willShow`/`didShow` lifecycle. Existing chrome application points select the
+delegate; no new recognizer, eligibility rule or transition lifecycle is added.
+
+The independent reference verified that replacing the delegate takes effect for
+the next gesture: direct assignment and swaps at `willShow` and `didShow` all
+restore the built-in swipe when the replacement omits the selector. The reverse
+swaps reproduce the blocked built-in swipe. `testNativelyNotesSwipe` covers the
+visible-bar public sample; `testNativelyMixedChromeSwipes` covers both mixed-stack
+directions and cancellation using the existing no-chrome fallback. These runtime
+checks do not constitute the owner's visual or manual acceptance.

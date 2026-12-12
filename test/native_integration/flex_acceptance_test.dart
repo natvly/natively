@@ -10,7 +10,6 @@
 //   - Complete virtualization of layout-only nodes (0 NativeNodes for Flex/Row/Column/Expanded/Flexible)
 
 import 'package:natively_engine/natively_engine.dart';
-import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -28,9 +27,6 @@ void main() {
         // Seed measurement responses for text contents
         fakeMeasurement.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Heading: 0',
             maxWidth: 300,
             maxHeight: double.infinity,
@@ -39,9 +35,6 @@ void main() {
         );
         fakeMeasurement.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Heading: 1',
             maxWidth: 300,
             maxHeight: double.infinity,
@@ -50,9 +43,6 @@ void main() {
         );
         fakeMeasurement.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Prefix: ',
             maxWidth: double.infinity,
             maxHeight: double.infinity,
@@ -62,9 +52,6 @@ void main() {
         // Row is 300 wide. 'Prefix: ' is 50 wide. Remaining for Expanded is 250 wide.
         fakeMeasurement.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Dynamic details 0',
             maxWidth: 250,
             maxHeight: double.infinity,
@@ -73,9 +60,6 @@ void main() {
         );
         fakeMeasurement.seed(
           const MeasurementRequest(
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-            wrappingMode: 'wrap',
             content: 'Dynamic details 1',
             maxWidth: 250,
             maxHeight: double.infinity,
@@ -115,7 +99,7 @@ void main() {
         engine.flush();
 
         // Verify layout virtualization:
-        // 1 root (UIView) + 3 Text (UILabel) + 1 Button (UIButton) = 5 native nodes
+        // 1 root (UIView) + 3 Text (NativeParagraph) + 1 Button (UIButton) = 5 native nodes
         // Column, Row, Expanded, Flexible, SizedBox MUST NOT produce NativeNodes
         expect(engine.committedSnapshot.nodeCount, 5);
         final viewTypes =
@@ -124,10 +108,10 @@ void main() {
                 .toList()
               ..sort();
         expect(viewTypes, [
+          'NativeParagraph',
+          'NativeParagraph',
+          'NativeParagraph',
           'UIButton',
-          'UILabel',
-          'UILabel',
-          'UILabel',
           'UIView',
         ]);
 
@@ -253,7 +237,7 @@ class _FlexAcceptanceWidgetState extends State<_FlexAcceptanceWidget> {
           width: 100,
           height: 44,
           child: Button(
-            title: 'Action',
+            label: 'Action',
             onPressed: () => setState(() => count++),
           ),
         ),

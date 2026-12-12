@@ -14,6 +14,9 @@ export 'src/event.dart' show NativeEventDescriptor;
 export 'src/id.dart' show NativeNodeId, NativeNodeIdAllocator;
 export 'src/mutation.dart'
     show
+        CorrectScrollOffsetMutation,
+        SearchActiveMutation,
+        MenuActiveMutation,
         CreateNodeMutation,
         DeleteNodeMutation,
         EnsureVisibleMutation,
@@ -53,4 +56,5 @@ export 'src/property.dart'
         NativeTextRun,
         NativeValue;
 export 'src/publication.dart' show NativePublicationIdentity;
+export 'src/sheet_options.dart';
 export 'src/tree.dart' show NativeTreeSnapshot;

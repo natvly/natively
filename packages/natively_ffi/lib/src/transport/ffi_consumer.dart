@@ -3,6 +3,7 @@
 // Conforms to docs/FFI_ABI.md, docs/MUTATION_ORDERING.md, and ARCHITECTURE.md.
 
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:natively_native_model/natively_native_model.dart';
 
@@ -61,6 +62,24 @@ class FfiMutationConsumer implements MutationConsumer {
     final bytes = encoder.encode(batch);
     _lastEncodedByteSize = bytes.length;
 
+    final result = _send(bytes, (pointer, length) {
+      _commitCallCount++;
+      return bindings.applyMutations(pointer, length);
+    });
+    if (result != NativeHostErrorCode.ok.code) {
+      throw NativelyHostException(result);
+    }
+  }
+
+  bool applyStandaloneAccessoryFrames(
+    MutationBatch batch,
+    NativeApplyMutationsFn apply,
+  ) {
+    return batch.isNotEmpty &&
+        _send(encoder.encode(batch), apply) == NativeHostErrorCode.ok.code;
+  }
+
+  static int _send(Uint8List bytes, int Function(Pointer<Uint8>, int) send) {
     final ptr = _malloc(bytes.length);
     if (ptr == nullptr) {
       throw NativelyHostException(
@@ -72,13 +91,7 @@ class FfiMutationConsumer implements MutationConsumer {
     try {
       final nativeBytes = ptr.asTypedList(bytes.length);
       nativeBytes.setAll(0, bytes);
-
-      _commitCallCount++;
-      final result = bindings.applyMutations(ptr, bytes.length);
-
-      if (result != NativeHostErrorCode.ok.code) {
-        throw NativelyHostException(result);
-      }
+      return send(ptr, bytes.length);
     } finally {
       _free(ptr);
     }

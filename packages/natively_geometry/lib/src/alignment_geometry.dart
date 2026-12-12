@@ -38,7 +38,9 @@ abstract class AlignmentGeometry {
   /// The bottom right corner.
   static const Alignment bottomRight = Alignment.bottomRight;
 
-  /// Resolves this [AlignmentGeometry] to an [Alignment] for the given [direction].
+  /// Resolves the physical horizontal and vertical coordinates. Physical
+  /// alignment ignores direction. Directional alignment and mixtures
+  /// containing it throw [AssertionError] if direction is missing.
   Alignment resolve(TextDirection? direction);
 
   /// Returns the sum of two [AlignmentGeometry] objects.

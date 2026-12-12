@@ -61,7 +61,9 @@ class BoxConstraints {
       assert(size.width >= 0.0 && !size.width.isNaN),
       assert(size.height >= 0.0 && !size.height.isNaN);
 
-  /// Creates box constraints that expand to fill another box constraints.
+  /// Creates a tight constraint on each axis. An omitted axis is tight at
+  /// infinity. Combine it with a finite parent bound before measuring a child
+  /// that needs a finite layout size.
   const BoxConstraints.expand({double? width, double? height})
     : minWidth = width ?? double.infinity,
       maxWidth = width ?? double.infinity,
@@ -115,14 +117,15 @@ class BoxConstraints {
       minHeight == 0.0 &&
       maxHeight == 0.0;
 
-  /// The biggest size that satisfies the constraints.
+  /// The upper bounds as a size. An unbounded axis is infinite here, so
+  /// check the bounds before using this as a child's actual layout size.
   Size get biggest => Size(constrainWidth(), constrainHeight());
 
   /// The smallest size that satisfies the constraints.
   Size get smallest => Size(constrainWidth(0.0), constrainHeight(0.0));
 
-  /// Returns new box constraints that tighten [minWidth] and/or [maxWidth]
-  /// to [width] if given, and [minHeight] and/or [maxHeight] to [height] if given.
+  /// Clamps each supplied dimension to this object's bounds, then uses it
+  /// as both the minimum and maximum of that axis. Null leaves the axis alone.
   BoxConstraints tighten({double? width, double? height}) {
     return BoxConstraints(
       minWidth: width == null ? minWidth : width.clamp(minWidth, maxWidth),
@@ -180,8 +183,9 @@ class BoxConstraints {
     );
   }
 
-  /// Returns a new box constraints that respects this constraints while also
-  /// being clamped within [constraints].
+  /// Clamps each bound into the corresponding range of [constraints].
+  /// If the ranges are disjoint on an axis, both bounds become the nearer
+  /// endpoint of that axis in [constraints].
   BoxConstraints enforce(BoxConstraints constraints) {
     return BoxConstraints(
       minWidth: minWidth.clamp(constraints.minWidth, constraints.maxWidth),

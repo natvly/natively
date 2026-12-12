@@ -26,6 +26,9 @@ class PaddingLayoutNode extends SingleChildLayoutNode {
   }
 
   @override
+  double? get alphabeticBaseline => childAlphabeticBaseline;
+
+  @override
   void performLayout() {
     assert(_padding.isNonNegative, 'Padding must be non-negative: $_padding');
     if (child == null) {

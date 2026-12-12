@@ -1,0 +1,22 @@
+void main() {
+  test(
+    'first',
+    () {
+      first();
+    },
+  );
+
+  test(
+    'inserted',
+    () {
+      inserted();
+    },
+  );
+
+  test(
+    'last',
+    () {
+      last();
+    },
+  );
+}

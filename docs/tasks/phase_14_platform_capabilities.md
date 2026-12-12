@@ -199,7 +199,7 @@ claim that every possible public implementation on every Android version is impo
 
 | Required gate | Evidence / disposition |
 | --- | --- |
-| Narrow lifecycle handshake clarification | ADR-0023 amended within user-authorized scope; native lifecycle may start before metrics, visibility waits for content |
+| Narrow lifecycle handshake clarification | ADR-0023 amended within user-authorized scope; native lifecycle may start before metrics, visibility waits for content on successful preparation. Failed push preparation follows [accepted Option C (2026-10-13)](../adr/0023-native-navigation-and-routing.md#accepted-correction-current-generation-readiness-and-recovery--2026-10-13): a failed destination may be briefly visible before observed recovery. |
 | iOS measured → ordinary Dart commit before hook return | Passed scoped single-root lifecycle/transaction probe; full route integration U; no independent scanout capture claimed |
 | iOS later metrics | Detent relayout passed; inset environment/no-op verified; IME/input U |
 | Android Fragment postponed entry and real Dart preparation | Passed API 35/36, gesture and three-button, actual Counter Dart pipeline |

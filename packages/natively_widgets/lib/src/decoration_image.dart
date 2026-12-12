@@ -190,6 +190,7 @@ class DecorationImage {
   const DecorationImage({
     required this.image,
     this.fit,
+    this.centerSlice,
     this.alignment = Alignment.center,
     this.repeat = ImageRepeat.noRepeat,
     this.opacity = 1.0,
@@ -205,6 +206,14 @@ class DecorationImage {
   /// How the image should be inscribed into the box.
   final BoxFit? fit;
 
+  /// Logical source rectangle stretched by the native nine-grid image painter.
+  ///
+  /// Experimental: managed assets, null/fill fit and noRepeat only. The positive
+  /// rectangle must be strictly inside the source. Destinations smaller than its
+  /// fixed cap sums fail in native preflight; parent constraints are preserved.
+  /// Android rounds source divisions to physical source pixels.
+  final Rect? centerSlice;
+
   /// How to align the image within its bounds.
   final Alignment alignment;
 
@@ -219,6 +228,48 @@ class DecorationImage {
 
   /// Fails in all build modes; an assertion would disappear in a release app.
   void validateSupported() {
+    final slice = centerSlice;
+    if (slice != null) {
+      if (image.runtimeType != AssetImage ||
+          (image as AssetImage).package != null ||
+          (fit != null && fit != BoxFit.fill) ||
+          repeat != ImageRepeat.noRepeat) {
+        throw UnsupportedError(
+          'DecorationImage.centerSlice requires an exact managed AssetImage, '
+          'null/fill fit and noRepeat.',
+        );
+      }
+      final name = (image as AssetImage).assetName;
+      if (name.isEmpty ||
+          name.startsWith('/') ||
+          name.contains(r'\') ||
+          name
+              .split('/')
+              .any((part) => part.isEmpty || part == '.' || part == '..')) {
+        throw ArgumentError(
+          'centerSlice requires a managed relative asset key.',
+        );
+      }
+
+      if (!image.scale.isFinite ||
+          image.scale <= 0 ||
+          ![
+            slice.left,
+            slice.top,
+            slice.right,
+            slice.bottom,
+          ].every((value) => value.isFinite) ||
+          slice.left <= 0 ||
+          slice.top <= 0 ||
+          slice.width <= 0 ||
+          slice.height <= 0) {
+        throw ArgumentError(
+          'DecorationImage.centerSlice requires a finite positive interior '
+          'rectangle and finite positive provider scale.',
+        );
+      }
+    }
+
     if (matchTextDirection) {
       throw UnsupportedError(
         'DecorationImage.matchTextDirection is not supported in Phase 9. '
@@ -235,6 +286,7 @@ class DecorationImage {
     return other is DecorationImage &&
         other.image == image &&
         other.fit == fit &&
+        other.centerSlice == centerSlice &&
         other.alignment == alignment &&
         other.repeat == repeat &&
         other.opacity == opacity &&
@@ -242,8 +294,15 @@ class DecorationImage {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(image, fit, alignment, repeat, opacity, matchTextDirection);
+  int get hashCode => Object.hash(
+    image,
+    fit,
+    centerSlice,
+    alignment,
+    repeat,
+    opacity,
+    matchTextDirection,
+  );
 
   @override
   String toString() =>

@@ -2,8 +2,9 @@
   "manifestSchemaVersion": "1.0.0",
   "nativelyVersion": "0.1.0",
   "flutterZeroRemote": "https://github.com/knopp/flutter_zero.git",
-  "flutterZeroRevision": "851a7be53b09c99a7ca52a5f32e5b627592ba1de",
-  "flutterEngineRevision": "4d75e2f08def56953383c330651a2101544b8836",
-  "compatibleDartSdkVersion": "3.14.0-95.1.beta",
-  "flutterStorageBaseUrl": "https://engine.flutter0.dev"
+  "flutterZeroRevision": "c61ae743ad8c7cf5ebd3152dd62442708f9987c7",
+  "flutterEngineRevision": "b62b9c7c4cbc13604b7b1dba48f9cd157e814671",
+  "compatibleDartSdkVersion": "3.15.0-37.0.dev",
+  "flutterStorageBaseUrl": "https://engine.flutter0.dev",
+  "toolingPatchDigest": "bcaa7a6fdb8b4cf18ea6b935e1db6a70fd3945ac"
 }

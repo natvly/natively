@@ -6,6 +6,8 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
 import 'layout_element.dart';
+import 'native_control.dart';
+import 'primary_scroll.dart';
 
 /// Abstract base class for widgets that configure a [MultiChildLayoutNode].
 abstract class MultiChildLayoutWidget extends Widget {
@@ -47,13 +49,60 @@ class MultiChildLayoutElement extends LayoutElement {
   /// The child elements of this layout element.
   List<Element> get children => _children;
 
+  /// Internal adapter hook used by measured compositions at mount and update.
+  List<Widget> get childConfigurations =>
+      (widget as MultiChildLayoutWidget).children;
+
+  /// Internal adapter hook for an Element-owned synchronous layout callback.
+  MultiChildLayoutNode createLayoutNode() =>
+      (widget as MultiChildLayoutWidget).createLayoutNode()
+          as MultiChildLayoutNode;
+
+  /// Reconciles one retained slot through the ordinary attachment path.
+  ///
+  /// The caller owns synchronous configuration permission (ADR-0035). This
+  /// operation neither drains scheduled dependencies nor performs layout.
+  void configureChild(int index, Widget configuration) {
+    if (_updatingChildren) throw StateError('Recursive child configuration.');
+    final previous = _children[index];
+    _updatingChildren = true;
+    try {
+      final next = updateChild(previous, configuration, index)!;
+      _children = List<Element>.of(_children)..[index] = next;
+      _syncLayoutNodeChildren();
+      if (!identical(previous, next)) {
+        markNativeStructureChanged();
+      } else if (layoutNode.needsLayout) {
+        markNativeGeometryChanged();
+      }
+    } catch (error, stack) {
+      // An incompatible replacement retires the previous child before its
+      // replacement inflates. Never retain that defunct child for retry: the
+      // slot returns to this element's recorded configuration, which callers
+      // advance only after reconciliation succeeds. The original failure is
+      // the one reported.
+      if (!previous.isActive && identical(_children[index], previous)) {
+        try {
+          _children = List<Element>.of(_children)
+            ..[index] = inflateWidget(childConfigurations[index], index);
+          _syncLayoutNodeChildren();
+          markNativeStructureChanged();
+        } catch (_) {
+          // Restoration cannot replace the actionable cause.
+        }
+      }
+      Error.throwWithStackTrace(error, stack);
+    } finally {
+      _updatingChildren = false;
+    }
+  }
+
   @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
-    final layoutWidget = widget as MultiChildLayoutWidget;
-    _layoutNode = layoutWidget.createLayoutNode() as MultiChildLayoutNode;
+    _layoutNode = createLayoutNode();
     attachToLayoutHost();
-    _updateChildren(layoutWidget.children);
+    _updateChildren(childConfigurations);
     performRebuild();
   }
 
@@ -71,7 +120,7 @@ class MultiChildLayoutElement extends LayoutElement {
   void update(MultiChildLayoutWidget newWidget) {
     super.update(newWidget);
     performRebuild();
-    final structureChanged = _updateChildren(newWidget.children);
+    final structureChanged = _updateChildren(childConfigurations);
     if (structureChanged) {
       markNativeStructureChanged();
     } else if (layoutNode.needsLayout) {
@@ -109,7 +158,23 @@ class MultiChildLayoutElement extends LayoutElement {
       }
       _children = next;
       _syncLayoutNodeChildren();
+      if (structureChanged && previous.isNotEmpty) {
+        final previousPositions = {
+          for (var i = 0; i < previous.length; i++) previous[i]: i,
+        };
+        for (var i = 0; i < next.length; i++) {
+          final oldPosition = previousPositions[next[i]];
+          if (oldPosition != null && oldPosition != i) {
+            invalidateNativelyPrimaryScrollOrder(next[i]);
+          }
+        }
+      }
       return structureChanged;
+    } catch (_) {
+      // A failed replacement can retire its old branch before mounting the
+      // new one. Reassembly must visit only the surviving children.
+      _children = previous.where((child) => child.isActive).toList();
+      rethrow;
     } finally {
       _updatingChildren = false;
     }
@@ -166,6 +231,11 @@ class MultiChildLayoutElement extends LayoutElement {
   }
 
   static LayoutNode? _findDescendantLayoutNode(Element element) {
+    // Native-owned geometry (managed AppBars, bar items) has no Dart layout
+    // node by contract; it takes no part in its parent's layout.
+    if (element is NativeHostElement && element.hasNativeOwnedGeometry) {
+      return null;
+    }
     if (element is LayoutElement) {
       return element.layoutNode;
     }

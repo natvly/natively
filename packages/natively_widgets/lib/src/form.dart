@@ -2,16 +2,32 @@ import 'package:natively_framework/natively_framework.dart';
 
 /// Controls when a [FormField] runs its synchronous validator.
 enum AutovalidateMode {
+  /// Runs validation only when explicitly requested.
   disabled,
+
+  /// Revalidates enabled fields during each build.
   always,
+
+  /// Enables automatic validation after user interaction.
   onUserInteraction,
+
+  /// Deferred: using this mode throws until a generic focus-tree contract exists.
   onUnfocus,
+
+  /// Automatically revalidates after interaction only when an error already exists.
   onUserInteractionIfError,
 }
 
+/// Synchronously returns an error message, or null when the value is valid.
 typedef FormFieldValidator<T> = String? Function(T? value);
+
+/// Receives the current value when the field or containing form is saved.
 typedef FormFieldSetter<T> = void Function(T? newValue);
+
+/// Builds field content from retained value/error state; report edits with didChange.
 typedef FormFieldBuilder<T> = Widget Function(FormFieldState<T> field);
+
+/// Builds application error content for the supplied validation message.
 typedef FormFieldErrorBuilder =
     Widget Function(BuildContext context, String errorText);
 
@@ -35,13 +51,20 @@ class Form extends StatefulWidget {
     this.autovalidateMode,
   });
 
+  /// Descendant field content; fields register dynamically with the nearest Form.
   final Widget child;
+
+  /// Notifies application code after a field changes or the form resets/clears errors.
   final void Function()? onChanged;
+
+  /// Automatic validation policy; null means disabled. onUnfocus is not admitted.
   final AutovalidateMode? autovalidateMode;
 
+  /// Reads and subscribes to the nearest form scope; null when none exists.
   static FormState? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FormScope>()?.formState;
 
+  /// Reads and subscribes to the nearest form scope; throws StateError when absent.
   static FormState of(BuildContext context) {
     final state = maybeOf(context);
     if (state == null) {
@@ -56,12 +79,15 @@ class Form extends StatefulWidget {
   FormState createState() => FormState();
 }
 
+/// Coordinates currently registered fields; removed fields leave the form.
+/// Saving and validating are separate: save does not implicitly validate.
 class FormState extends State<Form> {
   final Set<FormFieldState<dynamic>> _fields = <FormFieldState<dynamic>>{};
   int _generation = 0;
   bool _hasInteractedByUser = false;
   bool _autovalidatePassHadError = false;
 
+  /// Currently registered field states, in registration order. Treat as read-only.
   Iterable<FormFieldState<dynamic>> get fields => _fields;
 
   void _register(FormFieldState<dynamic> field) => _fields.add(field);
@@ -75,12 +101,14 @@ class FormState extends State<Form> {
     });
   }
 
+  /// Invokes each registered field's save callback with its current value.
   void save() {
     for (final field in List<FormFieldState<dynamic>>.of(_fields)) {
       field.save();
     }
   }
 
+  /// Restores field initial values, clears errors/interaction and notifies onChanged.
   void reset() {
     for (final field in List<FormFieldState<dynamic>>.of(_fields)) {
       field.reset();
@@ -89,6 +117,7 @@ class FormState extends State<Form> {
     _fieldDidChange();
   }
 
+  /// Clears field errors and interaction flags without changing their values.
   void clearError() {
     for (final field in List<FormFieldState<dynamic>>.of(_fields)) {
       field._clearErrorFromForm();
@@ -96,6 +125,8 @@ class FormState extends State<Form> {
     _fieldDidChange();
   }
 
+  /// Validates every registered field and rebuilds error state; true means all valid.
+  /// Explicit validation is separate from disabled-field autovalidation gating.
   bool validate() {
     setState(() {
       _hasInteractedByUser = true;
@@ -108,6 +139,7 @@ class FormState extends State<Form> {
     return valid;
   }
 
+  /// Runs explicit validation and returns the set of invalid registered fields.
   Set<FormFieldState<Object?>> validateGranularly() {
     setState(() {
       _hasInteractedByUser = true;
@@ -165,30 +197,58 @@ class FormField<T> extends StatefulWidget {
     this.autovalidateMode,
   });
 
+  /// Builds the field UI from retained state; use field.didChange to report user edits.
   final FormFieldBuilder<T> builder;
+
+  /// Receives the current value on save; null is a no-op and save does not validate.
   final FormFieldSetter<T>? onSaved;
+
+  /// Runs after the field restores initialValue and clears local errors/interaction.
   final void Function()? onReset;
+
+  /// Non-null error overrides the validator during validation; null allows normal validation.
   final String? forceErrorText;
+
+  /// Synchronous validation; return null for success. Null means no validator error.
   final FormFieldValidator<T>? validator;
+
+  /// Optional error presentation for consumers such as TextFormField; does not change validity.
   final FormFieldErrorBuilder? errorBuilder;
+
+  /// Value used on first mount and reset, not an instruction to overwrite edits on every build.
   final T? initialValue;
+
+  /// Enables automatic validation; defaults true. Explicit validate remains a separate request.
   final bool enabled;
+
+  /// Local automatic validation policy; null means disabled. onUnfocus throws.
   final AutovalidateMode? autovalidateMode;
 
   @override
   FormFieldState<T> createState() => FormFieldState<T>();
 }
 
+/// Retained field value, validation and interaction state within the nearest Form.
+/// Use didChange for edits that should notify/rebuild; setValue only assigns storage.
 class FormFieldState<T> extends State<FormField<T>> {
   T? _value;
   String? _errorText;
   bool _hasInteractedByUser = false;
   FormState? _form;
 
+  /// Current field value, initialized from FormField.initialValue.
   T? get value => _value;
+
+  /// Current displayed validation/forced error; null means no displayed error.
   String? get errorText => _errorText;
+
+  /// Whether errorText is non-null.
   bool get hasError => _errorText != null;
+
+  /// Whether didChange has marked interaction since reset/clearError.
   bool get hasInteractedByUser => _hasInteractedByUser;
+
+  /// Calls the validator without updating displayed error state; forced errors fail.
   bool get isValid =>
       widget.forceErrorText == null &&
       (widget.validator == null || widget.validator!(_value) == null);
@@ -278,6 +338,7 @@ class FormFieldState<T> extends State<FormField<T>> {
     }
   }
 
+  /// Assigns an edited value, marks interaction, rebuilds and notifies the form.
   void didChange(T? value) {
     setState(() {
       _value = value;
@@ -286,6 +347,7 @@ class FormFieldState<T> extends State<FormField<T>> {
     _form?._fieldDidChange();
   }
 
+  /// Assigns storage only, without setState, interaction marking or form notification.
   void setValue(T? value) {
     _value = value;
   }

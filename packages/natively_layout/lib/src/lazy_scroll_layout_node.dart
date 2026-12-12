@@ -19,6 +19,7 @@ class LazyScrollLayoutNode extends MultiChildLayoutNode {
   LazyScrollLayoutNode({
     this.scrollDirection = Axis.vertical,
     this.padding = EdgeInsets.zero,
+    this._shrinkWrap = false,
     this.onBeforeChildrenLayout,
     this.onAfterChildrenLayout,
     this.onLayout,
@@ -27,6 +28,22 @@ class LazyScrollLayoutNode extends MultiChildLayoutNode {
 
   /// The axis along which scrolling proceeds.
   Axis scrollDirection;
+
+  /// Whether the main-axis size follows the natural content extent, clamped
+  /// to the constraints (Flutter's `ScrollView.shrinkWrap`), instead of
+  /// filling the maximum main-axis constraint.
+  bool get shrinkWrap => _shrinkWrap;
+  bool _shrinkWrap;
+
+  set shrinkWrap(bool value) {
+    if (_shrinkWrap == value) return;
+    _shrinkWrap = value;
+
+    // sizedByConstraints decides this node's relayout boundary. The parent
+    // must lay this node out again so layout() recomputes that boundary.
+    markNeedsLayout();
+    parent?.markNeedsLayout();
+  }
 
   /// The amount of space by which to inset the scrollable area.
   EdgeInsets padding;
@@ -64,20 +81,75 @@ class LazyScrollLayoutNode extends MultiChildLayoutNode {
     _contentSize = value;
   }
 
+  /// The main-axis extent of the content itself (rows plus padding), before
+  /// any viewport-relative extension. A shrink-wrapping viewport sizes to it.
+  double naturalMainExtent = 0.0;
+
+  // A filling viewport takes the finite constraints (or their minimum on an
+  // unbounded axis), so row measurements change content geometry, never its
+  // size. A shrink-wrapping viewport's size follows its content, so it must
+  // not be a relayout boundary; the shrinkWrap setter re-lays out the parent.
+  @override
+  bool get sizedByConstraints => !_shrinkWrap;
+
   @override
   void performLayout() {
     final c = constraints!;
-    final w = c.maxWidth.isFinite ? c.maxWidth : c.minWidth;
-    final h = c.maxHeight.isFinite ? c.maxHeight : c.minHeight;
+    final vertical = scrollDirection == Axis.vertical;
+    var w = c.maxWidth.isFinite ? c.maxWidth : c.minWidth;
+    var h = c.maxHeight.isFinite ? c.maxHeight : c.minHeight;
+
+    // Start a shrink-wrapping viewport at its last known content extent, so a
+    // steady layout materialises only the rows that extent needs.
+    if (_shrinkWrap) {
+      if (vertical) {
+        h = naturalMainExtent;
+      } else {
+        w = naturalMainExtent;
+      }
+    }
     size = c.constrain(Size(w, h));
 
+    var pass = 0;
+    pass = _layoutChildren(pass);
+
+    // A shrink-wrapping viewport is as long as its content within the
+    // main-axis constraints. Its size bounds the retained range, so re-run the
+    // range/measurement loop until size and content agree. Unbounded main axes
+    // start at the minimum and grow to the full (estimated, then measured)
+    // content, as Flutter's shrink-wrapping viewport does.
+    var resize = 0;
+    while (_shrinkWrap) {
+      final natural = naturalMainExtent;
+      final target = vertical
+          ? natural.clamp(c.minHeight, c.maxHeight)
+          : natural.clamp(c.minWidth, c.maxWidth);
+      final current = vertical ? size.height : size.width;
+      if ((target - current).abs() < 1e-9) break;
+
+      resize++;
+      if (resize >= 32) {
+        throw StateError(
+          'Shrink-wrapping LazyScrollLayoutNode failed to converge after 32 '
+          'resizes. Lazy child extents must stabilise under unchanged '
+          'constraints.',
+        );
+      }
+
+      size = vertical ? Size(size.width, target) : Size(target, size.height);
+      pass = _layoutChildren(pass);
+    }
+
+    onLayout?.call();
+  }
+
+  int _layoutChildren(int pass) {
     onBeforeChildrenLayout?.call();
 
     // Variable-extent lists can discover new geometry only after their current
     // children have been measured. The widget layer may then extend/shrink the
     // retained range. Iterate until that range is stable so every newly-mounted
     // child receives constraints before native materialisation.
-    var pass = 0;
     while (true) {
       final currentChildren = List<LayoutNode>.of(children);
       for (final child in currentChildren) {
@@ -112,7 +184,7 @@ class LazyScrollLayoutNode extends MultiChildLayoutNode {
       }
 
       final needsAnotherPass = onAfterChildrenLayout?.call() ?? false;
-      if (!needsAnotherPass) break;
+      if (!needsAnotherPass) return pass;
 
       pass++;
       if (pass >= 32) {
@@ -122,7 +194,5 @@ class LazyScrollLayoutNode extends MultiChildLayoutNode {
         );
       }
     }
-
-    onLayout?.call();
   }
 }

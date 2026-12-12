@@ -130,6 +130,7 @@ fi
 if [[ "$target" == "android" ]]; then
   "$cli" build apk --debug
   (cd android && ./gradlew testDebugUnitTest assembleDebugAndroidTest --no-daemon)
+  "$cli" build apk --release
 else
   "$cli" build ios --debug --simulator
 fi

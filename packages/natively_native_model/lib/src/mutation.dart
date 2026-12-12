@@ -22,11 +22,12 @@ sealed class NativeMutation {
 ///
 /// This canonical mutation does not advance the published snapshot.
 final class PublicationOpenMutation extends NativeMutation {
-  const PublicationOpenMutation({
+  PublicationOpenMutation({
     required this.identity,
     required this.oldRootId,
     required this.scopeKind,
-  });
+    List<NativeNodeId> additionalExitRootIds = const [],
+  }) : additionalExitRootIds = List.unmodifiable(additionalExitRootIds);
 
   final NativePublicationIdentity identity;
   final NativeNodeId oldRootId;
@@ -34,15 +35,28 @@ final class PublicationOpenMutation extends NativeMutation {
   /// 0: retained native ancestor; 1: externally owned application root.
   final int scopeKind;
 
+  /// Immutable snapshot of canonical ascending exit roots (ADR-0026).
+  final List<NativeNodeId> additionalExitRootIds;
+
   @override
   bool operator ==(Object other) =>
       other is PublicationOpenMutation &&
       other.identity == identity &&
       other.oldRootId == oldRootId &&
-      other.scopeKind == scopeKind;
+      other.scopeKind == scopeKind &&
+      other.additionalExitRootIds.length == additionalExitRootIds.length &&
+      Iterable<int>.generate(additionalExitRootIds.length).every(
+        (index) =>
+            other.additionalExitRootIds[index] == additionalExitRootIds[index],
+      );
 
   @override
-  int get hashCode => Object.hash(identity, oldRootId, scopeKind);
+  int get hashCode => Object.hash(
+    identity,
+    oldRootId,
+    scopeKind,
+    Object.hashAll(additionalExitRootIds),
+  );
 }
 
 /// One route presentation whose staged native content must be drawable.
@@ -383,6 +397,33 @@ final class ScrollToMutation extends NativeMutation {
       : 'ScrollToMutation($id, offset: $offset, animated: false)';
 }
 
+/// Shifts a native scroll container [id]'s current offset by [delta] logical
+/// pixels, together with the content geometry in the same batch.
+///
+/// Unlike [ScrollToMutation], this is not a jump: it is relative to whatever
+/// physical offset the host has when the batch applies, and native momentum
+/// continues (ADR-0018, leading-measurement correction). A host never stops a
+/// deceleration, fling or animation to apply it.
+final class CorrectScrollOffsetMutation extends NativeMutation {
+  const CorrectScrollOffsetMutation({required this.id, required this.delta});
+
+  final NativeNodeId id;
+  final double delta;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CorrectScrollOffsetMutation &&
+          other.id == id &&
+          other.delta == delta);
+
+  @override
+  int get hashCode => Object.hash(id, delta);
+
+  @override
+  String toString() => 'CorrectScrollOffsetMutation($id, delta: $delta)';
+}
+
 /// Asks a native scroll host to reveal a descendant using its actual physical
 /// scroll position.
 ///
@@ -515,9 +556,47 @@ class MutationBatch {
 ///
 /// Consumption is atomic: if [consume] throws, the consumer must leave its
 /// observable host state exactly as it was before the call. This guarantees
-/// that [NativelyEngine] can safely retain its previous committed snapshot and
+/// that the engine can safely retain its previous committed snapshot and
 /// retry from that snapshot later.
 abstract interface class MutationConsumer {
   /// Atomically consumes and applies the given [batch].
   void consume(MutationBatch batch);
+}
+
+/// Explicit native-search activity intent. Never replayed by property sync.
+final class SearchActiveMutation extends NativeMutation {
+  const SearchActiveMutation({required this.id, required this.active});
+
+  final NativeNodeId id;
+  final bool active;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SearchActiveMutation && id == other.id && active == other.active;
+
+  @override
+  int get hashCode => Object.hash(id, active);
+}
+
+/// One-shot native menu intent for a current MenuAnchor association.
+final class MenuActiveMutation extends NativeMutation {
+  const MenuActiveMutation({
+    required this.id,
+    required this.owner,
+    required this.active,
+  });
+
+  final NativeNodeId id;
+  final int owner;
+  final bool active;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MenuActiveMutation &&
+      id == other.id &&
+      owner == other.owner &&
+      active == other.active;
+
+  @override
+  int get hashCode => Object.hash(id, owner, active);
 }

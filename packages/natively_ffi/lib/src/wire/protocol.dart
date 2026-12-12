@@ -1,11 +1,12 @@
-// Canonical wire protocol definitions for Natively ABI v5.
+// Canonical wire protocol definitions for Natively.
 //
 // Defines the binary representation of MutationBatch, opcodes, value tags,
 // and typed host error codes exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic ('NATV'), Version (5), MutationCount, PayloadLength.
+// - 16-byte fixed header: Magic ('NATV'), Version (nativelyWireAbiVersion),
+//   MutationCount, PayloadLength.
 // - enum.index is never part of the ABI. Every wire-facing enum has an explicit,
 //   permanent numeric code.
 
@@ -46,7 +47,13 @@ enum NativeOpcode {
   navigation(0x0C, 'NAVIGATION'),
 
   /// Scope-local publication control, initially OPEN only.
-  publication(0x0D, 'PUBLICATION');
+  publication(0x0D, 'PUBLICATION'),
+
+  /// Shifts a native scroll container's current offset, preserving momentum.
+  correctScrollOffset(0x0E, 'CORRECT_SCROLL_OFFSET'),
+
+  searchActive(0x0F, 'SEARCH_ACTIVE'),
+  menuActive(0x10, 'MENU_ACTIVE');
 
   const NativeOpcode(this.code, this.wireName);
 
@@ -223,25 +230,34 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 5;
+const int nativelyWireAbiVersion = 9;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;
 
-/// Exception thrown when the native host rejects a mutation batch commit.
+/// Exception thrown when a native host operation fails.
 class NativelyHostException implements Exception {
-  const NativelyHostException(this.errorCode, [this.details]);
+  const NativelyHostException(this.errorCode, [this.details])
+    : _statusDescription = null;
+
+  const NativelyHostException.described(
+    this.errorCode,
+    String statusDescription,
+    this.details,
+  ) : _statusDescription = statusDescription;
 
   /// The native host error code.
   final int errorCode;
 
   /// Optional contextual details.
   final String? details;
+  final String? _statusDescription;
 
   @override
   String toString() {
     final known = NativeHostErrorCode.tryFromCode(errorCode);
-    final desc = known?.description ?? 'Unknown host error';
+    final desc =
+        _statusDescription ?? known?.description ?? 'Unknown host error';
     return details == null || details!.isEmpty
         ? 'NativelyHostException($errorCode: $desc)'
         : 'NativelyHostException($errorCode: $desc, details: $details)';

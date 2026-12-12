@@ -129,3 +129,165 @@ height.
 ## Reversal Conditions
 
 Reversal requires a new ADR demonstrating that Dart-owned text measurement caching cannot satisfy correctness or performance goals on supported platforms.
+
+## Accepted bounded paragraph-line amendment — 7 November 2026
+
+The owner approved proposal T and its refined display mapping in
+[framework contract](../tasks/trailing_text_layout_2026-11-07/README.md).
+`TextWithTrailing` is an experimental Natively extension, not WidgetSpan parity.
+It admits untruncated plain Text plus a passive trailing widget and finite
+nonnegative gap (default zero). Ordinary Text remains unchanged. Its body uses
+the existing passive, nonselectable read-only native text-view owner, retained
+across all wrapping/typography updates. Rendering and measurement use identically
+configured UITextView/TextView; UILabel metrics must not be borrowed from TextKit.
+
+The existing intrinsic cache owns optional paragraph metrics. Dart owns constrained
+size/positions, using native first/final baseline, final occupied interval and
+line box. No Dart shaping, glyph estimate or text replay is admitted. A bounded
+internal baseline query forwards retained native baselines through transparent
+proxies and the first baseline-bearing Row child, including child offsets.
+This does not admit Flex baseline alignment or a public RenderBox baseline API.
+
+Internal representation: optional capability `paragraph_metrics_version=1`,
+NATM/NATR v24 kind5, existing 16-byte envelope. Request embeds the canonical v2
+text record plus alignment/direction; success is 84 bytes with paragraph size,
+first baseline, final left/right/top/bottom/baseline and direction. Exact field
+types/order/validation are frozen in the approved contract linked above. Ordinary
+v1/v2 queries and mutation ABI remain unchanged. Missing capability rejects only
+the opt-in composition. Acceptance requires independent display/measurement
+agreement, bidi/newlines, narrow/large fitting, retained identity and wire failures.
+
+The request key composes the existing text key with alignment, direction and native
+metric identity. Paint and measurement resolve typography from the same inherited
+context, including locally overridden text scale; a root environment value must
+not replace that local value. No second renderer, editor, transport or
+text-measurement algorithm is introduced. Ordinary SelectableText behavior is
+unchanged.
+
+### Application ownership amendment — 18 November 2026
+
+The owner withdrew the experimental `TextWithTrailing` widget and its dedicated
+layout primitive. Surrounding layout and the decision to place metadata inline
+belong to the application. Chat composes its message and footer using the
+existing multi-child layout extension points.
+
+The existing passive plain `SelectableText` leaf supplies final-line geometry
+through the existing `NativeParagraphLayoutNode` on hosts that advertise
+paragraph metrics. The retained text view continues to own native glyph layout,
+painting and accessibility. The intrinsic cache owns the requests, including the
+same inherited scale and direction used for paint. Selectable and rich text and
+hosts without kind5 continue to use the previous intrinsic measurement. A
+composition that requires final-line geometry needs a capable host. This uses
+the established widget, wire format, text renderer and interaction ownership.
+
+## Accepted amendment — native Text line limits (8 November 2026)
+
+Owner approval admits optional positive `Text.maxLines` on the plain and rich
+constructors through the existing intrinsic measurement and label owners.
+Null preserves unlimited native wrapping; clearing restores that default on the
+retained control. Invalid zero/negative values reject. The existing measurement
+request's maxLines field is the internal representation; the existing native
+property mutation carries a positive integer or null. No new transport or leaf
+kind is introduced.
+
+UIKit UILabel.numberOfLines and Android TextView.maxLines own visible line
+limits. Native TextKit/StaticLayout measurement uses the same limit. Parent
+constraints remain authoritative. Overflow beyond the line allocation is clipped
+by the native label, without admitting TextOverflow/ellipsis/fade/softWrap or
+custom text shaping. Native glyph metrics are intentionally platform-specific;
+full accessibility content remains independent of visible clipping. Defaults and
+plain-Text button/AppBar projections remain unchanged unless a line limit is
+explicitly configured. See the complete Text audit and
+`../tasks/native_text_line_limits_2026-11-08/README.md` for the pinned baseline and
+acceptance evidence. This amendment does not admit additional overflow APIs.
+
+## Accepted amendment — resolved native paragraphs (8 November 2026)
+
+The owner approved Section A of
+[the consolidated Text contract](../tasks/native_text_line_limits_2026-11-08/TEXT_CONTRACT_DECISION.md).
+That section is the exact bounded public and native-owner decision: inherited
+DefaultTextStyle, TextStyle.inherit/overflow, explicit per-widget TextScaler or
+deprecated scalar, softWrap, and explicit clip overflow. Other overflow enum
+values remain outside the admitted production contract. Section B authorizes
+independent native comparisons only; it does not authorize their production
+painting mechanisms.
+
+Ordinary Text/Text.rich use the existing passive, nonselectable UITextView owner
+from initial mount on iOS and TextView on Android. They retain native identity
+across compatible updates. This supersedes UILabel for ordinary Text, not native
+button/title projections or icon labels. Native shaping and measurement remain
+authoritative; Dart resolves inherited configuration, per-font scaled sizes,
+constraints and cache identity. No editing/focus behavior is introduced.
+
+Internal representation: extend the existing ParagraphMeasurementRequest and
+NativeParagraphLayoutNode owners with optional resolved wrapping/overflow
+options. The existing canonical v2 text record carries content, resolved font
+sizes and attributed runs. NATM/NATR v25 kind6 adds int32 alignment, int32
+direction, uint32 softWrap and uint32 overflow after that embedded record.
+The response is the existing 28-byte size/baseline result in a 12-byte typed
+record, under the existing 16-byte envelope. Capability
+text_paragraph_options_version=1 admits it. Old v1/v2 and v24 kind5 records,
+mutation ABI and transports remain unchanged. Full field validation, cache
+identity and atomic rejection apply. Exact defaults/precedence, clearing,
+single-line projection limits and runtime behavior are in the accepted section.
+
+## Accepted amendment — bounded native paragraph paint (8 November 2026)
+
+The owner approved Section C of the consolidated Text contract, including
+capability version 2. Ordinary Text and Text.rich use one retained internal
+NativeParagraph leaf on both platforms: a constrained allocation root and one
+passive native text child. This supersedes Section A's whole-control mapping.
+The root bounds layout, hit testing and accessibility; native glyph paint may
+extend beyond it only for visible overflow and remains subject to ancestor clips.
+Native text-only masks implement fade; native paragraph truncation implements
+ellipsis, including the measured explicit-paragraph null-cap rule. No Dart text
+shaping, string truncation, interaction replay or second renderer is admitted.
+
+Dart owns inherited configuration, constraints and metric/cache identity.
+Natively owns the allocation-to-paint relationship inside the native leaf.
+UIKit/TextKit and Android TextView/StaticLayout own shaping, line metrics, glyph
+painting and native accessibility. SelectableText, editing, TextWithTrailing and
+single-line native button/title projections keep their existing owners.
+
+Internal representation: NativeParagraph is a passive leaf type in the existing
+mutation model, with existing text/font/direction/wrap/maxLines/overflow fields.
+NATM/NATR v25 kind6 reuses its uint32 overflow field: clip0, fade1, ellipsis2,
+visible3. text_paragraph_options_version=2 admits nonclip; clip remains compatible
+with version1. Old request families, wire envelope and transport are unchanged.
+Exact precedence, clearing, root/child identity, masks, null-cap behavior and
+acceptance are specified in the approved Section C. Approval does not establish
+acceptance: mounted rendering must agree with measurement on both platforms.
+
+## Accepted amendment — synchronous native rejection details
+
+Accepted on 2026-11-18 by the coordinating reviewer under the owner's delegated
+approval. iOS and Android may provide optional diagnostic output from the
+same synchronous measurement call that failed. Use the existing measurement
+owner and preserve successful measures, failed statuses, and the NATM/NATR
+payloads and their validation. The Dart caller owns the bounded diagnostic
+buffer and verifies correlation before attaching the host's reason to the
+reported error. No callback into Dart, last-error state, second measurement
+exchange or change to native fitting ownership is admitted. Older hosts retain
+the legacy call and the contextual numeric status.
+
+[Approved buffer contract and rationale](../tasks/framework_error_reporting_2026-11-18/NATIVE_MEASUREMENT_REASON_PROPOSAL.md)
+
+## Trailing-child measurement decision — 18 November 2026
+
+The coordinating reviewer approved the plain `Text` trailing-child design under
+delegated authority. The staged ordinary paragraph v27 query was withdrawn
+after the mounted UIKit threshold test found overlaps. Capability 3 and the
+unused v27 wire and cache path were removed. ADR-0050 still governs ordinary
+iOS `Text` paint. The supported v24 read-only text-view geometry, v25 ordinary
+text measurement and optional synchronous diagnostics retain their existing
+contracts.
+
+The existing passive text view is under review solely for eligible trailing
+composition. Its own line fragments can supply geometry for its paint.
+Ordinary iOS `Text` continues using `UILabel`. Any conditional paint ownership
+requires separate approval after an independent native placement, lifecycle,
+accessibility and performance check. Dart continues to own the composition and
+child positions. Wrapped placement needs the full native paragraph height
+before applying the composite's own constraints and overflow behavior.
+
+[Design and native evidence](../tasks/chat_example_2026-11-07/INLINE_WIDGET_COMPOSITION_PROPOSAL.md#ordinary-text-measurement-and-compatibility)

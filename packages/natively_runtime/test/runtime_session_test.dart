@@ -3,6 +3,37 @@ import 'package:natively_runtime/natively_runtime.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('range lifetime survives reload and closes before restart teardown', () {
+    final adapter = _Runtime();
+    var calls = 0;
+    var reloads = 0;
+    late RuntimeSession session;
+    RangePreparationResult request() => session.prepareVisibleRange(() {
+      calls++;
+      return RangePreparationResult.complete;
+    });
+    session = RuntimeSession(
+      adapter: adapter,
+      engine: NativelyEngine(),
+      reassembleTree: () => reloads++,
+      closeEvents: () => expect(request(), RangePreparationResult.closed),
+      resetHost: () => expect(request(), RangePreparationResult.closed),
+      disposeTree: () {},
+    );
+    session.start();
+    expect(request(), RangePreparationResult.complete);
+    adapter.reassemble();
+    expect(reloads, 1);
+    expect(request(), RangePreparationResult.complete);
+    adapter.restart();
+    expect(request(), RangePreparationResult.closed);
+    expect(calls, 2);
+    for (final scheduled in adapter.queue) {
+      scheduled();
+    }
+    expect(calls, 2);
+  });
+
   test(
     'teardown attempts remaining resources and reports cleanup failures',
     () {

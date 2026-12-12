@@ -1,0 +1,17 @@
+[
+  {"id":"horizontal-runs","bounds":[0,105,0,100],"children":[[50,18],[50,22],[55,20],[40,30]],"spacing":5,"runSpacing":7},
+  {"id":"horizontal-rtl-up","bounds":[140,140,100,100],"children":[[70,20],[50,30],[70,24]],"rtl":true,"up":true,"spacing":8,"runSpacing":6,"alignment":"end","runAlignment":"center","cross":"start"},
+  {"id":"horizontal-centered","bounds":[140,140,110,110],"children":[[70,20],[50,30],[70,24]],"spacing":8,"runSpacing":6,"alignment":"center","runAlignment":"end","cross":"center"},
+  {"id":"horizontal-between","bounds":[140,140,110,110],"children":[[70,20],[50,30],[70,24]],"spacing":8,"runSpacing":6,"alignment":"spaceBetween","runAlignment":"spaceAround","cross":"end"},
+  {"id":"horizontal-around","bounds":[140,140,110,110],"children":[[70,20],[50,30],[70,24]],"spacing":8,"runSpacing":6,"alignment":"spaceAround","runAlignment":"spaceEvenly","cross":"end"},
+  {"id":"horizontal-evenly","bounds":[140,140,110,110],"children":[[70,20],[50,30],[70,24]],"spacing":8,"runSpacing":6,"alignment":"spaceEvenly","runAlignment":"spaceBetween"},
+  {"id":"vertical-rtl-up","bounds":[130,130,95,95],"children":[[33,30],[40,50],[25,60]],"vertical":true,"rtl":true,"up":true,"spacing":6,"runSpacing":9,"alignment":"center","runAlignment":"end","cross":"start"},
+  {"id":"vertical-ltr-up","bounds":[0,130,0,95],"children":[[33,30],[40,50],[25,60]],"vertical":true,"up":true,"spacing":6,"runSpacing":9,"cross":"end"},
+  {"id":"unbounded-main","bounds":[0,null,0,100],"children":[[30,20],[80,90],[20,12]],"spacing":5},
+  {"id":"boundary-rounded","bounds":[0,0.3,0,100],"children":[[0.1,10],[0.2,20],[0.01,31]]},
+  {"id":"negative-spacing","bounds":[0,60,0,100],"children":[[30,16],[30,13],[30,12]],"spacing":-3,"runSpacing":-5},
+  {"id":"empty","bounds":[10,80,12,60],"children":[]},
+  {"id":"overflow-unclipped","bounds":[100,100,30,30],"children":[[60,20],[60,35]],"runSpacing":4},
+  {"id":"overflow-clipped","bounds":[100,100,30,30],"children":[[60,20],[60,35]],"runSpacing":4,"clip":true},
+  {"id":"no-overflow-with-clip-requested","bounds":[100,100,80,80],"children":[[60,20],[60,35]],"runSpacing":4,"clip":true}
+]

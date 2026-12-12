@@ -13,9 +13,12 @@ import 'text_style.dart';
 /// A run of read-only text that supports native platform selection.
 ///
 /// In Natively, [SelectableText] renders using real native controls
-/// ([UITextView] on iOS, [TextView] with `setTextIsSelectable(true)` on Android)
+/// (`UITextView` on iOS, `TextView` with `setTextIsSelectable(true)` on Android)
 /// with exact native font shaping, selection handles, contextual menus, and
 /// intrinsic measurement.
+/// Plain and rich text use the nearest `MediaQuery` text scale when available.
+/// A mounted control otherwise uses its native root's text scale. Intrinsic
+/// measurement and native paint use the same resolved scale.
 ///
 /// Ordinary [Text] remains non-selectable.
 class SelectableText extends NativeControl {
@@ -79,6 +82,9 @@ class SelectableText extends NativeControl {
   NativeViewType get viewType => const NativeViewType('UITextView');
 
   @override
+  NativeControlElement createElement() => _SelectableTextElement(this);
+
+  @override
   Map<String, Function> get callbacks =>
       onTap == null ? const {} : <String, Function>{'onTap': onTap!};
 
@@ -88,14 +94,23 @@ class SelectableText extends NativeControl {
 
   @override
   Map<String, NativeValue> computeProperties(BuildContext? context) {
-    final scale = context == null
-        ? 1.0
-        : MediaQuery.maybeTextScaleFactorOf(context) ?? 1.0;
     final effectiveDirection =
         textDirection ??
         (context != null ? Directionality.maybeOf(context) : null) ??
         TextDirection.ltr;
-    return _propertiesForScaleAndDirection(scale, effectiveDirection);
+    return _propertiesForScaleAndDirection(
+      _effectiveTextScale(context),
+      effectiveDirection,
+    );
+  }
+
+  static double _effectiveTextScale(BuildContext? context) {
+    if (context == null) return 1.0;
+
+    return MediaQuery.maybeTextScaleFactorOf(context) ??
+        (context is _SelectableTextElement
+            ? context.root.textScaleFactor
+            : 1.0);
   }
 
   Map<String, NativeValue> _propertiesForScaleAndDirection(
@@ -162,48 +177,77 @@ class SelectableText extends NativeControl {
     if (service == null) {
       return NativeLeafLayoutNode(() => root.markNativeGeometryChanged());
     }
+    final span = textSpan;
+    final flattened = span == null
+        ? null
+        : FlattenedText.fromSpan(span, defaultStyle: style);
+    final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+    final direction = textDirection ?? TextDirection.ltr;
     Size? lastSize;
-    late final IntrinsicLeafLayoutNode node;
-
-    if (textSpan != null) {
-      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
-      final metricRuns = flattened.toMetricRuns(root.textScaleFactor);
-      final rootMetrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-      node = IntrinsicLeafLayoutNode(
-        content: flattened.plainText,
-        measurementService: service,
-        fontSize: rootMetrics.fontSize,
-        fontWeight: rootMetrics.fontWeight,
-        fontStyle: rootMetrics.fontStyle,
-        fontFamily: rootMetrics.fontFamily,
-        textScaleFactor: root.textScaleFactor,
-        runs: metricRuns,
-        onLayout: () {
-          if (lastSize != node.size) {
-            lastSize = node.size;
-            root.markNativeGeometryChanged();
-          }
-        },
-      );
-    } else {
-      final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-      node = IntrinsicLeafLayoutNode(
-        content: data ?? '',
-        measurementService: service,
-        fontSize: metrics.fontSize,
-        fontWeight: metrics.fontWeight,
-        fontStyle: metrics.fontStyle,
-        fontFamily: metrics.fontFamily,
-        textScaleFactor: root.textScaleFactor,
-        onLayout: () {
-          if (lastSize != node.size) {
-            lastSize = node.size;
-            root.markNativeGeometryChanged();
-          }
-        },
-      );
-    }
+    late final NativeParagraphLayoutNode node;
+    node = NativeParagraphLayoutNode(
+      content: flattened?.plainText ?? data ?? '',
+      measurementService: service,
+      context: root.measurementContext,
+      alignment: textAlign == null
+          ? -1
+          : _resolveTextAlign(textAlign!, direction),
+      direction: direction,
+      measureFinalLine: false,
+      fontSize: metrics.fontSize,
+      fontWeight: metrics.fontWeight,
+      fontStyle: metrics.fontStyle,
+      fontFamily: metrics.fontFamily,
+      textScaleFactor: root.textScaleFactor,
+      runs: flattened?.toMetricRuns(root.textScaleFactor) ?? const [],
+      onLayout: () {
+        if (lastSize == node.size) return;
+        lastSize = node.size;
+        root.markNativeGeometryChanged();
+      },
+    );
     return node;
+  }
+
+  @override
+  void updateLayoutContext(
+    BuildContext context,
+    LayoutNode node,
+    NativeControlRootElement root,
+  ) {
+    if (node is! NativeParagraphLayoutNode) return;
+
+    final direction =
+        textDirection ?? Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final alignment = textAlign;
+    final host = root.measurementContext;
+    final measureFinalLine =
+        !enableInteractiveSelection &&
+        textSpan == null &&
+        host?.paragraphMetricsVersion == 1;
+    node.configure(
+      context: host,
+      alignment: alignment == null
+          ? -1
+          : _resolveTextAlign(alignment, direction),
+      direction: direction,
+      measureFinalLine: measureFinalLine,
+    );
+    final scale = _effectiveTextScale(context);
+    if (node.textScaleFactor != scale) {
+      node.textScaleFactor = scale;
+      if (context case final _SelectableTextElement element) {
+        root.markPropertyChanged(element.nativeId);
+      }
+    }
+
+    if (textSpan case final span?) {
+      final runs = FlattenedText.fromSpan(
+        span,
+        defaultStyle: style,
+      ).toMetricRuns(scale);
+      if (!_listEquals(node.runs, runs)) node.runs = runs;
+    }
   }
 
   @override
@@ -218,18 +262,15 @@ class SelectableText extends NativeControl {
           textSpan!,
           defaultStyle: style,
         );
-        final metricRuns = flattened.toMetricRuns(root.textScaleFactor);
         final rootMetrics =
             style?.metricsIdentity ?? const TextMetricsIdentity();
 
-        final runsChanged = !_listEquals(node.runs, metricRuns);
         final contentChanged = node.content != flattened.plainText;
         final metricsChanged = node.textMetricsIdentity != rootMetrics;
 
-        if (contentChanged || metricsChanged || runsChanged) {
+        if (contentChanged || metricsChanged) {
           node.content = flattened.plainText;
           node.textMetricsIdentity = rootMetrics;
-          node.runs = metricRuns;
         }
       } else {
         final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
@@ -255,5 +296,17 @@ class SelectableText extends NativeControl {
       if (a[i] != b[i]) return false;
     }
     return true;
+  }
+}
+
+class _SelectableTextElement extends NativeControlElement {
+  _SelectableTextElement(SelectableText super.widget);
+
+  @override
+  void updateMeasurementContext(ConfiguredButtonMeasurementContext? context) {
+    final text = widget as SelectableText;
+    if (!text.enableInteractiveSelection && text.textSpan == null) {
+      markNeedsBuild();
+    }
   }
 }

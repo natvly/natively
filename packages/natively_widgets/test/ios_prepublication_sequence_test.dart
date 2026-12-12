@@ -85,7 +85,7 @@ void main() {
 
     engine.flush();
     final old = engine.committedSnapshot;
-    expect(old.nodes[const NativeNodeId(2)]?.viewType.value, 'UILabel');
+    expect(old.nodes[const NativeNodeId(2)]?.viewType.value, 'NativeParagraph');
     expect(old.nodes[const NativeNodeId(3)]?.viewType.value, 'UIView');
     root.didMountNativeContentRoot();
     await Future<void>.delayed(Duration.zero);

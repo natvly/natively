@@ -7,6 +7,7 @@ import '../links/link_sync.dart';
 import '../manifest/runtime_manifest.dart';
 import '../runtime/runtime_progress.dart';
 import '../terminal/runtime_progress_renderer.dart';
+import 'shared_host.dart';
 
 /// Builds platform application artifacts using the managed toolchain.
 class BuildCommand extends NativelyCommand {
@@ -21,10 +22,11 @@ class BuildCommand extends NativelyCommand {
   String get name => 'build';
 
   @override
-  String get description => 'Build platform application artifacts (apk, ios).';
+  String get description =>
+      'Build platform application artifacts (apk, appbundle, ios, ipa).';
 
   @override
-  String get usage => 'natively build <apk|ios> [arguments]';
+  String get usage => 'natively build <apk|appbundle|ios|ipa> [arguments]';
 
   @override
   Future<int> run(
@@ -66,7 +68,7 @@ class BuildCommand extends NativelyCommand {
     void Function(String message)? onProgress,
     RuntimeProgressCallback? onRuntimeProgress,
   }) async {
-    if (!['apk', 'ios'].contains(target)) {
+    if (!['apk', 'appbundle', 'ios', 'ipa'].contains(target)) {
       throw ArgumentError('Unsupported build target: $target');
     }
     final projectDir = Directory(workingDirectory ?? Directory.current.path);
@@ -79,6 +81,7 @@ class BuildCommand extends NativelyCommand {
     }
 
     onProgress?.call('Syncing Natively assets...');
+    await bindSharedHost(projectDir);
     final assetSync = syncNativelyAssets(projectDir);
     if (!assetSync.configured) {
       onProgress?.call('✓ No Natively assets declared.');

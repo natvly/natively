@@ -166,11 +166,34 @@ fresh reveal request.
 Surrounding scrollables admit `ScrollViewKeyboardDismissBehavior.manual` and
 `onDrag`. Null resolves to manual because Natively does not admit Flutter's
 ambient `ScrollBehavior`. iOS maps `onDrag` to `UIScrollViewKeyboardDismissMode`
-`.interactive`; Android hides the IME only after native touch slop establishes
+`.onDrag`; Android hides the IME only after native touch slop establishes
 a real drag. Android retains `adjustNothing`.
 
 This does not move, recreate, or custom-render the native editor. Caret,
 selection, composition, and IME state remain owned by the platform control.
+
+#### Approved amendment — iOS multiline editor below a native AppBar (2026-11-27)
+
+The [issue #25 correction](../tasks/app_bar_multiline_editor_2026-11-27.md)
+was approved by the coordinating reviewer under the owner's delegated
+authority. The unbounded multiline TextField directly occupying the body
+slot of a managed iOS AppBar Scaffold may nominate its existing UITextView
+for ADR-0037's native top scroll association. The viewport stays edge-to-edge.
+UIKit owns the adjusted inset and resting offset. Explicit
+`extendBodyBehindAppBar: true` retains raw underlap. An outer scroll view,
+single-line input, other body composition or Android keeps its existing owner.
+The existing `contentScrollView` scalar admits this additional native type
+when the iOS AppBar content capability supports it.
+
+The existing iOS ensure-visible request may use the current collapsed native
+caret when the attached, focused multiline editor matches the requested
+rectangle and cannot fit in its outer viewport. Actual growth in a resized
+Scaffold can trigger the existing reveal path even when descendant MediaQuery
+has consumed the keyboard inset. Active native gestures, marked text and
+range selection take precedence. If the standalone association still leaves
+an insertion caret obscured after an edit or resize, the editor may do a
+bounded native reveal in response to that event. This amendment adds no
+wrapper, selection replay or new transport record.
 
 ### Forms and Validation
 
@@ -237,6 +260,32 @@ because stale delegate/watcher, focus, selection, or IME state is unsafe to bind
 to another logical node.
 
 ## Consequences
+
+### Android native default border amendment — 2026-11-19
+
+The owner approved correcting the omitted Android input-border mapping. When no
+applicable state-specific or general border is supplied, the retained Android
+editor delegates its background and state tint to the current native EditText
+theme for a direct editor without `suffixIcon`. Do not encode an implicit black
+border as an explicit developer override.
+Explicit black, `InputBorder.none`, other supplied borders, and explicit text,
+hint and fill colors remain authoritative. Clearing an override restores the
+current native default without replacing the editor or its Editable, selection,
+composition, focus or IME session. iOS mapping is unchanged. This uses canonical
+property omission/reset, not a new ABI property or opcode. It is native appearance,
+not a promise to reproduce Flutter InputDecorator painting/theme resolution.
+
+The Android host's existing environment refresh re-resolves native text/hint
+state lists and the native default background against the current app theme;
+explicit style spans and property overrides survive that refresh. Default native
+appearance is compared with a freshly constructed equivalent EditText under the
+same native theme, independently of Natively's resolver.
+
+The owner explicitly retained ADR-0022's `suffixIcon` shared-decoration owner in
+this slice. Those fields keep the prior omitted-border fallback on the passive
+parent and suppress the editor's own border. Native default shared-accessory
+decoration needs a separate mapping decision; this amendment does not silently
+drop its full-width border or claim to correct its default dark contrast.
 
 - `EditableText` is not exposed; developers use `TextField` directly.
 - Custom caret appearance (width, height, radius, animation) is not

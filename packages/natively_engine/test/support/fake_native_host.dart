@@ -232,6 +232,16 @@ class FakeNativeHost implements MutationConsumer {
         final node = _getNode(nodes, id, 'scrollTo');
         node.scrollOffset = offset;
 
+      case MenuActiveMutation(:final id):
+        _getNode(nodes, id, 'menuActive');
+
+      case SearchActiveMutation(:final id):
+        _getNode(nodes, id, 'searchActive');
+
+      case CorrectScrollOffsetMutation(:final id, :final delta):
+        final node = _getNode(nodes, id, 'correctScrollOffset');
+        node.scrollOffset += delta;
+
       case EnsureVisibleMutation(:final id):
         _getNode(nodes, id, 'ensureVisible');
     }

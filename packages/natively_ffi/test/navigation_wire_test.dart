@@ -11,6 +11,82 @@ Uint8List hex(String value) => Uint8List.fromList([
 
 void main() {
   const identity = NavigationTransactionIdentity(1, 2, 3, 0);
+  test(
+    'sheet metrics extend version one without changing observed viewport',
+    () {
+      const environment = NativeEnvironmentSnapshot(
+        logicalWidth: 300,
+        logicalHeight: 100,
+        devicePixelRatio: 2,
+        paddingLeft: 0,
+        paddingTop: 0,
+        paddingRight: 0,
+        paddingBottom: 0,
+        viewPaddingLeft: 0,
+        viewPaddingTop: 0,
+        viewPaddingRight: 0,
+        viewPaddingBottom: 0,
+        viewInsetsLeft: 0,
+        viewInsetsTop: 0,
+        viewInsetsRight: 0,
+        viewInsetsBottom: 0,
+        orientation: 1,
+        textDirection: 1,
+      );
+      final legacy = NativeNavigationCodec.encodeEvent(
+        NativeNavigationEvent.metrics(identity, 4, 1, environment),
+      );
+      expect(legacy.length, 231);
+      expect(legacy[0], 1);
+      expect(NativeNavigationCodec.decodeEvent(legacy).layoutOffer, isNull);
+      expect(
+        NativeNavigationCodec.decodeEvent(legacy).belowBarPrimaryScroll,
+        isFalse,
+      );
+
+      // The only byte changed in a positive recommendation is the version.
+      final belowBar = Uint8List.fromList(legacy)..[0] = 4;
+      final belowBarEvent = NativeNavigationCodec.decodeEvent(belowBar);
+      expect(belowBarEvent.belowBarPrimaryScroll, isTrue);
+      expect(belowBarEvent.metrics!.logicalHeight, 100);
+      expect(NativeNavigationCodec.encodeEvent(belowBarEvent), belowBar);
+      expect(
+        () => NativeNavigationCodec.decodeEvent(
+          Uint8List.fromList(belowBar)..[2] = 3,
+        ),
+        throwsFormatException,
+      );
+
+      // Independent v2 envelope: 240-byte body and appended doubles 300/700.
+      final extended = Uint8List.fromList([
+        ...legacy,
+        ...hex('00 00 00 00 00 c0 72 40 00 00 00 00 00 e0 85 40'),
+      ]);
+      extended[0] = 2;
+      extended[3] = 240;
+      final event = NativeNavigationCodec.decodeEvent(extended);
+      expect(event.layoutOffer, (width: 300.0, height: 700.0));
+      expect(event.metrics!.logicalHeight, 100);
+      expect(NativeNavigationCodec.encodeEvent(event), extended);
+      for (final bad in [0.0, -1.0, double.infinity, double.nan]) {
+        final bytes = Uint8List.fromList(extended);
+        ByteData.sublistView(bytes).setFloat64(239, bad, Endian.little);
+        expect(
+          () => NativeNavigationCodec.decodeEvent(bytes),
+          throwsFormatException,
+        );
+      }
+      final wrongKind = Uint8List.fromList(extended)..[2] = 3;
+      expect(
+        () => NativeNavigationCodec.decodeEvent(wrongKind),
+        throwsFormatException,
+      );
+      expect(
+        () => NativeNavigationCodec.decodeEvent(extended.sublist(0, 246)),
+        throwsFormatException,
+      );
+    },
+  );
   // Independently transcribed from the ABI table: action 3, 32-byte body,
   // epoch 1, Navigator 2, transaction 3, revision 0 (little endian).
   final begin = hex('''
@@ -24,6 +100,34 @@ void main() {
     final command = NativeNavigationCommand.begin(identity);
     expect(NativeNavigationCodec.encodeCommand(command), begin);
     expect(NativeNavigationCodec.decodeCommand(begin), command);
+  });
+
+  test('preparation failure carries an exact presentation and generation', () {
+    final bytes = hex('''
+      07 30 00 00 00
+      01 00 00 00 00 00 00 00
+      02 00 00 00 00 00 00 00
+      03 00 00 00 00 00 00 00
+      00 00 00 00 00 00 00 00
+      04 00 00 00 00 00 00 00
+      05 00 00 00 00 00 00 00
+    ''');
+    final command = NativeNavigationCommand.failPreparation(identity, 4, 5);
+
+    expect(NativeNavigationCodec.encodeCommand(command), bytes);
+    expect(NativeNavigationCodec.decodeCommand(bytes), command);
+    expect(
+      () => NativeNavigationCodec.decodeCommand(
+        Uint8List.fromList(bytes)..[21] = 4,
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => NativeNavigationCodec.decodeCommand(
+        Uint8List.fromList(bytes)..[45] = 0,
+      ),
+      throwsFormatException,
+    );
   });
 
   test('zero-edit prepare uses the existing action and count field', () {

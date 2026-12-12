@@ -25,6 +25,10 @@ abstract class TextInputFormatter {
   );
 }
 
+/// Returns the proposed editing value to accept or correct.
+///
+/// The old value is the snapshot before the entire chain. The new value
+/// includes the output of any earlier formatter in that chain.
 typedef TextInputFormatFunction =
     TextEditingValue Function(
       TextEditingValue oldValue,

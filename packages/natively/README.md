@@ -10,15 +10,23 @@ Canonical application package and composition root for the Natively framework.
 import 'package:natively/natively.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const NativeApp(home: Text('Hello from Natively')));
 }
 ```
 
-It re-exports the supported public surface of Natively:
+It re-exports the experimental application surface of Natively, including:
 - Declarative widgets: `Text`, `Button`, `SizedBox`, `Padding`, `Align`, `Center`
 - Core framework abstractions: `Widget`, `StatelessWidget`, `StatefulWidget`, `State`, `BuildContext`, `Key`, `ValueKey`
 - Geometry primitives: `Size`, `Offset`, `Rect`, `EdgeInsets`, `Alignment`
 - Public application bootstrap: `void runApp(Widget app)`
+
+The list above is illustrative. The barrel also exposes native navigation,
+scrolling, input, images and styling APIs with feature-specific limitations.
+See `docs/DEVELOPER_GUIDE.md` in the source repository for runnable startup code,
+subsystem guides and API-reference generation. `docs/SUPPORTED_SURFACE.md` is
+authoritative for status; an export is not a promise of full Flutter
+compatibility. These paths are relative to the repository root; they are not
+pages in the generated API reference.
 
 ## Architecture
 

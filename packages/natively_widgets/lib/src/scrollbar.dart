@@ -14,7 +14,12 @@ import 'scrollbar_scope.dart';
 class Scrollbar extends StatelessWidget {
   const Scrollbar({super.key, required this.child, this.controller});
 
+  /// Subtree containing the native scrollable.
   final Widget child;
+
+  /// Optional identity check against the descendant's own controller.
+  /// Supply the same instance to both widgets. The scrollbar does not attach
+  /// or dispose the controller. Null lets the scrollable use its own setup.
   final ScrollController? controller;
 
   @override

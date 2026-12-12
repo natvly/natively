@@ -27,7 +27,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
-class _FakeMeasurementDelegate implements IntrinsicMeasurementService {
+class _FakeMeasurementDelegate extends IntrinsicMeasurementService {
   int crossings = 0;
   int leavesMeasured = 0;
 

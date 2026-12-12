@@ -11,7 +11,12 @@ export 'package:natively_native_model/natively_native_model.dart'
 
 export 'src/diff.dart' show NativeDiffer;
 export 'src/dirty_queue.dart' show ProductionDirtyQueue;
-export 'src/engine.dart' show EngineState, NativelyEngine;
+export 'src/engine.dart'
+    show
+        EngineState,
+        FrameworkFlushFailure,
+        NativelyEngine,
+        RangePreparationResult;
 export 'src/materializer.dart'
     show
         DelegateNativeTreeMaterializer,

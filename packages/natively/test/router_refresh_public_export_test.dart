@@ -13,14 +13,16 @@ class _Session extends ChangeNotifier {
 }
 
 void main() {
-  test('canonical import exposes the existing refresh and notifier types', () {
+  test('public Router.guard uses RouteGuard', () {
     final session = _Session();
     addTearDown(session.dispose);
     var notifications = 0;
     session.addListener(() => notifications++);
 
+    String? guard(NativeRouteState _) => null;
     final router = Router(
       defaultLocation: '/',
+      guard: guard,
       refreshListenable: session,
       routes: [
         NativeRoute<void>(path: '/', builder: (_, _) => const SizedBox()),
@@ -28,6 +30,8 @@ void main() {
     );
 
     session.signIn();
+    final RouteGuard? configuredGuard = router.guard;
+    expect(configuredGuard, same(guard));
     expect(router.refreshListenable, same(session));
     expect(session.signedIn, isTrue);
     expect(notifications, 1);

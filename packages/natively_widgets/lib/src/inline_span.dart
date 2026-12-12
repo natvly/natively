@@ -14,7 +14,7 @@ bool _listEquals<T>(List<T>? a, List<T>? b) {
 ///
 /// In Natively, inline spans are flattened into a canonical platform-neutral
 /// attributed text model that drives both native leaf measurement and native
-/// platform view rendering ([UILabel] / [UITextView] on iOS, [TextView] on Android).
+/// platform view rendering (`UILabel` / `UITextView` on iOS, `TextView` on Android).
 abstract class InlineSpan {
   /// Creates an inline span with the given [style].
   const InlineSpan({this.style});

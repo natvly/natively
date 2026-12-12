@@ -1,3 +1,5 @@
+import 'package:natively_foundation/natively_foundation.dart'
+    show FrameworkErrorDetails, setFrameworkErrorObserver;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_widgets/natively_widgets.dart';
@@ -5,6 +7,25 @@ import 'package:test/test.dart';
 
 void main() {
   group('Natively scrolling public API', () {
+    test('a failing scroll listener does not interrupt notification', () {
+      final controller = ScrollController();
+      final error = StateError('scroll listener rejected an update');
+      final stack = StackTrace.current;
+      final reports = <FrameworkErrorDetails>[];
+      var laterNotifications = 0;
+      setFrameworkErrorObserver(reports.add);
+      addTearDown(() => setFrameworkErrorObserver(null));
+      controller.addListener(() => Error.throwWithStackTrace(error, stack));
+      controller.addListener(() => laterNotifications++);
+
+      controller.notifyListeners();
+
+      expect(laterNotifications, 1);
+      expect(reports.single.exception, same(error));
+      expect(reports.single.stack, same(stack));
+      expect(reports.single.context, contains('ScrollController'));
+    });
+
     test('ListView and GridView preserve the ScrollView hierarchy', () {
       final list = ListView(children: const <Widget>[]);
       final grid = GridView(
@@ -24,6 +45,48 @@ void main() {
       expect(list.padding, isNull);
       expect(list.cacheExtent, isNull);
       expect(list.keyboardDismissBehavior, isNull);
+    });
+
+    test('primary is nullable and forwarded by every scroll constructor', () {
+      const delegate = SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+      );
+      const children = SliverChildListDelegate([]);
+      final views = <ScrollView>[
+        ListView(primary: false),
+        ListView.builder(
+          primary: false,
+          itemCount: 0,
+          itemBuilder: (_, _) => null,
+        ),
+        ListView.separated(
+          primary: false,
+          itemCount: 0,
+          itemBuilder: (_, _) => null,
+          separatorBuilder: (_, _) => const SizedBox(),
+        ),
+        ListView.custom(primary: false, childrenDelegate: children),
+        GridView(primary: false, gridDelegate: delegate),
+        GridView.builder(
+          primary: false,
+          gridDelegate: delegate,
+          itemCount: 0,
+          itemBuilder: (_, _) => null,
+        ),
+        GridView.custom(
+          primary: false,
+          gridDelegate: delegate,
+          childrenDelegate: children,
+        ),
+        GridView.count(primary: false, crossAxisCount: 2),
+        GridView.extent(primary: false, maxCrossAxisExtent: 100),
+      ];
+
+      expect(views.map((view) => view.primary), everyElement(isFalse));
+      expect(ListView().primary, isNull);
+      expect(GridView.count(crossAxisCount: 2).primary, isNull);
+      expect(const SingleChildScrollView().primary, isNull);
+      expect(const SingleChildScrollView(primary: true).primary, isTrue);
     });
 
     test('supported ListView scrolling options remain public', () {

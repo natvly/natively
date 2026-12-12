@@ -15,6 +15,7 @@ void main() {
 
     test('registers all canonical commands', () {
       expect(runner.getCommand('create'), isNotNull);
+      expect(runner.getCommand('upgrade'), isNotNull);
       expect(runner.getCommand('run'), isNotNull);
       expect(runner.getCommand('build'), isNotNull);
       expect(runner.getCommand('doctor'), isNotNull);
@@ -54,6 +55,34 @@ void main() {
       expect(code, equals(0));
       expect(outLines.join('\n'), contains('Show diagnostic information'));
       expect(outLines.join('\n'), contains('Usage: natively doctor'));
+    });
+
+    test('build help lists application and distribution targets', () async {
+      expect(
+        await runner.run(
+          ['build', '--help'],
+          onOut: outLines.add,
+          onErr: errLines.add,
+        ),
+        0,
+      );
+      expect(
+        outLines.join('\n'),
+        contains('natively build <apk|appbundle|ios|ipa> [arguments]'),
+      );
+      expect(errLines, isEmpty);
+    });
+
+    test('unsupported build target has a clear CLI error', () async {
+      expect(
+        await runner.run(
+          ['build', 'web', '--release'],
+          onOut: outLines.add,
+          onErr: errLines.add,
+        ),
+        1,
+      );
+      expect(errLines.single, contains('Unsupported build target: web'));
     });
 
     test(

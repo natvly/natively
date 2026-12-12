@@ -13,147 +13,29 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'autofill.dart';
 import 'borders.dart';
+import 'button_style.dart';
+import 'constrained_box.dart';
 import 'directionality.dart';
+import 'editor_payload.dart';
+import 'flex.dart';
 import 'focus_node.dart';
+import 'indexed_stack.dart';
 import 'input_decoration.dart';
+import 'layout_element.dart';
 import 'media_query.dart';
 import 'native_control.dart';
 import 'navigation/activity.dart';
+import 'primary_scroll.dart';
 import 'scroll_visibility.dart';
 import 'text_editing_controller.dart';
 import 'text_input_configuration.dart';
 import 'text_input_formatter.dart';
 import 'text_style.dart';
 
-/// Decoded payload for the 'edit' event emitted by the native text input control.
-class _TextEditingPayload {
-  const _TextEditingPayload({
-    required this.text,
-    required this.selectionBase,
-    required this.selectionExtent,
-    required this.composingStart,
-    required this.composingEnd,
-  });
-
-  final String text;
-  final int selectionBase;
-  final int selectionExtent;
-  final int composingStart;
-  final int composingEnd;
-
-  /// Decodes a binary wire buffer into a [TextEditingPayload].
-  ///
-  /// Wire layout:
-  /// - `textLength`: uint32 (Little-Endian)
-  /// - `textUtf8`: bytes
-  /// - `selectionBase`: int32 (Little-Endian)
-  /// - `selectionExtent`: int32 (Little-Endian)
-  /// - `composingStart`: int32 (Little-Endian)
-  /// - `composingEnd`: int32 (Little-Endian)
-  static _TextEditingPayload decode(Uint8List bytes) {
-    if (bytes.length < 20) {
-      throw FormatException(
-        'TextEditingPayload buffer truncated: length ${bytes.length}',
-      );
-    }
-    final data = ByteData.sublistView(bytes);
-    final textLen = data.getUint32(0, Endian.little);
-    if (bytes.length != 20 + textLen) {
-      throw const FormatException('TextEditingPayload text truncated');
-    }
-    final text = utf8.decode(
-      bytes.sublist(4, 4 + textLen),
-      allowMalformed: false,
-    );
-    final offset = 4 + textLen;
-    final selectionBase = data.getInt32(offset, Endian.little);
-    final selectionExtent = data.getInt32(offset + 4, Endian.little);
-    final composingStart = data.getInt32(offset + 8, Endian.little);
-    final composingEnd = data.getInt32(offset + 12, Endian.little);
-
-    final payload = _TextEditingPayload(
-      text: text,
-      selectionBase: selectionBase,
-      selectionExtent: selectionExtent,
-      composingStart: composingStart,
-      composingEnd: composingEnd,
-    );
-    payload._validate();
-    return payload;
-  }
-
-  void _validate() {
-    final textLength = text.length;
-    final selectionUnset = selectionBase == -1 && selectionExtent == -1;
-    final selectionValid =
-        selectionBase >= 0 &&
-        selectionExtent >= 0 &&
-        selectionBase <= textLength &&
-        selectionExtent <= textLength;
-    if (!selectionUnset && !selectionValid) {
-      throw const FormatException('Invalid text selection range');
-    }
-    final composingUnset = composingStart == -1 && composingEnd == -1;
-    final composingValid =
-        composingStart >= 0 &&
-        composingEnd >= composingStart &&
-        composingEnd <= textLength;
-    if (!composingUnset && !composingValid) {
-      throw const FormatException('Invalid composing range');
-    }
-  }
-
-  /// Encodes this payload into binary bytes.
-  Uint8List encode() {
-    _validate();
-    final textBytes = utf8.encode(text);
-    final totalLen = 4 + textBytes.length + 16;
-    final bytes = Uint8List(totalLen);
-    final data = ByteData.sublistView(bytes);
-
-    data.setUint32(0, textBytes.length, Endian.little);
-    bytes.setRange(4, 4 + textBytes.length, textBytes);
-    final offset = 4 + textBytes.length;
-    data.setInt32(offset, selectionBase, Endian.little);
-    data.setInt32(offset + 4, selectionExtent, Endian.little);
-    data.setInt32(offset + 8, composingStart, Endian.little);
-    data.setInt32(offset + 12, composingEnd, Endian.little);
-
-    return bytes;
-  }
-}
-
-/// Binary payload for the native `submit` event.
-class _TextSubmitPayload {
-  const _TextSubmitPayload(this.text);
-
-  final String text;
-
-  Uint8List encode() {
-    final textBytes = utf8.encode(text);
-    final bytes = Uint8List(4 + textBytes.length);
-    final data = ByteData.sublistView(bytes);
-    data.setUint32(0, textBytes.length, Endian.little);
-    bytes.setRange(4, bytes.length, textBytes);
-    return bytes;
-  }
-
-  static _TextSubmitPayload decode(Uint8List bytes) {
-    if (bytes.length < 4) {
-      throw const FormatException('TextSubmitPayload buffer truncated');
-    }
-    final length = ByteData.sublistView(bytes).getUint32(0, Endian.little);
-    if (bytes.length != 4 + length) {
-      throw const FormatException('TextSubmitPayload length mismatch');
-    }
-    return _TextSubmitPayload(
-      utf8.decode(bytes.sublist(4), allowMalformed: false),
-    );
-  }
-}
+part 'text_field_decoration.dart';
 
 /// A Material Design text field backed by genuine platform native controls:
-/// - iOS: [UITextField] (or [UITextView] when multiline).
+/// - iOS: `UITextField` (or `UITextView` when multiline).
 /// - Android: `EditText`.
 class TextField extends StatefulWidget {
   /// Creates a native text field.
@@ -162,6 +44,7 @@ class TextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.decoration = const InputDecoration(),
+    this.tapTargetSize,
     this.keyboardType,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
@@ -211,6 +94,11 @@ class TextField extends StatefulWidget {
 
   /// The decoration to show around the text field.
   final InputDecoration? decoration;
+
+  /// Natively extension: separates native fitted decoration from touch height.
+  /// Null preserves existing sizing; padded requests a parent-constrained 48-unit
+  /// touch floor and shrinkWrap adds none. Native editing owns the whole frame.
+  final MaterialTapTargetSize? tapTargetSize;
 
   /// The type of keyboard to use for editing the text.
   final TextInputType? keyboardType;
@@ -343,6 +231,23 @@ class TextField extends StatefulWidget {
       currentComposing,
       isFocused,
     );
+    final inputDecoration = decoration;
+    if (inputDecoration != null &&
+        inputDecoration.suffixIcon == null &&
+        context is _TextFieldElement &&
+        context.root.measurementContext?.platform == 2 &&
+        _specifiedInputBorder(
+              inputDecoration,
+              enabled: enabled ?? true,
+              focused: isFocused,
+            ) ==
+            null) {
+      // Absence preserves Android's genuine stateful editor background. A
+      // supplied border, including black or none, remains an explicit command.
+      map.remove('borders');
+      map.remove('borderRadius');
+      map.remove('borderRadiusCorners');
+    }
     if (autofillHints != null && context is _TextFieldElement) {
       final group = context.autofillGroup;
       if (group != null) {
@@ -501,7 +406,6 @@ class TextField extends StatefulWidget {
       if (decoration.prefixIcon != null) 'prefixIcon',
       if (decoration.prefix != null) 'prefix',
       if (decoration.suffix != null) 'suffix',
-      if (decoration.suffixIcon != null) 'suffixIcon',
     ];
     if (unsupported.isEmpty) return;
 
@@ -563,7 +467,9 @@ class TextField extends StatefulWidget {
 
   double _minimumFieldHeight({required bool enabled, required bool focused}) {
     final inputDecoration = decoration;
-    if (inputDecoration == null || (inputDecoration.isCollapsed ?? false)) {
+    if (tapTargetSize != null ||
+        inputDecoration == null ||
+        (inputDecoration.isCollapsed ?? false)) {
       return 0.0;
     }
     final border = _resolveInputBorder(
@@ -615,6 +521,9 @@ class TextField extends StatefulWidget {
       ..maxLines = maxLines
       ..contentPadding = resolvedPadding
       ..minimumHeight = fieldMinimumHeight
+      ..interactionMinimum = tapTargetSize == MaterialTapTargetSize.padded
+          ? const Size(48, 48)
+          : null
       // A fixed viewport depends on configured line metrics, not live text.
       // Native overflow scrolling must not invalidate outer geometry.
       ..secondaryContent = singleLine && hint?.isNotEmpty == true
@@ -642,12 +551,25 @@ class TextField extends StatefulWidget {
     required bool enabled,
     required bool focused,
   }) {
+    return _specifiedInputBorder(
+          decoration,
+          enabled: enabled,
+          focused: focused,
+        ) ??
+        const UnderlineInputBorder();
+  }
+
+  static InputBorder? _specifiedInputBorder(
+    InputDecoration decoration, {
+    required bool enabled,
+    required bool focused,
+  }) {
     final stateBorder = !enabled
         ? decoration.disabledBorder
         : focused
         ? decoration.focusedBorder
         : decoration.enabledBorder;
-    return stateBorder ?? decoration.border ?? const UnderlineInputBorder();
+    return stateBorder ?? decoration.border;
   }
 
   static void _encodeInputBorder(
@@ -726,6 +648,11 @@ class TextField extends StatefulWidget {
     _validateDecorationCapabilities();
     final service = root.measurementService;
     if (service == null) {
+      if (tapTargetSize != null) {
+        throw UnsupportedError(
+          'TextField.tapTargetSize requires native intrinsic measurement.',
+        );
+      }
       return _TextEditorFallbackLayoutNode(
         preferredHeight: _minimumFieldHeight(
           enabled: enabled ?? true,
@@ -765,6 +692,12 @@ class TextField extends StatefulWidget {
         focused: focusNode?.hasFocus ?? false,
       );
     } else if (node is _TextEditorFallbackLayoutNode) {
+      if (tapTargetSize != null) {
+        throw UnsupportedError(
+          'TextField.tapTargetSize requires native intrinsic measurement.',
+        );
+      }
+
       node.preferredHeight = _minimumFieldHeight(
         enabled: enabled ?? true,
         focused: focusNode?.hasFocus ?? false,
@@ -817,12 +750,35 @@ class _TextFieldState extends State<TextField> {
         _editorType != type &&
         _effectiveFocusNode.hasFocus;
     _editorType = type;
-    return _NativeTextEditor(
-      key: ValueKey<NativeViewType>(type),
+    return _TextFieldDecoration(
       textField: widget,
-      controller: _effectiveController,
-      focusNode: _effectiveFocusNode,
-      restoreFocusOnMount: restoreFocus,
+
+      child: _TextFieldRow(
+        textDirection:
+            widget.textDirection ??
+            Directionality.maybeOf(context) ??
+            TextDirection.ltr,
+        crossAxisAlignment: CrossAxisAlignment.end,
+
+        children: [
+          Expanded(
+            child: _NativeTextEditor(
+              key: ValueKey<NativeViewType>(type),
+              textField: widget,
+              controller: _effectiveController,
+              focusNode: _effectiveFocusNode,
+              restoreFocusOnMount: restoreFocus,
+            ),
+          ),
+
+          if (widget.decoration?.suffixIcon case final suffix?)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+
+              child: suffix,
+            ),
+        ],
+      ),
     );
   }
 
@@ -868,6 +824,18 @@ class _NativeTextEditor extends NativeControl {
   }
 
   @override
+  void updateLayoutContext(
+    BuildContext context,
+    LayoutNode node,
+    NativeControlRootElement root,
+  ) {
+    if (node is IntrinsicLeafLayoutNode) {
+      node.textScaleFactor =
+          MediaQuery.maybeTextScaleFactorOf(context) ?? root.textScaleFactor;
+    }
+  }
+
+  @override
   NativeControlElement createElement() => _TextFieldElement(this);
 }
 
@@ -904,7 +872,7 @@ class _TextEditorFallbackLayoutNode extends LayoutNode {
 
 /// Element managing the lifecycle and two-way native synchronization of a [TextField].
 class _TextFieldElement extends NativeControlElement
-    implements FocusClient, AutofillClient {
+    implements FocusClient, AutofillClient, FocusedVisibilityClient {
   _TextFieldElement(_NativeTextEditor super.widget);
 
   _NativeTextEditor get editor => widget as _NativeTextEditor;
@@ -916,8 +884,10 @@ class _TextFieldElement extends NativeControlElement
   FocusNode get effectiveFocusNode => editor.focusNode;
 
   bool _isHandlingHostEdit = false;
-  bool _localFocused = false;
+  NativeBoolValue _focusIntent = const NativeBoolValue(false);
   bool _ensureVisibleScheduled = false;
+  bool _forceReveal = false;
+  (LayoutNode, Rect, Size, EdgeInsets)? _lastVisibilityGeometry;
   double _lastMinimumHeightSurplus = 0.0;
   double? _lastLaidOutHeight;
   EdgeInsets _viewInsets = EdgeInsets.zero;
@@ -930,6 +900,39 @@ class _TextFieldElement extends NativeControlElement
 
   bool _routeActive = true;
   bool _autofocusAttempted = false;
+  bool _editorAutomatic = false;
+
+  bool get _localFocused => _focusIntent.value;
+
+  set _localFocused(bool value) {
+    // Preserve request identity even when a later observation returns to the
+    // same value. A captured effect must not survive that native interaction.
+    _focusIntent = NativeBoolValue(value);
+  }
+
+  @override
+  bool Function()? captureFocusIntent(NativeValue value) {
+    if (value != _focusIntent) return null;
+
+    final intent = _focusIntent;
+    final focusNode = effectiveFocusNode;
+    return () =>
+        mounted &&
+        isActive &&
+        !root.isTearingDown &&
+        !focusNode.isDisposed &&
+        identical(effectiveFocusNode, focusNode) &&
+        identical(_focusIntent, intent) &&
+        (!intent.value || isEligibleForFocusTraversal);
+  }
+
+  void _queueFocusIntent() {
+    final intent = _focusIntent;
+    root.queueMutation(
+      SetPropertyMutation(id: nativeId, name: 'isFocused', value: intent),
+      isCurrent: captureFocusIntent(intent),
+    );
+  }
 
   @override
   bool get autofillEnabled =>
@@ -944,6 +947,7 @@ class _TextFieldElement extends NativeControlElement
   bool get isEligibleForFocusTraversal =>
       mounted &&
       _routeActive &&
+      isIndexedStackBranchVisible(this) &&
       NavigationActivity.acceptsNativeAction(this) &&
       (textField.enabled ?? true) &&
       textField.canRequestFocus &&
@@ -956,12 +960,30 @@ class _TextFieldElement extends NativeControlElement
     final properties = Map<String, NativeValue>.of(
       textField.computeProperties(this),
     );
+    properties['isFocused'] = _focusIntent;
+    if (textField.decoration?.suffixIcon != null) {
+      properties.removeWhere(
+        (name, _) => _fieldDecorationProperties.contains(name),
+      );
+      TextField._encodeInputBorder(properties, InputBorder.none);
+    }
     if (!_routeActive) {
       properties['autofillEnabled'] = const NativeBoolValue(false);
     }
+    if (_editorAutomatic) {
+      properties['contentScrollView'] = const NativeBoolValue(true);
+    }
     final node = layoutNode;
-    if (textField.maxLines != 1 && node is IntrinsicLeafLayoutNode) {
-      final halfSurplus = node.minimumHeightSurplus / 2;
+    if (node is IntrinsicLeafLayoutNode &&
+        node.hasSize &&
+        (textField.maxLines != 1 || textField.tapTargetSize != null)) {
+      final compact = textField.tapTargetSize != null;
+      final halfSurplus = compact
+          ? (node.size.height - node.fittedHeight) / 2
+          : node.minimumHeightSurplus / 2;
+      if (compact) {
+        properties['editorVisualHeight'] = NativeDoubleValue(node.fittedHeight);
+      }
       for (final name in const ['contentPaddingTop', 'contentPaddingBottom']) {
         final padding = properties[name] as NativeDoubleValue;
         properties[name] = NativeDoubleValue(padding.value + halfSurplus);
@@ -980,6 +1002,16 @@ class _TextFieldElement extends NativeControlElement
     _routeActive = NavigationActivity.of(this);
     if (wasActive != _routeActive) root.markPropertyChanged(nativeId);
     if (!_routeActive && _localFocused) resignNativeFocus();
+    final editorAutomatic =
+        textField.maxLines == null &&
+        textField.decoration?.suffixIcon == null &&
+        (dependOnInheritedWidgetOfExactType<NativelyPrimaryScrollScope>()
+                ?.editorAutomatic ??
+            false);
+    if (_editorAutomatic != editorAutomatic) {
+      _editorAutomatic = editorAutomatic;
+      root.markPropertyChanged(nativeId);
+    }
     final previousViewInsets = _viewInsets;
     _viewInsets = MediaQuery.maybeOf(this)?.viewInsets ?? EdgeInsets.zero;
     final nextAutofillGroup = AutofillGroup.maybeOf(this);
@@ -1001,9 +1033,7 @@ class _TextFieldElement extends NativeControlElement
         requestNativeFocus();
       }
     }
-    if (_localFocused && _viewInsets != previousViewInsets) {
-      _scheduleEnsureVisible();
-    }
+    if (_viewInsets != previousViewInsets) scheduleVisibilityCheck();
   }
 
   @override
@@ -1086,7 +1116,7 @@ class _TextFieldElement extends NativeControlElement
     focusNode.removeListener(_handleFocusNodeChange);
     if (_localFocused) {
       _localFocused = false;
-      focusNode.setHasFocus(false);
+      if (!focusNode.isDisposed) focusNode.setHasFocus(false);
     }
     root.releaseFocus(this);
     focusNode.detachClient(this);
@@ -1116,10 +1146,13 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _syncLayoutGeometry() {
+    _markSharedDecorationChanged();
     final node = layoutNode;
     if (node is! IntrinsicLeafLayoutNode) return;
     node.onLayout = () {
       root.markNativeGeometryChanged();
+      _markSharedDecorationChanged();
+      if (textField.tapTargetSize != null) root.markPropertyChanged(nativeId);
       final previousHeight = _lastLaidOutHeight;
       _lastLaidOutHeight = node.size.height;
       // A growing editor can extend behind an already-open keyboard without
@@ -1128,7 +1161,7 @@ class _TextFieldElement extends NativeControlElement
       if (previousHeight != null &&
           node.size.height > previousHeight &&
           textField._growsWithContent &&
-          _viewInsets.bottom > 0) {
+          (_viewInsets.bottom > 0 || root.measurementContext?.platform == 1)) {
         _scheduleEnsureVisible();
       }
       if (_lastMinimumHeightSurplus != node.minimumHeightSurplus) {
@@ -1149,14 +1182,43 @@ class _TextFieldElement extends NativeControlElement
     );
   }
 
-  void _scheduleEnsureVisible() {
+  void _markSharedDecorationChanged() {
+    if (textField.decoration?.suffixIcon == null) return;
+    Element? ancestor = parent;
+    while (ancestor != null && ancestor is! _TextFieldDecorationElement) {
+      ancestor = ancestor.parent;
+    }
+    if (ancestor is _TextFieldDecorationElement) {
+      root.markPropertyChanged(ancestor.nativeId);
+    }
+  }
+
+  @override
+  void scheduleVisibilityCheck() => _scheduleEnsureVisible(force: false);
+
+  void _scheduleEnsureVisible({bool force = true}) {
+    if (!_localFocused || !mounted) return;
+    _forceReveal |= force;
     if (!_localFocused || _ensureVisibleScheduled || !mounted) return;
     _ensureVisibleScheduled = true;
-    scheduleMicrotask(() {
-      _ensureVisibleScheduled = false;
-      if (!mounted || !_localFocused) return;
+    scheduleMicrotask(_runScheduledReveal);
+  }
+
+  @pragma('vm:notify-debugger-on-exception')
+  void _runScheduledReveal() {
+    _ensureVisibleScheduled = false;
+    if (!mounted || !_localFocused) return;
+
+    try {
       _ensureVisibleInScrollable();
-    });
+    } catch (error, stack) {
+      reportFrameworkError(
+        'TextField reveal',
+        error,
+        stack,
+        context: 'TextField native node ${nativeId.value}',
+      );
+    }
   }
 
   void _ensureVisibleInScrollable() {
@@ -1173,37 +1235,52 @@ class _TextFieldElement extends NativeControlElement
         final host = ancestor as ScrollVisibilityHost;
         fallback ??= host;
         if (host.visibilityAxis == Axis.vertical) {
-          host.ensureDescendantVisible(
-            revealNode,
-            viewInsets: _viewInsets,
-            scrollPadding: textField.scrollPadding,
-          );
+          _revealIfChanged(host, revealNode);
           return;
         }
       }
       ancestor = ancestor.parent;
     }
 
-    fallback?.ensureDescendantVisible(
+    if (fallback != null) _revealIfChanged(fallback, revealNode);
+  }
+
+  void _revealIfChanged(ScrollVisibilityHost host, LayoutNode revealNode) {
+    final scroll = (host as LayoutElement).layoutNode;
+    final boundary = visibilityBoundary(host as LayoutElement);
+    if (scroll.needsLayout ||
+        boundary.node.needsLayout ||
+        !boundary.node.hasSize) {
+      return;
+    }
+    final viewport = rectInVisibilityAncestor(scroll, boundary.node);
+    if (viewport == null) return;
+    final geometry = (
+      boundary.node,
+      viewport,
+      boundary.node.size,
+      boundary.insets,
+    );
+    final force = _forceReveal;
+    _forceReveal = false;
+    if (!force && geometry == _lastVisibilityGeometry) return;
+
+    host.ensureDescendantVisible(
       revealNode,
-      viewInsets: _viewInsets,
+      viewInsets: boundary.insets,
       scrollPadding: textField.scrollPadding,
     );
+    _lastVisibilityGeometry = geometry;
   }
 
   @override
   void requestNativeFocus({bool restoreSelection = false}) {
-    if (!_routeActive ||
-        !NavigationActivity.acceptsNativeAction(this) ||
-        !(textField.enabled ?? true) ||
-        !textField.canRequestFocus ||
-        !effectiveFocusNode.canRequestFocus) {
-      return;
-    }
+    if (!isEligibleForFocusTraversal) return;
     if (!root.claimFocus(this)) return;
     if (_localFocused && !restoreSelection) return;
     _localFocused = true;
     effectiveFocusNode.setHasFocus(true);
+    _queueFocusIntent();
     root.markPropertyChanged(nativeId);
     _syncLayoutGeometry();
     if (restoreSelection) {
@@ -1232,6 +1309,7 @@ class _TextFieldElement extends NativeControlElement
     if (!_localFocused) return;
     _localFocused = false;
     effectiveFocusNode.setHasFocus(false);
+    _queueFocusIntent();
     root.markPropertyChanged(nativeId);
     _syncLayoutGeometry();
   }
@@ -1247,11 +1325,14 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _handleHostEdit([Object? payload]) {
-    if (!NavigationActivity.acceptsNativeAction(this)) return;
+    if (!isIndexedStackBranchVisible(this) ||
+        !NavigationActivity.acceptsNativeAction(this)) {
+      return;
+    }
     if (payload is! Uint8List) {
       throw const FormatException('edit payload must be binary bytes');
     }
-    final editPayload = _TextEditingPayload.decode(payload);
+    final editPayload = NativeTextEditingPayload.decode(payload);
 
     _isHandlingHostEdit = true;
     try {
@@ -1312,11 +1393,14 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _handleHostSubmit([Object? payload]) {
-    if (!NavigationActivity.acceptsNativeAction(this)) return;
+    if (!isIndexedStackBranchVisible(this) ||
+        !NavigationActivity.acceptsNativeAction(this)) {
+      return;
+    }
     if (payload is! Uint8List) {
       throw const FormatException('submit payload must be binary bytes');
     }
-    final text = _TextSubmitPayload.decode(payload).text;
+    final text = NativeTextSubmitPayload.decode(payload).text;
 
     final action =
         textField.textInputAction ??
@@ -1383,6 +1467,17 @@ class _TextFieldElement extends NativeControlElement
       throw const FormatException('focusChange payload must be 0 or 1');
     }
     final hasFocus = value == 1;
+    if (hasFocus && !isIndexedStackBranchVisible(this)) {
+      root.queueMutation(
+        SetPropertyMutation(
+          id: nativeId,
+          name: 'isFocused',
+          value: const NativeBoolValue(false),
+        ),
+        isCurrent: () => mounted && !isIndexedStackBranchVisible(this),
+      );
+      return;
+    }
     if (hasFocus && !NavigationActivity.acceptsNativeAction(this)) {
       // Enforce committed route eligibility without granting the stale native
       // observation the application's logical focus slot. Ordinary active-route
@@ -1400,17 +1495,20 @@ class _TextFieldElement extends NativeControlElement
       return;
     }
 
-    if (hasFocus) {
-      root.claimFocus(this);
-    } else {
-      root.releaseFocus(this);
-    }
-    _localFocused = hasFocus;
-    effectiveFocusNode.setHasFocus(hasFocus);
-    root.markPropertyChanged(nativeId);
-    _syncLayoutGeometry();
-    if (hasFocus) {
-      _scheduleEnsureVisible();
-    }
+    root.adoptNativeProperties(
+      nativeId,
+      {'isFocused': NativeBoolValue(hasFocus)},
+      () {
+        if (hasFocus) {
+          root.claimFocus(this);
+        } else {
+          root.releaseFocus(this);
+        }
+        _localFocused = hasFocus;
+        effectiveFocusNode.setHasFocus(hasFocus);
+        _syncLayoutGeometry();
+        if (hasFocus) _scheduleEnsureVisible();
+      },
+    );
   }
 }

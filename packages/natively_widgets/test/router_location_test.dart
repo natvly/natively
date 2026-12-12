@@ -45,7 +45,42 @@ void main() {
       {'storeId': '42', 'productId': '100'},
     );
     expect(nested.hierarchy.last, isA<NavigationPage<String>>());
-    expect(() => resolve(router, '/missing'), throwsArgumentError);
+  });
+
+  test('unmatched requests resolve to one page with the requested URI', () {
+    final router = makeRouter();
+    const path = '/store/42/caf%C3%A9?z=a%20b&b=2&z=c%2Bd#chap%2Fitre';
+    final fallback = resolve(router, path);
+    final page = fallback.hierarchy.single;
+    final state = page.configuration as NativeRouteState;
+
+    expect(fallback.location.toString(), path);
+    expect(state.location, fallback.location);
+    expect(state.pathParameters, isEmpty);
+    expect(state.queryParameters, {
+      'z': ['a b', 'c+d'],
+      'b': ['2'],
+    });
+    expect(page.presentation, NavigationPresentation.page);
+    expect(
+      page.key,
+      resolve(router, '/store/42/caf%C3%A9#another').hierarchy.single.key,
+    );
+    expect(
+      () => resolve(router, 'https://example.test/missing'),
+      throwsArgumentError,
+    );
+  });
+
+  test('matched locations keep fragments only on the leaf', () {
+    final matched = resolve(
+      makeRouter(),
+      '/store/42/product/3?z=1&a=2#chap%2Fitre',
+    );
+    expect(matched.hierarchy.map((page) => page.location.toString()), [
+      '/store/42?a=2&z=1',
+      '/store/42/product/3?a=2&z=1#chap%2Fitre',
+    ]);
   });
 
   test('nested leading slash retains ancestry and canonical identity', () {
@@ -60,7 +95,7 @@ void main() {
             NativeRoute<void>(
               path: childPath,
               name: 'buy',
-              presentation: NavigationPresentation.sheet,
+              presentation: const NavigationPresentation.sheet(),
               builder: (_, _) => const Text('Buy'),
             ),
           ],
@@ -134,7 +169,7 @@ void main() {
             ),
             NativeRoute<void>(
               path: 'sheet',
-              presentation: NavigationPresentation.sheet,
+              presentation: const NavigationPresentation.sheet(),
               builder: (_, _) => const Text('Sheet'),
             ),
           ],
@@ -156,7 +191,7 @@ void main() {
     );
     expect(
       resolve(router, '/sheet').hierarchy.last.presentation,
-      NavigationPresentation.sheet,
+      const NavigationPresentation.sheet(),
     );
     expect(
       resolve(router, '/sheet').hierarchy.first.presentation,

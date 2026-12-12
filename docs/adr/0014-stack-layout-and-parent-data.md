@@ -112,3 +112,168 @@ Following Phase 7 (ADR-0013), which introduced linear multi-child layout (`Flex`
 This ADR may only be revisited if:
 1. Phase 9/10 introduces native clipping primitives, enabling `clipBehavior` support.
 2. Phase 10 introduces ambient `Directionality`, enabling `PositionedDirectional`.
+
+## Accepted amendment — standalone IndexedStack, 2026-11-19
+
+`IndexedStack` is a Class B composition with Dart-owned geometry. Its
+Flutter 3.47.2 constructor admits `key`, `alignment`, `textDirection`,
+`clipBehavior`, `sizing`, `index`, and `children`. All children participate in
+the existing Stack kernel, including `Positioned`; the inherited text direction
+and all three Stack fits resolve identically to Stack. A null index selects no
+branch. Empty children accept the default index 0 or null. Other non-null
+indices must identify a child. Reconciliation still uses the ordinary sibling
+keys and slots, including retained keyed moves. Inactive children stay mounted
+and continue to receive configuration and layout.
+
+The stack uses one retained passive native container. It accepts child hits
+and leaves hits on its own blank surface available to siblings behind it.
+UIKit uses a thin UIView subclass to decline self-hits. Android uses the
+existing non-clickable ViewGroup. At each inactive branch's
+first native views, the existing boolean `hidden` property suppresses that
+subtree. A virtual branch can project several first views. This avoids a
+Dart layout wrapper that would interrupt `Positioned` or change constraints.
+Index-only changes keep native parent edges and update only the old/new branch
+frontiers. Nested stacks combine ancestor visibility through native ancestry
+and through the same logical activity check. For clipping, the Stack kernel
+reports direct positioned geometry overflow, including inactive children.
+`IndexedStack` applies its rectangular native clip when that overflow exists
+and clipping is requested. The current native clip-quality contract still
+applies. Plain `Stack` retains its existing projection and clip behavior.
+
+The app owns the selected index. Natively uses branch activity for user-action
+delivery, focus eligibility and the existing route-local primary scroll
+selection. It releases logical focus only if its owner becomes inactive.
+UIKit and Android own the editing session and end editing in the native
+subtree before hiding it, preserving editor contents and scroll identity.
+Revealing a branch does not issue a focus request. The platform owns native
+hit testing and accessibility visibility. Active native editing and selection
+are not replayed across a switch. Structural layout remains in Dart, and the
+existing mutation transports carry identical properties. The passive container
+has its own native view type to avoid changing ordinary UIView hit testing.
+No opcode, route session, or new platform capability is introduced.
+
+Route presentation roots inside stack branches remain outside this containment
+slice. The [preimplementation probe](../tasks/phase_15_navigation_bar_indexed_stack_preimplementation.md)
+records the API audit and platform evidence behind the decision.
+
+## Accepted amendment — branch Scaffold AppBar, 2026-11-19
+
+An ordinary Scaffold AppBar inside an IndexedStack branch supplies chrome
+while every enclosing stack selects that branch. The app owns the index.
+Android retains the toolbar in the existing branch view hierarchy. On iOS,
+the existing nearest route owns the UINavigationItem. The host applies the
+selected branch's AppBar to that item and clears it when the route has no
+active AppBar. More than one active iOS AppBar on a route is invalid. An
+AppBar outside the stack remains active across branch switches.
+
+Branch elements, scroll views, and action identities stay mounted. UIKit
+continues to own navigation bar visibility, top safe-area geometry, and
+button presentation. Native activity and existing Dart activity checks
+limit actions to the selected branch. The existing hidden property carries
+branch visibility. AppBarSearch, Android collapsing AppBar envelopes, and
+separately attached native route presentations remain outside this slice.
+
+The private passive subtree root used by [ADR-0045](0045-native-subtree-hosting-for-appbar-composition.md)
+is detached for measurement and attachment to an existing native slot. It
+does not open its own platform presentation. Both visible and initially
+hidden branches may retain this content in their existing AppBar slots.
+Selection still controls each AppBar's native projection and action eligibility.
+
+## Approved for implementation — Search owned by a branch Scaffold AppBar
+
+A retained branch can declare an ordinary Scaffold AppBar with
+`AppBarSearch`, including when the branch first mounts hidden. Each
+search retains its controller, leaf identity and detached results root.
+The mount exception is limited to that search element's own results
+root, identified by its direct owner and results slot. Route or modal
+presentation roots inside an IndexedStack remain subject to the existing
+guard. This amendment starts with the existing Android standard toolbar
+and the iOS route navigation item. Android collapsing envelopes are a
+separate composition decision.
+
+The authored stack index determines which branch can present or accept
+input. Hidden branches retain an empty or previously retained results
+root under the existing results lifecycle. The app can change a hidden
+controller's query. Open requests and native edits, submits and positive
+presentation events from an inactive branch are ignored. Completion
+events from a formerly active editor may finish that search's own close
+and release its results under the existing retention option. Revealing
+a branch does not reopen its previous editor.
+
+On iOS, use the existing active AppBar association to select one Search
+entry for the route's navigation item. Validate inactive declarations
+and result reservations without installing their controllers. Let an
+outgoing editor complete its native dismissal before replacing its
+Search entry. Reuse its current exact-root results release proof.
+Any attachment after completion must use the currently selected AppBar
+and validate the retained search and result identities again.
+
+On Android, the SearchBar entry remains in its owning retained toolbar.
+The active branch can use the existing route-local Material SearchView
+overlay. Losing the branch hides that overlay and releases its keyboard
+and Back participation through the Material control. The route overlay
+cannot rely on the branch view's inherited visibility because the overlay
+is outside that branch view. Use the host's committed AppBar ancestry to
+determine eligibility. The existing wire command and event shapes suffice.
+
+Verify initially active and inactive declarations, both branch indices,
+query and results identity, native Close or Back, switching during an
+editor presentation, and inactive input. Use the existing ordinary-title
+and route-presentation guards as independent regression controls.
+
+## Approved for implementation — Android large AppBar in an IndexedStack branch
+
+Admit a direct branch Scaffold with a large Android AppBar and the
+existing collapsing envelope. The Scaffold continues to project one
+envelope with one bar and one body. Its ordinary direct AppBar, body,
+scroll, and actions retain their existing native identities across
+branch selection. Apply the branch's existing native ancestry visibility
+to the whole envelope. Leave the outer Scaffold and its footer under
+the app's existing layout and selection.
+
+Dart owns the branch index and static body constraints. MDC owns each
+envelope's scrolling child association, collapse position, and expansion.
+The branch change must retain the outgoing envelope, its offset, and its
+body offset. Only the selected envelope can receive input. The existing
+layout restrictions on large AppBars still apply. Limit this first slice
+to large titles without branch AppBarSearch. Combining the two native
+projections and medium-title acceptance require their own checks.
+
+The published API needs no extra parameter, native node type, or wire
+field. The isolated API 37.2 proof omitted the collapsing-branch mount
+guard in a copy of the framework. It moved the Feed header height from
+443 to 292 pixels during a real list drag. Saved opened at 443 pixels
+with its own action. On return, Feed retained its 292-pixel header and
+visible rows. Reverse scrolling restored 443 pixels and Feed's counter.
+The admission keeps the existing guard for medium titles and for a
+collapsing branch AppBar with Search.
+
+## Approved for implementation — Android large branch AppBar with Search
+
+Admit the two approved projections together for a direct Android large
+AppBar with `AppBarSearch`. The existing MDC envelope retains the
+toolbar, search entry, nested-scroll association and collapse position.
+The branch's Search still uses its existing route-local Material
+SearchView. The same active branch rules cover its editor, results,
+keyboard and Back. Collapsing the toolbar changes the entry's existing
+native geometry without transferring any ownership to the results.
+
+The disposable API 37.2 fixture combined the direct large AppBar
+with an explicit Search field and a real list in each branch. Its
+collapsed Feed header and visible rows survived query entry, Close
+and switching from the results to Saved. Saved used its own expanded
+header, action and query. Android Back dismissed its editor and
+returning to Feed restored the previous list position. Reverse
+scrolling expanded Feed and exposed the retained counter.
+
+The matching fixture with a widget resolving to the AppBar used the
+then-existing static large-toolbar projection. Its title bounds stayed
+fixed while the list scrolled. It preserved branch Search and toolbar
+ownership through the same interactions.
+
+The accepted [ADR-0042 mounted top slot amendment](0042-native-appbar-large-titles.md#accepted-amendment--resolve-a-wrapped-android-appbar-in-the-scaffold-top-slot)
+also admits a single large AppBar reached through component-only
+wrappers in the branch Scaffold's top slot. Scaffold settles the
+mounted terminal's envelope eligibility before publication. The same
+Search owner and active branch rules apply. Other wrapped compositions
+retain their measured toolbar and the direct medium-title guard remains.

@@ -1,105 +1,36 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
-import 'package:natively_native_model/natively_native_model.dart';
 
-import '../directionality.dart';
-import '../media_query.dart';
-import '../native_control.dart';
+import '../multi_child_layout_widget.dart';
+import '../presentation_root.dart';
 
-/// Internal content reservation for an ADR-0023 presentation.
-///
-/// Before measurement this is an empty registry container, not route content or
-/// a viewport estimate. Navigation must keep native presentation unreleased.
-/// Once measured, its parent supplies compatible constraints through ordinary
-/// layout, and the same element/native ID hosts the route-local subtree.
-class NavigationPresentationRoot extends NativeControl {
-  factory NavigationPresentationRoot({
-    required Key key,
-    required MediaQueryData? environment,
-    required TextDirection textDirection,
-    required Widget? content,
-  }) {
-    if ((environment == null) != (content == null)) {
-      throw ArgumentError(
-        'Presentation content requires measured environment.',
-      );
-    }
-    final size = environment?.size;
-    if (size != null &&
-        (!size.width.isFinite ||
-            !size.height.isFinite ||
-            size.width <= 0 ||
-            size.height <= 0)) {
-      throw ArgumentError('Presentation bounds must be positive and finite.');
-    }
-    return NavigationPresentationRoot._(
-      key: key,
-      environment: environment,
-      child: environment == null
-          ? null
-          : MediaQuery(
-              data: environment,
-              child: Directionality(
-                textDirection: textDirection,
-                child: content!,
-              ),
-            ),
-    );
-  }
+export '../presentation_root.dart' show NativePresentationRoot;
 
-  NavigationPresentationRoot._({
-    required super.key,
-    required this.environment,
-    super.child,
-  });
+/// Navigation's existing root role; publication remains owned by mounted_host.
+typedef NavigationPresentationRoot = NativePresentationRoot;
 
-  final MediaQueryData? environment;
-
+/// A native presentation container occupies bounded application space. Roots receive
+/// independent measured sizes in the same layout traversal. A sheet or rotating
+/// page must not be clamped to an unrelated application's current viewport.
+class DetachedPresentationChildren extends MultiChildLayoutWidget {
+  const DetachedPresentationChildren({required super.children});
   @override
-  NativeViewType get viewType => const NativeViewType('UIView');
+  LayoutNode createLayoutNode() => _DetachedPresentationChildrenLayout();
   @override
-  Map<String, NativeValue> get properties => const {};
-
-  @override
-  LayoutNode createLayoutNode(NativeControlRootElement root) =>
-      _PresentationLayoutNode(
-        width: environment?.size.width ?? 0,
-        height: environment?.size.height ?? 0,
-      );
-
-  @override
-  void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
-    final box = node as SizedBoxLayoutNode;
-    box.width = environment?.size.width ?? 0;
-    box.height = environment?.size.height ?? 0;
-  }
-
-  @override
-  NativeControlElement createElement() => _PresentationElement(this);
+  void updateLayoutNode(BuildContext context, LayoutNode node) {}
 }
 
-class _PresentationElement extends NativeControlElement {
-  _PresentationElement(super.widget);
-  @override
-  bool get isPresentationRoot => true;
-}
-
-/// Uses ordinary SizedBox layout, rejecting a parent that would silently clamp
-/// authoritative native bounds (or expand an empty preparation reservation).
-class _PresentationLayoutNode extends SizedBoxLayoutNode {
-  _PresentationLayoutNode({
-    required double super.width,
-    required double super.height,
-  });
-
+class _DetachedPresentationChildrenLayout extends MultiChildLayoutNode {
   @override
   void performLayout() {
-    final expected = Size(width!, height!);
-    if (constraints!.constrain(expected) != expected) {
-      throw StateError(
-        'Presentation parent constraints conflict with native bounds.',
-      );
+    final bounds = constraints!;
+    if (!bounds.hasBoundedWidth || !bounds.hasBoundedHeight) {
+      throw StateError('Navigator requires bounded application constraints.');
     }
-    super.performLayout();
+    size = bounds.biggest;
+    for (final child in children) {
+      child.layout(const BoxConstraints());
+      (child.parentData! as BoxParentData).offset = Offset.zero;
+    }
   }
 }

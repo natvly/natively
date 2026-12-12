@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show reportFrameworkError;
 import 'package:natively_native_model/natively_native_model.dart';
 
+import '../wire/environment_wire.dart';
 import 'bindings.dart';
 
 const String _nativeDiagnosticEventType = '__natively_diagnostic__';
@@ -53,6 +57,8 @@ class FfiEventBridge {
   final void Function(NativeEventDescriptor descriptor, [Object? payload])
   onEvent;
 
+  final Zone _registrationZone = Zone.current;
+
   late final NativeCallable<NativeEventCallback> _callable;
   bool _closed = false;
   int _dispatchCount = 0;
@@ -61,6 +67,7 @@ class FfiEventBridge {
   int get dispatchCount => _dispatchCount;
 
   /// Internal C callback entry point invoked by the native host.
+  @pragma('vm:notify-debugger-on-exception')
   void _nativeCallback(
     int nodeId,
     Pointer<Char> eventTypePtr,
@@ -68,27 +75,95 @@ class FfiEventBridge {
     int payloadLen,
   ) {
     if (_closed) return;
-    final eventType = _readCString(eventTypePtr);
-    final payload = payloadPtr != nullptr && payloadLen > 0
-        ? Uint8List.fromList(payloadPtr.asTypedList(payloadLen))
-        : null;
+    String? eventType;
+    try {
+      eventType = _readCString(eventTypePtr);
+      final payload = payloadPtr != nullptr && payloadLen > 0
+          ? Uint8List.fromList(payloadPtr.asTypedList(payloadLen))
+          : null;
 
-    if (eventType == _nativeDiagnosticEventType) {
-      if (payload != null && payload.isNotEmpty) {
-        // Native platform logs are not guaranteed to be attached to the
-        // managed runtime process. Re-emit the diagnostic from Dart so it is
-        // consistently visible in `natively run` on Android and iOS.
-        print(utf8.decode(payload, allowMalformed: true));
+      if (eventType == _nativeDiagnosticEventType) {
+        if (payload != null && payload.isNotEmpty) {
+          // Native platform logs may be detached from the managed runtime.
+          final message = utf8.decode(payload, allowMalformed: true);
+          try {
+            _registrationZone.print(message);
+          } catch (_) {
+            Zone.root.print(message);
+          }
+        }
+        return;
       }
-      return;
-    }
 
-    final descriptor = NativeEventDescriptor(
-      nodeId: NativeNodeId(nodeId),
-      eventType: eventType,
-    );
-    _dispatchCount++;
-    onEvent(descriptor, payload);
+      final descriptor = NativeEventDescriptor(
+        nodeId: NativeNodeId(nodeId),
+        eventType: eventType,
+      );
+      _dispatchCount++;
+      final eventPayload = switch (eventType) {
+        'searchEnvironment' when payload != null =>
+          NativeEnvironmentCodec.decodeRoot(payload),
+        'tabViewport'
+            when payload != null &&
+                payload.length == 17 + NativeEnvironmentCodec.rootPacketSize &&
+                (payload.first & 0x80) != 0 =>
+          (
+            index: payload.first & 0x7f,
+            accessoryRootId: ByteData.sublistView(
+              payload,
+            ).getUint64(1, Endian.little),
+            restingClearance: ByteData.sublistView(
+              payload,
+            ).getFloat64(9, Endian.little),
+            environment: NativeEnvironmentCodec.decodeRoot(
+              Uint8List.sublistView(payload, 17),
+            ),
+          ),
+        'tabViewport'
+            when payload != null &&
+                payload.length == 1 + NativeEnvironmentCodec.rootPacketSize &&
+                (payload.first & 0x80) == 0 =>
+          (
+            index: payload.first,
+            environment: NativeEnvironmentCodec.decodeRoot(
+              Uint8List.sublistView(payload, 1),
+            ),
+          ),
+        'tabAccessoryViewport'
+            when payload != null &&
+                payload.length > 17 &&
+                (payload.first == 129 || payload.first == 130) =>
+          (
+            placement: payload.first & 0x7f,
+            rootId: ByteData.sublistView(payload).getUint64(1, Endian.little),
+            restingClearance: ByteData.sublistView(
+              payload,
+            ).getFloat64(9, Endian.little),
+            environment: NativeEnvironmentCodec.decodeRoot(
+              Uint8List.sublistView(payload, 17),
+            ),
+          ),
+        'tabAccessoryViewport' when payload != null && payload.length > 9 => (
+          placement: payload.first,
+          rootId: ByteData.sublistView(payload).getUint64(1, Endian.little),
+          environment: NativeEnvironmentCodec.decodeRoot(
+            Uint8List.sublistView(payload, 9),
+          ),
+        ),
+        _ => payload,
+      };
+      _registrationZone.runBinary(onEvent, descriptor, eventPayload);
+    } catch (error, stack) {
+      // An exception escaping an isolate-local native callback is discarded.
+      reportFrameworkError(
+        eventType == null
+            ? 'decode of native event for node $nodeId'
+            : 'dispatch of native event "$eventType" for node $nodeId',
+        error,
+        stack,
+        zone: _registrationZone,
+      );
+    }
   }
 
   /// Programmatically triggers an event via the native host test entry point.

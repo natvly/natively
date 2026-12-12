@@ -1,0 +1,40 @@
+name: chat
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  natively: any
+  natively_widgets: any
+  natively_layout: any
+
+dependency_overrides:
+  natively:
+    path: ../../packages/natively
+  natively_engine:
+    path: ../../packages/natively_engine
+  natively_ffi:
+    path: ../../packages/natively_ffi
+  natively_foundation:
+    path: ../../packages/natively_foundation
+  natively_framework:
+    path: ../../packages/natively_framework
+  natively_geometry:
+    path: ../../packages/natively_geometry
+  natively_layout:
+    path: ../../packages/natively_layout
+  natively_native_model:
+    path: ../../packages/natively_native_model
+  natively_runtime:
+    path: ../../packages/natively_runtime
+  natively_widgets:
+    path: ../../packages/natively_widgets
+
+dev_dependencies:
+  lints: ^6.1.0
+
+natively:
+  assets:
+    - assets/

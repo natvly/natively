@@ -28,6 +28,16 @@ Per `docs/ROADMAP.md` (Pre-Phase-6 gate):
    - Manifest Schema Version: `1.0.0`
    - Pinned Natively Version: `0.1.0`
 
+   **Re-pin, 2026-10-20 (owner instruction "Fix CI" on PR #23):** the engine
+   storage host stopped serving artefacts for engine `4d75e2f…`. Every older pin
+   now returns HTTP 404 and only Flutter Zero's latest engine is downloadable.
+   The manifest now pins Flutter Zero `c61ae743ad8c7cf5ebd3152dd62442708f9987c7`,
+   engine `b62b9c7c4cbc13604b7b1dba48f9cd157e814671` and runtime Dart SDK
+   `3.15.0-37.0.dev`. The revisions listed in this decision are the original
+   values. The provisioning architecture is unchanged. Because the host keeps only
+   the latest engine, any pin can become undownloadable without a repository
+   change; that availability risk is recorded here, not solved.
+
 2. **Deterministic User Cache**:
    Maintain a local user runtime cache under:
    ```text
@@ -86,3 +96,10 @@ migration is rollback-safe but not crash-atomic. Verification is identity and
 completeness validation, not per-binary cryptographic verification. `NATIVELY_HOME`
 sets the parent of `runtimes`; `NATIVELY_CACHE_DIR` overrides the runtimes directory.
 Generated applications use the unpublished source-snapshot model in ADR-0010.
+
+### Approved tooling correction amendment (ADR-0039)
+
+[ADR-0039](0039-wireless-debugger-runtime-correction.md) permits one explicitly
+identified, checked-in Flutter Zero tooling patch while retaining the base and
+engine pins. Its digest participates in runtime identity; verification permits
+only the exact approved tracked diff. It does not permit arbitrary dirty SDKs.

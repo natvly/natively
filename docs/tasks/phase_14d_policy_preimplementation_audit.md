@@ -19,7 +19,7 @@ passes `refreshListenable` to its
 That provider registers `notifyListeners` at construction and removes it in
 `dispose`; `GoRouter.refresh()` calls the provider's `notifyListeners` too.
 The router reparses the current route information and redirects may run again;
-the [official redirection example](https://github.com/flutter/packages/blob/main/packages/go_router/example/lib/redirection.dart)
+the [official redirection example](https://github.com/flutter/packages/blob/main/packages/go_router/examples/lib/redirection.dart)
 uses app-owned `ChangeNotifier` state to trigger a redirect. A GoRouter instance
 does not expose a setter that swaps its refresh Listenable; replacement means
 a new router/provider and disposal of the old one. The inspected provider

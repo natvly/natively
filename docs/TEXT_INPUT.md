@@ -157,6 +157,14 @@ The framework must account for:
 
 Do not assume Latin single-code-unit input.
 
+During an iOS interactive page pop, the keyboard preview can move with the
+departing page while UIKit has already placed its keyboard guide offscreen.
+The departing page keeps its measured keyboard depth. The revealed page
+excludes that preview while the departing editor has focus, including its
+first layout before the guide moves. When UIKit restores focus to an editor on
+the revealed page, that page receives the preview's measured depth. UIKit continues
+to own focus, preview clipping and the terminal transition.
+
 ### Focused-editor visibility
 
 Keyboard avoidance is a shared framework/native-scroll contract, not an iOS or
@@ -164,9 +172,18 @@ Android root pan/resize policy. Phase 10 reports software-keyboard occlusion
 through `MediaQuery.viewInsets`; Phase 11 native scroll hosts own the actual
 physical offset. Phase 13 joins those contracts:
 
-- a focused `TextField` subscribes to environment inset changes;
-- on focus, and again when `viewInsets` changes, it asks the nearest compatible
-  Natively scrollable to reveal its layout rectangle;
+- a focused `TextField` subscribes to environment inset changes and uses the
+  existing native-root geometry notification after layout;
+- on focus, or a changed effective viewport rectangle/boundary occlusion, it asks
+  the nearest compatible Natively scrollable to reveal its layout rectangle.
+  Deferred requests coalesce; unchanged geometry and unrelated rebuilds do not
+  repeat a reveal. A moved viewport origin counts even when dimensions and
+  nearest residual viewInsets remain unchanged;
+- geometry and original occlusion are resolved in the nearest measured
+  NavigationPresentationRoot, or NativeControlRoot for root content. Consumed
+  descendant media is not reconstructed. An already resized viewport receives no
+  second keyboard exclusion; a non-resized viewport uses its actual intersection
+  with the boundary's unobscured rectangle;
 - the requested rectangle includes `TextField.scrollPadding`, which defaults to
   `EdgeInsets.all(20.0)` like the Flutter baseline;
 - `SingleChildScrollView` and lazy `ListView`/`GridView` emit the canonical
@@ -187,13 +204,32 @@ physical offset. Phase 13 joins those contracts:
   viewport are dropped rather than replayed after interaction settles;
 - reveal uses a native 250 ms ease-out animation;
 - `ScrollViewKeyboardDismissBehavior.manual` is the default.
-  `onDrag` maps to interactive dismissal on iOS and hides the Android IME only
-  after touch slop establishes a genuine drag;
+  `onDrag` maps to native immediate drag dismissal (`.onDrag`) on iOS and hides the Android IME only
+  after touch slop establishes a genuine drag. The experimental Natively extension
+  `interactive` uses UIKit's reversible `.interactive` mode; Android uses the
+  approved immediate-on-drag fallback. Only this third value requires independent
+  `scrollKeyboardDismissal: 1` host support; omission/null remains manual;
 - if no surrounding scrollable can move the field, Natively does not fabricate
   layout movement outside the application's declared widget tree.
 
 The native editor continues to own caret, selection, composition, and IME state
 throughout the reveal operation.
+
+On iOS, the unbounded multiline `TextField` directly in the body of a Scaffold
+with a managed AppBar can act as the route's native content scroll view. UIKit
+adjusts the resting inset, so the placeholder and first line start below the
+bar while the document can scroll behind it. Explicit
+`extendBodyBehindAppBar: true` keeps raw underlap. An older host retains the
+previous behavior. With a surrounding scroll view, that view keeps ownership
+and reveals the focused native caret when the whole multiline field cannot fit.
+The standalone editor can also reveal its current caret when a native edit or
+viewport resize obscures it. The reveal leaves selection and composition with
+UIKit and yields to an active scroll gesture.
+
+A failed deferred reveal reports the original exception and stack through
+the framework error observer. Geometry is recorded for deduplication only
+after the scroll host accepts the request. A fresh visibility check can retry
+the same geometry without disturbing the focused editor.
 
 ## Selection
 
@@ -355,7 +391,10 @@ Do not recreate a Dart text editing engine when the real native editor already p
   zero padding unless explicit `contentPadding` is supplied.
 - Input borders resolve in this order: `disabledBorder` when disabled;
   otherwise `focusedBorder` when the native editor is focused; otherwise
-  `enabledBorder`; then `border`; then the default `UnderlineInputBorder`.
+  `enabledBorder`; then `border`. An omitted final border on a direct Android
+  editor delegates to its current native EditText background/state tint
+  (ADR-0021, 19 November amendment). iOS and the shared `suffixIcon` decoration
+  retain the default `UnderlineInputBorder`.
   Disabled state takes precedence over focus. `InputBorder.none`,
   `UnderlineInputBorder`, and `OutlineInputBorder` reuse the canonical native
   decoration properties rather than introducing a second rendering path.

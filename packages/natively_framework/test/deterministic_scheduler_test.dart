@@ -72,6 +72,48 @@ class _MarkDirtyDuringBuildState extends State<_MarkDirtyDuringBuildWidget> {
 }
 
 void main() {
+  test('layout scope restores guards after configuration failure', () {
+    final scheduler = DeterministicScheduler();
+    final root =
+        const TestSingleChildWidget(child: TestLeafWidget()).createElement()
+          ..assignScheduler(scheduler)
+          ..mount(null, null);
+    final child = root.child!;
+    child.rebuild();
+    expect(
+      () => scheduler.runLayoutConfiguration(root, () {
+        child.markNeedsBuild();
+        throw StateError('configuration');
+      }),
+      throwsStateError,
+    );
+    expect(scheduler.isFlushing, isFalse);
+    scheduler.flush();
+    scheduler.runLayoutConfiguration(root, () {});
+    expect(scheduler.hasScheduledWork, isFalse);
+  });
+
+  test('ordinary drain and sequential layout scopes share allowance', () {
+    final scheduler = DeterministicScheduler();
+    final root =
+        const TestSingleChildWidget(child: TestLeafWidget()).createElement()
+          ..assignScheduler(scheduler)
+          ..mount(null, null);
+    final child = root.child!;
+    child.rebuild();
+    scheduler.beginTransaction(maxRebuilds: 2);
+    child.markNeedsBuild();
+    scheduler.flush();
+    scheduler.runLayoutConfiguration(root, child.markNeedsBuild);
+    expect(
+      () => scheduler.runLayoutConfiguration(root, child.markNeedsBuild),
+      throwsStateError,
+    );
+    expect(scheduler.scheduledCount, 1);
+    scheduler.endTransaction();
+    scheduler.flush();
+    expect(scheduler.hasScheduledWork, isFalse);
+  });
   group('DeterministicScheduler rebuild ordering', () {
     test('shallowest elements rebuild before deeper elements', () {
       final scheduler = DeterministicScheduler();

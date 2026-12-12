@@ -103,6 +103,10 @@ public enum NativelyCommand: Equatable {
     case registerEvent(id: UInt64, eventType: String)
     case unregisterEvent(id: UInt64, eventType: String)
     case scrollTo(id: UInt64, offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8)
+    /// ADR-0018: relative, momentum-preserving logical offset correction.
+    case menuActive(id: UInt64, owner: UInt64, active: Bool)
+    case searchActive(id: UInt64, active: Bool)
+    case correctScrollOffset(id: UInt64, delta: Double)
     case ensureVisible(
         id: UInt64,
         descendantX: Double, descendantY: Double,
@@ -149,11 +153,14 @@ public struct NativelyPublicationOpen: Equatable {
     public let identity: NativelyPublicationIdentity
     public let oldRootId: UInt64
     public let scopeKind: UInt8
+    public let additionalExitRootIds: [UInt64]
 
-    public init(identity: NativelyPublicationIdentity, oldRootId: UInt64, scopeKind: UInt8) {
+    public init(identity: NativelyPublicationIdentity, oldRootId: UInt64, scopeKind: UInt8,
+                additionalExitRootIds: [UInt64] = []) {
         self.identity = identity
         self.oldRootId = oldRootId
         self.scopeKind = scopeKind
+        self.additionalExitRootIds = additionalExitRootIds
     }
 }
 
@@ -256,8 +263,37 @@ enum NativelyPublicationEvents {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 5
+    public static let abiVersion: UInt32 = 9
     public static let headerLength = 16
+
+    /// All-or-nothing wire admission for a live standalone accessory offer.
+    func decodeStandaloneAccessoryFrames(
+        buffer: UnsafeRawBufferPointer, expected: Set<UInt64>
+    ) throws -> [(UInt64, CGRect)] {
+        let recordLength = 1 + 8 + 4 * 8 // SET_FRAME opcode, ID and four doubles.
+        guard !expected.isEmpty, buffer.count >= Self.headerLength,
+              (buffer.count - Self.headerLength).quotientAndRemainder(dividingBy: recordLength) ==
+                (expected.count, 0)
+        else { throw NativelyWireError.invalidLength }
+
+        let commands = try decode(buffer: buffer)
+        guard commands.count == expected.count else { throw NativelyWireError.invalidLength }
+        var remaining = expected
+        return try commands.map { command in
+            guard case .setFrame(let id, let x, let y, let width, let height) = command else {
+                throw NativelyWireError.unknownOpcode
+            }
+            guard expected.contains(id) else { throw NativelyWireError.unknownNodeId }
+            guard remaining.remove(id) != nil else { throw NativelyWireError.duplicateNodeId }
+            // Core Animation consumes these coordinates as finite floats.
+            guard Float(x).isFinite, Float(y).isFinite,
+                  Float(x + width).isFinite, Float(y + height).isFinite,
+                  Float(width).isFinite, Float(height).isFinite
+            else { throw NativelyWireError.invalidGeometry }
+
+            return (id, CGRect(x: x, y: y, width: width, height: height))
+        }
+    }
 
     public init() {}
 
@@ -298,7 +334,7 @@ public final class NativelyWireDecoder {
 
     /// Parses the OPEN body used by the external publication record.
     public func decodePublicationOpenBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationOpen {
-        guard body.count == 49 else { throw NativelyWireError.invalidLength }
+        guard body.count >= 51 else { throw NativelyWireError.invalidLength }
 
         var offset = 0
         let epoch = try readUInt64LE(body, at: &offset)
@@ -308,6 +344,18 @@ public final class NativelyWireDecoder {
         let candidate = try readUInt64LE(body, at: &offset)
         let old = try readUInt64LE(body, at: &offset)
         let scope = body[offset]
+        offset += 1
+        let count = Int(try readUInt16LE(body, at: &offset))
+        guard body.count == 51 + count * 8 else { throw NativelyWireError.invalidLength }
+        var exits: [UInt64] = []
+        var prior: UInt64 = 0
+        for _ in 0..<count {
+            let root = try readUInt64LE(body, at: &offset)
+            guard root > prior, root <= UInt64(Int64.max), root != old,
+                  candidate == 0, scope == 0 else { throw NativelyWireError.invalidPublication }
+            exits.append(root)
+            prior = root
+        }
 
         let maximum = UInt64(Int64.max)
         guard epoch > 0, epoch <= maximum,
@@ -331,7 +379,8 @@ public final class NativelyWireDecoder {
                 candidateRootId: candidate
             ),
             oldRootId: old,
-            scopeKind: scope
+            scopeKind: scope,
+            additionalExitRootIds: exits
         )
     }
 
@@ -576,6 +625,28 @@ public final class NativelyWireDecoder {
                     commands.append(.scrollTo(id: id, offset: scrollOffset, animated: false, durationMicros: 0, curveId: 0))
                 }
 
+            case 0x10: // MENU_ACTIVE
+                let id = try readUInt64LE(buffer, at: &offset)
+                let owner = try readUInt64LE(buffer, at: &offset)
+                guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+                let active = buffer[offset]
+                offset += 1
+                guard owner > 0, owner <= UInt64(Int64.max), active <= 1 else { throw NativelyWireError.invalidPropertyType }
+                commands.append(.menuActive(id: id, owner: owner, active: active == 1))
+
+            case 0x0F: // SEARCH_ACTIVE
+                let id = try readUInt64LE(buffer, at: &offset)
+                guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+                let active = buffer[offset]
+                offset += 1
+                guard active <= 1 else { throw NativelyWireError.invalidPropertyType }
+                commands.append(.searchActive(id: id, active: active == 1))
+
+            case 0x0E: // CORRECT_SCROLL_OFFSET
+                let id = try readUInt64LE(buffer, at: &offset)
+                let delta = try readFiniteDouble(buffer, at: &offset)
+                commands.append(.correctScrollOffset(id: id, delta: delta))
+
             case 0x0B: // ENSURE_VISIBLE
                 let id = try readUInt64LE(buffer, at: &offset)
                 var values: [Double] = []
@@ -790,7 +861,7 @@ public final class NativelyWireDecoder {
                     throw NativelyWireError.invalidPropertyType
                 }
                 let fontSize = try readFiniteDouble(b, at: &o)
-                guard fontSize > 0 else {
+                guard fontSize >= 0 else {
                     throw NativelyWireError.invalidPropertyType
                 }
                 let fontWeight = try readUInt16LE(b, at: &o)
@@ -848,11 +919,11 @@ public enum NativelyNavigationEvents {
         var little = value.littleEndian
         withUnsafeBytes(of: &little) { data.append(contentsOf: $0) }
     }
-    private static func frame(_ id: NativelyNavigationIdentity, _ tag: UInt8, _ body: Data = Data()) throws -> Data {
+    private static func frame(_ id: NativelyNavigationIdentity, _ tag: UInt8, _ body: Data = Data(), version: UInt16 = 1) throws -> Data {
         try check(id.epoch > 0 && id.navigator > 0 && id.transaction > 0)
         try check([id.epoch, id.navigator, id.transaction, id.revision].allSatisfy { $0 <= UInt64(Int64.max) })
         var data = Data()
-        put(UInt16(1), into: &data); put(tag, into: &data); put(UInt32(32 + body.count), into: &data)
+        put(version, into: &data); put(tag, into: &data); put(UInt32(32 + body.count), into: &data)
         for value in [id.epoch, id.navigator, id.transaction, id.revision] { put(value, into: &data) }
         data.append(body)
         return data
@@ -893,6 +964,7 @@ public enum NativelyNavigationEvents {
         try check(revision == id.revision + (outcome == 0 ? 1 : 0))
         try check(outcome == 2 ? error < 0 : error == 0)
         try check(projection.count <= 65535 && (!projection.isEmpty || (outcome == 2 && id.revision == 0)))
+        let configured = projection.contains { $0.sheetOptions != nil }
         var lifetimes = Set<UInt64>(), presentations = Set<UInt64>(), roots = Set<UInt64>()
         var data = Data(); put(outcome, into: &data); put(revision, into: &data)
         put(error, into: &data); put(UInt16(projection.count), into: &data)
@@ -902,12 +974,20 @@ public enum NativelyNavigationEvents {
             try check(p.kind == 0 ? p.presenter == 0 : index > 0 && index == projection.count - 1 && p.presenter == projection[index - 1].presentation)
             for value in [p.lifetime, p.presentation, p.root, p.presenter] { put(value, into: &data) }
             put(p.kind, into: &data)
+            if configured {
+                let bytes = p.sheetOptions?.bytes ?? Data([0, 0, 0, 0])
+                put(UInt32(bytes.count), into: &data)
+                data.append(bytes)
+            }
         }
-        return try frame(id, 4, data)
+        return try frame(id, 4, data, version: configured ? 3 : 1)
     }
     public static func metrics(_ id: NativelyNavigationIdentity, presentation: UInt64, generation: UInt64,
-                               environment: NativelyEnvironmentSnapshot) throws -> Data {
+                               environment: NativelyEnvironmentSnapshot,
+                               layoutOffer: (width: Double, height: Double)? = nil,
+                               belowBarPrimaryScroll: Bool = false) throws -> Data {
         try check(presentation > 0 && generation > 0 && presentation <= UInt64(Int64.max) && generation <= UInt64(Int64.max))
+        try check(!belowBarPrimaryScroll || layoutOffer == nil)
         let bytes = environment.encode()
         for offset in Array(stride(from: 8, through: 120, by: 8)) + Array(stride(from: 136, through: 168, by: 8)) {
             var bits: UInt64 = 0
@@ -919,7 +999,14 @@ public enum NativelyNavigationEvents {
         try check(environment.orientation <= 1 && environment.textDirection <= 1)
         var data = Data(); put(presentation, into: &data); put(generation, into: &data)
         data.append(contentsOf: bytes)
-        return try frame(id, 2, data)
+        if let layoutOffer {
+            try check(layoutOffer.width.isFinite && layoutOffer.width > 0 &&
+                      layoutOffer.height.isFinite && layoutOffer.height > 0)
+            put(layoutOffer.width.bitPattern, into: &data)
+            put(layoutOffer.height.bitPattern, into: &data)
+        }
+        let version: UInt16 = belowBarPrimaryScroll ? 4 : (layoutOffer == nil ? 1 : 2)
+        return try frame(id, 2, data, version: version)
     }
 }
 
@@ -929,6 +1016,7 @@ public struct NativelyNavigationIdentity: Equatable {
 public struct NativelyNavigationPresentation: Equatable {
     public let lifetime: UInt64, presentation: UInt64, root: UInt64, presenter: UInt64
     public let kind: UInt8
+    public var sheetOptions: NativelySheetOptions? = nil
 }
 public struct NativelyNavigationEdit: Equatable {
     public let kind: UInt8
@@ -1005,15 +1093,23 @@ private func decodeNavigation(action: UInt8, body: UnsafeRawBufferPointer) throw
         try valid(value <= UInt64(Int64.max) && (allowZero || value > 0)); return value
     }
     func presentation() throws -> NativelyNavigationPresentation {
-        let p = NativelyNavigationPresentation(lifetime: try id(), presentation: try id(), root: try id(), presenter: try id(true), kind: UInt8(try number(1)))
+        var p = NativelyNavigationPresentation(lifetime: try id(), presentation: try id(), root: try id(), presenter: try id(true), kind: UInt8(try number(1)))
+        if action == 8 {
+            let count = Int(try number(4))
+            try valid(count <= 16384 && count <= body.count - offset)
+            let bytes = Data(body[offset..<(offset + count)])
+            offset += count
+            let options = try NativelySheetOptions.decode(bytes, kind: p.kind)
+            if bytes != Data([0, 0, 0, 0]) { p.sheetOptions = options }
+        }
         try valid(p.kind <= 2 && (p.kind == 0 ? p.presenter == 0 : p.presenter > 0 && p.presenter != p.presentation))
         return p
     }
-    try valid((1...6).contains(action))
+    try valid((1...6).contains(action) || action == 8)
     let identity = NativelyNavigationIdentity(epoch: try id(), navigator: try id(), transaction: try id(), revision: try id(true))
-    var result = NativelyNavigationCommand(action: action, identity: identity)
+    var result = NativelyNavigationCommand(action: action == 8 ? 1 : action, identity: identity)
     switch action {
-    case 1:
+    case 1, 8:
         try valid(identity.transaction % 2 == 1)
         let count = Int(try number(2))
         guard count * 21 <= body.count - offset else { throw NativelyWireError.truncatedBuffer }

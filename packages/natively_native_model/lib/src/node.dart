@@ -35,6 +35,22 @@ class NativeViewType implements Comparable<NativeViewType> {
 
   final String value;
 
+  /// Internal hosting admission shared by every AppBar slot. Unknown types fail.
+  bool get isPassiveLeaf =>
+      value == 'UIImageView' ||
+      value == 'UILabel' ||
+      value == 'NativeParagraph' ||
+      value == 'NativeCircularProgress';
+
+  bool get isPassiveContent => switch (value) {
+    'UIView' ||
+    'UIImageView' ||
+    'UILabel' ||
+    'NativeParagraph' ||
+    'NativeCircularProgress' => true,
+    _ => false,
+  };
+
   @override
   int compareTo(NativeViewType other) => value.compareTo(other.value);
 
@@ -58,7 +74,7 @@ class NativeNode {
   NativeNode({
     required this.id,
     required this.viewType,
-    this.frame = Rect.zero,
+    Rect this._frame = Rect.zero,
     Map<String, NativeValue>? properties,
     Set<String>? eventTypes,
     List<NativeNodeId>? children,
@@ -71,10 +87,29 @@ class NativeNode {
            ? const []
            : List.unmodifiable(List<NativeNodeId>.from(children));
 
+  /// System-managed route chrome or a bar item, without Dart-owned geometry.
+  ///
+  /// There is deliberately no rectangle, including no placeholder zero frame.
+  NativeNode.nativeItem({
+    required this.id,
+    required this.viewType,
+    Map<String, NativeValue>? properties,
+    Set<String>? eventTypes,
+    this.parentId,
+    List<NativeNodeId>? children,
+  }) : _frame = null,
+       properties = _validateProperties(properties),
+       eventTypes = eventTypes == null
+           ? const {}
+           : Set.unmodifiable(Set<String>.from(eventTypes)),
+       children = children == null
+           ? const []
+           : List.unmodifiable(List<NativeNodeId>.from(children));
+
   NativeNode._shared({
     required this.id,
     required this.viewType,
-    required this.frame,
+    required this._frame,
     required this.properties,
     required this.eventTypes,
     required this.children,
@@ -83,7 +118,17 @@ class NativeNode {
 
   final NativeNodeId id;
   final NativeViewType viewType;
-  final Rect frame;
+
+  /// Dart geometry for views; absent for system-managed items.
+  final Rect? _frame;
+
+  Rect? get dartFrame => _frame;
+
+  /// Existing view geometry access fails explicitly for a native item.
+  Rect get frame =>
+      _frame ?? (throw StateError('Native item $id has no Dart frame.'));
+
+  bool get hasNativeOwnedGeometry => _frame == null;
 
   /// Platform-neutral desired properties applied to this native node.
   ///
@@ -106,10 +151,13 @@ class NativeNode {
     NativeNodeId? parentId,
     bool clearParent = false,
   }) {
+    if (hasNativeOwnedGeometry && frame != null) {
+      throw ArgumentError('Native items cannot receive a Dart frame.');
+    }
     return NativeNode._shared(
       id: id ?? this.id,
       viewType: viewType ?? this.viewType,
-      frame: frame ?? this.frame,
+      frame: frame ?? _frame,
       properties: properties == null
           ? this.properties
           : _validateProperties(properties),
@@ -129,7 +177,7 @@ class NativeNode {
     if (other is! NativeNode) return false;
     if (other.id != id ||
         other.viewType != viewType ||
-        other.frame != frame ||
+        other._frame != _frame ||
         other.parentId != parentId) {
       return false;
     }
@@ -166,7 +214,7 @@ class NativeNode {
     return Object.hash(
       id,
       viewType,
-      frame,
+      _frame,
       parentId,
       Object.hashAll(children),
       eventsHash,
@@ -176,5 +224,5 @@ class NativeNode {
 
   @override
   String toString() =>
-      'NativeNode($id, type: $viewType, frame: $frame, children: ${children.length}, props: ${properties.length}, events: ${eventTypes.length})';
+      'NativeNode($id, type: $viewType, frame: $_frame, children: ${children.length}, props: ${properties.length}, events: ${eventTypes.length})';
 }

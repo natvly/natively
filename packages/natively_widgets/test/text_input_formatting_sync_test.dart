@@ -115,7 +115,7 @@ void main() {
           child: TextField(controller: controller, maxLines: 5),
         ),
       );
-      root.layoutNode.layout(BoxConstraints.tight(const Size(200, 100)));
+      root.layoutNode.owner!.flushLayout();
       final replacement = root.materialiseIncremental(before);
       final newId = replacement.nodes.values
           .singleWhere(

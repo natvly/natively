@@ -71,8 +71,9 @@ strip a host or interpret a route. The mapper validates scheme, authority,
 prefix, escaping and the admitted path/query subset, then produces ADR-0030's
 canonical application `Uri`. Prefixes match at path-segment boundaries;
 ambiguous overlapping declarations are rejected during configuration validation.
-The first subset rejects userinfo, unsupported ports/origins, fragments, malformed
-escapes and non-hierarchical paths. Mapping preserves query information without
+The first subset rejects userinfo, unsupported ports/origins, malformed
+escapes and non-hierarchical paths. The accepted ADR-0030 amendment also
+preserves the fragment. Mapping preserves query and fragment information without
 lossy or double decoding, including the order of repeated values for one query
 name. Ordering between distinct query names is not a route-identity guarantee;
 canonical identity, equality and generated ordering remain governed by ADR-0030.

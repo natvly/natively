@@ -78,6 +78,20 @@ Natively-managed Android and iOS asset bundles before invoking the managed
 runtime. Files removed from the manifest are removed from those generated
 bundles on the next sync.
 
+On iOS, the existing ADR-0038 font filter also omits the dedicated
+`packages/natively_widgets/assets/MaterialIcons_LICENSE.txt` when it excludes
+`packages/natively_widgets/assets/MaterialIcons-Regular.otf`. The font is absent
+from iOS's `font_manifest.json`. The package's `assets/NOTICE.md` remains intact:
+it attributes both the font and the generated Dart Material icon identities,
+whose separate BSD-3-Clause terms are in `natively_widgets/FLUTTER_LICENSE`.
+It is not exclusively a notice for the excluded font. A mixed notice must be
+retained; only notices applying entirely to excluded assets may be omitted.
+Android continues to package the font, its license and the full notice unchanged.
+Application fonts, other package fonts and their declared attribution files are
+preserved on both platforms, including files with the same names. Filtering uses
+the exact package asset keys, never license/notice basenames. Resynchronising
+replaces the managed directories, removing stale copies of excluded files.
+
 The Phase 9 manifest surface intentionally supports block-list syntax for
 `natively.assets`. Asset paths must be relative, portable forward-slash paths;
 absolute paths, parent traversal, and symbolic links are rejected.

@@ -17,6 +17,9 @@ abstract class LayoutElement extends Element {
   /// The layout node owned by this element.
   LayoutNode get layoutNode;
 
+  /// Frameless native items retain Element identity without a structural node.
+  bool get hasNativeOwnedGeometry => false;
+
   /// Attaches a newly created layout root through component-only ancestors.
   /// Hosts receive the direct Element branch even before mount publishes its
   /// descendant, so replacement does not depend on a stale child traversal.
@@ -63,6 +66,23 @@ abstract class LayoutElement extends Element {
     }
   }
 
+  /// Detaches this node through the retained layout relationship. Element
+  /// deactivation can clear the widget-tree parent before unmount.
+  void detachFromLayoutHost() {
+    final node = layoutNode;
+    final layoutParent = node.parent;
+    if (layoutParent is SingleChildLayoutNode &&
+        identical(layoutParent.child, node)) {
+      layoutParent.child = null;
+    } else if (layoutParent is MultiChildLayoutNode) {
+      layoutParent.removeChild(node);
+    } else if (node.owner != null) {
+      node.detach();
+    }
+
+    if (node is SingleChildLayoutNode) node.child = null;
+  }
+
   /// Notifies the native adapter when virtual layout geometry changes.
   ///
   /// [source] identifies the smallest layout-bearing subtree whose native leaf
@@ -90,7 +110,7 @@ abstract class LayoutElement extends Element {
     var highestLayout = this;
     Element? ancestor = parent;
     while (ancestor != null) {
-      if (ancestor is LayoutElement) {
+      if (ancestor is LayoutElement && !ancestor.hasNativeOwnedGeometry) {
         highestLayout = ancestor;
         if (identical(ancestor.layoutNode, boundary)) {
           return ancestor;
@@ -183,7 +203,12 @@ class SingleChildLayoutElement extends LayoutElement {
     super.update(newWidget);
     performRebuild();
     final oldChild = _child;
-    _child = updateChild(_child, newWidget.child, null);
+    try {
+      _child = updateChild(oldChild, newWidget.child, null);
+    } catch (_) {
+      if (oldChild?.isActive == false) _child = null;
+      rethrow;
+    }
     if (layoutNode.needsLayout || !identical(oldChild, _child)) {
       markNativeGeometryChanged();
     }
@@ -191,7 +216,7 @@ class SingleChildLayoutElement extends LayoutElement {
 
   @override
   void unmount() {
-    _detachLayoutNode();
+    if (_layoutNode != null) detachFromLayoutHost();
     super.unmount();
     _layoutNode = null;
   }
@@ -200,30 +225,6 @@ class SingleChildLayoutElement extends LayoutElement {
   void visitChildren(ElementVisitor visitor) {
     if (_child != null) {
       visitor(_child!);
-    }
-  }
-
-  void _detachLayoutNode() {
-    final node = _layoutNode;
-    if (node == null) {
-      return;
-    }
-
-    // Element.deactivateChild() clears the Element parent before unmounting the
-    // subtree, so teardown must use the persistent layout-tree relationship
-    // rather than attempting to rediscover the ancestor through Element.parent.
-    final layoutParent = node.parent;
-    if (layoutParent is SingleChildLayoutNode &&
-        identical(layoutParent.child, node)) {
-      layoutParent.child = null;
-    } else if (layoutParent is MultiChildLayoutNode) {
-      layoutParent.removeChild(node);
-    } else if (node.owner != null) {
-      node.detach();
-    }
-
-    if (node is SingleChildLayoutNode) {
-      node.child = null;
     }
   }
 }

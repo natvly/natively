@@ -29,7 +29,7 @@ void main() {
                   textDirection: TextDirection.ltr,
                   content: metrics == null
                       ? null
-                      : Button(title: 'Home', onPressed: () {}),
+                      : Button(label: 'Home', onPressed: () {}),
                 ),
               ],
             ),

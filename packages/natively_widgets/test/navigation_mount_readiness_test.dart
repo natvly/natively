@@ -85,6 +85,32 @@ class _Harness {
 }
 
 void main() {
+  test('an attached pane waits for its matching committed geometry', () {
+    final h = _Harness();
+    addTearDown(h.close);
+    h.engine.flush();
+    h.root.didMountNativeContentRoot();
+
+    final snapshot = h.engine.committedSnapshot;
+    final pane = snapshot[h.presentation]!;
+    const viewport = Size(390, 714);
+    var ready = 0;
+    h.root.whenNativeNodeMounted(
+      h.presentation,
+      () => ready++,
+      committedGeometry: (node) => node.dartFrame?.size == viewport,
+    );
+
+    h.root.didAttachNativePresentationRoot(h.presentation);
+    expect(ready, 0);
+    final measured = snapshot.update(
+      upsertNodes: [pane.copyWith(frame: const Rect.fromLTWH(0, 0, 390, 714))],
+    );
+    h.root.acknowledgePendingMutations(snapshot: measured);
+    h.root.acknowledgePendingMutations(snapshot: measured);
+    expect(ready, 1);
+  });
+
   test('nested container waits for its parent route content attachment', () {
     final h = _Harness(nested: true);
     addTearDown(h.close);

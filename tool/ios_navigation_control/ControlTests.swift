@@ -1,7 +1,2573 @@
 import XCTest
+
+final class PlatformSheetStopsTests: XCTestCase {
+    func testContentOnlyScaffoldFitsAndResizes() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        let title = app.navigationBars.staticTexts["Scaffold detent"]
+        let viewport = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport: ")).firstMatch
+        let close = app.buttons["Close detent"]
+        let short = app.buttons["Short content"]
+        XCTAssertTrue(short.waitForExistence(timeout: 20))
+
+        func height() -> Int {
+            Int(viewport.label.split(separator: " ").last ?? "") ?? 0
+        }
+
+        func open(_ label: String) {
+            app.buttons[label].tap()
+            XCTAssertTrue(title.waitForExistence(timeout: 10), label)
+            XCTAssertTrue(viewport.waitForExistence(timeout: 10), label)
+            XCTAssertTrue(close.isHittable, label)
+        }
+
+        func closeAndReturn() {
+            close.tap()
+            wait("return from sheet or page") { short.isHittable }
+        }
+
+        open("Default sheet")
+        let full = height()
+        XCTAssertGreaterThan(full, 600)
+        closeAndReturn()
+
+        open("Short content")
+        let fitted = height()
+        let grabber = app.buttons["Sheet Grabber"]
+        XCTAssertTrue(grabber.isHittable)
+        let fittedY = grabber.frame.midY
+        NSLog("SCAFFOLD-DETENT default=%d fitted=%d grabberY=%.1f", full, fitted, fittedY)
+        XCTAssertGreaterThan(fitted, 120, "Native AppBar and safe area are included")
+        XCTAssertLessThan(fitted, full / 2, "The short body must not open at the full detent")
+        XCTAssertGreaterThanOrEqual(viewport.frame.minY, app.navigationBars.firstMatch.frame.maxY - 1)
+
+        let grow = app.buttons["Grow body"]
+        XCTAssertTrue(grow.isHittable)
+        grow.tap()
+        wait("grow by the authored 120 points") { abs(height() - fitted - 120) <= 1 }
+        let grown = height()
+        let grownY = grabber.frame.midY
+        XCTAssertGreaterThan(fittedY - grownY, 100, "The visible UIKit grabber moves with the logical detent")
+
+        app.buttons["Shrink body"].tap()
+        wait("shrink to the original content detent") { height() == fitted }
+        XCTAssertEqual(grabber.frame.midY, fittedY, accuracy: 2)
+        closeAndReturn()
+
+        open("Expanding content")
+        let expanding = height()
+        XCTAssertEqual(Double(expanding), Double(full), accuracy: 2)
+        closeAndReturn()
+
+        open("Content and large")
+        let mixed = height()
+        XCTAssertEqual(Double(mixed), Double(full), accuracy: 2)
+        closeAndReturn()
+
+        open("Ordinary page")
+        let ordinary = height()
+        XCTAssertEqual(Double(ordinary), Double(app.frame.height), accuracy: 2)
+        NSLog("SCAFFOLD-DETENT grown=%d grownGrabberY=%.1f restored=%d expanding=%d mixed=%d ordinary=%d",
+              grown, grownY, fitted, expanding, mixed, ordinary)
+        closeAndReturn()
+    }
+
+    func testContentOnlyScaffoldKeepsItsUIKitPrimaryScroll() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        let open = app.buttons["Primary scroll"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20))
+        open.tap()
+
+        let row = app.staticTexts["Scrollable row 1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        let bar = app.navigationBars.firstMatch
+        let viewport = app.scrollViews.firstMatch
+        XCTAssertTrue(viewport.exists)
+        let barEnd = bar.frame.maxY
+        let start = row.frame.minY
+        let top = viewport.frame.minY
+        NSLog("SCROLL-DETENT viewportY=%.1f barEnd=%.1f firstRowY=%.1f", top, barEnd, start)
+        XCTAssertLessThan(top, barEnd - 20, "Native viewport remains under the bar")
+        XCTAssertEqual(start, barEnd, accuracy: 2, "UIKit adjusts only one top inset")
+        viewport.swipeUp()
+        XCTAssertFalse(row.exists)
+        XCTAssertTrue(app.staticTexts["Scrollable row 13"].exists)
+
+        app.buttons["Close scroll"].tap()
+        wait("return from scroll sheet") { open.isHittable }
+    }
+
+    func testNativeDetentsAndEditor() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer {
+            XCUIDevice.shared.orientation = .portrait
+            app.terminate()
+        }
+        XCTAssertTrue(app.staticTexts["Android stops: false, iOS content: true"].waitForExistence(timeout: 20))
+
+        app.buttons["Fit picker"].tap()
+        let choice = app.buttons["Choose 42"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        let shortY = choice.frame.midY
+        app.buttons["Resize picker"].tap()
+        wait("fit-content growth") { choice.frame.midY < shortY - 35 }
+        app.buttons["Resize picker"].tap()
+        wait("fit-content shrink") { abs(choice.frame.midY - shortY) < 3 }
+        choice.tap()
+        XCTAssertTrue(app.staticTexts["Result: 42"].waitForExistence(timeout: 10))
+
+        app.buttons["Content then full"].tap()
+        let grabber = app.buttons["Sheet Grabber"]
+        XCTAssertTrue(grabber.waitForExistence(timeout: 10))
+        let contentY = grabber.frame.midY
+        drag(grabber, in: app, to: app.frame.height * 0.15)
+        wait("expanded content sheet") { grabber.frame.midY < contentY - 200 }
+        let fullY = grabber.frame.midY
+        drag(grabber, in: app, to: contentY - 35)
+        wait("returned to content height") { abs(grabber.frame.midY - contentY) < 6 }
+        choice.tap()
+        XCTAssertTrue(app.buttons["Mixed stops"].waitForExistence(timeout: 10))
+
+        app.buttons["Mixed stops"].tap()
+        XCTAssertTrue(grabber.waitForExistence(timeout: 10))
+        let middleY = grabber.frame.midY
+        XCTAssertGreaterThan(middleY, fullY + 100)
+        XCTAssertLessThan(middleY, app.frame.maxY - 180)
+        drag(grabber, in: app, to: app.frame.height * 0.15)
+        wait("mixed full") { abs(grabber.frame.midY - fullY) < 10 }
+        drag(grabber, in: app, to: middleY - 20)
+        wait("middle detent") { abs(grabber.frame.midY - middleY) < 10 }
+        drag(grabber, in: app, to: app.frame.maxY - 145)
+        wait("mixed fixed") { grabber.exists && grabber.frame.midY > middleY + 100 }
+        let fixedY = grabber.frame.midY
+        drag(grabber, in: app, to: middleY + 20)
+        wait("returned to middle detent") { abs(grabber.frame.midY - middleY) < 10 }
+        NSLog("PLATFORM-SHEET iOS grabber y full=%.1f middle=%.1f fixed=%.1f content=%.1f",
+              fullY, middleY, fixedY, contentY)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        wait("compact orientation") { app.frame.width > app.frame.height }
+        XCUIDevice.shared.orientation = .portrait
+        wait("portrait geometry restored") { app.frame.height > app.frame.width && grabber.exists }
+        let viewport = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Viewport: ")).firstMatch
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        viewport.tap()
+        XCTAssertTrue(app.staticTexts["Result: 12"].waitForExistence(timeout: 10))
+
+        app.buttons["Coincident stops"].tap()
+        XCTAssertTrue(grabber.waitForExistence(timeout: 10))
+        wait("expanding content opens at the full position") { abs(grabber.frame.midY - fullY) < 10 }
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        let fullViewport = viewport.label
+        viewport.tap()
+
+        app.buttons["Native defaults"].tap()
+        XCTAssertTrue(viewport.waitForExistence(timeout: 8))
+        XCTAssertEqual(viewport.label, fullViewport)
+        XCTAssertFalse(grabber.exists)
+        viewport.tap()
+
+        app.buttons["Full editor"].tap()
+        XCTAssertTrue(app.staticTexts["Add Note"].waitForExistence(timeout: 10))
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        editor.typeText("native note")
+        XCTAssertTrue((editor.value as? String)?.contains("native note") == true)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Result: 27"].waitForExistence(timeout: 10))
+    }
+
+    private func wait(_ description: String, _ condition: @escaping () -> Bool) {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 8), .completed, description)
+    }
+
+    private func drag(_ grabber: XCUIElement, in app: XCUIApplication, to y: CGFloat) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: app.frame.midX, dy: y)))
+    }
+}
 import UIKit
 
 final class ControlTests: XCTestCase {
+    /// Separate logo/status/count fixture; all activation uses application input.
+    func testNativelyAppBarComposition() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.buttons["Next count"].waitForExistence(timeout: 30))
+        defer { XCUIDevice.shared.appearance = .light }
+        func tap(_ label: String) {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            Thread.sleep(forTimeInterval: 0.6)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "composition-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func count(_ value: Int, _ generation: Int = 1) {
+            XCTAssertTrue(app.staticTexts["Composition activations \(value) · generation \(generation)"].waitForExistence(timeout: 8))
+        }
+        capture("logo-9")
+        tap("Open inbox, 9 unread"); count(1, 0)
+        tap("Next count"); capture("logo-10")
+        tap("Next count"); capture("logo-100")
+        tap("Next count"); capture("badge-removed")
+        tap("Next count"); capture("badge-restored")
+        tap("Next leading"); capture("decorative-status")
+        tap("Toggle status"); capture("status-removed")
+        tap("Toggle status")
+        tap("Next leading")
+        tap("Open Alex profile, available"); count(2, 0)
+        tap("Replace callback")
+        tap("Open inbox, 9 unread"); count(12)
+        tap("Toggle enabled")
+        XCTAssertFalse(app.buttons["Open inbox, 9 unread"].isEnabled)
+        XCTAssertFalse(app.buttons["Open Alex profile, available"].isEnabled)
+        capture("disabled")
+        tap("Toggle enabled"); tap("Toggle selected")
+        tap("Toggle styling"); capture("styled")
+        tap("Toggle styling"); capture("cleared")
+        tap("Next title")
+        tap("Next count"); tap("Next count"); capture("title-status-100")
+        tap("Next count"); capture("title-count-removed")
+        tap("Next count"); capture("title-count-restored")
+        tap("Next count"); tap("Next count")
+        tap("Toggle status"); capture("title-no-status")
+        tap("Toggle status")
+        tap("Toggle larger text"); capture("larger-text")
+        tap("Toggle larger text")
+        tap("Toggle RTL"); capture("rtl")
+        tap("Toggle RTL")
+        XCUIDevice.shared.appearance = .light; capture("native-light")
+        XCUIDevice.shared.appearance = .dark; capture("native-dark")
+        tap("Open search")
+        XCTAssertTrue(app.staticTexts["Search messages"].waitForExistence(timeout: 8))
+        capture("search")
+        tap("Close search")
+        tap("Open inbox, 100 unread"); count(22)
+        capture("restored")
+        tap("Next title"); tap("Toggle large ordinary bar")
+        app.swipeDown(); app.swipeDown()
+        capture("ordinary-expanded")
+        XCTAssertTrue(app.navigationBars.staticTexts["Workspace"].exists)
+        app.swipeUp()
+        // A screenshot during native deceleration does not establish settled collapse.
+        Thread.sleep(forTimeInterval: 3)
+        capture("ordinary-collapsed")
+        // AX presence/hittability alone does not prove painted title visibility.
+        // The paired observer checks native geometry; inspect retained transition pixels too.
+        XCTAssertTrue(app.navigationBars.staticTexts["Workspace"].exists)
+        tap("Toggle large ordinary bar"); tap("Next title")
+        tap("Toggle overflow")
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap(); capture("overflow")
+        tap("Inbox 7, 100 unread"); count(32)
+        tap("Toggle overflow")
+        tap("Open inbox, 100 unread"); count(42)
+    }
+
+    /// Runs with the separate app_bar_avatar_main.dart acceptance fixture.
+    func testNativelyAppBarAvatarComposition() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.buttons["Update content and callback"].waitForExistence(timeout: 30))
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "avatar-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func count(_ value: Int, _ generation: Int) {
+            XCTAssertTrue(app.staticTexts["Activations \(value) · generation \(generation)"].waitForExistence(timeout: 8))
+        }
+        capture("initial")
+        XCUIDevice.shared.appearance = .light
+        Thread.sleep(forTimeInterval: 1)
+        capture("native-light")
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+        capture("native-dark")
+        app.buttons["Toggle image"].tap()
+        capture("decorative-image")
+        app.buttons["Toggle image"].tap()
+        app.buttons["Open profile 0"].tap()
+        count(1, 0)
+        app.buttons["Update content and callback"].tap()
+        app.buttons["Open profile 1"].tap()
+        count(11, 1)
+        app.buttons["Toggle actionable leading"].tap()
+        app.buttons["Leading profile"].tap()
+        count(21, 1)
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(app.buttons["Leading profile"].isEnabled)
+        XCTAssertFalse(app.buttons["Open profile 1"].isEnabled)
+        capture("disabled")
+        app.buttons["Toggle enabled"].tap()
+        app.buttons["Toggle selected"].tap()
+        app.buttons["Toggle image"].tap()
+        capture("image-selected")
+        app.buttons["Toggle native styling"].tap()
+        capture("styled")
+        app.buttons["Toggle native styling"].tap()
+        capture("cleared")
+        app.buttons["Toggle larger text"].tap()
+        capture("normal-large")
+        app.buttons["Toggle larger text"].tap()
+        app.buttons["Toggle long name"].tap()
+        capture("long-name")
+        app.buttons["Toggle larger text"].tap()
+        capture("long-large")
+        app.buttons["Toggle larger text"].tap()
+        app.buttons["Toggle long name"].tap()
+        app.buttons["Toggle RTL"].tap()
+        capture("rtl")
+        app.buttons["Toggle RTL"].tap()
+        app.buttons["Open search"].tap()
+        XCTAssertTrue(app.staticTexts["Search people"].waitForExistence(timeout: 8))
+        capture("search")
+        app.buttons["Close search"].tap()
+        XCTAssertTrue(app.buttons["Leading profile"].waitForExistence(timeout: 8))
+        app.buttons["Leading profile"].tap()
+        count(31, 1)
+        capture("restored")
+        app.buttons["Toggle ordinary title"].tap()
+        app.buttons["Toggle large ordinary bar"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        capture("ordinary-large")
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        capture("ordinary-collapsed")
+        app.buttons["Toggle large ordinary bar"].tap()
+        app.buttons["Toggle ordinary title"].tap()
+        app.buttons["Remove or restore avatars"].tap()
+        XCTAssertFalse(app.buttons["Leading profile"].exists)
+        XCTAssertFalse(app.buttons["Open profile 1"].exists)
+        app.buttons["Remove or restore avatars"].tap()
+        app.buttons["Open profile 1"].tap()
+        count(41, 1)
+        app.buttons["Toggle overflow"].tap()
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Acquire real UIKit composed-action overflow")
+        capture("overflow-toolbar")
+        more.tap()
+        let person = app.buttons["Person 7 generation 1"]
+        XCTAssertTrue(person.waitForExistence(timeout: 5))
+        XCTAssertTrue(person.isEnabled)
+        capture("overflow-menu")
+        person.tap()
+        count(51, 1)
+    }
+
+    /// The native More menu snapshots its rows until dismissal. Run against the
+    /// isolated avatar fixture and independently constructed UIKit reference.
+    func testNativelyAppBarAvatarOpenOverflow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Toggle overflow"].waitForExistence(timeout: 20))
+        app.buttons["Toggle overflow"].tap()
+        app.buttons["Arm overflow changes"].tap()
+        let armed = Date()
+        func waitForPhase(_ phase: Int) {
+            Thread.sleep(forTimeInterval: max(0, Double(phase * 12) + 0.6 - Date().timeIntervalSince(armed)))
+        }
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        let old = app.buttons["Person 7 generation 0"]
+        XCTAssertTrue(old.waitForExistence(timeout: 3))
+        waitForPhase(1)
+        XCTAssertTrue(old.exists, "UIKit keeps the visible menu snapshot")
+        old.tap()
+        XCTAssertTrue(app.staticTexts["Activations 0 · generation 1"].waitForExistence(timeout: 3),
+          "visible stale enabled row must not invoke a disabled current action")
+        more.tap()
+        let disabled = app.buttons["Person 7 generation 1"]
+        XCTAssertTrue(disabled.waitForExistence(timeout: 3))
+        XCTAssertFalse(disabled.isEnabled)
+        waitForPhase(2)
+        XCTAssertTrue(disabled.exists)
+        XCTAssertFalse(disabled.isEnabled, "already-open UIKit menu remains a snapshot")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.7)).tap()
+        more.tap()
+        let enabled = app.buttons["Person 7 generation 2"]
+        XCTAssertTrue(enabled.waitForExistence(timeout: 3))
+        XCTAssertTrue(enabled.isEnabled)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "avatar-open-overflow-refreshed-on-reopen"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        enabled.tap()
+        XCTAssertTrue(app.staticTexts["Activations 1 · generation 2"].waitForExistence(timeout: 3))
+        more.tap()
+        waitForPhase(3)
+        if app.buttons["Person 7 generation 2"].exists {
+            app.buttons["Person 7 generation 2"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["Activations 1 · generation 3"].waitForExistence(timeout: 3),
+          "removed action must not activate from the old native snapshot")
+    }
+
+    // Generated acceptance supplies the built app's identity through the
+    // scheme. Direct example runs retain their existing counter target.
+    private var acceptanceBundleIdentifier: String {
+        let value = ProcessInfo.processInfo.environment["NATIVELY_ACCEPTANCE_BUNDLE_ID"] ?? ""
+        return value.isEmpty || value.hasPrefix("$(") ? "com.natively.example.counter" : value
+    }
+
+    /// Uses app_bar_button_hosting_acceptance.dart, never the owner's example.
+    func testNativelyHostedButtons() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        let bar = app.navigationBars["Buttons"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        for variant in 0..<7 {
+            XCTAssertTrue(app.staticTexts["Variant \(variant) generation 0"].waitForExistence(timeout: 5))
+            let leading = bar.buttons["Lead 0"]
+            let action = bar.buttons["Action 0"]
+            XCTAssertTrue(leading.waitForExistence(timeout: 5))
+            XCTAssertTrue(leading.isHittable && action.isHittable)
+            XCTAssertGreaterThan(leading.frame.width, 0)
+            XCTAssertGreaterThan(action.frame.width, 0)
+            XCTAssertTrue(bar.frame.contains(leading.frame) && bar.frame.contains(action.frame))
+            XCTAssertFalse(leading.frame.intersects(action.frame))
+            leading.tap()
+            action.tap()
+            bar.buttons["System Add"].tap()
+            XCTAssertTrue(app.staticTexts["Counts 1/1/1"].waitForExistence(timeout: 5))
+            app.buttons["Update callback"].tap()
+            bar.buttons["Lead 1"].tap()
+            bar.buttons["Action 1"].tap()
+            XCTAssertTrue(app.staticTexts["Counts 3/3/1"].waitForExistence(timeout: 5), "Only the latest callback, once per activation")
+            app.buttons["Toggle enabled"].tap()
+            let disabled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                !bar.buttons["Lead 1"].isEnabled && !bar.buttons["Action 1"].isEnabled
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [disabled], timeout: 5), .completed)
+            app.buttons["Toggle enabled"].tap()
+            app.buttons["Toggle RTL"].tap()
+            XCTAssertTrue(bar.buttons["Lead 1"].isHittable && bar.buttons["Action 1"].isHittable)
+            bar.buttons["Lead 1"].tap()
+            XCTAssertTrue(app.staticTexts["Counts 5/3/1"].waitForExistence(timeout: 5))
+            app.buttons["Toggle RTL"].tap()
+            if [1, 2, 3].contains(variant) {
+                for phase in ["styled", "cleared"] {
+                    app.buttons["Toggle style"].tap()
+                    bar.buttons["Lead 1"].tap()
+                    bar.buttons["Action 1"].tap()
+                    let attachment = XCTAttachment(screenshot: app.screenshot())
+                    attachment.name = "shared-style-\(variant)-\(phase)"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                }
+                XCTAssertTrue(app.staticTexts["Counts 9/7/1"].waitForExistence(timeout: 5), "Style updates/clearing in both slots retain exactly-once activation")
+            }
+            if variant >= 3 {
+                let initialLead = variant == 3 ? 9 : 5
+                let initialAction = variant == 3 ? 7 : 3
+                for phase in 1...4 {
+                    app.buttons["Next bar appearance"].tap()
+                    let lead = bar.buttons["Lead 1"]
+                    let action = bar.buttons["Action 1"]
+                    XCTAssertTrue(lead.isHittable && action.isHittable)
+                    XCTAssertFalse(lead.frame.intersects(action.frame))
+                    lead.tap()
+                    action.tap()
+                    XCTAssertTrue(app.staticTexts["Counts \(initialLead + phase * 2)/\(initialAction + phase * 2)/1"].waitForExistence(timeout: 5))
+                    let attachment = XCTAttachment(screenshot: app.screenshot())
+                    attachment.name = "icon-variant-\(variant)-bar-appearance-\(phase)"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                }
+            }
+            print("HOSTED_BUTTON variant=\(variant) leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=\(bar.buttons["Lead 1"].frame)/\(bar.buttons["Action 1"].frame)")
+            app.buttons["Next variant"].tap()
+        }
+        // Explicit custom leading never pops. Removing it restores native back;
+        // disabling implication removes that back without changing route state.
+        app.buttons["Toggle explicit"].tap()
+        XCTAssertTrue(bar.buttons["Hosting home"].isHittable)
+        app.buttons["Toggle implied"].tap()
+        XCTAssertFalse(bar.buttons["Hosting home"].exists)
+        app.buttons["Toggle implied"].tap()
+        bar.buttons["Hosting home"].tap()
+        XCTAssertTrue(app.navigationBars["Hosting home"].waitForExistence(timeout: 10))
+        print("HOSTED_BUTTON automatic-leading=pass no-leading=pass custom-does-not-pop=pass")
+    }
+
+    func testNativelyMixedToolbarForeground() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open mixed buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open mixed buttons"].tap()
+        let bar = app.navigationBars["Mixed"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "mixed-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        for phase in ["default", "override", "cleared"] {
+            for label in ["Camera", "Add", "Prominent"] {
+                XCTAssertTrue(bar.buttons[label].isHittable)
+                bar.buttons[label].tap()
+            }
+            capture(phase)
+            if phase != "cleared" { app.buttons["Toggle foreground"].tap() }
+        }
+        XCTAssertTrue(app.staticTexts["Mixed counts 3/3/3"].waitForExistence(timeout: 5))
+        app.buttons["Toggle mixed RTL"].tap()
+        capture("rtl")
+        app.buttons["Toggle custom"].tap()
+        XCTAssertFalse(bar.buttons["Add"].exists)
+        bar.buttons["Prominent"].tap()
+        capture("system-only")
+        app.buttons["Toggle custom"].tap()
+        XCTAssertTrue(bar.buttons["Add"].waitForExistence(timeout: 5))
+        bar.buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts["Mixed counts 3/4/4"].waitForExistence(timeout: 5))
+        capture("custom-restored")
+        print("MIXED_TOOLBAR default override cleared rtl system/custom callbacks=pass")
+    }
+
+    func testNativelyHostedToolbarPressForeground() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open mixed buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open mixed buttons"].tap()
+        let bar = app.navigationBars["Mixed"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        for phase in ["default", "override", "cleared"] {
+            let add = bar.buttons["Add"]
+            XCTAssertTrue(add.isHittable)
+            print("TOOLBAR_PRESS begin phase=\(phase) frame=\(add.frame)")
+            add.press(forDuration: 1)
+            print("TOOLBAR_PRESS released phase=\(phase)")
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "toolbar-press-released-" + phase
+            attachment.lifetime = .keepAlways
+            self.add(attachment)
+            if phase != "cleared" { app.buttons["Toggle foreground"].tap() }
+        }
+        XCTAssertTrue(app.staticTexts["Mixed counts 0/3/0"].waitForExistence(timeout: 5))
+    }
+
+    func testNativelyProminentTextButtons() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open prominent buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open prominent buttons"].tap()
+        let bar = app.navigationBars["Prominent text"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        var count = 0
+        for image in [false, true] {
+            if image { app.buttons["Toggle image"].tap() }
+            for phase in ["default", "fill", "foreground", "plain", "restored"] {
+                if phase == "fill" { app.buttons["Toggle fill"].tap() }
+                if phase == "foreground" { app.buttons["Toggle text color"].tap() }
+                if phase == "plain" || phase == "restored" { app.buttons["Toggle prominence"].tap() }
+                let lead = bar.buttons["Lead"]
+                let action = bar.buttons["Add"]
+                XCTAssertTrue(lead.isHittable && action.isHittable)
+                XCTAssertFalse(lead.frame.intersects(action.frame))
+                lead.tap()
+                XCTAssertTrue(app.staticTexts["Prominent counts \(count + 1)/\(count)/\(count)"].waitForExistence(timeout: 5), "One leading activation in \(phase)")
+                action.press(forDuration: 0.4)
+                XCTAssertTrue(app.staticTexts["Prominent counts \(count + 1)/\(count + 1)/\(count)"].waitForExistence(timeout: 5), "One action activation in \(phase)")
+                bar.buttons["System"].tap()
+                count += 1
+                XCTAssertTrue(app.staticTexts["Prominent counts \(count)/\(count)/\(count)"].waitForExistence(timeout: 5))
+                let attachment = XCTAttachment(screenshot: app.screenshot())
+                attachment.name = "prominent-image-\(image)-\(phase)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+            app.buttons["Toggle enabled"].tap()
+            XCTAssertFalse(bar.buttons["Lead"].isEnabled)
+            XCTAssertFalse(bar.buttons["Add"].isEnabled)
+            XCTAssertTrue(bar.buttons["System"].isEnabled)
+            app.buttons["Toggle enabled"].tap()
+            app.buttons["Toggle direction"].tap()
+            XCTAssertTrue(bar.buttons["Lead"].isHittable && bar.buttons["Add"].isHittable)
+            bar.buttons["Lead"].tap()
+            bar.buttons["Add"].tap()
+            bar.buttons["System"].tap()
+            count += 1
+            XCTAssertTrue(app.staticTexts["Prominent counts \(count)/\(count)/\(count)"].waitForExistence(timeout: 5))
+            let rtl = XCTAttachment(screenshot: app.screenshot())
+            rtl.name = "prominent-image-\(image)-rtl"
+            rtl.lifetime = .keepAlways
+            add(rtl)
+            app.buttons["Toggle direction"].tap()
+            app.buttons["Toggle fill"].tap()
+            app.buttons["Toggle text color"].tap()
+        }
+        print("PROMINENT_TEXT bothSlots text/image default/fill/foreground plain/restored disabled rtl callbacksOnce=pass")
+    }
+
+    func testNativelyHostedButtonOverflow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        XCTAssertTrue(app.navigationBars["Buttons"].waitForExistence(timeout: 15))
+        app.buttons["Toggle overflow"].tap()
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Acquire real UIKit overflow")
+        more.tap()
+        let initial = app.buttons["Action 0"]
+        XCTAssertTrue(initial.waitForExistence(timeout: 5))
+        XCTAssertTrue(initial.isEnabled)
+        initial.tap()
+        XCTAssertTrue(app.staticTexts["Counts 0/1/0"].waitForExistence(timeout: 5))
+        app.buttons["Update callback"].tap()
+        app.buttons["Toggle enabled"].tap()
+        more.tap()
+        let current = app.buttons["Action 1"]
+        XCTAssertTrue(current.waitForExistence(timeout: 5))
+        XCTAssertFalse(current.isEnabled)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        app.buttons["Toggle enabled"].tap()
+        more.tap()
+        XCTAssertTrue(current.waitForExistence(timeout: 5))
+        XCTAssertTrue(current.isEnabled)
+        current.tap()
+        XCTAssertTrue(app.staticTexts["Counts 0/3/0"].waitForExistence(timeout: 5), "Updated callback fires once; disabled menu activation adds nothing")
+        print("HOSTED_OVERFLOW label=pass disabled=pass currentCallback=pass exactlyOnce=pass")
+    }
+
+    func testNativelyStatusBarScrollToTop() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Item 0"].waitForExistence(timeout: 30))
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.exists)
+        var reached = false
+        for _ in 0..<60 {
+            scroll.swipeUp(velocity: XCUIGestureVelocity(rawValue: 5000))
+            let visible = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Item '")).allElementsBoundByIndex
+                .filter { $0.frame.intersects(scroll.frame) }
+            if visible.contains(where: { (Int($0.label.dropFirst(5)) ?? 0) >= 200 }) {
+                reached = true
+                break
+            }
+        }
+        // Each preceding row has 80 pt vertical padding plus text and a 10 pt
+        // separator: row 200 is necessarily beyond 20,000 pt on this fixture.
+        XCTAssertTrue(reached, "Must exercise a distant prepared window")
+        print("STATUS_TOP distant_row=200_or_more")
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: 24)).tap()
+        let first = app.staticTexts["Item 0"]
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            first.exists && first.frame.intersects(scroll.frame)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 15), .completed)
+        let settledFrame = first.frame
+        let until = Date().addingTimeInterval(1.2)
+        while Date() < until {
+            XCTAssertEqual(first.frame.minY, settledFrame.minY, accuracy: 1.0 / 3.0 + 0.001, "No movement beyond pixel rounding after UIKit settles")
+        }
+        print("STATUS_TOP settled_first=\(settledFrame) stable_seconds=1.2")
+    }
+
+    func testNativelyLargeTitleStageOne() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        let bar = app.navigationBars["Documents"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 25))
+        func wait(_ message: String, _ condition: @escaping () -> Bool) {
+            let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 10), .completed, message)
+        }
+        wait("Fresh expanded medium title") { bar.frame.height > 90 }
+        let expanded = bar.frame.height
+        bar.buttons["Title leading"].tap()
+        bar.buttons["Title action"].tap()
+        XCTAssertTrue(app.staticTexts["Title callbacks: 1 / 1"].waitForExistence(timeout: 5))
+        app.buttons["Toggle title size"].tap()
+        wait("Medium and large use the same UIKit appearance") { abs(bar.frame.height - expanded) < 1 }
+        app.buttons["Toggle title direction"].tap()
+        wait("Effective RTL placement") { bar.staticTexts["Documents"].frame.midX > bar.frame.midX }
+        app.buttons["Toggle title direction"].tap()
+        wait("Effective LTR placement") { bar.staticTexts["Documents"].frame.midX < bar.frame.midX }
+        app.swipeUp()
+        wait("Native scroll collapse") { bar.frame.height < expanded - 30 }
+        app.swipeDown()
+        app.swipeDown()
+        wait("Native scroll re-expansion") { abs(bar.frame.height - expanded) < 1 }
+        app.buttons["Open standard"].tap()
+        let standard = app.navigationBars["Standard title"]
+        XCTAssertTrue(standard.waitForExistence(timeout: 10))
+        XCTAssertLessThan(standard.frame.height, expanded - 30)
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.55))
+        edge.press(forDuration: 0.1,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.13, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(standard.exists, "Short native swipe cancels without losing the standard route")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.55))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        wait("Large title restored after native back") { abs(bar.frame.height - expanded) < 1 }
+        XCTAssertTrue(app.staticTexts["Title callbacks: 1 / 1"].exists)
+        print("LARGE_TITLE_STAGE1 expanded=\(expanded) callbacks=pass rtl=pass collapse=pass reexpand=pass nativeBack=pass")
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "large-title-stage1"
+        capture.lifetime = .keepAlways
+        add(capture)
+    }
+
+    /// An RTL AppBar on one route must not make the next LTR route RTL: chrome
+    /// direction is host output, not the pushed route's measured environment.
+    func testNativelyRouteDirectionDoesNotLeakIntoPushedRoute() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        let bar = app.navigationBars["Documents"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 25))
+        func wait(_ message: String, _ condition: @escaping () -> Bool) {
+            let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 10), .completed, message)
+        }
+        app.buttons["Toggle title direction"].tap()
+        wait("Large route is RTL") { bar.staticTexts["Documents"].frame.midX > bar.frame.midX }
+
+        app.buttons["Open standard"].tap()
+        let standard = app.navigationBars["Standard title"]
+        XCTAssertTrue(standard.waitForExistence(timeout: 10))
+        let back = standard.buttons.element(boundBy: 0)
+        wait("Pushed LTR route keeps a leading-edge back button") {
+            back.exists && back.frame.midX < standard.frame.midX
+        }
+
+        back.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        wait("Returned route remains RTL") { bar.staticTexts["Documents"].frame.midX > bar.frame.midX }
+        print("ROUTE_DIRECTION_LEAK standardBackLeading=pass returnedRTL=pass")
+    }
+
+    func testNativelyLargeTitleFreshAndSheet() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open fresh large"].waitForExistence(timeout: 25))
+        app.buttons["Open fresh large"].tap()
+        let fresh = app.navigationBars["Fresh large"]
+        XCTAssertTrue(fresh.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(fresh.frame.height, 90)
+        let body = app.staticTexts["Non-scrolling large body"]
+        XCTAssertTrue(body.exists)
+        XCTAssertGreaterThanOrEqual(body.frame.minY, fresh.frame.maxY)
+        XCTAssertTrue(fresh.buttons["Close large page"].exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.55))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(fresh.exists, "Hidden system back keeps UIKit's observed no-pop behavior")
+        fresh.buttons["Close large page"].tap()
+        XCTAssertTrue(app.buttons["Open large sheet"].waitForExistence(timeout: 10))
+        app.buttons["Open large sheet"].tap()
+        let sheet = app.navigationBars["Large sheet"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(sheet.frame.height, 90)
+        let initialY = sheet.frame.minY
+        sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -8))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(sheet.exists)
+        XCTAssertLessThan(sheet.frame.minY, initialY - 50, "Native sheet expands its detent")
+        XCTAssertTrue(sheet.buttons["Close large page"].exists)
+        sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -8))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
+                   withVelocity: .fast, thenHoldForDuration: 0.1)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "UIKit owns sheet dismissal")
+        XCTAssertTrue(app.navigationBars["Documents"].exists)
+        print("LARGE_TITLE_FRESH_SHEET freshExpanded=pass safeArea=pass hiddenBack=retained prominentAction=pass detent=pass nativeDismiss=pass")
+    }
+
+    func testNativelyAppBarLeadingSwipes() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        for edge in [true, false] {
+            app.terminate()
+            app.launch()
+            let home = app.buttons["Open leading detail"]
+            XCTAssertTrue(home.waitForExistence(timeout: 20))
+            home.tap()
+            let detail = app.navigationBars["Leading detail"]
+            XCTAssertTrue(detail.waitForExistence(timeout: 10))
+            func swipe() {
+                app.coordinate(withNormalizedOffset: CGVector(dx: edge ? 0.01 : 0.35, dy: 0.55))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55)),
+                           withVelocity: .slow, thenHoldForDuration: 0.2)
+            }
+            swipe()
+            XCTAssertTrue(home.waitForExistence(timeout: 10), "Baseline must pop")
+            home.tap()
+            XCTAssertTrue(detail.waitForExistence(timeout: 10))
+            app.buttons["Toggle custom leading"].tap()
+            let custom = detail.buttons["Custom leading"]
+            XCTAssertTrue(custom.waitForExistence(timeout: 5))
+            swipe()
+            XCTAssertTrue(custom.exists, "UIKit replacement preserves the page without gesture compensation")
+            custom.tap()
+            XCTAssertTrue(app.staticTexts["Custom taps: 1"].waitForExistence(timeout: 5))
+            app.buttons["Toggle custom leading"].tap()
+            XCTAssertTrue(custom.waitForNonExistence(timeout: 5))
+            swipe()
+            XCTAssertTrue(home.waitForExistence(timeout: 10), "Removing custom leading restores native back")
+            print("NATIVELY_LEADING_SWIPES edge=\(edge) baseline=pop custom=retained callback=1 removed=pop")
+        }
+    }
+
+    func testNativelySheetAppBar() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let add = app.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 20))
+        add.tap()
+        let bar = app.navigationBars["Sheet actions"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        XCTAssertEqual(bar.buttons.count, 1)
+        XCTAssertGreaterThanOrEqual(app.staticTexts["Sheet body"].frame.minY, bar.frame.maxY - 1)
+        let mediumY = bar.frame.minY
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "sheet-appbar-medium"
+        screenshot.lifetime = .keepAlways
+        self.add(screenshot)
+        let dragStart = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        dragStart.press(forDuration: 0.1,
+            thenDragTo: dragStart.withOffset(CGVector(dx: 0, dy: 25)),
+            withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(bar.exists)
+        XCTAssertTrue(app.buttons["Close sheet"].isHittable)
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in bar.frame.minY < mediumY - 50 }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 5), .completed)
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Home actions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(add.isHittable)
+        add.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(app.navigationBars["Home actions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(add.isHittable)
+        add.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        XCTAssertEqual(bar.buttons.count, 1)
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Home actions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(add.isHittable)
+    }
+
+    func testNativelyNotesSwipe() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Notes"].waitForExistence(timeout: 20))
+
+        app.navigationBars["Notes"].buttons["Open packing checklist"].tap()
+        XCTAssertTrue(app.navigationBars["Packing checklist"].waitForExistence(timeout: 10))
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(app.navigationBars["Notes"].waitForExistence(timeout: 5))
+    }
+
+    func testNativelyMixedChromeSwipes() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 20))
+
+        func tap(_ title: String) {
+            let button = app.buttons[title]
+            for _ in 0..<5 {
+                if button.exists && button.isHittable { break }
+                app.swipeUp()
+            }
+            XCTAssertTrue(button.isHittable, app.debugDescription)
+            button.tap()
+        }
+
+        // ADR-0024 excludes touches on controls; use the blank lower edge.
+        func edge(_ end: Double) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.9))
+                .press(forDuration: 0.1,
+                       thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: end, dy: 0.9)),
+                       withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+
+        tap("Push no-chrome page")
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 10))
+        edge(0.18)
+        XCTAssertTrue(app.staticTexts["Detail body"].exists)
+        edge(0.85)
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 10))
+
+        tap("Push no-chrome page")
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 10))
+        tap("Push AppBar page")
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 10))
+        edge(0.85)
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.navigationBars["Detail actions"].exists)
+        edge(0.85)
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 10))
+    }
+
+    func testManagedReferenceLeadingEdgeSwipe() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-managed-appbar-reference"]
+        app.launch()
+        let push = app.buttons["Push reference page"]
+        XCTAssertTrue(push.waitForExistence(timeout: 10))
+        push.tap()
+        XCTAssertTrue(app.navigationBars["Reference detail"].waitForExistence(timeout: 10))
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+        origin.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 10))
+        try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath:
+            "/tmp/natively-primary-scroll-20261013/reference-after-swipe.png"))
+    }
+
+    func testNativelyManagedPrimaryPush() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        tapManagedDemoButton("Push AppBar page", in: app)
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 10))
+    }
+
+    func testNativelyManagedPrimarySwipeAndPushFromPlain() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 10))
+        swipeManagedPage(in: app)
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 10))
+        tapManagedDemoButton("Push no-chrome page", in: app)
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 10))
+        tapManagedDemoButton("Push AppBar page", in: app)
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 10))
+    }
+
+    func testNativelyManagedPrimaryPushFromPlain() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        tapManagedDemoButton("Return page", in: app)
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 10))
+        tapManagedDemoButton("Push no-chrome page", in: app)
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.navigationBars.count, 0)
+        tapManagedDemoButton("Push AppBar page", in: app)
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 10))
+    }
+
+    func testNativelyManagedPrimarySwipeToPlain() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 10))
+        swipeManagedPage(in: app)
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.navigationBars.count, 0)
+    }
+
+    private func swipeManagedPage(in app: XCUIApplication) {
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+        origin.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+
+    private func tapManagedDemoButton(_ title: String, in app: XCUIApplication) {
+        for _ in 0..<6 {
+            let button = app.buttons.matching(identifier: title).allElementsBoundByIndex.last
+            if let button, button.isHittable,
+               !app.navigationBars.allElementsBoundByIndex.contains(where: { $0.frame.intersects(button.frame) }) {
+                button.tap()
+                return
+            }
+            app.swipeUp()
+        }
+        XCTFail("Could not reach \(title) through the native scroll view")
+    }
+
+    func testManagedAppBarNativeDirectionMapping() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        for (name, options) in [
+            ("container", ["-rtl-container"]),
+            ("bar", ["-rtl-container", "-rtl-bar"])
+        ] {
+            app.launchArguments = ["-managed-appbar-reference"] + options
+            app.launch()
+            let save = app.buttons["Save action"]
+            let back = app.buttons["Back action"]
+            XCTAssertTrue(save.waitForExistence(timeout: 5))
+            if name == "container" {
+                XCTAssertLessThan(save.frame.minX, back.frame.minX)
+            } else {
+                XCTAssertGreaterThan(save.frame.minX, back.frame.minX)
+            }
+            try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath:
+                "/tmp/natively-ios-managed-appbar-20261013/reference-rtl-\(name).png"))
+            app.terminate()
+        }
+    }
+
+    func testNativelyManagedAppBarPublicFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["managed-appbar-inspection"].waitForExistence(timeout: 30))
+        let captures = URL(fileURLWithPath: "/tmp/natively-ios-managed-appbar-20261013")
+        try FileManager.default.createDirectory(at: captures, withIntermediateDirectories: true)
+
+        func reach(_ name: String) -> XCUIElement {
+            for _ in 0..<8 {
+                let target = app.buttons.matching(identifier: name).allElementsBoundByIndex.last
+                let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable })
+                if let target, target.isHittable {
+                    if name.hasSuffix("action") { return target }
+                    if let viewport {
+                        let bars = app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable }
+                        let covered = bars.contains { $0.frame.intersects(target.frame) }
+                        if viewport.frame.contains(target.frame) && !covered { return target }
+                    }
+                }
+                guard let target, let viewport else {
+                    XCTFail("Missing measured target/viewport: \(name)")
+                    return app.buttons[name]
+                }
+                let earlier = target.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.25 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.8 : 0.25)))
+            }
+            XCTFail("No uncovered native target: \(name)")
+            return app.buttons[name]
+        }
+        func capture(_ name: String) throws {
+            try app.screenshot().pngRepresentation.write(to: captures.appendingPathComponent("input-\(name).png"))
+        }
+        func counter(_ taps: Int, callback: Int) {
+            XCTAssertTrue(app.staticTexts["Taps: \(taps) / long: 0 / callback: \(callback)"].waitForExistence(timeout: 5))
+        }
+
+        try capture("initial")
+        app.scrollViews.firstMatch.swipeUp()
+        try capture("scrolled")
+        reach("Save action").press(forDuration: 0.8)
+        counter(1, callback: 1)
+        reach("Replace callback").tap()
+        reach("Rebuild parent").tap()
+        reach("Save action").tap()
+        counter(2, callback: 2)
+        reach("Reorder actions").tap()
+        XCTAssertGreaterThan(reach("Save action").frame.minX, reach("Back action").frame.minX)
+        reach("Save action").tap()
+        counter(3, callback: 2)
+        reach("Toggle selection").tap()
+        reach("Toggle enabled").tap()
+        XCTAssertFalse(reach("Save action").isEnabled)
+        reach("Toggle enabled").tap()
+        reach("Change direction").tap()
+        XCTAssertLessThan(reach("Save action").frame.minX, reach("Back action").frame.minX)
+        reach("Change direction").tap()
+        reach("Behind: on").tap()
+        try capture("normal")
+        reach("Behind: off").tap()
+
+        reach("Push AppBar page").tap()
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 8))
+        try capture("detail")
+        // UIKit's content-pop gesture must begin outside native controls. The
+        // visually narrow labels are hosted by full-width button hit targets.
+        let viewport = app.scrollViews.allElementsBoundByIndex.last!
+        let visible = viewport.frame.intersection(app.frame)
+        let occupied = app.buttons.allElementsBoundByIndex.filter { $0.isHittable }.map(\.frame)
+            + app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable }.map(\.frame)
+        let bands = occupied.map { $0.intersection(visible) }.filter { !$0.isNull }
+        let edges = ([visible.minY, visible.maxY] + bands.flatMap { [$0.minY, $0.maxY] }).sorted()
+        let gaps = zip(edges, edges.dropFirst()).filter { lower, upper in
+            upper - lower > 44 && !bands.contains { $0.minY < upper && $0.maxY > lower }
+        }
+        guard let gap = gaps.max(by: { $0.1 - $0.0 < $1.1 - $1.0 }) else {
+            XCTFail("No measured blank content region for UIKit's content-pop gesture")
+            return
+        }
+        let y = (gap.0 + gap.1) / 2
+        let dy = (y - viewport.frame.minY) / viewport.frame.height
+        for dx in [0.35, 0.48] {
+            let point = CGPoint(x: viewport.frame.minX + viewport.frame.width * dx, y: y)
+            XCTAssertTrue(visible.contains(point))
+            XCTAssertFalse(occupied.contains { $0.contains(point) })
+        }
+        let start = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: dy))
+        let partial = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.48, dy: dy))
+        // Release below UIKit's completion threshold with no forward fling.
+        start.press(forDuration: 0.05, thenDragTo: partial,
+            withVelocity: .slow, thenHoldForDuration: 0.25)
+        XCTAssertTrue(app.navigationBars["Detail actions"].waitForExistence(timeout: 5))
+        let back = app.navigationBars["Detail actions"].buttons.matching(identifier: "Native actions").firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 8))
+        counter(3, callback: 2)
+
+        reach("Push no-chrome page").tap()
+        XCTAssertTrue(app.staticTexts["Detail body"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.navigationBars["Native actions"].isHittable)
+        reach("Return page").tap()
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 8))
+        reach("Open sheet").tap()
+        XCTAssertTrue(app.staticTexts["Bare sheet"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.navigationBars["Native actions"].isHittable)
+        reach("Dismiss sheet").tap()
+        XCTAssertTrue(app.navigationBars["Native actions"].waitForExistence(timeout: 8))
+        reach("Remove action").tap()
+        XCTAssertFalse(app.buttons["Back action"].exists)
+        reach("Save action").tap()
+        counter(4, callback: 2)
+        try capture("complete")
+        print("MANAGED_APPBAR_PUBLIC_INPUT_COMPLETE")
+    }
+
+
+    func testManagedAppBarTitleAttributesPreserveNativeAppearance() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-managed-appbar-reference", "-title-attributes-only"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Save action"].waitForExistence(timeout: 5))
+        app.scrollViews.firstMatch.swipeUp()
+        try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath:
+            "/tmp/natively-ios-managed-appbar-20261013/reference-title-attributes-scrolled.png"))
+    }
+
+    func testManagedAppBarReferenceAppearance() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        for (name, options) in [
+            ("default", [String]()),
+            ("title-appearance", ["-resolved-title-appearance"]),
+            ("allocated-viewport", ["-allocated-safe-viewport"])
+        ] {
+            app.launchArguments = ["-managed-appbar-reference"] + options
+            app.launch()
+            XCTAssertTrue(app.buttons["Save action"].waitForExistence(timeout: 5))
+            let resting = app.screenshot()
+            try resting.pngRepresentation.write(to: URL(fileURLWithPath:
+                "/tmp/natively-ios-managed-appbar-20261013/reference-\(name)-rest.png"))
+            app.scrollViews.firstMatch.swipeUp()
+            let scrolled = app.screenshot()
+            try scrolled.pngRepresentation.write(to: URL(fileURLWithPath:
+                "/tmp/natively-ios-managed-appbar-20261013/reference-\(name)-scrolled.png"))
+            app.buttons["Save action"].press(forDuration: 0.8)
+            app.terminate()
+        }
+    }
+
+
+    func testNativelyIconButtonAppBarDirection() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["stage3-inspection"].waitForExistence(timeout: 45))
+        app.buttons["Reorder actions"].tap()
+        app.buttons["Change direction"].tap()
+        let save = app.buttons["Save action"]
+        let back = app.buttons["Back action"]
+        let mirrored = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in save.frame.minX < back.frame.minX },
+            object: save)
+        XCTAssertEqual(XCTWaiter.wait(for: [mirrored], timeout: 5), .completed)
+    }
+
+    func testNativelyIconButtonAppBarPublicFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["stage3-inspection"].waitForExistence(timeout: 45))
+
+        func reach(_ name: String) -> XCUIElement {
+            for _ in 0..<8 {
+                let matches = app.buttons.matching(identifier: name).allElementsBoundByIndex
+                if let target = matches.last(where: { $0.isHittable }) {
+                    if name.hasSuffix("action") { return target }
+                    let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable })!
+                    if viewport.frame.contains(target.frame) { return target }
+                }
+                guard let target = matches.last,
+                      let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable }) else {
+                    XCTFail("Missing measured target/viewport: \(name)")
+                    return app.buttons[name]
+                }
+                let earlier = target.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered native target: \(name)")
+            return app.buttons[name]
+        }
+        func counter(_ taps: Int, _ long: Int = 0, _ callback: Int = 1) {
+            XCTAssertTrue(app.staticTexts["Taps: \(taps) / long: \(long) / callback: \(callback)"].waitForExistence(timeout: 5))
+        }
+        reach("Save action").press(forDuration: 0.8); counter(1)
+        reach("Rebuild parent").tap()
+        reach("Replace callback").tap()
+        reach("Save action").tap(); counter(2, 0, 2)
+        reach("Reorder actions").tap()
+        let save = reach("Save action")
+        let back = reach("Back action")
+        let check = app.buttons["Check action"]
+        XCTAssertGreaterThan(save.frame.minX, back.frame.minX)
+        XCTAssertGreaterThan(back.frame.minX, check.frame.minX)
+        save.tap(); counter(3, 0, 2)
+        reach("Toggle selection").tap()
+        reach("Toggle enabled").tap()
+        let disabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == false"), object: app.buttons["Save action"])
+        XCTAssertEqual(XCTWaiter.wait(for: [disabled], timeout: 5), .completed)
+        reach("Toggle enabled").tap()
+        reach("Change tint").tap()
+        reach("Change tint").tap()
+        reach("Toggle selection").tap()
+        reach("Standard icon").press(forDuration: 0.9); counter(3, 1, 2)
+        for name in ["Filled icon", "Tonal icon", "Outlined icon"] {
+            reach(name).press(forDuration: 0.8)
+        }
+        counter(6, 1, 2)
+        reach("Focus standard").tap()
+        reach("Change direction").tap()
+        XCTAssertLessThan(reach("Save action").frame.minX, reach("Back action").frame.minX)
+        reach("Change direction").tap()
+        reach("Update during hold").tap()
+        reach("Standard icon").press(forDuration: 2.8); counter(6, 2, 2)
+        let cancelled = reach("Standard icon")
+        cancelled.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.08, thenDragTo: app.scrollViews.firstMatch.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
+        counter(6, 2, 2)
+        reach("Remove action").tap()
+        XCTAssertFalse(app.buttons["Back action"].exists)
+        reach("Open sheet").tap()
+        // iOS sheets are ineligible for AppBar under controller-managed chrome.
+        XCTAssertTrue(app.staticTexts["Bare sheet"].waitForExistence(timeout: 8))
+        reach("Dismiss sheet").tap()
+        XCTAssertTrue(app.staticTexts["Native actions"].waitForExistence(timeout: 8))
+        reach("Save action").tap(); counter(7, 2, 2)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Stage 3 public completion"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("STAGE3_ICON_APPBAR_PUBLIC_INPUT_COMPLETE")
+    }
+
+    func testNativelyNativeTitleIconPublicFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.staticTexts["native-content-inspection"].waitForExistence(timeout: 35))
+
+        func reach(_ name: String) -> XCUIElement {
+            let target = app.buttons[name]
+            XCTAssertTrue(target.waitForExistence(timeout: 8))
+            for _ in 0..<8 {
+                let viewport = app.scrollViews.firstMatch
+                if target.isHittable && viewport.frame.contains(target.frame) { return target }
+                let earlier = target.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.92, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered measured target: \(name)")
+            return target
+        }
+        func counter(_ saves: Int, _ long: Int = 0) {
+            XCTAssertTrue(app.staticTexts["Native content saves: \(saves) / long: \(long)"].waitForExistence(timeout: 5))
+        }
+        reach("Native content action").tap(); counter(1)
+        reach("Native content action").tap(); counter(2)
+        reach("Native content action").press(forDuration: 0.9); counter(2, 1)
+        reach("Content direction").tap()
+        reach("Native content action").tap(); counter(3, 1)
+        reach("Content direction").tap()
+        reach("Content foreground").tap()
+        reach("Native content action").tap(); counter(4, 1)
+        reach("Content foreground").tap()
+        reach("Content enabled").tap()
+        let disabled = NSPredicate(format: "enabled == false")
+        let disabledWait = XCTNSPredicateExpectation(predicate: disabled, object: app.buttons["Native content action"])
+        XCTAssertEqual(XCTWaiter.wait(for: [disabledWait], timeout: 5), .completed)
+        reach("Content enabled").tap()
+        reach("Content icon").tap()
+        reach("Content rich title").tap()
+        reach("Content rich title").tap()
+        reach("Content icon").tap()
+        reach("Content outline").tap()
+        reach("Content outline").tap()
+        reach("Content focus").tap()
+        reach("Content update during contact").tap()
+        reach("Native content action").press(forDuration: 0.9); counter(4, 2)
+        let cancelled = reach("Native content action")
+        cancelled.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.scrollViews.firstMatch.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.14)))
+        counter(4, 2)
+        reach("Remove content action").tap()
+        XCTAssertFalse(app.buttons["Native content action"].exists)
+        reach("Restore content action").tap()
+        reach("Native content action").tap(); counter(5, 2)
+        print("NATIVE_TITLE_ICON_PUBLIC_INPUT_COMPLETE")
+    }
+
+    func testNativelyTextButtonCallbackUpdates() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.staticTexts["text-button-update-inspection"].waitForExistence(timeout: 30))
+
+        func reach(_ name: String) -> XCUIElement {
+            let target = app.buttons[name]
+            XCTAssertTrue(target.waitForExistence(timeout: 8))
+            for _ in 0..<6 {
+                let viewport = app.scrollViews.firstMatch
+                if target.isHittable && viewport.frame.contains(target.frame) { return target }
+                let earlier = target.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.92, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered measured target: \(name)")
+            return target
+        }
+        var saves = 0
+        func save(_ label: String = "Save", hold: Double = 0) {
+            if hold == 0 { reach(label).tap() } else { reach(label).press(forDuration: hold) }
+            saves += 1
+            XCTAssertTrue(app.staticTexts["Saved \(saves) times"].waitForExistence(timeout: 5))
+        }
+        for _ in 0..<4 { save() }
+        save(hold: 0.8)
+        for _ in 0..<3 { reach("Callback system reference").tap() }
+        reach("Callback system reference").press(forDuration: 3)
+        XCTAssertTrue(app.staticTexts["UIKit saves 4"].exists)
+        // Starting a native scroll on Save cancels activation.
+        let cancelled = reach("Save")
+        cancelled.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.scrollViews.firstMatch.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.16)))
+        XCTAssertTrue(app.staticTexts["Saved 5 times"].exists)
+        reach("Rebuild unchanged").tap()
+        XCTAssertTrue(app.staticTexts["Parent rebuilds: 1"].exists)
+        for _ in 0..<2 {
+            reach("Change Save label").tap()
+            XCTAssertTrue(app.buttons["Saved"].exists)
+            reach("Change Save label").tap()
+            XCTAssertTrue(app.buttons["Save"].exists)
+        }
+        reach("Change Save foreground").tap()
+        save()
+        reach("Change Save foreground").tap()
+        reach("Update while held").tap()
+        save(hold: 3)
+        XCTAssertTrue(app.staticTexts["Parent rebuilds: 2"].exists)
+        reach("Disable Save").tap()
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        reach("Enable Save").tap()
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+        save()
+        print("TEXT_BUTTON_CALLBACK_INPUT_COMPLETE")
+    }
+
+    func testNativelyTextButtonImplicitOverlayPublicFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.staticTexts["text-button-overlay-inspection"].waitForExistence(timeout: 30))
+
+        func reach(_ label: String) -> XCUIElement {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            for _ in 0..<6 {
+                let viewport = app.scrollViews.firstMatch
+                if button.isHittable && viewport.frame.contains(button.frame) { return button }
+                let earlier = button.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.9, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered native target: \(label)")
+            return button
+        }
+
+        var saves = 0
+        func activate(_ label: String, held: Bool = false) {
+            let button = reach(label)
+            if held { button.press(forDuration: 0.8) } else { button.tap() }
+            saves += 1
+            XCTAssertTrue(app.staticTexts["Saved \(saves) times"].waitForExistence(timeout: 5))
+        }
+
+        activate("Save")
+        activate("Save", held: true)
+        reach("Disable Save").tap()
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        reach("Enable Save").tap()
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+
+        activate("Save changes")
+        activate("Save changes", held: true)
+        let reference = app.buttons["Overlay system reference"]
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        reference.press(forDuration: 0.8)
+        reach("Change style").tap()
+        XCTAssertTrue(app.buttons["Restore style"].waitForExistence(timeout: 5))
+        activate("Save changes")
+        activate("Save changes", held: true)
+        reference.press(forDuration: 0.8)
+        reach("Restore style").tap()
+
+        // A real touch beginning on the button must yield to UIKit scrolling.
+        let styled = reach("Save changes")
+        let viewport = app.scrollViews.firstMatch
+        styled.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: viewport.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18)))
+        XCTAssertTrue(app.staticTexts["Saved \(saves) times"].exists,
+            "Scrolling cancels activation rather than invoking Save changes")
+        reach("Tap or hold").press(forDuration: 1)
+        XCTAssertTrue(app.staticTexts["Taps: 0 / Long presses: 1"].waitForExistence(timeout: 5))
+        print("IMPLICIT_OVERLAY_INPUT_COMPLETE saves=\(saves) native quick taps/holds/scroll cancellation/long press")
+    }
+
+    func testNativelyOrdinaryTextScaleFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        func reveal(_ element: XCUIElement) {
+            XCTAssertTrue(element.waitForExistence(timeout: 15))
+            for _ in 0..<8 {
+                let viewport = app.scrollViews.firstMatch
+                if viewport.frame.contains(element.frame) && element.isHittable { return }
+                let earlier = element.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered measured target: \(element)")
+        }
+        let marker = app.staticTexts["text-scale-inspection"]
+        for step in 0...2 {
+            reveal(marker)
+            let wait = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                marker.value as? String == "step=\(step)"
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 15), .completed)
+            if step < 2 {
+                let button = app.buttons["Change scale"]
+                reveal(button)
+                button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+        }
+    }
+
+    func testNativelyStyledTextButtonPublicFlow() throws {
+        try runStyledTextButtonPublicFlow(appearanceOnly: false)
+    }
+
+    func testNativelyLabelButtonVariants() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let labels = ["Filled", "Tonal", "Outlined", "Elevated"].flatMap { [$0, "\($0) icon"] }
+        let buttons = labels.map { app.buttons[$0] }
+        XCTAssertTrue(buttons[0].waitForExistence(timeout: 20), app.debugDescription)
+
+        var activations = 0
+        for appearance in ["light", "dark"] {
+            if appearance == "dark" { app.buttons["Toggle appearance"].tap() }
+            XCTAssertTrue(app.staticTexts["Appearance \(appearance)"].waitForExistence(timeout: 8))
+            let capture = XCTAttachment(screenshot: app.screenshot())
+            capture.name = "label-buttons-\(appearance)"
+            capture.lifetime = .keepAlways
+            add(capture)
+
+            for button in buttons {
+                XCTAssertTrue(button.isHittable && button.isEnabled, button.label)
+                button.tap()
+                activations += 1
+                XCTAssertTrue(app.staticTexts["Activations \(activations)"].waitForExistence(timeout: 5))
+            }
+            app.buttons["Toggle enabled"].tap()
+            for button in buttons {
+                XCTAssertFalse(button.isEnabled, button.label)
+                button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            XCTAssertTrue(app.staticTexts["Activations \(activations)"].exists)
+            app.buttons["Toggle enabled"].tap()
+        }
+
+        app.buttons["Toggle filled variant"].tap()
+        buttons[0].tap()
+        XCTAssertTrue(app.staticTexts["Activations \(activations + 1)"].waitForExistence(timeout: 5))
+    }
+
+    func testNativelyStyledTextButtonAppearanceFlow() throws {
+        continueAfterFailure = false
+        try runStyledTextButtonPublicFlow(appearanceOnly: true)
+    }
+
+    private func runStyledTextButtonPublicFlow(appearanceOnly: Bool) throws {
+        print("STYLED_BUTTON_INPUT_PROFILE appearanceOnly=\(appearanceOnly)")
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["styled-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30), app.debugDescription)
+        func reach(_ label: String) -> XCUIElement {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), label)
+            for _ in 0..<7 {
+                let viewport = app.scrollViews.firstMatch
+                // The covering page uses an ordinary Column. Both pages must
+                // expose a measured, uncovered target before native input.
+                let visibleFrame = viewport.exists ? viewport.frame : app.frame
+                if visibleFrame.contains(button.frame) && button.isHittable { return button }
+                guard viewport.exists else {
+                    XCTFail("No uncovered measured native target \(label)")
+                    return button
+                }
+                let earlier = button.frame.midY < viewport.frame.midY
+                let start = viewport.coordinate(
+                    withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.2 : 0.8))
+                let end = viewport.coordinate(
+                    withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.8 : 0.2))
+                start.press(forDuration: 0.05, thenDragTo: end)
+            }
+            XCTFail("No uncovered measured native target \(label)")
+            return button
+        }
+        func phase(_ value: String, _ taps: Int, _ longs: Int) {
+            // The status is a real Dart label inside the lazy native scroll
+            // viewport. Reveal it before querying AX; offscreen labels are not
+            // necessarily exposed by UIKit's accessibility snapshot.
+            for _ in 0..<7 {
+                let viewport = app.scrollViews.firstMatch
+                XCTAssertTrue(viewport.exists)
+                if inspection.exists && viewport.frame.contains(inspection.frame) { break }
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.2))
+                    .press(
+                        forDuration: 0.05,
+                        thenDragTo: viewport.coordinate(
+                            withNormalizedOffset: CGVector(dx: 0.08, dy: 0.8)))
+            }
+            XCTAssertTrue(
+                inspection.exists && app.scrollViews.firstMatch.frame.contains(inspection.frame),
+                "Measured status label revealed")
+            let expected = "Styled phase: \(value) / tap: \(taps) / long: \(longs)"
+            let wait = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in
+                    guard inspection.exists, let text = inspection.value as? String,
+                        let sample = try? JSONSerialization.jsonObject(with: Data(text.utf8))
+                            as? [String: Any]
+                    else { return false }
+                    return sample["status"] as? String == expected
+                        && sample["retained"] as? Bool == true
+                }, object: nil)
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [wait], timeout: 15), .completed,
+                "\(expected); observed \(String(describing: inspection.value))")
+        }
+        func tap(_ label: String) throws {
+            let target = reach(label)
+            let viewport = app.scrollViews.firstMatch
+            if !viewport.exists {
+                target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                return
+            }
+            var measuredFrame: CGRect?
+            let wait = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in
+                    guard let text = inspection.value as? String,
+                        let sample = try? JSONSerialization.jsonObject(with: Data(text.utf8))
+                            as? [String: Any],
+                        let targets = sample["targets"] as? [String: Any],
+                        let live = targets[label] as? [String: Any],
+                        let x = live["x"] as? Double, let y = live["y"] as? Double,
+                        let width = live["width"] as? Double, let height = live["height"] as? Double
+                    else { return false }
+                    let frame = CGRect(x: x, y: y, width: width, height: height)
+                    let accessible = target.frame
+                    guard abs(frame.midX - accessible.midX) < 1,
+                        abs(frame.midY - accessible.midY) < 1,
+                        viewport.frame.contains(frame), live["uncovered"] as? Bool == true
+                    else { return false }
+                    measuredFrame = frame
+                    return true
+                }, object: nil)
+            let outcome = XCTWaiter.wait(for: [wait], timeout: 5)
+            XCTAssertEqual(
+                outcome, .completed, "Live UIKit/AX geometry and uncovered hit for \(label)")
+            let frame = try XCTUnwrap(measuredFrame, "No verified live point for \(label)")
+            print("STYLED_BUTTON_INPUT \(label) frame=\(frame)")
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(
+                    CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)
+                ).tap()
+        }
+        phase("ready", 0, 0)
+        // Query the actual UIKit accessibility snapshot before native activation.
+        XCTAssertEqual(app.buttons.matching(identifier: "Styled action").count, 1)
+        try tap("Styled action")
+        phase("tap", 1, 0)
+        reach("Styled action").press(forDuration: 0.9)
+        phase("long", 1, 1)
+        // Native movement into the scroll view cancels the button; no synthetic callback.
+        let action = reach("Styled action")
+        let viewport = app.scrollViews.firstMatch
+        action.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 0.1,
+            thenDragTo: viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.65)))
+        phase("long", 1, 1)
+        try tap("Press only")
+        phase("press-only", 1, 1)
+        reach("Styled action").press(forDuration: 0.9)
+        phase("tap", 2, 1)
+        try tap("Long only")
+        phase("long-only", 2, 1)
+        try tap("Styled action")
+        phase("long-only", 2, 1)
+        reach("Styled action").press(forDuration: 0.9)
+        phase("long", 2, 2)
+        try tap("Disable styled")
+        phase("disabled", 2, 2)
+        XCTAssertFalse(app.buttons["Styled action"].isEnabled)
+        try tap("Both callbacks")
+        phase("both", 2, 2)
+        try tap("Change style")
+        phase("style", 2, 2)
+        try tap("Child colour")
+        phase("child", 2, 2)
+        try tap("Child colour")
+        phase("child-cleared", 2, 2)
+        try tap("Change scale")
+        phase("scale", 2, 2)
+        try tap("Update while held")
+        phase("armed", 2, 2)
+        reach("Styled action").press(forDuration: 0.25)
+        phase("tap", 3, 2)
+        try tap("Disable during hold")
+        phase("disable-armed", 3, 2)
+        reach("Styled action").press(forDuration: 0.25)
+        phase("contact-disabled", 3, 2)
+        try tap("Both callbacks")
+        phase("both", 3, 2)
+        try tap("Request button focus")
+        XCTAssertEqual(app.keyboards.count, 0)
+        if appearanceOnly {
+            // Natural Row shares the demo's tap callback. Compare it after the
+            // original callback assertions, then prove its one activation.
+            _ = reach("Styled action")
+            print("SYSTEM_FADE_COMPARISON_INPUT_BEGIN")
+            let reference = app.buttons["System fade reference"]
+            XCTAssertTrue(reference.waitForExistence(timeout: 10))
+            XCTAssertTrue(reference.isHittable)
+            reference.press(forDuration: 0.9)
+            phase("both", 3, 2)
+            reach("Natural Row").press(forDuration: 0.9)
+            phase("tap", 4, 2)
+            print("SYSTEM_FADE_COMPARISON_INPUT_COMPLETE")
+            try app.screenshot().pngRepresentation.write(
+                to: URL(fileURLWithPath: "/tmp/natively-text-button-ios-public-restored.png"))
+            print("STYLED_BUTTON_APPEARANCE_INPUT_COMPLETE removal-not-run")
+            return
+        }
+        try tap("Cover styled")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForExistence(timeout: 15))
+        try tap("Return")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForNonExistence(timeout: 15))
+        try tap("Remove styled")
+        phase("removed", 3, 2)
+        XCTAssertTrue(app.buttons["Styled action"].waitForNonExistence(timeout: 10))
+        try tap("Finish styled")
+        phase("complete", 3, 2)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "styled-text-button-complete"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testNativelyTextButtonPublicFlow() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["text-button-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30), app.debugDescription)
+        func phase(_ name: String, _ calls: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = inspection.value as? String,
+                    let s = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { return false }
+                return s["phase"] as? String == name && s["retained"] as? Bool == true &&
+                    s["calls"] as? String == calls
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, name)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "text-button-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("TEXT_BUTTON_UI \(name) \(String(describing: inspection.value))")
+        }
+        func tap(_ label: String) {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), app.debugDescription)
+            let frame = button.frame
+            XCTAssertTrue(app.frame.contains(frame), "Full measured button inside foreground window")
+            XCTAssertGreaterThan(frame.width, 0)
+            XCTAssertGreaterThan(frame.height, 0)
+            XCTAssertEqual(app.keyboards.count, 0)
+            if button.isEnabled { XCTAssertTrue(button.isHittable, app.debugDescription) }
+            // The dedicated fixture has no slots/overlays; the hosted observer
+            // independently verifies the retained current native frame.
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        phase("ready", "Old: 0 / New: 0")
+        XCTAssertEqual(app.buttons.matching(identifier: "Projected action").count, 1)
+        tap("Projected action"); phase("old-tap", "Old: 1 / New: 0")
+        tap("Disable"); phase("disabled", "Old: 1 / New: 0")
+        XCTAssertFalse(app.buttons["Projected action"].isEnabled)
+        tap("Projected action"); phase("disabled", "Old: 1 / New: 0")
+        tap("Enable latest"); phase("reenabled", "Old: 1 / New: 0")
+        tap("Projected action"); phase("new-tap-1", "Old: 1 / New: 1")
+        for (control, checkpoint) in [("Change title", "renamed"), ("Change font", "font"),
+            ("Red foreground", "red"), ("Clear foreground", "clear"), ("Scale text", "scaled"),
+            ("Dark appearance", "dark")] {
+            tap(control); phase(checkpoint, "Old: 1 / New: 1")
+        }
+        let target = app.buttons["Projected action"].frame
+        tap("Open page")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForExistence(timeout: 15))
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: target.midX - app.frame.minX, dy: target.midY - app.frame.minY)).tap()
+        tap("Return")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForNonExistence(timeout: 15))
+        tap("Restore check"); phase("restored", "Old: 1 / New: 1")
+        tap("Projected action"); phase("new-tap-2", "Old: 1 / New: 2")
+        tap("Remove"); phase("removed", "Old: 1 / New: 2")
+        XCTAssertTrue(app.buttons["Projected action"].waitForNonExistence(timeout: 10))
+        tap("Finish")
+    }
+
+    func testNativelyButtonCompatibleUpdates() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["button-update-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30))
+
+        func expect(_ phase: String, label: String, calls: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = inspection.value as? String,
+                      let sample = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                else { return false }
+                return sample["phase"] as? String == phase && sample["label"] as? String == label &&
+                    sample["calls"] as? String == calls && sample["retained"] as? Bool == true &&
+                    sample["displayed"] as? Bool == true
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, phase)
+            print("BUTTON_UPDATE_UI \(String(describing: inspection.value))")
+        }
+
+        func control(_ label: String) -> XCUIElement {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            XCTAssertTrue(app.frame.contains(button.frame))
+            XCTAssertGreaterThan(button.frame.width, 0)
+            XCTAssertGreaterThan(button.frame.height, 0)
+            XCTAssertEqual(app.keyboards.count, 0)
+            if button.isEnabled { XCTAssertTrue(button.isHittable) }
+            return button
+        }
+
+        func tap(_ label: String) {
+            control(label).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+
+        expect("ready", label: "Save", calls: "Old: 0 / New: 0")
+        let originalFrame = control("Save").frame
+        tap("Save")
+        expect("old-tap", label: "Save", calls: "Old: 1 / New: 0")
+        for iteration in 0..<8 {
+            let label = iteration.isMultiple(of: 2) ? "Saved" : "Save"
+            tap("Change label")
+            expect("renamed", label: label, calls: "Old: 1 / New: 0")
+            XCTAssertEqual(control(label).frame, originalFrame)
+        }
+        tap("Replace callback")
+        expect("callback-updated", label: "Save", calls: "Old: 1 / New: 0")
+        tap("Save")
+        expect("new-tap-1", label: "Save", calls: "Old: 1 / New: 1")
+        tap("Disable")
+        expect("disabled", label: "Save", calls: "Old: 1 / New: 1")
+        tap("Save")
+        expect("disabled", label: "Save", calls: "Old: 1 / New: 1")
+        tap("Enable latest")
+        expect("reenabled", label: "Save", calls: "Old: 1 / New: 1")
+        tap("Restore check")
+        expect("restored", label: "Save", calls: "Old: 1 / New: 1")
+        tap("Save")
+        expect("new-tap-2", label: "Save", calls: "Old: 1 / New: 2")
+        tap("Update during hold")
+        control("Save").press(forDuration: 3)
+        expect("new-tap-3", label: "Saved", calls: "Old: 1 / New: 3")
+
+        // A genuine drag ending outside the measured control cancels activation.
+        let target = control("Saved")
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.2, thenDragTo: app.staticTexts["Natively Button demo"]
+                .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        expect("new-tap-3", label: "Saved", calls: "Old: 1 / New: 3")
+        tap("Finish")
+    }
+
+    func testNativelyButtonLabelDisabled() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["button-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30))
+        var targetFrame = CGRect.zero
+        func phase(_ name: String, _ calls: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = inspection.value as? String,
+                    let s = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { return false }
+                return s["phase"] as? String == name && s["retained"] as? Bool == true &&
+                    s["calls"] as? String == calls
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, name)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "button-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("BUTTON_UI \(name) \(String(describing: inspection.value))")
+        }
+        func tap(_ label: String) {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            let frame = button.frame
+            XCTAssertTrue(app.frame.contains(frame), "Full measured button inside foreground window")
+            XCTAssertGreaterThan(frame.width, 0)
+            XCTAssertGreaterThan(frame.height, 0)
+            XCTAssertEqual(app.keyboards.count, 0)
+            // Disabled controls intentionally are not isHittable. A genuine
+            // coordinate tap at their measured centre proves native suppression.
+            if button.isEnabled { XCTAssertTrue(button.isHittable) }
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        phase("ready", "Old: 0 / New: 0")
+        targetFrame = app.buttons["Save"].frame
+        tap("Save"); phase("old-tap", "Old: 1 / New: 0")
+        tap("Disable"); phase("disabled", "Old: 1 / New: 0")
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        tap("Save"); phase("disabled", "Old: 1 / New: 0")
+        tap("Enable latest"); phase("reenabled", "Old: 1 / New: 0")
+        tap("Save"); phase("new-tap-1", "Old: 1 / New: 1")
+        tap("Change label"); phase("renamed", "Old: 1 / New: 1")
+        XCTAssertEqual(app.buttons["Saved"].frame, targetFrame)
+        tap("Open page")
+        XCTAssertTrue(app.staticTexts["Button covered page"].waitForExistence(timeout: 15))
+        // Convert the previously measured root hit point to the app coordinate
+        // space. The covering page must own this touch rather than the old button.
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: targetFrame.midX - app.frame.minX, dy: targetFrame.midY - app.frame.minY)).tap()
+        tap("Return")
+        XCTAssertTrue(app.staticTexts["Button covered page"].waitForNonExistence(timeout: 15))
+        tap("Restore check"); phase("restored", "Old: 1 / New: 1")
+        tap("Saved"); phase("new-tap-2", "Old: 1 / New: 2")
+        tap("Remove"); phase("removed", "Old: 1 / New: 2")
+        XCTAssertTrue(app.buttons["Saved"].waitForNonExistence(timeout: 10))
+        tap("Finish")
+    }
+
+    func testNativelyScaffoldBottomSpacing() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let viewport = app.scrollViews["spacing-inspection"]
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30))
+        app.buttons["Top: off"].tap()
+        app.buttons["Bottom: off"].tap()
+        XCTAssertTrue(viewport.waitForExistence(timeout: 15))
+        func phase(_ name: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = viewport.value as? String,
+                    let s = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { return false }
+                return s["phase"] as? String == name && s["retained"] as? Bool == true
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, name)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "spacing-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("SPACING_UI \(name) \(String(describing: viewport.value))")
+        }
+        phase("bare-hidden")
+        app.buttons["Bar safe: off"].tap()
+        phase("safe-hidden")
+        app.buttons["Focus visible"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("spacing")
+        phase("safe-keyboard")
+        app.buttons["Bar safe: on"].tap()
+        phase("bare-keyboard")
+        app.buttons["Hide keyboard"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        phase("bare-hidden")
+        let increment = app.buttons["Increment"]
+        for _ in 0..<8 {
+            let frame = increment.frame
+            let visible = viewport.frame
+            if visible.contains(CGPoint(x: frame.midX, y: frame.midY)) { break }
+            let upper = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            let lower = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+            upper.press(forDuration: 0.1, thenDragTo: lower, withVelocity: .slow,
+                thenHoldForDuration: 0.2)
+        }
+        XCTAssertTrue(viewport.frame.contains(CGPoint(x: increment.frame.midX, y: increment.frame.midY)))
+        increment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Count: 1 / light"].waitForExistence(timeout: 10))
+        increment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    func testFlutterScaffoldBottomSpacing() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.comparison.nativelySpacingFlutterPublic")
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30))
+        app.buttons["Top: off"].tap()
+        app.buttons["Bottom: off"].tap()
+
+        func record(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "flutter-spacing-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("FLUTTER_SPACING_UI \(name) \(app.debugDescription)")
+        }
+
+        record("bare-hidden")
+        app.buttons["Bar safe: off"].tap()
+        XCTAssertTrue(app.buttons["Bar safe: on"].waitForExistence(timeout: 10))
+        record("safe-hidden")
+        app.buttons["Focus visible"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("spacing")
+        record("safe-keyboard")
+        app.buttons["Bar safe: on"].tap()
+        XCTAssertTrue(app.buttons["Bar safe: off"].waitForExistence(timeout: 10))
+        record("bare-keyboard")
+        app.buttons["Hide keyboard"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        record("bare-restored")
+    }
+
+    func testNativelyThemeRotation() {
+        let device = XCUIDevice.shared
+        let oldOrientation = device.orientation
+        let oldAppearance = device.appearance
+        defer {
+            device.orientation = oldOrientation
+            device.appearance = oldAppearance
+        }
+
+        device.orientation = .portrait
+        device.appearance = .light
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Natively theme demo"].waitForExistence(timeout: 30))
+
+        var count = 0
+        for mode in ["Light", "Dark"] {
+            app.buttons[mode].tap()
+            app.buttons["Increment"].tap()
+            count += 1
+            XCTAssertTrue(app.staticTexts["Count: \(count)"].waitForExistence(timeout: 10))
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                device.orientation = orientation
+                // XCTest waits for UIKit quiescence; movies capture the intervening frames.
+                XCTAssertTrue(app.staticTexts["Selected theme: \(mode.lowercased())"].exists)
+                XCTAssertTrue(app.staticTexts["Count: \(count)"].exists)
+                XCTAssertTrue(app.staticTexts["Local amber override"].exists)
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "rotation-\(mode)-\(orientation.rawValue)"
+                shot.lifetime = .keepAlways
+                add(shot)
+                print("ROTATION_UI \(mode) \(orientation.rawValue) \(app.debugDescription)")
+            }
+        }
+
+        app.buttons["Increment"].tap()
+        XCTAssertTrue(app.staticTexts["Count: 3"].waitForExistence(timeout: 10))
+        app.buttons["Light"].tap()
+        XCTAssertTrue(app.staticTexts["Selected theme: light"].waitForExistence(timeout: 10))
+    }
+
+    // External controls and real keyboard for the installed shared Dart target.
+    func testNativelyScaffoldManualReturn() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        if !app.scrollViews["scaffold-native-inspection"].exists { app.launch() }
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30))
+        // Other mounted checkpoints may have changed these public controls.
+        for title in ["Top: on", "Bottom: on", "SafeArea: on", "Height: 80"] {
+            if app.buttons[title].exists { app.buttons[title].tap() }
+        }
+        if app.staticTexts["Count: 0 / dark"].exists { app.buttons["Change theme"].tap() }
+        app.buttons["Resize: on"].tap()
+        app.buttons["Focus final"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let viewport = app.scrollViews.containing(.staticText,
+            identifier: "Natively Scaffold demo").firstMatch
+        let editor = app.textFields["Final editor"]
+        // Type through the current responder; do not ask XCTest to reveal it.
+        app.typeText("manual")
+        func settle() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = viewport.value as? String,
+                      let data = value.data(using: .utf8),
+                      let sample = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                else { return false }
+                return sample["dragging"] as? Bool == false &&
+                    sample["decelerating"] as? Bool == false
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed,
+                "Native inspection must prove the drag and deceleration ended")
+        }
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "manual-" + name; shot.lifetime = .keepAlways; add(shot)
+            print("SCAFFOLD_MANUAL \(name) viewport=\(viewport.frame) field=\(editor.frame) keyboard=\(app.keyboards.firstMatch.frame) native=\(String(describing: viewport.value))")
+        }
+        func drag(towardsEnd: Bool) {
+            let visibleHeight = min(viewport.frame.maxY,
+                app.keyboards.firstMatch.frame.minY) - viewport.frame.minY
+            let origin = viewport.coordinate(withNormalizedOffset: .zero)
+            let upper = origin.withOffset(CGVector(dx: viewport.frame.width * 0.5,
+                dy: visibleHeight * 0.25))
+            let lower = origin.withOffset(CGVector(dx: viewport.frame.width * 0.5,
+                dy: visibleHeight * 0.8))
+            (towardsEnd ? lower : upper).press(forDuration: 0.1,
+                thenDragTo: towardsEnd ? upper : lower,
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        capture("initial")
+        drag(towardsEnd: false)
+        drag(towardsEnd: false)
+        settle()
+        capture("away")
+        let away = editor.frame
+        // Quiescent screenshots after a real gesture verify the settled view.
+        capture("away-settled")
+        XCTAssertEqual(editor.frame, away, "No automatic replay after user scrolling")
+        for _ in 0..<4 { drag(towardsEnd: true) }
+        settle()
+        capture("returned")
+        XCTAssertLessThanOrEqual(editor.frame.maxY, app.keyboards.firstMatch.frame.minY + 1,
+            "The field must be reachable after release, outside elastic overscroll")
+        XCTAssertEqual(editor.value as? String, "manual")
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        viewport.swipeDown(velocity: .fast)
+        viewport.swipeDown(velocity: .fast)
+        app.buttons["Increment"].tap()
+    }
+
+    func testNativelyScaffoldBodyExtension() throws {
+        // Stop at the first failed requirement before using its geometry.
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.scrollViews["extension-root-inspection"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["Scaffold sheet demo"].exists,
+            "The paired flow must start on the fresh root, without a presented sheet")
+        var sheet = false
+        func viewport() -> XCUIElement {
+            app.scrollViews[sheet ? "extension-sheet-inspection" : "extension-root-inspection"]
+        }
+        func sample() throws -> [String: Any] {
+            let value = try XCTUnwrap(viewport().value as? String)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any])
+        }
+        func action(_ title: String) -> XCUIElement {
+            let buttons = app.buttons.matching(identifier: title).allElementsBoundByIndex
+            return buttons.last { $0.isHittable } ?? app.buttons[title].firstMatch
+        }
+        func tap(_ title: String) {
+            XCTAssertTrue(action(title).waitForExistence(timeout: 10), title)
+            if title.hasPrefix("Bar taps:") { action(title).tap(); return }
+            for attempt in 0...6 {
+                let target = action(title).frame
+                var visible = viewport().frame
+                if let s = try? sample(), let top = s["top"] as? [Double], top.count == 4 {
+                    let edge = top[1] + top[3]
+                    if edge > visible.minY { visible = CGRect(x: visible.minX, y: edge, width: visible.width, height: max(0, visible.maxY - edge)) }
+                }
+                if let s = try? sample(), let bottom = s["bottom"] as? [Double], bottom.count == 4 {
+                    visible.size.height = max(0, min(visible.maxY, bottom[1]) - visible.minY)
+                }
+                if app.keyboards.firstMatch.exists {
+                    visible.size.height = max(0, min(visible.maxY, app.keyboards.firstMatch.frame.minY) - visible.minY)
+                }
+                let point = target.intersection(visible)
+                if !point.isNull && point.height >= 8 && action(title).isHittable {
+                    action(title).coordinate(withNormalizedOffset: .zero)
+                      .withOffset(CGVector(dx: point.midX - target.minX, dy: point.midY - target.minY)).tap()
+                    return
+                }
+                XCTAssertGreaterThan(visible.height, 20, "Uncovered measured viewport for \(title)")
+                if attempt == 6 { break }
+                let origin = viewport().coordinate(withNormalizedOffset: .zero)
+                let earlier = target.midY < visible.midY
+                // Start in the measured viewport's middle, away from the
+                // controls near its top. Shorten the drag as the target nears
+                // the uncovered edge, rather than repeatedly overshooting it.
+                let distance = earlier
+                  ? visible.minY + target.height / 2 + 8 - target.midY
+                  : target.midY - (visible.maxY - target.height / 2 - 8)
+                let travel = min(visible.height * 0.45, max(40, distance))
+                let from = visible.midY
+                let to = from + (earlier ? travel : -travel)
+                let offset = (try? sample()["offset"] as? Double) ?? -1
+                print("EXTENSION_SCROLL \(title) attempt=\(attempt) target=\(target) uncovered=\(visible) offset=\(offset)")
+                origin.withOffset(CGVector(dx: visible.width * 0.1, dy: from - viewport().frame.minY))
+                  .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: visible.width * 0.1, dy: to - viewport().frame.minY)),
+                    withVelocity: .slow, thenHoldForDuration: 0.2)
+                settle()
+            }
+            XCTFail("No uncovered native hit point for \(title) after six scrolls")
+        }
+        func settle() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let s = try? sample() else { return false }
+                return s["dragging"] as? Bool == false && s["decelerating"] as? Bool == false
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+        }
+        func keyboardGeometryVisible() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (try? sample()["keyboardOverlap"] as? Double) ?? 0 > 0
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+        }
+        func geometry(_ name: String, extended: Bool, safe: Bool, tall: Bool = false) throws {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let s = try? sample(), let r = s["localRoute"] as? [Double],
+                  let b = s["localBody"] as? [Double], let top = s["localTop"] as? [Double],
+                  let bottom = s["localBottom"] as? [Double],
+                  r.count == 4, b.count == 4,
+                  top.count == 4, bottom.count == 4 else { return false }
+                let expectedY = r[1] + (extended && !safe ? 0 : (s["safeTop"] as? Double ?? 0) + (tall ? 80 : 56))
+                let k = s["keyboardOverlap"] as? Double ?? 0
+                let resize = s["resize"] as? Bool ?? true
+                let v = s["safeBottom"] as? Double ?? 0
+                let p = !resize && k > 0 ? v : max(0, v - k)
+                let d = bottom[3] + (s["barSafe"] as? Bool == true ? p : 0)
+                let e = r[1] + r[3] - max(resize ? k : 0, d)
+                let bodyEnd = s["bottomExtended"] as? Bool == true && !safe && (resize ? k : 0) <= d ? r[1] + r[3] : e
+                return abs(b[1] - expectedY) < 1 && abs(b[1] + b[3] - bodyEnd) < 1 &&
+                  abs(bottom[1] - (r[1] + r[3] - d)) < 1 &&
+                  abs(top[3] - (tall ? 80 : 56)) < 1 && s["dragging"] as? Bool == false && s["decelerating"] as? Bool == false
+            }, object: nil)
+            let result = XCTWaiter.wait(for: [expectation], timeout: 15)
+            XCTAssertEqual(result, .completed, name)
+            let s = try sample()
+            XCTAssertEqual(s["retained"] as? Bool, true)
+            let route = try XCTUnwrap((s["localRoute"] as? [Double]).flatMap {
+                $0.count == 4 ? $0 : nil
+            }, "Measured route rectangle for \(name)")
+            let bottom = try XCTUnwrap((s["localBottom"] as? [Double]).flatMap {
+                $0.count == 4 ? $0 : nil
+            }, "Measured bottom rectangle for \(name)")
+            let overlap = try XCTUnwrap(s["keyboardOverlap"] as? Double)
+            let resize = try XCTUnwrap(s["resize"] as? Bool)
+            let safeBar = try XCTUnwrap(s["barSafe"] as? Bool)
+            let v = try XCTUnwrap(s["safeBottom"] as? Double)
+            let p = !resize && overlap > 0 ? v : max(0, v - overlap)
+            let d = bottom[3] + (safeBar ? p : 0)
+            XCTAssertEqual(bottom[1] + d, route[1] + route[3], accuracy: 1)
+            XCTAssertEqual(bottom[3], try XCTUnwrap(s["independentTextHeight"] as? Double), accuracy: 1)
+            if overlap > d { XCTAssertGreaterThanOrEqual(bottom[1], route[1] + route[3] - overlap) }
+            let fab = try XCTUnwrap((s["localAction"] as? [Double]).flatMap {
+                $0.count == 4 ? $0 : nil
+            }, "Measured action rectangle for \(name)")
+            XCTAssertEqual(fab[1] + fab[3], route[1] + route[3] - max(resize ? overlap : 0, d) - 16, accuracy: 1)
+            print("EXTENSION_UI \(name) \(s)")
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "extension-" + name; shot.lifetime = .keepAlways; add(shot)
+        }
+        tap("Top: off"); tap("Bottom: off")
+        try geometry("root-default", extended: false, safe: false)
+        tap("Bottom extend: off"); try geometry("root-bottom-extended", extended: false, safe: false)
+        tap("Extend: off"); try geometry("root-extended", extended: true, safe: false)
+        XCTAssertTrue(action("Action: 0").isHittable)
+        tap("Action: 0")
+        XCTAssertTrue(action("Action: 1").waitForExistence(timeout:10))
+        tap("Bar taps: 0")
+        XCTAssertTrue(action("Bar taps: 1").waitForExistence(timeout: 10))
+        tap("SafeArea: off"); try geometry("root-safe", extended: true, safe: true)
+        tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("extended")
+        keyboardGeometryVisible()
+        try geometry("root-keyboard", extended: true, safe: true)
+        tap("Bar safe: off"); try geometry("root-safe-bar-keyboard", extended: true, safe: true)
+        tap("Resize: on"); try geometry("root-resize-false-keyboard", extended: true, safe: true)
+        tap("Resize: off"); tap("Bar safe: on")
+        tap("Height: 56"); try geometry("root-tall-keyboard", extended: true, safe: true, tall: true)
+        XCTAssertEqual(try sample()["focus"] as? Bool, true)
+        XCTAssertEqual(try sample()["text"] as? String, "extended")
+        XCTAssertEqual(try sample()["selection"] as? Int, 8)
+        tap("Focus final")
+        let finalField = app.textFields["Final editor"].firstMatch
+        let revealed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            finalField.isHittable && finalField.frame.maxY <= app.keyboards.firstMatch.frame.minY + 1
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [revealed], timeout: 10), .completed)
+        app.typeText("final")
+        XCTAssertEqual(finalField.value as? String, "final")
+        tap("Focus visible")
+        XCTAssertEqual(try sample()["text"] as? String, "extended")
+        let view = viewport(), origin = view.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: view.frame.width * 0.1, dy: view.frame.height * 0.8))
+          .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: view.frame.width * 0.1, dy: view.frame.height * 0.2)),
+            withVelocity: .slow, thenHoldForDuration: 0.2)
+        settle()
+        XCTAssertGreaterThan(try sample()["offset"] as? Double ?? 0, 0)
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        // Scroll back through real native gestures before using public controls.
+        for _ in 0..<4 { viewport().swipeDown(); settle() }
+        try geometry("root-hidden", extended: true, safe: true, tall: true)
+        tap("SafeArea: on"); try geometry("root-hidden-raw", extended: true, safe: false, tall: true)
+        tap("SafeArea: off")
+        tap("Extend: on"); try geometry("root-restored", extended: false, safe: true, tall: true)
+        tap("Open sheet"); sheet = true
+        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        XCTAssertLessThan(try XCTUnwrap(try sample()["localRoute"] as? [Double])[3], 874)
+        tap("Top: off"); tap("Bottom: off")
+        tap("Bottom extend: off"); try geometry("sheet-bottom-extended", extended:false, safe:false)
+        tap("Extend: off"); tap("SafeArea: off")
+        try geometry("sheet-extended", extended: true, safe: true)
+        tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("sheet")
+        keyboardGeometryVisible()
+        try geometry("sheet-keyboard", extended: true, safe: true)
+        XCTAssertEqual(try sample()["selection"] as? Int, 5)
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try geometry("sheet-hidden", extended: true, safe: true)
+        tap("SafeArea: on"); try geometry("sheet-hidden-raw", extended: true, safe: false)
+        tap("SafeArea: off")
+        tap("Extend: on"); try geometry("sheet-restored", extended: false, safe: true)
+        tap("Dismiss sheet"); sheet = false
+        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        XCTAssertEqual(try sample()["text"] as? String, "extended")
+        tap("Increment")
+    }
+
+    func testNativelyScaffoldFloatingAction() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.scrollViews["floating-root-inspection"].waitForExistence(timeout: 30))
+        var sheet = false
+        func viewport() -> XCUIElement {
+            app.scrollViews[sheet ? "floating-sheet-inspection" : "floating-root-inspection"]
+        }
+        func sample() throws -> [String: Any] {
+            let value = try XCTUnwrap(viewport().value as? String)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any])
+        }
+        func action(_ title: String) -> XCUIElement {
+            let buttons = app.buttons.matching(identifier: title).allElementsBoundByIndex
+            return buttons.last { $0.isHittable } ?? app.buttons[title].firstMatch
+        }
+        func tap(_ title: String) {
+            XCTAssertTrue(action(title).waitForExistence(timeout: 10), title)
+            action(title).tap()
+        }
+        func settle() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let s = try? sample() else { return false }
+                return s["dragging"] as? Bool == false && s["decelerating"] as? Bool == false
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+        }
+        func keyboardGeometryVisible() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (try? sample()["keyboardOverlap"] as? Double) ?? 0 > 0
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+        }
+        func geometry(_ name: String, bars: Bool, resize: Bool = true, identity: Bool = true) throws {
+            settle()
+            let s = try sample()
+            let r = try XCTUnwrap(s["localRoute"] as? [Double])
+            let a = try XCTUnwrap(s["localAction"] as? [Double])
+            XCTAssertEqual(a.count, 4)
+            guard a.count == 4 else { return }
+            let obstruction = try XCTUnwrap(s["keyboardOverlap"] as? Double)
+            let residual = max(0, (s["safeBottom"] as? Double ?? 0) - obstruction)
+            let bottom = try XCTUnwrap(s["localBottom"] as? [Double])
+            if bars { XCTAssertEqual(bottom.count, 4) }
+            let d = bars && bottom.count == 4 ? bottom[3] : 0
+            XCTAssertEqual(a[0] + a[2], r[0] + r[2] - 16, accuracy: 1)
+            XCTAssertEqual(a[1] + a[3], r[1] + r[3] - max(resize ? obstruction : 0, d) - (bars ? 0 : residual) - 16, accuracy: 1)
+            XCTAssertEqual(a[2], 112, accuracy: 1); XCTAssertEqual(a[3], 48, accuracy: 1)
+            XCTAssertEqual(s["bodyRetained"] as? Bool, true)
+            if identity { XCTAssertEqual(s["actionRetained"] as? Bool, true) }
+            print("FLOAT_UI \(name) \(s)")
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "floating-" + name; shot.lifetime = .keepAlways; add(shot)
+        }
+        func drag(end: Bool) {
+            let view = viewport(), origin = view.coordinate(withNormalizedOffset: .zero)
+            let upper = origin.withOffset(CGVector(dx: view.frame.width * 0.2, dy: view.frame.height * 0.2))
+            let lower = origin.withOffset(CGVector(dx: view.frame.width * 0.2, dy: view.frame.height * 0.8))
+            (end ? lower : upper).press(forDuration: 0.1, thenDragTo: end ? upper : lower,
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+            settle()
+        }
+        try geometry("root-body-only", bars: false)
+        for _ in 0..<3 { drag(end: true) }
+        let body = action("Body taps: 0"), floating = action("Action: 0")
+        XCTAssertTrue(body.frame.contains(CGPoint(x: floating.frame.midX, y: floating.frame.midY)), "Real overlap required")
+        floating.tap()
+        XCTAssertTrue(action("Action: 1").waitForExistence(timeout: 10))
+        XCTAssertTrue(action("Body taps: 0").exists, "Floating tap must not dispatch to body")
+        body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 24, dy: body.frame.height / 2)).tap()
+        XCTAssertTrue(action("Body taps: 1").waitForExistence(timeout: 10))
+        for _ in 0..<3 { drag(end: false) }
+        tap("Top: off"); tap("Bottom: off"); try geometry("root-bars", bars: true)
+        tap("Height: 56"); try geometry("root-tall", bars: true)
+        tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("floating")
+        try geometry("root-keyboard", bars: true)
+        tap("Change theme")
+        let focused = try sample()
+        XCTAssertEqual(focused["focus"] as? Bool, true)
+        XCTAssertEqual(focused["text"] as? String, "floating")
+        XCTAssertEqual(focused["selection"] as? Int, 8)
+        tap("Resize: on")
+        keyboardGeometryVisible()
+        try geometry("root-no-resize", bars: true, resize: false)
+        tap("Resize: off")
+        try geometry("root-resize-restored", bars: true)
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try geometry("root-hidden", bars: true)
+        tap("Floating: on")
+        XCTAssertFalse(action("Action: 1").exists)
+        XCTAssertEqual(try sample()["bodyRetained"] as? Bool, true)
+        tap("Floating: off")
+        tap("Open sheet"); sheet = true
+        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        try geometry("sheet-body-only", bars: false)
+        tap("Top: off"); tap("Bottom: off"); try geometry("sheet-bars", bars: true)
+        tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("sheet")
+        keyboardGeometryVisible()
+        try geometry("sheet-keyboard", bars: true)
+        XCTAssertEqual(try sample()["focus"] as? Bool, true)
+        XCTAssertEqual(try sample()["selection"] as? Int, 5)
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try geometry("sheet-hidden", bars: true)
+        tap("Dismiss sheet"); sheet = false
+        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        XCTAssertEqual(try sample()["text"] as? String, "floating")
+        tap("Increment")
+        // The mounted inspector verifies this terminal marker before its
+        // runner tears down the application.
+    }
+
+    func testNativelyScaffoldDemo() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30),
+                      "Install lib/scaffold_demo.dart, not Counter main.dart")
+        func capture(_ name: String) {
+            let a = XCTAttachment(screenshot: app.screenshot())
+            a.name = "scaffold-" + name; a.lifetime = .keepAlways; add(a)
+            print("SCAFFOLD_UI \(name) \(app.debugDescription)")
+        }
+        func tap(_ name: String) throws {
+            let matches = viewport().buttons.matching(identifier: name)
+            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+            let button = try XCTUnwrap(matches.allElementsBoundByIndex.first { $0.isHittable },
+                                       "A visible control is required: " + name)
+            button.tap()
+        }
+        var inSheet = false
+        func viewport() -> XCUIElement {
+            app.scrollViews.containing(.staticText, identifier:
+                inSheet ? "Scaffold sheet demo" : "Natively Scaffold demo").firstMatch
+        }
+        try tap("Without Scaffold")
+        XCTAssertTrue(app.buttons["Body-only Scaffold"].waitForExistence(timeout: 10))
+        try tap("Body-only Scaffold")
+        try tap("Increment")
+        XCTAssertTrue(app.staticTexts["Count: 1 / light"].waitForExistence(timeout: 10))
+        let initialViewport = viewport().frame
+        let firstY = app.staticTexts["Natively Scaffold demo"].frame.minY
+        capture("body-only")
+        try tap("Top: off"); try tap("Bottom: off")
+        let top = app.staticTexts["Generic top slot"]
+        let bottom = app.staticTexts["Generic bottom slot"]
+        XCTAssertTrue(bottom.waitForExistence(timeout: 10))
+        XCTAssertEqual(top.frame.height, 56, accuracy: 1)
+        XCTAssertEqual(top.frame.minY, firstY, accuracy: 1)
+        XCTAssertGreaterThan(bottom.frame.height, 0)
+        XCTAssertEqual(viewport().frame.minY, top.frame.maxY, accuracy: 1)
+        XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
+        try tap("Height: 56")
+        XCTAssertTrue(app.buttons["Height: 80"].waitForExistence(timeout: 10))
+        XCTAssertEqual(top.frame.height, 80, accuracy: 1)
+        try tap("SafeArea: off")
+        XCTAssertTrue(app.buttons["SafeArea: on"].waitForExistence(timeout: 10))
+        XCTAssertEqual(viewport().frame.minY, top.frame.maxY, accuracy: 1)
+        try tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let visible = app.textFields["Visible editor"]
+        visible.typeText("retained")
+        capture("resize-keyboard")
+        XCTAssertEqual(bottom.frame.maxY, app.frame.maxY, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(bottom.frame.minY, app.keyboards.firstMatch.frame.minY)
+        XCTAssertEqual(viewport().frame.maxY,
+            min(app.keyboards.firstMatch.frame.minY, bottom.frame.minY), accuracy: 1)
+        visible.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try tap("Resize: on")
+        try tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        // Bare Text remains anchored; resize false leaves body geometry at D.
+        XCTAssertEqual(bottom.frame.maxY, app.frame.maxY, accuracy: 1)
+        XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
+        capture("no-resize-keyboard")
+        visible.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try tap("Change theme")
+        XCTAssertTrue(app.staticTexts["Count: 1 / dark"].waitForExistence(timeout: 10))
+        XCTAssertEqual(visible.value as? String, "retained")
+        try tap("Resize: off")
+        try tap("Focus final")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let final = app.textFields["Final editor"]
+        XCTAssertTrue(final.waitForExistence(timeout: 10), app.debugDescription)
+        final.typeText("last")
+        XCTAssertLessThanOrEqual(final.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
+        capture("final-editor")
+        final.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        // Genuine native scrolling returns to the existing controls.
+        viewport().swipeDown(velocity: .fast)
+        viewport().swipeDown(velocity: .fast)
+        try tap("Open sheet")
+        XCTAssertTrue(app.staticTexts["Scaffold sheet demo"].waitForExistence(timeout: 15),
+                      app.debugDescription)
+        inSheet = true
+        XCTAssertLessThan(viewport().frame.height, initialViewport.height)
+        capture("sheet")
+        try tap("Top: off"); try tap("Bottom: off")
+        try tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        viewport().textFields["Visible editor"].typeText("sheet\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try tap("Dismiss sheet")
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Count: 1 / dark"].exists)
+        capture("returned")
+    }
+
+    // Drives the installed public Dart demo, not the UIKit control application.
+    func testNativelyThemeDemoSmoke() {
+        let device = XCUIDevice.shared
+        let previousAppearance = device.appearance
+        defer { device.appearance = previousAppearance }
+
+        device.appearance = .light
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Natively theme demo"].waitForExistence(timeout: 30),
+                      "Install lib/theme_demo.dart before running this smoke check")
+
+        func observe(_ name: String, system: String, selected: String, count: Int) {
+            XCTAssertTrue(app.staticTexts["System brightness: \(system)"]
+                .waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(app.staticTexts["Selected theme: \(selected)"]
+                .waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(app.staticTexts["Count: \(count)"].exists, app.debugDescription)
+            XCTAssertTrue(app.staticTexts["Local amber override"].exists)
+            XCTAssertTrue(app.staticTexts["Outside the local scope"].exists)
+
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "theme-demo-\(name)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("THEME_DEMO \(name) system=\(system) selected=\(selected) count=\(count)")
+        }
+
+        observe("initial-light", system: "light", selected: "light", count: 0)
+        app.buttons["Increment"].tap()
+        XCTAssertTrue(app.staticTexts["Count: 1"].waitForExistence(timeout: 10))
+        device.appearance = .dark
+        observe("system-dark", system: "dark", selected: "dark", count: 1)
+        device.appearance = .light
+        observe("system-light", system: "light", selected: "light", count: 1)
+
+        app.buttons["Light"].tap()
+        device.appearance = .dark
+        observe("explicit-light-os-dark", system: "dark", selected: "light", count: 1)
+        app.buttons["Dark"].tap()
+        device.appearance = .light
+        observe("explicit-dark-os-light", system: "light", selected: "dark", count: 1)
+        app.buttons["System"].tap()
+        observe("return-system-light", system: "light", selected: "light", count: 1)
+    }
+
     override func setUp() {
         super.setUp()
         UIApplication.shared.isIdleTimerDisabled = true
@@ -1054,5 +3620,640 @@ final class ControlTests: XCTestCase {
         let popped = root.waitForExistence(timeout: 4) && !detail.exists
         print("CONTROL_CONTENT_RESULT hidden=\(hidden) popped=\(popped)")
         XCTAssertEqual(popped, expectedPop)
+    }
+
+    // Requires the retained SearchRemovalTimingFixture.dart.txt diagnostic target.
+    // Retained diagnostic source: adaptive-search/SearchRemovalTimingFixture.dart.txt.
+    func testSearchActivationAfterRemovalPreparation() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        for route in ["Open page", "Open sheet"] {
+            XCTAssertTrue(button(route).waitForExistence(timeout: 20))
+            button(route).tap()
+            XCTAssertTrue(button("Remove with late search").waitForExistence(timeout: 10))
+            button("Remove with late search").tap()
+            XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+            XCTAssertFalse(app.searchFields.firstMatch.exists)
+            XCTAssertFalse(app.keyboards.firstMatch.exists)
+            XCTAssertTrue(button("Open page").isHittable)
+
+            // Exercise the surviving route, then reopen real results to prove
+            // no retired handoff can consume the next page's callbacks.
+            button("Open page").tap()
+            XCTAssertTrue(button("Open search").waitForExistence(timeout: 10))
+            button("Open search").tap()
+            let annual = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Annual report clicks")).firstMatch
+            XCTAssertTrue(annual.waitForExistence(timeout: 8))
+            let count = Int(annual.label.components(separatedBy: " ").last!)!
+            annual.tap()
+            XCTAssertTrue(button("Annual report clicks \(count + 1)").waitForExistence(timeout: 5))
+            button("Remove owner").tap()
+            XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+            XCTAssertTrue(button("Open page").isHittable)
+            XCTAssertFalse(app.searchFields.firstMatch.exists)
+            print("LATE_SEARCH_REMOVAL route=\(route) survived and current callback activated once")
+        }
+    }
+
+    // Requires lib/search_lifecycle_acceptance.dart, separate from the owner example.
+    func testSearchDartPageAndSheetLifecycle() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        for route in ["Open page", "Open sheet"] {
+            for mode in ["Remove owner", "Theme and remove", "Open theme remove", "Close theme remove", "Open cancel remove"] {
+                XCTAssertTrue(button(route).waitForExistence(timeout: 20))
+                button(route).tap()
+                XCTAssertTrue(button("Open search").waitForExistence(timeout: 10))
+                if !mode.hasPrefix("Open ") {
+                    button("Open search").tap()
+                    XCTAssertTrue(button("Change theme").waitForExistence(timeout: 8))
+                    let resultsState = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Results state ")).firstMatch.label
+                    button("Change theme").tap()
+                    XCTAssertTrue(app.staticTexts[resultsState].exists, "Theme keeps the results State")
+                    XCTAssertTrue(button("Change style").isHittable)
+                    button("Change style").tap()
+                    button("Change style").tap()
+
+                    let annual = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Annual report clicks")).firstMatch
+                    XCTAssertTrue(annual.isHittable)
+                    let count = Int(annual.label.components(separatedBy: " ").last!)!
+                    annual.tap()
+                    XCTAssertTrue(button("Annual report clicks \(count + 1)").waitForExistence(timeout: 5))
+                    if mode == "Remove owner" {
+                        let editor = app.searchFields.firstMatch
+                        XCTAssertTrue(editor.isHittable)
+                        editor.tap()
+                        editor.typeText("annual")
+                        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+                        XCTAssertEqual(editor.value as? String, "annual")
+                    }
+                }
+                XCTAssertTrue(button(mode).waitForExistence(timeout: 5))
+                button(mode).tap()
+                XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+                let noKeyboard = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !app.keyboards.firstMatch.exists }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [noKeyboard], timeout: 5), .completed)
+                XCTAssertFalse(app.searchFields.firstMatch.exists, "No orphan native search editor")
+                XCTAssertTrue(button("Open page").isHittable, "Underlying page regains interaction")
+                print("DART_SEARCH_LIFECYCLE route=\(route) mode=\(mode) passed")
+            }
+        }
+    }
+    // Independent lifetime observation. The async-results test below remains required.
+    func testSearchResultsCloseReopenWithoutQuery() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        func button(_ text: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "results-lifecycle-isolated-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        for generation in 1...2 {
+            button("Open search").tap()
+            XCTAssertTrue(app.staticTexts["Results generation \(generation)"].waitForExistence(timeout: 8))
+            capture("opened-\(generation)")
+            XCTAssertTrue(button("Close search").isHittable)
+            button("Close search").tap()
+            XCTAssertTrue(button("Inspect lifetimes").waitForExistence(timeout: 8))
+            button("Inspect lifetimes").tap()
+            XCTAssertTrue(app.staticTexts["Mounted \(generation) disposed \(generation) listeners 0"].waitForExistence(timeout: 5), app.debugDescription)
+            capture("closed-\(generation)")
+        }
+        button("Reverse opening").tap()
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            button("Inspect lifetimes").isHittable && !app.searchFields.firstMatch.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 8), .completed)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(app.staticTexts["Mounted 3 disposed 3 listeners 0"].waitForExistence(timeout: 5), app.debugDescription)
+        capture("interrupted-opening")
+        button("Open search").tap()
+        XCTAssertTrue(app.staticTexts["Results generation 4"].waitForExistence(timeout: 8))
+        XCTAssertTrue(button("Close search").isHittable)
+        capture("usable-after-interruption")
+    }
+
+    // Observational run; the existing hidden-completion acceptance remains separate.
+    func testSearchResultsOpeningReversalObservation() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        let reverse = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Reverse opening")).firstMatch
+        XCTAssertTrue(reverse.waitForExistence(timeout: 30))
+        reverse.tap()
+        let observable = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            app.staticTexts["Results generation 1"].exists ||
+                app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Inspect lifetimes")).firstMatch.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [observable], timeout: 8), .completed)
+        print("RESULTS_REVERSAL_APPLICATION \(app.debugDescription)")
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "results-opening-reversal-observed"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    // Separate results-lifecycle fixture, not the owner's example.
+    func testSearchResultsDisposalLifecycle() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        func button(_ text: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
+        }
+        func text(_ value: String) -> XCUIElement { app.staticTexts[value] }
+        func waitForDismissal(_ generation: Int) {
+            let completed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                !text("Results generation \(generation)").exists && button("Inspect lifetimes").isHittable
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 8), .completed)
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "results-lifecycle-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        button("Open search").tap()
+        XCTAssertTrue(text("Results generation 1").waitForExistence(timeout: 8))
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("report")
+        let report = button("Report report clicks 0")
+        XCTAssertTrue(report.waitForExistence(timeout: 8))
+        report.tap()
+        XCTAssertTrue(button("Report report clicks 1").waitForExistence(timeout: 5))
+        capture("first-results")
+        button("Close search").tap()
+        waitForDismissal(1)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 1 disposed 1 listeners 0").waitForExistence(timeout: 5))
+        capture("released")
+        button("Hidden theme").tap()
+        XCTAssertTrue(text("Mounted 1 disposed 1 listeners 0").waitForExistence(timeout: 5))
+        button("Open search").tap()
+        XCTAssertTrue(text("Results generation 2").waitForExistence(timeout: 8))
+        // UIKit clears the query on native dismissal. Results disposal must not
+        // add a query reset or require retention contrary to that native policy.
+        XCTAssertTrue(button("Report  clicks 1").waitForExistence(timeout: 8))
+        button("Active theme").tap()
+        XCTAssertTrue(text("Results generation 2").waitForExistence(timeout: 5))
+        capture("fresh-reopen")
+        button("Close search").tap()
+        waitForDismissal(2)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 2 disposed 2 listeners 0").waitForExistence(timeout: 5))
+        button("Reverse opening").tap()
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            button("Inspect lifetimes").isHittable && !text("Results generation 3").exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 8), .completed)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 3 disposed 3 listeners 0").waitForExistence(timeout: 5), app.debugDescription)
+        capture("interrupted-release")
+        button("Open search").tap()
+        XCTAssertTrue(text("Results generation 4").waitForExistence(timeout: 8))
+        capture("usable-after-interruption")
+        button("Close and reopen").tap()
+        XCTAssertTrue(text("Results generation 5").waitForExistence(timeout: 8))
+        XCTAssertFalse(text("Results generation 4").exists)
+        button("Replace controller").tap()
+        XCTAssertTrue(text("Results generation 5").waitForExistence(timeout: 5))
+        let replacementField = app.searchFields.firstMatch
+        replacementField.tap()
+        replacementField.typeText("current")
+        let current = button("Report current clicks 1")
+        XCTAssertTrue(current.waitForExistence(timeout: 8))
+        current.tap()
+        XCTAssertTrue(button("Report current clicks 2").waitForExistence(timeout: 5))
+        capture("rapid-reopen-replaced-controller")
+        button("Close search").tap()
+        waitForDismissal(5)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 5 disposed 5 listeners 0").waitForExistence(timeout: 5))
+    }
+
+    /// The fixture consumes its presentation-local safe area for every state.
+    func testSearchQueryResultsSafeArea() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        func verify(_ label: String, resultButton: Bool = false) {
+            button("Open search").tap()
+            let message = resultButton ? button(label) : app.staticTexts[label]
+            XCTAssertTrue(message.waitForExistence(timeout: 10), app.debugDescription)
+            let statusBar = XCUIApplication(bundleIdentifier: "com.apple.springboard").statusBars.firstMatch
+            XCTAssertTrue(statusBar.exists, app.debugDescription)
+            XCTAssertGreaterThanOrEqual(message.frame.minY, statusBar.frame.maxY)
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame))
+            XCTAssertTrue(message.isHittable, app.debugDescription)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "query-safe-area-" + label
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            button("close").tap()
+            let closed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                button("Inspect counts").isHittable && !button("close").exists && !app.keyboards.firstMatch.exists
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 10), .completed)
+        }
+
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        verify("Report document 1", resultButton: true)
+        button("Pending query").tap()
+        verify("Loading documents")
+        button("Error query").tap()
+        verify("Unable to load documents")
+        button("Empty query").tap()
+        verify("No documents")
+    }
+
+    /// Full query-builder fixture, including Text/ListView replacement.
+    func testSearchQueryRetentionComposition() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        func wait(_ label: String) {
+            XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 10), app.debugDescription)
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "query-retention-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func open(_ expected: String) {
+            button("Open search").tap()
+            XCTAssertTrue(button(expected).waitForExistence(timeout: 10) || app.staticTexts[expected].exists, app.debugDescription)
+        }
+        func close() {
+            let cancel = button("close")
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), app.debugDescription)
+            cancel.tap()
+            let completed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                button("Inspect counts").isHittable && !button("close").exists && !app.keyboards.firstMatch.exists
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 10), .completed, app.debugDescription)
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        open("Report document 1")
+        button("Report document 1").tap()
+        capture("populated")
+        close()
+        button("Hidden Team query").tap()
+        button("Inspect counts").tap()
+        wait("Mounts 1 disposals 0 retain true")
+        open("Team document 1")
+        capture("latest-query")
+        close()
+        button("Error query").tap()
+        open("Unable to load documents")
+        capture("error")
+        close()
+        button("Empty query").tap()
+        open("No documents")
+        capture("empty")
+        close()
+        button("Pending query").tap()
+        open("Loading documents")
+        close()
+        button("Complete requests").tap()
+        button("Hidden Team query").tap()
+        open("Team document 1")
+        close()
+        button("Pending error query").tap()
+        open("Loading documents")
+        close()
+        button("Hidden Team query").tap()
+        open("Team document 1")
+        close()
+        button("Complete requests").tap()
+        // UIKit may clear the native query on dismissal; supply the fixture's
+        // current application query before observing the stale failure.
+        button("Hidden Team query").tap()
+        open("Team document 1")
+        close()
+        button("Replace controller").tap()
+        open("Replacement document 1")
+        close()
+        button("Toggle retention").tap()
+        button("Inspect counts").tap()
+        wait("Mounts 1 disposals 1 retain false")
+        button("Pending query").tap()
+        open("Loading documents")
+        close()
+        button("Inspect counts").tap()
+        wait("Mounts 2 disposals 2 retain false")
+        button("Complete requests").tap()
+        button("Replace controller").tap()
+        open("Replacement document 1")
+        close()
+        button("Inspect counts").tap()
+        wait("Mounts 3 disposals 3 retain false")
+        capture("disposed")
+    }
+
+    func testSearchQueryRetainedOwnerRemoval() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        button("Open search").tap()
+        XCTAssertTrue(button("Report document 1").waitForExistence(timeout: 10))
+        button("close").tap()
+        let completed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            button("Inspect counts").isHittable && !button("close").exists && !app.keyboards.firstMatch.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 10), .completed)
+        button("Inspect counts").tap()
+        XCTAssertTrue(app.staticTexts["Mounts 1 disposals 0 retain true"].waitForExistence(timeout: 5))
+        button("Toggle owner").tap()
+        button("Inspect counts").tap()
+        XCTAssertTrue(app.staticTexts["Mounts 1 disposals 1 retain true"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.searchFields.firstMatch.exists, app.debugDescription)
+        button("Toggle owner").tap()
+        button("Replace controller").tap()
+        button("Open search").tap()
+        XCTAssertTrue(button("Replacement document 1").waitForExistence(timeout: 10))
+        button("Replacement document 1").tap()
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "query-retention-new-owner"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+}
+
+final class PageViewAcceptanceTests: XCTestCase {
+    func testUIKitPagingReference() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-paging-reference"]
+        app.launch()
+
+        let open = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        open.tap()
+        wait(app, "UIKit page 2.000")
+        let next = app.buttons["Accessibility next page"]
+        next.tap()
+        XCTAssertEqual(next.value as? String, "Unhandled")
+        wait(app, "UIKit page 2.000")
+
+        performEdgeBack(app)
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+    }
+
+
+    func testNativePagingAndNestedScrolling() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: ProcessInfo.processInfo.environment["NATIVELY_PAGE_APP_ID"]
+            ?? "com.natively.example.counter")
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+        app.launch()
+
+        let open = app.buttons["Open pager"]
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        open.tap()
+        wait(app, "Page 0.000")
+
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 8))
+        drag(scroll, from: (0.72, 0.48), to: (0.48, 0.48), velocity: .slow, hold: 0.35)
+        wait(app, "Page 0.000")
+        let fractional = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Fraction '")).firstMatch
+        let sample = Double(fractional.label.dropFirst("Fraction ".count))
+        XCTAssertGreaterThan(sample ?? 0, 0.10)
+        XCTAssertLessThan(sample ?? 1, 0.49)
+        print("PAGE_VIEW partial-release maximum=\(sample ?? -1)")
+
+        drag(scroll, from: (0.82, 0.50), to: (0.18, 0.50), velocity: .fast, hold: 0.05)
+        wait(app, "Page 1.000")
+        wait(app, "Changes 1")
+
+        let slide = app.staticTexts["Details 2"]
+        let before = slide.frame.minY
+        drag(scroll, from: (0.56, 0.81), to: (0.49, 0.26), velocity: .slow, hold: 0.1)
+        XCTAssertLessThan(slide.frame.minY, before - 20)
+        wait(app, "Page 1.000")
+
+        app.buttons["Continue"].tap()
+        wait(app, "Page 2.000")
+        wait(app, "Changes 1,2")
+
+        device.orientation = .landscapeLeft
+        wait(app, "Page 2.000")
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        XCTAssertTrue(app.staticTexts["Slide 3"].exists)
+
+        device.orientation = .portrait
+        wait(app, "Page 2.000")
+        XCTAssertLessThan(app.frame.width, app.frame.height)
+        wait(app, "Changes 1,2")
+
+        performEdgeBack(app)
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+    }
+
+    private func performEdgeBack(_ app: XCUIApplication) {
+        let left = app.coordinate(withNormalizedOffset: .init(dx: 0.005, dy: 0.57))
+        let right = app.coordinate(withNormalizedOffset: .init(dx: 0.85, dy: 0.57))
+        left.press(forDuration: 0.1, thenDragTo: right, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+
+    private func drag(_ scroll: XCUIElement, from: (CGFloat, CGFloat), to: (CGFloat, CGFloat),
+                      velocity: XCUIGestureVelocity, hold: TimeInterval) {
+        let start = scroll.coordinate(withNormalizedOffset: .init(dx: from.0, dy: from.1))
+        let end = scroll.coordinate(withNormalizedOffset: .init(dx: to.0, dy: to.1))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: velocity, thenHoldForDuration: hold)
+    }
+
+    private func wait(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 8), label, file: file, line: line)
+    }
+}
+
+final class ImplicitAnimationAcceptanceTests: XCTestCase {
+    func testSystemReduceMotionCommitsInShortRun() {
+        continueAfterFailure = false
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+
+        let reduceMotion = settings.switches["Reduce Motion"]
+        let motion = settings.cells.containing(.staticText, identifier: "Motion").firstMatch
+        if !reduceMotion.exists {
+            if !motion.exists {
+                let accessibility = settings.cells.containing(.staticText, identifier: "Accessibility").firstMatch
+                for _ in 0..<4 where !accessibility.isHittable { settings.swipeUp() }
+                XCTAssertTrue(accessibility.isHittable)
+                accessibility.tap()
+            }
+            XCTAssertTrue(motion.waitForExistence(timeout: 4))
+            motion.tap()
+        }
+
+        XCTAssertTrue(reduceMotion.waitForExistence(timeout: 4))
+        let wasOn = reduceMotion.value as? String == "1"
+        let toggle = reduceMotion.coordinate(withNormalizedOffset: .init(dx: 0.92, dy: 0.5))
+        NSLog("IMPLICIT_LAYOUT iOS Reduce Motion initial=%@", String(describing: reduceMotion.value))
+        addTeardownBlock {
+            settings.activate()
+            if (reduceMotion.value as? String == "1") != wasOn { toggle.tap() }
+            settings.terminate()
+        }
+        if !wasOn { toggle.tap() }
+        XCTAssertTrue(wait(2) { reduceMotion.value as? String == "1" }, "Settings did not enable Reduce Motion")
+
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+        XCTAssertTrue(app.staticTexts["System motion reduced"].exists)
+        let moving = app.buttons["Moving"]
+        let origin = moving.frame.minX
+        XCTAssertTrue(app.staticTexts["Ends 0"].exists)
+        app.buttons["Grow"].tap()
+        XCTAssertTrue(app.staticTexts["Ends 1"].waitForExistence(timeout: 2))
+        XCTAssertEqual(moving.frame.minX - origin, 176, accuracy: 2)
+    }
+
+    func testSharedLayoutRetargetAndNativeHit() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        let moving = app.buttons["Moving"]
+        let stack = app.staticTexts["Stack"]
+        let origin = moving.frame
+        let stackOrigin = stack.frame
+        XCTAssertTrue(moving.isHittable)
+        XCTAssertTrue(app.staticTexts["Ends 0"].exists)
+
+        app.buttons["Grow"].tap()
+        XCTAssertTrue(wait(4.8) {
+            let delta = moving.frame.minX - origin.minX
+            return delta >= 95 && delta < 176
+        }, "The sibling should cross an intermediate layout position")
+        let duringGrowth = moving.frame
+        let stackDuring = stack.frame
+        XCTAssertGreaterThan(stackDuring.minX, stackOrigin.minX + 20)
+        XCTAssertTrue(app.staticTexts["Ends 0"].exists)
+        let point = app.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: duringGrowth.midX, dy: duringGrowth.midY))
+        point.tap()
+        XCTAssertTrue(app.staticTexts["Hits 1"].waitForExistence(timeout: 2))
+
+        let beforeRetarget = moving.frame.minX
+        app.buttons["Retarget"].tap()
+        XCTAssertTrue(wait(2) {
+            let x = moving.frame.minX
+            return x < beforeRetarget - 3 && x > origin.minX + 68
+        }, "Retarget should move back through an intermediate position")
+        XCTAssertTrue(app.staticTexts["Ends 1"].waitForExistence(timeout: 7))
+        XCTAssertEqual(moving.frame.minX - origin.minX, 64, accuracy: 2)
+        NSLog("IMPLICIT_LAYOUT iOS sibling x %.1f -> %.1f -> %.1f; Stack x %.1f -> %.1f",
+              origin.minX, duringGrowth.minX, moving.frame.minX,
+              stackOrigin.minX, stackDuring.minX)
+    }
+
+    private func wait(_ timeout: TimeInterval, _ check: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        repeat {
+            if check() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        } while Date() < end
+        return false
+    }
+}
+
+final class FreshLineAnimatedDecorationAcceptanceTests: XCTestCase {
+    func testOnboardingContinueRequestsRoundedIndicatorTransition() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.example.freshline")
+        app.launch()
+        defer { app.terminate() }
+
+        let next = app.buttons["Continue"]
+        for _ in 0..<3 where !next.isHittable { app.swipeUp() }
+        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        XCTAssertTrue(next.isHittable)
+        let move = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Move it before")
+        ).firstMatch
+        let nextTitle = move.isHittable ? "Get paid when" : "Move it before"
+
+        let first = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        first.name = "Indicator before Continue"
+        first.lifetime = .keepAlways
+        add(first)
+
+        next.tap()
+        let moved = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", nextTitle)
+        ).firstMatch
+        XCTAssertTrue(moved.waitForExistence(timeout: 5))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.85))
+        XCTAssertTrue(moved.isHittable)
+
+        let second = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        second.name = "Indicator after Continue"
+        second.lifetime = .keepAlways
+        add(second)
+    }
+}
+
+final class DividerPaintAcceptanceTests: XCTestCase {
+    func testMountedDividerThemeUpdate() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        defer { app.terminate() }
+
+        func capture(_ name: String) {
+            let result = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            result.name = name
+            result.lifetime = .keepAlways
+            add(result)
+        }
+
+        XCTAssertTrue(app.staticTexts["Divider theme"].waitForExistence(timeout: 8))
+        capture("divider-before")
+
+        app.buttons["Switch divider theme"].tap()
+        XCTAssertTrue(app.staticTexts["Updated divider theme"].waitForExistence(timeout: 6))
+        capture("divider-after")
     }
 }

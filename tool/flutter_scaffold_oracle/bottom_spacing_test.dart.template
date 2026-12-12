@@ -1,0 +1,85 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Bottom extends StatelessWidget {
+  const _Bottom({required this.safe, required this.observed});
+
+  final bool safe;
+  final List<double> observed;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context);
+    observed.addAll([
+      m.padding.left,
+      m.padding.top,
+      m.padding.right,
+      m.padding.bottom,
+      m.viewPadding.bottom,
+      m.viewInsets.bottom,
+    ]);
+    const text = Text(
+      'Generic bottom slot',
+      key: ValueKey('text'),
+      style: TextStyle(fontSize: 16, fontFamily: 'Ahem', height: 1),
+    );
+    return SizedBox(
+      key: const ValueKey('bottom'),
+      child: safe ? const SafeArea(top: false, child: text) : text,
+    );
+  }
+}
+
+void main() {
+  testWidgets('generic bottom slot measures only supplied composition', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final cases = <Map<String, Object>>[];
+    for (final c in [
+      ('hidden', 20.0, 0.0),
+      ('partial', 10.0, 10.0),
+      ('full', 0.0, 300.0),
+    ]) {
+      for (final safe in [false, true]) {
+        final observed = <double>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(
+                size: const Size(400, 800),
+                padding: EdgeInsets.fromLTRB(3, 24, 4, c.$2),
+                viewPadding: const EdgeInsets.fromLTRB(3, 24, 4, 20),
+                viewInsets: EdgeInsets.only(bottom: c.$3),
+              ),
+              child: Scaffold(
+                body: const SizedBox.expand(key: ValueKey('body')),
+                bottomNavigationBar: _Bottom(safe: safe, observed: observed),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        List<double> rect(String key) {
+          final r = tester.getRect(find.byKey(ValueKey(key)));
+          return [r.left, r.top, r.width, r.height];
+        }
+
+        cases.add({
+          'name': c.$1,
+          'safe': safe,
+          'text': rect('text'),
+          'bottom': rect('bottom'),
+          'body': rect('body'),
+          'bottomMedia': observed.sublist(0, 6),
+        });
+      }
+    }
+    print('NATIVELY_SCAFFOLD_ORACLE=${jsonEncode({'cases': cases})}');
+  });
+}

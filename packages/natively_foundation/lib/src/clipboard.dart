@@ -70,7 +70,7 @@ class DefaultInMemoryClipboardService implements ClipboardPlatformService {
 
 /// An interface to the platform's clipboard.
 ///
-/// Accesses system pasteboards ([UIPasteboard] on iOS, [ClipboardManager] on
+/// Accesses system pasteboards (`UIPasteboard` on iOS, `ClipboardManager` on
 /// Android) through the active [ClipboardPlatformService].
 abstract final class Clipboard {
   Clipboard._();

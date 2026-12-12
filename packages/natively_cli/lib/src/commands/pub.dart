@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../command_runner.dart';
+import 'shared_host.dart';
 
 /// Manages packages and dependencies for a Natively project.
 class PubCommand extends NativelyCommand {
@@ -27,6 +28,17 @@ class PubCommand extends NativelyCommand {
       'pub',
       ...sub,
     ], mode: ProcessStartMode.inheritStdio);
-    return process.exitCode;
+    final status = await process.exitCode;
+    if (status == 0 &&
+        const {
+          "get",
+          "add",
+          "upgrade",
+          "remove",
+          "downgrade",
+        }.contains(sub.first)) {
+      await bindSharedHost(Directory.current);
+    }
+    return status;
   }
 }

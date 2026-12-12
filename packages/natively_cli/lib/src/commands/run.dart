@@ -7,6 +7,7 @@ import '../links/link_sync.dart';
 import '../manifest/runtime_manifest.dart';
 import '../runtime/runtime_progress.dart';
 import '../terminal/runtime_progress_renderer.dart';
+import 'shared_host.dart';
 
 /// Prepares and launches a Natively application using the managed toolchain.
 class RunCommand extends NativelyCommand {
@@ -80,6 +81,7 @@ class RunCommand extends NativelyCommand {
     }
 
     onProgress?.call('Syncing Natively assets...');
+    await bindSharedHost(projectDir);
     final assetSync = syncNativelyAssets(projectDir);
     if (!assetSync.configured) {
       onProgress?.call('✓ No Natively assets declared.');

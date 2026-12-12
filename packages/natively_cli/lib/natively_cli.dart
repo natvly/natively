@@ -18,6 +18,7 @@ export 'src/commands/pub.dart';
 export 'src/commands/run.dart';
 export 'src/commands/runtime.dart';
 export 'src/commands/test.dart';
+export 'src/commands/upgrade.dart';
 export 'src/commands/version.dart';
 export 'src/default_runner.dart';
 export 'src/manifest/runtime_manifest.dart';

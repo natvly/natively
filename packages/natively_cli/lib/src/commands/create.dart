@@ -3,8 +3,9 @@ import 'dart:io';
 import 'dart:isolate';
 
 import '../command_runner.dart';
+import '../manifest/runtime_manifest.dart';
 
-/// Generates a local, self-contained source distribution (ADR-0010).
+/// Generates a hosted project from an installed SDK or a checkout snapshot.
 class CreateCommand extends NativelyCommand {
   const CreateCommand();
 
@@ -69,18 +70,24 @@ class CreateCommand extends NativelyCommand {
       throw StateError('Natively CLI source distribution is unavailable.');
     }
     final source = File.fromUri(package).parent.parent.parent.parent;
-    final inventory = Process.runSync('git', [
-      'ls-files',
-      '-z',
-      '--cached',
-      '--others',
-      '--exclude-standard',
-      'examples/counter/ios',
-      'examples/counter/android',
-      'native',
-      'tool/native_navigation_probe/shared',
-    ], workingDirectory: source.path);
-    if (inventory.exitCode != 0 || inventory.stdout.toString().isEmpty) {
+    final templates = File('${source.path}/templates.list');
+    final hosted = templates.existsSync();
+    final sdk = hosted ? '.dart_tool/natively' : 'natively_sdk';
+    final inventory = hosted
+        ? null
+        : Process.runSync('git', [
+            'ls-files',
+            '-z',
+            '--cached',
+            '--others',
+            '--exclude-standard',
+            'examples/counter/ios',
+            'examples/counter/android',
+            'native',
+            'tool/native_navigation_probe/shared',
+          ], workingDirectory: source.path);
+    if (inventory != null &&
+        (inventory.exitCode != 0 || inventory.stdout.toString().isEmpty)) {
       throw StateError(
         'This pre-release CLI requires its matching Natively source distribution.',
       );
@@ -89,10 +96,12 @@ class CreateCommand extends NativelyCommand {
     final staging = target.parent.createTempSync('.natively-create-');
     try {
       for (final path
-          in inventory.stdout
-              .toString()
-              .split('\u0000')
-              .where((p) => p.isNotEmpty)) {
+          in hosted
+              ? templates.readAsLinesSync()
+              : inventory!.stdout
+                    .toString()
+                    .split('\u0000')
+                    .where((p) => p.isNotEmpty)) {
         if (path.endsWith('natively_spike_jni.cpp')) continue;
         final sourceFile = File('${source.path}/$path');
 
@@ -107,47 +116,75 @@ class CreateCommand extends NativelyCommand {
             : 'natively_sdk/$path';
         _copy(sourceFile, File('${staging.path}/$destination'));
       }
-      final packages = <String>[];
-      for (final directory in Directory(
-        '${source.path}/packages',
-      ).listSync().whereType<Directory>()) {
-        final packageName = directory.uri.pathSegments
-            .where((s) => s.isNotEmpty)
-            .last;
-        if (packageName == 'natively_cli' ||
-            packageName == 'natively_plugins') {
-          continue;
-        }
-        packages.add(packageName);
+      if (hosted) {
+        final version = RuntimeManifest.canonical.nativelyVersion;
+        File('${staging.path}/pubspec.yaml').writeAsStringSync('''name: $name
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.12.0
+dependencies:
+  natively: $version
+  natively_widgets: $version
 
-        // A package's pubspec may declare bundled files under `assets/`
-        // (fonts, `natively.assets`); they ship with its sources.
-        for (final root in ['lib', 'assets']) {
-          final sources = Directory('${directory.path}/$root');
-          if (!sources.existsSync()) continue;
-          for (final file
-              in sources
-                  .listSync(recursive: true, followLinks: false)
-                  .whereType<File>()) {
-            _copy(
-              file,
-              File(
-                '${staging.path}/natively_sdk/packages/$packageName/${file.path.substring(directory.path.length + 1)}',
-              ),
-            );
+natively:
+  assets:
+    - assets/
+''');
+        File('${staging.path}/.natively-host').writeAsStringSync('shared-v1\n');
+      } else {
+        final packages = <String>[];
+        for (final directory in Directory(
+          '${source.path}/packages',
+        ).listSync().whereType<Directory>()) {
+          final packageName = directory.uri.pathSegments
+              .where((s) => s.isNotEmpty)
+              .last;
+          if (packageName == 'natively_cli' ||
+              packageName == 'natively_plugins') {
+            continue;
           }
+          packages.add(packageName);
+
+          // A package's pubspec may declare bundled files under `assets/`
+          // (fonts, `natively.assets`); they ship with its sources.
+          for (final root in ['lib', 'assets']) {
+            final sources = Directory('${directory.path}/$root');
+            if (!sources.existsSync()) continue;
+            for (final file
+                in sources
+                    .listSync(recursive: true, followLinks: false)
+                    .whereType<File>()) {
+              _copy(
+                file,
+                File(
+                  '${staging.path}/natively_sdk/packages/$packageName/${file.path.substring(directory.path.length + 1)}',
+                ),
+              );
+            }
+          }
+          for (final file in directory.listSync().whereType<File>()) {
+            final name = file.uri.pathSegments.last;
+            if (RegExp(r'^(LICENSE|NOTICE|THIRD_PARTY)').hasMatch(name)) {
+              _copy(
+                file,
+                File(
+                  '${staging.path}/natively_sdk/packages/$packageName/$name',
+                ),
+              );
+            }
+          }
+          final manifest = File(
+            '${staging.path}/natively_sdk/packages/$packageName/pubspec.yaml',
+          );
+          manifest.writeAsStringSync(
+            File(
+              '${directory.path}/pubspec.yaml',
+            ).readAsStringSync().replaceAll('resolution: workspace\n', ''),
+          );
         }
-        final manifest = File(
-          '${staging.path}/natively_sdk/packages/$packageName/pubspec.yaml',
-        );
-        manifest.writeAsStringSync(
-          File(
-            '${directory.path}/pubspec.yaml',
-          ).readAsStringSync().replaceAll('resolution: workspace\n', ''),
-        );
-      }
-      packages.sort();
-      File('${staging.path}/pubspec.yaml').writeAsStringSync('''name: $name
+        packages.sort();
+        File('${staging.path}/pubspec.yaml').writeAsStringSync('''name: $name
 publish_to: none
 version: 0.1.0+1
 environment:
@@ -162,6 +199,7 @@ natively:
   assets:
     - assets/
 ''');
+      }
       Directory('${staging.path}/assets').createSync(recursive: true);
       final iosAssetBundle = Directory(
         '${staging.path}/ios/Runner/NativelyAssets',
@@ -201,14 +239,14 @@ natively:
         }
         var text = file.readAsStringSync();
         text = text
-            .replaceAll('../../../native/ios', '../natively_sdk/native/ios')
+            .replaceAll('../../../native/ios', '../$sdk/native/ios')
             .replaceAll(
               '../../../../native/android',
-              '../../natively_sdk/native/android',
+              '../../$sdk/native/android',
             )
             .replaceAll(
               '../../../../tool/native_navigation_probe/shared',
-              '../../natively_sdk/tool/native_navigation_probe/shared',
+              '../../$sdk/tool/native_navigation_probe/shared',
             )
             .replaceAll(_androidTemplatePackage, applicationId)
             .replaceAll('com.natively.example.counter', applicationId)
@@ -237,10 +275,22 @@ natively:
               );
         }
         if (file.path.endsWith('/cpp/CMakeLists.txt')) {
-          text = text.replaceAll(
-            '../../../../../../..',
-            '../../../../../natively_sdk',
-          );
+          text = text.replaceAll('../../../../../../..', '../../../../../$sdk');
+        }
+        if (hosted && file.path.endsWith('/cpp/CMakeLists.txt')) {
+          final prefix =
+              'Java_${applicationId.replaceAll(".", "_")}_MainActivity_';
+          text += '\ntarget_compile_definitions(natively_android PRIVATE\n';
+          for (final suffix in [
+            'BeginHost',
+            'EndHost',
+            'Capture',
+            'RejectMalformedInitial',
+          ]) {
+            text +=
+                '  Java_com_natively_counter_MainActivity_nativeIngress$suffix=${prefix}nativeIngress$suffix\n';
+          }
+          text += ')\n';
         }
         file.writeAsStringSync(text);
       }
@@ -261,36 +311,44 @@ natively:
         'ios/Runner/NativelyAssets/*\n'
         '!ios/Runner/NativelyAssets/.gitkeep\n',
       );
-      File('${staging.path}/analysis_options.yaml').writeAsStringSync(
-        'analyzer:\n  exclude:\n    - natively_sdk/**/hot_restart_real.dart\n',
-      );
-      final revision = Process.runSync('git', [
-        'rev-parse',
-        'HEAD',
-      ], workingDirectory: source.path);
-      File('${staging.path}/natively_sdk/provenance.json').writeAsStringSync(
-        jsonEncode({
-          'sourceRevision': revision.stdout.toString().trim(),
-          'kind': 'local-source-snapshot',
-          'note': 'Includes the local working tree; not a published release.',
-        }),
-      );
-      File('${staging.path}/README.md').writeAsStringSync(
-        '# $basename\n\n'
-        'Local Natively source snapshot (ADR-0010).\n\n'
-        'Run `natively pub get`, then `natively build apk` or '
-        '`natively build ios --simulator`.\n\n'
-        'Declare bundled files under `natively.assets` in pubspec.yaml. '
-        '`natively run` and `natively build` sync them to both native targets.\n',
-      );
-      for (final file in source.listSync().whereType<File>()) {
-        if (RegExp(
-          r'^(LICENSE|NOTICE|THIRD_PARTY)',
-        ).hasMatch(file.uri.pathSegments.last)) {
-          _copy(
-            file,
-            File('${staging.path}/natively_sdk/${file.uri.pathSegments.last}'),
-          );
+      if (hosted) {
+        File('${staging.path}/README.md').writeAsStringSync(
+          '# $basename\n\nRun `natively pub get`, then `natively run`.\n',
+        );
+      } else {
+        File('${staging.path}/analysis_options.yaml').writeAsStringSync(
+          'analyzer:\n  exclude:\n    - natively_sdk/**/hot_restart_real.dart\n',
+        );
+        final revision = Process.runSync('git', [
+          'rev-parse',
+          'HEAD',
+        ], workingDirectory: source.path);
+        File('${staging.path}/natively_sdk/provenance.json').writeAsStringSync(
+          jsonEncode({
+            'sourceRevision': revision.stdout.toString().trim(),
+            'kind': 'local-source-snapshot',
+            'note': 'Includes the local working tree; not a published release.',
+          }),
+        );
+        File('${staging.path}/README.md').writeAsStringSync(
+          '# $basename\n\n'
+          'Local Natively source snapshot (ADR-0010).\n\n'
+          'Run `natively pub get`, then `natively build apk` or '
+          '`natively build ios --simulator`.\n\n'
+          'Declare bundled files under `natively.assets` in pubspec.yaml. '
+          '`natively run` and `natively build` sync them to both native targets.\n',
+        );
+        for (final file in source.listSync().whereType<File>()) {
+          if (RegExp(
+            r'^(LICENSE|NOTICE|THIRD_PARTY)',
+          ).hasMatch(file.uri.pathSegments.last)) {
+            _copy(
+              file,
+              File(
+                '${staging.path}/natively_sdk/${file.uri.pathSegments.last}',
+              ),
+            );
+          }
         }
       }
       if (target.existsSync()) target.deleteSync();

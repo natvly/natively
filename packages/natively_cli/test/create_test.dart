@@ -153,6 +153,15 @@ void main() {
         );
         expect(
           androidBuild,
+          contains('apply(from = "../../natively_sdk/native/android/refresh-dependencies.gradle")'),
+        );
+        expect(
+          File('${projectDir.path}/natively_sdk/native/android/refresh-dependencies.gradle')
+              .readAsStringSync(),
+          contains('androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'),
+        );
+        expect(
+          androidBuild,
           contains(
             'res.srcDir("../../natively_sdk/native/android/src/main/res")',
           ),

@@ -15,6 +15,7 @@ void main() {
 
     test('registers all canonical commands', () {
       expect(runner.getCommand('create'), isNotNull);
+      expect(runner.getCommand('upgrade'), isNotNull);
       expect(runner.getCommand('run'), isNotNull);
       expect(runner.getCommand('build'), isNotNull);
       expect(runner.getCommand('doctor'), isNotNull);

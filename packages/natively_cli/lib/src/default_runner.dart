@@ -11,6 +11,7 @@ import 'commands/pub.dart';
 import 'commands/run.dart';
 import 'commands/runtime.dart';
 import 'commands/test.dart';
+import 'commands/upgrade.dart';
 import 'commands/version.dart';
 import 'manifest/runtime_manifest.dart';
 
@@ -21,6 +22,7 @@ NativelyCommandRunner createDefaultCommandRunner({
 }) {
   final runner = NativelyCommandRunner();
   runner.addCommand(const CreateCommand());
+  runner.addCommand(const UpgradeCommand());
   runner.addCommand(RunCommand(cache: cache, manifest: manifest));
   runner.addCommand(BuildCommand(cache: cache, manifest: manifest));
   runner.addCommand(DoctorCommand(cache: cache, manifest: manifest));

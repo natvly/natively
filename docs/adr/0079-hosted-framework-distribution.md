@@ -1,0 +1,37 @@
+# ADR-0079 — Hosted framework and remote SDK distribution
+
+Status: Transition in progress. The owner selected pub.dev, remote distribution
+and Flutter-style commands. ADR-0010 remains the active generation contract until
+replacement acceptance. The licence decision is recorded below.
+
+Stage the runtime dependency closure of natively from one workspace revision.
+Use compatible hosted ranges and check all resolved versions against the SDK before combining framework
+layers. Publish dependencies first. Exclude development packages and keep
+third-party notices and bundled assets. Test using an isolated hosted resolver.
+Keep workspace manifests private to avoid inadvertent publication.
+
+Distribute the CLI, platform hosts, templates and pinned runtime manifest as a
+matched release. Preserve ADR-0009 provisioning and ADR-0011 atomic activation.
+The installed CLI must resolve host compatibility against the application's
+actual Pub selection before building. Reject mismatches before native startup.
+Keep app identifiers in generated host glue outside the shared installation.
+
+Use natively upgrade for the installed toolchain and natively pub upgrade for
+package resolution. Preserve lockfiles. No sdk subcommands or custom Pub fork.
+Before replacing source generation, verify installation outside the checkout,
+offline reuse, rollback after failed upgrade, existing app migration with local
+edits protected, and two independently named Android and iOS applications.
+
+The installed distribution uses a packaged template inventory instead of Git.
+A generated project records the shared host contract; pub get, run and build
+resolve a disposable .dart_tool/natively link from the installed CLI. Compile
+the four existing JNI exports with per-target CMake definitions. No mutation of
+shared sources or change to native signatures. Source-checkout development
+continues using ADR-0010 during the transition.
+
+The maintainer selected Apache-2.0 and the existing GitHub repository for
+distribution. The initial macOS installer uses the existing stable development
+Dart prerequisite, HTTPS GitHub Releases and a matching SHA-256 sidecar.
+Checksums detect corruption, not a compromised release account. Activate only
+after a successful CLI smoke test, keeping the prior generation available.
+Use the same installer for first installation and natively upgrade.

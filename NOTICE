@@ -1,0 +1,18 @@
+Natively
+https://github.com/natvly/natively
+
+Natively's original code is licensed under Apache-2.0. Third-party materials
+retain their original licences. The following notices apply where included.
+
+Flutter-derived color, theme and icon definitions retain the Flutter Authors'
+BSD-3-Clause terms. See natively_foundation/THIRD_PARTY_COLOR_LICENSE,
+natively_widgets/FLUTTER_LICENSE and natively_widgets/assets/NOTICE.md.
+Google's unmodified Material Icons font carries CC BY 4.0 attribution and
+terms in natively_widgets/assets/MaterialIcons_NOTICE.md and
+MaterialIcons_LICENSE.txt.
+
+The repository also includes separately licensed example and tooling assets.
+See examples/chat/assets/icons/PHOSPHOR-LICENSE.txt, the accompanying
+MaterialIcons_LICENSE.txt and tool/vscode/media/Dart-Code-LICENSE.txt.
+The Android Gradle wrapper is distributed by Gradle under Apache-2.0.
+Flutter Zero and its engine are provisioned separately under upstream terms.

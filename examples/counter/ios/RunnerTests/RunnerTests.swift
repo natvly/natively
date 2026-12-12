@@ -9862,7 +9862,7 @@ final class RunnerTests: XCTestCase {
     // UNREGISTER_EVENT(2, "onPressed").
     let unregister = Data([
       0x4e, 0x41, 0x54, 0x56,
-      8, 0, 0, 0,
+      9, 0, 0, 0,
       1, 0, 0, 0,
       20, 0, 0, 0,
       9,
@@ -10485,7 +10485,12 @@ final class RunnerTests: XCTestCase {
     _ = host.sampleEnvironment()
     XCTAssertEqual(observers(), registered)
 
-    // The real application's existing trait callback forwards these OS changes.
+    // Install the observer only after application bootstrap registers Dart's
+    // dispatcher. Otherwise the first commit can replace it during the test.
+    let mounted = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      phase4CommitCount > 0 && NativelyIosHost.shared.eventDispatcher != nil
+    }, object: nil)
+    wait(for: [mounted], timeout: 30)
     let shared = NativelyIosHost.shared
     let original = shared.eventDispatcher
     sForwardingRuntimeEvent = original

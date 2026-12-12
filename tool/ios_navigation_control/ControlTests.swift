@@ -1048,6 +1048,15 @@ final class ControlTests: XCTestCase {
         }
     }
 
+    // The visible list can be covered at its center by its own controls.
+    // Ask UIKit for the target's scroll ancestor, then verify the actual
+    // target is hittable before tapping it.
+    private func listViewport(_ app: XCUIApplication, containing name: String) -> XCUIElement? {
+        app.scrollViews.containing(.button, identifier: name).allElementsBoundByIndex.last {
+            $0.frame.intersects(app.frame) && !$0.frame.isEmpty
+        }
+    }
+
     func testNativelyManagedAppBarPublicFlow() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
@@ -1059,7 +1068,7 @@ final class ControlTests: XCTestCase {
         func reach(_ name: String) -> XCUIElement {
             for _ in 0..<8 {
                 let target = app.buttons.matching(identifier: name).allElementsBoundByIndex.last
-                let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable })
+                let viewport = listViewport(app, containing: name)
                 if let target, target.isHittable {
                     if name.hasSuffix("action") { return target }
                     if let viewport {
@@ -1069,8 +1078,10 @@ final class ControlTests: XCTestCase {
                     }
                 }
                 guard let target, let viewport else {
-                    XCTFail("Missing measured target/viewport: \(name)")
-                    return app.buttons[name]
+                    // Navigation can expose the destination label before
+                    // accessibility has published its scroll hierarchy.
+                    Thread.sleep(forTimeInterval: 0.25)
+                    continue
                 }
                 let earlier = target.frame.midY < viewport.frame.midY
                 viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.25 : 0.8))
@@ -1227,13 +1238,15 @@ final class ControlTests: XCTestCase {
                 let matches = app.buttons.matching(identifier: name).allElementsBoundByIndex
                 if let target = matches.last(where: { $0.isHittable }) {
                     if name.hasSuffix("action") { return target }
-                    let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable })!
-                    if viewport.frame.contains(target.frame) { return target }
+                    if let viewport = listViewport(app, containing: name),
+                       viewport.frame.contains(target.frame) { return target }
                 }
                 guard let target = matches.last,
-                      let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable }) else {
-                    XCTFail("Missing measured target/viewport: \(name)")
-                    return app.buttons[name]
+                      let viewport = listViewport(app, containing: name) else {
+                    // Navigation can expose the destination label before
+                    // accessibility has published its scroll hierarchy.
+                    Thread.sleep(forTimeInterval: 0.25)
+                    continue
                 }
                 let earlier = target.frame.midY < viewport.frame.midY
                 viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.2 : 0.8))

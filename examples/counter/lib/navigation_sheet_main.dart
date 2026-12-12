@@ -1,4 +1,15 @@
+import 'package:natively/natively.dart';
+
 import 'navigation_runtime_main.dart';
 
-// Internal Phase 14A native-presentation acceptance fixture.
-void main() => runNavigationRuntime(detailPresentation: .sheet());
+// The resize and overlay tests exercise both stops on the same live sheet.
+void main() {
+  runNavigationRuntime(
+    detailPresentation: NavigationPresentation.sheet(
+      ios: IOSSheetOptions(
+        detents: const [.medium, .large],
+        initialDetent: .medium,
+      ),
+    ),
+  );
+}

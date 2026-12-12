@@ -34,78 +34,76 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
     return Scaffold(
       appBar: const AppBar(title: Text('Development tools')),
 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
 
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
 
-              children: [
-                const Text('In-memory fixtures and layout checks'),
+            children: [
+              const Text('In-memory fixtures and layout checks'),
 
-                Text(conversation.notice),
+              Text(conversation.notice),
 
-                TextButton(
-                  onPressed: () => _act(conversation.receive),
+              TextButton(
+                onPressed: () => _act(conversation.receive),
 
-                  child: const Text('Simulate incoming'),
+                child: const Text('Simulate incoming'),
+              ),
+
+              TextButton(
+                onPressed: conversation.canLoadOlder
+                    ? () => _act(conversation.loadOlder)
+                    : null,
+
+                child: const Text('Load older messages'),
+              ),
+
+              TextButton(
+                onPressed: () => _act(conversation.advanceDelivery),
+
+                child: const Text('Advance delivery locally'),
+              ),
+
+              TextButton(
+                onPressed: () =>
+                    _act(() => conversation.rtl = !conversation.rtl),
+
+                child: Text('RTL layout: ${conversation.rtl}'),
+              ),
+
+              TextButton(
+                onPressed: () =>
+                    _act(() => conversation.large = !conversation.large),
+
+                child: Text('Larger text (1.6×): ${conversation.large}'),
+              ),
+
+              TextButton(
+                onPressed: () =>
+                    _act(() => conversation.narrow = !conversation.narrow),
+
+                child: Text('Narrow body (280): ${conversation.narrow}'),
+              ),
+
+              const SizedBox(height: 12),
+
+              const Text(
+                'Reply selection fixture: message-bubble contextual menus '
+                'are not admitted by the current SDK.',
+              ),
+
+              for (final message in conversation.messages.reversed)
+                ReplyFixture(
+                  key: ValueKey('reply-fixture-${message.id}'),
+                  message: message,
+                  onReply: () {
+                    widget.onReply(message);
+                    Navigator.of(context).pop();
+                  },
                 ),
-
-                TextButton(
-                  onPressed: conversation.canLoadOlder
-                      ? () => _act(conversation.loadOlder)
-                      : null,
-
-                  child: const Text('Load older messages'),
-                ),
-
-                TextButton(
-                  onPressed: () => _act(conversation.advanceDelivery),
-
-                  child: const Text('Advance delivery locally'),
-                ),
-
-                TextButton(
-                  onPressed: () =>
-                      _act(() => conversation.rtl = !conversation.rtl),
-
-                  child: Text('RTL layout: ${conversation.rtl}'),
-                ),
-
-                TextButton(
-                  onPressed: () =>
-                      _act(() => conversation.large = !conversation.large),
-
-                  child: Text('Larger text (1.6×): ${conversation.large}'),
-                ),
-
-                TextButton(
-                  onPressed: () =>
-                      _act(() => conversation.narrow = !conversation.narrow),
-
-                  child: Text('Narrow body (280): ${conversation.narrow}'),
-                ),
-
-                const SizedBox(height: 12),
-
-                const Text(
-                  'Reply selection fixture: message-bubble contextual menus '
-                  'are not admitted by the current SDK.',
-                ),
-
-                for (final message in conversation.messages.reversed)
-                  ReplyFixture(
-                    key: ValueKey('reply-fixture-${message.id}'),
-                    message: message,
-                    onReply: () {
-                      widget.onReply(message);
-                      Navigator.of(context).pop();
-                    },
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

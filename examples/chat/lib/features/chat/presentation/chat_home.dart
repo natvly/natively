@@ -1,83 +1,158 @@
 import 'package:natively/natively.dart';
 
 import 'chat_controller.dart';
+import 'tabs/tabs.dart';
 
-class ChatHome extends StatelessWidget {
+class ChatHome extends StatefulWidget {
   const ChatHome({super.key, required this.createConversation});
+
+  static const routeName = '/';
 
   final ChatController Function() createConversation;
 
   @override
+  State<ChatHome> createState() => _ChatHomeState();
+}
+
+class _ChatHomeState extends State<ChatHome> {
+  int tabIndex = 3;
+
+  late final AppBarSearchController searchController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    searchController = AppBarSearchController();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Local chat lab'),
+      // appBar: Platform.isAndroid && tabIndex == 3
+      //   ? const ChatTabAppBar()
+      //   : null,
 
-        leading: MenuAnchor(
-          menuChildren: [
-            MenuItemButton(onPressed: () {}, child: const Text('Option 1')),
-            MenuItemButton(onPressed: () {}, child: const Text('Option 2')),
-            MenuItemButton(onPressed: () {}, child: const Text('Option 3')),
-            MenuItemButton(onPressed: () {}, child: const Text('Option 4')),
-            MenuItemButton(onPressed: () {}, child: const Text('Option 5')),
-          ],
-
-          builder: (context, controller, child) => IconButton(
-            onPressed: controller.open,
-            tooltip: 'Options',
-            icon: const Icon.adaptive(
-              sfSymbol: SFSymbols.ellipsis,
-              material: Icons.more_horiz,
+      // appBar: const ChatTabAppBar(),
+      body: IndexedStack(
+        index: tabIndex,
+        children: [
+          const Center(
+            child: Text(
+              'Updates',
+              style: TextStyle(fontSize: 20, fontWeight: .bold),
             ),
           ),
-        ),
 
-        actions: [
-          IconButton.filledTonal(
-            onPressed: () {
-              Navigator.of(context).pushPath('/new-chat');
-            },
-            ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
+          const CallTab(),
 
-            icon: const Icon.adaptive(
-              sfSymbol: SFSymbols.plus,
-              material: Icons.add,
-            ),
-          ),
+          const CommunitiesTab(),
+
+          const ChatsTab(),
+
+          const ProfileTab(),
         ],
       ),
 
-      body: ListView(
-        padding: const .all(20),
+      bottomNavigationBar: NavigationBar(
+        onDestinationSelected: (value) => setState(() => tabIndex = value),
+        labelBehavior: .alwaysShow,
+        selectedIndex: tabIndex,
 
-        children: [
-          const Text('Garden plans', style: TextStyle(fontSize: 28)),
+        /*  ios: .new(
+          minimizeBehavior: .onScrollDown,
 
-          const SizedBox(height: 12),
+          bottomAccessory: (context, placement) {
+            print('Accessory Placement: $placement');
 
-          const Text(
-            'Fictional messages and a local sample photo. Everything stays in memory. '
-            'Calls and attachments are unavailable. Open Development tools from the header menu to '
-            'receive messages, update delivery and try layout checks.',
+            return MiniPlayer(placement);
+          },
+        ), */
+        destinations: [
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.chat_bubble_outline,
+              sfSymbol: SFSymbols.circleDashed,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.circleDashedInsetFill,
+              material: Icons.chat_bubble,
+            ),
+            label: 'Updates',
+            badge: '2',
           ),
 
-          const SizedBox(height: 20),
-
-          Align(
-            alignment: .centerLeft,
-
-            child: TextButton(
-              onPressed: () {
-                Navigator.of(context).pushPath('/chat');
-              },
-
-              ios: const IOSButtonStyle(
-                appearance: .glass,
-                controlSize: .large,
-              ),
-
-              child: const Text('Open garden chat'),
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.phone_outlined,
+              sfSymbol: SFSymbols.phone,
             ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.phoneFill,
+              material: Icons.phone,
+            ),
+            label: 'Calls',
+          ),
+
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              material: Icons.person_3_outlined,
+              sfSymbol: SFSymbols.person3,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.person3Fill,
+              material: Icons.person_3,
+            ),
+            label: 'Communities',
+          ),
+
+          const NavigationDestination(
+            icon: Icon.adaptive(
+              sfSymbol: SFSymbols.bubbleLeftAndBubbleRight,
+              material: Icons.chat_bubble_outline,
+            ),
+            selectedIcon: Icon.adaptive(
+              sfSymbol: SFSymbols.bubbleLeftAndBubbleRightFill,
+              material: Icons.chat_bubble,
+            ),
+            label: 'Chats',
+          ),
+
+          NavigationDestination(
+            icon: Stack(
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    shape: .circle,
+                    image: DecorationImage(
+                      image: NetworkImage(
+                        'https://randomuser.me/api/portraits/men/27.jpg',
+                      ),
+                      fit: .cover,
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  child: Container(
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF00AF5A),
+                      shape: .circle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            label: 'You',
           ),
         ],
       ),

@@ -39,16 +39,6 @@ class ChatOptions extends StatelessWidget {
         ),
       ],
       builder: (context, controller, _) {
-        if (Platform.isIOS) {
-          return TextButton.icon(
-            onPressed: controller.open,
-
-            icon: phone,
-
-            label: const Text('Options'),
-          );
-        }
-
         return IconButton(
           tooltip: 'Call and chat options',
           onPressed: controller.open,

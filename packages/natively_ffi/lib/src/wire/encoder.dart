@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'navigation_wire.dart';
@@ -559,6 +560,10 @@ class BinaryMutationBatchEncoder {
         data.setFloat64(9, value.height, Endian.little);
         builder.add(data.buffer.asUint8List());
 
+      case NativeColorDescriptionValue(:final value):
+        builder.addByte(NativeValueTag.colorValueType.code);
+        _encodeColorRecord(builder, value);
+
       case NativeColorValue(:final argb):
         final data = ByteData(1 + 4);
         data.setUint8(0, NativeValueTag.colorType.code);
@@ -566,6 +571,7 @@ class BinaryMutationBatchEncoder {
         builder.add(data.buffer.asUint8List());
 
       case NativeAttributedTextValue(:final value):
+        final extended = value.runs.any((run) => run.colorValue != null);
         final strBytes = utf8.encode(value.text);
         if (strBytes.length > 0xFFFF) {
           throw ArgumentError(
@@ -578,7 +584,12 @@ class BinaryMutationBatchEncoder {
           );
         }
         final prefix = ByteData(1 + 2);
-        prefix.setUint8(0, NativeValueTag.attributedTextType.code);
+        prefix.setUint8(
+          0,
+          extended
+              ? NativeValueTag.attributedTextValueType.code
+              : NativeValueTag.attributedTextType.code,
+        );
         prefix.setUint16(1, strBytes.length, Endian.little);
         builder.add(prefix.buffer.asUint8List());
         builder.add(strBytes);
@@ -602,10 +613,18 @@ class BinaryMutationBatchEncoder {
           fixedRunData.setFloat64(8, run.fontSize, Endian.little);
           fixedRunData.setUint16(16, run.fontWeight, Endian.little);
           fixedRunData.setUint8(18, run.fontStyle);
-          fixedRunData.setUint8(19, run.color != null ? 1 : 0);
+          fixedRunData.setUint8(
+            19,
+            (run.color != null || run.colorValue != null) ? 1 : 0,
+          );
           builder.add(fixedRunData.buffer.asUint8List());
           final color = run.color;
-          if (color != null) {
+          if (run.colorValue != null && color != null) {
+            throw ArgumentError('A text run cannot supply both color forms.');
+          }
+          if (extended && (color != null || run.colorValue != null)) {
+            _encodeColorRecord(builder, run.colorValue ?? Color(color!));
+          } else if (color != null) {
             final colorData = ByteData(4)..setUint32(0, color, Endian.little);
             builder.add(colorData.buffer.asUint8List());
           }
@@ -618,5 +637,15 @@ class BinaryMutationBatchEncoder {
           }
         }
     }
+  }
+
+  void _encodeColorRecord(BytesBuilder builder, Color color) {
+    final bytes = utf8.encode(jsonEncode(color.toColorRecord()));
+    if (bytes.length > 0xffffffff) {
+      throw ArgumentError('Color record exceeds wire length.');
+    }
+    final header = ByteData(4)..setUint32(0, bytes.length, Endian.little);
+    builder.add(header.buffer.asUint8List());
+    builder.add(bytes);
   }
 }

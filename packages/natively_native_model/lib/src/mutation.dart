@@ -504,15 +504,28 @@ class MutationBatch {
   /// Creates an immutable [MutationBatch] containing a defensive copy of
   /// [mutations].
   MutationBatch([Iterable<NativeMutation> mutations = const []])
-    : mutations = List<NativeMutation>.unmodifiable(mutations);
+    : mutations = List<NativeMutation>.unmodifiable(mutations),
+      detachedRemovalRoot = null;
 
-  const MutationBatch._empty() : mutations = const [];
+  /// Requires native proof that this ordinary removal is still off screen.
+  MutationBatch.detachedRemoval(
+    Iterable<NativeMutation> mutations, {
+    required NativeNodeId oldRoot,
+  }) : mutations = List<NativeMutation>.unmodifiable(mutations),
+       detachedRemovalRoot = oldRoot;
+
+  const MutationBatch._empty()
+    : mutations = const [],
+      detachedRemovalRoot = null;
 
   /// An empty mutation batch.
   static const MutationBatch empty = MutationBatch._empty();
 
   /// The ordered sequence of mutations in this batch.
   final List<NativeMutation> mutations;
+
+  /// Guard for the commit boundary. The canonical mutation records are unchanged.
+  final NativeNodeId? detachedRemovalRoot;
 
   /// Whether this batch contains no mutations.
   bool get isEmpty => mutations.isEmpty;
@@ -530,6 +543,7 @@ class MutationBatch {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! MutationBatch) return false;
+    if (other.detachedRemovalRoot != detachedRemovalRoot) return false;
     if (other.mutations.length != mutations.length) return false;
     for (var i = 0; i < mutations.length; i++) {
       if (mutations[i] != other.mutations[i]) return false;
@@ -538,7 +552,8 @@ class MutationBatch {
   }
 
   @override
-  int get hashCode => Object.hashAll(mutations);
+  int get hashCode =>
+      Object.hash(detachedRemovalRoot, Object.hashAll(mutations));
 
   @override
   String toString() {

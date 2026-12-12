@@ -48,16 +48,125 @@ enum NavigationPresentationKind {
   sheet,
 }
 
+/// A wall-clock selection at the native picker boundary.
+typedef NativePickerTime = ({int hour, int minute});
+
+typedef NativeStockDialogAction = ({
+  String label,
+  int style,
+  bool enabled,
+  bool preferred,
+  int androidButton,
+});
+
+final class NativeStockDialog extends _NavigationValue {
+  NativeStockDialog({
+    required this.title,
+    required this.message,
+    required this.dismissible,
+    this.configuration,
+    required Iterable<NativeStockDialogAction> actions,
+  }) : actions = List.unmodifiable(actions);
+
+  final String? title, message;
+  final String? configuration;
+  final bool dismissible;
+  final List<NativeStockDialogAction> actions;
+
+  @override
+  List<Object?> get _fields => [
+    title,
+    message,
+    dismissible,
+    configuration,
+    ...actions,
+  ];
+}
+
+/// Calendar geometry at the native boundary, in signed UTC epoch days.
+typedef NativeDatePickerConfiguration = ({
+  int firstDay,
+  int lastDay,
+  int? initialDay,
+  int openDay,
+});
+
+const nativeFirstGregorianDay = -141427;
+const nativeLastCivilDay = 100000000;
+
+extension NativeDatePickerRange on NativeDatePickerConfiguration {
+  bool contains(int day) => day >= firstDay && day <= lastDay;
+
+  bool get isValid =>
+      firstDay >= nativeFirstGregorianDay &&
+      lastDay <= nativeLastCivilDay &&
+      contains(openDay) &&
+      (initialDay == null || contains(initialDay!));
+}
+
 /// Immutable native presentation configuration.
 final class NavigationPresentation extends _NavigationValue {
-  const NavigationPresentation._(this.kind) : ios = null, android = null;
+  const NavigationPresentation._(this.kind)
+    : ios = null,
+      android = null,
+      _androidTimePicker = null,
+      _androidDatePicker = null,
+      androidDialogBinding = null,
+      _androidFloatingDialog = null,
+      stockDialog = null;
 
   /// Creates a native modal sheet with independent UIKit and Material options.
   ///
   /// Omission preserves the active platform's native defaults. Options are
   /// immutable for the route lifetime and apply only to their platform.
   const NavigationPresentation.sheet({this.ios, this.android})
-    : kind = NavigationPresentationKind.sheet;
+    : kind = NavigationPresentationKind.sheet,
+      _androidTimePicker = null,
+      _androidDatePicker = null,
+      androidDialogBinding = null,
+      _androidFloatingDialog = null,
+      stockDialog = null;
+
+  const NavigationPresentation._androidTimePicker(NativePickerTime initialTime)
+    : kind = NavigationPresentationKind.sheet,
+      ios = null,
+      android = null,
+      _androidTimePicker = initialTime,
+      _androidDatePicker = null,
+      androidDialogBinding = null,
+      _androidFloatingDialog = null,
+      stockDialog = null;
+
+  const NavigationPresentation._androidDatePicker(
+    NativeDatePickerConfiguration range,
+  ) : kind = NavigationPresentationKind.sheet,
+      ios = null,
+      android = null,
+      _androidTimePicker = null,
+      _androidDatePicker = range,
+      androidDialogBinding = null,
+      _androidFloatingDialog = null,
+      stockDialog = null;
+
+  const NavigationPresentation._androidFloatingDialog(
+    bool dismissible,
+    this.androidDialogBinding,
+  ) : kind = NavigationPresentationKind.sheet,
+      ios = null,
+      android = null,
+      _androidTimePicker = null,
+      _androidDatePicker = null,
+      _androidFloatingDialog = dismissible,
+      stockDialog = null;
+
+  const NavigationPresentation._stockDialog(this.stockDialog)
+    : kind = NavigationPresentationKind.sheet,
+      ios = null,
+      android = null,
+      _androidTimePicker = null,
+      _androidDatePicker = null,
+      androidDialogBinding = null,
+      _androidFloatingDialog = null;
 
   /// Native page presentation; the default for all route entry points.
   static const page = NavigationPresentation._(NavigationPresentationKind.page);
@@ -76,18 +185,71 @@ final class NavigationPresentation extends _NavigationValue {
   /// Initial Material Views options; null preserves all native defaults.
   final AndroidSheetOptions? android;
 
+  final NativePickerTime? _androidTimePicker;
+  final NativeDatePickerConfiguration? _androidDatePicker;
+
+  /// Android application binding for the retained Material builder.
+  final String? androidDialogBinding;
+
+  final bool? _androidFloatingDialog;
+  final NativeStockDialog? stockDialog;
+
   /// Whether this is a sheet, including configured sheets.
   bool get isSheet => kind == NavigationPresentationKind.sheet;
 
   /// Whether the sheet has an explicit platform option.
-  bool get hasOptions => !(ios?.isEmpty ?? true) || !(android?.isEmpty ?? true);
+  bool get hasOptions =>
+      _androidTimePicker != null ||
+      _androidDatePicker != null ||
+      _androidFloatingDialog != null ||
+      stockDialog != null ||
+      !(ios?.isEmpty ?? true) ||
+      !(android?.isEmpty ?? true);
 
   @override
   List<Object?> get _fields => [
     kind,
     ios?.isEmpty == true ? null : ios,
     android?.isEmpty == true ? null : android,
+    _androidTimePicker,
+    _androidDatePicker,
+    _androidFloatingDialog,
+    androidDialogBinding,
+    stockDialog,
   ];
+}
+
+NavigationPresentation nativeStockDialogPresentation(
+  NativeStockDialog dialog,
+) => NavigationPresentation._stockDialog(dialog);
+
+/// Builds the internal overlay descriptor used by the Android time-picker entry.
+NavigationPresentation nativeAndroidTimePickerPresentation(
+  NativePickerTime initialTime,
+) => NavigationPresentation._androidTimePicker(initialTime);
+
+/// Builds the internal overlay descriptor used by the Android date-picker entry.
+NavigationPresentation nativeAndroidDatePickerPresentation(
+  NativeDatePickerConfiguration range,
+) => NavigationPresentation._androidDatePicker(range);
+
+/// Builds the retained-content floating-dialog descriptor for Android.
+NavigationPresentation nativeAndroidFloatingDialogPresentation({
+  required bool dismissible,
+  String? binding,
+}) => NavigationPresentation._androidFloatingDialog(dismissible, binding);
+
+extension NativeFloatingDialogPresentation on NavigationPresentation {
+  /// Native dismissal policy for an Android floating dialog. Null means another overlay.
+  bool? get androidFloatingDialogDismissible => _androidFloatingDialog;
+}
+
+extension NativePickerPresentation on NavigationPresentation {
+  /// Initial value when this overlay is backed by the stock Android dialog.
+  NativePickerTime? get androidTimePicker => _androidTimePicker;
+
+  /// Calendar range when this overlay is backed by the stock date dialog.
+  NativeDatePickerConfiguration? get androidDatePicker => _androidDatePicker;
 }
 
 enum NavigationOutcome { committed, cancelled, rolledBack }
@@ -275,6 +437,10 @@ final class NativeNavigationEvent extends _NavigationValue {
     this.actualRevision = 0,
     this.error = 0,
     Iterable<NativeNavigationPresentation> projection = const [],
+    this.timePickerResult,
+    this.datePickerResult,
+    this.stockDialogResult,
+    this.stockDialogInput,
     Iterable<int> released = const [],
     this.phase,
   }) : projection = List.unmodifiable(projection),
@@ -312,14 +478,22 @@ final class NativeNavigationEvent extends _NavigationValue {
     NavigationOutcome outcome,
     int revision,
     int error,
-    Iterable<NativeNavigationPresentation> projection,
-  ) => NativeNavigationEvent._(
+    Iterable<NativeNavigationPresentation> projection, {
+    ({int presentationId, NativePickerTime time})? timePickerResult,
+    ({int presentationId, int day})? datePickerResult,
+    String? stockDialogInput,
+    ({int presentationId, int action})? stockDialogResult,
+  }) => NativeNavigationEvent._(
     id,
     NativeNavigationEventKind.settled,
     outcome: outcome,
     actualRevision: revision,
     error: error,
     projection: projection,
+    timePickerResult: timePickerResult,
+    datePickerResult: datePickerResult,
+    stockDialogInput: stockDialogInput,
+    stockDialogResult: stockDialogResult,
   );
   factory NativeNavigationEvent.released(
     NavigationTransactionIdentity id,
@@ -361,6 +535,10 @@ final class NativeNavigationEvent extends _NavigationValue {
   final bool belowBarPrimaryScroll;
   final NavigationOutcome? outcome;
   final List<NativeNavigationPresentation> projection;
+  final ({int presentationId, NativePickerTime time})? timePickerResult;
+  final ({int presentationId, int day})? datePickerResult;
+  final String? stockDialogInput;
+  final ({int presentationId, int action})? stockDialogResult;
   final List<int> released;
   final NativeNavigationPhase? phase;
   @override
@@ -377,6 +555,10 @@ final class NativeNavigationEvent extends _NavigationValue {
     belowBarPrimaryScroll,
     outcome,
     ...projection,
+    timePickerResult,
+    datePickerResult,
+    stockDialogResult,
+    stockDialogInput,
     ...released,
     phase,
   ];

@@ -2,6 +2,7 @@
 //
 // Conforms to docs/NODE_MODEL.md, docs/FFI_ABI.md, and ARCHITECTURE.md.
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_geometry/natively_geometry.dart';
 
 /// Sealed base class for platform-neutral typed property values.
@@ -32,7 +33,17 @@ sealed class NativeValue {
   /// Creates an ARGB color property value stored as a 32-bit unsigned integer.
   const factory NativeValue.color(int argb) = NativeColorValue;
 
+  /// Preserves a floating-point or adaptive color through the native boundary.
+  const factory NativeValue.colorValue(Color value) =
+      NativeColorDescriptionValue;
+
+  /// Chooses the existing scalar record only when it is lossless.
+  factory NativeValue.fromColor(Color value) => value.isLegacyColor
+      ? NativeValue.color(value.toARGB32())
+      : NativeValue.colorValue(value);
+
   /// Creates an attributed text property value.
+
   const factory NativeValue.attributedText(NativeAttributedText value) =
       NativeAttributedTextValue;
 
@@ -173,6 +184,46 @@ final class NativeColorValue extends NativeValue {
       'NativeColorValue(0x${argb.toRadixString(16).padLeft(8, '0').toUpperCase()})';
 }
 
+/// Lossless color value; legacy colors may still use [NativeColorValue].
+final class NativeColorDescriptionValue extends NativeValue {
+  const NativeColorDescriptionValue(this.value);
+
+  final Color value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NativeColorDescriptionValue &&
+          (other.value == value ||
+              _sameColorRecord(
+                value.toColorRecord(),
+                other.value.toColorRecord(),
+              ));
+
+  @override
+  int get hashCode => _colorRecordHash(value.toColorRecord());
+}
+
+// Native paint identity excludes Dart swatch subclasses and unused shade maps.
+// Both transports carry the same canonical color record, including its source
+// role and fallback. Ordinary Color equality keeps its public runtime-type rule.
+bool _sameColorRecord(Object? left, Object? right) {
+  if (identical(left, right) || left == right) return true;
+  if (left is! List<Object?> ||
+      right is! List<Object?> ||
+      left.length != right.length) {
+    return false;
+  }
+  for (var index = 0; index < left.length; index++) {
+    if (!_sameColorRecord(left[index], right[index])) return false;
+  }
+  return true;
+}
+
+int _colorRecordHash(Object? record) => record is List<Object?>
+    ? Object.hashAll(record.map(_colorRecordHash))
+    : record.hashCode;
+
 /// A styled run of characters within a [NativeAttributedText].
 class NativeTextRun {
   /// Creates a native text run.
@@ -184,6 +235,7 @@ class NativeTextRun {
     this.fontStyle = 0,
     this.fontFamily,
     this.color,
+    this.colorValue,
   });
 
   /// The UTF-16 code unit offset at which this run begins (inclusive).
@@ -207,6 +259,9 @@ class NativeTextRun {
   /// 32-bit ARGB color integer, or null if unset.
   final int? color;
 
+  /// Lossless alternative to the legacy integer. Do not supply both fields.
+  final Color? colorValue;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -217,7 +272,11 @@ class NativeTextRun {
           other.fontWeight == fontWeight &&
           other.fontStyle == fontStyle &&
           other.fontFamily == fontFamily &&
-          other.color == color);
+          ((other.color == color && other.colorValue == colorValue) ||
+              _sameColorRecord(
+                other.colorValue?.toColorRecord() ?? other.color,
+                colorValue?.toColorRecord() ?? color,
+              )));
 
   @override
   int get hashCode => Object.hash(
@@ -227,7 +286,7 @@ class NativeTextRun {
     fontWeight,
     fontStyle,
     fontFamily,
-    color,
+    _colorRecordHash(colorValue?.toColorRecord() ?? color),
   );
 
   @override

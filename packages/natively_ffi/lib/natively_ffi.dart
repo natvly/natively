@@ -12,6 +12,7 @@ export 'src/transport/bindings.dart'
         NativeClipboardHasTextFn,
         NativeClipboardSetTextFn,
         NativeEventCallback,
+        NativeResolveColorFn,
         NativePrepareVisibleRange,
         NativeSetLazyRangePreparer,
         NativeGetEnvironmentFn,
@@ -19,15 +20,16 @@ export 'src/transport/bindings.dart'
         NativeMeasureTextWithDiagnosticsFn,
         NativelyFfiBindings;
 export 'src/transport/ffi_clipboard_service.dart' show FfiClipboardService;
+export 'src/transport/ffi_color_service.dart' show FfiColorSnapshotService;
 export 'src/transport/ffi_consumer.dart' show FfiMutationConsumer;
 export 'src/transport/ffi_event_bridge.dart' show FfiEventBridge;
 export 'src/transport/ffi_ingress_bridge.dart'
     show FfiIngressBridge, NativeIngressDelivery;
 export 'src/transport/ffi_lazy_range_bridge.dart' show FfiLazyRangeBridge;
-export 'src/transport/ffi_standalone_accessory_layout_bridge.dart'
-    show FfiStandaloneAccessoryLayoutBridge;
 export 'src/transport/ffi_measurement_transport.dart'
     show FfiMeasurementTransport;
+export 'src/transport/ffi_standalone_accessory_layout_bridge.dart'
+    show FfiStandaloneAccessoryLayoutBridge;
 export 'src/wire/decoder.dart' show BinaryMutationBatchDecoder;
 export 'src/wire/encoder.dart' show BinaryMutationBatchEncoder;
 export 'src/wire/environment_wire.dart'

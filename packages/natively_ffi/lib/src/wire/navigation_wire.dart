@@ -25,6 +25,11 @@ final _presentations = {
   NavigationPresentation.modal: 1,
   const NavigationPresentation.sheet(): 2,
 };
+const _datePickerOptions = 0xc000;
+const _floatingDialogOptions = 0xa000;
+const _boundDialogOptions = 0xa001;
+const _stockDialogOptions = 0x9000;
+const _noPickerDay = -0x80000000;
 const _outcomes = {
   NavigationOutcome.committed: 0,
   NavigationOutcome.cancelled: 1,
@@ -176,7 +181,13 @@ abstract final class NativeNavigationCodec {
 
   static Uint8List encodeEvent(NativeNavigationEvent event) {
     _validateEvent(event);
-    final configured = event.projection.any((p) => p.kind.hasOptions);
+    final time = event.timePickerResult, date = event.datePickerResult;
+    final stock = event.stockDialogResult;
+    final configured =
+        time != null ||
+        date != null ||
+        stock != null ||
+        event.projection.any((p) => p.kind.hasOptions);
     final w = _Writer(configured: configured)..identity(event.identity);
     switch (event.kind) {
       case NativeNavigationEventKind.interactionStart:
@@ -200,6 +211,23 @@ abstract final class NativeNavigationCodec {
         for (final entry in event.projection) {
           w.presentation(entry);
         }
+        if (time != null) {
+          w.number(time.presentationId, 8);
+          w.pickerTime(time.time);
+        }
+        if (date != null) {
+          w.number(date.presentationId, 8);
+          w.int32(date.day);
+        }
+        if (stock != null) {
+          w.number(stock.presentationId, 8);
+          w.number(stock.action, 2);
+          if (event.stockDialogInput case final input?) {
+            final encoded = utf8.encode(input);
+            w.number(encoded.length, 4);
+            w.bytes.add(encoded);
+          }
+        }
       case NativeNavigationEventKind.released:
       case NativeNavigationEventKind.navigatorReleased:
         w.number(event.released.length, 2);
@@ -213,6 +241,10 @@ abstract final class NativeNavigationCodec {
     }
     final body = w.bytes.takeBytes();
     final version = switch (event) {
+      NativeNavigationEvent(stockDialogInput: Object()) => 8,
+      NativeNavigationEvent(stockDialogResult: Object()) => 7,
+      NativeNavigationEvent(datePickerResult: Object()) => 6,
+      NativeNavigationEvent(timePickerResult: Object()) => 5,
       NativeNavigationEvent(belowBarPrimaryScroll: true) => 4,
       _ when configured => 3,
       NativeNavigationEvent(layoutOffer: Object()) => 2,
@@ -233,7 +265,7 @@ abstract final class NativeNavigationCodec {
     final r = _Reader(bytes);
     final version = r.number(2);
     _check(
-      version >= 1 && version <= 4,
+      version >= 1 && version <= 8,
       'Unsupported navigation event version',
     );
     final kind = _tag(_events, r.number(1));
@@ -241,10 +273,11 @@ abstract final class NativeNavigationCodec {
       version == 1 ||
           (version == 2 && kind == NativeNavigationEventKind.metrics) ||
           (version == 3 && kind == NativeNavigationEventKind.settled) ||
-          (version == 4 && kind == NativeNavigationEventKind.metrics),
+          (version == 4 && kind == NativeNavigationEventKind.metrics) ||
+          (version >= 5 && kind == NativeNavigationEventKind.settled),
       'Invalid navigation event version/kind',
     );
-    r.configured = version == 3;
+    r.configured = version == 3 || version >= 5;
     final size = r.number(4);
     _check(size == r.remaining, 'Navigation event length mismatch');
     final id = r.identity();
@@ -278,12 +311,25 @@ abstract final class NativeNavigationCodec {
         final revision = r.number(8), error = r.error();
         final count = r.number(2);
         r.require(count * 33);
+        final projection = List.generate(count, (_) => r.presentation());
         event = NativeNavigationEvent.settled(
           id,
           outcome,
           revision,
           error,
-          List.generate(count, (_) => r.presentation()),
+          projection,
+          timePickerResult: version == 5
+              ? (presentationId: r.number(8), time: r.pickerTime())
+              : null,
+          datePickerResult: version == 6
+              ? (presentationId: r.number(8), day: r.int32())
+              : null,
+          stockDialogResult: version >= 7
+              ? (presentationId: r.number(8), action: r.number(2))
+              : null,
+          stockDialogInput: version == 8
+              ? utf8.decode(r.take(r.number(4)))
+              : null,
         );
       case NativeNavigationEventKind.released:
       case NativeNavigationEventKind.navigatorReleased:
@@ -317,12 +363,46 @@ void _presentation(NativeNavigationPresentation p) {
   _positive(p.lifetimeId);
   _positive(p.presentationId);
   _positive(p.rootNodeId);
+  if (p.kind.androidTimePicker case final time?) _pickerTime(time);
+  if (p.kind.androidDatePicker case final date?) {
+    _check(date.isValid, 'Invalid native date picker options');
+  }
+  if (p.kind.stockDialog case final stock?) _stockDialog(stock);
   _check(
     p.kind == NavigationPresentation.page
         ? p.presenterId == 0
         : p.presenterId > 0 && p.presenterId != p.presentationId,
     'Invalid presentation owner',
   );
+}
+
+void _pickerTime(NativePickerTime time) {
+  _check(
+    time.hour >= 0 && time.hour < 24 && time.minute >= 0 && time.minute < 60,
+    'Invalid native picker time',
+  );
+}
+
+void _stockDialog(NativeStockDialog dialog) {
+  var size = 7;
+  if (dialog.configuration case final config?) {
+    size += 2 + utf8.encode(config).length;
+  }
+  for (final value in [dialog.title, dialog.message]) {
+    if (value != null) size += 2 + utf8.encode(value).length;
+  }
+  for (final action in dialog.actions) {
+    _check(
+      action.label.trim().isNotEmpty &&
+          action.style >= 0 &&
+          action.style <= 2 &&
+          action.androidButton >= 0 &&
+          action.androidButton <= 3,
+      'Invalid stock dialog action',
+    );
+    size += 5 + utf8.encode(action.label).length;
+  }
+  _check(size <= 16384, 'Stock dialog descriptor too large');
 }
 
 void _revision(
@@ -480,6 +560,41 @@ void _validateEvent(NativeNavigationEvent event) {
           );
         }
       }
+      final time = event.timePickerResult, date = event.datePickerResult;
+      final stock = event.stockDialogResult;
+      _check(
+        [time, date, stock].nonNulls.length <= 1,
+        'Duplicate native overlay result',
+      );
+      _check(
+        event.stockDialogInput == null || stock != null,
+        'Missing stock action',
+      );
+      if (stock != null) {
+        _check(
+          stock.action >= 0 && stock.action < 65535,
+          'Invalid stock dialog action index',
+        );
+      }
+      if (time != null) _pickerTime(time.time);
+      if (date != null) {
+        _check(
+          date.day >= nativeFirstGregorianDay && date.day <= nativeLastCivilDay,
+          'Invalid native picker day',
+        );
+      }
+      if ((time?.presentationId ??
+              date?.presentationId ??
+              stock?.presentationId)
+          case final pickerId?) {
+        _positive(pickerId);
+        _check(
+          event.outcome == NavigationOutcome.committed &&
+              event.identity.transactionId.isEven &&
+              !ids.contains(pickerId),
+          'Picker result requires a committed native removal',
+        );
+      }
       _check(
         event.projection.isNotEmpty ||
             (event.outcome == NavigationOutcome.rolledBack &&
@@ -548,13 +663,15 @@ class _Writer {
     );
   }
 
-  void error(int error) {
+  void error(int error) => int32(error);
+
+  void int32(int value) {
     _check(
-      error >= -0x80000000 && error <= 0x7fffffff,
-      'Error code out of range',
+      value >= -0x80000000 && value <= 0x7fffffff,
+      'Signed integer out of range',
     );
     bytes.add(
-      (ByteData(4)..setInt32(0, error, Endian.little)).buffer.asUint8List(),
+      (ByteData(4)..setInt32(0, value, Endian.little)).buffer.asUint8List(),
     );
   }
 
@@ -621,7 +738,9 @@ class _Reader {
     return value;
   }
 
-  int error() {
+  int error() => int32();
+
+  int int32() {
     require(4);
     final value = data.getInt32(offset, Endian.little);
     offset += 4;
@@ -663,6 +782,11 @@ class _Reader {
 }
 
 extension on _Writer {
+  void pickerTime(NativePickerTime time) {
+    number(time.hour, 1);
+    number(time.minute, 1);
+  }
+
   void string(String value) {
     final encoded = utf8.encode(value);
     number(encoded.length, 2);
@@ -670,6 +794,51 @@ extension on _Writer {
   }
 
   void sheet(NavigationPresentation value) {
+    if (value.stockDialog case final stock?) {
+      number(0, 2);
+      number(_stockDialogOptions, 2);
+      number(
+        (stock.dismissible ? 1 : 0) |
+            (stock.title != null ? 2 : 0) |
+            (stock.message != null ? 4 : 0) |
+            (stock.configuration != null ? 8 : 0),
+        1,
+      );
+      if (stock.title case final title?) string(title);
+      if (stock.message case final message?) string(message);
+      number(stock.actions.length, 2);
+      for (final action in stock.actions) {
+        string(action.label);
+        number(action.style, 1);
+        number((action.enabled ? 1 : 0) | (action.preferred ? 2 : 0), 1);
+        number(action.androidButton, 1);
+      }
+      if (stock.configuration case final config?) string(config);
+      return;
+    }
+    if (value.androidFloatingDialogDismissible case final dismissible?) {
+      number(0, 2);
+      final binding = value.androidDialogBinding;
+      number(binding == null ? _floatingDialogOptions : _boundDialogOptions, 2);
+      number(dismissible ? 1 : 0, 1);
+      if (binding != null) string(binding);
+      return;
+    }
+    if (value.androidTimePicker case final time?) {
+      number(0, 2);
+      number(1 << 15, 2);
+      pickerTime(time);
+      return;
+    }
+    if (value.androidDatePicker case final date?) {
+      number(0, 2);
+      number(_datePickerOptions, 2);
+      int32(date.firstDay);
+      int32(date.lastDay);
+      int32(date.initialDay ?? _noPickerDay);
+      int32(date.openDay);
+      return;
+    }
     final ios = value.ios, android = value.android;
     final i = <Object?>[
       ios?.detents,
@@ -754,6 +923,12 @@ int _mask(List<Object?> values) {
 }
 
 extension on _Reader {
+  NativePickerTime pickerTime() {
+    final time = (hour: number(1), minute: number(1));
+    _pickerTime(time);
+    return time;
+  }
+
   String string() => utf8.decode(take(number(2)));
 
   bool boolean() {
@@ -790,8 +965,61 @@ extension on _Reader {
       }
     }
     final am = number(2);
-    _check(am < 1 << 15, 'Unknown Android sheet options');
     _check(kind.isSheet || (im == 0 && am == 0), 'Options require a sheet');
+    if (am == _stockDialogOptions) {
+      _check(im == 0, 'Stock dialog cannot combine sheet options');
+      final flags = number(1);
+      _check(flags <= 15, 'Invalid stock dialog flags');
+      final title = flags & 2 != 0 ? string() : null;
+      final message = flags & 4 != 0 ? string() : null;
+      final dialog = NativeStockDialog(
+        title: title,
+        message: message,
+        dismissible: flags & 1 != 0,
+        actions: List.generate(number(2), (_) {
+          final label = string();
+          final style = number(1);
+          final actionFlags = number(1);
+          _check(actionFlags <= 3, 'Invalid stock action flags');
+          return (
+            label: label,
+            style: style,
+            enabled: actionFlags & 1 != 0,
+            preferred: actionFlags & 2 != 0,
+            androidButton: number(1),
+          );
+        }),
+        configuration: flags & 8 != 0 ? string() : null,
+      );
+      _stockDialog(dialog);
+      return nativeStockDialogPresentation(dialog);
+    }
+    if (am == _floatingDialogOptions || am == _boundDialogOptions) {
+      _check(im == 0, 'Floating dialog cannot combine sheet options');
+      return nativeAndroidFloatingDialogPresentation(
+        dismissible: boolean(),
+        binding: am == _boundDialogOptions ? string() : null,
+      );
+    }
+    if (am == _datePickerOptions) {
+      _check(im == 0, 'Date picker cannot combine sheet options');
+      final firstDay = int32(), lastDay = int32(), initial = int32();
+      final date = (
+        firstDay: firstDay,
+        lastDay: lastDay,
+        initialDay: initial == _noPickerDay ? null : initial,
+        openDay: int32(),
+      );
+      _check(date.isValid, 'Invalid native date picker options');
+      return nativeAndroidDatePickerPresentation(date);
+    }
+    if (am & (1 << 15) != 0) {
+      _check(
+        im == 0 && am == 1 << 15,
+        'Time picker cannot combine sheet options',
+      );
+      return nativeAndroidTimePickerPresentation(pickerTime());
+    }
     final a = List<Object?>.filled(14, null);
     for (var bit = 0; bit < a.length; bit++) {
       if (am & (1 << bit) == 0) continue;

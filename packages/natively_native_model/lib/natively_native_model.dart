@@ -46,6 +46,7 @@ export 'src/property.dart'
         NativeAttributedTextValue,
         NativeBoolValue,
         NativeColorValue,
+        NativeColorDescriptionValue,
         NativeDoubleValue,
         NativeIntValue,
         NativeNullValue,
@@ -56,5 +57,5 @@ export 'src/property.dart'
         NativeTextRun,
         NativeValue;
 export 'src/publication.dart' show NativePublicationIdentity;
-export 'src/tree.dart' show NativeTreeSnapshot;
 export 'src/sheet_options.dart';
+export 'src/tree.dart' show NativeTreeSnapshot;

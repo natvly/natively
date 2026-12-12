@@ -7431,8 +7431,15 @@ final class RunnerTests: XCTestCase {
       $0.value === sibling
     }?.key)
 
+    waitUntil("A detail push has settled before editing") {
+      oldOwner.controller.transitionCoordinator == nil && oldEditor.window != nil
+    }
     XCTAssertTrue(oldEditor.becomeFirstResponder())
     RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    waitUntil("A can start its own pop") {
+      oldEditor.isFirstResponder && oldOwner.controller.transitionCoordinator == nil &&
+        button("Pop A then retire")?.isEnabled == true
+    }
     try XCTUnwrap(button("Pop A then retire")).sendActions(for: .touchUpInside)
     waitUntil("Old A retires while UIKit holds its pop") {
       button("Recreate A") != nil && host.pageNavigators[oldID] === oldOwner &&
@@ -10496,15 +10503,12 @@ final class RunnerTests: XCTestCase {
     _ = host.sampleEnvironment()
     XCTAssertEqual(observers(), registered)
 
-    // Install the observer only after application bootstrap registers Dart's
-    // dispatcher. Otherwise the first commit can replace it during the test.
-    let mounted = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-      phase4CommitCount > 0 && NativelyIosHost.shared.eventDispatcher != nil
-    }, object: nil)
-    wait(for: [mounted], timeout: 30)
-    let shared = NativelyIosHost.shared
-    let original = shared.eventDispatcher
-    sForwardingRuntimeEvent = original
+    // Exercise the reattached observers on this same mounted host. The
+    // application owns the shared dispatcher throughout its bootstrap.
+    XCTAssertNotNil(host.rootView?.window)
+    XCTAssertEqual(host.sampleEnvironment().platformBrightness, 1)
+    let priorForwarding = sForwardingRuntimeEvent
+    sForwardingRuntimeEvent = nil
     let dark = expectation(description: "system dark callback")
     let light = expectation(description: "system light callback")
     let contrast = expectation(description: "system increased-contrast callback")
@@ -10536,13 +10540,13 @@ final class RunnerTests: XCTestCase {
         print("PHASE15_UIKIT_OBSERVED_TEXT_SCALE")
       }
     }
-    shared.eventDispatcher = forwardingRuntimeRetirementEvent
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
     defer {
-      shared.eventDispatcher = original
+      host.eventDispatcher = nil
       sRuntimeRetirementEvent = nil
-      sForwardingRuntimeEvent = nil
+      sForwardingRuntimeEvent = priorForwarding
     }
-    XCTAssertEqual(shared.sampleEnvironment().disableAnimations, UIAccessibility.isReduceMotionEnabled)
+    XCTAssertEqual(host.sampleEnvironment().disableAnimations, UIAccessibility.isReduceMotionEnabled)
     try "ready".write(to: FileManager.default.temporaryDirectory
       .appendingPathComponent("phase15-system-ready"), atomically: true, encoding: .utf8)
     print("PHASE15_UIKIT_READY_FOR_SYSTEM_CHANGES")

@@ -228,6 +228,10 @@ Future<void> main(List<String> args) async {
         );
         for (final (setting, value, marker) in steps) {
           await simulatorUi(setting, value);
+          final applied = await simulatorUi(setting);
+          stdout.writeln(
+            "Simulator $setting requested $value, observed $applied",
+          );
           await waitForOutput(
             observer.log,
             observer.done,

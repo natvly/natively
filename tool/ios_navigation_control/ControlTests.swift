@@ -1077,6 +1077,7 @@ final class ControlTests: XCTestCase {
                 let viewport = listViewport(app, containing: name)
                 if let target, target.isHittable {
                     if name.hasSuffix("action") { return target }
+                    if viewport == nil && app.frame.contains(target.frame) { return target }
                     if let viewport {
                         let bars = app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable }
                         let covered = bars.contains { $0.frame.intersects(target.frame) }
@@ -1084,9 +1085,14 @@ final class ControlTests: XCTestCase {
                     }
                 }
                 guard let target, let viewport else {
-                    // Navigation can expose the destination label before
-                    // accessibility has published its scroll hierarchy.
-                    Thread.sleep(forTimeInterval: 0.25)
+                    // A lazy row has no accessibility ancestor until scrolled into view.
+                    if let list = app.scrollViews.allElementsBoundByIndex.last(where: {
+                        !$0.frame.isEmpty && $0.frame.intersects(app.frame)
+                    }) {
+                        list.swipeUp()
+                    } else {
+                        Thread.sleep(forTimeInterval: 0.25)
+                    }
                     continue
                 }
                 let earlier = target.frame.midY < viewport.frame.midY
@@ -1133,7 +1139,7 @@ final class ControlTests: XCTestCase {
         try capture("detail")
         // UIKit's content-pop gesture must begin outside native controls. The
         // visually narrow labels are hosted by full-width button hit targets.
-        let viewport = app.scrollViews.allElementsBoundByIndex.last!
+        let viewport = try XCTUnwrap(app.scrollViews.allElementsBoundByIndex.last)
         let visible = viewport.frame.intersection(app.frame)
         let occupied = app.buttons.allElementsBoundByIndex.filter { $0.isHittable }.map(\.frame)
             + app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable }.map(\.frame)
@@ -1244,14 +1250,19 @@ final class ControlTests: XCTestCase {
                 let matches = app.buttons.matching(identifier: name).allElementsBoundByIndex
                 if let target = matches.last(where: { $0.isHittable }) {
                     if name.hasSuffix("action") { return target }
-                    if let viewport = listViewport(app, containing: name),
-                       viewport.frame.contains(target.frame) { return target }
+                    let visible = listViewport(app, containing: name)?.frame ?? app.frame
+                    if visible.contains(target.frame) { return target }
                 }
                 guard let target = matches.last,
                       let viewport = listViewport(app, containing: name) else {
-                    // Navigation can expose the destination label before
-                    // accessibility has published its scroll hierarchy.
-                    Thread.sleep(forTimeInterval: 0.25)
+                    // A lazy row has no accessibility ancestor until scrolled into view.
+                    if let list = app.scrollViews.allElementsBoundByIndex.last(where: {
+                        !$0.frame.isEmpty && $0.frame.intersects(app.frame)
+                    }) {
+                        list.swipeUp()
+                    } else {
+                        Thread.sleep(forTimeInterval: 0.25)
+                    }
                     continue
                 }
                 let earlier = target.frame.midY < viewport.frame.midY

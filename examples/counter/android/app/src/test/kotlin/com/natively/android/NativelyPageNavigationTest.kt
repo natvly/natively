@@ -258,6 +258,7 @@ class NativelyPageNavigationTest {
 
     private fun navigationBatch(command: NativelyNavigationCommand): ByteBuffer {
         val body = ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN)
+        val configured = command.edits.any { it.incoming?.sheetOptions != null }
         with(command.identity) { body.putLong(epoch).putLong(navigator).putLong(transaction).putLong(revision) }
         when (command.action) {
             1 -> {
@@ -269,6 +270,10 @@ class NativelyPageNavigationTest {
                         if (edit.kind == 2) body.putLong(edit.oldPresentation)
                         with(requireNotNull(edit.incoming)) {
                             body.putLong(lifetime).putLong(presentation).putLong(root).putLong(presenter).put(kind.toByte())
+                            if (configured) {
+                                val options = sheetOptions?.bytes ?: ByteArray(4)
+                                body.putInt(options.size).put(options)
+                            }
                         }
                     }
                 }
@@ -279,7 +284,7 @@ class NativelyPageNavigationTest {
         body.flip()
         return ByteBuffer.allocate(22 + body.remaining()).order(ByteOrder.LITTLE_ENDIAN).apply {
             putInt(NativelyWireDecoder.MAGIC).putInt(NativelyWireDecoder.ABI_VERSION).putInt(1).putInt(6 + body.remaining())
-            put(0x0c).put(command.action.toByte()).putInt(body.remaining()).put(body)
+            put(0x0c).put(if (configured) 8 else command.action.toByte()).putInt(body.remaining()).put(body)
             flip()
         }
     }
@@ -705,6 +710,14 @@ class NativelyPageNavigationTest {
     fun resetRemovesCommittedSheetBeforeFreshSession() = exercisePages(false, resetStage = 2, detailKind = 2)
 
     @Test
+    fun resetRemovesQueuedFloatingDialogBeforeFreshSession() =
+        exercisePages(false, resetStage = 1, detailKind = 2, floatingDialog = true)
+
+    @Test
+    fun resetRemovesCommittedFloatingDialogBeforeFreshSession() =
+        exercisePages(false, resetStage = 2, detailKind = 2, floatingDialog = true)
+
+    @Test
     fun resetDuringPredictiveBackRemovesOldProjection() = exercisePages(false, resetStage = 3)
 
     @Test
@@ -721,6 +734,7 @@ class NativelyPageNavigationTest {
                               overlapBeforeAck: Boolean = false, guardTerminal: Int = -1,
                               overlapDuringTransition: Boolean = false, resetStage: Int = 0,
                               suffixRemoval: Boolean = false, detailKind: Int = 0,
+                              floatingDialog: Boolean = false,
                               retireAfterPush: Boolean = false,
                               retireWhileStateSaved: Boolean = false,
                               destroyWhileRetiring: Boolean = false,
@@ -874,7 +888,10 @@ class NativelyPageNavigationTest {
             setSelection(3, 8)
         }
         host.registry[20] = editor
-        val detail = NativelyNavigationPresentation(2, 2, 20, if (detailKind == 0) 0 else 1, detailKind)
+        val dialogOptions = if (floatingDialog) {
+            NativelySheetOptions.decode(byteArrayOf(0, 0, 0, 0xa0.toByte(), 1), 2)
+        } else null
+        val detail = NativelyNavigationPresentation(2, 2, 20, if (detailKind == 0) 0 else 1, detailKind, dialogOptions)
         prepare(NativelyNavigationCommand(1, identity,
             edits = listOf(NativelyNavigationEdit(1, 1, incoming = detail))))
         assertEquals(setOf(10L, 20L), adapter.ownedRoots)
@@ -905,7 +922,11 @@ class NativelyPageNavigationTest {
             assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
                 presenterView.importantForAccessibility)
         }
-        if (detailKind == 2) {
+        if (floatingDialog) {
+            val wrapper = routeManager(activity).findFragmentByTag("natively:1:9:2") as NativelySheetFragment
+            assertTrue(wrapper.requireDialog() is androidx.appcompat.app.AlertDialog)
+            assertSame(wrapper.route.requireView(), editor.parent)
+        } else if (detailKind == 2) {
             val wrapper = routeManager(activity).findFragmentByTag("natively:1:9:2")
             assertTrue(wrapper is NativelySheetFragment)
             val sheetView = (wrapper as NativelySheetFragment).requireDialog()

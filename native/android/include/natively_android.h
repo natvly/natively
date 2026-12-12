@@ -10,6 +10,7 @@ extern "C" {
 
 /** Optional semantic native palette and selected-destination image capability. */
 uint32_t natively_android_native_theme_abi_version(void);
+uint32_t natively_android_color_abi_version(void);
 uint32_t natively_android_label_button_variants_abi_version(void);
 
 /**
@@ -41,6 +42,15 @@ typedef void (*NativelyEventDispatcher)(
 uint32_t natively_android_abi_version(void);
 uint32_t natively_android_list_section_heading_version(void);
 uint32_t natively_android_list_tile_version(void);
+uint32_t natively_android_switch_abi_version(void);
+uint32_t natively_android_slider_abi_version(void);
+uint32_t natively_android_linear_progress_abi_version(void);
+uint32_t natively_android_segmented_button_abi_version(void);
+uint32_t natively_android_refresh_indicator_abi_version(void);
+uint32_t natively_android_time_picker_abi_version(void);
+uint32_t natively_android_date_picker_abi_version(void);
+uint32_t natively_android_floating_dialog_abi_version(void);
+uint32_t natively_android_stock_dialog_abi_version(void);
 
 /** Returns 5 for ADR-0047 flat v2, recursive v3, styled v4 and destructive v5 MenuAnchor descriptors; 0 on unavailable runtimes. */
 uint32_t natively_android_app_bar_menu_abi_version(void);
@@ -229,6 +239,10 @@ int32_t natively_android_clipboard_get_text(uint8_t* out_buffer, uint64_t capaci
  * @return 1 if text is present, 0 if empty or non-text, or a negative error code on host failure.
  */
 int32_t natively_android_clipboard_has_text(void);
+
+/** Color capability 2: retained Android roles and bounded registered-view read. */
+int32_t natively_android_resolve_color(uint64_t native_node_id,
+    const uint8_t* record, uint32_t length, double* out_rgba, uint32_t* out_space);
 
 #ifdef __cplusplus
 }

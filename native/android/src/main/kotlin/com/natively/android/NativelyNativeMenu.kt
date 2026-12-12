@@ -35,10 +35,10 @@ import org.json.JSONObject
 internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>, val owner: Long, val theme: NativelyThemePalette? = null) {
     data class Row(val token: Long, val label: String, val enabled: Boolean,
         val checked: Boolean?, val icon: Drawable?, val tint: Int?, val children: List<Row>? = null,
-        val style: Style? = null, val destructive: Boolean = false)
+        val style: Style? = null, val destructive: Boolean = false, val tintValue: NativelyColor? = null)
 
     data class Typography(val fontSize: Double?, val fontWeight: Int?, val fontStyle: Int?, val fontFamily: String?)
-    data class Style(val foregroundColor: Int?, val backgroundColor: Int?, val textStyle: Typography?,
+    data class Style(val foregroundColor: NativelyColor?, val backgroundColor: NativelyColor?, val textStyle: Typography?,
         val padding: List<Double>?, val iconSize: Double?)
 
     fun selectable(token: Long): Boolean {
@@ -63,8 +63,8 @@ internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>
             val value = get(name) as? Number ?: error("Expected number")
             return value.toDouble().also { require(it.isFinite() && it >= 0) }
         }
-        private fun JSONObject.color(name: String): Int? = if (isNull(name)) null else
-            integer(name).also { require(it in 0L..0xffffffffL) }.toInt()
+        private fun JSONObject.color(name: String): NativelyColor? = if (isNull(name)) null else
+            NativelyColor.decodeRecord(get(name))
 
         private fun parseStyle(json: JSONObject): Style {
             json.exact("foregroundColor", "backgroundColor", "textStyle", "padding", "iconSize")
@@ -106,7 +106,8 @@ internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>
                 val label = row.get("label") as? String ?: error("Expected label")
                 require(label.isNotBlank())
                 val checked = if (row.isNull("checked")) null else row.bool("checked")
-                val tint = if (row.isNull("iconColor")) null else row.integer("iconColor").also { require(it in 0L..0xffffffffL) }.toInt()
+                val tintValue = if (row.isNull("iconColor")) null else NativelyColor.decodeRecord(row.get("iconColor"))
+                val tint = tintValue?.toArgb(context)
                 val icon = if (row.isNull("icon")) null else {
                     val resource = row.getJSONObject("icon")
                     resource.exact("kind", "selector", "codePoint", "mirror")
@@ -125,7 +126,7 @@ internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>
                 } else null
                 val destructive = version == 5L && row.bool("destructive")
                 require(!destructive || checked == null && children == null)
-                Row(token, label, enabled, checked, icon, tint, children, style, destructive)
+                Row(token, label, enabled, checked, icon, tint, children, style, destructive, tintValue)
 
             }
             return NativelyNativeMenu(json.bool("enabled"), rows(array), owner)
@@ -199,6 +200,16 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
         }
     }
 
+    private fun NativelyColor.composeColor(context: Context): androidx.compose.ui.graphics.Color {
+        if (expression != null) return resolved(context).composeColor(context)
+        val nativeSpace = when (space) {
+            2 -> androidx.compose.ui.graphics.colorspace.ColorSpaces.DisplayP3
+            1 -> androidx.compose.ui.graphics.colorspace.ColorSpaces.ExtendedSrgb
+            else -> androidx.compose.ui.graphics.colorspace.ColorSpaces.Srgb
+        }
+        return androidx.compose.ui.graphics.Color(red.toFloat(), green.toFloat(), blue.toFloat(), alpha.toFloat(), nativeSpace)
+    }
+
     @Composable
     private fun MenuRows(rows: List<NativelyNativeMenu.Row>, select: (Long) -> Unit) {
         DropdownMenuGroup(MenuDefaults.groupShape(0, 1), modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -206,7 +217,7 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
                 val leading: (@Composable () -> Unit)? = (row.icon as? BitmapDrawable)?.let { drawable ->
                     { Icon(BitmapPainter(drawable.bitmap.asImageBitmap()), null,
                         Modifier.size(row.style?.iconSize?.toFloat()?.dp ?: MenuDefaults.LeadingIconSize),
-                        tint = row.tint?.let { androidx.compose.ui.graphics.Color(it) }
+                        tint = row.tintValue?.let { it.composeColor(LocalContext.current) } ?: row.tint?.let { androidx.compose.ui.graphics.Color(it) }
                             ?: if (row.destructive && row.enabled) MaterialTheme.colorScheme.error else LocalContentColor.current) }
                 }
                 if (row.children != null) {
@@ -238,11 +249,11 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
                     val context = LocalContext.current
                     val defaults = MenuDefaults.itemColors()
                     val colors = defaults.copy(
-                        textColor = style?.foregroundColor?.let { androidx.compose.ui.graphics.Color(it) }
+                        textColor = style?.foregroundColor?.let { it.composeColor(context) }
                             ?: if (row.destructive) MaterialTheme.colorScheme.error else defaults.textColor,
-                        disabledTextColor = style?.foregroundColor?.let { androidx.compose.ui.graphics.Color(it) } ?: defaults.disabledTextColor,
-                        containerColor = style?.backgroundColor?.let { androidx.compose.ui.graphics.Color(it) } ?: defaults.containerColor,
-                        disabledContainerColor = style?.backgroundColor?.let { androidx.compose.ui.graphics.Color(it) } ?: defaults.disabledContainerColor)
+                        disabledTextColor = style?.foregroundColor?.let { it.composeColor(context) } ?: defaults.disabledTextColor,
+                        containerColor = style?.backgroundColor?.let { it.composeColor(context) } ?: defaults.containerColor,
+                        disabledContainerColor = style?.backgroundColor?.let { it.composeColor(context) } ?: defaults.disabledContainerColor)
                     val padding = style?.padding?.let {
                         PaddingValues.Absolute(it[0].toFloat().dp, it[1].toFloat().dp,
                             it[2].toFloat().dp, it[3].toFloat().dp)

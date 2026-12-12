@@ -10,6 +10,11 @@ class NativelySheetOptions private constructor(
     private val android: List<Any?>,
     internal val stops: List<Stop>,
     internal val initialStopIndex: Int?,
+    internal val timePicker: NativelyPickerTime? = null,
+    internal val datePicker: NativelyDatePickerOptions? = null,
+    internal val dialogBinding: String? = null,
+    internal val floatingDialogDismissible: Boolean? = null,
+    internal val stockDialog: NativelyStockDialogOptions? = null,
 ) {
     internal data class Stop(val kind: Int, val value: Double?)
 
@@ -93,8 +98,62 @@ class NativelySheetOptions private constructor(
                 valid((detents ?: listOf(Detent("large", 1, null))).any { it.id == selected })
             }
 
-            val am = u16(); valid(am < (1 shl 15))
+            val am = u16()
             valid(kind == 2 || im == 0 && am == 0)
+            if (am == 0x9000) {
+                valid(im == 0)
+                val flags = u8()
+                valid(flags <= 15)
+                val title = if (flags and 2 != 0) string() else null
+                val message = if (flags and 4 != 0) string() else null
+                val count = u16()
+                valid(count <= 3)
+                val actions = List(count) {
+                    val label = string()
+                    val style = u8()
+                    val actionFlags = u8()
+                    val slot = u8()
+                    valid(label.isNotBlank() && style <= 2 && actionFlags <= 1 && slot in 1..3)
+                    NativelyStockDialogOptions.Action(label, actionFlags == 1, slot)
+                }
+                val extra = if (flags and 8 != 0) {
+                    val json = string()
+                    try { NativelyAlertConfiguration.decode(json, actions.size, message != null) }
+                    catch (_: Exception) { throw NativelyWireException(NativelyWireError.INVALID_NAVIGATION) }
+                } else null
+                valid(actions.map { it.slot }.toSet().size == count && !data.hasRemaining())
+                return NativelySheetOptions(bytes.copyOf(), List(14) { null }, emptyList(),
+                    null, stockDialog = NativelyStockDialogOptions(title, message, flags and 1 != 0, actions, extra))
+            }
+            if (am == 0xa000 || am == 0xa001) {
+                valid(im == 0)
+                val dismissible = boolean()
+                val binding = if (am == 0xa001) string() else null
+                valid(binding == null || (binding.isNotBlank() && binding.toByteArray().size <= 1024))
+                valid(!data.hasRemaining())
+                return NativelySheetOptions(bytes.copyOf(), List(14) { null }, emptyList(),
+                    null, dialogBinding = binding, floatingDialogDismissible = dismissible)
+            }
+            if (am == 0xc000) {
+                valid(im == 0)
+                need(16)
+                val first = data.int
+                val last = data.int
+                val initial = data.int.takeUnless { it == Int.MIN_VALUE }
+                val open = data.int
+                val options = NativelyDatePickerOptions(first, last, initial, open)
+                valid(options.isValid && !data.hasRemaining())
+                return NativelySheetOptions(bytes.copyOf(), List(14) { null }, emptyList(),
+                    null, datePicker = options)
+            }
+            if (am and (1 shl 15) != 0) {
+                valid(im == 0 && am == (1 shl 15))
+                val hour = u8()
+                val minute = u8()
+                valid(hour in 0..23 && minute in 0..59 && !data.hasRemaining())
+                return NativelySheetOptions(bytes.copyOf(), List(14) { null }, emptyList(),
+                    null, NativelyPickerTime(hour, minute))
+            }
             val android = arrayOfNulls<Any>(14)
             for (bit in android.indices) {
                 if (am and (1 shl bit) == 0) continue
@@ -142,5 +201,132 @@ class NativelySheetOptions private constructor(
             valid(!data.hasRemaining())
             return NativelySheetOptions(bytes.copyOf(), android.toList(), stops, initialStopIndex)
         }
+    }
+}
+
+internal data class NativelyStockDialogOptions(
+    val title: String?,
+    val message: String?,
+    val dismissible: Boolean,
+    val actions: List<Action>,
+    val extra: NativelyAlertConfiguration? = null,
+) {
+    data class Action(val label: String, val enabled: Boolean, val slot: Int)
+}
+
+internal data class NativelyAlertConfiguration(
+    val fields: List<Field>,
+    val capture: Set<Int>,
+    val items: List<String>,
+    val mode: String,
+    val checked: Set<Int>,
+    val dismissal: String?,
+    val icon: String?,
+    val icons: Map<Int, String>,
+    val overlay: String?,
+    val background: String?,
+    val insets: List<Double>?,
+    val nativeColors: Boolean,
+    val attribute: String?,
+    val titleLayout: String?,
+    val contentLayout: String?,
+    val binding: String?,
+    val resultCount: Int,
+) {
+    data class Field(
+        val label: String, val hint: String, val value: String, val secure: Boolean,
+        val keyboard: Int, val signed: Boolean, val decimal: Boolean,
+        val capitalization: Int, val action: Int,
+    )
+
+    fun validateResources(context: android.content.Context) {
+        fun verify(name: String?, type: String) {
+            if (name == null) return
+            require(name.matches(Regex("[a-zA-Z_][a-zA-Z0-9_.]*")) &&
+                context.resources.getIdentifier(name, type, context.packageName) != 0) {
+                "Missing Android alert resource: $type/$name"
+            }
+        }
+        verify(overlay, "style")
+        verify(attribute, "attr")
+        verify(icon, "drawable")
+        verify(background, "drawable")
+        icons.values.forEach { verify(it, "drawable") }
+        verify(titleLayout, "layout")
+        verify(contentLayout, "layout")
+    }
+
+    companion object {
+        fun decode(encoded: String, count: Int, hasMessage: Boolean): NativelyAlertConfiguration {
+            val data = org.json.JSONObject(encoded)
+            fun array(name: String) = data.optJSONArray(name) ?: org.json.JSONArray()
+            fun indices(name: String, size: Int): Set<Int> {
+                val list = array(name)
+                val values = List(list.length()) { list.getInt(it) }
+                require(values.all { it in 0 until size } && values.distinct().size == values.size)
+                return values.toSet()
+            }
+            val fields = array("fields")
+            val inputs = List(fields.length()) {
+                val f = fields.getJSONObject(it)
+                Field(f.getString("label"), f.getString("hint"), f.getString("value"), f.getBoolean("secure"),
+                    f.getInt("keyboard"), f.getBoolean("signed"), f.getBoolean("decimal"),
+                    f.getInt("capitalization"), f.getInt("action"))
+            }
+            require(inputs.all {
+                it.label.isNotBlank() && it.keyboard in 0..12 && it.keyboard != 1 &&
+                    it.capitalization in 0..3 && it.action in 0..11 &&
+                    (!it.secure || (it.value.isEmpty() && it.keyboard in setOf(0, 2)))
+            })
+            val labels = array("items")
+            val items = List(labels.length()) { labels.getString(it) }
+            val mode = data.optString("mode", "items")
+            val checked = indices("checked", items.size)
+            val capture = indices("capture", count)
+            require(mode in setOf("items", "singleChoice", "multiChoice"))
+            require(items.isEmpty() || (!hasMessage && inputs.isEmpty() && items.none { it.isBlank() }))
+            require(mode == "items" || items.isNotEmpty())
+            require(mode != "singleChoice" || checked.size <= 1)
+            require(mode != "items" || checked.isEmpty())
+            require(capture.isEmpty() || inputs.isNotEmpty() || mode != "items")
+            val icons = data.getJSONObject("icons")
+            val iconMap = icons.keys().asSequence().associate { it.toInt() to icons.getString(it) }
+            require(iconMap.keys.all { it in 0 until count })
+            val insets = data.optJSONArray("insets")?.let { edges ->
+                require(edges.length() == 4)
+                List(4) { edges.getDouble(it).also { n -> require(n.isFinite() && n >= 0) } }
+            }
+            fun optional(key: String) = if (data.has(key)) data.getString(key) else null
+            val dismissal = optional("dismissal")
+            require(dismissal == null || dismissal in setOf("locked", "backOnly", "backOrOutside"))
+            val binding = optional("binding")
+            require(binding == null || (binding.isNotBlank() && binding.toByteArray().size <= 1024))
+            val resultCount = data.optInt("resultCount", 0)
+            require(resultCount == 0 || (binding != null && resultCount in 1..65532 &&
+                items.isEmpty() && !hasMessage && mode == "items"))
+            return NativelyAlertConfiguration(inputs, capture, items, mode, checked, dismissal,
+                optional("icon"), iconMap, optional("overlay"), optional("background"), insets,
+                data.optBoolean("nativeColors"), optional("attribute"), optional("titleLayout"), optional("contentLayout"), binding, resultCount)
+        }
+    }
+}
+
+internal data class NativelyAlertUpdate(
+    val title: String?,
+    val message: String?,
+    val enabled: Map<Int, Boolean>,
+) {
+    companion object {
+        fun decode(encoded: String): NativelyAlertUpdate? = try {
+            val data = org.json.JSONObject(encoded)
+            val states = data.getJSONObject("enabled")
+            NativelyAlertUpdate(
+                if (data.has("title")) data.getString("title") else null,
+                if (data.has("message")) data.getString("message") else null,
+                states.keys().asSequence().associate { key ->
+                    key.toInt().also { require(it >= 0) } to states.getBoolean(key)
+                },
+            )
+        } catch (_: Exception) { null }
     }
 }

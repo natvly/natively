@@ -90,17 +90,14 @@ internal data class GlassAppearance(val clear: Boolean, val tint: Int?, val shap
     }
 
     companion object {
-        fun decode(encoded: String): GlassAppearance? = try {
+        fun decode(encoded: String, context: Context? = NativelyAndroidHost.shared.context): GlassAppearance? = try {
             JsonReader(StringReader(encoded)).use { reader ->
                 reader.beginArray()
                 val style = reader.nonnegativeNumber()
                 require(style == 0.0 || style == 1.0)
                 // Interaction stays with the native child on this backing.
                 reader.nextBoolean()
-                val tint = reader.nullable { reader.nonnegativeNumber() }?.let { value ->
-                    require(value <= 0xffffffffL && value == value.toLong().toDouble())
-                    value.toLong().toInt()
-                }
+                val tint = reader.nullable { NativelyColor.read(reader).toArgb(context) }
 
                 val shape = reader.nullable {
                     reader.beginArray()

@@ -1,0 +1,7 @@
+<com.google.android.material.button.MaterialButton
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/natively_list_tile_accessory"
+    style="?attr/materialIconButtonStyle"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:visibility="gone" />

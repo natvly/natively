@@ -508,7 +508,7 @@ object NativelyMeasurementHost {
             } else require(selector.isEmpty() && scalar == 0 && weight == 0L && !mirror)
         }
         require(iconSize == -1.0 || iconScale == 1.0)
-        fun color(name: String) = (properties[name] as? NativelyValue.ColorValue)?.argb?.toInt()
+        fun color(name: String) = properties[name].paintArgb(context)
         fun nonnegative(name: String): Double? = (properties[name] as? NativelyValue.DoubleValue)?.value?.also {
             require(it.isFinite() && it >= 0 && it * current.density <= 0x3fffffff)
         }
@@ -518,11 +518,11 @@ object NativelyMeasurementHost {
         return ButtonConfiguration(title, size, scale, weight.toInt(), style.toInt(),
             if (properties.containsKey("buttonFontFamily")) string("buttonFontFamily") else null,
             direction.toInt(), alignment.toInt(), brightness.toInt(),
-            (properties["textColor"] as? NativelyValue.ColorValue)?.argb?.toInt(),
+            properties["textColor"].paintArgb(context),
             if (properties.containsKey("semanticsLabel")) string("semanticsLabel") else null, padding,
             (properties["buttonResolvedForeground"] as? NativelyValue.BoolValue)?.value ?: false,
-            (properties["buttonBackground"] as? NativelyValue.ColorValue)?.argb?.toInt(),
-            (properties["buttonOverlay"] as? NativelyValue.ColorValue)?.argb?.toInt(), vertical.toInt(), attributed,
+            properties["buttonBackground"].paintArgb(context),
+            properties["buttonOverlay"].paintArgb(context), vertical.toInt(), attributed,
             tag, selector, scalar, iconSize, gap, placement, mirror, color("buttonIconColor"),
             nonnegative("buttonBorderWidth"), color("buttonBorderColor"), 0, 0.0,
             (properties["buttonClip"] as? NativelyValue.BoolValue)?.value ?: false,
@@ -535,7 +535,7 @@ object NativelyMeasurementHost {
             hasVisualSizing = properties.containsKey("buttonVisualInsetX") ||
                 properties.containsKey("buttonVisualInsetY"),
             nativeTheme = (properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
-                requireNotNull(NativelyThemePalette.decode(it.value))
+                requireNotNull(NativelyThemePalette.decode(it.value, context))
             })
     }
 
@@ -599,7 +599,7 @@ object NativelyMeasurementHost {
         "buttonIconMetricsVersion", "buttonIconSizeScale", "buttonIconGap", "buttonBrightness", "nativeTheme"
     )
 
-    internal fun barItemConfiguration(properties: Map<String, NativelyValue>): ButtonConfiguration {
+    internal fun barItemConfiguration(properties: Map<String, NativelyValue>, context: Context? = NativelyAndroidHost.shared.context): ButtonConfiguration {
         require(properties.keys.all { it in barItemProperties })
         fun integer(name: String) = (properties[name] as? NativelyValue.IntValue)?.value
             ?: error("Missing $name")
@@ -631,13 +631,13 @@ object NativelyMeasurementHost {
         boolean("enabled")
         return ButtonConfiguration("", direction = direction,
             nativeTheme = (properties["nativeTheme"] as? NativelyValue.StringValue)?.let {
-                NativelyThemePalette.decode(it.value) ?: error("Invalid native theme")
+                NativelyThemePalette.decode(it.value, context) ?: error("Invalid native theme")
             },
-            foreground = (properties["textColor"] as? NativelyValue.ColorValue)?.argb?.toInt(),
+            foreground = properties["textColor"].paintArgb(context),
             semanticsLabel = (properties["semanticsLabel"] as? NativelyValue.StringValue)?.value,
             iconTag = tag, iconSelector = selector, iconCodePoint = scalar.toInt(),
             iconSize = size, iconMirror = mirror,
-            iconColor = (properties["buttonIconColor"] as? NativelyValue.ColorValue)?.argb?.toInt(),
+            iconColor = properties["buttonIconColor"].paintArgb(context),
             selected = (properties["buttonSelected"] as? NativelyValue.BoolValue)?.value ?: false,
             family = if (optional) 2 else 1, typographyVersion = if (optional) 1 else 0,
             fontSize = if (optional) 0.0 else 14.0, fontWeight = if (optional) 0 else 400,
@@ -662,7 +662,7 @@ object NativelyMeasurementHost {
             in strings -> value is NativelyValue.StringValue
             in integers -> value is NativelyValue.IntValue
             in numbers -> value is NativelyValue.DoubleValue
-            in colors -> value is NativelyValue.ColorValue
+            in colors -> value.isPaintColor
             in booleans -> value is NativelyValue.BoolValue
             else -> false
         }
@@ -1411,6 +1411,142 @@ object NativelyMeasurementHost {
         return (16 + 32 * count).toLong()
     }
 
+    private fun measureSegmentedButtons(
+        request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?,
+    ): Long {
+        if (Looper.myLooper() != Looper.getMainLooper()) return -14
+        if (context == null) return -19
+        if (count < 1) return -2
+        val responseLength = 16 + 28 * count
+        if (response.remaining() < responseLength) return -107
+        val current = runCatching { currentButtonContext(context) }.getOrNull() ?: return -19
+
+        val labels = ArrayList<List<String>>(count)
+        repeat(count) {
+            if (request.remaining() < 16) return -2
+            val length = request.int
+            if (length !in 17..32784 || request.remaining() < length - 4 || request.int != 10) return -103
+            if (request.long != current.serial) return -104
+            val utf8 = ByteArray(length - 16)
+            request.get(utf8)
+            val encoded = runCatching {
+                Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(utf8)).toString()
+            }.getOrNull() ?: return -103
+            labels.add(NativelySegmentedButton.decodeTitles(encoded) ?: return -103)
+        }
+        if (request.hasRemaining()) return -2
+
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val sizes = ArrayList<Pair<Double, Double>>(count)
+        for (titles in labels) {
+            val control = NativelySegmentedButton(context)
+            control.loadMeasurementTitles(titles)
+            control.measure(unspecified, unspecified)
+            val width = control.measuredWidth / current.density
+            val height = control.measuredHeight / current.density
+            if (!width.isFinite() || !height.isFinite() || width <= 0 || height <= 0) return -106
+            sizes.add(width to height)
+        }
+
+        response.putInt(RESPONSE_MAGIC).putInt(34).putInt(count).putInt(28 * count)
+        for ((width, height) in sizes) {
+            response.putDouble(width).putDouble(height).putDouble(-1.0).putInt(0)
+        }
+        return responseLength.toLong()
+    }
+
+    private fun measureLinearProgress(
+        request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?,
+    ): Long {
+        if (Looper.myLooper() != Looper.getMainLooper()) return -14
+        if (context == null) return -19
+        if (count < 1 || request.remaining() != 32 * count) return -2
+        val length = 16 + 28 * count
+        if (response.remaining() < length) return -107
+        val current = runCatching { currentButtonContext(context) }.getOrNull() ?: return -19
+        val control = NativelyLinearProgress(context)
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val sizes = ArrayList<Pair<Double, Double>>(count)
+        repeat(count) {
+            if (request.int != 32 || request.int != 9) return -103
+            if (request.long != current.serial) return -104
+            val width = request.double
+            val mode = request.long
+            val pixels = width * current.density
+            if (mode !in 0L..1L || !pixels.isFinite() || pixels <= 0 || pixels > 0x3fffffff) return -103
+            val exactWidth = pixels.roundToInt()
+            if (exactWidth == 0) return -106
+            control.isIndeterminate = mode == 1L
+            control.measure(View.MeasureSpec.makeMeasureSpec(exactWidth, View.MeasureSpec.EXACTLY), unspecified)
+            val height = control.measuredHeight / current.density
+            if (control.measuredWidth != exactWidth || !height.isFinite() || height <= 0) return -106
+            sizes.add(width to height)
+        }
+        response.putInt(RESPONSE_MAGIC).putInt(33).putInt(count).putInt(28 * count)
+        for ((width, height) in sizes) {
+            response.putDouble(width).putDouble(height).putDouble(-1.0).putInt(0)
+        }
+        return length.toLong()
+    }
+
+    private fun measureSliders(
+        request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?,
+    ): Long {
+        if (Looper.myLooper() != Looper.getMainLooper()) return -14
+        if (context == null) return -19
+        if (count < 1 || request.remaining() != 24 * count) return -2
+        val length = 16 + 28 * count
+        if (response.remaining() < length) return -107
+        val current = runCatching { currentButtonContext(context) }.getOrNull() ?: return -19
+        val control = NativelySlider(context)
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val sizes = ArrayList<Pair<Double, Double>>(count)
+        repeat(count) {
+            if (request.int != 24 || request.int != 8) return -103
+            if (request.long != current.serial) return -104
+            val width = request.double
+            val pixels = width * current.density
+            if (!pixels.isFinite() || pixels <= 0 || pixels > 0x3fffffff) return -103
+            val exactWidth = pixels.roundToInt()
+            if (exactWidth <= 2 * control.trackSidePadding) return -106
+            control.measure(View.MeasureSpec.makeMeasureSpec(exactWidth, View.MeasureSpec.EXACTLY), unspecified)
+            val height = control.measuredHeight / current.density
+            if (!height.isFinite() || height <= 0) return -106
+            sizes.add(width to height)
+        }
+        response.putInt(RESPONSE_MAGIC).putInt(32).putInt(count).putInt(28 * count)
+        for ((width, height) in sizes) {
+            response.putDouble(width).putDouble(height).putDouble(-1.0).putInt(0)
+        }
+        return length.toLong()
+    }
+
+    private fun measureSwitches(
+        request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?,
+    ): Long {
+        if (Looper.myLooper() != Looper.getMainLooper()) return -14
+        if (context == null) return -19
+        if (count < 1 || request.remaining() != 16 * count) return -2
+        val length = 16 + 28 * count
+        if (response.remaining() < length) return -107
+        val current = runCatching { currentButtonContext(context) }.getOrNull() ?: return -19
+
+        repeat(count) {
+            if (request.int != 16 || request.int != 7) return -103
+            if (request.long != current.serial) return -104
+        }
+        val control = NativelySwitch(context)
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        control.measure(unspecified, unspecified)
+        val width = control.measuredWidth / current.density
+        val height = control.measuredHeight / current.density
+        if (!width.isFinite() || width <= 0 || !height.isFinite() || height <= 0) return -106
+
+        response.putInt(RESPONSE_MAGIC).putInt(31).putInt(count).putInt(28 * count)
+        repeat(count) { response.putDouble(width).putDouble(height).putDouble(-1.0).putInt(0) }
+        return length.toLong()
+    }
+
     private fun measureProgress(request: ByteBuffer, response: ByteBuffer, count: Int,
         context: Context?, version: Int, diagnostic: ByteBuffer?): Long {
         if (Looper.myLooper() != Looper.getMainLooper()) return -14
@@ -1531,7 +1667,7 @@ object NativelyMeasurementHost {
 
         val version = requestBuffer.int
         if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 &&
-            version !in 12..30) {
+            version !in 12..34) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1542,6 +1678,22 @@ object NativelyMeasurementHost {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
         }
 
+        if (version == 31) {
+            if (requestBuffer.remaining() != payloadLen) return -2
+            return measureSwitches(requestBuffer, responseBuffer, count, context)
+        }
+        if (version == 32) {
+            if (requestBuffer.remaining() != payloadLen) return -2
+            return measureSliders(requestBuffer, responseBuffer, count, context)
+        }
+        if (version == 33) {
+            if (requestBuffer.remaining() != payloadLen) return -2
+            return measureLinearProgress(requestBuffer, responseBuffer, count, context)
+        }
+        if (version == 34) {
+            if (requestBuffer.remaining() != payloadLen) return -2
+            return measureSegmentedButtons(requestBuffer, responseBuffer, count, context)
+        }
         if (version == 30) {
             if (requestBuffer.remaining() != payloadLen) return -2
             return measureListTiles(requestBuffer, responseBuffer, count, context)

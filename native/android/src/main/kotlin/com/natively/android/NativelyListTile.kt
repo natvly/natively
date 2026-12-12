@@ -10,6 +10,7 @@ import android.util.JsonToken
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewStub
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.FrameLayout
@@ -33,12 +34,11 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         resources.getIdentifier("natively_list_tile", "layout", context.packageName), this, false,
     ) as ListItemLayout
     val card: ListItemCardView = listItem.findViewById(resource("card", "id"))
-    val accessory: MaterialButton = listItem.findViewById(resource("accessory", "id"))
     private val title: TextView = listItem.findViewById(resource("title", "id"))
     private val subtitle: TextView = listItem.findViewById(resource("subtitle", "id"))
     private val leading: ImageView = listItem.findViewById(resource("leading", "id"))
     private val decoration: ImageView = listItem.findViewById(resource("decoration", "id"))
-    private var standardBackground = ListItemCardView(context).cardBackgroundColor
+    private var standardBackground = standardCardBackground(context)
     private var segmentedBackground = card.cardBackgroundColor
     val leadingSlot = NativelyViewGroup(context)
     private val trailingSlot by lazy {
@@ -55,6 +55,20 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
     private var trailingTint: Int? = null
     private var nativeLeadingTint = leading.imageTintList
     private var nativeTrailingTint = decoration.imageTintList
+    private var mountedAccessory: MaterialButton? = null
+    private var refreshedAccessoryColors: Pair<ColorStateList?, ColorStateList?>? = null
+
+    val accessory: MaterialButton
+        get() = mountedAccessory ?: (listItem.findViewById<ViewStub>(
+            resource("accessory_stub", "id"),
+        ).inflate() as MaterialButton).also { button ->
+            mountedAccessory = button
+            button.setOnClickListener { if (button.isEnabled) onTrailingTap?.invoke() }
+            refreshedAccessoryColors?.let { (iconTint, rippleColor) ->
+                button.iconTint = iconTint
+                button.rippleColor = rippleColor
+            }
+        }
 
     var onTap: (() -> Unit)? = null
     var onTrailingTap: (() -> Unit)? = null
@@ -75,7 +89,6 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         card.isCheckable = false
         card.isSwipeEnabled = false
         card.setOnClickListener { if (card.isEnabled && hasAction) onTap?.invoke() }
-        accessory.setOnClickListener { if (accessory.isEnabled) onTrailingTap?.invoke() }
         card.accessibilityDelegate = object : AccessibilityDelegate() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
@@ -155,10 +168,13 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         applyIcon(leading, input.leading, input.enabled)
         applyIcon(decoration, input.trailing.takeIf { input.trailingLabel == null }, input.enabled)
 
-        accessory.contentDescription = input.trailingLabel
-        accessory.icon = input.trailing.takeIf { input.trailingLabel != null }
-        accessory.visibility = if (input.trailingLabel == null) GONE else VISIBLE
-        accessory.isEnabled = input.trailingEnabled
+        val button = if (input.trailingLabel != null) accessory else mountedAccessory
+        button?.apply {
+            contentDescription = input.trailingLabel
+            icon = input.trailing.takeIf { input.trailingLabel != null }
+            visibility = if (input.trailingLabel == null) GONE else VISIBLE
+            isEnabled = input.trailingEnabled
+        }
     }
 
     private fun configureSlot(slot: View, size: Pair<Double, Double>?) {
@@ -239,8 +255,13 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
         nativeLeadingTint = reference.nativeLeadingTint
         nativeTrailingTint = reference.nativeTrailingTint
         applyIconTints()
-        accessory.iconTint = reference.accessory.iconTint
-        accessory.rippleColor = reference.accessory.rippleColor
+        // Keep a refresh that happens before the first projected action mounts.
+        val referenceAccessory = reference.accessory
+        refreshedAccessoryColors = referenceAccessory.iconTint to referenceAccessory.rippleColor
+        mountedAccessory?.let { button ->
+            button.iconTint = referenceAccessory.iconTint
+            button.rippleColor = referenceAccessory.rippleColor
+        }
         sectionLabel?.setTextColor(MaterialColors.getColor(reference, MaterialR.attr.colorOnSurfaceVariant))
     }
 
@@ -261,6 +282,19 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
             context.createConfigurationContext(context.resources.configuration),
             MaterialR.style.Theme_Material3Expressive_DayNight_NoActionBar,
         ))
+
+        private fun standardCardBackground(context: Context): ColorStateList {
+            // Read the selector used by a stock standard card without constructing one.
+            val attributes = context.obtainStyledAttributes(
+                null, intArrayOf(androidx.cardview.R.attr.cardBackgroundColor),
+                MaterialR.attr.listItemCardViewStyle, MaterialR.style.Widget_Material3_ListItemCardView,
+            )
+            return try {
+                attributes.getColorStateList(0)
+            } finally {
+                attributes.recycle()
+            } ?: ListItemCardView(context).cardBackgroundColor
+        }
     }
 
     internal data class RowStyle(
@@ -339,10 +373,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                     fun textStyle(): RowStyle.Text {
                         reader.beginArray()
                         val color = nullable {
-                            require(reader.peek() == JsonToken.NUMBER)
-                            val argb = reader.nextLong()
-                            require(argb in 0..0xffffffffL)
-                            NativelyTextStyleResolver.resolveColor(argb)
+                            NativelyColor.read(reader).toArgb(context)
                         }
                         val size = nullable(::dimension)
                         val weight = nullable(::integer)
@@ -363,10 +394,7 @@ internal class NativelyListTile(context: Context) : FrameLayout(context) {
                         val codePoint = integer()
                         val mirror = reader.nextBoolean()
                         val tint = if (reader.hasNext()) {
-                            require(reader.peek() == JsonToken.NUMBER)
-                            val argb = reader.nextString().toBigDecimal().longValueExact()
-                            require(argb in 0..0xffffffffL)
-                            NativelyTextStyleResolver.resolveColor(argb)
+                            NativelyColor.read(reader).toArgb(context)
                         } else null
                         reader.endArray()
                         val glyph = NativelyTextStyleResolver.bundledGlyph(context, selector, codePoint,

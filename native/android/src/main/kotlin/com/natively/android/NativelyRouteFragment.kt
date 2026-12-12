@@ -128,6 +128,7 @@ internal class NativelyRouteFragment : Fragment() {
             val offersContent = stops?.firstOrNull()?.kind == 0
             viewport.measuresSheetContent = presentation.kind == 2 && (stops == null || offersContent)
             viewport.fillsSheetViewport = offersContent && stops!!.size > 1
+            viewport.measuresFloatingDialogContent = presentation.sheetOptions?.floatingDialogDismissible != null
             container = viewport
             night = viewport.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             val background = viewport.context.obtainStyledAttributes(

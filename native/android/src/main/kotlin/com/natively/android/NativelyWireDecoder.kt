@@ -56,7 +56,8 @@ data class NativelyTextRun(
     val fontWeight: Int,
     val fontStyle: Int,
     val color: Long?,
-    val fontFamily: String?
+    val fontFamily: String?,
+    val colorValue: NativelyColor? = null
 )
 
 data class NativelyAttributedText(
@@ -76,6 +77,7 @@ sealed class NativelyValue {
     data class RectValue(val x: Double, val y: Double, val width: Double, val height: Double) : NativelyValue()
     data class SizeValue(val width: Double, val height: Double) : NativelyValue()
     data class ColorValue(val argb: Long) : NativelyValue()
+    data class ExtendedColorValue(val value: NativelyColor) : NativelyValue()
     data class AttributedTextValue(val value: NativelyAttributedText) : NativelyValue()
 }
 
@@ -207,6 +209,8 @@ class NativelyWireDecoder {
         const val TAG_SIZE: Byte = 0x06
         const val TAG_COLOR: Byte = 0x07
         const val TAG_ATTRIBUTED_TEXT: Byte = 0x08
+        const val TAG_COLOR_VALUE: Byte = 0x09
+        const val TAG_ATTRIBUTED_TEXT_VALUE: Byte = 0x0A
     }
 
     fun decode(buffer: ByteBuffer): List<NativelyCommand> {
@@ -679,7 +683,10 @@ class NativelyWireDecoder {
                 NativelyValue.ColorValue(argb)
             }
 
-            TAG_ATTRIBUTED_TEXT -> {
+            TAG_COLOR_VALUE -> NativelyValue.ExtendedColorValue(readColor(buffer))
+
+            TAG_ATTRIBUTED_TEXT, TAG_ATTRIBUTED_TEXT_VALUE -> {
+
                 val text = readString(buffer)
                 if (buffer.remaining() < 2) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
                 val runCount = buffer.getShort().toInt() and 0xFFFF
@@ -707,10 +714,15 @@ class NativelyWireDecoder {
                         throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
                     }
                     val hasColor = buffer.get().toInt() and 0xFF
+                    var colorValue: NativelyColor? = null
                     val color = when (hasColor) {
                         1 -> {
                             if (buffer.remaining() < 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
-                            buffer.getInt().toLong() and 0xFFFFFFFFL
+                            if (tag == TAG_ATTRIBUTED_TEXT_VALUE) {
+                                colorValue = readColor(buffer)
+                                null
+                            } else buffer.getInt().toLong() and 0xFFFFFFFFL
+
                         }
                         0 -> null
                         else -> throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
@@ -737,7 +749,8 @@ class NativelyWireDecoder {
                             fontWeight = fontWeight,
                             fontStyle = fontStyle,
                             color = color,
-                            fontFamily = fontFamily
+                            fontFamily = fontFamily,
+                            colorValue = colorValue
                         )
                     )
                 }
@@ -747,6 +760,22 @@ class NativelyWireDecoder {
             else -> throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
         }
     }
+    private fun readColor(buffer: ByteBuffer): NativelyColor {
+        if (buffer.remaining() < 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+        val length = buffer.int.toLong() and 0xffffffffL
+        if (length > buffer.remaining().toLong()) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+        val bytes = ByteArray(length.toInt())
+        buffer.get(bytes)
+        val encoded = try {
+            StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (_: Exception) { throw NativelyWireException(NativelyWireError.MALFORMED_UTF8) }
+        return try { NativelyColor.decode(encoded) }
+        catch (_: Exception) { throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE) }
+    }
+
 }
 
 /** Owned decoded values; no incoming direct ByteBuffer is retained. */
@@ -820,7 +849,8 @@ object NativelyNavigationEvents {
     }
 
     fun settled(id: NativelyNavigationIdentity, outcome: Int, revision: Long,
-                error: Int, projection: List<NativelyNavigationPresentation>): ByteArray {
+                error: Int, projection: List<NativelyNavigationPresentation>,
+                pickerResult: NativelyPickerResult? = null): ByteArray {
         require(outcome in 0..2)
         require(outcome != 0 || id.revision < Long.MAX_VALUE)
         require(revision == id.revision + if (outcome == 0) 1L else 0L)
@@ -833,9 +863,21 @@ object NativelyNavigationEvents {
             require(if (p.kind == 0) p.presenter == 0L else
                 index > 0 && index == projection.lastIndex && p.presenter == projection[index - 1].presentation)
         }
-        val configured = projection.any { it.sheetOptions != null }
+        pickerResult?.let {
+            require(outcome == 0 && id.transaction % 2L == 0L && it.presentation > 0 &&
+                it.presentation !in presentations && it.value.isValid)
+        }
+        val configured = pickerResult != null || projection.any { it.sheetOptions != null }
         val extra = if (configured) projection.sumOf { 4 + (it.sheetOptions?.bytes?.size ?: 4) } else 0
-        return frame(id, 4, 15 + projection.size * 33 + extra, if (configured) 3 else 1) { buffer ->
+        val input = (pickerResult?.value as? NativelyStockDialogSelection)?.input?.toByteArray()
+        val version = when (pickerResult?.value) {
+            is NativelyPickerTime -> 5
+            is NativelyPickerDate -> 6
+            is NativelyStockDialogSelection -> if (input == null) 7 else 8
+            null -> if (configured) 3 else 1
+        }
+        val resultSize = when (version) { 5, 7 -> 10; 6 -> 12; 8 -> 14 + requireNotNull(input).size; else -> 0 }
+        return frame(id, 4, 15 + projection.size * 33 + extra + resultSize, version) { buffer ->
             buffer.put(outcome.toByte()).putLong(revision).putInt(error).putShort(projection.size.toShort())
             projection.forEach { p ->
                 buffer.putLong(p.lifetime).putLong(p.presentation).putLong(p.root)
@@ -845,12 +887,46 @@ object NativelyNavigationEvents {
                     buffer.putInt(bytes.size).put(bytes)
                 }
             }
+            pickerResult?.let {
+                buffer.putLong(it.presentation)
+                when (val value = it.value) {
+                    is NativelyPickerTime -> buffer.put(value.hour.toByte()).put(value.minute.toByte())
+                    is NativelyPickerDate -> buffer.putInt(value.day)
+                    is NativelyStockDialogSelection -> {
+                        buffer.putShort(value.action.toShort())
+                        if (input != null) buffer.putInt(input.size).put(input)
+                    }
+                }
+            }
         }
     }
 }
 
 data class NativelyNavigationIdentity(val epoch: Long, val navigator: Long, val transaction: Long, val revision: Long)
+sealed interface NativelyPickerValue { val isValid: Boolean }
+data class NativelyPickerTime(val hour: Int, val minute: Int) : NativelyPickerValue {
+    override val isValid get() = hour in 0..23 && minute in 0..59
+}
+data class NativelyPickerDate(val day: Int) : NativelyPickerValue {
+    override val isValid get() = day in NATIVELY_FIRST_GREGORIAN_DAY..NATIVELY_LAST_CIVIL_DAY
+}
+data class NativelyStockDialogSelection(val action: Int, val input: String? = null) : NativelyPickerValue {
+    override val isValid get() = action in 0 until 65535
+}
+data class NativelyPickerResult(val presentation: Long, val value: NativelyPickerValue)
+
+internal const val NATIVELY_FIRST_GREGORIAN_DAY = -141427
+internal const val NATIVELY_LAST_CIVIL_DAY = 100000000
+
+internal data class NativelyDatePickerOptions(val first: Int, val last: Int, val initial: Int?, val open: Int) {
+    val isValid get() = first >= NATIVELY_FIRST_GREGORIAN_DAY && last <= NATIVELY_LAST_CIVIL_DAY &&
+        open in first..last && (initial == null || initial in first..last)
+}
 data class NativelyNavigationPresentation(val lifetime: Long, val presentation: Long, val root: Long, val presenter: Long, val kind: Int, internal val sheetOptions: NativelySheetOptions? = null)
+internal val NativelyNavigationPresentation.isStockPicker: Boolean
+    get() = sheetOptions?.let { it.timePicker != null || it.datePicker != null } == true
+internal val NativelyNavigationPresentation.isStockOverlay: Boolean
+    get() = isStockPicker || sheetOptions?.stockDialog != null
 data class NativelyNavigationEdit(val kind: Int, val index: Long, val lifetime: Long = 0, val oldPresentation: Long = 0, val incoming: NativelyNavigationPresentation? = null)
 data class NativelyNavigationCommand(
     val action: Int, val identity: NativelyNavigationIdentity,

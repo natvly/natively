@@ -38,6 +38,8 @@ class NativelyBoxDecorationDrawable(
     private var density: Float = 1.0f
 ) : Drawable() {
 
+    internal var colorContext: android.content.Context? = null
+
     var visibleHeight: Float? = null
         set(value) {
             if (field == value) return
@@ -45,6 +47,9 @@ class NativelyBoxDecorationDrawable(
             pathDirty = true
             invalidateSelf()
         }
+
+    var backgroundColorValue: NativelyColor? = null
+        set(value) { field = value; invalidateSelf() }
 
     var backgroundColor: Int? = null
         set(value) {
@@ -54,6 +59,7 @@ class NativelyBoxDecorationDrawable(
 
     internal val opaqueSolidFill: Int?
         get() = backgroundColor?.takeIf {
+            backgroundColorValue == null &&
             Color.alpha(it) == 255 && shape == 0 && !isClipOval &&
                 borderRadius == 0f && borderRadiusCorners == null &&
                 borderWidth == 0f && perSideBorders == null && shadows.isEmpty() &&
@@ -95,6 +101,12 @@ class NativelyBoxDecorationDrawable(
             invalidateSelf()
         }
 
+    var borderColorValue: NativelyColor? = null
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
     var borderColor: Int? = null
         set(value) {
             field = value
@@ -118,6 +130,8 @@ class NativelyBoxDecorationDrawable(
             field = value
             invalidateSelf()
         }
+
+    var gradientColorValues: List<NativelyColor>? = null
 
     var gradientColors: IntArray? = null
         set(value) {
@@ -316,7 +330,7 @@ class NativelyBoxDecorationDrawable(
                 }
 
                 shadowPaint.style = Paint.Style.FILL
-                shadowPaint.color = shadowColor
+                applyPaintColor(shadowPaint, shadow.colorValue, shadowColor)
                 if (blur > 0f) {
                     val blurStyle = when (shadow.style) {
                         1 -> android.graphics.BlurMaskFilter.Blur.SOLID
@@ -337,12 +351,18 @@ class NativelyBoxDecorationDrawable(
         val blendXfermode = backgroundBlendMode?.let { mapBlendMode(it) }
         fillPaint.xfermode = blendXfermode
 
-        if (gradientType != null && gradientColors != null && gradientColors!!.isNotEmpty()) {
+        if (gradientType != null && (gradientColors?.isNotEmpty() == true || gradientColorValues?.isNotEmpty() == true)) {
             fillPaint.shader = createShader(rect)
             canvas.drawPath(path, fillPaint)
-        } else if (backgroundColor != null) {
+        } else if (backgroundColor != null || backgroundColorValue != null) {
             fillPaint.shader = null
-            fillPaint.color = backgroundColor!!
+            val requested = backgroundColorValue
+            if (requested != null && android.os.Build.VERSION.SDK_INT >= 29) {
+                fillPaint.setColor(requested.toColorLong(colorContext))
+            } else {
+                fillPaint.color = requested?.toArgb(colorContext) ?: backgroundColor!!
+            }
+
             canvas.drawPath(path, fillPaint)
         }
 
@@ -422,31 +442,31 @@ class NativelyBoxDecorationDrawable(
             if (top.width > 0 && top.style == 1) {
                 val w = NativelyDensity.toDevicePixels(top.width, density).toFloat()
                 strokePaint.strokeWidth = w
-                strokePaint.color = top.color.toInt()
+                applyPaintColor(strokePaint, top.colorValue, top.color.toInt())
                 canvas.drawLine(rect.left, rect.top + w / 2f, rect.right, rect.top + w / 2f, strokePaint)
             }
             // Right
             if (right.width > 0 && right.style == 1) {
                 val w = NativelyDensity.toDevicePixels(right.width, density).toFloat()
                 strokePaint.strokeWidth = w
-                strokePaint.color = right.color.toInt()
+                applyPaintColor(strokePaint, right.colorValue, right.color.toInt())
                 canvas.drawLine(rect.right - w / 2f, rect.top, rect.right - w / 2f, rect.bottom, strokePaint)
             }
             // Bottom
             if (bottom.width > 0 && bottom.style == 1) {
                 val w = NativelyDensity.toDevicePixels(bottom.width, density).toFloat()
                 strokePaint.strokeWidth = w
-                strokePaint.color = bottom.color.toInt()
+                applyPaintColor(strokePaint, bottom.colorValue, bottom.color.toInt())
                 canvas.drawLine(rect.left, rect.bottom - w / 2f, rect.right, rect.bottom - w / 2f, strokePaint)
             }
             // Left
             if (left.width > 0 && left.style == 1) {
                 val w = NativelyDensity.toDevicePixels(left.width, density).toFloat()
                 strokePaint.strokeWidth = w
-                strokePaint.color = left.color.toInt()
+                applyPaintColor(strokePaint, left.colorValue, left.color.toInt())
                 canvas.drawLine(rect.left + w / 2f, rect.top, rect.left + w / 2f, rect.bottom, strokePaint)
             }
-        } else if (borderWidth > 0f && borderStyle == 1 && borderColor != null) {
+        } else if (borderWidth > 0f && borderStyle == 1 && (borderColor != null || borderColorValue != null)) {
             // Match Flutter's default inside-aligned uniform BorderSide more
             // closely by painting the border as a filled ring rather than a
             // stroked path. A Canvas STROKE is rasterised around a centreline
@@ -476,14 +496,29 @@ class NativelyBoxDecorationDrawable(
             }
 
             strokePaint.style = Paint.Style.FILL
-            strokePaint.color = borderColor!!
+            applyPaintColor(strokePaint, borderColorValue, borderColor ?: 0)
             canvas.drawPath(borderPath, strokePaint)
         }
     }
 
+    private fun applyPaintColor(paint: Paint, requested: NativelyColor?, fallback: Int) {
+        if (requested != null && android.os.Build.VERSION.SDK_INT >= 29) paint.setColor(requested.toColorLong(colorContext))
+        else paint.color = requested?.toArgb(colorContext) ?: fallback
+    }
+
     private fun createShader(rect: RectF): Shader? {
         val gType = gradientType ?: return null
-        val colors = gradientColors ?: return null
+        val resolvedValues = gradientColorValues?.map { it.resolved(requireNotNull(colorContext)) }
+        val colors = resolvedValues?.map { it.toArgb() }?.toIntArray() ?: gradientColors ?: return null
+        val wide = if (android.os.Build.VERSION.SDK_INT >= 29) resolvedValues?.let { values ->
+            val space = if (values.any { it.space == 1 }) 1 else if (values.any { it.space == 2 }) 2 else 0
+            val converted = values.map { it.converted(space) }
+            val accepted = if (converted.all { it.fitsNativeSpace() }) converted else values.map {
+                NativelyColor.fromArgb(it.toArgb().toLong() and 0xffffffffL)
+            }
+            accepted.map { it.toColorLong() }.toLongArray()
+        } else null
+
         val stops = gradientStops
         val parts = gType.split(",")
         val kind = parts.firstOrNull() ?: return null
@@ -507,7 +542,9 @@ class NativelyBoxDecorationDrawable(
                 val x1 = rect.left + (ex + 1f) / 2f * rect.width()
                 val y1 = rect.top + (ey + 1f) / 2f * rect.height()
 
-                val shader = LinearGradient(x0, y0, x1, y1, colors, stops, tileMode)
+                val shader = if (android.os.Build.VERSION.SDK_INT >= 29 && wide != null)
+                    LinearGradient(x0, y0, x1, y1, wide, stops, tileMode)
+                else LinearGradient(x0, y0, x1, y1, colors, stops, tileMode)
                 if (parts.size >= 7) {
                     val rot = parts[6].toFloatOrNull()
                     if (rot != null && rot != 0f) {
@@ -529,7 +566,9 @@ class NativelyBoxDecorationDrawable(
                 val centerY = rect.top + (cy + 1f) / 2f * rect.height()
                 val radius = rFrac * Math.min(rect.width(), rect.height())
 
-                val shader = RadialGradient(centerX, centerY, Math.max(1f, radius), colors, stops, tileMode)
+                val shader = if (android.os.Build.VERSION.SDK_INT >= 29 && wide != null)
+                    RadialGradient(centerX, centerY, Math.max(1f, radius), wide, stops, tileMode)
+                else RadialGradient(centerX, centerY, Math.max(1f, radius), colors, stops, tileMode)
                 if (parts.size >= 9) {
                     val rot = parts[8].toFloatOrNull()
                     if (rot != null && rot != 0f) {
@@ -550,7 +589,9 @@ class NativelyBoxDecorationDrawable(
                 val centerX = rect.left + (cx + 1f) / 2f * rect.width()
                 val centerY = rect.top + (cy + 1f) / 2f * rect.height()
 
-                val shader = SweepGradient(centerX, centerY, colors, stops)
+                val shader = if (android.os.Build.VERSION.SDK_INT >= 29 && wide != null)
+                    SweepGradient(centerX, centerY, wide, stops)
+                else SweepGradient(centerX, centerY, colors, stops)
                 val m = Matrix()
                 var rotDeg = Math.toDegrees(startAngle.toDouble()).toFloat()
                 if (parts.size >= 7) {

@@ -32,6 +32,15 @@ fi
 
 adb -s "$ANDROID_SERIAL" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb -s "$ANDROID_SERIAL" shell settings put global enable_back_animation 1
+# The environment fixture toggles animator duration and restores its initial
+# value. Give the disposable CI emulator a concrete value to restore, even
+# when a fresh image has no settings row for the system default.
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  adb -s "$ANDROID_SERIAL" shell settings put global animator_duration_scale 1
+  scale=$(adb -s "$ANDROID_SERIAL" shell settings get global animator_duration_scale)
+  echo "Initial emulator animator_duration_scale=$scale"
+  [[ "$scale" == 1 ]]
+fi
 outcome=FAIL
 phase=connectedDebugAndroidTest
 # Isolated application flows; see tool/src/android_acceptance_selection.dart.

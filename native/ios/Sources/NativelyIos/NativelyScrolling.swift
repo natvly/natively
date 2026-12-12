@@ -320,6 +320,18 @@ final class NativelyScrollAnimator {
 }
 
 public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
+    var paintEnvironmentChanged: (() -> Void)?
+
+    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        paintEnvironmentChanged?()
+    }
+
+    public override func tintColorDidChange() {
+        super.tintColorDidChange()
+        paintEnvironmentChanged?()
+    }
+
     public let contentContainer = UIView()
     // Native viewport changes can conceal a mounted MenuAnchor without Dart input.
     var viewportChanged: (() -> Void)?
@@ -1607,4 +1619,69 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         return true
     }
 }
+
+/// Keeps UIKit's refresh control on the exact retained native scroll.
+final class NativelyRefreshViewport: UIView {
+    private let indicator = UIRefreshControl()
+    private weak var scroll: NativelyScrollView?
+    private var requested = false
+
+    var onRequest: (() -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        indicator.addTarget(self, action: #selector(requestRefresh), for: .valueChanged)
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    func attach(_ scroll: NativelyScrollView) {
+        self.scroll = scroll
+        scroll.refreshControl = indicator
+        applyRefreshing(requested)
+    }
+
+    func detach() {
+        indicator.endRefreshing()
+        if scroll?.refreshControl === indicator { scroll?.refreshControl = nil }
+        scroll = nil
+    }
+
+    func applyRefreshing(_ active: Bool) {
+        requested = active
+        guard let scroll else { return }
+        if active && !indicator.isRefreshing {
+            let restingTop = -scroll.adjustedContentInset.top
+            indicator.beginRefreshing()
+            // Reveal the attached control at the top without interrupting
+            // an active native gesture or moving unrelated scrolled content.
+            if !scroll.isTracking && !scroll.isDragging && !scroll.isDecelerating,
+               abs(scroll.contentOffset.y - restingTop) < 0.5 {
+                let height = indicator.bounds.height
+                if height > 0 {
+                    let reveal = CGPoint(x: scroll.contentOffset.x, y: restingTop - height)
+                    scroll.setContentOffset(reveal, animated: true)
+                }
+            }
+        } else if !active && indicator.isRefreshing {
+            indicator.endRefreshing()
+        }
+    }
+
+    @objc private func requestRefresh() {
+        guard !requested else { return }
+        guard let onRequest else { indicator.endRefreshing(); return }
+        requested = true
+        onRequest()
+    }
+}
 #endif
+
+@_cdecl("natively_ios_refresh_indicator_abi_version")
+public func natively_ios_refresh_indicator_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}

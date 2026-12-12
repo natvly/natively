@@ -47,15 +47,17 @@ public struct NativelyTextRun: Equatable {
     public let fontWeight: UInt16
     public let fontStyle: UInt8
     public let color: UInt32?
+    public let colorValue: NativelyColor?
     public let fontFamily: String?
 
-    public init(start: UInt32, end: UInt32, fontSize: Double, fontWeight: UInt16, fontStyle: UInt8, color: UInt32? = nil, fontFamily: String? = nil) {
+    public init(start: UInt32, end: UInt32, fontSize: Double, fontWeight: UInt16, fontStyle: UInt8, color: UInt32? = nil, fontFamily: String? = nil, colorValue: NativelyColor? = nil) {
         self.start = start
         self.end = end
         self.fontSize = fontSize
         self.fontWeight = fontWeight
         self.fontStyle = fontStyle
         self.color = color
+        self.colorValue = colorValue
         self.fontFamily = fontFamily
     }
 }
@@ -80,6 +82,7 @@ public enum NativelyValue: Equatable {
     case rectValue(Double, Double, Double, Double)
     case sizeValue(Double, Double)
     case colorValue(UInt32)
+    case extendedColorValue(NativelyColor)
     case attributedText(NativelyAttributedText)
 }
 
@@ -843,7 +846,11 @@ public final class NativelyWireDecoder {
             let argb = try readUInt32LE(b, at: &o)
             return .colorValue(argb)
 
-        case 0x08: // ATTRIBUTED_TEXT
+        case 0x09: // COLOR_VALUE
+            return .extendedColorValue(try readColor(b, at: &o))
+
+        case 0x08, 0x0A: // ATTRIBUTED_TEXT / ATTRIBUTED_TEXT_VALUE
+
             let text = try readString(b, at: &o)
             let runCount = Int(try readUInt16LE(b, at: &o))
             // Guard: each run has at least 22 bytes
@@ -872,8 +879,15 @@ public final class NativelyWireDecoder {
                 guard o < b.count else { throw NativelyWireError.truncatedBuffer }
                 let hasColor = b[o]; o += 1
                 var color: UInt32? = nil
+                var colorValue: NativelyColor? = nil
                 if hasColor == 1 {
-                    color = try readUInt32LE(b, at: &o)
+                    if tag == 0x0A {
+                        let value = try readColor(b, at: &o)
+                        colorValue = value
+                    } else {
+                        color = try readUInt32LE(b, at: &o)
+                    }
+
                 } else if hasColor != 0 {
                     throw NativelyWireError.invalidPropertyType
                 }
@@ -899,7 +913,8 @@ public final class NativelyWireDecoder {
                     fontWeight: fontWeight,
                     fontStyle: fontStyle,
                     color: color,
-                    fontFamily: fontFamily
+                    fontFamily: fontFamily,
+                    colorValue: colorValue
                 ))
             }
             return .attributedText(NativelyAttributedText(text: text, runs: runs))
@@ -908,6 +923,15 @@ public final class NativelyWireDecoder {
             throw NativelyWireError.invalidPropertyType
         }
     }
+    private func readColor(_ bytes: UnsafeRawBufferPointer, at offset: inout Int) throws -> NativelyColor {
+        let length = Int(try readUInt32LE(bytes, at: &offset))
+        guard length <= bytes.count - offset else { throw NativelyWireError.truncatedBuffer }
+        let data = Data(bytes[offset..<(offset + length)])
+        offset += length
+        do { return try NativelyColor.decode(data) }
+        catch { throw NativelyWireError.invalidPropertyType }
+    }
+
 }
 
 /// Payloads for the existing native event dispatcher. Interactive progress stays native.
@@ -958,13 +982,14 @@ public enum NativelyNavigationEvents {
         return try frame(id, 8, data)
     }
     public static func settled(_ id: NativelyNavigationIdentity, outcome: UInt8, revision: UInt64,
-                               error: Int32, projection: [NativelyNavigationPresentation]) throws -> Data {
+                               error: Int32, projection: [NativelyNavigationPresentation],
+                               stockResult: NativelyStockDialogResult? = nil) throws -> Data {
         try check(outcome <= 2 && id.revision <= UInt64(Int64.max))
         try check(outcome != 0 || id.revision < UInt64(Int64.max))
         try check(revision == id.revision + (outcome == 0 ? 1 : 0))
         try check(outcome == 2 ? error < 0 : error == 0)
         try check(projection.count <= 65535 && (!projection.isEmpty || (outcome == 2 && id.revision == 0)))
-        let configured = projection.contains { $0.sheetOptions != nil }
+        let configured = stockResult != nil || projection.contains { $0.sheetOptions != nil }
         var lifetimes = Set<UInt64>(), presentations = Set<UInt64>(), roots = Set<UInt64>()
         var data = Data(); put(outcome, into: &data); put(revision, into: &data)
         put(error, into: &data); put(UInt16(projection.count), into: &data)
@@ -980,7 +1005,19 @@ public enum NativelyNavigationEvents {
                 data.append(bytes)
             }
         }
-        return try frame(id, 4, data, version: configured ? 3 : 1)
+        if let stockResult {
+            try check(outcome == 0 && id.transaction % 2 == 0 && stockResult.presentation > 0 &&
+                stockResult.presentation <= UInt64(Int64.max) && !presentations.contains(stockResult.presentation) &&
+                stockResult.action < UInt16.max)
+            put(stockResult.presentation, into: &data)
+            put(stockResult.action, into: &data)
+            if let input = stockResult.input {
+                try check(input.count <= Int(UInt32.max))
+                put(UInt32(input.count), into: &data)
+                data.append(input)
+            }
+        }
+        return try frame(id, 4, data, version: stockResult?.input != nil ? 8 : stockResult != nil ? 7 : configured ? 3 : 1)
     }
     public static func metrics(_ id: NativelyNavigationIdentity, presentation: UInt64, generation: UInt64,
                                environment: NativelyEnvironmentSnapshot,
@@ -1008,6 +1045,12 @@ public enum NativelyNavigationEvents {
         let version: UInt16 = belowBarPrimaryScroll ? 4 : (layoutOffer == nil ? 1 : 2)
         return try frame(id, 2, data, version: version)
     }
+}
+
+public struct NativelyStockDialogResult: Equatable {
+    let presentation: UInt64
+    let action: UInt16
+    var input: Data? = nil
 }
 
 public struct NativelyNavigationIdentity: Equatable {

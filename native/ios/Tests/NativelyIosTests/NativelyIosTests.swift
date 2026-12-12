@@ -207,7 +207,7 @@ final class NativelyIosTests: XCTestCase {
             show(route)
             XCTAssertEqual(bar.overrideUserInterfaceStyle, .unspecified)
             XCTAssertNil(bar.titleTextAttributes?[.foregroundColor])
-            XCTAssertEqual(bar.tintColor, NativelyTextStyleResolver.resolveColor(4278234970))
+            XCTAssertEqual(bar.tintColor, NativelyTextStyleResolver.resolveColor(UInt32(4278234970)))
 
             let record: [Any] = [1, brightness, 4278234970, roles]
             let encoded = String(decoding: try JSONSerialization.data(withJSONObject: record), as: UTF8.self)
@@ -243,7 +243,7 @@ final class NativelyIosTests: XCTestCase {
         ]), .ok)
         show(route)
         XCTAssertEqual(bar.titleTextAttributes?[.foregroundColor] as? UIColor,
-                       NativelyTextStyleResolver.resolveColor(0xffabcdef))
+                       NativelyTextStyleResolver.resolveColor(UInt32(0xffabcdef)))
     }
 
     @MainActor
@@ -845,6 +845,34 @@ final class NativelyIosTests: XCTestCase {
             XCTAssertNotNil(host.nativeView(UInt64(count)))
             XCTAssertNil(host.nativeView(UInt64(count + 1)))
         }
+    }
+
+    func testGuardedDetachedRemovalRejectsAnUnownedDetachedSubtreeBeforeEffects() throws {
+        let host = NativelyIosHost.shared
+        defer { host.reset() }
+
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 501, viewType: "UIView"),
+            .createNode(id: 502, viewType: "UIView"),
+            .insertChild(parentId: 501, childId: 502, index: 0),
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        let parent = try XCTUnwrap(host.nativeView(501))
+        let child = try XCTUnwrap(host.nativeView(502))
+
+        let removal = buildBatchBuffer(commands: [
+            .removeChild(parentId: 501, childId: 502),
+            .deleteNode(id: 502),
+        ])
+        removal.withUnsafeBytes {
+            XCTAssertEqual(host.applyMutations(buffer: $0, detachedRemovalRoot: 502),
+                           .publicationPlatformUnavailable)
+        }
+        XCTAssertTrue(child.superview === parent)
+        XCTAssertTrue(host.nativeView(502) === child)
+
+        removal.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertNil(host.nativeView(502))
     }
 
     func testRegistryLifecycleAndSameObjectIdentity() {
@@ -2232,6 +2260,9 @@ final class NativelyIosTests: XCTestCase {
                 payload.append(Data(bytes: &nameLenLE, count: 2))
                 payload.append(contentsOf: nameBytes)
                 switch value {
+                case .extendedColorValue:
+                    XCTFail("This legacy fixture encoder does not encode ADR-0078 color records; use an explicit color wire fixture.")
+                    return Data()
                 case .nullValue:
                     payload.append(0x00)
                 case .boolValue(let b):
@@ -3202,16 +3233,27 @@ final class NativelyIosTests: XCTestCase {
     func testGroupedIndicatorInsetPreservesUIKitAdjustmentAndOtherEdges() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Grouped indicator inset requires iOS 26") }
         XCTAssertEqual(natively_ios_grouped_list_scroll_indicator_abi_version(), 1)
+        try checkIndicatorInset(type: "NativeGroupedList", property: "groupedListIndicatorBottomInset")
+    }
+
+    @MainActor
+    func testOrdinaryIndicatorInsetPreservesUIKitAdjustmentAndOtherEdges() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Ordinary indicator inset requires iOS 26") }
+        XCTAssertEqual(natively_ios_ordinary_scroll_indicator_abi_version(), 1)
+        try checkIndicatorInset(type: "UIScrollView", property: "scrollIndicatorBottomInset")
+    }
+
+    @MainActor
+    private func checkIndicatorInset(type: String, property: String) throws {
         let host = NativelyIosHost()
         func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
             buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
         }
         XCTAssertEqual(apply([
-            .createNode(id: 1, viewType: "NativeGroupedList"),
+            .createNode(id: 1, viewType: type),
             .createNode(id: 2, viewType: "UIView")
         ]), .ok)
-        let table = try XCTUnwrap(host.nativeView(1) as? NativelyGroupedList)
-        let property = "groupedListIndicatorBottomInset"
+        let table = try XCTUnwrap(host.nativeView(1) as? UIScrollView)
         table.verticalScrollIndicatorInsets.top = 9
         table.contentInset.bottom = 20
         XCTAssertTrue(table.automaticallyAdjustsScrollIndicatorInsets)
@@ -3527,7 +3569,7 @@ final class NativelyIosTests: XCTestCase {
         ]), .ok)
         root.layoutIfNeeded()
         XCTAssertEqual(child.attributedText?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
-                       NativelyTextStyleResolver.resolveColor(0xffa43d22))
+                       NativelyTextStyleResolver.resolveColor(UInt32(0xffa43d22)))
         XCTAssertEqual(apply([
             .setProperty(id: 1, name: "fontSize", value: .doubleValue(18)),
             .setProperty(id: 1, name: "textColor", value: .nullValue),
@@ -3538,7 +3580,7 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 1, name: "text", value: .stringValue("Plain again")),
             .setProperty(id: 1, name: "textColor", value: .colorValue(0xff172018)),
         ]), .ok)
-        XCTAssertEqual(child.textColor, NativelyTextStyleResolver.resolveColor(0xff172018))
+        XCTAssertEqual(child.textColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff172018)))
     }
 
     @MainActor
@@ -3997,7 +4039,11 @@ final class NativelyIosTests: XCTestCase {
         }
         XCTAssertEqual(initialDecorationState.borderLayers.count, 1)
         XCTAssertTrue(initialDecorationState.borderLayers[0].superlayer === initialDecorationState.backgroundLayer)
-        let fill = initialDecorationState.colorLayer as? CAShapeLayer
+        #if canImport(UIKit)
+        let fill = initialDecorationState.colorLayer as? QuartzCore.CAShapeLayer
+        #else
+        let fill = initialDecorationState.colorLayer as? NativelyIos.CAShapeLayer
+        #endif
         let sample = CGPoint(x: 7, y: 5)
         XCTAssertEqual(fill?.path?.contains(sample), true)
 
@@ -5169,17 +5215,13 @@ final class NativelyIosTests: XCTestCase {
         let observer = try XCTUnwrap(page.view.subviews.first {
             $0 is NativelyKeyboardObservation
         } as? NativelyKeyboardObservation)
-        observer.frame = CGRect(x: 0, y: page.view.bounds.maxY - 200,
-            width: page.view.bounds.width, height: 200)
-        observer.layoutSubviews()
+        observer.changed?(frame)
         XCTAssertEqual(keyboardInsets.last, 200)
         XCTAssertEqual(events, count + 1)
         _ = host.updateEnvironment()
         XCTAssertEqual(events, count + 1, "Unchanged local environment remains deduplicated")
 
-        observer.frame = CGRect(x: 0, y: page.view.bounds.maxY,
-            width: page.view.bounds.width, height: 0)
-        observer.layoutSubviews()
+        observer.changed?(nil)
         XCTAssertEqual(keyboardInsets.last, 0)
         XCTAssertEqual(events, count + 2)
         search.teardown()

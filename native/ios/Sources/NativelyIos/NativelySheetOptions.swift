@@ -7,6 +7,8 @@ import UIKit
 public struct NativelySheetOptions: Equatable {
     let bytes: Data
     private let ios: [Value?]
+    var stockDialog: NativelyStockDialogOptions? = nil
+    var dialogDismissible: Bool? = nil
     var offersContentExtent: Bool {
         if case .detents(let stops) = ios[0] { return stops.first?.kind == 4 }
         return false
@@ -87,7 +89,50 @@ public struct NativelySheetOptions: Equatable {
         if case .text(let selected) = ios[1] {
             try valid((detents ?? [Detent(id: "large", kind: 1, value: nil)]).contains { $0.id == selected })
         }
-        let am = try number(2); try valid(am < 1 << 15)
+        let am = try number(2)
+        if am == 0xa000 {
+            try valid(kind == 2 && im == 0)
+            let dismissible = try boolean()
+            try valid(offset == bytes.count)
+            return Self(bytes: bytes, ios: ios, dialogDismissible: dismissible)
+        }
+        if am == 0x9000 {
+            try valid(kind == 2 && im == 0)
+            let flags = try number(1)
+            try valid(flags <= 15)
+            let title = flags & 2 == 0 ? nil : try string()
+            let message = flags & 4 == 0 ? nil : try string()
+            let count = Int(try number(2))
+            try valid(count <= (bytes.count - offset) / 5)
+            let actions = try (0..<count).map { _ in
+                let label = try string(), style = try number(1), actionFlags = try number(1)
+                let slot = try number(1)
+                try valid(!label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+                    style <= 2 && actionFlags <= 3 && slot == 0)
+                return NativelyStockDialogOptions.Action(label: label, style: Int(style),
+                    enabled: actionFlags & 1 != 0, preferred: actionFlags & 2 != 0)
+            }
+            var input: NativelyStockDialogOptions.Input?
+            if flags & 8 != 0 {
+                let encoded = try string()
+                guard let value = try? JSONDecoder().decode(NativelyStockDialogOptions.Input.self,
+                                                             from: Data(encoded.utf8)) else {
+                    throw NativelyWireError.invalidNavigation
+                }
+                try valid(value.capture.allSatisfy { actions.indices.contains($0) } &&
+                    (value.capture.isEmpty || !value.fields.isEmpty) &&
+                    value.fields.allSatisfy {
+                        !$0.label.isEmpty && (0...12).contains($0.keyboard) && $0.keyboard != 1 &&
+                        (0...3).contains($0.capitalization) && (0...11).contains($0.action) &&
+                        (!$0.secure || ($0.value.isEmpty && [0, 2].contains($0.keyboard)))
+                    })
+                input = value
+            }
+            try valid(actions.filter { $0.style == 1 }.count <= 1 &&
+                actions.filter(\.preferred).count <= 1 && offset == bytes.count)
+            return Self(bytes: bytes, ios: ios, stockDialog: .init(title: title, message: message, actions: actions, input: input))
+        }
+        try valid(am < 1 << 15)
         try valid(kind == 2 || im == 0 && am == 0)
         var android = [Value?](repeating: nil, count: 14)
         for bit in android.indices where am & (1 << bit) != 0 {
@@ -240,3 +285,49 @@ public struct NativelySheetOptions: Equatable {
     }
     #endif
 }
+
+struct NativelyStockDialogOptions: Equatable {
+    struct Action: Equatable {
+        let label: String
+        let style: Int
+        let enabled: Bool
+        let preferred: Bool
+    }
+
+    let title: String?
+    let message: String?
+    let actions: [Action]
+    var input: Input? = nil
+
+    struct Input: Decodable, Equatable {
+        struct Field: Decodable, Equatable {
+            let label: String
+            let hint: String
+            let value: String
+            let secure: Bool
+            let keyboard: Int
+            let signed: Bool
+            let decimal: Bool
+            let capitalization: Int
+            let action: Int
+        }
+
+        let fields: [Field]
+        let capture: [Int]
+    }
+}
+
+struct NativelyAlertUpdate: Decodable {
+    let title: String?
+    let message: String?
+    let preferred: Int?
+    let enabled: [String: Bool]
+
+    static func decode(_ encoded: String) -> Self? {
+        guard let value = try? JSONDecoder().decode(Self.self, from: Data(encoded.utf8)),
+              value.enabled.keys.allSatisfy({ (Int($0) ?? -1) >= 0 }),
+              (value.preferred ?? -1) >= -1 else { return nil }
+        return value
+    }
+}
+

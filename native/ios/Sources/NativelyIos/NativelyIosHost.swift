@@ -9,6 +9,7 @@ import QuartzCore
 #endif
 
 #if canImport(UIKit)
+import CoreImage
 import UIKit
 #endif
 
@@ -81,6 +82,17 @@ public final class NativelyIosHost: NSObject {
     public func nativeView(_ id: UInt64) -> UIView? {
         if case .view(let view)? = platformNodes[id] { return view }
         return nil
+    }
+
+    /// The paint-aware implementation keeps the ordinary UIView contract. Do
+    /// not admit unrelated UIKit controls merely because they subclass UIView.
+    private static func isOrdinaryContainer(_ view: UIView) -> Bool {
+        if type(of: view) == UIView.self { return true }
+        #if canImport(UIKit)
+        return (view as? NativelyHitChildrenView)?.role == "UIView"
+        #else
+        return false
+        #endif
     }
 
     #if canImport(UIKit)
@@ -195,7 +207,9 @@ public final class NativelyIosHost: NSObject {
     /// preview on the departing page of an interactive pop.
     func dockedKeyboardGuideIsOutsideWindow(of viewport: UIView) -> Bool {
         guard let window = viewport.window,
-              let guide = keyboardObservation?.dockedGuideFrame(in: window) else { return false }
+              let guide = keyboardObservation?.dockedGuideFrame(in: window) else {
+            return false
+        }
         let epsilon: CGFloat = 0.5
         return guide.width > 0 && (
             guide.minX >= window.bounds.maxX - epsilon ||
@@ -554,7 +568,7 @@ public final class NativelyIosHost: NSObject {
               command.additionalExitRootIds.isEmpty,
               let root = nativeView(command.identity.boundaryNodeId),
               let old = nativeView(command.oldRootId),
-              type(of: old) == UIView.self,
+              Self.isOrdinaryContainer(old),
               root.bounds.width > 0, root.bounds.height > 0 else { return nil }
         let owners = platformNodes.keys.compactMap { nativeView($0) as? NativelyAppBarSearch }
             .filter { $0.resultsRoot === root }
@@ -654,15 +668,10 @@ public final class NativelyIosHost: NSObject {
             return .publicationScopeMismatch
         }
 
-        // Use the same existing content owner as canonical scroll insertion.
-        // Nonzero-candidate publication retains its existing admission.
-        let childOwner: UIView
-        if let scroll = boundary as? NativelyScrollView {
-            guard identity.candidateRootId == 0 else { return .publicationScopeMismatch }
-            childOwner = scroll.contentContainer
-        } else {
-            childOwner = boundary
+        if boundary is NativelyScrollView, identity.candidateRootId != 0 {
+            return .publicationScopeMismatch
         }
+        let childOwner = publicationChildOwner(boundary, identity: identity)
         func isDescendant(_ node: UInt64, of ancestor: UInt64) -> Bool {
             var current: UInt64? = node
             while let id = current {
@@ -891,8 +900,7 @@ public final class NativelyIosHost: NSObject {
             guard validSearchResultsRelease(hold) else { return .publicationScopeMismatch }
         } else {
         guard nativeView(identity.boundaryNodeId) === hold.boundaryView,
-              ((hold.boundaryView as? NativelyScrollView)?.contentContainer
-                ?? hold.boundaryView) === hold.childOwner,
+              publicationChildOwner(hold.boundaryView, identity: identity) === hold.childOwner,
               let window = hold.boundaryView.window,
               let scene = window.windowScene,
               scene.activationState == .foregroundActive,
@@ -1047,7 +1055,7 @@ public final class NativelyIosHost: NSObject {
             hold.boundaryView.effectiveUserInterfaceLayoutDirection == .rightToLeft
                 ? .forceRightToLeft : .forceLeftToRight
         for (id, node) in platformNodes where stagedNodeOwners[id] == identity.boundaryNodeId {
-            guard case .view(let view) = node, type(of: view) == UIView.self else { continue }
+            guard case .view(let view) = node, Self.isOrdinaryContainer(view) else { continue }
             view.semanticContentAttribute = direction
         }
         for (id, navigator) in pageNavigators where stagedNodeOwners[id] == identity.boundaryNodeId {
@@ -1081,8 +1089,7 @@ public final class NativelyIosHost: NSObject {
               let hold = publicationHolds[identity.boundaryNodeId],
               hold.command.identity == identity,
               nativeView(identity.boundaryNodeId) === hold.boundaryView,
-              ((hold.boundaryView as? NativelyScrollView)?.contentContainer
-                ?? hold.boundaryView) === hold.childOwner,
+              publicationChildOwner(hold.boundaryView, identity: identity) === hold.childOwner,
               identity.expectedPublishedGeneration ==
                 (publishedGenerations[identity.boundaryNodeId] ?? 0),
               let window = hold.boundaryView.window,
@@ -1297,8 +1304,7 @@ public final class NativelyIosHost: NSObject {
 
         let oldId = hold.command.oldRootId
         let stagedIds = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
-        let currentChildOwner = (hold.boundaryView as? NativelyScrollView)?.contentContainer
-            ?? hold.boundaryView
+        let currentChildOwner = publicationChildOwner(hold.boundaryView, identity: identity)
         guard nativeView(boundaryId) === hold.boundaryView,
               currentChildOwner === hold.childOwner,
               (identity.candidateRootId == 0 && stagedIds.isEmpty && stage.candidate == nil) ||
@@ -1844,6 +1850,7 @@ public final class NativelyIosHost: NSObject {
         public var width: Double = 0
         public var color: UInt32 = 0
         public var style: Int = 1
+        var colorValue: NativelyColor?
     }
 
     public struct ShadowConfig {
@@ -1853,13 +1860,27 @@ public final class NativelyIosHost: NSObject {
         public var blur: Double = 0
         public var spread: Double = 0
         public var style: Int = 0
+        var colorValue: NativelyColor?
     }
 
     public final class NodeDecorationState {
-        public var backgroundColor: UInt32?
+        var backgroundColorValue: NativelyColor?
+        public var backgroundColor: UInt32? {
+            get { if case .literal(let value)? = backgroundColorValue { return value.argb }; return nil }
+            set { backgroundColorValue = newValue.map { .literal(NativelyColorComponents(argb: $0)) } }
+        }
+
         var editorVisualHeight: Double?
         public var borderWidth: Double?
-        public var borderColor: UInt32?
+        var borderColorValue: NativelyColor?
+        public var borderColor: UInt32? {
+            get { if case .literal(let value)? = borderColorValue { return value.argb }; return nil }
+            set { borderColorValue = newValue.map { .literal(NativelyColorComponents(argb: $0)) } }
+        }
+        #if canImport(UIKit)
+        var colorTraitsRegistered = false
+        #endif
+
         public var borderStyle: Int = 1
         public var perSideBorders: (top: BorderSideConfig, right: BorderSideConfig, bottom: BorderSideConfig, left: BorderSideConfig)?
         public var borderRadius: Double = 0.0
@@ -1868,7 +1889,16 @@ public final class NativelyIosHost: NSObject {
         public var clipBehavior: Int = 0
         public var gradientType: String?
         public var gradientColors: String?
+        var gradientColorValues: [NativelyColor]?
+        var hasAdaptivePaint: Bool {
+            if backgroundColorValue?.isAdaptive == true || borderColorValue?.isAdaptive == true ||
+                gradientColorValues?.contains(where: { $0.isAdaptive }) == true ||
+                shadows.contains(where: { $0.colorValue?.isAdaptive == true }) { return true }
+            guard let sides = perSideBorders else { return false }
+            return [sides.top, sides.right, sides.bottom, sides.left].contains { $0.colorValue?.isAdaptive == true }
+        }
         public var gradientStops: String?
+
         public var shadows: [ShadowConfig] = []
         public var imageCenterSlice: CGRect?
         public var imageUri: String?
@@ -2045,7 +2075,7 @@ public final class NativelyIosHost: NSObject {
         if view is UITextView {
             return "UITextView"
         }
-        if type(of: view) == UIView.self {
+        if Self.isOrdinaryContainer(view) {
             return "UIView"
         }
         return nil
@@ -2098,6 +2128,12 @@ public final class NativelyIosHost: NSObject {
         if type == "GlassContainer" { return NativelyGlassMaterialView() }
         #endif
         switch type {
+        case "UIView":
+            #if canImport(UIKit)
+            return NativelyHitChildrenView(role: type)
+            #else
+            return UIView()
+            #endif
         case "IndexedStack", "LegacyAccessoryFooter":
             #if canImport(UIKit)
             return NativelyHitChildrenView(role: type)
@@ -2116,6 +2152,47 @@ public final class NativelyIosHost: NSObject {
             #else
             return UIView()
             #endif
+        case "NativeSwitch":
+            #if canImport(UIKit)
+            return UISwitch(frame: .zero)
+            #else
+            return UIView()
+            #endif
+        case "NativeSlider":
+            #if canImport(UIKit)
+            return NativelySlider(frame: .zero)
+            #else
+            return UIView()
+            #endif
+        case "NativeLinearProgress":
+            #if canImport(UIKit)
+            return NativelyLinearProgress(frame: .zero)
+            #else
+            return UIView()
+            #endif
+        case "NativeSegmentedButton":
+            #if canImport(UIKit)
+            return NativelySegmentedButton(frame: .zero)
+            #else
+            return UIView()
+            #endif
+        case "NativeRefreshIndicator":
+            #if canImport(UIKit)
+            return NativelyRefreshViewport(frame: .zero)
+            #else
+            return UIView()
+            #endif
+        case "NativeTimePicker":
+            #if canImport(UIKit)
+            return NativelyTimePicker(frame: .zero)
+            #else
+            return UIView()
+            #endif
+        case "NativeDatePicker":
+            #if canImport(UIKit)
+            if #available(iOS 16.0, *) { return NativelyDatePicker(frame: .zero) }
+            #endif
+            return UIView()
         case "NativeGroupedList":
             #if canImport(UIKit)
             return NativelyGroupedList()
@@ -2252,7 +2329,10 @@ public final class NativelyIosHost: NSObject {
             view.layer.transform = CATransform3DIdentity
             view.layer.compositingFilter = nil
 
-            if type(of: view) == UIView.self {
+            if Self.isOrdinaryContainer(view) {
+                #if canImport(UIKit)
+                view.overrideUserInterfaceStyle = .unspecified
+                #endif
                 for child in view.subviews {
                     child.removeFromSuperview()
                 }
@@ -2954,10 +3034,51 @@ public final class NativelyIosHost: NSObject {
         return CGRect(x: left, y: top, width: targetW, height: targetH)
     }
 
+    private func paintUIColor(_ color: NativelyColor) -> UIColor {
+        #if canImport(UIKit)
+        return color.uiColor()
+        #else
+        return argbToUIColor(color.resolved { _ in preconditionFailure("UIKit role requires UIKit") }.converted(to: 0).argb)
+        #endif
+    }
+
+    private func resolvedPaintCGColor(_ color: NativelyColor, view: UIView) -> CGColor? {
+        #if canImport(UIKit)
+        return color.uiColor().resolvedColor(with: view.traitCollection).cgColor
+        #else
+        return paintUIColor(color).cgColor
+        #endif
+    }
+
     public func applyDecorationLayers(view: UIView, nodeId: UInt64) {
         guard let state = decorationStates[nodeId] else { return }
         #if canImport(UIKit)
+        if !state.colorTraitsRegistered &&
+            state.hasAdaptivePaint {
+            state.colorTraitsRegistered = true
+            let refresh: () -> Void = { [weak self, weak view] in
+                guard let self, let view, self.nativeView(nodeId) === view,
+                      let current = self.decorationStates[nodeId],
+                      current.hasAdaptivePaint
+                else { return }
+                self.applyDecorationLayers(view: view, nodeId: nodeId)
+            }
+            if let container = view as? NativelyHitChildrenView {
+                container.paintEnvironmentChanged = refresh
+            } else if let scroll = view as? NativelyScrollView {
+                scroll.paintEnvironmentChanged = refresh
+            } else if let paragraph = view as? NativelyParagraph {
+                paragraph.paintEnvironmentChanged = refresh
+            } else if #available(iOS 17.0, *) {
+                MainActor.assumeIsolated {
+                    view.registerForTraitChanges([UITraitUserInterfaceStyle.self,
+                        UITraitAccessibilityContrast.self, UITraitUserInterfaceLevel.self,
+                        UITraitDisplayGamut.self]) { (_: UIView, _: UITraitCollection) in refresh() }
+                }
+            }
+        }
         if state.imageSourceToken != nil { notifyNativeImage(state, nodeId: nodeId); return }
+
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
@@ -2973,7 +3094,7 @@ public final class NativelyIosHost: NSObject {
         let hasShapedOutline = state.shape != 0 || state.isClipOval ||
             state.borderRadius > 0 || state.borderRadiusCorners != nil
         let needsColorLayer = hasShapedOutline || state.backgroundBlendMode != nil
-        let rectangularFill = needsColorLayer ? nil : state.backgroundColor.map { argbToUIColor($0) }
+        let rectangularFill = needsColorLayer ? nil : state.backgroundColorValue.map { paintUIColor($0) }
 
         // 1. Decoration paint planes.
         //
@@ -3038,11 +3159,11 @@ public final class NativelyIosHost: NSObject {
 
         // Shape and compositing belong to the fill plane. The view's mask
         // is reserved for explicit clipping, which also affects child views.
-        if let bg = state.backgroundColor, needsColorLayer {
+        if let bg = state.backgroundColorValue, needsColorLayer {
             let fill = (state.colorLayer as? CAShapeLayer) ?? CAShapeLayer()
             fill.frame = bounds
             fill.path = path
-            fill.fillColor = argbToUIColor(bg).cgColor
+            fill.fillColor = resolvedPaintCGColor(bg, view: view)
             if fill.superlayer !== hostLayer {
                 fill.removeFromSuperlayer()
                 hostLayer.insertSublayer(fill, at: 0)
@@ -3126,9 +3247,14 @@ public final class NativelyIosHost: NSObject {
             for shadow in state.shadows {
                 let sl = CALayer()
                 sl.frame = bounds
-                let c = argbToUIColor(shadow.color)
-                sl.shadowColor = c.cgColor
-                sl.shadowOpacity = Float((shadow.color >> 24) & 0xFF) / 255.0
+                if let color = shadow.colorValue {
+                    sl.shadowColor = resolvedPaintCGColor(color, view: view)
+                    sl.shadowOpacity = 1
+                } else {
+                    sl.shadowColor = argbToUIColor(shadow.color).cgColor
+                    sl.shadowOpacity = Float((shadow.color >> 24) & 0xFF) / 255.0
+                }
+
                 sl.shadowOffset = CGSize(width: CGFloat(shadow.dx), height: CGFloat(shadow.dy))
                 sl.shadowRadius = CGFloat(shadow.blur / 2.0)
                 if shadow.spread != 0 {
@@ -3147,7 +3273,8 @@ public final class NativelyIosHost: NSObject {
             let gl = state.gradientLayer ?? CAGradientLayer()
             gl.frame = bounds
             let colorInts = gColors.split(separator: ",").compactMap { UInt32($0) }
-            gl.colors = colorInts.compactMap { argbToUIColor($0).cgColor }
+            gl.colors = state.gradientColorValues?.compactMap { resolvedPaintCGColor($0, view: view) }
+                ?? colorInts.compactMap { argbToUIColor($0).cgColor }
 
             if let gStops = state.gradientStops, !gStops.isEmpty {
                 let stops = gStops.split(separator: ",").compactMap { Double($0) }
@@ -3348,7 +3475,7 @@ public final class NativelyIosHost: NSObject {
                 p.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY + CGFloat(borders.top.width / 2.0)))
                 tl.path = p
                 tl.lineWidth = CGFloat(borders.top.width)
-                tl.strokeColor = argbToUIColor(borders.top.color).cgColor
+                tl.strokeColor = borders.top.colorValue.flatMap { resolvedPaintCGColor($0, view: view) } ?? argbToUIColor(borders.top.color).cgColor
                 tl.fillColor = nil
                 hostLayer.addSublayer(tl)
                 state.borderLayers.append(tl)
@@ -3360,7 +3487,7 @@ public final class NativelyIosHost: NSObject {
                 p.addLine(to: CGPoint(x: bounds.maxX - CGFloat(borders.right.width / 2.0), y: bounds.maxY))
                 rl.path = p
                 rl.lineWidth = CGFloat(borders.right.width)
-                rl.strokeColor = argbToUIColor(borders.right.color).cgColor
+                rl.strokeColor = borders.right.colorValue.flatMap { resolvedPaintCGColor($0, view: view) } ?? argbToUIColor(borders.right.color).cgColor
                 rl.fillColor = nil
                 hostLayer.addSublayer(rl)
                 state.borderLayers.append(rl)
@@ -3372,7 +3499,7 @@ public final class NativelyIosHost: NSObject {
                 p.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY - CGFloat(borders.bottom.width / 2.0)))
                 bl.path = p
                 bl.lineWidth = CGFloat(borders.bottom.width)
-                bl.strokeColor = argbToUIColor(borders.bottom.color).cgColor
+                bl.strokeColor = borders.bottom.colorValue.flatMap { resolvedPaintCGColor($0, view: view) } ?? argbToUIColor(borders.bottom.color).cgColor
                 bl.fillColor = nil
                 hostLayer.addSublayer(bl)
                 state.borderLayers.append(bl)
@@ -3384,12 +3511,12 @@ public final class NativelyIosHost: NSObject {
                 p.addLine(to: CGPoint(x: bounds.minX + CGFloat(borders.left.width / 2.0), y: bounds.maxY))
                 ll.path = p
                 ll.lineWidth = CGFloat(borders.left.width)
-                ll.strokeColor = argbToUIColor(borders.left.color).cgColor
+                ll.strokeColor = borders.left.colorValue.flatMap { resolvedPaintCGColor($0, view: view) } ?? argbToUIColor(borders.left.color).cgColor
                 ll.fillColor = nil
                 hostLayer.addSublayer(ll)
                 state.borderLayers.append(ll)
             }
-        } else if let w = state.borderWidth, w > 0, state.borderStyle == 1, let argb = state.borderColor {
+        } else if let w = state.borderWidth, w > 0, state.borderStyle == 1, let color = state.borderColorValue {
             // Flutter's default BorderSide is inside-aligned. Render the
             // uniform border as a filled outer-minus-inner ring in the active
             // decoration paint plane. Besides matching the geometry more
@@ -3414,7 +3541,7 @@ public final class NativelyIosHost: NSObject {
             bl.frame = bounds
             bl.path = ringPath
             bl.fillRule = .evenOdd
-            bl.fillColor = argbToUIColor(argb).cgColor
+            bl.fillColor = resolvedPaintCGColor(color, view: view)
             bl.strokeColor = nil
             if bl.superlayer !== hostLayer {
                 hostLayer.addSublayer(bl)
@@ -3516,6 +3643,9 @@ public final class NativelyIosHost: NSObject {
                     UIResponder.keyboardFrameEndUserInfoKey
                 ] as? CGRect
                 let target = targetFrame.map { rootView.convert($0, from: nil) }
+                if let target, target.intersects(rootView.bounds) {
+                    self.keyboardObservation?.observeKeyboardPresentation()
+                }
                 if target == nil || target!.minY >= rootView.bounds.maxY {
                     // Notification timing belongs only to existing native
                     // focused-scroll cleanup. Dart receives observed guide
@@ -3830,7 +3960,10 @@ public final class NativelyIosHost: NSObject {
     #endif
 
     /// Atomically validates and applies a binary mutation buffer.
-    public func applyMutations(buffer: UnsafeRawBufferPointer) -> NativelyWireError {
+    public func applyMutations(
+        buffer: UnsafeRawBufferPointer,
+        detachedRemovalRoot: UInt64? = nil
+    ) -> NativelyWireError {
         #if canImport(UIKit)
         guard Thread.isMainThread else {
             return .threadViolation
@@ -3845,6 +3978,16 @@ public final class NativelyIosHost: NSObject {
             return error
         } catch {
             return .truncatedBuffer
+        }
+        if let oldRoot = detachedRemovalRoot {
+            #if canImport(UIKit)
+            guard validatesDetachedOrdinaryRemoval(oldRoot, commands: commands) else {
+                return .publicationPlatformUnavailable
+            }
+            return applyDecodedMutations(commands)
+            #else
+            return .publicationPlatformUnavailable
+            #endif
         }
         if commands.count == 1 {
             switch commands[0] {
@@ -3868,6 +4011,92 @@ public final class NativelyIosHost: NSObject {
     }
 
 #if canImport(UIKit)
+    private func validatesDetachedOrdinaryRemoval(
+        _ oldRoot: UInt64,
+        commands: [NativelyCommand]
+    ) -> Bool {
+        guard oldRoot != 0, publicationHolds.isEmpty,
+              let oldView = nativeView(oldRoot), oldView.window == nil,
+              let parent = nodeParents[oldRoot] else { return false }
+
+        var ancestor: UInt64? = parent
+        var pageRoot: UInt64?
+        while let id = ancestor {
+            if pageNavigators.values.contains(where: { $0.ownsPageRoot(id) }) {
+                pageRoot = id
+                break
+            }
+            ancestor = nodeParents[id]
+        }
+        guard let pageRoot, let page = nativeView(pageRoot),
+              oldView.isDescendant(of: page),
+              pageNavigators.values.contains(where: { $0.ownsSettledDetachedPage(pageRoot) })
+        else { return false }
+
+        var views = [page]
+        while let view = views.popLast() {
+            guard view.window == nil, !view.isFirstResponder,
+                  (view as? NativelyTextField)?.ownsNativeEditingLifecycle != true,
+                  (view as? NativelyTextView)?.ownsNativeEditingLifecycle != true
+            else { return false }
+            if let control = view as? UIControl, control.isTracking || control.isHighlighted {
+                return false
+            }
+            if let scroll = view as? UIScrollView,
+               scroll.isTracking || scroll.isDragging || scroll.isDecelerating {
+                return false
+            }
+            if view.gestureRecognizers?.contains(where: {
+                $0.state == .began || $0.state == .changed
+            }) == true { return false }
+            views.append(contentsOf: view.subviews)
+        }
+
+        let ownedRoots = Set(pageNavigators.values.flatMap { $0.ownedRoots })
+        var removed = Set<UInt64>()
+        var pending = [oldRoot]
+        while let id = pending.popLast() {
+            guard removed.insert(id).inserted, stagedNodeOwners[id] == nil,
+                  let view = nativeView(id), view.isDescendant(of: page),
+                  !(view is UIScrollView), !(view is NativelyAppBarSearch),
+                  !registeredEvents.contains(where: {
+                      $0.nodeId == id && ["navigation", "publication"].contains($0.eventType)
+                  }),
+                  pageNavigators[id] == nil,
+                  !ownedRoots.contains(id)
+            else { return false }
+            pending.append(contentsOf: childrenMap[id] ?? [])
+        }
+
+        func isRetainedInPage(_ id: UInt64) -> Bool {
+            guard !removed.contains(id), stagedNodeOwners[id] == nil else { return false }
+            var ancestor: UInt64? = id
+            while let node = ancestor {
+                if node == pageRoot { return true }
+                ancestor = nodeParents[node]
+            }
+            return false
+        }
+
+        var deletes = Set<UInt64>()
+        for command in commands {
+            switch command {
+            case .deleteNode(let id):
+                guard removed.contains(id), deletes.insert(id).inserted else { return false }
+            case .removeChild(let parent, let child):
+                guard removed.contains(child), nodeParents[child] == parent else { return false }
+            case .unregisterEvent(let id, _):
+                guard removed.contains(id) || isRetainedInPage(id) else { return false }
+            case .setFrame(let id, _, _, _, _), .setProperty(let id, _, _),
+                 .registerEvent(let id, _):
+                guard isRetainedInPage(id) else { return false }
+            default:
+                return false
+            }
+        }
+        return deletes == removed
+    }
+
     private func reconcilePublishedStandaloneScrolls() {
         guard #available(iOS 27.0, *) else { return }
         for event in registeredEvents where event.eventType == "tabHostedScroll" {
@@ -4017,6 +4246,13 @@ public final class NativelyIosHost: NSObject {
             if view is NativelyImageView { return "UIImageView" }
             if view is NativelyParagraph { return "NativeParagraph" }
             if view is NativelyGroupedList { return "NativeGroupedList" }
+            if view is UISwitch { return "NativeSwitch" }
+            if view is NativelySlider { return "NativeSlider" }
+            if view is NativelyLinearProgress { return "NativeLinearProgress" }
+            if view is NativelySegmentedButton { return "NativeSegmentedButton" }
+            if view is NativelyRefreshViewport { return "NativeRefreshIndicator" }
+            if view is NativelyTimePicker { return "NativeTimePicker" }
+            if #available(iOS 16.0, *), view is NativelyDatePicker { return "NativeDatePicker" }
             if view is NativelyPlainList { return "NativePlainList" }
             if view is NativelyStandaloneListTile { return "NativeListTile" }
 
@@ -4095,6 +4331,7 @@ public final class NativelyIosHost: NSObject {
         #endif
         #if canImport(UIKit)
         var shadowProgress: [UInt64: [String: NativelyValue]] = [:]
+        var shadowSegments: [UInt64: NativelySegmentedButton.Configuration] = [:]
         var shadowTileSlots: [UInt64: NativelyStandaloneListTile.Configuration] = [:]
         var shadowTileChildRoles = listTileChildRoles
         var plainCounts: [UInt64: UInt32] = [:]
@@ -4280,7 +4517,7 @@ public final class NativelyIosHost: NSObject {
                         if owner == nil {
                             let navigator = command.identity.navigator
                             guard let parent = presentationController, let parentView = parent.viewIfLoaded,
-                                  let container = nativeView(navigator), type(of: container) == UIView.self,
+                                  let container = nativeView(navigator), Self.isOrdinaryContainer(container),
                                   container.window != nil,
                                   container === parentView || container.isDescendant(of: parentView) else { return .navigationUnavailable }
                             guard command.identity.epoch == navigationEpoch, navigationEpoch != 0,
@@ -4333,6 +4570,16 @@ public final class NativelyIosHost: NSObject {
                     }
                 case "GlassGroup":
                     guard natively_ios_glass_version() == 2 else { return .unsupportedViewType }
+                case "NativeLinearProgress":
+                    guard natively_ios_linear_progress_abi_version() == 1 else { return .unsupportedViewType }
+                case "NativeSegmentedButton":
+                    guard natively_ios_segmented_button_abi_version() == 1 else { return .unsupportedViewType }
+                case "NativeRefreshIndicator":
+                    guard natively_ios_refresh_indicator_abi_version() == 1 else { return .unsupportedViewType }
+                case "NativeTimePicker":
+                    guard natively_ios_time_picker_abi_version() == 1 else { return .unsupportedViewType }
+                case "NativeDatePicker":
+                    guard natively_ios_date_picker_abi_version() == 1 else { return .unsupportedViewType }
                 case "NativeGroupedList":
                     guard (3...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 case "NativePlainList":
@@ -4340,7 +4587,7 @@ public final class NativelyIosHost: NSObject {
                 case "NativeListTile":
                     guard (4...11).contains(natively_ios_list_tile_version()) else { return .unsupportedViewType }
                 default:
-                    guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                    guard ["UIImageView", "NativeCircularProgress", "NativeParagraph", "NativeSwitch", "NativeSlider", "UIView", "IndexedStack", "LegacyAccessoryFooter", "NavigationShell", "NavigationBar", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                         return .unsupportedViewType
                     }
                 }
@@ -4354,6 +4601,7 @@ public final class NativelyIosHost: NSObject {
                 #if canImport(UIKit)
                 if type == "UIView" { shadowPreferred[id] = [:] }
                 if type == "AppBarSearch" { searchProperties[id] = [:] }
+                if type == "NativeSegmentedButton" { shadowSegments[id] = .init() }
                 #endif
                 if ["UIButton", "TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(type) {
                     shadowButtonProperties[id] = [:]
@@ -4405,6 +4653,7 @@ public final class NativelyIosHost: NSObject {
                 shadowArtwork.removeValue(forKey: id)
                 shadowArtworkSources.remove(id)
                 tabDestinationCounts.removeValue(forKey: id)
+                shadowSegments.removeValue(forKey: id)
                 shadowTabCustomization.removeValue(forKey: id)
                 configuredTabNodes.remove(id)
                 #endif
@@ -4430,7 +4679,11 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
-                guard !["UIImageView", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? ""),
+                if types[parentId] == "NativeRefreshIndicator" {
+                    guard ["UIScrollView", "ScrollView"].contains(types[childId] ?? ""),
+                          children[parentId]?.isEmpty == true, index == 0 else { return .invalidParent }
+                }
+                guard !["UIImageView", "NativeSegmentedButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[parentId] ?? ""),
                       !["NavigationBar", "NavigationShell"].contains(types[parentId] ?? "") || types[childId] == "AppBarSearch"
                 else { return .invalidParent }
                 // Canonical reparenting requires RemoveChild then InsertChild.
@@ -4567,6 +4820,11 @@ public final class NativelyIosHost: NSObject {
                     if value == .boolValue(true) { enablingGroupedInsets.insert(id) }
                     else { clearingOrRetiringGroupedInsets.insert(id) }
                 }
+                if types[id] == "NativeSegmentedButton", name == "segmentDescriptor" || name == "segmentSelection" {
+                    var config = shadowSegments[id] ?? (nativeView(id) as? NativelySegmentedButton)?.configuration ?? .init()
+                    config.update(name: name, value: value)
+                    shadowSegments[id] = config
+                }
                 if name == "navigationArtwork" {
                     if types[id] == "UIView" {
                         shadowArtworkSources.insert(id)
@@ -4652,6 +4910,43 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
+                if types[id] == "NativeLinearProgress" { return .invalidPropertyType }
+                if types[id] == "NativeTimePicker" || eventType == "timePickerConfirmed" || eventType == "timePickerCancelled" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeTimePicker", ["timePickerConfirmed", "timePickerCancelled"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeDatePicker" || eventType == "datePickerConfirmed" || eventType == "datePickerCancelled" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeDatePicker", ["datePickerConfirmed", "datePickerCancelled"].contains(eventType),
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeRefreshIndicator" || eventType == "refreshRequested" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeRefreshIndicator", eventType == "refreshRequested",
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeSegmentedButton" || eventType == "segmentChanged" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeSegmentedButton", eventType == "segmentChanged",
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeSlider" || eventType == "sliderChanged" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeSlider", eventType == "sliderChanged",
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeSwitch" || eventType == "switchChanged" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeSwitch", eventType == "switchChanged",
+                          shadowEvents.insert(key).inserted else { return .invalidPropertyType }
+                    continue
+                }
                 if types[id] == "NativeListTile" || eventType == "onTrailingTap" {
                     let key = EventKey(nodeId: id, eventType: eventType)
                     guard types[id] == "NativeListTile", ["onTap", "onTrailingTap"].contains(eventType),
@@ -4690,6 +4985,43 @@ public final class NativelyIosHost: NSObject {
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
+                }
+                if types[id] == "NativeLinearProgress" { return .invalidPropertyType }
+                if types[id] == "NativeTimePicker" || eventType == "timePickerConfirmed" || eventType == "timePickerCancelled" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeTimePicker", ["timePickerConfirmed", "timePickerCancelled"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeDatePicker" || eventType == "datePickerConfirmed" || eventType == "datePickerCancelled" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeDatePicker", ["datePickerConfirmed", "datePickerCancelled"].contains(eventType),
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeRefreshIndicator" || eventType == "refreshRequested" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeRefreshIndicator", eventType == "refreshRequested",
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeSegmentedButton" || eventType == "segmentChanged" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeSegmentedButton", eventType == "segmentChanged",
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeSlider" || eventType == "sliderChanged" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeSlider", eventType == "sliderChanged",
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
+                }
+                if types[id] == "NativeSwitch" || eventType == "switchChanged" {
+                    let key = EventKey(nodeId: id, eventType: eventType)
+                    guard types[id] == "NativeSwitch", eventType == "switchChanged",
+                          shadowEvents.remove(key) != nil else { return .invalidPropertyType }
+                    continue
                 }
                 if types[id] == "NativeListTile" || eventType == "onTrailingTap" {
                     let key = EventKey(nodeId: id, eventType: eventType)
@@ -4923,6 +5255,10 @@ public final class NativelyIosHost: NSObject {
         }
 
 #if canImport(UIKit)
+        guard shadowSegments.values.allSatisfy(\.hasValidSelection) else { return .invalidPropertyType }
+        for (id, type) in types where type == "NativeRefreshIndicator" {
+            guard children[id]?.count == 1 else { return .invalidParent }
+        }
         guard let standaloneScrolls = standaloneTabScrolls(
             commands: commands, nodes: nodes, types: types, parents: parents, children: children
         ) else { return .invalidNavigation }
@@ -5396,6 +5732,14 @@ public final class NativelyIosHost: NSObject {
         if validateOnly { return .ok }
 
         #if canImport(UIKit)
+        let finishGlassMorphs: (@MainActor @Sendable () -> Void)?
+        if #available(iOS 26.0, *), stagingBoundary == nil {
+            finishGlassMorphs = MainActor.assumeIsolated {
+                prepareGlassMorphs(commands, finalParents: parents, finalTypes: types)
+            }
+        } else {
+            finishGlassMorphs = nil
+        }
         let hostedBars = retireAffectedHostedScrolls(commands)
         // Establish UIKit's inset policy before the retained table expands.
         // Its expanded frame can briefly intersect the outgoing AppBar.
@@ -5726,6 +6070,11 @@ public final class NativelyIosHost: NSObject {
                         search.results.view.setNeedsLayout()
                         return
                     }
+                    if let refresh = parent as? NativelyRefreshViewport, let scroll = child as? NativelyScrollView {
+                        refresh.addSubview(scroll)
+                        refresh.attach(scroll)
+                        return
+                    }
                     if let tile = parent as? NativelyStandaloneListTile {
                         let slot = shadowTileChildRoles[childId] == 1 ? tile.trailingSlot : tile.leadingSlot
                         slot.addSubview(child)
@@ -5761,6 +6110,9 @@ public final class NativelyIosHost: NSObject {
                 childrenMap[parentId] = list
 
             case .removeChild(let parentId, let childId):
+                #if canImport(UIKit)
+                (nativeView(parentId) as? NativelyRefreshViewport)?.detach()
+                #endif
                 nativeView(childId)?.removeFromSuperview()
                 nodeParents.removeValue(forKey: childId)
                 var list = childrenMap[parentId] ?? []
@@ -5859,6 +6211,7 @@ public final class NativelyIosHost: NSObject {
                     let color: UIColor?
                     switch value {
                     case .colorValue(let argb): color = argbToUIColor(argb)
+                    case .extendedColorValue(let value): color = value.uiColor()
                     case .boolValue(let native): color = native ? .systemGroupedBackground : .clear
                     default: color = nil
                     }
@@ -5936,6 +6289,16 @@ public final class NativelyIosHost: NSObject {
                     else { glass.applySpacing(nil) }
                     continue
                 }
+                if #available(iOS 26.0, *), let glass = nativeView(id) as? NativelyGlassView {
+                    if name == "glassMorph" {
+                        glass.morphs = value == .boolValue(true)
+                        continue
+                    }
+                    if name == "glassForegroundBlur" {
+                        glass.blursForeground = value == .boolValue(true)
+                        continue
+                    }
+                }
                 if name == "glassAppearance" {
                     let appearance: NativelyGlassAppearance?
                     if case .stringValue(let encoded) = value { appearance = NativelyGlassAppearance.decode(encoded) }
@@ -5947,11 +6310,31 @@ public final class NativelyIosHost: NSObject {
                     }
                     continue
                 }
+                if name == "stockDialogUpdate", case .stringValue(let payload) = value,
+                   let update = NativelyAlertUpdate.decode(payload) {
+                    for navigator in pageNavigators.values {
+                        navigator.updateStockAlert(root: id, update: update)
+                    }
+                    continue
+                }
                 if name == "nativeTheme" {
                     let theme: NativelyThemePalette?
                     if case .stringValue(let encoded) = value { theme = NativelyThemePalette.decode(encoded) } else { theme = nil }
                     if let bar = nativeView(id) as? NativelyNavigationBarView { bar.applyTheme(theme); continue }
                     if let shell = nativeView(id) as? NativelyTabShellView { shell.applyTheme(theme); continue }
+                    if types[id] == "UIView", let root = nativeView(id) {
+                        let style: UIUserInterfaceStyle
+                        if let theme, theme.roles != nil {
+                            style = theme.brightness == 0 ? .dark : .light
+                        } else {
+                            style = .unspecified
+                        }
+                        root.overrideUserInterfaceStyle = style
+                        for navigator in pageNavigators.values {
+                            navigator.updateStockAlertAppearance(root: id, style: style)
+                        }
+                        continue
+                    }
                 }
                 if name == "navigationBar", let bar = nativeView(id) as? NativelyNavigationBarView,
                    case .stringValue(let encoded) = value,
@@ -6143,8 +6526,8 @@ public final class NativelyIosHost: NSObject {
             let itemTint: UIColor?
             if preparedButtons[id] != nil,
                shadowButtonProperties[id]?["buttonIOSBarProminent"] == .boolValue(true) {
-                if case .colorValue(let fill)? = shadowButtonProperties[id]?["buttonBackground"] {
-                    itemTint = NativelyTextStyleResolver.resolveColor(fill)
+                if let fill = shadowButtonProperties[id]?["buttonBackground"]?.uiColor {
+                    itemTint = fill
                 } else { itemTint = input.ambientTint }
             } else {
                 let paint = parents[id].flatMap { shadowButtonProperties[$0] }.flatMap(NativelyAppBarPaint.from)
@@ -6395,8 +6778,8 @@ public final class NativelyIosHost: NSObject {
                         palette = NativelyThemePalette.decode(encoded)
                     } else { palette = nil }
                     let paint = NativelyAppBarPaint.from(properties)
-                    let tint = (paint?.foreground ?? palette?.accent ?? palette?.roles?["primary"])
-                        .map(NativelyTextStyleResolver.resolveColor)
+                    let tint = paint?.foreground.map(NativelyTextStyleResolver.resolveColor) ??
+                        (palette?.accent ?? palette?.roles?["primary"]).map(NativelyTextStyleResolver.resolveColor)
                     // An accent-only theme does not declare a page surface.
                     // Its native chrome must keep the platform appearance.
                     let style: UIUserInterfaceStyle
@@ -6621,11 +7004,52 @@ public final class NativelyIosHost: NSObject {
         if !navigationArtwork.isEmpty || !previousArtworkOwners.isEmpty {
             projectNavigationArtwork(changed: artworkDirtyNodes(commands), previousOwners: previousArtworkOwners)
         }
+        if let finishGlassMorphs { MainActor.assumeIsolated { finishGlassMorphs() } }
         #endif
         return .ok
     }
 
     #if canImport(UIKit)
+    @available(iOS 26.0, *)
+    @MainActor
+    private func prepareGlassMorphs(
+        _ commands: [NativelyCommand], finalParents: [UInt64: UInt64], finalTypes: [UInt64: String]
+    ) -> (@MainActor @Sendable () -> Void)? {
+        func group(containing parent: UInt64, parents: [UInt64: UInt64]) -> NativelyGlassView? {
+            var cursor: UInt64? = parent
+            while let id = cursor {
+                if let view = nativeView(id) as? NativelyGlassView, view.kind == .group {
+                    return view.morphs && view.window != nil ? view : nil
+                }
+                cursor = parents[id]
+            }
+            return nil
+        }
+
+        var groups: [ObjectIdentifier: NativelyGlassView] = [:]
+        for command in commands {
+            let owner: NativelyGlassView?
+            switch command {
+            case .insertChild(let parent, let child, _) where finalTypes[child] == "GlassContainer":
+                owner = group(containing: parent, parents: finalParents)
+            case .removeChild(let parent, let child) where nativeView(child) is NativelyGlassView:
+                owner = group(containing: parent, parents: nodeParents)
+            default:
+                continue
+            }
+            if let owner { groups[ObjectIdentifier(owner)] = owner }
+        }
+        guard !groups.isEmpty, !UIAccessibility.isReduceMotionEnabled else { return nil }
+        let captures = groups.values.map { group in
+            (group, NativelyGlassMorph.capture(group))
+        }
+        return {
+            for (group, before) in captures {
+                NativelyGlassMorph.present(group, before: before)
+            }
+        }
+    }
+
     private func publishGroupedListBands(of owner: UInt64, to table: NativelyGroupedList,
                                          configuration: NativelyGroupedListConfiguration?) {
         var bands: [Int: [NativelyGroupedList.OrdinaryAnchor]] = [:]
@@ -6672,6 +7096,15 @@ public final class NativelyIosHost: NSObject {
         #endif
         return parent
     }
+
+    #if canImport(UIKit)
+    private func publicationChildOwner(_ boundary: UIView, identity: NativelyPublicationIdentity) -> UIView {
+        // A removal holds the child in the same container ordinary insertion uses.
+        // Candidate staging still uses the boundary's existing compartment contract.
+        guard identity.candidateRootId == 0 else { return boundary }
+        return (boundary as? NativelyScrollView)?.contentContainer ?? ordinaryChildContainer(boundary)
+    }
+    #endif
 
     // MARK: - Property Validation & Application
 
@@ -6729,6 +7162,68 @@ public final class NativelyIosHost: NSObject {
 
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
         #if canImport(UIKit)
+        if let refresh = view as? NativelyRefreshViewport, name == "refreshing",
+           case .boolValue(let active) = value {
+            refresh.applyRefreshing(active)
+            return
+        }
+        if let segments = view as? NativelySegmentedButton, segments.applyProperty(name, value) { return }
+        if let picker = view as? NativelyTimePicker, name == "timePickerInitialMinutes",
+           case .intValue(let minutes) = value {
+            picker.applyInitialMinutes(minutes)
+            return
+        }
+        if #available(iOS 16.0, *), let picker = view as? NativelyDatePicker,
+           name == "datePickerDescriptor", case .stringValue(let value) = value,
+           let descriptor = NativelyDatePicker.Descriptor(value) {
+            picker.applyDescriptor(descriptor)
+            return
+        }
+        if let progress = view as? NativelyLinearProgress, progress.applyProperty(name, value) { return }
+        if let control = view as? NativelySlider {
+            switch (name, value) {
+            case ("sliderPosition", .doubleValue(let position)):
+                control.applyPosition(Float(position))
+                return
+            case ("enabled", .boolValue(let enabled)):
+                control.isEnabled = enabled
+                return
+            case ("semanticsLabel", .stringValue(let label)):
+                control.accessibilityLabel = label
+                return
+            case ("semanticsLabel", .nullValue):
+                control.accessibilityLabel = nil
+                return
+            case ("textDirection", .stringValue(let direction)):
+                control.applyDirection(direction)
+                return
+            case ("textDirection", .nullValue):
+                control.applyDirection(nil)
+                return
+            default:
+                break
+            }
+        }
+        if let control = view as? UISwitch {
+            switch (name, value) {
+            case ("checked", .boolValue(let checked)):
+                if control.isOn != checked {
+                    control.setOn(checked, animated: control.window != nil)
+                }
+                return
+            case ("enabled", .boolValue(let enabled)):
+                control.isEnabled = enabled
+                return
+            case ("semanticsLabel", .stringValue(let label)):
+                control.accessibilityLabel = label
+                return
+            case ("semanticsLabel", .nullValue):
+                control.accessibilityLabel = nil
+                return
+            default:
+                break
+            }
+        }
         // Whichever of these arrives last, a read-only text view ends with the
         // Dart direction as its paragraph base (NativelyParagraph configures its
         // own text view; editable NativelyTextView is excluded).
@@ -6803,15 +7298,29 @@ public final class NativelyIosHost: NSObject {
         if applyNativeImage(view, nodeId: nodeId, name: name, value: value) { return }
         #endif
         switch (name, value) {
+        case ("backgroundColor", .extendedColorValue(let color)):
+            getOrCreateDecorationState(nodeId: nodeId).backgroundColorValue = color
+            applyDecorationLayers(view: view, nodeId: nodeId)
+            #if canImport(UIKit)
+            NativelyPageNavigation.sheetSurfaceChanged(view)
+            #endif
+
         case ("backgroundColor", .colorValue(let argb)):
+
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.backgroundColor = argb
             applyDecorationLayers(view: view, nodeId: nodeId)
+            #if canImport(UIKit)
+            NativelyPageNavigation.sheetSurfaceChanged(view)
+            #endif
 
         case ("backgroundColor", .nullValue):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.backgroundColor = nil
             applyDecorationLayers(view: view, nodeId: nodeId)
+            #if canImport(UIKit)
+            NativelyPageNavigation.sheetSurfaceChanged(view)
+            #endif
 
         case ("opacity", .doubleValue(let d)):
             view.alpha = CGFloat(d)
@@ -6867,7 +7376,16 @@ public final class NativelyIosHost: NSObject {
             (view as? UIButton)?.setTitle(nil, for: 0)
             #endif
 
+        #if canImport(UIKit)
+        case ("textColor", .extendedColorValue(let description)):
+            let color = description.uiColor()
+            (view as? UILabel)?.textColor = color
+            (view as? UITextView)?.textColor = color
+            (view as? UITextField)?.textColor = color
+        #endif
+
         case ("textColor", .colorValue(let argb)):
+
             let color = NativelyTextStyleResolver.resolveColor(argb)
             if let label = view as? UILabel {
                 label.textColor = color
@@ -7072,7 +7590,12 @@ public final class NativelyIosHost: NSObject {
             state.borderWidth = nil
             applyDecorationLayers(view: view, nodeId: nodeId)
 
+        case ("borderColor", .extendedColorValue(let color)):
+            getOrCreateDecorationState(nodeId: nodeId).borderColorValue = color
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
         case ("borderColor", .colorValue(let argb)):
+
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.borderColor = argb
             applyDecorationLayers(view: view, nodeId: nodeId)
@@ -7094,7 +7617,14 @@ public final class NativelyIosHost: NSObject {
 
         case ("borders", .stringValue(let s)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
+            if s.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") {
+                let sides = Self.decodeColorBorders(s)!
+                state.perSideBorders = (top: sides[0], right: sides[1], bottom: sides[2], left: sides[3])
+                applyDecorationLayers(view: view, nodeId: nodeId)
+                return
+            }
             let sideStrings = s.split(separator: ";")
+
             if sideStrings.count == 4 {
                 func parseSide(_ str: Substring) -> BorderSideConfig {
                     let parts = str.split(separator: ",")
@@ -7175,11 +7705,13 @@ public final class NativelyIosHost: NSObject {
         case ("gradientColors", .stringValue(let s)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.gradientColors = s
+            state.gradientColorValues = s.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") ? NativelyColor.decodeList(s)! : nil
             applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("gradientColors", .nullValue):
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.gradientColors = nil
+            state.gradientColorValues = nil
             applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("gradientStops", .stringValue(let s)):
@@ -7194,7 +7726,13 @@ public final class NativelyIosHost: NSObject {
 
         case ("shadows", .stringValue(let s)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
+            if s.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") {
+                state.shadows = Self.decodeColorShadows(s)!
+                applyDecorationLayers(view: view, nodeId: nodeId)
+                return
+            }
             let parts = s.split(separator: ";")
+
             var shadows: [ShadowConfig] = []
             for item in parts {
                 let sub = item.split(separator: ",")
@@ -7500,6 +8038,19 @@ public final class NativelyIosHost: NSObject {
 
         case ("scrollEnabled", .boolValue(let enabled)):
             (view as? UIScrollView)?.isScrollEnabled = enabled
+
+        case ("scrollIndicatorBottomInset", .doubleValue(let inset)):
+            #if canImport(UIKit)
+            (view as? NativelyScrollView)?.verticalScrollIndicatorInsets.bottom = CGFloat(inset)
+            #else
+            break
+            #endif
+        case ("scrollIndicatorBottomInset", .nullValue):
+            #if canImport(UIKit)
+            (view as? NativelyScrollView)?.verticalScrollIndicatorInsets.bottom = 0
+            #else
+            break
+            #endif
 
         case ("scrollbarVisible", .boolValue(let visible)):
             (view as? NativelyScrollView)?.scrollbarVisible = visible
@@ -7864,6 +8415,10 @@ public final class NativelyIosHost: NSObject {
     ) {
         guard let field = field else { return }
         switch (name, value) {
+        #if canImport(UIKit)
+        case ("placeholderColor", .extendedColorValue(let color)):
+            field.nativelyPlaceholderColorValue = color
+        #endif
         case ("placeholderColor", .colorValue(let color)):
             field.nativelyPlaceholderColor = color
         case ("placeholderColor", .nullValue):
@@ -7978,7 +8533,9 @@ public final class NativelyIosHost: NSObject {
                 allowZeroSize: allowZeroSize
             )
             attributes[.font] = font
-            if let colorVal = run.color {
+            if let color = run.colorValue {
+                attributes[.foregroundColor] = color.uiColor()
+            } else if let colorVal = run.color {
                 attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(colorVal)
             }
             #else
@@ -8123,6 +8680,59 @@ public final class NativelyIosHost: NSObject {
         guard registeredEvents.insert(key).inserted else { return }
         if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
+        if let refresh = nativeView(id) as? NativelyRefreshViewport, eventType == "refreshRequested" {
+            refresh.onRequest = { [weak self] in self?.dispatch(nodeId: id, eventType: eventType) }
+            return
+        }
+        if let picker = nativeView(id) as? NativelyTimePicker {
+            switch eventType {
+            case "timePickerCancelled":
+                picker.onCancel = { [weak self] in self?.dispatch(nodeId: id, eventType: eventType) }
+            case "timePickerConfirmed":
+                picker.onConfirm = { [weak self] minutes in
+                    var bytes = minutes.littleEndian
+                    self?.dispatch(nodeId: id, eventType: eventType,
+                                   payload: withUnsafeBytes(of: &bytes) { Array($0) })
+                }
+            default: break
+            }
+            return
+        }
+        if #available(iOS 16.0, *), let picker = nativeView(id) as? NativelyDatePicker {
+            switch eventType {
+            case "datePickerCancelled":
+                picker.onCancel = { [weak self] in self?.dispatch(nodeId: id, eventType: eventType) }
+            case "datePickerConfirmed":
+                picker.onConfirm = { [weak self] day in
+                    var bytes = day.littleEndian
+                    self?.dispatch(nodeId: id, eventType: eventType,
+                                   payload: withUnsafeBytes(of: &bytes) { Array($0) })
+                }
+            default: break
+            }
+            return
+        }
+        if let control = nativeView(id) as? NativelySegmentedButton, eventType == "segmentChanged" {
+            control.onSelection = { [weak self] token in
+                var bytes = token.littleEndian
+                self?.dispatch(nodeId: id, eventType: eventType, payload: withUnsafeBytes(of: &bytes) { Array($0) })
+            }
+            return
+        }
+        if let control = nativeView(id) as? NativelySlider, eventType == "sliderChanged" {
+            control.onPositionReport = { [weak self] payload in
+                self?.dispatch(nodeId: id, eventType: eventType, payload: payload)
+            }
+            return
+        }
+        if let control = nativeView(id) as? UISwitch, eventType == "switchChanged" {
+            let action = UIAction(identifier: UIAction.Identifier(rawValue: eventType)) { [weak self, weak control] _ in
+                guard let control, control.isEnabled else { return }
+                self?.dispatch(nodeId: id, eventType: eventType, payload: [control.isOn ? 1 : 0])
+            }
+            control.addAction(action, for: .valueChanged)
+            return
+        }
         if let tile = nativeView(id) as? NativelyStandaloneListTile {
             let action: () -> Void = { [weak self] in self?.dispatch(nodeId: id, eventType: eventType) }
             if eventType == "onTap" { tile.onTap = action }
@@ -8257,6 +8867,32 @@ public final class NativelyIosHost: NSObject {
         registeredEvents.remove(key)
         if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
+        if let refresh = nativeView(id) as? NativelyRefreshViewport, eventType == "refreshRequested" {
+            refresh.onRequest = nil
+            return
+        }
+        if let picker = nativeView(id) as? NativelyTimePicker {
+            if eventType == "timePickerCancelled" { picker.onCancel = nil }
+            if eventType == "timePickerConfirmed" { picker.onConfirm = nil }
+            return
+        }
+        if #available(iOS 16.0, *), let picker = nativeView(id) as? NativelyDatePicker {
+            if eventType == "datePickerCancelled" { picker.onCancel = nil }
+            if eventType == "datePickerConfirmed" { picker.onConfirm = nil }
+            return
+        }
+        if let control = nativeView(id) as? NativelySegmentedButton, eventType == "segmentChanged" {
+            control.onSelection = nil
+            return
+        }
+        if let control = nativeView(id) as? NativelySlider, eventType == "sliderChanged" {
+            control.onPositionReport = nil
+            return
+        }
+        if let control = nativeView(id) as? UISwitch, eventType == "switchChanged" {
+            control.removeAction(identifiedBy: UIAction.Identifier(rawValue: eventType), for: .valueChanged)
+            return
+        }
         if let tile = nativeView(id) as? NativelyStandaloneListTile {
             if eventType == "onTap" { tile.onTap = nil }
             if eventType == "onTrailingTap" { tile.onTrailingTap = nil }
@@ -8440,6 +9076,7 @@ public final class NativelyIosHost: NSObject {
         // Consume its current state at the existing native layout boundary.
         for case .view(let view) in platformNodes.values {
             (view as? NativelyCircularProgress)?.updateActivity()
+            (view as? NativelyLinearProgress)?.updateActivity()
         }
 
         for slot in subtreeSlots.values {
@@ -8738,6 +9375,16 @@ public func natively_ios_apply_mutations(_ buffer: UnsafePointer<UInt8>?, _ leng
     return NativelyIosHost.shared.applyMutations(buffer: raw).rawValue
 }
 
+@_cdecl("natively_ios_apply_detached_ordinary_removal_v1")
+public func natively_ios_apply_detached_ordinary_removal_v1(
+    _ buffer: UnsafePointer<UInt8>?, _ length: UInt64, _ oldRoot: UInt64
+) -> Int32 {
+    guard let buffer else { return NativelyWireError.nullBuffer.rawValue }
+    guard length <= UInt64(Int.max) else { return NativelyWireError.invalidLength.rawValue }
+    let raw = UnsafeRawBufferPointer(start: buffer, count: Int(length))
+    return NativelyIosHost.shared.applyMutations(buffer: raw, detachedRemovalRoot: oldRoot).rawValue
+}
+
 @_cdecl("natively_ios_register_event_dispatcher")
 public func natively_ios_register_event_dispatcher(_ dispatcher: NativelyEventDispatcher?) {
     NativelyIosHost.shared.eventDispatcher = dispatcher
@@ -8791,6 +9438,23 @@ public func natively_ios_trigger_event(_ nodeId: UInt64, _ eventType: UnsafePoin
 }
 
 /// Bootstrap capability shared with the Android host; no view mutation occurs.
+@_cdecl("natively_ios_time_picker_abi_version")
+public func natively_ios_time_picker_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_date_picker_abi_version")
+public func natively_ios_date_picker_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    if #available(iOS 16.0, *) { return 1 }
+    #endif
+    return 0
+}
+
 @_cdecl("natively_ios_is_main_thread")
 public func natively_ios_is_main_thread() -> Bool { Thread.isMainThread }
 
@@ -8957,17 +9621,28 @@ import UIKit
 
 private final class NativelyHitChildrenView: UIView {
     let role: String
+    var paintEnvironmentChanged: (() -> Void)?
 
     init(role: String) {
         self.role = role
         super.init(frame: .zero)
     }
 
-    required init?(coder: NSCoder) { nil }
+    required init?(coder: NSCoder) { return nil }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        paintEnvironmentChanged?()
+    }
+
+    override func tintColorDidChange() {
+        super.tintColorDidChange()
+        paintEnvironmentChanged?()
+    }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
-        return hit === self ? nil : hit
+        return role != "UIView" && hit === self ? nil : hit
     }
 }
 
@@ -9017,7 +9692,7 @@ struct NativelyGlassAppearance {
 
     let clear: Bool
     let interactive: Bool
-    let tint: UInt32?
+    let tint: NativelyColor?
     let shape: Shape?
 
     static func decode(_ encoded: String) -> Self? {
@@ -9027,7 +9702,7 @@ struct NativelyGlassAppearance {
               let interactive = values[1] as? NSNumber,
               CFGetTypeID(interactive) == CFBooleanGetTypeID() else { return nil }
 
-        let tint = number(values[2]).flatMap { UInt32(exactly: $0) }
+        let tint = try? NativelyColor.decodeRecord(values[2])
         let shape = (values[3] as? [Any]).flatMap(Shape.decode)
         guard values[2] is NSNull || tint != nil,
               values[3] is NSNull || shape != nil else { return nil }
@@ -9051,6 +9726,15 @@ final class NativelyGlassView: UIVisualEffectView {
     }
 
     let kind: Kind
+    var morphs = false {
+        didSet {
+            if !morphs { activeMorph?.finish() }
+        }
+    }
+    var blursForeground = false
+    fileprivate var activeMorph: NativelyGlassMorph?
+    fileprivate var isMorphReplica = false
+    fileprivate private(set) var appearance: NativelyGlassAppearance?
     private lazy var stockCorners = cornerConfiguration
 
     init(kind: Kind) {
@@ -9072,6 +9756,7 @@ final class NativelyGlassView: UIVisualEffectView {
     }
 
     func applyAppearance(_ appearance: NativelyGlassAppearance?) {
+        self.appearance = appearance
         let defaults = stockCorners
         cornerConfiguration = appearance?.shape?.corners ?? defaults
 
@@ -9081,6 +9766,11 @@ final class NativelyGlassView: UIVisualEffectView {
         effect = glass
     }
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { activeMorph?.finish() }
+    }
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         // Leave the empty regions of either effect view transparent to touches.
         guard let hit = super.hitTest(point, with: event),
@@ -9088,6 +9778,270 @@ final class NativelyGlassView: UIVisualEffectView {
             return nil
         }
         return hit
+    }
+}
+
+/// Presentation-only work for one accepted change to a glass group's members.
+/// Real views retain their final frames, identities, accessibility and events.
+@available(iOS 26.0, *)
+@MainActor private final class NativelyGlassMorph {
+    private static let duration: TimeInterval = 0.46
+    private static let filterContext = CIContext(options: [.cacheIntermediates: false])
+    private static let geometryKey = "natively.glassMorph.geometry"
+    private static let foregroundKey = "natively.glassMorph.foreground"
+
+    struct Surface {
+        let view: NativelyGlassView
+        let frame: CGRect
+        let foreground: UIImage?
+        let appearance: NativelyGlassAppearance?
+    }
+
+    struct Capture {
+        let surfaces: [Surface]
+        let departingFrames: [CGRect]
+    }
+
+    private weak var group: NativelyGlassView?
+    private var animatedLayers: [(CALayer, String)] = []
+    private var overlays: [UIView] = []
+    private var replicas: [NativelyGlassView] = []
+
+    private init(group: NativelyGlassView) {
+        self.group = group
+    }
+
+    static func capture(_ group: NativelyGlassView) -> Capture {
+        let surfaces = members(of: group).map { view in
+            Surface(view: view, frame: presentedFrame(view),
+                    foreground: foregroundImage(view), appearance: view.appearance)
+        }
+        return Capture(surfaces: surfaces,
+                       departingFrames: group.activeMorph?.replicas.map(presentedFrame) ?? [])
+    }
+
+    static func present(_ group: NativelyGlassView, before: Capture) {
+        guard group.morphs, group.window != nil else { return }
+
+        let current = members(of: group)
+        let previous = Dictionary(uniqueKeysWithValues: before.surfaces.map { (ObjectIdentifier($0.view), $0) })
+        let currentIDs = Set(current.map(ObjectIdentifier.init))
+        let departing = before.surfaces.filter { !currentIDs.contains(ObjectIdentifier($0.view)) }
+        let entering = current.filter { previous[ObjectIdentifier($0)] == nil }
+        guard !departing.isEmpty || !entering.isEmpty else { return }
+
+        group.activeMorph?.finish()
+        let animation = NativelyGlassMorph(group: group)
+        group.activeMorph = animation
+
+        for view in current where hasPassiveForeground(view) {
+            let destination = view.convert(view.bounds, to: nil)
+            if let source = previous[ObjectIdentifier(view)] {
+                animation.move(view, from: source.frame)
+                if view.blursForeground, let foreground = source.foreground {
+                    animation.show(foreground, on: view, as: .retained)
+                }
+            } else {
+                let reversal = nearest(destination, among: before.departingFrames)
+                let anchor = nearest(destination, among: before.surfaces.map(\.frame))
+                let source = reversal ?? seed(near: anchor ?? destination, toward: destination)
+                animation.move(view, from: source)
+                if view.blursForeground, let foreground = foregroundImage(view) {
+                    animation.show(foreground, on: view, as: .entering)
+                }
+            }
+        }
+
+        let destinations = current.map { $0.convert($0.bounds, to: nil) }
+        for surface in departing {
+            guard let foreground = surface.foreground else { continue }
+            animation.retire(surface, toward: nearest(surface.frame, among: destinations) ?? surface.frame)
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak animation] in
+            animation?.finish()
+        }
+    }
+
+    func finish() {
+        for (layer, key) in animatedLayers { layer.removeAnimation(forKey: key) }
+        for overlay in overlays { overlay.removeFromSuperview() }
+        for replica in replicas { replica.removeFromSuperview() }
+        animatedLayers.removeAll()
+        overlays.removeAll()
+        replicas.removeAll()
+        if group?.activeMorph === self { group?.activeMorph = nil }
+    }
+
+    private static func members(of group: NativelyGlassView) -> [NativelyGlassView] {
+        func collect(_ view: UIView) -> [NativelyGlassView] {
+            if let glass = view as? NativelyGlassView {
+                return glass.kind == .surface && !glass.isMorphReplica ? [glass] : []
+            }
+            return view.subviews.flatMap(collect)
+        }
+        return group.contentView.subviews.flatMap(collect)
+    }
+
+    private static func presentedFrame(_ view: UIView) -> CGRect {
+        guard let parent = view.superview else { return .zero }
+        return parent.convert(view.layer.presentation()?.frame ?? view.frame, to: nil)
+    }
+
+    private static func hasPassiveForeground(_ surface: NativelyGlassView) -> Bool {
+        func isPassive(_ view: UIView) -> Bool {
+            guard !(view is UIControl), !(view is UIScrollView),
+                  (view.gestureRecognizers ?? []).isEmpty else { return false }
+            if view is UILabel || view is NativelyParagraph || view is NativelyImageView { return true }
+            return !(view is NativelyGlassView) && !view.subviews.isEmpty && view.subviews.allSatisfy(isPassive)
+        }
+        let foreground = surface.contentView.subviews.filter { !($0 is ForegroundImageView) }
+        return !foreground.isEmpty && foreground.allSatisfy(isPassive)
+    }
+
+    private static func foregroundImage(_ surface: NativelyGlassView) -> UIImage? {
+        guard hasPassiveForeground(surface), !surface.bounds.isEmpty else { return nil }
+        surface.layoutIfNeeded()
+        let size = surface.bounds.size
+        let format = UIGraphicsImageRendererFormat()
+        // Blur runs only during this transition. Bound the temporary raster to
+        // 1024 pixels on its longer axis without changing the view allocation.
+        format.scale = min(surface.traitCollection.displayScale, 1024 / max(size.width, size.height))
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            for view in surface.contentView.subviews where !(view is ForegroundImageView) && !view.isHidden {
+                context.cgContext.saveGState()
+                context.cgContext.translateBy(x: view.frame.minX, y: view.frame.minY)
+                view.layer.render(in: context.cgContext)
+                context.cgContext.restoreGState()
+            }
+        }
+    }
+
+    private static func nearest(_ frame: CGRect, among candidates: [CGRect]) -> CGRect? {
+        func distance(_ candidate: CGRect) -> CGFloat {
+            hypot(frame.midX - candidate.midX, frame.midY - candidate.midY)
+        }
+        return candidates.min { distance($0) < distance($1) }
+    }
+
+    private static func seed(near anchor: CGRect, toward destination: CGRect) -> CGRect {
+        // Start inside the neighboring surface so UIKit can draw the split.
+        return CGRect(x: anchor.midX + (destination.midX - anchor.midX) * 0.15,
+                      y: anchor.midY + (destination.midY - anchor.midY) * 0.15,
+                      width: 1, height: 1)
+    }
+
+    private func move(_ view: UIView, from windowFrame: CGRect, disappearingInto target: CGRect? = nil) {
+        guard let parent = view.superview, !windowFrame.isEmpty else { return }
+        let start = parent.convert(windowFrame, from: nil)
+        let destination = target.map { parent.convert($0, from: nil) } ?? view.frame
+        guard start != destination else { return }
+
+        let position = CABasicAnimation(keyPath: "position")
+        position.fromValue = NSValue(cgPoint: CGPoint(x: start.midX, y: start.midY))
+        position.toValue = NSValue(cgPoint: CGPoint(x: destination.midX, y: destination.midY))
+        position.duration = Self.duration
+
+        let geometry = CAAnimationGroup()
+        geometry.duration = Self.duration
+        geometry.timingFunction = CAMediaTimingFunction(controlPoints: 0.18, 0.78, 0.28, 1)
+        if target != nil {
+            // Scale the outgoing surface and its foreground together so the
+            // symbol stays centered as the glass closes around it.
+            let scale = CABasicAnimation(keyPath: "transform")
+            scale.fromValue = NSValue(caTransform3D: CATransform3DIdentity)
+            scale.toValue = NSValue(caTransform3D: CATransform3DMakeScale(
+                destination.width / start.width, destination.height / start.height, 1
+            ))
+            scale.duration = Self.duration
+            geometry.animations = [position, scale]
+            geometry.fillMode = .forwards
+            geometry.isRemovedOnCompletion = false
+        } else {
+            let bounds = CABasicAnimation(keyPath: "bounds")
+            bounds.fromValue = NSValue(cgRect: CGRect(origin: view.bounds.origin, size: start.size))
+            bounds.toValue = NSValue(cgRect: view.bounds)
+            bounds.duration = Self.duration
+            geometry.animations = [position, bounds]
+        }
+        add(geometry, to: view.layer, key: Self.geometryKey)
+    }
+
+    private func retire(_ surface: Surface, toward destination: CGRect) {
+        guard let group, !surface.frame.isEmpty, let foreground = surface.foreground else { return }
+        let replica = NativelyGlassView(kind: .surface)
+        replica.isMorphReplica = true
+        replica.isUserInteractionEnabled = false
+        replica.accessibilityElementsHidden = true
+        replica.applyAppearance(surface.appearance)
+        group.contentView.addSubview(replica)
+        // Keep UIKit's base corner configuration at the original size while
+        // the temporary surface shrinks on the presentation layer.
+        replica.frame = group.contentView.convert(surface.frame, from: nil)
+        replica.layoutIfNeeded()
+        replicas.append(replica)
+        move(replica, from: surface.frame, disappearingInto: Self.seed(near: destination, toward: surface.frame))
+        show(foreground, on: replica, as: .departing, blur: surface.view.blursForeground)
+    }
+
+    private enum Phase { case entering, retained, departing }
+    private final class ForegroundImageView: UIImageView {}
+
+    private func show(_ foreground: UIImage, on surface: NativelyGlassView, as phase: Phase, blur: Bool = true) {
+        guard let input = foreground.cgImage else { return }
+        let radii: [CGFloat]
+        let opacity: [Double]
+        switch phase {
+        case .entering:
+            radii = [5, 5, 4.5, 3, 1.2, 0, 0]
+            opacity = [0, 0, 0.25, 0.85, 1, 1, 1]
+        case .retained:
+            radii = [0, 2.4, 4.5, 3.2, 1.6, 0, 0]
+            opacity = [1, 1, 1, 1, 1, 1, 1]
+        case .departing:
+            radii = [0, 2.5, 4.5, 5, 5, 5, 5]
+            opacity = [1, 0.55, 0.21, 0, 0, 0, 0]
+        }
+
+        let overlay = ForegroundImageView(image: foreground)
+        overlay.frame = surface.contentView.bounds
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        overlay.isUserInteractionEnabled = false
+        overlay.accessibilityElementsHidden = true
+
+        for view in surface.contentView.subviews {
+            let hidden = CABasicAnimation(keyPath: "opacity")
+            hidden.fromValue = 0
+            hidden.toValue = 0
+            add(hidden, to: view.layer, key: Self.foregroundKey)
+        }
+        surface.contentView.addSubview(overlay)
+        overlays.append(overlay)
+
+        if blur {
+            let source = CIImage(cgImage: input)
+            let frames = CAKeyframeAnimation(keyPath: "contents")
+            frames.calculationMode = .discrete
+            frames.values = radii.map { radius -> CGImage in
+                guard radius > 0 else { return input }
+                let filtered = source.applyingFilter("CIGaussianBlur", parameters: ["inputRadius": radius * foreground.scale])
+                return Self.filterContext.createCGImage(filtered, from: source.extent) ?? input
+            }
+            add(frames, to: overlay.layer, key: "natively.glassMorph.blur")
+        }
+        let fade = CAKeyframeAnimation(keyPath: "opacity")
+        fade.values = opacity
+        if phase == .departing {
+            fade.fillMode = .forwards
+            fade.isRemovedOnCompletion = false
+        }
+        add(fade, to: overlay.layer, key: "natively.glassMorph.focus")
+    }
+
+    private func add(_ animation: CAAnimation, to layer: CALayer, key: String) {
+        animation.duration = Self.duration
+        layer.add(animation, forKey: key)
+        animatedLayers.append((layer, key))
     }
 }
 
@@ -9176,6 +10130,520 @@ final class NativelyGlassMaterialView: UIView {
     }
 }
 
+/// Reports stock UIKit tracking samples and observes its terminal position.
+/// One leaf inside the ordinary sheet's Dart-assigned content viewport.
+final class NativelyTimePicker: UIView {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }()
+    private let picker = UIDatePicker()
+    private let toolbar = UIToolbar()
+    private var initialMinutes: Int64?
+    private var dismissalRequested = false
+
+    var onConfirm: ((UInt16) -> Void)?
+    var onCancel: (() -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        picker.datePickerMode = .time
+        picker.preferredDatePickerStyle = .wheels
+        picker.calendar = calendar
+        picker.timeZone = calendar.timeZone
+
+        toolbar.items = [
+            UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel)),
+            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
+            UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(confirm)),
+        ]
+        addSubview(toolbar)
+        addSubview(picker)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applyInitialMinutes(_ minutes: Int64) {
+        // Preparation and hot reload can reapply immutable route configuration.
+        // The control remains authoritative once its initial value is installed.
+        guard initialMinutes == nil else { return }
+        initialMinutes = minutes
+        picker.setDate(Date(timeIntervalSince1970: Double(minutes) * 60), animated: false)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let toolbarHeight = min(bounds.height, toolbar.sizeThatFits(bounds.size).height)
+        toolbar.frame = CGRect(x: 0, y: 0, width: bounds.width, height: toolbarHeight)
+
+        let remaining = CGSize(width: bounds.width, height: max(0, bounds.height - toolbarHeight))
+        let preferred = picker.sizeThatFits(remaining)
+        let width = min(preferred.width, remaining.width)
+        let height = min(preferred.height, remaining.height)
+        picker.frame = CGRect(x: (remaining.width - width) / 2,
+                              y: toolbarHeight + (remaining.height - height) / 2,
+                              width: width, height: height)
+    }
+
+    @objc private func confirm() {
+        guard initialMinutes != nil, !dismissalRequested, let onConfirm else { return }
+        let parts = calendar.dateComponents([.hour, .minute], from: picker.date)
+        guard let hour = parts.hour, let minute = parts.minute else { return }
+        dismissalRequested = true
+        onConfirm(UInt16(hour * 60 + minute))
+    }
+
+    @objc private func cancel() {
+        guard !dismissalRequested, let onCancel else { return }
+        dismissalRequested = true
+        onCancel()
+    }
+}
+
+/// A stock calendar and actions in the ordinary UIKit sheet viewport.
+@available(iOS 16.0, *)
+final class NativelyDatePicker: UIView, UICalendarSelectionSingleDateDelegate {
+    struct Descriptor {
+        let first: Int32
+        let last: Int32
+        let initial: Int32?
+        let open: Int32
+
+        init?(_ encoded: String) {
+            guard encoded.utf8.count <= 64,
+                  let values = try? JSONDecoder().decode([Int32?].self, from: Data(encoded.utf8)),
+                  values.count == 4, let first = values[0], let last = values[1], let open = values[3],
+                  first >= -141427, last <= 100000000,
+                  first <= open, open <= last,
+                  values[2].map({ first <= $0 && $0 <= last }) ?? true else { return nil }
+            self.first = first
+            self.last = last
+            self.initial = values[2]
+            self.open = open
+        }
+    }
+
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }()
+    private let calendarView = UICalendarView()
+    private let toolbar = UIToolbar()
+    private lazy var selection = UICalendarSelectionSingleDate(delegate: self)
+    private lazy var done = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(confirm))
+    private var descriptor: Descriptor?
+    private var dismissalRequested = false
+
+    var onConfirm: ((Int32) -> Void)?
+    var onCancel: (() -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        calendarView.calendar = calendar
+        calendarView.timeZone = calendar.timeZone
+        calendarView.selectionBehavior = selection
+
+        done.isEnabled = false
+        toolbar.items = [
+            UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel)),
+            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
+            done,
+        ]
+        let stack = UIStackView(arrangedSubviews: [toolbar, calendarView])
+        stack.axis = .vertical
+        stack.spacing = 20
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applyDescriptor(_ value: Descriptor) {
+        guard descriptor == nil else { return }
+        descriptor = value
+        calendarView.availableDateRange = DateInterval(
+            start: date(value.first), end: date(value.last).addingTimeInterval(86399))
+        calendarView.setVisibleDateComponents(components(value.open), animated: false)
+        selection.setSelected(value.initial.map(components), animated: false)
+        done.isEnabled = selection.selectedDate != nil
+    }
+
+    func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate dateComponents: DateComponents?) {
+        done.isEnabled = dateComponents != nil
+    }
+
+    private func date(_ day: Int32) -> Date { Date(timeIntervalSince1970: Double(day) * 86400) }
+
+    private func components(_ day: Int32) -> DateComponents {
+        calendar.dateComponents([.year, .month, .day], from: date(day))
+    }
+
+    @objc private func confirm() {
+        guard !dismissalRequested, let descriptor, let onConfirm,
+              let selected = selection.selectedDate,
+              let day = calendar.date(from: selected) else { return }
+        let offset = Int32(floor(day.timeIntervalSince1970 / 86400))
+        guard descriptor.first <= offset, offset <= descriptor.last else { return }
+        dismissalRequested = true
+        onConfirm(offset)
+    }
+
+    @objc private func cancel() {
+        guard !dismissalRequested, let onCancel else { return }
+        dismissalRequested = true
+        onCancel()
+    }
+}
+
+final class NativelySlider: UISlider {
+    private enum TouchFinish { case ended, cancelled }
+
+    private var dispatchingTouch = false
+    private var touchReportedPosition = false
+    private var pendingFinish: TouchFinish?
+    private var touchWasCancelled = false
+
+    var onPositionReport: (([UInt8]) -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        addAction(UIAction { [weak self] _ in self?.valueChanged() }, for: .valueChanged)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        finishTouch()
+        touchWasCancelled = false
+        dispatchingTouch = true
+        defer { dispatchingTouch = false }
+        super.touchesBegan(touches, with: event)
+    }
+
+    override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+        scheduleTouchFinish(.ended)
+        super.endTracking(touch, with: event)
+    }
+
+    override func cancelTracking(with event: UIEvent?) {
+        if isTracking || touchReportedPosition { touchWasCancelled = true }
+        scheduleTouchFinish(.cancelled)
+        super.cancelTracking(with: event)
+    }
+
+    override func accessibilityIncrement() {
+        touchWasCancelled = false
+        super.accessibilityIncrement()
+    }
+
+    override func accessibilityDecrement() {
+        touchWasCancelled = false
+        super.accessibilityDecrement()
+    }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        touchWasCancelled = false
+        super.pressesBegan(presses, with: event)
+    }
+
+    func applyPosition(_ position: Float) {
+        if !isTracking && !dispatchingTouch && pendingFinish == nil && value != position {
+            setValue(position, animated: false)
+        }
+    }
+
+    func applyDirection(_ direction: String?) {
+        switch direction {
+        case "ltr": semanticContentAttribute = .forceLeftToRight
+        case "rtl": semanticContentAttribute = .forceRightToLeft
+        default: semanticContentAttribute = .unspecified
+        }
+    }
+
+    private func valueChanged() {
+        guard isEnabled, pendingFinish != .cancelled else { return }
+        if isTracking || dispatchingTouch || pendingFinish != nil {
+            touchReportedPosition = true
+            report(0)
+        } else if touchWasCancelled {
+            // UIKit may publish a final value after the cancellation returns.
+            // It still belongs to the canceled touch, until new native input.
+            report(1)
+        } else {
+            report(2)
+        }
+    }
+
+    private func scheduleTouchFinish(_ finish: TouchFinish) {
+        guard isTracking || touchReportedPosition else { return }
+        pendingFinish = finish
+        // UIKit may keep tracking after touch-up and delivers its final
+        // valueChanged synchronously after endTracking returns.
+        DispatchQueue.main.async { [weak self] in self?.finishTouch() }
+    }
+
+    private func finishTouch() {
+        guard pendingFinish != nil else { return }
+        pendingFinish = nil
+        touchReportedPosition = false
+        report(1)
+    }
+
+    private func report(_ phase: UInt8) {
+        guard let onPositionReport else { return }
+        var position = value.bitPattern.littleEndian
+        onPositionReport([phase] + withUnsafeBytes(of: &position) { Array($0) })
+    }
+
+    static func validProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        switch (name, value) {
+        case ("sliderPosition", .doubleValue(let position)):
+            return (0...1).contains(position) && Double(Float(position)) == position
+        case ("enabled", .boolValue),
+             ("semanticsLabel", .stringValue), ("semanticsLabel", .nullValue),
+             ("textDirection", .nullValue):
+            return true
+        case ("textDirection", .stringValue(let direction)):
+            return direction == "ltr" || direction == "rtl"
+        default:
+            return false
+        }
+    }
+}
+
+/// Projects titles and stable tokens onto a stock, single-selection control.
+final class NativelySegmentedButton: UISegmentedControl {
+    struct Segment: Equatable {
+        let token: UInt32
+        let title: String
+        let enabled: Bool
+
+        var identifier: UIAction.Identifier { .init(rawValue: String(token)) }
+
+        func action() -> UIAction {
+            UIAction(title: title, identifier: identifier, attributes: enabled ? [] : .disabled) { _ in }
+        }
+    }
+
+    struct Configuration {
+        var rows: [Segment] = []
+        var selected: UInt32?
+
+        var hasValidSelection: Bool { rows.contains { $0.token == selected } }
+
+        mutating func update(name: String, value: NativelyValue) {
+            switch (name, value) {
+            case ("segmentDescriptor", .stringValue(let encoded)): rows = NativelySegmentedButton.decodeRows(encoded) ?? []
+            case ("segmentSelection", .intValue(let token)): selected = UInt32(exactly: token)
+            default: break
+            }
+        }
+    }
+
+    private(set) var configuration = Configuration()
+    var onSelection: ((UInt32) -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        addTarget(self, action: #selector(selectionChanged), for: .valueChanged)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    @objc private func selectionChanged() {
+        guard isEnabled, configuration.rows.indices.contains(selectedSegmentIndex) else { return }
+        let row = configuration.rows[selectedSegmentIndex]
+        guard row.enabled, row.token != configuration.selected else { return }
+        configuration.selected = row.token
+        onSelection?(row.token)
+    }
+
+    private func applyRows(_ rows: [Segment]) {
+        let active = Set(rows.map(\.token))
+        for (index, row) in configuration.rows.enumerated().reversed() where !active.contains(row.token) {
+            removeSegment(at: index, animated: false)
+        }
+        let previous = Dictionary(uniqueKeysWithValues: configuration.rows.map { ($0.token, $0) })
+        for (index, row) in rows.enumerated() {
+            if segmentIndex(identifiedBy: row.identifier) != index {
+                insertSegment(action: row.action(), at: index, animated: false)
+            } else if previous[row.token] != row {
+                setAction(row.action(), forSegmentAt: index)
+            }
+            setEnabled(isEnabled && row.enabled, forSegmentAt: index)
+        }
+        configuration.rows = rows
+    }
+
+    func applyProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        switch (name, value) {
+        case ("segmentDescriptor", .stringValue(let encoded)):
+            guard let rows = Self.decodeRows(encoded) else { return false }
+            applyRows(rows)
+        case ("segmentSelection", .intValue(let token)):
+            configuration.selected = UInt32(exactly: token)
+        case ("enabled", .boolValue(let enabled)):
+            isEnabled = enabled
+            for (index, row) in configuration.rows.enumerated() {
+                setEnabled(enabled && row.enabled, forSegmentAt: index)
+            }
+        case ("textDirection", .stringValue(let direction)):
+            semanticContentAttribute = direction == "rtl" ? .forceRightToLeft : .forceLeftToRight
+            return true
+        case ("textDirection", .nullValue):
+            semanticContentAttribute = .unspecified
+            return true
+        default:
+            return false
+        }
+        if let index = configuration.rows.firstIndex(where: { $0.token == configuration.selected }),
+           index != selectedSegmentIndex {
+            selectedSegmentIndex = index
+        }
+        return true
+    }
+
+    static func validTitle(_ title: String) -> Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        title.rangeOfCharacter(from: CharacterSet(charactersIn: "\0\r\n\u{85}\u{2028}\u{2029}")) == nil
+    }
+
+    private static func integer(_ value: Any) -> UInt32? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              let result = UInt32(exactly: number.doubleValue), (1...0x7fff_ffff).contains(result) else { return nil }
+        return result
+    }
+
+    private static func decodeRows(_ value: String) -> [Segment]? {
+        guard value.utf8.count <= 32768,
+              let descriptor = (try? JSONSerialization.jsonObject(with: Data(value.utf8))) as? [Any],
+              descriptor.count == 2, integer(descriptor[0]) == 1,
+              let input = descriptor[1] as? [[Any]], !input.isEmpty else { return nil }
+        var tokens = Set<UInt32>()
+        var rows: [Segment] = []
+        for row in input {
+            guard row.count == 3, let token = integer(row[0]), tokens.insert(token).inserted,
+                  let title = row[1] as? String, validTitle(title),
+                  let enabled = row[2] as? NSNumber, CFGetTypeID(enabled) == CFBooleanGetTypeID() else { return nil }
+            rows.append(.init(token: token, title: title, enabled: enabled.boolValue))
+        }
+        return rows
+    }
+
+    static func validProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        switch (name, value) {
+        case ("segmentDescriptor", .stringValue(let descriptor)): return decodeRows(descriptor) != nil
+        case ("segmentSelection", .intValue(let token)): return (1...0x7fff_ffff).contains(token)
+        case ("enabled", .boolValue), ("textDirection", .nullValue): return true
+        case ("textDirection", .stringValue(let direction)): return direction == "rtl" || direction == "ltr"
+        default: return false
+        }
+    }
+}
+
+/// Keeps one mounted UIKit indicator under the stable progress leaf.
+final class NativelyLinearProgress: UIView {
+    private let bar: UIProgressView
+    private let spinner: NativelyCircularProgress
+    private let barDefaultAccessibility: Bool
+    private let spinnerDefaultAccessibility: Bool
+
+    override init(frame: CGRect) {
+        let bar = UIProgressView(progressViewStyle: .default)
+        let spinner = NativelyCircularProgress()
+        self.bar = bar
+        self.spinner = spinner
+        barDefaultAccessibility = bar.isAccessibilityElement
+        spinnerDefaultAccessibility = spinner.isAccessibilityElement
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        addSubview(spinner)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if bar.superview === self {
+            let height = bar.intrinsicContentSize.height
+            bar.frame = CGRect(x: bounds.minX, y: bounds.midY - height / 2,
+                width: bounds.width, height: height)
+        } else {
+            let size = spinner.intrinsicContentSize
+            spinner.frame = CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
+                width: size.width, height: size.height)
+            updateActivity()
+        }
+    }
+
+    func updateActivity() {
+        if bounds.isEmpty || spinner.superview !== self {
+            if spinner.isAnimating { spinner.stopAnimating() }
+        } else {
+            spinner.updateActivity()
+        }
+    }
+
+    private func showValue(_ value: Double?) {
+        let next: UIView
+        let previous: UIView
+        if let value {
+            bar.setProgress(Float(value), animated: false)
+            next = bar
+            previous = spinner
+        } else {
+            next = spinner
+            previous = bar
+        }
+        if next.superview !== self {
+            previous.removeFromSuperview()
+            addSubview(next)
+            setNeedsLayout()
+            updateActivity()
+        }
+    }
+
+    private func label(_ value: String?) {
+        bar.accessibilityLabel = value
+        spinner.accessibilityLabel = value
+        bar.isAccessibilityElement = value.map { !$0.isEmpty } ?? barDefaultAccessibility
+        spinner.isAccessibilityElement = value.map { !$0.isEmpty } ?? spinnerDefaultAccessibility
+    }
+
+    func applyProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        switch (name, value) {
+        case ("linearProgressValue", .doubleValue(let progress)): showValue(progress)
+        case ("linearProgressValue", .nullValue): showValue(nil)
+        case ("semanticsLabel", .stringValue(let name)): label(name)
+        case ("semanticsLabel", .nullValue): label(nil)
+        case ("textDirection", .stringValue(let direction)):
+            semanticContentAttribute = direction == "rtl" ? .forceRightToLeft : .forceLeftToRight
+        case ("textDirection", .nullValue): semanticContentAttribute = .unspecified
+        default: return false
+        }
+        return true
+    }
+
+    static func validProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        switch (name, value) {
+        case ("linearProgressValue", .doubleValue(let progress)): return (0...1).contains(progress)
+        case ("linearProgressValue", .nullValue),
+             ("semanticsLabel", .stringValue), ("semanticsLabel", .nullValue),
+             ("textDirection", .nullValue): return true
+        case ("textDirection", .stringValue(let direction)): return direction == "ltr" || direction == "rtl"
+        default: return false
+        }
+    }
+}
+
 /// UIKit owns animation. Only attachment and ancestor visibility determine activity.
 final class NativelyCircularProgress: UIActivityIndicatorView {
     var properties: [String: NativelyValue] = [:]
@@ -9235,8 +10703,8 @@ final class NativelyCircularProgress: UIActivityIndicatorView {
         if style != selected { style = selected }
         let defaults = UIActivityIndicatorView(style: selected)
         defaults.overrideUserInterfaceStyle = overrideUserInterfaceStyle
-        if case .colorValue(let argb)? = next["progressColor"] {
-            color = NativelyIosHost.shared.argbToUIColor(argb)
+        if let resolved = next["progressColor"]?.uiColor {
+            color = resolved
         } else { color = defaults.color }
         if case .stringValue(let label)? = next["semanticsLabel"] {
             accessibilityLabel = label
@@ -9260,7 +10728,7 @@ final class NativelyCircularProgress: UIActivityIndicatorView {
         case ("progressIOSStyle", .stringValue(let value)): return value == "medium" || value == "large"
         case ("progressMetricContextSerial", .intValue(let serial)): return serial > 0
         case ("progressBrightness", .intValue(let n)), ("progressDirection", .intValue(let n)): return (0...1).contains(n)
-        case ("progressColor", .colorValue), ("semanticsLabel", .stringValue), ("semanticsValue", .stringValue): return true
+        case ("progressColor", .colorValue), ("progressColor", .extendedColorValue), ("semanticsLabel", .stringValue), ("semanticsValue", .stringValue): return true
         default: return false
         }
     }
@@ -9745,3 +11213,15 @@ extension NativelyIosHost {
     }
 }
 #endif
+
+@_cdecl("natively_ios_floating_dialog_abi_version")
+public func natively_ios_floating_dialog_abi_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_stock_dialog_abi_version")
+public func natively_ios_stock_dialog_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 4
+    #else
+    return 0
+    #endif
+}

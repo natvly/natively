@@ -61,6 +61,11 @@ final class KeyboardGeometryHandoffTests: XCTestCase {
         let observer = try XCTUnwrap(view.subviews.compactMap {
             $0 as? NativelyKeyboardObservation
         }.first)
+        observer.observeKeyboardPresentation()
+        XCTAssertTrue(view.constraints.contains {
+            $0.firstItem === observer && $0.firstAttribute == .top &&
+                $0.secondItem === rootGuide && $0.secondAttribute == .top
+        }, "Keyboard motion must come from the route window's animated root guide")
         let observedFrame = try XCTUnwrap(observer.dockedGuideFrame(in: window))
         XCTAssertEqual(observedFrame.height, 0)
         XCTAssertEqual(observedFrame.minY, window.convert(view.bounds, from: view).maxY)
@@ -94,8 +99,8 @@ final class KeyboardGeometryHandoffTests: XCTestCase {
         let observer = try XCTUnwrap(controller.view.subviews.compactMap {
             $0 as? NativelyKeyboardObservation
         }.first)
-        observer.frame = CGRect(x: 0, y: 500, width: 400, height: 300)
-        observer.layoutSubviews()
+        let docked = CGRect(x: 0, y: 500, width: 400, height: 300)
+        observer.changed?(controller.view.convert(docked, to: nil))
 
         // UINavigationController slides a full-width page beyond the window
         // during a push/pop. The keyboard covers its exposed width throughout.
@@ -136,8 +141,8 @@ final class KeyboardGeometryHandoffTests: XCTestCase {
         host.eventDispatcher = recordKeyboardHandoff
 
         UIView.animate(withDuration: 0.4) {
-            observer.frame = CGRect(x: 0, y: 500, width: 400, height: 300)
-            observer.layoutSubviews()
+            let docked = CGRect(x: 0, y: 500, width: 400, height: 300)
+            observer.changed?(controller.view.convert(docked, to: nil))
         }
 
         XCTAssertEqual(handoffEvents, [
@@ -148,7 +153,7 @@ final class KeyboardGeometryHandoffTests: XCTestCase {
         XCTAssertGreaterThan(handoffInheritedDuration, 0)
         XCTAssertEqual(host.lastEnvironmentSnapshot?.viewInsetsBottom, 300)
 
-        observer.layoutSubviews()
+        observer.changed?(controller.view.convert(CGRect(x: 0, y: 500, width: 400, height: 300), to: nil))
         XCTAssertEqual(handoffEvents.count, 3, "Identical geometry must not offer another frame")
     }
 }

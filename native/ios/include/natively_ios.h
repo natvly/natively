@@ -9,10 +9,15 @@ extern "C" {
 #endif
 
 /** Optional semantic native palette and selected-destination image capability. */
+/* ADR-0078: optional bounded UI-thread color snapshot; caller owns outputs. */
+int32_t natively_ios_resolve_color(uint64_t node_id, const uint8_t* record, uint32_t length, double* out_rgba, uint32_t* out_space);
+uint32_t natively_ios_color_abi_version(void);
+
 uint32_t natively_ios_native_theme_abi_version(void);
 uint32_t natively_ios_label_button_variants_abi_version(void);
 /** Optional native Liquid Glass view and grouping capability. */
 uint32_t natively_ios_glass_version(void);
+uint32_t natively_ios_glass_morph_version(void);
 uint32_t natively_ios_glass_fallback_version(void);
 
 /**
@@ -75,7 +80,18 @@ uint32_t natively_ios_abi_version(void);
 uint32_t natively_ios_list_section_heading_version(void);
 uint32_t natively_ios_list_tile_version(void);
 uint32_t natively_ios_grouped_list_app_bar_abi_version(void);
+uint32_t natively_ios_search_scroll_policy_abi_version(void);
+uint32_t natively_ios_ordinary_scroll_indicator_abi_version(void);
 uint32_t natively_ios_grouped_list_scroll_indicator_abi_version(void);
+uint32_t natively_ios_switch_abi_version(void);
+uint32_t natively_ios_slider_abi_version(void);
+uint32_t natively_ios_linear_progress_abi_version(void);
+uint32_t natively_ios_segmented_button_abi_version(void);
+uint32_t natively_ios_refresh_indicator_abi_version(void);
+uint32_t natively_ios_time_picker_abi_version(void);
+uint32_t natively_ios_date_picker_abi_version(void);
+uint32_t natively_ios_floating_dialog_abi_version(void);
+uint32_t natively_ios_stock_dialog_abi_version(void);
 
 /** Returns 5 for ADR-0047 flat v2, recursive v3, styled v4 and destructive v5 MenuAnchor descriptors; 0 on unavailable runtimes. */
 uint32_t natively_ios_app_bar_menu_abi_version(void);
@@ -107,6 +123,12 @@ void natively_ios_enable_below_bar_primary_scroll_metrics(uint64_t epoch);
  * Threading: Must be invoked strictly on the iOS main UI thread.
  */
 int32_t natively_ios_apply_mutations(const uint8_t* buffer, uint64_t length);
+
+/** Ordinary commit gated on the old subtree in a settled detached page. */
+int32_t natively_ios_apply_detached_ordinary_removal_v1(
+    const uint8_t* buffer,
+    uint64_t length,
+    uint64_t old_root_id);
 
 /**
  * Registers or unregisters the native event dispatcher callback.

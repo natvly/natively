@@ -1397,12 +1397,12 @@ final class NavigationPageTests: XCTestCase {
 
         // Both slots may use native prominence. The authored glyph must not
         // consume the tint channel that UIKit uses to color the fill.
-        XCTAssertEqual(natively_ios_app_bar_button_abi_version(), 2)
+        XCTAssertGreaterThanOrEqual(natively_ios_app_bar_button_abi_version(), 2)
         let fill = NativelyValue.colorValue(0xff00af5a)
         let glyph = NativelyValue.colorValue(0xff000000)
         let referenceImage = referenceItems[0].image
         referenceItems[0].image = referenceImage?.withTintColor(.black, renderingMode: .alwaysOriginal)
-        referenceItems[0].tintColor = NativelyTextStyleResolver.resolveColor(0xff00af5a)
+        referenceItems[0].tintColor = NativelyTextStyleResolver.resolveColor(UInt32(0xff00af5a))
         referenceItems[0].style = .prominent
         for leading in [true, false] {
             XCTAssertEqual(apply(batch([
@@ -1417,7 +1417,7 @@ final class NavigationPageTests: XCTestCase {
             XCTAssertTrue(leading ? bar.leftBarButtonItem === item : bar.rightBarButtonItems?.contains(item) == true)
             XCTAssertNil(item.customView)
             XCTAssertEqual(item.style, .prominent)
-            XCTAssertEqual(item.tintColor, NativelyTextStyleResolver.resolveColor(0xff00af5a))
+            XCTAssertEqual(item.tintColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff00af5a)))
             XCTAssertEqual(item.image?.renderingMode, .alwaysOriginal)
             XCTAssertEqual(item.accessibilityLabel, "Action 12")
             let target = try XCTUnwrap(item.target as? NSObject)
@@ -1436,7 +1436,7 @@ final class NavigationPageTests: XCTestCase {
                 owner.controller.view.layoutIfNeeded()
                 reference.view.layoutIfNeeded()
                 XCTAssertEqual(item.image, paintedImage)
-                XCTAssertEqual(item.tintColor, NativelyTextStyleResolver.resolveColor(0xff00af5a))
+                XCTAssertEqual(item.tintColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff00af5a)))
                 let actual = frames(owner.controller.navigationBar)
                 let expected = frames(reference.navigationBar)
                 XCTAssertEqual(actual.count, 3)
@@ -3042,8 +3042,8 @@ final class NavigationPageTests: XCTestCase {
         let keyboard = try XCTUnwrap(parent.view.subviews.compactMap { $0 as? NativelyKeyboardObservation }.first)
         let viewport = parent.view.bounds
         retained.view.transform = CGAffineTransform(translationX: viewport.width, y: 0)
-        keyboard.frame = CGRect(x: 0, y: viewport.maxY - 200, width: viewport.width, height: 200)
-        keyboard.layoutSubviews()
+        let docked = CGRect(x: 0, y: viewport.maxY - 200, width: viewport.width, height: 200)
+        keyboard.changed?(parent.view.convert(docked, to: nil))
         XCTAssertEqual(host.sampleEnvironment(in: retained.view).viewInsetsBottom, 0)
 
         tags.removeAll()

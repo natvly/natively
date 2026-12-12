@@ -12,6 +12,14 @@ import CoreText
 ///
 /// Invariant: ADR-0012 Section 7: Measurement and rendering MUST share effective style resolution.
 public enum NativelyTextStyleResolver {
+    public static func resolveColor(_ description: NativelyColor) -> UIColor {
+        #if canImport(UIKit)
+        return description.uiColor()
+        #else
+        return resolveColor(description.resolved { _ in preconditionFailure("UIKit role requires UIKit") }.converted(to: 0).argb)
+        #endif
+    }
+
     #if canImport(UIKit)
     // Native resource cache belongs to the existing font resolver. Font bundle
     // changes require a native rebuild/restart; Dart reload never swaps faces.

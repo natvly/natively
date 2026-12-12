@@ -41,20 +41,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          SIMULATOR_UDID="$(
-            xcrun simctl list devices available -j | jq -er '
-              ["iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16"] as $preferred
-              | [.devices | to_entries[]
-                 | select(.key | contains(".iOS-"))
-                 | (.key | split(".iOS-")[1] | capture("^(?<os>[0-9]+(-[0-9]+)*)").os | split("-") | map(tonumber)) as $version
-                 | .value[]
-                 | select(.isAvailable and (.name | startswith("iPhone")))
-                 | .name as $name
-                 | {version: $version, rank: ($preferred | index($name) // 99), udid}]
-              | group_by(.version) | last
-              | if . then min_by(.rank).udid else error("No available iPhone simulator found.") end
-            '
-          )"
+          selector=tool/select_ios_simulator.jq
+          fixture='{"devices":{
+            "runtime.iOS-26-4":[{"name":"iPhone 17","isAvailable":true,"udid":"older"}],
+            "runtime.iOS-27-1-iPhone19-1":[{"name":"iPhone 18","isAvailable":true,"udid":"newer"}]
+          }}'
+          test "$(jq -er -f "$selector" <<< "$fixture")" = newer
+          SIMULATOR_UDID="$(xcrun simctl list devices available -j | jq -er -f "$selector")"
 
           echo "Selected iOS simulator: $SIMULATOR_UDID"
 
@@ -100,10 +93,15 @@ jobs:
           df -h
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            examples/counter/android/**/*.gradle*
+            examples/counter/android/gradle/wrapper/gradle-wrapper.properties
+            packages/natively_cli/lib/src/manifest/runtime_manifest.json
 
       - name: Set up canonical development Dart
         uses: dart-lang/setup-dart@v1
@@ -114,7 +112,23 @@ jobs:
         run: dart pub get
 
       - name: Cold managed-runtime and generated Android build acceptance
-        run: ./tool/accept_generated.sh android
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/android-build.log"
+          # Only retry dependency throttling before tests begin. Each attempt
+          # provisions a clean managed runtime and reuses Gradle downloads.
+          for delay in 0 90 180; do
+            sleep "$delay"
+            if ./tool/accept_generated.sh android 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            grep -q 'repo.maven.apache.org/.*Received status code 429' "$log" || exit 1
+            if grep -qE 'Task :app:test|tests completed|BUILD SUCCESSFUL' "$log"; then
+              exit 1
+            fi
+          done
+          exit 1
 
       - name: Report disk usage after generated acceptance
         run: |

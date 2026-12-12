@@ -1,0 +1,16 @@
+build/
+.dart_tool/
+android/local.properties
+android/.gradle/
+android/app/src/main/assets/natively_assets/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/NativelyAssets/*
+!ios/Runner/NativelyAssets/.gitkeep
+
+# Keep the runner's checked-in build configuration, not SDK-generated files.
+!ios/Flutter/
+/ios/Flutter/*
+!/ios/Flutter/AppFrameworkInfo.plist
+!/ios/Flutter/Debug.xcconfig
+!/ios/Flutter/Release.xcconfig
